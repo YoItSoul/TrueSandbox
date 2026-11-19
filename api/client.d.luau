@@ -37,6 +37,7 @@ declare extern type UIWidget with
     width: number
     height: number
     tooltip: string?
+    grow: boolean
     read backPressed: Signal<>
     function destroy(self): ()
     function isValid(self): boolean
@@ -372,7 +373,52 @@ declare Cameras: {
     clearView: () -> (), -- deprecated: use rig:destroy()
 }
 
-export type UIParent = UIPanel | UIScroll | UICard | UISection | UIScreen
+export type UIParent = UIPanel | UIScroll | UICard | UISection | UIWindow | UIScreen
+
+-- A window players drag by its title bar and resize from its edges and corners (UI.window). It
+-- holds widgets like a panel. resized fires at most once a frame while the player resizes it, and
+-- closed when they press its close button, which hides it. With remember, it opens where the
+-- player left it, kept in the mod's Storage as "window:" and the name.
+declare extern type UIWindow extends UIWidget with
+    title: string
+    layout: UILayout
+    columns: number
+    gap: number
+    minWidth: number
+    minHeight: number
+    maxWidth: number?
+    maxHeight: number?
+    movable: boolean
+    resizable: boolean
+    closable: boolean
+    read remember: string?
+    read resized: Signal<number, number>
+    read closed: Signal<>
+    function destroyChildren(self): ()
+end
+
+export type UIWindowOptions = {
+    read title: string,
+    read anchor: UIAnchor?,
+    read offset: Point2?,
+    read width: number?,
+    read height: number?,
+    read minWidth: number?,
+    read minHeight: number?,
+    read maxWidth: number?,
+    read maxHeight: number?,
+    read movable: boolean?,
+    read resizable: boolean?,
+    read closable: boolean?,
+    read remember: string?,
+    read layout: UILayout?,
+    read columns: number?,
+    read gap: number?,
+    read layer: UILayer?,
+    read level: UILevel?,
+    read visible: boolean?,
+    read tooltip: string?,
+}
 
 -- A picture in the world holding widgets like a panel (UI.screen). Give it to widgets as their
 -- parent. It's placed in the world, so it has no anchor, offset, layer, level, or tooltip.
@@ -478,6 +524,7 @@ export type UIPosition = {
     read level: UILevel?,
     read visible: boolean?,
     read tooltip: string?,
+    read grow: boolean?,
 }
 
 export type UIPlacement = UIPosition & {
@@ -772,6 +819,7 @@ declare UI: {
     label: (options: UILabelOptions) -> UILabel,
     panel: (options: UIPanelOptions) -> UIPanel,
     scroll: (options: UIScrollOptions) -> UIScroll,
+    window: (options: UIWindowOptions) -> UIWindow,
     button: (options: UIButtonOptions) -> UIButton,
     textField: (options: UITextFieldOptions) -> UITextField,
     slider: (options: UISliderOptions) -> UISlider,

@@ -1,0 +1,6 @@
+id = "window"
+name = "Backpack Window"
+version = "0.1.0"
+api_version = "0.2"
+description = "A window players drag and resize, which opens where they left it, with a list inside that takes the room it's given."
+authors = ["True Sandbox"]

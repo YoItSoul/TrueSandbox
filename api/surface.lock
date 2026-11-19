@@ -1712,6 +1712,7 @@ client        UI.slider: (options: UISliderOptions) -> UISlider
 client        UI.tabs: (options: UITabsOptions) -> UITabs
 client        UI.textField: (options: UITextFieldOptions) -> UITextField
 client        UI.toScreen: (position: vector) -> Point2?
+client        UI.window: (options: UIWindowOptions) -> UIWindow
 client        UI.worldLabel: (options: UIWorldLabelOptions) -> UIWorldLabel
 client        export type UIAlign = "start" | "center" | "end"
 client        export type UIAnchor = "top_left" | "top_center" | "top_right" | "center_left" | "center" | "center_right" | "bottom_left" | "bottom_center" | "bottom_right" | "fill"
@@ -1866,12 +1867,13 @@ client        read UIPanelOptions.clickThrough: boolean?
 client        read UIPanelOptions.columns: number?
 client        read UIPanelOptions.gap: number?
 client        read UIPanelOptions.layout: UILayout?
-client        export type UIParent = UIPanel | UIScroll | UICard | UISection | UIScreen
+client        export type UIParent = UIPanel | UIScroll | UICard | UISection | UIWindow | UIScreen
 client        export type UIPlacement = UIPosition & {...}
 client        read UIPlacement.height: number?
 client        read UIPlacement.width: number?
 client        export type UIPosition = {...}
 client        read UIPosition.anchor: UIAnchor?
+client        read UIPosition.grow: boolean?
 client        read UIPosition.layer: UILayer?
 client        read UIPosition.level: UILevel?
 client        read UIPosition.offset: Point2?
@@ -2040,6 +2042,7 @@ client        UIThemeSizes.track: number
 client        declare extern type UIWidget
 client        UIWidget.anchor: UIAnchor
 client        read UIWidget.backPressed: Signal<>
+client        UIWidget.grow: boolean
 client        UIWidget.height: number
 client        UIWidget.layer: UILayer
 client        UIWidget.level: UILevel
@@ -2051,6 +2054,43 @@ client        function UIWidget:destroy(): ()
 client        function UIWidget:focus(): ()
 client        function UIWidget:isValid(): boolean
 client        function UIWidget:showFor(seconds: number): ()
+client        declare extern type UIWindow extends UIWidget
+client        UIWindow.closable: boolean
+client        read UIWindow.closed: Signal<>
+client        UIWindow.columns: number
+client        UIWindow.gap: number
+client        UIWindow.layout: UILayout
+client        UIWindow.maxHeight: number?
+client        UIWindow.maxWidth: number?
+client        UIWindow.minHeight: number
+client        UIWindow.minWidth: number
+client        UIWindow.movable: boolean
+client        read UIWindow.remember: string?
+client        UIWindow.resizable: boolean
+client        read UIWindow.resized: Signal<number, number>
+client        UIWindow.title: string
+client        function UIWindow:destroyChildren(): ()
+client        export type UIWindowOptions = {...}
+client        read UIWindowOptions.anchor: UIAnchor?
+client        read UIWindowOptions.closable: boolean?
+client        read UIWindowOptions.columns: number?
+client        read UIWindowOptions.gap: number?
+client        read UIWindowOptions.height: number?
+client        read UIWindowOptions.layer: UILayer?
+client        read UIWindowOptions.layout: UILayout?
+client        read UIWindowOptions.level: UILevel?
+client        read UIWindowOptions.maxHeight: number?
+client        read UIWindowOptions.maxWidth: number?
+client        read UIWindowOptions.minHeight: number?
+client        read UIWindowOptions.minWidth: number?
+client        read UIWindowOptions.movable: boolean?
+client        read UIWindowOptions.offset: Point2?
+client        read UIWindowOptions.remember: string?
+client        read UIWindowOptions.resizable: boolean?
+client        read UIWindowOptions.title: string
+client        read UIWindowOptions.tooltip: string?
+client        read UIWindowOptions.visible: boolean?
+client        read UIWindowOptions.width: number?
 client        declare extern type UIWorldLabel
 client        UIWorldLabel.color: Color
 client        UIWorldLabel.position: vector
