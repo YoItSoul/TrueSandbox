@@ -68,7 +68,7 @@ shown += (wanted - shown) * (1 - 0.5 ^ (deltaSeconds / 0.1))
 | `StatusRemoved` | entity, status, reason | A status ended: `"ended"`, `"removed"`, or `"died"` |
 | `InteractionRequested` | request | An [interaction](/api/interactions/#stopping-one) is about to be offered to a player, or run. Set `request.allowed = false` to stop it; a handler that errors stops it too |
 | `PermissionsChanged` | player | What a player may do changed: a mod defined a permission, the mod that decides permissions changed, or it said a player's answers changed (like a new rank). See [Permissions](/api/permissions/) |
-| `SessionStarted` | nothing | Every mod of the session has loaded and the map is in place, before anyone plays: the time to bring a saved world back. See [Saving](/api/saving/#keeping-a-world-between-sessions) |
+| `SessionStarted` | nothing | Every mod of the session has loaded and the map is in place, before anyone plays: the time to bring a saved world back. Until then the server's world holds still while the mods load, a frame apart and the map among the last: what a mod spawns or puts in place as it loads doesn't move or fall, and `FixedUpdate`, timers, and messages wait, so it all starts together on the map's floor. See [Saving](/api/saving/#keeping-a-world-between-sessions) |
 | `SessionEnding` | nothing | The session is ending (a map change, the server stopping, the host leaving) while everything is still in the world: the time to save it. Only after `SessionStarted`. See [Saving](/api/saving/#keeping-a-world-between-sessions) |
 
 ## Client

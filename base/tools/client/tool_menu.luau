@@ -35,14 +35,42 @@ local Values = require("./modules/tool_values")
 -- A panel with buttons, made in client/modules/menu_window.luau.
 -- While any button is on screen the game frees your mouse so you
 -- can click them.
+--
+-- It's made the first time it opens, not as the game starts. A
+-- script's start has the same time limit as any call, and on a
+-- slow or busy computer a big window can take many times longer
+-- to make than it does on a fast one. Until then `view` is nil.
 
-local view = MenuWindow.build()
-local panel, toolButtons, settingsPanels = view.panel, view.toolButtons, view.settings
+local view: MenuWindow.Window? = nil
+local setOpen: (isOpen: boolean) -> ()
 
-for index, button in toolButtons do
-    button.pressed:connect(function()
-        Net.send(Shared.ToolPicked, { tool = index, equip = false })
+local function window(): MenuWindow.Window
+    if view then
+        return view
+    end
+    local made = MenuWindow.build()
+    for index, button in made.toolButtons do
+        button.pressed:connect(function()
+            Net.send(Shared.ToolPicked, { tool = index, equip = false })
+        end)
+    end
+    made.done.pressed:connect(function()
+        setOpen(false)
     end)
+    -- B, the menus' back key, closes the menu (backPressed). Escape
+    -- is the back key too, but it's also the pause key, which the
+    -- pause menu answers, so backPressed leaves Escape to that.
+    made.panel.backPressed:connect(function()
+        if not KeyPicker.isWaiting() then
+            setOpen(false)
+        end
+    end)
+    view = made
+    return made
+end
+
+local function isOpen(): boolean
+    return view ~= nil and view.panel.visible
 end
 
 -- ============================================================
@@ -62,13 +90,15 @@ end
 local shownTool = 0
 
 local function showPicked(picked: number)
+    local shown = window()
+    if shownTool ~= 0 then
+        shown.cardFor(Shared.TOOLS[shownTool]).panel.visible = false
+    end
     shownTool = picked
-    for index, button in toolButtons do
+    for index, button in shown.toolButtons do
         button.selected = index == picked
     end
-    for name, settings in settingsPanels do
-        settings.panel.visible = name == Shared.TOOLS[picked].name
-    end
+    shown.cardFor(Shared.TOOLS[picked]).panel.visible = true
 end
 
 local function showWindow()
@@ -76,7 +106,7 @@ local function showWindow()
     if picked ~= shownTool then
         showPicked(picked)
     end
-    settingsPanels[Shared.TOOLS[picked].name].refresh()
+    window().cardFor(Shared.TOOLS[picked]).refresh()
 end
 
 -- ============================================================
@@ -90,20 +120,24 @@ local function isHoldingToolGun(): boolean
     return weapon ~= nil and weapon.name == Shared.Weapon.name
 end
 
-local function setOpen(isOpen: boolean)
-    panel.visible = isOpen
-    if isOpen then
-        view.keys.text = MenuWindow.keyHelp()
-        view.keys.visible = Accessibility.current().hints
+function setOpen(isOpening: boolean)
+    if not isOpening and not view then
+        return
+    end
+    local shown = window()
+    shown.panel.visible = isOpening
+    if isOpening then
+        shown.keys.text = MenuWindow.keyHelp()
+        shown.keys.visible = Accessibility.current().hints
         showWindow()
-        toolButtons[pickedTool()]:focus()
+        shown.toolButtons[pickedTool()]:focus()
     end
 end
 
 Input.action("use").pressed:connect(function()
     if KeyPicker.isWaiting() then
         return
-    elseif panel.visible then
+    elseif isOpen() then
         setOpen(false)
     elseif isHoldingToolGun() and not Use.targetOf(LocalPlayer) and not LocalPlayer.seat then
         -- Use on a door or a vehicle uses it instead of opening this.
@@ -111,25 +145,12 @@ Input.action("use").pressed:connect(function()
     end
 end)
 
-view.done.pressed:connect(function()
-    setOpen(false)
-end)
-
--- B, the menus' back key, closes the menu (backPressed). Escape is
--- the back key too, but it's also the pause key, which the pause
--- menu answers, so backPressed leaves Escape to that.
-panel.backPressed:connect(function()
-    if not KeyPicker.isWaiting() then
-        setOpen(false)
-    end
-end)
-
 Events.Update:connect(function()
-    if panel.visible and not isHoldingToolGun() then
+    if isOpen() and not isHoldingToolGun() then
         setOpen(false)
         KeyPicker.stopWaiting()
     end
-    if panel.visible then
+    if isOpen() then
         showWindow()
     end
 end)

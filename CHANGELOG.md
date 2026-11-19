@@ -5,6 +5,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 ## Unreleased
 
 ### Added in 0.2
+- The tool gun's menu starts cheaply. Its window is made the first time it opens, and each tool's card the first time it's shown, instead of all eighteen cards as the game starts: the tool menu's start went from about 25 ms of script (50 to 70 ms with the computer busy) to about 5 ms, and the first open makes one card. With every core of the computer busy, its start had run past the 250 ms a call has and been stopped, leaving no tool menu. Host test `the_tool_menu_is_made_when_it_first_opens_and_each_card_when_first_shown`.
 - **A game mode's weapon slots, slot style, and the host's Weapon Lab tunes reach every player's game.** Set them on the server (`Weapons.setSlots`, `Weapons.setSlotStyle`, or the host's own `Weapons.tune`) and joined players' games sort, key, and draw with them too, those that join later included. `Weapons.slots()` now reads in players' games as well, and Base's weapon slots row shows a mode's own slots in categories style.
 - **Someone your mod seats drives.** The vehicles mod takes on a ride another mod starts with `player:sit`: in a driver's seat their keys drive, use gets them out, and moved to another seat they ride there (the car brakes when its driver is moved off the wheel). See Vehicles.
 - **The tool gun no longer logs an error every frame before you spawn.** Pose's and Camera's views asked about the local player before there was one.

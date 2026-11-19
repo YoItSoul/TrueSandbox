@@ -17,6 +17,10 @@
 -- the focus ring inside each edge, and its bar takes gapMedium, so
 -- a card in it is LIST_ROOM narrower than the scroll. Each tool's
 -- card comes from settings_view.luau.
+--
+-- Each card is made the first time its tool is shown (cardFor),
+-- not with the window: the cards' sliders, fields, and dropdowns
+-- are most of the window, and a player looks at a few of them.
 -- ============================================================
 
 local Shared = require("../../shared/tools")
@@ -33,7 +37,7 @@ local DONE_WIDTH = 200
 export type Window = {
     panel: UIPanel,
     toolButtons: { UIButton },
-    settings: { [string]: SettingsView.View },
+    cardFor: (tool: Shared.Tool) -> SettingsView.View,
     keys: UILabel,
     done: UIButton,
 }
@@ -92,17 +96,23 @@ local function buildToolButtons(body: UIPanel): { UIButton }
     return buttons
 end
 
-local function buildSettings(body: UIPanel): { [string]: SettingsView.View }
+-- The scroll the cards go in, and what makes a tool's card the
+-- first time it's asked for and hands back the same one after.
+local function cardMaker(body: UIPanel): (tool: Shared.Tool) -> SettingsView.View
     local scroll = UI.scroll({ parent = body, width = SETTINGS_WIDTH, height = SETTINGS_HEIGHT })
     local look: SettingsView.Look = {
         width = SETTINGS_WIDTH - LIST_ROOM - 2 * sizes.gapMedium,
         nameWidth = SETTING_NAME_WIDTH,
     }
-    local views: { [string]: SettingsView.View } = {}
-    for _, tool in Shared.TOOLS do
-        views[tool.name] = SettingsView.build(scroll, tool, look)
+    local cards: { [string]: SettingsView.View } = {}
+    return function(tool: Shared.Tool): SettingsView.View
+        local card = cards[tool.name]
+        if not card then
+            card = SettingsView.build(scroll, tool, look)
+            cards[tool.name] = card
+        end
+        return card
     end
-    return views
 end
 
 local function build(): Window
@@ -110,7 +120,7 @@ local function build(): Window
     UI.label({ parent = panel, text = "Tool gun", role = "heading" })
     local body = UI.panel({ parent = panel, layout = "row", gap = sizes.gapLarge })
     local toolButtons = buildToolButtons(body)
-    local settings = buildSettings(body)
+    local cardFor = cardMaker(body)
     local bottom = UI.panel({ parent = panel, layout = "row", gap = sizes.gapLarge })
     local keys = UI.label({
         parent = bottom,
@@ -129,7 +139,7 @@ local function build(): Window
     return {
         panel = panel,
         toolButtons = toolButtons,
-        settings = settings,
+        cardFor = cardFor,
         keys = keys,
         done = done,
     }

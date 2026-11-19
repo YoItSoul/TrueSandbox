@@ -222,6 +222,8 @@ Players are also entities, tagged `player`. You can't `destroy()` a player. Use 
 
 Two people never stand inside each other. When a player joins, comes back, or is moved where someone else stands (`respawn`, `teleport`, a bot from `Players.addBot`, and the same for [characters](/api/characters/)), the server puts them on the floor nearby instead: the nearest spot up to about 3 m away with room to stand, and no wall between it and where they were going. Only when there's no room anywhere do they go where asked; then the two are parted gently, at a walking pace, never flung. So a game mode can put everyone on one spawn point, or a mod can drop twenty bots in one place, and they end up side by side. Someone put just touching another, like a hostage held close, overlapping by up to 5 cm, stays where they were put.
 
+A person's `position` is their middle, 0.9 m above their feet, so someone standing on a floor whose top is at 0 is at a height of about 0.9. Put lower, with their legs in the floor (at the floor's own height, say, as if the position were their feet), they stand on top of it instead of falling through. The same goes for anyone a mod puts in place as the session loads, once the map is in.
+
 ### Which way they look
 
 A player turns their own view with the mouse or stick, and their game tells the server where they look. A `rotation` on `respawn` or `teleport` turns their view for them, once: `y` turns them round (0 looks along -z, 90 along -x), and `x` tilts the view up (positive) or down. That's how a map's spawn points face the way they should. After that, the player turns from there as usual: the server doesn't hold their view, and nothing pulls it back.
