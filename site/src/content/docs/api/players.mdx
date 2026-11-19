@@ -202,8 +202,8 @@ Every mod reads and writes the same values on a player, on purpose: that's how m
 | `damage(amount, options?)` | Lowers health by exactly that much. Fires `PlayerDamaged`, and `PlayerDied` at zero. Options say who did it: `attacker`, `inflictor`, `kind`, `direction`, `bodyPart` (see [Damage](/api/damage/#who-did-it)). Use this instead of setting `health` yourself. For a hit that goes through resistances and damage rules, use [`Damage.deal`](/api/damage/#dealing-damage). |
 | `heal(amount)` | Raises health, up to `maxHealth`. |
 | `kill()` | Kills the player. |
-| `respawn(options?)` | Brings the player back. Options: `position`, and `rotation` in degrees (which way they face, see [Which way they look](#which-way-they-look)). |
-| `teleport(position, options?)` | Moves the player. Option: `rotation` in degrees, to turn their view too. |
+| `respawn(options?)` | Brings the player back. Options: `position`, and `rotation` in degrees (which way they face, see [Which way they look](#which-way-they-look)). When someone else stands there, they come back beside them instead (see [Room to stand](#room-to-stand)). |
+| `teleport(position, options?)` | Moves the player, or beside whoever stands there (see [Room to stand](#room-to-stand)). Option: `rotation` in degrees, to turn their view too. |
 | `revealDeath()` | Tells every player's game that this player is dead, when deaths are kept secret (see below). |
 | `showPositionTo(players)` | While positions are kept secret (see below), these players' games are always sent where this one is, walls or not, like traitors seeing each other. Replaces the last list; `{}` takes it back. Server. |
 | `spectate(target?)` | Takes the player out of the world to watch `target` from their eyes, or with no target to fly as a free camera. Calling it again changes whom they watch. See [Spectating](#spectating). Server. |
@@ -217,6 +217,10 @@ Every mod reads and writes the same values on a player, on purpose: that's how m
 | `ban(reason, options?)` | Like `kick`, and the player's account and address can't join this server again until the ban ends or is removed. Options: `duration` in seconds (forever if left out), `by` (who banned, shown to admins), and `note` (private to admins, up to 400 characters). They see "You're banned from this server: " and your reason, and when it ends. Only players who joined over the network can be banned. |
 
 Players are also entities, tagged `player`. You can't `destroy()` a player. Use `kick` instead.
+
+### Room to stand
+
+Two people never stand inside each other. When a player joins, comes back, or is moved where someone else stands (`respawn`, `teleport`, a bot from `Players.addBot`, and the same for [characters](/api/characters/)), the server puts them on the floor nearby instead: the nearest spot up to about 3 m away with room to stand, and no wall between it and where they were going. Only when there's no room anywhere do they go where asked; then the two are parted gently, at a walking pace, never flung. So a game mode can put everyone on one spawn point, or a mod can drop twenty bots in one place, and they end up side by side. Someone put just touching another, like a hostage held close, overlapping by up to 5 cm, stays where they were put.
 
 ### Which way they look
 

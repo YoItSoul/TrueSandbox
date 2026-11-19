@@ -28,7 +28,7 @@ guard:moveTo(vector.create(-4, 0, 0), { run = true })
 
 | Function | What it does |
 | --- | --- |
-| `Characters.spawn(position, { name?, health?, model? })` | Makes a character standing at `position`. `health` sets both its health and its most health (100 if left out). `model` is a rigged body for it to wear; without one it wears the same body as players (see `Players.setBodyModel`) |
+| `Characters.spawn(position, { name?, health?, model? })` | Makes a character standing at `position`, or beside whoever stands there ([room to stand](/api/players/#room-to-stand)). `health` sets both its health and its most health (100 if left out). `model` is a rigged body for it to wear; without one it wears the same body as players (see `Players.setBodyModel`) |
 | `Characters.all()` | Every character, in the order they were made |
 
 Characters aren't players, so `Players.all()` doesn't list them.
@@ -38,7 +38,7 @@ Characters aren't players, so `Players.all()` doesn't list them.
 | Member | What it is |
 | --- | --- |
 | `name`, `health`, `maxHealth`, `isAlive` | Like a player's |
-| `position` | Where it stands. Setting it moves it there at once |
+| `position` | Where it stands. Setting it moves it there at once, or beside whoever stands there |
 | `lookDirection`, `eyePosition` | Which way it's looking, and where its eyes are |
 | `isMoving`, `destination` | Whether it's walking somewhere, and where (`nil` when it isn't) |
 | `turnSpeed` | How fast it can turn, in degrees per second. 240 at first. Lower is slower and fairer |
