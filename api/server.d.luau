@@ -1139,14 +1139,8 @@ declare Interactions: {
     all: () -> { InteractionDescriptor },
 }
 
-export type WeaponSlotRule = {
-    read name: WeaponSlot,
-    read holds: number,
-}
-
 declare Weapons: WeaponsService & {
     setSlots: (slots: { WeaponSlotRule }) -> (),
-    slots: () -> { WeaponSlotRule },
     projectile: (options: ProjectileOptions) -> Projectile,
     onFire: (weapon: WeaponDescriptor | string, hook: (shot: Shot) -> ()) -> Connection,
     onAction: (weapon: WeaponDescriptor | string, handler: (person: Person, action: WeaponAction, isDown: boolean) -> ()) -> Connection,

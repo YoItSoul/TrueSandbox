@@ -9,7 +9,10 @@
 -- shows whenever what you carry or hold changes, then fades away.
 --
 -- Game modes sort weapons one of two ways (Weapons.slotStyle()):
---   "categories": keys pick Primary, Secondary, Melee, Tool, Utility.
+--   "categories": keys pick the slots in order: Primary, Secondary,
+--                 Melee, Tool, Utility, or the game mode's own list
+--                 (Weapons.slots(), which the server's
+--                 Weapons.setSlots sends to every player's game).
 --   "numbers":    each weapon picks its own key with slotNumber, like
 --                 the hand on 1 in Sandbox.
 --
@@ -30,13 +33,7 @@ local function numbered(key: number): Slot
     end }
 end
 
-local CATEGORIES: { Slot } = {
-    category("primary", 1),
-    category("secondary", 2),
-    category("melee", 3),
-    category("tool", 4),
-    category("utility", 5),
-}
+local BUILT_IN: { WeaponSlot } = { "primary", "secondary", "melee", "tool", "utility" }
 local NUMBERS: { Slot } = { numbered(1), numbered(2), numbered(3), numbered(4), numbered(5), numbered(6) }
 
 local BOX_WIDTH = 184
@@ -64,8 +61,22 @@ local function faded(color: Color, alpha: number?): Color
     return Color.new(color.r, color.g, color.b, (alpha or color.a or 1) * fade)
 end
 
+local function categories(): { Slot }
+    local slots: { Slot } = {}
+    local listed = Weapons.slots()
+    for index, rule in listed do
+        table.insert(slots, category(rule.name, index))
+    end
+    if #listed == 0 then
+        for index, name in BUILT_IN do
+            table.insert(slots, category(name, index))
+        end
+    end
+    return slots
+end
+
 local function slotsNow(): { Slot }
-    return if Weapons.slotStyle() == "numbers" then NUMBERS else CATEGORIES
+    return if Weapons.slotStyle() == "numbers" then NUMBERS else categories()
 end
 
 local function rowWidth(count: number): number
@@ -153,7 +164,7 @@ end
 local canvas = UI.canvas({
     anchor = "top_center",
     offset = { x = 0, y = FROM_TOP },
-    width = rowWidth(#CATEGORIES),
+    width = rowWidth(#BUILT_IN),
     height = heightFor(1),
     visible = false,
     draw = function(paint, _width, height)

@@ -654,6 +654,12 @@ export type WeaponsService = {
     defineHold: (definition: HoldDefinition) -> HoldDescriptor,
     setSlotStyle: (style: WeaponSlotStyle) -> (),
     slotStyle: () -> WeaponSlotStyle,
+    slots: () -> { WeaponSlotRule },
+}
+
+export type WeaponSlotRule = {
+    read name: WeaponSlot,
+    read holds: number,
 }
 
 export type WeaponSlotStyle = "numbers" | "categories"

@@ -204,7 +204,7 @@ Getting `holdOffset`, `aimPoint`, `muzzlePoint`, and `ejectPoint` right used to 
 | `Weapons.tune(weapon, positions)` | Changes any of them right away; the gun in your hands follows. `false` removes a point |
 | `Weapons.viewModelPoint(point)` | Turns a point on the held gun's model into a place in the world, or `nil` with no gun out |
 
-Tuning only changes your own game and lasts until you leave. The **Weapon Lab** (type `weapon_lab` in the [console](/api/console/#the-games-console) with a gun out) is built on these: pick a point, nudge it with the arrow keys while aiming, see markers on the gun, and copy the result as code for your `Weapons.define`.
+Tuning changes your own game at once. In a game you host it changes the server's too, and the server sends it to every player's game, those that join later included, so everyone sees the gun held and firing from the same spots; a guest's tuning stays in their own game. It lasts until the game ends. The **Weapon Lab** (type `weapon_lab` in the [console](/api/console/#the-games-console) with a gun out) is built on these: pick a point, nudge it with the arrow keys while aiming, see markers on the gun, and copy the result as code for your `Weapons.define`.
 
 ## Custom firing
 
@@ -473,7 +473,7 @@ A weapon can name a slot of its own. Slots that aren't listed come after the lis
 
 #### Numbered slots
 
-Sandbox works like most sandbox games instead: each weapon picks its own number key with `slotNumber` (1 to 9; keys 1 to 6 are bound at first), and weapons on the same number go in `priority` order, lowest first, then by name. The hand is slot 1, priority 1, so it's first. A game mode turns this on from shared code, so the HUD knows too:
+Sandbox works like most sandbox games instead: each weapon picks its own number key with `slotNumber` (1 to 9; keys 1 to 6 are bound at first), and weapons on the same number go in `priority` order, lowest first, then by name. The hand is slot 1, priority 1, so it's first. A game mode turns this on, on the server; the server sends it to every player's game, so the HUD and the keys follow:
 
 ```lua
 Weapons.setSlotStyle("numbers") -- or "categories", the default
@@ -483,7 +483,7 @@ A weapon that doesn't give a `slotNumber` gets one from its slot: melee 1, secon
 
 <Example name="weapons/numbered_slots" />
 
-`Weapons.slotStyle()` says which style is on, and on the server, `Weapons.slots()` gives back the slots `setSlots` listed, in order, each `{ name, holds }` (an empty list when no mode listed any).
+`Weapons.slotStyle()` says which style is on, and `Weapons.slots()` gives back the slots in order, each `{ name, holds }`. Both read the same on the server and in every player's game: the server sends its slots and style to each player's game when they change and when someone joins, so a mode sets them on the server alone. Base's weapon slots row shows the mode's own slots.
 
 ## Reading weapons
 

@@ -5,6 +5,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 ## Unreleased
 
 ### Added in 0.2
+- **A game mode's weapon slots, slot style, and the host's Weapon Lab tunes reach every player's game.** Set them on the server (`Weapons.setSlots`, `Weapons.setSlotStyle`, or the host's own `Weapons.tune`) and joined players' games sort, key, and draw with them too, those that join later included. `Weapons.slots()` now reads in players' games as well, and Base's weapon slots row shows a mode's own slots in categories style.
 - **Someone your mod seats drives.** The vehicles mod takes on a ride another mod starts with `player:sit`: in a driver's seat their keys drive, use gets them out, and moved to another seat they ride there (the car brakes when its driver is moved off the wheel). See Vehicles.
 - **The tool gun no longer logs an error every frame before you spawn.** Pose's and Camera's views asked about the local player before there was one.
 - **Soft objects left alone stay put.** A resting soft ball or crate used to creep, a ball by a few metres; now it settles, sleeps exactly where it lies, and wakes when anything touches it or a script pushes it.

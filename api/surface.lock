@@ -2254,9 +2254,9 @@ client        read WeaponPositions.ejectPoint: (vector | false)?
 client        read WeaponPositions.holdOffset: { read position: vector?, read rotation: vector? }?
 client        read WeaponPositions.muzzlePoint: (vector | false)?
 all           export type WeaponSlot = "primary" | "secondary" | "melee" | "tool" | "utility" | string
-server        export type WeaponSlotRule = {...}
-server        read WeaponSlotRule.holds: number
-server        read WeaponSlotRule.name: WeaponSlot
+all           export type WeaponSlotRule = {...}
+all           read WeaponSlotRule.holds: number
+all           read WeaponSlotRule.name: WeaponSlot
 all           export type WeaponSlotStyle = "numbers" | "categories"
 all           export type WeaponSlots = {...}
 all           read WeaponSlots.melee: Weapon?
@@ -2268,7 +2268,6 @@ server        Weapons.onAction: (weapon: WeaponDescriptor | string, handler: (pe
 server        Weapons.onFire: (weapon: WeaponDescriptor | string, hook: (shot: Shot) -> ()) -> Connection
 server        Weapons.projectile: (options: ProjectileOptions) -> Projectile
 server        Weapons.setSlots: (slots: { WeaponSlotRule }) -> ()
-server        Weapons.slots: () -> { WeaponSlotRule }
 all           export type WeaponsService = {...}
 all           WeaponsService.define: (definition: WeaponDefinition) -> WeaponDescriptor
 all           WeaponsService.defineAttachment: (definition: AttachmentDefinition) -> AttachmentDescriptor
@@ -2277,6 +2276,7 @@ all           WeaponsService.get: (name: string) -> WeaponDescriptor?
 all           WeaponsService.getAttachment: (name: string) -> AttachmentDescriptor?
 all           WeaponsService.setSlotStyle: (style: WeaponSlotStyle) -> ()
 all           WeaponsService.slotStyle: () -> WeaponSlotStyle
+all           WeaponsService.slots: () -> { WeaponSlotRule }
 server        export type WeldOptions = {...}
 server        read WeldOptions.strength: (number | false)?
 all           declare extern type Zone
