@@ -30,7 +30,7 @@ buggy:drive({ throttle = 1, steer = -0.5 })
 
 Seated people look around freely but turn with the vehicle. Someone in a driver's seat holds the steering wheel, if the vehicle has one, and their hands go round with it when it turns. Shots hit seated people where their body actually is.
 
-Two people only share a seat when a mod asks for it with `evenIfTaken`, so check what `sit` gives back, or the seat's `occupant` first. Someone can be stood up without your mod doing it (spectating does, and another mod can), so check `player.seat` before acting on a ride: the vehicles mod ends a ride, braking, once the rider isn't in that seat any more.
+Two people only share a seat when a mod asks for it with `evenIfTaken`, so check what `sit` gives back, or the seat's `occupant` first. Someone can be stood up without your mod doing it (spectating does, and another mod can), so check `player.seat` before acting on a ride: the vehicles mod ends a ride, braking, once the rider isn't in that seat any more. It works the other way too: someone your mod seats with `player:sit` rides with the vehicles mod as if they'd got in with use. In a driver's seat their keys drive, use gets them out, and moved to another seat they ride there.
 
 ## Driving
 

@@ -34,7 +34,11 @@ local ToolHints = require("./modules/tool_hints")
 -- The server writes your tool (`tool`) and the object you've
 -- lassoed (`toolLassoed`) into player values only you can see.
 
+-- Before you've spawned there's no local player to ask.
 local function isHoldingToolGun(): boolean
+    if not LocalPlayer:isValid() then
+        return false
+    end
     local weapon = LocalPlayer.activeWeapon
     return weapon ~= nil and weapon.name == Shared.Weapon.name
 end

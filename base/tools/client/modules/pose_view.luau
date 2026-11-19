@@ -57,11 +57,11 @@ end
 
 local function pickedBone(): EntityBone?
     local ragdoll = pickedRagdoll()
-    local name = LocalPlayer:getValue("toolPickedBone")
-    if ragdoll and type(name) == "string" then
-        return ragdoll:getBone(name)
+    if not ragdoll then
+        return nil
     end
-    return nil
+    local name = LocalPlayer:getValue("toolPickedBone")
+    return if type(name) == "string" then ragdoll:getBone(name) else nil
 end
 
 local function send(action: string, axis: vector, degrees: number?)

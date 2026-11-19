@@ -8,7 +8,7 @@ It's a content mod, so it plays in every game. Any model with `kind = "vehicle"`
 
 It's a teaching mod: each file is in sections that say what they do and why, in plain words.
 
-- `server/vehicles.luau` is who sits where and the driving. Getting in picks the free seat nearest you (`player:sit`), the number keys ask the server for a seat, and every physics step the driver's keys (`player.moveInput`) become `vehicle:drive`. It asks every other mod before anyone takes a seat (`Messages.ask`), and ends a ride, braking, when something else stands the rider up.
+- `server/vehicles.luau` is who sits where and the driving. Getting in picks the free seat nearest you (`player:sit`), the number keys ask the server for a seat, and every physics step the driver's keys (`player.moveInput`) become `vehicle:drive`. It asks every other mod before anyone takes a seat (`Messages.ask`), ends a ride, braking, when something else stands the rider up, and takes on a ride another mod starts with `player:sit`, so that rider drives and gets out the same way.
 - `client/vehicles.luau` sends the number keys, shows why a seat said no on a small card, and is the camera: a `Cameras.rig` that follows the vehicle and turns with your look.
 - `shared/vehicles.luau` is the two network messages: asking for a seat, and the server's reason when the answer is no.
 - `assets/sounds/engine.wav` is a stand-in engine loop any vehicle can use with `engine_sound = "vehicles:engine"` in its `models.toml`. It's built from tones by `tools/vehicles/make_engine_tone.py` in the game's source, until there's a recorded engine. The game plays it on everyone's screen while someone drives, and raises its pitch as the engine revs.

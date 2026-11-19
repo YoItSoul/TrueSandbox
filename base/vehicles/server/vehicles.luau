@@ -8,7 +8,8 @@
 -- whether it's the driver's. A person sits with player:sit(vehicle,
 -- seatNumber), and every physics step the server turns the driver's
 -- movement keys (player.moveInput) into vehicle:drive({ throttle, steer,
--- brake }). Passengers just ride.
+-- brake }). Passengers just ride. Someone another mod seats with
+-- player:sit drives and gets out the same way (section 2).
 --
 -- Other server mods change how it works with messages, so nobody needs
 -- a vehicles mod of their own:
@@ -110,6 +111,30 @@ end
 local function hasLeftSeat(player: ServerPlayer, ride: Ride): boolean
     local seat = player.seat
     return seat == nil or seat.id ~= ride.vehicle.id
+end
+
+-- Another mod can seat someone too (player:sit), or move them to
+-- another seat of the same vehicle. They ride just the same as if they
+-- had pressed use: their keys drive from a driver's seat, use gets
+-- them out, and nobody else gets into their seat. So every step we
+-- note anyone sitting in a vehicle we didn't seat, and follow anyone
+-- moved to another seat.
+local function noteRidesFromElsewhere()
+    for _, player in Players.all() do
+        local vehicle, seat = player.seat, player.seatNumber
+        local ride = rides[player.matchId]
+        if not (vehicle and seat and vehicle.isVehicle) then
+            continue
+        end
+        if ride == nil or ride.vehicle.id ~= vehicle.id then
+            rides[player.matchId] = { vehicle = vehicle :: ServerEntity, seat = seat, steer = 0 }
+        elseif ride.seat ~= seat then
+            if vehicle.seats[ride.seat].driver then
+                ride.vehicle:drive({ brake = 1 })
+            end
+            ride.seat, ride.steer = seat, 0
+        end
+    end
 end
 
 -- ============================================================
@@ -295,6 +320,7 @@ end)
 -- wheel. Only a driver's seat drives.
 
 Events.FixedUpdate:connect(function(deltaSeconds: number)
+    noteRidesFromElsewhere()
     for matchId, ride in rides do
         local player = Players.get(matchId)
         if not player or not ride.vehicle:isValid() or hasLeftSeat(player, ride) then
