@@ -1,0 +1,252 @@
+--!strict
+
+-- ============================================================
+-- The tool gun: Camera
+-- ============================================================
+-- Places film cameras and sets them up. A camera is an entity
+-- with `camera` settings (entity.camera: field of view, focus,
+-- blur), so anything can be one; this tool uses its own model.
+--
+--   Left click             -> a camera just in front of you,
+--                             looking where you look. Click a
+--                             camera instead to pick that one.
+--   Page Up / Page Down    -> narrower (zoom in) or wider
+--   Home                   -> aim it from your view: it moves
+--                             in front of you and looks where
+--                             you look
+--   End                    -> focus on what's in the middle of
+--                             its view; Shift + End keeps
+--                             everything sharp again
+--   N                      -> look through it (your game only:
+--                             your body stays where it is)
+--   Right click            -> let go
+--
+-- Every change goes on your undo list. Looking through cameras
+-- and switching between them is your own game's business
+-- (client/modules/camera_view.luau): it changes nothing here.
+-- ============================================================
+
+local Shared = require("../../shared/tools")
+local PlayerSettings = require("./player_settings")
+
+-- ============================================================
+-- 1. Settings and who holds what
+-- ============================================================
+
+local MODEL = "tool_camera"
+local AHEAD = 0.7 -- meters in front of your eyes, so it's clear of your body
+local ZOOM_STEP = 5 -- degrees of field of view per press
+local NARROWEST, WIDEST = 10, 150
+local FARTHEST_FOCUS = 200 -- meters a camera looks for something to focus on
+local FORWARD = vector.create(0, 0, -1)
+
+type Settings = { fieldOfView: number }
+type Held = { camera: ServerEntity }
+
+local playerSettings = PlayerSettings.new(function(): Settings
+    return { fieldOfView = 70 }
+end)
+local settingsOf = playerSettings.of
+local heldByPlayer: { [string]: Held } = {}
+
+-- Your game draws the picked camera's view lines, so it needs to
+-- know which camera that is. Only you can see this value.
+local function share(player: ServerPlayer)
+    local held = heldByPlayer[player.matchId]
+    player:setValue("toolPicked", if held then held.camera else nil, { visibleTo = "owner" })
+end
+
+-- ============================================================
+-- 2. Undo
+-- ============================================================
+-- Before each change we note where the camera is, which way it
+-- looks, and its settings; undoing puts them back. Placing a
+-- camera is undone by removing it.
+
+type Before = { position: vector, rotation: vector, lens: CameraLens? }
+
+local function undoable(player: ServerPlayer, camera: ServerEntity, text: string, change: () -> ())
+    local before: Before = {
+        position = camera.position,
+        rotation = camera.rotation,
+        lens = camera.camera,
+    }
+    if not pcall(change) then
+        return
+    end
+    Undo.add(player, {
+        text = `Camera: {text}`,
+        entities = { camera },
+        undo = function()
+            if camera:isValid() then
+                camera.position = before.position
+                camera.rotation = before.rotation
+                camera.camera = before.lens
+            end
+        end,
+    })
+end
+
+-- ============================================================
+-- 3. Placing, picking, letting go
+-- ============================================================
+
+-- Which way to turn something so its front (-Z) points along
+-- `look`: the same yaw and pitch a player's look has.
+local function rotationFor(look: vector): vector
+    local yaw = math.deg(math.atan2(-look.x, -look.z))
+    local pitch = math.deg(math.asin(math.clamp(look.y, -1, 1)))
+    return vector.create(pitch, yaw, 0)
+end
+
+local function letGo(player: ServerPlayer)
+    if heldByPlayer[player.matchId] then
+        heldByPlayer[player.matchId] = nil
+        share(player)
+    end
+end
+
+local function hold(player: ServerPlayer, camera: ServerEntity)
+    heldByPlayer[player.matchId] = { camera = camera }
+    share(player)
+end
+
+local function place(player: ServerPlayer)
+    local look = player.lookDirection
+    local camera = Entities.spawn(MODEL, player.eyePosition + look * AHEAD, {
+        rotation = rotationFor(look),
+        frozen = true,
+        owner = player,
+        camera = { fieldOfView = settingsOf(player).fieldOfView },
+    })
+    Undo.add(player, {
+        text = "Camera",
+        entities = { camera },
+        undo = function()
+            if camera:isValid() then
+                camera:destroy()
+            end
+        end,
+    })
+    hold(player, camera)
+end
+
+-- A left click on a camera picks it, if you may change it (on
+-- one you may not, nothing happens); anywhere else it places a new
+-- camera. It says whether the click did something.
+local function use(player: ServerPlayer, reach: number): boolean
+    local hit = Physics.raycast(player.eyePosition, player.lookDirection, {
+        range = reach,
+        ignore = { player },
+    })
+    local object = if hit then hit.entity else nil
+    if object and object.camera then
+        local isAllowed = object:allows(player)
+        if isAllowed then
+            hold(player, object)
+        end
+        return isAllowed
+    end
+    place(player)
+    return true
+end
+
+-- ============================================================
+-- 4. Aiming, zooming, focusing
+-- ============================================================
+
+local function aim(player: ServerPlayer, camera: ServerEntity)
+    local look = player.lookDirection
+    undoable(player, camera, "aim", function()
+        camera.position = player.eyePosition + look * AHEAD
+        camera.rotation = rotationFor(look)
+    end)
+end
+
+-- The camera's settings as a table we can change, with the
+-- game's starting values filled in.
+type Lens = { fieldOfView: number, focus: number?, blur: number }
+
+local function lensOf(camera: ServerEntity): Lens
+    local now: CameraLens = camera.camera or {}
+    return { fieldOfView = now.fieldOfView or 70, focus = now.focus, blur = now.blur or 0.1 }
+end
+
+local function zoom(player: ServerPlayer, camera: ServerEntity, steps: number)
+    undoable(player, camera, "zoom", function()
+        local lens = lensOf(camera)
+        lens.fieldOfView = math.clamp(lens.fieldOfView - steps * ZOOM_STEP, NARROWEST, WIDEST)
+        camera.camera = lens
+    end)
+end
+
+-- Focus on whatever is in the middle of the camera's view, as
+-- far as it is; with nothing there, everything stays sharp.
+local function focus(player: ServerPlayer, camera: ServerEntity)
+    local at = camera.position
+    local hit = Physics.raycast(at, camera:toWorldDirection(FORWARD), {
+        range = FARTHEST_FOCUS,
+        ignore = { camera },
+    })
+    undoable(player, camera, "focus", function()
+        local lens = lensOf(camera)
+        lens.focus = if hit then math.max(vector.magnitude(hit.point - at), 0.1) else nil
+        camera.camera = lens
+    end)
+end
+
+local function unfocus(player: ServerPlayer, camera: ServerEntity)
+    undoable(player, camera, "no focus", function()
+        local lens = lensOf(camera)
+        lens.focus = nil
+        camera.camera = lens
+    end)
+end
+
+type Request = { action: string, steps: number }
+
+local ACTIONS: { [string]: (ServerPlayer, ServerEntity, Request) -> () } = {
+    aim = function(player, camera)
+        aim(player, camera)
+    end,
+    zoom = function(player, camera, request)
+        if request.steps == 1 or request.steps == -1 then
+            zoom(player, camera, request.steps)
+        end
+    end,
+    focus = function(player, camera)
+        focus(player, camera)
+    end,
+    unfocus = function(player, camera)
+        unfocus(player, camera)
+    end,
+}
+
+-- The camera must still be there, still a camera, and still yours
+-- to change (someone may have taken it away from you since).
+Net.listen(Shared.CameraAct, function(player, request)
+    local held = heldByPlayer[player.matchId]
+    local doThis = ACTIONS[request.action]
+    if not (held and doThis) then
+        return
+    end
+    local camera = held.camera
+    if not (camera:isValid() and camera.camera and camera:allows(player)) then
+        letGo(player)
+        return
+    end
+    doThis(player, camera, request)
+end)
+
+Net.listen(Shared.CameraSettings, function(player, picked)
+    settingsOf(player).fieldOfView = math.clamp(picked.fieldOfView, NARROWEST, WIDEST)
+end)
+
+Events.PlayerLeft:connect(function(player)
+    heldByPlayer[player.matchId] = nil
+end)
+
+return table.freeze({
+    use = use,
+    letGo = letGo,
+})

@@ -26,6 +26,7 @@ declare extern type ServerEntity extends Entity with
     owner: ServerPlayer?
     read soft: SoftSettings?
     write soft: SoftSettings | boolean | nil
+    camera: CameraLens?
     mass: number
     buoyancy: number
     usable: boolean
@@ -374,6 +375,7 @@ export type EntitySpawnOptions = {
     read parts: { read [string]: string }?,
     read partColors: { read [string]: Color }?,
     read values: { read [string]: JsonValue | Entity }?,
+    read camera: CameraLens?,
 }
 
 export type SavedValue = {
@@ -403,6 +405,7 @@ export type SavedEntity = {
     read bones: { SavedBone }?,
     read parts: { read [string]: string }?,
     read partColors: { read [string]: Color }?,
+    read camera: CameraLens?,
 }
 
 -- A ragdoll's bone in a save: where it is and how it's turned, from the ragdoll's own position

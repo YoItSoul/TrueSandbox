@@ -114,6 +114,10 @@ client        read CameraBounds.max: vector
 client        read CameraBounds.min: vector
 client        export type CameraHearing = "camera" | "character"
 client        export type CameraLayer = "mode" | "tool" | "scene"
+all           export type CameraLens = {...}
+all           read CameraLens.blur: number?
+all           read CameraLens.fieldOfView: number?
+all           read CameraLens.focus: number?
 client        export type CameraMovement = "look" | "camera" | "world"
 client        export type CameraPickOptions = {...}
 client        read CameraPickOptions.at: Point2?
@@ -132,9 +136,11 @@ client        CameraRig.lookAt: vector?
 client        CameraRig.offset: vector
 client        CameraRig.pitch: number
 client        CameraRig.position: vector?
+client        CameraRig.through: Entity?
 client        CameraRig.yaw: number
 client        CameraRig.zoom: number
 client        function CameraRig:destroy(): ()
+client        function CameraRig:glideTo(camera: Entity, seconds: number): ()
 client        function CameraRig:isValid(): boolean
 client        export type CameraRigOptions = {...}
 client        read CameraRigOptions.aim: CameraAim?
@@ -156,6 +162,7 @@ client        read CameraRigOptions.projection: CameraProjection?
 client        read CameraRigOptions.roofTag: string?
 client        read CameraRigOptions.size: number?
 client        read CameraRigOptions.smoothSeconds: number?
+client        read CameraRigOptions.through: Entity?
 client        read CameraRigOptions.turnWith: CameraTurn?
 client        read CameraRigOptions.yaw: number?
 client        read CameraRigOptions.zoomMax: number?
@@ -416,6 +423,7 @@ all           read Entity.attachedTo: Entity?
 all           read Entity.bones: { EntityBone }
 all           read Entity.bounds: { center: vector, size: vector }
 all           read Entity.buoyancy: number
+all           read Entity.camera: CameraLens?
 all           read Entity.color: Color?
 all           read Entity.frozen: boolean
 all           read Entity.getValue: ((self: Entity, key: string) -> (JsonValue | Entity)?) & (<T>(self: Entity, key: string, default: T) -> T)
@@ -468,6 +476,7 @@ server        read EntityHit.weapon: ServerWeapon?
 all           export type EntityRegistry<E, T = Entity> = {...}
 all           EntityRegistry.all: () -> { E }
 all           EntityRegistry.attachedTo: (target: T) -> { E }
+all           EntityRegistry.cameras: () -> { E }
 all           EntityRegistry.count: () -> number
 all           EntityRegistry.get: (id: number) -> E?
 all           EntityRegistry.inRadius: (center: vector, radius: number) -> { E }
@@ -484,6 +493,7 @@ server        export type EntitySaveOptions = {...}
 server        read EntitySaveOptions.origin: vector?
 server        read EntitySaveOptions.owners: boolean?
 server        export type EntitySpawnOptions = {...}
+server        read EntitySpawnOptions.camera: CameraLens?
 server        read EntitySpawnOptions.frozen: boolean?
 server        read EntitySpawnOptions.ghost: boolean?
 server        read EntitySpawnOptions.owner: ServerPlayer?
@@ -1196,6 +1206,7 @@ server        read SavedEntities.version: number
 server        export type SavedEntity = {...}
 server        read SavedEntity.bones: { SavedBone }?
 server        read SavedEntity.buoyancy: number?
+server        read SavedEntity.camera: CameraLens?
 server        read SavedEntity.color: Color?
 server        read SavedEntity.frozen: boolean?
 server        read SavedEntity.mass: number?
@@ -1269,6 +1280,7 @@ server        declare extern type ServerEntity extends Entity
 server        read ServerEntity.attachedTo: (ServerEntity | ServerPlayer | Character)?
 server        read ServerEntity.bones: { ServerEntityBone }
 server        ServerEntity.buoyancy: number
+server        ServerEntity.camera: CameraLens?
 server        ServerEntity.color: Color?
 server        ServerEntity.frozen: boolean
 server        ServerEntity.mass: number

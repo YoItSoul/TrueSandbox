@@ -57,6 +57,7 @@ A rig either **follows** something or **stands still**.
 | `distance` | `6` | How far back from the point it sits, in meters. |
 | `turnWith` | `"world"` | `"look"` adds the player's look to `yaw` and `pitch` (a third-person camera the mouse turns). `"target"` adds the facing of what it follows to `yaw` (behind someone). |
 | `position`, `lookAt` | | A rig that stands still: where it is and what it looks at. Leave out the follow options. |
+| `through` | | A rig that looks out of an entity, like a [camera you place](#cameras-you-place): it goes where the entity is and turns the way it does. Leave out the follow and still options. |
 | `projection` | `"perspective"` | Or `"orthographic"`: things don't get smaller with distance, like an isometric game. |
 | `fieldOfView` | the player's setting | How wide a perspective view is, 10 to 150 degrees. |
 | `size` | `20` | How many meters of world an orthographic view shows from the bottom of the screen to the top. |
@@ -79,6 +80,7 @@ Change a rig any time, and it eases to the new values over its `smoothSeconds`:
 | `rig.zoom` | Its `distance`, or its `size` when it's orthographic. Kept between `zoomMin` and `zoomMax`, so `rig.zoom -= 2` on the mouse wheel just stops at the limit. |
 | `rig.follow`, `rig.offset` | What it follows, and where on it. |
 | `rig.position`, `rig.lookAt` | For a rig that stands still. |
+| `rig.through` | For a rig that looks through an entity: set it to another to cut there. |
 | `rig.layer`, `rig.isShown` | Read only. |
 
 The keys that turn and zoom a rig are your mod's own [actions](/api/input/), so players can move them.
@@ -140,6 +142,48 @@ Seen from above, a player can see people behind walls their character can't. If 
 - **The game moves the camera, between physics ticks.** What a rig follows is read at the end of every physics tick, and each frame draws it the right share of the way between the last two readings. At 240 frames a second you see smooth motion, not the same spot four times.
 - **Smoothing doesn't depend on frame rate.** The game works out exactly where the camera has eased to over the time that passed, not "a tenth of the way each frame". A camera drawn at 30 and at 240 frames a second follows the same path to well under a millimeter (a host test checks it).
 - **Walls are checked against things that stay put.** Collision ignores people and loose props, so a crate rolling past doesn't make the camera jump.
+
+## Cameras you place
+
+Any entity can be a camera: give it `camera` settings, and players can look through it. Place them around a scene, then cut or glide between them to film it. Base's tool gun has a Camera tool that places them, and your mod can place and change them too.
+
+```lua server
+local camera = Entities.spawn("tools:tool_camera", vector.create(0, 1.6, 4), {
+    frozen = true,
+    rotation = vector.create(-10, 0, 0), -- it films out of its front, tipped down a little
+    camera = { fieldOfView = 50, focus = 4 },
+})
+camera.camera = { fieldOfView = 30, focus = 6 } -- zoom in, on something farther off
+```
+
+On a player's game, a rig with `through` looks out of it:
+
+```lua client given="camera: Entity, other: Entity"
+local view = Cameras.rig({ layer = "scene", through = camera })
+view:glideTo(other, 2) -- move to the other camera over 2 seconds
+view:destroy() -- back to your own eyes
+```
+
+A whole small mod: a film set with two posed dummies and two cameras, seen through the shot camera, focused on the near dummy so the far one blurs.
+
+<Example name="cameras/placed_cameras" />
+
+| `entity.camera` | Default | What it is |
+| --- | --- | --- |
+| `fieldOfView` | `70` | How wide it sees, 10 to 150 degrees. |
+| `focus` | none | How far away it focuses, in meters (0.1 to 10,000). What's nearer or farther blurs. Leave it out to keep everything sharp. |
+| `blur` | `0.1` | How much what's out of focus blurs, 0 to 1. |
+
+| Function | What it does |
+| --- | --- |
+| `rig:glideTo(camera, seconds)` | Moves from what's on screen to looking through `camera`, easing in and out over `seconds` (up to 60). Only for a rig made with `through`. |
+| `Entities.cameras()` | Every camera in the world, oldest first. Players' games can call it too. |
+
+- **The server sets it.** Give `camera = { ... }` when you spawn the entity, or set `entity.camera` any time (`nil` makes it an ordinary entity again). Everyone can read it. A setting out of range, or one it doesn't have, is an error that says which.
+- **A camera films out of its front**: -Z, the way a player turned like it would look. It films from its position, so a camera model has its lens at its origin, like the tool gun's, and looking through it never shows its own body.
+- **Looking through a camera is the player's own view.** Their body stays where it is, and nobody else's view changes. If your mode keeps positions secret, [`player.sight`](/api/players/#how-a-player-sees) still decides who they're sent.
+- **Glides go by game time**, like everything a rig does, so a glide of 2 seconds lasts 2 seconds at any frame rate.
+- [`Entities.save`](/api/saving/) keeps a camera's settings.
 
 ## Cameras that draw into pictures
 

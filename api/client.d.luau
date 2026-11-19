@@ -329,6 +329,7 @@ export type CameraRigOptions = {
     read hearAt: CameraHearing?,
     read fadeWalls: boolean?,
     read roofTag: string?,
+    read through: Entity?,
 }
 
 -- A camera the engine moves every frame (Cameras.rig). Change yaw, pitch, zoom, follow, or
@@ -343,6 +344,8 @@ declare extern type CameraRig with
     zoom: number
     position: vector?
     lookAt: vector?
+    through: Entity?
+    function glideTo(self, camera: Entity, seconds: number): ()
     function destroy(self): ()
     function isValid(self): boolean
 end

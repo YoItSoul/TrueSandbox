@@ -48,6 +48,13 @@ Tools come in two kinds:
   - **P** opens your poses: put on a built-in one (Sitting, Lying, Arms crossed, Waving), or name the pose you made and save it. Saved poses stay on your computer, and go on any ragdoll whose bones have the same names.
   - Every step goes on your undo list, so Z takes them back one at a time; a mouse turn is one step however long you hold it.
   - **Right click** lets go, and the pose stays. In the tool menu (E) you set the angle step (5 to 90 degrees) and the move step (5 cm to 1 m). These are the starting keys; players can change them in the settings window (they're actions named `pose_forward`, `pose_drag`, `pose_freeze`, and so on).
+- **Camera** places film cameras and sets them up. Left click to place one just in front of you, looking where you look; click a camera to pick it instead (one you may not change stays as it is). While the tool is out, every camera shows lines for what it films, the picked one in yellow. Then:
+  - **Page Up / Page Down** zoom in and out, 5 degrees at a time.
+  - **Home** aims it from your view: it moves in front of you and looks where you look.
+  - **End** focuses it on whatever is in the middle of its view, so nearer and farther things blur. **Shift + End** keeps everything sharp again.
+  - **N** looks through it. Only your own view changes: your body stays where it is. N again brings your own eyes back, whatever you're holding.
+  - While you look through one, **Period** and **Comma** switch to the next camera or the one before. They cut, or glide there, as the tool menu says.
+  - Every change goes on your undo list. **Right click** lets go. In the tool menu (E) you set new cameras' field of view and how switching goes (a cut, or a glide of 1 to 5 seconds). The keys are actions named `camera_zoom_in`, `camera_look`, `camera_next`, and so on.
 
 ## Learning from it
 
@@ -70,9 +77,11 @@ The tool gun is built only from the public modding API. It's three short files, 
 - `client/modules/precision_view.luau` draws the yellow box and turns arrow keys into moves along the world direction closest to where you look, using named actions (`Input.action`) so the keys can be changed.
 - `server/modules/posing.luau` is Pose: picking the bone you aim at (`hit.bone`), turning it and the bones below it (`bone:turn`), freezing bones (`bone.frozen`), mirroring and resetting the whole pose (`entity:getPose`, `entity:setPose` with `mirrored`, `entity:getRestPose`), and putting on a pose your game sends. `server/modules/pose_undo.luau` notes the body before each change (its place, turn, pose, and frozen bones) and puts an entry on your undo list (`Undo.add`) that puts the note back.
 - `client/modules/pose_view.luau` marks the picked bone with a line to each bone below it (`bone.parent`), and turns keys and the mouse into turns around the way you look. While you hold the middle mouse button it frees the pointer (`Input.freeMouse`) and sends how far it moved (`UI.mouse`) twenty times a second, on the game's fixed clock, so a turn is as far at any frame rate.
+- `server/modules/cameras.luau` is Camera: placing one with `camera` settings (`Entities.spawn` with `camera = { fieldOfView }`, using the `tool_camera` model from `tools/blender/make_camera.py`, its lens at its origin), aiming it (`entity.rotation` from your look), zooming and focusing (`entity.camera`, focusing at what a ray from its front hits), each on your undo list.
+- `client/modules/camera_view.luau` draws what each camera films (`Entities.cameras()`, `toWorldDirection`), and looks through them with a camera rig (`Cameras.rig({ through = camera })`), switching with `rig.through` or `rig:glideTo(camera, seconds)`, and a card that names the camera for a few seconds (`showFor`).
 - `client/modules/pose_library.luau` is the poses window: the built-in poses from `shared/pose_presets.luau`, which are plain data you can read and copy into your own mod, and the ones you save, kept in `Storage`.
 - `client/tool_menu.luau` also talks to other mods through `Messages`: it posts the tool list on `"tools:list"` (with every tool's settings and their values), and answers `"tools:ask"`, `"tools:pick"`, `"tools:set"`, and `"tools:settings"`. That's how the spawn menu shows tools without knowing this mod's code.
-- `client/tools.luau` is what you see: the tool's name, what it does, and its keys (`UI.label`; just the name when hints are off in the game's settings), with the keys read from the player's settings by `client/modules/key_words.luau` (each action's `keyText`, once per change, never every frame), the finger gun and a flick of the wrist (`Arms.pose`), the lasso and whip lines (`Effects.beam`), and paint on everyone's screen (`Materials`).
+- `client/tools.luau` is what you see: the tool's name, what it does, and its keys (`UI.label`; just the name when hints are off in the game's settings), with the lines of keys written by `client/modules/tool_hints.luau` and the keys read from the player's settings by `client/modules/key_words.luau` (each action's `keyText`, once per change, never every frame), the finger gun and a flick of the wrist (`Arms.pose`), the lasso and whip lines (`Effects.beam`), and paint on everyone's screen (`Materials`).
 
 To add a tool, add it to the list in `shared/tools.luau`, then add what it does to `LASSOS`, `WHIPS`, or (for a tool that holds what it picks) `PICKS` in `server/tools.luau`.
 
@@ -89,7 +98,7 @@ Without touching it, another mod can:
   Messages.post("tools:setup", { reach = 15, waitSeconds = 1 })
   ```
 
-  `tools:setup` takes `reach` (1 to 200 meters, 40 to start with; Precision and Pose too) and `waitSeconds` (0 to 10, 0 to start with: after a click that does something, left or right, clicks do nothing until this many seconds have passed; letting go of a lasso and switching tools never wait). Any you leave out stay as they were. A number out of range is ignored, and one line in the log says which and why.
+  `tools:setup` takes `reach` (1 to 200 meters, 40 to start with; Precision, Pose, and Camera too) and `waitSeconds` (0 to 10, 0 to start with: after a click that does something, left or right, clicks do nothing until this many seconds have passed; letting go of a lasso and switching tools never wait). Any you leave out stay as they were. A number out of range is ignored, and one line in the log says which and why.
 - Pick a tool and open its settings: `Messages.post("tools:settings", { tool = index })`, on the client. `"tools:pick"` picks one, `"tools:set"` changes a setting, and `"tools:ask"` asks for `"tools:list"`: every tool, with its settings and their values. That's how the spawn menu shows the tools without knowing this mod's code.
 - Let everyone tool and remove anyone's things: `Messages.post("base:protection", { on = false })`, on the server.
 - Decide who gets it. Sandbox gives it by name, `Weapons.get("tool_gun")` in `server/starting_tools.luau`.

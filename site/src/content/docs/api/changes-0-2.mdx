@@ -325,6 +325,7 @@ These came from feedback while building 0.2, and are already in:
 - Talk keys: `Input.action(name, { pushToTalk = true })`. `Voice.startTalking()` now works only while one is held, or after a click on your mod's own button. See [Talk keys](/api/input/#talk-keys).
 - `Input.getAction(name)`, which looks an action up without making it, for naming another mod's key. See [Another mod's action](/api/input/#another-mods-action).
 - Whole ragdoll poses: `entity:getPose()` and `setPose(pose, { mirrored?, frozen? })`, a pose that fits any body with the same bones' names, `getRestPose()`, `bone:turn(axis, degrees)`, and `bone.parent`. Base's tool gun has a Pose tool built on them. See [Poses](/api/entities/#poses).
+- Cameras you place: any entity with `camera = { fieldOfView, focus, blur }` is a camera, `Entities.cameras()` lists them, and a rig with `through = camera` looks through one, with `rig:glideTo(camera, seconds)` to move to another. Base's tool gun has a Camera tool built on them. See [Cameras you place](/api/cameras/#cameras-you-place).
 
 ## Smaller changes
 

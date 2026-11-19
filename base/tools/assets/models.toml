@@ -25,3 +25,10 @@ file = "models/tool_gun_picture.glb"
 collision = "box"
 mass = 1.0
 surface = "plastic"
+
+[[model]]
+name = "tool_camera"
+surface = "plastic"
+file = "models/camera.glb"
+collision = "box"
+mass = 2.0

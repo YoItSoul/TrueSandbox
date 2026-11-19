@@ -40,7 +40,7 @@ crate:applyImpulse(vector.create(0, 10, 0))
 | `Entities.save(entities, options?)` | Saves things, with their joints and values, as a plain table. See [Saving](/api/saving/). |
 | `Entities.restore(saved, options?)` | Makes a save's things again, anywhere, turned any way. See [Saving](/api/saving/). |
 
-Options: `rotation`, `tags`, `frozen` (true to stop it from moving), `owner` (the player it belongs to, for undo and cleanup), `ghost` (true for something that's only looks: nothing bumps into it, like a water surface), `ragdoll` (true for a [ragdoll](#ragdolls) of a rigged model), `parts` and `partColors` (what it [wears](#parts), like `{ hat = "helmet" }`), and `values` (the [values](#values) it starts with, by key, like `{ locked = true }`).
+Options: `rotation`, `tags`, `frozen` (true to stop it from moving), `owner` (the player it belongs to, for undo and cleanup), `ghost` (true for something that's only looks: nothing bumps into it, like a water surface), `ragdoll` (true for a [ragdoll](#ragdolls) of a rigged model), `parts` and `partColors` (what it [wears](#parts), like `{ hat = "helmet" }`), and `values` (the [values](#values) it starts with, by key, like `{ locked = true }`), and `camera` (its [camera settings](/api/cameras/#cameras-you-place), like `{ fieldOfView = 50 }`).
 
 `values` are set as `setValue(key, value)` would, so only the server sees them. For one players' games should see, call `setValue` with `visibleTo` right after: it reaches them with the entity either way.
 
@@ -65,6 +65,7 @@ local door = Entities.spawn("doors:door", vector.create(0, 0, 4), {
 | `frozen` | `true` if it's pinned in place and ignores physics. |
 | `mass` | Its weight in kilograms (0 for things that aren't loose objects). |
 | `soft` | Its [soft body settings](#soft-objects) if it's soft, or `nil` if it's solid. |
+| `camera` | How it films, if it's a camera: `{ fieldOfView, focus, blur }`, or `nil`. The server can set it. See [Cameras you place](/api/cameras/#cameras-you-place). |
 | `isRagdoll`, `bones`, `getBone(name)` | Whether it's a [ragdoll](#ragdolls), its bones (an empty list if it isn't one), and the bone with that name, or `nil`. |
 | `parts`, `partColors` | The choice it shows of each of its model's [parts](#parts), by part, and the color of each part that has one. Read-only tables; empty for a model without parts. |
 | `buoyancy` | How well it floats in [water](/api/physics/#water): 1 is real (from its own mass and size), 0 sinks like a stone. |

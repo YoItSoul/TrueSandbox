@@ -110,6 +110,15 @@ declare extern type EntityBone with
     function isValid(self): boolean
 end
 
+-- How a camera entity sees (entity.camera): its field of view in degrees (70 to start), the
+-- distance it focuses at in meters (nil keeps everything sharp), and how much what's out of focus
+-- blurs, from 0 to 1 (0.1 to start).
+export type CameraLens = {
+    read fieldOfView: number?,
+    read focus: number?,
+    read blur: number?,
+}
+
 -- A ragdoll's pose: each bone's turn in degrees, by the bone's name, measured from its first
 -- bone. Where each bone is follows from the ragdoll's own skeleton, so a pose fits any ragdoll
 -- with bones of those names.
@@ -127,6 +136,7 @@ declare extern type Entity with
     read soft: SoftSettings?
     read isRagdoll: boolean
     read bones: { EntityBone }
+    read camera: CameraLens?
     read parts: { read [string]: string }
     read partColors: { read [string]: Color }
     read buoyancy: number
@@ -476,6 +486,7 @@ export type EntityRegistry<E, T = Entity> = {
     inRadius: (center: vector, radius: number) -> { E },
     withTag: (tag: string) -> { E },
     attachedTo: (target: T) -> { E },
+    cameras: () -> { E },
 }
 
 -- One part of a model (models.toml's mesh_parts): its name, the choices it has, and the one a new

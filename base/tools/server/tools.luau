@@ -14,8 +14,10 @@
 -- a load, the wheel, then the other load. Whip tools (Paint, Remove)
 -- take one.
 -- Precision picks an object up and keeps it while you place it
--- (server/modules/precision.luau), and Pose picks a ragdoll's bone
--- and keeps it while you pose it (server/modules/posing.luau).
+-- (server/modules/precision.luau), Pose picks a ragdoll's bone and
+-- keeps it while you pose it (server/modules/posing.luau), and
+-- Camera places a film camera or picks one to set it up
+-- (server/modules/cameras.luau).
 --
 -- Everything here uses the public modding API. Please don't edit
 -- it here; see README.md for how to make your own version.
@@ -28,6 +30,7 @@ local Hydraulics = require("./modules/hydraulics")
 local Hoverballs = require("./modules/hoverballs")
 local Precision = require("./modules/precision")
 local Posing = require("./modules/posing")
+local Cameras = require("./modules/cameras")
 local Softness = require("./modules/softness")
 local Floating = require("./modules/floating")
 local Strengths = require("./modules/strengths")
@@ -356,6 +359,7 @@ end
 local PICKS: { [string]: { read use: (ServerPlayer, number) -> boolean, read letGo: (ServerPlayer) -> () } } = {
     Precision = Precision,
     Pose = Posing,
+    Camera = Cameras,
 }
 
 local function letGoOfPicks(player: ServerPlayer)

@@ -16,6 +16,8 @@
 --   - Precision's box and keys (client/modules/precision_view.luau)
 --   - Pose's mark on the bone you picked, its keys, and your poses
 --     (client/modules/pose_view.luau and pose_library.luau)
+--   - Camera's view lines and keys, and looking through cameras
+--     (client/modules/camera_view.luau)
 -- ============================================================
 
 local Shared = require("../shared/tools")
@@ -23,6 +25,8 @@ local KeyWords = require("./modules/key_words")
 local PrecisionView = require("./modules/precision_view")
 local PoseView = require("./modules/pose_view")
 local PoseLibrary = require("./modules/pose_library")
+local CameraView = require("./modules/camera_view")
+local ToolHints = require("./modules/tool_hints")
 
 -- ============================================================
 -- 1. Knowing what the tool gun is doing
@@ -67,11 +71,9 @@ end
 -- ============================================================
 -- A light card at the bottom of the screen, only while the tool gun
 -- is out: the tool's name, and under it, in smaller grey text, what
--- it does and its keys. The keys are the ones the player picked in
--- the settings window (client/modules/key_words.luau), so someone
--- who moved reload to G reads "G: next tool". With hints turned off
--- in the game's settings, just the name. The card never catches the
--- pointer (clickThrough).
+-- it does and its keys (client/modules/tool_hints.luau writes those
+-- lines). With hints turned off in the game's settings, just the
+-- name. The card never catches the pointer (clickThrough).
 
 local card = UI.panel({
     anchor = "bottom_center",
@@ -84,117 +86,6 @@ local card = UI.panel({
 local nameLabel = UI.label({ parent = card, text = "" })
 local hintLabel = UI.label({ parent = card, text = "", role = "small" })
 
-local PRECISION_MOVES = {
-    "precision_forward",
-    "precision_left",
-    "precision_back",
-    "precision_right",
-}
-local PRECISION_HEIGHTS = { "precision_up", "precision_down" }
-local POSE_TURN_KEYS = { "pose_forward", "pose_left", "pose_back", "pose_right" }
-local POSE_ROLL_KEYS = { "pose_up", "pose_down" }
-local HINT_ACTIONS = {
-    "reload",
-    "use",
-    "fire",
-    "aim",
-    "precision_turn",
-    "precision_square",
-    "precision_forward",
-    "precision_left",
-    "precision_back",
-    "precision_right",
-    "precision_up",
-    "precision_down",
-    "pose_forward",
-    "pose_left",
-    "pose_back",
-    "pose_right",
-    "pose_up",
-    "pose_down",
-    "pose_drag",
-    "pose_move",
-    "pose_freeze",
-    "pose_mirror",
-    "pose_reset",
-    "pose_library",
-}
-local ARROW_KEYS = "Up/Left/Down/Right"
-local PAGE_KEYS = "PageUp/PageDown"
-
--- One line of "key does this" parts, leaving out any part whose
--- action has no key.
-type Part = { key: string?, what: string }
-
-local function line(parts: { Part }, between: string): string
-    local named = {}
-    for _, part in parts do
-        if part.key then
-            table.insert(named, `{part.key}{between}{part.what}`)
-        end
-    end
-    return table.concat(named, ", ")
-end
-
-local function lines(texts: { string }): string
-    local shown = {}
-    for _, text in texts do
-        if text ~= "" then
-            table.insert(shown, text)
-        end
-    end
-    return table.concat(shown, "\n")
-end
-
--- "Arrows and Page Up/Down" while those are the keys, since that's
--- how people say them.
-local function nudgeKeys(words: KeyWords.Words, flat: { string }, upDown: { string }): string?
-    local moves = KeyWords.joined(words, flat)
-    local heights = KeyWords.joined(words, upDown)
-    if not (moves and heights) then
-        return nil
-    end
-    local movesSaid = if moves == ARROW_KEYS then "Arrows" else moves
-    local heightsSaid = if heights == PAGE_KEYS then "Page Up/Down" else heights
-    return `{movesSaid} and {heightsSaid}`
-end
-
-local function precisionKeys(words: KeyWords.Words): string
-    local placing = line({
-        { key = nudgeKeys(words, PRECISION_MOVES, PRECISION_HEIGHTS), what = "move it" },
-        { key = words.precision_turn, what = "turns" },
-        { key = words.precision_square, what = "squares up" },
-    }, " ")
-    local finishing = line({
-        { key = words.fire, what = "on a surface sets it there" },
-        { key = words.aim, what = "lets go" },
-    }, " ")
-    return lines({ placing, finishing })
-end
-
-local function poseKeys(words: KeyWords.Words): string
-    local turning = line({
-        { key = nudgeKeys(words, POSE_TURN_KEYS, POSE_ROLL_KEYS), what = "turn the bone" },
-        { key = words.pose_drag, what = "turns it with the mouse" },
-        { key = words.pose_move, what = "moves the body" },
-    }, " ")
-    local others = line({
-        { key = words.pose_freeze, what = "freezes" },
-        { key = words.pose_mirror, what = "mirrors" },
-        { key = words.pose_reset, what = "resets" },
-        { key = words.pose_library, what = "poses" },
-        { key = words.aim, what = "lets go" },
-    }, " ")
-    return lines({ turning, others })
-end
-
-local function toolKeys(tool: Shared.Tool, words: KeyWords.Words): string
-    local keys = line({
-        { key = words.reload, what = "next tool" },
-        { key = words.use, what = "tool menu" },
-    }, ": ")
-    return lines({ tool.hint, keys })
-end
 
 -- The keys and the hints switch only change in the settings
 -- window, so they're read when the words are first needed and
@@ -220,12 +111,12 @@ local function hintFor(tool: Shared.Tool, isHolding: boolean): string
     if not showsHints then
         return ""
     end
-    local named = words or KeyWords.current(HINT_ACTIONS)
+    local named = words or KeyWords.current(ToolHints.HINT_ACTIONS)
     words = named
     if not isHolding then
-        return toolKeys(tool, named)
+        return ToolHints.toolKeys(tool, named)
     end
-    return if tool.name == "Pose" then poseKeys(named) else precisionKeys(named)
+    return ToolHints.holdingKeys(tool.name, named)
 end
 
 local function showTool()
@@ -255,6 +146,10 @@ PoseView.start(function()
     return isPosing() and not PoseLibrary.isOpen()
 end)
 PoseLibrary.start(isPosing)
+
+CameraView.start(function()
+    return isHoldingToolGun() and currentTool().name == "Camera"
+end)
 
 -- ============================================================
 -- 3. The hand

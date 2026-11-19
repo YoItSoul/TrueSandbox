@@ -179,6 +179,16 @@ local LISTS: { [string]: ToolSettings } = {
             Net.send(Shared.PoseSettings, { angle = ANGLES[values.angle], grid = GRIDS[values.grid] })
         end,
     },
+    Camera = {
+        settings = {
+            { id = "fieldOfView", label = "Field of view", kind = "number", default = 70, min = 10, max = 150, step = 5, unit = "degrees", help = "How wide new cameras see. Page Up and Page Down change a camera you hold." },
+            { id = "glide", label = "Switching", kind = "choice", default = 1, options = { "Cut", "Glide 1 second", "Glide 2 seconds", "Glide 3 seconds", "Glide 5 seconds" }, help = "What the next and previous camera keys do while you look through a camera: cut straight there, or glide there." },
+        },
+        note = "Click to place a camera looking where you look. Hold one, then: Page Up/Down zoom, Home aims it from your view, End focuses on what it sees, and N looks through it. Looking through, Period and Comma switch cameras.",
+        send = function(values)
+            Net.send(Shared.CameraSettings, { fieldOfView = values.fieldOfView })
+        end,
+    },
     ["Soft body"] = {
         settings = {
             { id = "pressure", label = "Air pressure", kind = "number", default = 12, min = 0, max = 500, step = 2, unit = "kPa", help = "How hard the air inside pushes out." },

@@ -1,0 +1,6 @@
+id = "placed_cameras"
+name = "Placed Cameras"
+version = "0.1.0"
+api_version = "0.2"
+description = "A small film set: a waving dummy in focus, another blurred far behind, and a second camera at the side, seen through the shot camera."
+authors = ["True Sandbox"]

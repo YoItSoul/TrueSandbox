@@ -17,8 +17,9 @@
 --   like Soft body (right click makes the object solid again).
 --
 --   "pick" tools pick up one object and keep it while you work
---   on it. Precision is one: it places things exactly. Pose is
---   another: it poses ragdolls bone by bone.
+--   on it. Precision is one: it places things exactly. Pose
+--   poses ragdolls bone by bone, and Camera places and sets up
+--   film cameras.
 --
 -- Press E with the tool gun out for the tool menu: pick a tool
 -- directly, and change the settings of tools that have them (a
@@ -71,7 +72,8 @@ local TOOLS: { Tool } = {
     { name = "Unjoin", category = "Joining", kind = "whip", hint = "Whip an object to cut its welds, ropes, and hinges" },
     { name = "Remove", category = "Building", kind = "whip", hint = "Whip an object to make it disappear" },
     { name = "Precision", category = "Building", kind = "pick", hint = "Pick an object, then place it exactly with the arrow keys" },
-    { name = "Pose", category = "Posing", kind = "pick", hint = "Pick a ragdoll's bone, then turn it with the arrow keys or the middle mouse button" },
+    { name = "Pose", category = "Filmmaking", kind = "pick", hint = "Pick a ragdoll's bone, then turn it with the arrow keys or the middle mouse button" },
+    { name = "Camera", category = "Filmmaking", kind = "pick", hint = "Click to place a camera looking where you look, or click a camera to set it up" },
 }
 
 -- The colors Paint can use, picked in the tool menu. Both sides
@@ -217,6 +219,18 @@ local PoseSettings: EventDescriptor<{ angle: number, grid: number }> = Net.defin
     grid = "number",
 })
 
+-- Camera: your game turns keys into "aim", "zoom" (steps of 1 or
+-- -1: narrower or wider), "focus", and "unfocus" for the camera
+-- you picked, and sends the field of view new cameras start with.
+local CameraAct: EventDescriptor<{ action: string, steps: number }> = Net.define("tool_camera_act", {
+    action = "string",
+    steps = "number",
+})
+
+local CameraSettings: EventDescriptor<{ fieldOfView: number }> = Net.define("tool_camera_settings", {
+    fieldOfView = "number",
+})
+
 -- Soft body settings: everything Jolt uses to run a soft object
 -- (see entity.soft in the docs), and a mass in kilograms (0 keeps
 -- the object's own). Pressure settings: how much each pump adds or
@@ -289,6 +303,8 @@ return table.freeze({
     PoseAct = PoseAct,
     PoseApply = PoseApply,
     PoseSettings = PoseSettings,
+    CameraAct = CameraAct,
+    CameraSettings = CameraSettings,
     ToolPicked = ToolPicked,
     PaintPicked = PaintPicked,
 })
