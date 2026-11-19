@@ -1,0 +1,9 @@
+id = "bodycam_look"
+name = "Bodycam Look"
+version = "0.1.0"
+api_version = "0.2"
+description = "Applies a body-camera lens look and adds wind to foliage."
+authors = ["True Sandbox"]
+[permissions]
+network = false
+file_storage = false

@@ -1,0 +1,12 @@
+id = "drones"
+name = "Drones"
+version = "0.1.0"
+api_version = "0.2"
+description = "Hostile military drones for Sandbox: armored, minigun-armed, and each fan its own target. Five kinds: circling, stalking from a perch, diving strafing runs, a heavy Warden, and the missile-firing Raptor."
+authors = ["True Sandbox"]
+rating = "16+"
+[dependencies]
+scifi_drones = { version = "0.1", optional = true }
+explosions = { version = "0.1", optional = true }
+impacts = { version = "0.1", optional = true }
+basic_weapons = { version = "0.1", optional = true }

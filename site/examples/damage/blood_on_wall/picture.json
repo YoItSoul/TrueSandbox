@@ -1,0 +1,22 @@
+{
+	"alt": "A dark red splash of blood on the grey wall in Training Yard, with drops trailing below it",
+	"with": [
+		"impacts"
+	],
+	"camera": "player",
+	"player": {
+		"position": [
+			4,
+			1,
+			-9
+		],
+		"facing": 0
+	},
+	"crop": {
+		"x": 400,
+		"y": 250,
+		"width": 1120,
+		"height": 630
+	},
+	"width": 960
+}

@@ -1,0 +1,6 @@
+dist/
+*.log
+.DS_Store
+*.blend1
+__pycache__/
+tools/proving_maps/.download_cache/

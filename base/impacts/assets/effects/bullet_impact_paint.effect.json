@@ -1,0 +1,27 @@
+{
+  "duration": 1.0,
+  "layers": [
+    {
+      "kind": "debris",
+      "count": 8,
+      "speed": [
+        1,
+        3
+      ],
+      "lifetime": [
+        0.2,
+        0.45
+      ],
+      "particleSize": [
+        0.006,
+        0.014
+      ],
+      "gravity": 1.0,
+      "color": [
+        0.95,
+        0.2,
+        0.65
+      ]
+    }
+  ]
+}

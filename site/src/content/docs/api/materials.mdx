@@ -1,0 +1,50 @@
+---
+title: Materials
+description: Make objects sway, shine, or look like glass or water.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+import Example from '../../../components/Example.astro';
+
+<Realms client />
+<Status state="works" note="Changes only show on your screen. Each entity gets its own copy, so changing one never changes another." />
+
+<Example name="materials/swaying_plant" />
+
+| Function | What it does |
+| --- | --- |
+| `Materials.usePreset(entity, preset)` | Gives an object a ready-made effect. |
+| `Materials.setParameter(entity, name, value)` | Adjusts the effect. The value can be a number, a [Color](/api/types/#color), or a vector. |
+
+`Materials` only works in players' games, and changes only that player's screen. The server has no `Materials`: to change how something looks for everyone, set its [`material` or `color`](/api/entities/#changing-an-entity) on the server instead. `material` takes the same presets.
+
+## Presets
+
+| Preset | Effect |
+| --- | --- |
+| `paint` | Tints the object's own colors, like a coat of paint. |
+| `wind_foliage` | Plants and trees sway in the wind, in one flat color. |
+| `water` | Moving water surface. |
+| `glass` | See-through glass. |
+| `emissive` | Glows. |
+
+Presets work on every graphics setting, from low-end PCs to high-end ones.
+
+The same small crate in each one, from the left: as it was, then `paint`, `wind_foliage`, `water`, `glass`, and `emissive`, each in the colors it starts with:
+
+<Example name="materials/every_preset" />
+
+## Parameters
+
+| Preset | Parameters |
+| --- | --- |
+| `paint` | `color`: tints the object's own colors, like paint on top |
+| `wind_foliage` | `windStrength`, `windSpeed`, `color` |
+| `water` | `color`, `waveHeight`, `waveSpeed` |
+| `glass` | `color`, `roughness` |
+| `emissive` | `color`, `brightness` |
+
+Call `usePreset` before `setParameter`. If you ask for a parameter a preset doesn't have, the error lists the ones it does.
+
+<Example name="materials/painted_pile" />

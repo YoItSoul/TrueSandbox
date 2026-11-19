@@ -1,0 +1,42 @@
+---
+title: Debugging
+description: Pause your scripts, step through them, and look at every variable.
+---
+
+The game has a real debugger. Set a breakpoint in VS Code, and when the game reaches that line it pauses and shows you exactly what your script sees.
+
+## Set it up once
+
+1. Get the extension. It's the `tools/vscode-debugger` folder of the [modding repository](https://github.com/YoItSoul/TrueSandbox/tree/main/tools/vscode-debugger): on GitHub, press **Code**, then **Download ZIP**, and unzip it. In VS Code, press **Ctrl+Shift+P**, run **Developer: Install Extension from Location...**, and pick that folder.
+2. Start the game with the debugger on. Open the game's folder (the one with `TrueSandbox.exe`), hold **Shift**, right-click an empty spot, choose **Open in Terminal** (or **Open PowerShell window here**), and paste:
+
+   ```powershell
+   .\TrueSandbox.exe -- --debug-mods
+   ```
+
+3. In VS Code, open your mod's folder and go to **Run and Debug** (**Ctrl+Shift+D**). The first time, press **create a launch.json file** and pick **True Sandbox**: that adds **Attach to True Sandbox**. Start it with the green arrow. It connects to the game on port 21110, only on your own computer.
+
+   VS Code keeps `launch.json` in your mod's `.vscode` folder. Folders whose names start with a dot stay on your computer: the game never sends them to players, even when you host ([what is and isn't sent](/host/mods/#what-is-and-isnt-sent)).
+
+## Use it
+
+- **Breakpoints:** click left of a line number. The game pauses when it gets there. Breakpoints set before a script loads turn on when it loads.
+- **Stop on errors:** on by default (**Script errors** under Breakpoints). The game pauses at the line that failed, before anything is cleaned up, so you can see why.
+- **Look around:** the Variables panel shows the paused function's locals; open tables to see inside. Hover a name, or type one in the Debug Console, like `player.health` or `settings.speed`. Locals, the function's outside variables, and globals like `Players` all work.
+- **Step:** Step Over runs one line, Step Into follows a call, Step Out finishes the current function. Continue runs until the next breakpoint.
+- **Pause:** pauses the next script that runs.
+
+While paused, the whole game waits, so time limits on scripts don't count the time you spend looking. With `--debug-mods`, scripts are compiled without optimizations so every variable is visible; play without it for full speed.
+
+## Seeing what your mod costs
+
+Type `profiler` in the [console](/api/console/#the-games-console) (the key under **Escape**) for the profiler window: frames per second, the slowest parts of the engine, and every mod's script time, in milliseconds a frame on average and in the worst frame. It refreshes twice a second.
+
+The window is the base mod `profiler`, built on the client API below, so you can make your own, like a graph or a warning when a mod gets slow.
+
+| Function | What it gives back |
+| --- | --- |
+| `Profiler.report()` | `framesPerSecond`, `frames` (counted since the last reset), `sections` (the engine's parts, each with `name`, `averageSeconds`, `longestSeconds`), `mods` (each with `mod`, `realm`, `averageSeconds`, `longestSeconds`), and `counts` (`entities`, `effects`, `projectiles`, `sounds`, `lines`). On someone else's server, the mods that server plays see only its own mods in `mods` ([why](/api/session/#on-someone-elses-server)). |
+| `Profiler.reset()` | Starts counting again from zero. |
+
+Times are in seconds, like every time in the API: `0.002` is 2 milliseconds, so multiply by 1000 to show milliseconds the way the window does. (`averageMs` and `longestMs` give milliseconds, and work until API 1.0 with a warning.) A section's `name` is text for people to read, like `"Players: movement"`. The engine's sections and their names change as the engine does, so show them; don't look for one by name.

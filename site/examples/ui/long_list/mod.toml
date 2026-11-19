@@ -1,0 +1,6 @@
+id = "long_list"
+name = "Long List"
+version = "0.1.0"
+api_version = "0.2"
+description = "A scroll of 10,000 things that only has widgets for the rows in view, and changes what they say as it scrolls."
+authors = ["True Sandbox"]

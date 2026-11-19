@@ -1,0 +1,6 @@
+id = "pose_viewer"
+name = "Pose Viewer"
+version = "0.1.0"
+api_version = "0.2"
+description = "Type pose_viewer in the console to stand any rigged model in front of you: see its bones, play and scrub its clips, turn bones, and copy the pose as code."
+authors = ["True Sandbox"]

@@ -1,0 +1,52 @@
+# Both bodies are made by source/make_bodies.gd on the game's standard body skeleton, so they
+# play the role-player body's animations. Spines and necks stay loose when they fall.
+
+[[model]]
+name = "robot"
+file = "models/robot.glb"
+kind = "rig"
+animations_from = "kinemation_weapons:role_player_body"
+ragdoll_mass = 110
+ragdoll = [
+    { bone = "pelvis", radius = 0.17 },
+    { bone = "spine_01", radius = 0.15 },
+    { bone = "spine_03", radius = 0.2 },
+    { bone = "head", radius = 0.2 },
+    { bone = "upperarm_l", radius = 0.075, bend = [-50, 140], spread = [-40, 110], twist = [-60, 70] },
+    { bone = "lowerarm_l", radius = 0.12, joint = "hinge", bend = [0, 140] },
+    { bone = "hand_l", radius = 0.09, bend = [-60, 60], spread = [-20, 30], twist = 30 },
+    { bone = "upperarm_r", radius = 0.075, bend = [-50, 140], spread = [-40, 110], twist = [-60, 70] },
+    { bone = "lowerarm_r", radius = 0.12, joint = "hinge", bend = [0, 140] },
+    { bone = "hand_r", radius = 0.09, bend = [-60, 60], spread = [-20, 30], twist = 30 },
+    { bone = "thigh_l", radius = 0.1, bend = [-20, 100], spread = [-20, 45], twist = [-35, 40] },
+    { bone = "calf_l", radius = 0.12, joint = "hinge", bend = [0, 140] },
+    { bone = "foot_l", radius = 0.08, bend = [-45, 20], spread = 20, twist = 15 },
+    { bone = "thigh_r", radius = 0.1, bend = [-20, 100], spread = [-20, 45], twist = [-35, 40] },
+    { bone = "calf_r", radius = 0.12, joint = "hinge", bend = [0, 140] },
+    { bone = "foot_r", radius = 0.08, bend = [-45, 20], spread = 20, twist = 15 },
+]
+
+[[model]]
+name = "open_mannequin"
+file = "models/open_mannequin.glb"
+kind = "rig"
+animations_from = "kinemation_weapons:role_player_body"
+ragdoll_mass = 65
+ragdoll = [
+    { bone = "pelvis", radius = 0.12 },
+    { bone = "spine_01", radius = 0.1 },
+    { bone = "spine_02", radius = 0.13 },
+    { bone = "head", radius = 0.1 },
+    { bone = "upperarm_l", radius = 0.04, bend = [-50, 140], spread = [-40, 110], twist = [-60, 70] },
+    { bone = "lowerarm_l", radius = 0.035, joint = "hinge", bend = [0, 140] },
+    { bone = "hand_l", radius = 0.045, bend = [-60, 60], spread = [-20, 30], twist = 30 },
+    { bone = "upperarm_r", radius = 0.04, bend = [-50, 140], spread = [-40, 110], twist = [-60, 70] },
+    { bone = "lowerarm_r", radius = 0.035, joint = "hinge", bend = [0, 140] },
+    { bone = "hand_r", radius = 0.045, bend = [-60, 60], spread = [-20, 30], twist = 30 },
+    { bone = "thigh_l", radius = 0.065, bend = [-20, 100], spread = [-20, 45], twist = [-35, 40] },
+    { bone = "calf_l", radius = 0.045, joint = "hinge", bend = [0, 140] },
+    { bone = "foot_l", radius = 0.05, bend = [-45, 20], spread = 20, twist = 15 },
+    { bone = "thigh_r", radius = 0.065, bend = [-20, 100], spread = [-20, 45], twist = [-35, 40] },
+    { bone = "calf_r", radius = 0.045, joint = "hinge", bend = [0, 140] },
+    { bone = "foot_r", radius = 0.05, bend = [-45, 20], spread = 20, twist = 15 },
+]

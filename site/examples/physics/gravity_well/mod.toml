@@ -1,0 +1,6 @@
+id = "gravity_well"
+name = "Gravity Well"
+version = "0.1.0"
+api_version = "0.2"
+description = "A gravity well over the pile of crates that pulls everything near it into a cloud."
+authors = ["True Sandbox"]

@@ -1,0 +1,30 @@
+{
+  "name": "true-sandbox-debugger",
+  "displayName": "True Sandbox Debugger",
+  "description": "Pause True Sandbox mods on breakpoints and errors, step through them, and look at their variables.",
+  "version": "0.1.0",
+  "publisher": "true-sandbox",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Debuggers"],
+  "main": "./extension.js",
+  "activationEvents": ["onDebugResolve:truesandbox"],
+  "contributes": {
+    "breakpoints": [{ "language": "luau" }, { "language": "lua" }],
+    "debuggers": [
+      {
+        "type": "truesandbox",
+        "label": "True Sandbox",
+        "configurationAttributes": {
+          "attach": {
+            "properties": {
+              "port": { "type": "number", "default": 21110, "description": "The port the game listens on." }
+            }
+          }
+        },
+        "initialConfigurations": [
+          { "type": "truesandbox", "request": "attach", "name": "Attach to True Sandbox", "port": 21110 }
+        ]
+      }
+    ]
+  }
+}

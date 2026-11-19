@@ -1,0 +1,7 @@
+id = "sharing"
+name = "Sharing"
+version = "0.1.0"
+api_version = "0.2"
+kind = "addon"
+description = "Your things are yours: others can't grab, tool, or remove them. Right-click a name on the scoreboard to share yours with that player, and again to stop."
+authors = ["True Sandbox"]

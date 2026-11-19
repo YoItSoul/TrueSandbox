@@ -1,0 +1,6 @@
+id = "painted_pile"
+name = "Painted Pile"
+version = "0.1.0"
+api_version = "0.2"
+description = "Paints each row of the pile of crates in Training Yard its own color."
+authors = ["True Sandbox"]

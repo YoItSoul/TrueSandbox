@@ -1,0 +1,6 @@
+id = "dressed_dummy"
+name = "Dressed Dummy"
+version = "0.1.0"
+api_version = "0.2"
+description = "Three dummies wearing different parts of one model: a hat, a vest, and a pack, in colors of their own."
+authors = ["True Sandbox"]

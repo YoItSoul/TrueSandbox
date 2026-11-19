@@ -1,0 +1,147 @@
+---
+title: Let friends in
+description: Open the game's port on your router so people outside your house can join, check it worked, and what to do when your internet won't let you.
+---
+
+import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+**People on your own network** (your Wi-Fi, your house) can join straight away with [your computer's address](#your-computers-address). Nothing to set up.
+
+**People over the internet** need two things: your [public address](#your-public-address), and a way in through your router. Your router blocks everything that comes in by itself, so you tell it to pass the game's ports to your computer. That's called **port forwarding**.
+
+On a [rented server](/host/rented/) there's no router: skip to [the firewall](#the-firewall).
+
+## The ports
+
+Both are **UDP**.
+
+| Port | What it's for | Needed for |
+| --- | --- | --- |
+| 27020 | The game: players, voice, and mod downloads | Joining over the internet |
+| 27021 | The server list asks your server what it's running | Being on the server list |
+
+A server started with `--port 27025` uses 27025 and 27026 instead: always the game port and the one after it.
+
+## Your computer's address
+
+This is the address people on your network type, like `192.168.1.20`.
+
+- **Hosting from the game:** it's in the pause menu (press Escape) for as long as others can join, with a Copy button, and on the card in the top-left corner for 20 seconds after you start.
+- **Dedicated server:** it's in the `Hosting on port` lines it prints.
+- **Windows:** open PowerShell, type `ipconfig`, and look for **IPv4 Address** under your Wi-Fi or Ethernet adapter.
+- **Linux:** type `hostname -I`. The first address is usually the one.
+
+### Keep it from changing
+
+Routers hand out these addresses and sometimes change them, which would break your port forwarding. In your router's settings (below), look for **DHCP reservation**, **Address reservation**, or **Static lease**, and reserve the address your computer has now.
+
+## Forward the ports
+
+Every router is different, but the steps are the same.
+
+<Steps>
+
+1. **Open your router's settings.** Type its address into a web browser. It's usually `192.168.1.1` or `192.168.0.1`, and it's printed on a sticker on the router, with the password. On Windows, `ipconfig` shows it as **Default Gateway**.
+
+    Some internet providers use an app instead of a web page (it may be called something like a "Smart Home" or "WiFi" app, or the provider's own app). Look for the same settings in there.
+
+2. **Find port forwarding.** It may be called **Port Forwarding**, **Virtual Servers**, **NAT**, **Port Mapping**, **Applications**, or **Gaming**, often under **Advanced**, **Firewall**, or **Network**.
+
+3. **Add a rule:**
+
+    | Field | Type |
+    | --- | --- |
+    | Name | True Sandbox |
+    | Protocol | **UDP** (or "Both" if there's no UDP on its own) |
+    | External (or WAN) port | 27020-27021 |
+    | Internal (or LAN) port | 27020-27021 |
+    | Device or internal address | Your computer's address, like `192.168.1.20` |
+
+    If it only takes one port per rule, make two rules: one for 27020 and one for 27021.
+
+4. **Save**, and turn the rule on if it has a switch.
+
+</Steps>
+
+<Aside>
+True Sandbox doesn't open ports by itself (with UPnP). A program changing your router without asking is how a lot of trouble starts, so it's left to you.
+</Aside>
+
+## The firewall
+
+Your computer's own firewall has to let the game in too.
+
+<Tabs>
+<TabItem label="Windows">
+
+The first time you host, Windows asks whether True Sandbox may use the network: tick **Private networks** and press **Allow access**. Missed it? Open PowerShell as administrator (right-click Start, **Terminal (Admin)**) and paste:
+
+```powershell
+New-NetFirewallRule -DisplayName "True Sandbox" -Direction Inbound -Protocol UDP -LocalPort 27020-27021 -Action Allow
+```
+
+</TabItem>
+<TabItem label="Linux">
+
+```bash
+sudo ufw allow 27020:27021/udp
+```
+
+On Fedora and others with `firewalld`:
+
+```bash
+sudo firewall-cmd --permanent --add-port=27020-27021/udp && sudo firewall-cmd --reload
+```
+
+</TabItem>
+<TabItem label="Rented server">
+
+Open UDP 27020-27021 in the provider's firewall (in their website) **and** on the server itself. See [step 4 on a rented server](/host/rented/#set-it-up).
+
+</TabItem>
+</Tabs>
+
+## Check it worked
+
+Start your server **with the server list on** (the default; a dedicated server also needs a `title` in [server.toml](/host/make-it-yours/#name-and-description)). Within a minute it tells you whether the list could reach it from the internet:
+
+| Where | It worked | It didn't |
+| --- | --- | --- |
+| Hosting from the game, the pause menu or the top-left card | **Over the internet: they type 203.0.113.7** | **Over the internet: not yet...** |
+| Dedicated server's window or log | `The server list reached this server from the internet. Over the internet, friends join with: 203.0.113.7` | `WARNING: The server list couldn't add this server: The list couldn't reach this server's query port (UDP 27021)...` |
+
+The list checks both ports: it asks your server what it's running on 27021, and the first time it also starts a connection on 27020, the way a player's game does, then lets go at once. If only 27021 gets through, the warning says so. The surest test is still a friend joining from outside your house.
+
+<Aside type="caution" title="Joining your own public address from home often fails">
+Many routers can't send you back to yourself, so joining `203.0.113.7` from inside your own house says the server didn't answer even when everything is right. At home, join with your computer's address (or `127.0.0.1` on the same computer). Test the public address from a phone hotspot or a friend's house.
+</Aside>
+
+## Your public address
+
+This is what friends over the internet type. It belongs to your whole house, not just your computer.
+
+- The server list tells you once it reaches you (see above), and shows it on [true.studioblack.dev/servers](https://true.studioblack.dev/servers/).
+- Your router's settings show it as **WAN IP**, **Internet IP**, or **Public IP**.
+- A web search for "what is my IP" shows it too.
+
+Home addresses can change now and then, usually after the router restarts. If friends suddenly can't join, check it again. A [name](/host/rented/#a-name-instead-of-numbers) (with a "dynamic DNS" service, which many routers have built in) saves you from telling everyone a new number.
+
+## It still doesn't work: CGNAT
+
+Some internet providers share one public address between many homes. It's called **CGNAT** (or carrier-grade NAT), and nobody outside can reach your computer, no matter what you forward. It's common on mobile and satellite internet, fiber in some countries, and newer providers.
+
+**How to tell:** compare the **WAN IP** in your router's settings with [your public address](#your-public-address). If they're different, or the router's starts with `100.64` up to `100.127`, `10.`, `172.16` up to `172.31`, or `192.168.`, you're behind CGNAT (or a second router, see below).
+
+**What to do,** easiest first:
+
+1. **Ask your provider for a public IPv4 address.** Many give one free or for a small monthly fee if you ask; say it's for hosting a game server.
+2. **Rent a server.** A small one costs a few dollars a month and has its own address: [On a rented server](/host/rented/).
+3. **Use a private network app** such as Tailscale or ZeroTier. You and your friends install it and join the same private network; then friends join with the address the app gives your computer, as if they were at your house. Turn off the server list (`--unlisted`, or untick it in the menu), since strangers can't reach you this way.
+
+### Two routers
+
+If your provider's box is a router and you plugged your own router in after it, the game has to get through both. Either forward the ports on both (on the provider's box, to your router's address; on your router, to your computer), or set the provider's box to **bridge mode** so only your router is left.
+
+## School, work, and public Wi-Fi
+
+These networks almost never let anything in, and you can't change their settings. Don't try to get around them: it's against their rules. People on the same network might be able to join with your computer's address; for everyone else, host from home or [rent a server](/host/rented/).

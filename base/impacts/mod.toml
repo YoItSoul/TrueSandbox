@@ -1,0 +1,6 @@
+id = "impacts"
+name = "Impacts"
+version = "0.1.0"
+api_version = "0.2"
+description = "Bullet holes, melee scuffs, and the hit effects every gun and melee weapon uses by default."
+authors = ["True Sandbox"]

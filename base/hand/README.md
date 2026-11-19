@@ -1,0 +1,61 @@
+# Hand
+
+The hand is the tool every Sandbox player starts with. It's a physics gun and a gravity gun in one: it picks things up, freezes them, turns them, pulls them in, and shoves them away. What it does depends on what you're already doing, so there's nothing to switch. It also puts **Freeze** and **Unfreeze** in the interaction menu (hold G on something), with or without the hand out.
+
+| Input | Nothing held | Picked up with left click | Pulled in with right click |
+| --- | --- | --- | --- |
+| Hold left click | Shoots a beam that picks up the first loose object it touches, up to 40 m away, even if it was frozen. Sweep it across things to catch them | Keeps holding. Let go to drop it | Shoves it away hard |
+| Right click | Pulls a loose object in. Light things come from far away and fast, heavy things only from close and slowly | Freezes it where it is | Drops it in front of you |
+| Hold E | | Turns it with the mouse; your view stays put | |
+
+While the hand is out, a card at the bottom of the screen says what it's doing and what your keys do right now, like the tool gun's. It names the keys you picked in the settings window. With hints off in the game's settings, it's gone.
+
+## Learning from it
+
+The hand is built only from the public modding API, the same one your mods use. Read it to see how to make your own tools. It's a few short files, and every part explains why it does what it does:
+
+- `shared/hand.luau` describes the weapon. `hand = true` means it never shoots on its own.
+- `server/hand.luau` is everything it does, in sections:
+  1. Numbers you can tune, and `hand:setup`, the message that changes them
+  2. Remembering what each hand is doing
+  3. Finding what the player is looking at (`Physics.raycast`)
+  4. What the hand can do (`player:grab`, `player:release`, `player:throw`, `entity.frozen`, `player.isTurningHeld`)
+  5. Connecting buttons to actions (`Weapons.onAction`)
+  6. Cleaning up (including a weapon given and taken away in one moment, which is already gone when the news arrives: `weapon:isValid()` first)
+- `client/arms.luau` poses your own arms to match: a relaxed hand at rest and a finger gun when holding, both low on the right like a gun held out in front of you, with a beam from between the index and middle fingertips, as far as the server says the hand reaches (`handReach`); the left hand twisting along while you turn something with E; open hands when pulling; and a push when shoving (`Arms.pose`, `Arms.clear`, `Arms.play`, `Arms.bonePosition`). It shows how to turn bones, use hand shapes, and play clips.
+- `client/hints.luau` is the card that says what your keys do: each action's `keyText` for the keys the player picked, `Accessibility.current().hints`, and `Events.SettingsClosed` to read both again.
+- `client/modules/hand_state.luau` is what both client files read: whether the hand is out, and its mode. A file in `modules` only runs when another file `require`s it.
+- `server/interactions.luau` adds **Freeze** and **Unfreeze** to the interaction menu (hold G on something, in Sandbox) with `Interactions.add`: what the menu shows, when it's offered (`canRun`), and what it does (`run`). The server checks everything again before it runs. `lang/de.toml`, `lang/es.toml`, and `lang/fr.toml` translate the words on each player's own game.
+
+## Changing it
+
+Don't edit the files in this folder. This mod ships with the game and gets replaced when the game updates, so your changes would be lost. Don't copy it either: a copy is a second hand.
+
+Without touching it, from a server script of your own:
+
+```lua
+-- A shorter, stronger hand that can pull heavier things and shoves softly.
+Messages.post("hand:setup", { reach = 10, strength = 120, heaviestPull = 400, shoveSpeed = 12 })
+```
+
+- `hand:setup` takes `reach` (1 to 200 meters, 40 to start with: how far left click grabs; right click never reaches further), `strength` (1 to 500, 60: how fast a picked-up object can move to keep up, so a stronger hand keeps up with more), `heaviestPull` (1 to 10000 kilograms, 150: right click won't budge anything heavier), and `shoveSpeed` (1 to 200 meters a second, 28: how hard left click throws what you pulled in). Any you leave out stay as they were. A number out of range is ignored, and one line in the log says which and why. The beam each player sees reaches as far as the hand does.
+- `Messages.post("base:protection", { on = false })`, on the server, lets everyone grab anyone's things.
+- Game modes decide who gets a hand. Sandbox gives it by name (`Weapons.get("hand")` in `server/starting_tools.luau`), and anyone can take it from the spawn menu.
+
+For a hand that works differently, make a new tool of your own, next to this one:
+
+1. Press **Make a new mod** in the game's **Mods** window (Escape, then **Mods**). It goes in your own mods folder.
+2. Write your tool, learning from this mod's files. Give the weapon a name of its own, like `name = "my_hand"`, and its spawn menu item a name of its own. Give the player values it sets names of their own too (this one uses `handMode`, `handHeld`, `handTurning`, `handShoves`, and `handReach`), so the two hands never read each other's. This mod only acts on the weapon named `hand`, so the two never fight.
+3. Save, and try it: it reloads right away.
+4. Hand your version out instead. For example, in your mod's server script:
+
+```lua
+local MyHand = require("../shared/hand")
+
+Events.PlayerJoined:connect(function(player)
+    player:removeWeapon({ slot = "melee" })
+    player:giveWeapon(MyHand)
+end)
+```
+
+Game modes decide who gets a hand, so a game mode can also give yours directly, or none at all.

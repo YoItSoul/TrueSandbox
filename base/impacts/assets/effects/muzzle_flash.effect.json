@@ -1,0 +1,8 @@
+{
+  "duration": 0.15,
+  "layers": [
+    {"kind": "flash", "size": 0.32, "fadeSeconds": 0.05, "brightness": 10, "color": [1.0, 0.7, 0.35]},
+    {"kind": "light", "color": [1.0, 0.72, 0.4], "energy": 4, "range": 5, "size": 0, "fadeSeconds": 0.06},
+    {"kind": "sparks", "count": 4, "speed": [6, 12], "lifetime": [0.04, 0.1], "particleSize": [0.01, 0.02], "gravity": 0, "direction": [0, 0, 1], "spread": 14, "color": [1.0, 0.75, 0.4], "brightness": 4}
+  ]
+}

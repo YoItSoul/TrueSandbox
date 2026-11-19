@@ -1,0 +1,118 @@
+---
+title: Build anything.
+description: Host a True Sandbox server, and the modding guide and API reference.
+tableOfContents: false
+hero:
+  tagline: True Sandbox is a physics sandbox you host, run, and change completely. Start a server for your friends in a minute, then write mods in Luau with typed APIs, safe sandboxing, and the same tools the base game is built with.
+  actions:
+    - text: Host a server
+      link: host/
+      icon: right-arrow
+    - text: Make your first mod
+      link: start/first-mod/
+      icon: right-arrow
+      variant: secondary
+    - text: API reference
+      link: api/
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+<Aside type="caution" title="API v0.2 is a draft">
+The game is in development. Mods run today, in single player and on servers, and their scripts reload while you play. Names may change before 1.0, and every change is listed in the changelog.
+</Aside>
+
+## Play
+
+<CardGrid>
+	<LinkCard title="Join a server" description="Find one on Find a server and join with one press, or join a friend by address." href="play/" />
+</CardGrid>
+
+## Host a server
+
+<CardGrid>
+	<LinkCard title="Host from the game" description="Tick Let others join and press Play. One minute." href="host/from-the-game/" />
+	<LinkCard title="Dedicated server" description="Windows or Linux, at home or rented: copy-paste steps." href="host/" />
+	<LinkCard title="Let friends in" description="Open two ports, check it worked, and what to do behind CGNAT." href="host/ports/" />
+	<LinkCard title="Fix a problem" description="Every hosting and joining message, word for word, with its fix." href="host/fix/" />
+</CardGrid>
+
+## Change what you play
+
+<CardGrid>
+	<LinkCard title="Change a mod" description="Find the mod behind anything in the game, read how it works, and change what it does from a mod of your own." href="start/change-a-mod/" />
+	<LinkCard title="Make your first mod" description="From an empty folder to a mod you can see in the game, changing it while you play." href="start/first-mod/" />
+</CardGrid>
+
+## Why mod here
+
+<CardGrid>
+	<Card title="The base game is a mod" icon="puzzle">
+		First-party content uses the same public API you do. Nothing is held back.
+	</Card>
+	<Card title="Luau, typed" icon="seti:lua">
+		A fast, beginner-friendly Lua dialect. Autocomplete and type errors before you run anything.
+	</Card>
+	<Card title="Folders, not prefixes" icon="open-book">
+		Put a file in `server/`, `client/`, or `shared/`. The folder decides where it runs.
+	</Card>
+	<Card title="Safe by default" icon="approve-check">
+		Every mod runs in its own sandbox. Permissions are shown to players and denied unless requested.
+	</Card>
+	<Card title="Real physics" icon="rocket">
+		Jolt Physics underneath, built for large body counts, welds, ropes, and hinges.
+	</Card>
+	<Card title="Runs everywhere" icon="laptop">
+		Windows, Linux, and Steam Deck. Every action works with a controller.
+	</Card>
+</CardGrid>
+
+## A mod in two files
+
+The server decides what happens. The client shows it.
+
+<Tabs>
+	<TabItem label="server/poison_cloud.luau">
+```lua server
+--!strict
+
+local CLOUD_MIDDLE = vector.create(0, 1, -6)
+local CLOUD_REACH = 4
+local DAMAGE = 5
+local EVERY_SECONDS = 1
+
+local function hurtEveryoneInTheCloud()
+    for _, player in Players.inRadius(CLOUD_MIDDLE, CLOUD_REACH) do
+        if player.isAlive then
+            player:damage(DAMAGE)
+        end
+    end
+end
+
+Timers.every(EVERY_SECONDS, hurtEveryoneInTheCloud)
+```
+	</TabItem>
+	<TabItem label="client/low_health.luau">
+```lua client
+--!strict
+
+local LOW_HEALTH = 50
+
+local warning = UI.label({
+    anchor = "center",
+    offset = { x = 0, y = -120 },
+    text = "Low health!",
+    role = "heading",
+    color = UI.getTheme().colors.red,
+    visible = false,
+})
+
+LocalPlayer.healthChanged:connect(function(health)
+    warning.visible = health <= LOW_HEALTH
+end)
+```
+	</TabItem>
+</Tabs>
+
+The warning shows the moment the server changes your health. No polling, no networking code. [Build it yourself](start/first-mod/) in ten minutes.

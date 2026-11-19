@@ -1,0 +1,162 @@
+---
+title: Database
+description: Keep your mod's records on the server, find them fast, and change several at once.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+
+<Realms server />
+<Status state="works" />
+
+Each server mod has a database of its own on the server: named **tables** of **records**. A record is a key (text) and a value: text, a number, true or false, or a table of those. It's for what a server keeps between restarts: players' money and ranks, saved builds, a leaderboard, a shop's stock.
+
+```lua given="player: ServerPlayer"
+local wallets = Database.table("wallets", { indexes = { "money" } })
+
+local accountId = player.accountId
+if accountId then
+    wallets:set(accountId, { money = 250, name = player.name })
+end
+
+local richest = wallets:find({ orderBy = "money", descending = true, limit = 10 })
+for place, record in richest do
+    local wallet = record.value :: { name: string, money: number }
+    Log.info(`{place}. {wallet.name}: {wallet.money}`)
+end
+```
+
+[Storage](/api/storage/) is for small settings on either side (a player's own choices on their computer). The database is for the server's records, many of them, with searching. [Files](/api/files/) are for files the host reads or writes too, and [Sql](/api/sql/) is for mods that want to write their own SQL.
+
+Everything stays on the server's own computer, in its [data folder](/host/your-data/), as a plain SQLite file the host can open, back up, and change with their own tools.
+
+## Tables
+
+| Function | What it does |
+| --- | --- |
+| `Database.table(name, options?)` | Gives back the table with that name. It's made the first time something is set in it. |
+| `Database.transaction(change)` | Runs `change`. Everything it sets or removes happens together, or not at all if it stops with an error. Gives back `{ problem }`, like `set`: when a change inside it couldn't be kept for an outside reason, `change` stops there, nothing of it is kept, and `problem` says why. |
+
+A table's name uses lowercase letters, numbers, and underscores, like `player_money`. The option is `indexes`: the fields to keep in order (see [Finding records](#finding-records)). Leave it out to keep what the table has; give a list to make it exactly those.
+
+| Method | What it does |
+| --- | --- |
+| `table:get(key)` | The record's value, or `nil`. |
+| `table:set(key, value)` | Sets the record. `nil` removes it. A value can also be a [save of entities](/api/saving/). Gives back `{ problem }` (see [When saving fails](#when-saving-fails)). |
+| `table:remove(key)` | Removes the record. Gives back `{ problem }`. |
+| `table:find(query?)` | Records that match, as a list of `{ key, value }`. |
+| `table:count(query?)` | How many records match. Takes `where`, `orderBy`, `atLeast`, and `atMost`; `limit`, `offset`, and `descending` are only for `find`, and an error here. |
+| `table:clear()` | Removes every record. Gives back `{ problem }`. |
+| `table:shareWith(mods)` | Lets these mods read the table (see [Sharing](#sharing)). |
+| `table.name` | Its full name, like `"economy:wallets"`. |
+
+Every change is saved on the server's next tick (60 a second), together with the others made since the last one. So nothing is lost when the server stops or changes map, and after a crash every tick that was saved is there, whole, and nothing after it. (A power cut can also lose the last few seconds the computer hadn't put on the disk yet, but never leaves anything half-written.) Reading a record right after setting it always gives what you set. Saving never makes the server wait for the disk: what's saved is copied into the database file in the background.
+
+## Finding records
+
+`find` and `count` take a query. Every part is optional:
+
+| Field | What it does |
+| --- | --- |
+| `where` | Fields that must have these values, like `{ team = "red" }`. |
+| `orderBy` | The field to sort by. Records without it (or where it's a table) are left out. |
+| `descending` | `true` puts the biggest first. |
+| `atLeast`, `atMost` | Bounds on the `orderBy` field, both included. With no `orderBy` they bound the key, which is how to find keys that start alike: `{ atLeast = "2026-11-", atMost = "2026-11-~" }`. |
+| `limit` | The most to give back: 100 unless you say, 1000 at most. |
+| `offset` | How many to skip first, for pages. |
+
+Without `orderBy`, records come in key order. Numbers sort before text, and false and true before both.
+
+`count` counts every match, so `limit`, `offset`, and `descending` would change nothing there: giving one is an error that says so, instead of a count that quietly ignores it. `orderBy` still counts, since it says which field `atLeast` and `atMost` bound, and leaves out records without that field.
+
+```lua
+local scores = Database.table("scores", { indexes = { "points", "team" } })
+
+-- The second page of the red team's best, ten at a time.
+local page = scores:find({ where = { team = "red" }, orderBy = "points", descending = true, limit = 10, offset = 10 })
+
+-- Everyone with 100 to 200 points.
+local middle = scores:count({ orderBy = "points", atLeast = 100, atMost = 200 })
+```
+
+**Indexes make finding fast.** A query on an indexed field goes straight to the records it wants (the top 10 of 46,000 takes about a tenth of a millisecond); on any other field it reads the whole table (about 85 ms for 46,000 records of 1 KB). Building an index reads the whole table too, and counts against your script's time like any work it asks for. Index the fields you sort or search by (up to 8 a table). Only the top level of a record is a field: `{ money = 5 }` has `money`, but `{ stats = { money = 5 } }` doesn't.
+
+## Changing several records at once
+
+```lua given="wallets: DatabaseTable, payer: string, payee: string, amount: number"
+-- Move money between two players: both change, or neither does.
+Database.transaction(function()
+    local from = wallets:get(payer) :: { money: number }
+    local to = wallets:get(payee) :: { money: number }
+    if from.money < amount then
+        error("not enough money")
+    end
+    wallets:set(payer, { money = from.money - amount })
+    wallets:set(payee, { money = to.money + amount })
+end)
+```
+
+If the function stops with an error, every change it made is undone and the error carries on, so wrap the call in `pcall` if you want to handle it. A crash or power cut never leaves half a transaction behind: after a restart it's either all there or not at all. Transactions can go inside each other; an inner one that fails undoes only its own changes.
+
+## Sharing
+
+A mod's tables are its own: other mods can't read them, and a player's game never sees them. To let another mod read one, share it:
+
+```lua given="accountId: string"
+-- In the economy mod:
+local wallets = Database.table("wallets")
+wallets:shareWith({ "shop", "leaderboard" })
+
+-- In the shop mod:
+local economyWallets = Database.table("economy:wallets")
+local money = economyWallets:get(accountId)
+```
+
+Sharing lets them read, never change. To let another mod change your records, give it a way to ask (like [Messages](/api/messages/)) and check what it asks for. Sharing is saved, so it holds from the moment the server starts. `table:shareWith({})` stops it.
+
+## Limits
+
+| | |
+| --- | --- |
+| A mod's database | 64 MB of its file, counting its records and their indexes. Removing records makes room again. |
+| One record | 4 MB |
+| A key | 256 bytes |
+| Tables | 100 a mod, however they're made (setting a record, indexing, or sharing) |
+| Indexes | 8 a table |
+| Changes | 16 MB at once, then 4 MB a second, counting each record's size as it's set. A transaction can hold 16 MB at most. Spread big changes over a few seconds. |
+
+Going past a limit is an error that says which one. Text must be UTF-8, numbers must be finite, and tables nest 32 deep at most, as in [Storage](/api/storage/).
+
+## When saving fails
+
+Two kinds of things stop a change, and they answer differently ([How the API answers](/start/api-stability/#how-the-api-answers)):
+
+- **A mistake, or one of the limits above**, like a key that's too long, a database past 64 MB, or changing too much at once: an error that says what to change. Your mod can prevent these.
+- **Something outside your mod's code**: the disk is full or failing, another program (like DB Browser for SQLite) holds changes it hasn't written, another server running from the same folder has the database, or the file was made by a newer game. Your code was right, so `set`, `remove`, `clear`, and `transaction` give back `{ problem }` instead: `nil` when the change was kept, or a sentence saying why it wasn't. Nothing of that change is kept.
+
+```lua given="wallets: DatabaseTable, accountId: string"
+local saved = wallets:set(accountId, { money = 250 })
+if saved.problem then
+    Log.warn(`The wallet wasn't saved: {saved.problem}`)
+end
+```
+
+Inside a transaction, an outside failure stops `change` at once (it can't carry on half saved), nothing of it is kept, and `Database.transaction` gives back the `problem`. A mistake inside one is still an error that carries on.
+
+## Where it's kept
+
+In the server's [data folder](/host/your-data/) (`data` in the [server folder](/host/admins/#the-server-folder), unless the host chose another): `<mod id>.sqlite` for each mod, an [SQLite](https://sqlite.org) database. While the server runs, SQLite keeps `<mod id>.sqlite-wal` and `<mod id>.sqlite-shm` beside it, and the game keeps `<mod id>.lock`. Copy the data folder to back it up, while the server is stopped.
+
+- Each tick's changes go into the `-wal` file first, then into the database file in the background. If the server stops at any moment, the next start finds every tick that was saved, and nothing half done.
+- A file that isn't a database any more (damaged by the disk, or something else that wrote over it) is moved aside (`.damaged`, unchanged) and the mod starts with an empty database, with a line in the log saying how to get it back.
+- Two servers running from the same server folder can't both change a database: the first one started keeps it, and the second reads it and says why it can't change it.
+
+## The host can open it
+
+The file is plain on purpose. Each record is a row of the `records` table, with its value as JSON text, like `{"money":250,"name":"Sam"}`, so the host can look at it in DB Browser for SQLite or the `sqlite3` command line, and change it. The tables are explained on [Your server's data](/host/your-data/#the-databases-tables).
+
+- A change the host makes while the server is stopped is checked when the database next opens: the indexes are rebuilt for what changed, so `find` and `count` always agree with the records. A record the game can't read (a `null`, JSON written wrong) is moved to the `set_aside` table, unchanged, with a line in the log.
+- A change made while the server runs is noticed between ticks and checked the same way. Your mod sees it the next time it reads the record, so read again instead of keeping old copies for long if the host may edit them.
+- While the host's program holds changes it hasn't written, your mod's changes aren't kept, and give back a `problem` that says so.
+
+It runs on the server only. A player's game never opens a server's database, and a game that joined someone else's server has none.

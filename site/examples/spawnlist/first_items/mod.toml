@@ -1,0 +1,6 @@
+id = "first_items"
+name = "First Items"
+version = "0.1.0"
+api_version = "0.2"
+description = "A cube and a rifle in the spawn menu."
+authors = ["True Sandbox"]

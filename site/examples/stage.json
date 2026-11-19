@@ -1,0 +1,10 @@
+{
+	"version": 1,
+	"mods": ["building_blocks", "true", "crates", "training_yard"],
+	"graphics": { "preset": "high", "live_lighting": false },
+	"size": { "width": 1920, "height": 1080 },
+	"camera": { "position": [0, 1.7, 1.5], "lookAt": [0, 1, -6], "fieldOfView": 70 },
+	"player": { "position": [-15, 1, 15], "facing": 0 },
+	"frames": 60,
+	"width": 1280
+}

@@ -1,0 +1,317 @@
+--!strict
+
+-- ============================================================
+-- Vehicles: getting in, changing seats, getting out, and driving
+-- ============================================================
+-- A vehicle is any model with kind = "vehicle" in its models.toml. Its
+-- seats are listed there too (vehicle.seats), each with where it is and
+-- whether it's the driver's. A person sits with player:sit(vehicle,
+-- seatNumber), and every physics step the server turns the driver's
+-- movement keys (player.moveInput) into vehicle:drive({ throttle, steer,
+-- brake }). Passengers just ride.
+--
+-- Other server mods change how it works with messages, so nobody needs
+-- a vehicles mod of their own:
+--   post "vehicles:setup"        { seatSwitching, steerSpeed, stepOut,
+--                                lowGear }: section 1
+--   listen "vehicles:taking_seat"  { player, vehicle, seat, from?,
+--                                driver, allowed } before anyone gets
+--                                in or changes seats, asked with
+--                                Messages.ask: set allowed = false and
+--                                a reason the player is told. Section 3.
+-- ============================================================
+
+local Shared = require("../shared/vehicles")
+
+-- ============================================================
+-- 1. Numbers you can tune, and switching seats
+-- ============================================================
+-- A game mode or any other server mod changes these without touching
+-- this file, like
+--
+--   Messages.post("vehicles:setup", { seatSwitching = false })
+--   Messages.post("vehicles:setup", { steerSpeed = 5, lowGear = 2 })
+--
+-- Any you leave out stay as they were. A value that doesn't fit is
+-- left as it was, and one line in the log says so, so one typo can't
+-- make every car undrivable.
+
+local settings = {
+    seatSwitching = true, -- Whether the number keys move you to another seat.
+    steerSpeed = 3, -- How fast the wheel turns from straight to full lock, per second (0.1 to 20).
+    stepOut = 1.6, -- How far out from your seat's side you land getting out, in meters (0 to 5).
+    lowGear = 1.6, -- How hard the engine pulls while you hold run, like a lower gear (0 to 2).
+}
+
+-- Each value is taken only if it fits: the same kind, and inside its
+-- range. Those that don't are named in one line of the log, so
+-- whoever made the game mode can see why nothing changed.
+Messages.takeSettings("vehicles:setup", settings, {
+    ranges = {
+        steerSpeed = { min = 0.1, max = 20 },
+        stepOut = { min = 0, max = 5 },
+        lowGear = { min = 0, max = 2 },
+    },
+})
+
+-- ============================================================
+-- 2. Who sits where
+-- ============================================================
+
+type Ride = { vehicle: ServerEntity, seat: number, steer: number }
+
+local rides: { [string]: Ride } = {}
+
+local function isTaken(vehicle: Entity, seat: number): boolean
+    for _, ride in rides do
+        if ride.vehicle.id == vehicle.id and ride.seat == seat then
+            return true
+        end
+    end
+    return false
+end
+
+-- The free seats, nearest to where you stand first: walk up on the
+-- passenger side and you get in on the passenger side, like a real car.
+local function freeSeatsNearestFirst(vehicle: ServerEntity, from: vector): { number }
+    local free: { number } = {}
+    local distances: { [number]: number } = {}
+    for number, seat in vehicle.seats do
+        if not isTaken(vehicle, number) then
+            table.insert(free, number)
+            distances[number] = vector.magnitude(vehicle:toWorld(seat.position) - from)
+        end
+    end
+    table.sort(free, function(a, b)
+        return distances[a] < distances[b]
+    end)
+    return free
+end
+
+-- Another mod may have sat someone in that seat itself, and sit says
+-- no then, so we only note a ride that really started.
+local function seatIn(player: ServerPlayer, vehicle: ServerEntity, seat: number)
+    if player:sit(vehicle, seat) then
+        rides[player.matchId] = { vehicle = vehicle, seat = seat, steer = 0 }
+    end
+end
+
+-- A driver who's gone leaves the car braking, not rolling on.
+local function endRide(matchId: string, ride: Ride)
+    rides[matchId] = nil
+    if ride.vehicle:isValid() and ride.vehicle.seats[ride.seat].driver then
+        ride.vehicle:drive({ brake = 1 })
+    end
+end
+
+-- Something other than this mod can stand a rider up: spectating
+-- does, and so can another mod. Their ride is over then, or their
+-- keys would still drive a car they aren't in.
+local function hasLeftSeat(player: ServerPlayer, ride: Ride): boolean
+    local seat = player.seat
+    return seat == nil or seat.id ~= ride.vehicle.id
+end
+
+-- ============================================================
+-- 3. Getting in, changing seats, and getting out
+-- ============================================================
+
+-- Every vehicle can be used: use one you look at to get in, in the
+-- nearest free seat you're allowed. Another mod may have destroyed
+-- one the moment it spawned.
+Events.EntitySpawned:connect(function(entity)
+    if entity:isValid() and entity.isVehicle then
+        entity.usable = true
+        entity.useText = "Get in"
+    end
+end)
+
+-- Every mod gets a say before anyone takes a seat, getting in or
+-- changing seats. Messages.ask hands each one the same table, in turn:
+--   { player, vehicle, seat, from, driver, allowed = true }
+-- player is their match id, vehicle the vehicle's id, seat the seat
+-- they'd take, from the seat they're in now (left out when they're
+-- getting in), and driver whether that seat drives. A mod that sets
+-- allowed = false keeps them out of it, and its reason is what they're
+-- told (ours below, if it gave none). That's how a game mode keeps
+-- passengers from taking the wheel, or lets only one team drive,
+-- without a vehicles mod of its own. A listener that errors says no
+-- too, so a broken rule never lets everyone through.
+
+local CANT_GET_IN = "You can't get in: a mod on this server stopped it."
+local CANT_MOVE = "You can't move to that seat: a mod on this server stopped it."
+local LONGEST_REASON = 120 -- Letters. The reason is one line on a small card.
+
+type Answer = { [string]: JsonValue }
+
+local function askToTake(
+    player: ServerPlayer,
+    vehicle: ServerEntity,
+    seat: number,
+    from: number?
+): (boolean, Answer?)
+    local question: Answer = {
+        player = player.matchId,
+        vehicle = vehicle.id,
+        seat = seat,
+        driver = vehicle.seats[seat].driver == true,
+        allowed = true,
+    }
+    if from then
+        question.from = from
+    end
+    local answer = Messages.ask("vehicles:taking_seat", question)
+    return answer ~= nil and answer.allowed == true, answer
+end
+
+-- One line, cut to fit the card. Counting letters, not bytes, never
+-- cuts an accented letter in half.
+local function oneLine(text: string): string
+    local flat = string.gsub(string.gsub(text, "%c", " "), "%s+", " ")
+    local trimmed = string.match(flat, "^%s*(.-)%s*$") or ""
+    local past = utf8.offset(trimmed, LONGEST_REASON + 1)
+    return if past then string.sub(trimmed, 1, past - 1) else trimmed
+end
+
+-- The player's game shows the reason (client/vehicles.luau, section 2).
+local function tellWhy(player: ServerPlayer, answer: Answer?, otherwise: string)
+    local reason = if answer then answer.reason else nil
+    local said = if type(reason) == "string" then oneLine(reason) else ""
+    Net.sendTo(Shared.SeatRefused, player, { reason = if said ~= "" then said else otherwise })
+end
+
+-- A listener may remove the vehicle, or seat or kill the player, while
+-- we ask, so this is checked again after every answer.
+local function couldStillGetIn(player: ServerPlayer, vehicle: ServerEntity): boolean
+    return vehicle:isValid() and player.isAlive and rides[player.matchId] == nil
+end
+
+-- Getting in asks about each free seat, nearest first, and takes the
+-- first one allowed: with the driver's seat kept for someone else, you
+-- get in beside it. Only when every seat says no are you told why, with
+-- the nearest one's reason.
+local function getIn(player: ServerPlayer, vehicle: ServerEntity)
+    local nearestNo: Answer? = nil
+    local wasRefused = false
+    for _, seat in freeSeatsNearestFirst(vehicle, player.position) do
+        if not couldStillGetIn(player, vehicle) then
+            return
+        end
+        if isTaken(vehicle, seat) then
+            continue
+        end
+        local allowed, answer = askToTake(player, vehicle, seat, nil)
+        if allowed then
+            if couldStillGetIn(player, vehicle) and not isTaken(vehicle, seat) then
+                seatIn(player, vehicle, seat)
+            end
+            return
+        end
+        if not wasRefused then
+            nearestNo, wasRefused = answer, true
+        end
+    end
+    if wasRefused and couldStillGetIn(player, vehicle) then
+        tellWhy(player, nearestNo, CANT_GET_IN)
+    end
+end
+
+-- Changing seats. The number keys only ask (client/vehicles.luau), and
+-- the server decides. With seatSwitching off, nothing happens, and
+-- nobody is asked. A seat that's taken or doesn't exist does nothing
+-- either: you can see why.
+Net.listen(Shared.ChangeSeat, function(player, request)
+    local ride = rides[player.matchId]
+    local seat = math.floor(request.seat)
+    if not settings.seatSwitching or not ride or seat == ride.seat then
+        return
+    end
+    local vehicle = ride.vehicle
+    if not vehicle:isValid() or vehicle.seats[seat] == nil or isTaken(vehicle, seat) then
+        return
+    end
+    local allowed, answer = askToTake(player, vehicle, seat, ride.seat)
+    if not allowed then
+        tellWhy(player, answer, CANT_MOVE)
+        return
+    end
+    -- A listener could have stood them up, taken the seat, or removed
+    -- the vehicle while we asked, so look again before moving them.
+    if rides[player.matchId] ~= ride or not vehicle:isValid() or isTaken(vehicle, seat) then
+        return
+    end
+    if vehicle.seats[ride.seat].driver then
+        vehicle:drive({ brake = 1 })
+    end
+    seatIn(player, vehicle, seat)
+end)
+
+-- You land beside your own seat, on its side of the vehicle.
+local function getOut(player: ServerPlayer)
+    local ride = rides[player.matchId]
+    rides[player.matchId] = nil
+    player:stand()
+    if not ride or not ride.vehicle:isValid() then
+        return
+    end
+    local seat = ride.vehicle.seats[ride.seat]
+    if seat.driver then
+        ride.vehicle:drive({ brake = 1 })
+    end
+    local side = if seat.position.x >= 0 then 1 else -1
+    local beside = vector.create(side * settings.stepOut, 0, 0)
+    player:teleport(ride.vehicle:toWorld(seat.position + beside))
+end
+
+-- Use while seated gets you out, wherever you look. Otherwise use on
+-- a vehicle gets you in.
+Events.PlayerUsed:connect(function(player, used)
+    if rides[player.matchId] then
+        getOut(player)
+    elseif used and used.isVehicle then
+        getIn(player, used)
+    end
+end)
+
+Events.PlayerDied:connect(function(player)
+    if rides[player.matchId] then
+        getOut(player)
+    end
+end)
+
+Events.PlayerLeft:connect(function(player)
+    local ride = rides[player.matchId]
+    if ride then
+        endRide(player.matchId, ride)
+    end
+end)
+
+-- ============================================================
+-- 4. Driving
+-- ============================================================
+-- Forward and back are the throttle (back is reverse), left and right
+-- steer, jump brakes, and holding run drops a gear for more pull. The
+-- steering eases toward where your keys point, like turning a real
+-- wheel. Only a driver's seat drives.
+
+Events.FixedUpdate:connect(function(deltaSeconds: number)
+    for matchId, ride in rides do
+        local player = Players.get(matchId)
+        if not player or not ride.vehicle:isValid() or hasLeftSeat(player, ride) then
+            endRide(matchId, ride)
+            continue
+        end
+        if not ride.vehicle.seats[ride.seat].driver then
+            continue
+        end
+        local input = player.moveInput
+        local change = settings.steerSpeed * deltaSeconds
+        ride.steer = math.clamp(input.right, ride.steer - change, ride.steer + change)
+        ride.vehicle:drive({
+            throttle = input.forward,
+            steer = ride.steer,
+            brake = if input.jump then 1 else 0,
+            power = if input.run then settings.lowGear else 1,
+        })
+    end
+end)

@@ -1,0 +1,6 @@
+id = "tetherball"
+name = "Tetherball"
+version = "0.1.0"
+api_version = "0.2"
+description = "A block tied to the top of a pole with a rope that wraps around it."
+authors = ["True Sandbox"]

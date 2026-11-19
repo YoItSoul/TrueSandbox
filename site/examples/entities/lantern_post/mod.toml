@@ -1,0 +1,6 @@
+id = "lantern_post"
+name = "Lantern Post"
+version = "0.1.0"
+api_version = "0.2"
+description = "A small crate hanging off the side of a big one, like a lantern on a post."
+authors = ["True Sandbox"]

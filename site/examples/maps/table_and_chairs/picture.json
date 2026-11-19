@@ -1,0 +1,16 @@
+{
+	"alt": "A round table with four plastic chairs around it in Training Yard",
+	"camera": {
+		"position": [
+			-4,
+			2.2,
+			4
+		],
+		"lookAt": [
+			-4,
+			0.4,
+			1
+		],
+		"fieldOfView": 55
+	}
+}

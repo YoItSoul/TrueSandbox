@@ -1,0 +1,103 @@
+{
+ "about": "Which shared texture (base/true) covers each surface of each map, and how many meters one picture of it covers. The map's materials are named true/<texture>, so the game uses the shared picture and the map carries none.",
+ "foundry": {
+  "ground": {
+   "asset": "asphalt_02",
+   "meters": 3.0
+  },
+  "floor": {
+   "asset": "hangar_concrete_floor",
+   "meters": 2.0
+  },
+  "wall_outside": {
+   "asset": "corrugated_iron_02",
+   "meters": 2.7
+  },
+  "wall_inside": {
+   "asset": "concrete_block_wall",
+   "meters": 2.0
+  },
+  "ceiling": {
+   "asset": "ceiling_interior",
+   "meters": 2.0
+  },
+  "roof": {
+   "asset": "corrugated_iron",
+   "meters": 1.12
+  },
+  "stairs": {
+   "asset": "concrete_floor_worn_001",
+   "meters": 3.0
+  },
+  "shutter": {
+   "asset": "painted_metal_shutter",
+   "meters": 2.0
+  },
+  "cover_wood": {
+   "asset": "brown_planks_05",
+   "meters": 1.0
+  },
+  "cover_metal": {
+   "asset": "metal_plate_02",
+   "meters": 2.0
+  },
+  "cover_container": {
+   "asset": "container_side",
+   "meters": 1.94
+  },
+  "cover_concrete": {
+   "asset": "concrete",
+   "meters": 4.0
+  }
+ },
+ "route9_motel": {
+  "ground": {
+   "asset": "asphalt_03",
+   "meters": 2.05
+  },
+  "floor": {
+   "asset": "old_linoleum_flooring_01",
+   "meters": 1.99
+  },
+  "wall_outside": {
+   "asset": "beige_wall_001",
+   "meters": 3.0
+  },
+  "wall_inside": {
+   "asset": "plastered_wall_04",
+   "meters": 3.2
+  },
+  "ceiling": {
+   "asset": "ceiling_interior",
+   "meters": 2.0
+  },
+  "roof": {
+   "asset": "box_profile_metal_sheet",
+   "meters": 2.0
+  },
+  "stairs": {
+   "asset": "concrete_floor_worn_001",
+   "meters": 3.0
+  },
+  "shutter": {
+   "asset": "painted_metal_shutter",
+   "meters": 2.0
+  },
+  "cover_wood": {
+   "asset": "brown_planks_05",
+   "meters": 1.0
+  },
+  "cover_metal": {
+   "asset": "metal_plate_02",
+   "meters": 2.0
+  },
+  "cover_container": {
+   "asset": "container_side",
+   "meters": 1.94
+  },
+  "cover_concrete": {
+   "asset": "concrete",
+   "meters": 4.0
+  }
+ }
+}

@@ -1,0 +1,98 @@
+---
+title: Host from the game
+description: One minute. Let others join from the main menu, or from the pause menu of the game you're already in, and tell friends what to type.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+The quickest way: your game is the server, and you play in it. When you leave, the game ends for everyone.
+
+## Start it from the main menu
+
+<Steps>
+
+1. In the main menu, pick a game mode and a map.
+
+2. On the **Hosting** card, tick **Let others join (port 27020)**.
+
+    Leave **Show it on the public server list** ticked if strangers may join, or untick it for friends only. Listed games are called "*your name*'s game". Type a **Password** to let in only people you tell it to, or leave it empty to let anyone in. Pick a **Rating** if you'd like to tell players the age your game is for, 13+ or 16+; it's a label on the server list and never stops anyone joining ([more](/host/make-it-yours/#a-rating)).
+
+3. Press **Play**. Others see you by the main menu's **Your name**, or a friendly random name like *Swift Otter 42* until you type one.
+
+</Steps>
+
+![The Hosting card with Let others join and Show it on the public server list switched on, then Password (None: anyone can join), Voice (Standard, 64 kbps), and Rating (None), and a line under them saying where friends find your address](../../../assets/host/menu-hosting.webp)
+
+## Or let them into the game you're in
+
+Built something worth showing? You don't have to start again.
+
+<Steps>
+
+1. Press **Escape** (**Start** on a controller) for the pause menu.
+
+2. Press **Let others join**, under Resume.
+
+3. Choose whether it shows on the public server list, a password if you want one, a rating if you want one, and how good voices sound, the same choices as the main menu. Press **Let others join**.
+
+</Steps>
+
+| What stays | What changes |
+| --- | --- |
+| Everything you built, where you are, the map and game mode, and your mods | Your game opens port 27020, and shows up on the public server list within a minute if you ticked it |
+| You stay in charge: you're a superadmin, with every [admin](/host/admins/) power | Friends who don't have your mods download them from you as they join |
+| | The pause menu shows what friends type, for as long as others can join |
+
+## What friends type
+
+While others can join, the pause menu always shows it, with a **Copy** button for each address. For 20 seconds after you start, a card in the top-left corner shows it too (it steps aside while the pause menu is open).
+
+![The pause menu while hosting: under Resume, a card saying Others can join your game, On your network 192.168.1.232 with a Copy button, Over the internet 203.0.113.7 with a Copy button, the list and password, how many others are here, and Stop letting people join](../../../assets/host/pause-menu-hosting.webp)
+
+| The card says | What it means |
+| --- | --- |
+| **On your network: 192.168.1.232** | Anyone on your Wi-Fi or at your house types this. |
+| **Over the internet: 203.0.113.7** | The server list reached your game from the internet, so anyone can join with this. |
+| **Over the internet: Checking...** | The server list is checking whether it can reach your game. It takes a few seconds. |
+| **Over the internet: Not yet** | Only people on your network can join. To let anyone in, [open the ports](/host/ports/). **How** opens that page. |
+| **Over the internet: Your public address, once UDP 27020 is forwarded** | You unticked the server list, so nothing checked. [Open the port](/host/ports/), then give friends [your public address](/host/ports/#your-public-address). |
+
+<Aside>
+With **Streamer mode** on (Settings, Accessibility), the card never shows an address. Find yours on [Let friends in](/host/ports/#your-computers-address) instead.
+</Aside>
+
+## Stop letting people join
+
+Press **Stop letting people join** in the pause menu. Everyone already playing stays, and can come back if their game drops out. Anyone new is told *This game isn't letting new people join right now*, and your game leaves the public server list within two minutes. **Let people join again** opens it again.
+
+To end the game for everyone, go back to the main menu.
+
+## Friends join
+
+<Steps>
+
+1. They open **Join a game** in the main menu.
+
+2. They type your address in **Address**, and the password in **Password** if you set one.
+
+3. They press **Join**. Any mods they're missing download first, with their size shown before anything starts.
+
+</Steps>
+
+Next time, your game is under **Recent servers** on the same page: one press fills in the address. With streamer mode on, it shows names only.
+
+![The Join a game page: the Address box filled in with 203.0.113.7:27025, the Join button, and under it Recent servers listing Friday Night Builds, Bea's Traitor Nights, and Alex's game, each with its address on the right](../../../assets/host/join-recent.webp)
+
+## Check it worked
+
+- **On your network:** a friend joins with the address on the card. If they get "The server didn't answer", see [the fix](/host/fix/#the-server-didnt-answer).
+- **Over the internet:** the card says **Over the internet** with your address. You usually can't join your own public address from inside your house, so ask a friend outside to try.
+
+## Good to know
+
+- Your computer runs the game for everyone, so a fast computer and a good upload help. Each player joining for the first time downloads the mods they're missing from you, up to 2 MB a second each.
+- The menu always hosts on port 27020. To use another one, start the game with `-- --host --port 27025` after its name, like `.\TrueSandbox.exe -- --host --port 27025` (see [all settings](/host/make-it-yours/#all-settings)).
+- You're the admin: hold **Tab** and right-click a name to kick or ban. See [Admins and bans](/host/admins/).
+- A mod that wants to use the internet (to post to Discord, say) reaches nothing until you allow it: **Mods that use the internet** on the pause menu's hosting card shows what it tried, with an **Allow** button. See [Web requests](/host/web-requests/#from-the-game).
+- What your server's mods remember (money, saved builds) is kept on your computer only, in the `data` folder of the game's data folder. See [Your server's data](/host/your-data/) to back it up or open it.
+- Want it to stay on when you aren't playing? Run a [dedicated server](/host/windows/).

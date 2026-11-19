@@ -1,0 +1,7 @@
+{
+    "layers": [
+        { "sound": "quiet_pistol_shot", "volume": 0.35 }
+    ],
+    "volumeRange": [0.85, 1],
+    "pitchRange": [0.95, 1.05]
+}

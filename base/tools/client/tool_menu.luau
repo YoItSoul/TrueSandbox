@@ -1,0 +1,262 @@
+--!strict
+
+-- ============================================================
+-- The tool gun: the tool menu
+-- ============================================================
+-- Press E with the tool gun out to open a window in the game's
+-- soft look:
+--
+--   - every tool, two to a line, so you can pick one directly
+--     instead of pressing R until you reach it. The tool you have
+--     is the highlight pill (selected = true).
+--   - a raised card for the picked tool: what it does, and its
+--     settings if it has any. Each tool's settings are a list in
+--     client/modules/setting_lists.luau.
+--
+-- E, Done, or B on a controller closes it, and the window's key
+-- line names the keys the player picked. The arrow keys and the
+-- d-pad move between the tools and the settings.
+--
+-- This file also passes on the keys your contraptions use
+-- (section 4), so thrusters, winches, and hoverballs answer them,
+-- and tells other mods, like the spawn menu, about the tools
+-- (section 5).
+-- ============================================================
+
+local Shared = require("../shared/tools")
+local KeyPicker = require("./modules/key_picker")
+local Lists = require("./modules/setting_lists")
+local MenuWindow = require("./modules/menu_window")
+local Values = require("./modules/tool_values")
+
+-- ============================================================
+-- 1. The window
+-- ============================================================
+-- A panel with buttons, made in client/modules/menu_window.luau.
+-- While any button is on screen the game frees your mouse so you
+-- can click them.
+
+local view = MenuWindow.build()
+local panel, toolButtons, settingsPanels = view.panel, view.toolButtons, view.settings
+
+for index, button in toolButtons do
+    button.pressed:connect(function()
+        Net.send(Shared.ToolPicked, { tool = index, equip = false })
+    end)
+end
+
+-- ============================================================
+-- 2. Keeping the window up to date
+-- ============================================================
+-- The server owns which tool you have (the "tool" player value),
+-- so the window reads it every frame: the picked tool is the
+-- highlight pill, and only its card shows.
+
+local function pickedTool(): number
+    if not LocalPlayer:isValid() then
+        return 1
+    end
+    return LocalPlayer:getValue("tool", 1)
+end
+
+local shownTool = 0
+
+local function showPicked(picked: number)
+    shownTool = picked
+    for index, button in toolButtons do
+        button.selected = index == picked
+    end
+    for name, settings in settingsPanels do
+        settings.panel.visible = name == Shared.TOOLS[picked].name
+    end
+end
+
+local function showWindow()
+    local picked = pickedTool()
+    if picked ~= shownTool then
+        showPicked(picked)
+    end
+    settingsPanels[Shared.TOOLS[picked].name].refresh()
+end
+
+-- ============================================================
+-- 3. Opening and closing
+-- ============================================================
+-- E opens the window while the tool gun is out. E, Done, or B
+-- closes it, and so does putting the tool gun away.
+
+local function isHoldingToolGun(): boolean
+    local weapon = LocalPlayer.activeWeapon
+    return weapon ~= nil and weapon.name == Shared.Weapon.name
+end
+
+local function setOpen(isOpen: boolean)
+    panel.visible = isOpen
+    if isOpen then
+        view.keys.text = MenuWindow.keyHelp()
+        view.keys.visible = Accessibility.current().hints
+        showWindow()
+        toolButtons[pickedTool()]:focus()
+    end
+end
+
+Input.action("use").pressed:connect(function()
+    if KeyPicker.isWaiting() then
+        return
+    elseif panel.visible then
+        setOpen(false)
+    elseif isHoldingToolGun() and not Use.targetOf(LocalPlayer) and not LocalPlayer.seat then
+        -- Use on a door or a vehicle uses it instead of opening this.
+        setOpen(true)
+    end
+end)
+
+view.done.pressed:connect(function()
+    setOpen(false)
+end)
+
+-- B, the menus' back key, closes the menu (backPressed). Escape is
+-- the back key too, but it's also the pause key, which the pause
+-- menu answers, so backPressed leaves Escape to that.
+panel.backPressed:connect(function()
+    if not KeyPicker.isWaiting() then
+        setOpen(false)
+    end
+end)
+
+Events.Update:connect(function()
+    if panel.visible and not isHoldingToolGun() then
+        setOpen(false)
+        KeyPicker.stopWaiting()
+    end
+    if panel.visible then
+        showWindow()
+    end
+end)
+
+-- ============================================================
+-- 4. Keys you've bound
+-- ============================================================
+-- The server keeps a list of the keys your contraptions use (the
+-- "toolKeys" player value). When one of them goes down or up, we
+-- pass it on. Other keys stay on your own game. While the menu is
+-- waiting for a key, that key is taken as the new setting instead.
+
+local function isBound(key: string): boolean
+    return table.find(LocalPlayer:getValue("toolKeys", {} :: { JsonValue }), key) ~= nil
+end
+
+Events.KeyPressed:connect(function(key)
+    if KeyPicker.isWaiting() then
+        KeyPicker.take(key)
+    elseif isBound(key) then
+        Net.send(Shared.KeyChanged, { key = key, isDown = true })
+    end
+end)
+
+Events.KeyReleased:connect(function(key)
+    if isBound(key) then
+        Net.send(Shared.KeyChanged, { key = key, isDown = false })
+    end
+end)
+
+-- ============================================================
+-- 5. Telling other mods about the tools
+-- ============================================================
+-- Other mods on your game can list and pick tools without knowing
+-- this mod's code, through Messages:
+--
+--   "tools:list"      we post every tool: its name, hint, category,
+--                     and settings (each one's list entry from
+--                     setting_lists.luau plus its `value`), and
+--                     which tool you have. At the start, whenever
+--                     you change tools, and whenever a setting
+--                     changes.
+--   "tools:ask"       ask us to post the list again
+--   "tools:pick"      { tool = 3 } picks a tool and takes the tool
+--                     gun out
+--   "tools:set"       { tool = 3, id = "speed", value = 2 } changes
+--                     a setting (we check it, so a wrong value is
+--                     just ignored)
+--   "tools:settings"  { tool = 3 } picks it and opens its settings
+--                     here in the tool menu
+
+local function settingsFor(name: string): { any }?
+    local list = Lists.LISTS[name]
+    if not list then
+        return nil
+    end
+    local settings = {}
+    for _, setting in list.settings do
+        local entry = table.clone(setting) :: any
+        entry.value = Values.get(name, setting.id)
+        table.insert(settings, entry)
+    end
+    return settings
+end
+
+local function postToolList()
+    local tools: { JsonValue } = {}
+    for index, tool in Shared.TOOLS do
+        local list = Lists.LISTS[tool.name]
+        local entry: JsonValue = {
+            index = index,
+            name = tool.name,
+            hint = tool.hint,
+            category = tool.category,
+            hasSettings = list ~= nil,
+            settings = settingsFor(tool.name),
+            note = if list then list.note else nil,
+        }
+        table.insert(tools, entry)
+    end
+    local list: JsonValue = { tools = tools, picked = pickedTool() }
+    Messages.post("tools:list", list)
+end
+
+local function toolIndexIn(data: JsonValue?): number?
+    local index = if type(data) == "table" then (data :: any).tool else nil
+    return if type(index) == "number" and Shared.TOOLS[index] then index else nil
+end
+
+Messages.listen("tools:ask", postToolList)
+
+Messages.listen("tools:pick", function(data)
+    local index = toolIndexIn(data)
+    if index then
+        Net.send(Shared.ToolPicked, { tool = index, equip = true })
+    end
+end)
+
+Messages.listen("tools:set", function(data)
+    local index = toolIndexIn(data)
+    local change = data :: any
+    if not index or type(change.id) ~= "string" then
+        return
+    end
+    if Values.set(Shared.TOOLS[index].name, change.id, change.value) then
+        postToolList()
+    end
+end)
+
+Messages.listen("tools:settings", function(data)
+    local index = toolIndexIn(data)
+    if index then
+        Net.send(Shared.ToolPicked, { tool = index, equip = true })
+        setOpen(true)
+    end
+end)
+
+local postedPick = 0
+Events.Update:connect(function()
+    if pickedTool() ~= postedPick then
+        postedPick = pickedTool()
+        postToolList()
+    end
+end)
+
+-- The server starts every tool at its defaults; once you're in, it
+-- hears the settings you saved last time.
+Events.LocalPlayerSpawned:connect(function()
+    Values.sendAll()
+end)

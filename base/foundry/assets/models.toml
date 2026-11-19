@@ -1,0 +1,12 @@
+# The whole map is one model, built and lit in Blender from its blueprint by
+# tools/proving_maps/build_in_blender.py. Exact collision follows every wall,
+# and the lightmap holds the baked light (high range, so lightmap_range).
+[[model]]
+name = "foundry"
+file = "models/foundry.glb"
+collision = "exact"
+mass = 1000
+surface = "concrete"
+lightmap = "models/foundry_lightmap.png"
+lightmap_range = 8.0
+lightmap_energy = 1.6

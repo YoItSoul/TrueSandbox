@@ -1,0 +1,6 @@
+id = "blood_on_wall"
+name = "Blood on the Wall"
+version = "0.1.0"
+api_version = "0.2"
+description = "A dart hits the player in the back, and blood sprays onto the wall in front of them."
+authors = ["True Sandbox"]

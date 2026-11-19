@@ -1,0 +1,1239 @@
+declare extern type ServerEntityBone extends EntityBone with
+    read entity: ServerEntity
+    read parent: ServerEntityBone?
+    position: vector
+    rotation: vector
+    frozen: boolean
+    function push(self, impulse: vector): ()
+    function turn(self, axis: vector, degrees: number): ()
+end
+
+-- How setPose applies a pose: mirrored swaps left and right, and frozen freezes (or frees) every
+-- bone once it's posed.
+export type PoseOptions = {
+    read mirrored: boolean?,
+    read frozen: boolean?,
+}
+
+declare extern type ServerEntity extends Entity with
+    position: vector
+    rotation: vector
+    velocity: vector
+    frozen: boolean
+    model: string
+    color: Color?
+    material: MaterialPreset?
+    owner: ServerPlayer?
+    read soft: SoftSettings?
+    write soft: SoftSettings | boolean | nil
+    mass: number
+    buoyancy: number
+    usable: boolean
+    useText: string?
+    read used: Signal<ServerPlayer>
+    function allows(self, player: ServerPlayer): boolean
+    function destroy(self): ()
+    function addTag(self, tag: string): ()
+    function removeTag(self, tag: string): ()
+    function applyImpulse(self, impulse: vector): ()
+    function fadeOut(self, seconds: number): ()
+    function drive(self, controls: DriveControls): ()
+    function turn(self, axis: vector, degrees: number): ()
+    read seats: { Seat<Person> }
+    write seats: { SeatDefinition }?
+    read seatTaken: Signal<Person, number>
+    read seatFreed: Signal<Person, number>
+    read attachedTo: (ServerEntity | ServerPlayer | Character)?
+    function attachTo(self, target: Entity | Character, options: AttachOptions?): ()
+    function detach(self): ()
+    function setValue(self, key: string, value: (JsonValue | Entity)?, options: ValueOptions?): ()
+    function getEntity(self, key: string): ServerEntity?
+    read bones: { ServerEntityBone }
+    function getBone(self, name: string): ServerEntityBone?
+    function setPose(self, pose: Pose, options: PoseOptions?): ()
+    function setPart(self, part: string, choice: string): ()
+    function setPartColor(self, part: string, color: Color?): ()
+    function removeValue(self, key: string): ()
+end
+
+declare extern type ServerWeapon extends Weapon with
+    ammo: number
+    reserveAmmo: number
+end
+
+export type ServerWeaponSlots = {
+    read primary: ServerWeapon?,
+    read secondary: ServerWeapon?,
+    read melee: ServerWeapon?,
+}
+
+export type BodyPart = "head" | "neck" | "chest" | "stomach" | "arm" | "hand" | "leg" | "foot"
+
+-- A hit on a player, before it lands: Events.PlayerHit handlers can change damage.
+export type PlayerHit = {
+    read target: ServerPlayer,
+    read attacker: Person?,
+    read inflictor: ServerEntity?,
+    read weapon: ServerWeapon?,
+    read bodyPart: BodyPart,
+    read point: vector,
+    read direction: vector,
+    read kind: DamageKind,
+    damage: number,
+}
+
+export type Hit = PlayerHit -- deprecated: use PlayerHit
+
+export type CharacterHit = { -- experimental
+    read target: Character,
+    read attacker: Person?,
+    read inflictor: ServerEntity?,
+    read weapon: ServerWeapon?,
+    read bodyPart: BodyPart,
+    read point: vector,
+    read direction: vector,
+    read kind: DamageKind,
+    damage: number,
+}
+
+-- A hit on an entity, after it landed: Events.EntityHit only tells, so every field is read-only.
+export type EntityHit = {
+    read entity: ServerEntity,
+    read attacker: Person?,
+    read inflictor: ServerEntity?,
+    read weapon: ServerWeapon?,
+    read point: vector,
+    read direction: vector,
+    read kind: DamageKind,
+    read damage: number,
+}
+
+-- Which sort of damage: the game's own kinds are "bullet", "projectile",
+-- "explosion", "melee", "prop", "fire", "fall", "poison", "crush",
+-- "drown", and "other"; a mod's own (Damage.defineKind) are named
+-- "mod_id:name".
+export type DamageKind = string
+export type HitKind = DamageKind -- deprecated: use DamageKind
+
+-- A kind of damage, as Damage.defineKind and Damage.kinds give it. mod is nil for the game's own.
+export type DamageKindDescriptor = {
+    read name: DamageKind,
+    read mod: string?,
+}
+
+export type DamageOptions = {
+    read attacker: Person?,
+    read inflictor: ServerEntity?,
+    read kind: (DamageKind | DamageKindDescriptor)?,
+    read direction: vector?,
+    read bodyPart: BodyPart?,
+}
+
+export type PropDamageSettings = {
+    read enabled: boolean?,
+    read minimumEnergy: number?,
+    read energyPerDamage: number?,
+    read sharpMultiplier: number?,
+}
+
+export type RagdollSettings = {
+    read enabled: boolean?,
+    read most: number?,
+    read push: number?,
+}
+
+export type BloodSettings = {
+    read enabled: boolean?,
+    read style: ("blood" | "paint")?,
+    read splatter: string?,
+    read drops: string?,
+    read reach: number?,
+}
+
+export type CurrentBlood = {
+    read enabled: boolean,
+    read style: "blood" | "paint",
+    read splatter: string,
+    read drops: string,
+    read reach: number,
+}
+
+export type CurrentRagdolls = {
+    read enabled: boolean,
+    read most: number,
+    read push: number,
+}
+
+export type CurrentPropDamage = {
+    read enabled: boolean,
+    read minimumEnergy: number,
+    read energyPerDamage: number,
+    read sharpMultiplier: number,
+}
+
+export type ExplosionOptions = {
+    read position: vector,
+    read preset: ("frag" | "rocket" | "bomb")?,
+    read radius: number?,
+    read damage: number?,
+    read push: number?,
+    read owner: Person?,
+    read throughWalls: boolean?,
+    read effect: (string | false)?,
+    read effectScale: number?,
+    read sound: (string | false)?,
+}
+
+export type SpawnRequest = {
+    read player: Person,
+    read item: SpawnItem,
+    allowed: boolean,
+    reason: string?,
+}
+
+export type GiveWeaponOptions = {
+    read attachments: { read [string]: AttachmentDescriptor | string }?,
+    read draw: boolean?,
+}
+
+declare extern type Character with -- experimental
+    read name: string -- experimental
+    read health: number -- experimental
+    read maxHealth: number -- experimental
+    read isAlive: boolean -- experimental
+    read isMoving: boolean -- experimental
+    read destination: vector? -- experimental
+    read animation: string? -- experimental
+    read lookDirection: vector -- experimental
+    read eyePosition: vector -- experimental
+    read entity: ServerEntity -- experimental
+    read inventory: { ServerWeapon } -- experimental
+    read activeWeapon: ServerWeapon? -- experimental
+    triggerDown: boolean -- experimental
+    aiming: boolean -- experimental
+    position: vector -- experimental
+    turnSpeed: number -- experimental
+    viewAngle: number -- experimental
+    sightRange: number -- experimental
+    crouching: boolean -- experimental
+    body: string? -- experimental
+    read bodyParts: { read [string]: string } -- experimental
+    read bodyPartColors: { read [string]: Color } -- experimental
+    function setBodyPart(self, part: string, choice: string): () -- experimental
+    function setBodyPartColor(self, part: string, color: Color?): () -- experimental
+    function moveTo(self, destination: vector, options: { read run: boolean? }?): boolean -- experimental
+    function stop(self): () -- experimental
+    function canSee(self, target: ServerPlayer | Character | ServerEntity | vector): boolean -- experimental
+    function playAnimation(self, clip: string, options: { read speed: number? }?): () -- experimental
+    function stopAnimation(self): () -- experimental
+    function pose(self, turns: { [string]: vector }?): () -- experimental
+    function lookAt(self, point: vector?): () -- experimental
+    function sit(self, vehicle: Entity, seat: (number | vector)?, options: SitOptions?): boolean -- experimental
+    function stand(self): () -- experimental
+    function damage(self, amount: number): () -- experimental
+    function heal(self, amount: number): () -- experimental
+    function kill(self): () -- experimental
+    function destroy(self): () -- experimental
+    function isValid(self): boolean -- experimental
+    function giveWeapon(self, weapon: WeaponDescriptor | string, options: GiveWeaponOptions?): ServerWeapon -- experimental
+    function weaponsIn(self, slot: WeaponSlot): { ServerWeapon } -- experimental
+    function hasWeapon(self, weapon: ServerWeapon | WeaponDescriptor | string): boolean -- experimental
+    function removeWeapon(self, weapon: ServerWeapon | WeaponDescriptor | string | WeaponInSlot): () -- experimental
+    function equip(self, weapon: ServerWeapon | WeaponDescriptor | string | WeaponInSlot): () -- experimental
+    function quickSwitch(self, weapon: ServerWeapon | WeaponDescriptor | string | WeaponInSlot): () -- experimental
+    function reload(self): () -- experimental
+    function toWorld(self, localPoint: vector): vector -- experimental
+    function toLocal(self, worldPoint: vector): vector -- experimental
+    function toWorldDirection(self, localDirection: vector): vector -- experimental
+    function toLocalDirection(self, worldDirection: vector): vector -- experimental
+end
+
+export type CharacterOptions = {
+    read name: string?,
+    read health: number?,
+    read model: string?,
+}
+
+declare Characters: { -- experimental
+    spawn: (position: vector, options: CharacterOptions?) -> Character, -- experimental
+    all: () -> { Character }, -- experimental
+} -- experimental
+
+-- How a game mode says a player sees, while positions are kept secret: everyone within radius
+-- of their character, and sightlines from their character plus from (where the mode's camera
+-- looks from) instead of from their eyes.
+export type PlayerSight = {
+    read radius: number?,
+    read from: vector?,
+}
+
+export type BotOptions = {
+    read name: string?,
+}
+
+declare extern type ServerPlayer extends Player with
+    read isUsing: boolean
+    -- A bot (Players.addBot) is driven by setting these. A player's own game sends theirs, so
+    -- setting them on a player who isn't a bot is an error.
+    moveInput: MoveInput
+    lookDirection: vector
+    triggerDown: boolean
+    aiming: boolean
+    using: boolean
+    sight: PlayerSight?
+    read isHost: boolean
+    read isAdmin: boolean -- deprecated: use isHost
+    read accountId: string?
+    voiceMuted: boolean
+    read watching: ServerPlayer?
+    read pingSeconds: number
+    read ping: number -- deprecated: use pingSeconds
+    health: number
+    maxHealth: number
+    walkSpeed: number
+    lean: number
+    runSpeed: number
+    crouchSpeed: number
+    jumpHeight: number
+    swimSpeed: number
+    body: string?
+    read bodyParts: { read [string]: string }
+    read bodyPartColors: { read [string]: Color }
+    function setBodyPart(self, part: string, choice: string): ()
+    function setBodyPartColor(self, part: string, color: Color?): ()
+    bodyAnchor: ServerEntity?
+    read weapons: ServerWeaponSlots -- deprecated: use inventory or weaponsIn(slot)
+    read inventory: { ServerWeapon }
+    read activeWeapon: ServerWeapon?
+    function weaponsIn(self, slot: WeaponSlot): { ServerWeapon }
+    function setValue(self, key: string, value: (JsonValue | Entity)?, options: ValueOptions?): ()
+    function getEntity(self, key: string): ServerEntity?
+    function removeValue(self, key: string): ()
+    function giveWeapon(self, weapon: WeaponDescriptor | string, options: GiveWeaponOptions?): ServerWeapon
+    function removeWeapon(self, weapon: ServerWeapon | WeaponDescriptor | string | WeaponInSlot): ()
+    function equip(self, weapon: ServerWeapon | WeaponDescriptor | string | WeaponInSlot): ()
+    function quickSwitch(self, weapon: ServerWeapon | WeaponDescriptor | string | WeaponInSlot): ()
+    function reload(self): ()
+    read held: ServerEntity?
+    isTurningHeld: boolean
+    function grab(self, entity: Entity, options: GrabOptions?): boolean
+    function release(self): ServerEntity?
+    function throw(self, options: PlayerThrowOptions?): ServerEntity?
+    function damage(self, amount: number, options: DamageOptions?): ()
+    function heal(self, amount: number): ()
+    function kill(self): ()
+    function respawn(self, options: RespawnOptions?): ()
+    function teleport(self, position: vector, options: TeleportOptions?): ()
+    function revealDeath(self): ()
+    function showPositionTo(self, viewers: { ServerPlayer }): ()
+    function spectate(self, target: ServerPlayer?): ()
+    function stopSpectating(self): ()
+    function walkTo(self, position: vector): boolean
+    function stopWalking(self): ()
+    function sit(self, vehicle: Entity, seat: (number | vector)?, options: SitOptions?): boolean
+    function stand(self): ()
+    function kick(self, reason: string): ()
+    function ban(self, reason: string, options: BanOptions?): ()
+    function shareWith(self, other: ServerPlayer): ()
+    function stopSharingWith(self, other: ServerPlayer): ()
+    function share(self, other: ServerPlayer, isShared: boolean): () -- deprecated: use shareWith or stopSharingWith
+    function isSharingWith(self, other: ServerPlayer): boolean
+end
+
+-- A player or a character. Characters are experimental: code that takes a Person keeps working,
+-- but what a Character has may still change.
+export type Person = ServerPlayer | Character
+
+declare extern type ServerJoint extends Joint with
+    length: number?
+    strength: number?
+    read load: number?
+    function destroy(self): ()
+end
+
+export type JointBreakReason = "overload" | "explosion" | "removed"
+
+export type JointBreak = {
+    read joint: ServerJoint,
+    read kind: JointKind,
+    read first: ServerEntity,
+    read second: ServerEntity,
+    read firstBone: ServerEntityBone?,
+    read secondBone: ServerEntityBone?,
+    read position: vector,
+    read reason: JointBreakReason,
+}
+
+export type EntitySpawnOptions = {
+    read rotation: vector?,
+    read tags: { string }?,
+    read frozen: boolean?,
+    read owner: ServerPlayer?,
+    read ghost: boolean?,
+    read ragdoll: boolean?,
+    read parts: { read [string]: string }?,
+    read partColors: { read [string]: Color }?,
+    read values: { read [string]: JsonValue | Entity }?,
+}
+
+export type SavedValue = {
+    read value: JsonValue,
+    read visibleTo: ("server" | "owner" | "everyone")?,
+}
+
+export type SavedEntity = {
+    read model: string,
+    read position: { number },
+    read rotation: { number }?,
+    read frozen: boolean?,
+    read velocity: { number }?,
+    read spin: { number }?,
+    read mass: number?,
+    read buoyancy: number?,
+    read color: Color?,
+    read material: MaterialPreset?,
+    read soft: SoftSettings?,
+    read tags: { string }?,
+    read usable: boolean?,
+    read useText: string?,
+    read values: { read [string]: SavedValue }?,
+    read seats: { SavedSeat }?,
+    read owner: string?,
+    read ragdoll: boolean?,
+    read bones: { SavedBone }?,
+    read parts: { read [string]: string }?,
+    read partColors: { read [string]: Color }?,
+}
+
+-- A ragdoll's bone in a save: where it is and how it's turned, from the ragdoll's own position
+-- and rotation (its first bone's).
+export type SavedBone = {
+    read name: string,
+    read position: { number },
+    read rotation: { number },
+    read frozen: boolean?,
+}
+
+export type SavedSeat = {
+    read position: { number },
+    read facing: number?,
+    read exits: { { number } }?,
+    read driver: boolean?,
+    read use: boolean?,
+    read pose: string?,
+}
+
+export type SavedJoint = {
+    read kind: JointKind,
+    read first: number,
+    read second: number,
+    read firstBone: string?,
+    read secondBone: string?,
+    read strength: number?,
+    read length: number?,
+    read axis: { number }?,
+    read point: { number }?,
+    read tension: number?,
+    read collide: boolean?,
+    read over: number?,
+}
+
+export type SavedAttachment = {
+    read thing: number,
+    read target: number,
+    read offset: { number },
+    read rotation: { number },
+    read scale: number?,
+    read collide: boolean?,
+}
+
+export type SavedEntities = {
+    read format: "true_sandbox.entities",
+    read version: number,
+    read origin: { number },
+    read entities: { SavedEntity },
+    read joints: { SavedJoint }?,
+    read attachments: { SavedAttachment }?,
+}
+
+export type EntitySaveOptions = {
+    read origin: vector?,
+    read owners: boolean?,
+}
+
+export type EntityRestoreOptions = {
+    read position: vector?,
+    read rotation: vector?,
+    read owner: ServerPlayer?,
+    read owners: boolean?,
+    read values: (boolean | { string })?,
+    read skipMissing: boolean?,
+}
+
+export type RestoredEntities = {
+    read entities: { ServerEntity },
+    read skipped: number,
+    read problem: string?,
+}
+
+export type UndoDefinition = {
+    read text: string,
+    read undo: () -> (),
+    read entities: { read Entity }?,
+    read joints: { read Joint }?,
+}
+
+declare Undo: {
+    add: (player: ServerPlayer, entry: UndoDefinition) -> Connection,
+    undoLast: (player: ServerPlayer) -> boolean,
+    entriesOf: (player: Player) -> { UndoEntry },
+}
+
+-- What Entities.onAllows is asked: may player grab, tool, or remove entity? isAllowedByDefault
+-- is the game's own answer: their own things, things shared with them, things nobody owns, and
+-- anything for the host. People and things tagged "map" are never asked about: always no.
+export type AllowsCheck = {
+    read player: ServerPlayer,
+    read entity: ServerEntity,
+    read isAllowedByDefault: boolean,
+}
+
+export type ServerEntities = EntityRegistry<ServerEntity, Entity | Character> & {
+    personOf: (entity: Entity) -> Person?,
+    spawn: (model: string, position: vector, options: EntitySpawnOptions?) -> ServerEntity,
+    save: (entities: { ServerEntity }, options: EntitySaveOptions?) -> SavedEntities,
+    restore: (saved: (SavedEntities | JsonValue)?, options: EntityRestoreOptions?) -> RestoredEntities,
+    onAllows: (hook: (check: AllowsCheck) -> boolean) -> Connection,
+}
+
+export type WeldOptions = {
+    read strength: (number | false)?,
+}
+
+export type PistonOptions = {
+    read strength: (number | false)?,
+}
+
+export type GrabOptions = {
+    read distance: number?,
+    read strength: number?,
+    read keepFacing: boolean?,
+}
+
+export type PlayerThrowOptions = {
+    read speed: number?,
+    read spin: number?,
+}
+
+export type RespawnOptions = {
+    read position: vector?,
+    read rotation: vector?,
+}
+
+export type TeleportOptions = {
+    read rotation: vector?,
+}
+
+export type RopeOptions = {
+    read length: number?,
+    read tension: number?,
+    read collide: boolean?,
+    read over: Entity?,
+    read strength: (number | false)?,
+}
+
+export type HingeOptions = {
+    read axis: vector,
+    read pivot: vector?,
+    read strength: (number | false)?,
+}
+
+export type PushOptions = {
+    read position: vector,
+    read radius: number,
+    read strength: number,
+    read ignore: { read Entity | Player }?,
+    read falloff: boolean?,
+}
+
+export type ServerRaycastHit = RaycastHit<ServerEntity>
+
+export type ServerHit = ServerRaycastHit -- deprecated: use ServerRaycastHit
+
+declare extern type Projectile with
+    position: vector
+    velocity: vector
+    read age: number
+    read owner: ServerPlayer?
+    target: vector?
+    function isValid(self): boolean
+    function destroy(self): ()
+end
+
+export type ProjectileOptions = {
+    read origin: vector?,
+    read direction: vector?,
+    read speed: number?,
+    read velocity: vector?,
+    read gravity: number?,
+    read drag: number?,
+    read lifetime: number?,
+    read bounces: number?,
+    read bounciness: number?,
+    read stick: boolean?,
+    read damage: number?,
+    read push: number?,
+    read model: string?,
+    read modelRotation: vector?,
+    read owner: ServerPlayer?,
+    read target: vector?,
+    read turnSpeed: number?,
+    read acceleration: number?,
+    read topSpeed: number?,
+    read steerAfterSeconds: number?,
+    read trail: string?,
+    read onHit: ((projectile: Projectile, hit: ServerRaycastHit) -> ())?,
+    read onExpire: ((projectile: Projectile) -> ())?,
+    read turnRate: number?, -- deprecated: use turnSpeed
+    read steerAfter: number?, -- deprecated: use steerAfterSeconds
+}
+
+export type HitscanOptions = {
+    read direction: vector?,
+    read spread: number?,
+    read damage: number?,
+    read range: number?,
+    read push: number?,
+}
+
+export type BeamShotOptions = {
+    read direction: vector?,
+    read spread: number?,
+    read damage: number?,
+    read range: number?,
+    read push: number?,
+    read style: BeamStyle?,
+    read sag: number?,
+    read width: number?,
+    read duration: number?,
+    read brightness: number?,
+    read color: Color?,
+}
+
+export type Shot = {
+    read player: Person,
+    read weapon: ServerWeapon,
+    read slot: WeaponSlot?,
+    read origin: vector,
+    read direction: vector,
+    read lookDirection: vector,
+    read isAiming: boolean,
+    read spread: number,
+    read damage: number,
+    read range: number,
+    read charge: number,
+    hitscan: (self: Shot, options: HitscanOptions?) -> ServerRaycastHit?,
+    beam: (self: Shot, options: BeamShotOptions?) -> ServerRaycastHit?,
+    projectile: (self: Shot, options: ProjectileOptions?) -> Projectile,
+    melee: (self: Shot, options: MeleeOptions?) -> { ServerRaycastHit },
+    throw: (self: Shot, options: ThrowOptions) -> ServerEntity,
+}
+
+export type MeleeOptions = {
+    read range: number?,
+    read arc: number?,
+    read damage: number?,
+    read push: number?,
+}
+
+export type ThrowOptions = {
+    read model: string,
+    read speed: number?,
+    read spin: number?,
+    read tags: { string }?,
+}
+
+-- How a vehicle is driven: throttle from -1 (reverse) to 1, steer from
+-- -1 (left) to 1 (right), brake from 0 to 1, all 0 when left out. power
+-- is how much of the engine's force a full throttle uses, from 0 to 2
+-- (1 when left out), like changing gear.
+export type DriveControls = {
+    read throttle: number?,
+    read steer: number?,
+    read brake: number?,
+    read power: number?,
+}
+
+-- A box of water: its top is the surface. Density in kilograms per cubic
+-- meter (1000 is fresh water), drag 1 for blunt things.
+export type WaterOptions = {
+    read position: vector,
+    read size: vector,
+    read density: number?,
+    read drag: number?,
+}
+
+declare extern type Water with
+    read position: vector
+    read size: vector
+    read density: number
+    read drag: number
+    function isValid(self): boolean
+    function destroy(self): ()
+end
+
+export type ServerPhysics = PhysicsQueries<ServerEntity> & {
+    push: (options: PushOptions) -> { ServerEntity },
+    addWater: (options: WaterOptions) -> Water,
+    weld: (first: Entity | EntityBone, second: Entity | EntityBone, options: WeldOptions?) -> ServerJoint,
+    rope: (first: Entity | EntityBone, second: Entity | EntityBone, options: RopeOptions?) -> ServerJoint,
+    hinge: (first: Entity | EntityBone, second: Entity | EntityBone, options: HingeOptions) -> ServerJoint,
+    piston: (first: Entity | EntityBone, second: Entity | EntityBone, options: PistonOptions?) -> ServerJoint,
+    jointsOf: (entity: Entity) -> { ServerJoint },
+}
+
+export type ServerEvents = CommonEvents & {
+    PlayerJoined: Signal<ServerPlayer>,
+    PlayerSpawned: Signal<ServerPlayer>,
+    WeaponFired: Signal<ServerPlayer, ServerWeapon, ServerRaycastHit?>,
+    WeaponEmpty: Signal<ServerPlayer, ServerWeapon>,
+    WeaponReloaded: Signal<ServerPlayer, ServerWeapon>,
+    PlayerHit: Signal<PlayerHit>,
+    CharacterHit: Signal<CharacterHit>, -- experimental
+    CharacterDamaged: Signal<Character, number, CharacterHit?>, -- experimental
+    CharacterDied: Signal<Character, CharacterHit?>, -- experimental
+    CharacterFired: Signal<Character, ServerWeapon, ServerRaycastHit?>, -- experimental
+    EntityHit: Signal<EntityHit>,
+    WaterEntered: Signal<ServerEntity | ServerPlayer | Character, vector, number>,
+    JointBroken: Signal<JointBreak>,
+    PlayerUsed: Signal<ServerPlayer, ServerEntity?>,
+    VoiceHearing: Signal<VoiceHearing>,
+    SpawnRequested: Signal<SpawnRequest>,
+    PlayerLeft: Signal<ServerPlayer>,
+    PlayerDamaged: Signal<ServerPlayer, number, PlayerHit?>,
+    PlayerDied: Signal<ServerPlayer, PlayerHit?>,
+    EntitySpawned: Signal<ServerEntity>,
+    EntityOwnerChanged: Signal<ServerEntity, ServerPlayer?>,
+    EntityDestroyed: Signal<number>, -- deprecated: use EntityRemoved
+    ActiveWeaponChanged: Signal<ServerPlayer, ServerWeapon?>,
+    EntityRemoved: Signal<Entity>,
+    PermissionsChanged: Signal<ServerPlayer>,
+    SessionStarted: Signal<>,
+    SessionEnding: Signal<>,
+    StatusAdded: Signal<ServerEntity, AppliedStatus>,
+    StatusChanged: Signal<ServerEntity, AppliedStatus>,
+    StatusRemoved: Signal<ServerEntity, AppliedStatus, StatusEnd>,
+    InteractionRequested: Signal<InteractionRequest>,
+}
+
+export type ServerNet = NetDefinitions & {
+    listen: <T>(descriptor: EventDescriptor<T>, handler: (sender: ServerPlayer, payload: T) -> ()) -> Connection,
+    sendTo: <T>(descriptor: EventDescriptor<T>, recipient: Player, payload: T) -> (),
+    broadcast: <T>(descriptor: EventDescriptor<T>, payload: T) -> (),
+}
+
+export type HttpResponse = {
+    read ok: boolean,
+    read status: number,
+    read body: string,
+    read headers: { read [string]: string },
+    read problem: string?,
+    read json: JsonValue?,
+}
+
+export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE"
+
+-- A secret the host gave this mod in mod-secrets.toml. Its value never reaches Luau: join it to
+-- text with .. and put it in a request's url, headers, or body, and the game sends the value.
+declare extern type HttpSecret with
+    function __concat(self, other: string | number | HttpSecret): HttpSecret
+end
+
+export type HttpText = string | HttpSecret
+
+export type HttpRequest = {
+    read url: HttpText,
+    read method: HttpMethod?,
+    read headers: { read [string]: HttpText }?,
+    read body: HttpText?,
+    read json: JsonValue?,
+    read timeoutSeconds: number?,
+}
+
+export type PermissionDefinition = {
+    read description: string,
+    read default: PermissionDefault,
+}
+
+export type PermissionCheck = {
+    read player: ServerPlayer,
+    read permission: PermissionDescriptor,
+    read target: ServerPlayer?,
+}
+
+-- What players are kept from knowing. Each one left out stays as it is.
+export type SecretSettings = {
+    read deaths: boolean?,
+    read positions: boolean?,
+}
+
+export type CurrentSecrets = {
+    read deaths: boolean,
+    read positions: boolean,
+}
+
+declare Players: PlayerRegistry<ServerPlayer> & {
+    addBot: (options: BotOptions?) -> ServerPlayer,
+    mostBots: () -> number,
+    setSecrets: (secrets: SecretSettings) -> (),
+    getSecrets: () -> CurrentSecrets,
+    keepDeathsSecret: (secret: boolean) -> (), -- deprecated: use setSecrets({ deaths = ... })
+    keepPositionsSecret: (secret: boolean) -> (), -- deprecated: use setSecrets({ positions = ... })
+    areDeathsSecret: () -> boolean, -- deprecated: use getSecrets().deaths
+    arePositionsSecret: () -> boolean, -- deprecated: use getSecrets().positions
+}
+declare Entities: ServerEntities
+declare Physics: ServerPhysics
+export type SurfaceSoundSettings = {
+    read walk: string?,
+    read run: string?,
+    read jump: string?,
+    read land: string?,
+    read impact: string?,
+    read impactHeavy: string?,
+    read breaking: string?,
+}
+
+export type SurfaceSoundSet = SurfaceSoundSettings -- deprecated: use SurfaceSoundSettings
+
+declare Sounds: SoundPlayer & {
+    setSurfaceSounds: (surface: string, sounds: SurfaceSoundSettings) -> (),
+    surfaceSounds: (surface: string) -> SurfaceSoundSettings,
+}
+
+export type ModelDescriptor = {
+    read name: string,
+    read kind: "prop" | "rig",
+    read surface: string?,
+    read mass: number?,
+    read health: number?,
+    read pieces: { string },
+    read parts: { ModelPartDescriptor },
+}
+
+export type ModelFacts = ModelDescriptor -- deprecated: use ModelDescriptor
+
+declare Models: ModelLookup<ModelDescriptor>
+declare Events: ServerEvents
+declare Spawnlist: SharedSpawnlist & {
+    canUse: (item: SpawnItem | string, player: ServerPlayer) -> boolean,
+    remove: (item: SpawnItem | string) -> (),
+}
+declare Net: ServerNet
+declare Use: {
+    read reach: number,
+    targetOf: (player: ServerPlayer) -> ServerEntity?,
+}
+
+export type Ban = {
+    read address: string?,
+    read accountId: string?,
+    read name: string?,
+    read reason: string,
+    read note: string?,
+    read by: string?,
+    read when: string,
+    read expires: string?,
+    read secondsLeft: number?,
+}
+
+export type BanOptions = {
+    read duration: number?,
+    read by: string?,
+    read note: string?,
+}
+
+export type BanAddOptions = BanOptions & {
+    read reason: string,
+    read accountId: string?,
+    read address: string?,
+    read name: string?,
+}
+
+export type ConfigFile = {
+    read file: string,
+    read values: { [string]: JsonValue }?,
+    read problem: string?,
+}
+
+export type NextMatchOptions = {
+    read gameMode: string,
+    read map: string?,
+}
+
+-- How player:sit and character:sit take a seat: evenIfTaken sits them even where someone else sits.
+export type SitOptions = {
+    read evenIfTaken: boolean?,
+}
+
+-- One seat to give an entity (entity.seats = { ... }), in its own space: where the sitter's
+-- middle goes, the way they face in degrees around up (0 is the entity's +Z, a vehicle's front),
+-- where they step off to (their feet), and the body animation they sit with.
+export type SeatDefinition = {
+    read position: vector,
+    read facing: number?,
+    read exits: { vector }?,
+    read driver: boolean?,
+    read use: boolean?,
+    read pose: string?,
+}
+
+-- How an entity hangs on what it's attached to: on one of a person's bones, moved and turned in
+-- that bone's own space (degrees), drawn bigger or smaller, and solid or not.
+export type AttachOptions = {
+    read bone: string?,
+    read offset: vector?,
+    read rotation: vector?,
+    read scale: number?,
+    read collide: boolean?,
+}
+
+export type ZoneMember = ServerEntity | ServerPlayer | Character
+
+export type ZoneOptions = {
+    read shape: ZoneShape?,
+    read position: vector?,
+    read rotation: vector?,
+    read size: vector?,
+    read radius: number?,
+    read height: number?,
+    read entity: Entity?,
+    read tags: { string }?,
+    read kinds: { ZoneMemberKind }?,
+    read withTag: string?,
+    read visibleTo: ZoneVisibility?,
+    read mapPoint: MapPoint?,
+}
+
+declare extern type ServerZone extends Zone with
+    position: vector
+    rotation: vector
+    size: vector
+    radius: number
+    height: number
+    visibleTo: ZoneVisibility
+    read entered: Signal<ZoneMember>
+    read left: Signal<ZoneMember>
+    function inside(self): { ZoneMember }
+    function destroy(self): ()
+end
+
+declare Zones: {
+    add: (options: ZoneOptions) -> ServerZone,
+    all: () -> { ServerZone },
+    withTag: (tag: string) -> { ServerZone },
+    at: (position: vector) -> { ServerZone },
+}
+
+export type MapPoint = {
+    read kind: string,
+    read position: vector,
+    read facing: number,
+    read size: vector,
+    read properties: { [string]: string },
+}
+
+declare Maps: {
+    points: (model: string) -> { MapPoint },
+}
+
+-- How one listener hears one speaker. VoiceHearing handlers change it.
+export type VoiceHearing = {
+    read speaker: ServerPlayer,
+    read listener: ServerPlayer,
+    how: "radio" | "nearby" | "none",
+    meters: number,
+}
+
+declare Voice: {
+    setReach: (reach: VoiceReach, meters: number?) -> (),
+    reach: () -> VoiceReach,
+    reachMeters: () -> number,
+    quality: () -> VoiceQuality,
+}
+
+declare Session: {
+    current: () -> SessionDescriptor?,
+    next: (options: NextMatchOptions?) -> (),
+    gameModes: () -> { GameModeDescriptor },
+    maps: (gameMode: string?) -> { MapDescriptor },
+}
+
+declare Log: LogService & {
+    record: (text: string) -> (),
+}
+
+declare Config: {
+    load: (template: string?) -> ConfigFile,
+}
+
+declare Console: {
+    command: (name: string, options: ConsoleCommandOptions, handler: (caller: ServerPlayer?, text: string) -> ()) -> Connection,
+    runCommand: (text: string, caller: ServerPlayer?) -> boolean,
+    commands: () -> { ConsoleCommandDescriptor },
+}
+
+declare Bans: {
+    all: () -> { Ban },
+    list: () -> { Ban }, -- deprecated: use all
+    add: (ban: BanAddOptions) -> (),
+    remove: (accountIdOrAddress: string) -> boolean,
+}
+
+declare Http: {
+    request: (request: HttpRequest, callback: ((response: HttpResponse) -> ())?) -> (),
+    get: (url: HttpText, callback: (response: HttpResponse) -> ()) -> (),
+    post: (url: HttpText, json: JsonValue, callback: ((response: HttpResponse) -> ())?) -> (),
+    secret: (name: string) -> HttpSecret?,
+}
+
+declare Permissions: {
+    define: (name: string, definition: PermissionDefinition) -> PermissionDescriptor,
+    has: (player: Player, name: string | PermissionDescriptor, target: Player?) -> boolean,
+    all: () -> { PermissionDescriptor },
+    onCheck: (hook: (check: PermissionCheck) -> boolean) -> Connection,
+    refresh: (player: Player?) -> (),
+}
+
+export type WalkerSizeOptions = {
+    read radius: number?,
+    read height: number?,
+}
+
+declare Navigation: {
+    path: (from: vector, to: vector, size: WalkerSizeOptions?) -> { vector }?,
+    closestPoint: (position: vector) -> vector?,
+    rebuild: () -> (),
+}
+
+-- Anything that can take damage or carry a status: a player, a
+-- character (experimental), or any other entity.
+export type DamageTarget = ServerPlayer | Character | ServerEntity
+
+-- A hit on its way through the damage rules. entity is what was hit,
+-- a player's or character's body too; player or character says who,
+-- when it's a person. Change damage, or set allowed to false to stop it.
+export type DamageHit = {
+    read entity: ServerEntity,
+    read player: ServerPlayer?,
+    read character: Character?,
+    read attacker: Person?,
+    read inflictor: ServerEntity?,
+    read weapon: ServerWeapon?,
+    read kind: DamageKind,
+    read bodyPart: BodyPart?,
+    read point: vector,
+    read direction: vector,
+    damage: number,
+    allowed: boolean,
+    cancelled: boolean, -- deprecated: use allowed = false
+}
+
+export type DamageRuleOptions = {
+    read order: number?,
+}
+
+declare Damage: {
+    setMultiplier: (bodyPart: BodyPart, multiplier: number) -> (),
+    getMultiplier: (bodyPart: BodyPart) -> number,
+    explode: (options: ExplosionOptions) -> { ServerEntity },
+    setBlood: (options: BloodSettings) -> (),
+    setRagdolls: (options: RagdollSettings) -> (),
+    setPropDamage: (options: PropDamageSettings) -> (),
+    getBlood: () -> CurrentBlood,
+    getRagdolls: () -> CurrentRagdolls,
+    getPropDamage: () -> CurrentPropDamage,
+    defineKind: (name: string) -> DamageKindDescriptor,
+    kinds: () -> { DamageKindDescriptor },
+    setResistance: (target: DamageTarget, kind: DamageKind | DamageKindDescriptor, resistance: number) -> (),
+    resistanceOf: (target: DamageTarget, kind: DamageKind | DamageKindDescriptor) -> number,
+    addRule: (rule: (hit: DamageHit) -> (), options: DamageRuleOptions?) -> Connection,
+    deal: (target: DamageTarget, amount: number, options: DamageOptions?) -> number,
+}
+
+export type StatusEnd = "ended" | "removed" | "died"
+
+-- A status on something, as the server has it.
+export type AppliedStatus = {
+    read name: string,
+    read stacks: number,
+    read secondsLeft: number,
+    read duration: number,
+    read owner: Person?,
+}
+
+export type StatusDefinition = {
+    read duration: number?,
+    read stacking: StatusStacking?,
+    read mostStacks: number?,
+    read tickSeconds: number?,
+    read visibleTo: ValueVisibility?,
+    read tick: ((target: ServerEntity, status: AppliedStatus) -> ())?,
+}
+
+export type StatusOptions = {
+    read duration: number?,
+    read stacks: number?,
+    read owner: Person?,
+}
+
+declare Status: {
+    define: (name: string, definition: StatusDefinition?) -> StatusDescriptor,
+    apply: (target: DamageTarget, status: string | StatusDescriptor, options: StatusOptions?) -> boolean,
+    remove: (target: DamageTarget, status: string | StatusDescriptor) -> boolean,
+    of: (target: DamageTarget) -> { AppliedStatus },
+    get: (target: DamageTarget, status: string | StatusDescriptor) -> AppliedStatus?,
+    all: () -> { StatusDescriptor },
+}
+
+export type InteractionTargets = "things" | "people" | "everything"
+
+export type InteractionDefinition = {
+    read text: string,
+    read run: (player: ServerPlayer, target: ServerEntity) -> (),
+    read canRun: ((player: ServerPlayer, target: ServerEntity) -> boolean)?,
+    read group: string?,
+    read icon: string?,
+    read order: number?,
+    read reach: number?,
+    read on: InteractionTargets?,
+    read anyone: boolean?,
+    read permission: (string | PermissionDescriptor)?,
+}
+
+export type InteractionDescriptor = {
+    read name: string,
+    read text: string,
+    read group: string?,
+    read order: number,
+    read reach: number,
+    read mod: string,
+}
+
+-- Runs before an interaction is offered to a player and again before it
+-- runs. Set allowed to false to stop it, like a protection mod would.
+export type InteractionRequest = {
+    read player: ServerPlayer,
+    read target: ServerEntity,
+    read interaction: string,
+    allowed: boolean,
+    reason: string?,
+}
+
+declare Interactions: {
+    read reach: number,
+    add: (name: string, definition: InteractionDefinition) -> Connection,
+    all: () -> { InteractionDescriptor },
+}
+
+export type WeaponSlotRule = {
+    read name: WeaponSlot,
+    read holds: number,
+}
+
+declare Weapons: WeaponsService & {
+    setSlots: (slots: { WeaponSlotRule }) -> (),
+    slots: () -> { WeaponSlotRule },
+    projectile: (options: ProjectileOptions) -> Projectile,
+    onFire: (weapon: WeaponDescriptor | string, hook: (shot: Shot) -> ()) -> Connection,
+    onAction: (weapon: WeaponDescriptor | string, handler: (person: Person, action: WeaponAction, isDown: boolean) -> ()) -> Connection,
+}
+
+export type DatabaseQuery = {
+    read where: { read [string]: string | number | boolean }?,
+    read orderBy: string?,
+    read descending: boolean?,
+    read atLeast: (string | number | boolean)?,
+    read atMost: (string | number | boolean)?,
+    read limit: number?,
+    read offset: number?,
+}
+
+export type DatabaseRecord = {
+    read key: string,
+    read value: JsonValue,
+}
+
+export type DatabaseValue = JsonValue | SavedEntities
+
+export type DatabaseTableOptions = {
+    read indexes: { string }?,
+}
+
+declare extern type DatabaseTable with
+    read name: string
+    function get(self, key: string): JsonValue?
+    function set(self, key: string, value: DatabaseValue?): DataChange
+    function remove(self, key: string): DataChange
+    function find(self, query: DatabaseQuery?): { DatabaseRecord }
+    function count(self, query: DatabaseQuery?): number
+    function clear(self): DataChange
+    function shareWith(self, mods: { string }): ()
+end
+
+declare Database: {
+    table: (name: string, options: DatabaseTableOptions?) -> DatabaseTable,
+    transaction: (change: () -> ()) -> DataChange,
+}
+
+-- What Files.read gives back: the file's bytes as a string, or why it
+-- couldn't be read (no such file, too big, a link, held by another program).
+export type FileContents = {
+    read text: string?,
+    read problem: string?,
+}
+
+-- What Files.write, Files.append, and Files.remove give back.
+export type FileChange = {
+    read problem: string?,
+}
+
+export type FileEntry = {
+    read name: string,
+    read path: string,
+    read isFolder: boolean,
+    read size: number,
+    read modified: string,
+}
+
+declare Files: {
+    read: (path: string) -> FileContents,
+    write: (path: string, text: string) -> FileChange,
+    append: (path: string, text: string) -> FileChange,
+    remove: (path: string) -> FileChange,
+    exists: (path: string) -> boolean,
+    all: (folder: string?) -> { FileEntry },
+}
+
+export type SqlValue = string | number | boolean | buffer
+
+export type SqlValues = { read SqlValue } | { read [string]: SqlValue }
+
+-- A row, by column name. NULL columns are left out. Whole numbers too big
+-- to be exact in Luau come back as text.
+export type SqlRow = { read [string]: string | number | buffer }
+
+export type SqlResult = {
+    read rows: { SqlRow },
+    read columns: { string },
+    read changes: number,
+    read insertedId: number?,
+    read problem: string?,
+}
+
+declare Sql: {
+    run: (statement: string, values: SqlValues?) -> SqlResult,
+    transaction: (change: () -> ()) -> (),
+}
+
+export type SpawnOptions = EntitySpawnOptions -- deprecated: use EntitySpawnOptions

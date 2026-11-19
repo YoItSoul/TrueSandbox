@@ -1,0 +1,6 @@
+id = "hand"
+name = "Hand"
+version = "0.1.0"
+api_version = "0.2"
+description = "The hand: one tool that picks things up, freezes them, turns them, pulls them in, and shoves them away."
+authors = ["True Sandbox"]

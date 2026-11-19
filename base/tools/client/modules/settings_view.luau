@@ -1,0 +1,184 @@
+--!strict
+
+-- ============================================================
+-- The tool gun: drawing a tool's settings
+-- ============================================================
+-- Each tool gets a raised card (box = "card") in the tool menu:
+-- its name, what it does, then its settings from setting_lists.luau,
+-- each drawn its own way:
+--
+--   number   its name and a box you can type into, then a slider
+--   switch   an on and off switch
+--   choice   its name and a dropdown
+--   key      its name and a button: click it, then press a key
+--
+-- Resting the pointer on a setting shows what it does. Every change
+-- goes through tool_values.luau, which checks it and tells the
+-- server. A tool with no settings says so.
+-- ============================================================
+
+local Shared = require("../../shared/tools")
+local KeyPicker = require("./key_picker")
+local Lists = require("./setting_lists")
+local Values = require("./tool_values")
+
+export type View = { panel: UIPanel, refresh: () -> () }
+
+-- How wide the card's inside is, and its setting names, so every
+-- row lines up.
+export type Look = { width: number, nameWidth: number }
+
+-- Where a row goes: the card, the tool's name, and its look.
+type Card = { panel: UIPanel, tool: string, look: Look }
+
+type Row = (card: Card, setting: Lists.Setting) -> () -> ()
+
+local sizes = UI.getTheme().sizes
+local NUMBER_WIDTH = 160
+
+local function controlWidth(look: Look): number
+    return look.width - look.nameWidth - sizes.gapSmall
+end
+
+local function shown(setting: Lists.Setting, value: any): string
+    if setting.maxText and setting.max and value >= setting.max then
+        return setting.maxText
+    end
+    local isWhole = math.floor(value) == value
+    local text = if isWhole then tostring(value) else string.format("%.2f", value)
+    return if setting.unit then `{text} {setting.unit}` else text
+end
+
+-- A setting's name on the left, with its control to the right.
+local function namedRow(card: Card, setting: Lists.Setting): UIPanel
+    local row = UI.panel({ parent = card.panel, layout = "row", gap = sizes.gapSmall })
+    UI.label({
+        parent = row,
+        text = setting.label,
+        width = card.look.nameWidth,
+        verticalAlign = "center",
+        tooltip = setting.help,
+    })
+    return row
+end
+
+-- ============================================================
+-- Each kind of setting
+-- ============================================================
+
+local function numberRow(card: Card, setting: Lists.Setting): () -> ()
+    local tool = card.tool
+    local typed = UI.textField({
+        parent = namedRow(card, setting),
+        width = NUMBER_WIDTH,
+        tooltip = "Type a number and press Enter",
+    })
+    local slider = UI.slider({
+        parent = card.panel,
+        min = setting.min,
+        max = setting.max,
+        step = setting.step,
+        width = card.look.width,
+        tooltip = setting.help,
+    })
+    slider.changed:connect(function(value)
+        Values.set(tool, setting.id, value)
+    end)
+    typed.submitted:connect(function(text)
+        local number = tonumber((string.match(text, "^%s*([%-%d%.]+)")))
+        local isTopWord = setting.maxText ~= nil and string.lower(text) == string.lower(setting.maxText)
+        if isTopWord then
+            number = setting.max
+        end
+        if number then
+            Values.set(tool, setting.id, number)
+        end
+    end)
+    local lastShown: number? = nil
+    return function()
+        local value = Values.get(tool, setting.id)
+        if value ~= lastShown then
+            lastShown = value
+            slider.value = value
+            typed.text = shown(setting, value)
+        end
+    end
+end
+
+local function switchRow(card: Card, setting: Lists.Setting): () -> ()
+    local tool = card.tool
+    local box = UI.checkbox({ parent = card.panel, text = setting.label, tooltip = setting.help })
+    box.changed:connect(function(isOn)
+        Values.set(tool, setting.id, isOn)
+    end)
+    return function()
+        box.checked = Values.get(tool, setting.id) == true
+    end
+end
+
+local function choiceRow(card: Card, setting: Lists.Setting): () -> ()
+    local tool = card.tool
+    local dropdown = UI.dropdown({
+        parent = namedRow(card, setting),
+        options = setting.options or {},
+        width = controlWidth(card.look),
+    })
+    dropdown.changed:connect(function(index)
+        Values.set(tool, setting.id, index)
+    end)
+    return function()
+        dropdown.selected = Values.get(tool, setting.id)
+    end
+end
+
+local function keyRow(card: Card, setting: Lists.Setting): () -> ()
+    local tool = card.tool
+    local picker = KeyPicker.make({
+        parent = namedRow(card, setting),
+        width = controlWidth(card.look),
+        getKey = function()
+            return Values.get(tool, setting.id) or ""
+        end,
+        setKey = function(key)
+            Values.set(tool, setting.id, key)
+        end,
+    })
+    return picker.refresh
+end
+
+local ROWS: { [Lists.SettingKind]: Row } = {
+    number = numberRow,
+    switch = switchRow,
+    choice = choiceRow,
+    key = keyRow,
+}
+
+-- ============================================================
+-- The card
+-- ============================================================
+
+local function build(parent: UIParent, tool: Shared.Tool, look: Look): View
+    local panel = UI.panel({ parent = parent, box = "card", gap = sizes.gapSmall, visible = false })
+    UI.label({ parent = panel, text = tool.name, role = "heading" })
+    UI.label({ parent = panel, text = tool.hint, role = "small", width = look.width })
+    local card: Card = { panel = panel, tool = tool.name, look = look }
+    local list = Lists.LISTS[tool.name]
+    local refreshes: { () -> () } = {}
+    for _, setting in if list then list.settings else {} do
+        table.insert(refreshes, ROWS[setting.kind](card, setting))
+    end
+    local note = if list then list.note else "This tool has no settings."
+    if note then
+        UI.label({ parent = panel, text = note, role = "small", width = look.width })
+    end
+    return {
+        panel = panel,
+        refresh = function()
+            for _, refresh in refreshes do
+                refresh()
+            end
+        end,
+    }
+end
+
+return table.freeze({ build = build })

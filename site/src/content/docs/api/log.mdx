@@ -1,0 +1,83 @@
+---
+title: Log
+description: Print messages to the console.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+
+<Realms server client shared />
+<Status state="works" />
+
+Writes a line to the console, tagged with your mod's id.
+
+```lua
+Log.info("Mod loaded")
+Log.warn("Something looks wrong")
+Log.error("Something broke")
+```
+
+| Function | What it does |
+| --- | --- |
+| `Log.info(message)` | Normal message. |
+| `Log.warn(message)` | Warning. |
+| `Log.error(message)` | Error. Your mod keeps running. |
+
+### Limits
+
+So no mod can bury the console or fill a player's disk with its log:
+
+- A line is cut to 4 KB, with a note saying how long it was.
+- A mod can write 128 KB of lines at once, then 16 KB a second. A short line counts as 256 bytes, so that's about 500 lines at once and 60 a second, enough to log every frame. Past that its lines are dropped until half the budget is back, and then one warning says how many were dropped. Script errors count too.
+- On someone else's server, the server's mods put at most 16 MB a run in the player's log file. After that their lines still show in the console.
+- The time a line takes to write depends on where the game's output goes (a window, a file, a slow terminal), so it isn't counted as your mod's [script time](/api/timers/#how-much-time-scripts-get), unless your mod came from a server. The limits above keep it small instead.
+
+## Reading the log
+
+`Log.since(index)` returns the lines written after the one numbered `index`, oldest first. Start with `0` to get everything still kept (the last 500 lines, and at most 1 MB of them), then pass the newest `index` you've seen to get only new ones.
+
+```lua
+local seen = 0
+Events.Update:connect(function()
+    for _, line in Log.since(seen) do
+        seen = line.index
+        if line.level == "error" then
+            -- show it somewhere
+        end
+    end
+end)
+```
+
+Each line has:
+
+| Field | What it is |
+| --- | --- |
+| `index` | Its number. Each new line is one higher. |
+| `mod` | The id of the mod that wrote it. `prompt` is code a mod ran with [`Console.run`](/api/console/). |
+| `level` | `"info"`, `"warn"`, or `"error"`. |
+| `realm` | `"server"`, `"client"`, or `"engine"` for messages from the game itself. |
+| `message` | The text. Script errors include the file, line, and a hint about the usual fix. |
+
+It covers lines written on this computer, from every mod on both sides, except what the player typed into the game's [console](/api/console/#the-games-console) and what it gave back: those are the player's, and no mod reads them.
+
+### On someone else's server
+
+When a player joins a server, every mod that server plays reads only the lines of the mods it plays: the ones the player downloaded, and the player's own copies too, since they run on the server's say-so and talk to it. They never see what the player's other mods wrote, what the game wrote, or what [`Console.run`](/api/console/) wrote, since those can say things about the player's computer that a server has no business knowing. The player's own mods that the server doesn't play still read everything else.
+
+Code run with `Console.run` (`prompt`) counts as a server's mod, so on someone else's server it reads only the server's mods' lines too, whoever ran it: any mod can run code there.
+
+## A log file of your own
+
+<Realms server />
+
+`Log.record(text)` adds a line to your mod's own log file on the server, with the date and time, and keeps it for good. It's for things the host should be able to read later, like who an admin kicked and why. Base's admin mod writes its admin log this way.
+
+```lua given="admin: ServerPlayer, player: ServerPlayer, reason: string"
+Log.record(`{admin.name} kicked {player.name}: {reason}`)
+```
+
+- The file is `logs/<your mod id>-<year>-<month>.txt` in the server's [server folder](/host/admins/#the-server-folder), a new one each month, one line per record: `2026-11-16 21:04:51  Sam kicked Bea: griefing`.
+- Line breaks in the text become spaces, so a player can't fake a line by putting one in their name.
+- A record is 2000 characters at most.
+- A mod can add 256 KB of records at once, then 16 KB a second, and 64 MB to each month's file. Past either, records are left out and one warning in the log says so. A full month's file takes records again when the host moves it away or the next month starts.
+- Only server scripts can record, and nothing in the game can read, change, or delete the file. Players never see it.

@@ -1,0 +1,6 @@
+id = "rocket_explosion"
+name = "Rocket Explosion"
+version = "0.1.0"
+api_version = "0.2"
+description = "A rocket explosion beside the pile of crates every three seconds."
+authors = ["True Sandbox"]

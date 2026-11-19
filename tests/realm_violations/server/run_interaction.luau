@@ -1,0 +1,3 @@
+--!strict
+
+Interactions.run("lock")

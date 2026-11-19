@@ -1,0 +1,7 @@
+id = "breakables"
+name = "Breakables"
+version = "0.1.0"
+api_version = "0.2"
+kind = "addon"
+description = "Props with health break into pieces when shot, blown up, hit, or dropped hard, with the sound of their material breaking, and joints that snap make a snap sound. The pieces fade away after a while."
+authors = ["True Sandbox"]

@@ -1,0 +1,107 @@
+[[model]]
+name = "cube_25cm"
+file = "models/cube_25cm.glb"
+collision = "box"
+mass = 6.25
+
+[[model]]
+name = "cube_50cm"
+file = "models/cube_50cm.glb"
+collision = "box"
+mass = 50.0
+
+[[model]]
+name = "cube_75cm"
+file = "models/cube_75cm.glb"
+collision = "box"
+mass = 168.75
+
+[[model]]
+name = "cube_1m"
+file = "models/cube_1m.glb"
+collision = "box"
+mass = 400.0
+
+[[model]]
+name = "cube_2m"
+file = "models/cube_2m.glb"
+collision = "box"
+mass = 3200.0
+
+[[model]]
+name = "cube_3m"
+file = "models/cube_3m.glb"
+collision = "box"
+mass = 10800.0
+
+[[model]]
+name = "plate_1x1m"
+file = "models/plate_1x1m.glb"
+collision = "box"
+mass = 20.0
+
+[[model]]
+name = "plate_1x2m"
+file = "models/plate_1x2m.glb"
+collision = "box"
+mass = 40.0
+
+[[model]]
+name = "plate_2x2m"
+file = "models/plate_2x2m.glb"
+collision = "box"
+mass = 80.0
+
+[[model]]
+name = "plate_2x4m"
+file = "models/plate_2x4m.glb"
+collision = "box"
+mass = 160.0
+
+[[model]]
+name = "plate_4x4m"
+file = "models/plate_4x4m.glb"
+collision = "box"
+mass = 320.0
+
+[[model]]
+name = "beam_1m"
+file = "models/beam_1m.glb"
+collision = "box"
+mass = 25.0
+
+[[model]]
+name = "beam_2m"
+file = "models/beam_2m.glb"
+collision = "box"
+mass = 50.0
+
+[[model]]
+name = "beam_4m"
+file = "models/beam_4m.glb"
+collision = "box"
+mass = 100.0
+
+[[model]]
+name = "wall_2x3m"
+file = "models/wall_2x3m.glb"
+collision = "box"
+mass = 240.0
+
+[[model]]
+name = "wall_4x3m"
+file = "models/wall_4x3m.glb"
+collision = "box"
+mass = 480.0
+
+[[model]]
+name = "ramp_1m"
+file = "models/ramp_1m.glb"
+collision = "convex"
+mass = 200.0
+
+[[model]]
+name = "ramp_2x1m"
+file = "models/ramp_2x1m.glb"
+collision = "convex"
+mass = 400.0

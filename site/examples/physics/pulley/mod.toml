@@ -1,0 +1,6 @@
+id = "pulley"
+name = "Pulley"
+version = "0.1.0"
+api_version = "0.2"
+description = "A rope over a block: the heavy block drops and lifts the light one."
+authors = ["True Sandbox"]

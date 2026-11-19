@@ -1,0 +1,9 @@
+id = "doors"
+name = "Doors"
+version = "0.1.0"
+api_version = "0.2"
+description = "Doors that swing open, lock, and break: shoot out a panel or the lock, or blow the whole door in. Map doors come back after a while. Press the use key to open, close, or try the handle, and hold it to pick a lock."
+authors = ["True Sandbox"]
+# The wood is the shared true/oak_veneer_01.
+[dependencies]
+true = "0.1"

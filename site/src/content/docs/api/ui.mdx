@@ -1,0 +1,607 @@
+---
+title: UI
+description: Put bars, text, buttons and menus on the screen.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+import Experimental from '../../../components/Experimental.astro';
+import Example from '../../../components/Example.astro';
+
+<Realms client />
+<Status state="works" note="Bars, labels, panels, buttons, text fields, scroll lists, sliders, checkboxes, tabs, dropdowns, sections, and menus work. Controllers move between buttons with the d-pad." />
+
+```lua
+UI.bar({
+    anchor = "bottom_left",
+    offset = { x = 24, y = -24 },
+    value = LocalPlayer.bind.health,
+    max = LocalPlayer.bind.maxHealth,
+})
+
+local title = UI.label({ anchor = "top_center", text = "Welcome!" })
+title.visible = false
+```
+
+## Functions
+
+| Function | What it makes |
+| --- | --- |
+| `UI.bar(options)` | A bar, like a health bar. |
+| `UI.label(options)` | A line of text. |
+| `UI.panel(options)` | A box that holds other widgets in a column, a row or a grid. |
+| `UI.scroll(options)` | A list you can scroll, for when there's too much to fit. |
+| `UI.button(options)` | A button people can click or press with a controller. |
+| `UI.textField(options)` | A box people can type into. |
+| `UI.slider(options)` | A handle people drag along a line to pick a number, like a volume setting. |
+| `UI.checkbox(options)` | A box people tick on or off, with text beside it. |
+| `UI.card(options)` | A box you can click, hover, and right-click, holding other widgets, like a tile in a spawn menu. |
+| `UI.tabs(options)` | A row of tabs; one is picked at a time. |
+| `UI.dropdown(options)` | A button that opens a list to pick one option from. |
+| `UI.section(options)` | A title people click to fold away or unfold what's inside it. |
+| `UI.menu(options)` | A pop-up list, like the one you get when you right-click something. It shows when you call `open()`. |
+| `UI.mouse()` | Where the mouse is, as `{ x, y }` from the screen's top left, in the same pixels as `offset`. |
+| `UI.toScreen(position)` | Now [`Cameras.toScreen`](/api/cameras/#picking-things-on-screen), which does the same. This name still works until API 1.0, with a warning. |
+| `UI.image(options)` | A picture: a thumbnail of any model (`model`), a picture file from your mod (`file`), or a live view from a [camera](/api/cameras/) (`camera`). |
+| `UI.canvas(options)` | A space you [paint yourself](#painting-your-own): boxes, lines, circles, shapes, pictures, and text. |
+| `UI.font({ file })` | A font from your mod (TTF, OTF, or WOFF), for painted text. |
+| `UI.measure(text, { font?, size?, bold? })` | How wide and tall some text would be, so you can size things around it. |
+| `UI.fit(text, width, { font?, size?, bold?, lines? })` | The text cut short with "…" so it fits in `lines` lines (1 if you leave it out) that many pixels wide. See [Text that doesn't fit](#text-that-doesnt-fit). |
+| `UI.screen(options)` | A [screen in the world](#screens-in-the-world): widgets drawn onto a surface, like a sign, a TV, or a control panel. |
+| `UI.worldLabel(options)` | Text floating in the world that faces the camera, like a name over a head. See [Billboards](#billboards). |
+| `UI.hostingCard({ parent, width? })` | The game's own card about [letting others join](#the-hosting-card), filled in by the game. |
+
+## Limits
+
+UI is drawn by the game, outside your script's own memory, so it has limits of its own. A mod can have, at once:
+
+| | Each mod | All of a server's mods together |
+| --- | --- | --- |
+| Widgets (screens count too) | 2,000 | 5,000 |
+| Things drawn on its canvases (each `paint:` call is one) | 20,000 | 50,000 |
+| Pictures from `UI.image` and `paint:image` in video memory | | 256 MB |
+
+Past a limit, making one more is an error that names it, like "A mod can have at most 2000 widgets at once." Destroy widgets you're done with, and they give their room back. The base mods use at most a few hundred widgets each. Mods the player installed only have the limit for each mod; a server's mods also share theirs, so sending more mods gets no more room.
+
+Text in a widget (`text`, `placeholder`, `tooltip`, and the rest) can be up to 16,384 bytes, and `textSize` up to 512 pixels. A `tooltip`, `placeholder`, or section `title` it doesn't have, and the `model` of an image that shows a file, read as `nil`, never `""`; set a `tooltip`, `placeholder`, or `title` to `nil` (or `""`) to take it away. Painted text can be up to 2,000 bytes and `size` 512 pixels, with an `outline` up to 64; a `paint:shape` takes up to 256 points.
+
+The same picture file is one picture in video memory however many widgets show it. When a server's mods' pictures would pass 256 MB, the game first lets go of ones nothing shows any more; only if that's not enough is the new one an error. Leaving a server lets go of all its pictures and fonts.
+
+### Big interfaces
+
+Every widget is a real control that the game styles, lays out, and draws. The widgets you make in a call go on screen together as your function returns, after your script, so the game's part never runs a call past its [250 ms](/api/timers/#how-much-time-scripts-get). It still counts as your mod's time in the profiler. What things cost on the development PC:
+
+| | In your call | In the frame it shows in, all told |
+| --- | --- | --- |
+| A new label | about 0.015 ms | about 0.08 ms |
+| A new button | about 0.025 ms | about 0.12 ms |
+| A new card or panel | about 0.02 ms | about 0.06 ms |
+| A label's new text | about 0.003 ms | about 0.03 ms |
+
+So 2,000 labels take about 30 ms of your call, and the frame they show in about 150 ms: a hitch the player sees. For big interfaces:
+
+- **Build long lists over a few frames.** Make what shows first, then a hundred or so more rows each `Events.Update`, so no frame waits long.
+- **Change the rows you have instead of making new ones.** Setting `text`, `color`, or `visible` costs a small part of a new widget, and setting one to what it already is costs almost nothing, so just set them all. For a list that changes (a search, a page, a sort), make as many rows as you show at once and change what they say. The base spawn menu does this with its tiles and side list: its `client/modules/tiles.luau` says how, step by step.
+- **Hide what comes back.** A window that opens and closes keeps its widgets with `visible = false`.
+
+```lua
+local ROWS_A_FRAME = 100
+local items = Spawnlist.all()
+local list = UI.scroll({ anchor = "center", width = 600, height = 400 })
+local nextRow = 1
+local filling: Connection? = nil
+filling = Events.Update:connect(function()
+    for index = nextRow, math.min(nextRow + ROWS_A_FRAME - 1, #items) do
+        UI.label({ parent = list, text = items[index].name })
+    end
+    nextRow += ROWS_A_FRAME
+    if nextRow > #items and filling then
+        filling:disconnect()
+    end
+end)
+```
+
+A mod can have 2,000 widgets at once, so a list can't hold more rows than that in any case. For a longer list, either show a page at a time and change the rows you have when the page turns, as the spawn menu's `client/modules/pager.luau` does, or keep only the rows in view and change what they say as the list scrolls ([a long list](#a-long-list), below).
+
+## Options every widget has
+
+| Option | What it does |
+| --- | --- |
+| `anchor` | Which part of the screen it sticks to: `"top_left"` if you leave it out. Not used with a `parent`. |
+| `parent` | A panel or scroll to put it inside. It then lines up with the other widgets in there, so `anchor` and `offset` aren't used. You can only set this when you make the widget. |
+| `offset` | How far to move it from the anchor, in pixels: `{ x = 24, y = -24 }` or `vector.create(24, -24, 0)`. |
+| `width`, `height` | The smallest size it can be, in pixels. It can grow to fit what's inside. |
+| `visible` | `false` to hide it. |
+| `layer` | `"over_look"` (the default) keeps it sharp on top of the [look](/api/looks/). `"under_look"` puts it beneath, so the look's effects apply to it too. |
+| `level` | What it draws over, for a widget with no `parent`: `"world"`, `"hud"`, `"menu"`, or `"popup"`. See [Draw order](#draw-order). |
+| `tooltip` | Text that pops up when the pointer rests on it, to explain what it does. |
+
+## Options for each widget
+
+| Widget | Needed | Optional |
+| --- | --- | --- |
+| Bar | `value`, `max` (a number or a [binding](/api/types/#binding), when you make it or later; reading them gives the number shown now) | `color` |
+| Label | `text` | `role` (see [Theme](#theme)), `textSize`, `font`, `color`, `align`, `verticalAlign` |
+| Panel | | `layout` (`"column"`, `"row"` or `"grid"`; changing it later lays out what it holds again, in the same order), `columns` (for grids), `gap` (space between widgets), `box` (see [Theme](#theme)), `clickThrough` (`true` lets the pointer pass through it and everything in it, to whatever is underneath) |
+| Scroll | `height` | `gap`, `followEnd` (`true` keeps the newest line in view as lines are added, like a chat or log), `box`, `scrollTop` (how far down it starts; see [Scrolls](#scrolls)) |
+| Button | `text` | `enabled` (`false` greys it out), `look` (`"normal"`, `"primary"` or `"quiet"`), `selected` (`true` makes it the highlighted pill, for the open page in a side list), `role`, `align`, `textSize`, `font` |
+| Card | | `layout`, `columns`, `gap` (like a panel), `box` (if you leave it out, the card look with small edges, so a grid of them stays tight), `look` (`"normal"` or `"quiet"`, see [Cards](#cards-and-pictures)), `selected` (`true` outlines it in the highlight color, or fills a quiet card with it) |
+| Image | `model`, `file`, or `camera` (reading `camera` gives the camera it shows, or `nil` when it shows a model or file) | `width`, `height` (96 by 96 if you leave them out), and for a model `parts` and `partColors`: the model wearing those [parts](/api/entities/#parts), like a spawn list item's |
+| Text field | | `text`, `placeholder` (grey hint text shown while it's empty), `enabled`, `secret` (shows dots instead of letters; menu mods only, which a server's mods never are), `keepTyping` (whether it still takes letters after Enter, see [Buttons and text fields](#buttons-and-text-fields)), `textSize`, `font` |
+| Slider | | `value` (where the handle starts), `min` (0), `max` (100), `step` (1; the handle snaps to multiples of it, 0 for no snapping), `enabled` |
+| Checkbox | `text` | `checked` (`false`), `enabled`, `textSize`, `font` |
+| Tabs | `tabs` (a list of names) | `selected` (which one, counting from 1), `enabled`, `textSize`, `font` |
+| Dropdown | `options` (a list of names) | `selected` (counting from 1), `enabled`, `textSize`, `font` |
+| Section | `title` | `expanded` (`true`), `gap`, `textSize`, `font` |
+| Menu | `items` (a list of names; `"-"` draws a line between groups) | The options every widget has. It always opens where the mouse is, so only `parent` (it goes when its parent goes) changes anything |
+
+Any widget with text takes a `font` from [`UI.font`](#painting-your-own), and you can change it later (`label.font = stencil`, or `nil` for the game's font). A label with a `width` wraps its text onto more lines, from the moment it's made. A panel inside another panel has no box of its own unless you give it a `box`, so you can use it to put a row of buttons inside a menu.
+
+A widget with no `parent` fits what's inside it: it grows when that grows, and shrinks back when something in it hides or its text gets shorter, staying on its `anchor`. A centered window shrinks toward its middle, and one on `top_right` keeps its top right corner where it is. Give it a `width` or `height` to keep it from getting smaller than that, like a card whose numbers change every second.
+
+You can change options later by setting them, like `title.text = "Hi"`. Setting an option to the value it already has does nothing, so there's no need to read it first: a HUD can set `label.text` every frame, and only a new text costs anything. Call `destroy()` to remove a widget, and `isValid()` to check whether it's still there. Destroying a panel or scroll removes everything inside it too.
+
+| Method | What it does |
+| --- | --- |
+| `widget:destroy()` | Takes it off the screen for good, with everything inside it. |
+| `widget:showFor(seconds)` | Shows it, then hides it after that many seconds. Calling it again starts the wait over; setting `visible` yourself stops it. See [Showing something for a moment](#showing-something-for-a-moment). |
+| `widget:focus()` | Gives it the keyboard and the controller, see [A small menu](#a-small-menu). |
+| `container:destroyChildren()` | Destroys everything inside a panel, scroll, card, section, or [screen](#screens-in-the-world), and keeps the box itself, for a list you fill again. |
+
+| Signal | When it fires |
+| --- | --- |
+| `widget.backPressed` | The player pressed the menus' back key (B on a controller) while the widget is on screen. See [A small menu](#a-small-menu). |
+
+```lua
+local list = UI.panel({ anchor = "center", gap = 4 })
+
+local function show(names: { string })
+    list:destroyChildren()
+    for _, name in names do
+        UI.label({ parent = list, text = name })
+    end
+end
+
+show({ "Alex", "Bea" })
+```
+
+### Showing something for a moment
+
+A note that says what just happened, like "Saved your build", shows with `showFor` and hides by itself. A new note before the old one's time is up starts the wait over.
+
+<Example name="ui/short_note" />
+
+The seconds are real seconds on the player's screen, counted like [`Timers.after`](/api/timers/) on players' games: a note lasts as long at any frame rate, and when the server falls behind too. It hides on the first frame after its time is up.
+
+### Text that doesn't fit
+
+`UI.fit` cuts text short with "…" where it runs out of room, in one call: it wraps the words the way a label of that width does and cuts the last line it has room for. Its options are `UI.measure`'s, plus `lines`, how many lines the text may take (1 to 100). Text that fits comes back as it is; text that's cut comes back with a new line between its lines, so it shows the same in any label that's wide enough.
+
+<Example name="ui/cut_names" />
+
+## Buttons and text fields
+
+Buttons have a `pressed` signal. Text fields have a `submitted` signal, which fires when someone presses Enter and gives you what they typed, and a `changed` signal, which fires on every key so you can search as people type. You can also read `text` at any time.
+
+After Enter, a text field keeps taking letters, so a chat window or a search box sends a line and takes the next one straight away. For a field people fill in once, like a name, give it `keepTyping = false`: Enter sends what's typed and lets go of the keyboard, so the arrow keys and the d-pad move on to the next button. The field keeps focus, and Enter starts typing in it again. `focus()` on a text field puts the keyboard in it, ready to type, the same as clicking it. Escape stops typing in any field.
+
+```luau given="menu: UIPanel, say: EventDescriptor<{ text: string }>"
+local name = UI.textField({ parent = menu, placeholder = "Your name", keepTyping = false })
+local chat = UI.textField({ parent = menu, placeholder = "Say something" })
+chat.submitted:connect(function(text)
+    Net.send(say, { text = text })
+    chat.text = ""
+end)
+```
+
+Sliders have a `changed` signal that gives you the new number as the handle moves, and checkboxes have one that gives you `true` or `false`. Setting `value` or `checked` from your script moves the widget without firing `changed`, so you can show a saved setting without reacting to it. A slider's `value` always reads where its handle is: change `min`, `max`, or `step` and it moves inside the new range and onto a step.
+
+```luau given="menu: UIPanel"
+local volume = UI.slider({ parent = menu, min = 0, max = 1, step = 0.05, value = 0.8 })
+volume.changed:connect(function(value)
+    Storage.set("volume", value)
+end)
+local subtitles = UI.checkbox({ parent = menu, text = "Subtitles", checked = true })
+```
+
+`align` lines text up at the `"start"` (the default), `"center"`, or `"end"` of a label or button. Start and end follow the reading direction, so they stay right in languages read right to left. `verticalAlign` does the same up and down, for a label taller than its text, like one with a `height` in a row: `"start"` (the top, the default), `"center"`, or `"end"` (the bottom).
+
+## Tabs, dropdowns, sections, and menus
+
+Tabs and dropdowns have a `changed` signal that gives you the number of the one picked, counting from 1, and you can read or set `selected` any time. Tabs only pick: show and hide your own panels when they change. A section holds widgets like a panel (give it as their `parent`), folds them away when its title is clicked, and has a `toggled` signal with `true` when it opens. A menu fires `chosen` with the number of the item picked, counting the `"-"` lines too.
+
+```luau given="sidebar: UIPanel, tile: UICard"
+local tabs = UI.tabs({ anchor = "top_center", tabs = { "Props", "Weapons" } })
+local pages = { UI.panel({ anchor = "center" }), UI.panel({ anchor = "center", visible = false }) }
+tabs.changed:connect(function(picked)
+    for index, page in pages do
+        page.visible = index == picked
+    end
+end)
+
+local building = UI.section({ parent = sidebar, title = "Building" })
+UI.button({ parent = building, text = "Walls" })
+
+local actions = UI.menu({ items = { "Spawn", "Add to favorites", "-", "Hide" } })
+tile.secondaryPressed:connect(function()
+    actions:open()
+end)
+actions.chosen:connect(function(item)
+    Log.info(`picked {actions.items[item]}`)
+end)
+```
+
+## Cards and pictures
+
+<Experimental />
+
+Cards are for grids of things to pick. They have `pressed` (left click, or the controller's confirm button), `secondaryPressed` (right click), and `hoverChanged`, which gives `true` when the pointer moves onto the card and `false` when it leaves. Moving onto a card with the arrow keys or the d-pad counts as hovering too, and shows the focus ring, so a card that pops up on hover follows the controller as well. `hoverChanged` fires once each time that changes, whichever of the two moved.
+
+<Example name="ui/model_cards" />
+
+A card with `look = "quiet"` is a row of a side list, drawn like a quiet button, with the same edges (`gapLarge` at each end): no fill until it's pointed at, and the highlighted pill when it's `selected`. Labels on the pill turn dark (the theme's `onAccent` color) by themselves, unless you gave them a `color`. Use cards instead of buttons for a list when you need right-click. A quiet card ignores `box`.
+
+```lua
+local side = UI.panel({ anchor = "center_left", box = "side", gap = 4 })
+for index, name in { "Props", "Weapons", "Vehicles" } do
+    local row = UI.card({ parent = side, look = "quiet", selected = index == 1, width = 280 })
+    UI.label({ parent = row, text = name })
+    row.secondaryPressed:connect(function()
+        Log.info(`more options for {name}`)
+    end)
+end
+```
+
+`file` can also be another mod's picture, by its full name: `"hand:assets/icons/freeze.png"` shows `assets/icons/freeze.png` from the `hand` mod, as long as it's in this game. That's how a menu shows the icons other mods give their [interactions](/api/interactions/).
+
+A model thumbnail is drawn by the game the first time it's asked for, then kept, also for the next time the game starts, so the picture appears a moment after the card. The first time ever, it waits for the model's pictures to load (see [Models](/api/models/#when-a-model-is-read)), which can take a few seconds for a big model. `file` takes a PNG, WebP, or JPG inside your mod, like `"assets/icons/crate.png"`. It's a path inside the mod's folder with `/` between folders, the same as for [`Files`](/api/files/#paths): a path that starts with `/` or a drive, or has `..`, a name that starts with a dot, or `\` in it, is a mistake, and so is a name in another spelling than on disk. The same goes for `UI.font`, `paint:image`, and [interaction](/api/interactions/) icons.
+
+## Painting your own
+
+When the widgets don't look the way you want, paint it yourself. A canvas needs a `width`, a `height`, and a `draw` function; inside it, `paint` puts things on the canvas, and `width` and `height` say how big it is. Things are painted in the order you list them, later ones on top. Setting `draw` later (`canvas.draw = drawFull`) swaps the function and paints again.
+
+<Example name="ui/ammo_counter" />
+
+A canvas paints once, then again each time you call `redraw()` and each time its size changes. Inside a panel it waits for the panel to give it its size first, so `width` and `height` are always the size it's shown at. That can be bigger than you asked for: in a row, a canvas is stretched to the row's height. For something that moves all the time, like a compass, set `everyFrame = true` and it paints every frame. Painting less often is cheaper, so only ask for every frame when you need it. Anything outside the canvas's box is cut off.
+
+| Paint | Options |
+| --- | --- |
+| `paint:rect(options)` | `x`, `y`, `width`, `height`, `color`, `corners` (how round, in pixels), `outline` (a border this thick instead of a filled box) |
+| `paint:line(options)` | `from`, `to` (points like `{ x = 0, y = 0 }`), `color`, `width` |
+| `paint:circle(options)` | `x`, `y` (the middle), `radius`, `color`, `outline` |
+| `paint:shape(options)` | `points` (three or more), `color`: any filled shape, like an arrow |
+| `paint:image(options)` | `file` (a picture in your mod), `x`, `y`, `width`, `height` (its own size if left out), `rotation` (degrees, around its middle), `region` (part of the picture: `x`, `y`, `width`, `height` in its pixels), `tint`, `tiles` (repeat instead of stretch) |
+| `paint:text(options)` | `text`, `x`, `y` (the top left), `font`, `size`, `color`, `bold`, `width` with `align` (`start`, `center`, `end`), `outline` with `outlineColor`, `shadow` |
+
+Colors default to white. `x` and `y` count from the canvas's top left, in pixels. The `paint` you're given only works inside `draw`; keep the numbers you need in your own variables instead.
+
+```lua
+local stencil = UI.font({ file = "assets/fonts/stencil.ttf" })
+local width = UI.measure("WANTED", { font = stencil, size = 48 })
+```
+
+`bold = true` draws text heavier, like the theme's headings. Measure it with `bold = true` too, since bold text is wider.
+
+[Weapon Slots](https://github.com/YoItSoul/TrueSandbox/tree/main/base/weapon_slots) is a whole HUD piece made with one canvas.
+
+## Theme
+
+Every mod's UI shares one theme, so menus from different mods match the game's own windows. The standard look is `"soft"`: rounded dark panels, big readable text (body text is 26 pixels on a 1920 by 1080 screen), amber highlights, and a thick white ring around whatever a keyboard or controller is on. Your menus get it without doing anything. These options pick the parts of it you want:
+
+| Option | Widgets | Values |
+| --- | --- | --- |
+| `role` | label, button | What the text is. `"title"` (40, bold) names a window. `"heading"` (30, bold) starts a part of it. `"body"` (26) is the default. `"small"` (22, grey) is for notes and descriptions. `"caption"` (22, bold, grey) labels a group of rows, like "Quality". |
+| `box` | panel, scroll, card | What it sits on. `"window"` (the panel color, round corners, a soft shadow, roomy edges) is the default for a panel on its own. `"card"` is a raised group inside a window. `"inset"` is sunken, for search results or a preview. `"side"` is the darker side column. `"shade"` dims what's behind it, the way the game's own windows do; with `anchor = "fill"` and `level = "menu"`, made just before your menu, it's the shade behind a pause menu. `"none"` is no box, the default for a panel inside another. |
+| `look` | button, card | `"normal"`, `"primary"` (the highlight color with dark text: the one main thing to press, like Play or Close), or `"quiet"` (no fill until it's pointed at: for lists of pages). `selected = true` turns any button into the highlighted pill. Cards take `"normal"` (a tile) or `"quiet"` (a row of a list, which `selected` fills like a button). |
+
+`textSize` and `color` still win over a role. Every option can be changed later, like `page.selected = true`.
+
+<Example name="ui/settings_window" />
+
+Checkboxes draw as on and off switches, sliders as a track with a round knob, and tabs and dropdowns as pills. The focus ring only shows when a keyboard or controller moves onto something, not after a mouse click. When the player turns on high contrast in the game's settings, text gets a dark outline. Dark text on the highlight (primary and selected buttons, selected quiet cards) goes without, since an outline would only smear it, and so do tabs and pop-up menus, which sit on solid pills and panels.
+
+<Experimental />
+
+| Function | What it does |
+| --- | --- |
+| `UI.setTheme({ style?, accent?, scale? })` | `style` is `"soft"` (the default), `"dark"`, `"light"`, or `"glass"`. `accent` is the highlight color. `scale` sizes text and controls, from 0.5 to 3. Leave out what you don't want to change. It only changes how mods' menus look: the player's own settings, and the game's own windows, stay as the player set them. |
+| `UI.getTheme()` | The current `{ style, accent, scale, colors, sizes }`. |
+
+`colors` and `sizes` let a [canvas](#painting-your-own) match the theme. Sizes are in pixels, already multiplied by `scale`. Changing the tables you get back changes nothing.
+
+| `colors` | What it's for |
+| --- | --- |
+| `panel`, `side`, `raised`, `sunken` | Backgrounds: a window, its side column, a card on it, a sunken field |
+| `hover`, `hoverSoft` | A row or card that's pointed at; `hoverSoft` is see-through |
+| `line`, `lineStrong` | Edges and dividers |
+| `text`, `muted`, `dim` | Main text, secondary text, and switched-off text |
+| `accent`, `accentHover`, `accentSoft`, `onAccent` | The highlight, lighter when pointed at, a see-through tint, and text drawn on top of it |
+| `red`, `green`, `blue`, `yellow` | Status colors, readable as text on the panel. Pair each with a word, not color alone |
+| `focus` | The ring around what a keyboard or controller is on |
+
+| `sizes` | Soft, at scale 1 |
+| --- | --- |
+| `titleText`, `headingText`, `bodyText`, `smallText` | 40, 30, 26, 22 |
+| `row`, `control` | 72 (a settings row), 56 (a button or field) |
+| `corner`, `smallCorner` | 16, 12 |
+| `switchWidth`, `switchHeight`, `track`, `knob` | 72, 40, 10, 30 |
+| `focusRing`, `focusGap` | 4, 3 |
+| `gapTiny`, `gapSmall`, `gapMedium`, `gapLarge`, `gapHuge`, `gapGiant` | 8, 12, 16, 24, 32, 48 |
+
+```lua
+local theme = UI.getTheme()
+UI.canvas({
+    anchor = "bottom_right",
+    width = 200,
+    height = theme.sizes.control,
+    draw = function(paint, width, height)
+        paint:rect({ width = width, height = height, color = theme.colors.raised, corners = theme.sizes.smallCorner })
+        paint:text({ text = "Ready", x = theme.sizes.gapLarge, y = 12, size = theme.sizes.bodyText, color = theme.colors.green })
+    end,
+})
+```
+
+### A small menu
+
+```lua
+local menu = UI.panel({ anchor = "center", gap = 12, width = 320 })
+local name = UI.textField({ parent = menu, placeholder = "Your name" })
+local play = UI.button({ parent = menu, text = "Play" })
+
+play.pressed:connect(function()
+    Log.info(`Hi {name.text}!`)
+end)
+
+name.submitted:connect(function(text)
+    Log.info(`Name set to {text}`)
+end)
+
+play:focus()
+```
+
+While any button or text field is on screen, the mouse is free to click it, and the player stops moving and shooting. When the last one closes, the mouse goes back to looking around. On a controller, A presses the button that has focus and B is the menus' back key, `ui_cancel`, so close your menu on its `backPressed`; while the menu is open those presses don't jump or crouch (see [Menus and the game share buttons](/api/input/#menus-and-the-game-share-buttons)).
+
+```lua given="menu: UIPanel"
+menu.backPressed:connect(function()
+    menu.visible = false
+end)
+```
+
+`backPressed` fires on the back key while the widget is on screen: it and every panel it's in are visible. On a keyboard the back key is Escape, which is the pause key too, so `backPressed` leaves Escape to the pause menu, and one press never closes your menu and opens the pause menu as well. While the player types into a mod's text field, only that mod's widgets hear it.
+
+Call `focus()` on a button to pick which one a controller starts on. From there, the d-pad and arrow keys move between buttons on their own. The ring doesn't show until the player presses an arrow key or the d-pad, so mouse players never see it. You can call `focus()` while your mod loads, or on a widget that's still hidden: it takes focus as soon as it's on screen.
+
+A card that floats beside the pointer, like a tooltip of your own, should be a panel with `clickThrough = true`, so it never catches the pointer or a click meant for what's under it.
+
+## Copying text
+
+`UI.copy(text)` puts text on the player's clipboard, up to 100,000 characters. Use it for buttons like "Copy as code" or "Copy log". Mods can't read the clipboard.
+
+```lua given="copyButton: UIButton, codeField: UITextField"
+copyButton.pressed:connect(function()
+    UI.copy(codeField.text)
+end)
+```
+
+**Only right after a click on your own widget.** `UI.copy`, and the calls below that open the game's windows, work only within a second of the player clicking one of your mod's widgets, or pressing Enter or a controller's confirm button on it (a button, a card, a menu item, a text field sent), or of the Enter in the game's console that runs your mod's own command. One press is one call: copying twice needs two clicks. At any other time it's an error that says so. A key in play doesn't count, since every mod hears it, and neither does a click on another mod's widget, so put copying on a button, a menu item, or a console command.
+
+**The game shows every copy.** A note from the game names your mod and shows the start of what it copied, so a player always knows what's on their clipboard and who put it there.
+
+**A server's mods copy one plain line.** In a mod the player got from a server, `UI.copy` refuses, with why, anything that could be a command for the player to paste somewhere (a "paste this to fix your game" scam): more than 200 letters; a line break, a tab, or a letter nobody can see; any of `` ; | & ` $ % ^ < > ``; a web address (`://`) or a path (`\\server`, `C:\`); or text that starts with a program's name, like `powershell`, `cmd`, `curl`, or `mshta`, or with a file that runs, like `fix.exe`. Codes, names, coordinates, and `discord.gg/invite` still copy. The player's own installed mods aren't limited this way.
+
+`UI.report(player?)` opens the game's report window (the one F8, **Report to True Sandbox** on the scoreboard, and `report` in the console open) with that player already picked, or the server itself if you leave it out. The window belongs to the game: mods can open it but can't change, hide, or replace it, and what's in a report goes straight to the True Sandbox safety team. Like `UI.copy`, it only works right after a click on your own widget.
+
+`UI.openSettings()` opens the game's Settings window: graphics and the screen (anti-aliasing, VSync, fullscreen, frame limit, FreeSync and G-Sync), how the view turns, sound, and keys. A player's settings are theirs, so the window belongs to the game: mods can open it, and read what's chosen (`Graphics.current`, `Input.look`, `Sounds.mix`, `Sounds.output`, `Input.actions`), but never change it. Only right after a click on your own widget, so the mod whose button it is opens it: posting `settings:open` for another mod to open it no longer works. `Events.SettingsOpened` and `Events.SettingsClosed` say when it opens and closes, so a pause menu can step aside.
+
+`UI.openVoiceSettings()` opens the game's Voice and audio window: voice chat on or off, push to talk or voice activation, the microphone and speakers, and tests for each. Like the report window, it belongs to the game; mods can open it but not change it. Only right after a click on your own widget.
+
+`UI.openMods(modId?)` opens the game's Mods window: every mod in the game and the others installed, what each does, where its files are, its guide, and **Make a new mod**, which starts a mod of the player's own in their mods folder (see [Change a mod](/start/change-a-mod/)). Give a mod id, like `entity.mod`, to open it at that mod; the inspector's `inspector_mod` does that, and the console's **Open** button on an error does it to show that mod's latest mistakes, each of which opens its script at the line in the player's editor. The window writes files, opens folders, and starts the player's editor, which no mod may do, so it belongs to the game: mods can open it but not change it, and can never open a file or start a program themselves. Only right after a click on your own widget.
+
+```lua given="modsButton: UIButton"
+modsButton.pressed:connect(function()
+    UI.openMods()
+end)
+```
+
+`UI.openHelp(address)` opens a page of the game's docs site in the player's web browser, like the help a failed join links to. The address must be on `truedocs.studioblack.dev`, with or without `https://`, like `"truedocs.studioblack.dev/play/#the-server-list-cant-be-reached"` (the `helpPage` of [`Session.serverList()`](/api/session/#the-server-list)); any other address is an error, so a mod can never send a player somewhere else. Only right after a click on your own widget.
+
+## The hosting card
+
+`UI.hostingCard({ parent, width? })` puts the game's own card about letting others join inside one of your widgets, like a pause menu. Base's pause menu has one under Resume. The game fills it in and decides what it shows:
+
+| The game is | The card shows |
+| --- | --- |
+| Played alone | A **Let others join** button. It opens the game's own window: the public server list, a password, and voice quality, the same choices as the main menu. Then the game you're in opens to others, with everything built still there. |
+| Letting others join | What friends type on the player's network and over the internet, each with **Copy**, whether it's listed and has a password, how many others are here, and **Stop letting people join**. With streamer mode on, no address and no Copy. |
+| Closed to new players | That nobody new can join, and **Let people join again**. |
+| Joined from someone else, or the main menu | Nothing: it's hidden and takes no room. |
+
+Your mod only places it: `parent` is a panel, scroll, card, or section of yours, and `width` is optional. It can't read what's in it, hide it, or hold anything inside it (`card.visible` is an error), because it holds this computer's address, and because only the player, in the game's own window, can open their game to others. To leave it out, don't make one; `card:destroy()` takes it away.
+
+```lua given="menu: UIPanel, sizes: UIThemeSizes"
+local buttons = UI.panel({ parent = menu, gap = sizes.gapSmall })
+UI.button({ parent = buttons, text = "Resume", look = "primary", align = "center" })
+UI.hostingCard({ parent = buttons })
+UI.button({ parent = buttons, text = "Settings", align = "center" })
+```
+
+## Scrolls
+
+A scroll keeps room for the focus ring inside each edge, so the ring around a card or button at its edge is never cut off. The room is `focusRing + focusGap` from [`UI.getTheme().sizes`](#theme) (7 pixels at the standard size), or the padding of its `box` when that's bigger. Its scroll bar takes `gapMedium` on the right when there's more than fits. So to fill a scroll's width with a grid of cards, make the cards add up to the scroll's width less `2 * (focusRing + focusGap) + gapMedium`.
+
+The arrow keys and a controller's d-pad reach everything in a scroll, the rows out of view too. When they move onto something that's out of view, the scroll moves once, just enough to show it, ring and all. So does a click on a row that's partly hidden, and `widget:focus()`.
+
+```lua
+local sizes = UI.getTheme().sizes
+local listRoom = 2 * (sizes.focusRing + sizes.focusGap) + sizes.gapMedium
+local list = UI.scroll({ anchor = "center", width = 600, height = 400, gap = sizes.gapSmall })
+for _, name in { "Crates", "Barrels", "Chairs" } do
+    UI.button({ parent = list, text = name, width = 600 - listRoom })
+end
+```
+
+### Where a scroll is
+
+| Field | What it is |
+| --- | --- |
+| `scrollTop` | How far down it's scrolled, in pixels: 0 at the top. Set it to scroll there. Past the end, it stops at the end. |
+| `contentHeight` | How tall everything in it is, in pixels. You can only read it. |
+| `viewHeight` | How much of that shows at once, in pixels: its `height` less the room inside its edges (above). You can only read it. |
+| `scrolled` | A signal that passes the new `scrollTop` whenever it moves: the wheel, the scroll bar, the keys following focus, `followEnd`, your own `scrollTop`. At most once a frame, so two changes in one call are heard once, as the last. |
+
+`scrollTop` goes from 0 to `contentHeight - viewHeight`. Rows you make in a call are measured once the call ends, so you can make them and set `scrollTop` in the same call (also as an option, `UI.scroll({ ..., scrollTop = 240 })`), and the scroll goes there as they show. Until then, `scrollTop` reads what you set, and `contentHeight` and `viewHeight` what was there before.
+
+```lua given="list: UIScroll, toTop: UIButton"
+toTop.visible = false
+list.scrolled:connect(function(top)
+    toTop.visible = top > list.viewHeight
+end)
+toTop.pressed:connect(function()
+    list.scrollTop = 0
+end)
+```
+
+### A long list
+
+A list of 10,000 things can't have a widget for each (a mod has 2,000). Make only the rows that fit, and as the list scrolls, change what they say. An empty panel above them and one below keep the list as tall as all 10,000 rows would be, so the scroll bar and the wheel work as if they were all there:
+
+<Example name="ui/long_list" />
+
+With `gap = 0`, every row is `ROW_HEIGHT` tall, so the first one in view is `scrollTop // ROW_HEIGHT`. Changing a label's text costs a small part of making one, so this stays quick however long the list. The arrow keys only reach the rows there are, so for a list players walk through with a controller, pages (as the spawn menu has) are friendlier.
+
+## Screens in the world
+
+`UI.screen(options)` is a picture standing in the world, on an entity, or drawn on a model's own surface, that holds widgets like a panel: give it to them as their `parent`. Use it for a shop's price board, a scoreboard on a wall, a computer's desktop, a car's dashboard, or a control panel with buttons. Everything a panel can hold works on it, painted canvases included, in the game's [theme](#theme).
+
+```lua given="kiosk: Entity, buyCrate: EventDescriptor<{}>"
+local board = UI.screen({ entity = kiosk, position = vector.create(0, 1.4, -0.31), size = { x = 1.2, y = 0.7 }, interactive = true, gap = 16 })
+UI.label({ parent = board, text = "Crates", role = "title" })
+local buy = UI.button({ parent = board, text = "Buy one", look = "primary" })
+buy.pressed:connect(function()
+    Net.send(buyCrate, {})
+end)
+```
+
+A whole one to try, on the wall in Training Yard:
+
+<Example name="ui/wall_screen" />
+
+| Option | What it does |
+| --- | --- |
+| `position` | Where its middle is. Needed unless you give `entity`. |
+| `entity` | An entity, player, or character to stand on. `position` and `rotation` are then in its own space, and the screen moves with it. It goes away with the entity. |
+| `rotation` | Which way it's turned, in degrees. Its picture faces its own front (-Z), like every entity's front. |
+| `size` | How big it is in the world, in meters: `{ x = 1.6, y = 0.9 }` (the default). 0.05 to 64 each way. |
+| `surface` | Draw it on the `entity`'s own model instead of on a plane: on every part of it with this material name, like a TV model's `"screen"`, following the model's own mapping. Naming one it doesn't have is an error that lists the ones it has. Only props kept by the game's fast path (most models) have surfaces to draw on. |
+| `width`, `height` | Its picture's pixels. 400 for every meter of `size` if you leave them out, at most 1024 each way. Widgets on it are sized in these pixels. |
+| `interactive` | `true` lets players work it with the crosshair: where they look is the pointer, and use (E, unless they changed it) clicks. On a `surface`, the pointer is the spot on the picture that the model's own mapping puts where they look, and only the side the model shows can be pointed at. |
+| `reach` | How far away it can be worked, in meters. 3 if you leave it out, at most 16. |
+| `billboard` | `true` turns it to face the camera all the time, `"upright"` turns it only around up (like a sign on a post). See [Billboards](#billboards). |
+| `constantSize` | `true` shows its picture at its own pixel size on screen, whatever the distance or zoom. |
+| `onTop` | `true` draws it over the world, so walls never hide it. |
+| `everyFrame` | `true` draws it every frame, for something that moves all the time. |
+| `layout`, `columns`, `gap`, `box`, `visible` | Like a [panel's](#options-for-each-widget). |
+
+A screen is placed in the world, not on the HUD, so it has no `anchor`, `offset`, `layer`, `level`, or `tooltip`. You can change `visible`, `width`, `height`, `layout`, `columns`, `gap`, `box`, and `everyFrame` later. A new `width` or `height` draws its picture at that size.
+
+- **It's drawn only when something on it changes**: a widget is made, changed, or removed, a canvas on it paints, the pointer moves over it, or someone types on it. A screen nobody changes costs nothing after its first picture. Ask for `everyFrame` only when it really changes all the time.
+- **Its widgets never free the mouse.** A button on a screen is pressed by looking at it and pressing use, so players keep moving and looking around. Pointing at it shows a dot where you point. A wall between you and the screen blocks it.
+- **Its text fields are typed into by looking at one and pressing use.** Every key then goes to the field: the player stands still, can still look around, and no mod hears the keys, as a key, an action, or `isDown`. Typing stops on Escape, when the player looks away from the screen, and on Enter: on a screen, a field sends what's typed and gives the keys back to walking, unless it has `keepTyping = true`, like a terminal that takes one command after another. The [console](/api/console/)'s key still opens the console, which stops the typing first, so nothing typed in the console reaches a screen.
+- **It's yours alone.** A screen is drawn in this player's game only. To show everyone the same thing, have the server send a [message](/api/net/) and let each game's script draw it, like the kiosk above. Check every request on the server: a player can send anything.
+- **It's in the world**, so it's under every [level](#draw-order) of the HUD. Widgets on it say `level` is `"world"`.
+- A game shows at most 256 screens at once, with as many pixels in all as 32 screens of 1024 by 1024. Small ones, like a health bar of 120 by 14 pixels, hardly count. Making one bigger later is held to the same limits: past them it's an error, and the screen keeps its size.
+
+## Billboards
+
+A billboard is UI in the world that always faces the camera, so players can read it from any side: a name over a head, a health bar over a target, a price over a shop. It works with every [camera rig](/api/cameras/), perspective or orthographic, and the game turns it for you: there's nothing to do per frame.
+
+<Example name="ui/name_and_bar" />
+
+To float them over someone instead, give both `entity = pip` (a player, character, or entity) and a `position` in its own space, like `vector.create(0, 1.55, 0)` over a person's head. They then move with it.
+
+**Text** is `UI.worldLabel(options)`. It's drawn by the world itself, not as a picture, so it's cheap enough for a name over every player in a full server.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `text` | `""` | What it says. A new line starts with `\n`. |
+| `position` | | Where its middle is. Needed unless you give `entity`. |
+| `entity` | | An entity, player, or character to float over. `position` is then in its own space (`vector.create(0, 1.5, 0)` is above a person's head), and the label moves with it and goes with it. |
+| `billboard` | `true` | `true` always faces the camera, `"upright"` turns only around up, `false` stays turned by `rotation`, like a sign. |
+| `rotation` | | Which way it's turned, in degrees, when `billboard` is `false`. |
+| `constantSize` | `true` | Keeps it `textSize` pixels tall on screen at any distance. With `false`, each pixel of `textSize` is a centimeter in the world, so it gets smaller farther away. |
+| `onTop` | `false` | `true` draws it over walls and everything else in the world. |
+| `textSize` | `26` | Pixels, 4 to 512. |
+| `color`, `outline`, `outlineColor` | white, 8, dark | Its color, and the width and color of the line round each letter that keeps it readable on any background. |
+| `visible` | `true` | Whether it shows. |
+
+Change `text`, `textSize`, `color`, `visible`, and `position` any time. `label:destroy()` takes it away. A game shows at most 1024.
+
+**Anything else**, like a bar, an icon, or a few lines on a card, is a [screen](#screens-in-the-world) with `billboard = true`. Give it the pixels it needs (`width` and `height`) and `constantSize = true`, and it shows at exactly that size. Use `box = "none"` for a screen with no background, so only its widgets show. A billboard screen is drawn again only when what's on it changes, like any screen, so a health bar costs nothing while the health stays the same.
+
+An upright billboard seen from straight above is edge on, so top-down games use `billboard = true`. A billboard can't be `interactive`: it turns to face each camera, so the crosshair can't work it. Use a screen that stands still for buttons.
+
+## Draw order
+
+Widgets with no `parent` draw in four levels, each over the one before. Within a level, a newer widget draws over an older one. Whatever draws on top also gets the click, so a menu over the HUD is clicked, not the HUD under it.
+
+| `level` | What it's for | When you leave `level` out |
+| --- | --- | --- |
+| `"world"` | Things floating over the world, like name tags and markers over heads (see `Cameras.toScreen`), so they never cover the HUD. | Only when you ask for it. |
+| `"hud"` | The HUD: health, ammo, a round's timer, notices. | Anything with nothing to click in it. |
+| `"menu"` | Windows you click in: a spawn menu, a scoreboard, a shop. | Anything with a button, card, text field, slider, checkbox, tabs, dropdown, or section in it. |
+| `"popup"` | Things over a menu, like a card that follows the pointer, or a box asking "Are you sure?". | Only when you ask for it. |
+
+```lua
+local banner = UI.panel({ anchor = "top_center", box = "card" })
+UI.label({ parent = banner, text = "You are a traitor", role = "heading" })
+local tag = UI.label({ anchor = "top_left", text = "Bea", level = "world" })
+local sure = UI.panel({ anchor = "center", level = "popup" })
+```
+
+The tag stays under the banner even though it was made later, and `sure` covers any menu. `banner.level` says `"hud"`, the level it's drawn at; a widget inside another says its window's level. You can change `level` later, like `banner.level = "popup"`. Each [layer](#layers) has its own four levels, and the game's own windows (settings, voice and audio, the report window) are always over every mod's UI, and so is [the game's strip](#the-games-strip).
+
+## The game's strip
+
+At the top middle of the screen, the game keeps a strip that only the game draws. It sits over every layer and level, and over lists and menus that pop up. Only the game's [console](/api/console/) opens over it. No mod can draw over it, move it, read it, or click through it: a click on it never reaches what's under it, and a list or menu that would open on it opens just below it instead.
+
+It says who what's on the screen comes from:
+
+| What's up | What the strip shows |
+| --- | --- |
+| One of the game's own windows: Settings, Voice and audio, Mods, Report a problem, Let others join, the console, or the loading screen | An amber tab with the game's mark (a cube), **True Sandbox**, and the window's name. The window hangs under it, never behind it. |
+| On someone else's server, one of its mods shows something you can click or type in | A dark tab with a server's mark (two small boxes), **From the server**, and the server's name in quotes, and a line along the whole top edge. |
+| One of that server's text fields takes your typing | **Typing to the server** and its name. |
+| One of that server's mods covers a quarter of the screen or more, with nothing to click | The same tab, fainter, with no line. |
+| The game is struggling (network, processor, or graphics card) or loading something | The [status icons](/play/#the-strip-at-the-top-of-the-screen) and what's loading. |
+| Anything else, like playing with a HUD | Nothing. |
+
+With streamer mode on, the server's name is left out ("From the server you joined"). Mods the player installed, and mods a server plays unchanged, never bring the strip up: they're the player's own.
+
+**Why.** A stranger's server sends mods that run on your computer, and they use the same [theme](#theme) as the game's own windows. Without the strip, a server's mod could draw a copy of the Settings window that asks for a password, the way a web page can draw a fake login box. Browsers keep their own bar above the page for the same reason: the page can draw anything under that line and nothing above it. The game never asks for a password, or anything else private, inside a server's UI. If the strip names a server, what you're looking at came from that server.
+
+What it means for your mod:
+
+- Keep what matters out of the top middle of the screen while your menus are up. On someone else's server, the strip (48 pixels tall) covers whatever is there. In your own game it only shows with the game's windows and the status icons.
+- A text field in a mod a server sent shows the server's mark at its right end, so players can see it belongs to the server.
+- While any of the game's own windows is open, `widget:focus()` waits until it closes, and a menu's list doesn't open, so nothing typed in the game's windows can reach a mod.
+
+## Layers
+
+Mix both layers to get the effect you want. In the bodycam look, a recording mark under the look bends and grains with the lens, while the health bar stays crisp on top.
+
+```lua
+UI.label({ anchor = "top_left", text = "REC ●", layer = "under_look" })
+UI.bar({ anchor = "bottom_left", value = LocalPlayer.bind.health, max = 100 })
+```
+
+## Anchors
+
+| | Left | Center | Right |
+| --- | --- | --- | --- |
+| **Top** | `top_left` | `top_center` | `top_right` |
+| **Middle** | `center_left` | `center` | `center_right` |
+| **Bottom** | `bottom_left` | `bottom_center` | `bottom_right` |
+
+`fill` stretches a widget over the whole screen, like a shade behind a menu.
+
+If you get an option wrong, the error lists the options you can use. Bars are green unless you give them a `color`, and 220 by 18 pixels unless you give them a `width` or `height` (smaller works too, like a 100 by 8 health bar over a head). Text takes its size and color from its `role` (body text: 26 pixels, nearly white) unless you set `textSize` or `color`. (A label's `size` still works for now, set or read, with a warning; it goes away in API 1.0.) Every widget uses the game's [theme](#theme), so menus from different mods look like they belong together.

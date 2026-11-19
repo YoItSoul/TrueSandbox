@@ -1,0 +1,35 @@
+---
+interface Props {
+	note?: string;
+}
+
+const { note } = Astro.props;
+---
+
+<p class="experimental">
+	<span class="experimental-label">Experimental</span>
+	<span class="experimental-note">
+		{note ?? 'This can still change between versions without a deprecation period. Expect to update your mod when it does.'}
+	</span>
+</p>
+
+<style>
+	.experimental {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.5rem;
+		margin-block: 0 1rem;
+		font-size: var(--sl-text-sm);
+	}
+	.experimental-label {
+		border-radius: 0.35rem;
+		padding: 0.05rem 0.5rem;
+		font-weight: 600;
+		border: 1px dashed currentColor;
+		color: var(--realm-client);
+	}
+	.experimental-note {
+		color: var(--sl-color-gray-3);
+	}
+</style>

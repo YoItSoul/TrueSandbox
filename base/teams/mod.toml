@@ -1,0 +1,7 @@
+id = "teams"
+name = "Teams"
+version = "0.1.0"
+api_version = "0.2"
+kind = "addon"
+description = "Splits players into even teams when a game mode asks for them, keeps them even as people join, and turns friendly fire off."
+authors = ["True Sandbox"]

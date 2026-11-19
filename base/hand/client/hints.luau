@@ -1,0 +1,108 @@
+--!strict
+
+-- ============================================================
+-- The hand: what your keys do
+-- ============================================================
+-- While the hand is out, a light card at the bottom of the screen
+-- says what it does and what your keys do right now, the same way
+-- the tool gun's card does:
+--
+--   Nothing held       -> "Hold Left click: pick up, Right click: pull in"
+--   Picked up          -> "Let go of Left click: drop, Right click:
+--                          freeze, hold E: turn"
+--   Pulled in          -> "Left click: throw, Right click: drop"
+--
+-- The keys are the ones the player picked in the settings window,
+-- so someone who moved use to F reads "hold F: turn", and on a
+-- controller they're its buttons ("Hold RT: pick up"). With hints
+-- off in the game's settings there's no card at all: the slot row
+-- already says you're holding the hand, and that's all the card
+-- would have left to say.
+-- ============================================================
+
+local Hand = require("../shared/hand")
+local HandState = require("./modules/hand_state")
+
+-- ============================================================
+-- 1. Naming the keys
+-- ============================================================
+-- An action's keyText is what to call its key: "Left click", "E",
+-- or a controller's "RT", whichever the player plays with. It's nil
+-- when the action has no key there, so the action's name stands in.
+
+local FIRE, AIM, USE = Input.action("fire"), Input.action("aim"), Input.action("use")
+
+local function keyWord(action: InputAction): string
+    return action.keyText or action.name
+end
+
+-- ============================================================
+-- 2. What to say in each mode
+-- ============================================================
+-- One line about what the hand is doing, then the keys, like the
+-- tool gun's "Lasso two objects to lock them together" over
+-- "R: next tool, E: tool menu". "reaching" means left click is
+-- held but nothing is caught yet, so it reads like "empty".
+
+local function hintFor(mode: string): string
+    local fire, aim, use = keyWord(FIRE), keyWord(AIM), keyWord(USE)
+    if mode == "pickedUp" then
+        return `Holding it on the beam\nLet go of {fire}: drop, {aim}: freeze, hold {use}: turn`
+    elseif mode == "pulled" then
+        return `Holding it close\n{fire}: throw, {aim}: drop`
+    end
+    return `Picks things up from far away, or pulls them in\nHold {fire}: pick up, {aim}: pull in`
+end
+
+-- ============================================================
+-- 3. The card
+-- ============================================================
+-- The same light card as the tool gun's, in the same place, at
+-- the bottom of the screen. Only one of them is ever out. It never
+-- catches the pointer (clickThrough).
+
+local card = UI.panel({
+    anchor = "bottom_center",
+    offset = { x = 0, y = -32 },
+    box = "card",
+    gap = 2,
+    clickThrough = true,
+    visible = false,
+})
+UI.label({ parent = card, text = Hand.title })
+local hintLabel = UI.label({ parent = card, text = "", role = "small" })
+
+-- ============================================================
+-- 4. Keeping it up to date
+-- ============================================================
+-- The mode is checked every frame, but the words only change when
+-- the mode does. The player's hints switch and keys can only
+-- change in the settings window, so they're read again when it
+-- closes, and the keys again when the player picks up a
+-- controller or goes back to the keyboard.
+
+local showsHints = Accessibility.current().hints
+local shownMode = ""
+
+Events.SettingsClosed:connect(function()
+    showsHints = Accessibility.current().hints
+    shownMode = ""
+end)
+Events.InputDeviceChanged:connect(function()
+    shownMode = ""
+end)
+
+Events.Update:connect(function()
+    if not LocalPlayer:isValid() then
+        return -- Not in the game yet.
+    end
+    local mode = if showsHints then HandState.currentMode() else "away"
+    if mode == shownMode then
+        return
+    end
+    shownMode = mode
+    card.visible = mode ~= "away"
+    if card.visible then
+        hintLabel.text = hintFor(mode)
+    end
+end)

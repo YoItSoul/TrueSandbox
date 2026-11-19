@@ -1,0 +1,165 @@
+---
+title: Cameras
+description: Camera rigs for the player's view, picking things on screen, and live pictures from anywhere in the world.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+import Experimental from '../../../components/Experimental.astro';
+import Example from '../../../components/Example.astro';
+
+<Realms client />
+<Status state="works" />
+
+A **camera rig** decides what the player sees: behind their shoulder, from above, at an isometric angle, or from a fixed spot. You make a rig once, and the game moves it every frame. You never move the camera yourself.
+
+```lua
+-- A third-person camera, 4 m behind where the player looks.
+local rig = Cameras.rig({ turnWith = "look", distance = 4, offset = vector.create(0, 0.6, 0), collide = true })
+```
+
+<Example name="cameras/isometric_view" />
+
+<Example name="cameras/top_down_view" />
+
+These two follow a point, so the pictures show the yard. Leave out `follow` and they follow the player; add `movement = "camera"` and `aim = "cursor"` for a game played from above (see [Moving and aiming](#moving-and-aiming)).
+
+`rig:destroy()` hands the view back. `rig:isValid()` is `false` after that. The two test modes in the [examples](/start/examples/), `iso_camera_test` and `top_down_test`, show everything on this page in a few small files.
+
+## Who gets the view
+
+Every rig is on a **layer**. The rig on the highest layer is the one on screen.
+
+| `layer` | What it's for |
+| --- | --- |
+| `"mode"` (the default) | How the game mode is seen: top-down, isometric, third person. |
+| `"tool"` | Something the player is using right now: a vehicle's chase camera, a turret, a drone, a view while spectating. |
+| `"scene"` | A short moment over everything else: a death camera, a kill replay, a round's intro. |
+
+On the same layer, the newest rig shows, and when it's destroyed the one under it shows again. On `"mode"`, a game mode's own mods (`kind = "game_mode"` or `"addon"`) always come before a content mod, so an add-on can't take the camera from the mode being played. `rig.isShown` says whether yours is the one on screen.
+
+Two things always stay the game's:
+
+- **The console and the game's windows** draw over any camera. While one is open, a rig doesn't aim and its keys do nothing.
+- **Spectating** doesn't replace your rig. While a player spectates, `LocalPlayer` in a rig means whoever they watch, so a top-down mode's spectators see that person from above. With no rig, they see through the watched person's eyes.
+
+## Making a rig
+
+A rig either **follows** something or **stands still**.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `layer` | `"mode"` | See [Who gets the view](#who-gets-the-view). |
+| `follow` | `LocalPlayer` | What it follows: a player, an entity, or a point (`vector`). |
+| `offset` | none | Added to what it follows, in world axes: the point the camera looks at. People's positions are their middle, so `vector.create(0, 0.6, 0)` is about their head. |
+| `yaw` | `0` | Which way it faces, in degrees around up. `0` looks along -Z, like a player facing 0. |
+| `pitch` | `-30` | How far it looks down (negative) or up, from -90 (straight down) to 90. |
+| `distance` | `6` | How far back from the point it sits, in meters. |
+| `turnWith` | `"world"` | `"look"` adds the player's look to `yaw` and `pitch` (a third-person camera the mouse turns). `"target"` adds the facing of what it follows to `yaw` (behind someone). |
+| `position`, `lookAt` | | A rig that stands still: where it is and what it looks at. Leave out the follow options. |
+| `projection` | `"perspective"` | Or `"orthographic"`: things don't get smaller with distance, like an isometric game. |
+| `fieldOfView` | the player's setting | How wide a perspective view is, 10 to 150 degrees. |
+| `size` | `20` | How many meters of world an orthographic view shows from the bottom of the screen to the top. |
+| `zoomMin`, `zoomMax` | `0.5`, no limit | The limits of `zoom`. |
+| `smoothSeconds` | `0` | About how long the camera takes to catch up when what it follows moves, or when you change it. `0` keeps it locked on. |
+| `blendSeconds` | `0` | How long the camera takes to glide from the view before to this one when it starts showing. |
+| `collide` | `false` | Stops the camera in front of walls instead of going through them. |
+| `bounds` | none | `{ min = vector, max = vector }`: the point it looks at stays inside this box. |
+| `movement` | `"look"` | Which way the movement keys go. See [Moving and aiming](#moving-and-aiming). |
+| `aim` | `"look"` | Or `"cursor"`. See [Moving and aiming](#moving-and-aiming). |
+| `hearAt` | `"camera"` | Or `"character"`: sounds are heard where the followed character stands, not where the camera is. Left and right still follow the screen. |
+| `fadeWalls` | `false` | Things between the camera and the followed character fade so you can see them. See [Walls and roofs](#walls-and-roofs). |
+| `roofTag` | none | A tag on roof pieces that hide while the character stands under them. |
+
+Change a rig any time, and it eases to the new values over its `smoothSeconds`:
+
+| Field | What it is |
+| --- | --- |
+| `rig.yaw`, `rig.pitch` | Its angles. `rig.yaw += 90` turns it a quarter round. |
+| `rig.zoom` | Its `distance`, or its `size` when it's orthographic. Kept between `zoomMin` and `zoomMax`, so `rig.zoom -= 2` on the mouse wheel just stops at the limit. |
+| `rig.follow`, `rig.offset` | What it follows, and where on it. |
+| `rig.position`, `rig.lookAt` | For a rig that stands still. |
+| `rig.layer`, `rig.isShown` | Read only. |
+
+The keys that turn and zoom a rig are your mod's own [actions](/api/input/), so players can move them.
+
+## Moving and aiming
+
+A rig decides how the player's keys and mouse work while it shows:
+
+| | What happens |
+| --- | --- |
+| `movement = "look"` | W walks where the player looks (first person, third person). |
+| `movement = "camera"` | W walks up the screen, whichever way the camera faces. |
+| `movement = "world"` | W walks along -Z, whatever the camera does. |
+| `aim = "look"` | The mouse or right stick turns the look, as usual. |
+| `aim = "cursor"` | The mouse pointer shows, and the character turns to face the spot under it: straight at a person under the pointer, otherwise at chest height over that spot, so shots fly about level and hit people standing there. On a controller the right stick points the way to face, aiming at chest height ten meters out. Weapons fire where they face. |
+
+Seated players and spectators always move as usual, so vehicles keep working.
+
+**The server checks everything.** Camera-relative movement is turned into the player's own look direction before it's sent, so the server gets an ordinary move it already checks: no faster, nowhere new. The aim is sent as the player's look, which the server checks the same way it always has (real numbers, a pitch limit) and shoots from the player's own eyes. A player can't aim through walls or anywhere they couldn't by turning their head.
+
+## Picking things on screen
+
+| Function | What it gives back |
+| --- | --- |
+| `Cameras.toScreen(position)` | Where a point in the world shows on screen, as `{ x, y }` in the same pixels as a widget's `offset`, or `nil` when it's behind the camera. For floating names over heads. |
+| `Cameras.toWorld(point)` | The line through the world under a spot on screen: `{ origin, direction }`. |
+| `Cameras.pick(options?)` | What's under the mouse pointer: a hit like `Physics.raycast`'s (`entity`, `point`, `normal`, `distance`), or `nil`. It skips the local player. Options: `at` (a spot on screen instead of the pointer), `range`, `ignore`, `withTag`. |
+
+```lua given="WalkTo: EventDescriptor<{ position: vector }>"
+Input.action("walk_here", { keys = { "MouseLeft" } }).pressed:connect(function()
+    local hit = Cameras.pick()
+    if hit then
+        Net.send(WalkTo, { position = hit.point })
+    end
+end)
+```
+
+A pick is only what this player's game sees. To act on it, send it to the server and check it there, like the iso test mode's click to walk, which ends in [`player:walkTo`](/api/players/#walking-to-a-point).
+
+## Walls and roofs
+
+With `fadeWalls = true`, whatever is between the camera and the followed character fades to see-through and comes back once it's out of the way.
+
+With `roofTag = "my_roof"`, the roof piece over the character's head hides, with every piece carrying that tag that touches it. A roof made of many plates hides as one, and the next building's stays. Tag the pieces when you spawn them:
+
+```lua server given="spot: vector"
+Entities.spawn("building_blocks:plate_2x2m", spot, { frozen = true, tags = { "my_roof" } })
+```
+
+Only entities fade and hide, not the map's own walls. It costs a few rays a frame.
+
+## What players see and hear
+
+Seen from above, a player can see people behind walls their character can't. If your mode keeps positions secret ([`Players.setSecrets({ positions = true })`](/api/players/#secret-positions)), tell the server how each player sees with [`player.sight`](/api/players/#how-a-player-sees), so people on screen are sent and people off screen still aren't. `hearAt = "character"` puts the ears at the character.
+
+## Why it won't fight or jitter
+
+- **One rule decides who shows.** Layers, then the game mode before an add-on, then the newest. Nothing is decided by which mod moved the camera last, because no mod moves it.
+- **The game moves the camera, between physics ticks.** What a rig follows is read at the end of every physics tick, and each frame draws it the right share of the way between the last two readings. At 240 frames a second you see smooth motion, not the same spot four times.
+- **Smoothing doesn't depend on frame rate.** The game works out exactly where the camera has eased to over the time that passed, not "a tenth of the way each frame". A camera drawn at 30 and at 240 frames a second follows the same path to well under a millimeter (a host test checks it).
+- **Walls are checked against things that stay put.** Collision ignores people and loose props, so a crate rolling past doesn't make the camera jump.
+
+## Cameras that draw into pictures
+
+<Experimental />
+
+`Cameras.create` films the world from wherever you put it into a picture an image widget shows, live. Use it for security monitors, a camera snaked under a door, a rear-view mirror, or a director's monitor.
+
+<Example name="cameras/security_monitor" />
+
+| Option | Default | What it is |
+| --- | --- | --- |
+| `position` | the origin | Where the camera sits |
+| `rotation` | facing -Z | Which way it points, in degrees, like an entity's rotation |
+| `fieldOfView` | `70` | How wide it sees, in degrees, from 10 to 150, like a camera rig's |
+| `width`, `height` | `320`, `180` | The picture's size in pixels, up to 1024 on a side |
+
+`position`, `rotation`, and `fieldOfView` can be changed any time. `camera:destroy()` stops it, and `camera:isValid()` is `false` afterwards. Give an image a camera with `camera = camera` when you make it, or later with `image.camera = camera`.
+
+Each camera draws the whole world again, so at most 4 can run at once. Keep them small and destroy the ones you're not showing.
+
+## Old ways
+
+`Cameras.setView({ position, lookAt, fieldOfView? })` and `Cameras.clearView()` still work until API 1.0, with a warning in the log. Each mod's calls drive one rig of its own on the `"tool"` layer. Use `Cameras.rig({ position = ..., lookAt = ... })` and `rig:destroy()` instead, or better, a rig that follows what you were following by hand. `UI.toScreen` is now `Cameras.toScreen`.

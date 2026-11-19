@@ -1,0 +1,6 @@
+id = "locked_cube"
+name = "Locked Cube"
+version = "0.1.0"
+api_version = "0.2"
+description = "A 3 m block in the spawn menu that only admins and moderators may spawn."
+authors = ["True Sandbox"]

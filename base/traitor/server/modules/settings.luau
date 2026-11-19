@@ -1,0 +1,90 @@
+--!strict
+
+-- ============================================================
+-- Traitor: numbers you can change
+-- ============================================================
+-- Servers and other mods change these without touching the mode:
+--
+--   Messages.post("traitor:setup", { playingSeconds = 600, warmUp = false })
+--
+-- Any left out stay as they were. A value that doesn't fit (a name
+-- that isn't here, the wrong kind, or out of range) is left as it was,
+-- and one line in the log names it. The rest of the mode reads them
+-- from here, and parts that must act on a change watch for it.
+
+local values = {
+    -- The round: how many players it needs, and how long each part is.
+    leastPlayers = 3,
+    preparingSeconds = 25,
+    playingSeconds = 8 * 60,
+    overSeconds = 12,
+    -- Seconds before someone killed while warming up is back.
+    warmUpRespawnSeconds = 3,
+    -- Whether to warm up while there are too few players, or just wait.
+    warmUp = true,
+    -- Whether to fill the game with simple bots up to leastPlayers, for
+    -- trying the mode alone (bots.luau).
+    fillWithBots = false,
+    -- One traitor for this many players, and an inspector once a round
+    -- has this many.
+    playersPerTraitor = 4,
+    inspectorFrom = 5,
+    -- Guns lying around for each player, and the fewest; ammo boxes for
+    -- each gun, when the map has no ammo spots.
+    pickupsPerPlayer = 2,
+    leastPickups = 8,
+    ammoPerGun = 0.5,
+    -- Standing: what hurting your own side costs, what a round gives
+    -- back, and how hard you hit with less of it.
+    penaltyPerDamage = 0.25,
+    killPenalty = 15,
+    roundRecovery = 5,
+    fullDamageFrom = 90,
+    leastDamageShare = 0.5,
+}
+
+export type Values = typeof(values)
+
+local ZERO_OR_MORE = table.freeze({ min = 0 } :: SettingRange)
+local ONE_OR_MORE = table.freeze({ min = 1 } :: SettingRange)
+
+local RANGES = table.freeze({
+    leastPlayers = ZERO_OR_MORE,
+    preparingSeconds = ZERO_OR_MORE,
+    playingSeconds = ZERO_OR_MORE,
+    overSeconds = ZERO_OR_MORE,
+    warmUpRespawnSeconds = ZERO_OR_MORE,
+    playersPerTraitor = ONE_OR_MORE,
+    inspectorFrom = ONE_OR_MORE,
+    pickupsPerPlayer = ZERO_OR_MORE,
+    leastPickups = ZERO_OR_MORE,
+    ammoPerGun = ZERO_OR_MORE,
+    penaltyPerDamage = ZERO_OR_MORE,
+    killPenalty = ZERO_OR_MORE,
+    roundRecovery = ZERO_OR_MORE,
+    fullDamageFrom = ZERO_OR_MORE,
+    leastDamageShare = table.freeze({ min = 0, max = 1 } :: SettingRange),
+} :: { [string]: SettingRange })
+
+local watchers: { (names: { string }) -> () } = {}
+
+Messages.takeSettings("traitor:setup", values, {
+    ranges = RANGES,
+    changed = function(names)
+        for _, watcher in watchers do
+            watcher(names)
+        end
+    end,
+})
+
+local Settings = {}
+
+Settings.values = values
+
+-- Calls watcher with the names of the settings each "traitor:setup"
+-- changed, after they've changed.
+function Settings.watch(watcher: (names: { string }) -> ())
+    table.insert(watchers, watcher)
+end
+
+return Settings

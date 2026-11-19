@@ -1,0 +1,31 @@
+id = "route9_motel"
+name = "Route 9 Motel"
+version = "0.1.0"
+api_version = "0.2"
+kind = "map"
+description = "A roadside motel, diner, and fuel stop at night. Rooms off a covered walkway, a parking lot in the open, and a lit canopy over the pumps."
+authors = ["True Sandbox"]
+offers = ["spawns", "team_spawns", "zones"]
+
+[dependencies]
+doors = { version = "0.1", optional = true }
+
+# Night: a cold moon from the north-east and a near-black sky. The lamps do the rest.
+[sky]
+hdri = "skies/kloppenheim_02_puresky_4k.hdr"
+hdri_turn = 6
+hdri_strength = 0.12
+sun_bearing = 225
+sun_elevation = 17
+sun_color = "#a9c6ff"
+sun_strength = 0.15
+sky_top = "#03050b"
+sky_horizon = "#0b1222"
+ground = "#050506"
+ambient = 0.25
+fog_density = 0.006
+fog_color = "#1a2236"
+exposure = 1.5
+auto_exposure = 0.8
+ambient_occlusion = 1.0
+bounce_light = 1.0

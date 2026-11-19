@@ -1,0 +1,11 @@
+{
+	"alt": "Base's spawn menu open over Training Yard, on the Spawn tab beside a Weapons tab, with Block 1 m among the things to spawn",
+	"with": [
+		"basic_weapons",
+		"spawn_menu"
+	],
+	"hold": [
+		"spawn_menu"
+	],
+	"frames": 60
+}

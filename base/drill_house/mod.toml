@@ -1,0 +1,10 @@
+id = "drill_house"
+name = "Drill House"
+version = "0.1.0"
+api_version = "0.2"
+kind = "map"
+description = "A one-floor house of small rooms with doors between them, built from building blocks."
+authors = ["True Sandbox"]
+[dependencies]
+building_blocks = "0.1"
+doors = "0.1"

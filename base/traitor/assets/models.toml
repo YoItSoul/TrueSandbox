@@ -1,0 +1,6 @@
+[[model]]
+name = "ammo_box"
+surface = "metal"
+file = "models/ammo_box.glb"
+collision = "box"
+mass = 4

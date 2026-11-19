@@ -1,0 +1,159 @@
+---
+title: Timers
+description: Run code later, or over and over, and read the game's clock.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+
+<Realms server client shared />
+<Status state="works" />
+
+```lua
+Timers.after(3, function()
+    Log.info("Three seconds later")
+end)
+
+local ticking = Timers.every(1, function()
+    Log.info("Every second")
+end)
+
+ticking:disconnect()
+```
+
+| Function | What it does |
+| --- | --- |
+| `Timers.after(seconds, callback)` | Runs once after a delay. |
+| `Timers.every(seconds, callback)` | Runs again and again. |
+| `Timers.now()` | The game's clock: seconds of game time since this match began. See [Game time](#game-time). |
+| `Timers.ticks()` | The physics ticks since this match began, a whole number. |
+| `Timers.cooldown(seconds)` | A wait between turns, for each player or name, on the game's clock. See [Cooldowns](#cooldowns). |
+
+`after` and `every` return a [Connection](/api/types/#connection). Call `:disconnect()` to cancel.
+
+## When they run
+
+- **On the server**, timers keep the game's clock, the physics tick: 60 times a second on every computer. A timer runs at the end of the first tick on which `Timers.now()` has reached its time (the time it was made, plus its seconds), after `FixedUpdate`. So it's at most a tick (about 17 ms) late, the frame rate never changes when it runs, and a countdown you work out from `Timers.now()` ends on the same tick as the timer. Put anything that changes how the game plays on server timers: a fuse, a round's countdown, a respawn.
+- **On players' games**, timers are checked every frame instead, since that side is for what the player sees and hears. A timer there runs on the first frame at or after its time, counted in the frames' own seconds, so it can run a little before or after `Timers.now()` says. To count down to a time the server sent, compare with `Timers.now()` (see [On players' games](#on-players-games)).
+- A `Timers.every` that falls behind, like one shorter than a tick, runs up to 10 times at once to catch up, then skips the runs it missed.
+
+## Game time
+
+`Timers.now()` is how long this match has been played, in seconds. It starts at 0 when the map starts loading, and only the physics tick moves it on: each tick adds its seconds, a sixtieth of a second. Frames never move it, so it reads the same at any frame rate, and code that reads it twice in one tick, or in frames between two ticks, gets the same answer.
+
+Use it for anything in play that waits or counts time: how long a lock takes to pick, how long ago someone died, when a round ends. For a wait between uses, a [cooldown](#cooldowns) keeps the times for you.
+
+```lua server
+local diedAt: { [string]: number } = {}
+
+Events.PlayerDied:connect(function(player)
+    diedAt[player.matchId] = Timers.now()
+end)
+
+Events.PlayerSpawned:connect(function(player)
+    local died = diedAt[player.matchId]
+    if died then
+        Log.info(`{player.name} was down for {math.floor(Timers.now() - died)} seconds`)
+    end
+end)
+```
+
+- **It's game time, not the computer's.** When the game stops ticking (a debugger stopped at a breakpoint) it stands still. A server too busy to keep up plays fewer ticks than it should, and then game time goes slower than a wall clock, with everything that goes by it: rounds, fuses, and waits all stretch together. Luau's `os.clock()` keeps going whatever the game does, so it's only for timing your own code, and `os.time()` is for dates (see [Dates and times](/api/#dates-and-times)).
+- **Seconds are a decimal number**, so two times that should be the same can differ in the last digit. Compare them with `<` and `>=`, never `==`. `Timers.ticks()` is a whole number you can compare exactly: use it to do something once a tick, or to tell whether two things happened on the same tick.
+
+### On players' games
+
+`Timers.now()` and `Timers.ticks()` are the server's clock on players' games too, so a time the server sends means the same there.
+
+- **On the host's own game**, they're the server's own clock, exactly.
+- **On a game that joined a server**, they're what the server's clock said in its latest update, plus the ticks that game has played since. They run behind the server's own by about the time an update takes to arrive (half the ping), in whole ticks. Updates come at least twice a second. If they stop, the clock runs on for a second at most and then stands still. It never goes back: when it has run ahead of the server, it waits for the server to catch up. Before the first update arrives it reads 0.
+
+So players' games use it to show what the server decided, never to decide. Send when something ends, as the server's `Timers.now()`, and count down to it on the HUD:
+
+```lua title="shared/round.luau"
+local RoundEnds: EventDescriptor<{ at: number }> = Net.define("round_ends", {
+    at = "number",
+})
+
+return table.freeze({ RoundEnds = RoundEnds })
+```
+
+```lua title="server/round.luau"
+local Round = require("../shared/round")
+
+local ROUND_SECONDS = 180
+local endsAt = Timers.now() + ROUND_SECONDS
+
+Net.broadcast(Round.RoundEnds, { at = endsAt })
+Events.PlayerJoined:connect(function(player)
+    Net.sendTo(Round.RoundEnds, player, { at = endsAt })
+end)
+Timers.after(ROUND_SECONDS, function()
+    Messages.post("my_mode:round_over")
+end)
+```
+
+```lua title="client/round.luau"
+local Round = require("../shared/round")
+
+local endsAt = 0
+local shownSeconds = -1
+local timeLeft = UI.label({ anchor = "top_center", text = "" })
+
+Net.listen(Round.RoundEnds, function(data)
+    endsAt = data.at
+end)
+
+Events.Update:connect(function()
+    local secondsLeft = math.max(0, math.ceil(endsAt - Timers.now()))
+    if secondsLeft ~= shownSeconds then
+        shownSeconds = secondsLeft
+        timeLeft.text = `{secondsLeft} s left`
+    end
+end)
+```
+
+The countdown reaches 0 about when the server's word that the round is over arrives, since both come the same way.
+
+## Cooldowns
+
+`Timers.cooldown(seconds)` makes a wait between turns, kept for each player or name on its own: no faster than a real light switch, one crate every two seconds, one report every half a minute. `take` says whether it's their turn, and if it is, starts their wait:
+
+```lua server
+local giving = Timers.cooldown(2)
+
+Events.PlayerUsed:connect(function(player)
+    if giving:take(player) then
+        Entities.spawn("crates:crate_small", player.position + vector.create(0, 1, 1), { owner = player })
+    end
+end)
+```
+
+| Method | What it does |
+| --- | --- |
+| `cooldown:take(key)` | `true`, and their wait starts again, when `key` isn't waiting; `false`, and nothing changes, while it is. |
+| `cooldown:secondsLeft(key)` | How many seconds `key` still waits, or `0`. Check this first when a turn should only start once something works. |
+
+- `key` is a player or any text. A player counts as their `matchId`, so `take(player)` and `take(player.matchId)` share one wait. Text keys keep waits for anything else, like one per pair of players.
+- It goes by [game time](#game-time), so a wait is as long at any frame rate.
+- Each wait is forgotten once it's over, so players who come and go never pile up. There's nothing to clean up when someone leaves.
+- `Timers.cooldown(0)` never waits. To change the length, make a new one.
+
+## Limits
+
+| What | Limit |
+| --- | --- |
+| Timers waiting | 10,000 a mod. Past that, `Timers.after` and `Timers.every` are an error that says so. A timer that's run (`after`) or disconnected stops counting. |
+| Handlers | 20,000 a mod, timers among them: everything you `connect`, every `Timers` callback, every hook. Past that, connecting one more is an error. |
+
+Use one `Timers.every` for many things rather than a timer each: it's cheaper too.
+
+## How much time scripts get
+
+Each call into your mod (a timer, an event handler, a widget's `pressed`) can run for 250 ms. On top of that, all your mod's calls share a store of script time: **a burst of 1 second**, which every frame and every physics tick refills by **half the game time that passed**, so over a second of play your mod gets back about a second. A busy frame of a base mod takes under 20 ms, and a slow command or a big job now and then fits in the burst, so this is only met by code that's stuck or keeps doing far too much.
+
+- A call still running when the store is empty is stopped, like a loop that never ends, with an error in the log. Catching that with `pcall` doesn't help: the next step stops it again.
+- While the store is empty, your mod's other calls wait: a `Timers.after` that was due runs once there's time again, a `Timers.every` skips a run, and an event handler misses that event. One that answers something (a damage rule, a spawn veto) counts as failing, which stops what it was asked about. The log says so.
+- **A mod that runs out 3 times within a minute is stopped.** None of its scripts run again until it's reloaded or the game starts again, and the game shows the player a note saying which mod it stopped. This keeps one mod, or a server's mod, from freezing the game.
+
+Loading your mod's scripts, Luau the player types into the console, what you do in `Events.SessionStarted` and `Events.SessionEnding`, and time a debugger is paused don't count; each call still has its 250 ms. Engine work you ask for (the database, `Files`, `Sql`, paths, picking, writing [log](/api/log/) lines) doesn't count either, unless your mod came from a server. Putting the widgets a call made on screen happens as the call ends, after your script: it counts toward the store but never runs a call past its 250 ms (see [Big interfaces](/api/ui/#big-interfaces)). Spread big jobs out: do part each `FixedUpdate` (or each `Update`, for drawing on players' games), or a few hundred things per timer run. The profiler (`profiler` in the console, or `Profiler.report()`, see [Debugging](/start/debugging/)) shows your mod's worst frame in milliseconds.

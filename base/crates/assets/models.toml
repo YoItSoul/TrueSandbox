@@ -1,0 +1,209 @@
+[[model]]
+name = "crate_small"
+surface = "wood"
+file = "models/crate_small.glb"
+collision = "box"
+mass = 5
+health = 35
+pieces = ["crate_small_piece_1", "crate_small_piece_2", "crate_small_piece_3", "crate_small_piece_4", "crate_small_piece_5", "crate_small_piece_6", "crate_small_piece_7", "crate_small_piece_8", "crate_small_piece_9", "crate_small_piece_10", "crate_small_piece_11", "crate_small_piece_12"]
+
+[[model]]
+name = "crate_small_piece_1"
+surface = "wood"
+file = "models/crate_small_pieces.glb"
+node = "piece_1"
+collision = "convex"
+mass = 0.417
+
+[[model]]
+name = "crate_small_piece_2"
+surface = "wood"
+file = "models/crate_small_pieces.glb"
+node = "piece_2"
+collision = "convex"
+mass = 0.417
+
+[[model]]
+name = "crate_small_piece_3"
+surface = "wood"
+file = "models/crate_small_pieces.glb"
+node = "piece_3"
+collision = "convex"
+mass = 0.417
+
+[[model]]
+name = "crate_small_piece_4"
+surface = "wood"
+file = "models/crate_small_pieces.glb"
+node = "piece_4"
+collision = "convex"
+mass = 0.417
+
+[[model]]
+name = "crate_small_piece_5"
+surface = "wood"
+file = "models/crate_small_pieces.glb"
+node = "piece_5"
+collision = "convex"
+mass = 0.417
+
+[[model]]
+name = "crate_small_piece_6"
+surface = "wood"
+file = "models/crate_small_pieces.glb"
+node = "piece_6"
+collision = "convex"
+mass = 0.417
+
+[[model]]
+name = "crate_small_piece_7"
+surface = "wood"
+file = "models/crate_small_pieces.glb"
+node = "piece_7"
+collision = "convex"
+mass = 0.417
+
+[[model]]
+name = "crate_small_piece_8"
+surface = "wood"
+file = "models/crate_small_pieces.glb"
+node = "piece_8"
+collision = "convex"
+mass = 0.417
+
+[[model]]
+name = "crate_small_piece_9"
+surface = "wood"
+file = "models/crate_small_pieces.glb"
+node = "piece_9"
+collision = "convex"
+mass = 0.417
+
+[[model]]
+name = "crate_small_piece_10"
+surface = "wood"
+file = "models/crate_small_pieces.glb"
+node = "piece_10"
+collision = "convex"
+mass = 0.417
+
+[[model]]
+name = "crate_small_piece_11"
+surface = "wood"
+file = "models/crate_small_pieces.glb"
+node = "piece_11"
+collision = "convex"
+mass = 0.417
+
+[[model]]
+name = "crate_small_piece_12"
+surface = "wood"
+file = "models/crate_small_pieces.glb"
+node = "piece_12"
+collision = "convex"
+mass = 0.417
+
+[[model]]
+name = "crate_large"
+surface = "wood"
+file = "models/crate_large.glb"
+collision = "box"
+mass = 20
+health = 70
+pieces = ["crate_large_piece_1", "crate_large_piece_2", "crate_large_piece_3", "crate_large_piece_4", "crate_large_piece_5", "crate_large_piece_6", "crate_large_piece_7", "crate_large_piece_8", "crate_large_piece_9", "crate_large_piece_10", "crate_large_piece_11", "crate_large_piece_12"]
+
+[[model]]
+name = "crate_large_piece_1"
+surface = "wood"
+file = "models/crate_large_pieces.glb"
+node = "piece_1"
+collision = "convex"
+mass = 1.67
+
+[[model]]
+name = "crate_large_piece_2"
+surface = "wood"
+file = "models/crate_large_pieces.glb"
+node = "piece_2"
+collision = "convex"
+mass = 1.67
+
+[[model]]
+name = "crate_large_piece_3"
+surface = "wood"
+file = "models/crate_large_pieces.glb"
+node = "piece_3"
+collision = "convex"
+mass = 1.67
+
+[[model]]
+name = "crate_large_piece_4"
+surface = "wood"
+file = "models/crate_large_pieces.glb"
+node = "piece_4"
+collision = "convex"
+mass = 1.67
+
+[[model]]
+name = "crate_large_piece_5"
+surface = "wood"
+file = "models/crate_large_pieces.glb"
+node = "piece_5"
+collision = "convex"
+mass = 1.67
+
+[[model]]
+name = "crate_large_piece_6"
+surface = "wood"
+file = "models/crate_large_pieces.glb"
+node = "piece_6"
+collision = "convex"
+mass = 1.67
+
+[[model]]
+name = "crate_large_piece_7"
+surface = "wood"
+file = "models/crate_large_pieces.glb"
+node = "piece_7"
+collision = "convex"
+mass = 1.67
+
+[[model]]
+name = "crate_large_piece_8"
+surface = "wood"
+file = "models/crate_large_pieces.glb"
+node = "piece_8"
+collision = "convex"
+mass = 1.67
+
+[[model]]
+name = "crate_large_piece_9"
+surface = "wood"
+file = "models/crate_large_pieces.glb"
+node = "piece_9"
+collision = "convex"
+mass = 1.67
+
+[[model]]
+name = "crate_large_piece_10"
+surface = "wood"
+file = "models/crate_large_pieces.glb"
+node = "piece_10"
+collision = "convex"
+mass = 1.67
+
+[[model]]
+name = "crate_large_piece_11"
+surface = "wood"
+file = "models/crate_large_pieces.glb"
+node = "piece_11"
+collision = "convex"
+mass = 1.67
+
+[[model]]
+name = "crate_large_piece_12"
+surface = "wood"
+file = "models/crate_large_pieces.glb"
+node = "piece_12"
+collision = "convex"
+mass = 1.67

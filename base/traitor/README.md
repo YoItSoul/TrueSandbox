@@ -1,0 +1,106 @@
+# Traitor
+
+A few of you are traitors. The rest have to work out who before it's too late. The whole design is in the main repository's `docs/design/traitor.md`.
+
+Traitor is a game mode built on Base. It leaves out Base's kill feed and teams, since both would give away who's who.
+
+## Rounds
+
+- **Getting ready** (25 seconds): everyone comes back with only a crowbar and the carry tool (pick up loose things, drag bodies out of sight), and nobody can be hurt. Guns and ammo have to be found.
+- **Playing** (8 minutes): whoever dies stays dead until the next round.
+- **Over** (12 seconds): the round's story (below), then a new round starts.
+
+With fewer than 3 players, everyone warms up instead of waiting: a free for all with guns and ammo on the map, back a few seconds after dying, and kills and deaths on the scoreboard. The corner says how many more players a round needs. As soon as there are enough, everyone is brought back with only the starting kit and a real round starts. Someone who joins mid-round watches until the next one.
+
+While the warm-up lasts, a card in the top left, under the round's own card, says what's going on and what to do: practise while you wait, how many more players a round needs, that guns and ammo lie around the map (with the key that takes one), that you're back a few seconds after dying and nothing counts yet, and what a round is. Whoever hosts the game also reads how to bring friends in (the pause menu's **Let others join**). It stays clear of the middle of the screen, and once you've picked up a gun it steps aside; the round's card still counts the players. With the warm-up off, it says it's waiting for players instead. The numbers come from the server, so a server that changes them is told right.
+
+## The round's story
+
+A round ends, and the best part of a game night is telling each other what just happened. So when a round is over, everyone sees a card that tells it:
+
+- **Who won, and why**, and how long the round lasted: "The crew won", "The crew found every traitor · The round lasted 3:12".
+- **Who was who**: "Bea and Cy were the traitors. Dee was the inspector."
+- **The moments that made it**, in order, each with its time: the first kill ("First blood: Bea shot Alex in the head."), traitors going down, a traitor stopped just in time to save someone, kills on your own side, players who left, and the moment that ended the round. When more happened than fits (six), the ones that matter most are kept.
+- **A line or two after**: a close call ("Fay made it with 4 health."), the most kills, a body nobody found.
+- **Your own line**, which only you see: how your round ended ("Bea, a traitor, shot you at 0:42.", or "You made it to the end, with 2 kills.").
+
+The moments come in one at a time, like someone telling it. The server writes them down as they happen and sends the story only once the round is over, when every role is shown anyway, so a cheat reading what its game is sent learns nothing early. Names travel apart from the words, so streamer mode shows "Player 3" here too, and the winners' color follows the colour-blind setting.
+
+## Weapons
+
+While a round gets ready, guns and boxes of ammo are put around the map: the licensed tactical weapons when they're installed, and the base rifle, pistol, and shotgun. Maps choose where with `weapon_spot` and `ammo_spot` entities (TrenchBroom or Blender); maps without them get guns near the spawn points. Look at one and press use to take it; whatever you carried in that slot is left on the ground. A gun on the ground has one spare magazine, and an ammo box gives each gun you carry one more. Whoever dies drops their guns where they fall, with whatever ammo was left in them. A gun lies on the ground as its still world model (`model` in `Weapons.define`); a gun from another mod whose only model is animated (a rig) can still be carried, but never lies around.
+
+## Roles
+
+When play starts, roles are dealt in secret: one traitor for every four players (at least one), an inspector once there are 5 or more players, and everyone else is crew. You see your own role in the middle of the screen and then in the corner. Traitors also see who the other traitors are. The inspector is known to everyone. Nobody's game is ever told anyone else's role until the round is over, when everyone sees who the traitors and the inspector were.
+
+Traitors see a red "Traitor" over each other, even through walls, and everyone sees "Inspector" over the inspector. When a traitor dies, the other traitors' games are told, so the marker goes away. During a round, nobody's game is sent where other players are unless it could see or hear them (`Players.keepPositionsSecret`), so a cheat can't see through walls; traitors are always sent each other (`player:showPositionTo`). Once you die, the camera follows someone still alive; Space moves on to the next.
+
+The player's own settings carry through: in a colour-blind mode traitors are orange, crew blue, and the inspector light blue, and found bodies name their role in words; streamer mode shows other players as "Player 3"; toggle talk makes the radio key press-on, press-off; hints off drops the key help; and high contrast makes the cards solid.
+
+The crew wins when every traitor is dead, or when time runs out. The traitors win when everyone else is dead. Leaving counts as dying.
+
+## Bodies
+
+Nobody is told who died. Your game only hears of a death once you could see the body, so not even a cheat can list the dead. A body lies where its player fell; look at it and press use to search it, and everyone is told who it was, their role, and how they died. The inspector also learns how long ago and with what. Found bodies show their name and role above them. The scoreboard groups everyone instead of showing kills and deaths: Alive (until someone finds your body), Confirmed dead, and Watching (joined mid-round), with Standing and Ping. Once you're dead you also see Missing: the dead nobody has found yet, which the dead already know. A role shows beside a name only once your game may know it: found bodies, the inspector, your own, your fellow traitors if you're one, and everyone's when the round is over.
+
+## Talking
+
+Living players hear each other close by. The dead hear everyone, but only the dead hear them, in voice and in chat. Traitors hold X to talk on their radio, which only other traitors hear, and their team chat (Y) reaches only the traitors. Their role card says so ("Hold X: radio"), with the key they chose. The radio isn't on B, the fire mode key, so talking never switches your gun to single shots.
+
+## Gear
+
+Traitors and the inspector start each round with 2 marks and earn 1 for each player on the other side they kill. Press C to open the shop and spend them. Each piece of gear has a card with a picture, its price, and what it does; gear you can't afford yet stays readable and says how many more marks you need. Click a card to pick it and see how to use it, then click it again or press Buy. Number keys 1 to 9 buy straight away, and on a controller left and right pick, A buys, and B closes. The shop stays open, and the server's answer ("Got the decoy · it's on 5", with the key you've chosen for that slot, or why not, like "Need 1 more mark") shows at the bottom of the screen. You carry one of each at a time, so the card of gear you already carry says "You have it", and so does its greyed-out Buy button. With hints off, the answer leaves out the key. A bigger text size in the settings makes the cards narrower, so the shop still fits the screen.
+
+Bought gear goes with your weapons, put away. Nothing is taken out for you, nothing is heard, and nobody else is told, so buying never gives you away. Take it out when you choose: the quiet pistol is with your pistols, on 2, and the rest on 5 (unless you've moved those keys). Once it's in your hands, anyone looking can see it.
+
+| Gear | For | Marks | What it does |
+| --- | --- | --- | --- |
+| Quiet pistol | Traitor | 1 | A pistol whose shots are only heard up close |
+| Wall charge | Traitor | 2 | Take it out and click a wall or the floor close by to stick it there. It beeps faintly for 20 seconds, then goes off |
+| Decoy | Traitor | 1 | Take it out and click to set it down. It fires make-believe gunshots for half a minute |
+| Med kit | Inspector | 1 | Take it out and click to set it down; anyone who uses it heals 10 at a time, 100 in all |
+| Tracker dart | Inspector | 1 | A dart gun with two darts. Hit a player and you see where they are for 60 seconds |
+
+While you hold the wall charge, the decoy, or the med kit, a see-through copy shows where it will go. It slowly fades in and out, with a ring in the highlight color round it (on the floor under the decoy and med kit, facing you round the charge), so it's easy to spot on busy walls and floors. Only you see it. A slim note near the bottom of the screen says what a click does (unless hints are off). If there's nothing close enough to stick the charge to, you keep it and the line says to get closer. The wall charge, the decoy, and the med kit are used up when you put them down, and the dart gun once both darts are gone. Gear lies on the ground when its owner dies, like guns, and anyone can take it.
+
+The sounds (the quiet shots, the charge's beep, the med kit's chime) are made for this mod, in `assets/sounds`.
+
+## Standing
+
+Everyone starts with a standing of 100, shown on the scoreboard. Hurting your own side lowers it (a quarter of the damage, and 15 more for a kill), and each round you play raises it by 5, up to 100. Like TTT's karma, the standing a round starts with is the one in effect all round: it sets how hard you hit (full damage from 90 up, down to half at 0), and it's the number everyone sees on the scoreboard. What you gain or lose during a round counts from the next round on. Until then only you see it, as a tag on your own row ("55 next round"), so a number dropping mid-round can't give away who hurt their own side; when the round ends, everyone's catches up. It lasts the session, and leaving doesn't reset it: someone who comes back, even mid-round, has the standing they left with. Change the numbers with `traitor:setup` (`penaltyPerDamage`, `killPenalty`, `roundRecovery`, `fullDamageFrom`, `leastDamageShare`).
+
+## Trying it alone
+
+`Messages.post("traitor:setup", { fillWithBots = true })` (off unless a server or a mod turns it on) fills the game with bots up to `leastPlayers` while there are too few people, as many as the server takes (`most_bots` in server.toml). When someone joins and there are enough without a bot, one bot leaves to make room. Bots are players to the rest of the mode: they're dealt roles, die, and come back like anyone. They're simple on purpose: each wanders, takes a gun lying near it, and shoots at someone it can see: anyone while warming up, and during a round, the crew if it's a traitor and whoever last hurt it if it's not. They're for trying the mode, not for playing against.
+
+## For mod makers
+
+- Change the rules with `Messages.post("traitor:setup", { leastPlayers, preparingSeconds, playingSeconds, overSeconds, warmUpRespawnSeconds, warmUp, fillWithBots, playersPerTraitor, inspectorFrom, pickupsPerPlayer, leastPickups, ammoPerGun, penaltyPerDamage, killPenalty, roundRecovery, fullDamageFrom, leastDamageShare })`. They all live in `server/modules/settings.luau`, with what each starts at. A new `preparingSeconds`, `playingSeconds`, or `overSeconds` counts at once for the phase under way. A value that doesn't fit (a name that isn't there, the wrong kind, or out of range) is ignored, and one line in the log names it.
+- `traitor:roles_dealt` { roles = { [matchId] = "crew" | "traitor" | "inspector" } } and `traitor:won` { winner = "crew" | "traitor", why } are posted on the server.
+- Add a moment to the round's story with `Messages.post("traitor:story_line", { text = "{1} fell off the crane.", players = { player.matchId } })` on the server. `{1}` to `{4}` name the players listed, so each player's game can show those names its own way (streamer mode). Up to 20 lines a round, 160 letters each; they're kept on the server until the round is over, so they never give anything away early. When the round is over, `traitor:story` { winner, why, seconds, lines, notes } is posted on the server with the names written in, each line starting with its time ("0:42 First blood: Bea shot Alex."), for a mod that keeps or posts it somewhere.
+- A player's role is the value `traitor:role` (only they and the server can read it); the inspector also has `traitor:inspector = true`, which everyone can read.
+- Follow the round with `traitor:phase` { phase, seconds, players }: `phase` is `waiting`, `preparing`, `playing`, or `over`, and `players` lists the round's user ids.
+- End a round early with `traitor:end_round` { why }.
+- `traitor:body_found` { matchId, finder } is posted when a body is searched; post `traitor:search` { player } to search for another mod's player, like a bot.
+- A player's marks are the value `traitor:marks` (only they can read it). `traitor:bought` { player, item } is posted after each purchase, and `traitor:buy` { player, item } buys for another mod's player.
+- Each piece of gear is a weapon with the item's name (`quiet_pistol`, `wall_charge`, `decoy`, `med_kit`, `tracker_dart`), so `player:hasWeapon("decoy")` says whether someone carries one. Placed gear has the tag `traitor_wall_charge`, `traitor_decoy`, or `traitor_med_kit`.
+- Each player's `traitor:status` value ("Alive", "Dead", or "Watching") picks their group on the scoreboard (`client/scoreboard.luau`).
+
+## Files
+
+- `server/round.luau`: the round, coming back (on a spot nobody else stands on), and damage outside it. The round, the bodies, and the story go by the game's clock, `Timers.now()`, so the frame rate never changes how long anything takes.
+- `server/roles.luau`: dealing roles, telling each player theirs, and showing them all at the end. `server/modules/roles.luau` keeps who is what for the rest of the server.
+- `server/wins.luau`: who wins.
+- `server/bodies.luau` and `client/bodies.luau`: bodies, searching them, and each player's `traitor:status`.
+- `client/scoreboard.luau`: what Base's scoreboard shows: columns, groups, role tags, and the round's clock.
+- `server/talk.luau` and `client/radio.luau`: who hears whom, the dead's chat room, and the traitors' radio.
+- `server/weapons.luau`: guns lying around, taking them, and dropping them.
+- `server/bots.luau`: the bots `fillWithBots` adds, and how they wander, take guns, and fight.
+- `client/markers.luau`: Traitor and Inspector over heads. `client/watching.luau`: following the living once you're dead.
+- `server/standing.luau`: standing, the one in effect each round, and how hard low standing lets you hit.
+- `server/gear.luau` and `shared/gear.luau`: marks, and checking each purchase. `shared/gear_weapons.luau`: the gear's weapons and tools. `server/gear_tools.luau`: using them, and `server/modules/gear_items.luau`: what each does once used. `shared/gear_placing.luau`: where gear is put down, worked out the same way on the server and in your game. `client/gear_tools.luau`: the see-through copy, its ring, and the note of help while you hold gear.
+- `client/gear.luau`: opening the shop, picking, and buying. The shop's parts are in `client/modules`: `gear_window.luau` (the window), `gear_card.luau` (one card), `gear_icons.luau` (the pictures, made of shapes), `gear_paint.luau` (the role tag, prices, and marks), `gear_toast.luau` (the server's answer), `gear_slot_key.luau` (the key that takes gear out), and `gear_words.luau`. `client/tracker.luau` shows where the tracker dart's mark is.
+- `client/round.luau`: the phase and time left, at the top of the screen. `client/role.luau`: your role and your fellow traitors. They're painted cards in the game's theme (`client/modules/hud_card.luau`). Words over heads and bodies sit on small pills (`client/modules/world_tag.luau`), and the search prompt looks like the use prompt (`client/modules/key_prompt.luau`).
+- `client/warm_up.luau`: the warm-up card. `server/story.luau`: writing the round's moments down and picking the ones to tell. `client/story.luau`: the story card, with who was who. Both cards are the game's own card look (`box = "card"`), with labels that wrap.
+- `shared/traitor.luau`: the messages from the server.

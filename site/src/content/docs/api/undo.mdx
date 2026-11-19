@@ -1,0 +1,52 @@
+---
+title: Undo
+description: Put what a player makes on their undo list, so one key takes it back.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+
+<Realms server client />
+<Status state="works" note="Base's spawn menu has the key: Z, unless the player changed it." />
+
+Every player has one undo list, shared by every mod. Whatever they spawn from the [spawn list](/api/spawnlist/) goes on it by itself. Put what your mod makes for them on it too, and the same key takes it back, newest first:
+
+```luau title="server/welder.luau" given="first: ServerEntity, second: ServerEntity, player: ServerPlayer"
+local joint = Physics.weld(first, second)
+Undo.add(player, {
+    text = "Weld",
+    joints = { joint },
+    undo = function()
+        if joint:isValid() then
+            joint:destroy()
+        end
+    end,
+})
+```
+
+## On the server
+
+| Function | What it does |
+| --- | --- |
+| `Undo.add(player, entry)` | Puts an entry on the player's list, newest last, and gives back a [connection](/api/types/#connection): `disconnect()` takes the entry off without undoing it. |
+| `Undo.undoLast(player)` | Undoes the newest entry and takes it off. Gives back `true`, or `false` when there was nothing to undo. |
+| `Undo.entriesOf(player)` | The entries, newest first: each `{ text }`. |
+
+| Entry field | Needed | What it is |
+| --- | --- | --- |
+| `text` | Yes | What it takes back, for menus, like `"Weld"`. Up to 80 letters. |
+| `undo` | Yes | The function that takes it back. It runs on the server, in your mod. |
+| `entities`, `joints` | No | What the entry is about. Once none of them is left (it broke, or someone removed it), the entry goes away by itself, and `undoLast` goes on to the one before, so pressing the key always takes back something that's there. |
+
+- Each player's list keeps their newest 100 entries. A player who leaves takes their list with them.
+- An entry belongs to the mod that added it. If that mod reloads or stops, its entries go.
+- Things from the spawn list are undone only while the player may still change them (`entity:allows`): one they gave away, or that a protection mod took, stays.
+- `undo` runs once, even if it errors, so a broken entry can't block the list.
+
+Nothing presses the key for you: a game mode or menu decides which key undoes, and calls `Undo.undoLast(player)` when the player asks. Base's [spawn menu](/start/base-mod-contracts/#undo) does it with Z, so a game mode that leaves the spawn menu out and wants undo calls it from its own key.
+
+## On players' games
+
+| Function | What it does |
+| --- | --- |
+| `Undo.entriesOf(LocalPlayer)` | The newest 10 entries on your own list, newest first, so a menu can say what the key will take back. A player's game only knows its own list. |

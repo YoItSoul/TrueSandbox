@@ -1,0 +1,6 @@
+id = "three_beams"
+name = "Three Beams"
+version = "0.1.0"
+api_version = "0.2"
+description = "Three beams across the front of the wall: lightning, a red laser, and a rope that sags."
+authors = ["True Sandbox"]

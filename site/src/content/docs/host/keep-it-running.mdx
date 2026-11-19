@@ -1,0 +1,119 @@
+---
+title: Keep it running
+description: Start the server with the computer, bring it back when it stops, read its log, and update it.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+A dedicated server stops if it can't do its job, like when its port is taken, saying why first. Whatever starts it then tries again, so a short problem fixes itself.
+
+## Windows
+
+**start-server.bat** in the game's folder already starts the server again 10 seconds after it stops. To start it by itself:
+
+- **When you sign in:** press **Win + R**, type `shell:startup`, press Enter, and put a shortcut to `start-server.bat` in the folder that opens (right-click the file, **Show more options**, **Create shortcut**, then move the shortcut).
+- **When the computer starts, even with nobody signed in:** open **Task Scheduler**, choose **Create Task**, and set:
+
+    | Tab | Setting |
+    | --- | --- |
+    | General | **Run whether user is logged on or not** |
+    | Triggers | New, **At startup** |
+    | Actions | New, **Start a program**: the full path to `start-server.bat`, and in **Start in**, the game's folder |
+    | Settings | Untick **Stop the task if it runs longer than** |
+
+    With nobody signed in there's no window, so use the [log](#the-log) to see what it's doing. Make yourself a superadmin before you set this up, while start-server.bat still has its window (see [Who's the admin](/host/admins/#whos-the-admin)).
+
+## Linux
+
+A systemd service starts the server with the computer and brings it back if it stops.
+
+<Steps>
+
+1. Make the service's file. This opens it in nano, a simple text editor:
+
+    ```bash
+    mkdir -p ~/.config/systemd/user
+    nano ~/.config/systemd/user/true-sandbox.service
+    ```
+
+    Paste this in, then press **Ctrl+O** and **Enter** to save, and **Ctrl+X** to leave. `%h` is your home folder, so it works as it is if the game is in `~/TrueSandbox`. Your settings stay in [server.toml](/host/make-it-yours/#servertoml), so this file never needs them:
+
+    ```ini title="~/.config/systemd/user/true-sandbox.service"
+    [Unit]
+    Description=True Sandbox server
+    After=network-online.target
+
+    [Service]
+    WorkingDirectory=%h/TrueSandbox
+    ExecStart=%h/TrueSandbox/TrueSandbox.x86_64 --headless -- --server --server-folder %h/TrueSandbox/server
+    Restart=on-failure
+    RestartSec=10
+
+    [Install]
+    WantedBy=default.target
+    ```
+
+2. Turn it on:
+
+    ```bash
+    systemctl --user daemon-reload
+    systemctl --user enable --now true-sandbox
+    sudo loginctl enable-linger $USER
+    ```
+
+    The last line keeps it running after you log out, and starts it when the computer starts. It needs `sudo` once. If your account can't use `sudo`, ask whoever looks after the computer to run it for you; without it, the server runs only while you're logged in.
+
+3. Check it:
+
+    ```bash
+    systemctl --user status true-sandbox
+    ```
+
+    It should say `active (running)`.
+
+</Steps>
+
+| To | Type |
+| --- | --- |
+| Stop it | `systemctl --user stop true-sandbox` |
+| Start it | `systemctl --user start true-sandbox` |
+| Restart it (after changing server.toml or mods) | `systemctl --user restart true-sandbox` |
+| Keep it from starting with the computer | `systemctl --user disable true-sandbox` |
+
+After you edit the service file, run `systemctl --user daemon-reload` and restart it.
+
+## The log
+
+Everything the server says, including its [ready banner](/host/windows/#check-it-worked) and any problem, is its log.
+
+| How it's running | Where the log is |
+| --- | --- |
+| start-server.bat or PowerShell | The window. To keep it in a file instead, open start-server.bat in Notepad and add `>> server.log 2>&1` to the end of the `TrueSandbox.console.exe` line. The window then stays empty, and everything goes into `server.log` next to start-server.bat. |
+| Linux service | `journalctl --user -u true-sandbox -f` shows it live (Ctrl+C to stop watching). |
+
+Look for lines starting with `ERROR` or `WARNING`: each one about hosting ends with the [page that fixes it](/host/fix/).
+
+## Updating
+
+Update the server when the game updates. Most small updates still let players on the new version join a server on the old one, but an update that changes how games talk to each other (the network version) needs the server on it too, and players' games then say the server needs updating ([The versions are different](/host/fix/#the-versions-are-different)).
+
+<Steps>
+
+1. Stop the server (close start-server.bat's window, or `systemctl --user stop true-sandbox`).
+2. Copy the new game folder over the old one. Your settings, admins, bans, logs, and your mods' data (`server/data`, see [Your server's data](/host/your-data/)) are in the `server` folder, and a new copy of the game never brings one, so they stay. So do your mods, in [your own mods folder](/host/mods/#add-a-mod). If you changed start-server.bat (like the log line above), keep a copy first: the new game folder brings its own, and you'll need to put yours back.
+3. Start it again.
+
+</Steps>
+
+## How much it needs
+
+| | |
+| --- | --- |
+| Memory | About 450 MB for a match on Route 9 Motel, one of the biggest maps. Plan on 1 GB per server for bigger maps and mods. |
+| Processor | Physics is the heavy part: lots of moving props need a fast core. |
+| Upload | Each player's game traffic is small, but voice and first-time mod downloads add up: up to 2 MB a second per downloading player, 6 MB a second in all. |
+| Disk | The game's folder, plus your mods. |
+
+<Aside>
+Several servers can run on one computer from one game folder. Give each its own server folder by naming it after start-server: `start-server.bat second` (or `./start-server.sh second`) uses a `second` folder with its own server.toml. Then set each one's `port` two apart (27020, 27022, 27024...), since each also uses the port after it.
+</Aside>

@@ -1,0 +1,55 @@
+---
+title: Storage
+description: Save data that is still there next time.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+
+<Realms server client shared />
+<Status state="works" />
+
+Saves data for your mod. The server and each client have their own separate storage.
+
+For a server's records (players' money, saved builds, leaderboards), with searching and changes made together, use the [Database](/api/database/).
+
+```lua
+local visits = Storage.get("visits", 0)
+Storage.set("visits", visits + 1)
+```
+
+| Function | What it does |
+| --- | --- |
+| `Storage.get(key, default?)` | Gives back the saved value, or `nil`. With a `default`, gives back `default` when nothing is saved there or the value is another type, so `Storage.get("visits", 0)` is always a number. Only the top level is checked: a table default takes any saved table. |
+| `Storage.set(key, value)` | Saves a value. Gives back `{ problem }`: `problem` is `nil` when it's kept, or says why it wasn't, when something outside your mod stopped it (see below). |
+| `Storage.remove(key)` | Deletes a value. |
+
+You can save text, numbers, true or false, and tables of those. Tables can be lists, or use text keys.
+
+- Each mod gets up to **1 MB**. Ask for the `file_storage` [permission](/start/mod-format/#permissions) to get **64 MB**.
+- Values are saved to disk within 5 seconds of a change, and when the game closes. If the disk fails then (full, or read-only), the last good save is kept and the log says so; `Storage.set` already gave back by then, so it can't tell you.
+- Going past your mod's own 1 MB (or 64 MB) is an error, since it's your mod's doing: remove old values first.
+
+```lua given="seconds: number"
+local saved = Storage.set("best_time", seconds)
+if saved.problem then
+    Log.warn(`Couldn't keep the best time: {saved.problem}`)
+end
+```
+- To delete a value, use `Storage.remove(key)` or set it to `nil`, the same as player and entity values.
+
+To remember something about another player, like a mute, save it by their [`serverId`](/api/players/#knowing-someone-again): the same each time they come back to that server. Their `matchId` is new every match, so a value saved by it could land on someone else.
+
+## On someone else's server
+
+What a client saves stays on that player's computer. When they join a server:
+
+- A mod the server plays unchanged is the player's own copy, so it reads and writes the same saves as in their own games. Base's spawn menu remembers their favorites on every server that runs it as it comes.
+- A mod the player downloaded from the server (one they don't have, or the server's changed copy of one they do) saves in a folder of that server's. It starts empty, never sees what the player's own copy saved, and no other server sees what it saved, even under the same mod id.
+- A server's mods get 1 MB each. `file_storage` only counts for mods players install, since they never approve permissions for a download.
+- All of one server's mods share **10 MB** on each player's computer, counting what they saved on earlier visits, even by mods the server doesn't send any more. Once it's full, `Storage.set` keeps nothing and gives back a `problem` saying so, rather than stopping your code with an error: other mods may have filled it, so your mod can't prevent it, only handle it. The player's log says it once per mod. Removing values makes room again. The player's own mods never count toward it.
+- Every server's saves together get **100 MB** on each computer. When the player joins a server and the others' saves would leave it less than its 10 MB, the game clears the saves of the servers they joined longest ago, never the one they're joining, and the log says so. Saves on a server the player keeps coming back to stay.
+
+The 10 MB is what the web settled on: a website gets about 5 MB of saved data, and 10 MB at most, however many scripts and pages it has, and Firefox shares it across a site's subdomains since a page filled people's disks by spreading its saves over thousands of them. A server sending more mods, or new ones each time, is the same trick.
+
+So if you host a changed copy of a mod, players start with empty saves for it, and keep them from then on. The server's own storage (`server/` scripts) is on the server's computer, as always.

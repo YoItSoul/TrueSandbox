@@ -1,0 +1,6 @@
+id = "table_and_chairs"
+name = "Table and Chairs"
+version = "0.1.0"
+api_version = "0.2"
+description = "Spawns the prop markers of a small TrenchBroom map: a table with four chairs around it."
+authors = ["True Sandbox"]

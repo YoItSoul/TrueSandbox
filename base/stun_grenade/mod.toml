@@ -1,0 +1,8 @@
+id = "stun_grenade"
+name = "Stun Grenade"
+version = "0.1.0"
+api_version = "0.2"
+description = "A thrown grenade that goes off with a blinding flash and a bang. It hurts nobody, blinds whoever sees it, and stuns people nearby."
+authors = ["True Sandbox"]
+[dependencies]
+basic_weapons = "0.1"

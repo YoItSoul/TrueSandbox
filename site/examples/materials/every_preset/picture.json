@@ -1,0 +1,22 @@
+{
+	"alt": "A row of six small crates in Training Yard. From the left: plain wood, painted red, flat green, see-through blue, clear glass, and glowing white",
+	"camera": {
+		"position": [
+			5,
+			1.4,
+			5.6
+		],
+		"lookAt": [
+			5,
+			0.3,
+			3
+		],
+		"fieldOfView": 60
+	},
+	"crop": {
+		"x": 0,
+		"y": 60,
+		"width": 1920,
+		"height": 840
+	}
+}

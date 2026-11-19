@@ -1,0 +1,121 @@
+---
+title: API overview
+description: How the True Sandbox API works, and what exists on each side.
+---
+
+The API is a set of **services**. A service is a ready-made global like `Players` or `UI`. You never need to require it.
+
+## Three rules to know
+
+- **Services use a dot.** `Players.all()`
+- **Objects use a colon.** `player:damage(5)`
+- **Events use `connect`.** `Events.PlayerDied:connect(function(player) ... end)`
+
+## Names belong to their mod
+
+Weapons, attachments, sounds, effects, and models you add belong to your mod, so you never have to worry about another mod picking the same name. The full id is your mod's id, a colon, and the name, like `my_guns:rifle`.
+
+- A plain name like `"rifle"` finds your own mod's first.
+- If you don't have one, it finds the only mod that does.
+- If several mods do, it's an error that lists their full ids. Use one of those.
+
+## When things go wrong
+
+- **A mistake in the call** (a misspelled option, a negative amount, a name no mod defined, a client doing server work, going past a limit) is an error, and the message says what to change.
+- **Something outside your code that can fail in a working game** (a website, a save a player made, a file the host wrote, the disk) gives back a table with `problem`: `nil` when it worked, or a sentence saying why it didn't.
+- **Looking something up** (`get`, `find`) gives back `nil` when nothing matches.
+- **Things that may rightly not happen in normal play** (like `player:sit` on a seat someone else is in) give back `true` or `false`.
+- **When your event handler errors**, the error goes to the log, and every other handler still runs, in the order mods loaded.
+
+What making something gives back, and how lists are named, is in [How the API answers](/start/api-stability/#how-the-api-answers).
+
+## Dates and times
+
+Luau's `os.time()` is the seconds since 1970 in UTC, the same on every computer, and `os.clock()` counts seconds for timing your own code. `os.date` gives the local time on the player's own mods and on a host's mods. On someone else's server, the mods it plays get UTC from `os.date` whatever you ask for: `os.date("*t")` is the same as `os.date("!*t")`, `%z` is `+0000`, and `%Z` is `UTC`, so a server can't tell where in the world a player is. A clock for the player in their own time is for their own mods. To show a server's time, send it from the server and say it's the server's.
+
+Neither is game time. Anything that changes how the game plays (a wait between uses, picking a lock, a round) goes by the game's own clock, the physics tick. Read it with [`Timers.now()`](/api/timers/#game-time), the seconds of game time since the match began, and server [timers](/api/timers/) keep it too:
+
+```lua server
+local startedAt = Timers.now()
+
+Events.PlayerDied:connect(function(player)
+    Log.info(`{player.name} lasted {math.floor(Timers.now() - startedAt)} seconds`)
+end)
+```
+
+`os.clock()` goes on whatever the game does. Ticks that catch up after a slow frame run one after another at almost the same `os.clock()`, and a server that falls behind plays fewer ticks than it says, so what it decides changes with the frame rate and how busy the computer is. On players' games it's fine for what they see, like how far a bar has filled. There, `Timers.now()` is the server's clock as its latest update said, so a time the server sends can be counted down to.
+
+## Luau's own helpers
+
+Luau comes with the math mods do all the time, in every realm. Use these rather than writing your own:
+
+| Helper | What it gives back |
+| --- | --- |
+| `math.clamp(x, min, max)` | `x`, kept between `min` and `max` |
+| `math.lerp(a, b, t)` | The number `t` of the way from `a` to `b`: `math.lerp(0, 10, 0.25)` is `2.5` |
+| `math.map(x, inMin, inMax, outMin, outMax)` | `x` moved from one range to another: `math.map(5, 0, 10, 0, 100)` is `50` |
+| `math.round(x)` | The nearest whole number, with halves away from 0: `math.round(2.5)` is `3` |
+| `math.sign(x)` | `1`, `-1`, or `0` |
+| `math.isfinite(x)` | `false` for infinity and NaN (`math.isinf` and `math.isnan` tell them apart) |
+| `vector.lerp(a, b, t)` | The point `t` of the way from `a` to `b` |
+| `vector.angle(a, b, axis?)` | The angle between two directions, in radians (`math.deg` turns it into degrees). With an `axis` it has a sign: around `vector.create(0, 1, 0)`, a turn to the left (the way `entity:turn` turns) is positive and one to the right negative |
+| `vector.clamp(v, min, max)` | `v` with each of x, y, and z kept between those of `min` and `max` |
+
+`vector` also has `magnitude`, `normalize`, `dot`, `cross`, `floor`, `ceil`, `abs`, `sign`, `min`, and `max`.
+
+```lua shared
+local function fade(from: number, to: number, progress: number): number
+    return math.lerp(from, to, math.clamp(progress, 0, 1))
+end
+
+print(fade(0, 1, 2)) -- 1
+```
+
+## Words you will see
+
+| Word | Meaning |
+| --- | --- |
+| **Signal** | Something you can listen to. Call `:connect(yourFunction)` and your function runs each time it happens. |
+| **Connection** | What `connect` gives back. Call `:disconnect()` to stop listening. |
+| **Binding** | A live value for the UI, like `LocalPlayer.bind.health`. The UI follows it by itself. |
+| **Read-only** | You can read it but not change it. Changing it is an error. |
+| **vector** | A 3D position or direction: `vector.create(x, y, z)`. |
+
+## What exists where
+
+Each page shows where it works: <span class="realm server">Server</span> <span class="realm client">Client</span> <span class="realm shared">Shared</span>
+
+| Service | Shared | Server | Client |
+| --- | --- | --- | --- |
+| [`Log`](/api/log/), [`Timers`](/api/timers/), [`Storage`](/api/storage/), [`Mod`](/api/mod/), [`Game`](/api/mod/#the-game), [`Messages`](/api/messages/), [`Text`](/api/text/), [`Translations`](/api/translations/), [`Effects`](/api/effects/), [`Color`](/api/types/#color) | Yes | Yes | Yes |
+| [`Events`](/api/events/) | Frame events | Frame and game events | Frame and client events |
+| [`Players`](/api/players/), [`Entities`](/api/entities/) | Read | Read and change | Read |
+| [`Physics`](/api/physics/) | Queries | Queries and joints | Queries |
+| [`Net`](/api/net/) | Declare | Declare, listen, send | Declare, send, listen |
+| [`Weapons`](/api/weapons/), [`Spawnlist`](/api/spawnlist/) | Define and read | Define and read | Define, read, and request |
+| [`Sounds`](/api/sound/) | Play | Play, and set surface sounds | Play, and read the mix |
+| [`Models`](/api/models/) | Read | Read | Read, and preview |
+| [`Use`](/api/use/), [`Voice`](/api/voice/) | No | Yes | Yes |
+| [`Http`](/api/http/) | No | Yes, with `network` and the host's say-so | No |
+| [`Permissions`](/api/permissions/) | No | Define, ask, decide | Ask about your own |
+| [`Database`](/api/database/), [`Files`](/api/files/), [`Sql`](/api/sql/), [`Maps`](/api/maps/), [`Config`](/api/config/), [`Bans`](/api/players/#bans), [`Characters`](/api/characters/), [`Damage`](/api/damage/), [`Navigation`](/api/navigation/) | No | Yes | No |
+| [`Session`](/api/session/) | No | The match: what's on, next | Menus: start, join, recent servers, leave |
+| [`Interactions`](/api/interactions/) | No | Add, and decide what's offered | Ask what you could do, and pick one |
+| [`Zones`](/api/zones/) | No | Add, and hear what comes and goes | Read the ones shared with players, and hear what comes and goes |
+| [`Undo`](/api/undo/) | No | Add to a player's list, and undo | Read your own list |
+| [`Status`](/api/status/) | No | Define, apply, remove, read | Read what you may see |
+| [`Console`](/api/console/) | No | Commands | Commands, and run typed code |
+| [`LocalPlayer`](/api/players/#localplayer) | No | No | Yes |
+| [`UI`](/api/ui/), [`Input`](/api/input/), [`Materials`](/api/materials/), [`Looks`](/api/looks/), [`Lights`](/api/lights/), [`Lines`](/api/lines/), [`Cameras`](/api/cameras/), [`Arms`](/api/arms/), [`Graphics`](/api/looks/#graphics), [`Accessibility`](/api/looks/#accessibility), [`Profiler`](/start/debugging/#seeing-what-your-mod-costs) | No | No | Yes |
+
+## What works today
+
+The engine is being built one service at a time. Each page shows its status at the top.
+
+| Works in the engine | Partly works | Planned |
+| --- | --- | --- |
+| [`Log`](/api/log/), [`Timers`](/api/timers/), [`Storage`](/api/storage/), [`Database`](/api/database/), [`Files`](/api/files/), [`Sql`](/api/sql/), [`Mod`](/api/mod/), [`Events`](/api/events/), [`Entities`](/api/entities/), [`Players`](/api/players/), [`Net`](/api/net/), [`UI`](/api/ui/), [`Session`](/api/session/), [`Input`](/api/input/), [`Sounds`](/api/sound/), [`Materials`](/api/materials/), [`Looks`](/api/looks/), [`Physics`](/api/physics/), [`Weapons`](/api/weapons/), [`Damage`](/api/damage/), [`Spawnlist`](/api/spawnlist/), [`Maps`](/api/maps/), [`Models`](/api/models/), [`Console`](/api/console/), [`Config`](/api/config/), [`Characters`](/api/characters/), [`Navigation`](/api/navigation/), [`Use`](/api/use/), [`Vehicles`](/api/vehicles/), [`Voice`](/api/voice/), [`Effects`](/api/effects/), [`Text`](/api/text/), [`Lights`](/api/lights/), [`Lines`](/api/lines/), [`Cameras`](/api/cameras/), [`Arms`](/api/arms/), [`Messages`](/api/messages/), [`Interactions`](/api/interactions/), [`Status`](/api/status/), [`Translations`](/api/translations/), [`Http`](/api/http/), [`Permissions`](/api/permissions/), [`Undo`](/api/undo/), [`Zones`](/api/zones/), [`Seats`](/api/seats/), [Saving](/api/saving/), [`Bans`](/api/players/#bans), [`Game`](/api/mod/#the-game), [`Color`](/api/types/#color), [`Graphics`](/api/looks/#graphics), [`Accessibility`](/api/looks/#accessibility), [`Profiler`](/start/debugging/#seeing-what-your-mod-costs) | | |
+
+## Version
+
+This is API **v0.2**, still before 1.0, so names may still change; see [API stability](/start/api-stability/). [Changes in API 0.2](/api/changes-0-2/) shows what it added to 0.1, and every change is listed in the changelog.

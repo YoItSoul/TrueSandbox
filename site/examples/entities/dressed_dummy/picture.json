@@ -1,0 +1,17 @@
+{
+	"alt": "Three box dummies standing side by side in Training Yard: the first in a pale gray cap, the middle one in an olive helmet and vest, and the third bareheaded, turned to show a red backpack",
+	"camera": {
+		"position": [
+			0,
+			1.45,
+			-1.2
+		],
+		"lookAt": [
+			0,
+			1.05,
+			-4
+		],
+		"fieldOfView": 50
+	},
+	"frames": 120
+}

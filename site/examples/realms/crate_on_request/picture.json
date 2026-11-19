@@ -1,0 +1,17 @@
+{
+	"alt": "Looking down at a small crate that just landed on the floor in front of the player in Training Yard, with a bucket, a chair, oil drums, and a concrete barrier farther off",
+	"camera": "player",
+	"player": {
+		"position": [
+			-3,
+			1,
+			1
+		],
+		"facing": 180,
+		"pitch": -20
+	},
+	"hold": [
+		"spawn_crate"
+	],
+	"frames": 90
+}

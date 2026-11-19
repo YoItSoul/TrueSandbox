@@ -1,0 +1,3 @@
+--!strict
+
+Log.record("no")

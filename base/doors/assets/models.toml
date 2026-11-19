@@ -1,0 +1,941 @@
+[[model]]
+name = "door"
+surface = "metal"
+file = "models/door.glb"
+collision = "none"
+mass = 1
+
+[[model]]
+name = "door_part_1"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_1"
+collision = "convex"
+mass = 0.292
+health = 54
+pieces = ["door_splinter_2", "door_splinter_4", "door_splinter_6"]
+
+[[model]]
+name = "door_part_2"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_2"
+collision = "convex"
+mass = 0.239
+health = 44
+pieces = ["door_splinter_3", "door_splinter_5", "door_splinter_1"]
+
+[[model]]
+name = "door_part_3"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_3"
+collision = "convex"
+mass = 0.217
+health = 40
+pieces = ["door_splinter_4", "door_splinter_6", "door_splinter_2"]
+
+[[model]]
+name = "door_part_4"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_4"
+collision = "convex"
+mass = 0.208
+health = 38
+pieces = ["door_splinter_5", "door_splinter_1", "door_splinter_3"]
+
+[[model]]
+name = "door_part_5"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_5"
+collision = "convex"
+mass = 0.261
+health = 48
+pieces = ["door_splinter_6", "door_splinter_2", "door_splinter_4"]
+
+[[model]]
+name = "door_part_6"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_6"
+collision = "convex"
+mass = 0.288
+health = 53
+pieces = ["door_splinter_1", "door_splinter_3", "door_splinter_5"]
+
+[[model]]
+name = "door_part_7"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_7"
+collision = "convex"
+mass = 0.34
+health = 63
+pieces = ["door_splinter_2", "door_splinter_4", "door_splinter_6"]
+
+[[model]]
+name = "door_part_8"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_8"
+collision = "convex"
+mass = 0.312
+health = 57
+pieces = ["door_splinter_3", "door_splinter_5", "door_splinter_1"]
+
+[[model]]
+name = "door_part_9"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_9"
+collision = "convex"
+mass = 0.243
+health = 45
+pieces = ["door_splinter_4", "door_splinter_6", "door_splinter_2"]
+
+[[model]]
+name = "door_part_10"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_10"
+collision = "convex"
+mass = 0.248
+health = 46
+pieces = ["door_splinter_5", "door_splinter_1", "door_splinter_3"]
+
+[[model]]
+name = "door_part_11"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_11"
+collision = "convex"
+mass = 0.181
+health = 33
+pieces = ["door_splinter_6", "door_splinter_2", "door_splinter_4"]
+
+[[model]]
+name = "door_part_12"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_12"
+collision = "convex"
+mass = 0.183
+health = 34
+pieces = ["door_splinter_1", "door_splinter_3", "door_splinter_5"]
+
+[[model]]
+name = "door_part_13"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_13"
+collision = "convex"
+mass = 0.203
+health = 37
+pieces = ["door_splinter_2", "door_splinter_4", "door_splinter_6"]
+
+[[model]]
+name = "door_part_14"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_14"
+collision = "convex"
+mass = 0.142
+health = 26
+pieces = ["door_splinter_3", "door_splinter_5", "door_splinter_1"]
+
+[[model]]
+name = "door_part_15"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_15"
+collision = "convex"
+mass = 0.138
+health = 25
+pieces = ["door_splinter_4", "door_splinter_6", "door_splinter_2"]
+
+[[model]]
+name = "door_part_16"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_16"
+collision = "convex"
+mass = 0.34
+health = 63
+pieces = ["door_splinter_5", "door_splinter_1", "door_splinter_3"]
+
+[[model]]
+name = "door_part_17"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_17"
+collision = "convex"
+mass = 0.186
+health = 34
+pieces = ["door_splinter_6", "door_splinter_2", "door_splinter_4"]
+
+[[model]]
+name = "door_part_18"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_18"
+collision = "convex"
+mass = 0.134
+health = 25
+pieces = ["door_splinter_1", "door_splinter_3", "door_splinter_5"]
+
+[[model]]
+name = "door_part_19"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_19"
+collision = "convex"
+mass = 0.15
+health = 28
+pieces = ["door_splinter_2", "door_splinter_4", "door_splinter_6"]
+
+[[model]]
+name = "door_part_20"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_20"
+collision = "convex"
+mass = 0.18
+health = 33
+pieces = ["door_splinter_3", "door_splinter_5", "door_splinter_1"]
+
+[[model]]
+name = "door_part_21"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_21"
+collision = "convex"
+mass = 0.242
+health = 45
+pieces = ["door_splinter_4", "door_splinter_6", "door_splinter_2"]
+
+[[model]]
+name = "door_part_22"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_22"
+collision = "convex"
+mass = 0.119
+health = 22
+pieces = ["door_splinter_5", "door_splinter_1", "door_splinter_3"]
+
+[[model]]
+name = "door_part_23"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_23"
+collision = "convex"
+mass = 0.118
+health = 22
+pieces = ["door_splinter_6", "door_splinter_2", "door_splinter_4"]
+
+[[model]]
+name = "door_part_24"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_24"
+collision = "convex"
+mass = 0.291
+health = 54
+pieces = ["door_splinter_1", "door_splinter_3", "door_splinter_5"]
+
+[[model]]
+name = "door_part_25"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_25"
+collision = "convex"
+mass = 0.344
+health = 63
+pieces = ["door_splinter_2", "door_splinter_4", "door_splinter_6"]
+
+[[model]]
+name = "door_part_26"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_26"
+collision = "convex"
+mass = 0.134
+health = 25
+pieces = ["door_splinter_3", "door_splinter_5", "door_splinter_1"]
+
+[[model]]
+name = "door_part_27"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_27"
+collision = "convex"
+mass = 0.127
+health = 23
+pieces = ["door_splinter_4", "door_splinter_6", "door_splinter_2"]
+
+[[model]]
+name = "door_part_28"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_28"
+collision = "convex"
+mass = 0.132
+health = 24
+pieces = ["door_splinter_5", "door_splinter_1", "door_splinter_3"]
+
+[[model]]
+name = "door_part_29"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_29"
+collision = "convex"
+mass = 0.314
+health = 58
+pieces = ["door_splinter_6", "door_splinter_2", "door_splinter_4"]
+
+[[model]]
+name = "door_part_30"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_30"
+collision = "convex"
+mass = 0.146
+health = 27
+pieces = ["door_splinter_1", "door_splinter_3", "door_splinter_5"]
+
+[[model]]
+name = "door_part_31"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_31"
+collision = "convex"
+mass = 0.127
+health = 23
+pieces = ["door_splinter_2", "door_splinter_4", "door_splinter_6"]
+
+[[model]]
+name = "door_part_32"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_32"
+collision = "convex"
+mass = 0.219
+health = 40
+pieces = ["door_splinter_3", "door_splinter_5", "door_splinter_1"]
+
+[[model]]
+name = "door_part_33"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_33"
+collision = "convex"
+mass = 0.296
+health = 55
+pieces = ["door_splinter_4", "door_splinter_6", "door_splinter_2"]
+
+[[model]]
+name = "door_part_34"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_34"
+collision = "convex"
+mass = 0.114
+health = 21
+pieces = ["door_splinter_5", "door_splinter_1", "door_splinter_3"]
+
+[[model]]
+name = "door_part_35"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_35"
+collision = "convex"
+mass = 0.0891
+health = 16
+pieces = ["door_splinter_6", "door_splinter_2", "door_splinter_4"]
+
+[[model]]
+name = "door_part_36"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_36"
+collision = "convex"
+mass = 0.185
+health = 34
+pieces = ["door_splinter_1", "door_splinter_3", "door_splinter_5"]
+
+[[model]]
+name = "door_part_37"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_37"
+collision = "convex"
+mass = 0.221
+health = 41
+pieces = ["door_splinter_2", "door_splinter_4", "door_splinter_6"]
+
+[[model]]
+name = "door_part_38"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_38"
+collision = "convex"
+mass = 0.133
+health = 25
+pieces = ["door_splinter_3", "door_splinter_5", "door_splinter_1"]
+
+[[model]]
+name = "door_part_39"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_39"
+collision = "convex"
+mass = 0.119
+health = 22
+pieces = ["door_splinter_4", "door_splinter_6", "door_splinter_2"]
+
+[[model]]
+name = "door_part_40"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_40"
+collision = "convex"
+mass = 0.276
+health = 51
+pieces = ["door_splinter_5", "door_splinter_1", "door_splinter_3"]
+
+[[model]]
+name = "door_part_41"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_41"
+collision = "convex"
+mass = 0.226
+health = 42
+pieces = ["door_splinter_6", "door_splinter_2", "door_splinter_4"]
+
+[[model]]
+name = "door_part_42"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_42"
+collision = "convex"
+mass = 0.291
+health = 54
+pieces = ["door_splinter_1", "door_splinter_3", "door_splinter_5"]
+
+[[model]]
+name = "door_part_43"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_43"
+collision = "convex"
+mass = 0.183
+health = 34
+pieces = ["door_splinter_2", "door_splinter_4", "door_splinter_6"]
+
+[[model]]
+name = "door_part_44"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_44"
+collision = "convex"
+mass = 0.249
+health = 46
+pieces = ["door_splinter_3", "door_splinter_5", "door_splinter_1"]
+
+[[model]]
+name = "door_part_45"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_45"
+collision = "convex"
+mass = 0.236
+health = 44
+pieces = ["door_splinter_4", "door_splinter_6", "door_splinter_2"]
+
+[[model]]
+name = "door_part_46"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_46"
+collision = "convex"
+mass = 0.286
+health = 53
+pieces = ["door_splinter_5", "door_splinter_1", "door_splinter_3"]
+
+[[model]]
+name = "door_part_47"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_47"
+collision = "convex"
+mass = 0.253
+health = 47
+pieces = ["door_splinter_6", "door_splinter_2", "door_splinter_4"]
+
+[[model]]
+name = "door_part_48"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_48"
+collision = "convex"
+mass = 0.318
+health = 59
+pieces = ["door_splinter_1", "door_splinter_3", "door_splinter_5"]
+
+[[model]]
+name = "door_part_49"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_49"
+collision = "convex"
+mass = 0.295
+health = 54
+pieces = ["door_splinter_2", "door_splinter_4", "door_splinter_6"]
+
+[[model]]
+name = "door_part_50"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_50"
+collision = "convex"
+mass = 0.123
+health = 23
+pieces = ["door_splinter_3", "door_splinter_5", "door_splinter_1"]
+
+[[model]]
+name = "door_part_51"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_51"
+collision = "convex"
+mass = 0.122
+health = 23
+pieces = ["door_splinter_4", "door_splinter_6", "door_splinter_2"]
+
+[[model]]
+name = "door_part_52"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_52"
+collision = "convex"
+mass = 0.196
+health = 36
+pieces = ["door_splinter_5", "door_splinter_1", "door_splinter_3"]
+
+[[model]]
+name = "door_part_53"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_53"
+collision = "convex"
+mass = 0.188
+health = 35
+pieces = ["door_splinter_6", "door_splinter_2", "door_splinter_4"]
+
+[[model]]
+name = "door_part_54"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_54"
+collision = "convex"
+mass = 0.106
+health = 19
+pieces = ["door_splinter_1", "door_splinter_3", "door_splinter_5"]
+
+[[model]]
+name = "door_part_55"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_55"
+collision = "convex"
+mass = 0.123
+health = 23
+pieces = ["door_splinter_2", "door_splinter_4", "door_splinter_6"]
+
+[[model]]
+name = "door_part_56"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_56"
+collision = "convex"
+mass = 0.224
+health = 41
+pieces = ["door_splinter_3", "door_splinter_5", "door_splinter_1"]
+
+[[model]]
+name = "door_part_57"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_57"
+collision = "convex"
+mass = 0.205
+health = 38
+pieces = ["door_splinter_4", "door_splinter_6", "door_splinter_2"]
+
+[[model]]
+name = "door_part_58"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_58"
+collision = "convex"
+mass = 0.159
+health = 29
+pieces = ["door_splinter_5", "door_splinter_1", "door_splinter_3"]
+
+[[model]]
+name = "door_part_59"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_59"
+collision = "convex"
+mass = 0.147
+health = 27
+pieces = ["door_splinter_6", "door_splinter_2", "door_splinter_4"]
+
+[[model]]
+name = "door_part_60"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_60"
+collision = "convex"
+mass = 0.183
+health = 34
+pieces = ["door_splinter_1", "door_splinter_3", "door_splinter_5"]
+
+[[model]]
+name = "door_part_61"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_61"
+collision = "convex"
+mass = 0.178
+health = 33
+pieces = ["door_splinter_2", "door_splinter_4", "door_splinter_6"]
+
+[[model]]
+name = "door_part_62"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_62"
+collision = "convex"
+mass = 0.109
+health = 20
+pieces = ["door_splinter_3", "door_splinter_5", "door_splinter_1"]
+
+[[model]]
+name = "door_part_63"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_63"
+collision = "convex"
+mass = 0.12
+health = 22
+pieces = ["door_splinter_4", "door_splinter_6", "door_splinter_2"]
+
+[[model]]
+name = "door_part_64"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_64"
+collision = "convex"
+mass = 0.313
+health = 58
+pieces = ["door_splinter_5", "door_splinter_1", "door_splinter_3"]
+
+[[model]]
+name = "door_part_65"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_65"
+collision = "convex"
+mass = 0.205
+health = 38
+pieces = ["door_splinter_6", "door_splinter_2", "door_splinter_4"]
+
+[[model]]
+name = "door_part_66"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_66"
+collision = "convex"
+mass = 0.135
+health = 25
+pieces = ["door_splinter_1", "door_splinter_3", "door_splinter_5"]
+
+[[model]]
+name = "door_part_67"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_67"
+collision = "convex"
+mass = 0.123
+health = 23
+pieces = ["door_splinter_2", "door_splinter_4", "door_splinter_6"]
+
+[[model]]
+name = "door_part_68"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_68"
+collision = "convex"
+mass = 0.145
+health = 27
+pieces = ["door_splinter_3", "door_splinter_5", "door_splinter_1"]
+
+[[model]]
+name = "door_part_69"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_69"
+collision = "convex"
+mass = 0.182
+health = 34
+pieces = ["door_splinter_4", "door_splinter_6", "door_splinter_2"]
+
+[[model]]
+name = "door_part_70"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_70"
+collision = "convex"
+mass = 0.106
+health = 20
+pieces = ["door_splinter_5", "door_splinter_1", "door_splinter_3"]
+
+[[model]]
+name = "door_part_71"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_71"
+collision = "convex"
+mass = 0.198
+health = 37
+pieces = ["door_splinter_6", "door_splinter_2", "door_splinter_4"]
+
+[[model]]
+name = "door_part_72"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_72"
+collision = "convex"
+mass = 0.3
+health = 55
+pieces = ["door_splinter_1", "door_splinter_3", "door_splinter_5"]
+
+[[model]]
+name = "door_part_73"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_73"
+collision = "convex"
+mass = 0.291
+health = 54
+pieces = ["door_splinter_2", "door_splinter_4", "door_splinter_6"]
+
+[[model]]
+name = "door_part_74"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_74"
+collision = "convex"
+mass = 0.163
+health = 30
+pieces = ["door_splinter_3", "door_splinter_5", "door_splinter_1"]
+
+[[model]]
+name = "door_part_75"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_75"
+collision = "convex"
+mass = 0.172
+health = 32
+pieces = ["door_splinter_4", "door_splinter_6", "door_splinter_2"]
+
+[[model]]
+name = "door_part_76"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_76"
+collision = "convex"
+mass = 0.217
+health = 40
+pieces = ["door_splinter_5", "door_splinter_1", "door_splinter_3"]
+
+[[model]]
+name = "door_part_77"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_77"
+collision = "convex"
+mass = 0.199
+health = 37
+pieces = ["door_splinter_6", "door_splinter_2", "door_splinter_4"]
+
+[[model]]
+name = "door_part_78"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_78"
+collision = "convex"
+mass = 0.188
+health = 35
+pieces = ["door_splinter_1", "door_splinter_3", "door_splinter_5"]
+
+[[model]]
+name = "door_part_79"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_79"
+collision = "convex"
+mass = 0.157
+health = 29
+pieces = ["door_splinter_2", "door_splinter_4", "door_splinter_6"]
+
+[[model]]
+name = "door_part_80"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_80"
+collision = "convex"
+mass = 0.278
+health = 51
+pieces = ["door_splinter_3", "door_splinter_5", "door_splinter_1"]
+
+[[model]]
+name = "door_part_81"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_81"
+collision = "convex"
+mass = 0.282
+health = 52
+pieces = ["door_splinter_4", "door_splinter_6", "door_splinter_2"]
+
+[[model]]
+name = "door_part_82"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_82"
+collision = "convex"
+mass = 0.183
+health = 34
+pieces = ["door_splinter_5", "door_splinter_1", "door_splinter_3"]
+
+[[model]]
+name = "door_part_83"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_83"
+collision = "convex"
+mass = 0.254
+health = 47
+pieces = ["door_splinter_6", "door_splinter_2", "door_splinter_4"]
+
+[[model]]
+name = "door_part_84"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_84"
+collision = "convex"
+mass = 0.26
+health = 48
+pieces = ["door_splinter_1", "door_splinter_3", "door_splinter_5"]
+
+[[model]]
+name = "door_part_85"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_85"
+collision = "convex"
+mass = 0.248
+health = 46
+pieces = ["door_splinter_2", "door_splinter_4", "door_splinter_6"]
+
+[[model]]
+name = "door_part_86"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_86"
+collision = "convex"
+mass = 0.258
+health = 48
+pieces = ["door_splinter_3", "door_splinter_5", "door_splinter_1"]
+
+[[model]]
+name = "door_part_87"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_87"
+collision = "convex"
+mass = 0.225
+health = 42
+pieces = ["door_splinter_4", "door_splinter_6", "door_splinter_2"]
+
+[[model]]
+name = "door_part_88"
+surface = "wood"
+file = "models/door_parts.glb"
+node = "part_88"
+collision = "convex"
+mass = 0.169
+health = 31
+pieces = ["door_splinter_5", "door_splinter_1", "door_splinter_3"]
+
+[[model]]
+name = "door_splinter_1"
+surface = "wood"
+file = "models/door_splinters.glb"
+node = "splinter_1"
+collision = "convex"
+mass = 0.05
+
+[[model]]
+name = "door_splinter_2"
+surface = "wood"
+file = "models/door_splinters.glb"
+node = "splinter_2"
+collision = "convex"
+mass = 0.05
+
+[[model]]
+name = "door_splinter_3"
+surface = "wood"
+file = "models/door_splinters.glb"
+node = "splinter_3"
+collision = "convex"
+mass = 0.05
+
+[[model]]
+name = "door_splinter_4"
+surface = "wood"
+file = "models/door_splinters.glb"
+node = "splinter_4"
+collision = "convex"
+mass = 0.05
+
+[[model]]
+name = "door_splinter_5"
+surface = "wood"
+file = "models/door_splinters.glb"
+node = "splinter_5"
+collision = "convex"
+mass = 0.05
+
+[[model]]
+name = "door_splinter_6"
+surface = "wood"
+file = "models/door_splinters.glb"
+node = "splinter_6"
+collision = "convex"
+mass = 0.05
+
+[[model]]
+name = "rollup_door"
+file = "models/rollup_door.glb"
+collision = "box"
+mass = 180.0
+surface = "metal"

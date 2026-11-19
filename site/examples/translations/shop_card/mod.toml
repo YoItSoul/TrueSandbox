@@ -1,0 +1,6 @@
+id = "shop_card"
+name = "Shop Card"
+version = "0.1.0"
+api_version = "0.2"
+description = "A small shop card whose words come from the mod's language files."
+authors = ["True Sandbox"]

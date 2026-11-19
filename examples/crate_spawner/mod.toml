@@ -1,0 +1,9 @@
+id = "crate_spawner"
+name = "Crate Spawner"
+version = "0.1.0"
+api_version = "0.2"
+description = "Lets a player request a crate with a key press; the server validates the request and spawns it."
+authors = ["True Sandbox"]
+[permissions]
+network = false
+file_storage = false

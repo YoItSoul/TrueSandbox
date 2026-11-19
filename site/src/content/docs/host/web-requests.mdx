@@ -1,0 +1,100 @@
+---
+title: Web requests
+description: Let your server's mods reach the websites you choose, and give them keys without anyone seeing them.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Some mods talk to websites: posting your server's chat to a Discord channel, reading stats from your community's site, checking a shared ban list. On True Sandbox, **nothing reaches the internet until you say so**, and you say which websites, mod by mod. Only your server's mods can ever do it; mods in players' games never can.
+
+## Where you allow websites
+
+| How you play or host | Where you allow websites | Where they're kept | Keys and passwords |
+| --- | --- | --- | --- |
+| From the game's menu: playing alone, hosting from the main menu, or **Let others join** from the pause menu | The game's **Mods that use the internet** window ([below](#from-the-game)) | `mod-websites.toml` in the game's data folder | `mod-secrets.toml` in the game's data folder |
+| A dedicated server (`start-server.bat`, `start-server.sh`), or the game started with `--host` | The `[http]` part of `server.toml` ([below](#in-servertoml)) | `server.toml` in the server folder | `mod-secrets.toml` in the server folder |
+
+The game's data folder is `%APPDATA%\TrueSandbox` on Windows (paste that into File Explorer's address bar) and `~/.local/share/TrueSandbox` on Linux; `--server-folder <folder>` uses that folder instead. See [the server folder](/host/admins/#the-server-folder).
+
+Each way reads only its own place, so what you see there is everything that's allowed. A server folder moved from the game to a dedicated server needs its websites listed in `server.toml`; the server's window says which ones a mod asked for.
+
+## From the game
+
+When one of your mods asks to use the internet, the pause menu's hosting card has a **Mods that use the internet** button (and the **Let others join** window shows the same list). For each mod it shows:
+
+- its name and id;
+- **It tried to reach:** each website it asked for and was refused, with an **Allow** button beside it, so you see exactly what it wants before you say yes;
+- the websites it may reach, which you can type yourself: `discord.com, *.example.org`.
+
+A change applies straight away, and is kept in `mod-websites.toml` for every game you start from the menu. Nothing is there until you allow something. It's only for games your computer runs: in someone else's game, their host decides, and no mod in your game can reach the internet.
+
+`mod-websites.toml` is the game's own file: one line per mod, the same as `server.toml`'s `[http]` (`discord_relay = ["discord.com"]`). You can change it while the game is closed. A mistake in it names its line in the log, and allows nothing until you fix it or delete the file.
+
+## In server.toml
+
+At the end of [`server.toml`](/host/make-it-yours/#servertoml) there's an `[http]` part. Add one line per mod: its id, `=`, and the websites it may reach.
+
+```toml title="server.toml"
+[http]
+discord_relay = ["discord.com"]
+community_stats = ["api.example.com", "*.example.org"]
+```
+
+Restart the server after you change it. The mod's page or its `mod.toml` tells you its id and which websites it needs.
+
+| You write | It allows |
+| --- | --- |
+| `"discord.com"` | That name, nothing else (not `cdn.discord.com`) |
+| `"*.example.org"` | Every name under example.org, like `api.example.org` (not `example.org` itself) |
+| `"api.example.com:8443"` | That name on that port only. Without a port, only the usual ones (443 for https, 80 for http) |
+| `"*"` | Any website on the internet. Only for a mod you trust completely |
+| `"127.0.0.1:8080"`, `"192.168.1.20"` | That address, even though it's on this computer or your home network ([see below](#this-computer-and-your-home-network)) |
+
+- `[http]` has to stay at the **end** of the file: in TOML, every line after `[http]` belongs to it.
+- Write just the website: `"discord.com"`, not `"https://discord.com/api"`.
+- A mistake stops the server with its line, like `server.toml, line 31: [http]: discord_relay's "https://discord.com": write just the website, like "discord.com", without http:// or https://.`
+- A mod that isn't listed, or asks for something its list doesn't name, is refused. The server window says so once, with the line to add if you want to allow it:
+
+  ```txt
+  [discord_relay] Http can't reach status.example.net: server.toml doesn't let discord_relay reach it. To allow it, add "status.example.net" to discord_relay's list under [http] in server.toml.
+  ```
+
+- When a mod that wants the internet starts, the server window says what it may reach, or that it may reach nothing yet.
+
+### This computer and your home network
+
+A website's name never leads a mod to your own computer or your home network (`localhost`, `127.0.0.1`, `192.168.x.x`, `10.x.x.x`, the cloud's `169.254.169.254`, and the like), not even with `"*"`, and not even if a website's name is changed to point there. That stops a mod from poking at your router, your other servers, or your computer's own services.
+
+If you want a mod to reach something there, like a web panel you run next to the server, list the address itself, with its port: `panel = ["127.0.0.1:8080"]` (or type `127.0.0.1:8080` in the game's window).
+
+## Give a mod a key
+
+Many websites want a key, a token, or a secret webhook address. Don't put those in `server.toml` or the mod's own settings file: people paste those when they ask for help. Put them in **mod-secrets.toml** in the same [server folder](/host/admins/#the-server-folder) (the game's data folder, when you play from the menu), under the mod's id:
+
+```toml title="mod-secrets.toml"
+[discord_relay]
+webhook = "https://discord.com/api/webhooks/1234567890/abcdefg"
+
+[community_stats]
+token = "Kx81-qd0..."
+```
+
+The mod's page says which names it reads (`webhook`, `token`). The game reads the file when a mod asks, so you don't need to restart.
+
+What happens to a secret:
+
+- The mod only ever gets a stand-in. The game puts the real value into the request as it leaves the server, and only to the websites you let that mod reach.
+- It's never written to the server window, the log, or a mod's log, and never sent to a player's game. If a website sends it back, the mod sees `[secret]` instead.
+- It only goes over `https://`, so nobody on the way can read it. The one exception is an address you listed yourself, like a panel at `127.0.0.1:8080` on your own computer or network, which often has no https.
+- Each mod only gets its own: `[discord_relay]` is for `discord_relay`, and no other mod can read it.
+- A mistake in the file names its line, never what's on it. The server keeps the secrets it had until you fix it.
+
+If a mod asks for a secret you haven't given it, the server window says what to add and where.
+
+<Aside type="caution">
+`mod-secrets.toml` is a plain file: anyone who can open your server folder can read it. Don't share it, back it up somewhere private, and if a key gets out, make a new one on the website it's for.
+</Aside>
+
+## Limits
+
+Each mod can make 20 requests in a burst, then one a second, and never have more than 4 waiting for answers. Refused requests count too. A request that takes longer than its timeout (10 seconds unless the mod says otherwise, 30 at most) or brings back more than 4 MB is stopped. So one mod's mistake can't flood a website from your server's address, fill your log, or slow your server down: requests run beside the game, never in its way. Each refusal is told in the log once, and a mod's log stops after 16 different ones.

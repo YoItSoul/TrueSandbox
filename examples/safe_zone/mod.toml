@@ -1,0 +1,9 @@
+id = "safe_zone"
+name = "Safe Zone"
+version = "0.1.0"
+api_version = "0.2"
+description = "A glass box in front of spawn where players heal, and a label that says when you're in it."
+authors = ["True Sandbox"]
+
+[dependencies]
+building_blocks = { version = "0.1" }

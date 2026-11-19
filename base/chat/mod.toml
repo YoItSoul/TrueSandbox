@@ -1,0 +1,7 @@
+id = "chat"
+name = "Chat"
+version = "0.1.0"
+api_version = "0.2"
+kind = "addon"
+description = "Press T to talk to everyone in the game. The server stars out swearing and slurs, keeps anyone from flooding it, and you can mute anyone from the scoreboard. Lines starting with / run commands."
+authors = ["True Sandbox"]

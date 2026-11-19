@@ -1,0 +1,202 @@
+---
+title: Input
+description: React when the player presses a button.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+
+<Realms client />
+<Status state="works" note="Actions you name are created for you, on the keys you suggest. Players choose their own keys in the game's settings window." />
+
+You never check for a specific key. You use a named **action**, and the player picks the key or controller button in settings.
+
+```lua
+local jump = Input.action("jump")
+
+jump.pressed:connect(function()
+    Log.info("Jump pressed")
+end)
+
+if jump:isDown() then
+    Log.info("Still holding jump")
+end
+```
+
+| Function | What it gives back |
+| --- | --- |
+| `Input.action(name, options?)` | An action with `pressed`, `released`, `isDown()`, and `keyText`, what to call its key in a hint (see [Keyboard or controller](#keyboard-or-controller)). It makes the action if no one has yet. |
+| `Input.getAction(name)` | The same action, if the game or a mod has made it, or `nil`. It only looks: it never makes one. Use it for another mod's action (see [Another mod's action](#another-mods-action)). |
+| `Input.actions()` | Every action, built-in or made by a mod, with `name`, `label`, `category`, the `keys` and `buttons` it's on right now, `isChanged` (`true` if the player picked its keys), and `isPushToTalk` (`true` if it's a [talk key](#talk-keys)). For a settings menu of your own. |
+| `Input.lastDevice()` | `"keyboard_mouse"` or `"controller"`: what the player last played with. See [Keyboard or controller](#keyboard-or-controller). |
+| `Input.setDefaultKeys(name, { keys?, buttons? })` | Changes an action's default keys, for a game mode that wants different keys. The player's own choice still wins. They last for the game they're set in, and the next game starts without them. |
+| `Input.look()` | How the player set the view to turn: `{ mouseSensitivity, stickSensitivity, invertY, fieldOfView }` (sensitivity 1 is normal; the view is 90° wide to start, and aiming zooms in from it). Read only: A player's settings are theirs: they choose them in the game's own settings window, and mods can read them but never change them. |
+| `Input.freeMouse()` and `Input.captureMouse()` | `freeMouse` shows the mouse pointer and stops it turning the view, even with no menu open, for things like a map you click on. Players can still move. `captureMouse` hands the mouse back to looking. (`Input.setMouseFree(true or false)` is their old form, and works until API 1.0 with a warning.) Menus always free it while they're open. A [camera rig](/api/cameras/#moving-and-aiming) with `aim = "cursor"` frees it by itself while it shows, and can make the movement keys go up the screen instead of where the player looks. |
+| `Input.isMouseFree()` | Whether your mod asked for the pointer. |
+
+A new action has no key until someone gives it one. Suggest keys with `keys`:
+
+```lua
+local leanLeft = Input.action("lean_left", { keys = { "Q" } })
+```
+
+Your keys are only used if the action has none yet, so the player's own choice, or another mod that made the action first, always wins.
+
+Who decides an action's keys, from strongest to weakest: the player (in the game's settings window, which no mod can change), then the game mode (`Input.setDefaultKeys`), then whichever mod made the action first. A game mode that needs E for leaning moves `use` out of the way:
+
+```lua
+Input.setDefaultKeys("use", { keys = { "F" }, buttons = { "RightShoulder" } })
+Input.action("lean_right", { keys = { "E" } })
+```
+
+Set them every time your game mode starts, the way the line above does at the top of a client script: a game mode's keys belong to the game it's played in, so when the next game starts, `use` is back on E (or wherever the player put it), and the next match of your mode sets them again. The settings window's **Reset** puts a key back on the game mode's default while it's played, and on the action's own default anywhere else.
+
+Mouse buttons work as keys too: `"MouseLeft"`, `"MouseRight"`, `"MouseMiddle"`, `"WheelUp"`, `"WheelDown"`, `"MouseBack"`, and `"MouseForward"`. Sticks and triggers stay on their actions when you change keys.
+
+More options help players find and change your keys in a settings menu:
+
+```lua
+local boost = Input.action("rocket_boost", {
+    keys = { "Shift" },
+    buttons = { "LeftShoulder" },
+    label = "Rocket boost",
+    category = "Rocket Pack",
+})
+```
+
+Controller buttons are `A`, `B`, `X`, `Y`, `LeftShoulder`, `RightShoulder`, `LeftStick`, `RightStick`, `Back`, `Start`, `DpadUp`, `DpadDown`, `DpadLeft`, and `DpadRight`. If two actions suggest the same key, both get it, and the key does both until the player changes one. The one exception is a controller button that a menu and the game share, like A for `ui_accept` and `jump`: see [Menus and the game share buttons](#menus-and-the-game-share-buttons). Key names belong to True Sandbox, so they won't change if the engine underneath changes. The type `KeyName` lists them all, so your editor suggests them and catches a typo:
+
+| Keys | Names |
+| --- | --- |
+| Letters and numbers | `"A"` to `"Z"`, `"0"` to `"9"` |
+| Function keys | `"F1"` to `"F24"` |
+| Typing and moving | `"Space"`, `"Enter"`, `"Escape"`, `"Tab"`, `"Backspace"`, `"Insert"`, `"Delete"`, `"Home"`, `"End"`, `"PageUp"`, `"PageDown"`, `"Up"`, `"Down"`, `"Left"`, `"Right"` |
+| Held with others | `"Shift"`, `"Ctrl"`, `"Alt"`, `"Meta"` (the Windows key, or Command on a Mac), `"CapsLock"`, `"NumLock"`, `"ScrollLock"`, `"Pause"`, `"PrintScreen"`, `"Menu"` |
+| Marks | `"Minus"`, `"Equal"`, `"BracketLeft"`, `"BracketRight"`, `"Backslash"`, `"Semicolon"`, `"Apostrophe"`, `"Comma"`, `"Period"`, `"Slash"` |
+| Number pad | `"Numpad0"` to `"Numpad9"`, `"NumpadAdd"`, `"NumpadSubtract"`, `"NumpadMultiply"`, `"NumpadDivide"`, `"NumpadPeriod"`, `"NumpadEnter"` |
+| Mouse | `"MouseLeft"`, `"MouseRight"`, `"MouseMiddle"`, `"WheelUp"`, `"WheelDown"`, `"MouseBack"`, `"MouseForward"` |
+
+A name that isn't on the list is an error that lists them. Older names that came from the engine (`"BackSlash"`, `"Print"`, `"Windows"`, `"Command"`, `"Option"`, `"Kp 7"`) or are spelled in other capitals (`"space"`) still work until API 1.0, as the name above, with a warning.
+
+This is why every mod works with keyboard, mouse, and controller without extra work.
+
+## Another mod's action
+
+`Input.action` makes the action if no one has yet, so use it for your own actions. To ask about an action another mod makes, say to name its key in a hint, use `Input.getAction`. It gives `nil` when that mod isn't loaded, and makes nothing:
+
+```lua
+local scoreboard = Input.getAction("scoreboard")
+local key = if scoreboard then scoreboard.keyText else nil
+if key then
+    Log.info(`{key}: who's here`)
+end
+```
+
+With `Input.action("scoreboard")` instead, a server without the scoreboard mod would get an empty `scoreboard` action, with no key and no label, and the game's Keys page in the settings would list it. The game's own actions (the [list below](#built-in-actions)) are always there, so either works for them.
+
+## Talk keys
+
+`pushToTalk = true` makes an action a talk key: while the player holds it, [`Voice.startTalking()`](/api/voice/#functions) can open the microphone. It's the only key that can, so a mod can't open the microphone while the player walks or fires.
+
+```lua
+local talk = Input.action("radio", { keys = { "X" }, label = "Radio", pushToTalk = true })
+```
+
+- **A key of its own.** A talk key can't share a key or button with any other action, the game's menus included: `{ keys = { "W" }, pushToTalk = true }` is refused, saying W is the key for Move forward. If the player later puts another action on the same key, the talk key stops opening the microphone until they move one.
+- **Only new actions.** The game's own actions (`reload`, `use`, `jump`, and the rest), and an action another mod already made for something else, can't become talk keys.
+- **The player sees it.** The game's Keys page says "Opens your microphone" next to every talk key, whatever the mod named it.
+
+## Built-in actions
+
+| Action | Keyboard and mouse | Controller |
+| --- | --- | --- |
+| `move_forward`, `move_back`, `move_left`, `move_right` | W, S, A, D | Left stick |
+| `look_left`, `look_right`, `look_up`, `look_down` | Mouse | Right stick |
+| `jump` | Space | A |
+| `crouch` | Ctrl | B |
+| `run` | Shift | Left stick click |
+| `fire` | Left mouse | Right trigger |
+| `aim` | Right mouse | Left trigger |
+| `reload` | R | X |
+| `fire_mode` | B | D-pad down |
+| `use` | E | Right bumper |
+| `next_weapon` | Mouse wheel down | Y |
+| `previous_weapon` | Mouse wheel up | |
+| `slot_primary`, `slot_secondary`, `slot_melee`, `slot_tool`, `slot_utility`, `slot_6` | 1, 2, 3, 4, 5, 6 | |
+| `pause` | Escape | Start |
+| `spawn_menu` | Q | Back |
+| `profiler` | (none) | |
+| `report` | F8 | |
+| `menu_secondary` | (right-click) | Y |
+| `ui_accept` | Enter, Space | A |
+| `ui_cancel` | Escape | B |
+| `ui_up`, `ui_down`, `ui_left`, `ui_right` | Arrow keys | D-pad, left stick |
+| `ui_focus_next`, `ui_focus_prev` | Tab, Shift+Tab | |
+
+Players can change all of these in the game's settings window, and game modes the defaults with `Input.setDefaultKeys`. The slot keys pick weapon slots 1 to 6, in the mode's slot order; press one again to go to the next weapon in that slot. `menu_secondary` is a card's second action, like right-click, so controllers can favorite or open options in menus. `profiler` opens the [profiler window](/start/debugging/#seeing-what-your-mod-costs) from the base mod `profiler`, and has no key to start with (type `profiler` in the [console](/api/console/#the-games-console)). `report` opens the game's own report window on F8. The only other F keys taken are Base's voting, on F1 and F2 (`vote_yes`, `vote_no`), like TF2, so the rest are yours. The `ui_` actions and `menu_secondary` are the menus' actions: A presses the button or card that has focus, and B is the back key, so a menu you make closes on its [`backPressed`](/api/ui/#a-small-menu) (see below).
+
+## Menus and the game share buttons
+
+A controller has few buttons, so the menus' actions share some with the game's: A is `ui_accept` and `jump`, B is `ui_cancel` and `crouch`, Y is `menu_secondary` and `next_weapon`, and the d-pad's down is `ui_down` and `fire_mode`. Each press of a shared button works one side only, picked as the button goes down, the way consoles do it:
+
+- **While a menu is open**, it's the menu's: any button, text field, card, tabs, dropdown, or section on screen, anything with keyboard focus, or one of the game's own windows. A presses, B goes back, and `jump` and `crouch` don't fire.
+- **Otherwise** it's the game's: A jumps, B crouches, and `ui_accept` and `ui_cancel` don't fire.
+
+The press stays with its side until it's let go: B that closes your menu never crouches, not even while it's still held after the menu has gone, and B held down to crouch doesn't close a menu that opens meanwhile.
+
+It follows the player's keys: whatever button they put `ui_cancel` on closes menus, and a button on only one action does that action everywhere. Keys on a keyboard aren't split, so Escape is both `pause` and `ui_cancel`, Space is both `jump` and `ui_accept`, and your mod hears every key in a mod's menu or not: the tool menu closes on `use` (E). The game's own windows are different, see [The game's keys](#the-games-keys).
+
+What a key does to the player is still picked as it goes down. A key, mouse button, or controller button pressed while a menu is open never makes the player jump, crouch, run, fire, aim, reload, change fire mode, use, or change weapons, not even while it's still held after the menu has gone. So a menu can close on E or Space as the key goes down, and the player doesn't use or jump with it; the next press does. Walking keys aren't held back: W held as a menu closes walks on.
+
+A menu closes on the back key with its `backPressed`, which fires on `ui_cancel` while the menu is on screen. It leaves Escape to the pause menu: on a keyboard Escape is both, and one press would close your menu and open the pause menu.
+
+```lua given="menu: UIPanel"
+menu.backPressed:connect(function()
+    menu.visible = false
+end)
+```
+
+## The game's keys
+
+A few keys and windows belong to the game, not to any mod, so a server's mods can never take away the way out:
+
+- **The key under Escape** (`QuoteLeft`: **`** on most keyboards) opens the game's [console](/api/console/#the-games-console), and so does pressing both sticks in on a controller. No action can have that key: `Input.action` and `Input.setDefaultKeys` say so in an error, and players can't pick it in Settings, Keys either. Your mod never hears it.
+- **`report`** (F8) opens the game's report window. Players can move it, but mods can't: `Input.action("report")` and `Input.setDefaultKeys("report", ...)` are errors, and no mod hears it. Open the window from your own button with [`UI.report`](/api/ui/).
+- **While one of the game's own windows is open** (the console, settings, Mods, report, voice and audio), the player's keys are the window's. Your mod hears no action or key go down, `isDown()` reads `false` for every action, and a key let go hears its `released` only if your mod heard it go down; a key held from before the window opened still lets go. A key that closes a window as it goes down (Escape on the console) is the window's too, so the pause menu doesn't open on it. Typing in a window doesn't count as the press `UI.copy`, `UI.openSettings`, and the others need.
+- **While the player types into a mod's text field** on the screen (a chat box, a search), only that mod hears what's typed: every other mod hears no action or key go down, reads every action as up, and hears a release only if it heard the press. The field's own mod gets the field's `changed` and `submitted` as usual, and still hears its own actions and keys, so a chat box can close on Escape. Nothing typed into one mod's field reaches another mod, a server's mods included.
+- **While the player types on a [screen in the world](/api/ui/#screens-in-the-world)**, every key goes to the screen's text field, the same way: no mod hears it as a key or an action, `isDown()` reads `false`, and the Escape that stops the typing doesn't open the pause menu. The player doesn't walk, jump, or fire meanwhile, but can still look around.
+
+## Keyboard or controller
+
+Hints read best when they name what the player is holding: "Hold Q" on a keyboard, "Hold Back" on a controller. An action's `keyText` does it: the key the player put it on, for what they last played with, in words for a hint. It's `nil` when the action has no key there, so say something else then. `Input.lastDevice()` says which they last used, and `Events.InputDeviceChanged` tells you when that changes, with the new one, so you can write the hint again:
+
+```lua
+local jump = Input.action("jump")
+
+-- "Space" on a keyboard, "A" on a controller, or wherever the player put jump.
+Events.InputDeviceChanged:connect(function(device)
+    Log.info(`Now on {device}: press {jump.keyText or "jump"} to jump`)
+end)
+```
+
+| Key | `keyText` |
+| --- | --- |
+| Keys | The key's name, as in the list above: `"E"`, `"Space"`, `"Shift"` |
+| Mouse buttons | `"Left click"`, `"Right click"`, `"Middle click"`, `"Wheel up"`, `"Wheel down"`, `"Mouse back"`, `"Mouse forward"` |
+| Controller | `"A"`, `"B"`, `"X"`, `"Y"`, `"LB"`, `"RB"`, `"LT"`, `"RT"`, `"LS"` and `"RS"` (a stick pressed in), `"Left stick"`, `"Right stick"`, `"Back"`, `"Start"`, `"D-pad up"` and the other three |
+
+The game decides from the presses it really gets, not from the actions: a key or a mouse button is the keyboard and mouse, a controller button is the controller. A stick only counts once it's pushed past halfway, and the mouse once it has moved a little way, so a stick resting off its middle or a bumped desk doesn't switch it. It starts as `"keyboard_mouse"` until the player uses a controller. It's read only, like the rest of the player's input, and only on their own computer. Name the keys with `keyText`, as above, since players can move them.
+
+## Any key
+
+Some things need whatever key the player picks, like a thruster that fires on N. For those, listen to every key:
+
+```lua
+Events.KeyPressed:connect(function(key)
+    Log.info(`{key} went down`)
+end)
+```
+
+`Events.KeyPressed` and `Events.KeyReleased` give the key's name, one of the names above (a key with no name there sends nothing). Keys typed into a text box don't count, a key whose press your mod didn't hear (typed into a box, or pressed in one of the game's windows) sends no release either, and holding a key down sends one press, not a stream of them. Use actions for everything else, so players can rebind them.
+
+Action names use lowercase letters, numbers, and underscores, like `spawn_crate`. Two mods that use the same name share the same action, so pick a name that says what it does.

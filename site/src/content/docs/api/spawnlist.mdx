@@ -1,0 +1,118 @@
+---
+title: Spawnlist
+description: Add things to the spawn menu, and decide who can spawn them.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+import Example from '../../../components/Example.astro';
+
+<Realms server client shared />
+<Status state="works" />
+
+The spawn list is every item players can spawn from a menu, from every mod. The Sandbox game mode's spawn menu shows it, and you can make your own menu from it too.
+
+Add items in a `shared/` file, and require that file from both `server/` and `client/`, so both sides know the same list:
+
+<Example name="spawnlist/first_items" />
+
+## Functions
+
+| Function | Where | What it does |
+| --- | --- | --- |
+| `Spawnlist.add(item)` | Both | Adds an item and gives it back, with its full `id`. |
+| `Spawnlist.all()` | Both | Every item, from every mod, in the order they were added. |
+| `Spawnlist.canUse(item, player)` | Server | Whether the player may use the item. |
+| `Spawnlist.remove(item)` | Server | Takes an item off the list, like a game mode hiding things it doesn't allow. Players' games hear of it too, players who join later included: the item leaves their `Spawnlist.all()`, and `canUse` says `false`. Adding it again on the server puts it back for everyone. |
+| `Spawnlist.canUse(item, player?)` | Client | Whether the local player may use the item. `player` is `LocalPlayer` or left out, so code shared with the server can pass it; a player's game can't answer for anyone else. |
+| `Spawnlist.request(item, answer?)` | Client | Asks the server to spawn the item for the local player. With `answer`, a moment later `answer(result)` says what happened: `result.allowed` is `true` if it spawned, and when it didn't, `result.reason` says why, ready to show the player. |
+
+You can pass an item or its `id` to `canUse` and `request`.
+
+## When the list changes
+
+`Events.SpawnlistChanged` says that what `Spawnlist.all()` lists on this side changed: an item was added, added again (with a new name or lock, say), or removed, and on a player's game, the server took one off or put it back. It comes at most once a frame however many changed, and passes nothing: read `Spawnlist.all()` again.
+
+```lua title="client/my_menu.luau"
+local function refill()
+    for _, item in Spawnlist.all() do
+        Log.info(item.name)
+    end
+end
+
+Events.SpawnlistChanged:connect(refill)
+refill()
+```
+
+Each side hears of its own list. A server that takes an item off and puts it back with a lock in one go changes its own list; on players' games the item is still there, locked or not by their own copy of your `shared/` code, so they hear nothing. Whether the local player may use an item can also change without the list changing (a new rank, say): [`Events.PermissionsChanged`](/api/events/#client) says so for permissions. The base spawn menu listens for list changes, so a removed item leaves it at once, and looks at locks again each time it opens.
+
+## Item fields
+
+| Field | Needed | What it is |
+| --- | --- | --- |
+| `id` | Yes | Its short id, lowercase letters, digits, and `_`, like `"small_crate"`. The game puts your mod's id in front: `"crates:small_crate"`. Pick one that never changes, since it's how menus remember favorites and how other mods find it, while `name` can change or be translated. Adding a second item with an id your mod already used is an error. Before, the id was made from the name; an item without an `id` still gets one that way until API 1.0, with a warning in the log. |
+| `category` | Yes | The tab it shows under, like `"Props"`. |
+| `name` | Yes | The name players see. |
+| `tab` | No | Which tab of the spawn menu it goes on. Leave it out and weapons go on Weapons, the `"Vehicles"` and `"NPCs"` categories on their own tabs, and everything else on Spawn. A new name makes a new tab. |
+| `spawns` | One of these | A model name. It spawns resting on whatever the player looks at (the floor, a table, a wall), or on the ground a little ahead when they look at nothing. |
+| `ragdoll` | No | With `spawns` set to a rigged model (`kind = "rig"`): `true` spawns it as a [ragdoll](/api/entities/#ragdolls). Reading it back gives `true` or `false`. |
+| `parts`, `partColors` | No | With `spawns`: what it wears of its model's [parts](/api/entities/#parts), like `{ hat = "helmet" }`, and their colors, like `{ hat = Color.fromHex("#4a5a32") }`. A part or choice the model doesn't have is an error when the item is added. One model can be several items this way, each an outfit. |
+| `gives` | One of these | A weapon, or a weapon's name. The player gets it and switches to it (a second one tops up their reserve ammo instead). Reading it back gives the weapon's full id, like `my_guns:rifle` |
+| `attachments` | No | With `gives`: the attachments the weapon comes with, like `{ optic = RedDot }`, the same as [`giveWeapon`](/api/weapons/#attachments) takes. Reading it back gives each slot's full attachment id |
+| `picture` | No | A model to draw on the item's tile in the spawn menu instead of its own: for a tool with no model, like the tool gun, or a weapon whose models don't show what it is. A model that isn't loaded is an error. Without it, a tile shows what the item spawns, or the weapon's still `model`, or its `viewModel`, and its initials only when it has none of these. Reading it back gives the model's full name |
+| `restricted` | No | Who may use it. See below. |
+
+Items you get back have their full `id`, like `"crates:crate_small"`, and `restricted` is `true` or `false`.
+
+## Restricted items
+
+Leave out `restricted`, and anyone can use the item. To limit it, name the accounts that may use it, a [permission](/api/permissions/) they need, or the [player values](/api/players/) they need. Having any one of them is enough.
+
+```lua
+Spawnlist.add({
+    id = "minigun",
+    category = "Weapons",
+    name = "Minigun",
+    gives = Weapons.get("minigun"),
+    restricted = {
+        accounts = { "a1b2c3d4e5f6a7b8" },
+        permission = "admin:spawn_anything",
+        values = { rank = { "admin", "moderator" } },
+    },
+})
+```
+
+| Field | What it is |
+| --- | --- |
+| `accounts` | Players' `accountId`s (on the server, `player.accountId`): the same player on every visit, unlike `matchId`, which is new each match. |
+| `permission` | A permission, or its name: short for your own mod's, full for another's, like `"admin:spawn_anything"`. Whoever has it may use the item, whichever admin mod decides. |
+| `values` | Player values and the texts that let a player in, like `{ rank = { "admin" } }`. |
+
+`users` is the old name of `accounts`. It still works until API 1.0, with a warning in the log, and matches account ids, since a `matchId` changes every match.
+
+Restricted items still show in the spawn menu, locked, so players know they exist. The server checks again before it spawns anything.
+
+<Example name="spawnlist/locked_cube" />
+
+On the client, `canUse` knows the player's own account and the permissions the server told their game, but it can only see values the player is allowed to see. If you lock items behind a value, set it with `visibleTo = "owner"` or `"everyone"`, or the menu will show those items locked even for players who can use them.
+
+## Stopping spawns
+
+Before the server spawns anything, it asks every server mod through `Events.SpawnRequested`. Set `allowed` to `false` to stop it, and `reason` to tell the player why. Here a player's game asks for a crate with a key, and shows the answer:
+
+<Example name="spawnlist/no_spawning_now" />
+
+| Field | What it is |
+| --- | --- |
+| `player` | The player asking. |
+| `item` | The [item](#item-fields) being asked for, with its `id`, `name`, `category`, and what it spawns or gives. |
+| `allowed` | `true` unless a mod set it to `false`. |
+| `reason` | With `allowed = false`: one line the player is told, up to 200 letters. Leave it out and they're told "The server didn't allow that." |
+
+The player hears why through `Spawnlist.request`'s `answer`, and the base spawn menu shows it on a note over its tiles. The game has reasons of its own too: an item that isn't on the list, a player who's dead or watching, a locked item, and asking more than 10 times a second.
+
+Everything a player spawns from the list goes on their [undo list](/api/undo/) by itself.
+
+A handler that errors counts as `allowed = false`, with the error in the log, so a broken rule stops spawns rather than letting everything through.
+
+A game mode can use this to turn off spawning completely.

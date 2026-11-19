@@ -1,0 +1,6 @@
+id = "prop_actions"
+name = "Prop Actions"
+version = "0.1.0"
+api_version = "0.2"
+description = "Three things to do with a prop, in two groups of the interaction menu: Freeze, Launch, and Paint red."
+authors = ["True Sandbox"]

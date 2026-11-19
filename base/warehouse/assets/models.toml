@@ -1,0 +1,9 @@
+# The whole map is one TrenchBroom file. Its brushes become the walls and
+# floors (with exact collision), its lights become lamps, and everything
+# else in it reaches server/layout.luau through Maps.points.
+[[model]]
+name = "warehouse"
+file = "maps/warehouse.map"
+collision = "exact"
+mass = 1000
+surface = "concrete"

@@ -1,0 +1,9 @@
+id = "crates"
+name = "Crates"
+version = "0.1.0"
+api_version = "0.2"
+description = "Wooden crates built from boards, to stack, throw, spawn, and break: crate_small and crate_large."
+authors = ["True Sandbox"]
+# The boards use the shared true/plywood wood.
+[dependencies]
+true = "0.1"

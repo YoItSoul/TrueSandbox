@@ -1,0 +1,17 @@
+{
+	"alt": "A grey wall in Training Yard with a square board sticking out of it like a shelf. Two small crates sit on the board, and a third hangs under it on a short rope",
+	"camera": {
+		"position": [
+			-7.6,
+			2.1,
+			-4.2
+		],
+		"lookAt": [
+			-10,
+			1.3,
+			-7.6
+		],
+		"fieldOfView": 60
+	},
+	"frames": 90
+}

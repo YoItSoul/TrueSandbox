@@ -1,0 +1,3 @@
+--!strict
+
+Looks.apply("bodycam")

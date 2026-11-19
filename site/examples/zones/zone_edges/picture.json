@@ -1,0 +1,16 @@
+{
+	"alt": "A box drawn with thin green lines standing on the floor of Training Yard in front of the pile of crates, showing where the zone is",
+	"camera": {
+		"position": [
+			5,
+			4.5,
+			4
+		],
+		"lookAt": [
+			0,
+			1,
+			-3
+		],
+		"fieldOfView": 60
+	}
+}

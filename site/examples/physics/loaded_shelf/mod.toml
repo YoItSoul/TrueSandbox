@@ -1,0 +1,6 @@
+id = "loaded_shelf"
+name = "Loaded Shelf"
+version = "0.1.0"
+api_version = "0.2"
+description = "A shelf welded to a wall that holds about 50 kg, with crates on it and one hanging under it on a rope."
+authors = ["True Sandbox"]

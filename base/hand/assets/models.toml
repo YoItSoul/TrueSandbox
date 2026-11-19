@@ -1,0 +1,6 @@
+[[model]]
+name = "hand_picture"
+file = "models/hand_picture.glb"
+collision = "box"
+mass = 0.3
+surface = "fabric"

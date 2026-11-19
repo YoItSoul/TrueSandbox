@@ -1,0 +1,17 @@
+{
+	"alt": "Three beams across the grey wall: a white branching lightning bolt at the top, a straight glowing red laser in the middle, and a thin brown rope sagging in the middle at the bottom",
+	"camera": {
+		"position": [
+			4,
+			1.6,
+			-6.5
+		],
+		"lookAt": [
+			4,
+			1.5,
+			-10
+		],
+		"fieldOfView": 60
+	},
+	"frames": 20
+}

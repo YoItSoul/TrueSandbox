@@ -1,0 +1,19 @@
+[[model]]
+name = "posing_dummy"
+file = "models/posing_dummy.glb"
+kind = "rig"
+ragdoll_mass = 60
+ragdoll = [
+    { bone = "pelvis", radius = 0.12 },
+    { bone = "spine", radius = 0.11 },
+    { bone = "chest", radius = 0.13 },
+    { bone = "head", radius = 0.1 },
+    { bone = "upperarm_l", radius = 0.05, bend = [-50, 150], spread = [-30, 150], twist = [-70, 70] },
+    { bone = "lowerarm_l", radius = 0.045, joint = "hinge", bend = [0, 140] },
+    { bone = "upperarm_r", radius = 0.05, bend = [-50, 150], spread = [-30, 150], twist = [-70, 70] },
+    { bone = "lowerarm_r", radius = 0.045, joint = "hinge", bend = [0, 140] },
+    { bone = "thigh_l", radius = 0.07, bend = [-20, 100], spread = [-15, 45], twist = [-35, 40] },
+    { bone = "calf_l", radius = 0.055, joint = "hinge", bend = [0, 140] },
+    { bone = "thigh_r", radius = 0.07, bend = [-20, 100], spread = [-15, 45], twist = [-35, 40] },
+    { bone = "calf_r", radius = 0.055, joint = "hinge", bend = [0, 140] },
+]

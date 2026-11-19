@@ -1,0 +1,23 @@
+{
+	"alt": "Looking across Training Yard with a wooden bucket lifted off the floor and held in the air in the middle of the view",
+	"camera": "player",
+	"player": {
+		"position": [
+			0,
+			1,
+			1
+		],
+		"facing": 180,
+		"pitch": -25
+	},
+	"hold": [
+		"use"
+	],
+	"frames": 30,
+	"crop": {
+		"x": 0,
+		"y": 0,
+		"width": 1920,
+		"height": 880
+	}
+}

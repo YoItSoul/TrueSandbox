@@ -1,0 +1,6 @@
+id = "bots_on_the_scoreboard"
+name = "Bots on the Scoreboard"
+version = "0.1.0"
+api_version = "0.2"
+description = "Fills the game up to four players with bots that walk a few steps."
+authors = ["True Sandbox"]

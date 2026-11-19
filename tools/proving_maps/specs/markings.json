@@ -1,0 +1,13 @@
+{
+ "about": "Paint on the ground: each line runs from one point to another (blueprint meters), so wide, in one of the paints. blender_markings.py draws them as worn paint, cut out where it has flaked off, and bakes them with the map.",
+ "paints": {"white": [0.82, 0.81, 0.76], "yellow": [0.78, 0.6, 0.1]},
+ "route9_motel": [
+  {"from": [12.2, 14.65], "to": [43.8, 14.65], "width_m": 0.15, "paint": "yellow"},
+  {"from": [15.8, 19.4], "to": [41.8, 19.4], "width_m": 0.12, "paint": "white"},
+  {"from": [15.8, 16.4], "to": [15.8, 19.4], "width_m": 0.12, "paint": "white"},
+  {"from": [22.8, 16.4], "to": [22.8, 19.4], "width_m": 0.12, "paint": "white"},
+  {"from": [29.8, 16.4], "to": [29.8, 19.4], "width_m": 0.12, "paint": "white"},
+  {"from": [34.8, 16.4], "to": [34.8, 19.4], "width_m": 0.12, "paint": "white"},
+  {"from": [41.8, 16.4], "to": [41.8, 19.4], "width_m": 0.12, "paint": "white"}
+ ]
+}

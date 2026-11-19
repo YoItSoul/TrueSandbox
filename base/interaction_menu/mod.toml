@@ -1,0 +1,7 @@
+id = "interaction_menu"
+name = "Interaction Menu"
+version = "0.1.0"
+api_version = "0.2"
+kind = "addon"
+description = "Hold G (or the left shoulder button) while looking at something to see what you can do with it, like Freeze, and pick one. Any mod can add to the list."
+authors = ["True Sandbox"]

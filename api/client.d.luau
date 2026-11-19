@@ -1,0 +1,1235 @@
+export type UIAnchor =
+    "top_left" | "top_center" | "top_right"
+    | "center_left" | "center" | "center_right"
+    | "bottom_left" | "bottom_center" | "bottom_right"
+    | "fill"
+
+export type UILayer = "over_look" | "under_look"
+
+export type UILevel = "world" | "hud" | "menu" | "popup"
+
+export type UILayout = "column" | "row" | "grid"
+
+export type UIAlign = "start" | "center" | "end"
+
+export type UIStyle = "soft" | "dark" | "light" | "glass"
+
+export type UITextRole = "title" | "heading" | "body" | "small" | "caption"
+
+export type UIBox = "window" | "card" | "inset" | "side" | "none"
+    | "shade"
+
+export type UIButtonLook = "normal" | "primary" | "quiet"
+
+export type UICardLook = "normal" | "quiet"
+
+declare Log: LogService
+
+-- backPressed fires on the menus' back key (ui_cancel: B on a controller) while the widget is on
+-- screen, but not on Escape, which opens the pause menu. showFor shows it, then hides it after
+-- that many seconds; showing it again starts over, and setting visible stops the wait.
+declare extern type UIWidget with
+    visible: boolean
+    anchor: UIAnchor
+    layer: UILayer
+    level: UILevel
+    offset: Point2
+    width: number
+    height: number
+    tooltip: string?
+    read backPressed: Signal<>
+    function destroy(self): ()
+    function isValid(self): boolean
+    function focus(self): ()
+    function showFor(self, seconds: number): ()
+end
+
+declare extern type UIBar extends UIWidget with
+    read value: number
+    write value: number | Binding<number>
+    read max: number
+    write max: number | Binding<number>
+    color: Color
+end
+
+declare extern type Font with
+end
+
+declare extern type UILabel extends UIWidget with
+    text: string
+    align: UIAlign
+    verticalAlign: UIAlign
+    role: UITextRole
+    textSize: number
+    size: number -- deprecated: use textSize
+    font: Font?
+    color: Color
+end
+
+declare extern type UIPanel extends UIWidget with
+    layout: UILayout
+    columns: number
+    gap: number
+    box: UIBox
+    clickThrough: boolean
+    function destroyChildren(self): ()
+end
+
+declare extern type UIScroll extends UIWidget with
+    gap: number
+    followEnd: boolean
+    box: UIBox
+    scrollTop: number
+    read contentHeight: number
+    read viewHeight: number
+    read scrolled: Signal<number>
+    function destroyChildren(self): ()
+end
+
+declare extern type UIButton extends UIWidget with
+    text: string
+    textSize: number
+    font: Font?
+    align: UIAlign
+    role: UITextRole
+    look: UIButtonLook
+    selected: boolean
+    enabled: boolean
+    read pressed: Signal<>
+end
+
+declare extern type UITextField extends UIWidget with
+    text: string
+    textSize: number
+    font: Font?
+    placeholder: string?
+    enabled: boolean
+    keepTyping: boolean
+    read submitted: Signal<string>
+    read changed: Signal<string>
+end
+
+declare extern type UISlider extends UIWidget with
+    value: number
+    min: number
+    max: number
+    step: number
+    enabled: boolean
+    read changed: Signal<number>
+end
+
+declare extern type UICheckbox extends UIWidget with
+    text: string
+    textSize: number
+    font: Font?
+    checked: boolean
+    enabled: boolean
+    read changed: Signal<boolean>
+end
+
+declare extern type UICard extends UIWidget with
+    layout: UILayout
+    columns: number
+    gap: number
+    box: UIBox
+    look: UICardLook
+    selected: boolean
+    read pressed: Signal<>
+    read secondaryPressed: Signal<>
+    read hoverChanged: Signal<boolean>
+    function destroyChildren(self): ()
+end
+
+declare extern type UITabs extends UIWidget with
+    tabs: { string }
+    selected: number
+    enabled: boolean
+    textSize: number
+    font: Font?
+    read changed: Signal<number>
+end
+
+declare extern type UIDropdown extends UIWidget with
+    options: { string }
+    selected: number
+    enabled: boolean
+    textSize: number
+    font: Font?
+    read changed: Signal<number>
+end
+
+declare extern type UISection extends UIWidget with
+    title: string?
+    expanded: boolean
+    gap: number
+    textSize: number
+    font: Font?
+    read toggled: Signal<boolean>
+    function destroyChildren(self): ()
+end
+
+declare extern type UIMenu extends UIWidget with
+    items: { string }
+    read chosen: Signal<number>
+    function open(self): ()
+end
+
+declare extern type UIImage extends UIWidget with
+    read model: string?
+    write model: string
+    parts: { read [string]: string }
+    partColors: { read [string]: Color }
+    read camera: Camera?
+    write camera: Camera
+end
+
+declare extern type UICanvas extends UIWidget with
+    everyFrame: boolean
+    write draw: (paint: Painter, width: number, height: number) -> ()
+    function redraw(self): ()
+end
+
+declare extern type Painter with
+    function rect(self, options: PaintRectOptions): ()
+    function line(self, options: PaintLineOptions): ()
+    function circle(self, options: PaintCircleOptions): ()
+    function shape(self, options: PaintShapeOptions): ()
+    function image(self, options: PaintImageOptions): ()
+    function text(self, options: PaintTextOptions): ()
+end
+
+export type PaintRectOptions = {
+    read x: number?,
+    read y: number?,
+    read width: number?,
+    read height: number?,
+    read color: Color?,
+    read corners: number?,
+    read outline: number?,
+}
+
+export type PaintLineOptions = {
+    read from: Point2,
+    read to: Point2,
+    read color: Color?,
+    read width: number?,
+}
+
+export type PaintCircleOptions = {
+    read x: number?,
+    read y: number?,
+    read radius: number,
+    read color: Color?,
+    read outline: number?,
+}
+
+export type PaintShapeOptions = {
+    read points: { Point2 },
+    read color: Color?,
+}
+
+export type PaintImageOptions = {
+    read file: string,
+    read x: number?,
+    read y: number?,
+    read width: number?,
+    read height: number?,
+    read rotation: number?,
+    read region: { read x: number?, read y: number?, read width: number?, read height: number? }?,
+    read tint: Color?,
+    read tiles: boolean?,
+}
+
+export type PaintTextOptions = {
+    read text: string,
+    read x: number?,
+    read y: number?,
+    read font: Font?,
+    read size: number?,
+    read color: Color?,
+    read width: number?,
+    read align: UIAlign?,
+    read outline: number?,
+    read outlineColor: Color?,
+    read shadow: boolean?,
+    read bold: boolean?,
+}
+
+export type UICanvasOptions = UIPosition & {
+    read width: number,
+    read height: number,
+    read draw: (paint: Painter, width: number, height: number) -> (),
+    read everyFrame: boolean?,
+}
+
+declare extern type Camera with -- experimental
+    position: vector -- experimental
+    rotation: vector -- experimental
+    fieldOfView: number -- experimental
+    function destroy(self): () -- experimental
+    function isValid(self): boolean -- experimental
+end
+
+export type CameraOptions = { -- experimental
+    read position: vector?, -- experimental
+    read rotation: vector?, -- experimental
+    read fieldOfView: number?, -- experimental
+    read width: number?, -- experimental
+    read height: number?, -- experimental
+}
+
+export type ViewOptions = {
+    read position: vector,
+    read lookAt: vector,
+    read fieldOfView: number?,
+}
+
+-- What a camera rig is for, lowest first: how the game mode is seen, something the player is
+-- using (a vehicle, a turret), and a short scene over everything (a death camera, an intro).
+export type CameraLayer = "mode" | "tool" | "scene"
+
+export type CameraProjection = "perspective" | "orthographic"
+
+export type CameraTurn = "world" | "look" | "target"
+
+export type CameraMovement = "look" | "camera" | "world"
+
+export type CameraAim = "look" | "cursor"
+
+export type CameraHearing = "camera" | "character"
+
+export type CameraTarget = Player | Entity | vector
+
+export type CameraBounds = {
+    read min: vector,
+    read max: vector,
+}
+
+export type CameraRigOptions = {
+    read layer: CameraLayer?,
+    read follow: CameraTarget?,
+    read offset: vector?,
+    read yaw: number?,
+    read pitch: number?,
+    read distance: number?,
+    read turnWith: CameraTurn?,
+    read position: vector?,
+    read lookAt: vector?,
+    read projection: CameraProjection?,
+    read fieldOfView: number?,
+    read size: number?,
+    read zoomMin: number?,
+    read zoomMax: number?,
+    read smoothSeconds: number?,
+    read blendSeconds: number?,
+    read collide: boolean?,
+    read bounds: CameraBounds?,
+    read movement: CameraMovement?,
+    read aim: CameraAim?,
+    read hearAt: CameraHearing?,
+    read fadeWalls: boolean?,
+    read roofTag: string?,
+}
+
+-- A camera the engine moves every frame (Cameras.rig). Change yaw, pitch, zoom, follow, or
+-- offset and it eases there; destroy it to hand the view back.
+declare extern type CameraRig with
+    read layer: CameraLayer
+    read isShown: boolean
+    follow: CameraTarget
+    offset: vector
+    yaw: number
+    pitch: number
+    zoom: number
+    position: vector?
+    lookAt: vector?
+    function destroy(self): ()
+    function isValid(self): boolean
+end
+
+export type CameraRay = {
+    read origin: vector,
+    read direction: vector,
+}
+
+export type CameraPickOptions = {
+    read at: Point2?,
+    read range: number?,
+    read ignore: { read Entity | Player }?,
+    read withTag: string?,
+}
+
+declare Cameras: {
+    rig: (options: CameraRigOptions) -> CameraRig,
+    toScreen: (position: vector) -> Point2?,
+    toWorld: (point: Point2) -> CameraRay?,
+    pick: (options: CameraPickOptions?) -> RaycastHit?,
+    create: (options: CameraOptions) -> Camera, -- experimental
+    setView: (options: ViewOptions) -> (), -- deprecated: use Cameras.rig({ position, lookAt })
+    clearView: () -> (), -- deprecated: use rig:destroy()
+}
+
+export type UIParent = UIPanel | UIScroll | UICard | UISection | UIScreen
+
+-- A picture in the world holding widgets like a panel (UI.screen). Give it to widgets as their
+-- parent. It's placed in the world, so it has no anchor, offset, layer, level, or tooltip.
+declare extern type UIScreen with
+    visible: boolean
+    width: number
+    height: number
+    layout: UILayout
+    columns: number
+    gap: number
+    box: UIBox
+    everyFrame: boolean
+    function destroy(self): ()
+    function destroyChildren(self): ()
+    function isValid(self): boolean
+end
+
+export type UIBillboard = boolean | "upright"
+
+export type UIScreenOptions = {
+    read position: vector?,
+    read entity: (Entity | Player)?,
+    read rotation: vector?,
+    read billboard: UIBillboard?,
+    read constantSize: boolean?,
+    read onTop: boolean?,
+    read size: Point2?,
+    read surface: string?,
+    read width: number?,
+    read height: number?,
+    read interactive: boolean?,
+    read reach: number?,
+    read everyFrame: boolean?,
+    read layout: UILayout?,
+    read columns: number?,
+    read gap: number?,
+    read box: UIBox?,
+    read visible: boolean?,
+}
+
+-- Text floating in the world (UI.worldLabel), drawn by the world, not the HUD: cheap enough for
+-- a name over every player.
+declare extern type UIWorldLabel with
+    text: string
+    textSize: number
+    color: Color
+    visible: boolean
+    position: vector
+    function destroy(self): ()
+    function isValid(self): boolean
+end
+
+export type UIWorldLabelOptions = {
+    read text: string?,
+    read position: vector?,
+    read entity: (Entity | Player)?,
+    read rotation: vector?,
+    read billboard: UIBillboard?,
+    read constantSize: boolean?,
+    read onTop: boolean?,
+    read textSize: number?,
+    read color: Color?,
+    read outline: number?,
+    read outlineColor: Color?,
+    read visible: boolean?,
+}
+
+declare Zones: {
+    all: () -> { Zone },
+    withTag: (tag: string) -> { Zone },
+    at: (position: vector) -> { Zone },
+}
+
+-- The game's own card about letting others join, which the game fills in (UI.hostingCard).
+declare extern type UIHostingCard with
+    width: number
+    function destroy(self): ()
+    function isValid(self): boolean
+end
+
+export type UIHostingCardOptions = {
+    read parent: UIParent,
+    read width: number?,
+}
+
+-- keyText is what to call the action's key in a hint, for what the player last played with and
+-- the keys they chose: "E", "Left click", "RB". nil when it has no key there.
+declare extern type InputAction with
+    read name: string
+    read keyText: string?
+    read pressed: Signal<>
+    read released: Signal<>
+    function isDown(self): boolean
+end
+
+-- Where a widget goes. Without a parent, anchor is where on the screen (top_left unless you
+-- say); with one, it lines up inside the parent.
+export type UIPosition = {
+    read anchor: UIAnchor?,
+    read parent: UIParent?,
+    read offset: Point2?,
+    read layer: UILayer?,
+    read level: UILevel?,
+    read visible: boolean?,
+    read tooltip: string?,
+}
+
+export type UIPlacement = UIPosition & {
+    read width: number?,
+    read height: number?,
+}
+
+export type UIBarOptions = UIPlacement & {
+    read value: number | Binding<number>,
+    read max: number | Binding<number>,
+    read color: Color?,
+}
+
+export type UILabelOptions = UIPlacement & {
+    read text: string,
+    read role: UITextRole?,
+    read textSize: number?,
+    read size: number?, -- deprecated: use textSize
+    read font: Font?,
+    read color: Color?,
+    read align: UIAlign?,
+    read verticalAlign: UIAlign?,
+}
+
+export type UIPanelOptions = UIPlacement & {
+    read layout: UILayout?,
+    read columns: number?,
+    read gap: number?,
+    read box: UIBox?,
+    read clickThrough: boolean?,
+}
+
+export type UIScrollOptions = UIPosition & {
+    read width: number?,
+    read height: number,
+    read gap: number?,
+    read followEnd: boolean?,
+    read box: UIBox?,
+    read scrollTop: number?,
+}
+
+export type UIButtonOptions = UIPlacement & {
+    read text: string,
+    read role: UITextRole?,
+    read look: UIButtonLook?,
+    read selected: boolean?,
+    read textSize: number?,
+    read font: Font?,
+    read enabled: boolean?,
+    read align: UIAlign?,
+}
+
+export type UITextFieldOptions = UIPlacement & {
+    read text: string?,
+    read textSize: number?,
+    read font: Font?,
+    read placeholder: string?,
+    read enabled: boolean?,
+    read secret: boolean?,
+    read keepTyping: boolean?,
+}
+
+export type UISliderOptions = UIPlacement & {
+    read value: number?,
+    read min: number?,
+    read max: number?,
+    read step: number?,
+    read enabled: boolean?,
+}
+
+export type UICheckboxOptions = UIPlacement & {
+    read text: string,
+    read textSize: number?,
+    read font: Font?,
+    read checked: boolean?,
+    read enabled: boolean?,
+}
+
+export type UICardOptions = UIPlacement & {
+    read layout: UILayout?,
+    read columns: number?,
+    read gap: number?,
+    read box: UIBox?,
+    read look: UICardLook?,
+    read selected: boolean?,
+}
+
+export type UITabsOptions = UIPlacement & {
+    read tabs: { string },
+    read selected: number?,
+    read enabled: boolean?,
+    read textSize: number?,
+    read font: Font?,
+}
+
+export type UIDropdownOptions = UIPlacement & {
+    read options: { string },
+    read selected: number?,
+    read enabled: boolean?,
+    read textSize: number?,
+    read font: Font?,
+}
+
+export type UISectionOptions = UIPlacement & {
+    read title: string,
+    read expanded: boolean?,
+    read gap: number?,
+    read textSize: number?,
+    read font: Font?,
+}
+
+export type UIMenuOptions = UIPlacement & {
+    read items: { string },
+}
+
+export type UIImageOptions = UIPlacement & {
+    read model: string?,
+    read parts: { read [string]: string }?,
+    read partColors: { read [string]: Color }?,
+    read file: string?,
+    read camera: Camera?,
+}
+
+-- What UI.fit measures with, like UI.measure, and how many lines the text may take (1 to start).
+export type UIFitOptions = {
+    read font: Font?,
+    read size: number?,
+    read bold: boolean?,
+    read lines: number?,
+}
+
+export type UIThemeColors = {
+    panel: Color,
+    side: Color,
+    raised: Color,
+    hover: Color,
+    hoverSoft: Color,
+    sunken: Color,
+    line: Color,
+    lineStrong: Color,
+    text: Color,
+    muted: Color,
+    dim: Color,
+    accent: Color,
+    accentHover: Color,
+    accentSoft: Color,
+    onAccent: Color,
+    red: Color,
+    green: Color,
+    blue: Color,
+    yellow: Color,
+    focus: Color,
+}
+
+export type UIThemeSizes = {
+    titleText: number,
+    headingText: number,
+    bodyText: number,
+    smallText: number,
+    row: number,
+    control: number,
+    corner: number,
+    smallCorner: number,
+    switchWidth: number,
+    switchHeight: number,
+    track: number,
+    knob: number,
+    focusRing: number,
+    focusGap: number,
+    gapTiny: number,
+    gapSmall: number,
+    gapMedium: number,
+    gapLarge: number,
+    gapHuge: number,
+    gapGiant: number,
+}
+
+export type UITheme = {
+    style: UIStyle,
+    accent: Color,
+    scale: number,
+    colors: UIThemeColors,
+    sizes: UIThemeSizes,
+}
+
+export type UIThemeSettings = {
+    read style: UIStyle?,
+    read accent: Color?,
+    read scale: number?,
+}
+
+export type UIThemeOptions = UIThemeSettings -- deprecated: use UIThemeSettings
+
+export type MaterialValue = number | Color | vector
+
+export type LookProfile = "default" | "bodycam" | "cinematic"
+
+export type ClientEvents = CommonEvents & {
+    LocalPlayerSpawned: Signal<Player>,
+    LocalPlayerDied: Signal<Player>,
+    EntityStreamedIn: Signal<Entity>,
+    EntityStreamedOut: Signal<number>,
+    KeyPressed: Signal<KeyName>,
+    KeyReleased: Signal<KeyName>,
+    PlayerJoined: Signal<Player>,
+    PlayerLeft: Signal<Player>,
+    PlayerSpawned: Signal<Player>,
+    PlayerDied: Signal<Player>,
+    ActiveWeaponChanged: Signal<Player, Weapon?>,
+    EntityRemoved: Signal<Entity>,
+    SettingsOpened: Signal<>,
+    SettingsClosed: Signal<>,
+    ServerListChanged: Signal<>,
+    InputDeviceChanged: Signal<InputDevice>,
+    PermissionsChanged: Signal<Player>,
+    StatusAdded: Signal<Entity, AppliedStatus>,
+    StatusChanged: Signal<Entity, AppliedStatus>,
+    StatusRemoved: Signal<Entity, AppliedStatus>,
+}
+
+export type ClientNet = NetDefinitions & {
+    send: <T>(descriptor: EventDescriptor<T>, payload: T) -> (),
+    listen: <T>(descriptor: EventDescriptor<T>, handler: (payload: T) -> ()) -> Connection,
+}
+
+declare Players: PlayerRegistry<Player> & {
+    shownNameOf: (matchId: string, name: string) -> string,
+    shownText: (text: string) -> string,
+}
+declare Entities: EntityRegistry<Entity> & {
+    personOf: (entity: Entity) -> Player?,
+}
+declare Physics: PhysicsQueries & {
+    jointsOf: (entity: Entity) -> { Joint },
+}
+declare Events: ClientEvents
+declare Sounds: SoundPlayer & {
+    mix: () -> CurrentSoundMix,
+    output: () -> "speakers" | "headphones",
+}
+declare Net: ClientNet
+declare Permissions: {
+    has: (player: Player, name: string | PermissionDescriptor) -> boolean,
+}
+declare Undo: {
+    entriesOf: (player: Player) -> { UndoEntry },
+}
+declare Use: {
+    read reach: number,
+    targetOf: (player: Player) -> Entity?,
+    target: () -> Entity?, -- deprecated: use targetOf(LocalPlayer)
+}
+
+-- A status on something, as this player's game was told: only the
+-- statuses its visibleTo lets this player see.
+export type AppliedStatus = {
+    read name: string,
+    read stacks: number,
+    read secondsLeft: number,
+    read duration: number,
+}
+
+declare Status: {
+    of: (target: Entity) -> { AppliedStatus },
+    get: (target: Entity, status: string | StatusDescriptor) -> AppliedStatus?,
+}
+
+-- One line of the interaction menu, from Interactions.ask. text and
+-- group come translated into the player's language.
+export type OfferedInteraction = {
+    read name: string,
+    read text: string,
+    read group: string?,
+    read icon: string?,
+}
+
+export type InteractionOffer = {
+    read target: Entity?,
+    read interactions: { OfferedInteraction },
+}
+
+declare Interactions: {
+    read reach: number,
+    ask: (answer: (offer: InteractionOffer) -> ()) -> (),
+    run: (name: string, answer: ((answer: RequestAnswer) -> ())?) -> (),
+}
+
+declare LocalPlayer: Player
+
+declare UI: {
+    bar: (options: UIBarOptions) -> UIBar,
+    label: (options: UILabelOptions) -> UILabel,
+    panel: (options: UIPanelOptions) -> UIPanel,
+    scroll: (options: UIScrollOptions) -> UIScroll,
+    button: (options: UIButtonOptions) -> UIButton,
+    textField: (options: UITextFieldOptions) -> UITextField,
+    slider: (options: UISliderOptions) -> UISlider,
+    checkbox: (options: UICheckboxOptions) -> UICheckbox,
+    copy: (text: string) -> (),
+    report: (player: Player?) -> (),
+    openVoiceSettings: () -> (),
+    openSettings: () -> (),
+    openMods: (modId: string?) -> (),
+    openHelp: (address: string) -> (),
+    card: (options: UICardOptions) -> UICard, -- experimental
+    hostingCard: (options: UIHostingCardOptions) -> UIHostingCard,
+    image: (options: UIImageOptions) -> UIImage, -- experimental
+    screen: (options: UIScreenOptions) -> UIScreen,
+    worldLabel: (options: UIWorldLabelOptions) -> UIWorldLabel,
+    canvas: (options: UICanvasOptions) -> UICanvas,
+    tabs: (options: UITabsOptions) -> UITabs,
+    dropdown: (options: UIDropdownOptions) -> UIDropdown,
+    section: (options: UISectionOptions) -> UISection,
+    menu: (options: UIMenuOptions) -> UIMenu,
+    mouse: () -> Point2,
+    toScreen: (position: vector) -> Point2?, -- deprecated: use Cameras.toScreen
+    font: (options: { read file: string }) -> Font,
+    measure: (
+        text: string,
+        options: { read font: Font?, read size: number?, read bold: boolean? }?
+    ) -> (number, number),
+    fit: (text: string, width: number, options: UIFitOptions?) -> string,
+    setTheme: (theme: UIThemeSettings) -> (), -- experimental
+    getTheme: () -> UITheme,
+}
+
+declare Spawnlist: SharedSpawnlist & {
+    canUse: (item: SpawnItem | string, player: Player?) -> boolean,
+    request: (item: SpawnItem | string, answer: ((answer: RequestAnswer) -> ())?) -> (),
+}
+
+export type SessionStartOptions = {
+    read gameMode: string,
+    read map: string?,
+    read hosted: boolean?,
+    read listed: boolean?,
+    read title: string?,
+    read voiceQuality: VoiceQuality?,
+    read password: string?,
+    read rating: AgeRating?,
+    read name: string?,
+}
+
+export type SessionJoinOptions = {
+    read address: string,
+    read port: number?,
+    read name: string?,
+    read password: string?,
+}
+
+export type RecentServer = {
+    read address: string,
+    read title: string,
+}
+
+export type ListedServer = {
+    read address: string,
+    read port: number,
+    read title: string,
+    read description: string?,
+    read gameMode: string?,
+    read subName: string?,
+    read map: string?,
+    read players: number,
+    read mostPlayers: number,
+    read rating: AgeRating?,
+    read hasPassword: boolean,
+    read version: string?,
+    read pingSeconds: number?,
+    read tags: { string },
+    read isFavorite: boolean,
+    read isListed: boolean,
+    read mode: string?, -- deprecated: use gameMode
+    read subMode: string?, -- deprecated: use subName
+}
+
+export type ServerAddress = {
+    read address: string,
+    read port: number,
+}
+
+export type ServerListState = "idle" | "finding" | "ready" | "unreachable"
+
+export type ServerList = {
+    read state: ServerListState,
+    read servers: { ListedServer },
+    read isAsking: boolean,
+    read problem: string?,
+    read helpPage: string?,
+}
+
+declare Voice: {
+    startTalking: () -> (),
+    stopTalking: () -> (),
+    talk: (isTalking: boolean) -> (), -- deprecated: use startTalking or stopTalking
+    isTalking: (player: Player) -> boolean,
+    mute: (player: Player) -> (),
+    unmute: (player: Player) -> (),
+    setMuted: (player: Player, isMuted: boolean) -> (), -- deprecated: use mute or unmute
+    isMuted: (player: Player) -> boolean,
+    isAllowed: () -> boolean,
+    hearers: () -> { Player },
+    reach: () -> VoiceReach,
+    reachMeters: () -> number,
+    quality: () -> VoiceQuality,
+}
+
+declare Session: {
+    current: () -> SessionDescriptor?,
+    gameModes: () -> { GameModeDescriptor },
+    maps: (gameMode: string?) -> { MapDescriptor },
+    start: (options: SessionStartOptions) -> (),
+    join: (options: SessionJoinOptions) -> (),
+    recentServers: () -> { RecentServer },
+    serverList: () -> ServerList,
+    refreshServerList: () -> (),
+    addFavorite: (server: ServerAddress) -> (),
+    removeFavorite: (server: ServerAddress) -> (),
+    playerName: () -> string?,
+    leave: () -> (),
+    hasMapEditor: () -> boolean,
+    openMapEditor: (map: string?) -> (),
+}
+
+export type ControllerButton =
+    "A" | "B" | "X" | "Y" | "LeftShoulder" | "RightShoulder" | "LeftStick" | "RightStick"
+    | "Back" | "Start" | "DpadUp" | "DpadDown" | "DpadLeft" | "DpadRight"
+
+-- The game's names for keys and mouse buttons. The key under Escape opens the console, so it
+-- has no name here.
+export type KeyName =
+    "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M"
+    | "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z"
+    | "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"
+    | "F1" | "F2" | "F3" | "F4" | "F5" | "F6" | "F7" | "F8" | "F9" | "F10" | "F11" | "F12"
+    | "F13" | "F14" | "F15" | "F16" | "F17" | "F18" | "F19" | "F20" | "F21" | "F22" | "F23"
+    | "F24"
+    | "Space" | "Enter" | "Escape" | "Tab" | "Backspace" | "Insert" | "Delete" | "Home" | "End"
+    | "PageUp" | "PageDown" | "Up" | "Down" | "Left" | "Right"
+    | "Shift" | "Ctrl" | "Alt" | "Meta" | "CapsLock" | "NumLock" | "ScrollLock" | "Pause"
+    | "PrintScreen" | "Menu"
+    | "Minus" | "Equal" | "BracketLeft" | "BracketRight" | "Backslash" | "Semicolon"
+    | "Apostrophe" | "Comma" | "Period" | "Slash"
+    | "Numpad0" | "Numpad1" | "Numpad2" | "Numpad3" | "Numpad4" | "Numpad5" | "Numpad6"
+    | "Numpad7" | "Numpad8" | "Numpad9" | "NumpadAdd" | "NumpadSubtract" | "NumpadMultiply"
+    | "NumpadDivide" | "NumpadPeriod" | "NumpadEnter"
+    | "MouseLeft" | "MouseRight" | "MouseMiddle" | "WheelUp" | "WheelDown" | "MouseBack"
+    | "MouseForward"
+
+-- pushToTalk = true makes it a talk key: Voice.startTalking() works while it's held. Its keys and
+-- buttons must be ones no other action has.
+export type InputActionOptions = {
+    read keys: { KeyName }?,
+    read buttons: { ControllerButton }?,
+    read label: string?,
+    read category: string?,
+    read pushToTalk: boolean?,
+}
+
+export type InputActionDescriptor = {
+    read name: string,
+    read label: string,
+    read category: string,
+    read keys: { KeyName },
+    read buttons: { ControllerButton },
+    read isChanged: boolean,
+    read isPushToTalk: boolean,
+}
+
+export type InputDevice = "keyboard_mouse" | "controller"
+
+export type LookSettings = {
+    read mouseSensitivity: number,
+    read stickSensitivity: number,
+    read invertY: boolean,
+    read fieldOfView: number,
+}
+
+export type DefaultKeySettings = {
+    read keys: { KeyName }?,
+    read buttons: { ControllerButton }?,
+}
+
+export type KeyChoice = DefaultKeySettings -- deprecated: use DefaultKeySettings
+
+-- action makes the action if no one has yet; getAction only looks one up, and gives nil for an
+-- action the game or a mod hasn't made.
+declare Input: {
+    action: (name: string, options: InputActionOptions?) -> InputAction,
+    getAction: (name: string) -> InputAction?,
+    actions: () -> { InputActionDescriptor },
+    lastDevice: () -> InputDevice,
+    setDefaultKeys: (name: string, keys: DefaultKeySettings) -> (),
+    look: () -> LookSettings,
+    freeMouse: () -> (),
+    captureMouse: () -> (),
+    setMouseFree: (isFree: boolean) -> (), -- deprecated: use freeMouse or captureMouse
+    isMouseFree: () -> boolean,
+}
+
+-- What Materials.setParameter can change. Each preset has some of them: paint has color;
+-- wind_foliage has windStrength, windSpeed, and color; water has color, waveHeight, and
+-- waveSpeed; glass has color and roughness; emissive has color and brightness.
+export type MaterialParameter =
+    "color" | "windStrength" | "windSpeed" | "waveHeight" | "waveSpeed" | "roughness"
+    | "brightness"
+
+declare Materials: {
+    usePreset: (entity: Entity, preset: MaterialPreset) -> (),
+    setParameter: (entity: Entity, name: MaterialParameter, value: MaterialValue) -> (),
+}
+
+export type FlashOptions = {
+    read color: Color?,
+    read seconds: number,
+}
+
+export type GraphicsPreset = "low" | "medium" | "high" | "ultra"
+export type ShadowQuality = "low" | "medium" | "high" | "ultra"
+export type FogDetail = "low" | "high"
+export type CornerShading = "map" | "on" | "high"
+export type BounceLight = "map" | "on"
+export type Reflections = "off" | "half" | "full"
+export type ModelDetail = "low" | "high"
+export type EdgeSmoothing = "off" | "fxaa" | "smaa"
+export type Upscaler = "fsr1" | "fsr2"
+export type VSyncMode = "off" | "on" | "adaptive" | "mailbox"
+export type DisplayMode = "windowed" | "borderless" | "fullscreen"
+
+export type CurrentGraphics = {
+    read preset: GraphicsPreset | "custom",
+    read liveLighting: boolean,
+    read shadows: ShadowQuality,
+    read fog: boolean,
+    read fogDetail: FogDetail,
+    read screenEffects: boolean,
+    read occlusion: CornerShading,
+    read bounceLight: BounceLight,
+    read reflections: Reflections,
+    read modelDetail: ModelDetail,
+    read renderScale: number,
+    read msaa: number,
+    read edgeSmoothing: EdgeSmoothing,
+    read taa: boolean,
+    read upscaler: Upscaler,
+    read textureFiltering: number,
+    read hdTextures: boolean,
+    read vsync: VSyncMode,
+    read displayMode: DisplayMode,
+    read frameLimit: number,
+    read variableRefresh: boolean,
+    read photo: boolean,
+    read photoScale: number,
+    read focusDistance: number,
+}
+
+export type ColorBlindMode = "off" | "protanopia" | "deuteranopia" | "tritanopia"
+
+export type CurrentAccessibility = {
+    read textScale: number,
+    read highContrast: boolean,
+    read colorBlind: ColorBlindMode,
+    read calmerFlashes: boolean?,
+    read cameraShake: number,
+    read viewBob: number,
+    read captions: boolean,
+    read streamerMode: boolean,
+    read lessBlood: boolean?,
+    read hints: boolean,
+    read showFps: boolean,
+    read showPing: boolean,
+    read toggleCrouch: boolean,
+    read toggleRun: boolean,
+    read toggleAim: boolean,
+    read toggleTalk: boolean,
+    read aimSensitivity: number,
+    read stickDeadzone: number,
+}
+
+declare Accessibility: {
+    current: () -> CurrentAccessibility,
+}
+
+declare Graphics: {
+    current: () -> CurrentGraphics,
+}
+
+export type UnderwaterSettings = {
+    read murk: Color?,
+    read reach: number?,
+    read muffle: boolean?,
+}
+
+export type UnderwaterLook = UnderwaterSettings -- deprecated: use UnderwaterSettings
+
+declare Looks: {
+    apply: (profile: LookProfile) -> (),
+    current: () -> LookProfile,
+    flash: (options: FlashOptions) -> (),
+    setUnderwater: (settings: UnderwaterSettings | false) -> (),
+}
+
+export type WeaponPositions = {
+    read holdOffset: { read position: vector?, read rotation: vector? }?,
+    read aimPoint: (vector | false)?,
+    read muzzlePoint: (vector | false)?,
+    read ejectPoint: (vector | false)?,
+}
+
+export type CurrentWeaponPositions = {
+    read holdOffset: { read position: vector, read rotation: vector },
+    read aimPoint: vector?,
+    read muzzlePoint: vector?,
+    read ejectPoint: vector?,
+}
+
+declare Weapons: WeaponsService & {
+    tune: (weapon: WeaponDescriptor | string, positions: WeaponPositions) -> CurrentWeaponPositions, -- experimental
+    positionsOf: (weapon: WeaponDescriptor | string) -> CurrentWeaponPositions, -- experimental
+    viewModelPoint: (point: vector) -> vector?, -- experimental
+}
+
+-- Arms poses are named layers that stack. Each mod's names are its own, so two mods' "aim"
+-- poses never replace each other.
+declare Arms: {
+    pose: (name: string, bones: { [string]: vector } | string, options: { read blendSeconds: number? }?) -> (), -- experimental
+    clear: (name: string, options: { read blendSeconds: number? }?) -> (), -- experimental
+    play: (clip: string, options: { read speed: number? }?) -> (), -- experimental
+    bonePosition: (bone: string) -> vector?, -- experimental
+}
+
+declare Console: {
+    run: (code: string, realm: Realm?) -> (), -- experimental
+    command: (name: string, options: ConsoleCommandOptions, handler: (text: string) -> ()) -> Connection,
+    runCommand: (text: string) -> boolean,
+    commands: () -> { ConsoleCommandDescriptor },
+}
+
+export type BoneDescriptor = { read name: string, read parent: string? }
+export type ClipDescriptor = { read name: string, read duration: number }
+export type ModelDescriptor = {
+    read name: string,
+    read kind: "prop" | "rig",
+    read surface: string?,
+    read mass: number?,
+    read health: number?,
+    read pieces: { string },
+    read parts: { ModelPartDescriptor },
+    read bones: { BoneDescriptor },
+    read clips: { ClipDescriptor },
+}
+
+export type ModelFacts = ModelDescriptor -- deprecated: use ModelDescriptor
+
+export type ModelPreviewOptions = {
+    read rotation: vector?,
+}
+
+export type ModelPreviewPlayOptions = {
+    read time: number?,
+    read speed: number?,
+}
+
+declare extern type ModelPreview with
+    read id: number
+    position: vector
+    rotation: vector
+    seeThrough: number
+    read time: number
+    function isValid(self): boolean
+    function play(self, clip: string, options: ModelPreviewPlayOptions?): ()
+    function stop(self): ()
+    function pose(self, bones: { [string]: vector }): ()
+    function bonePosition(self, bone: string): vector?
+    function bonePositions(self): { [string]: vector }
+    function destroy(self): ()
+end
+
+declare Models: {
+    names: (filter: { read kind: ("rig" | "prop")? }?) -> { string },
+    get: (name: string) -> ModelDescriptor?,
+    preview: (name: string, position: vector, options: ModelPreviewOptions?) -> ModelPreview, -- experimental
+}
+
+export type LineOptions = {
+    read color: Color?,
+    read width: number?,
+    read onTop: boolean?,
+}
+
+-- One part of the engine's work. name is text for people to read, like "Players: movement";
+-- the parts and their names change as the engine does, so show them rather than look for one.
+export type ProfileTiming = {
+    read name: string,
+    read averageSeconds: number,
+    read longestSeconds: number,
+    read averageMs: number, -- deprecated: use averageSeconds
+    read longestMs: number, -- deprecated: use longestSeconds
+}
+
+export type ModProfileTiming = {
+    read mod: string,
+    read realm: "server" | "client",
+    read averageSeconds: number,
+    read longestSeconds: number,
+    read averageMs: number, -- deprecated: use averageSeconds
+    read longestMs: number, -- deprecated: use longestSeconds
+}
+
+export type ProfileReport = {
+    read framesPerSecond: number,
+    read frames: number,
+    read sections: { ProfileTiming },
+    read mods: { ModProfileTiming },
+    read counts: {
+        read entities: number,
+        read effects: number,
+        read projectiles: number,
+        read sounds: number,
+        read lines: number,
+    },
+}
+
+declare Profiler: {
+    report: () -> ProfileReport,
+    reset: () -> (),
+}
+
+declare extern type LightHandle with
+    position: vector
+    direction: vector
+    enabled: boolean
+    strength: number
+    color: Color
+    function isValid(self): boolean
+    function destroy(self): ()
+    function remove(self): () -- deprecated: use destroy
+end
+
+export type LightOptions = {
+    read color: Color?,
+    read strength: number?,
+    read range: number?,
+    read angle: number?,
+    read shadows: boolean?,
+}
+
+declare Lights: {
+    spot: (options: LightOptions?) -> LightHandle,
+    point: (options: LightOptions?) -> LightHandle,
+}
+
+declare Lines: {
+    draw: (from: vector, to: vector, options: LineOptions?) -> (),
+}
+
+export type Anchor = UIAnchor -- deprecated: use UIAnchor
+export type ShaderPreset = MaterialPreset -- deprecated: use MaterialPreset

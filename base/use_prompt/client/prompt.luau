@@ -1,0 +1,102 @@
+--!strict
+
+-- ============================================================
+-- The use prompt
+-- ============================================================
+-- Look at something you can use, like a door or a vehicle, and a
+-- small box below the middle of the screen says which key to press
+-- and what it does: "E  Open". The key is whatever you've set for
+-- use in the settings window, so it's never wrong.
+--
+-- The game decides what you'd use (Use.target), the same way the
+-- server does when you press it; things say what using them does
+-- with entity.useText.
+--
+-- It follows the player's choices in the game's settings: with
+-- hints off there's no prompt at all, and with high contrast the
+-- box behind it is solid instead of see-through.
+-- ============================================================
+
+-- The look comes from the game's theme (UI.getTheme): the card is its
+-- raised color, the key cap is light with dark letters, and the words
+-- are body text. Over the game the card is just see-through enough to
+-- hint at what's behind it; with high contrast it's solid.
+local SEE_THROUGH = 0.92
+local HEIGHT = 56
+local PADDING = 10
+local CAP_HEIGHT = 36
+local CAP_SIDES = 10 -- room on each side of the key's name in its cap
+
+-- The use action. Its keyText is the key the player chose for it,
+-- on the keyboard or the controller, whichever they play with.
+local use = Input.action("use")
+
+local shownKey = ""
+local shownText = ""
+local isSolid = false
+
+local function capWidth(key: string): number
+    local size = UI.getTheme().sizes.smallText
+    return math.max(CAP_HEIGHT, UI.measure(key, { size = size, bold = true }) + CAP_SIDES * 2)
+end
+
+local function promptWidth(key: string, text: string): number
+    local sizes = UI.getTheme().sizes
+    return PADDING + capWidth(key) + sizes.gapSmall + UI.measure(text, { size = sizes.bodyText }) + sizes.gapLarge
+end
+
+local function draw(paint: Painter, width: number, height: number)
+    local theme = UI.getTheme()
+    local colors, sizes = theme.colors, theme.sizes
+    local raised = colors.raised
+    local card = Color.new(raised.r, raised.g, raised.b, if isSolid then 1 else SEE_THROUGH)
+    local keyWidth = capWidth(shownKey)
+    local capTop = (height - CAP_HEIGHT) / 2
+    local _, keyHeight = UI.measure(shownKey, { size = sizes.smallText, bold = true })
+    local _, textHeight = UI.measure(shownText, { size = sizes.bodyText })
+    paint:rect({ width = width, height = height, color = card, corners = sizes.corner })
+    paint:rect({ x = PADDING, y = capTop, width = keyWidth, height = CAP_HEIGHT, color = colors.text, corners = 8 })
+    paint:text({
+        text = shownKey,
+        x = PADDING,
+        y = (height - keyHeight) / 2,
+        width = keyWidth,
+        align = "center",
+        size = sizes.smallText,
+        bold = true,
+        color = colors.onAccent,
+    })
+    paint:text({
+        text = shownText,
+        x = PADDING + keyWidth + sizes.gapSmall,
+        y = (height - textHeight) / 2,
+        size = sizes.bodyText,
+        color = colors.text,
+    })
+end
+
+local prompt = UI.canvas({
+    anchor = "center",
+    offset = { x = 0, y = 90 },
+    width = 200,
+    height = HEIGHT,
+    visible = false,
+    draw = draw,
+})
+
+Events.Update:connect(function()
+    local choices = Accessibility.current()
+    local target = if choices.hints and LocalPlayer.isAlive then Use.targetOf(LocalPlayer) else nil
+    if not target then
+        prompt.visible = false
+        return
+    end
+    local key = use.keyText or "Use"
+    local text = target.useText or "Use"
+    if key ~= shownKey or text ~= shownText or choices.highContrast ~= isSolid then
+        shownKey, shownText, isSolid = key, text, choices.highContrast
+        prompt.width = promptWidth(key, text)
+        prompt:redraw()
+    end
+    prompt.visible = true
+end)

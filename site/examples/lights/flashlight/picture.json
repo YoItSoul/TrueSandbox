@@ -1,0 +1,12 @@
+{
+	"alt": "Looking at the shady side of the grey wall in Training Yard from a few steps away: a round pool of white light on the wall where you look, fading at its edge",
+	"camera": "player",
+	"player": {
+		"position": [
+			4,
+			1,
+			-13.5
+		],
+		"facing": 180
+	}
+}

@@ -1,0 +1,199 @@
+---
+title: Physics
+description: Check what is in the world, join objects together, and make water that floats things.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+import Example from '../../../components/Example.astro';
+
+<Realms server client shared />
+<Status state="works" />
+
+```lua given="origin: vector"
+local hit = Physics.raycast(origin, vector.create(0, -1, 0), { range = 50 })
+if hit then
+    Log.info(`Ground is {hit.distance} away`)
+end
+```
+
+## Looking into the world
+
+| Function | What it gives back |
+| --- | --- |
+| `Physics.raycast(origin, direction, options?)` | The first thing a straight line hits, or `nil`. |
+| `Physics.overlapSphere(center, radius)` | Every entity touching a ball shape. |
+
+Raycast options: `range`, `ignore` (a list of entities and players to skip), and `withTag`.
+
+A hit has `entity`, `point`, `normal` (the direction the surface faces), and `distance`. `entity` is `nil` when the line hit the map itself. On the server, `hit.entity` is a server entity you can move or destroy straight away.
+
+## Water
+
+<Realms server />
+
+```lua
+local pool = Physics.addWater({
+    position = vector.create(12, 0.5, 12),
+    size = vector.create(5, 0.9, 5),
+})
+```
+
+`Physics.addWater(options)` makes a box of water. Its top is the surface. Every loose object in it is lifted by the weight of the water it pushes aside, so whether it floats comes from its own mass and size: a light crate rides high, a 1 m block of 400 kg floats 40% under, a heavy one sinks. The lift is measured at eight points through the object, so a tilted one is lifted more on its deeper side and rights itself like a boat. Moving through water slows things down, more the faster they go.
+
+| Option | What it is |
+| --- | --- |
+| `position` | The middle of the box. |
+| `size` | Its width, depth, and length, in meters. |
+| `density` | How heavy the water is, in kilograms per cubic meter. 1000 (fresh water) by default, 1025 for sea water. |
+| `drag` | How blunt things moving through it are taken to be. 1 by default; lower lets things glide. |
+
+It gives back a `Water` with `position`, `size`, `density`, `drag`, `isValid()`, and `destroy()`. Water is only physics: to see it, spawn something with the `"water"` [material](/api/materials/) at its surface as a ghost (`{ frozen = true, ghost = true }`), like the training yard's pool does. A world holds up to 64 bodies of water.
+
+Players swim in it once it's up to their chest: they go where they look, jump swims up, crouch swims down, and letting go floats them up with their head out. Jumping at a ledge from the surface climbs out. `player.waterLevel` and `player.isSwimming` tell scripts how deep they are, and `swimSpeed` sets how fast they swim (see [Players](/api/players/#movement)). With their eyes under, the view fades into the water's color and sound goes dull ([`Looks.setUnderwater`](/api/looks/)). Every player's game knows where the water is, so swimming feels as smooth as walking.
+
+When something falls in, `Events.WaterEntered` says what, where, and how fast, and Base's splashes make a splash there.
+
+To change how well one object floats, set its `buoyancy` (1 is real, 0 sinks, 2 floats twice as well). A model can set its own with `buoyancy` in models.toml, for things that are hollow inside.
+
+## Pushing things around
+
+<Realms server />
+
+`Physics.push({ position, radius, strength, ... })` shoves everything within `radius` meters of `position` straight away from it, and gives back a list of everything it pushed. Players get pushed too.
+
+- `strength` is the kick at the very center. It fades to nothing at the edge. It's a push in kilograms times meters a second, so the same kick sends light things faster: 60 sends a 5 kg crate off at 12 m/s, and a 50 kg block at 1.2 m/s.
+- A negative `strength` pulls things in instead, like a gravity well.
+
+| Option | What it does |
+| --- | --- |
+| `position`, `radius`, `strength` | Needed. Where, how far (meters), and how hard. |
+| `ignore` | A list of entities and players to leave alone. |
+| `falloff` | `false` gives everything the full kick, however far it is. Default `true`. |
+
+A shockwave that throws the pile of crates apart:
+
+<Example name="physics/shockwave" />
+
+One push is one kick. A gravity well pulls a little every physics tick, so the pulls add up:
+
+<Example name="physics/gravity_well" />
+
+Explosions push things the same way (see `Damage.explode`), but also hurt players and play an effect.
+
+## Joining objects
+
+<Realms server />
+
+| Function | What it does |
+| --- | --- |
+| `Physics.weld(first, second, options?)` | Locks two objects together. |
+| `Physics.rope(first, second, options?)` | Ties them with a rope, as long as the gap between them unless you give a `length`. |
+| `Physics.hinge(first, second, { axis })` | Lets them swing around an axis, like a door. |
+| `Physics.piston(first, second, options?)` | Holds them as stiff as a weld, but you can change the gap between them with `length`, like a hydraulic arm. |
+
+Each gives back a joint with `id`, `kind`, `first`, `second`, `firstBone`, `secondBone`, `strength`, `load`, `isValid()`, and `destroy()`. Every one takes a `strength` in its options (see [Joints that break](#joints-that-break)). Options are tables so more can be added later (like attach points) without changing your code. `Physics.jointsOf(entity)` lists every joint holding an entity, oldest first:
+
+```luau given="crate: ServerEntity"
+-- Cut everything holding this crate.
+for _, joint in Physics.jointsOf(crate) do
+    joint:destroy()
+end
+```
+
+- A joint goes away by itself when either entity is destroyed.
+- `joint.first` and `joint.second` are the two entities it holds, and `joint.firstBone` and `joint.secondBone` the [bones](#joining-a-ragdolls-bones) it holds on them, `nil` when it holds the whole entity.
+- Clients can call `Physics.jointsOf(entity)` too, to see joints: they get `id`, `kind`, `first`, `second`, `firstBone`, `secondBone`, and `isValid()`, but can't change or remove them, and don't know their `strength` or `load`. A joint that breaks disappears from every player's game.
+- A rope lets the two objects move freely until it's pulled tight, then holds them at its length. Everyone sees it.
+
+### Joining a ragdoll's bones
+
+Give a joint a bone instead of an entity and it holds that bone. Weld a dummy's forearm to a beam and the body hangs from it; tie a rope to a shin and it dangles upside down. [`entity:getBone(name)`](/api/entities/#ragdolls) gives a bone, and a ray says which one it hit (`hit.bone`).
+
+```luau given="dummy: ServerEntity, beam: ServerEntity"
+local forearm = dummy:getBone("lowerarm_r")
+if forearm then
+    Physics.weld(forearm, beam)
+end
+```
+
+<Example name="physics/hanging_dummies" />
+
+- Either end, or both, can be a bone; the other end can be any entity or a bone of another ragdoll. Two bones of the same ragdoll can't be joined: the ragdoll already joins them.
+- A weld or hinge holds the bone where it is. A rope ties to the bone's far end: the ankle of a shin, the wrist of a forearm.
+- Joints on bones break, are saved, and come back like any other. `Entities.save` keeps the bone's name ([`firstBone` and `secondBone`](/api/saving/) in the saved joint). A restored ragdoll whose model no longer has that bone gets the joint on the whole entity.
+- `Events.JointBroken` gives the bones too, as `firstBone` and `secondBone`.
+- Base's tool gun joins the bone you aim at.
+
+### Joints that break
+
+Give a joint a `strength` and it snaps when it's pulled harder than that. Strength is in kilograms: the heaviest weight the joint could hold up hanging off it. Leave it out (or give `false`) and the joint never breaks, which is how every joint worked before.
+
+<Example name="physics/loaded_shelf" />
+
+- **Weight and jolts both count.** A 20 kg crate hanging still pulls 20 kg on its weld. The same crate dropping 1 m before its rope goes tight pulls several times that for a moment. A crash, a hard landing, or something flung against a build pulls far harder than weight, and that's what usually breaks things.
+- **One rough moment doesn't snap a joint.** The pull is smoothed over a tenth of a second, so a jolt has to be several times the strength to snap a joint on its own, while a steady load just over the strength snaps it within a few tenths of a second.
+- **Explosions break joints too.** `Damage.explode` presses on every joint in reach, the same way it hurts objects: hardest within 0.6 m, then much less with distance. A joint behind a wall or a solid object is shielded. A rocket next to a weld pulls on it like about 4 tonnes; 3 m away like 160 kg. Only explosions with `damage` do this.
+- **What rests on a build counts.** A crate sitting on a welded shelf pulls on the shelf's welds with its weight, and a pile of crates with the whole pile's. Pressing counts too: in a welded tower, each weld holds up what's above it.
+- **Resting on the ground and falling don't pull.** A build sitting on the floor, or falling through the air in one piece, puts no load on its joints. Whatever touches something fixed (the map, a frozen object) holds the build up there.
+- Twisting isn't counted, only pulling and pressing.
+
+`joint.strength` can be read and changed on the server at any time (`joint.strength = 200`, or `nil` to make it unbreakable). `joint.load` is what it's carrying right now, in kilograms, smoothed the same way. Only joints with a strength are measured, so `load` is `nil` for unbreakable ones.
+
+```luau given="bridge: ServerEntity"
+-- Creak once each time a joint of the bridge gets close to snapping.
+local joints = Physics.jointsOf(bridge)
+local creaking: { [number]: boolean } = {}
+Events.FixedUpdate:connect(function()
+    for _, joint in joints do
+        local isClose = joint:isValid() and joint.strength ~= nil and (joint.load or 0) > joint.strength * 0.8
+        if isClose and not creaking[joint.id] then
+            Sounds.play("my_mod:creak", { position = bridge.position })
+        end
+        creaking[joint.id] = isClose
+    end
+end)
+```
+
+When a joint goes away, for any reason, `Events.JointBroken` tells every server mod:
+
+```luau
+Events.JointBroken:connect(function(broken)
+    if broken.reason == "overload" then
+        Log.info(`A {broken.kind} snapped at {broken.position}`)
+    end
+end)
+```
+
+| Field | What it is |
+| --- | --- |
+| `joint` | The joint. It's already gone: only `id` and `isValid()` (`false`) still work. |
+| `kind` | `"weld"`, `"rope"`, `"hinge"`, or `"piston"`. |
+| `first`, `second` | The two objects it held. When one of them was removed, that one's `isValid()` is `false`. |
+| `firstBone`, `secondBone` | The [bones](#joining-a-ragdolls-bones) it held on them, or `nil` for a whole object. |
+| `position` | Where it was: where a weld, hinge, or piston was made (moving with its first object), or halfway along a rope. |
+| `reason` | `"overload"`: pulled harder than its strength. `"explosion"`: blown apart. `"removed"`: a script destroyed it (`joint:destroy()`), or one of its objects was removed. |
+
+It fires once for each joint, on the physics tick it went, so breaking is the same at any frame rate. Base's [breakables](/start/base-mod-contracts/#breakables) mod plays a snap where joints break under load or in a blast: the breaking sound of what tore off, and a puff of dust. Base's tool gun makes joints that break, with a Strength for each joining tool.
+
+Measuring loads costs a little each physics step, only for builds that have a breakable joint: about 0.3 microseconds a joint while they move (2,000 swinging joints take 0.6 ms a step), about a microsecond when everything touches everything (a tumbling heap), and almost nothing while they rest. Joints without a strength cost nothing.
+
+### Ropes
+
+A rope is a real rope. It falls, lies on the ground, drapes over things, and wraps around posts. When it wraps, the pull follows the rope: a ball tied to a pole winds around it and gets pulled in, like tetherball.
+
+| Option | What it does |
+| --- | --- |
+| `length` | How long it is, in meters. Default: the distance between the two objects right now. |
+| `tension` | How hard the rope pulls back once it's tight, from just above `0` (stretchy, like a bungee) to `1` (stiff, the default). |
+| `collide` | `true` makes the rope wrap around things in its way. Default `false`: it passes through everything and pulls in a straight line, like ropes in most sandbox games. Colliding ropes cost far more (about 80 times as much with a thousand of them), so use them where the wrapping matters. |
+| `over` | An entity to hang the rope over, like a pulley wheel. The rope starts draped over the top of it, and its default length goes up and over. Pull one end down and the other goes up. |
+
+A rope's `length` can be read and changed any time: `rope.length = 1.5`. Shorten it bit by bit and it reels in whatever hangs on it, like a winch. A piston's `length` starts as the gap between the two objects; set it and the second one is pushed or pulled along the line between them to match. Change it a little each physics step for a smooth slide, or all at once for a punch. Welds and hinges have no length (`nil`), and setting one is an error.
+
+<Example name="physics/tetherball" />
+
+<Example name="physics/pulley" />
+
+- A hinge swings around the `axis` you give it, for example `{ axis = vector.create(0, 1, 0) }` for a door. It turns about the point halfway between the two, unless you give it a `pivot`, a point in the world, like a door's edge: `{ axis = vector.create(0, 1, 0), pivot = door:toWorld(vector.create(-0.5, 0, 0)) }`. Saves keep the point it turns about.
+- You can't join an entity to itself.

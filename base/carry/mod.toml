@@ -1,0 +1,6 @@
+id = "carry"
+name = "Carry"
+version = "0.1.0"
+api_version = "0.2"
+description = "Carry: pick up loose things and drag bodies, nothing more. For modes where the hand would be too much."
+authors = ["True Sandbox"]

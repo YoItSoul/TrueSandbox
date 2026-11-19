@@ -1,0 +1,11 @@
+id = "top_down_test"
+name = "Top-Down Test"
+version = "0.1.0"
+api_version = "0.2"
+kind = "game_mode"
+default_map = "training_yard"
+description = "A small test of camera rigs: a top-down view, walking relative to the camera, aiming at the mouse or the right stick, shooting the basic pistol at targets with health bars that face the camera. Not a game mode to play, a test bench."
+authors = ["True Sandbox"]
+
+[dependencies]
+basic_weapons = { version = "0.1" }

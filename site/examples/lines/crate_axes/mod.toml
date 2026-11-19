@@ -1,0 +1,6 @@
+id = "crate_axes"
+name = "Crate Axes"
+version = "0.1.0"
+api_version = "0.2"
+description = "Three lines out of every crate in the pile, showing which way each one is turned."
+authors = ["True Sandbox"]

@@ -1,0 +1,9 @@
+id = "price_board"
+name = "Price Board"
+version = "0.1.0"
+api_version = "0.2"
+description = "A board in the world with a button you press by looking at it and pressing use; the server checks each press and hands out a crate."
+authors = ["True Sandbox"]
+
+[dependencies]
+crates = { version = "0.1" }

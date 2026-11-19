@@ -1,0 +1,9 @@
+# The whole park is one model. "exact" collision follows every
+# curve of the mesh instead of a box around it, so things roll up
+# the half-pipe and around the bowl. Exact models never move: they
+# must be spawned frozen.
+[[model]]
+name = "skate_park"
+file = "models/skate_park.glb"
+collision = "exact"
+mass = 1000

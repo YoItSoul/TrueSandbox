@@ -1,0 +1,6 @@
+id = "open_prompt"
+name = "Open Prompt"
+version = "0.1.0"
+api_version = "0.2"
+description = "A chest you can open with use, and a prompt that says which key to press."
+authors = ["True Sandbox"]

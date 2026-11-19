@@ -1,0 +1,6 @@
+id = "building_blocks"
+name = "Building Blocks"
+version = "0.1.0"
+api_version = "0.2"
+description = "Gray grid blocks in exact meter sizes for building anything: cubes, plates, beams, walls, and ramps."
+authors = ["True Sandbox"]

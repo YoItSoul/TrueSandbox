@@ -1,0 +1,13 @@
+{
+    "layers": [
+        { "sound": "explosion_frag_near", "upToMeters": 60 },
+        { "sound": "explosion_frag_far", "volume": 0.9 }
+    ],
+    "crossfadeMeters": 40,
+    "tail": { "sound": "explosion_frag_tail", "volume": 0.5 },
+    "indoorTail": { "sound": "explosion_frag_tail_indoor", "volume": 0.6 },
+    "volumeRange": [0.9, 1],
+    "pitchRange": [0.94, 1.06],
+    "caption": "Explosion",
+    "mostAtOnce": 4
+}

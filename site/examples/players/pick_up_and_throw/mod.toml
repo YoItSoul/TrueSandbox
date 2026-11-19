@@ -1,0 +1,6 @@
+id = "pick_up_and_throw"
+name = "Pick Up and Throw"
+version = "0.1.0"
+api_version = "0.2"
+description = "Press use on a loose object to pick it up, and again to throw it."
+authors = ["True Sandbox"]

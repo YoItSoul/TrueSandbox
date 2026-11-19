@@ -1,0 +1,7 @@
+id = "explosions"
+name = "Explosions"
+version = "0.1.0"
+api_version = "0.2"
+description = "Explosion effects and sounds for frag grenades, rockets, and bombs."
+authors = ["True Sandbox"]
+rating = "16+"

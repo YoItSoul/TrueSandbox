@@ -1,0 +1,6 @@
+id = "shockwave"
+name = "Shockwave"
+version = "0.1.0"
+api_version = "0.2"
+description = "A shockwave at the foot of the pile of crates that throws everything near it away."
+authors = ["True Sandbox"]

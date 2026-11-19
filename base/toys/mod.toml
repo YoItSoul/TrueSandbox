@@ -1,0 +1,6 @@
+id = "toys"
+name = "Toys"
+version = "0.1.0"
+api_version = "0.2"
+description = "Things to play with. The rubber ball is a real soft body: air inside, a squash when it lands, and a rubber bounce. Each one spawns in its own color."
+authors = ["True Sandbox"]

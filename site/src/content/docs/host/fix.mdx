@@ -1,0 +1,286 @@
+---
+title: Fix a problem
+description: Every hosting and joining message, word for word, and what to do about it.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Each message below is exactly what the game or server shows. Messages that end with "How to fix it:" and an address link straight to their part of this page; in the game, **Open the help page** opens it for you. Words in *italics* stand for whatever the game fills in. In a server's log, problems start with `ERROR:` or `WARNING:`, and the address of the fix ends the line.
+
+## Joining
+
+These show on the loading screen when joining a server doesn't work. The screen waits for you: **Open the help page** opens the fix here, and **Back to the menu** (or B, or Escape) goes back.
+
+![The loading screen saying: The server didn't answer. Check the address and that the game there lets others join. How to fix it: truedocs.studioblack.dev/host/fix/#the-server-didnt-answer, with Open the help page and Back to the menu buttons](../../../assets/host/join-failed.webp)
+
+### The server didn't answer
+
+> The server didn't answer. Check the address and that the game there lets others join.
+
+Nothing came back from that address for 20 seconds. Go down this list:
+
+1. **The address.** Is it typed right, with the port after a colon if the server isn't on 27020 (`203.0.113.7:27025`)? Copy it from the [server list](https://true.studioblack.dev/servers/) or the host's screen if you can.
+2. **The server is running.** A game hosted from the menu needs **Let others join** ticked. A dedicated server must have printed `Hosting on port`.
+3. **Same network or not.** At the host's house, use the host's [computer address](/host/ports/#your-computers-address) (like `192.168.1.20`), not the public one: [joining your own public address from home often fails](/host/ports/#check-it-worked).
+4. **Over the internet,** the host has to [forward UDP 27020](/host/ports/#forward-the-ports) and [allow it through the firewall](/host/ports/#the-firewall). If the host's internet is behind [CGNAT](/host/ports/#it-still-doesnt-work-cgnat), forwarding can't work.
+5. **Your own network** might block games (school, work, some public Wi-Fi). Try from home or a phone hotspot.
+
+### The address can't be found
+
+> Couldn't find *address*. Check the address is typed right.
+
+The address isn't a number like `203.0.113.7` and no name like that exists. Check the spelling, leave out `https://` and anything after a slash, and put only the port after a colon.
+
+### The versions are different
+
+> This server runs a newer True Sandbox (*0.3.0*) than your game (*0.2.1*), and the two can't play together. Update your game.
+
+> This server runs an older True Sandbox (*0.2.1*) than your game (*0.3.0*), and the two can't play together. Its owner needs to update it.
+
+Games of different versions can play together as long as they speak the same network version, the way they talk to each other. Most small updates keep it, so a server that's one small update behind still works. An update that changes it needs everyone on it. The mods a server runs never decide this: if yours differ, your game downloads the server's (see [Your own mods](/host/mods/)).
+
+The first message means your game is older: update it where you got it. The second means the server is: tell its owner. Server owners: [Updating](/host/keep-it-running/#updating). Two test builds with the same version name show their network versions too, like *0.2.0-dev, network version 22*.
+
+### Wrong password
+
+> Wrong password.
+
+Passwords are case-sensitive: `Open Sesame` isn't `open sesame`. Ask whoever runs the server for it. Server owners: the password is `password` in [server.toml](/host/make-it-yours/#servertoml), or whatever follows `--password`.
+
+### The server needs a password
+
+> This server needs a password.
+
+Type it in the **Password** box on **Join a game**, then press **Join**. Servers with a password show a lock on the server list, and on **Find a server** picking one asks for its password first.
+
+### The server is full
+
+> This server is full: it holds *16 players*. Try again in a little while.
+
+Everyone the server has room for is already playing. Try again later, or pick another server. Server owners: raise `most_players` in [server.toml](/host/make-it-yours/#how-many-players) (up to 64), and restart the server.
+
+### Too many wrong passwords
+
+> Too many wrong passwords. Try again in a minute.
+
+After five wrong guesses in a minute, the server stops listening to your address for a while, so nobody can guess a password by trying them all. Wait a minute and try once more with the right one.
+
+### The game isn't letting new people join
+
+> This game isn't letting new people join right now. Ask the host to let people join again.
+
+The host pressed **Stop letting people join**: everyone who was already playing stays, but nobody new gets in. Ask them to press **Let people join again** in their pause menu. Hosts: see [Stop letting people join](/host/from-the-game/#stop-letting-people-join).
+
+### The server uses a mod you can't get
+
+> This server uses *mod*, which you don't have, and it didn't offer a copy.
+
+> The server runs an edited copy of *mod*. It's licensed content, so it can't be shared with you.
+
+Your game needs a mod the server can't send. Tell the server's owner. Server owners: the first means the server has a mod that isn't in its [mods folder](/host/mods/) the normal way (it came from somewhere players can't be sent from); put the mod in [your own mods folder](/host/mods/#add-a-mod) or `--mods-folder`. The second means you changed a licensed pack that comes with the game: licensed content is never sent to players, so put the original back.
+
+### The connection was lost
+
+> Lost the connection to the server while getting its mods.
+
+The server stopped answering while your game was downloading its mods. Join again. If it keeps happening, the server's upload may be overloaded, or its owner may have restarted it.
+
+### A download stops on a file
+
+The loading screen names the file and why, like a file that doesn't match its fingerprint, isn't a kind of file the game reads, or is too big. Nothing from that download is kept. Tell the server's owner: they can find the problem with [`--check-mod`](/host/mods/#add-a-mod).
+
+### Banned
+
+> You're banned from this server: *reason*
+
+> You're banned from this server: *reason*. The ban ends on *date* at *time* UTC.
+
+The server's admins banned you. A ban with an end lifts itself then; only they can lift one sooner. See [Admins and bans](/host/admins/).
+
+### Your game couldn't prove who you are
+
+> Your game couldn't prove who you are to this server. Try joining again.
+
+Every copy of the game proves who it is when it joins, with its identity file (`identity.key` in the game's data folder), and this time the server couldn't check it. Join again. If it keeps happening, both games may be different versions, or the identity file may be damaged: the game says so when it starts, sets the old file aside as `identity.key.broken`, and makes a new one. A new identity means servers see you as someone new, so admins will need to give you your rank again. See [Ids](/host/admins/#ids).
+
+### The server's key changed
+
+> The server at *address* has a new key
+
+or
+
+> This is the server you joined at *another address*
+
+Every server proves which server it is with a key, and your game remembers the key each address proved (`known_servers.txt` in the game's data folder). It stops and asks before joining a server that proves a different key, or one whose key it knows from another address.
+
+- **It's normal when** the server's owner moved it to another computer, reinstalled it, or lost its key file (`server.key`); when a different server now uses that address, like a friend's computer that got a new address at home; or, for the second message, when you join the same server another way, like over the internet after playing on its home network.
+- **It can also mean** another server is pretending to be it, or passing it off as its own, to sign in there as you, with your rank and saves.
+- **Join anyway** if you know why, and your game remembers the new key. **Leave** if you're not sure, and ask the server's owner. Running a server? Back up [`server.key`](/host/admins/#your-servers-key) with the server folder, and your players never see this.
+
+### The server doesn't know that address
+
+> This server can't tell that you meant to join it: your game reached it at *address*, which isn't its own address. If another server sent you here, it may be trying to sign in here as you.
+
+Your game signs the address it really connected to, and the server checks it's one of its own, so no other server can pass your sign-in on. The server knows this computer's addresses and the one the server list reached it at.
+
+- **If another server sent you here** (you joined one server and got this message), leave it: that server passed your sign-in on to this one.
+- **If you joined this server yourself**, its owner needs to add the address in the message to `addresses` in [server.toml](/host/make-it-yours/#all-settings), like `addresses = ["203.0.113.7:27100"]`, then restart it. That's needed when a router or Docker sends players to the server from another port, or the server has a second public address.
+
+### The server couldn't prove which server it is
+
+> This server couldn't prove which server it is, so your game left. Try again. If it keeps happening, it may be another server pretending to be this one.
+
+A server proves its key when it lets you in, and this one's proof didn't check out, so your game left before loading anything. Try again. If it keeps happening, the server, or something on the network between you, isn't what it says; tell its owner.
+
+### Networking won't start
+
+> Couldn't start networking on this computer.
+
+The game couldn't open any network connection at all. Check you're connected to the internet, then restart the game. A security program or VPN that blocks programs from using the network can cause this too: allow True Sandbox in it.
+
+## Hosting
+
+These show in a dedicated server's window or log (see [The log](/host/keep-it-running/#the-log)), or on screen when you host from the menu.
+
+### The port is in use
+
+> Others can't join: Couldn't open port *27020*. Another program, or another copy of the game, may be using it.
+
+Something already has that port: most often a server you started earlier that's still running (check for another server window, or `systemctl --user status true-sandbox` on Linux), or the game hosting from the menu on the same computer. Stop the other one, or give this server another port, two apart: `port = 27022` in its server.toml (or `--port 27022`). A dedicated server stops after this message, so start-server.bat or the Linux service tries again by itself.
+
+### Not on the server list
+
+> The server list couldn't add this server: *reason*. Players can still join by address.
+
+The server list couldn't add your server. The *reason* says which:
+
+| Reason | What to do |
+| --- | --- |
+| The list couldn't reach this server's query port (UDP *27021*). Forward it along with the game port. | [Forward UDP 27020-27021](/host/ports/#forward-the-ports) and [allow them through the firewall](/host/ports/#the-firewall). Behind [CGNAT](/host/ports/#it-still-doesnt-work-cgnat), nothing outside can reach you. |
+| The list reached this server's query port (UDP *27021*) but not its game port (UDP *27020*), so players couldn't join. Forward both. | The list could ask your server what it's running, but a player's game couldn't get in. [Forward both ports](/host/ports/#forward-the-ports), UDP, and [allow both through the firewall](/host/ports/#the-firewall). |
+| At most 8 servers can be listed from one address. | Run fewer servers from this address, or set `listed = false` on the extra ones. |
+| More than 8 servers at this address checked in within 10 seconds. Each tries again in a minute. | Too many servers at your address started at once. Each one tries again by itself a minute later. |
+| Checking in too often. Once a minute is enough. | The same server checked in twice within 10 seconds, which a server only does if it was restarted very quickly. It fixes itself at the next check-in, a minute later. |
+| *(no reason)* | The server couldn't reach the list at all. Check this computer can open websites. The list itself may be down for a moment; the server keeps trying every minute. |
+
+Friends can still join by address while the server isn't listed. When it works again, the server says `The server list can see this server again.`
+
+### The query port won't open
+
+> This server won't be on the server list: the query port *27021* couldn't open (*reason*).
+
+Another program has the port after the game port. Most often it's another True Sandbox server on the port one below or above: give servers ports two apart (27020, 27022, 27024).
+
+### The join address isn't shown
+
+> Listed at *203.0.113.7:27020*. The join address *play.example.com* didn't lead back to this server (the list asks it on its port plus one), so it isn't shown.
+
+The server is listed, but by its number, because the name in `--join-address` didn't lead the list back to this same server. Check the name's DNS record points at this server's public address (with Cloudflare, set it to **DNS only**), and if you changed the port, that the join address ends with it (`play.example.com:27025`). DNS changes can take an hour to spread.
+
+### The game mode or map isn't found
+
+> There is no game mode named "*name*". Game modes: *sandbox, traitor*.
+
+> There is no map named "*name*". Maps: *...*.
+
+> *mode* doesn't work on *map*. It works on: *...*.
+
+The `game_mode` or `map` in server.toml (or `--mode`, `--map`) isn't one the server has, or the game mode can't be played on that map. Copy an id from the list in the message. Ids are written in small letters with underscores, like `route9_motel`. A mod's game mode or map needs the mod in the [mods folder](/host/mods/). A dedicated server stops after this message.
+
+> *mode* is something other game modes are built on, so it can't be played on its own.
+
+> *mode* is built on "*other*", which isn't an installed game mode.
+
+> *mode* includes "*addon*", which isn't an installed addon or content mod.
+
+The game mode needs another mod that isn't installed. Put it in the [mods folder](/host/mods/).
+
+### A match is left out of the rotation
+
+> The rotation leaves out *mode* on *map*: *reason*
+
+One match in your rotation file can't be played, so the rotation skips it; the reason is one of the messages under [The game mode or map isn't found](#the-game-mode-or-map-isnt-found). Fix the `mode` or `map` in that `[[match]]`, and restart the server.
+
+### The rotation file isn't read
+
+> The rotation file *file* couldn't be read.
+
+> The rotation file *file* isn't valid TOML: *reason*
+
+The first means there's no file at that path. A `rotation` in server.toml is looked for next to server.toml; a `--rotation` on the command line is looked for in the folder the server was started in. Give the full path if unsure. The second means a typo in the file: every match starts with `[[match]]` on its own line, and each value is in quotes, like `mode = "sandbox"`. See [Rotations](/host/make-it-yours/#rotations).
+
+### The server settings have a mistake
+
+> server.toml, line *7*: there's no setting called "*pasword*". Did you mean *password*?
+
+> server.toml, line *4*: *port* needs a whole number, like port = 27020.
+
+> server.toml, line *2*: *listed* needs true or false, without quotes, like listed = true.
+
+> server.toml, line *5*: *most_players* must be from 1 to 64, and *500* isn't.
+
+> server.toml, line *6*: *"build night"* can't be a tag. Tags are up to 16 letters a to z, digits, and hyphens between them, like "build-night".
+
+> server.toml, line *8*: welcome can be up to 500 letters, and it has *612*.
+
+> server.toml, line *9*: rating must be one of "", "13+", "16+", and *"18+"* isn't.
+
+> server.toml, line *3*: *...*
+
+> --most-players needs a whole number after it, like --most-players 16.
+
+The server stops so it never starts with settings you didn't mean, like no password because of a typo. Open [server.toml](/host/make-it-yours/#servertoml) in the server folder (start-server.bat's window and the ready banner say where), go to that line, and fix it:
+
+- **No setting called...:** check the spelling against [All settings](/host/make-it-yours/#all-settings). Names are in small letters with underscores.
+- **Needs text in quotes:** put the value in straight double quotes: `title = "My Sandbox"`.
+- **Needs a whole number** or **true or false:** leave the quotes off: `port = 27022`, `listed = false`.
+- **Needs a list in square brackets:** `tags = ["build", "chill"]`. A tag is one word or words joined by hyphens, in letters a to z and digits.
+- **Anything else on a line:** often a missing quote at the end of a line, or two settings on one line.
+
+Not sure? Delete server.toml (keep a copy of your password and title) and start the server: it makes a fresh one. A message that starts with `--` is about a setting on the command line, or in the line that starts the server.
+
+### Not on the public server list yet
+
+> It isn't on the public server list yet: give it a title in server.toml, then restart it.
+
+A new server starts off the public list, so nobody finds it before you're ready. Open [server.toml](/host/make-it-yours/#servertoml), give it a name in `title = ""`, like `title = "Friday Builds"`, save, and restart the server. Friends can join by address in the meantime.
+
+### The next match can't start
+
+> The next match can't start: *reason*
+
+A mod asked for the next match, and it couldn't start. The reason is one of the messages under [The game mode or map isn't found](#the-game-mode-or-map-isnt-found), usually because a mod was taken out while the server ran.
+
+## Other things that go wrong
+
+### Friends on my network can join, but not over the internet
+
+The port isn't reaching your computer. [Check it worked](/host/ports/#check-it-worked): start a listed server and look for `The server list reached this server from the internet`. If the list can't reach you either, go through [Forward the ports](/host/ports/#forward-the-ports), [the firewall](/host/ports/#the-firewall), and [CGNAT](/host/ports/#it-still-doesnt-work-cgnat).
+
+### The server's address keeps changing
+
+Reserve your computer's address in the router ([how](/host/ports/#keep-it-from-changing)). If it's your public address that changes, use a name with dynamic DNS ([more](/host/ports/#your-public-address)).
+
+### Scary `ERROR` lines when a dedicated server starts
+
+Lines about PNG, JPEG, WebP, or glTF pictures are expected: a dedicated server never draws anything, so it skips the pictures inside models to save memory. Other `ERROR` lines are worth reading: hosting ones end with the address of their fix.
+
+### A mod's database is damaged
+
+The log says `shop.sqlite is damaged, so it can't be read. It was moved to shop.sqlite.damaged unchanged`. Something wrote over the file: a failing disk, a sync program, or a copy made while the server ran. The mod starts again with an empty database. Stop the server, delete the new `shop.sqlite` (and its `-wal` and `-shm`), copy your last backup in its place, and start the server again. See [Back it up](/host/your-data/#back-it-up).
+
+### Another program is changing a mod's database
+
+The log says `Another program is changing shop's database right now`. A program you opened it with, like DB Browser for SQLite, holds changes it hasn't written. Press **Write Changes** or **Revert Changes** there, or close it. Changes are safest with the server stopped: see [Change it](/host/your-data/#change-it).
+
+### A record was moved to set_aside
+
+The log says `The record "sam" in shop's "wallets" table was changed by another program, and the game can't read it`, with what's wrong. Open the database, find the record in the `set_aside` table, fix its `value` (JSON, no `null`), and put it back in `records`. See [What the game reads](/host/your-data/#change-it).
+
+### Players wait a long time on "Getting the server's mods"
+
+Your mods are big, or your upload is slow. Each player gets up to 2 MB a second, and everyone together 6 MB a second. They only download once: next time, joining is quick.
+
+<Aside>
+Something here didn't help, or a message isn't on this page? Tell us on the [modding repository's issues](https://github.com/YoItSoul/TrueSandbox/issues), with the message word for word.
+</Aside>

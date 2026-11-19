@@ -1,0 +1,133 @@
+---
+title: Status
+description: Timed states on players and things, like burning, bleeding, slowed, or shielded, that tick on the server.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+import Example from '../../../components/Example.astro';
+
+<Realms server client />
+<Status state="works" />
+
+A **status** is a timed state on a player or a thing: burning, bleeding, poisoned, slowed, shielded, stunned. You say what it is once, then put it on anyone. The game counts down its time, runs its `tick` on the server's fixed tick, ends it, and tells the players who should know, so their HUD can show it.
+
+The game ships no statuses of its own. What burning does, and what it looks like, is your mod's to decide.
+
+```lua server
+-- On the server
+local BURNING = Status.define("burning", {
+    duration = 4,
+    tickSeconds = 0.5,
+    stacking = "stack",
+    mostStacks = 3,
+    visibleTo = "everyone",
+    tick = function(target, status)
+        Damage.deal(target, 2 * status.stacks, { kind = "fire", attacker = status.owner })
+    end,
+})
+
+Events.PlayerHit:connect(function(hit)
+    if hit.weapon and hit.weapon.name == "flare_gun" then
+        Status.apply(hit.target, BURNING, { owner = hit.attacker })
+    end
+end)
+```
+
+## Defining one
+
+<Realms server />
+
+`Status.define(name, definition?)` gives back its descriptor: `name`, its full name, like `"my_mod:burning"`, then `mod` and every field below as the game keeps it. It's read-only. Pass the descriptor, or the name, to the functions below. Defining it again replaces it, `tick` included: the old one stops. A definition with a mistake in it changes nothing.
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `duration` | 5 | How long it lasts, in seconds, when `apply` doesn't say |
+| `stacking` | `"refresh"` | What applying it again, while it's on, does. See below |
+| `mostStacks` | 1 | The most stacks it can have, up to 1000 |
+| `tickSeconds` | none | How often `tick` runs, at least 0.05 (twenty a second). Needed with `tick` |
+| `tick` | none | `function(target, status)`: runs every `tickSeconds` on the server, with the thing's [entity](/api/entities/) and the [status](#what-a-status-says). The first tick is `tickSeconds` after it starts. Needed with `tickSeconds` |
+| `visibleTo` | `"owner"` | Who's told it's on: `"server"` (nobody), `"owner"` (the player it's on, or the thing's owner), or `"everyone"`, like [player values](/api/players/#values) |
+
+| `stacking` | Applying it again while it's on |
+| --- | --- |
+| `"refresh"` | Starts its time again |
+| `"stack"` | Adds `stacks` (1 to start with), up to `mostStacks`, and starts its time again |
+| `"extend"` | Adds the new time to what's left |
+| `"keep"` | Does nothing: it runs out first. Good for stuns, so nobody can be stunned forever |
+
+Applying it again never changes when it ticks, so something refreshed every moment, like standing in fire, still ticks every `tickSeconds`.
+
+## Putting one on and taking it off
+
+<Realms server />
+
+| Function | What it does |
+| --- | --- |
+| `Status.apply(target, status, options?)` | Puts it on a player, a character, or any entity. Gives back `true` if that changed anything: `false` when it's `"keep"` and already on, or the target is dead. Options: `duration` (seconds), `stacks` (how many to add), `owner` (who caused it, like the player who lit the fire) |
+| `Status.remove(target, status)` | Takes it off now. Gives back whether it was on |
+| `Status.get(target, status)` | The status, or `nil` |
+| `Status.of(target)` | Every status on it |
+| `Status.all()` | The descriptor of every status any mod defined, in order of their full names. Server |
+
+`status` is what `Status.define` gave back, or the status's name: the short one for your own mod's, like `"burning"`, or the full one for another mod's.
+
+A status ends by itself when its time runs out. One on a person ends when they die, and one on a thing goes with the thing.
+
+## What a status says
+
+| Field | What it is |
+| --- | --- |
+| `name` | Its full name, like `"my_mod:burning"` |
+| `stacks` | How many stacks it has |
+| `secondsLeft` | How long until it ends |
+| `duration` | How long it lasts from when it was last applied |
+| `owner` | Who caused it, or `nil`. Only on the server: players' games are never told |
+
+## Events
+
+| Event | Where | When |
+| --- | --- | --- |
+| `Events.StatusAdded` | Server, client | `(target, status)`: it went on |
+| `Events.StatusChanged` | Server, client | `(target, status)`: it was applied again, so its stacks or time changed |
+| `Events.StatusRemoved` | Server | `(target, status, reason)`: it ended. `reason` is `"ended"` (its time ran out), `"removed"` (`Status.remove`), or `"died"` |
+| `Events.StatusRemoved` | Client | `(target, status)`: it ended, or this player may no longer see it |
+
+`target` is always the thing's entity. For a person, `Players.fromEntity(target)` gives the player.
+
+## On the client
+
+<Realms client />
+
+A player's game only knows the statuses its `visibleTo` lets it see. `Status.of(target)` and `Status.get(target, status)` read them (`status` is a name or a descriptor, as on the server), and the events above say when they change. Use them for a HUD, like a flame on the screen while you burn:
+
+<Example name="status/burning_icon" />
+
+`secondsLeft` counts down on the player's game by itself, so a bar can follow it every frame without asking the server.
+
+<Aside type="note">
+Statuses tick on the server's fixed tick (60 times a second), never on frames, so how fast a player's game draws can't change how long a status lasts or how often it ticks. A player's game is told when a status starts, stacks, or ends, and when its time is reset, at most twice a second: never every frame.
+</Aside>
+
+## What a status can do
+
+`tick` can do anything a server script can: deal damage with [`Damage.deal`](/api/damage/#dealing-damage) (with a damage kind, so resistances apply), slow a player down with `player.walkSpeed`, heal, or push. Change things in `Events.StatusAdded` and put them back in `Events.StatusRemoved`:
+
+```lua server
+local SLOWED = Status.define("slowed", { duration = 3 })
+
+Events.StatusAdded:connect(function(target, status)
+    local player = Players.fromEntity(target)
+    if player and status.name == SLOWED.name then
+        player.walkSpeed = 1.5
+    end
+end)
+
+Events.StatusRemoved:connect(function(target, status)
+    local player = Players.fromEntity(target)
+    if player and status.name == SLOWED.name then
+        player.walkSpeed = 3.5
+    end
+end)
+```

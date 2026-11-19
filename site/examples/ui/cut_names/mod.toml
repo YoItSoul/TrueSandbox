@@ -1,0 +1,6 @@
+id = "cut_names"
+name = "Cut Names"
+version = "0.1.0"
+api_version = "0.2"
+description = "Long names cut short with UI.fit so each row stays one line."
+authors = ["True Sandbox"]

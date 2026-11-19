@@ -1,0 +1,7 @@
+id = "voice"
+name = "Voice"
+version = "0.1.0"
+api_version = "0.2"
+kind = "addon"
+description = "Hold V to talk. Shows who's talking, and lets you mute anyone's voice from the scoreboard."
+authors = ["True Sandbox"]

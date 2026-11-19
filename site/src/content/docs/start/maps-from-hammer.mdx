@@ -1,0 +1,92 @@
+---
+title: Bring over a Hammer map
+description: Turn a map you made in Hammer (a .vmf) into a map mod, and keep working on it in TrenchBroom.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+If you made maps for a Source game in Hammer, you can bring one over. [`tools/trenchbroom/vmf_to_map.py`](https://github.com/YoItSoul/TrueSandbox/blob/main/tools/trenchbroom/vmf_to_map.py) in the modding repository turns a `.vmf` into a map mod: its brushes, displacements, lamps, spawn points, and props come over, and the map becomes a [TrenchBroom](/start/maps-trenchbroom/) file you can keep editing.
+
+<Aside type="caution">
+Only bring over maps you made or have the rights to. Never share a map made from Valve's maps, Garry's Mod's, or anyone else's. A map decompiled from someone else's `.bsp` is still theirs.
+</Aside>
+
+![A small yard brought over from Hammer: brick walls, a grassy hill that was a displacement, and a doorway into a room](../../../assets/maps/hammer-practice-yard.webp)
+
+## Convert it
+
+<Steps>
+
+1. **Get Python** 3.10 or newer from [python.org](https://www.python.org/). Nothing else is needed.
+
+2. **Run the converter** from the modding repository's folder:
+
+   ```powershell
+   python tools/trenchbroom/vmf_to_map.py "C:/maps/my_map.vmf" --out "C:/mods"
+   ```
+
+   It makes `C:/mods/my_map`, a map mod, and prints what came over, which game texture and model each Source one became, and what was left out.
+
+   It reads the shared textures' and models' sizes from the repository's `base` folder. To run it from somewhere else, point it at the game's copy with `--base "C:/Games/TrueSandbox/mods/base"`.
+
+3. **Play it.** Put the folder in your [mods folder](/host/mods/#add-a-mod), or start the map straight away:
+
+   ```powershell
+   .\TrueSandbox.exe -- --play-map "C:/mods/my_map/assets/maps/my_map.map"
+   ```
+
+4. **Fix it up in TrenchBroom**: open the map with **Map editor** in the game's menu, and repaint, rebuild, or add what didn't come over.
+
+</Steps>
+
+Add `--id` and `--name` to choose the mod's id and the name players see, and `--author` for your name in `mod.toml`. The converter won't overwrite a folder it made before unless you add `--force`, which loses your edits to it.
+
+## What comes over
+
+| In Hammer | In the game |
+| --- | --- |
+| Brushes, `func_detail`, `func_brush` | Walls and floors, the same shapes |
+| Displacements | One small brush for each triangle, so they're solid and shaped right, but faceted instead of smooth. A blend of two textures keeps the first |
+| Textures | The closest shared `true` texture by name: `concrete/concretefloor001a` becomes `true/concrete_floor_02`, the same size on the face and lined up the same way. Names it doesn't know get a grid |
+| `toolsnodraw`, `toolsskybox` | Not drawn, but solid. The game's sky shows through sky faces |
+| `toolsclip`, `toolsplayerclip` | Invisible walls (`true/clip`) that stop everything |
+| `toolshint`, `toolsskip`, area portals, occluders, NPC clips | Left out |
+| Water brushes | [Water](/start/maps-trenchbroom/#what-you-can-place) |
+| `trigger_*` brushes | Zones named after their `targetname`, with all their keys, for your scripts |
+| `func_door`, `func_door_rotating` | Seen but not solid, so doorways stay open |
+| Other moving or breakable brushes | Brushes that stay still and solid |
+| `light`, `light_spot`, `light_environment` | `light`, `light_spot`, and `light_sun`, with their color, aim, and cone. Brightness is 1.5 times Hammer's, so Hammer's 200 is the game's ordinary lamp |
+| `info_player_start`, `info_player_deathmatch` | Spawn points |
+| Counter-Strike, Half-Life 2: Deathmatch, and Team Fortress 2 team spawns | Team spawns, Blue and Red |
+| `prop_static`, `prop_dynamic`, `prop_physics` | The closest shared model by name (`oildrum001` becomes `true:oil_drum`), standing where it stood. Physics props can be knocked over; the rest stay put. A model with no match becomes a `source_prop` marker that keeps its path |
+| `weapon_*`, `item_ammo_*` | Weapon and ammo spots |
+| Any other entity | A marker with all its keys, which your scripts read with [`Maps.points`](/api/maps/) |
+
+## What doesn't
+
+- **Source's own textures and models.** They're in Source's own formats, which the game can't read, so they're swapped for shared ones.
+- **Inputs and outputs**, and everything that runs on them: buttons, doors that open, lifts, `logic_` entities. Rebuild them with a script.
+- **Overlays and decals, cubemaps, AI nodes, fog, and the 3D skybox.** A 3D skybox's small room comes over as ordinary brushes where it was built; delete it in TrenchBroom.
+- **Instances.** Collapse them in Hammer first: **Instancing > Collapse > All**.
+- **Glass.** There's no see-through glass texture yet, so windows are invisible, solid panes.
+- **Ladders**, and tilted props: props only turn around the up axis.
+
+## Choose the textures yourself
+
+A materials file picks textures before the converter's own choices. Each line is part of a Source texture's name, `=`, and the texture to use:
+
+```text title="materials.txt"
+concretefloor = true/concrete_floor_worn_001
+brick/brickwall031 = true/stone_brick_wall_001
+glass = true/nodraw
+```
+
+```powershell
+python tools/trenchbroom/vmf_to_map.py "C:/maps/my_map.vmf" --out "C:/mods" --materials materials.txt
+```
+
+## Sizes
+
+Hammer measures in inches: one Hammer unit is 2.54 cm, and 32 of the game's units are a meter, so everything is scaled by 0.8128. A player in Source is 72 units tall, 1.83 m, close to the game's 1.8 m, so rooms keep their feel. `--scale` changes it.
+
+A face's texture keeps the size it had in Hammer, taking each Source picture to be 512 pixels across, as most are.

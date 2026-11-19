@@ -1,0 +1,5 @@
+[[model]]
+name = "table_and_chairs"
+file = "maps/table_and_chairs.map"
+collision = "exact"
+mass = 1000

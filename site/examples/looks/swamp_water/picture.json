@@ -1,0 +1,16 @@
+{
+	"alt": "Under the water of the pool in Training Yard: the tiled floor close by, the pool's walls a few meters away tinted brown-green, and dark olive water above them",
+	"camera": {
+		"position": [
+			12,
+			0.5,
+			14
+		],
+		"lookAt": [
+			11.5,
+			0.4,
+			9.5
+		],
+		"fieldOfView": 70
+	}
+}

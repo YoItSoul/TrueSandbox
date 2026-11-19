@@ -1,0 +1,135 @@
+// True Sandbox entities for TrenchBroom. 32 units are 1 meter in the game.
+// Every entity besides walls and lights reaches the map's script through Maps.points().
+
+@SolidClass = worldspawn : "The map's walls, floors, and ceilings" []
+
+@SolidClass = func_detail : "Walls and props that are part of the map, the same as worldspawn" []
+
+@SolidClass = func_illusionary : "Shapes you can see but walk through" []
+
+@SolidClass = zone : "An area for scripts, like a point to hold or a trigger. Not drawn, and nothing bumps into it"
+[
+    name(string) : "Name" : "" : "What scripts call this area"
+]
+
+@SolidClass = water : "Water to swim in. Its top is the surface, drawn as water whatever its texture; build the pool's walls and floor around it. Light things float and people swim"
+[
+    density(integer) : "Density" : 1000 : "How heavy the water is, in kg per cubic meter: 1000 is fresh water, 1025 the sea. Heavier water floats things higher"
+]
+
+@baseclass size(-16 -16 -32, 16 16 32) color(0 255 0) = PlayerSpawn
+[
+    angle(integer) : "Facing" : 0 : "Which way players face, in degrees"
+]
+
+@PointClass base(PlayerSpawn) = info_player_start : "Where anyone can start" []
+
+@PointClass base(PlayerSpawn) color(0 128 255) = info_team_spawn : "Where one team starts"
+[
+    team(choices) : "Team" : "Blue" =
+    [
+        "Blue" : "Blue"
+        "Red" : "Red"
+    ]
+]
+
+@PointClass size(-12 -12 0, 12 12 8) color(230 70 60) = weapon_spot : "Where a gun lies when a round starts, in modes that hand them out (like Traitor). Place it on the floor"
+[
+    weapon(choices) : "Weapon" : "any" : "Or type one weapon's name, like pistol_basic" =
+    [
+        "any" : "Any gun"
+        "primary" : "A long gun (rifle, shotgun)"
+        "secondary" : "A pistol"
+    ]
+    chance(integer) : "Chance" : 100 : "How often a gun is there, out of 100"
+]
+
+@PointClass size(-8 -8 0, 8 8 8) color(230 160 60) = ammo_spot : "Where a box of ammo lies when a round starts. Place it on the floor"
+[
+    chance(integer) : "Chance" : 100 : "How often a box is there, out of 100"
+]
+
+@PointClass size(-8 -8 -8, 8 8 8) color(255 255 128) = light : "A lamp"
+[
+    light(integer) : "Brightness" : 300 : "300 is an ordinary lamp"
+    _color(color255) : "Color" : "255 255 255"
+    range(integer) : "Reach" : : "How far it reaches, in units. Leave empty to fit the brightness"
+]
+
+@PointClass size(-8 -8 -8, 8 8 8) color(255 255 128) = light_spot : "A spotlight"
+[
+    light(integer) : "Brightness" : 300
+    _color(color255) : "Color" : "255 255 255"
+    angles(string) : "Aim (pitch yaw roll)" : "-90 0 0" : "-90 points straight down"
+    _cone(integer) : "Cone" : 30 : "Half the cone's width, in degrees"
+    range(integer) : "Reach" : : "In units"
+]
+
+@PointClass size(-16 -16 -16, 16 16 16) color(255 200 0) = light_sun : "Sunlight for the whole map"
+[
+    light(integer) : "Brightness" : 300
+    _color(color255) : "Color" : "255 244 230"
+    angles(string) : "Aim (pitch yaw roll)" : "-50 30 0"
+]
+
+// Shared props: made by list_shared_props.py, don't edit by hand.
+@PointClass size(-16 -16 -16, 16 16 16) color(255 128 0) model({{ model == "true:aircon_units" -> { "path": "true/models/aircon_units.glb", "scale": 32 }, model == "true:armchair_classic" -> { "path": "true/models/armchair_classic.glb", "scale": 32 }, model == "true:armchair_modern" -> { "path": "true/models/armchair_modern.glb", "scale": 32 }, model == "true:bar_stool" -> { "path": "true/models/bar_stool.glb", "scale": 32 }, model == "true:barrel_red" -> { "path": "true/models/barrel_red.glb", "scale": 32 }, model == "true:barrel_stove" -> { "path": "true/models/barrel_stove.glb", "scale": 32 }, model == "true:cardboard_box" -> { "path": "true/models/cardboard_box.glb", "scale": 32 }, model == "true:ceiling_lamp" -> { "path": "true/models/ceiling_lamp.glb", "scale": 32 }, model == "true:covered_car" -> { "path": "true/models/covered_car.glb", "scale": 32 }, model == "true:desk_lamp" -> { "path": "true/models/desk_lamp.glb", "scale": 32 }, model == "true:drawer_cabinet" -> { "path": "true/models/drawer_cabinet.glb", "scale": 32 }, model == "true:hand_truck" -> { "path": "true/models/hand_truck.glb", "scale": 32 }, model == "true:hanging_lamp" -> { "path": "true/models/hanging_lamp.glb", "scale": 32 }, model == "true:jerrycan" -> { "path": "true/models/jerrycan.glb", "scale": 32 }, model == "true:ladder" -> { "path": "true/models/ladder.glb", "scale": 32 }, model == "true:milk_crate" -> { "path": "true/models/milk_crate.glb", "scale": 32 }, model == "true:nightstand" -> { "path": "true/models/nightstand.glb", "scale": 32 }, model == "true:office_desk" -> { "path": "true/models/office_desk.glb", "scale": 32 }, model == "true:oil_drum" -> { "path": "true/models/oil_drum.glb", "scale": 32 }, model == "true:old_tyre" -> { "path": "true/models/old_tyre.glb", "scale": 32 }, model == "true:pipe_lamp" -> { "path": "true/models/pipe_lamp.glb", "scale": 32 }, model == "true:plastic_chair" -> { "path": "true/models/plastic_chair.glb", "scale": 32 }, model == "true:plastic_crate" -> { "path": "true/models/plastic_crate.glb", "scale": 32 }, model == "true:potted_plant" -> { "path": "true/models/potted_plant.glb", "scale": 32 }, model == "true:potted_plant_leafy" -> { "path": "true/models/potted_plant_leafy.glb", "scale": 32 }, model == "true:potted_plant_tall" -> { "path": "true/models/potted_plant_tall.glb", "scale": 32 }, model == "true:road_barrier" -> { "path": "true/models/road_barrier.glb", "scale": 32 }, model == "true:road_barrier_worn" -> { "path": "true/models/road_barrier_worn.glb", "scale": 32 }, model == "true:round_table" -> { "path": "true/models/round_table.glb", "scale": 32 }, model == "true:security_light" -> { "path": "true/models/security_light.glb", "scale": 32 }, model == "true:shelf_tall" -> { "path": "true/models/shelf_tall.glb", "scale": 32 }, model == "true:storage_cart" -> { "path": "true/models/storage_cart.glb", "scale": 32 }, model == "true:trash_cans" -> { "path": "true/models/trash_cans.glb", "scale": 32 }, model == "true:welding_cart" -> { "path": "true/models/welding_cart.glb", "scale": 32 }, model == "true:wooden_bucket" -> { "path": "true/models/wooden_bucket.glb", "scale": 32 }, model == "true:wooden_chest" -> { "path": "true/models/wooden_chest.glb", "scale": 32 } }}) = prop :
+    "A model from any loaded mod. Pick a shared one, or type another, like crates:crate_small"
+[
+    model(choices) : "Model" : "true:aircon_units" =
+    [
+        "true:aircon_units" : "aircon units"
+        "true:armchair_classic" : "armchair classic"
+        "true:armchair_modern" : "armchair modern"
+        "true:bar_stool" : "bar stool"
+        "true:barrel_red" : "barrel red"
+        "true:barrel_stove" : "barrel stove"
+        "true:cardboard_box" : "cardboard box"
+        "true:ceiling_lamp" : "ceiling lamp"
+        "true:covered_car" : "covered car"
+        "true:desk_lamp" : "desk lamp"
+        "true:drawer_cabinet" : "drawer cabinet"
+        "true:hand_truck" : "hand truck"
+        "true:hanging_lamp" : "hanging lamp"
+        "true:jerrycan" : "jerrycan"
+        "true:ladder" : "ladder"
+        "true:milk_crate" : "milk crate"
+        "true:nightstand" : "nightstand"
+        "true:office_desk" : "office desk"
+        "true:oil_drum" : "oil drum"
+        "true:old_tyre" : "old tyre"
+        "true:pipe_lamp" : "pipe lamp"
+        "true:plastic_chair" : "plastic chair"
+        "true:plastic_crate" : "plastic crate"
+        "true:potted_plant" : "potted plant"
+        "true:potted_plant_leafy" : "potted plant leafy"
+        "true:potted_plant_tall" : "potted plant tall"
+        "true:road_barrier" : "road barrier"
+        "true:road_barrier_worn" : "road barrier worn"
+        "true:round_table" : "round table"
+        "true:security_light" : "security light"
+        "true:shelf_tall" : "shelf tall"
+        "true:storage_cart" : "storage cart"
+        "true:trash_cans" : "trash cans"
+        "true:welding_cart" : "welding cart"
+        "true:wooden_bucket" : "wooden bucket"
+        "true:wooden_chest" : "wooden chest"
+    ]
+    frozen(choices) : "Frozen" : 0 =
+    [
+        0 : "No, it can be knocked over"
+        1 : "Yes, it stays put"
+    ]
+    angle(integer) : "Facing" : 0
+]
+// End of shared props.
+
+@PointClass size(-16 -1 -33, 16 1 33) color(160 100 50) = door : "A door from the doors mod, hinged on its left edge. Its box is the door: 1 m wide and 2.09 m tall, so build its doorway 32 units wide and 68 tall, with the box 1 unit above the floor"
+[
+    angle(integer) : "Facing" : 0
+    locked(choices) : "Locked" : 0 =
+    [
+        0 : "No"
+        1 : "Yes"
+    ]
+]

@@ -1,0 +1,38 @@
+{
+  "duration": 60.0,
+  "layers": [
+    {
+      "kind": "decal",
+      "size": 0.08,
+      "fadeSeconds": 6,
+      "color": [
+        0.22,
+        0.22,
+        0.24
+      ]
+    },
+    {
+      "kind": "sparks",
+      "count": 16,
+      "speed": [
+        3,
+        9
+      ],
+      "lifetime": [
+        0.08,
+        0.3
+      ],
+      "particleSize": [
+        0.01,
+        0.03
+      ],
+      "gravity": 0.6,
+      "color": [
+        1.0,
+        0.8,
+        0.5
+      ],
+      "brightness": 5
+    }
+  ]
+}

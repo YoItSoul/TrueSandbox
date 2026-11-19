@@ -1,0 +1,10 @@
+id = "bench_seats"
+name = "Bench Seats"
+version = "0.1.0"
+api_version = "0.2"
+description = "A bench with two seats you sit on and get up from with the use key, and a character resting on it."
+authors = ["True Sandbox"]
+
+[dependencies]
+building_blocks = { version = "0.1" }
+crates = { version = "0.1" }

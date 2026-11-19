@@ -1,0 +1,6 @@
+id = "visit_book"
+name = "Visit Book"
+version = "0.1.0"
+api_version = "0.2"
+description = "Counts each player's visits in its own SQL, greets them with a line the host writes in a file, and exports the visits as a CSV the host opens in a spreadsheet."
+authors = ["True Sandbox"]

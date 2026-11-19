@@ -1,0 +1,6 @@
+id = "name_and_bar"
+name = "Name and Bar"
+version = "0.1.0"
+api_version = "0.2"
+description = "A name and a health bar floating over the pile of crates, always facing the camera at the same size."
+authors = ["True Sandbox"]

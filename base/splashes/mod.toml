@@ -1,0 +1,7 @@
+id = "splashes"
+name = "Splashes"
+version = "0.1.0"
+api_version = "0.2"
+kind = "addon"
+description = "Things and people that drop into water throw up a splash, bigger the heavier and faster they come down."
+authors = ["True Sandbox"]

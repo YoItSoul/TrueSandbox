@@ -1,0 +1,342 @@
+---
+title: Changes in API 0.2
+description: What API 0.2 added to 0.1, and the parts still to come.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside title="Where this page came from">
+0.2 is the API the game uses now. This page began as its plan, before it was built. Each part says whether it's built and links to its page; the parts that aren't built yet can still change.
+</Aside>
+
+0.2 is about making the sandbox playable: players that move, animations, weapons, real menus, and a spawn menu. Everything below is built the same way as 0.1. The base game uses exactly what you get.
+
+## Players that move
+
+<Aside type="tip" title="Built">
+Movement settings, `Events.PlayerSpawned`, and player values below are built. See [Players](/api/players/).
+</Aside>
+
+Players get a real body that walks, runs, crouches, and jumps. The engine moves it, so it feels the same in every mod. The server can tune it.
+
+```lua server
+Events.PlayerSpawned:connect(function(player)
+    player.walkSpeed = 3.0
+    player.runSpeed = 6.5
+    player.jumpHeight = 1.1
+end)
+```
+
+| New | Where | What it does |
+| --- | --- | --- |
+| `player.walkSpeed`, `runSpeed`, `crouchSpeed` | Server can change, everyone can read | Meters per second |
+| `player.jumpHeight` | Server can change | Meters |
+| `player.isCrouching`, `player.isOnGround` | Read | What the player is doing right now |
+| `player.lookDirection` | Read | Where the player is looking, as a vector |
+| `Events.PlayerSpawned` | Server | Fires every time a player spawns or respawns |
+
+Moving uses the built-in actions `move_forward`, `move_back`, `move_left`, `move_right`, `jump`, `crouch`, and `run`. Every one has keyboard and controller buttons out of the box.
+
+## Animation
+
+<Aside title="Not built yet">
+`Animation` doesn't exist yet. Today a character plays one of its body's clips with `character:playAnimation(clip)`. See [Characters](/api/characters/).
+</Aside>
+
+Mods can bring their own animations. Animations for people all use the same standard skeleton, so any animation works on any character.
+
+```lua fragment
+Animation.play(player, "wave")
+Animation.play(door, "door_open", { speed = 1.5 })
+```
+
+| New | Where | What it does |
+| --- | --- | --- |
+| `Animation.play(entity, clip, options?)` | Server and client | Plays a clip. On the server, every player sees it. On the client, only you do. Options: `speed`, `loop`, `blendSeconds` |
+| `Animation.stop(entity, clip?)` | Server and client | Stops one clip, or all of them |
+
+Clips are listed in your mod's `assets/animations.toml`, like models are in `models.toml`. Each clip says which skeleton it's for: `humanoid` for people, or `first_person` for arms and weapons.
+
+## Weapons
+
+<Aside type="tip" title="Mostly built">
+Weapons are built: defining, giving, switching, the quick switch, firing, ammo, reloading, hits, events, recoil, aiming, attachments, and the weapon in first person. See [Weapons](/api/weapons/). Attachment models on the gun come later.
+</Aside>
+
+You describe a weapon once, in `shared/`. The engine does the firing, ammo, reloading, recoil, and hit checks on the server, so weapons can't be cheated and feel the same everywhere.
+
+```lua title="shared/weapons.luau"
+local Rifle = Weapons.define({
+    name = "ak105",
+    slot = "primary",
+    model = "ak105",
+    viewModel = "ak105_first_person",
+    magazineSize = 30,
+    reserveAmmo = 90,
+    fireMode = "auto",
+    roundsPerMinute = 650,
+    damage = 34,
+    range = 300,
+    spread = 0.4,
+    recoil = { kick = 1.2, sideways = 0.4, recovery = 6 },
+    sounds = { fire = "ak105_fire", reload = "ak105_reload", empty = "dry_fire" },
+    animations = {
+        draw = "ak105_draw",
+        holster = "ak105_holster",
+        reload = "ak105_reload",
+        reloadEmpty = "ak105_reload_empty",
+    },
+})
+
+return table.freeze({ Rifle = Rifle })
+```
+
+| New | Where | What it does |
+| --- | --- | --- |
+| `Weapons.define(definition)` | Shared | Describes a weapon. Slots are `primary`, `secondary`, and `melee` |
+| `player:giveWeapon(weapon)`, `player:removeWeapon(weapon)` | Server | Hands a weapon over or takes it away |
+| `player:equip(slot)` | Server | Switches weapons, with the draw and holster animations |
+| `player:quickSwitch(slot)` | Server | A fast swap that skips the normal holster, using the weapon's quick animations |
+| `player.inventory`, `player:weaponsIn(slot)`, `player.activeWeapon` | Read | What the player carries and holds |
+| `weapon.ammo`, `weapon.reserveAmmo` | Server can change | Rounds in the magazine and in reserve |
+| `Events.WeaponFired` | Server | `player`, `weapon`, and the `hit` (or `nil`) |
+| `Events.WeaponEmpty` | Server | A magazine just ran out |
+| `Events.WeaponReloaded` | Server | A reload just finished |
+| `LocalPlayer.bind.ammo`, `bind.reserveAmmo` | Client | For the HUD |
+
+### Attachments
+
+Weapons can list slots for attachments. Each attachment is its own small definition, so mods can add new scopes or grips for any weapon that has the slot.
+
+```lua server given="player: ServerPlayer"
+local Rifle = Weapons.define({
+    name = "ak105",
+    slot = "primary",
+    attachmentSlots = { "optic", "muzzle", "grip", "magazine" },
+    -- the rest as above
+})
+
+local RedDot = Weapons.defineAttachment({
+    name = "red_dot",
+    slot = "optic",
+    model = "red_dot",
+    aimZoom = 1.1,
+})
+
+player:giveWeapon(Rifle, { attachments = { optic = RedDot } })
+```
+
+Attachments can change the weapon's numbers, like `spread`, `recoil`, `magazineSize`, or `aimZoom`.
+
+### Example: a quick switch
+
+A tactical game mode could make running dry on your rifle pull out your pistol straight away, instead of reloading:
+
+```lua title="server/quick_switch.luau"
+Events.WeaponEmpty:connect(function(player, weapon)
+    local pistol = player:weaponsIn("secondary")[1]
+    if weapon.slot == "primary" and pistol and pistol.ammo > 0 then
+        player:quickSwitch(pistol)
+    end
+end)
+```
+
+That's the whole feature. The quick draw and holster animations come from the weapon's `animations` table.
+
+## Hits and body parts
+
+<Aside type="tip" title="Built">
+Body parts, multipliers, and `Events.PlayerHit` are built. See [Damage](/api/damage/). `dropWeapon` comes later.
+</Aside>
+
+Every character has hit zones on the standard skeleton, so a shot knows exactly what it hit.
+
+| Body part | Default damage multiplier |
+| --- | --- |
+| `head` | 4 |
+| `neck` | 2.5 |
+| `chest` | 1 |
+| `stomach` | 1 |
+| `arm`, `hand` | 0.6 |
+| `leg` | 0.75 |
+| `foot` | 0.5 |
+
+The simple way is to change a multiplier:
+
+```lua server
+Damage.setMultiplier("head", 10)
+```
+
+The full way is `Events.PlayerHit`. It fires on the server before damage is applied, and you can change the hit:
+
+```lua server
+Events.PlayerHit:connect(function(hit)
+    if hit.bodyPart == "chest" and hit.target:hasTag("armor") then
+        hit.damage *= 0.4
+    end
+    if hit.bodyPart == "leg" then
+        hit.target.walkSpeed = 2
+    end
+end)
+```
+
+| Field | What it is |
+| --- | --- |
+| `hit.target` | The player who was hit |
+| `hit.attacker` | Who fired, or `nil` |
+| `hit.weapon` | The weapon, or `nil` |
+| `hit.bodyPart` | Which zone was hit |
+| `hit.point`, `hit.direction` | Where and from which way |
+| `hit.damage` | Damage after the multiplier. Change it, or set it to 0 to cancel |
+
+Handlers run in the order mods load. The base game's own effects (flinching, blood, limping) are mods too, so a game mode can turn them off or replace them.
+
+## Player values
+
+Mods can store small values on a player, like a rank or a team. The server sets them. You choose whether clients can see each one.
+
+```lua server given="player: ServerPlayer"
+player:setValue("rank", "admin")
+player:setValue("team", "blue", { visibleTo = "everyone" })
+local rank = player:getValue("rank")
+```
+
+`visibleTo` can be `"server"` (the default), `"owner"`, or `"everyone"`. Values last for the session. Use `Storage` to keep them between sessions.
+
+## Menus
+
+<Aside type="tip" title="Built">
+Panels, buttons, pictures, text fields, scroll lists, and more are built. See [UI](/api/ui/).
+</Aside>
+
+0.1 had bars and labels. Menus need more, and they all work with a controller by default. The selected item always has a clear highlight, and the D-pad and stick move between items.
+
+| New | What it makes |
+| --- | --- |
+| `UI.panel(options)` | A box that holds other widgets, in a row, a column, or a grid |
+| `UI.button(options)` | A button. `pressed` is a signal |
+| `UI.image(options)` | A picture, or a live preview of a model |
+| `UI.textField(options)` | A place to type. Opens the on-screen keyboard on the Steam Deck |
+| `UI.scroll(options)` | A panel that scrolls |
+
+```lua client given="RemoteEvents: { read RespawnRequest: EventDescriptor<{}> }"
+local menu = UI.panel({ anchor = "center", layout = "column" })
+local respawn = UI.button({ parent = menu, text = "Respawn" })
+respawn.pressed:connect(function()
+    Net.send(RemoteEvents.RespawnRequest, {})
+end)
+```
+
+## The spawn menu
+
+<Aside type="tip" title="Built">
+`Spawnlist`, restricted items, and `Events.SpawnRequested` are built. See [Spawnlist](/api/spawnlist/).
+</Aside>
+
+The spawn menu is a base game mod built with the menu widgets above, so anyone can replace it. Mods add their own things to it through a shared list:
+
+```lua title="shared/spawnlist.luau"
+local MyWeapons = require("./weapons")
+
+Spawnlist.add({ id = "cube", category = "Building", name = "1 m cube", spawns = "cube_1m" })
+Spawnlist.add({ id = "ak105", category = "Weapons", name = "AK-105", gives = MyWeapons.Rifle })
+
+return {}
+```
+
+| New | Where | What it does |
+| --- | --- | --- |
+| `Spawnlist.add(item)` | Shared | Adds an item. `spawns` is a model name; `gives` is a weapon. `restricted` limits who can use it (see below) |
+| `Spawnlist.all()` | Shared | Every item, from every mod, for menus to show |
+| `Events.SpawnRequested` | Server | Fires before anything is spawned from a menu. Set `request.allowed = false` to block it, for example in a game mode with no spawning |
+
+Pictures for each model are made automatically.
+
+### Restricted items
+
+In the sandbox, anyone can spawn any item that isn't restricted. To restrict one, list the players who may use it, or the player values they need:
+
+```lua shared
+Spawnlist.add({
+    id = "minigun",
+    category = "Weapons",
+    name = "Minigun",
+    gives = "minigun",
+    restricted = {
+        accounts = { "76561198000000000" },
+        values = { rank = { "admin", "moderator" } },
+    },
+})
+```
+
+A player may use the item if they're in `accounts`, or if they have any of the listed values. Restricted items still show in the menu, locked, so players know they exist. The server always checks again before spawning.
+
+## Game modes and rounds
+
+Game modes decide how players get their weapons. In the sandbox, players spawn whatever they like from the spawn menu. A round-based mode could have players build a loadout before a round, then spawn into the round with it. That flow would be the mode's own code, built from these pieces:
+
+- The loadout screen is made with the menu widgets, and saved with `Storage`.
+- When the round starts, the server gives each player their weapons with `player:giveWeapon(weapon, { attachments = ... })`.
+- `Events.SpawnRequested` sets `allowed` to `false`, so the spawn menu is off during a round.
+
+## Maps and game modes
+
+<Aside type="tip" title="Built">
+See [Kinds of mods](/start/mod-format/#kinds-of-mods) and [Session](/api/session/).
+</Aside>
+
+Maps and game modes are separate mods, so people can play any game mode on any map it fits. A mod says what it is in `mod.toml`:
+
+```toml
+kind = "game_mode"
+maps = ["training_yard", "warehouse"]
+default_map = "training_yard"
+```
+
+Leave out `maps` and the game mode works on every map. The main menu is a mod too: it lists the game modes, then the maps that fit the one you picked, and starts the game with `Session.start({ gameMode, map })`.
+
+## Http that never freezes the game
+
+In 0.1, `Http.get` waited for the answer. A slow website would freeze the whole game, so in 0.2 it takes a function instead:
+
+```lua server
+Http.get("https://api.example.com/news", function(response)
+    if response.ok then
+        Log.info(response.body)
+    end
+end)
+```
+
+`Http` is for server mods only. A mod asks for it with `network = true` under `[permissions]` in `mod.toml`, and the server's host lists the websites it may reach, under `[http]` in `server.toml`; nothing is reached until they do. Keys come from the host's `mod-secrets.toml`, and your mod never sees them. See [Http](/api/http/) and, for hosts, [Web requests](/host/web-requests/).
+
+## Added while building 0.2
+
+These came from feedback while building 0.2, and are already in:
+
+- Weapons of any kind: `onFire` hooks, `shot:hitscan` for rays and pellets, and projectiles that fly, bounce, stick, and expire. See [Weapons](/api/weapons/#custom-firing).
+- Explosions with falloff, push, cover, and presets for frag grenades, rockets, and bombs, each with its own sound, near and far. See [Damage](/api/damage/#explosions).
+- `mostAtOnce` in a `.sound.json`, so bursts of one sound don't flood the mix. See [Sounds](/api/sound/#near-and-far-layers).
+- Visual effects that any mod can make, with fire and smoke lit by the scene. See [Effects](/api/effects/).
+- Grabbing, holding, and throwing objects. See [Players](/api/players/).
+- A database for each server mod, with indexes, queries, and transactions. See [Database](/api/database/).
+- Server data as plain files on the host's computer: each server mod's own folder of files and its own SQL database, and a Database the host can open and change with their own tools. See [Files](/api/files/), [Sql](/api/sql/), and [Your server's data](/host/your-data/).
+- Permissions any mod can register and ask about, decided by Base's admin mod or one that replaces it. See [Permissions](/api/permissions/).
+- Saving things in the world as plain data and bringing them back anywhere, and `Events.SessionStarted` and `SessionEnding` to keep a world between sessions. See [Saving](/api/saving/).
+- Talk keys: `Input.action(name, { pushToTalk = true })`. `Voice.startTalking()` now works only while one is held, or after a click on your mod's own button. See [Talk keys](/api/input/#talk-keys).
+- `Input.getAction(name)`, which looks an action up without making it, for naming another mod's key. See [Another mod's action](/api/input/#another-mods-action).
+- Whole ragdoll poses: `entity:getPose()` and `setPose(pose, { mirrored?, frozen? })`, a pose that fits any body with the same bones' names, `getRestPose()`, `bone:turn(axis, degrees)`, and `bone.parent`. Base's tool gun has a Pose tool built on them. See [Poses](/api/entities/#poses).
+
+## Smaller changes
+
+- `RaycastHit.entity` can be `nil`, for hits on the map itself rather than an entity.
+- `Events.PlayerSpawned` on the server, to go with `LocalPlayerSpawned` on the client.
+- `picture` on spawn list items, a model to draw on the item's spawn menu tile instead of its own. See [Item fields](/api/spawnlist/#item-fields).
+- `Graphics.current()` knows the Ultra preset, the new graphics choices (`fogDetail`, `occlusion`, `bounceLight`, `reflections`), and photo quality (`photo`, `photoScale`, `focusDistance`). See [Graphics](/api/looks/#graphics).
+
+## Tell us what you think
+
+The parts that aren't built yet can still change, and before 1.0 so can the rest. Things that are easy to change now and hard to change later:
+
+- Are the weapon and attachment fields the ones you'd want? What's missing?
+- Are the body parts and default multipliers right?
+- What should a game mode be able to change about the spawn menu, beyond turning it off?

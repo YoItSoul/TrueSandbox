@@ -1,0 +1,1597 @@
+[[model]]
+name = "oil_drum"
+file = "models/oil_drum.glb"
+collision = "cylinder"
+mass = 20.0
+surface = "metal"
+spin_damping = 0.5
+
+[[model]]
+name = "plastic_chair"
+file = "models/plastic_chair.glb"
+collision = "box"
+mass = 3.0
+surface = "plastic"
+health = 30
+pieces = ["plastic_chair_piece_1", "plastic_chair_piece_2", "plastic_chair_piece_3", "plastic_chair_piece_4", "plastic_chair_piece_5"]
+
+[[model]]
+name = "round_table"
+file = "models/round_table.glb"
+collision = "convex"
+mass = 15.0
+surface = "wood"
+health = 50
+pieces = ["round_table_piece_1", "round_table_piece_2", "round_table_piece_3", "round_table_piece_4", "round_table_piece_5", "round_table_piece_6"]
+
+[[model]]
+name = "cardboard_box"
+file = "models/cardboard_box.glb"
+collision = "box"
+mass = 1.5
+surface = "cardboard"
+health = 8
+pieces = ["cardboard_box_piece_1", "cardboard_box_piece_2", "cardboard_box_piece_3", "cardboard_box_piece_4", "cardboard_box_piece_5", "cardboard_box_piece_6"]
+
+[[model]]
+name = "wooden_bucket"
+file = "models/wooden_bucket.glb"
+collision = "cylinder"
+mass = 3.0
+surface = "wood"
+spin_damping = 1.0
+health = 25
+pieces = ["wooden_bucket_piece_1", "wooden_bucket_piece_2", "wooden_bucket_piece_3", "wooden_bucket_piece_4", "wooden_bucket_piece_5", "wooden_bucket_piece_6"]
+
+[[model]]
+name = "plastic_crate"
+file = "models/plastic_crate.glb"
+collision = "box"
+mass = 1.5
+surface = "plastic"
+health = 30
+pieces = ["plastic_crate_piece_1", "plastic_crate_piece_2", "plastic_crate_piece_3", "plastic_crate_piece_4", "plastic_crate_piece_5", "plastic_crate_piece_6"]
+
+[[model]]
+name = "pipe_lamp"
+file = "models/pipe_lamp.glb"
+collision = "convex"
+mass = 2.5
+surface = "metal"
+
+[[model]]
+name = "potted_plant"
+file = "models/potted_plant.glb"
+collision = "convex"
+mass = 2.0
+surface = "ceramic"
+health = 3
+pieces = ["potted_plant_piece_1", "potted_plant_piece_2", "potted_plant_piece_3", "potted_plant_piece_4", "potted_plant_piece_5", "potted_plant_piece_6"]
+
+[[model]]
+name = "old_tyre"
+file = "models/old_tyre.glb"
+collision = "cylinder"
+mass = 9.0
+surface = "rubber"
+spin_damping = 1.0
+
+[[model]]
+name = "road_barrier"
+file = "models/road_barrier.glb"
+collision = "box"
+mass = 1100.0
+surface = "concrete"
+
+[[model]]
+name = "armchair_classic"
+file = "models/armchair_classic.glb"
+collision = "convex"
+mass = 20.0
+surface = "fabric"
+
+[[model]]
+name = "barrel_red"
+file = "models/barrel_red.glb"
+collision = "cylinder"
+mass = 25.0
+surface = "metal"
+spin_damping = 0.5
+
+[[model]]
+name = "shelf_tall"
+file = "models/shelf_tall.glb"
+collision = "box"
+mass = 30.0
+surface = "wood"
+
+[[model]]
+name = "bar_stool"
+file = "models/bar_stool.glb"
+collision = "convex"
+mass = 5.0
+surface = "wood"
+health = 35
+pieces = ["bar_stool_piece_1", "bar_stool_piece_2", "bar_stool_piece_3", "bar_stool_piece_4", "bar_stool_piece_5"]
+
+[[model]]
+name = "barrel_stove"
+file = "models/barrel_stove.glb"
+collision = "cylinder"
+mass = 25.0
+surface = "metal"
+spin_damping = 0.5
+
+[[model]]
+name = "road_barrier_worn"
+file = "models/road_barrier_worn.glb"
+collision = "box"
+mass = 1100.0
+surface = "concrete"
+
+[[model]]
+name = "covered_car"
+file = "models/covered_car.glb"
+collision = "box"
+mass = 1200.0
+surface = "metal"
+
+[[model]]
+name = "desk_lamp"
+file = "models/desk_lamp.glb"
+collision = "convex"
+mass = 2.0
+surface = "metal"
+
+[[model]]
+name = "drawer_cabinet"
+file = "models/drawer_cabinet.glb"
+collision = "box"
+mass = 25.0
+surface = "wood"
+
+[[model]]
+name = "aircon_units"
+file = "models/aircon_units.glb"
+collision = "box"
+mass = 40.0
+surface = "metal"
+
+[[model]]
+name = "hand_truck"
+file = "models/hand_truck.glb"
+collision = "convex"
+mass = 15.0
+surface = "metal"
+
+[[model]]
+name = "hanging_lamp"
+file = "models/hanging_lamp.glb"
+collision = "convex"
+mass = 5.0
+surface = "metal"
+
+[[model]]
+name = "storage_cart"
+file = "models/storage_cart.glb"
+collision = "box"
+mass = 40.0
+surface = "metal"
+
+[[model]]
+name = "ladder"
+file = "models/ladder.glb"
+collision = "box"
+mass = 12.0
+surface = "metal"
+
+[[model]]
+name = "jerrycan"
+file = "models/jerrycan.glb"
+collision = "convex"
+mass = 4.0
+surface = "metal"
+
+[[model]]
+name = "office_desk"
+file = "models/office_desk.glb"
+collision = "box"
+mass = 45.0
+surface = "metal"
+
+[[model]]
+name = "trash_cans"
+file = "models/trash_cans.glb"
+collision = "convex"
+mass = 10.0
+surface = "metal"
+
+[[model]]
+name = "armchair_modern"
+file = "models/armchair_modern.glb"
+collision = "convex"
+mass = 15.0
+surface = "fabric"
+
+[[model]]
+name = "ceiling_lamp"
+file = "models/ceiling_lamp.glb"
+collision = "convex"
+mass = 2.0
+surface = "glass"
+health = 1
+pieces = ["ceiling_lamp_piece_1", "ceiling_lamp_piece_2", "ceiling_lamp_piece_3", "ceiling_lamp_piece_4", "ceiling_lamp_piece_5"]
+
+[[model]]
+name = "nightstand"
+file = "models/nightstand.glb"
+collision = "box"
+mass = 10.0
+surface = "wood"
+health = 45
+pieces = ["nightstand_piece_1", "nightstand_piece_2", "nightstand_piece_3", "nightstand_piece_4", "nightstand_piece_5", "nightstand_piece_6"]
+
+[[model]]
+name = "milk_crate"
+file = "models/milk_crate.glb"
+collision = "box"
+mass = 1.5
+surface = "plastic"
+health = 30
+pieces = ["milk_crate_piece_1", "milk_crate_piece_2", "milk_crate_piece_3", "milk_crate_piece_4", "milk_crate_piece_5", "milk_crate_piece_6"]
+
+[[model]]
+name = "welding_cart"
+file = "models/welding_cart.glb"
+collision = "convex"
+mass = 60.0
+surface = "metal"
+
+[[model]]
+name = "potted_plant_tall"
+file = "models/potted_plant_tall.glb"
+collision = "convex"
+mass = 4.0
+surface = "ceramic"
+
+[[model]]
+name = "potted_plant_leafy"
+file = "models/potted_plant_leafy.glb"
+collision = "convex"
+mass = 2.0
+surface = "ceramic"
+
+[[model]]
+name = "security_light"
+file = "models/security_light.glb"
+collision = "convex"
+mass = 3.0
+surface = "metal"
+
+[[model]]
+name = "wooden_chest"
+file = "models/wooden_chest.glb"
+collision = "box"
+mass = 15.0
+surface = "wood"
+health = 60
+pieces = ["wooden_chest_piece_1", "wooden_chest_piece_2", "wooden_chest_piece_3", "wooden_chest_piece_4", "wooden_chest_piece_5", "wooden_chest_piece_6", "wooden_chest_piece_7", "wooden_chest_piece_8"]
+
+[[model]]
+name = "wine_bottle_clear"
+surface = "glass"
+file = "models/wine_bottle_clear.glb"
+collision = "convex"
+mass = 1.2
+health = 1
+pieces = ["wine_bottle_clear_piece_1", "wine_bottle_clear_piece_2", "wine_bottle_clear_piece_3", "wine_bottle_clear_piece_4", "wine_bottle_clear_piece_5"]
+
+[[model]]
+name = "wine_bottle_green"
+surface = "glass"
+file = "models/wine_bottle_green.glb"
+collision = "convex"
+mass = 1.2
+health = 1
+pieces = ["wine_bottle_green_piece_1", "wine_bottle_green_piece_2", "wine_bottle_green_piece_3", "wine_bottle_green_piece_4", "wine_bottle_green_piece_5"]
+
+[[model]]
+name = "wine_bottle_orange"
+surface = "glass"
+file = "models/wine_bottle_orange.glb"
+collision = "convex"
+mass = 1.2
+health = 1
+pieces = ["wine_bottle_orange_piece_1", "wine_bottle_orange_piece_2", "wine_bottle_orange_piece_3", "wine_bottle_orange_piece_4", "wine_bottle_orange_piece_5"]
+
+[[model]]
+name = "wine_bottle_yellow"
+surface = "glass"
+file = "models/wine_bottle_yellow.glb"
+collision = "convex"
+mass = 1.2
+health = 1
+pieces = ["wine_bottle_yellow_piece_1", "wine_bottle_yellow_piece_2", "wine_bottle_yellow_piece_3", "wine_bottle_yellow_piece_4", "wine_bottle_yellow_piece_5"]
+
+[[model]]
+name = "blue_vase"
+surface = "ceramic"
+file = "models/blue_vase.glb"
+collision = "convex"
+mass = 2.5
+health = 2
+pieces = ["blue_vase_piece_1", "blue_vase_piece_2", "blue_vase_piece_3", "blue_vase_piece_4", "blue_vase_piece_5", "blue_vase_piece_6", "blue_vase_piece_7"]
+
+[[model]]
+name = "white_vase"
+surface = "ceramic"
+file = "models/white_vase.glb"
+collision = "convex"
+mass = 1.5
+health = 2
+pieces = ["white_vase_piece_1", "white_vase_piece_2", "white_vase_piece_3", "white_vase_piece_4", "white_vase_piece_5", "white_vase_piece_6"]
+
+[[model]]
+name = "round_vase"
+surface = "ceramic"
+file = "models/round_vase.glb"
+collision = "convex"
+mass = 2.0
+health = 2
+pieces = ["round_vase_piece_1", "round_vase_piece_2", "round_vase_piece_3", "round_vase_piece_4", "round_vase_piece_5", "round_vase_piece_6"]
+
+[[model]]
+name = "flower_jug"
+surface = "ceramic"
+file = "models/flower_jug.glb"
+collision = "convex"
+mass = 1.0
+health = 2
+pieces = ["flower_jug_piece_1", "flower_jug_piece_2", "flower_jug_piece_3", "flower_jug_piece_4", "flower_jug_piece_5", "flower_jug_piece_6"]
+
+[[model]]
+name = "clay_pot"
+surface = "ceramic"
+file = "models/clay_pot.glb"
+collision = "convex"
+mass = 3.0
+health = 3
+pieces = ["clay_pot_piece_1", "clay_pot_piece_2", "clay_pot_piece_3", "clay_pot_piece_4", "clay_pot_piece_5", "clay_pot_piece_6", "clay_pot_piece_7"]
+
+[[model]]
+name = "wooden_stool"
+surface = "wood"
+file = "models/wooden_stool.glb"
+collision = "box"
+mass = 4.0
+health = 35
+pieces = ["wooden_stool_piece_1", "wooden_stool_piece_2", "wooden_stool_piece_3", "wooden_stool_piece_4", "wooden_stool_piece_5", "wooden_stool_piece_6"]
+
+[[model]]
+name = "wooden_box"
+surface = "wood"
+file = "models/wooden_box.glb"
+collision = "box"
+mass = 12.0
+health = 60
+pieces = ["wooden_box_piece_1", "wooden_box_piece_2", "wooden_box_piece_3", "wooden_box_piece_4", "wooden_box_piece_5", "wooden_box_piece_6", "wooden_box_piece_7", "wooden_box_piece_8"]
+
+[[model]]
+name = "monkey_head"
+surface = "ceramic"
+file = "models/monkey_head.glb"
+collision = "convex"
+mass = 2.0
+health = 1000000
+pieces = ["monkey_head_piece_1", "monkey_head_piece_2", "monkey_head_piece_3", "monkey_head_piece_4", "monkey_head_piece_5", "monkey_head_piece_6"]
+
+[[model]]
+name = "blue_vase_piece_1"
+file = "models/blue_vase_pieces.glb"
+node = "piece_1"
+materials_from = "blue_vase"
+collision = "convex"
+mass = 0.357
+surface = "ceramic"
+
+[[model]]
+name = "blue_vase_piece_2"
+file = "models/blue_vase_pieces.glb"
+node = "piece_2"
+materials_from = "blue_vase"
+collision = "convex"
+mass = 0.357
+surface = "ceramic"
+
+[[model]]
+name = "blue_vase_piece_3"
+file = "models/blue_vase_pieces.glb"
+node = "piece_3"
+materials_from = "blue_vase"
+collision = "convex"
+mass = 0.357
+surface = "ceramic"
+
+[[model]]
+name = "blue_vase_piece_4"
+file = "models/blue_vase_pieces.glb"
+node = "piece_4"
+materials_from = "blue_vase"
+collision = "convex"
+mass = 0.357
+surface = "ceramic"
+
+[[model]]
+name = "blue_vase_piece_5"
+file = "models/blue_vase_pieces.glb"
+node = "piece_5"
+materials_from = "blue_vase"
+collision = "convex"
+mass = 0.357
+surface = "ceramic"
+
+[[model]]
+name = "blue_vase_piece_6"
+file = "models/blue_vase_pieces.glb"
+node = "piece_6"
+materials_from = "blue_vase"
+collision = "convex"
+mass = 0.357
+surface = "ceramic"
+
+[[model]]
+name = "blue_vase_piece_7"
+file = "models/blue_vase_pieces.glb"
+node = "piece_7"
+materials_from = "blue_vase"
+collision = "convex"
+mass = 0.357
+surface = "ceramic"
+[[model]]
+name = "white_vase_piece_1"
+file = "models/white_vase_pieces.glb"
+node = "piece_1"
+materials_from = "white_vase"
+collision = "convex"
+mass = 0.25
+surface = "ceramic"
+
+[[model]]
+name = "white_vase_piece_2"
+file = "models/white_vase_pieces.glb"
+node = "piece_2"
+materials_from = "white_vase"
+collision = "convex"
+mass = 0.25
+surface = "ceramic"
+
+[[model]]
+name = "white_vase_piece_3"
+file = "models/white_vase_pieces.glb"
+node = "piece_3"
+materials_from = "white_vase"
+collision = "convex"
+mass = 0.25
+surface = "ceramic"
+
+[[model]]
+name = "white_vase_piece_4"
+file = "models/white_vase_pieces.glb"
+node = "piece_4"
+materials_from = "white_vase"
+collision = "convex"
+mass = 0.25
+surface = "ceramic"
+
+[[model]]
+name = "white_vase_piece_5"
+file = "models/white_vase_pieces.glb"
+node = "piece_5"
+materials_from = "white_vase"
+collision = "convex"
+mass = 0.25
+surface = "ceramic"
+
+[[model]]
+name = "white_vase_piece_6"
+file = "models/white_vase_pieces.glb"
+node = "piece_6"
+materials_from = "white_vase"
+collision = "convex"
+mass = 0.25
+surface = "ceramic"
+[[model]]
+name = "round_vase_piece_1"
+file = "models/round_vase_pieces.glb"
+node = "piece_1"
+materials_from = "round_vase"
+collision = "convex"
+mass = 0.333
+surface = "ceramic"
+
+[[model]]
+name = "round_vase_piece_2"
+file = "models/round_vase_pieces.glb"
+node = "piece_2"
+materials_from = "round_vase"
+collision = "convex"
+mass = 0.333
+surface = "ceramic"
+
+[[model]]
+name = "round_vase_piece_3"
+file = "models/round_vase_pieces.glb"
+node = "piece_3"
+materials_from = "round_vase"
+collision = "convex"
+mass = 0.333
+surface = "ceramic"
+
+[[model]]
+name = "round_vase_piece_4"
+file = "models/round_vase_pieces.glb"
+node = "piece_4"
+materials_from = "round_vase"
+collision = "convex"
+mass = 0.333
+surface = "ceramic"
+
+[[model]]
+name = "round_vase_piece_5"
+file = "models/round_vase_pieces.glb"
+node = "piece_5"
+materials_from = "round_vase"
+collision = "convex"
+mass = 0.333
+surface = "ceramic"
+
+[[model]]
+name = "round_vase_piece_6"
+file = "models/round_vase_pieces.glb"
+node = "piece_6"
+materials_from = "round_vase"
+collision = "convex"
+mass = 0.333
+surface = "ceramic"
+[[model]]
+name = "flower_jug_piece_1"
+file = "models/flower_jug_pieces.glb"
+node = "piece_1"
+materials_from = "flower_jug"
+collision = "convex"
+mass = 0.167
+surface = "ceramic"
+
+[[model]]
+name = "flower_jug_piece_2"
+file = "models/flower_jug_pieces.glb"
+node = "piece_2"
+materials_from = "flower_jug"
+collision = "convex"
+mass = 0.167
+surface = "ceramic"
+
+[[model]]
+name = "flower_jug_piece_3"
+file = "models/flower_jug_pieces.glb"
+node = "piece_3"
+materials_from = "flower_jug"
+collision = "convex"
+mass = 0.167
+surface = "ceramic"
+
+[[model]]
+name = "flower_jug_piece_4"
+file = "models/flower_jug_pieces.glb"
+node = "piece_4"
+materials_from = "flower_jug"
+collision = "convex"
+mass = 0.167
+surface = "ceramic"
+
+[[model]]
+name = "flower_jug_piece_5"
+file = "models/flower_jug_pieces.glb"
+node = "piece_5"
+materials_from = "flower_jug"
+collision = "convex"
+mass = 0.167
+surface = "ceramic"
+
+[[model]]
+name = "flower_jug_piece_6"
+file = "models/flower_jug_pieces.glb"
+node = "piece_6"
+materials_from = "flower_jug"
+collision = "convex"
+mass = 0.167
+surface = "ceramic"
+[[model]]
+name = "clay_pot_piece_1"
+file = "models/clay_pot_pieces.glb"
+node = "piece_1"
+materials_from = "clay_pot"
+collision = "convex"
+mass = 0.429
+surface = "ceramic"
+
+[[model]]
+name = "clay_pot_piece_2"
+file = "models/clay_pot_pieces.glb"
+node = "piece_2"
+materials_from = "clay_pot"
+collision = "convex"
+mass = 0.429
+surface = "ceramic"
+
+[[model]]
+name = "clay_pot_piece_3"
+file = "models/clay_pot_pieces.glb"
+node = "piece_3"
+materials_from = "clay_pot"
+collision = "convex"
+mass = 0.429
+surface = "ceramic"
+
+[[model]]
+name = "clay_pot_piece_4"
+file = "models/clay_pot_pieces.glb"
+node = "piece_4"
+materials_from = "clay_pot"
+collision = "convex"
+mass = 0.429
+surface = "ceramic"
+
+[[model]]
+name = "clay_pot_piece_5"
+file = "models/clay_pot_pieces.glb"
+node = "piece_5"
+materials_from = "clay_pot"
+collision = "convex"
+mass = 0.429
+surface = "ceramic"
+
+[[model]]
+name = "clay_pot_piece_6"
+file = "models/clay_pot_pieces.glb"
+node = "piece_6"
+materials_from = "clay_pot"
+collision = "convex"
+mass = 0.429
+surface = "ceramic"
+
+[[model]]
+name = "clay_pot_piece_7"
+file = "models/clay_pot_pieces.glb"
+node = "piece_7"
+materials_from = "clay_pot"
+collision = "convex"
+mass = 0.429
+surface = "ceramic"
+[[model]]
+name = "wooden_stool_piece_1"
+file = "models/wooden_stool_pieces.glb"
+node = "piece_1"
+materials_from = "wooden_stool"
+collision = "convex"
+mass = 0.667
+surface = "wood"
+
+[[model]]
+name = "wooden_stool_piece_2"
+file = "models/wooden_stool_pieces.glb"
+node = "piece_2"
+materials_from = "wooden_stool"
+collision = "convex"
+mass = 0.667
+surface = "wood"
+
+[[model]]
+name = "wooden_stool_piece_3"
+file = "models/wooden_stool_pieces.glb"
+node = "piece_3"
+materials_from = "wooden_stool"
+collision = "convex"
+mass = 0.667
+surface = "wood"
+
+[[model]]
+name = "wooden_stool_piece_4"
+file = "models/wooden_stool_pieces.glb"
+node = "piece_4"
+materials_from = "wooden_stool"
+collision = "convex"
+mass = 0.667
+surface = "wood"
+
+[[model]]
+name = "wooden_stool_piece_5"
+file = "models/wooden_stool_pieces.glb"
+node = "piece_5"
+materials_from = "wooden_stool"
+collision = "convex"
+mass = 0.667
+surface = "wood"
+
+[[model]]
+name = "wooden_stool_piece_6"
+file = "models/wooden_stool_pieces.glb"
+node = "piece_6"
+materials_from = "wooden_stool"
+collision = "convex"
+mass = 0.667
+surface = "wood"
+[[model]]
+name = "wooden_box_piece_1"
+file = "models/wooden_box_pieces.glb"
+node = "piece_1"
+materials_from = "wooden_box"
+collision = "convex"
+mass = 1.5
+surface = "wood"
+
+[[model]]
+name = "wooden_box_piece_2"
+file = "models/wooden_box_pieces.glb"
+node = "piece_2"
+materials_from = "wooden_box"
+collision = "convex"
+mass = 1.5
+surface = "wood"
+
+[[model]]
+name = "wooden_box_piece_3"
+file = "models/wooden_box_pieces.glb"
+node = "piece_3"
+materials_from = "wooden_box"
+collision = "convex"
+mass = 1.5
+surface = "wood"
+
+[[model]]
+name = "wooden_box_piece_4"
+file = "models/wooden_box_pieces.glb"
+node = "piece_4"
+materials_from = "wooden_box"
+collision = "convex"
+mass = 1.5
+surface = "wood"
+
+[[model]]
+name = "wooden_box_piece_5"
+file = "models/wooden_box_pieces.glb"
+node = "piece_5"
+materials_from = "wooden_box"
+collision = "convex"
+mass = 1.5
+surface = "wood"
+
+[[model]]
+name = "wooden_box_piece_6"
+file = "models/wooden_box_pieces.glb"
+node = "piece_6"
+materials_from = "wooden_box"
+collision = "convex"
+mass = 1.5
+surface = "wood"
+
+[[model]]
+name = "wooden_box_piece_7"
+file = "models/wooden_box_pieces.glb"
+node = "piece_7"
+materials_from = "wooden_box"
+collision = "convex"
+mass = 1.5
+surface = "wood"
+
+[[model]]
+name = "wooden_box_piece_8"
+file = "models/wooden_box_pieces.glb"
+node = "piece_8"
+materials_from = "wooden_box"
+collision = "convex"
+mass = 1.5
+surface = "wood"
+[[model]]
+name = "wine_bottle_clear_piece_1"
+file = "models/wine_bottle_clear_pieces.glb"
+node = "piece_1"
+materials_from = "wine_bottle_clear"
+collision = "convex"
+mass = 0.24
+surface = "glass"
+
+[[model]]
+name = "wine_bottle_clear_piece_2"
+file = "models/wine_bottle_clear_pieces.glb"
+node = "piece_2"
+materials_from = "wine_bottle_clear"
+collision = "convex"
+mass = 0.24
+surface = "glass"
+
+[[model]]
+name = "wine_bottle_clear_piece_3"
+file = "models/wine_bottle_clear_pieces.glb"
+node = "piece_3"
+materials_from = "wine_bottle_clear"
+collision = "convex"
+mass = 0.24
+surface = "glass"
+
+[[model]]
+name = "wine_bottle_clear_piece_4"
+file = "models/wine_bottle_clear_pieces.glb"
+node = "piece_4"
+materials_from = "wine_bottle_clear"
+collision = "convex"
+mass = 0.24
+surface = "glass"
+
+[[model]]
+name = "wine_bottle_clear_piece_5"
+file = "models/wine_bottle_clear_pieces.glb"
+node = "piece_5"
+materials_from = "wine_bottle_clear"
+collision = "convex"
+mass = 0.24
+surface = "glass"
+[[model]]
+name = "wine_bottle_green_piece_1"
+file = "models/wine_bottle_green_pieces.glb"
+node = "piece_1"
+materials_from = "wine_bottle_green"
+collision = "convex"
+mass = 0.24
+surface = "glass"
+
+[[model]]
+name = "wine_bottle_green_piece_2"
+file = "models/wine_bottle_green_pieces.glb"
+node = "piece_2"
+materials_from = "wine_bottle_green"
+collision = "convex"
+mass = 0.24
+surface = "glass"
+
+[[model]]
+name = "wine_bottle_green_piece_3"
+file = "models/wine_bottle_green_pieces.glb"
+node = "piece_3"
+materials_from = "wine_bottle_green"
+collision = "convex"
+mass = 0.24
+surface = "glass"
+
+[[model]]
+name = "wine_bottle_green_piece_4"
+file = "models/wine_bottle_green_pieces.glb"
+node = "piece_4"
+materials_from = "wine_bottle_green"
+collision = "convex"
+mass = 0.24
+surface = "glass"
+
+[[model]]
+name = "wine_bottle_green_piece_5"
+file = "models/wine_bottle_green_pieces.glb"
+node = "piece_5"
+materials_from = "wine_bottle_green"
+collision = "convex"
+mass = 0.24
+surface = "glass"
+[[model]]
+name = "wine_bottle_orange_piece_1"
+file = "models/wine_bottle_orange_pieces.glb"
+node = "piece_1"
+materials_from = "wine_bottle_orange"
+collision = "convex"
+mass = 0.24
+surface = "glass"
+
+[[model]]
+name = "wine_bottle_orange_piece_2"
+file = "models/wine_bottle_orange_pieces.glb"
+node = "piece_2"
+materials_from = "wine_bottle_orange"
+collision = "convex"
+mass = 0.24
+surface = "glass"
+
+[[model]]
+name = "wine_bottle_orange_piece_3"
+file = "models/wine_bottle_orange_pieces.glb"
+node = "piece_3"
+materials_from = "wine_bottle_orange"
+collision = "convex"
+mass = 0.24
+surface = "glass"
+
+[[model]]
+name = "wine_bottle_orange_piece_4"
+file = "models/wine_bottle_orange_pieces.glb"
+node = "piece_4"
+materials_from = "wine_bottle_orange"
+collision = "convex"
+mass = 0.24
+surface = "glass"
+
+[[model]]
+name = "wine_bottle_orange_piece_5"
+file = "models/wine_bottle_orange_pieces.glb"
+node = "piece_5"
+materials_from = "wine_bottle_orange"
+collision = "convex"
+mass = 0.24
+surface = "glass"
+[[model]]
+name = "wine_bottle_yellow_piece_1"
+file = "models/wine_bottle_yellow_pieces.glb"
+node = "piece_1"
+materials_from = "wine_bottle_yellow"
+collision = "convex"
+mass = 0.24
+surface = "glass"
+
+[[model]]
+name = "wine_bottle_yellow_piece_2"
+file = "models/wine_bottle_yellow_pieces.glb"
+node = "piece_2"
+materials_from = "wine_bottle_yellow"
+collision = "convex"
+mass = 0.24
+surface = "glass"
+
+[[model]]
+name = "wine_bottle_yellow_piece_3"
+file = "models/wine_bottle_yellow_pieces.glb"
+node = "piece_3"
+materials_from = "wine_bottle_yellow"
+collision = "convex"
+mass = 0.24
+surface = "glass"
+
+[[model]]
+name = "wine_bottle_yellow_piece_4"
+file = "models/wine_bottle_yellow_pieces.glb"
+node = "piece_4"
+materials_from = "wine_bottle_yellow"
+collision = "convex"
+mass = 0.24
+surface = "glass"
+
+[[model]]
+name = "wine_bottle_yellow_piece_5"
+file = "models/wine_bottle_yellow_pieces.glb"
+node = "piece_5"
+materials_from = "wine_bottle_yellow"
+collision = "convex"
+mass = 0.24
+surface = "glass"
+[[model]]
+name = "cardboard_box_piece_1"
+file = "models/cardboard_box_pieces.glb"
+node = "piece_1"
+materials_from = "cardboard_box"
+collision = "convex"
+mass = 0.25
+surface = "cardboard"
+
+[[model]]
+name = "cardboard_box_piece_2"
+file = "models/cardboard_box_pieces.glb"
+node = "piece_2"
+materials_from = "cardboard_box"
+collision = "convex"
+mass = 0.25
+surface = "cardboard"
+
+[[model]]
+name = "cardboard_box_piece_3"
+file = "models/cardboard_box_pieces.glb"
+node = "piece_3"
+materials_from = "cardboard_box"
+collision = "convex"
+mass = 0.25
+surface = "cardboard"
+
+[[model]]
+name = "cardboard_box_piece_4"
+file = "models/cardboard_box_pieces.glb"
+node = "piece_4"
+materials_from = "cardboard_box"
+collision = "convex"
+mass = 0.25
+surface = "cardboard"
+
+[[model]]
+name = "cardboard_box_piece_5"
+file = "models/cardboard_box_pieces.glb"
+node = "piece_5"
+materials_from = "cardboard_box"
+collision = "convex"
+mass = 0.25
+surface = "cardboard"
+
+[[model]]
+name = "cardboard_box_piece_6"
+file = "models/cardboard_box_pieces.glb"
+node = "piece_6"
+materials_from = "cardboard_box"
+collision = "convex"
+mass = 0.25
+surface = "cardboard"
+[[model]]
+name = "wooden_bucket_piece_1"
+file = "models/wooden_bucket_pieces.glb"
+node = "piece_1"
+materials_from = "wooden_bucket"
+collision = "convex"
+mass = 0.5
+surface = "wood"
+
+[[model]]
+name = "wooden_bucket_piece_2"
+file = "models/wooden_bucket_pieces.glb"
+node = "piece_2"
+materials_from = "wooden_bucket"
+collision = "convex"
+mass = 0.5
+surface = "wood"
+
+[[model]]
+name = "wooden_bucket_piece_3"
+file = "models/wooden_bucket_pieces.glb"
+node = "piece_3"
+materials_from = "wooden_bucket"
+collision = "convex"
+mass = 0.5
+surface = "wood"
+
+[[model]]
+name = "wooden_bucket_piece_4"
+file = "models/wooden_bucket_pieces.glb"
+node = "piece_4"
+materials_from = "wooden_bucket"
+collision = "convex"
+mass = 0.5
+surface = "wood"
+
+[[model]]
+name = "wooden_bucket_piece_5"
+file = "models/wooden_bucket_pieces.glb"
+node = "piece_5"
+materials_from = "wooden_bucket"
+collision = "convex"
+mass = 0.5
+surface = "wood"
+
+[[model]]
+name = "wooden_bucket_piece_6"
+file = "models/wooden_bucket_pieces.glb"
+node = "piece_6"
+materials_from = "wooden_bucket"
+collision = "convex"
+mass = 0.5
+surface = "wood"
+[[model]]
+name = "plastic_crate_piece_1"
+file = "models/plastic_crate_pieces.glb"
+node = "piece_1"
+materials_from = "plastic_crate"
+collision = "convex"
+mass = 0.25
+surface = "plastic"
+
+[[model]]
+name = "plastic_crate_piece_2"
+file = "models/plastic_crate_pieces.glb"
+node = "piece_2"
+materials_from = "plastic_crate"
+collision = "convex"
+mass = 0.25
+surface = "plastic"
+
+[[model]]
+name = "plastic_crate_piece_3"
+file = "models/plastic_crate_pieces.glb"
+node = "piece_3"
+materials_from = "plastic_crate"
+collision = "convex"
+mass = 0.25
+surface = "plastic"
+
+[[model]]
+name = "plastic_crate_piece_4"
+file = "models/plastic_crate_pieces.glb"
+node = "piece_4"
+materials_from = "plastic_crate"
+collision = "convex"
+mass = 0.25
+surface = "plastic"
+
+[[model]]
+name = "plastic_crate_piece_5"
+file = "models/plastic_crate_pieces.glb"
+node = "piece_5"
+materials_from = "plastic_crate"
+collision = "convex"
+mass = 0.25
+surface = "plastic"
+
+[[model]]
+name = "plastic_crate_piece_6"
+file = "models/plastic_crate_pieces.glb"
+node = "piece_6"
+materials_from = "plastic_crate"
+collision = "convex"
+mass = 0.25
+surface = "plastic"
+[[model]]
+name = "milk_crate_piece_1"
+file = "models/milk_crate_pieces.glb"
+node = "piece_1"
+materials_from = "milk_crate"
+collision = "convex"
+mass = 0.25
+surface = "plastic"
+
+[[model]]
+name = "milk_crate_piece_2"
+file = "models/milk_crate_pieces.glb"
+node = "piece_2"
+materials_from = "milk_crate"
+collision = "convex"
+mass = 0.25
+surface = "plastic"
+
+[[model]]
+name = "milk_crate_piece_3"
+file = "models/milk_crate_pieces.glb"
+node = "piece_3"
+materials_from = "milk_crate"
+collision = "convex"
+mass = 0.25
+surface = "plastic"
+
+[[model]]
+name = "milk_crate_piece_4"
+file = "models/milk_crate_pieces.glb"
+node = "piece_4"
+materials_from = "milk_crate"
+collision = "convex"
+mass = 0.25
+surface = "plastic"
+
+[[model]]
+name = "milk_crate_piece_5"
+file = "models/milk_crate_pieces.glb"
+node = "piece_5"
+materials_from = "milk_crate"
+collision = "convex"
+mass = 0.25
+surface = "plastic"
+
+[[model]]
+name = "milk_crate_piece_6"
+file = "models/milk_crate_pieces.glb"
+node = "piece_6"
+materials_from = "milk_crate"
+collision = "convex"
+mass = 0.25
+surface = "plastic"
+[[model]]
+name = "potted_plant_piece_1"
+file = "models/potted_plant_pieces.glb"
+node = "piece_1"
+materials_from = "potted_plant"
+collision = "convex"
+mass = 0.333
+surface = "ceramic"
+
+[[model]]
+name = "potted_plant_piece_2"
+file = "models/potted_plant_pieces.glb"
+node = "piece_2"
+materials_from = "potted_plant"
+collision = "convex"
+mass = 0.333
+surface = "ceramic"
+
+[[model]]
+name = "potted_plant_piece_3"
+file = "models/potted_plant_pieces.glb"
+node = "piece_3"
+materials_from = "potted_plant"
+collision = "convex"
+mass = 0.333
+surface = "ceramic"
+
+[[model]]
+name = "potted_plant_piece_4"
+file = "models/potted_plant_pieces.glb"
+node = "piece_4"
+materials_from = "potted_plant"
+collision = "convex"
+mass = 0.333
+surface = "ceramic"
+
+[[model]]
+name = "potted_plant_piece_5"
+file = "models/potted_plant_pieces.glb"
+node = "piece_5"
+materials_from = "potted_plant"
+collision = "convex"
+mass = 0.333
+surface = "ceramic"
+
+[[model]]
+name = "potted_plant_piece_6"
+file = "models/potted_plant_pieces.glb"
+node = "piece_6"
+materials_from = "potted_plant"
+collision = "convex"
+mass = 0.333
+surface = "ceramic"
+[[model]]
+name = "ceiling_lamp_piece_1"
+file = "models/ceiling_lamp_pieces.glb"
+node = "piece_1"
+materials_from = "ceiling_lamp"
+collision = "convex"
+mass = 0.4
+surface = "glass"
+
+[[model]]
+name = "ceiling_lamp_piece_2"
+file = "models/ceiling_lamp_pieces.glb"
+node = "piece_2"
+materials_from = "ceiling_lamp"
+collision = "convex"
+mass = 0.4
+surface = "glass"
+
+[[model]]
+name = "ceiling_lamp_piece_3"
+file = "models/ceiling_lamp_pieces.glb"
+node = "piece_3"
+materials_from = "ceiling_lamp"
+collision = "convex"
+mass = 0.4
+surface = "glass"
+
+[[model]]
+name = "ceiling_lamp_piece_4"
+file = "models/ceiling_lamp_pieces.glb"
+node = "piece_4"
+materials_from = "ceiling_lamp"
+collision = "convex"
+mass = 0.4
+surface = "glass"
+
+[[model]]
+name = "ceiling_lamp_piece_5"
+file = "models/ceiling_lamp_pieces.glb"
+node = "piece_5"
+materials_from = "ceiling_lamp"
+collision = "convex"
+mass = 0.4
+surface = "glass"
+[[model]]
+name = "wooden_chest_piece_1"
+file = "models/wooden_chest_pieces.glb"
+node = "piece_1"
+materials_from = "wooden_chest"
+collision = "convex"
+mass = 1.875
+surface = "wood"
+
+[[model]]
+name = "wooden_chest_piece_2"
+file = "models/wooden_chest_pieces.glb"
+node = "piece_2"
+materials_from = "wooden_chest"
+collision = "convex"
+mass = 1.875
+surface = "wood"
+
+[[model]]
+name = "wooden_chest_piece_3"
+file = "models/wooden_chest_pieces.glb"
+node = "piece_3"
+materials_from = "wooden_chest"
+collision = "convex"
+mass = 1.875
+surface = "wood"
+
+[[model]]
+name = "wooden_chest_piece_4"
+file = "models/wooden_chest_pieces.glb"
+node = "piece_4"
+materials_from = "wooden_chest"
+collision = "convex"
+mass = 1.875
+surface = "wood"
+
+[[model]]
+name = "wooden_chest_piece_5"
+file = "models/wooden_chest_pieces.glb"
+node = "piece_5"
+materials_from = "wooden_chest"
+collision = "convex"
+mass = 1.875
+surface = "wood"
+
+[[model]]
+name = "wooden_chest_piece_6"
+file = "models/wooden_chest_pieces.glb"
+node = "piece_6"
+materials_from = "wooden_chest"
+collision = "convex"
+mass = 1.875
+surface = "wood"
+
+[[model]]
+name = "wooden_chest_piece_7"
+file = "models/wooden_chest_pieces.glb"
+node = "piece_7"
+materials_from = "wooden_chest"
+collision = "convex"
+mass = 1.875
+surface = "wood"
+
+[[model]]
+name = "wooden_chest_piece_8"
+file = "models/wooden_chest_pieces.glb"
+node = "piece_8"
+materials_from = "wooden_chest"
+collision = "convex"
+mass = 1.875
+surface = "wood"
+[[model]]
+name = "bar_stool_piece_1"
+file = "models/bar_stool_pieces.glb"
+node = "piece_1"
+materials_from = "bar_stool"
+collision = "convex"
+mass = 1
+surface = "wood"
+
+[[model]]
+name = "bar_stool_piece_2"
+file = "models/bar_stool_pieces.glb"
+node = "piece_2"
+materials_from = "bar_stool"
+collision = "convex"
+mass = 1
+surface = "wood"
+
+[[model]]
+name = "bar_stool_piece_3"
+file = "models/bar_stool_pieces.glb"
+node = "piece_3"
+materials_from = "bar_stool"
+collision = "convex"
+mass = 1
+surface = "wood"
+
+[[model]]
+name = "bar_stool_piece_4"
+file = "models/bar_stool_pieces.glb"
+node = "piece_4"
+materials_from = "bar_stool"
+collision = "convex"
+mass = 1
+surface = "wood"
+
+[[model]]
+name = "bar_stool_piece_5"
+file = "models/bar_stool_pieces.glb"
+node = "piece_5"
+materials_from = "bar_stool"
+collision = "convex"
+mass = 1
+surface = "wood"
+[[model]]
+name = "nightstand_piece_1"
+file = "models/nightstand_pieces.glb"
+node = "piece_1"
+materials_from = "nightstand"
+collision = "convex"
+mass = 1.667
+surface = "wood"
+
+[[model]]
+name = "nightstand_piece_2"
+file = "models/nightstand_pieces.glb"
+node = "piece_2"
+materials_from = "nightstand"
+collision = "convex"
+mass = 1.667
+surface = "wood"
+
+[[model]]
+name = "nightstand_piece_3"
+file = "models/nightstand_pieces.glb"
+node = "piece_3"
+materials_from = "nightstand"
+collision = "convex"
+mass = 1.667
+surface = "wood"
+
+[[model]]
+name = "nightstand_piece_4"
+file = "models/nightstand_pieces.glb"
+node = "piece_4"
+materials_from = "nightstand"
+collision = "convex"
+mass = 1.667
+surface = "wood"
+
+[[model]]
+name = "nightstand_piece_5"
+file = "models/nightstand_pieces.glb"
+node = "piece_5"
+materials_from = "nightstand"
+collision = "convex"
+mass = 1.667
+surface = "wood"
+
+[[model]]
+name = "nightstand_piece_6"
+file = "models/nightstand_pieces.glb"
+node = "piece_6"
+materials_from = "nightstand"
+collision = "convex"
+mass = 1.667
+surface = "wood"
+[[model]]
+name = "plastic_chair_piece_1"
+file = "models/plastic_chair_pieces.glb"
+node = "piece_1"
+materials_from = "plastic_chair"
+collision = "convex"
+mass = 0.6
+surface = "plastic"
+
+[[model]]
+name = "plastic_chair_piece_2"
+file = "models/plastic_chair_pieces.glb"
+node = "piece_2"
+materials_from = "plastic_chair"
+collision = "convex"
+mass = 0.6
+surface = "plastic"
+
+[[model]]
+name = "plastic_chair_piece_3"
+file = "models/plastic_chair_pieces.glb"
+node = "piece_3"
+materials_from = "plastic_chair"
+collision = "convex"
+mass = 0.6
+surface = "plastic"
+
+[[model]]
+name = "plastic_chair_piece_4"
+file = "models/plastic_chair_pieces.glb"
+node = "piece_4"
+materials_from = "plastic_chair"
+collision = "convex"
+mass = 0.6
+surface = "plastic"
+
+[[model]]
+name = "plastic_chair_piece_5"
+file = "models/plastic_chair_pieces.glb"
+node = "piece_5"
+materials_from = "plastic_chair"
+collision = "convex"
+mass = 0.6
+surface = "plastic"
+[[model]]
+name = "round_table_piece_1"
+file = "models/round_table_pieces.glb"
+node = "piece_1"
+materials_from = "round_table"
+collision = "convex"
+mass = 2.5
+surface = "wood"
+
+[[model]]
+name = "round_table_piece_2"
+file = "models/round_table_pieces.glb"
+node = "piece_2"
+materials_from = "round_table"
+collision = "convex"
+mass = 2.5
+surface = "wood"
+
+[[model]]
+name = "round_table_piece_3"
+file = "models/round_table_pieces.glb"
+node = "piece_3"
+materials_from = "round_table"
+collision = "convex"
+mass = 2.5
+surface = "wood"
+
+[[model]]
+name = "round_table_piece_4"
+file = "models/round_table_pieces.glb"
+node = "piece_4"
+materials_from = "round_table"
+collision = "convex"
+mass = 2.5
+surface = "wood"
+
+[[model]]
+name = "round_table_piece_5"
+file = "models/round_table_pieces.glb"
+node = "piece_5"
+materials_from = "round_table"
+collision = "convex"
+mass = 2.5
+surface = "wood"
+
+[[model]]
+name = "round_table_piece_6"
+file = "models/round_table_pieces.glb"
+node = "piece_6"
+materials_from = "round_table"
+collision = "convex"
+mass = 2.5
+surface = "wood"
+[[model]]
+name = "monkey_head_piece_1"
+file = "models/monkey_head_pieces.glb"
+node = "piece_1"
+materials_from = "monkey_head"
+collision = "convex"
+mass = 0.333
+surface = "ceramic"
+
+[[model]]
+name = "monkey_head_piece_2"
+file = "models/monkey_head_pieces.glb"
+node = "piece_2"
+materials_from = "monkey_head"
+collision = "convex"
+mass = 0.333
+surface = "ceramic"
+
+[[model]]
+name = "monkey_head_piece_3"
+file = "models/monkey_head_pieces.glb"
+node = "piece_3"
+materials_from = "monkey_head"
+collision = "convex"
+mass = 0.333
+surface = "ceramic"
+
+[[model]]
+name = "monkey_head_piece_4"
+file = "models/monkey_head_pieces.glb"
+node = "piece_4"
+materials_from = "monkey_head"
+collision = "convex"
+mass = 0.333
+surface = "ceramic"
+
+[[model]]
+name = "monkey_head_piece_5"
+file = "models/monkey_head_pieces.glb"
+node = "piece_5"
+materials_from = "monkey_head"
+collision = "convex"
+mass = 0.333
+surface = "ceramic"
+
+[[model]]
+name = "monkey_head_piece_6"
+file = "models/monkey_head_pieces.glb"
+node = "piece_6"
+materials_from = "monkey_head"
+collision = "convex"
+mass = 0.333
+surface = "ceramic"

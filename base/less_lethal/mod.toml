@@ -1,0 +1,9 @@
+id = "less_lethal"
+name = "Less-Lethal"
+version = "0.1.0"
+api_version = "0.2"
+description = "A beanbag shotgun: it hurts a little and knocks the fight out of people for a moment."
+authors = ["True Sandbox"]
+rating = "16+"
+[dependencies]
+basic_weapons = "0.1"

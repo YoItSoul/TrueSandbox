@@ -1,0 +1,24 @@
+id = "sunset_sky"
+name = "Sunset Sky"
+version = "0.1.0"
+api_version = "0.2"
+kind = "map"
+description = "A low orange sun and a warm haze."
+authors = ["True Sandbox"]
+
+[sky]
+sun_bearing = 70          # which way sunlight travels: 0 is north, 90 east
+sun_elevation = 12        # how high the sun is, in degrees
+sun_color = "#ffc27a"
+sun_strength = 1.6
+sky_top = "#3a4f78"
+sky_horizon = "#e8a46a"
+ground = "#2a2622"        # the sky's color below the horizon
+ambient = 0.6             # light from the sky on everything
+fog_density = 0.004
+fog_color = "#d9b08c"
+exposure = 1.0            # brighter or darker overall, like a camera
+auto_exposure = 0.8       # adjust between bright and dark places, like a camera (0 is off)
+ambient_occlusion = 1.0   # darker corners and contact shadows under people and things (0 is off)
+bounce_light = 1.0        # light bouncing off bright surfaces onto people and things (0 is off)
+live_lighting = true      # light worked out live: rooms shade the sky out, lamps bounce off walls

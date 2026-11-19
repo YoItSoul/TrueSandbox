@@ -1,0 +1,6 @@
+id = "ammo_counter"
+name = "Ammo Counter"
+version = "0.1.0"
+api_version = "0.2"
+description = "A painted ammo counter in the bottom right corner of the screen."
+authors = ["True Sandbox"]

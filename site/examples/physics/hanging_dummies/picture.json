@@ -1,0 +1,17 @@
+{
+	"alt": "Two pale box dummies hanging under a grey beam in Training Yard: the left one by its right forearm, welded to a block on the beam, and the right one upside down from a short rope tied to its left shin",
+	"camera": {
+		"position": [
+			0,
+			2.1,
+			0.9
+		],
+		"lookAt": [
+			0,
+			2.35,
+			-4
+		],
+		"fieldOfView": 58
+	},
+	"frames": 240
+}

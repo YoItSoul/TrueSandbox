@@ -1,0 +1,6 @@
+id = "posing_dummy"
+name = "Posing Dummy"
+version = "0.1.0"
+api_version = "0.2"
+description = "Two ragdolls of a plain dummy: one hung up by its head, one dropped to the floor."
+authors = ["True Sandbox"]

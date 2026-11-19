@@ -1,0 +1,6 @@
+id = "flashlight"
+name = "Flashlight"
+version = "0.1.0"
+api_version = "0.2"
+description = "A spotlight that follows where you look."
+authors = ["True Sandbox"]

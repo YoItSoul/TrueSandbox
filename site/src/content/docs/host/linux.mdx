@@ -1,0 +1,93 @@
+---
+title: Dedicated server on Linux
+description: Run a server on a Linux computer at home with one command, then keep it on with a service.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+<Aside type="caution" title="Linux server files come with the first public release">
+The steps below are how it will work: the game's Linux download is `TrueSandbox-linux.tar.gz`, with a `TrueSandbox` folder inside. Until then, Linux servers are only run by the team.
+</Aside>
+
+Linux and Windows servers are the same: the same settings, ports, mods, and server list, and players on either system join servers on either. Pick whichever computer you can leave on. Renting one instead? See [On a rented server](/host/rented/).
+
+## What you need
+
+- **The game's Linux folder**, with `TrueSandbox.x86_64`, `TrueSandbox.pck`, `start-server.sh`, and `mods` in it. The same folder is the game and its server.
+- **1 GB of free memory** for each server.
+- A terminal. Every command below is typed in one.
+
+## Start it
+
+<Steps>
+
+1. Put the game's folder in your home folder, so it's at `~/TrueSandbox`.
+
+2. Let the game and its starter run as programs (once):
+
+    ```bash
+    chmod +x ~/TrueSandbox/TrueSandbox.x86_64 ~/TrueSandbox/start-server.sh
+    ```
+
+3. Start the server:
+
+    ```bash
+    ~/TrueSandbox/start-server.sh
+    ```
+
+    It starts, called "My Sandbox", and makes `~/TrueSandbox/server/server.toml`. If it ever stops, it starts again 10 seconds later. Press **Ctrl+C** to stop it for good.
+
+4. Name it and set a password: press **Ctrl+C** to stop the server, open its settings, change what's inside the quotes, save, and start it again.
+
+    ```bash
+    nano ~/TrueSandbox/server/server.toml
+    ```
+
+    In `nano`, **Ctrl+O** then Enter saves and **Ctrl+X** closes. Every line has a note above it; all of them are on [Make it yours](/host/make-it-yours/#all-settings).
+
+</Steps>
+
+Running the game yourself works too, from the `TrueSandbox` folder: `./TrueSandbox.x86_64 --headless -- --server --server-folder server`. `--headless` means no window, and everything after the `--` standing on its own is a server setting that wins over `server.toml`.
+
+## Allow it through the firewall
+
+If your computer uses `ufw` (Ubuntu and many others do):
+
+```bash
+sudo ufw allow 27020:27021/udp
+```
+
+On Fedora and others with `firewalld`:
+
+```bash
+sudo firewall-cmd --permanent --add-port=27020-27021/udp && sudo firewall-cmd --reload
+```
+
+## Check it worked
+
+After a few seconds to a minute (the first start prepares every model, so it's slower), it prints:
+
+```txt
+Hosting on port 27020
+
+  My Sandbox is ready for players.
+  On the same network, friends join with:  192.168.1.20
+  Over the internet, friends join with:    your public address, once UDP 27020 and 27021 are forwarded
+  The server list checks in a moment whether it can reach this server.
+  Settings: /home/you/TrueSandbox/server/server.toml
+  Help: truedocs.studioblack.dev/host/
+```
+
+Within a minute it also says whether the [server list](https://true.studioblack.dev/servers/) could reach it from the internet: `The server list reached this server from the internet...` means anyone can join; a `WARNING` means only your own network can, until you [open the ports](/host/ports/).
+
+Lines that start with `ERROR` about PNG, JPEG, WebP, or glTF pictures are expected while it starts: a server skips the pictures inside models to save memory.
+
+## Capital letters in file names
+
+Windows treats `Crate.png` and `crate.png` as the same file; Linux doesn't. That broke Garry's Mod servers for years. True Sandbox refuses a name with the wrong capitals on every system, with a message saying how it's spelled on disk, so a mod that works on your Windows computer also works on a Linux server. Write mod folders (`assets`, `client`, `server`, `shared`) in small letters.
+
+## Next
+
+- [Keep it running after you log out](/host/keep-it-running/#linux)
+- [Let friends over the internet in](/host/ports/)
+- [Name it, set a password, and pick maps](/host/make-it-yours/)

@@ -1,0 +1,6 @@
+id = "true"
+name = "True Content"
+version = "0.1.0"
+api_version = "0.2"
+description = "The materials and props every map and mod can use: walls, floors, and roofs to paint with, and furniture, barrels, barriers, lamps, and more to place. It ships with the game and loads in every game mode, so maps never carry their own copies."
+authors = ["True Sandbox"]

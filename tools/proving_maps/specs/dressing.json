@@ -1,0 +1,150 @@
+{
+ "about": "Everyday clutter that makes rooms look lived in: shared props (base/true) set along the walls of each room by its style, and along the outside of the buildings. They come in loose, so they can be knocked about. dressing.py picks the spots: against a wall, clear of doors, windows, openings, cover, and spawn points, so the blueprint's lines of sight stay as they were. Each style lists its props and how much of the free wall to fill (0 to 1). Props under once_per_room appear at most once in a room (or along one building's outside). Props under groups stand up to that many side by side, and under stacks up to that many high.",
+ "styles": {
+  "industrial": {
+   "fill": 0.28,
+   "models": [
+    "barrel_red",
+    "oil_drum",
+    "welding_cart",
+    "cardboard_box",
+    "milk_crate",
+    "jerrycan",
+    "hand_truck",
+    "ladder",
+    "shelf_tall",
+    "wooden_chest",
+    "storage_cart",
+    "plastic_crate"
+   ]
+  },
+  "office": {
+   "fill": 0.18,
+   "models": [
+    "drawer_cabinet",
+    "potted_plant_tall",
+    "potted_plant_leafy",
+    "plastic_chair",
+    "armchair_modern",
+    "potted_plant"
+   ]
+  },
+  "corridor": {
+   "fill": 0.08,
+   "models": [
+    "potted_plant_leafy",
+    "potted_plant",
+    "trash_cans"
+   ]
+  },
+  "motel": {
+   "fill": 0.16,
+   "models": [
+    "nightstand",
+    "armchair_classic",
+    "potted_plant_leafy",
+    "plastic_chair",
+    "potted_plant"
+   ]
+  },
+  "shop": {
+   "fill": 0.15,
+   "models": [
+    "cardboard_box",
+    "milk_crate",
+    "bar_stool",
+    "shelf_tall",
+    "plastic_crate"
+   ]
+  },
+  "kitchen": {
+   "fill": 0.25,
+   "models": [
+    "drawer_cabinet",
+    "milk_crate",
+    "cardboard_box",
+    "jerrycan",
+    "shelf_tall",
+    "wooden_bucket"
+   ]
+  },
+  "storeroom": {
+   "fill": 0.35,
+   "models": [
+    "cardboard_box",
+    "milk_crate",
+    "jerrycan",
+    "shelf_tall",
+    "wooden_chest",
+    "plastic_crate"
+   ]
+  },
+  "outdoors": {
+   "fill": 0.12,
+   "models": [
+    "trash_cans",
+    "old_tyre",
+    "barrel_stove",
+    "barrel_red",
+    "milk_crate",
+    "aircon_units",
+    "wooden_bucket"
+   ]
+  }
+ },
+ "once_per_room": [
+  "ladder",
+  "hand_truck",
+  "welding_cart",
+  "aircon_units"
+ ],
+ "groups": {
+  "barrel_red": 3,
+  "oil_drum": 3,
+  "cardboard_box": 3,
+  "milk_crate": 3,
+  "plastic_crate": 3,
+  "jerrycan": 3,
+  "wooden_chest": 2,
+  "shelf_tall": 3,
+  "bar_stool": 3
+ },
+ "stacks": {
+  "cardboard_box": 3,
+  "milk_crate": 3,
+  "plastic_crate": 2,
+  "wooden_chest": 2
+ },
+ "mounted": {},
+ "rooms": {
+  "foundry": {
+   "ARCHIVE": "office",
+   "BREAK ROOM": "office",
+   "SECURITY OFFICE": "office",
+   "ARMORY": "storeroom",
+   "LOADING BAY": "industrial",
+   "NORTH CORRIDOR": "corridor",
+   "UTILITY": "industrial",
+   "MID HALL": "corridor",
+   "ELECTRICAL": "industrial",
+   "SERVICE CORRIDOR": "corridor",
+   "ATRIUM": "office",
+   "OFFICE 1": "office",
+   "OFFICE 2": "office",
+   "WEST CORRIDOR": "corridor",
+   "STORAGE": "storeroom",
+   "RECEPTION": "office",
+   "WORKSHOP": "industrial",
+   "GARAGE": "industrial"
+  },
+  "route9_motel": {
+   "RM ": "motel",
+   "LOBBY": "office",
+   "DINER": "shop",
+   "KITCHEN": "kitchen",
+   "COOLER": "storeroom",
+   "MINI-MART": "shop",
+   "OFFICE": "office"
+  }
+ }
+}

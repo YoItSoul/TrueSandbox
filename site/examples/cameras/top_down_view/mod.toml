@@ -1,0 +1,6 @@
+id = "top_down_view"
+name = "Top-down View"
+version = "0.1.0"
+api_version = "0.2"
+description = "A camera looking straight down on the middle of Training Yard."
+authors = ["True Sandbox"]

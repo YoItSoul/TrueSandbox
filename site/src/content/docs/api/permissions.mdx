@@ -1,0 +1,98 @@
+---
+title: Permissions
+description: Let the server's admins decide who may use what your mod adds.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+import Example from '../../../components/Example.astro';
+
+<Realms server client />
+<Status state="works" />
+
+Your mod adds something only some people should use: a prop bigger than a car, a jail, a police car. Don't invent your own ranks for it. Register a permission, ask about it, and let whichever admin mod the server runs decide who has it, the same way it decides who may kick.
+
+```lua server given="Shared: { read SpawnHuge: EventDescriptor<{ model: string, position: vector }> }"
+local BUILD_BIG = Permissions.define("build_big", {
+    description = "Spawn props bigger than a car",
+    default = "admin",
+})
+
+Net.listen(Shared.SpawnHuge, function(sender, payload)
+    if not Permissions.has(sender, BUILD_BIG) then
+        return
+    end
+    Entities.spawn(payload.model, payload.position)
+end)
+```
+
+## On the server
+
+<Realms server />
+
+| Function | What it does |
+| --- | --- |
+| `Permissions.define(name, definition)` | Registers one of your mod's permissions. `name` is short (`"build_big"`); its full name has your mod's id in front (`"props:build_big"`), so no two mods can clash. `definition` has a `description` (up to 200 letters, for admin menus) and a `default`. Gives back its descriptor, read-only: `name` (the full name), `description`, `default`, and `mod`. A mod can define up to 256. |
+| `Permissions.has(player, permission, target?)` | Whether `player` has it. `permission` is what `define` gave back, or a name: a short one means your own mod's, and another mod's needs its full name, like `"admin:kick"`. With a `target`, whether they may do it to that player: an admin mod answers no for someone they don't outrank. |
+| `Permissions.all()` | Every permission on the server, sorted by name: each its read-only descriptor, with `name`, `description`, `default`, and `mod`. For admin menus. |
+| `Permissions.onCheck(hook)` | Makes your mod the one that decides. See [Deciding permissions](#deciding-permissions). |
+| `Permissions.refresh(player?)` | Only for the mod that decides: someone's answers changed (a new rank), or everyone's with no player. From any other mod it's an error, since only that mod's answers change. |
+
+`default` says who has it when no admin mod decides, and tells admin mods where it fits among their ranks:
+
+| `default` | Who has it with no admin mod | With Base's admin mod |
+| --- | --- | --- |
+| `"everyone"` | Everyone | Everyone |
+| `"moderator"` | The host playing on their own game | Moderators and above |
+| `"admin"` | The host | Admins and above |
+| `"superadmin"` | The host | Superadmins |
+
+A host can give a permission to any rank by its full name in `admin.toml`: `powers = ["kick", "props:build_big"]`. See [Ranks](/host/admins/#ranks).
+
+Good to know:
+
+- Asking about a name no mod defined is an error that names it, so a typo can't quietly let everyone in, or nobody. To use another mod's permission only when that mod is on, check [`Mod.isLoaded`](/api/mod/) first.
+- Define your permissions when your mod loads. Defining one again (after a reload) updates it, and defining it again unchanged does nothing.
+- `Events.PermissionsChanged` (player) fires when what someone may do changes, for mods that keep their own lists.
+- Interactions take a permission too: `permission = BUILD_BIG` (or its name) in [`Interactions.add`](/api/interactions/#adding-one).
+- Ask every time it matters, on the server. Answers can change at any moment (a rank taken away), so don't keep them.
+
+## On the player's game
+
+<Realms client />
+
+Menus need to know what to show. Each player's game is told their own permissions, and only theirs:
+
+| Function | What it does |
+| --- | --- |
+| `Permissions.has(LocalPlayer, permission)` | Whether you have it, the same call as on the server. `permission` is a descriptor (code in `shared` can pass what the server's `define` gave back, kept in a module) or a name; short names are your own mod's. A name no mod on the server defined is an error, as on the server, once the server has told this game its permissions (the first tick after you join). Before that, every answer is `false`. Asking about another player, or with a `target`, is an error: only the server knows those. |
+
+`Events.PermissionsChanged` fires with your player when they change, so a menu can show or hide a button:
+
+<Example name="permissions/jail_button" />
+
+This is for showing things only. The server still checks every request with `Permissions.has(player, ...)`, since a player's game can be changed to say anything (see [The server never trusts the client](/start/realms/#the-server-never-trusts-the-client)). A permission that depends on who it's used on (a `target`) is told as if there were no target.
+
+## Deciding permissions
+
+<Realms server />
+
+One mod on the server decides the answers. Base's admin mod does, from its ranks. A permissions mod of your own can instead:
+
+```lua
+Permissions.onCheck(function(check: PermissionCheck): boolean
+    local job = check.player:getValue("rp:job")
+    if check.permission.name == "rp:arrest" then
+        return job == "police"
+    end
+    return check.permission.default == "everyone"
+end)
+```
+
+`check` has `player`, `permission` (its descriptor: `name`, `description`, `default`, `mod`), and `target` (the player it's used on, or `nil`). Return `true` or `false`; the hook is asked about every mod's permissions, Base's admin mod's too (`"admin:kick"`, `"admin:ban"`, ...), so its menu and commands follow you.
+
+- Only one mod decides. A second `Permissions.onCheck` from another mod is an error naming the one that does, so two admin mods never quietly disagree. Base's admin mod steps aside when the host sets `decide_permissions = false` in `admin.toml`.
+- Answer from what you already know, quickly: it's asked whenever any mod checks, and for everyone's menus. Asking `Permissions.has` inside the hook is an error, since it would ask itself.
+- If the hook stops with an error, the answer is no.
+- Call `Permissions.refresh(player)` when someone's answers change (a new job, a new rank), so their game's menus catch up, or `Permissions.refresh()` for everyone. Only the mod that decides can: from another mod, or with no mod deciding, it's an error. The game already catches up by itself when a permission is defined or changed, or when the mod that decides changes.
+- Disconnecting the hook, or turning your mod off, hands the answers back to each permission's `default`.

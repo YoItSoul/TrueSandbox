@@ -1,0 +1,9 @@
+id = "people"
+name = "People"
+version = "0.1.0"
+api_version = "0.2"
+description = "Civilians and suspects who notice you, react like people, give up when talked down, run, or fight back fairly."
+authors = ["True Sandbox"]
+rating = "16+"
+[dependencies]
+basic_weapons = "0.1"

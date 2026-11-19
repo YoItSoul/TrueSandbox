@@ -1,0 +1,97 @@
+---
+title: Vehicles
+description: Make things people drive and ride in, with seats, wheels, and a steering wheel.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+
+<Realms server />
+<Status state="works" />
+
+A vehicle is a model with `kind = "vehicle"` in its [models.toml](/start/mod-format/#vehicles). It rolls on its own wheels with real suspension. People sit in its seats and move with it. Nothing drives it until a mod says so: the base **vehicles** mod does that, turning the driver's movement keys into driving.
+
+```lua given="player: ServerPlayer"
+local buggy = Entities.spawn("dune_hopper:dune_hopper", vector.create(0, 2, 0))
+player:sit(buggy) -- the driver's seat
+buggy:drive({ throttle = 1, steer = -0.5 })
+```
+
+## Seats
+
+| Function or field | What it does |
+| --- | --- |
+| `player:sit(vehicle, seat?, options?)` | Seats the player and gives back `true`. `seat` is a seat number (the first seat if left out), or a point in the vehicle's own space for a spot that isn't a seat. If someone else sits in that seat, it seats nobody and gives back `false`, unless `options` says `{ evenIfTaken = true }`. Works on any entity, not just vehicles. Also on characters. |
+| `player:stand()` | Takes them out of the seat, standing at the first place with room for them: the seat's exits, then beside, in front of, behind, or on top of it. Also on characters. |
+| `player.seat` | The entity they sit in, or `nil`. |
+| `player.seatNumber` | Which seat they sit in, or `nil` (also `nil` when seated at a point instead of a seat). |
+| `vehicle.seats` | Each seat: where it is in the vehicle's own space, whether it's a driver's seat, and who sits in it (`occupant`). A mod can give a vehicle seats of its own, with exits and the way each faces: see [Seats](/api/seats/). |
+| `vehicle.isVehicle` | Whether it's a vehicle. |
+
+Seated people look around freely but turn with the vehicle. Someone in a driver's seat holds the steering wheel, if the vehicle has one, and their hands go round with it when it turns. Shots hit seated people where their body actually is.
+
+Two people only share a seat when a mod asks for it with `evenIfTaken`, so check what `sit` gives back, or the seat's `occupant` first. Someone can be stood up without your mod doing it (spectating does, and another mod can), so check `player.seat` before acting on a ride: the vehicles mod ends a ride, braking, once the rider isn't in that seat any more.
+
+## Driving
+
+| Function or field | What it does |
+| --- | --- |
+| `vehicle:drive({ throttle?, steer?, brake?, power? })` | Sets the controls until you set them again. `throttle` from -1 (full reverse) to 1, `steer` from -1 (left) to 1 (right), `brake` from 0 to 1; leaving one out sets it to 0. `power` is how much of the engine's force a full throttle uses, from 0 to 2 (1 if left out), like changing gear. |
+| `player.moveInput` | The player's movement keys right now: `forward` and `right` from -1 to 1, and `jump`, `run`, and `crouch`. Read it every physics step to drive with them. A [spectator](/api/players/#spectating)'s keys only fly their camera, so for them it reads as no keys pressed. |
+
+```lua given="driver: ServerPlayer, buggy: ServerEntity"
+Events.FixedUpdate:connect(function()
+    local input = driver.moveInput
+    buggy:drive({ throttle = input.forward, steer = input.right, brake = if input.jump then 1 else 0 })
+end)
+```
+
+## How it looks and sounds
+
+Everyone's game shows a vehicle from how it moves, with nothing more sent for it: its wheels turn and spin, and a part marked `steers = true` in [models.toml](/start/mod-format/#vehicles), like the steering wheel, turns with the steering. It shows the steering the wheels have while the vehicle moves, so a steering wheel turned while standing still stays where it was until the vehicle moves.
+
+A vehicle with an `engine_sound` hums at the vehicle while someone sits in the driver's seat, and falls quiet when they get out. Its pitch rises and it gets louder as the engine revs: with speed, more so when `power` is above 1 (a low gear), and with the throttle while standing still. `engine_pitch` and `engine_top_speed` tune it; the vehicles mod has a stand-in engine loop, `vehicles:engine`.
+
+## The vehicles mod
+
+The base vehicles mod is the usual way in and out, and a good one to learn from.
+
+- **Use** (E, unless you changed it) on a vehicle gets you in, in the free seat nearest you, and again gets you out, beside your seat. It goes through [Use](/api/use/): every vehicle is `usable` with the prompt "Get in".
+- **1** to **9** move you to that seat, if it's free and the server allows it.
+- Forward and back are the throttle, left and right steer, and jump brakes. Holding run drops a gear for more pull. Only the driver's seat drives.
+- The camera circles the vehicle with your mouse. Crouch (Ctrl) switches to your own eyes in the seat, and back.
+- When a mod keeps you out of a seat, a small card low in the middle of the screen says why, for a few seconds.
+
+### Changing it from your mod
+
+Don't edit or copy the vehicles mod. Send it messages from a mod of your own, on the server:
+
+| Topic | What it does |
+| --- | --- |
+| `vehicles:setup` | Post it. `seatSwitching` (on to start with): `false` keeps everyone in the seat they got into, and the number keys do nothing. `steerSpeed` (0.1 to 20, default 3): how fast the wheel turns to full lock, per second. `lowGear` (0 to 2, default 1.6): how hard the engine pulls while you hold run. `stepOut` (0 to 5 m, default 1.6): how far beside your seat you land when you get out. Any you leave out stay as they were. A value that doesn't fit is ignored, and a warning in the log names it and its range. |
+| `vehicles:taking_seat` | Asked with [`Messages.ask`](/api/messages/#asking-every-mod) before anyone gets in or changes seats: `player` (their match id), `vehicle` (its id), `seat` (the seat they'd take), `from` (the seat they're in now; left out when they're getting in), `driver` (whether that seat drives), and `allowed` (`true`). Set `allowed = false` to keep them out of it, with `reason`, a line they're told on screen. A listener that errors keeps them out too. |
+
+```lua server
+-- Seats stay as they are, all race long.
+Messages.post("vehicles:setup", { seatSwitching = false })
+
+-- Anyone can ride, but only the Police team drives. The shape names the
+-- fields this mod reads; the rest pass through unchanged.
+type TakingSeat = { player: ServerPlayer?, driver: boolean, allowed: boolean, reason: string? }
+
+local TakingSeat: MessageDescriptor<TakingSeat> = Messages.define("vehicles:taking_seat", {
+    player = "player",
+    driver = "boolean",
+    allowed = "boolean",
+    reason = "string?",
+})
+
+Messages.listen(TakingSeat, function(data: TakingSeat)
+    if data.driver and not (data.player and data.player:getValue("team") == "Police") then
+        data.allowed = false
+        data.reason = "Only the police drive."
+    end
+end)
+```
+
+Getting in asks about each free seat, nearest first, and takes the first one allowed, so someone kept from the wheel who walks up to the driver's door gets in beside it. Only when every free seat says no are they told, with the nearest seat's reason. With no reason given, they're told "You can't get in: a mod on this server stopped it." or "You can't move to that seat: a mod on this server stopped it." Nobody is asked about a switch while `seatSwitching` is off, or about a seat that's taken or doesn't exist.

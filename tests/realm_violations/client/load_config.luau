@@ -1,0 +1,3 @@
+--!strict
+
+Config.load()

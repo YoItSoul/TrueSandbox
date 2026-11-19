@@ -1,0 +1,7 @@
+id = "scoreboard"
+name = "Scoreboard"
+version = "0.1.0"
+api_version = "0.2"
+kind = "addon"
+description = "Hold Tab to see everyone in the game, in the groups the game mode picks, with its columns and ping. Right-click a name to mute their chat."
+authors = ["True Sandbox"]

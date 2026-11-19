@@ -1,0 +1,17 @@
+{
+	"alt": "A tall grey pole in the middle of Training Yard with a small block on a rope swinging around its top, the rope wound around the pole",
+	"camera": {
+		"position": [
+			3.6,
+			3.2,
+			4.4
+		],
+		"lookAt": [
+			0,
+			2.7,
+			0
+		],
+		"fieldOfView": 60
+	},
+	"frames": 180
+}

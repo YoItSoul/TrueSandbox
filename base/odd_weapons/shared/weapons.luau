@@ -1,0 +1,237 @@
+--!strict
+
+local CATEGORY = "Weapons"
+local TURN_AROUND = vector.create(0, 180, 0)
+local RIFLE = table.freeze({
+    viewModel = "rifle_basic",
+    hold = "rifle",
+    positions = table.freeze({
+        holdOffset = table.freeze({ position = vector.create(0, -0.03, 0), rotation = TURN_AROUND }),
+        aimPoint = vector.create(0, 0.118, 0.2),
+        muzzlePoint = vector.create(0, 0.035, -0.72),
+        ejectPoint = vector.create(0.03, 0.04, -0.05),
+    }),
+    sounds = ({ fire = "rifle_basic_fire", reload = "rifle_basic_reload", draw = "rifle_basic_draw", holster = "rifle_basic_holster" } :: { [string]: string }),
+})
+local PISTOL = table.freeze({
+    viewModel = "pistol_basic",
+    hold = "pistol",
+    positions = table.freeze({
+        holdOffset = table.freeze({ position = vector.create(0, -0.01, 0), rotation = TURN_AROUND }),
+        aimPoint = vector.create(0, 0.068, 0.2),
+        muzzlePoint = vector.create(0, 0.03, -0.16),
+        ejectPoint = vector.create(0.02, 0.04, -0.02),
+    }),
+    sounds = ({ fire = "pistol_basic_fire", reload = "pistol_basic_reload", draw = "pistol_basic_draw", holster = "pistol_basic_holster" } :: { [string]: string }),
+})
+
+local Shotgun = Weapons.define({
+    name = "odd_shotgun",
+    title = "Shotgun",
+    slot = "primary",
+    viewModel = RIFLE.viewModel,
+    model = "odd_shotgun",
+    hold = RIFLE.hold,
+    positions = RIFLE.positions,
+    sounds = { fire = "shotgun_basic_fire", reload = "shotgun_basic_reload", draw = "shotgun_basic_draw", holster = "shotgun_basic_holster" },
+    fireMode = "semi",
+    roundsPerMinute = 70,
+    magazineSize = 6,
+    damage = 12,
+    range = 40,
+})
+
+local GrenadeLauncher = Weapons.define({
+    name = "odd_grenade_launcher",
+    title = "Grenade Launcher",
+    slot = "primary",
+    viewModel = RIFLE.viewModel,
+    model = "odd_grenade_launcher",
+    hold = RIFLE.hold,
+    positions = RIFLE.positions,
+    sounds = RIFLE.sounds,
+    fireMode = "semi",
+    roundsPerMinute = 60,
+    magazineSize = 4,
+    reserveAmmo = 12,
+})
+
+local RocketLauncher = Weapons.define({
+    name = "odd_rocket_launcher",
+    title = "Rocket Launcher",
+    slot = "primary",
+    viewModel = RIFLE.viewModel,
+    model = "odd_rocket_launcher",
+    hold = RIFLE.hold,
+    positions = RIFLE.positions,
+    sounds = RIFLE.sounds,
+    fireMode = "semi",
+    roundsPerMinute = 30,
+    magazineSize = 1,
+    reserveAmmo = 8,
+})
+
+local BombMarker = Weapons.define({
+    name = "odd_bomb_marker",
+    title = "Bomb Marker",
+    slot = "secondary",
+    viewModel = PISTOL.viewModel,
+    model = "odd_bomb_marker",
+    hold = PISTOL.hold,
+    positions = PISTOL.positions,
+    sounds = PISTOL.sounds,
+    fireMode = "semi",
+    roundsPerMinute = 20,
+    magazineSize = 1,
+    reserveAmmo = 5,
+    range = 400,
+})
+
+local GravityGun = Weapons.define({
+    name = "odd_gravity_gun",
+    title = "Gravity Gun",
+    slot = "secondary",
+    viewModel = PISTOL.viewModel,
+    model = "odd_gravity_gun",
+    hold = PISTOL.hold,
+    positions = PISTOL.positions,
+    sounds = PISTOL.sounds,
+    fireMode = "semi",
+    roundsPerMinute = 240,
+    magazineSize = 0,
+    reserveAmmo = 0,
+    range = 10,
+})
+
+local LightningGun = Weapons.define({
+    name = "odd_lightning_gun",
+    title = "Lightning Gun",
+    slot = "primary",
+    viewModel = RIFLE.viewModel,
+    model = "odd_lightning_gun",
+    hold = RIFLE.hold,
+    positions = RIFLE.positions,
+    sounds = { draw = "rifle_basic_draw", holster = "rifle_basic_holster" },
+    fireMode = "auto",
+    roundsPerMinute = 600,
+    magazineSize = 120,
+    reserveAmmo = 360,
+    damage = 12,
+    range = 40,
+    spread = 0,
+    effects = { impact = "" },
+})
+
+local Crossbow = Weapons.define({
+    name = "odd_crossbow",
+    title = "Crossbow",
+    slot = "primary",
+    viewModel = RIFLE.viewModel,
+    model = "odd_crossbow",
+    hold = RIFLE.hold,
+    positions = RIFLE.positions,
+    sounds = RIFLE.sounds,
+    fireMode = "semi",
+    roundsPerMinute = 40,
+    magazineSize = 1,
+    reserveAmmo = 20,
+    damage = 80,
+})
+
+local Railgun = Weapons.define({
+    name = "odd_railgun",
+    title = "Railgun",
+    slot = "primary",
+    viewModel = RIFLE.viewModel,
+    model = "odd_railgun",
+    hold = RIFLE.hold,
+    positions = {
+        holdOffset = RIFLE.positions.holdOffset,
+        aimPoint = RIFLE.positions.aimPoint,
+        muzzlePoint = RIFLE.positions.muzzlePoint,
+    },
+    sounds = { draw = "rifle_basic_draw", holster = "rifle_basic_holster", reload = "rifle_basic_reload" },
+    charge = { seconds = 1.2, minimum = 0.25 },
+    roundsPerMinute = 60,
+    magazineSize = 4,
+    reserveAmmo = 16,
+    damage = 160,
+    range = 500,
+    spread = 0,
+})
+
+-- The Melee Pack (licensed builds) brings a crowbar model, the overhead
+-- swing other players see, and a one-handed hold for the KINEMATION arms.
+-- Without it, Basic Weapons' plain crowbar swings on its own.
+local HAS_MELEE_PACK = Models.get("licensed_melee:crowbar") ~= nil
+local CROWBAR_MODEL = if HAS_MELEE_PACK then "licensed_melee:crowbar" else "crowbar_basic"
+-- Arms hold it at its grip, turned back over the right shoulder; on its
+-- own it sits low on the right of the view.
+local CROWBAR_HELD = if HAS_MELEE_PACK
+    then { position = vector.zero, rotation = vector.create(60, -25, 0) }
+    else { position = vector.create(0.04, -0.12, 0.14), rotation = vector.create(55, 0, -15) }
+
+local Crowbar = Weapons.define({
+    name = "odd_crowbar",
+    title = "Crowbar",
+    slot = "melee",
+    viewModel = CROWBAR_MODEL,
+    model = CROWBAR_MODEL,
+    hold = "one_hand_melee", -- the Melee Pack's one-handed hold, when it's loaded
+    positions = {
+        holdOffset = CROWBAR_HELD,
+    },
+    fireMode = "semi",
+    roundsPerMinute = 75, -- a swing every 0.8 s
+    magazineSize = 0,
+    damage = 35,
+    melee = {
+        range = 2,
+        arc = 60,
+        blowSeconds = 0.3, -- the overhead swing's blow lands 0.3 s in
+        missSeconds = 1.1, -- a miss swings on through and takes longer to recover
+        animation = "licensed_melee:overhead_swing",
+    },
+    effects = { impact = "melee_impact" },
+})
+
+local HandGrenade = Weapons.define({
+    name = "odd_hand_grenade",
+    title = "Hand Grenade",
+    slot = "secondary",
+    viewModel = "grenade_basic",
+    model = "grenade_basic",
+    positions = {
+        holdOffset = { position = vector.create(0.02, -0.04, 0.2), rotation = vector.create(0, 0, 0) },
+    },
+    fireMode = "semi",
+    roundsPerMinute = 60,
+    magazineSize = 1,
+    reserveAmmo = 4,
+    reloadSeconds = 0.6,
+    emptyReloadSeconds = 0.6,
+})
+
+Spawnlist.add({ id = "odd_shotgun", category = CATEGORY, name = "Shotgun", gives = Shotgun })
+Spawnlist.add({ id = "odd_grenade_launcher", category = CATEGORY, name = "Grenade launcher", gives = GrenadeLauncher })
+Spawnlist.add({ id = "odd_rocket_launcher", category = CATEGORY, name = "Rocket launcher", gives = RocketLauncher })
+Spawnlist.add({ id = "odd_bomb_marker", category = CATEGORY, name = "Bomb marker", gives = BombMarker })
+Spawnlist.add({ id = "odd_gravity_gun", category = CATEGORY, name = "Gravity gun", gives = GravityGun })
+Spawnlist.add({ id = "odd_lightning_gun", category = CATEGORY, name = "Lightning gun", gives = LightningGun })
+Spawnlist.add({ id = "odd_crossbow", category = CATEGORY, name = "Crossbow", gives = Crossbow })
+Spawnlist.add({ id = "odd_railgun", category = CATEGORY, name = "Railgun", gives = Railgun })
+Spawnlist.add({ id = "odd_crowbar", category = CATEGORY, name = "Crowbar", gives = Crowbar })
+Spawnlist.add({ id = "odd_hand_grenade", category = CATEGORY, name = "Hand grenade", gives = HandGrenade })
+
+return table.freeze({
+    Shotgun = Shotgun,
+    GrenadeLauncher = GrenadeLauncher,
+    RocketLauncher = RocketLauncher,
+    BombMarker = BombMarker,
+    GravityGun = GravityGun,
+    LightningGun = LightningGun,
+    Crossbow = Crossbow,
+    Railgun = Railgun,
+    Crowbar = Crowbar,
+    HandGrenade = HandGrenade,
+})

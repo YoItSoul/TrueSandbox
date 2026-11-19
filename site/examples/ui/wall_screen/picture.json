@@ -1,0 +1,23 @@
+{
+	"alt": "A dark screen on the grey wall in Training Yard, seen from a few steps away: Crates as its title, Look at the button and press use. under it, and an amber Buy one button",
+	"camera": {
+		"position": [
+			4,
+			1.6,
+			-7
+		],
+		"lookAt": [
+			4,
+			1.5,
+			-10
+		],
+		"fieldOfView": 60
+	},
+	"crop": {
+		"x": 480,
+		"y": 240,
+		"width": 960,
+		"height": 540
+	},
+	"width": 960
+}

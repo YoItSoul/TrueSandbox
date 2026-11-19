@@ -1,0 +1,6 @@
+id = "breakable_glass"
+name = "Breakable Glass"
+version = "0.1.0"
+api_version = "0.2"
+description = "Window panes that shatter when shot, in the widths the Foundry and Route 9 Motel maps use. Maps place them in their windows; you can spawn them too."
+authors = ["True Sandbox"]

@@ -1,0 +1,535 @@
+---
+title: Weapons
+description: Define weapons once, hand them to players, and react when they're fired.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+import Experimental from '../../../components/Experimental.astro';
+import Example from '../../../components/Example.astro';
+
+<Realms server client shared />
+<Status state="works" />
+
+Describe a weapon once in `shared/`, so both sides know it. The engine fires it, counts ammo, reloads it, and checks every hit on the server, so weapons can't be cheated.
+
+```lua title="shared/weapons.luau"
+local Rifle = Weapons.define({
+    name = "ak105",
+    slot = "primary",
+    magazineSize = 30,
+    reserveAmmo = 90,
+    fireMode = "auto",
+    roundsPerMinute = 650,
+    damage = 34,
+})
+
+return table.freeze({ Rifle = Rifle })
+```
+
+```lua title="server/loadout.luau"
+local MyWeapons = require("../shared/weapons")
+
+Events.PlayerSpawned:connect(function(player)
+    player:giveWeapon(MyWeapons.Rifle)
+end)
+```
+
+Require the shared file from `client/` as well, even if the client never uses it directly. The client builds the guns it sees from its own copy of the definitions. If it doesn't know a weapon the server hands out, it logs a warning and leaves that weapon out.
+
+### What each client sees
+
+This holds in single-player too, since the client always builds its world from what the server sends.
+
+- **Your own weapons:** everything you carry, with ammo, reserve ammo, and fire mode.
+- **Other people's weapons:** only the weapon in their hands (or the one they're drawing). Its `ammo` and `reserveAmmo` read 0, and their `inventory` lists just that weapon. This stops cheats from showing who is about to reload.
+
+## Defining a weapon
+
+Only `name` and `slot` are needed. Everything else has a sensible default. If you misspell a field, the error lists the right ones.
+
+| Field | Default | What it is |
+| --- | --- | --- |
+| `name` | (needed) | A name no other weapon in your mod has. Other mods can use the same name: see [Finding a weapon](#finding-a-weapon) |
+| `slotNumber` | from the slot | The number key in [numbered slots](#numbered-slots), 1 to 9 |
+| `priority` | 10 | Order among weapons on the same number, lowest first; ties go by name |
+| `title` | the name, made readable | What players see, like `"AK-105"`. Left out, `tool_gun` shows as `Tool Gun` |
+| `slot` | (needed) | Which slot it goes in: `primary`, `secondary`, `melee`, `tool`, `utility`, or a name of your own, like `grenade`. See [Slots](#slots) |
+| `model`, `viewModel` | none | The model seen in the world, and in first person. `model` is what a game mode lays on the ground, like Traitor's guns lying around, and the spawn menu's picture, so make it a still model: an animated one (`kind = "rig"`) can be held but not spawned. A gun with an animated rig uses the rig as `viewModel` and a still copy as `model`. Without a `model`, the spawn menu draws the `viewModel`, and with neither, the weapon's initials |
+| `arms` | none | An animated arms model (`kind = "rig"` in `models.toml`) that holds the gun in first person. The gun hangs from the arms' `hold_bone`, and both play the clips named in `animations` |
+| `feel` | none | The name of a file in your mod's `assets/feel/` folder (without `.json`) with the gun's handling: how it sits, sways, aims, and recoils |
+| `magazineSize` | 30 | Rounds per magazine. `0` means it never needs ammo, like a crowbar |
+| `reserveAmmo` | 90 | Spare rounds |
+| `fireMode` | `semi` | `semi` fires once per press, `auto` fires while held, `burst` fires `burstRounds` |
+| `fireModes` | just `fireMode` | The modes players can switch between with the `fire_mode` action (B), in order, like `{ "semi", "burst", "auto" }`. The gun starts in `fireMode` if it's in the list, or the first one |
+| `burstRounds` | 3 | Shots in one burst |
+| `kind` | `"weapon"` | `"tool"` makes this a [tool](#tools-and-buttons) instead of a gun. It never fires; use `Weapons.onAction` to give it its buttons |
+| `charge` | none | Makes the trigger charge up, like `{ seconds = 1.5, minimum = 0.2, whenFull = false }`. The shot fires when the trigger is let go, or as soon as it's full with `whenFull = true`, and only if it reached `minimum` (0 to 1). The built-in shot's damage scales with the charge, and `onFire` gets `shot.charge` |
+| `roundsPerMinute` | 600 | How fast it fires |
+| `damage` | 25 | Damage per hit |
+| `range` | 300 | Meters |
+| `spread` | 0.5 | Degrees of random spread |
+| `reloadSeconds`, `emptyReloadSeconds` | 2, 2.5 | Reloading with rounds left, and from empty |
+| `drawSeconds`, `holsterSeconds`, `quickSwitchSeconds` | 0.5, 0.4, 0.25 | Switching speeds |
+| `recoil` | `{ kick = 1, sideways = 0.3, recovery = 6, recoveryDelay = 0.15 }` | The aim kick: degrees the view kicks up and to the side per shot, how fast it settles, and how many seconds after the last shot it starts settling. Kicks add up while you keep firing, so a long burst climbs unless you pull down against it. The sideways kicks follow a pattern of their own for each gun you carry, worked out the same way on the server and in your game, so what you see is where shots go |
+| `melee` | none | Makes it a melee weapon that swings by itself, no fire hook needed: `{ range, arc, damage, push, blowSeconds, missSeconds, animation }`. See [Melee weapons](#melee-weapons) |
+| `gunRecoil` | none | How the gun moves in your hands when it fires, in first person and on your body as others see it: `{ pitch, yaw, roll, kickback, rise, whileAiming, speed }`. Looks only: where shots go is `recoil`. See [Recoil: the aim and the gun](#recoil-the-aim-and-the-gun) |
+| `sounds`, `animations` | none | Names, like `{ fire = "ak105_fire" }`. Sound moments are `fire`, `reload`, `reloadEmpty`, `draw`, `holster`, `aimIn`, `aimOut`, and `fireMode`, plus `reloadLoop` (each shell) and `reloadEnd` for guns that load one shell at a time; a [sound](/api/sound/) with numbered variations plays a random one each shot. You hear your own gun up close; everyone else's, including characters', plays from where they stand, so it travels, echoes and gets muffled like any other sound. Animation moments are `idle`, `draw`, `holster`, `fire`, `reload`, `reloadEmpty`, `quickDraw`, `quickHolster`, `inspect`, and `equip` (played the first time the gun comes out). If a clip named like the reload clip plus `_` and the number of missing rounds exists, such as `r08_reload_3`, it plays instead |
+| `aimZoom` | 1.25 | How much the view zooms while aiming |
+| `attachmentSlots` | none | Like `{ "optic", "muzzle" }` |
+| `tags` | none | Words other mods can look for, like `{ "less_lethal" }`. Read them back from `weapon.tags`. A scoring mod could treat any weapon tagged `less_lethal` as less-lethal force |
+| `hold` | none | How it's held: `rifle`, `pistol`, `handgun` (a pistol's hold with the gun 8 cm lower, for full-size pistols), or any hold a mod defines. The player's arms then hold this gun with that hold's animations. See [Holding any gun](#holding-any-gun) |
+| `positions` | none | Where things sit on your model, in the model's space. See [Positions](#positions) |
+| `viewMotion` | given for each part | `{ aimPosition?, lowered?, swing?, swingSeconds?, aimSpeed?, lowerSpeed? }` for weapons without `arms` or a `hold`, which use the plain first-person model: where it sits while aiming (default `(0, -0.13, -0.32)`), how far it drops while reloading or switching (`(0.04, -0.28, 0.08)`), the turn in degrees a melee weapon (`slot = "melee"`) chops through (`(-75, 25, 0)`) and how long the chop takes (0.3 s), and how fast it moves into aim (12) and down (7). It goes next to `positions`, not inside it. Weapons with `arms` or a `hold` get all of this from their animations, except a melee weapon's chop when its animations have no `fire`: the arms then swing it with the same `swing`. A weapon with a `melee` field chops overhead in time with its blow instead: lifted at the top right, down through the crosshair at the blow, through to the lower left (see [Melee weapons](#melee-weapons)); one without strikes at once, follows through, and comes back in about twice `swingSeconds` |
+| `effects` | see [Effects](#effects) | Which [effects](/api/effects/) play for the muzzle flash, the casing, and the hit |
+
+### Positions
+
+`positions` groups every spot on the model. It's the same table [`Weapons.tune`](#lining-up-a-gun-live) takes, so code you tune in game can be pasted straight in.
+
+| Field | What it does |
+| --- | --- |
+| `holdOffset` | `{ position = vector, rotation = vector }` (rotation in degrees) to line your model up with the hands. Without a `hold`, it moves and turns the plain first-person model instead, and models in the `melee` slot chop when they fire |
+| `aimPoint` | Where the eye sits when aiming: just behind and above the sight |
+| `muzzlePoint`, `ejectPoint` | Where the barrel ends and where casings come out. With these set, every shot flashes at the muzzle and throws a casing |
+
+### Effects
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `muzzle` | `muzzle_flash` | The flash at the muzzle. `""` for none |
+| `casing` | `casing_eject` | The casing thrown from the ejection port. `""` for none |
+| `impact` | `bullet_impact` | The effect where a shot hits a surface. `""` for none. If the hit model has `surface = "metal"` (or any word) in `models.toml` and an effect named like `bullet_impact_metal` exists in the same mod, that one plays instead. Hits on players use the surface `flesh`, and show nothing if there is no such effect. The `impacts` base mod has `metal`, `wood`, `plastic`, `glass`, and `flesh` |
+
+```lua fragment
+effects = { muzzle = "my_flash", impact = "" },
+```
+
+### Recoil: the aim and the gun
+
+A gun has two kinds of recoil, and they do different jobs:
+
+- **`recoil` is the aim kick.** Each shot throws where you aim up and a little to the side, and the next shot goes there unless you pull back down. The server works it out, so it's the same for everyone and it's where shots really go. It decides how hard a gun is to control, so it belongs to the weapon and the game mode: players can't turn it off in their settings.
+- **`gunRecoil` is how the gun moves in your hands.** It tips up, turns, rolls, and comes back at you, then settles. You see it in first person, and everyone else sees it on your body. It never changes where shots go.
+
+| `gunRecoil` field | Default | What it is |
+| --- | --- | --- |
+| `pitch` | 2 | Degrees the muzzle tips up each shot, 0 to 45 |
+| `yaw`, `roll` | 0.4, 1 | Degrees it turns and rolls, to one side or the other at random, 0 to 45 |
+| `kickback`, `rise` | 0.02, 0 | Meters it comes back toward you and lifts, 0 to 0.25 |
+| `whileAiming` | 0.6 | How much of it is left while aiming, 0 to 1 |
+| `speed` | 1 | How fast it plays out: 2 is twice as fast. Above 0, up to 10 |
+
+Each shot varies a little either way, about 15%, and a gun firing on its own keeps moving until you stop. A gun gives back what it was given in `weapon.gunRecoil` (`nil` when it has none).
+
+A gun without `gunRecoil` uses the recoil in its `feel` file, if that has one: the tactical weapons pack's guns each have their own, read from the pack when it's built. A gun with neither doesn't move.
+
+Recoil looks the same however fast the game draws: it moves on the game's own clock, 60 steps a second, and each shot plays from the moment it was fired, at 20 frames a second or 240.
+
+<Example name="weapons/gun_recoil" />
+
+## Melee weapons
+
+Give a weapon a `melee` field and it swings by itself: each press lifts it overhead, brings it down through the crosshair, and the blow lands `blowSeconds` later on the server's clock, sweeping an arc in front of the player (across, and a little above and below where they look). The blow hurts players and characters (`kind = "melee"`), breaks what can break, shoves objects, shatters windows, and shows the weapon's impact effect and the surface's impact sound where it lands. `WeaponFired` comes when the blow lands, with its first hit, or `nil` for a miss. A miss swings on through: the next swing waits `missSeconds` instead of the usual time between swings (`roundsPerMinute`).
+
+| `melee` field | Default | What it is |
+| --- | --- | --- |
+| `range` | 2 | How far the blow reaches, in meters, 0 to 10 |
+| `arc` | 70 | How wide it sweeps, in degrees, 0 to 180 |
+| `damage` | the weapon's | Damage each thing it hits takes |
+| `push` | from the damage | How hard it shoves what it hits |
+| `blowSeconds` | 0.3 | When the blow lands after the swing starts, 0 to 5 |
+| `missSeconds` | 1.35 times the time between swings | How long a miss takes before the next swing |
+| `animation` | none | A model (`kind = "rig"`) whose animation bodies play for the swing, so others see it. The arms' first-person swing can follow it too, through the hold's `feel`. Without it, or if no loaded mod has that model, bodies swing their arm by themselves |
+
+```luau
+local Crowbar = Weapons.define({
+    name = "crowbar",
+    slot = "melee",
+    model = "crowbar_basic",
+    viewModel = "crowbar_basic",
+    magazineSize = 0,
+    roundsPerMinute = 75,
+    damage = 35,
+    melee = { range = 2, arc = 60, blowSeconds = 0.3, missSeconds = 1.1 },
+    effects = { impact = "melee_impact" },
+})
+```
+
+A fire hook still wins: a weapon with `Weapons.onFire` does what the hook says, and `shot:melee` swings at once, as before. Odd Weapons' crowbar uses the `melee` field. In licensed builds its swing is the Melee Pack's overhead swing from Mixamo: bodies play it, the KINEMATION arms hold the crowbar in one hand and follow the clip's hand path, and the blow lands as the clip's swing comes down.
+
+## Holding any gun
+
+Guns don't need their own arms. Give a weapon a `hold`, and the player's arms hold it with the animations and handling of that hold. A mod with an arms rig defines the holds:
+
+```lua title="shared/holds.luau"
+Weapons.defineHold({ name = "rifle", arms = "operator_arms", feel = "ak105", gripPoint = vector.create(0, 0, -0.13), animations = {
+    idle = "ak105_idle", draw = "ak105_draw", holster = "ak105_holster",
+    reload = "ak105_reload", reloadEmpty = "ak105_reload_empty",
+} })
+```
+
+```lua title="shared/weapons.luau"
+Weapons.define({
+    name = "my_rifle",
+    slot = "primary",
+    viewModel = "my_rifle",
+    hold = "rifle",
+    positions = {
+        holdOffset = { position = vector.create(0, -0.03, 0), rotation = vector.create(0, 180, 0) },
+        aimPoint = vector.create(0, 0.12, 0.2),
+    },
+})
+```
+
+Make guns for holds with the pistol grip at the model's origin and the barrel along -Z, like the example: then the hand holds the grip in any hold. A hold says where its hand grips with `gripPoint`: the spot where a gun's origin goes, measured from the bone guns hang on (the arms' `hold_bone`), with forward along +Z. Leave it out and guns hang right on that bone. The AK-105's hand grips 13 cm behind its bone, so the rifle hold above sets `gripPoint = vector.create(0, 0, -0.13)`. A gun's `holdOffset` then counts from the grip.
+
+If two mods define the same hold, the one loaded last wins, so an arms pack can replace another. If no loaded mod defines the hold, the gun shows on its own as before. A weapon's own `arms`, `animations`, and `feel` always win over its hold's.
+
+### Holographic and red dot sights
+
+Name a flat mesh in your gun model `Reticle` (or anything starting with `Reticle`) and give it a material whose color texture is the reticle, with the mark in the alpha channel. In first person the game turns it into a sight: the mark glows and stays on target however your eye moves, behind faintly tinted glass.
+
+## Lining up a gun live
+
+<Experimental />
+
+<Realms client />
+
+Getting `holdOffset`, `aimPoint`, `muzzlePoint`, and `ejectPoint` right used to mean guessing numbers and restarting. Change them while you play instead:
+
+| Function | What it does |
+| --- | --- |
+| `Weapons.positionsOf(weapon)` | The weapon's current `holdOffset`, `aimPoint`, `muzzlePoint`, `ejectPoint` |
+| `Weapons.tune(weapon, positions)` | Changes any of them right away; the gun in your hands follows. `false` removes a point |
+| `Weapons.viewModelPoint(point)` | Turns a point on the held gun's model into a place in the world, or `nil` with no gun out |
+
+Tuning only changes your own game and lasts until you leave. The **Weapon Lab** (type `weapon_lab` in the [console](/api/console/#the-games-console) with a gun out) is built on these: pick a point, nudge it with the arrow keys while aiming, see markers on the gun, and copy the result as code for your `Weapons.define`.
+
+## Custom firing
+
+By default a shot is a single straight ray. Give a weapon a firing hook and every shot runs your code instead, so a weapon can fire pellets, rockets, grenades, bolts, or anything else you can script. Keep the definition in `shared/` and set the hook from `server/` with `Weapons.onFire`, where shots are checked:
+
+```lua title="server/shots.luau"
+local function explode(grenade: Projectile)
+    Damage.explode({ preset = "frag", position = grenade.position })
+end
+
+Weapons.onFire("shotgun", function(shot)
+    for _ = 1, 8 do
+        shot:hitscan({ spread = 5 })
+    end
+end)
+
+Weapons.onFire("grenade_launcher", function(shot)
+    shot:projectile({ model = "cube_25cm", speed = 25, bounces = 4, lifetime = 2.5, onExpire = explode })
+end)
+```
+
+`shot.player` is the server player, or the [character](/api/characters/), who fired, and `shot:throw` gives back a server entity, so you can change them directly.
+
+The engine still counts ammo, follows the fire mode and rate, and plays the gun's animations and recoil. `WeaponFired` still fires, with the first hit your code made.
+
+A weapon has one firing hook per mod: setting it again replaces the old one. `Weapons.onFire` gives back a connection; call `disconnect()` on it to go back to the weapon's normal shot.
+
+### The shot
+
+| Member | What it is |
+| --- | --- |
+| `shot.player`, `shot.weapon`, `shot.slot` | Who fired, and with what. `slot` is `nil` if the weapon was taken away as it fired |
+| `shot.origin` | The shooter's eye |
+| `shot.direction` | Where the shot goes, with the weapon's spread already applied |
+| `shot.lookDirection` | Where the player is looking, without spread |
+| `shot.isAiming` | `true` while aiming down sights |
+| `shot.spread`, `shot.damage`, `shot.range` | The weapon's current numbers, attachments included |
+| `shot.charge` | How charged the shot was, from 0 to 1. Always 1 for weapons without `charge` |
+| `shot:hitscan(options?)` | Fires one ray, like the built-in shot. Gives back the [hit](/api/physics/), or `nil` |
+| `shot:beam(options?)` | Fires a ray like `hitscan` and draws a beam from the gun to where it hit. Takes the `hitscan` options plus `style` (`lightning`, `laser`, or `rope`), `width`, `duration`, `brightness`, `sag` (for ropes), and `color` |
+| `shot:projectile(options?)` | Launches a [projectile](#projectiles) from the eye along `shot.direction`, owned by the shooter |
+| `shot:melee(options?)` | Swings at everything in an arc in front of the player, across and a little above and below where they look, so a prop on the floor or a head above the aim is still hit. Hurts players and characters (their hit has `kind = "melee"`), breaks what can break, and shoves objects, each once. Each hit plays the weapon's impact effect for what was hit (`melee_impact` from Impacts gives scuffs and chips) and that surface's impact sound, and the first hit is the shot's hit, so `WeaponFired` gets it and windows break. Gives back a list of hits. Options: `range` (2 m), `arc` (70 degrees), `damage` (the weapon's), and `push` |
+| `shot:throw(options)` | Throws a real physics object: `model` (needed), `speed` (12), `spin` (360 degrees a second), and `tags`. It keeps the thrower's own speed, and you get the [entity](/api/entities/) back, so you can blow it up later with a timer. Like `Entities.spawn`, it belongs to your mod and to the player who threw it (its `owner`, so others can't grab or remove it unless they share), and it's an error when the world is full |
+
+`shot:hitscan` takes these options, all optional:
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `direction` | `shot.direction` | Fire this way instead |
+| `spread` | none | Degrees of random spread around where the player looks. Use it for pellets |
+| `damage`, `range` | The weapon's | Damage for this ray, and how far it reaches |
+| `push` | `damage × 0.05` | How hard it shoves objects it hits |
+
+## Projectiles
+
+<Realms server />
+
+Projectiles fly, fall, bounce, and stick. Launch one from `onFire` with `shot:projectile`, or from anywhere on the server with `Weapons.projectile`:
+
+```lua
+local bolt = Weapons.projectile({
+    origin = vector.create(0, 2, 0),
+    direction = vector.create(0, 0, -1),
+    speed = 70,
+    model = "beam_1m",
+    stick = true,
+    onHit = function(projectile, hit)
+        Log.info(`hit at {hit.point}`)
+    end,
+})
+```
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `origin` | (needed) | Where it starts. `shot:projectile` fills this in |
+| `direction` and `speed`, or `velocity` | speed 30 | Which way and how fast, in meters per second |
+| `gravity` | 1 | How much gravity pulls it. 0 flies straight, 0.5 falls at half speed |
+| `drag` | 0 | How fast air slows it down |
+| `lifetime` | 10 | Seconds before it disappears |
+| `bounces` | 0 | How many times it bounces before it stops |
+| `bounciness` | 0.5 | How much speed it keeps on each bounce |
+| `stick` | `false` | Stay where it hits, and ride along if the thing it hit moves |
+| `damage` | 0 | Damage to a player it hits. It goes through `Events.PlayerHit` and body parts, like any shot |
+| `push` | 0 | How hard it shoves an object it hits |
+| `model` | none | A model to show. It never collides with anything |
+| `modelRotation` | none | Degrees to turn the model so its front points where it flies, like `vector.create(0, 90, 0)` |
+| `owner` | none | The player who fired it. `shot:projectile` fills this in |
+| `onHit` | none | `function(projectile, hit)`, after every hit. Bounces call it again |
+| `onExpire` | none | `function(projectile)`, when its lifetime runs out, or when it reaches its `target`. Good for fuses |
+| `target` | none | A point to fly to. It turns toward it (instead of falling) and ends there, calling `onExpire`. It goes to the point, not after anyone, so a moving target can dodge |
+| `turnSpeed` | 180 | How fast it turns toward `target`, in degrees a second (`turnRate`, its old name, works until API 1.0 with a warning) |
+| `acceleration` | 0 | Meters a second it gains every second while steering, like a rocket motor |
+| `topSpeed` | none | The fastest it goes while steering |
+| `steerAfterSeconds` | 0 | Seconds it flies on its own (falling as usual) before it starts steering, like a missile dropped from a pod before its motor lights |
+| `trail` | none | An [effect](/api/effects/) that follows it, usually with `trail` layers. Needs a `model` to follow |
+
+When it hits something: damage and push land, then `onHit` runs, then it bounces if it has bounces left, sticks if `stick` is on, comes to rest if it was a bouncing one (like a grenade waiting for its fuse), or disappears.
+
+| Member | What it is |
+| --- | --- |
+| `projectile.position`, `projectile.velocity` | Where it is and how it moves. You can change both |
+| `projectile.target` | Where it's flying to, or `nil`. You can change it, or set `nil` to stop steering |
+| `projectile.age` | Seconds since it was launched |
+| `projectile.owner` | The player who fired it, or `nil` |
+| `projectile:isValid()` | `false` once it's gone |
+| `projectile:destroy()` | Removes it now |
+
+A missile that flies to where you aimed, after dropping from its pod:
+
+```lua given="pod: vector, aimedAt: vector"
+Weapons.projectile({
+    origin = pod,
+    velocity = vector.create(10, -2, 0), -- kicked out sideways
+    model = "my_missile",
+    trail = "my_smoke_trail",
+    target = aimedAt,
+    steerAfterSeconds = 0.5,
+    turnSpeed = 260,
+    acceleration = 150,
+    topSpeed = 60,
+    onHit = function(missile) Damage.explode({ preset = "frag", position = missile.position }); missile:destroy() end,
+    onExpire = function(missile) Damage.explode({ preset = "frag", position = missile.position }) end,
+})
+```
+
+The Raptor drone in the base game mod `drones` fires salvos like this.
+
+The base game mod `odd_weapons` (in `base/`) has a shotgun, a grenade launcher with an explosion, and a crossbow. They are in the Sandbox spawn menu.
+
+## Tools and buttons
+
+Not every weapon shoots. Give a weapon `kind = "tool"` and it never fires on its own; instead, listen to its buttons on the server with `Weapons.onAction`:
+
+```luau given="MyTool: WeaponDescriptor"
+Weapons.onAction(MyTool, function(person, action, isDown)
+    if action == "fire" and isDown then
+        Log.info(`{person.name} clicked with the tool`)
+    end
+end)
+```
+
+`person` is who holds it: a player, or a [character](/api/characters/) a mod gave it to, whose `triggerDown` and `aiming` are its `fire` and `aim`. Check `typeof(person) == "Character"` before using what only players have, like `player:grab`. `action` is `fire` (left click), `aim` (right click), `use` (E), or `reload`, and `isDown` is `true` when pressed and `false` when let go. It's called only for the active weapon. It works for guns too, alongside their normal shots. Like `onFire`, setting it again replaces the old handler, and it gives back a connection you can `disconnect()`.
+
+### The hand
+
+The base mod `hand` is the tool every Sandbox player starts with: a physics gun and a gravity gun in one. It's written with this API, in plain sections that explain why each part works the way it does, so read `base/hand/server/hand.luau` to learn how to make your own tools. Don't edit it in place or copy it: make a tool of your own next to it, with its own `name`. Its README shows how, and [Change a mod](/start/change-a-mod/) has the rest.
+
+| Input | Nothing held | Picked up with left click | Pulled in with right click |
+| --- | --- | --- | --- |
+| Hold left click | Picks up what you look at, up to 40 m away, even if it was frozen | Keeps holding. Let go to drop it | Shoves it away hard |
+| Right click | Pulls a loose object in. Light things come from up to 30 m away and fast, heavy things only from close and slowly, and nothing over 150 kg moves | Freezes it where it is | Drops it in front of you |
+| Hold E | | Turns it with the mouse | |
+
+Objects tagged `map` can't be picked up, so maps should tag their layout. Anything the hand throws counts as that player's hit if it hurts someone.
+
+Those numbers are where the hand starts. A game mode changes them on the server with `hand:setup`, without a hand of its own: `reach`, `strength`, `heaviestPull`, and `shoveSpeed` (see [How the base mods talk to each other](/start/base-mod-contracts/#the-hand-carry-and-the-tool-gun)). Base's `carry`, plain hands for modes where the hand is too much, takes `carry:setup` the same way.
+
+### The tool gun
+
+The base mod `tools` is the other tool Sandbox players start with, written the same way. R switches tools and left click uses them. Lasso tools (Weld, Rope) join two objects: lasso the first, then the one to connect it to. Whip tools (Paint, Remove) change one object. Read `base/tools` to see how to add your own tools; its README shows how. A game mode shortens its reach or makes it wait between uses with `tools:setup` on the server.
+
+## Finding a weapon
+
+Any mod can use a weapon another mod defined:
+
+```lua given="player: ServerPlayer"
+local rifle = Weapons.get("rifle_basic")
+if rifle then
+    player:giveWeapon(rifle)
+end
+```
+
+`Weapons.get` gives back `nil` if no loaded mod defines that name. What it gives back is the weapon's descriptor, read-only: every number of the definition as the game keeps it, `model`, `viewModel`, `arms`, and `feel` (`nil` for none), and `charge` (`seconds`, `minimum`, `whenFull`) for a weapon that charges, `nil` for one that doesn't.
+
+Every weapon belongs to the mod that defined it, so two mods can both have a `rifle`. Its full id is the mod's id and its name, like `my_guns:rifle`, and `weapon.id` gives it to you. A plain name finds your own mod's weapon first. If your mod has none and more than one other mod does, you get an error that lists the full ids to choose from. Attachments work the same way.
+
+## Attachments
+
+Attachments are defined once, like weapons, and change a weapon's numbers. Any mod can make attachments for any weapon that has a matching slot.
+
+```lua title="shared/attachments.luau"
+local RedDot = Weapons.defineAttachment({
+    name = "red_dot",
+    slot = "optic",
+    aimZoom = 1.6,
+    spreadMultiplier = 0.85,
+})
+
+local BigMagazine = Weapons.defineAttachment({
+    name = "big_magazine",
+    slot = "magazine",
+    magazineSize = 45,
+})
+```
+
+```lua given="player: ServerPlayer, Rifle: WeaponDescriptor, RedDot: AttachmentDescriptor"
+player:giveWeapon(Rifle, { attachments = { optic = RedDot, magazine = "big_magazine" } })
+```
+
+| Field | What it does |
+| --- | --- |
+| `name`, `slot` | Needed. The slot must be one the weapon lists in `attachmentSlots` |
+| `spreadMultiplier`, `recoilMultiplier`, `damageMultiplier`, `rangeMultiplier` | Multiply the weapon's number. `0.8` means 20% less |
+| `magazineSize` | Replaces the magazine size |
+| `aimZoom` | Replaces how much aiming zooms |
+| `model` | The attachment's model. It shows on the gun, in first person and on other players, with its origin on the weapon's `mounts` point for its slot (a weapon field, like `mounts = { optic = vector.create(0, 0.16, -0.16) }`), or at the gun's origin without one |
+| `aimPoint` | Where the eye sits when aiming through this attachment, from the attachment's own origin. It replaces the weapon's `aimPoint`, so a tall scope lifts your eye to its centre line |
+| `magnification` | For scopes: 4 means a 4x scope. A mesh named `ScopeLens` on the attachment's model (a round, flat face just in front of the eyepiece glass, facing your eye) shows the view that much closer, with a crosshair, while you aim. Only weapons with a `hold` show it |
+
+A scope that shows on the gun and zooms through its eyepiece:
+
+```lua
+local Scope = Weapons.defineAttachment({
+    name = "rifle_scope",
+    slot = "optic",
+    model = "rifle_scope",
+    magnification = 4,
+    aimPoint = vector.create(0, 0.04, 0.24),
+})
+```
+
+You can pass an attachment, or just its name. `Weapons.getAttachment(name)` finds one any mod defined; its `model` is `nil` when it has none. Wrong slots and unknown names give clear errors.
+
+## Aiming
+
+Holding `aim` brings the weapon to the middle of the screen, zooms the view by the weapon's `aimZoom`, and halves the spread.
+
+## Giving and switching
+
+<Realms server />
+
+| Method | What it does |
+| --- | --- |
+| `player:giveWeapon(weapon, options?)` | Adds the weapon (a definition or its name) to its slot and gives back the carried weapon. If the slot is full, the oldest weapon in it is taken away first. If the player holds nothing, they draw it, unless you pass `{ draw = false }`: then it only goes in the slot, and they never switch to it, so nobody watching learns they got it (a Traitor's bought gear, say). `options` also takes `attachments` (see above). A player carries one of each weapon: giving one they already have tops up its spare ammo and gives back the one they carry. Characters take the same options |
+| `player:removeWeapon(weapon)` | Takes it away. Give it a carried weapon, a weapon definition, or a weapon's name, or `{ slot = "primary" }` to take everything in that slot |
+| `player:equip(weapon)` | Holsters the current weapon, then draws the other one. With `{ slot = "primary" }`, it draws the first weapon in that slot, or the next one if a weapon from that slot is already out |
+| `player:quickSwitch(weapon)` | Skips the holster and draws fast. Takes the same as `equip` |
+| `player:reload()` | Reloads now, if there's room and spare ammo |
+
+Wherever these take a weapon, they take a carried weapon, a weapon definition, or a weapon's name (`"rifle"`, or `"basic_weapons:rifle"` for another mod's). Text is always a weapon's name. A slot goes in a table, so the two can't be mixed up:
+
+```lua given="player: ServerPlayer"
+player:giveWeapon("rifle")
+player:equip({ slot = "secondary" })      -- whatever's first in the secondary slot
+player:removeWeapon({ slot = "melee" })   -- everything in the melee slot
+```
+
+A name no mod defined is an error, except in `hasWeapon`, which answers `false`. `equip`, `quickSwitch`, and `removeWeapon` used to read text as a slot name. A slot name that isn't also a weapon's name still works that way until API 1.0, with a warning in the log.
+
+### Slots
+
+Players carry weapons in slots. Each slot holds a list, in the order the weapons were given, and the inventory runs through the slots in order. The number keys pick a slot, and pressing the same number again goes to the next weapon in it.
+
+The built-in slots are `primary` (1), `secondary` (2), `melee` (3), `tool` (4), and `utility` (5), and each holds up to 9 weapons. The number keys follow that order, so a mode that lists its own slots moves the keys with them. A game mode can change that with `Weapons.setSlots` on the server, which lists the slots in order with how many each holds:
+
+```lua
+-- A tactical mode: one weapon per slot, so a new gun replaces the old one.
+Weapons.setSlots({
+    { name = "primary", holds = 1 },
+    { name = "secondary", holds = 1 },
+    { name = "melee", holds = 1 },
+})
+```
+
+A weapon can name a slot of its own. Slots that aren't listed come after the listed ones and hold up to 9.
+
+#### Numbered slots
+
+Sandbox works like most sandbox games instead: each weapon picks its own number key with `slotNumber` (1 to 9; keys 1 to 6 are bound at first), and weapons on the same number go in `priority` order, lowest first, then by name. The hand is slot 1, priority 1, so it's first. A game mode turns this on from shared code, so the HUD knows too:
+
+```lua
+Weapons.setSlotStyle("numbers") -- or "categories", the default
+```
+
+A weapon that doesn't give a `slotNumber` gets one from its slot: melee 1, secondary 2, primary 3, utility 5, tool 6, anything else 4. `priority` starts at 10. A welder on 6, with Base's weapon slots row:
+
+<Example name="weapons/numbered_slots" />
+
+`Weapons.slotStyle()` says which style is on, and on the server, `Weapons.slots()` gives back the slots `setSlots` listed, in order, each `{ name, holds }` (an empty list when no mode listed any).
+
+## Reading weapons
+
+| Member | What it is |
+| --- | --- |
+| `player.inventory` | Every weapon carried, in order |
+| `player:weaponsIn(slot)` | The weapons in one slot, in order |
+| `player:hasWeapon(weapon)` | `true` if they carry it. Give it a weapon, a weapon definition, or a weapon's name |
+| `player.activeWeapon` | The weapon in hand, or `nil` |
+| `weapon:isValid()` | `false` once the weapon has been taken away |
+| `weapon.name`, `weapon.title`, `weapon.id`, `weapon.slot`, `weapon.magazineSize` | From the definition. Show players `title` |
+| `weapon.ammo`, `weapon.reserveAmmo` | Rounds left. The server can change them |
+| `weapon.fireMode` | The mode it's in now |
+| `weapon.charge` | How far the trigger is charged right now, 0 to 1. Good for a charge bar |
+| `weapon.isActive` | `true` when it's in hand |
+| `weapon.attachments` | The full ids of the chosen attachments, by slot |
+
+For the HUD, use `LocalPlayer.bind.ammo` and `LocalPlayer.bind.reserveAmmo`:
+
+<Example name="weapons/ammo_bar" />
+
+## Events
+
+<Realms server />
+
+| Event | You get | When |
+| --- | --- | --- |
+| `WeaponFired` | player, weapon, hit or `nil` | Every shot. The hit is like a [raycast hit](/api/physics/) |
+| `WeaponEmpty` | player, weapon | A magazine just ran out |
+| `WeaponReloaded` | player, weapon | A reload finished |
+
+A hit on a player does the weapon's `damage` times the [body part's multiplier](/api/damage/). A hit on an object gives it a small push.
+
+### Example: a quick switch
+
+A game mode could pull out your pistol the moment your rifle runs dry, instead of reloading:
+
+```lua title="server/quick_switch.luau"
+Events.WeaponEmpty:connect(function(player, weapon)
+    local pistol = player:weaponsIn("secondary")[1]
+    if weapon.slot == "primary" and pistol and pistol.ammo > 0 then
+        player:quickSwitch(pistol)
+    end
+end)
+```
+
+## Controls
+
+Players fire, aim, reload, and switch with [input actions](/api/input/), so every weapon works on keyboard, mouse, and controller.

@@ -1,0 +1,7 @@
+id = "main_menu"
+name = "Main Menu"
+version = "0.1.0"
+api_version = "0.2"
+kind = "menu"
+description = "The main menu. Pick a game mode and a map, then play."
+authors = ["True Sandbox"]

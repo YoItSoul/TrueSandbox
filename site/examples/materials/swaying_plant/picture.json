@@ -1,0 +1,23 @@
+{
+	"alt": "The potted plant in Training Yard with its pot, soil, and leaves all one flat green",
+	"camera": {
+		"position": [
+			2,
+			0.75,
+			9.9
+		],
+		"lookAt": [
+			2,
+			0.2,
+			9
+		],
+		"fieldOfView": 45
+	},
+	"crop": {
+		"x": 480,
+		"y": 180,
+		"width": 960,
+		"height": 720
+	},
+	"width": 960
+}

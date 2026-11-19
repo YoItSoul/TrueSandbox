@@ -1,0 +1,77 @@
+--!strict
+
+local TURN_AROUND = vector.create(0, 180, 0)
+local PISTOL_HOLD = table.freeze({ position = vector.create(0, -0.01, 0), rotation = TURN_AROUND })
+local RIFLE_HOLD = table.freeze({ position = vector.create(0, -0.03, 0), rotation = TURN_AROUND })
+
+local Pistol = Weapons.define({
+    name = "pistol_basic",
+    title = "Basic Pistol",
+    slot = "secondary",
+    model = "pistol_basic",
+    viewModel = "pistol_basic",
+    hold = "pistol",
+    positions = {
+        holdOffset = PISTOL_HOLD,
+        aimPoint = vector.create(0, 0.068, 0.2),
+        muzzlePoint = vector.create(0, 0.03, -0.16),
+        ejectPoint = vector.create(0.02, 0.04, -0.02),
+    },
+    sounds = { fire = "pistol_basic_fire", reload = "pistol_basic_reload", draw = "pistol_basic_draw", holster = "pistol_basic_holster" },
+    magazineSize = 15,
+    reserveAmmo = 45,
+    fireMode = "semi",
+    roundsPerMinute = 400,
+    damage = 22,
+    range = 120,
+    spread = 0.6,
+    reloadSeconds = 1.6,
+    emptyReloadSeconds = 2.0,
+    drawSeconds = 0.35,
+    holsterSeconds = 0.3,
+    quickSwitchSeconds = 0.2,
+    recoil = { kick = 1.6, sideways = 0.4, recovery = 8 },
+    gunRecoil = { pitch = 5, roll = 1.5, kickback = 0.025 },
+})
+
+local Rifle = Weapons.define({
+    name = "rifle_basic",
+    title = "Basic Rifle",
+    slot = "primary",
+    model = "rifle_basic",
+    viewModel = "rifle_basic",
+    hold = "rifle",
+    positions = {
+        holdOffset = RIFLE_HOLD,
+        aimPoint = vector.create(0, 0.118, 0.2),
+        muzzlePoint = vector.create(0, 0.035, -0.72),
+        ejectPoint = vector.create(0.03, 0.04, -0.05),
+    },
+    sounds = { fire = "rifle_basic_fire", reload = "rifle_basic_reload", draw = "rifle_basic_draw", holster = "rifle_basic_holster" },
+    magazineSize = 30,
+    reserveAmmo = 90,
+    fireMode = "auto",
+    roundsPerMinute = 650,
+    damage = 30,
+    range = 300,
+    spread = 0.35,
+    reloadSeconds = 2.2,
+    emptyReloadSeconds = 2.7,
+    drawSeconds = 0.55,
+    holsterSeconds = 0.45,
+    recoil = { kick = 0.9, sideways = 0.35, recovery = 6 },
+    gunRecoil = { pitch = 1.5, roll = 1, kickback = 0.02 },
+    attachmentSlots = { "optic", "muzzle", "grip" },
+})
+
+local RedDot = Weapons.defineAttachment({
+    name = "red_dot_basic",
+    slot = "optic",
+    aimZoom = 1.6,
+    spreadMultiplier = 0.85,
+})
+
+Spawnlist.add({ id = "pistol_basic", category = "Weapons", name = "Basic pistol", gives = Pistol })
+Spawnlist.add({ id = "rifle_basic", category = "Weapons", name = "Basic rifle", gives = Rifle })
+
+return table.freeze({ Pistol = Pistol, Rifle = Rifle, RedDot = RedDot })

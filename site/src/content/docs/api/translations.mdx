@@ -1,0 +1,112 @@
+---
+title: Translations
+description: Ship your mod's words in other languages, with names filled in and plurals done right.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+import Example from '../../../components/Example.astro';
+
+<Realms server client shared />
+<Status state="works" />
+
+Put your mod's words in other languages in a `lang` folder, one file per language. `Translations.text` picks the one in the language the player chose in the game's settings.
+
+```text
+my_mod/
+├── lang/
+│   ├── de.toml
+│   └── pt_BR.toml
+└── client/
+    └── hud.luau
+```
+
+```toml title="lang/de.toml"
+"Ammo" = "Munition"
+"Hello, {name}!" = "Hallo, {name}!"
+```
+
+```lua client
+local title = UI.label({ anchor = "top_center", text = Translations.text("Ammo") })
+Log.info(Translations.text("Hello, {name}!", { name = LocalPlayer.name }))
+```
+
+The simplest way: **write your words in English as the keys**. English needs no file at all, since a word no file has is shown as it is. Base's interaction menu works this way.
+
+## Keys that are names
+
+Keys can be names instead, like `menu.title`. Then write `lang/en.toml` too, since it's what every language falls back on. Tables group keys: `[menu]` with `title = "..."` under it is the key `menu.title`.
+
+```toml title="lang/en.toml"
+[menu]
+title = "Shop"
+buy = "Buy {item}"
+```
+
+```lua
+Translations.text("menu.buy", { item = "Rope" }) -- "Buy Rope"
+```
+
+## Which words a player sees
+
+For each key, the first of these that has it:
+
+1. The player's language, like `pt_BR` (Portuguese as in Brazil).
+2. The same language without the country: `pt`.
+3. English: `en`.
+4. The key itself.
+
+So a player in Austria (`de_AT`) gets your `de.toml`, and a word missing from it comes from `en.toml`, or is shown as you wrote the key.
+
+## Filling in values
+
+Names in braces are filled in from the table you pass: `{name}` from `name`. Values can be text or numbers. A name you don't pass stays as it is, braces and all, so a mistake is easy to spot.
+
+## Plurals
+
+Give a key its plural forms, and pass `count`: the game picks the form for that number in the player's language.
+
+```toml title="lang/en.toml"
+[crates]
+one = "{count} crate"
+other = "{count} crates"
+```
+
+```toml title="lang/ru.toml"
+[crates]
+one = "{count} ящик"
+few = "{count} ящика"
+many = "{count} ящиков"
+other = "{count} ящика"
+```
+
+```lua
+Translations.text("crates", { count = 3 }) -- "3 crates" in English, "3 ящика" in Russian
+```
+
+The forms are `zero`, `one`, `two`, `few`, `many`, and `other`, as in Unicode's plural rules. Every language needs `other`; which others it uses depends on the language. English and German use `one` and `other`; French uses `one` for 0 and 1; Russian, Ukrainian, and Polish use `one`, `few`, and `many`; Japanese, Chinese, and Korean only `other`. A form a file leaves out falls back to `other`. Numbers that aren't whole always use `other`.
+
+Named keys, a filled-in value, and a plural together, on a player's game set to English:
+
+<Example name="translations/shop_card" />
+
+## The player's language
+
+| Function | What it gives back |
+| --- | --- |
+| `Translations.text(key, values?)` | The words for `key` in the player's language |
+| `Translations.language()` | The player's language, like `"de"` or `"pt_BR"`: the one picked in the game's settings (Accessibility, Language), or the computer's own |
+| `Translations.languages()` | The languages your mod has files for, like `{ "de", "pt_BR" }` |
+
+A player's settings are theirs: mods can read the language but never change it. When the player picks another one, the next `Translations.text` uses it, so text you made earlier stays as it was until you look it up again.
+
+On the server, `Translations.language()` is the host's language, or the computer's on a dedicated server. A server that sends players words should send the key and values, like `{ key = "crates", count = 3 }`, and let each player's game translate them.
+
+## Interactions translate themselves
+
+The words an [interaction](/api/interactions/) shows, its `text` and `group`, are looked up in its mod's files on each player's game, so a German player sees the hand's **Freeze** as **Einfrieren** from `hand/lang/de.toml`.
+
+<Aside type="note">
+A file's name must be a language code: `en.toml`, `de.toml`, `pt_BR.toml`, `zh_TW.toml`. A file that can't be read (a mistake in it, or a key that isn't text or plural forms) is named in the log with what's wrong, and its words aren't used; the others still are. A file can be up to 1 MB.
+</Aside>

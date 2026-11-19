@@ -1,0 +1,6 @@
+id = "rocket_blast"
+name = "Rocket Blast"
+version = "0.1.0"
+api_version = "0.2"
+description = "A rocket's blast beside the pile of crates in Training Yard."
+authors = ["True Sandbox"]

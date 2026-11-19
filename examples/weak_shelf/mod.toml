@@ -1,0 +1,8 @@
+id = "weak_shelf"
+name = "Weak Shelf"
+version = "0.1.0"
+api_version = "0.2"
+description = "A shelf welded to a post that holds about 60 kg, and a crate dropped on it every two seconds until it snaps."
+authors = ["True Sandbox"]
+[dependencies]
+crates = { version = "0.1" }

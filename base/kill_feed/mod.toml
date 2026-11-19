@@ -1,0 +1,7 @@
+id = "kill_feed"
+name = "Kill Feed"
+version = "0.1.0"
+api_version = "0.2"
+kind = "addon"
+description = "Who died, who did it, and with what, in the top right corner for a few seconds."
+authors = ["True Sandbox"]

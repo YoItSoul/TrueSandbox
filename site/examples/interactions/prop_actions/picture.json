@@ -1,0 +1,20 @@
+{
+	"alt": "Looking down at a small crate in Training Yard with the interaction menu open beside the crosshair: a Physics group with Freeze and Launch, and a Looks group with Paint red",
+	"camera": "player",
+	"player": {
+		"position": [
+			4.6,
+			1,
+			0.8
+		],
+		"facing": 180,
+		"pitch": -32
+	},
+	"with": [
+		"interaction_menu"
+	],
+	"hold": [
+		"interaction_menu"
+	],
+	"frames": 45
+}

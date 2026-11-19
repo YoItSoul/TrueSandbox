@@ -1,0 +1,92 @@
+---
+title: On a rented server
+description: Rent a small Linux server, copy the game to it, open two ports, and leave it running. No router involved.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+A rented server (a "VPS" or "cloud server") is a computer in a data center that's always on and has its own public address. There's no home router in the way, so it also works when your home internet can't take players in (see [CGNAT](/host/ports/#it-still-doesnt-work-cgnat)).
+
+<Aside type="caution" title="Linux server files come with the first public release">
+The game's Linux download will be `TrueSandbox-linux.tar.gz`, with a `TrueSandbox` folder inside. Until then, a rented Windows server works the same as [Windows at home](/host/windows/), minus the router: open UDP 27020-27021 in the provider's firewall (step 4 below) and in Windows Firewall.
+</Aside>
+
+## What to rent
+
+| | Pick |
+| --- | --- |
+| System | Ubuntu 24.04 LTS (the steps below use it) |
+| Memory | 2 GB for one server, plus 1 GB for each extra one |
+| Processor | 2 cores. Physics is the heavy part, so faster cores help more than more of them. |
+| Address | A public IPv4 address. Most include one; a few cheap plans don't, so check. |
+| Where | Near your players, so their ping is low |
+| Traffic | Plans with 1 TB a month or more are plenty |
+
+Any provider works. You get the server's address (like `203.0.113.7`) and a way to sign in, usually a password or an SSH key.
+
+## Set it up
+
+<Steps>
+
+1. **Sign in.** On Windows open PowerShell, on Mac or Linux a terminal, and type (with your server's address):
+
+    ```bash
+    ssh root@203.0.113.7
+    ```
+
+    Type `yes` if it asks whether to trust the server, then the password.
+
+2. **Make an account for the game**, so it doesn't run as the all-powerful root user:
+
+    ```bash
+    adduser sandbox
+    ```
+
+    Pick a password; the other questions can be left empty. Then type `exit` to sign out.
+
+3. **Copy the game there.** On your own computer, in the folder that holds the game's Linux folder (`TrueSandbox`), run:
+
+    ```bash
+    scp -r TrueSandbox sandbox@203.0.113.7:~/
+    ```
+
+4. **Open the ports**, in two places:
+
+    - In the provider's website, find the firewall (it may be called "firewall", "security group", or "network rules") and allow **UDP 27020-27021** in. Skip this if your plan has no firewall there.
+    - On the server: sign in as root again (`ssh root@203.0.113.7`) and run:
+
+        ```bash
+        ufw allow OpenSSH
+        ufw allow 27020:27021/udp
+        ufw enable
+        ```
+
+        `ufw allow OpenSSH` comes first so you don't lock yourself out.
+
+5. **Start it once to check.** Sign in as the game's account and start the server:
+
+    ```bash
+    ssh sandbox@203.0.113.7
+    chmod +x ~/TrueSandbox/TrueSandbox.x86_64 ~/TrueSandbox/start-server.sh
+    ~/TrueSandbox/start-server.sh
+    ```
+
+    Wait for `Hosting on port 27020`, then for `The server list reached this server from the internet`. Join from your game with the server's address. Press **Ctrl+C** to stop it.
+
+6. **Name it.** Open its settings with `nano ~/TrueSandbox/server/server.toml`, change the title and anything else, save with **Ctrl+O** then Enter, and close with **Ctrl+X**. See [Make it yours](/host/make-it-yours/#servertoml).
+
+7. **Keep it running.** Make it a service, so it starts with the server and comes back if it stops: [Keep it running on Linux](/host/keep-it-running/#linux). As root, also run `loginctl enable-linger sandbox`, so it runs while nobody is signed in.
+
+</Steps>
+
+## A name instead of numbers
+
+Friends would rather type `play.example.com` than `203.0.113.7`. If you own a domain name, add an **A record** pointing a name at your server's address, then set `join_address = "play.example.com"` in server.toml and restart the server. The [server list](https://true.studioblack.dev/servers/) shows the name only after it checks that the name really leads to your server.
+
+<Aside>
+If your domain uses Cloudflare, set that record to **DNS only** (the grey cloud). Cloudflare's proxy only carries websites, not game traffic.
+</Aside>
+
+## Updating
+
+When a new version of the game comes out, copy the new folder over the old one and restart the service (see [Updating](/host/keep-it-running/#updating)). Players on a newer game can still join after most small updates, but not after one that changes the network version, until the server has it too.

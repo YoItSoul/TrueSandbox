@@ -1,0 +1,5 @@
+{
+ "about": "Each map's sky: a Poly Haven HDRI (CC0, polyhaven.com), sky only with no ground, shipped in the map mod's assets/skies. The game shows it as the sky and lights moving things with it; the bake lights the map with the same picture, so outdoor light matches what you see. fetch_textures.py downloads it; turn and strength go in the map's [sky] (hdri_turn, hdri_strength).",
+ "foundry": {"hdri": "belfast_sunset_puresky", "resolution": "4k"},
+ "route9_motel": {"hdri": "kloppenheim_02_puresky", "resolution": "4k"}
+}

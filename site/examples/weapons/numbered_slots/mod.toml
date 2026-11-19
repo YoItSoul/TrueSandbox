@@ -1,0 +1,6 @@
+id = "numbered_slots"
+name = "Numbered Slots"
+version = "0.1.0"
+api_version = "0.2"
+description = "Weapons on number keys of their own, with a welder on 6."
+authors = ["True Sandbox"]

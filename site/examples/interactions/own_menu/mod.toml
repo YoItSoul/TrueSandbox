@@ -1,0 +1,6 @@
+id = "own_menu"
+name = "Own Menu"
+version = "0.1.0"
+api_version = "0.2"
+description = "A menu of its own for interactions: press H on a prop for a column of buttons, one for each thing you can do with it."
+authors = ["True Sandbox"]

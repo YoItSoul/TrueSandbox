@@ -1,0 +1,7 @@
+id = "weapon_slots"
+name = "Weapon Slots"
+version = "0.1.0"
+api_version = "0.2"
+kind = "addon"
+description = "Shows which weapons you carry in which slot, with the one in your hands lit up, for a few seconds whenever you switch or pick one up."
+authors = ["True Sandbox"]

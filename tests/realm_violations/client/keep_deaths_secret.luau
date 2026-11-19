@@ -1,0 +1,3 @@
+--!strict
+
+Players.keepDeathsSecret(true)

@@ -1,0 +1,31 @@
+{
+ "about": "Which shared prop (base/true) stands in for each kind of cover, and how it fills the blueprint's box: one in the middle, a row along its long side, or stacked in layers. They come in as frozen props at their own size, placed by Base's map_props. Kinds not listed stay plain textured boxes.",
+ "vehicle": {
+  "asset": "covered_car",
+  "fill": "fit"
+ },
+ "barrier": {
+  "asset": "road_barrier_worn",
+  "fill": "row"
+ },
+ "shelf": {
+  "asset": "shelf_tall",
+  "fill": "row"
+ },
+ "rack": {
+  "asset": "storage_cart",
+  "fill": "row"
+ },
+ "desk": {
+  "asset": "office_desk",
+  "fill": "fit"
+ },
+ "crate": {
+  "asset": "wooden_chest",
+  "fill": "stack"
+ },
+ "nightstand": {
+  "asset": "nightstand",
+  "fill": "fit"
+ }
+}

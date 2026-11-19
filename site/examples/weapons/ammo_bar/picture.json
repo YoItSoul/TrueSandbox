@@ -1,0 +1,13 @@
+{
+	"alt": "The bottom right corner of the screen over Training Yard, with a bar a little more than half full: 18 of the rifle's 30 rounds",
+	"with": [
+		"basic_weapons"
+	],
+	"frames": 40,
+	"crop": {
+		"x": 1360,
+		"y": 880,
+		"width": 560,
+		"height": 200
+	}
+}

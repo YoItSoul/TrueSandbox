@@ -1,0 +1,6 @@
+id = "ammo_bar"
+name = "Ammo Bar"
+version = "0.1.0"
+api_version = "0.2"
+description = "A bar in the bottom right corner that shows the rounds left in your weapon."
+authors = ["True Sandbox"]

@@ -1,0 +1,6 @@
+id = "posed_dummies"
+name = "Posed Dummies"
+version = "0.1.0"
+api_version = "0.2"
+description = "Four posing dummies, each given a whole pose at once: waving, waving with the other hand, arms crossed, and sitting on the floor."
+authors = ["True Sandbox"]

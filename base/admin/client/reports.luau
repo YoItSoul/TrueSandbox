@@ -1,0 +1,138 @@
+--!strict
+
+-- ============================================================
+-- Admin: "Report to admins", for everyone
+-- ============================================================
+-- Right-click someone on the scoreboard, then Report to admins...:
+--
+--   Report Bea to this server's admins
+--   [What happened? .................................]
+--   Something unsafe, like a threat or a child at risk? That goes
+--   to the True Sandbox safety team instead.
+--   [Send to admins]   [Report to True Sandbox]   Cancel
+--
+-- Two kinds of report, kept apart: this one reaches the admins of
+-- this server (on now, or when they're back). The game's own report
+-- window (UI.report) goes to the True Sandbox safety team, and the card's
+-- second button opens it about the same player. /report in chat
+-- does the same as Send to admins.
+--
+-- Admins also get a card here whenever a report arrives.
+-- ============================================================
+
+local Shared = require("../shared/reports")
+
+local CARD_WIDTH = 900
+local BUTTON_WIDTH = 330
+local TOAST_SECONDS = 8
+
+local sizes = UI.getTheme().sizes
+local inside = CARD_WIDTH - 2 * sizes.gapHuge
+
+local card = UI.panel({
+    anchor = "center",
+    level = "popup",
+    box = "window",
+    gap = sizes.gapMedium,
+    width = CARD_WIDTH,
+    visible = false,
+})
+local title = UI.label({ parent = card, text = "", role = "heading", width = inside })
+local field = UI.textField({ parent = card, placeholder = "What happened?", width = inside })
+UI.label({
+    parent = card,
+    text = "Something unsafe, like a threat or a child at risk? "
+        .. "That goes to the True Sandbox safety team instead.",
+    role = "small",
+    width = inside,
+})
+local row = UI.panel({ parent = card, layout = "row", gap = sizes.gapSmall })
+local send =
+    UI.button({ parent = row, text = "Send to admins", look = "primary", width = BUTTON_WIDTH })
+local safety = UI.button({ parent = row, text = "Report to True Sandbox", width = BUTTON_WIDTH })
+local cancel = UI.button({ parent = row, text = "Cancel", width = sizes.control * 3 })
+
+local reportedId = ""
+
+local function close()
+    card.visible = false
+    field.text = ""
+end
+
+local function open(player: Player)
+    reportedId = player.matchId
+    title.text = `Report {player.shownName} to this server's admins`
+    card.visible = true
+    field:focus()
+end
+
+local function sendIt()
+    if field.text ~= "" then
+        Net.send(Shared.Send, { matchId = reportedId, text = field.text })
+        close()
+    end
+end
+
+send.pressed:connect(sendIt)
+field.submitted:connect(sendIt)
+cancel.pressed:connect(close)
+safety.pressed:connect(function()
+    local player = Players.get(reportedId)
+    close()
+    UI.report(player)
+end)
+Input.action("ui_cancel").pressed:connect(function()
+    if card.visible then
+        close()
+    end
+end)
+
+-- The scoreboard's menu gets the item for everyone.
+Messages.post("scoreboard:add_action", { id = "admin_report", label = "Report to admins..." })
+Messages.listen("scoreboard:action", function(data: any)
+    if type(data) == "table" and data.id == "admin_report" and type(data.matchId) == "string" then
+        local player = Players.get(data.matchId)
+        if player then
+            open(player)
+        end
+    end
+end)
+
+-- ============================================================
+-- For admins: a card when a report comes in
+-- ============================================================
+
+local toast = UI.panel({
+    anchor = "top_right",
+    offset = { x = -32, y = 32 },
+    box = "card",
+    gap = 2,
+    clickThrough = true,
+    visible = false,
+})
+UI.label({ parent = toast, text = "Report to admins", role = "caption" })
+local toastText = UI.label({ parent = toast, text = "", width = 640 })
+UI.label({ parent = toast, text = "Open the admin menu (type admin in the console), then Reports.", role = "small" })
+local shownCount = 0
+local isMenuOpen = false
+
+-- The admin menu says when it covers the screen; the card waits
+-- under it rather than peeking out from behind.
+Messages.listen("base:hud_covered", function(data: any)
+    if type(data) == "table" and data.by == "admin" then
+        isMenuOpen = data.covered == true
+        toast.visible = toast.visible and not isMenuOpen
+    end
+end)
+
+Net.listen(Shared.Arrived, function(arrived)
+    toastText.text = Players.shownText(arrived.text)
+    toast.visible = not isMenuOpen
+    shownCount += 1
+    local shown = shownCount
+    Timers.after(TOAST_SECONDS, function()
+        if shown == shownCount then
+            toast.visible = false
+        end
+    end)
+end)

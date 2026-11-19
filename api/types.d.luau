@@ -1,0 +1,679 @@
+export type Color = { read r: number, read g: number, read b: number, read a: number? }
+export type Point2 = { read x: number, read y: number } | vector
+
+export type JsonValue = string | number | boolean | { JsonValue } | { [string]: JsonValue }
+
+export type Connection = {
+    disconnect: (self: Connection) -> (),
+    isConnected: (self: Connection) -> boolean,
+}
+
+export type Signal<T...> = {
+    connect: (self: Signal<T...>, handler: (T...) -> ()) -> Connection,
+    once: (self: Signal<T...>, handler: (T...) -> ()) -> Connection,
+}
+
+export type Binding<T> = {
+    get: (self: Binding<T>) -> T,
+}
+
+export type PlayerBindings = {
+    read health: Binding<number>,
+    read maxHealth: Binding<number>,
+    read ammo: Binding<number>,
+    read reserveAmmo: Binding<number>,
+}
+
+export type ValueVisibility = "server" | "owner" | "everyone"
+export type VoiceReach = "everyone" | "team" | "nearby"
+export type VoiceQuality = "low" | "standard" | "high" | "studio"
+export type AgeRating = "13+" | "16+"
+
+export type ValueOptions = {
+    read visibleTo: ValueVisibility?,
+}
+
+export type PlayerValueOptions = ValueOptions
+
+export type JointKind = "weld" | "rope" | "hinge" | "piston"
+
+-- What a player's movement keys say: forward and right from -1 to 1.
+-- One place to sit on an entity, in its own space. occupant is who sits in it now: on the
+-- server, a player or a character.
+export type Seat<P = Player> = {
+    read position: vector,
+    read facing: number,
+    read exits: { vector },
+    read driver: boolean,
+    read use: boolean,
+    read pose: string?,
+    read occupant: P?,
+}
+
+export type VehicleSeat = Seat -- deprecated: use Seat
+
+export type ZoneShape = "box" | "sphere" | "capsule"
+export type ZoneMemberKind = "player" | "character" | "entity"
+export type ZoneVisibility = "server" | "everyone"
+
+declare extern type Zone with
+    read id: number
+    read shape: ZoneShape
+    read position: vector
+    read rotation: vector
+    read size: vector
+    read radius: number
+    read height: number
+    read entity: Entity?
+    read tags: { string }
+    read kinds: { ZoneMemberKind }
+    read withTag: string?
+    read visibleTo: ZoneVisibility
+    read mod: string?
+    read entered: Signal<Entity | Player>
+    read left: Signal<Entity | Player>
+    function isValid(self): boolean
+    function contains(self, point: vector): boolean
+    function hasTag(self, tag: string): boolean
+end
+
+export type MoveInput = {
+    forward: number,
+    right: number,
+    jump: boolean,
+    run: boolean,
+    crouch: boolean,
+}
+
+export type MaterialPreset = "paint" | "wind_foliage" | "water" | "glass" | "emissive"
+
+-- Jolt's soft body settings. Reading entity.soft gives all of them;
+-- setting it takes any of them.
+export type SoftSettings = {
+    read pressure: number?,
+    read stiffness: number?,
+    read damping: number?,
+    read shrinking: number?,
+    read passes: number?,
+}
+
+-- One bone of a ragdoll (Entities.spawn(model, at, { ragdoll = true })): where it is in the
+-- world, which way it's turned (degrees), whether it's frozen where it is, and the bone it hangs
+-- from (nil for the first bone).
+declare extern type EntityBone with
+    read name: string
+    read entity: Entity
+    read parent: EntityBone?
+    read position: vector
+    read rotation: vector
+    read frozen: boolean
+    function isValid(self): boolean
+end
+
+-- A ragdoll's pose: each bone's turn in degrees, by the bone's name, measured from its first
+-- bone. Where each bone is follows from the ragdoll's own skeleton, so a pose fits any ragdoll
+-- with bones of those names.
+export type Pose = { [string]: vector }
+
+declare extern type Entity with
+    read id: number
+    read model: string
+    read position: vector
+    read rotation: vector
+    read velocity: vector
+    read tags: { string }
+    read frozen: boolean
+    read mass: number
+    read soft: SoftSettings?
+    read isRagdoll: boolean
+    read bones: { EntityBone }
+    read parts: { read [string]: string }
+    read partColors: { read [string]: Color }
+    read buoyancy: number
+    read usable: boolean
+    read useText: string?
+    read isVehicle: boolean
+    read seats: { Seat }
+    read attachedTo: Entity?
+    read attachedBone: string?
+    read mod: string?
+    read owner: Player?
+    read bounds: { center: vector, size: vector }
+    read color: Color?
+    read material: MaterialPreset?
+    read valueChanged: Signal<string, (JsonValue | Entity)?, (JsonValue | Entity)?>
+    function isValid(self): boolean
+    -- getValue(key, default) gives default when nothing is there or the value is another type
+    -- (a table default takes any table). getEntity(key) gives the entity a value holds, or nil.
+    read getValue: ((self: Entity, key: string) -> (JsonValue | Entity)?) & (<T>(self: Entity, key: string, default: T) -> T)
+    function getEntity(self, key: string): Entity?
+    function getBone(self, name: string): EntityBone?
+    function getPose(self): Pose?
+    function getRestPose(self): Pose?
+    function hasTag(self, tag: string): boolean
+    function toWorld(self, localPoint: vector): vector
+    function toLocal(self, worldPoint: vector): vector
+    function toWorldDirection(self, localDirection: vector): vector
+    function toLocalDirection(self, worldDirection: vector): vector
+end
+
+export type WeaponSlot = "primary" | "secondary" | "melee" | "tool" | "utility" | string
+
+export type WeaponInSlot = {
+    read slot: WeaponSlot,
+}
+export type FireMode = "semi" | "auto" | "burst"
+
+export type RecoilSettings = {
+    read kick: number?,
+    read sideways: number?,
+    read recovery: number?,
+    read recoveryDelay: number?,
+}
+
+export type GunRecoilSettings = {
+    read pitch: number?,
+    read yaw: number?,
+    read roll: number?,
+    read kickback: number?,
+    read rise: number?,
+    read whileAiming: number?,
+    read speed: number?,
+}
+
+export type MeleeSettings = {
+    read range: number?,
+    read arc: number?,
+    read damage: number?,
+    read push: number?,
+    read blowSeconds: number?,
+    read missSeconds: number?,
+    read animation: string?,
+}
+
+export type WeaponDefinition = {
+    read name: string,
+    read title: string?,
+    read slotNumber: number?,
+    read priority: number?,
+    read slot: WeaponSlot,
+    read model: string?,
+    read viewModel: string?,
+    read arms: string?,
+    read feel: string?,
+    read magazineSize: number?,
+    read reserveAmmo: number?,
+    read fireMode: FireMode?,
+    read fireModes: { FireMode }?,
+    read burstRounds: number?,
+    read charge: ChargeSettings?,
+    read kind: ("weapon" | "tool")?,
+    read roundsPerMinute: number?,
+    read damage: number?,
+    read range: number?,
+    read spread: number?,
+    read reloadSeconds: number?,
+    read emptyReloadSeconds: number?,
+    read drawSeconds: number?,
+    read holsterSeconds: number?,
+    read quickSwitchSeconds: number?,
+    read aimZoom: number?,
+    read recoil: RecoilSettings?,
+    read gunRecoil: GunRecoilSettings?,
+    read melee: MeleeSettings?,
+    read sounds: { [string]: string }?,
+    read animations: { [string]: string }?,
+    read attachmentSlots: { string }?,
+    read tags: { string }?,
+    read hold: string?,
+    read positions: WeaponPositionSettings?,
+    read mounts: { [string]: vector }?,
+    read effects: WeaponEffectSettings?,
+    read viewMotion: ViewMotionSettings?,
+}
+
+export type ViewMotionSettings = {
+    read aimPosition: vector?,
+    read lowered: vector?,
+    read swing: vector?,
+    read swingSeconds: number?,
+    read aimSpeed: number?,
+    read lowerSpeed: number?,
+}
+
+export type WeaponPositionSettings = {
+    read holdOffset: { read position: vector?, read rotation: vector? }?,
+    read aimPoint: vector?,
+    read muzzlePoint: vector?,
+    read ejectPoint: vector?,
+}
+
+export type WeaponEffectSettings = {
+    read muzzle: string?,
+    read casing: string?,
+    read impact: string?,
+}
+
+export type HoldDescriptor = {
+    read name: string,
+}
+
+export type Realm = "server" | "client"
+
+export type HoldDefinition = {
+    read name: string,
+    read arms: string,
+    read feel: string?,
+    read animations: { [string]: string }?,
+    read gripPoint: vector?,
+}
+
+export type BeamStyle = "lightning" | "laser" | "rope"
+
+export type BeamOptions = {
+    read style: BeamStyle?,
+    read sag: number?,
+    read width: number?,
+    read duration: number?,
+    read brightness: number?,
+    read color: Color?,
+}
+
+export type ChargeSettings = {
+    read seconds: number?,
+    read minimum: number?,
+    read whenFull: boolean?,
+}
+
+export type WeaponDescriptor = {
+    read name: string,
+    read title: string,
+    read slotNumber: number,
+    read priority: number,
+    read id: string,
+    read slot: WeaponSlot,
+    read model: string?,
+    read viewModel: string?,
+    read arms: string?,
+    read feel: string?,
+    read magazineSize: number,
+    read reserveAmmo: number,
+    read fireMode: FireMode,
+    read fireModes: { FireMode },
+    read burstRounds: number,
+    read charge: { read seconds: number, read minimum: number, read whenFull: boolean }?,
+    read roundsPerMinute: number,
+    read damage: number,
+    read range: number,
+    read spread: number,
+    read reloadSeconds: number,
+    read emptyReloadSeconds: number,
+    read drawSeconds: number,
+    read holsterSeconds: number,
+    read quickSwitchSeconds: number,
+    read aimZoom: number,
+    read recoil: { read kick: number, read sideways: number, read recovery: number, read recoveryDelay: number },
+    read gunRecoil: {
+        read pitch: number,
+        read yaw: number,
+        read roll: number,
+        read kickback: number,
+        read rise: number,
+        read whileAiming: number,
+        read speed: number,
+    }?,
+    read melee: {
+        read range: number,
+        read arc: number,
+        read damage: number,
+        read push: number?,
+        read blowSeconds: number,
+        read missSeconds: number,
+        read animation: string?,
+    }?,
+    read sounds: { [string]: string },
+    read animations: { [string]: string },
+    read attachmentSlots: { string },
+    read tags: { string },
+}
+
+export type AttachmentDefinition = {
+    read name: string,
+    read slot: string,
+    read model: string?,
+    read spreadMultiplier: number?,
+    read recoilMultiplier: number?,
+    read damageMultiplier: number?,
+    read rangeMultiplier: number?,
+    read magazineSize: number?,
+    read aimZoom: number?,
+    read aimPoint: vector?,
+    read magnification: number?,
+}
+
+export type AttachmentDescriptor = {
+    read name: string,
+    read id: string,
+    read slot: string,
+    read model: string?,
+    read spreadMultiplier: number,
+    read recoilMultiplier: number,
+    read damageMultiplier: number,
+    read rangeMultiplier: number,
+    read magazineSize: number,
+    read aimZoom: number,
+    read aimPoint: vector?,
+    read magnification: number?,
+}
+
+declare extern type Weapon with
+    read name: string
+    read title: string
+    read slotNumber: number
+    read priority: number
+    read id: string
+    read slot: WeaponSlot
+    read ammo: number
+    read reserveAmmo: number
+    read magazineSize: number
+    read fireMode: FireMode
+    read charge: number
+    read isActive: boolean
+    read attachments: { [string]: string }
+    read tags: { string }
+    function isValid(self): boolean
+end
+
+export type WeaponSlots = {
+    read primary: Weapon?,
+    read secondary: Weapon?,
+    read melee: Weapon?,
+}
+
+-- matchId names a player for this match only: a new match, or leaving and joining again, gives
+-- them a new one. serverId names them on this server, the same every match and every visit, and
+-- differently on every other server: keep what a player's game remembers about others by it. It's
+-- nil for players with no account, like those a mod made, and for the host's own player until
+-- others can join. To know someone on every server, the server uses accountId. On players'
+-- games, shownName is the name to show: "Player 3", or "You", while streamer mode is on.
+declare extern type Player extends Entity with
+    read name: string
+    read shownName: string -- client
+    read matchId: string
+    read serverId: string?
+    read userId: string -- deprecated: use matchId
+    read health: number
+    read maxHealth: number
+    read isAlive: boolean
+    read isBot: boolean
+    read bind: PlayerBindings
+    read healthChanged: Signal<number, number>
+    read walkSpeed: number
+    read runSpeed: number
+    read crouchSpeed: number
+    read jumpHeight: number
+    read swimSpeed: number
+    read isCrouching: boolean
+    read lean: number
+    read isOnGround: boolean
+    read waterLevel: number
+    read isSwimming: boolean
+    read isOutOfSight: boolean
+    read isSpectating: boolean
+    read isWalking: boolean
+    read watching: Player?
+    read lookDirection: vector
+    read eyePosition: vector
+    read seat: Entity?
+    read seatNumber: number?
+    read moveInput: MoveInput
+    read weapons: WeaponSlots -- deprecated: use inventory or weaponsIn(slot)
+    read inventory: { Weapon }
+    read activeWeapon: Weapon?
+    function weaponsIn(self, slot: WeaponSlot): { Weapon }
+    function hasWeapon(self, weapon: Weapon | WeaponDescriptor | string): boolean
+end
+
+declare extern type Joint with
+    read id: number
+    read kind: JointKind
+    read first: Entity
+    read second: Entity
+    read firstBone: EntityBone?
+    read secondBone: EntityBone?
+    read length: number?
+    function isValid(self): boolean
+end
+
+export type PlayerRegistry<P> = {
+    all: () -> { P },
+    get: (matchId: string) -> P?,
+    fromEntity: (entity: Entity) -> P?,
+    count: () -> number,
+    inRadius: (center: vector, radius: number) -> { P },
+    each: (callback: (player: P) -> ()) -> Connection,
+    setBodyModel: (model: string) -> (),
+    setMoveSounds: (sounds: MoveSoundSettings) -> (),
+}
+
+export type MoveSoundSettings = {
+    read walk: string?,
+    read run: string?,
+    read jump: string?,
+    read land: string?,
+    read walkStepSeconds: number?,
+    read runStepSeconds: number?,
+    read crouchVolume: number?,
+}
+
+export type MoveSounds = MoveSoundSettings -- deprecated: use MoveSoundSettings
+
+export type EntityRegistry<E, T = Entity> = {
+    get: (id: number) -> E?,
+    all: () -> { E },
+    count: () -> number,
+    ownedBy: (player: Player) -> { E },
+    inRadius: (center: vector, radius: number) -> { E },
+    withTag: (tag: string) -> { E },
+    attachedTo: (target: T) -> { E },
+}
+
+-- One part of a model (models.toml's mesh_parts): its name, the choices it has, and the one a new
+-- entity or body starts with.
+export type ModelPartDescriptor = {
+    read name: string,
+    read choices: { string },
+    read default: string,
+}
+
+-- Models on both sides: its names, and what's known about one, or nil when no loaded mod has
+-- it. Players' games also give its bones and clips.
+export type ModelLookup<D> = {
+    names: (filter: { read kind: ("rig" | "prop")? }?) -> { string },
+    get: (name: string) -> D?,
+}
+
+export type RaycastOptions = {
+    read range: number?,
+    read ignore: { read Entity | Player }?,
+    read withTag: string?,
+}
+
+export type RaycastHit<E = Entity> = {
+    read entity: E?,
+    read point: vector,
+    read normal: vector,
+    read distance: number,
+    read bone: string?,
+}
+
+export type PhysicsQueries<E = Entity> = {
+    raycast: (origin: vector, direction: vector, options: RaycastOptions?) -> RaycastHit<E>?,
+    overlapSphere: (center: vector, radius: number) -> { E },
+}
+
+export type CommonEvents = {
+    Update: Signal<number>,
+    FixedUpdate: Signal<number>,
+    SpawnlistChanged: Signal<>,
+}
+
+export type PayloadFieldType =
+    | "number" | "number?" | "{number}" | "{number}?"
+    | "string" | "string?" | "{string}" | "{string}?"
+    | "boolean" | "boolean?" | "{boolean}" | "{boolean}?"
+    | "vector" | "vector?" | "{vector}" | "{vector}?"
+    | "color" | "color?" | "{color}" | "{color}?"
+    | "entity" | "entity?" | "{entity}" | "{entity}?"
+    | "player" | "player?" | "{player}" | "{player}?"
+export type PayloadSchema = { [string]: PayloadFieldType }
+
+export type EventDescriptor<T> = {
+    read name: string,
+    read schema: PayloadSchema,
+    read validate: (payload: T) -> boolean,
+}
+
+export type NetDefinitions = {
+    define: <T>(name: string, schema: PayloadSchema) -> EventDescriptor<T>,
+}
+
+-- A message's fields: a field word, a table of fields, or a list holding one table of fields.
+export type MessageShape = { read [string]: PayloadFieldType | MessageShape | { MessageShape } }
+
+export type MessageHandler<T> = (data: T, fromMod: string) -> ()
+
+export type MessageDescriptor<T> = {
+    read topic: string,
+    read shape: MessageShape,
+    read validate: (data: T) -> boolean,
+}
+
+-- A setting's range: min, max, or both. A range for a list holds every number in it.
+export type SettingRange = {
+    read min: number?,
+    read max: number?,
+}
+
+-- ranges names a number setting, or one inside a table with a dot ("offset.x"). changed gets the
+-- names of the settings each post changed.
+export type TakeSettingsOptions = {
+    read ranges: { read [string]: SettingRange }?,
+    read changed: ((names: { string }) -> ())?,
+}
+
+export type SpawnRestriction = {
+    read accounts: { string }?,
+    read permission: (PermissionDescriptor | string)?,
+    read values: { [string]: { string } }?,
+    read users: { string }?, -- deprecated: use accounts
+}
+
+export type SpawnItemDefinition = {
+    read id: string?,
+    read category: string,
+    read name: string,
+    read tab: string?,
+    read spawns: string?,
+    read ragdoll: boolean?,
+    read parts: { read [string]: string }?,
+    read partColors: { read [string]: Color }?,
+    read gives: (WeaponDescriptor | string)?,
+    read attachments: { read [string]: AttachmentDescriptor | string }?,
+    read restricted: SpawnRestriction?,
+    read picture: string?,
+}
+
+export type SpawnItem = {
+    read id: string,
+    read category: string,
+    read name: string,
+    read tab: string?,
+    read spawns: string?,
+    read ragdoll: boolean,
+    read parts: { read [string]: string }?,
+    read partColors: { read [string]: Color }?,
+    read gives: string?,
+    read attachments: { [string]: string }?,
+    read restricted: boolean,
+    read picture: string?,
+}
+
+export type SharedSpawnlist = {
+    add: (item: SpawnItemDefinition) -> SpawnItem,
+    all: () -> { SpawnItem },
+}
+
+export type PermissionDefault = "everyone" | "moderator" | "admin" | "superadmin"
+
+export type PermissionDescriptor = {
+    read name: string,
+    read description: string,
+    read default: PermissionDefault,
+    read mod: string,
+}
+
+export type StatusStacking = "refresh" | "stack" | "extend" | "keep"
+
+-- A status as Status.define gives it back: its full name, and the definition as the game keeps it.
+export type StatusDescriptor = {
+    read name: string,
+    read mod: string,
+    read duration: number,
+    read stacking: StatusStacking,
+    read mostStacks: number,
+    read tickSeconds: number?,
+    read visibleTo: ValueVisibility,
+}
+
+export type UndoEntry = {
+    read text: string,
+}
+
+export type RequestAnswer = {
+    read allowed: boolean,
+    read reason: string?,
+}
+
+export type WeaponsService = {
+    define: (definition: WeaponDefinition) -> WeaponDescriptor,
+    get: (name: string) -> WeaponDescriptor?,
+    defineAttachment: (definition: AttachmentDefinition) -> AttachmentDescriptor,
+    getAttachment: (name: string) -> AttachmentDescriptor?,
+    defineHold: (definition: HoldDefinition) -> HoldDescriptor,
+    setSlotStyle: (style: WeaponSlotStyle) -> (),
+    slotStyle: () -> WeaponSlotStyle,
+}
+
+export type WeaponSlotStyle = "numbers" | "categories"
+
+export type WeaponAction = "fire" | "aim" | "use" | "reload"
+
+export type PlayerView = Player -- deprecated: use Player
+
+export type GameModeDescriptor = {
+    read id: string,
+    read name: string,
+    read description: string,
+    read rating: AgeRating?,
+    read maps: { string },
+    read defaultMap: string?,
+    read partOf: string?,
+}
+
+export type MapDescriptor = {
+    read id: string,
+    read name: string,
+    read description: string,
+    read rating: AgeRating?,
+}
+
+export type ConsoleCommandOptions = {
+    read help: string,
+}
+
+export type ConsoleCommandDescriptor = {
+    read name: string,
+    read help: string,
+    read mod: string,
+}

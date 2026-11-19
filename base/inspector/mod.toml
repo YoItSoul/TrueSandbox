@@ -1,0 +1,6 @@
+id = "inspector"
+name = "Inspector"
+version = "0.1.0"
+api_version = "0.2"
+description = "Type inspector in the console and look at anything to see its model, which mod made it, tags, mass, position, and joints. inspector_copy copies the card; inspector_mod opens the Mods window at the mod that made it."
+authors = ["True Sandbox"]

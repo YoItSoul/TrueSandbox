@@ -1,0 +1,20 @@
+{
+	"alt": "Looking down at a wooden chest on the floor of Training Yard, with E: Open in white letters on it, just under the middle of the screen",
+	"camera": "player",
+	"player": {
+		"position": [
+			-2,
+			1,
+			0.6
+		],
+		"facing": 180,
+		"pitch": -40
+	},
+	"frames": 30,
+	"crop": {
+		"x": 0,
+		"y": 0,
+		"width": 1920,
+		"height": 1010
+	}
+}

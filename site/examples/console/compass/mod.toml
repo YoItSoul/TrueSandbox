@@ -1,0 +1,6 @@
+id = "compass"
+name = "Compass"
+version = "0.1.0"
+api_version = "0.2"
+description = "A compass at the bottom of the screen, and a console command that shows or hides it."
+authors = ["True Sandbox"]

@@ -1,0 +1,94 @@
+--!strict
+
+-- ============================================================
+-- Admin: the admin.toml a new server starts with
+-- ============================================================
+-- Config.load writes this into the server folder the first time,
+-- so a host opens a file that already explains itself. Everything
+-- in it is a comment except the empty [people] table, so a host
+-- who never touches it gets the standard ranks and nobody ranked.
+--
+-- Top-level settings (welcome, announce_actions,
+-- decide_permissions) come before
+-- [people]: in TOML, every line after a [table] header belongs to
+-- that table.
+-- ============================================================
+
+return [[
+# Who runs this server, and what they can do.
+#
+# The game reads this file when the server starts and again whenever someone
+# joins, so you can change it while the server runs. Type `admin_reload` in the
+# server window to read it straight away.
+
+# Shown in chat to everyone who joins. Leave it "" to show nothing.
+welcome = ""
+
+# true: everyone sees who kicked, banned, muted, or froze whom.
+# false: only admins see it. Everything goes in the admin log either way.
+announce_actions = true
+
+# true: these ranks decide every mod's permissions on this server, like a
+# building mod's "props:build_big" (see powers below).
+# false: another permissions mod decides, and the admin menu and commands follow
+# its answers. Ranks, titles, and who outranks whom stay this file's.
+decide_permissions = true
+
+# Give someone a rank: one line each under [people], their id and the rank.
+# To find an id, type `players` in the server window, or open the admin
+# menu in the game (type admin in the console). Ids look like "key:3f9a2c71d0e5b48a19c2".
+#
+#   "key:3f9a2c71d0e5b48a19c2" = "superadmin"  # Sam
+#   "key:81d0c4e2b7a95f3360de" = "moderator"   # Bea
+#
+# The ranks, from most power to least:
+#   superadmin  everything, including giving and taking ranks
+#   admin       kick, warn, ban, unban, mute, spectate, teleport, freeze, clean
+#               up, change the map, announce, and read the admin log
+#   moderator   kick, warn, bans of one day at most, mute, spectate, teleport,
+#               freeze, clean up, and read the admin log
+# Everyone else is a player. People here can only be changed here; ranks given
+# in the game (the admin menu, Ranks) are kept by the game.
+
+[people]
+
+# Change a rank, or make your own, with a [ranks.<name>] table. Leave this out
+# to use the ranks above. The powers are: kick, warn, ban, unban, mute,
+# spectate, teleport, freeze, cleanup, map, announce, ranks, see_log.
+# Other mods' permissions go in the same list by their full name, like
+# "props:build_big". A rank also has every other mod's permission that mod
+# says is for its level or lower ("moderator", "admin", or "superadmin").
+#
+# [ranks.helper]
+# title = "Helper"          # shown after their name on the scoreboard; "" for nothing
+# level = 10                # they can only act on people with a lower level
+# powers = ["kick", "mute"]
+# longest_ban_hours = 24    # with the ban power: the longest ban they can give
+
+# Warnings (warn <player> <reason>). Players always see theirs. Kicking or
+# banning after enough of them is off until you set a number. To change one,
+# take the # off [warnings] and off that line.
+#
+# [warnings]
+# kick_at = 0              # kick after this many warnings (3 is common); 0 = never
+# ban_at = 0               # ban after this many (5 is common); 0 = never
+# ban_hours = 24           # how long that ban lasts
+# forget_after_days = 7    # older ones stop counting, but stay in the history; 0 = never
+
+# Votes, for when no admin is on: votekick <player> <reason>, votemap <map>,
+# then everyone presses F1 (yes) or F2 (no). Votes are secret; the admin log
+# keeps who voted which way. Nobody with a rank can be voted out.
+#
+# [votes]
+# kick = true                  # players can vote to kick someone
+# map = true                   # players can vote to change the map
+# only_without_admins = true   # false: votes run while an admin is on too
+# min_players = 4              # fewest players on the server for a vote kick
+# kick_share = 0.6             # share of everyone who could vote that must say yes (and at least 3)
+# map_share = 0.5              # the same for map votes (and at least 2)
+# kick_ban_minutes = 20        # how long a vote kick keeps them out
+# vote_seconds = 30            # how long a vote runs
+# cooldown_minutes = 5         # wait before starting another, or voting on the same person again
+# voter_minutes = 2            # time on the server before a player can vote or start one
+# map_after_minutes = 10       # map votes open this long into a match
+]]

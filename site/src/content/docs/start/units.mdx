@@ -1,0 +1,32 @@
+---
+title: Units and directions
+description: Meters, seconds, degrees, and which way is up.
+---
+
+Every number in the API uses the same units, so you never have to guess.
+
+| What | Unit | Example |
+| --- | --- | --- |
+| Distance, size, position | meters | A small crate is 0.5 m across. `radius = 5` is five meters. |
+| Time | seconds | `Timers.after(0.5, ...)`, `duration = 0.2`, `reloadSeconds = 2.4` |
+| Speed | meters per second | Walking is 3.5 m/s. |
+| Turns and angles | degrees | `rotation = vector.create(0, 90, 0)` is a quarter turn left. |
+| Mass | kilograms | `mass = 20` in `models.toml` |
+| Pushes (`applyImpulse`, `Physics.push`) | kilogram-meters per second | Pushing a 10 kg crate with 10 makes it move at 1 m/s. |
+| Thruster and hoverball force | newtons | 100 N pushes a 10 kg crate 10 m/s faster every second. |
+| Health and damage | points | Players start with 100. |
+| Colors | 0 to 1 per channel | `{ r = 1, g = 0.5, b = 0, a = 1 }` is orange. |
+| Sizes on screen ([UI](/api/ui/)) | pixels | `offset = { x = 24, y = -24 }`, `textSize = 26` |
+
+## Directions
+
+- **Up is +Y.** Gravity pulls toward -Y at 9.8 m/s².
+- **Forward is -Z.** A player who hasn't turned looks toward -Z.
+- **Right is +X.**
+- A `rotation` of `(x, y, z)` degrees turns around Y first (left and right), then X (up and down), then Z (roll).
+- Positions and directions are in the world unless a function says otherwise. Use `entity:toLocal` and `entity:toWorld` to switch between the world and an entity's own space.
+
+## Names
+
+- Anything that holds seconds and isn't obviously a time word ends in `Seconds`, like `reloadSeconds`.
+- Anything in meters per second is a speed or `velocity`.

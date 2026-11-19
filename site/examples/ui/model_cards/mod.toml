@@ -1,0 +1,6 @@
+id = "model_cards"
+name = "Model Cards"
+version = "0.1.0"
+api_version = "0.2"
+description = "A grid of cards for the first six props on the spawn list, each with the model's picture and its name, that spawn it when pressed."
+authors = ["True Sandbox"]

@@ -1,0 +1,6 @@
+id = "safe_label"
+name = "Safe Label"
+version = "0.1.0"
+api_version = "0.2"
+description = "A safe zone in front of the pile of crates, and a label on each player's screen while they stand in it."
+authors = ["True Sandbox"]

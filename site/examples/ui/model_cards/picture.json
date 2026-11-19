@@ -1,0 +1,10 @@
+{
+	"alt": "A window in the middle of the screen with six cards in three columns, each a picture of a prop over its name: Oil drum, Plastic chair, Round table, Cardboard box, Wooden bucket, and Plastic crate",
+	"frames": 180,
+	"crop": {
+		"x": 660,
+		"y": 300,
+		"width": 600,
+		"height": 480
+	}
+}

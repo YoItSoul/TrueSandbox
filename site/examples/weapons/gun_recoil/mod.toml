@@ -1,0 +1,6 @@
+id = "gun_recoil"
+name = "Gun Recoil"
+version = "0.1.0"
+api_version = "0.2"
+description = "A rifle that kicks hard in your hands, given to everyone."
+authors = ["True Sandbox"]

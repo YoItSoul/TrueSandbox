@@ -1,0 +1,127 @@
+---
+title: API stability
+description: How the API changes over time without breaking your mod.
+---
+
+Your mod should keep working through many game updates. These are the rules the game follows so that it does.
+
+## Your mod picks its API version
+
+`api_version` in `mod.toml` says which API you wrote the mod for. The game keeps loading older versions, so a mod made today still loads after the API moves on.
+
+## Nothing disappears without warning
+
+When something in the API has to change:
+
+1. The new way is added first.
+2. The old way keeps working, and is marked deprecated.
+3. Your mod gets one warning in the log for each deprecated thing it uses, with the file and line, and what to use instead:
+
+   ```
+   my_mod/server/init.luau:12: `Physics.oldName` still works, but it will be removed in API 2.0. Use `Physics.newName` instead.
+   ```
+
+4. It's only removed in a later major version (like 1.x to 2.0), at least one full major version after the warning started.
+
+Every deprecation is listed in `api/deprecated.toml` in the modding repository and in the changelog under **Deprecated**, so you can check before updating.
+
+## What counts as breaking
+
+Breaking changes only happen with a new major version, after a deprecation warning:
+
+- Removing or renaming a service, function, field, event, or option.
+- Changing what a function needs or gives back, or what a value means (like meters to centimeters).
+
+These can happen in any update, because they can't break a mod:
+
+- New services, functions, fields, events, and options.
+- New optional options on existing functions.
+- New values for things like effect styles, as long as the old ones still work.
+- Clearer error messages.
+
+## How the API answers
+
+Every function answers in one of a few ways. Once you know them, you know what any function gives back without looking it up.
+
+### What you get back when you make something
+
+| When you | You get | For example |
+| --- | --- | --- |
+| Define a kind of thing by name | Its **descriptor**: a read-only table of what you defined. Its `name` is the full name, like `"my_mod:acid"`. Pass the descriptor or the name wherever the API asks for one. A message topic belongs to every mod, so what `Messages.define` gives back has its `topic` instead | `Weapons.define`, `Permissions.define`, `Status.define`, `Damage.defineKind`, `Net.define`, `Messages.define` |
+| Give the game a function to call later | A [connection](/api/types/#connection). `disconnect()` stops it for good | `signal:connect`, `Timers.after`, `Console.command`, `Interactions.add`, `Damage.addRule`, `Permissions.onCheck`, `Entities.onAllows`, `Messages.takeSettings`, `Players.each` |
+| Make something that stays in the world or on screen | A **handle** with `isValid()` and `destroy()` (`stop()` for sounds and effects) | `Entities.spawn`, `Zones.add`, `Physics.addWater`, `Physics.weld`, `UI.label`, `UI.screen` |
+| Do something that has nothing to give back | Nothing. An answer that takes time comes once, on a later tick, to the function you passed | `Messages.post`, `Http.get`, `Interactions.ask` |
+
+```lua server given="golem: ServerEntity"
+local ACID = Damage.defineKind("acid")       -- a descriptor
+Damage.setResistance(golem, ACID, 0.5)       -- pass the descriptor...
+Damage.setResistance(golem, "acid", 0.5)     -- ...or the name
+
+Damage.addRule(function(hit)
+    if hit.kind == ACID.name then            -- names the game gives back are full names
+        hit.damage *= 2
+    end
+end)
+```
+
+Names the game gives back are always full names (`hit.kind`, `status.name`, a descriptor's `name`). Where you pass a name, the short one is enough for your own mod's. Weapons and attachments are older: their `name` is the short name, and `id` is the full one.
+
+Functions that look something up give back what they find, or `nil` (see below). `Database.table` and `Input.action` always give one back, because they make it the first time you ask. `Input.getAction` is the lookup that only looks: it gives `nil` for an action no one made.
+
+### When something goes wrong
+
+| What happened | What you get | For example |
+| --- | --- | --- |
+| A mistake in the call: a wrong value, a name no mod defined, the wrong realm, or going past a limit the page lists | An **error** that says what to change. Your code stops there, like any Luau error | `Permissions.has(player, "typo")`, a 101st `Database` table |
+| The call was right, but it needs something outside your code that can fail in a working game: a website, a save a player made, a file the host wrote, the disk, room other mods share | A table with **`problem`**: `nil` when it worked, or a sentence saying why it didn't, to show or log. Check it, then carry on | `Entities.restore`, the answers to `Http`, `Config.load`, `Storage.set` when a server's mods have filled the room they share, `Database` changes when the disk fails |
+| Nothing is there | **`nil`** | `Players.get`, `Status.get`, `Http.secret` for a secret the host didn't give |
+| Something that may rightly not happen in normal play | **`true` or `false`**: whether it happened | `player:sit` on a seat someone else is in, `Status.apply`, `Bans.remove` |
+
+So errors are for mistakes, which you fix in your code, and `problem` is for what goes wrong in a working game, which your code handles. Wrap a call in `pcall` only when your mod can really reach a limit in play, like a database that keeps growing.
+
+A limit of your mod's own (its 1 MB of `Storage`, its 64 MB of `Database`) is a mistake your mod can prevent, so it's an error. Room your mod shares with others (a server's 10 MB on a player's computer) and the disk itself are outside it, so they're a `problem`.
+
+### Lists
+
+- A service named for a set of things lists them all with `all()`: `Players.all()`, `Zones.all()`, `Permissions.all()`, `Interactions.all()`, `Bans.all()`.
+- A service that's a system, not a set, names each list for what's in it: `Damage.kinds()`, `Session.maps()`, `Console.commands()`, `Input.actions()`, `Translations.languages()`.
+- A list of defined things gives their descriptors. `Models.names()` gives names, as it says.
+
+### The server and players' games
+
+- A function with the same name takes the same arguments on both sides, so code in `shared` works on both. The server may take more at the end, for what only it knows. `Permissions.has(player, name)` works on both sides; only the server also takes a `target`.
+- A player's game only knows about its own player. `Permissions.has` and `Use.targetOf` there answer for `LocalPlayer`, and asking about anyone else is an error. A name no mod defined is an error on both sides.
+- When the two sides do different jobs, the functions have different names: the server `add`s interactions, and players' games `ask` for them and `run` one.
+- Events pass the same things on both sides, the server's sometimes one more at the end (`Events.StatusRemoved` says why only there). A handler for something a player sent also gets that player first on the server (`Net.listen`, `Console.command`). On a player's game it always came from the server, so there's nobody to pass.
+
+## Experimental parts
+
+A few parts of the API are first drafts, and their pages say **Experimental**. They can change in any version without a deprecation period, so a mod that uses them may need an update after a game update. Right now that's `Arms`, `Characters` (and the character events), `Cameras.create`, `Console.run`, `Models.preview`, `Weapons.tune`, `Weapons.positionsOf`, `Weapons.viewModelPoint`, `UI.card`, `UI.image`, and `UI.setTheme`. When one settles, its label goes away and the normal rules apply from then on.
+
+Some stable parts can hold a character: a `Person` is a player or a character, like a hit's `attacker`, a seat's `occupant`, or who `Weapons.onAction` calls about. Those parts are stable and stay, and code that handles players there keeps working. Only what a character itself has can still change, so check `typeof(person) == "Character"` before using a character's own fields.
+
+## How we keep ourselves honest
+
+Every change to the modding repository runs the API check, `tools/check_api.sh`. It fails until everything below holds:
+
+- **The API matches its snapshot.** `api/surface.lock` lists every part of the API with its full signature: each service function, field, method, event, and type, and the realms that have it (`server`, `client`, `shared`, or `all` three). One line each:
+
+  ```text
+  all           read HoldDescriptor.name: string
+  all           function Entity:hasTag(tag: string): boolean
+  client        Permissions.has: (player: Player, name: string | PermissionDescriptor) -> boolean
+  server        Permissions.has: (player: Player, name: string | PermissionDescriptor, target: Player?) -> boolean
+  server+client declare Spawnlist: SharedSpawnlist & {...}
+  ```
+
+  The check fails if a part is removed, changed, or taken away from a realm that had it, and says which in plain words, like "Connection.disconnect was removed from players' games and shared code." So a breaking change can't slip into an update by accident: the old form has to stay and get a deprecation entry first. New parts have to be added to the snapshot too, so they're guarded from then on. Experimental parts are left out.
+- **Every example mod type-checks.** The example mods, the base game's mods, and the examples on the API pages pass `luau-analyze` in strict mode, each folder against its own realm's API.
+- **Every code block on these pages type-checks.** The code you copy from the docs is checked the same way, in the realm its section is for. Only a few pieces that aren't whole code, like one field of a table, are left out.
+- **Realm mistakes stay mistakes.** For each boundary between the server and players' games, a small test uses something from the wrong side and expects an error: the server can't draw a menu or move a camera, and a player's game can't spawn things, ban people, or decide permissions.
+- **The checks are checked.** Tests break the API and the docs on purpose (a field taken out of one type while other types keep the same line, a function moved to the server only, a mistake on a page) and expect each check to notice.
+
+## Before 1.0
+
+The API is at 0.x while the game is in development, and anything in it can still be renamed or redone so that 1.0 starts clean. Each change is listed in the changelog. When we can, the old name keeps working with a warning until 1.0, and every 0.x deprecation is removed at 1.0.
+
+From 1.0 on, the rules above apply in full: nothing breaks without a warning, and removals only happen a full major version later.

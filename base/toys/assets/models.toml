@@ -1,0 +1,14 @@
+# The rubber ball is soft: Jolt runs it as a sealed skin with air inside
+# (pressure, in kilopascals above the air outside), so it squashes when it
+# lands and springs back. Its skin is made 10% small (shrinking) so the air
+# blows it up to the ball's real size.
+[[model]]
+name = "rubber_ball"
+file = "models/rubber_ball.glb"
+collision = "convex"
+mass = 0.4
+surface = "rubber"
+soft = true
+pressure = 12.0
+stiffness = 1.0
+shrinking = 0.1

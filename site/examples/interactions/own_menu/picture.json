@@ -1,0 +1,24 @@
+{
+	"alt": "Looking down at a small crate in Training Yard, with two buttons to the right of the middle of the screen: Freeze and Paint blue",
+	"camera": "player",
+	"player": {
+		"position": [
+			4.6,
+			1,
+			0.8
+		],
+		"facing": 180,
+		"pitch": -32
+	},
+	"hold": [
+		"my_menu"
+	],
+	"frames": 45,
+	"crop": {
+		"x": 480,
+		"y": 180,
+		"width": 960,
+		"height": 720
+	},
+	"width": 960
+}

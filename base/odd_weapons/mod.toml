@@ -1,0 +1,11 @@
+id = "odd_weapons"
+name = "Odd Weapons"
+version = "0.1.0"
+api_version = "0.2"
+description = "A shotgun, a grenade launcher, and a crossbow, made with fire hooks and projectiles."
+authors = ["True Sandbox"]
+rating = "16+"
+
+[dependencies]
+licensed_melee = { version = "0.1", optional = true }
+impacts = { version = "0.1", optional = true }

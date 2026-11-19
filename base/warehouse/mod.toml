@@ -1,0 +1,8 @@
+id = "warehouse"
+name = "Warehouse"
+version = "0.1.0"
+api_version = "0.2"
+kind = "map"
+description = "Two halls joined by a door, with lamps, crates, team spawns, and spots for guns and ammo. Made in TrenchBroom: open assets/maps/warehouse.map to see how."
+authors = ["True Sandbox"]
+offers = ["spawns", "team_spawns", "zones"]

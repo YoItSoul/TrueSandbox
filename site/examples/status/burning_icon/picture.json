@@ -1,0 +1,10 @@
+{
+	"alt": "The bottom middle of the screen over Training Yard: an orange flame with a yellow heart, drawn while the player is burning",
+	"crop": {
+		"x": 640,
+		"y": 720,
+		"width": 640,
+		"height": 360
+	},
+	"frames": 30
+}

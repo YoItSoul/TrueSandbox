@@ -1,0 +1,16 @@
+{
+	"alt": "Training Yard as the player sees it: the Hello from My Mod! card in the top left, a crosshair in the middle, and nothing in the bottom left where the health card was",
+	"with": [
+		"base"
+	],
+	"camera": "player",
+	"player": {
+		"position": [
+			0,
+			1,
+			3
+		],
+		"facing": 0,
+		"pitch": 6
+	}
+}

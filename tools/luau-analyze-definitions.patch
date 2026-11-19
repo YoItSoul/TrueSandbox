@@ -1,0 +1,60 @@
+diff --git a/CLI/src/Analyze.cpp b/CLI/src/Analyze.cpp
+index a7b3d23..b0d9c8d 100644
+--- a/CLI/src/Analyze.cpp
++++ b/CLI/src/Analyze.cpp
+@@ -178,6 +178,7 @@ static void displayHelp(const char* argv0)
+     printf("  --annotate: typecheck input files and output source with type annotations\n");
+     printf("\n");
+     printf("Available options:\n");
++    printf("  --definitions=<path>: load a definition file (.d.luau) before checking; may be repeated\n");
+     printf("  --formatter=plain: report analysis errors in Luacheck-compatible format\n");
+     printf("  --formatter=gnu: report analysis errors in GNU-compatible format\n");
+     printf("  --mode={strict|nonstrict}: set the analyzer to use the given mode as the default for typechecking (default: `nonstrict`)\n");
+@@ -453,12 +454,15 @@ int main(int argc, char** argv)
+     int threadCount = 0;
+     std::string basePath = "";
+     Luau::SolverMode solverMode = Luau::SolverMode::New;
++    std::vector<std::string> definitionPaths;
+     for (int i = 1; i < argc; ++i)
+     {
+         if (argv[i][0] != '-')
+             continue;
+ 
+-        if (strcmp(argv[i], "--formatter=plain") == 0)
++        if (strncmp(argv[i], "--definitions=", 14) == 0)
++            definitionPaths.push_back(std::string{argv[i] + 14});
++        else if (strcmp(argv[i], "--formatter=plain") == 0)
+             format = ReportFormat::Luacheck;
+         else if (strcmp(argv[i], "--formatter=gnu") == 0)
+             format = ReportFormat::Gnu;
+@@ -525,6 +529,30 @@ int main(int argc, char** argv)
+     }
+ 
+     Luau::registerBuiltinGlobals(frontend, frontend.globals);
++
++    for (const std::string& definitionPath : definitionPaths)
++    {
++        std::optional<std::string> source = readFile(definitionPath);
++        if (!source)
++        {
++            fprintf(stderr, "Error: cannot read definition file '%s'\n", definitionPath.c_str());
++            return 1;
++        }
++
++        Luau::LoadDefinitionFileResult result =
++            frontend.loadDefinitionFile(frontend.globals, frontend.globals.globalScope, *source, "@api", false);
++        if (!result.success)
++        {
++            fprintf(stderr, "Error: invalid definition file '%s'\n", definitionPath.c_str());
++            for (const Luau::ParseError& parseError : result.parseResult.errors)
++                fprintf(stderr, "  line %d: %s\n", parseError.getLocation().begin.line + 1, parseError.what());
++            if (result.module)
++                for (const Luau::TypeError& typeError : result.module->errors)
++                    fprintf(stderr, "  line %d: %s\n", typeError.location.begin.line + 1, Luau::toString(typeError).c_str());
++            return 1;
++        }
++    }
++
+     Luau::freeze(frontend.globals.globalTypes);
+ 
+ #ifdef CALLGRIND

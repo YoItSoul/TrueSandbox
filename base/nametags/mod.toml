@@ -1,0 +1,7 @@
+id = "nametags"
+name = "Name Tags"
+version = "0.1.0"
+api_version = "0.2"
+kind = "addon"
+description = "Other players' names over their heads, while they're close and nothing is in the way."
+authors = ["True Sandbox"]

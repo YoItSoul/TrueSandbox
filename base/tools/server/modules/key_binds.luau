@@ -1,0 +1,115 @@
+--!strict
+
+-- ============================================================
+-- The tool gun: keys that work your contraptions
+-- ============================================================
+-- Some things you build need a key to work them: a thruster fires
+-- while you hold N, a winch reels in on M, and so on. Each one is
+-- bound to whatever key was picked in the tool menu when you made
+-- it, so you can have one set of thrusters on N and another on M.
+--
+-- Anything can be bound. Give `bind` the player, the key, whether
+-- the key holds or toggles, and a function to call with `true`
+-- (go) or `false` (stop). Thrusters are the first user; winches,
+-- pulleys, and anything you add work the same way.
+--
+-- Your own game only tells the server about keys you've bound
+-- (client/tool_menu.luau, section 7), which we keep in a player
+-- value only you can see.
+-- ============================================================
+
+local Shared = require("../../shared/tools")
+
+export type Binding = {
+    owner: string,
+    key: string,
+    toggles: boolean,
+    active: boolean,
+    isAlive: () -> boolean,
+    onChange: (active: boolean) -> (),
+}
+
+local bindings: { Binding } = {}
+
+-- ============================================================
+-- 1. Telling each player which keys they've bound
+-- ============================================================
+-- Bindings whose thing is gone (removed, destroyed) are dropped
+-- here first.
+
+local function forgetDead()
+    for index = #bindings, 1, -1 do
+        if not bindings[index].isAlive() then
+            table.remove(bindings, index)
+        end
+    end
+end
+
+local function shareKeys(player: ServerPlayer)
+    forgetDead()
+    local keys: { JsonValue } = {}
+    for _, binding in bindings do
+        if binding.owner == player.matchId and not table.find(keys, binding.key) then
+            table.insert(keys, binding.key)
+        end
+    end
+    player:setValue("toolKeys", keys, { visibleTo = "owner" })
+end
+
+-- ============================================================
+-- 2. Binding something to a key
+-- ============================================================
+
+local function bind(
+    owner: ServerPlayer,
+    key: string,
+    toggles: boolean,
+    isAlive: () -> boolean,
+    onChange: (active: boolean) -> ()
+): Binding
+    local binding: Binding = {
+        owner = owner.matchId,
+        key = key,
+        toggles = toggles,
+        active = false,
+        isAlive = isAlive,
+        onChange = onChange,
+    }
+    table.insert(bindings, binding)
+    shareKeys(owner)
+    return binding
+end
+
+-- ============================================================
+-- 3. Keys going down and up
+-- ============================================================
+-- Hold keys work while the key is down. Toggle keys flip on each
+-- press and ignore letting go.
+
+-- A spectator can't switch things on (they aren't in the world),
+-- but letting go still switches them off.
+local function changeKey(player: ServerPlayer, key: string, isDown: boolean)
+    if isDown and player.isSpectating then
+        return
+    end
+    for _, binding in bindings do
+        if binding.owner == player.matchId and binding.key == key and binding.isAlive() then
+            local wanted = if binding.toggles then (if isDown then not binding.active else binding.active) else isDown
+            if wanted ~= binding.active then
+                binding.active = wanted
+                binding.onChange(wanted)
+            end
+        end
+    end
+end
+
+Net.listen(Shared.KeyChanged, function(player, change)
+    changeKey(player, change.key, change.isDown)
+end)
+
+Events.PlayerJoined:connect(shareKeys)
+
+return table.freeze({
+    bind = bind,
+    shareKeys = shareKeys,
+})

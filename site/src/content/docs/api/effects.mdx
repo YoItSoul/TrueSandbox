@@ -1,0 +1,101 @@
+---
+title: Effects
+description: Play visual effects like explosions, and make your own.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+import Example from '../../../components/Example.astro';
+
+<Realms server client />
+<Status state="works" note="An effect played on the server is seen by every player. One played on a client is seen only by that player." />
+
+```lua given="position: vector"
+Effects.play("explosion_rocket", position)
+Effects.play("explosion_frag", position, { scale = 0.5 })
+```
+
+| Function | What it does |
+| --- | --- |
+| `Effects.play(name, at, options?)` | Plays an effect at a spot. `scale` makes it bigger or smaller, `normal` lays it flat on a surface and points sparks away from it, and `attachTo` (an entity) makes it move with that entity |
+
+<Example name="effects/rocket_explosion" />
+
+`Effects.beam(from, to, options?)` draws a beam between two points: a crackling, branching `lightning` bolt (the default), a straight `laser`, or a `rope` that hangs down by `sag` meters in the middle. Options: `style`, `width` (meters), `duration` (seconds), `brightness`, `sag`, and `color`. Give a rope a thin `width`, like 0.04, and a `color`.
+
+<Example name="effects/three_beams" />
+
+Both give back a handle. `stop()` ends the effect early, and `isValid()` is `false` once it's over. A beam's `from` and `to` can be changed while it plays, so a beam that follows something needs one long beam you move, not a new one every frame:
+
+```lua client given="muzzle: vector, target: vector"
+local laser = Effects.beam(muzzle, target, { style = "laser", duration = 60 })
+Events.Update:connect(function()
+    laser.to = LocalPlayer.eyePosition + LocalPlayer.lookDirection * 20
+end)
+-- later
+laser:stop()
+```
+
+Every bullet hit plays the base game's `bullet_impact` effect: a bullet hole with sparks and chips. Set a weapon's `effects.impact` to your own effect, or to `""` for none. At most 2,000 effects play at once; the oldest make room.
+
+The base game has `explosion_frag`, `explosion_rocket`, and `explosion_bomb`. [Explosion presets](/api/damage/#explosions) play them for you.
+
+## Making an effect
+
+An effect is a file in your mod's `assets/effects/` folder named `<name>.effect.json`, with the textures it uses next to it. It is a list of layers that play together. A texture is named by its path from the effects folder, like `"smoke.png"` or `"fire/burst.png"`; a path that leaves the folder (`..`, a leading `/`, a drive) or names a dot-named file is a mistake, and the effect doesn't load.
+
+The game gives every effect texture smaller copies for when it's far away and compresses it for the graphics card, the first time it's read on a computer, and keeps the result: a 4096 by 4096 flipbook takes 21 MB of video memory that way instead of 64 MB. The effects that ship with the game come with that done. An effect's look is made when its mod loads, so its first play doesn't hold up a frame.
+
+Effects belong to their mod, like weapons and sounds. A plain name plays your own mod's effect first, and a full id like `impacts:bullet_impact` plays exactly that one.
+
+```json title="assets/effects/spark_burst.effect.json"
+{
+  "duration": 1.5,
+  "layers": [
+    { "kind": "flipbook", "texture": "burst_fire.png", "columns": 8, "rows": 8, "framesPerSecond": 40, "size": 3, "baseHeight": 0.3, "blend": "add", "brightness": 3 },
+    { "kind": "sparks", "texture": "spark.png", "count": 40, "speed": [6, 14], "lifetime": [0.3, 0.8], "particleSize": 0.05, "color": [1, 0.7, 0.4] },
+    { "kind": "light", "color": [1, 0.6, 0.3], "energy": 8, "range": 10, "fadeSeconds": 0.3 },
+    { "kind": "shake", "strength": 1.5, "range": 12 }
+  ]
+}
+```
+
+| Layer kind | What it is |
+| --- | --- |
+| `flipbook` | An animated picture that always faces the camera and stays upright, like fire or smoke. The texture is a grid of frames, read left to right, top to bottom. Frames blend smoothly, and it fades softly where it meets the ground |
+| `flash` | A bright star-shaped flash that faces the camera and dies out fast, like a muzzle flash |
+| `decal` | A bullet hole that looks deep from every angle, with soot around it. It lies flat on the surface that was hit (pass `normal`), sticks to moving objects (pass `attachTo`), and fades out at the end |
+| `volume` | Real volumetric smoke and fire that fills space, lit and shaded by the sun. Shaped as a `ball` or a mushroom `column` |
+| `sparks` | Glowing streaks that fly out and fade |
+| `debris` | Small chunks that fly out, spin, and fall |
+| `dust` | Soft puffs that spread and drift. The texture is a small grid of frames |
+| `light` | A flash of light that lights up the area and fades |
+| `trail` | Puffs that keep coming while the effect plays, for smoke behind a missile. Played with `attachTo`, it follows the object and its smoke stays behind in the air, filling in the gaps when the object moves fast; when the object is gone the smoke drifts and fades. With `leavesTrail = false` the puffs ride along instead, like the glow of a rocket motor. Without a texture each puff is a soft dot; with `columns` and `rows` each puff picks a random picture from the grid. Smoke trails are lit by the scene (`normalTexture` adds bumps); `blend` `add` makes a glow |
+| `shake` | Shakes the view of players nearby. Closer means stronger |
+
+| Field | Used by | What it is |
+| --- | --- | --- |
+| `texture` | flipbook, sparks, dust, trail | A PNG next to the effect file |
+| `normalTexture` | trail | Bumps for the puffs, so the light picks out their lumps |
+| `leavesTrail` | trail | `false` keeps the puffs on the object instead of behind it |
+| `negativeTexture` | flipbook | Turns a flipbook into lit smoke. `texture` then holds the smoke lit from the right, top, and back (red, green, blue) with its opacity in alpha, and `negativeTexture` holds it lit from the left, bottom, and front, with the glow from fire inside it in alpha. The game lights it from the real lights in the scene, so it reacts to the sun, flashes, and shadows |
+| `glowColor`, `glow` | flipbook, volume | The color and strength of fire glowing inside smoke |
+| `columns`, `rows` | flipbook, dust, trail | How many frames across and down |
+| `framesPerSecond` | flipbook | How fast the frames play |
+| `size` | flipbook, light | Width in meters. For a light, how high above the spot it sits |
+| `baseHeight` | flipbook | Where the spot sits in the picture, from 0 (bottom) to 1 (top) |
+| `blend` | flipbook | `add` for things that glow, like fire. `alpha` (the default) for smoke and dust |
+| `brightness`, `color` | all but shake | How bright, and a color as `[red, green, blue]` from 0 to 1 |
+| `delay` | all but shake | Seconds to wait before this layer starts |
+| `count`, `speed`, `lifetime`, `particleSize` | sparks, debris, dust, trail | How many, how fast (meters per second), how long, and how big. A pair like `[2, 5]` picks a random value between them |
+| `gravity`, `spreadRadius` | sparks, debris, dust | How much they fall (negative rises), and how wide they start |
+| `direction`, `spread` | sparks, debris, dust | Which way they fly, as `[x, y, z]` (`[0, 0, 1]` is along the `normal` the effect was played with), and how wide the cone is in degrees |
+| `shape` | debris | `casing` makes brass casings instead of chunks |
+| `style` | decal | `splatter` draws a liquid splatter with flung drops instead of a bullet hole. `count` sets how many drops |
+| `model` | debris | Flies copies of one of your [models](/api/entities/) instead, such as a real casing. Use `particleSize = 1` to keep its own size |
+| `energy`, `range`, `fadeSeconds`, `shadows` | light | How bright, how far it reaches, how fast it fades, and whether it casts shadows |
+| `size`, `height`, `baseHeight`, `shape`, `density` | volume | Width and height in meters, where the spot sits (0 is the bottom), `ball` or `column`, and how thick |
+| `growthSeconds`, `riseSpeed`, `fireSeconds`, `detail` | volume | How fast it swells, how fast a ball rises, how long the fire glows, and how fine the swirls are |
+| `strength`, `range` | shake | How strong at the middle, and how far it reaches |
+
+If a file has a mistake, the mod doesn't load and the error says which layer and what is wrong.

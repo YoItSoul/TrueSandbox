@@ -1,0 +1,6 @@
+id = "kept_things"
+name = "Kept Things"
+version = "0.1.0"
+api_version = "0.2"
+description = "Look at something and type keep in the console: it's saved when the map ends and back where it was next time."
+authors = ["True Sandbox"]

@@ -1,0 +1,6 @@
+id = "hello_without_health"
+name = "My Mod"
+version = "0.1.0"
+api_version = "0.2"
+description = "The new mod's card, with Base's health card hidden."
+authors = ["True Sandbox"]

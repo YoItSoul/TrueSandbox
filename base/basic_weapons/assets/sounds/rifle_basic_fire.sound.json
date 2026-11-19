@@ -1,0 +1,11 @@
+{
+    "layers": [
+        { "sound": "rifle_basic_near", "upToMeters": 80 },
+        { "sound": "rifle_basic_far", "volume": 0.8 }
+    ],
+    "crossfadeMeters": 40,
+    "tail": { "sound": "rifle_basic_tail", "volume": 0.35 },
+    "indoorTail": { "sound": "rifle_basic_tail_indoor", "volume": 0.45 },
+    "firstPerson": { "sound": "rifle_basic_mechanism", "volume": 0.3 },
+    "volumeRange": [0.9, 1]
+}

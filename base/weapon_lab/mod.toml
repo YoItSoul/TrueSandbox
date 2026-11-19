@@ -1,0 +1,6 @@
+id = "weapon_lab"
+name = "Weapon Lab"
+version = "0.1.0"
+api_version = "0.2"
+description = "Line up any gun live: move it in your hands, place the sight, the muzzle, and where casings fly out, then copy the numbers into your weapon."
+authors = ["True Sandbox"]

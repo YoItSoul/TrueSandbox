@@ -1,0 +1,7 @@
+id = "basic_weapons"
+name = "Basic Weapons"
+version = "0.1.0"
+api_version = "0.2"
+description = "A simple pistol and rifle with placeholder models, for testing weapons and as an example to copy."
+authors = ["True Sandbox"]
+rating = "16+"

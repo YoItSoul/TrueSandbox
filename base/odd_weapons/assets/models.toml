@@ -1,0 +1,55 @@
+[[model]]
+name = "odd_shotgun"
+file = "models/odd_shotgun.glb"
+collision = "box"
+mass = 3.2
+surface = "metal"
+
+[[model]]
+name = "odd_grenade_launcher"
+file = "models/odd_grenade_launcher.glb"
+collision = "box"
+mass = 4.5
+surface = "metal"
+
+[[model]]
+name = "odd_rocket_launcher"
+file = "models/odd_rocket_launcher.glb"
+collision = "box"
+mass = 6.0
+surface = "metal"
+
+[[model]]
+name = "odd_bomb_marker"
+file = "models/odd_bomb_marker.glb"
+collision = "box"
+mass = 1.2
+surface = "metal"
+
+[[model]]
+name = "odd_gravity_gun"
+file = "models/odd_gravity_gun.glb"
+collision = "box"
+mass = 3.0
+surface = "metal"
+
+[[model]]
+name = "odd_lightning_gun"
+file = "models/odd_lightning_gun.glb"
+collision = "box"
+mass = 4.0
+surface = "metal"
+
+[[model]]
+name = "odd_crossbow"
+file = "models/odd_crossbow.glb"
+collision = "box"
+mass = 3.5
+surface = "metal"
+
+[[model]]
+name = "odd_railgun"
+file = "models/odd_railgun.glb"
+collision = "box"
+mass = 6.5
+surface = "metal"

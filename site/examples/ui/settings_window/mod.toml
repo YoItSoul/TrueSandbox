@@ -1,0 +1,6 @@
+id = "settings_window"
+name = "Settings Window"
+version = "0.1.0"
+api_version = "0.2"
+description = "A settings window in the game's theme: a side column of pages, a heading, a card of choices, and a Close button."
+authors = ["True Sandbox"]

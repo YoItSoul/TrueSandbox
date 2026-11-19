@@ -1,0 +1,102 @@
+---
+title: Seats
+description: Give any entity places to sit, and seat players and characters in them.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+
+<Realms server client />
+<Status state="works" />
+
+Any entity can have **seats**: a chair, a bench, a cannon, a crane's cab, a horse. Someone sitting moves with it, looks around from it, and sits the way their body can. Your mod decides what their keys do, so the same seats work for a chair, a turret, or a car.
+
+```lua server
+local bench = Entities.spawn("my_mod:bench", vector.create(0, 0, 0), { frozen = true })
+bench.usable = true
+bench.useText = "Sit"
+bench.seats = {
+    { position = vector.create(-0.4, 0.6, 0), exits = { vector.create(-0.4, 0, -0.8) }, use = true },
+    { position = vector.create(0.4, 0.6, 0), exits = { vector.create(0.4, 0, -0.8) }, use = true },
+}
+```
+
+## Giving an entity seats
+
+<Realms server />
+
+Set `entity.seats` to a list of seats, in the entity's own space. Set it to `nil` to go back to the seats its model has ([vehicles](/api/vehicles/) list theirs in models.toml). Anyone in a seat that's gone stands up.
+
+| Field | What it is |
+| --- | --- |
+| `position` | Needed. Where the sitter's middle goes, at most 50 m from the entity's middle. For the game's bodies that's about 0.1 m above the seat's surface, and near its front edge so the legs hang over. |
+| `facing` | Which way they face, in degrees around up. 0 faces the entity's +Z, the way vehicles face; 90 turns them a quarter to their left. |
+| `exits` | Up to 8 places to step off to, where their feet go, each at most 50 m from the entity's middle. |
+| `driver` | `true` for a driver's seat: on a vehicle with a steering wheel, the body holds it. |
+| `use` | `true` lets the use key sit people in this seat and stand them up (see below). |
+| `pose` | The body animation to sit with, like `"sit_relaxed"`. |
+
+An entity holds up to 16 seats. Reading `entity.seats` gives a copy of each one with all its fields, and `occupant`: who sits in it now (on the server, a player or a [character](/api/characters/)), or `nil`.
+
+The copy can't be changed: `bench.seats[1].use = true` is an error, since changing a copy would change nothing. To change a seat, set the whole list again. A list you read can be set back as it is (`occupant` is left out):
+
+```lua given="bench: ServerEntity"
+local seats: { SeatDefinition } = {}
+for _, seat in bench.seats do
+    table.insert(seats, {
+        position = seat.position,
+        facing = seat.facing,
+        exits = seat.exits,
+        driver = seat.driver,
+        pose = seat.pose,
+        use = true,
+    })
+end
+bench.seats = seats
+```
+
+Seats are kept when the entity is [saved](/api/saving/).
+
+## Sitting and standing
+
+| | What it does |
+| --- | --- |
+| `player:sit(entity, seat?, options?)` | Seats them in seat number `seat` (the first if left out) and gives back `true`. If someone else sits there, it seats nobody and gives back `false`, unless `options` says `{ evenIfTaken = true }`. A `vector` instead sits them at that point in the entity's space, facing its +Z. Characters too: `character:sit(...)`, which is [experimental](/api/characters/) like the rest of characters. |
+| `player:stand()` | Stands them up somewhere with room for them (below). Characters too (experimental). |
+| `player.seat`, `player.seatNumber` | What they sit in and in which seat, or `nil`. |
+| `entity.seatTaken` | A signal with the person who sat down and the seat's number (0 for a point that isn't one of its seats). |
+| `entity.seatFreed` | The same, when they got up, for any reason: `stand`, the use key, dying, spectating, the seat going away. |
+
+Two people only share a seat when a mod asks for it with `evenIfTaken`: `sit` refuses a taken seat, and the use key only picks free ones. Sitting again in your own seat is fine.
+
+### Standing up safely
+
+Standing up puts the person at the seat's first exit with room for them: their whole body has to fit, clear of walls, props, and the entity itself. If no exit has room, or the seat has none, it tries beside the seat, in front of it, behind it, and on top of it, and only if none of those has room does it leave them where they sat. So nobody stands up inside a wall or a car's roof.
+
+## The use key
+
+A seat with `use = true` is worked by the use key (E, unless the player changed it): pressing use on the entity sits you in the free `use` seat nearest you, and pressing use while sitting in one stands you up at its exit. The entity still needs `usable = true` for the press to reach it, and your mod still hears it through `entity.used` and `Events.PlayerUsed`. Leave `use` off to decide everything yourself, like the base vehicles mod does.
+
+## What the sitter sees and does
+
+- **The view** turns with the entity, starting the way the seat faces. The mouse looks around from there.
+- **The body** plays the seat's `pose` if it has that animation. If not, it plays a sitting animation of its own if it has one named `sit`, `sit_idle`, `sitting`, or `seated`. If it has none of those, the game bends its legs and arms into a sitting pose itself, which fits any humanoid body. A driver at a steering wheel always holds the wheel.
+- **Movement keys** don't walk while seated: they're yours. Read [`player.moveInput`](/api/vehicles/#driving) every [`Events.FixedUpdate`](/api/events/) to turn a turret, row a boat, or drive.
+- **Shots** hit a seated person where their body is.
+
+```lua given="turret: ServerEntity"
+-- A turret seat: left and right turn the gun while someone sits in it.
+Events.FixedUpdate:connect(function(seconds)
+    local seat = turret.seats[1]
+    local gunner = seat and seat.occupant
+    if gunner then
+        turret:turn(vector.create(0, 1, 0), -gunner.moveInput.right * 60 * seconds)
+    end
+end)
+```
+
+## In players' games
+
+<Realms client />
+
+`entity.seats` (with each `occupant`), `player.seat`, and `player.seatNumber` read the same in players' games, so a prompt can say "E: Sit" only when a seat is free.

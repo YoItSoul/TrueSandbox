@@ -1,0 +1,6 @@
+id = "short_note"
+name = "Short Note"
+version = "0.1.0"
+api_version = "0.2"
+description = "A note that shows for three seconds each time something is saved, with showFor."
+authors = ["True Sandbox"]

@@ -1,0 +1,6 @@
+id = "swamp_water"
+name = "Swamp Water"
+version = "0.1.0"
+api_version = "0.2"
+description = "Murky brown-green water that you can see only a few meters into."
+authors = ["True Sandbox"]

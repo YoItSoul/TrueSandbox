@@ -1,0 +1,17 @@
+# Profiler
+
+Type `profiler` in the console (the key under **Escape**) to see what your game spends its time on. The window sits in the top left corner and has no buttons, so you can keep playing while you watch it. Type `profiler` again to hide it. The **Profiler** action has no key to start with; put it on one in Settings, Keys (**Menus**) to show and hide it with a key.
+
+- The top line shows frames per second and how long a frame takes, and under it how many entities, effects, projectiles, and sounds there are.
+- **Engine** lists the slowest parts of the engine. **Mods** lists the mods with the most script time, each on the server and on your own game (the client).
+- Each row shows the average time a frame and the worst single frame, in milliseconds, slowest first. The numbers cover the last half second and refresh twice a second.
+
+## Learning from it
+
+It's built only from the public API: `Profiler.report()` reads the timings and `Profiler.reset()` starts counting again. Each table is one canvas (`UI.canvas`) that paints its rows in the theme's small text, so the numbers line up on their right edge. See `client/modules/timing_table.luau`.
+
+## Changing it
+
+Don't edit this folder (it's replaced when the game updates), and don't copy it. It listens for no messages, and any mod can read the same timings with `Profiler.report()`, so a window of your own needs nothing from this one: show only your mod's rows, say, or draw a graph.
+
+To make one, press **Make a new mod** in the game's **Mods** window (Escape, then **Mods**), and take what you need from these files. A script you save reloads right away. This is a content mod, so it loads in every game and yours runs next to it. The key is the named action `profiler`, so players can move it in the game's settings; give yours its own command and action name, like `my_profiler`, since a command name another mod has is an error, and two mods that use one action name share it. To have only yours, make a game mode with `content = "included"` that lists yours in `includes` and leaves `profiler` out.

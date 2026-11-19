@@ -1,0 +1,299 @@
+# Every part of the API that is on its way out.
+#
+# Nothing in the API is removed or renamed without an entry here first.
+# The old form keeps working and logs one warning per mod that names the
+# replacement, for at least one full major API version.
+#
+# [[deprecated]]
+# name = "Physics.oldName"           # what mods used
+# replacement = "Physics.newName"    # what to use instead
+# since = "0.3"                      # the API version that deprecated it
+# removed_in = "2.0"                 # the first API version without it
+
+[[deprecated]]
+name = "UI label option size"
+replacement = "textSize"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "player:respawn(position)"
+replacement = "player:respawn({ position = ... })"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "entity:setModel(model)"
+replacement = "entity.model = model"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "player:damage(amount, entity)"
+replacement = "player:damage(amount, { attacker = ..., inflictor = ... })"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "type SpawnOptions"
+replacement = "type EntitySpawnOptions"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "type ShaderPreset"
+replacement = "type MaterialPreset"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "type Anchor"
+replacement = "type UIAnchor"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "type PlayerView"
+replacement = "type Player"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "Sound.play"
+replacement = "Sounds.play"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "UI anchor and layer names with dashes (\"top-left\", \"over-look\")"
+replacement = "names with underscores (\"top_left\", \"over_look\")"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "Events.EntityDestroyed"
+replacement = "Events.EntityRemoved"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "onFire in a weapon definition"
+replacement = "Weapons.onFire(weapon, hook) on the server"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "player.weapons"
+replacement = "player.inventory or player:weaponsIn(slot)"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "player.isAdmin"
+replacement = "player.isHost"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "type VehicleSeat"
+replacement = "Seat"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "Cameras.setView"
+replacement = "Cameras.rig({ position = ..., lookAt = ... })"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "Cameras.clearView"
+replacement = "rig:destroy()"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "UI.toScreen"
+replacement = "Cameras.toScreen"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "Bans.list"
+replacement = "Bans.all"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "light:remove()"
+replacement = "light:destroy()"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "a slot name in removeWeapon, equip, or quickSwitch"
+replacement = "{ slot = \"primary\" }"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "Use.target()"
+replacement = "Use.targetOf(LocalPlayer)"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "a spawn list item without an id"
+replacement = "Spawnlist.add({ id = \"small_crate\", ... })"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "restricted.users"
+replacement = "restricted.accounts"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "player.userId"
+replacement = "player.matchId"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "player.ping (milliseconds)"
+replacement = "player.pingSeconds"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "steerAfter in projectile options"
+replacement = "steerAfterSeconds"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "turnRate in projectile options"
+replacement = "turnSpeed"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "server.mode and server.subMode in Session.serverList()"
+replacement = "server.gameMode and server.subName"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "hit.cancelled in a damage rule"
+replacement = "hit.allowed = false"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "averageMs and longestMs in Profiler.report()"
+replacement = "averageSeconds and longestSeconds"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "player:share(other, isShared)"
+replacement = "player:shareWith(other) or player:stopSharingWith(other)"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "Players.keepDeathsSecret(secret) and Players.keepPositionsSecret(secret)"
+replacement = "Players.setSecrets({ deaths = ..., positions = ... })"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "Players.areDeathsSecret() and Players.arePositionsSecret()"
+replacement = "Players.getSecrets()"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "Voice.talk(isTalking)"
+replacement = "Voice.startTalking() or Voice.stopTalking()"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "Voice.setMuted(player, isMuted)"
+replacement = "Voice.mute(player) or Voice.unmute(player)"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "Input.setMouseFree(isFree)"
+replacement = "Input.freeMouse() or Input.captureMouse()"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "key names that came from Godot (\"BackSlash\", \"Print\", \"Windows\", \"Command\", \"Option\", \"Kp 7\") or are spelled in other capitals"
+replacement = "the game's key names (\"Backslash\", \"PrintScreen\", \"Meta\", \"Alt\", \"Numpad7\"), as type KeyName lists them"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "Materials.setParameter names wind_strength, wind_speed, wave_height, wave_speed, and energy"
+replacement = "windStrength, windSpeed, waveHeight, waveSpeed, and brightness"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "type Hit"
+replacement = "type PlayerHit"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "type HitKind"
+replacement = "type DamageKind"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "type ServerHit"
+replacement = "type ServerRaycastHit"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "type ModelFacts"
+replacement = "type ModelDescriptor"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "type MoveSounds"
+replacement = "type MoveSoundSettings"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "type SurfaceSoundSet"
+replacement = "type SurfaceSoundSettings"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "type UIThemeOptions"
+replacement = "type UIThemeSettings"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "type KeyChoice"
+replacement = "type DefaultKeySettings"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "type UnderwaterLook"
+replacement = "type UnderwaterSettings"
+since = "0.2"
+removed_in = "1.0"

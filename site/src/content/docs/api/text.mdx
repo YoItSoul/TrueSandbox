@@ -1,0 +1,28 @@
+---
+title: Text
+description: Star out filtered words in what players type.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+
+<Realms server client shared />
+<Status state="works" />
+
+`Text` stars out words you don't want shown, for chat and anything else players type. Matching ignores capital letters and catches common tricks: numbers for letters (`d4rn`) and stretched letters (`heeeck`). A filtered word becomes one star per letter.
+
+```lua
+Text.addFilteredWords({ "darn", "heck" })
+Log.info(Text.censor("Well D4RN it!"))  -- Well **** it!
+print(Text.isClean("hello there"))     -- true
+```
+
+| Function | What it does |
+| --- | --- |
+| `Text.addFilteredWords(words)` | Adds words to this side's filter (server or client). Each word is 1 to 64 letters, and each side's filter holds up to 10,000 words from every mod together; going past either is an error. |
+| `Text.removeFilteredWords(words)` | Takes words out of this side's filter, whichever mod added them, so a server's own mod can let through a word Base's chat stars out. |
+| `Text.filteredWords()` | Every word in this side's filter, in order, as the filter keeps it: in small letters, with numbers turned back into letters and doubled letters made single (`"D4RN"` is kept as `"darn"`). |
+| `Text.censor(text)` | Gives back the text with filtered words starred out. |
+| `Text.isClean(text)` | Whether the text has no filtered words. |
+
+Chat mods should filter on the server, so every player sees the same starred text.

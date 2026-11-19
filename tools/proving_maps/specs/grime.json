@@ -1,0 +1,38 @@
+{
+ "about": "Leak stains running down the walls, from ambientCG (CC0, ambientcg.com) Leaking decals. grime.py hangs them from the top of the outside walls, and of the inside walls of the rooms listed here, never over a door, window, or opening. fill is the share of each wall to try, width_m and height_m the size range of one stain, strength how many times darker than the picture to draw it (the pictures are faint on their own). Under floor, dirt gathers along the foot of every wall (edges: how wide the strip is, how dark, and how long one picture runs before it repeats) and oil stains lie in the rooms listed under oil and beside every parked car; their pictures are made by grime_pictures.py. In the game they darken the wall behind them (the \"grime\" look). fetch_textures.py downloads them.",
+ "outside": {
+  "fill": 0.6,
+  "width_m": [1.2, 2.6],
+  "height_m": [1.2, 3.0],
+  "strength": 3.0,
+  "decals": ["Leaking012A", "Leaking013B", "Leaking016B", "Leaking017A", "Leaking018C", "Leaking019B"]
+ },
+ "inside": {
+  "fill": 0.25,
+  "width_m": [0.8, 1.8],
+  "height_m": [0.8, 2.0],
+  "strength": 2.0,
+  "decals": ["Leaking012A", "Leaking014A", "Leaking015C", "Leaking016B"]
+ },
+ "rooms": {
+  "foundry": ["LOADING BAY", "UTILITY", "ELECTRICAL", "WORKSHOP", "GARAGE", "STORAGE", "RESTROOMS", "SERVICE CORRIDOR", "STAIRWELL"],
+  "route9_motel": ["RM ", "KITCHEN", "COOLER", "WC", "MINI-MART"]
+ },
+ "floor": {
+  "edges": {
+   "width_m": 0.6,
+   "strength": 0.55,
+   "repeat_m": 2.5
+  },
+  "oil": {
+   "per_100_m2": 2.5,
+   "size_m": [0.6, 1.6],
+   "strength": 0.45,
+   "variants": 3,
+   "rooms": {
+    "foundry": ["LOADING BAY", "WORKSHOP", "GARAGE"],
+    "route9_motel": ["KITCHEN"]
+   }
+  }
+ }
+}

@@ -1,0 +1,7 @@
+[menu]
+title = "Shop"
+buy = "Buy {item}"
+
+[crates]
+one = "{count} crate"
+other = "{count} crates"

@@ -1,0 +1,3 @@
+--!strict
+
+Voice.setReach("team")

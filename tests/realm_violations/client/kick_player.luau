@@ -1,0 +1,3 @@
+--!strict
+
+LocalPlayer:kick("no")

@@ -1,0 +1,9 @@
+{
+	"alt": "A small dark card on the right of the screen over Training Yard, headed Players, with two buttons: Report, and Jail, which shows because you're the host",
+	"crop": {
+		"x": 1280,
+		"y": 300,
+		"width": 640,
+		"height": 480
+	}
+}

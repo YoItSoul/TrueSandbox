@@ -1,0 +1,262 @@
+---
+title: Make a map in Blender
+description: Build a map as one Blender model, keep its lights, and bake soft lighting into it.
+---
+
+import { Aside, FileTree, Steps } from '@astrojs/starlight/components';
+
+A map from Blender is one model: walls, floors, ramps, and lamps in a single `.glb` file. The game gives it collision that follows every triangle, keeps its lights, and can draw lighting you baked in Blender, so it looks soft and bounced without costing anything while you play.
+
+The Skate Park that comes with the game is made this way (`base/skate_park`).
+
+![A room in Blender with a lamp and a spotlight, the spotlight selected](../../../assets/maps/blender-lights.webp)
+
+## The mod
+
+A map is a mod with `kind = "map"`. It needs four files:
+
+<FileTree>
+- my_lot/
+  - mod.toml
+  - assets/
+    - models.toml
+    - models/
+      - my_lot.glb
+  - server/
+    - layout.luau
+  - source/
+    - my_lot.blend   your Blender file, not sent to players
+</FileTree>
+
+```toml title="mod.toml"
+id = "my_lot"
+name = "My Lot"
+version = "0.1.0"
+api_version = "0.2"
+kind = "map"
+description = "A parking lot with a loading dock."
+authors = ["You"]
+offers = ["spawns", "team_spawns"]
+```
+
+`offers` tells game modes what the map has. A free-for-all mode might need `spawns`, and a team mode `team_spawns`. See [Mod format](/start/mod-format/#modtoml) for every field.
+
+## Build it
+
+<Steps>
+
+1. **Work in meters.** One Blender unit is one meter in the game. A door is about 2 m tall, a player is 1.8 m.
+
+2. **Keep the middle of the map at the world origin.** That's the point the map is placed at. Up in Blender (Z) becomes up in the game.
+
+3. **Apply scale and rotation** before you export: select everything, then **Object > Apply > All Transforms** (Ctrl+A). A mesh scaled in object mode can look right in Blender and come in the wrong size.
+
+4. **Give surfaces materials.** The Principled BSDF's base color, roughness, metallic, and normal map come through. Pictures are packed into the `.glb` when you export, and can be at most 8192 pixels on a side.
+
+    To use one of the game's own materials instead, name the Blender material after it, like `true/concrete`: the game swaps in the `true` mod's concrete, so the picture never has to be in your file. Any mod's textures work the same way (`<mod id>/<texture>`).
+
+5. **Add lights** with **Add > Light**: Point, Spot, or Sun. They come into the game with the map (see [Lights](#lights)).
+
+</Steps>
+
+## Export
+
+<Steps>
+
+1. **File > Export > glTF 2.0**.
+
+2. Set **Format** to **glTF Binary (.glb)**. The game only reads models that have everything packed inside.
+
+3. Under **Include**, tick **Punctual Lights** and **Custom Properties**.
+
+4. Under **Transform**, leave **+Y Up** ticked.
+
+5. Save it as `assets/models/my_lot.glb` in your mod.
+
+</Steps>
+
+Or export from Blender's Python console, which is handy when you rebuild often:
+
+```python
+import bpy
+
+bpy.ops.export_scene.gltf(
+    filepath="C:/mods/my_lot/assets/models/my_lot.glb",
+    export_format="GLB",
+    export_lights=True,
+    export_extras=True,
+    export_yup=True,
+)
+```
+
+## List it as a model
+
+```toml title="assets/models.toml"
+[[model]]
+name = "my_lot"
+file = "models/my_lot.glb"
+collision = "exact"
+mass = 1000
+surface = "concrete"
+```
+
+`collision = "exact"` makes every triangle solid, so players walk up ramps and things roll into corners. Exact models never move. `surface` picks the footstep and bullet impact sounds.
+
+Detailed props (a car, a shelf full of boxes) make exact collision slow to build and catch players on every bump. Use a shared prop instead where one fits: a `prop` marker (below) brings it in with its own simple collision, and nobody downloads it with your map. For a detailed object of your own, give it the custom property `collision` set to `none`: it's drawn but not solid. Then add a plain box over it with `collision` set to `only`: it's solid but never drawn.
+
+Stains, leaks, and dirt go on a plane a centimeter in front of the wall, with the custom property `look` set to `grime`. Its picture multiplies whatever is behind it, light or shadow, so white leaves the wall alone and gray darkens it. Grime is never solid and needs no light of its own. Hide it from the bake (Disable in Renders), since the game draws it on top of the baked wall.
+
+Shiny floors and metal need to know what's around them. Add a Cube empty filling each room with the custom property `kind` set to `reflection_probe`: the game captures the room from it once the map loads and shows it in every reflection inside that box, lined up with the walls. Without one, reflections indoors show the sky.
+
+Painted lines, leaves, and fences with holes are cut-outs: connect the picture's alpha to the shader's Alpha through a Math node set to Round, and the glTF export marks the material as a cut-out. Cut-outs that were in the bake take the baked light like any other surface. Glass and anything else half see-through is lit live instead, so keep it out of the bake.
+
+## Place it
+
+The map's script runs on the server when the map loads. It places the model and tells game modes where players start:
+
+```lua title="server/layout.luau"
+--!strict
+
+-- The whole map, frozen in place and tagged so tools leave it alone.
+Entities.spawn("my_lot", vector.create(0, 0, 0), { frozen = true, tags = { "map" } })
+
+-- Where players start. Meters from the map's middle; facing is in degrees.
+type SpawnPoint = { x: number, y: number, z: number, facing: number, team: string? }
+
+local points: { SpawnPoint } = {
+    { x = -12, y = 1, z = 0, facing = 90, team = "Blue" },
+    { x = -12, y = 1, z = 4, facing = 90, team = "Blue" },
+    { x = 12, y = 1, z = 0, facing = -90, team = "Red" },
+    { x = 12, y = 1, z = 4, facing = -90, team = "Red" },
+    { x = 0, y = 1, z = 8, facing = 180 },
+}
+
+-- Game modes that use spawn points listen for this.
+Messages.post("map:spawns", { points = points })
+```
+
+Points with a `team` are for team modes. Points without one are for everyone. Put them a little above the floor so nobody starts stuck in it.
+
+### Zones
+
+Some modes fight over an area, like king of the hill. List the map's areas with `map:zones`, give their middle and size in meters, and add `"zones"` to `offers` in `mod.toml`:
+
+```lua title="server/layout.luau"
+Messages.post("map:zones", { zones = {
+    { name = "hold", x = 0, y = 1.5, z = 6, width = 6, height = 3, depth = 4 },
+} })
+```
+
+Give each zone a name, so a mode can find the one it wants.
+
+### Markers
+
+Instead of typing positions, you can place them in Blender. Add an **Empty**, then in **Object Properties > Custom Properties** add `kind` with what it is, like `info_team_spawn` or `door`, and any other properties you want, like `team`. Exported with **Custom Properties** ticked, every empty with a `kind` reaches the map's script through [`Maps.points`](/api/maps/), the same way TrenchBroom's entities do:
+
+```lua title="server/layout.luau"
+for _, point in Maps.points("my_lot") do
+    if point.kind == "info_team_spawn" then
+        print(point.properties.team, point.position, point.facing)
+    end
+end
+```
+
+The empty's turn around its up axis is `facing`. For an area, use a **Cube** empty: its box (2 m across, times its scale) is the point's `size`. The Foundry and Route 9 Motel maps place all their spawn points, doors, zones, and props this way (`tools/proving_maps/build_in_blender.py`).
+
+An empty with `kind` set to `prop` and `model` set to a prop, like `true:oil_drum`, comes in by itself, with no script: Base's `map_props` addon puts it in on every map. Set `frozen` to `1` to keep it in place (cover, lamps), or `0` to let it be knocked about. Put the empty where the prop's middle should be. Its turn is the prop's.
+
+Empties with `kind` set to `weapon_spot` or `ammo_spot`, placed on the floor, are where modes like Traitor put guns and ammo each round, with no script. A weapon spot's `weapon` can be `any`, `primary`, `secondary`, or one weapon's name, and either can have a `chance` out of 100.
+
+## Try it
+
+Check the mod for mistakes, then start Sandbox on it from the menu:
+
+```
+.\TrueSandbox.console.exe --headless -- --check-mod "C:/mods/my_lot"
+```
+
+## Lights
+
+Every light in the `.glb` becomes a light in the game, with its color, and every one casts shadows.
+
+| In Blender | In the game |
+| --- | --- |
+| Point light, 100 W | A lamp of strength 1, reaching about 8 m |
+| Point light, 400 W | Strength 4, reaching about 14 m |
+| Spot light | The same, with the same cone |
+| Sun, strength 1 | Sunlight of strength 1 |
+
+Real lights cost a little every frame, and their shadows cost more. A room or two of lamps is fine. For a whole level, bake them.
+
+## Baked lighting
+
+Baking works out the light falling on every surface once, in Blender, and saves it as a picture: the lightmap. The game draws that picture onto the map. You get soft shadows, light bouncing off walls, and color bleeding from bright surfaces, and it costs nothing while playing.
+
+| The lightmap | In the game |
+| --- | --- |
+| ![The baked lightmap: the room's walls and floor unfolded into one picture, bright under the lamp](../../../assets/maps/baked-lightmap.webp) | ![The same room in the game, a soft pool of light on the floor and the box's shadow](../../../assets/maps/baked-in-game.webp) |
+
+The modding repository has a script that does the whole bake: `tools/blender/bake_lightmap.py`. Run it on your `.blend` file from a terminal:
+
+```
+blender my_lot.blend --background --python bake_lightmap.py -- --out C:/mods/my_lot/assets/models --name my_lot
+```
+
+It does five things:
+
+1. Gives every mesh a second UV map, `Lightmap`, with all of them packed into one picture.
+2. Bakes the light on every surface (direct and bounced) with Cycles.
+3. Saves it as `my_lot_lightmap.png` next to the model.
+4. Marks every light it baked with the custom property `baked`, so the game doesn't light those surfaces a second time.
+5. Exports `my_lot.glb` with both UV maps and the lights.
+
+Then add the lightmap to the model:
+
+```toml title="assets/models.toml"
+[[model]]
+name = "my_lot"
+file = "models/my_lot.glb"
+collision = "exact"
+mass = 1000
+surface = "concrete"
+lightmap = "models/my_lot_lightmap.png"
+lightmap_energy = 1.0
+lightmap_range = 8.0
+```
+
+| Field | What it does |
+| --- | --- |
+| `lightmap` | The baked picture, inside `assets/`. The model must have a second UV map (the script makes one). |
+| `lightmap_energy` | How bright the baked light is drawn. `1.0` is as baked. Raise it if the map looks dark in the game. |
+| `lightmap_range` | The `--range` the map was baked with, so light brighter than white comes out right. Leave it out for an ordinary bake. |
+
+### Script options
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `--out` | (needed) | The folder for the `.glb` and the lightmap. |
+| `--name` | (needed) | The file name, without an extension. |
+| `--size` | `2048` | The lightmap's width and height in pixels. Bigger is sharper and uses more memory. |
+| `--samples` | `256` | Cycles samples. More is smoother and slower. |
+| `--margin` | `4` | Pixels left around each piece, so light doesn't bleed across edges. |
+| `--range` | `1` | The brightest light the picture keeps, as a multiple of white. `8` keeps bright lamps from clipping; list the same number as `lightmap_range`. |
+
+The script uses your graphics card when Cycles can, and doesn't save your `.blend`, so your file stays as it was. Bake again whenever you change the map.
+
+### Lights that stay real
+
+Some lights shouldn't be baked: a lamp that flickers, one a script switches off, or one that should light players and props moving past it. Mark those as live:
+
+<Steps>
+
+1. Select the light.
+2. In **Object Properties**, open **Custom Properties** and press **New**.
+3. Name it `live` and set it to `1`.
+
+</Steps>
+
+The bake leaves live lights out, and they stay real lights in the game. Everything else is baked.
+
+<Aside>
+Baked light doesn't fall on things that move: a player walking under a baked lamp isn't lit by it. Keep one or two live lights where it matters, or let the game's sky and ambient light do it.
+</Aside>

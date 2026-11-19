@@ -1,0 +1,22 @@
+# Map Props
+
+Puts in the props a mapper placed. In TrenchBroom, add a `prop` marker and set its model, like `true:oil_drum`; set Frozen to keep it in place. Every map in every game mode gets them, because Base includes this addon.
+
+The props turn and move with the map, so a map placed somewhere else or turned still has its props where the mapper put them. A prop from a mod the game didn't load is left out.
+
+It also fills a map's `water` brushes with water, and takes the water away when the map goes.
+
+## Changing it
+
+Don't edit this folder (it's replaced when the game updates), and don't copy it. It listens for no messages: it reads the `prop` markers and `water` brushes of every entity tagged `map` (`Maps.points`, in `server/map_props.luau`), so a map decides what it gets by what it places.
+
+To bring props in a different way, make an addon of your own and a game mode that uses it instead. Press **Make a new mod** in the game's **Mods** window (Escape, then **Mods**) for each: the addon (`kind = "addon"`, taking what you need from `server/map_props.luau`), and the game mode, built on the one you play, that leaves this one out and includes yours:
+
+```toml
+kind = "game_mode"
+derives_from = "sandbox"
+excludes = ["map_props"]
+includes = ["my_map_props"]
+```
+
+With `excludes = ["map_props"]` and nothing in its place, a game mode's maps come without their props and water.

@@ -1,0 +1,123 @@
+--!strict
+
+-- ============================================================
+-- Vehicles: changing seats, the camera, and why a seat said no
+-- ============================================================
+-- Use (E) gets you into the vehicle you're looking at, or out of the
+-- one you're in; the server handles that (see server/vehicles.luau).
+-- The number keys change seats.
+-- While you ride, the camera circles the vehicle with your mouse: a
+-- camera rig on the "tool" layer that follows the vehicle and turns
+-- with your look (turnWith = "look"), so it sits behind where you
+-- look, a little above. The engine moves it every frame, eased, and
+-- stops it in front of walls. Your look turns with the vehicle, so
+-- with the mouse still it stays behind as you drive. Crouch (Ctrl)
+-- switches to your own eyes in the seat and back.
+-- ============================================================
+
+local Shared = require("../shared/vehicles")
+
+-- Where the camera sits: 9 m behind your look, aiming 2 m above the
+-- vehicle's middle, catching up in about a third of a second.
+local CHASE = table.freeze({
+    layer = "tool",
+    offset = vector.create(0, 2, 0),
+    distance = 9,
+    pitch = 0,
+    turnWith = "look",
+    smoothSeconds = 0.3,
+    collide = true,
+} :: CameraRigOptions)
+
+-- ============================================================
+-- 1. Changing seats
+-- ============================================================
+-- The number keys ask the server for that seat (seat 1 is usually the
+-- driver's). We only ask for a seat the vehicle has and that isn't
+-- yours already. Whether you may move is the server's call alone: the
+-- game mode may have turned seat switching off, a mod may keep you out
+-- of that seat, or someone may have just sat there.
+
+Events.KeyPressed:connect(function(key)
+    local seat = tonumber(key)
+    local vehicle = if LocalPlayer:isValid() then LocalPlayer.seat else nil
+    if seat and vehicle and vehicle.seats[seat] and LocalPlayer.seatNumber ~= seat then
+        Net.send(Shared.ChangeSeat, { seat = seat })
+    end
+end)
+
+-- ============================================================
+-- 2. Why you didn't get that seat
+-- ============================================================
+-- When a mod keeps you out of a seat, getting in or changing seats, the
+-- server sends its reason, and a small card low in the middle of the
+-- screen shows it for a few seconds. It
+-- lets the pointer through (clickThrough), so it never blocks a click.
+-- A newer reason takes the old one's place. Timers count the game's
+-- own time, so the card stays up just as long at any frame rate.
+
+local SHOWN_SECONDS = 4
+local NOTE_WIDTH = 560
+local FROM_BOTTOM = -140
+
+local sizes = UI.getTheme().sizes
+local note = UI.panel({
+    anchor = "bottom_center",
+    offset = { x = 0, y = FROM_BOTTOM },
+    width = NOTE_WIDTH,
+    box = "card",
+    visible = false,
+    clickThrough = true,
+})
+local noteText = UI.label({
+    parent = note,
+    text = "",
+    align = "center",
+    width = NOTE_WIDTH - 2 * sizes.gapMedium,
+})
+local hiding: Connection? = nil
+
+Net.listen(Shared.SeatRefused, function(refused)
+    noteText.text = refused.reason
+    note.visible = true
+    if hiding then
+        hiding:disconnect()
+    end
+    hiding = Timers.after(SHOWN_SECONDS, function()
+        note.visible = false
+        hiding = nil
+    end)
+end)
+
+-- ============================================================
+-- 3. The camera
+-- ============================================================
+
+local chase: CameraRig? = nil
+local inFirstPerson = false
+
+Input.action("crouch").pressed:connect(function()
+    if LocalPlayer:isValid() and LocalPlayer.seat then
+        inFirstPerson = not inFirstPerson
+    end
+end)
+
+-- Only whether you ride, and in what, decides the rig: the engine
+-- does the following.
+Events.Update:connect(function()
+    local vehicle = if LocalPlayer:isValid() then LocalPlayer.seat else nil
+    if not vehicle or inFirstPerson then
+        if chase then
+            chase:destroy()
+            chase = nil
+        end
+        return
+    end
+    if not chase then
+        chase = Cameras.rig(CHASE)
+    end
+    local rig = chase :: CameraRig
+    if rig.follow ~= vehicle then
+        rig.follow = vehicle
+    end
+end)

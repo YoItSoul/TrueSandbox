@@ -1,0 +1,92 @@
+--!strict
+
+-- ============================================================
+-- The main menu: the server you're pointing at
+-- ============================================================
+-- Under the list, a sunken strip (box = "inset") says more about
+-- the row the pointer or the controller is on: the server's own
+-- description, then whether it's off the public list (a favorite
+-- asked directly), its tags, the age rating its host gave it, its
+-- version, and the address it's joined at.
+--
+-- With streamer mode on in the game's settings, the address is
+-- left out, so nobody watching learns where you play. Long text is
+-- cut short with "…" (UI.fit), so the strip never grows.
+-- ============================================================
+
+local Layout = require("./layout")
+
+local sizes = UI.getTheme().sizes
+local MIDDLE_DOT = " · "
+local USUAL_PORT = 27020
+local DESCRIPTION_LINES = 2
+local HINT = "Press a server to join it. Right-click it, or press Y on it, to add it to your "
+    .. "favorites."
+local NO_DESCRIPTION = "This server has no description."
+local NOT_LISTED = "Not on the public list right now"
+local TAG_SEPARATOR = ", "
+
+export type Details = {
+    show: (server: ListedServer?) -> (),
+    setVisible: (isVisible: boolean) -> (),
+}
+
+-- What friends would type: the port only when it isn't the usual one.
+local function joinAddress(server: ListedServer): string
+    if server.port == USUAL_PORT then
+        return server.address
+    end
+    return `{server.address}:{server.port}`
+end
+
+local function factsOf(server: ListedServer): string
+    local facts: { string } = {}
+    if not server.isListed then
+        table.insert(facts, NOT_LISTED)
+    end
+    if #server.tags > 0 then
+        table.insert(facts, `Tags: {table.concat(server.tags, TAG_SEPARATOR)}`)
+    end
+    if server.rating then
+        table.insert(facts, `Rated {server.rating} by its host`)
+    end
+    if server.version then
+        table.insert(facts, `Version {server.version}`)
+    end
+    if not Accessibility.current().streamerMode then
+        table.insert(facts, joinAddress(server))
+    end
+    return table.concat(facts, MIDDLE_DOT)
+end
+
+local function build(parent: UIParent): Details
+    local strip = UI.panel({
+        parent = parent,
+        box = "inset",
+        gap = Layout.TINY_GAP,
+        width = Layout.PAGE_WIDTH,
+    })
+    local inside = Layout.DETAILS_WIDTH
+    local description = UI.label({ parent = strip, text = HINT, role = "small", width = inside })
+    local facts = UI.label({ parent = strip, text = "", role = "small", width = inside })
+    local small: UIFitOptions = { size = sizes.smallText, lines = DESCRIPTION_LINES }
+
+    local function show(server: ListedServer?)
+        if not server then
+            description.text = HINT
+            facts.text = ""
+            return
+        end
+        local said = server.description or NO_DESCRIPTION
+        description.text = UI.fit(said, inside, small)
+        facts.text = UI.fit(factsOf(server), inside, { size = sizes.smallText })
+    end
+
+    local function setVisible(isVisible: boolean)
+        strip.visible = isVisible
+    end
+
+    return { show = show, setVisible = setVisible }
+end
+
+return table.freeze({ build = build, joinAddress = joinAddress })

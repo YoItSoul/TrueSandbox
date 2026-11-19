@@ -1,0 +1,17 @@
+{
+	"alt": "Two pale box dummies in Training Yard: one hangs in the air from its frozen head, and the other lies fallen over on the floor beside it",
+	"camera": {
+		"position": [
+			0.1,
+			1.75,
+			-0.4
+		],
+		"lookAt": [
+			0.1,
+			1.05,
+			-3.9
+		],
+		"fieldOfView": 58
+	},
+	"frames": 180
+}

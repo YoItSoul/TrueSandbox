@@ -1,0 +1,9 @@
+id = "health_hud"
+name = "Health HUD"
+version = "0.1.0"
+api_version = "0.2"
+description = "Shows the local player's health on screen and damages players standing in a poison zone."
+authors = ["True Sandbox"]
+[permissions]
+network = false
+file_storage = false

@@ -1,0 +1,8 @@
+# The pool's water surface. The map spawns it as a ghost (looks only, no
+# collision) with the "water" material, over a body of water made with
+# Physics.addWater.
+[[model]]
+name = "pool_surface"
+file = "models/pool_surface.glb"
+collision = "box"
+mass = 1.0

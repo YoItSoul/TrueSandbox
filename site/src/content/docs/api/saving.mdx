@@ -1,0 +1,202 @@
+---
+title: Saving
+description: Save a group of things as plain data, bring it back anywhere, and keep a world between sessions.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+import Example from '../../../components/Example.astro';
+
+<Realms server />
+<Status state="works" />
+
+`Entities.save` turns things in the world into a plain table: text, numbers, true or false, and tables of those. `Entities.restore` makes them again, anywhere, turned any way. Together with the [Database](/api/database/) and two session events, they're what a duplicator, a "keep my props" mod, or a whole-world save is made of. The game doesn't ship those; you make them.
+
+```lua given="player: ServerPlayer, hit: RaycastHit<ServerEntity>"
+-- Save a player's build and keep it on the server.
+local saved = Entities.save(Entities.withTag(`build:{player.accountId}`))
+Database.table("builds"):set(`{player.accountId}:house`, saved)
+
+-- Later, put it down where they're looking, turned their way, as theirs.
+local result = Entities.restore(Database.table("builds"):get(`{player.accountId}:house`), {
+    position = hit.point,
+    rotation = vector.create(0, player.rotation.y, 0),
+    owner = player,
+})
+if result.problem then
+    Log.warn(result.problem)
+end
+```
+
+## Saving
+
+`Entities.save(entities, options?)` saves a list of entities and gives back a save. Players and characters can't be saved (leave them out), and an entity in the list twice is saved once.
+
+| Option | What it does |
+| --- | --- |
+| `origin` | The point the save is around. By default the middle of the group, at its bottom, so a restored group sits on what's under it. Give `vector.zero` to keep each thing's own place in the world. |
+| `owners` | `true` keeps who owned each thing, by [account id](/api/players/#bans). Account ids are private: don't send a save with owners to players' games. |
+
+What's saved, for each entity:
+
+- its model, where it is and how it's turned, and how it's moving and spinning;
+- whether it's frozen, its mass and how well it floats, and its [soft settings](/api/entities/#soft-objects);
+- its paint color and [material](/api/materials/), its tags, whether it's usable and its use text;
+- its [seats](/api/seats/), when a mod gave it its own (`entity.seats = { ... }`), so a restored bench still seats people;
+- its [values](/api/entities/#values), with who can see each (values the game keeps for itself aren't saved);
+- with `owners = true`, its owner.
+
+And every joint between two of the saved things: welds, hinges (where they swing and around what), ropes (length, tension, whether they collide, what they hang over), and pistons (their length), each with its strength. A joint to something that isn't in the list isn't saved.
+
+And what's [attached](/api/entities/#attaching-things) to another of the saved things, with its offset, turn, size, and whether it's solid. Something attached to what isn't saved (a player's hand, another build) is saved where it is, on its own, frozen or not as it was before it was attached.
+
+A save holds up to 20,000 things. Saving 2,000 welded crates takes about 10 ms, and restoring them about 10 ms more.
+
+## Restoring
+
+`Entities.restore(saved, options?)` makes everything in a save again. It gives back a table with `entities`, the new entities in the save's order; `skipped`, how many were left out; and `problem`, why nothing was made, or `nil`. A `saved` of `nil`, like a record that isn't in the Database, gives back a problem too.
+
+| Option | What it does |
+| --- | --- |
+| `position` | Where the save's origin goes. By default where it was saved. |
+| `rotation` | Turns the whole group around its origin, in degrees, like `vector.create(0, 90, 0)`. |
+| `owner` | The player everything belongs to. Without it, everything belongs to nobody. |
+| `owners` | `true` gives things saved with an owner back to that player, if they're on the server. Only for saves your own server made (see below). `owner` wins over it. |
+| `values` | Which [values](/api/entities/#values) come back. All of them to start with; `false` for none; or a list of how their keys start, like `{ "my_mod:" }`, for only those. |
+| `skipMissing` | `true` leaves out things whose model isn't on this server (a mod was taken off), and their joints, instead of refusing the whole save. |
+
+The new entities are your mod's (`entity.mod`), and `Events.EntitySpawned` hears each one, as with `Entities.spawn`.
+
+A small build, saved and put down twice more, turned:
+
+<Example name="saving/restored_copies" />
+
+### Saves from anyone
+
+A save is plain data, so it can come from anywhere: a player's upload, a file, another server, a website. Restoring checks every field before anything is made, and a save that's wrong in any way makes nothing and gives back a `problem` that names the field:
+
+- The format must be this one and its version one this game reads. A save from a newer game says so.
+- Every model must be on this server (or use `skipMissing`), and things that can't move stay frozen.
+- Numbers must be real numbers within limits: places within 100 km, speeds up to 1000 m/s, masses from 0.01 to 100,000 kg, and the same limits as `entity.soft`, `entity.buoyancy`, and joints.
+- Text is checked for size, values must be text, numbers, true or false, or tables of those (16 MB in all), and keys starting with `engine.` are the game's.
+- Joints must join two different things in the save, within the world's limits on joints. Attachments must hang one thing on another, at most 50 m off, in chains that end and are no longer than the game allows.
+- Seats must be 50 m or less from their entity's middle, exits too, with 16 seats and 8 exits at most.
+- Fields the format doesn't have are refused, so a typo is never ignored.
+- The world must have room for everything.
+
+Nothing in a save is ever run: there's no code in the format, only data.
+
+The engine checks that a save is well made, not that it's honest. Anyone can write any owner and any value into one, so for a save that came from a player:
+
+- **Don't use `owners = true`.** Owners are account ids, and a made-up save can name anyone's: with `owners = true` it would put things down as theirs, for them to answer for. Give everything to the player who sent it with `owner = player` instead.
+- **Only take back the values you set.** Other mods trust their own values (a door's lock, a price, who may drive), and a made-up save can carry any of them. Give `values` a list of how your mod's keys start, or `false`.
+
+```lua given="saveFromPlayer: JsonValue, spot: vector, player: ServerPlayer"
+-- A player sent a save over the network. Don't trust it: the engine checks every field, and
+-- these options keep it from claiming owners or other mods' values.
+local result = Entities.restore(saveFromPlayer, {
+    position = spot,
+    owner = player,
+    values = { "my_builds:" },
+    skipMissing = true,
+})
+if result.problem then
+    Log.info(`{player.name}'s save couldn't be used: {result.problem}`)
+    Messages.post("chat:tell", { matchId = player.matchId, text = `That save can't be used: {result.problem}` })
+end
+```
+
+`problem` isn't only for broken saves: it also says when the world has no room, a model's mod was taken off, or the save is from a newer game. So tell the player what it says, rather than treating them as a cheat.
+
+Check your own rules too, before restoring: whether that player may place this many things, there, now.
+
+## Keeping a world between sessions
+
+<Realms server />
+
+| Event | When |
+| --- | --- |
+| `Events.SessionStarted` | Every mod of the session has loaded and the map is in place, before anyone plays. The time to bring a saved world back. |
+| `Events.SessionEnding` | The session is ending: the map is changing, the server is stopping, or the host left. Everything is still in the world, so it's the time to save it. |
+
+`SessionEnding` only comes after `SessionStarted`: a session closed while it was still loading never brought its world back, so saving it then would write over the last good save with nothing.
+
+```lua
+local saves = Database.table("world")
+
+Events.SessionEnding:connect(function()
+    local session = Session.current()
+    if session then
+        saves:set(session.map.id, Entities.save(Entities.withTag("kept"), { origin = vector.zero }))
+    end
+end)
+
+Events.SessionStarted:connect(function()
+    local session = Session.current()
+    local saved = if session then saves:get(session.map.id) else nil
+    if saved ~= nil then
+        Entities.restore(saved, { skipMissing = true })
+    end
+end)
+```
+
+A server that's stopped without warning (its window closed, the computer turned off) has no `SessionEnding`. Save every few minutes too, with [Timers](/api/timers/), so little is lost.
+
+The [`kept_things` example](/start/examples/) is a whole mod built this way.
+
+## The format
+
+A save is a table you can keep in the [Database](/api/database/), turn into JSON, or read yourself. Places and rotations are lists of three numbers; places are in meters from the origin and rotations in degrees, applied in the same order as `entity.rotation`.
+
+```lua
+local save: SavedEntities = {
+    format = "true_sandbox.entities",
+    version = 1,
+    origin = { 12, 0.5, -4 },
+    entities = {
+        { model = "crates:crate_small", position = { 0, 0.25, 0 }, rotation = { 0, 30, 0 },
+          frozen = true, tags = { "kept" }, color = { r = 1, g = 0, b = 0, a = 1 }, material = "paint",
+          values = { power = { value = 0.8, visibleTo = "everyone" } } },
+        { model = "crates:crate_small", position = { 1, 0.25, 0 }, rotation = { 0, 0, 0 },
+          velocity = { 0, -2, 0 }, mass = 12, buoyancy = 1 },
+    },
+    joints = {
+        { kind = "hinge", first = 1, second = 2, axis = { 0, 1, 0 }, point = { 0.5, 0.25, 0 }, strength = 80 },
+    },
+    attachments = {
+        { thing = 2, target = 1, offset = { 1, 0, 0 }, rotation = { 0, 0, 0 } },
+    },
+}
+```
+
+| Entity field | What it is |
+| --- | --- |
+| `model`, `position` | Needed. The model's full id, and where it is from the origin. |
+| `rotation` | How it's turned, in degrees. |
+| `frozen`, `usable` | `true` when it is; left out when not. |
+| `velocity`, `spin` | How fast it moves (m/s) and spins (degrees a second). Left out when still. |
+| `mass`, `buoyancy` | For loose things. |
+| `color`, `material` | Its paint and look. `color` goes with the `"paint"` material. |
+| `parts`, `partColors` | What it [wears](/api/entities/#parts): each part's choice, and each part's color, by name. Left out for models without parts. A restore leaves out names the model no longer has. |
+| `soft` | Its soft settings, when it's soft. |
+| `tags`, `useText` | As on the entity. |
+| `values` | Each value, as `{ value = ..., visibleTo = "server" \| "owner" \| "everyone" }`. |
+| `seats` | Its own seats, each as on [`entity.seats`](/api/seats/): `position` (needed), `facing`, `exits`, and `pose`, with `driver` and `use` when `true`. Places are lists of three numbers in the entity's own space. |
+| `owner` | The owner's account id, only with `owners = true`. |
+
+| Joint field | What it is |
+| --- | --- |
+| `kind`, `first`, `second` | Needed. `"weld"`, `"rope"`, `"hinge"`, or `"piston"`, and the places of the two things in `entities`, counting from 1. |
+| `firstBone`, `secondBone` | The names of the [ragdoll bones](/api/physics/#joining-a-ragdolls-bones) it holds. Left out for a whole thing. A restore joins the whole thing when its model has no bone of that name. |
+| `strength` | In kilograms. Left out for joints that never break. |
+| `axis`, `point` | A hinge's axis, and the point it swings around (from the origin). |
+| `length` | A rope's or a piston's. |
+| `tension`, `collide`, `over` | A rope's; `over` is the place of what it hangs over. |
+
+| Attachment field | What it is |
+| --- | --- |
+| `thing`, `target` | Needed. The places in `entities` of what hangs and what it hangs on. |
+| `offset`, `rotation` | Needed. Where it hangs and how it's turned, in the target's own space. |
+| `scale`, `collide` | How big it's drawn (left out for 1), and `true` when it's solid. |
+
+New fields only ever come with a new `version`, and this game keeps reading the versions it read before.

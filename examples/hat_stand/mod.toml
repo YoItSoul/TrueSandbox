@@ -1,0 +1,9 @@
+id = "hat_stand"
+name = "Hat Stand"
+version = "0.1.0"
+api_version = "0.2"
+description = "A character wearing a crate for a hat as it looks around, and a lantern hanging off a post."
+authors = ["True Sandbox"]
+
+[dependencies]
+crates = { version = "0.1" }

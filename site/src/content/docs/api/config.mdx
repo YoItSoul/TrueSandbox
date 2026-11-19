@@ -1,0 +1,47 @@
+---
+title: Config
+description: A settings file for your mod that the server's host edits.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+
+<Realms server />
+<Status state="works" />
+
+Each server mod can have a settings file of its own, in TOML, that the server's host opens and edits: who the admins are, how long a round lasts, what's for sale. It's `<your mod id>.toml` in the server's [server folder](/host/admins/#the-server-folder), next to `bans.txt`.
+
+```lua
+local TEMPLATE = [[
+# How long a round lasts, in seconds.
+round_seconds = 300
+]]
+
+local loaded = Config.load(TEMPLATE)
+if loaded.problem then
+    Log.warn(loaded.problem)
+end
+local values: { [string]: JsonValue } = loaded.values or {}
+local roundSeconds = if type(values.round_seconds) == "number" then values.round_seconds else 300
+```
+
+| Function | What it does |
+| --- | --- |
+| `Config.load(template?)` | Reads your mod's settings file. If there isn't one yet and you give a `template`, the template is written as the file first, comments and all, so the host finds a file that explains itself. A template that isn't TOML, or is over 1 MB, is an error that names the line, and nothing is written. |
+
+It gives back:
+
+| Field | What it is |
+| --- | --- |
+| `file` | Where the file is, to tell the host. |
+| `values` | The settings, as a table, with keys exactly as written in the file. Numbers, text, true or false, lists, and tables; dates come as text. `{}` when there's no file and no template. `nil` when the file has a mistake. |
+| `problem` | What's wrong with the file and on which line, like `"round.toml, line 3: expected '=' after a key"`, or `nil`. |
+
+Good to know:
+
+- The game never writes your file again after making it from the template, so a host's edits and comments stay. Keep anything the game changes (like ranks given in the game) in [`Storage`](/api/storage/) instead.
+- Call `Config.load` again whenever you want the host's newest edits, like when someone joins or on a [command](/api/console/#server-commands). It reads a small file and is quick, but don't call it every frame.
+- When a file has a mistake, keep using the last good settings and say what's wrong, so a typo while the server runs doesn't break your mod.
+- Files bigger than 1 MB aren't read.
+- Players never see the file.
+- The game's own files in the server folder are never a mod's settings file: a mod whose id names one (`rotation` would be `rotation.toml`, `server` is refused as an id), or the [rotation file](/host/make-it-yours/#rotations) the host named in `server.toml`, gets a `problem` saying so, and nothing is read, made, or changed. The game's own are `server.toml`, `rotation.toml`, `mod-secrets.toml`, `mod-websites.toml`, and `bans.txt`.

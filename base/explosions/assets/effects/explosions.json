@@ -1,0 +1,85 @@
+{
+  "frag": {
+    "fire": {
+      "texture": "frag_fire.webp",
+      "columns": 8,
+      "rows": 8,
+      "framesPerSecond": 32.0,
+      "worldSize": 7.0,
+      "baseHeight": 0.15
+    },
+    "smoke": {
+      "positive": "frag_smoke_positive.webp",
+      "negative": "frag_smoke_negative.webp",
+      "columns": 8,
+      "rows": 8,
+      "framesPerSecond": 32.0,
+      "worldSize": 7.0,
+      "baseHeight": 0.15,
+      "smokeColor": [
+        0.618,
+        0.575,
+        0.527
+      ]
+    },
+    "duration": 2.0
+  },
+  "rocket": {
+    "fire": {
+      "texture": "rocket_fire.webp",
+      "columns": 8,
+      "rows": 8,
+      "framesPerSecond": 24.0,
+      "worldSize": 12.0,
+      "baseHeight": 0.15
+    },
+    "smoke": {
+      "positive": "rocket_smoke_positive.webp",
+      "negative": "rocket_smoke_negative.webp",
+      "columns": 8,
+      "rows": 8,
+      "framesPerSecond": 24.0,
+      "worldSize": 12.0,
+      "baseHeight": 0.15,
+      "smokeColor": [
+        0.332,
+        0.323,
+        0.313
+      ]
+    },
+    "duration": 2.667
+  },
+  "spark": {
+    "texture": "spark.png"
+  },
+  "dustPuff": {
+    "texture": "dust_puff.png",
+    "columns": 4,
+    "rows": 4
+  },
+  "bomb": {
+    "fire": {
+      "texture": "bomb_fire.webp",
+      "columns": 8,
+      "rows": 8,
+      "framesPerSecond": 12.0,
+      "worldSize": 44.0,
+      "baseHeight": 0.12
+    },
+    "smoke": {
+      "positive": "bomb_smoke_positive.webp",
+      "negative": "bomb_smoke_negative.webp",
+      "columns": 8,
+      "rows": 8,
+      "framesPerSecond": 12.0,
+      "worldSize": 44.0,
+      "baseHeight": 0.12,
+      "smokeColor": [
+        0.349,
+        0.332,
+        0.313
+      ]
+    },
+    "duration": 5.333
+  }
+}

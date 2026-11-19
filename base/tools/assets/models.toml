@@ -1,0 +1,27 @@
+[[model]]
+name = "tool_balloon"
+surface = "plastic"
+file = "models/balloon.glb"
+collision = "convex"
+mass = 0.5
+
+[[model]]
+name = "tool_hoverball"
+surface = "metal"
+file = "models/hoverball.glb"
+collision = "convex"
+mass = 2.0
+
+[[model]]
+name = "tool_thruster"
+surface = "metal"
+file = "models/thruster.glb"
+collision = "convex"
+mass = 2.0
+
+[[model]]
+name = "tool_gun_picture"
+file = "models/tool_gun_picture.glb"
+collision = "box"
+mass = 1.0
+surface = "plastic"

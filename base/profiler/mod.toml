@@ -1,0 +1,6 @@
+id = "profiler"
+name = "Profiler"
+version = "0.1.0"
+api_version = "0.2"
+description = "Type profiler in the console for a window with frames per second, the engine's time by section, and each mod's script time, so you can see what your mod costs."
+authors = ["True Sandbox"]

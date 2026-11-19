@@ -1,0 +1,6 @@
+id = "wall_screen"
+name = "Wall Screen"
+version = "0.1.0"
+api_version = "0.2"
+description = "A screen on the wall in Training Yard with a title, a line of text, and a button worked with the crosshair."
+authors = ["True Sandbox"]

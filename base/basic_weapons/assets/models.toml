@@ -1,0 +1,27 @@
+[[model]]
+name = "pistol_basic"
+file = "models/pistol_basic.glb"
+collision = "box"
+mass = 0.9
+surface = "metal"
+
+[[model]]
+name = "rifle_basic"
+file = "models/rifle_basic.glb"
+collision = "box"
+mass = 3.4
+surface = "metal"
+
+[[model]]
+name = "crowbar_basic"
+file = "models/crowbar_basic.glb"
+collision = "box"
+mass = 1.5
+surface = "metal"
+
+[[model]]
+name = "grenade_basic"
+file = "models/grenade_basic.glb"
+collision = "box"
+mass = 0.4
+surface = "metal"

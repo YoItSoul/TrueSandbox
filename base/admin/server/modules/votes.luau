@@ -1,0 +1,295 @@
+--!strict
+
+-- ============================================================
+-- Admin: votes
+-- ============================================================
+--   votekick <player> <reason>   kick them, if enough agree
+--   votemap <map> [game mode]    play that next, if enough agree
+--   vote yes / vote no           (or F1 and F2 on the vote card)
+--   vote cancel                  for admins with the kick power
+--
+-- One vote runs at a time, for vote_seconds. It passes the moment
+-- enough say yes, and fails once it can't get there or time runs
+-- out. Whoever starts it has voted yes. Who may start one, who may
+-- vote, and how many it takes are in modules/vote_rules.luau.
+--
+-- A vote kick keeps them out by account for kick_ban_minutes, even
+-- if they left during the vote. Everything goes in the admin log,
+-- with who voted which way, so admins can check a vote was fair.
+-- ============================================================
+
+local AdminLog = require("./admin_log")
+local Ranks = require("./ranks")
+local Shared = require("../../shared/votes")
+local Telling = require("./telling")
+local VoteOutcomes = require("./vote_outcomes")
+local VoteRules = require("./vote_rules")
+
+type Vote = VoteOutcomes.Vote
+
+local SHOW_RESULT_SECONDS = 6
+local KICK_REASON_HELP = "Pick a reason: cheating, harassment, griefing, hate, or other."
+
+-- A vote's own time goes by the game's clock, Timers.now(), which the
+-- timer that ends it keeps too, so the seconds left that everyone sees
+-- match when it really ends. The waits between votes go by os.time
+-- instead: they're about people's minutes, and outlast the match.
+local running: Vote? = nil
+local lastStarted: { [string]: number } = {}
+local failedAgainst: { [string]: number } = {}
+
+-- ============================================================
+-- 1. Counting and telling everyone
+-- ============================================================
+
+-- Players are compared by matchId: two handles to one player are
+-- the same player, but not the same table key.
+local function isAmong(list: { ServerPlayer }, player: ServerPlayer): boolean
+    for _, listed in list do
+        if listed.matchId == player.matchId then
+            return true
+        end
+    end
+    return false
+end
+
+local function tally(vote: Vote): (number, number, { ServerPlayer })
+    local voters = VoteRules.voters(vote.targetMatchId)
+    local yes, no = 0, 0
+    for _, player in voters do
+        local choice = vote.choices[player.matchId]
+        yes += if choice == "yes" then 1 else 0
+        no += if choice == "no" then 1 else 0
+    end
+    return yes, no, voters
+end
+
+local function sendState(vote: Vote, result: string)
+    local yes, no, voters = tally(vote)
+    local needed = VoteRules.needed(vote.kind, #voters)
+    for _, player in Players.all() do
+        Net.sendTo(Shared.State, player, {
+            question = vote.question,
+            yes = yes,
+            no = no,
+            needed = needed,
+            voters = #voters,
+            endsAt = if result == "" then vote.endsAt else 0,
+            canVote = result == "" and isAmong(voters, player),
+            yourVote = vote.choices[player.matchId] or "",
+            result = result,
+        })
+    end
+end
+
+local function clearCards()
+    for _, player in Players.all() do
+        Net.sendTo(Shared.State, player, {
+            question = "",
+            yes = 0,
+            no = 0,
+            needed = 0,
+            voters = 0,
+            endsAt = 0,
+            canVote = false,
+            yourVote = "",
+            result = "",
+        })
+    end
+end
+
+-- Who voted which way, for the admin log only.
+local function namesFor(vote: Vote, wanted: string): string
+    local names = {}
+    for matchId, choice in vote.choices do
+        if choice == wanted then
+            table.insert(names, vote.voterNames[matchId])
+        end
+    end
+    table.sort(names)
+    return if #names > 0 then table.concat(names, ", ") else "nobody"
+end
+
+local function finish(vote: Vote, hasPassed: boolean)
+    if running ~= vote then
+        return
+    end
+    running = nil
+    local yes, no, voters = tally(vote)
+    local tallyText = `{yes} yes, {no} no, of {#voters} who could vote`
+    AdminLog.record(
+        `Vote "{vote.question}" started by {vote.starter} {if hasPassed then "passed" else "failed"}: {tallyText}. Yes: {namesFor(vote, "yes")}. No: {namesFor(vote, "no")}`
+    )
+    local result = if hasPassed then VoteOutcomes.carryOut(vote, tallyText) else `Vote failed ({tallyText}).`
+    if not hasPassed and vote.targetKey ~= "" then
+        failedAgainst[vote.targetKey] = os.time()
+    end
+    Messages.post("chat:say", { text = result })
+    sendState(vote, result)
+    Timers.after(SHOW_RESULT_SECONDS, function()
+        if running == nil then
+            clearCards()
+        end
+    end)
+end
+
+-- Passes as soon as there are enough yes votes; fails as soon as
+-- there can't be.
+local function decideEarly(vote: Vote)
+    local yes, no, voters = tally(vote)
+    local needed = VoteRules.needed(vote.kind, #voters)
+    if yes >= needed then
+        finish(vote, true)
+    elseif #voters - no < needed then
+        finish(vote, false)
+    else
+        sendState(vote, "")
+    end
+end
+
+-- ============================================================
+-- 2. Starting one and voting
+-- ============================================================
+
+local function choose(vote: Vote, player: ServerPlayer, choice: string)
+    vote.choices[player.matchId] = choice
+    vote.voterNames[player.matchId] = `{player.name} ({VoteRules.keyOf(player)})`
+end
+
+local function begin(starter: ServerPlayer, vote: Vote): string
+    local voters = VoteRules.voters(vote.targetMatchId)
+    if #voters < VoteRules.needed(vote.kind, #voters) then
+        return "Not enough players here can vote for it to pass."
+    end
+    choose(vote, starter, "yes")
+    vote.endsAt = Timers.now() + Ranks.voteRules().voteSeconds
+    running = vote
+    lastStarted[VoteRules.keyOf(starter)] = os.time()
+    AdminLog.record(`{AdminLog.who(starter)} started a vote: {vote.question}`)
+    Messages.post("chat:say", { text = `{starter.name} started a vote: {vote.question} F1 yes, F2 no.` })
+    Timers.after(Ranks.voteRules().voteSeconds, function()
+        finish(vote, false)
+    end)
+    decideEarly(vote)
+    return "Vote started. You've voted yes."
+end
+
+local function newVote(kind: string, starter: ServerPlayer, question: string): Vote
+    return {
+        kind = kind,
+        question = question,
+        starter = starter.name,
+        target = nil,
+        targetMatchId = "",
+        targetName = "",
+        targetAccount = nil,
+        targetKey = "",
+        reason = "",
+        gameMode = "",
+        map = "",
+        choices = {},
+        voterNames = {},
+        endsAt = 0,
+    }
+end
+
+local function startKick(starter: ServerPlayer?, target: ServerPlayer, reason: string): string
+    if not starter then
+        return "Votes are for players. The server window can kick straight away."
+    end
+    local problem = (if running then "A vote is already running." else nil)
+        or VoteRules.startProblem(starter, "kick", lastStarted[VoteRules.keyOf(starter)])
+        or VoteRules.targetProblem(starter, target, failedAgainst[VoteRules.keyOf(target)])
+        or (if table.find(Shared.KICK_REASONS, reason) then nil else KICK_REASON_HELP)
+    if problem then
+        return problem
+    end
+    local vote = newVote("kick", starter, `Kick {target.name} for {string.lower(reason)}?`)
+    vote.target = target
+    vote.targetMatchId = target.matchId
+    vote.targetName = target.name
+    vote.targetAccount = target.accountId
+    vote.targetKey = VoteRules.keyOf(target)
+    vote.reason = reason
+    return begin(starter, vote)
+end
+
+local function startMap(starter: ServerPlayer?, gameMode: string, map: string, mapName: string): string
+    if not starter then
+        return "Votes are for players. The server window can type map instead."
+    end
+    local rules = Ranks.voteRules()
+    local problem = (if running then "A vote is already running." else nil)
+        or VoteRules.startProblem(starter, "map", lastStarted[VoteRules.keyOf(starter)])
+        or VoteRules.matchTooYoung(rules.mapAfterMinutes)
+    if problem then
+        return problem
+    end
+    local vote = newVote("map", starter, `Play {mapName} next?`)
+    vote.gameMode = gameMode
+    vote.map = map
+    return begin(starter, vote)
+end
+
+local function cast(player: ServerPlayer, choice: string): string
+    local vote = running
+    if not vote then
+        return "There's no vote running."
+    elseif choice ~= "yes" and choice ~= "no" then
+        return "Type vote yes or vote no."
+    elseif not isAmong(VoteRules.voters(vote.targetMatchId), player) then
+        return "You can't vote on this one."
+    end
+    choose(vote, player, choice)
+    decideEarly(vote)
+    return `You voted {choice}.`
+end
+
+-- An admin can stop a vote (when only_without_admins is off and
+-- they're on together).
+local function cancel(actor: ServerPlayer?): string
+    local vote = running
+    if not vote then
+        return "There's no vote running."
+    elseif not Ranks.has(actor, "kick") then
+        return "Your rank can't cancel votes."
+    end
+    running = nil
+    AdminLog.record(`{AdminLog.who(actor)} cancelled the vote "{vote.question}"`)
+    local result = `{if actor then actor.name else "The server"} cancelled the vote.`
+    Messages.post("chat:say", { text = result })
+    sendState(vote, result)
+    Timers.after(SHOW_RESULT_SECONDS, clearCards)
+    return "Cancelled."
+end
+
+-- Someone joining mid-vote gets the card too.
+local function showRunning()
+    if running then
+        sendState(running, "")
+    end
+end
+
+
+local function listen()
+    Net.listen(Shared.Cast, function(player, sent)
+        Telling.tell(player, cast(player, sent.choice))
+    end)
+    Net.listen(Shared.Start, function(player, sent)
+        local target = Players.get(sent.matchId)
+        if sent.kind ~= "kick" or not target then
+            Telling.tell(player, "They've left.")
+            return
+        end
+        Telling.tell(player, startKick(player, target, sent.reason))
+    end)
+end
+
+return table.freeze({
+    listen = listen,
+    startKick = startKick,
+    startMap = startMap,
+    cast = cast,
+    cancel = cancel,
+    showRunning = showRunning,
+})

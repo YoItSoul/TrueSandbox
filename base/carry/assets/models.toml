@@ -1,0 +1,14 @@
+# What a dragged body hangs from. Never seen.
+[[model]]
+name = "carry_handle"
+surface = "flesh"
+file = "models/carry_handle.glb"
+collision = "box"
+mass = 20
+
+[[model]]
+name = "carry_picture"
+file = "models/carry_picture.glb"
+collision = "box"
+mass = 1.0
+surface = "wood"

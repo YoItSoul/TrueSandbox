@@ -1,0 +1,6 @@
+id = "paint_on_wall"
+name = "Paint on the Wall"
+version = "0.1.0"
+api_version = "0.2"
+description = "Paintball: a dart hits the player in the back, and paint sprays onto the wall in front of them."
+authors = ["True Sandbox"]

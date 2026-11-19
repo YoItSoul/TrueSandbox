@@ -1,0 +1,19 @@
+---
+interface Props {
+	server?: boolean;
+	client?: boolean;
+	shared?: boolean;
+}
+
+const realmLabels = [
+	{ key: 'server', label: 'Server' },
+	{ key: 'client', label: 'Client' },
+	{ key: 'shared', label: 'Shared' },
+] as const;
+
+const activeRealms = realmLabels.filter((realm) => Astro.props[realm.key]);
+---
+
+<div class="realms" aria-label="Available in">
+	{activeRealms.map((realm) => <span class:list={['realm', realm.key]}>{realm.label}</span>)}
+</div>

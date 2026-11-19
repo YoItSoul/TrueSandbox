@@ -1,0 +1,6 @@
+id = "security_monitor"
+name = "Security Monitor"
+version = "0.1.0"
+api_version = "0.2"
+description = "A camera filming the yard into a picture in the top right corner, sweeping slowly from side to side."
+authors = ["True Sandbox"]

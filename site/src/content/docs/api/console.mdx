@@ -1,0 +1,139 @@
+---
+title: Console
+description: The game's own console, and how mods add commands to it, the server window, and chat.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+import Experimental from '../../../components/Experimental.astro';
+import Example from '../../../components/Example.astro';
+
+<Realms client server />
+<Status state="works" />
+
+The console is the game's own: press the key under **Escape** in any game ([The game's console](#the-games-console)). `Console` lets your mod add commands to it, to the server window, and to chat, and run a line of Luau.
+
+<Experimental note="Console.run is a first draft: it can still change between versions without a deprecation period. The rest of this page is stable." />
+
+```lua client
+Console.run("#Players.all()")                 -- runs on your own game
+Console.run("Entities.spawn(\"crate_small\", vector.create(0, 2, 0))", "server")
+```
+
+| Function | What it does |
+| --- | --- |
+| `Console.run(code, realm?)` | Runs `code` on `"client"` (your own game, the default) or `"server"`. It runs after your script finishes, during the same frame. At most 64 can wait each frame. Not in mods a joined server plays (see below). |
+
+What happens to the code:
+
+- It runs as its own small mod called `prompt`, with the same services, rules, and time limit as any script on that side, and [the same store of script time](/api/timers/#how-much-time-scripts-get). What the player types into the game's console runs apart from it, as `console`, so nothing your code leaves in `prompt` is there, and the player's lines never reach `Log.since`.
+- If it's an expression, like `1 + 2`, its value is logged: `[prompt] 3`. Turning the value into text runs under the same time limit, so a value whose `__tostring` errors or never finishes is an error in the log, not a frozen game. Otherwise it runs as statements, like `for i = 1, 3 do Log.info(i) end`.
+- The code itself is logged first, starting with `> `, so you can see what was run.
+- Errors are logged too, with a hint about the usual fix.
+- Local variables last only for that one line. To keep something, use a global: `crate = Entities.spawn("crate_small", vector.create(0, 2, 0))`, then `crate.position` later.
+
+**Not in a server's mods.** In every mod a joined server plays, `Console.run` is an error: "Console.run doesn't work in mods a server plays". That's the mods the player got from the server and also the player's own copies of mods it plays, since those run on the server's say-so too. A server's mods can't turn text into code on the player's game, so nothing a server or a website sends can ever become code there. Put the code in your mod's own scripts. The player's other mods keep it, and so does every mod in single player or on a game the player hosts.
+
+Read the results with [`Log.since`](/api/log/#reading-the-log). Only the host's typed code runs on the server. On someone else's server, `"server"` runs nothing and logs why: your game has no server side there, so use `"client"`.
+
+## Server commands
+
+<Realms server />
+
+A command is a word a host types into the server window (where a dedicated server runs), or a player types in chat after a `/`. Your mod adds one with `Console.command`, and decides itself who may use it.
+
+```lua
+local HEAL = Permissions.define("heal", { description = "Heal anyone with /heal", default = "admin" })
+
+Console.command("heal", { help = "heal <name>: fills their health" }, function(caller, text)
+    if caller and not Permissions.has(caller, HEAL) then
+        return -- only those allowed, or the server window (caller is nil)
+    end
+    for _, player in Players.all() do
+        if string.lower(player.name) == string.lower(text) then
+            player:heal(player.maxHealth)
+        end
+    end
+end)
+```
+
+| Function | What it does |
+| --- | --- |
+| `Console.command(name, { help }, handler)` | Adds a command. `name` is 1 to 32 lowercase letters, digits, or `_`. `help` says how to use it, like `"heal <name>: fills their health"`. The handler gets who typed it (`nil` for the server window) and the rest of the line after the name. Gives back a [Connection](/api/types/#connection); disconnect it to take the command away. A name another mod already has is an error. |
+| `Console.runCommand(text, caller?)` | Runs a command line as if `caller` typed it (or the server window, without one), like `"kick bea griefing"`; a leading `/` is fine. Gives back whether a command by that name exists. The command runs once your code finishes, in the same frame. Base's chat mod uses this for lines starting with `/`. |
+| `Console.commands()` | Every command: `{ name, help, mod }`, by name. |
+
+- `help` is built in: typed in the server window, it lists every command with its help. In chat, Base's chat mod answers `/help` the same way.
+- The server window always has a `caller` of `nil`. It belongs to whoever runs the server, so treat it as allowed to do anything.
+- Anything you `Log.info` shows in the server window, so that's how to answer there. To answer a player, send them a chat line (`Messages.post("chat:tell", { matchId, text })`, see [How base mods talk](/start/base-mod-contracts/)).
+- Commands typed in chat come from players' games: check [`Permissions.has(caller, ...)`](/api/permissions/) yourself, every time. Whichever admin mod the server runs decides who has each permission. Base's [admin mod](/host/admins/) adds `kick`, `ban`, `mute`, and the rest this way.
+
+## Commands on your own game
+
+<Realms client />
+
+The same three functions work on the client, for commands that only touch the player's own game: opening a tool or a window, showing something. The player types them in the [game's console](#the-games-console), and nobody else sees them. Here `help` in the console lists the compass's command after the game's own:
+
+<Example name="console/compass" />
+
+| Function | What it does |
+| --- | --- |
+| `Console.command(name, { help }, handler)` | Adds a command, with the same rules for `name` and `help` as on the server. The handler gets the rest of the line after the name, and nothing else the player types. Gives back a [Connection](/api/types/#connection). The game's own command names (`leave`, `disconnect`, `quit`, `exit`, `report`, `settings`, `mods`, `help`, `clear`) are an error. A name another mod has is an error too; on someone else's server, the mods it plays are told only that it's another mod's, not whose. |
+| `Console.runCommand(text)` | Runs a mod's command line, like `"inspector"`; a leading `/` is fine. Gives back whether a mod has a command by that name. The game's own commands never run this way, and on someone else's server, the mods it plays can't run a command of a mod it doesn't play: they get `false`, as if there were none. The command runs once your code finishes, in the same frame. |
+| `Console.commands()` | Every command on your own game: `{ name, help, mod }`, by name. On someone else's server, the mods it plays see only the commands of the mods it plays ([why](/api/session/#on-someone-elses-server)). |
+
+- They're apart from the server's: a command added on the client is never in chat or the server window, and a server command isn't in `Console.commands()` on the client.
+- The game's own windows only open right after a click on your mod's own widget (`UI.openSettings`, `UI.openMods`, `UI.report`), and `UI.copy` too. The Enter that ran your command counts, for your mod alone and for one call; nothing else typed into the console does. See [Copying text](/api/ui/#copying-text).
+- `help` is the console's: it lists the game's commands, then these.
+
+Base's own commands:
+
+| Command | From | What it does |
+| --- | --- | --- |
+| `inspector`, `inspector_copy`, `inspector_mod` | inspector | The inspector card, copying it, and the Mods window at the mod that made what you inspect. Copying and the Mods window are commands only: a key doesn't count as a click. |
+| `pose_viewer` | pose_viewer | Opens or closes the [Pose Viewer](/api/models/). |
+| `weapon_lab` | weapon_lab | Opens or closes the Weapon Lab for the gun you hold. |
+| `profiler` | profiler | Shows or hides the [profiler](/start/debugging/#seeing-what-your-mod-costs). |
+| `admin` | admin | Opens or closes the [admin menu](/host/admins/), once you have a rank. |
+
+Each of these used to have an F key. They have none to start with now, so the F keys are free for your mods; every one is an action too, so players can give it a key in Settings, Keys.
+
+## The game's console
+
+Press the key under **Escape**, left of **1** (**`** or **~** on most keyboards), like the console in Source games, or press both sticks in on a controller. It works in any game, in the main menu, and while a game loads. It's the key itself, not the letter on it, so it's the same key on every keyboard layout (`QuoteLeft`).
+
+The console is part of the game, like the settings window: no mod or server can remove it, replace it, cover it, or keep it from opening, so there's always a way out, whatever a server's mods hide.
+
+- **Its key is the game's.** It opens before any menu, text box, or mod sees the key, and never types a **`** anywhere. No action can have the key (`Input.action` and `Input.setDefaultKeys` say so), and no mod hears it.
+- **It draws over everything**: every mod's UI at any `level`, the game's windows, the loading screen, and drop-down lists and tooltips, which it closes as it opens.
+- **It keeps the keyboard.** While it's open, `widget:focus()` waits until it closes, a menu's list doesn't open, and clicks don't reach anything under it.
+- **What the player types stays theirs.** Your mod hears no key or action while it's open, reads every action as up, and gets only the rest of the line typed after its own command's name. Luau typed there runs apart from `Console.run`, and its lines never reach `Log.since`.
+
+What's in it:
+
+| Part | What it does |
+| --- | --- |
+| The log | Every line the game and its mods log, newest at the bottom: errors red, warnings yellow, what was typed blue. Lines stay while you go from game to game. An error that names a script and its line, like `my_mod/client/hello.luau:34: ...`, has an **Open** link: it opens the Mods window at that mod, where **Open line 34** opens the script in your editor (see [Change a mod](/start/change-a-mod/#when-a-script-has-a-mistake)). |
+| **Everything** | Switches between everything, warnings and errors, and errors only. |
+| **Filter** | Shows only lines with a mod's id or some text. |
+| **Copy**, **Clear** | Copies the lines you can see, for a bug report, or empties the log. |
+| **Runs on** | Where typed Luau runs: your own game (UI, Input, Sounds...) or, in a game you start or host, the server (Entities.spawn, Physics.weld, damage...). On someone else's server your game has no server side, so it's your game only. |
+| The box | A line whose first word is a command runs that command, and the console closes so you see what it opened. Anything else runs as Luau: an expression shows its value (`#Players.all()`), statements run (`for _, player in Players.all() do Log.info(player.name) end`). **Up** and **Down** bring back earlier lines. For **`** in text, use `string.format` or `..`; **Shift** and the key still types **~**, for `~=`. |
+| The buttons | **Settings**, **Mods**, **Report a problem**, **Main menu**, and **Quit game**: the same as their commands, for a mouse or a controller. |
+
+**`**, **Escape**, or **B** closes it.
+
+The game's own commands, which no mod can take, change, or run:
+
+| Command | What it does |
+| --- | --- |
+| `leave` or `disconnect` | Back to the main menu, from any game, or from one that's joining or loading. |
+| `quit` or `exit` | Closes the game. |
+| `report` or `report <player>` | The game's report window, to tell the True Sandbox safety team about a player or the server. F8 opens it too. |
+| `settings` | The settings window. |
+| `mods` or `mods <mod id>` | The Mods window. |
+| `mods setup-editor <mod id>` | Sets up one of your own mods for VS Code again, the way **Make a new mod** does ([Editor setup](/start/editor-setup/#set-up-a-mod-again)). |
+| `help` | Every command: the game's, then each mod's. |
+| `clear` | Empties the log. |
+
+Base's console mod used to be all of this; it's part of the game now, so there's nothing to replace or turn off. Your mod adds commands with `Console.command` and reads the log with [`Log.since`](/api/log/#reading-the-log).

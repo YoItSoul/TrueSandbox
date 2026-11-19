@@ -1,0 +1,6 @@
+id = "restored_copies"
+name = "Restored Copies"
+version = "0.1.0"
+api_version = "0.2"
+description = "A small welded build, saved and put down twice more, each turned a little more."
+authors = ["True Sandbox"]

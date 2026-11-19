@@ -1,0 +1,6 @@
+id = "isometric_view"
+name = "Isometric View"
+version = "0.1.0"
+api_version = "0.2"
+description = "An isometric camera over the middle of Training Yard that turns in 90 degree steps."
+authors = ["True Sandbox"]

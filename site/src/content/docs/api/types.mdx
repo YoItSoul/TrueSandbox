@@ -1,0 +1,75 @@
+---
+title: Types
+description: The small building blocks used across the API.
+---
+
+## Signal
+
+Something you can listen to.
+
+```lua shared
+local connection = Events.Update:connect(function(deltaSeconds)
+    Log.info(`Frame took {deltaSeconds} seconds`)
+end)
+```
+
+| Method | What it does |
+| --- | --- |
+| `connect(handler)` | Runs your function every time. |
+| `once(handler)` | Runs your function the next time only. |
+
+## Connection
+
+What `connect`, `once`, and [`Timers`](/api/timers/) give back.
+
+| Method | What it does |
+| --- | --- |
+| `disconnect()` | Stops it. |
+| `isConnected()` | `true` if it is still running. |
+
+## Binding
+
+A live value for the UI. Pass it to [`UI.bar`](/api/ui/) and the bar follows it by itself. Call `get()` to read it now.
+
+```lua client
+local health = LocalPlayer.bind.health:get()
+```
+
+## Color
+
+Red, green, blue, and alpha (see-through), each from `0` to `1`. Leave out `a` for a solid color.
+
+```lua shared
+local RED = table.freeze({ r = 1, g = 0, b = 0 })
+local ORANGE = Color.fromHex("#ff8800")
+local GLASS = Color.new(0.6, 0.8, 1, 0.3)
+```
+
+| Function | What it gives back |
+| --- | --- |
+| `Color.new(r, g, b, a?)` | A color from four numbers from `0` to `1`. `a` is `1` if you leave it out |
+| `Color.fromHex(hex)` | A color from text like `"#ff8800"`, or `"#ff8800cc"` with alpha. The `#` is optional |
+
+## Point2
+
+A position on the screen in pixels: `{ x = 24, y = -24 }`.
+
+## vector
+
+A position or direction in the world.
+
+```lua shared
+local spawnPoint = vector.create(0, 2, 0)
+```
+
+## Options in a constant
+
+Every options table the game takes, like the one for `Physics.raycast`, is only read, never changed. So you can keep one in a frozen constant and pass it every time. Put its type after `::` before you freeze it, so Luau knows the options you left out are optional:
+
+```lua shared given="player: Player"
+local LOOK = table.freeze({ range = 3, withTag = "door" } :: RaycastOptions)
+
+local hit = Physics.raycast(player.eyePosition, player.lookDirection, LOOK)
+```
+
+Lists you hand over work the same way: `ignore` takes a list of only players, or only objects, as well as a mix.

@@ -1,0 +1,3 @@
+--!strict
+
+Database.table("scores")

@@ -1,0 +1,2125 @@
+{
+ "id": "foundry",
+ "name": "FOUNDRY",
+ "description": "INDUSTRIAL CQB · SINGLE-STOREY WAREHOUSE + YARD",
+ "units": {
+  "metres": true,
+  "x": "east",
+  "y": "south (blueprint convention, origin 0,0 marked on boards)",
+  "trenchbroom_units_per_metre": 32
+ },
+ "extent": [
+  -6,
+  0,
+  62,
+  50
+ ],
+ "buildings": [
+  [
+   0,
+   0,
+   56,
+   32
+  ]
+ ],
+ "walls": {
+  "exterior_thickness_m": 0.3,
+  "interior_thickness_m": 0.15,
+  "door_head_m": 2.1,
+  "roller_head_m": 3.5,
+  "window_sill_m": 0.9,
+  "window_head_m": 2.1
+ },
+ "rooms": [
+  {
+   "name": "SITE B · ARCHIVE",
+   "rect": [
+    0,
+    0,
+    16,
+    12
+   ],
+   "kind": "site",
+   "ceiling_m": 3.6
+  },
+  {
+   "name": "BREAK ROOM",
+   "rect": [
+    16,
+    0,
+    22,
+    8
+   ],
+   "kind": "room",
+   "ceiling_m": 3.2
+  },
+  {
+   "name": "SECURITY OFFICE",
+   "rect": [
+    22,
+    0,
+    34,
+    8
+   ],
+   "kind": "def",
+   "ceiling_m": 3.2
+  },
+  {
+   "name": "ARMORY",
+   "rect": [
+    34,
+    0,
+    38,
+    8
+   ],
+   "kind": "room",
+   "ceiling_m": 3.2
+  },
+  {
+   "name": "SITE A · LOADING BAY",
+   "rect": [
+    38,
+    0,
+    56,
+    14
+   ],
+   "kind": "site",
+   "ceiling_m": 8.0
+  },
+  {
+   "name": "NORTH CORRIDOR",
+   "rect": [
+    16,
+    8,
+    38,
+    10.5
+   ],
+   "kind": "room",
+   "ceiling_m": 3.2
+  },
+  {
+   "name": "UTILITY",
+   "rect": [
+    16,
+    10.5,
+    26,
+    17
+   ],
+   "kind": "room",
+   "ceiling_m": 3.2
+  },
+  {
+   "name": "MID HALL",
+   "rect": [
+    26,
+    10.5,
+    29,
+    17
+   ],
+   "kind": "v",
+   "ceiling_m": 3.2
+  },
+  {
+   "name": "ELECTRICAL",
+   "rect": [
+    29,
+    10.5,
+    36,
+    17
+   ],
+   "kind": "room",
+   "ceiling_m": 3.2
+  },
+  {
+   "name": "SERVICE CORRIDOR",
+   "rect": [
+    36,
+    10.5,
+    38,
+    32
+   ],
+   "kind": "v",
+   "ceiling_m": 3.2
+  },
+  {
+   "name": "ATRIUM",
+   "rect": [
+    20,
+    17,
+    36,
+    26
+   ],
+   "kind": "room",
+   "ceiling_m": 6.0
+  },
+  {
+   "name": "OFFICE 1",
+   "rect": [
+    0,
+    12,
+    13,
+    20
+   ],
+   "kind": "room",
+   "ceiling_m": 3.2
+  },
+  {
+   "name": "OFFICE 2",
+   "rect": [
+    0,
+    20,
+    13,
+    26
+   ],
+   "kind": "room",
+   "ceiling_m": 3.2
+  },
+  {
+   "name": "RESTROOMS",
+   "rect": [
+    0,
+    26,
+    13,
+    32
+   ],
+   "kind": "room",
+   "ceiling_m": 3.2
+  },
+  {
+   "name": "WEST CORRIDOR",
+   "rect": [
+    13,
+    12,
+    16,
+    32
+   ],
+   "kind": "v",
+   "ceiling_m": 3.2
+  },
+  {
+   "name": "STORAGE",
+   "rect": [
+    16,
+    17,
+    20,
+    26
+   ],
+   "kind": "room",
+   "ceiling_m": 3.2
+  },
+  {
+   "name": "STAIRWELL",
+   "rect": [
+    16,
+    26,
+    20,
+    32
+   ],
+   "kind": "stairs",
+   "ceiling_m": 6.4
+  },
+  {
+   "name": "RECEPTION",
+   "rect": [
+    20,
+    26,
+    36,
+    32
+   ],
+   "kind": "room",
+   "ceiling_m": 3.2
+  },
+  {
+   "name": "WORKSHOP",
+   "rect": [
+    38,
+    14,
+    56,
+    26
+   ],
+   "kind": "room",
+   "ceiling_m": 6.5
+  },
+  {
+   "name": "GARAGE",
+   "rect": [
+    38,
+    26,
+    56,
+    32
+   ],
+   "kind": "room",
+   "ceiling_m": 4.5
+  }
+ ],
+ "doors": [
+  {
+   "tag": "D01",
+   "wall": "v",
+   "at": 16,
+   "span": [
+    8.75,
+    9.75
+   ],
+   "type": "single",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Archive (B)"
+  },
+  {
+   "tag": "D02",
+   "wall": "h",
+   "at": 12,
+   "span": [
+    14.0,
+    15.0
+   ],
+   "type": "single",
+   "swing": -1,
+   "hinge": "b",
+   "swings_into": "Archive (B)"
+  },
+  {
+   "tag": "D03",
+   "wall": "h",
+   "at": 8,
+   "span": [
+    18.5,
+    19.5
+   ],
+   "type": "single",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Break Room"
+  },
+  {
+   "tag": "D04",
+   "wall": "h",
+   "at": 8,
+   "span": [
+    27.1,
+    28.9
+   ],
+   "type": "double",
+   "swing": 1,
+   "hinge": "a",
+   "swings_into": "North Corridor"
+  },
+  {
+   "tag": "D05",
+   "wall": "h",
+   "at": 8,
+   "span": [
+    35.0,
+    36.0
+   ],
+   "type": "single",
+   "swing": -1,
+   "hinge": "b",
+   "swings_into": "Armory"
+  },
+  {
+   "tag": "D06",
+   "wall": "v",
+   "at": 38,
+   "span": [
+    8.75,
+    9.75
+   ],
+   "type": "single",
+   "swing": 1,
+   "hinge": "a",
+   "swings_into": "Loading Bay (A)"
+  },
+  {
+   "tag": "D07",
+   "wall": "h",
+   "at": 10.5,
+   "span": [
+    26.6,
+    28.4
+   ],
+   "type": "double",
+   "swing": 1,
+   "hinge": "a",
+   "swings_into": "Mid Hall"
+  },
+  {
+   "tag": "D08",
+   "wall": "v",
+   "at": 26,
+   "span": [
+    12.0,
+    13.0
+   ],
+   "type": "single",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Utility"
+  },
+  {
+   "tag": "D09",
+   "wall": "v",
+   "at": 36,
+   "span": [
+    15.0,
+    16.0
+   ],
+   "type": "single",
+   "swing": -1,
+   "hinge": "b",
+   "swings_into": "Electrical"
+  },
+  {
+   "tag": "D10",
+   "wall": "v",
+   "at": 36,
+   "span": [
+    20.6,
+    22.4
+   ],
+   "type": "double",
+   "swing": 1,
+   "hinge": "a",
+   "swings_into": "Service Corridor"
+  },
+  {
+   "tag": "D11",
+   "wall": "v",
+   "at": 20,
+   "span": [
+    20.0,
+    21.0
+   ],
+   "type": "single",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Storage"
+  },
+  {
+   "tag": "D12",
+   "wall": "v",
+   "at": 16,
+   "span": [
+    23.0,
+    24.0
+   ],
+   "type": "single",
+   "swing": 1,
+   "hinge": "b",
+   "swings_into": "Storage"
+  },
+  {
+   "tag": "D13",
+   "wall": "v",
+   "at": 16,
+   "span": [
+    30.5,
+    31.5
+   ],
+   "type": "single",
+   "swing": 1,
+   "hinge": "b",
+   "swings_into": "Stairwell"
+  },
+  {
+   "tag": "D14",
+   "wall": "v",
+   "at": 20,
+   "span": [
+    30.5,
+    31.5
+   ],
+   "type": "single",
+   "swing": -1,
+   "hinge": "b",
+   "swings_into": "Stairwell"
+  },
+  {
+   "tag": "D15",
+   "wall": "h",
+   "at": 32,
+   "span": [
+    27.1,
+    28.9
+   ],
+   "type": "double",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Reception (inward)"
+  },
+  {
+   "tag": "D16",
+   "wall": "v",
+   "at": 13,
+   "span": [
+    15.0,
+    16.0
+   ],
+   "type": "single",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Office 1"
+  },
+  {
+   "tag": "D17",
+   "wall": "v",
+   "at": 13,
+   "span": [
+    22.0,
+    23.0
+   ],
+   "type": "single",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Office 2"
+  },
+  {
+   "tag": "D18",
+   "wall": "v",
+   "at": 13,
+   "span": [
+    28.0,
+    29.0
+   ],
+   "type": "single",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Restrooms"
+  },
+  {
+   "tag": "D19",
+   "wall": "h",
+   "at": 32,
+   "span": [
+    14.0,
+    15.0
+   ],
+   "type": "single",
+   "swing": 1,
+   "hinge": "a",
+   "swings_into": "Exterior (outward)"
+  },
+  {
+   "tag": "D20",
+   "wall": "v",
+   "at": 38,
+   "span": [
+    19.0,
+    20.0
+   ],
+   "type": "single",
+   "swing": 1,
+   "hinge": "b",
+   "swings_into": "Workshop"
+  },
+  {
+   "tag": "D21",
+   "wall": "h",
+   "at": 14,
+   "span": [
+    46.1,
+    47.9
+   ],
+   "type": "double",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Loading Bay (A)"
+  },
+  {
+   "tag": "D22",
+   "wall": "h",
+   "at": 26,
+   "span": [
+    44.0,
+    45.0
+   ],
+   "type": "single",
+   "swing": 1,
+   "hinge": "a",
+   "swings_into": "Garage"
+  },
+  {
+   "tag": "D23",
+   "wall": "h",
+   "at": 32,
+   "span": [
+    46.0,
+    50.0
+   ],
+   "type": "roller",
+   "swing": 1,
+   "hinge": "a",
+   "swings_into": "rolls up"
+  },
+  {
+   "tag": "D24",
+   "wall": "v",
+   "at": 56,
+   "span": [
+    28.0,
+    29.0
+   ],
+   "type": "single",
+   "swing": 1,
+   "hinge": "a",
+   "swings_into": "Exterior (outward)"
+  },
+  {
+   "tag": "D25",
+   "wall": "v",
+   "at": 56,
+   "span": [
+    4.0,
+    8.0
+   ],
+   "type": "roller",
+   "swing": 1,
+   "hinge": "a",
+   "swings_into": "rolls up"
+  }
+ ],
+ "openings": [
+  {
+   "wall": "h",
+   "at": 10.5,
+   "span": [
+    36.0,
+    38.0
+   ],
+   "height_m": null
+  },
+  {
+   "wall": "h",
+   "at": 17,
+   "span": [
+    26.0,
+    29.0
+   ],
+   "height_m": 2.4
+  },
+  {
+   "wall": "h",
+   "at": 26,
+   "span": [
+    24.0,
+    32.0
+   ],
+   "height_m": 2.8
+  }
+ ],
+ "windows": [
+  {
+   "wall": "v",
+   "at": 0,
+   "span": [
+    2.5,
+    4.5
+   ]
+  },
+  {
+   "wall": "v",
+   "at": 0,
+   "span": [
+    7.5,
+    9.5
+   ]
+  },
+  {
+   "wall": "v",
+   "at": 0,
+   "span": [
+    15.0,
+    17.0
+   ]
+  },
+  {
+   "wall": "v",
+   "at": 0,
+   "span": [
+    22.0,
+    24.0
+   ]
+  },
+  {
+   "wall": "h",
+   "at": 32,
+   "span": [
+    21.5,
+    24.5
+   ]
+  },
+  {
+   "wall": "h",
+   "at": 32,
+   "span": [
+    31.5,
+    34.5
+   ]
+  },
+  {
+   "wall": "v",
+   "at": 56,
+   "span": [
+    17.0,
+    20.0
+   ]
+  },
+  {
+   "wall": "v",
+   "at": 56,
+   "span": [
+    21.5,
+    24.5
+   ]
+  }
+ ],
+ "roofs": [],
+ "skylight": [
+  23,
+  19,
+  33,
+  24
+ ],
+ "stairs": {
+  "rect": [
+   16,
+   26,
+   20,
+   32
+  ],
+  "up_flight": [
+   16.2,
+   27.6,
+   17.9,
+   31.6
+  ],
+  "steps": 14,
+  "rise_m": 0.225,
+  "landing": [
+   16.2,
+   26.2,
+   19.8,
+   27.6
+  ],
+  "note": "UP flight to a roof-access landing. DN flight is drawn on the blueprint only; extend for a basement."
+ },
+ "props": [
+  {
+   "rect": [
+    1.4,
+    1.5,
+    2.0,
+    8.5
+   ],
+   "kind": "shelf",
+   "height_m": 2.2
+  },
+  {
+   "rect": [
+    3.2,
+    1.5,
+    3.8,
+    8.5
+   ],
+   "kind": "shelf",
+   "height_m": 2.2
+  },
+  {
+   "rect": [
+    8.0,
+    5.0,
+    12.0,
+    6.0
+   ],
+   "kind": "rack",
+   "height_m": 2.0
+  },
+  {
+   "rect": [
+    8.0,
+    8.0,
+    12.0,
+    9.0
+   ],
+   "kind": "rack",
+   "height_m": 2.0
+  },
+  {
+   "rect": [
+    42.0,
+    5.0,
+    43.5,
+    6.5
+   ],
+   "kind": "crate",
+   "height_m": 1.2
+  },
+  {
+   "rect": [
+    43.5,
+    5.0,
+    45.0,
+    6.5
+   ],
+   "kind": "crate",
+   "height_m": 1.2
+  },
+  {
+   "rect": [
+    42.0,
+    6.5,
+    43.5,
+    8.0
+   ],
+   "kind": "crate",
+   "height_m": 1.2
+  },
+  {
+   "rect": [
+    49.0,
+    9.0,
+    51.4,
+    10.2
+   ],
+   "kind": "crate",
+   "height_m": 1.2
+  },
+  {
+   "rect": [
+    52.5,
+    4.5,
+    53.7,
+    5.7
+   ],
+   "kind": "crate",
+   "height_m": 1.2
+  },
+  {
+   "rect": [
+    23.0,
+    2.6,
+    25.6,
+    3.4
+   ],
+   "kind": "desk",
+   "height_m": 0.75
+  },
+  {
+   "rect": [
+    30.4,
+    2.6,
+    33.0,
+    3.4
+   ],
+   "kind": "desk",
+   "height_m": 0.75
+  },
+  {
+   "rect": [
+    24.0,
+    19.0,
+    24.6,
+    19.6
+   ],
+   "kind": "pillar",
+   "height_m": 6.0
+  },
+  {
+   "rect": [
+    31.4,
+    19.0,
+    32.0,
+    19.6
+   ],
+   "kind": "pillar",
+   "height_m": 6.0
+  },
+  {
+   "rect": [
+    24.0,
+    24.0,
+    24.6,
+    24.6
+   ],
+   "kind": "pillar",
+   "height_m": 6.0
+  },
+  {
+   "rect": [
+    31.4,
+    24.0,
+    32.0,
+    24.6
+   ],
+   "kind": "pillar",
+   "height_m": 6.0
+  },
+  {
+   "rect": [
+    25.0,
+    27.4,
+    31.0,
+    28.4
+   ],
+   "kind": "desk",
+   "height_m": 0.75
+  },
+  {
+   "rect": [
+    41.0,
+    16.0,
+    45.0,
+    17.0
+   ],
+   "kind": "desk",
+   "height_m": 0.75
+  },
+  {
+   "rect": [
+    48.0,
+    16.0,
+    52.0,
+    17.0
+   ],
+   "kind": "desk",
+   "height_m": 0.75
+  },
+  {
+   "rect": [
+    44.5,
+    19.5,
+    45.7,
+    20.7
+   ],
+   "kind": "crate",
+   "height_m": 1.2
+  },
+  {
+   "rect": [
+    49.0,
+    28.3,
+    53.6,
+    30.2
+   ],
+   "kind": "vehicle",
+   "height_m": 1.5
+  },
+  {
+   "rect": [
+    -4.6,
+    14.0,
+    -2.2,
+    20.1
+   ],
+   "kind": "container",
+   "height_m": 2.6
+  },
+  {
+   "rect": [
+    58.2,
+    18.0,
+    60.6,
+    24.1
+   ],
+   "kind": "container",
+   "height_m": 2.6
+  },
+  {
+   "rect": [
+    24.0,
+    37.5,
+    28.6,
+    39.4
+   ],
+   "kind": "vehicle",
+   "height_m": 1.5
+  },
+  {
+   "rect": [
+    31.0,
+    36.0,
+    32.9,
+    40.6
+   ],
+   "kind": "vehicle",
+   "height_m": 1.5
+  },
+  {
+   "rect": [
+    8.0,
+    39.5,
+    11.0,
+    40.1
+   ],
+   "kind": "barrier",
+   "height_m": 0.9
+  },
+  {
+   "rect": [
+    45.0,
+    39.5,
+    48.0,
+    40.1
+   ],
+   "kind": "barrier",
+   "height_m": 0.9
+  },
+  {
+   "rect": [
+    3.0,
+    43.5,
+    9.1,
+    45.9
+   ],
+   "kind": "container",
+   "height_m": 2.6
+  },
+  {
+   "rect": [
+    47.0,
+    43.5,
+    53.1,
+    45.9
+   ],
+   "kind": "container",
+   "height_m": 2.6
+  },
+  {
+   "rect": [
+    15.0,
+    36.0,
+    16.2,
+    37.2
+   ],
+   "kind": "crate",
+   "height_m": 1.2
+  },
+  {
+   "rect": [
+    40.5,
+    36.0,
+    41.7,
+    37.2
+   ],
+   "kind": "crate",
+   "height_m": 1.2
+  }
+ ],
+ "perimeter_fence_m": 2.4,
+ "chokes": [
+  {
+   "tag": "C1",
+   "at": [
+    27.5,
+    10.5
+   ],
+   "label": "Mid Hall doors"
+  },
+  {
+   "tag": "C2",
+   "at": [
+    14.5,
+    12.0
+   ],
+   "label": "West Corr. → B"
+  },
+  {
+   "tag": "C3",
+   "at": [
+    37.0,
+    9.25
+   ],
+   "label": "North Corr. → A"
+  },
+  {
+   "tag": "C4",
+   "at": [
+    47.0,
+    14.0
+   ],
+   "label": "Workshop → A"
+  },
+  {
+   "tag": "C5",
+   "at": [
+    37.0,
+    21.5
+   ],
+   "label": "Service Corridor"
+  },
+  {
+   "tag": "C6",
+   "at": [
+    28.0,
+    32.0
+   ],
+   "label": "Main Entrance"
+  }
+ ],
+ "modes": {
+  "plant": {
+   "plant_zones": [
+    {
+     "site": "B",
+     "rect": [
+      6.5,
+      3.5,
+      14.5,
+      10.5
+     ]
+    },
+    {
+     "site": "A",
+     "rect": [
+      41.0,
+      3.5,
+      53.0,
+      12.0
+     ]
+    }
+   ],
+   "team1_attackers": [
+    [
+     20,
+     47.2
+    ],
+    [
+     24,
+     47.2
+    ],
+    [
+     28,
+     47.2
+    ],
+    [
+     32,
+     47.2
+    ],
+    [
+     36,
+     47.2
+    ]
+   ],
+   "team2_defenders": [
+    [
+     23.5,
+     5.6
+    ],
+    [
+     25.75,
+     5.6
+    ],
+    [
+     28,
+     5.6
+    ],
+    [
+     30.25,
+     5.6
+    ],
+    [
+     32.5,
+     5.6
+    ]
+   ]
+  },
+  "pairs": {
+   "bounds": [
+    -6,
+    0,
+    27,
+    50
+   ],
+   "site": "B",
+   "team1_attackers": [
+    [
+     6,
+     47.5
+    ],
+    [
+     9,
+     47.5
+    ]
+   ],
+   "team2_defenders": [
+    [
+     18,
+     3
+    ],
+    [
+     20,
+     5
+    ]
+   ],
+   "note": "West half · Site B · barricades on the x = 27 m line"
+  },
+  "hold": {
+   "zones": [
+    {
+     "zone": "H1",
+     "order": 1,
+     "rect": [
+      21,
+      18,
+      35,
+      25.5
+     ],
+     "label": "Atrium"
+    },
+    {
+     "zone": "H2",
+     "order": 2,
+     "rect": [
+      39,
+      15,
+      55,
+      25.5
+     ],
+     "label": "Workshop"
+    },
+    {
+     "zone": "H3",
+     "order": 3,
+     "rect": [
+      0.5,
+      0.5,
+      15.5,
+      11.5
+     ],
+     "label": "Archive"
+    },
+    {
+     "zone": "H4",
+     "order": 4,
+     "rect": [
+      20.5,
+      26.5,
+      35.5,
+      31.5
+     ],
+     "label": "Reception"
+    },
+    {
+     "zone": "H5",
+     "order": 5,
+     "rect": [
+      38.5,
+      0.5,
+      55.5,
+      13.5
+     ],
+     "label": "Loading Bay"
+    }
+   ],
+   "seconds_per_zone": 60,
+   "team1": [
+    [
+     20,
+     47.2
+    ],
+    [
+     24,
+     47.2
+    ],
+    [
+     28,
+     47.2
+    ],
+    [
+     32,
+     47.2
+    ],
+    [
+     36,
+     47.2
+    ]
+   ],
+   "team2": [
+    [
+     23.5,
+     5.6
+    ],
+    [
+     26,
+     5.6
+    ],
+    [
+     28.5,
+     5.6
+    ],
+    [
+     31,
+     5.6
+    ],
+    [
+     33,
+     5.6
+    ]
+   ]
+  },
+  "free_for_all": {
+   "used_by": [
+    "deathmatch",
+    "weapon_ladder"
+   ],
+   "spawns": [
+    {
+     "at": [
+      2,
+      14
+     ],
+     "facing_bearing": 135
+    },
+    {
+     "at": [
+      9,
+      18
+     ],
+     "facing_bearing": 270
+    },
+    {
+     "at": [
+      4,
+      24
+     ],
+     "facing_bearing": 90
+    },
+    {
+     "at": [
+      6,
+      30
+     ],
+     "facing_bearing": 0
+    },
+    {
+     "at": [
+      14.5,
+      27
+     ],
+     "facing_bearing": 0
+    },
+    {
+     "at": [
+      18,
+      21
+     ],
+     "facing_bearing": 180
+    },
+    {
+     "at": [
+      19,
+      3
+     ],
+     "facing_bearing": 180
+    },
+    {
+     "at": [
+      36,
+      3
+     ],
+     "facing_bearing": 270
+    },
+    {
+     "at": [
+      27.5,
+      14
+     ],
+     "facing_bearing": 180
+    },
+    {
+     "at": [
+      33,
+      12
+     ],
+     "facing_bearing": 270
+    },
+    {
+     "at": [
+      37,
+      26
+     ],
+     "facing_bearing": 0
+    },
+    {
+     "at": [
+      46,
+      7
+     ],
+     "facing_bearing": 315
+    },
+    {
+     "at": [
+      53,
+      12
+     ],
+     "facing_bearing": 0
+    },
+    {
+     "at": [
+      47,
+      23
+     ],
+     "facing_bearing": 90
+    },
+    {
+     "at": [
+      53,
+      30
+     ],
+     "facing_bearing": 270
+    },
+    {
+     "at": [
+      22,
+      29
+     ],
+     "facing_bearing": 90
+    },
+    {
+     "at": [
+      33,
+      22
+     ],
+     "facing_bearing": 270
+    },
+    {
+     "at": [
+      10,
+      37
+     ],
+     "facing_bearing": 90
+    },
+    {
+     "at": [
+      46,
+      37
+     ],
+     "facing_bearing": 90
+    },
+    {
+     "at": [
+      -3,
+      28
+     ],
+     "facing_bearing": 0
+    },
+    {
+     "at": [
+      59,
+      10
+     ],
+     "facing_bearing": 180
+    },
+    {
+     "at": [
+      28,
+      44
+     ],
+     "facing_bearing": 0
+    }
+   ]
+  },
+  "teams": {
+   "team1": [
+    [
+     20,
+     47.2
+    ],
+    [
+     24,
+     47.2
+    ],
+    [
+     28,
+     47.2
+    ],
+    [
+     32,
+     47.2
+    ],
+    [
+     36,
+     47.2
+    ]
+   ],
+   "team1_alt": [
+    [
+     -3,
+     44
+    ],
+    [
+     -3,
+     47
+    ],
+    [
+     59,
+     44
+    ],
+    [
+     59,
+     47
+    ],
+    [
+     28,
+     40
+    ]
+   ],
+   "team2": [
+    [
+     23.5,
+     5.6
+    ],
+    [
+     26,
+     5.6
+    ],
+    [
+     28.5,
+     5.6
+    ],
+    [
+     31,
+     5.6
+    ],
+    [
+     33,
+     5.6
+    ]
+   ],
+   "team2_alt": [
+    [
+     17.5,
+     3
+    ],
+    [
+     20.5,
+     3
+    ],
+    [
+     35,
+     3
+    ],
+    [
+     37,
+     5
+    ],
+    [
+     36,
+     2
+    ]
+   ]
+  },
+  "elimination": {
+   "team1": [
+    [
+     3,
+     14
+    ],
+    [
+     6,
+     14
+    ],
+    [
+     9,
+     14
+    ],
+    [
+     4.5,
+     17
+    ],
+    [
+     8,
+     17
+    ]
+   ],
+   "team2": [
+    [
+     50,
+     17.5
+    ],
+    [
+     53,
+     17.5
+    ],
+    [
+     50,
+     20.5
+    ],
+    [
+     53,
+     20.5
+    ],
+    [
+     51.5,
+     23.5
+    ]
+   ],
+   "note": "West offices vs Workshop · mirrored ~38 m apart"
+  }
+ },
+ "lighting": {
+  "environment": {
+   "time": "DUSK · 19:40",
+   "source": "sun",
+   "travel_bearing": 70,
+   "elevation_deg": 12,
+   "colour_hex": "#ffc27a",
+   "notes": [
+    "Sun from WSW · azimuth 250° · elevation 12°",
+    "Sky 6500 K fill, low; sun 3200 K warm",
+    "Window shafts project ~4.5 m into rooms",
+    "Interior relies on practicals after round 1:00"
+   ]
+  },
+  "lights": [
+   {
+    "tag": "L01",
+    "type": "tube",
+    "height_m": 3.2,
+    "colour": 4000,
+    "state": "on",
+    "at": [
+     5,
+     3
+    ],
+    "range_m": 5
+   },
+   {
+    "tag": "L02",
+    "type": "tube",
+    "height_m": 3.2,
+    "colour": 4000,
+    "state": "flicker",
+    "at": [
+     11,
+     3
+    ],
+    "range_m": 5
+   },
+   {
+    "tag": "L03",
+    "type": "tube",
+    "height_m": 3.2,
+    "colour": 4000,
+    "state": "on",
+    "at": [
+     5,
+     9
+    ],
+    "range_m": 5
+   },
+   {
+    "tag": "L04",
+    "type": "tube",
+    "height_m": 3.2,
+    "colour": 4000,
+    "state": "off",
+    "at": [
+     11,
+     9.6
+    ],
+    "range_m": 5
+   },
+   {
+    "tag": "L05",
+    "type": "bulb",
+    "height_m": 2.8,
+    "colour": 2700,
+    "state": "on",
+    "at": [
+     19,
+     4
+    ],
+    "range_m": 4
+   },
+   {
+    "tag": "L06",
+    "type": "tube",
+    "height_m": 3.0,
+    "colour": 4000,
+    "state": "on",
+    "at": [
+     25.5,
+     4.6
+    ],
+    "range_m": 5
+   },
+   {
+    "tag": "L07",
+    "type": "tube",
+    "height_m": 3.0,
+    "colour": 4000,
+    "state": "on",
+    "at": [
+     30.5,
+     4.6
+    ],
+    "range_m": 5
+   },
+   {
+    "tag": "L08",
+    "type": "screen",
+    "height_m": 1.5,
+    "colour": "cyan",
+    "state": "on",
+    "at": [
+     28,
+     1.2
+    ],
+    "range_m": 2.5
+   },
+   {
+    "tag": "L09",
+    "type": "bulb",
+    "height_m": 2.8,
+    "colour": 3000,
+    "state": "on",
+    "at": [
+     36,
+     4
+    ],
+    "range_m": 3.5
+   },
+   {
+    "tag": "L10",
+    "type": "highbay",
+    "height_m": 7.0,
+    "colour": 2200,
+    "state": "on",
+    "at": [
+     43,
+     3.5
+    ],
+    "range_m": 8
+   },
+   {
+    "tag": "L11",
+    "type": "highbay",
+    "height_m": 7.0,
+    "colour": 2200,
+    "state": "on",
+    "at": [
+     51,
+     3.5
+    ],
+    "range_m": 8
+   },
+   {
+    "tag": "L12",
+    "type": "highbay",
+    "height_m": 7.0,
+    "colour": 2200,
+    "state": "off",
+    "at": [
+     43,
+     10.5
+    ],
+    "range_m": 8
+   },
+   {
+    "tag": "L13",
+    "type": "highbay",
+    "height_m": 7.0,
+    "colour": 2200,
+    "state": "flicker",
+    "at": [
+     51,
+     10.5
+    ],
+    "range_m": 8
+   },
+   {
+    "tag": "L14",
+    "type": "bulb",
+    "height_m": 2.6,
+    "colour": 4000,
+    "state": "on",
+    "at": [
+     20,
+     9.25
+    ],
+    "range_m": 4
+   },
+   {
+    "tag": "L15",
+    "type": "bulb",
+    "height_m": 2.6,
+    "colour": 4000,
+    "state": "off",
+    "at": [
+     32,
+     9.25
+    ],
+    "range_m": 4
+   },
+   {
+    "tag": "L16",
+    "type": "emerg",
+    "height_m": 2.4,
+    "colour": "red",
+    "state": "on",
+    "at": [
+     27.5,
+     11.5
+    ],
+    "range_m": 3
+   },
+   {
+    "tag": "L17",
+    "type": "bulb",
+    "height_m": 2.6,
+    "colour": 3000,
+    "state": "flicker",
+    "at": [
+     21,
+     13.75
+    ],
+    "range_m": 4
+   },
+   {
+    "tag": "L18",
+    "type": "tube",
+    "height_m": 2.8,
+    "colour": 4000,
+    "state": "on",
+    "at": [
+     32.5,
+     13.75
+    ],
+    "range_m": 4
+   },
+   {
+    "tag": "L19",
+    "type": "emerg",
+    "height_m": 2.3,
+    "colour": "green",
+    "state": "on",
+    "at": [
+     37,
+     15
+    ],
+    "range_m": 1.5
+   },
+   {
+    "tag": "L20",
+    "type": "emerg",
+    "height_m": 2.3,
+    "colour": "green",
+    "state": "on",
+    "at": [
+     37,
+     30
+    ],
+    "range_m": 1.5
+   },
+   {
+    "tag": "L21",
+    "type": "skylight",
+    "height_m": 6.0,
+    "colour": 6500,
+    "state": "on",
+    "rect": [
+     23,
+     19,
+     33,
+     24
+    ]
+   },
+   {
+    "tag": "L22",
+    "type": "pendant",
+    "height_m": 3.5,
+    "colour": 2700,
+    "state": "on",
+    "at": [
+     22,
+     21.5
+    ],
+    "range_m": 4
+   },
+   {
+    "tag": "L23",
+    "type": "pendant",
+    "height_m": 3.5,
+    "colour": 2700,
+    "state": "off",
+    "at": [
+     34,
+     21.5
+    ],
+    "range_m": 4
+   },
+   {
+    "tag": "L24",
+    "type": "tube",
+    "height_m": 2.8,
+    "colour": 4000,
+    "state": "on",
+    "at": [
+     6.5,
+     16
+    ],
+    "range_m": 5
+   },
+   {
+    "tag": "L25",
+    "type": "tube",
+    "height_m": 2.8,
+    "colour": 4000,
+    "state": "flicker",
+    "at": [
+     6.5,
+     23
+    ],
+    "range_m": 4.5
+   },
+   {
+    "tag": "L26",
+    "type": "tube",
+    "height_m": 2.8,
+    "colour": 5000,
+    "state": "on",
+    "at": [
+     6.5,
+     29
+    ],
+    "range_m": 4
+   },
+   {
+    "tag": "L27",
+    "type": "bulb",
+    "height_m": 2.6,
+    "colour": 4000,
+    "state": "on",
+    "at": [
+     14.5,
+     16
+    ],
+    "range_m": 3.5
+   },
+   {
+    "tag": "L28",
+    "type": "bulb",
+    "height_m": 2.6,
+    "colour": 4000,
+    "state": "off",
+    "at": [
+     14.5,
+     27
+    ],
+    "range_m": 3.5
+   },
+   {
+    "tag": "L29",
+    "type": "bulb",
+    "height_m": 2.6,
+    "colour": 3000,
+    "state": "off",
+    "at": [
+     18,
+     21.5
+    ],
+    "range_m": 3.5
+   },
+   {
+    "tag": "L30",
+    "type": "emerg",
+    "height_m": 2.5,
+    "colour": "red",
+    "state": "on",
+    "at": [
+     18,
+     27.2
+    ],
+    "range_m": 2.5
+   },
+   {
+    "tag": "L31",
+    "type": "tube",
+    "height_m": 2.8,
+    "colour": 4000,
+    "state": "on",
+    "at": [
+     23,
+     30.4
+    ],
+    "range_m": 5
+   },
+   {
+    "tag": "L32",
+    "type": "tube",
+    "height_m": 2.8,
+    "colour": 4000,
+    "state": "on",
+    "at": [
+     29,
+     30.4
+    ],
+    "range_m": 5
+   },
+   {
+    "tag": "L33",
+    "type": "highbay",
+    "height_m": 6.0,
+    "colour": 4000,
+    "state": "on",
+    "at": [
+     44,
+     20
+    ],
+    "range_m": 7
+   },
+   {
+    "tag": "L34",
+    "type": "highbay",
+    "height_m": 6.0,
+    "colour": 4000,
+    "state": "on",
+    "at": [
+     51,
+     20
+    ],
+    "range_m": 7
+   },
+   {
+    "tag": "L35",
+    "type": "spot",
+    "height_m": 1.2,
+    "colour": 3000,
+    "state": "on",
+    "at": [
+     43,
+     17.2
+    ],
+    "range_m": 6,
+    "beam_bearing": 180,
+    "cone_deg": 60
+   },
+   {
+    "tag": "L36",
+    "type": "bulb",
+    "height_m": 3.0,
+    "colour": 3000,
+    "state": "flicker",
+    "at": [
+     47,
+     29
+    ],
+    "range_m": 5
+   },
+   {
+    "tag": "L37",
+    "type": "spot",
+    "height_m": 4.0,
+    "colour": 2200,
+    "state": "on",
+    "at": [
+     8,
+     32.3
+    ],
+    "range_m": 12,
+    "beam_bearing": 180,
+    "cone_deg": 100
+   },
+   {
+    "tag": "L38",
+    "type": "spot",
+    "height_m": 3.5,
+    "colour": 4000,
+    "state": "on",
+    "at": [
+     28,
+     32.3
+    ],
+    "range_m": 10,
+    "beam_bearing": 180,
+    "cone_deg": 90
+   },
+   {
+    "tag": "L39",
+    "type": "spot",
+    "height_m": 4.0,
+    "colour": 2200,
+    "state": "on",
+    "at": [
+     48,
+     32.3
+    ],
+    "range_m": 12,
+    "beam_bearing": 180,
+    "cone_deg": 100
+   },
+   {
+    "tag": "L40",
+    "type": "spot",
+    "height_m": 4.0,
+    "colour": 2200,
+    "state": "on",
+    "at": [
+     56.3,
+     11
+    ],
+    "range_m": 10,
+    "beam_bearing": 90,
+    "cone_deg": 100
+   },
+   {
+    "tag": "L41",
+    "type": "spot",
+    "height_m": 4.0,
+    "colour": 2200,
+    "state": "off",
+    "at": [
+     -0.3,
+     22
+    ],
+    "range_m": 10,
+    "beam_bearing": 270,
+    "cone_deg": 100
+   },
+   {
+    "tag": "L42",
+    "type": "flood",
+    "height_m": 8.0,
+    "colour": 4000,
+    "state": "on",
+    "at": [
+     -4,
+     49
+    ],
+    "range_m": 26,
+    "beam_bearing": 55,
+    "cone_deg": 50
+   },
+   {
+    "tag": "L43",
+    "type": "flood",
+    "height_m": 8.0,
+    "colour": 4000,
+    "state": "on",
+    "at": [
+     60,
+     49
+    ],
+    "range_m": 26,
+    "beam_bearing": 305,
+    "cone_deg": 50
+   },
+   {
+    "tag": "L44",
+    "type": "headlight",
+    "height_m": 0.7,
+    "colour": 5000,
+    "state": "on",
+    "at": [
+     28.6,
+     38.45
+    ],
+    "range_m": 16,
+    "beam_bearing": 90,
+    "cone_deg": 35
+   }
+  ]
+ }
+}

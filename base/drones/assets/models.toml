@@ -1,0 +1,7 @@
+# The Raptor's missile, made by source/make_missile.py. It only flies as a
+# projectile's look, and is spawned as a ghost, so its box never bumps anything.
+[[model]]
+name = "missile"
+file = "models/missile.glb"
+collision = "box"
+mass = 4

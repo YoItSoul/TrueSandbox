@@ -1,0 +1,11 @@
+id = "iso_camera_test"
+name = "Iso Camera Test"
+version = "0.1.0"
+api_version = "0.2"
+kind = "game_mode"
+default_map = "training_yard"
+description = "A small test of camera rigs: an isometric view that turns in 90 degree steps, click to walk, a house whose roof hides when you go in, and a character with a name and health bar that face the camera. Not a game mode to play, a test bench."
+authors = ["True Sandbox"]
+
+[dependencies]
+building_blocks = { version = "0.1" }

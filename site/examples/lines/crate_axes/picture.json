@@ -1,0 +1,16 @@
+{
+	"alt": "The pile of crates seen from the side, with three short lines coming out of the middle of each crate and bottle: red to the right, green up, and blue toward the back",
+	"camera": {
+		"position": [
+			2.8,
+			2.2,
+			-2.6
+		],
+		"lookAt": [
+			0,
+			1,
+			-6
+		],
+		"fieldOfView": 60
+	}
+}

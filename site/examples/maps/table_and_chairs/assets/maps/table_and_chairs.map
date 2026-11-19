@@ -1,0 +1,44 @@
+// Game: TrueSandbox
+// Format: Valve
+// A table with four chairs around it, as prop markers (32 units are a meter).
+{
+"classname" "worldspawn"
+"mapversion" "220"
+{
+( 0 0 -16 ) ( 0 1 -16 ) ( 0 0 -15 ) true/metal_plate [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5
+( 256 0 -16 ) ( 256 0 -15 ) ( 256 1 -16 ) true/metal_plate [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5
+( 0 0 -16 ) ( 0 0 -15 ) ( 1 0 -16 ) true/metal_plate [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5
+( 0 256 -16 ) ( 1 256 -16 ) ( 0 256 -15 ) true/metal_plate [ 1 0 0 0 ] [ 0 0 -1 0 ] 0 0.5 0.5
+( 0 0 -16 ) ( 1 0 -16 ) ( 0 1 -16 ) true/metal_plate [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 0.5 0.5
+( 0 0 0 ) ( 0 1 0 ) ( 1 0 0 ) true/metal_plate [ 1 0 0 0 ] [ 0 -1 0 0 ] 0 0.5 0.5
+}
+}
+{
+"classname" "prop"
+"origin" "-128 -32 16"
+"model" "true:round_table"
+}
+{
+"classname" "prop"
+"origin" "-128 0 16"
+"angle" "270"
+"model" "true:plastic_chair"
+}
+{
+"classname" "prop"
+"origin" "-128 -64 16"
+"angle" "90"
+"model" "true:plastic_chair"
+}
+{
+"classname" "prop"
+"origin" "-160 -32 16"
+"angle" "0"
+"model" "true:plastic_chair"
+}
+{
+"classname" "prop"
+"origin" "-96 -32 16"
+"angle" "180"
+"model" "true:plastic_chair"
+}

@@ -1,0 +1,95 @@
+---
+title: Net
+description: Send your own data between the server and players.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+
+<Realms server client shared />
+<Status state="works" />
+
+Health and positions are sent for you. For your own data, use a **remote event**: a named message with a fixed shape.
+
+<Steps>
+
+1. **Declare it in `shared/`**, so both sides use the same one.
+
+    ```lua title="shared/remote_events.luau"
+    local SpawnCrateRequest: EventDescriptor<{ model: string }> = Net.define("spawn_crate", {
+        model = "string",
+    })
+
+    return table.freeze({ SpawnCrateRequest = SpawnCrateRequest })
+    ```
+
+2. **Send it from the client.**
+
+    ```lua title="client/spawn_input.luau"
+    local RemoteEvents = require("../shared/remote_events")
+
+    Net.send(RemoteEvents.SpawnCrateRequest, { model = "crate_small" })
+    ```
+
+3. **Check it on the server.** Never trust what a client sends. Check the sender can act, too: messages come from every player, dead ones and [spectators](/api/players/#spectating) included.
+
+    ```lua title="server/crate_spawner.luau" given="CrateModels: { isAllowed: (model: string) -> boolean }, SPAWN_OPTIONS: EntitySpawnOptions"
+    local RemoteEvents = require("../shared/remote_events")
+
+    Net.listen(RemoteEvents.SpawnCrateRequest, function(sender, payload)
+        if not sender.isAlive or sender.isSpectating then
+            return
+        end
+        if not CrateModels.isAllowed(payload.model) then
+            return
+        end
+        Entities.spawn(payload.model, sender.position, SPAWN_OPTIONS)
+    end)
+    ```
+
+</Steps>
+
+## Functions
+
+| Function | Where | What it does |
+| --- | --- | --- |
+| `Net.define(name, shape)` | All | Declares an event and gives back its descriptor. Its `name` is the full name, like `"my_mod:spawn_crate"`; each mod's events are its own. See [Field types](#field-types). |
+| `Net.send(event, data)` | Client | Sends to the server. |
+| `Net.listen(event, handler)` | Server | Receives from players. You get the sender and the data. |
+| `Net.sendTo(event, player, data)` | Server | Sends to one player. |
+| `Net.broadcast(event, data)` | Server | Sends to every player. |
+| `Net.listen(event, handler)` | Client | Receives from the server. You get the data. |
+
+<Aside type="note" title="The engine protects you">
+Events that were not declared are blocked. Data with the wrong shape is thrown away before your code sees it, and the server log says why. Each player can send each event up to 30 times a second. Anything more is dropped.
+</Aside>
+
+## Field types
+
+| Type | What it carries |
+| --- | --- |
+| `number`, `string`, `boolean`, `vector` | Plain values. Numbers and vectors always arrive as real numbers: one that's NaN or infinity doesn't fit, so the data is thrown away before your code sees it |
+| `color` | A [color](/api/types/#color) |
+| `entity` | An [entity](/api/entities/). It arrives as `nil` if the entity was removed on the way |
+| `player` | A [player](/api/players/), or a [character](/api/characters/). It arrives as `nil` if they left. Clients get a character as a player: they can read its name, health, and position, but can't drive it |
+
+Add `?` to make a field optional, like `note = "string?"`, and wrap a type in braces for a list, like `tags = "{string}"`. A list can hold up to 256 items.
+
+```lua
+local Picked = Net.define("picked", {
+    target = "entity",
+    tint = "color",
+    tags = "{string}",
+    note = "string?",
+})
+```
+
+## Good to know
+
+- Messages arrive a moment later, after your current code finishes. Don't expect an answer on the next line.
+- A spectator's messages arrive like anyone's, since chat, menus, and votes should still work for them. The engine already ignores what it knows acts in the world (their triggers, use, movement keys as mods read them, and spawn requests); skipping spectators in your own handlers that do is up to you.
+- Event names belong to your mod. Two mods can both have a `"ping"` event without mixing them up.
+- Text fields can hold up to 16 KB.
+- `Net.send` checks your data before it leaves, so mistakes show up as errors in your own code.
+- You can only send after you've joined. Wait for `Events.LocalPlayerSpawned` if you send at startup.

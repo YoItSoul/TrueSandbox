@@ -1,0 +1,9 @@
+{
+	"alt": "A dark card in the middle of the screen listing three names, the longest cut short with three dots so it fits on one line, then a server description cut off with three dots at the end of its second line",
+	"crop": {
+		"x": 760,
+		"y": 400,
+		"width": 400,
+		"height": 280
+	}
+}

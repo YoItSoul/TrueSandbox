@@ -1,0 +1,89 @@
+---
+title: Editor setup
+description: Names filled in as you type, what each one is, and mistakes marked before you run anything. Every new mod is set up for it already.
+---
+
+import { Steps, FileTree } from '@astrojs/starlight/components';
+
+Any text editor can write a mod. VS Code with its Luau extension does more: it fills in names as you type, shows what a name is when you point at it, and marks mistakes before you run anything. A mod you start with **Make a new mod** is set up for it already, so all you need is the editor and the extension.
+
+## Get it working
+
+<Steps>
+
+1. Install [VS Code](https://code.visualstudio.com/).
+
+2. In the game, open **Mods** (on the main menu, or press Escape in a game) and press **Make a new mod**. The game makes `my_mod` and opens its folder.
+
+3. In VS Code, choose **File › Open Folder** and pick that folder: `my_mod`, in `%APPDATA%\TrueSandbox\mods` on Windows or `~/.local/share/TrueSandbox/mods` on Linux. When VS Code asks whether you trust the authors of the files in it, say yes: they're yours.
+
+4. VS Code offers the extension your mod suggests, **Luau Language Server** by JohnnyMorganz. Press **Install**. If it doesn't offer it, open **Extensions** (**Ctrl+Shift+X**), search for `luau-lsp`, and install that one.
+
+5. Open `client/hello.luau`. Point at `panel` in `UI.panel` to see what it takes. On a new line, type `UI.` and a list of everything `UI` has opens. Change `UI.panel` to `UI.pannel`, and it's underlined in red.
+
+</Steps>
+
+## Each side is checked on its own
+
+Scripts in `client/` run in each player's game and scripts in `server/` on the server, and each side has different things ([Realms](/start/realms/)). The extension checks everything in a window as one side:
+
+| Open this folder | Its scripts are checked as |
+| --- | --- |
+| Your mod's folder | Client code, when the mod has a `client` folder. Without one, server code, or shared code for a mod with only `shared`. |
+| `client` | Client code |
+| `server` | Server code |
+| `shared` | Shared code |
+
+So in a window on your mod's folder, a script in `server/` gets red marks for what only the server has, like `player:damage`. To check it as server code, open the `server` folder in a window of its own: **File › New Window**, then **File › Open Folder**, and pick `server` inside your mod. A window on `client` or `server` still opens the files in `shared` that its scripts `require`.
+
+The extension knows one set of names for each window, so it can't check some folders as one side and the rest as the other.
+
+## What the game puts in your mod
+
+<FileTree>
+- my_mod/
+  - .luaurc checks every script closely, like `--!strict`
+  - .vscode/
+    - settings.json where the game's API is, and which side to check
+    - extensions.json the extension VS Code offers
+    - api/ a copy of the game's API, which the game keeps up to date
+      - client.d.luau
+      - server.d.luau
+      - shared.d.luau
+  - client/
+    - .vscode/ the same, for a window on `client` alone
+    - hello.luau
+  - mod.toml
+</FileTree>
+
+Everything the game adds starts with a dot or is in a folder that does, so it stays on your computer: the game never sends it to players, even when you host ([what is and isn't sent](/host/mods/#what-is-and-isnt-sent)). The settings point at the copy inside your mod, not at a folder elsewhere on your computer, so they hold no account name and keep working if you move the mod.
+
+## When the game updates
+
+Each time the game starts, it brings the copy in `.vscode/api` up to date in every mod of yours it set up, and gives a side's folder you've made since (like `server`) its settings. Settings you changed stay as they are. The [console](/api/console/) says which mods it brought up to date; if one is open in VS Code, reload its window: **Ctrl+Shift+P**, then **Developer: Reload Window**.
+
+## Set up a mod again
+
+For a mod you made by hand, or to put the settings back the way the game makes them, open the [console](/api/console/) (the key under **Escape**) and type `mods setup-editor` with your mod's id:
+
+```text
+mods setup-editor my_first_mod
+```
+
+It writes every file above again, so changes you made to them go. Keep VS Code settings of your own in your **User** settings instead. It works on the mods in your mods folder, not the game's own. A mod you made by hand while the game was open shows up once you're back on the main menu.
+
+## Another editor
+
+Any editor with [luau-lsp](https://github.com/JohnnyMorganz/luau-lsp) can use the same files. Give it the copy for the side you're writing as a definitions file named `@true_sandbox` (on its command line, `--definitions:@true_sandbox=.vscode/api/client.d.luau`), and set its platform to `standard` so it leaves out Roblox's names. The game's own copies are in the `api` folder next to `TrueSandbox.exe`.
+
+## Checking a mod from the command line
+
+The game checks a whole mod without starting a game: every script compiles, `mod.toml` is right, and every model, sound, and picture is one players' games will take. In PowerShell, from the game's folder:
+
+```powershell
+.\TrueSandbox.console.exe --headless -- --check-mod "$env:APPDATA\TrueSandbox\mods\my_first_mod"
+```
+
+It ends with `looks ready to share.`, or names each problem with its file and line. See [Checking before you share](/start/mod-format/#checking-before-you-share).
+
+It doesn't check types, like calling a server-only function from a client file: your editor does that, for the side each window checks. In the modding repository, `tools/check_api.sh` type-checks the repository's own examples, base mods, and the code on these pages, not yours.

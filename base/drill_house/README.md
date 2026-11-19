@@ -1,0 +1,14 @@
+# Drill House
+
+A one-floor house of 4 by 4 meter rooms. A seed picks the plan: 2 to 4 rooms across, 2 to 3 deep, where the front door is, and which inner walls have doors. Every room can always be reached, and a few extra doors give more than one way around. The same seed always builds the same house.
+
+- `server/modules/plan.luau` draws the plan from a seed.
+- `server/house.luau` builds it from `building_blocks` pieces and `doors`, works out the walkable ground again, and says where players start and where people may stand.
+
+When the map loads, it builds the house for seed 1. Any mod can ask for a different house with `drill:build { seed }`. The map clears the old one, builds the new one, and answers with `drill:house`: `start` is where players begin, and `spots` lists where people may stand. A game mode could use this for a fresh house every round.
+
+## Changing it
+
+Don't edit this folder (it's replaced when the game updates), and don't copy it. For a different house, a mod of yours doesn't need to touch this one: `Messages.post("drill:build", { seed = 7 })` on the server builds another, and `drill:house` says where it is.
+
+For houses drawn another way, make a map of your own: press **Make a new mod** in the game's **Mods** window (Escape, then **Mods**), add `kind = "map"` to its `mod.toml` with `building_blocks` and `doors` in its `[dependencies]`, and start from `server/house.luau` and `server/modules/plan.luau`. Change how the plan is drawn, or use a fixed plan. Only one map plays at a time, so yours can keep answering `drill:build` with `drill:house`, and game modes made for this map work on yours. Your map has its own id, so it shows next to Drill House in the main menu's map list.

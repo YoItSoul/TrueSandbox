@@ -1,0 +1,37 @@
+---
+title: Arms
+description: Pose and animate your own first-person arms.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+import Experimental from '../../../components/Experimental.astro';
+
+<Realms client />
+<Status state="works" note="Needs an arms pack, like the KINEMATION one. Without arms, these do nothing." />
+<Experimental />
+
+`Arms` changes how your own arms look in first person, on top of whatever they are already doing. The [hand](/api/weapons/#the-hand) uses it for its finger gun, open hands, and shove; read `base/hand/client/arms.luau` for a full example.
+
+```luau
+Arms.pose("point", {
+    upperarm_l = vector.create(60, 0, 0),
+    thumb_01_r = vector.create(45, 0, 0),
+}, { blendSeconds = 0.15 })
+
+Arms.clear("point")
+
+Arms.play("hand_push", { speed = 2 })
+```
+
+| Function | What it does |
+| --- | --- |
+| `Arms.pose(name, bones, options?)` | Turns bones by the given degrees, around each bone's own x, y, and z axes. Poses with different names stack; setting a name again replaces it. Names are your mod's own, so another mod's `"point"` is a different pose and never replaces yours. `blendSeconds` is how long it takes to ease in (0.15 the first time, instant after that) |
+| `Arms.pose(name, shape, options?)` | Uses a clip from the arms model as a still shape instead, like `"hand_finger_gun"`. The bones in the clip take the clip's pose |
+| `Arms.bonePosition(bone)` | Where a bone of your arms is in the world, after every pose. Good for starting beams and effects at a fingertip. `nil` without arms |
+| `Arms.clear(name, options?)` | Eases a pose back out over `blendSeconds` |
+| `Arms.play(clip, options?)` | Plays a clip from the arms model once, then goes back to idle. `speed` makes it faster or slower. A name the arms don't have plays nothing |
+
+The hold's `idle` clip can be the arms' rest pose. Godot leaves out a track that only holds a bone at rest when it reads a model, so a still idle often has no tracks at all; every other clip still plays.
+
+Bone names follow the usual humanoid rig: `upperarm_l`, `lowerarm_r`, `hand_r`, `thumb_01_r`, `index_02_l`, and so on. Each bone's axes point their own way, so finding the right numbers takes some trying: change one value, look, and repeat.

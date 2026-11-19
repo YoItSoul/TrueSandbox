@@ -1,0 +1,19 @@
+{
+	"alt": "Looking at the pile of crates in Training Yard from a few steps in front of it, with Safe zone in big white letters at the top of the screen",
+	"camera": "player",
+	"player": {
+		"position": [
+			0,
+			1,
+			-1
+		],
+		"facing": 0,
+		"pitch": -5
+	},
+	"crop": {
+		"x": 0,
+		"y": 0,
+		"width": 1920,
+		"height": 900
+	}
+}

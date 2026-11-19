@@ -1,0 +1,156 @@
+---
+title: Sounds
+description: Play sounds.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+
+<Realms server client shared />
+<Status state="works" note="A sound played on the server is heard by every player. One played on a client is heard only by that player." />
+
+```lua
+local music = Sounds.play("ambient_wind", { volume = 0.5, looping = true })
+music:stop()
+```
+
+| Function | What it does |
+| --- | --- |
+| `Sounds.play(name, options?)` | Plays a sound and gives back a handle. On every side. |
+| `Sounds.setSurfaceSounds(surface, sounds)`, `Sounds.surfaceSounds(surface)` | Server only. What each surface sounds like: see [Surface sounds](#surface-sounds). |
+| `Sounds.mix()`, `Sounds.output()` | Players' games only. The player's sound mix, and whether they listen on headphones: see [The mix](#the-mix) and [Headphones](#headphones). |
+
+Options: `volume` (0 to 2: 1 is the sound as recorded, 2 twice as loud), `pitch`, `position` (to play it at a spot in the world), `looping`, `travelDelay` (`false` plays a far sound at once instead of waiting for it to arrive), `fullVolumeMeters`, `channel`, and `caption`.
+
+No sound plays louder than twice full volume, however its definition's volumes and `Sounds.play`'s multiply. The game also keeps everything heard from being loud for long: a short bang passes, but if what's playing stays near full volume for more than a second or so, the game turns it down until it's about 10 dB quieter, then brings it back once it calms down. That's what stops a server from blasting players, and it never touches a normal mix.
+
+`channel` picks which of the player's volume sliders it follows: `"effects"` (the default), `"interface"` for menu clicks and HUD sounds (the built-in `ui_` sounds are already), or `"music"`. Players set each slider, and Voice chat's, in the game's settings window.
+
+`caption` is a few words for players with captions on, like `"Door slams"` or `"Engine starts"` (80 letters at most). Each player who hears it loud enough sees `[Door slams], to the left` near the bottom of the screen, and the same sound again soon after counts up instead of adding a line. Give one to anything a player would want to know about. A `.sound.json` can have its own `caption` too. The game already captions other players' gunfire and footsteps.
+
+A sound played at a position fades with distance like real sound: full volume up to `fullVolumeMeters`, then about 6 dB quieter each time the distance doubles. A plain sound, like a bottle breaking or a door, is full volume within 2 m, so one 30 m away is about 24 dB quieter. A sound with near and far layers (a `.sound.json` with more than one layer, like gunfire) is loud enough to carry: full volume within 10 m. Set `fullVolumeMeters` for anything else, like a siren that should carry across the map.
+
+## Adding sounds
+
+Put `.wav` files in your mod's `assets/sounds/` folder (subfolders are fine). Each one is named after its file, in lower case: `assets/sounds/Door_Open.wav` becomes `door_open`.
+
+Numbered files are variations of one sound. With `footstep_1.wav`, `footstep_2.wav`, and `footstep_3.wav`, playing `footstep` picks one at random each time, never the same one twice in a row, so repeated sounds don't sound copied.
+
+The base game has `ui_click` and `ui_confirm`, the gun sounds of `basic_weapons` (`rifle_basic_fire`, `pistol_basic_reload`, and so on), and the explosions of `explosions` (`explosion_frag`, `explosion_rocket`, and `explosion_bomb`), which any mod can use.
+
+Sounds belong to the mod they came from, like weapons do, so two mods can both have a `door_open`. A plain name plays your own mod's first, and a full id like `basic_weapons:rifle_basic_fire` plays exactly that one. Layers in a `.sound.json` file use your own mod's sounds first too.
+
+## Where sounds are heard
+
+Sounds are heard where the camera is: in first person, the player's head. A [camera rig](/api/cameras/) high above the player, like a top-down or isometric view, can say `hearAt = "character"` so sounds are heard where the character stands instead, with left and right still matching the screen.
+
+## Far away sounds
+
+A sound with a `position` behaves like it does in real life. Sound travels 343 meters a second, so a gunshot 340 m away is heard about a second after it happens. Far sounds also lose their high notes, the way air soaks them up: close up you hear the crack, far away a dull thump. Both follow the player as they move.
+
+Walls muffle sound too. When something frozen, like a wall or a closed door, stands between you and a sound, it gets quieter and loses its highs, so a shot in the next room sounds like it's in the next room. Loose props and people don't block it. It's checked ten times a second and fades in and out, so walking past a doorway sounds smooth.
+
+The room you're standing in adds its own echo. A few times a second the game feels out the walls and ceiling around you: out in the open sounds stay almost dry, a small closed room rings a little, and a big hall rings longer. The change fades over about a second, so stepping through a door doesn't jump. Every positional sound goes through this, on an audio bus called `World`.
+
+## Near and far layers
+
+A real gunshot sounds different up close and far away. To give a sound layers, add `<name>.sound.json` next to your `.wav` files. `Sounds.play("<name>")` then plays the right layers for how far away the player is.
+
+```json
+{
+    "layers": [
+        { "sound": "rifle_close", "upToMeters": 60 },
+        { "sound": "rifle_mid", "upToMeters": 250 },
+        { "sound": "rifle_far" }
+    ],
+    "crossfadeMeters": 30,
+    "tail": { "sound": "rifle_tail", "volume": 0.6 }
+}
+```
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `layers` | required | 1 to 8 layers, nearest first. Each has `sound` (a sound file name; numbered variations work), `upToMeters` (how far away it still plays; every layer but the last needs one), and `volume` (0 to 2, default 1). |
+| `crossfadeMeters` | 20 | How many meters two layers fade into each other, so the change is smooth. |
+| `tail` | none | A sound that plays at every distance with the layers, like the echo after a shot. It has `sound` and `volume`. |
+| `indoorTail` | none | The tail to use instead when the sound starts under a roof, like the short slap of a shot inside a house instead of the long roll outside. Same fields as `tail`. Without it, `tail` plays everywhere. |
+| `firstPerson` | none | An extra sound only for the person making it, like the clack of your own rifle's bolt that nobody across the street would hear. It plays when the sound has no `position`, which is how your own gun plays. Same fields as `tail`. |
+| `volumeRange` | `[1, 1]` | Each play picks a volume between these two, like `[0.85, 1]`, so a sound played often never sounds copied. At most 2. |
+| `pitchRange` | `[1, 1]` | Each play picks a pitch between these two, like `[0.95, 1.05]`. |
+| `caption` | none | What players with captions on see, like `"Gunfire"`. A `caption` given to `Sounds.play` wins. |
+| `mostAtOnce` | any number | How many copies of this sound can play at once, like `4`. When one more starts, the oldest stops to make room. Use it for sounds that come in bursts, like explosions, so a hundred at once don't drown out everything else. |
+
+The handle stops all the layers at once. A looping sound plays every layer and fades between them as the player moves. A definition wins over a sound file with the same name, so `rifle_fire.sound.json` can use `rifle_fire.wav` as its near layer, and every gun that plays `rifle_fire` gets the layers. If a field is misspelled or a layer names a sound no mod has, the mod doesn't load and the log says why.
+
+The handle has `stop()` and `isPlaying()`. A sound that isn't looping stops by itself when it ends. If you misspell a sound or an option, the error lists the right ones.
+
+## Surface sounds
+
+<Realms server />
+
+What a surface sounds like underfoot and when things hit it: one table for the whole game, which every player's game gets from the server. A surface is a model's `surface` in `models.toml`, like `concrete`, `metal`, `wood`, `glass`, `plastic`, or anything you make up.
+
+```lua title="server/surfaces.luau"
+Sounds.setSurfaceSounds("metal", {
+    walk = "steps_metal",       -- each step while walking (numbered variations play at random)
+    run = "steps_metal_run",
+    jump = "jump_metal",
+    land = "land_metal",
+    impact = "hit_metal",       -- a prop of this surface hitting something
+    impactHeavy = "crash_metal", -- a hard hit (about 400 joules and up), when there's one
+    breaking = "break_metal",   -- something made of it breaking (Base's breakables plays it)
+})
+Sounds.setSurfaceSounds("default", { impact = "hit_generic" }) -- anything without its own
+```
+
+**Maps sound like their textures.** A map's floors aren't all one surface: each texture can say what it is in a `surfaces.toml` beside it, in `assets/textures/`:
+
+```toml title="assets/textures/surfaces.toml"
+checker_floor = "tile"
+old_boards = "wood"
+```
+
+Walking on a face drawn with `old_boards` plays wood's footsteps, on `checker_floor` tile's. Faces whose texture isn't listed use the model's own `surface`. The game's shared textures all have one (`true/wood_floor` is wood, `true/asphalt_02` concrete, and so on: see `base/true/assets/textures/surfaces.toml`), and the shared props have theirs in `models.toml`. The surfaces the game uses are `concrete`, `stone`, `tile`, `metal`, `wood`, `dirt`, `mud`, `gravel`, `sand`, `grass`, `snow`, `carpet`, `fabric`, `rubber`, `glass`, `plastic`, `cardboard`, and `ceramic`; your own names work too, with your own sounds.
+
+`Sounds.surfaceSounds(surface)` gives back a surface's sounds as they are now, each falling back to `default`'s, so your mod can play them too. One can still be `nil`, when neither the surface nor `default` has it:
+
+```lua server given="at: vector"
+local breaking = Sounds.surfaceSounds("glass").breaking
+if breaking then
+    Sounds.play(breaking, { position = at })
+end
+```
+
+Fields you leave out stay as they were, and `""` takes one away. Call it again to swap a sound: the game sets its own surface sounds this same way, so your mod can replace any of them, for footsteps on one material or all of them.
+
+**The game's own surface sounds** come from `surface_sounds`, a mod built into the game that Base includes, made from studio recordings. It covers footsteps on concrete, stone, tile, metal, wood, gravel, dirt, mud, sand, grass, snow, and carpet, impacts for those plus glass, fabric, rubber, plastic, cardboard, and ceramic, and breaking for glass, ceramic, wood, plastic, and cardboard. Your sounds can use them too, like `surface_sounds:hit_metal` or `surface_sounds:step_snow_walk`. A game mode that wants its own set from scratch leaves the pack out with `excludes = ["surface_sounds"]` in its `mod.toml`. Surfaces it doesn't list keep the body's own footsteps.
+
+**Props hitting things** play their surface's `impact`. The server notices a hit when a moving prop's speed changes suddenly (a drop, a knock, a crash into another prop), and plays it where the prop is, for everyone. The harder the hit, the louder: a 1 kg box dropped 20 cm is barely heard, a crate thrown into a wall is a solid knock, a car landing on its roof is as loud as it gets. Lighter props sound a little higher. Resting props cost nothing, each prop sounds at most about eight times a second, and only the six hardest hits sound in any one tick, so a collapsing pile of thousands is a rumble, not a roar. Props someone is holding don't sound.
+
+## The mix
+
+<Realms client />
+
+The mix decides how far apart loud and quiet sounds are. Players pick it in the game's settings window (Sound). A player's settings are theirs: they choose them in the game's own settings window, and mods can read them but never change them.
+
+| Mix | What it's for |
+| --- | --- |
+| `wide` | Loud stays loud and quiet stays quiet, so you can judge distance. Best with good headphones or speakers. |
+| `standard` | Squeezes the loudest sounds a little. Everyone starts here. |
+| `night` | Squeezes everything close together, so you can play quietly and still hear footsteps. |
+
+```luau client
+print(Sounds.mix().name) -- "standard"
+```
+
+`Sounds.mix()` gives back the one in use, with its `name` and its `thresholdDecibels`, `ratio`, and `gainDecibels`.
+
+## Headphones
+
+<Realms client />
+
+With headphones, the player can turn on Headphone 3D sound in the game's settings window. Every sound with a position then goes through Valve's Steam Audio HRTF, which shapes it the way your head and ears would: you can tell a sound behind you from one in front, and one above from one below, which plain stereo can't do. Distance, muffling through walls, and the room echo all still work.
+
+```luau client
+print(Sounds.output()) -- "headphones" or "speakers"
+```

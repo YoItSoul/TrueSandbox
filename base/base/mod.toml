@@ -1,0 +1,13 @@
+id = "base"
+name = "Base"
+version = "0.1.0"
+api_version = "0.2"
+kind = "game_mode"
+# Every game mode is built on Base unless it says derives_from = "none",
+# so Base isn't something you play on its own.
+hidden = true
+content = "included"
+optional_includes = ["surface_sounds"]
+includes = ["map_props", "breakables", "splashes", "use_prompt", "settings", "weapon_slots", "teams", "chat", "voice", "scoreboard", "admin", "sharing", "nametags", "kill_feed"]
+description = "What every game mode starts with: a body, health and ammo on screen, a crosshair, props that break, coming back after you die, teams when a mode wants them, chat and team chat, voice chat, a scoreboard, kicking and banning for the host, your things kept yours unless you share them, name tags, a kill feed, the use prompt, and the pause menu."
+authors = ["True Sandbox"]

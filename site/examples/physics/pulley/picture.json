@@ -1,0 +1,17 @@
+{
+	"alt": "A rope hanging from a block held up in the air: a big block that dropped to the floor on one end, and a small block it pulled up to just under the top block on the other",
+	"camera": {
+		"position": [
+			0,
+			2.3,
+			4.6
+		],
+		"lookAt": [
+			0,
+			2.1,
+			0
+		],
+		"fieldOfView": 60
+	},
+	"frames": 120
+}

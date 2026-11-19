@@ -1,0 +1,79 @@
+--!strict
+
+-- ============================================================
+-- Admin: the Reports page
+-- ============================================================
+-- What players sent with "Report to admins" (or /report), newest
+-- first, the last 50:
+--
+--   2026-11-17 18:02 UTC, Cy about Bea: walls round the spawn
+--                                 Watch   Go to   Dealt with
+--
+-- Watch and Go to only show while the reported player is still
+-- here. Dealt with puts your name on it, so other admins know.
+-- The game's own reports (UI.report) never come here: they go to the True
+-- Sandbox safety team.
+-- ============================================================
+
+local BUTTON_WIDTH = 180
+
+export type ReportRow = { id: number, line: string, targetId: string, isDealtWith: boolean }
+
+export type Handlers = {
+    act: (action: string, matchId: string) -> (),
+    dealtWith: (id: number) -> (),
+}
+
+export type Page = { show: (rows: { ReportRow }, powers: { [string]: boolean }) -> () }
+
+local function build(parent: UIPanel, width: number, height: number, handlers: Handlers): Page
+    local sizes = UI.getTheme().sizes
+    local caption = UI.label({ parent = parent, text = "Reports", role = "caption" })
+    local list = UI.scroll({
+        parent = parent,
+        width = width,
+        height = height - sizes.control,
+        gap = sizes.gapSmall,
+    })
+    local inside = width - 2 * (sizes.focusRing + sizes.focusGap) - sizes.gapMedium
+
+    local function addButton(row: UIPanel, text: string, onPress: () -> ())
+        local button = UI.button({ parent = row, text = text, width = BUTTON_WIDTH })
+        button.pressed:connect(onPress)
+    end
+
+    local function addCard(report: ReportRow, powers: { [string]: boolean })
+        local card = UI.panel({ parent = list, box = "card", gap = sizes.gapSmall, width = inside })
+        UI.label({ parent = card, text = Players.shownText(report.line), role = "small", width = inside - 2 * sizes.gapLarge })
+        local buttons = UI.panel({ parent = card, layout = "row", gap = sizes.gapSmall })
+        if report.targetId ~= "" and powers.spectate then
+            addButton(buttons, "Watch", function()
+                handlers.act("spectate", report.targetId)
+            end)
+        end
+        if report.targetId ~= "" and powers.teleport then
+            addButton(buttons, "Go to", function()
+                handlers.act("goto", report.targetId)
+            end)
+        end
+        if not report.isDealtWith then
+            addButton(buttons, "Dealt with", function()
+                handlers.dealtWith(report.id)
+            end)
+        end
+    end
+
+    local function show(rows: { ReportRow }, powers: { [string]: boolean })
+        list:destroyChildren()
+        local waiting = 0
+        for _, report in rows do
+            waiting += if report.isDealtWith then 0 else 1
+            addCard(report, powers)
+        end
+        caption.text = if #rows == 0 then "No reports yet." else `Reports ({waiting} waiting)`
+    end
+
+    return { show = show }
+end
+
+return table.freeze({ build = build })

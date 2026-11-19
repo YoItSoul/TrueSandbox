@@ -1,0 +1,6 @@
+id = "every_preset"
+name = "Every Preset"
+version = "0.1.0"
+api_version = "0.2"
+description = "Gives the row of small crates in Training Yard one preset each."
+authors = ["True Sandbox"]

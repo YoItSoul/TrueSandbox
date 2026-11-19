@@ -1,0 +1,116 @@
+---
+title: Looks
+description: Change the look of the whole screen.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+import Example from '../../../components/Example.astro';
+
+<Realms client />
+<Status state="works" note="Your HUD stays sharp on top of every look." />
+
+<Example name="looks/bodycam" />
+
+| Function | What it does |
+| --- | --- |
+| `Looks.apply(look)` | Changes the whole screen's style. |
+| `Looks.current()` | Gives back the look in use. |
+| `Looks.flash({ color?, seconds })` | Fills the screen with a color that fades out over `seconds`, like the white-out of a stun grenade or a red flash when you're hurt. White if you leave out `color`; its alpha sets how strong the flash starts. It sits under the look, so the bodycam bends it too. At most 3 flashes start in any second, to keep the game safe for people with photosensitive epilepsy (WCAG 2.3.1): any more are skipped, and the log says so once. |
+| `Looks.setUnderwater({ murk?, reach?, muffle? })` | How the world looks and sounds with your eyes under water. `murk` is the water's [color](/api/types/#color) (a light teal by default), `reach` how far you can see in meters before things fade into it (6 by default), and `muffle` whether sounds go dull (`true` by default). Pass `false` to see and hear clearly under water. A pool of clear blue and a swamp of brown-green can share one map: set it when the player swims into each. |
+
+| Look | Style |
+| --- | --- |
+| `default` | The normal look. |
+| `bodycam` | Wide lens, color fringing, and video compression, like body camera footage. |
+| `cinematic` | Film style: black bars above and below, warmer colors with more contrast, and darker corners. |
+
+<Example name="looks/cinematic" />
+
+A red flash, like the one when you're hurt:
+
+<Example name="looks/hurt_flash" />
+
+A swamp, under its murky brown-green water:
+
+<Example name="looks/swamp_water" />
+
+## Graphics
+
+<Realms client />
+
+The player's graphics and screen settings, from the game's settings window. A player's settings are theirs: they choose them in the game's own settings window, and mods can read them but never change them. A HUD can read them, say to leave room on a small render or to show a frame limit.
+
+```lua
+local graphics = Graphics.current()
+print(graphics.preset, graphics.vsync) -- "high", "on"
+```
+
+`Graphics.current()` gives back:
+
+| Part | What it is |
+| --- | --- |
+| `preset` | `"low"`, `"medium"`, `"high"`, `"ultra"`, or `"custom"` when the parts below don't match one. |
+| `liveLighting` | Light bouncing around rooms, worked out as you play. The costliest part. |
+| `shadows` | `"low"`, `"medium"`, `"high"`, or `"ultra"`. High and Ultra add fine shadows where things touch. |
+| `fog`, `fogDetail` | Fog in the air on maps that have fog, and the smoke of effects; `fogDetail` is `"low"` or `"high"`. |
+| `screenEffects` | Glow, and the shading and bounce light below. |
+| `occlusion` | Soft shadow where things meet: `"map"` (only where the map asks), `"on"`, or `"high"`. A map can still turn it off for itself. |
+| `bounceLight` | Light bouncing onto what's near, from what's on screen: `"map"` or `"on"`. |
+| `reflections` | Shiny surfaces reflect what's on screen: `"off"`, `"half"`, or `"full"` size. |
+| `modelDetail` | How soon things in the distance switch to simpler shapes: `"low"` (a little sooner, less to draw) or `"high"`. |
+| `renderScale` | How big the world is drawn, `0.5` to `1`, before it's stretched to the screen. The HUD is always full size. |
+| `upscaler` | `"fsr1"` or `"fsr2"` (AMD FSR 2 also smooths edges). |
+| `msaa` | Anti-aliasing samples: `0`, `2`, `4`, or `8`. |
+| `edgeSmoothing` | `"off"`, `"fxaa"`, or `"smaa"`. |
+| `taa` | Smoothing over time. |
+| `textureFiltering` | `0`, `2`, `4`, `8`, or `16`. |
+| `hdTextures` | Sharper pictures from the optional HD textures pack, on what the game ships. Only the `ultra` preset turns it on, and it only shows when the player installed the pack. |
+| `vsync` | `"off"`, `"on"`, `"adaptive"`, or `"mailbox"`. |
+| `displayMode` | `"windowed"`, `"borderless"`, or `"fullscreen"`. |
+| `frameLimit` | Frames a second at most, or `0` for no limit. |
+| `variableRefresh` | FreeSync or G-Sync: fullscreen with vsync, held a few frames under the screen's refresh rate. |
+| `photo`, `photoScale`, `focusDistance` | Photo quality, for screenshots and filming: the world drawn at `photoScale` (`1` to `2`) times the screen's size, and kept sharp about `focusDistance` metres away (`0` is no blur). No preset turns it on, it's never saved, and it's off again when a game starts or ends. |
+
+| Preset | Live lighting | Shadows | Fog | Screen effects | Shading in corners | Bounce light | Reflections | Model detail | TAA | Texture filtering | HD textures | Render size |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `low` | Off | Low | Off | Off | Where the map asks | Where the map asks | Off | Low | Off | 4x | Off | 75% |
+| `medium` | Off | Medium | On, low detail | On | Where the map asks | Where the map asks | Off | High | Off | 4x | Off | 100% |
+| `high` | On | High | On | On | On | Where the map asks | Off | High | Off | 4x | Off | 100% |
+| `ultra` | On | Ultra | On | On | High | On | Full size | High | On | 16x | On | 100% |
+
+A first run picks the preset the computer can carry by timing a short test on its graphics card, behind the loading screen: up to `high` on a card of its own, up to `medium` on graphics built into the processor, and `low` when it can't tell. Ultra is only ever the player's own pick.
+
+## Accessibility
+
+<Realms client />
+
+The player's comfort and accessibility choices, from the Accessibility and Controls tabs of the game's settings window. Mods read them, never change them. The game puts most of them into effect by itself; the rest are for your mod to follow.
+
+```lua given="hint: UILabel"
+local choice = Accessibility.current()
+if choice.hints then
+    hint.text = "Press E to open"
+end
+```
+
+| Part | What the game does | What your mod should do |
+| --- | --- | --- |
+| `textScale` | Grows all UI, yours included (0.8 to 2). | Leave room: don't place things at fixed pixel sizes that only just fit. |
+| `highContrast` | Outlines all text. | Use solid backgrounds behind your HUD text. |
+| `colorBlind` | `"off"`, `"protanopia"`, `"deuteranopia"`, or `"tritanopia"`: a filter over the picture. | Don't tell things apart by red and green alone; switch to blue and orange, or add a word or shape. |
+| `captions` | Shows captions for sounds that have one. | Give your sounds a `caption` ([Sound](/api/sound/)). |
+| `calmerFlashes` | Turns `Looks.flash` dark: just as blinding, without the glare. | Don't fake flashes with bright UI. `nil` in a server's mods (below). |
+| `cameraShake`, `viewBob` | Scales the picture's recoil shake and walking sway (0 to 1), never where you aim. | |
+| `lessBlood` | Shrinks blood effects and leaves out drops, from any mod, on either side. | Keep your own gore to a little. `nil` in a server's mods (below). |
+| `hints` | | Hide tips and key prompts when it's `false`. |
+| `streamerMode` | | Hide other players' names and any addresses. Show names with [`player.shownName`](/api/players/#names-on-screen), which does it for you. |
+| `showFps`, `showPing` | Shows a counter in the corner. | |
+| `toggleCrouch`, `toggleRun`, `toggleAim` | Makes those keys switch on and off with each press. | |
+| `toggleTalk` | | Push to talk switches on and off with each press, if your mod does voice. |
+| `aimSensitivity`, `stickDeadzone` | Turning speed while aiming, and how far a stick moves before it counts. | |
+
+Choices that would help one player against another, like crosshairs, brightness, or how much recoil moves your aim, aren't here: they're the game mode's to decide.
+
+In mods a server sent, `calmerFlashes` and `lessBlood` are `nil`. The game does both itself, for every mod, and telling a stranger's server who turned on calmer flashes would tell it who may be photosensitive. Everything else, like `textScale` and `colorBlind`, is there for every mod, since a mod needs it to draw its own UI well.
+

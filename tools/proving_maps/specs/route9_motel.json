@@ -1,0 +1,2255 @@
+{
+ "id": "route9_motel",
+ "name": "ROUTE 9 MOTEL",
+ "description": "MIXED INDOOR / OUTDOOR · MOTEL, DINER, FUEL STOP",
+ "units": {
+  "metres": true,
+  "x": "east",
+  "y": "south (blueprint convention, origin 0,0 marked on boards)",
+  "trenchbroom_units_per_metre": 32
+ },
+ "extent": [
+  0,
+  0,
+  72,
+  52
+ ],
+ "buildings": [
+  [
+   4,
+   4,
+   44,
+   12
+  ],
+  [
+   4,
+   14.5,
+   12,
+   40
+  ],
+  [
+   48,
+   4,
+   68,
+   20
+  ],
+  [
+   50,
+   28,
+   66,
+   42
+  ]
+ ],
+ "walls": {
+  "exterior_thickness_m": 0.3,
+  "interior_thickness_m": 0.15,
+  "door_head_m": 2.1,
+  "roller_head_m": 3.5,
+  "window_sill_m": 0.9,
+  "window_head_m": 2.1
+ },
+ "rooms": [
+  {
+   "name": "RM 1",
+   "rect": [
+    4,
+    4,
+    9,
+    12
+   ],
+   "kind": "motel",
+   "ceiling_m": 2.7
+  },
+  {
+   "name": "RM 2",
+   "rect": [
+    9,
+    4,
+    14,
+    12
+   ],
+   "kind": "motel",
+   "ceiling_m": 2.7
+  },
+  {
+   "name": "RM 3",
+   "rect": [
+    14,
+    4,
+    19,
+    12
+   ],
+   "kind": "motel",
+   "ceiling_m": 2.7
+  },
+  {
+   "name": "RM 4",
+   "rect": [
+    19,
+    4,
+    24,
+    12
+   ],
+   "kind": "motel",
+   "ceiling_m": 2.7
+  },
+  {
+   "name": "RM 5",
+   "rect": [
+    24,
+    4,
+    29,
+    12
+   ],
+   "kind": "motel",
+   "ceiling_m": 2.7
+  },
+  {
+   "name": "RM 6",
+   "rect": [
+    29,
+    4,
+    34,
+    12
+   ],
+   "kind": "motel",
+   "ceiling_m": 2.7
+  },
+  {
+   "name": "RM 7",
+   "rect": [
+    34,
+    4,
+    39,
+    12
+   ],
+   "kind": "motel",
+   "ceiling_m": 2.7
+  },
+  {
+   "name": "RM 8",
+   "rect": [
+    39,
+    4,
+    44,
+    12
+   ],
+   "kind": "motel",
+   "ceiling_m": 2.7
+  },
+  {
+   "name": "RM 9",
+   "rect": [
+    4,
+    14.5,
+    12,
+    22
+   ],
+   "kind": "room",
+   "ceiling_m": 2.7
+  },
+  {
+   "name": "RM 10",
+   "rect": [
+    4,
+    22,
+    12,
+    29.5
+   ],
+   "kind": "room",
+   "ceiling_m": 2.7
+  },
+  {
+   "name": "LOBBY",
+   "rect": [
+    4,
+    29.5,
+    12,
+    40
+   ],
+   "kind": "room",
+   "ceiling_m": 3.0
+  },
+  {
+   "name": "SITE A · DINER",
+   "rect": [
+    48,
+    4,
+    62,
+    20
+   ],
+   "kind": "site",
+   "ceiling_m": 3.2
+  },
+  {
+   "name": "KITCHEN",
+   "rect": [
+    62,
+    4,
+    68,
+    14
+   ],
+   "kind": "room",
+   "ceiling_m": 3.0
+  },
+  {
+   "name": "COOLER",
+   "rect": [
+    62,
+    14,
+    68,
+    20
+   ],
+   "kind": "room",
+   "ceiling_m": 2.8
+  },
+  {
+   "name": "MINI-MART",
+   "rect": [
+    50,
+    28,
+    62,
+    42
+   ],
+   "kind": "room",
+   "ceiling_m": 3.4
+  },
+  {
+   "name": "OFFICE",
+   "rect": [
+    62,
+    28,
+    66,
+    35
+   ],
+   "kind": "room",
+   "ceiling_m": 2.8
+  },
+  {
+   "name": "WC",
+   "rect": [
+    62,
+    35,
+    66,
+    42
+   ],
+   "kind": "room",
+   "ceiling_m": 2.8
+  }
+ ],
+ "doors": [
+  {
+   "tag": "D01",
+   "wall": "h",
+   "at": 12,
+   "span": [
+    4.9,
+    5.9
+   ],
+   "type": "single",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Room 1"
+  },
+  {
+   "tag": "D02",
+   "wall": "h",
+   "at": 12,
+   "span": [
+    9.9,
+    10.9
+   ],
+   "type": "single",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Room 2"
+  },
+  {
+   "tag": "D03",
+   "wall": "h",
+   "at": 12,
+   "span": [
+    14.9,
+    15.9
+   ],
+   "type": "single",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Room 3"
+  },
+  {
+   "tag": "D04",
+   "wall": "h",
+   "at": 12,
+   "span": [
+    19.9,
+    20.9
+   ],
+   "type": "single",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Room 4"
+  },
+  {
+   "tag": "D05",
+   "wall": "h",
+   "at": 12,
+   "span": [
+    24.9,
+    25.9
+   ],
+   "type": "single",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Room 5"
+  },
+  {
+   "tag": "D06",
+   "wall": "h",
+   "at": 12,
+   "span": [
+    29.9,
+    30.9
+   ],
+   "type": "single",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Room 6"
+  },
+  {
+   "tag": "D07",
+   "wall": "h",
+   "at": 12,
+   "span": [
+    34.9,
+    35.9
+   ],
+   "type": "single",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Room 7"
+  },
+  {
+   "tag": "D08",
+   "wall": "h",
+   "at": 12,
+   "span": [
+    39.9,
+    40.9
+   ],
+   "type": "single",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Room 8"
+  },
+  {
+   "tag": "D09",
+   "wall": "v",
+   "at": 12,
+   "span": [
+    17.0,
+    18.0
+   ],
+   "type": "single",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Room 9"
+  },
+  {
+   "tag": "D10",
+   "wall": "v",
+   "at": 12,
+   "span": [
+    25.0,
+    26.0
+   ],
+   "type": "single",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Room 10"
+  },
+  {
+   "tag": "D11",
+   "wall": "v",
+   "at": 12,
+   "span": [
+    33.1,
+    34.9
+   ],
+   "type": "double",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Lobby"
+  },
+  {
+   "tag": "D12",
+   "wall": "h",
+   "at": 40,
+   "span": [
+    7.1,
+    8.9
+   ],
+   "type": "double",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Lobby (inward)"
+  },
+  {
+   "tag": "D13",
+   "wall": "h",
+   "at": 20,
+   "span": [
+    54.1,
+    55.9
+   ],
+   "type": "double",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Diner (inward)"
+  },
+  {
+   "tag": "D14",
+   "wall": "v",
+   "at": 48,
+   "span": [
+    8.0,
+    9.0
+   ],
+   "type": "single",
+   "swing": 1,
+   "hinge": "a",
+   "swings_into": "Diner"
+  },
+  {
+   "tag": "D15",
+   "wall": "v",
+   "at": 62,
+   "span": [
+    9.0,
+    10.0
+   ],
+   "type": "single",
+   "swing": 1,
+   "hinge": "a",
+   "swings_into": "Kitchen"
+  },
+  {
+   "tag": "D16",
+   "wall": "h",
+   "at": 4,
+   "span": [
+    64.0,
+    65.0
+   ],
+   "type": "single",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Back Lot (outward)"
+  },
+  {
+   "tag": "D17",
+   "wall": "h",
+   "at": 14,
+   "span": [
+    64.0,
+    65.0
+   ],
+   "type": "single",
+   "swing": 1,
+   "hinge": "a",
+   "swings_into": "Cooler"
+  },
+  {
+   "tag": "D18",
+   "wall": "v",
+   "at": 50,
+   "span": [
+    33.1,
+    34.9
+   ],
+   "type": "double",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Forecourt (outward)"
+  },
+  {
+   "tag": "D19",
+   "wall": "h",
+   "at": 28,
+   "span": [
+    56.0,
+    57.0
+   ],
+   "type": "single",
+   "swing": -1,
+   "hinge": "a",
+   "swings_into": "Forecourt (outward)"
+  },
+  {
+   "tag": "D20",
+   "wall": "v",
+   "at": 62,
+   "span": [
+    31.0,
+    32.0
+   ],
+   "type": "single",
+   "swing": 1,
+   "hinge": "a",
+   "swings_into": "Office"
+  },
+  {
+   "tag": "D21",
+   "wall": "v",
+   "at": 62,
+   "span": [
+    38.0,
+    39.0
+   ],
+   "type": "single",
+   "swing": 1,
+   "hinge": "a",
+   "swings_into": "WC"
+  },
+  {
+   "tag": "D22",
+   "wall": "v",
+   "at": 66,
+   "span": [
+    30.0,
+    31.0
+   ],
+   "type": "single",
+   "swing": 1,
+   "hinge": "a",
+   "swings_into": "Exterior (outward)"
+  }
+ ],
+ "openings": [
+  {
+   "wall": "v",
+   "at": 19,
+   "span": [
+    6.0,
+    8.0
+   ],
+   "height_m": 2.0
+  },
+  {
+   "wall": "v",
+   "at": 24,
+   "span": [
+    7.0,
+    9.0
+   ],
+   "height_m": 2.0
+  }
+ ],
+ "windows": [
+  {
+   "wall": "h",
+   "at": 12,
+   "span": [
+    6.9,
+    8.3
+   ]
+  },
+  {
+   "wall": "h",
+   "at": 12,
+   "span": [
+    11.9,
+    13.3
+   ]
+  },
+  {
+   "wall": "h",
+   "at": 12,
+   "span": [
+    16.9,
+    18.3
+   ]
+  },
+  {
+   "wall": "h",
+   "at": 12,
+   "span": [
+    21.9,
+    23.3
+   ]
+  },
+  {
+   "wall": "h",
+   "at": 12,
+   "span": [
+    26.9,
+    28.3
+   ]
+  },
+  {
+   "wall": "h",
+   "at": 12,
+   "span": [
+    31.9,
+    33.3
+   ]
+  },
+  {
+   "wall": "h",
+   "at": 12,
+   "span": [
+    36.9,
+    38.3
+   ]
+  },
+  {
+   "wall": "h",
+   "at": 12,
+   "span": [
+    41.9,
+    43.3
+   ]
+  },
+  {
+   "wall": "h",
+   "at": 4,
+   "span": [
+    15.5,
+    17.0
+   ]
+  },
+  {
+   "wall": "h",
+   "at": 4,
+   "span": [
+    25.5,
+    27.0
+   ]
+  },
+  {
+   "wall": "h",
+   "at": 4,
+   "span": [
+    35.5,
+    37.0
+   ]
+  },
+  {
+   "wall": "v",
+   "at": 12,
+   "span": [
+    36.0,
+    38.5
+   ]
+  },
+  {
+   "wall": "v",
+   "at": 4,
+   "span": [
+    31.0,
+    33.0
+   ]
+  },
+  {
+   "wall": "v",
+   "at": 4,
+   "span": [
+    18.0,
+    19.5
+   ]
+  },
+  {
+   "wall": "h",
+   "at": 20,
+   "span": [
+    49.0,
+    53.0
+   ]
+  },
+  {
+   "wall": "h",
+   "at": 20,
+   "span": [
+    57.0,
+    61.0
+   ]
+  },
+  {
+   "wall": "v",
+   "at": 48,
+   "span": [
+    13.0,
+    17.0
+   ]
+  },
+  {
+   "wall": "v",
+   "at": 68,
+   "span": [
+    6.0,
+    9.0
+   ]
+  },
+  {
+   "wall": "v",
+   "at": 50,
+   "span": [
+    29.0,
+    32.0
+   ]
+  },
+  {
+   "wall": "v",
+   "at": 50,
+   "span": [
+    36.0,
+    41.0
+   ]
+  },
+  {
+   "wall": "h",
+   "at": 42,
+   "span": [
+    52.0,
+    60.0
+   ]
+  }
+ ],
+ "roofs": [
+  {
+   "rect": [
+    4,
+    12,
+    44,
+    14.5
+   ],
+   "height_m": 2.9,
+   "label": "COVERED WALKWAY · 2.5 m"
+  },
+  {
+   "rect": [
+    12,
+    14.5,
+    14.5,
+    40
+   ],
+   "height_m": 2.9,
+   "label": "Covered walkway"
+  },
+  {
+   "rect": [
+    26,
+    30,
+    44,
+    38
+   ],
+   "height_m": 5.4,
+   "label": "FUEL CANOPY · ROOF ONLY"
+  }
+ ],
+ "skylight": null,
+ "stairs": null,
+ "props": [
+  {
+   "rect": [
+    17,
+    17,
+    21.6,
+    18.9
+   ],
+   "kind": "vehicle",
+   "height_m": 1.5
+  },
+  {
+   "rect": [
+    24,
+    17,
+    28.6,
+    18.9
+   ],
+   "kind": "vehicle",
+   "height_m": 1.5
+  },
+  {
+   "rect": [
+    36,
+    17,
+    40.6,
+    18.9
+   ],
+   "kind": "vehicle",
+   "height_m": 1.5
+  },
+  {
+   "rect": [
+    18,
+    25.5,
+    22.6,
+    27.4
+   ],
+   "kind": "vehicle",
+   "height_m": 1.5
+  },
+  {
+   "rect": [
+    30,
+    23,
+    31.9,
+    27.6
+   ],
+   "kind": "vehicle",
+   "height_m": 1.5
+  },
+  {
+   "rect": [
+    39,
+    25,
+    43.6,
+    26.9
+   ],
+   "kind": "vehicle",
+   "height_m": 1.5
+  },
+  {
+   "rect": [
+    29,
+    31,
+    29.6,
+    31.6
+   ],
+   "kind": "pillar",
+   "height_m": 5.4
+  },
+  {
+   "rect": [
+    29,
+    36.4,
+    29.6,
+    37.0
+   ],
+   "kind": "pillar",
+   "height_m": 5.4
+  },
+  {
+   "rect": [
+    40.4,
+    31,
+    41.0,
+    31.6
+   ],
+   "kind": "pillar",
+   "height_m": 5.4
+  },
+  {
+   "rect": [
+    40.4,
+    36.4,
+    41.0,
+    37.0
+   ],
+   "kind": "pillar",
+   "height_m": 5.4
+  },
+  {
+   "rect": [
+    32,
+    33,
+    33.0,
+    35.0
+   ],
+   "kind": "pump",
+   "height_m": 1.7
+  },
+  {
+   "rect": [
+    37,
+    33,
+    38.0,
+    35.0
+   ],
+   "kind": "pump",
+   "height_m": 1.7
+  },
+  {
+   "rect": [
+    25,
+    0.8,
+    27.0,
+    2.3
+   ],
+   "kind": "crate",
+   "height_m": 1.2
+  },
+  {
+   "rect": [
+    68.5,
+    1.0,
+    70.5,
+    2.5
+   ],
+   "kind": "crate",
+   "height_m": 1.2
+  },
+  {
+   "rect": [
+    49.4,
+    5.5,
+    50.9,
+    8.5
+   ],
+   "kind": "desk",
+   "height_m": 0.75
+  },
+  {
+   "rect": [
+    49.4,
+    10.5,
+    50.9,
+    13.5
+   ],
+   "kind": "desk",
+   "height_m": 0.75
+  },
+  {
+   "rect": [
+    55.5,
+    12.5,
+    60.5,
+    13.5
+   ],
+   "kind": "desk",
+   "height_m": 0.75
+  },
+  {
+   "rect": [
+    63,
+    5.5,
+    66.5,
+    6.5
+   ],
+   "kind": "desk",
+   "height_m": 0.75
+  },
+  {
+   "rect": [
+    52,
+    31,
+    58,
+    31.8
+   ],
+   "kind": "shelf",
+   "height_m": 2.2
+  },
+  {
+   "rect": [
+    52,
+    34.5,
+    58,
+    35.3
+   ],
+   "kind": "shelf",
+   "height_m": 2.2
+  },
+  {
+   "rect": [
+    52,
+    38,
+    58,
+    38.8
+   ],
+   "kind": "shelf",
+   "height_m": 2.2
+  },
+  {
+   "rect": [
+    15,
+    5,
+    17.0,
+    6.8
+   ],
+   "kind": "desk",
+   "height_m": 0.75
+  },
+  {
+   "rect": [
+    20.5,
+    4.6,
+    22.5,
+    6.4
+   ],
+   "kind": "desk",
+   "height_m": 0.75
+  },
+  {
+   "rect": [
+    26.5,
+    5,
+    28.5,
+    6.8
+   ],
+   "kind": "desk",
+   "height_m": 0.75
+  },
+  {
+   "rect": [
+    44,
+    47.5,
+    52.0,
+    50.0
+   ],
+   "kind": "vehicle",
+   "height_m": 1.5
+  },
+  {
+   "rect": [
+    28,
+    48.2,
+    32.6,
+    50.1
+   ],
+   "kind": "vehicle",
+   "height_m": 1.5
+  },
+  {
+   "rect": [
+    32,
+    44.5,
+    35.0,
+    45.1
+   ],
+   "kind": "barrier",
+   "height_m": 0.9
+  },
+  {
+   "rect": [
+    8,
+    43.5,
+    11.0,
+    44.1
+   ],
+   "kind": "barrier",
+   "height_m": 0.9
+  },
+  {
+   "rect": [
+    60,
+    44.5,
+    63.0,
+    45.1
+   ],
+   "kind": "barrier",
+   "height_m": 0.9
+  },
+  {
+   "rect": [
+    5.6,
+    30.6,
+    9.6,
+    31.4
+   ],
+   "kind": "desk",
+   "height_m": 0.75
+  }
+ ],
+ "perimeter_fence_m": 2.4,
+ "chokes": [
+  {
+   "tag": "C1",
+   "at": [
+    8,
+    13.25
+   ],
+   "label": "Walkway corner"
+  },
+  {
+   "tag": "C2",
+   "at": [
+    46,
+    20
+   ],
+   "label": "Service alley mouth"
+  },
+  {
+   "tag": "C3",
+   "at": [
+    55,
+    20
+   ],
+   "label": "Diner front doors"
+  },
+  {
+   "tag": "C4",
+   "at": [
+    13.2,
+    34
+   ],
+   "label": "Lobby east doors"
+  },
+  {
+   "tag": "C5",
+   "at": [
+    56.5,
+    28
+   ],
+   "label": "Mart north door"
+  },
+  {
+   "tag": "C6",
+   "at": [
+    19,
+    7
+   ],
+   "label": "B wall breach"
+  }
+ ],
+ "modes": {
+  "plant": {
+   "plant_zones": [
+    {
+     "site": "B",
+     "rect": [
+      14.6,
+      4.6,
+      28.4,
+      10.6
+     ]
+    },
+    {
+     "site": "A",
+     "rect": [
+      50.5,
+      5.0,
+      61.0,
+      16.0
+     ]
+    }
+   ],
+   "team1_attackers": [
+    [
+     5,
+     49
+    ],
+    [
+     9,
+     49
+    ],
+    [
+     13,
+     49
+    ],
+    [
+     17,
+     49
+    ],
+    [
+     21,
+     49
+    ]
+   ],
+   "team2_defenders": [
+    [
+     41,
+     2
+    ],
+    [
+     44,
+     2
+    ],
+    [
+     47,
+     2
+    ],
+    [
+     50,
+     2
+    ],
+    [
+     53,
+     2
+    ]
+   ]
+  },
+  "pairs": {
+   "bounds": [
+    30,
+    0,
+    72,
+    52
+   ],
+   "site": "A",
+   "team1_attackers": [
+    [
+     54,
+     49
+    ],
+    [
+     58,
+     49
+    ]
+   ],
+   "team2_defenders": [
+    [
+     60,
+     2
+    ],
+    [
+     63,
+     2
+    ]
+   ],
+   "note": "East half · Site A (Diner) · barricades on the x = 30 m line"
+  },
+  "hold": {
+   "zones": [
+    {
+     "zone": "H1",
+     "order": 1,
+     "rect": [
+      27,
+      31,
+      43,
+      37
+     ],
+     "label": "Fuel Canopy"
+    },
+    {
+     "zone": "H2",
+     "order": 2,
+     "rect": [
+      4.5,
+      30,
+      11.5,
+      39.5
+     ],
+     "label": "Lobby"
+    },
+    {
+     "zone": "H3",
+     "order": 3,
+     "rect": [
+      48.5,
+      4.5,
+      61.5,
+      19.5
+     ],
+     "label": "Diner"
+    },
+    {
+     "zone": "H4",
+     "order": 4,
+     "rect": [
+      19.5,
+      4.5,
+      33.5,
+      11.5
+     ],
+     "label": "Rooms 4–6"
+    },
+    {
+     "zone": "H5",
+     "order": 5,
+     "rect": [
+      50.5,
+      28.5,
+      61.5,
+      41.5
+     ],
+     "label": "Mini-Mart"
+    }
+   ],
+   "seconds_per_zone": 60,
+   "team1": [
+    [
+     5,
+     49
+    ],
+    [
+     9,
+     49
+    ],
+    [
+     13,
+     49
+    ],
+    [
+     17,
+     49
+    ],
+    [
+     21,
+     49
+    ]
+   ],
+   "team2": [
+    [
+     41,
+     2
+    ],
+    [
+     44,
+     2
+    ],
+    [
+     47,
+     2
+    ],
+    [
+     50,
+     2
+    ],
+    [
+     53,
+     2
+    ]
+   ]
+  },
+  "free_for_all": {
+   "used_by": [
+    "deathmatch",
+    "weapon_ladder"
+   ],
+   "spawns": [
+    {
+     "at": [
+      2,
+      8
+     ],
+     "facing_bearing": 180
+    },
+    {
+     "at": [
+      6.5,
+      8
+     ],
+     "facing_bearing": 0
+    },
+    {
+     "at": [
+      21.5,
+      10
+     ],
+     "facing_bearing": 0
+    },
+    {
+     "at": [
+      36.5,
+      8
+     ],
+     "facing_bearing": 0
+    },
+    {
+     "at": [
+      41.5,
+      10
+     ],
+     "facing_bearing": 270
+    },
+    {
+     "at": [
+      46,
+      8
+     ],
+     "facing_bearing": 180
+    },
+    {
+     "at": [
+      8,
+      18
+     ],
+     "facing_bearing": 90
+    },
+    {
+     "at": [
+      8,
+      26
+     ],
+     "facing_bearing": 90
+    },
+    {
+     "at": [
+      13.2,
+      30
+     ],
+     "facing_bearing": 180
+    },
+    {
+     "at": [
+      8,
+      34
+     ],
+     "facing_bearing": 90
+    },
+    {
+     "at": [
+      20,
+      22
+     ],
+     "facing_bearing": 90
+    },
+    {
+     "at": [
+      34,
+      20
+     ],
+     "facing_bearing": 0
+    },
+    {
+     "at": [
+      42,
+      29
+     ],
+     "facing_bearing": 270
+    },
+    {
+     "at": [
+      35,
+      36
+     ],
+     "facing_bearing": 180
+    },
+    {
+     "at": [
+      56,
+      36
+     ],
+     "facing_bearing": 270
+    },
+    {
+     "at": [
+      64,
+      39
+     ],
+     "facing_bearing": 270
+    },
+    {
+     "at": [
+      65,
+      7
+     ],
+     "facing_bearing": 0
+    },
+    {
+     "at": [
+      53,
+      9
+     ],
+     "facing_bearing": 90
+    },
+    {
+     "at": [
+      70,
+      24
+     ],
+     "facing_bearing": 270
+    },
+    {
+     "at": [
+      60,
+      47
+     ],
+     "facing_bearing": 0
+    },
+    {
+     "at": [
+      20,
+      44
+     ],
+     "facing_bearing": 0
+    },
+    {
+     "at": [
+      2,
+      44
+     ],
+     "facing_bearing": 90
+    }
+   ]
+  },
+  "teams": {
+   "team1": [
+    [
+     5,
+     49
+    ],
+    [
+     9,
+     49
+    ],
+    [
+     13,
+     49
+    ],
+    [
+     17,
+     49
+    ],
+    [
+     21,
+     49
+    ]
+   ],
+   "team1_alt": [
+    [
+     50,
+     49
+    ],
+    [
+     54,
+     49
+    ],
+    [
+     64,
+     49
+    ],
+    [
+     68,
+     49
+    ],
+    [
+     70,
+     44
+    ]
+   ],
+   "team2": [
+    [
+     41,
+     2
+    ],
+    [
+     44,
+     2
+    ],
+    [
+     47,
+     2
+    ],
+    [
+     50,
+     2
+    ],
+    [
+     53,
+     2
+    ]
+   ],
+   "team2_alt": [
+    [
+     4,
+     2
+    ],
+    [
+     8,
+     2
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     70,
+     10
+    ],
+    [
+     70,
+     14
+    ]
+   ]
+  },
+  "elimination": {
+   "team1": [
+    [
+     13.2,
+     18
+    ],
+    [
+     13.2,
+     22
+    ],
+    [
+     13.2,
+     26
+    ],
+    [
+     13.2,
+     30
+    ],
+    [
+     13.2,
+     38
+    ]
+   ],
+   "team2": [
+    [
+     67.5,
+     30
+    ],
+    [
+     69,
+     34
+    ],
+    [
+     69,
+     38
+    ],
+    [
+     67.5,
+     42
+    ],
+    [
+     69,
+     26
+    ]
+   ],
+   "note": "Motel walkway vs Mart rear · parking lot is the open middle"
+  }
+ },
+ "lighting": {
+  "environment": {
+   "time": "NIGHT · 01:15",
+   "source": "moon",
+   "travel_bearing": 225,
+   "elevation_deg": 35,
+   "colour_hex": "#a9c6ff",
+   "notes": [
+    "Moon from NE · azimuth 45° · elevation 35°",
+    "Moonlight 7500 K, ~0.3 lux; sky near black",
+    "Shafts only through N- and E-facing glass",
+    "Canopy (L31–36) is the brightest zone: silhouettes"
+   ]
+  },
+  "lights": [
+   {
+    "tag": "L01",
+    "type": "bulb",
+    "height_m": 0.8,
+    "colour": 2700,
+    "state": "on",
+    "at": [
+     6.5,
+     6
+    ],
+    "range_m": 3
+   },
+   {
+    "tag": "L02",
+    "type": "bulb",
+    "height_m": 0.8,
+    "colour": 2700,
+    "state": "off",
+    "at": [
+     11.5,
+     6
+    ],
+    "range_m": 3
+   },
+   {
+    "tag": "L03",
+    "type": "screen",
+    "height_m": 1.0,
+    "colour": "cyan",
+    "state": "flicker",
+    "at": [
+     16.5,
+     10.5
+    ],
+    "range_m": 3
+   },
+   {
+    "tag": "L04",
+    "type": "bulb",
+    "height_m": 0.8,
+    "colour": 2700,
+    "state": "off",
+    "at": [
+     21.5,
+     9
+    ],
+    "range_m": 3
+   },
+   {
+    "tag": "L05",
+    "type": "bulb",
+    "height_m": 0.8,
+    "colour": 2700,
+    "state": "on",
+    "at": [
+     27,
+     9.5
+    ],
+    "range_m": 3
+   },
+   {
+    "tag": "L06",
+    "type": "bulb",
+    "height_m": 0.8,
+    "colour": 2700,
+    "state": "off",
+    "at": [
+     31.5,
+     6
+    ],
+    "range_m": 3
+   },
+   {
+    "tag": "L07",
+    "type": "bulb",
+    "height_m": 0.8,
+    "colour": 2700,
+    "state": "on",
+    "at": [
+     36.5,
+     6
+    ],
+    "range_m": 3
+   },
+   {
+    "tag": "L08",
+    "type": "screen",
+    "height_m": 1.0,
+    "colour": "cyan",
+    "state": "flicker",
+    "at": [
+     41.5,
+     10.5
+    ],
+    "range_m": 3
+   },
+   {
+    "tag": "L09",
+    "type": "bulb",
+    "height_m": 2.6,
+    "colour": 3000,
+    "state": "on",
+    "at": [
+     9,
+     13.25
+    ],
+    "range_m": 4
+   },
+   {
+    "tag": "L10",
+    "type": "bulb",
+    "height_m": 2.6,
+    "colour": 3000,
+    "state": "flicker",
+    "at": [
+     19,
+     13.25
+    ],
+    "range_m": 4
+   },
+   {
+    "tag": "L11",
+    "type": "bulb",
+    "height_m": 2.6,
+    "colour": 3000,
+    "state": "on",
+    "at": [
+     29,
+     13.25
+    ],
+    "range_m": 4
+   },
+   {
+    "tag": "L12",
+    "type": "bulb",
+    "height_m": 2.6,
+    "colour": 3000,
+    "state": "off",
+    "at": [
+     39,
+     13.25
+    ],
+    "range_m": 4
+   },
+   {
+    "tag": "L13",
+    "type": "bulb",
+    "height_m": 2.6,
+    "colour": 3000,
+    "state": "on",
+    "at": [
+     13.25,
+     20
+    ],
+    "range_m": 4
+   },
+   {
+    "tag": "L14",
+    "type": "bulb",
+    "height_m": 2.6,
+    "colour": 3000,
+    "state": "on",
+    "at": [
+     13.25,
+     30
+    ],
+    "range_m": 4
+   },
+   {
+    "tag": "L15",
+    "type": "bulb",
+    "height_m": 2.6,
+    "colour": 3000,
+    "state": "flicker",
+    "at": [
+     13.25,
+     38
+    ],
+    "range_m": 4
+   },
+   {
+    "tag": "L16",
+    "type": "bulb",
+    "height_m": 0.8,
+    "colour": 2700,
+    "state": "off",
+    "at": [
+     8,
+     18
+    ],
+    "range_m": 3
+   },
+   {
+    "tag": "L17",
+    "type": "bulb",
+    "height_m": 0.8,
+    "colour": 2700,
+    "state": "on",
+    "at": [
+     8,
+     25.5
+    ],
+    "range_m": 3
+   },
+   {
+    "tag": "L18",
+    "type": "tube",
+    "height_m": 2.8,
+    "colour": 4000,
+    "state": "on",
+    "at": [
+     8,
+     33.5
+    ],
+    "range_m": 4.5
+   },
+   {
+    "tag": "L19",
+    "type": "screen",
+    "height_m": 1.8,
+    "colour": 6500,
+    "state": "on",
+    "at": [
+     5,
+     38.5
+    ],
+    "range_m": 2
+   },
+   {
+    "tag": "L20",
+    "type": "neon",
+    "height_m": 6.0,
+    "colour": "pink",
+    "state": "on",
+    "at": [
+     2,
+     44
+    ],
+    "range_m": 6
+   },
+   {
+    "tag": "L21",
+    "type": "pendant",
+    "height_m": 2.4,
+    "colour": 2700,
+    "state": "on",
+    "at": [
+     50.2,
+     7
+    ],
+    "range_m": 3.5
+   },
+   {
+    "tag": "L22",
+    "type": "pendant",
+    "height_m": 2.4,
+    "colour": 2700,
+    "state": "on",
+    "at": [
+     50.2,
+     12
+    ],
+    "range_m": 3.5
+   },
+   {
+    "tag": "L23",
+    "type": "pendant",
+    "height_m": 2.4,
+    "colour": 2700,
+    "state": "on",
+    "at": [
+     55,
+     9
+    ],
+    "range_m": 3.5
+   },
+   {
+    "tag": "L24",
+    "type": "pendant",
+    "height_m": 2.4,
+    "colour": 2700,
+    "state": "flicker",
+    "at": [
+     59,
+     9
+    ],
+    "range_m": 3.5
+   },
+   {
+    "tag": "L25",
+    "type": "tube",
+    "height_m": 2.8,
+    "colour": 4000,
+    "state": "on",
+    "at": [
+     58,
+     14.6
+    ],
+    "range_m": 4
+   },
+   {
+    "tag": "L26",
+    "type": "neon",
+    "height_m": 2.0,
+    "colour": "red",
+    "state": "on",
+    "at": [
+     55,
+     19.4
+    ],
+    "range_m": 4
+   },
+   {
+    "tag": "L27",
+    "type": "tube",
+    "height_m": 2.8,
+    "colour": 5000,
+    "state": "on",
+    "at": [
+     65,
+     8
+    ],
+    "range_m": 4.5
+   },
+   {
+    "tag": "L28",
+    "type": "tube",
+    "height_m": 2.6,
+    "colour": 6500,
+    "state": "on",
+    "at": [
+     65,
+     17
+    ],
+    "range_m": 3
+   },
+   {
+    "tag": "L29",
+    "type": "spot",
+    "height_m": 3.5,
+    "colour": 2200,
+    "state": "on",
+    "at": [
+     64.5,
+     3.7
+    ],
+    "range_m": 10,
+    "beam_bearing": 0,
+    "cone_deg": 100
+   },
+   {
+    "tag": "L30",
+    "type": "spot",
+    "height_m": 3.5,
+    "colour": 2200,
+    "state": "on",
+    "at": [
+     47.7,
+     8.5
+    ],
+    "range_m": 8,
+    "beam_bearing": 270,
+    "cone_deg": 100
+   },
+   {
+    "tag": "L31",
+    "type": "downlight",
+    "height_m": 5.0,
+    "colour": 5000,
+    "state": "on",
+    "at": [
+     30,
+     32
+    ],
+    "range_m": 5
+   },
+   {
+    "tag": "L32",
+    "type": "downlight",
+    "height_m": 5.0,
+    "colour": 5000,
+    "state": "on",
+    "at": [
+     35,
+     32
+    ],
+    "range_m": 5
+   },
+   {
+    "tag": "L33",
+    "type": "downlight",
+    "height_m": 5.0,
+    "colour": 5000,
+    "state": "on",
+    "at": [
+     40,
+     32
+    ],
+    "range_m": 5
+   },
+   {
+    "tag": "L34",
+    "type": "downlight",
+    "height_m": 5.0,
+    "colour": 5000,
+    "state": "on",
+    "at": [
+     30,
+     36
+    ],
+    "range_m": 5
+   },
+   {
+    "tag": "L35",
+    "type": "downlight",
+    "height_m": 5.0,
+    "colour": 5000,
+    "state": "on",
+    "at": [
+     35,
+     36.6
+    ],
+    "range_m": 5
+   },
+   {
+    "tag": "L36",
+    "type": "downlight",
+    "height_m": 5.0,
+    "colour": 5000,
+    "state": "off",
+    "at": [
+     40,
+     36
+    ],
+    "range_m": 5
+   },
+   {
+    "tag": "L37",
+    "type": "screen",
+    "height_m": 1.4,
+    "colour": "green",
+    "state": "on",
+    "at": [
+     32.5,
+     32.4
+    ],
+    "range_m": 1.5
+   },
+   {
+    "tag": "L38",
+    "type": "screen",
+    "height_m": 1.4,
+    "colour": "green",
+    "state": "on",
+    "at": [
+     37.5,
+     32.4
+    ],
+    "range_m": 1.5
+   },
+   {
+    "tag": "L39",
+    "type": "tube",
+    "height_m": 3.0,
+    "colour": 5000,
+    "state": "on",
+    "at": [
+     53,
+     32.6
+    ],
+    "range_m": 5
+   },
+   {
+    "tag": "L40",
+    "type": "tube",
+    "height_m": 3.0,
+    "colour": 5000,
+    "state": "on",
+    "at": [
+     59,
+     32.6
+    ],
+    "range_m": 5
+   },
+   {
+    "tag": "L41",
+    "type": "tube",
+    "height_m": 3.0,
+    "colour": 5000,
+    "state": "flicker",
+    "at": [
+     53,
+     36.2
+    ],
+    "range_m": 5
+   },
+   {
+    "tag": "L42",
+    "type": "tube",
+    "height_m": 3.0,
+    "colour": 5000,
+    "state": "on",
+    "at": [
+     59,
+     36.2
+    ],
+    "range_m": 5
+   },
+   {
+    "tag": "L43",
+    "type": "screen",
+    "height_m": 1.8,
+    "colour": 6500,
+    "state": "on",
+    "at": [
+     56,
+     28.6
+    ],
+    "range_m": 3
+   },
+   {
+    "tag": "L44",
+    "type": "bulb",
+    "height_m": 2.6,
+    "colour": 3000,
+    "state": "off",
+    "at": [
+     64,
+     31.5
+    ],
+    "range_m": 3
+   },
+   {
+    "tag": "L45",
+    "type": "tube",
+    "height_m": 2.6,
+    "colour": 4000,
+    "state": "flicker",
+    "at": [
+     64,
+     38.5
+    ],
+    "range_m": 3
+   },
+   {
+    "tag": "L46",
+    "type": "pole",
+    "height_m": 8.0,
+    "colour": 2200,
+    "state": "on",
+    "at": [
+     22,
+     21.5
+    ],
+    "range_m": 10
+   },
+   {
+    "tag": "L47",
+    "type": "pole",
+    "height_m": 8.0,
+    "colour": 2200,
+    "state": "flicker",
+    "at": [
+     37,
+     21.5
+    ],
+    "range_m": 10
+   },
+   {
+    "tag": "L48",
+    "type": "spot",
+    "height_m": 3.5,
+    "colour": 2200,
+    "state": "on",
+    "at": [
+     24,
+     3.7
+    ],
+    "range_m": 8,
+    "beam_bearing": 0,
+    "cone_deg": 100
+   },
+   {
+    "tag": "L49",
+    "type": "pole",
+    "height_m": 9.0,
+    "colour": 2200,
+    "state": "on",
+    "at": [
+     10,
+     45.5
+    ],
+    "range_m": 11
+   },
+   {
+    "tag": "L50",
+    "type": "pole",
+    "height_m": 9.0,
+    "colour": 2200,
+    "state": "off",
+    "at": [
+     36,
+     45.5
+    ],
+    "range_m": 11
+   },
+   {
+    "tag": "L51",
+    "type": "pole",
+    "height_m": 9.0,
+    "colour": 2200,
+    "state": "on",
+    "at": [
+     64,
+     45.5
+    ],
+    "range_m": 11
+   },
+   {
+    "tag": "L52",
+    "type": "headlight",
+    "height_m": 0.9,
+    "colour": 5000,
+    "state": "on",
+    "at": [
+     52.1,
+     48.75
+    ],
+    "range_m": 18,
+    "beam_bearing": 90,
+    "cone_deg": 35
+   }
+  ]
+ }
+}

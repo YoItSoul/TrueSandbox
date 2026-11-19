@@ -1,0 +1,6 @@
+id = "hanging_dummies"
+name = "Hanging Dummies"
+version = "0.1.0"
+api_version = "0.2"
+description = "Two ragdolls held by joints on their bones: one welded to a beam by its forearm, one hanging from a rope tied to its shin."
+authors = ["True Sandbox"]

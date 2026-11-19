@@ -1,0 +1,59 @@
+{
+  "duration": 8,
+  "layers": [
+    {
+      "kind": "trail",
+      "texture": "smoke_puffs.png",
+      "normalTexture": "smoke_puffs_normal.png",
+      "columns": 4,
+      "rows": 4,
+      "count": 1000,
+      "lifetime": [
+        1.8,
+        3.2
+      ],
+      "particleSize": [
+        0.8,
+        1.5
+      ],
+      "speed": [
+        0,
+        0.5
+      ],
+      "spread": 180,
+      "gravity": -0.03,
+      "color": [
+        0.72,
+        0.72,
+        0.74,
+        0.8
+      ]
+    },
+    {
+      "kind": "trail",
+      "texture": "motor_glow.png",
+      "leavesTrail": false,
+      "count": 12,
+      "lifetime": [
+        0.05,
+        0.08
+      ],
+      "particleSize": [
+        0.22,
+        0.32
+      ],
+      "speed": [
+        0,
+        0
+      ],
+      "gravity": 0,
+      "blend": "add",
+      "brightness": 5,
+      "color": [
+        1,
+        0.75,
+        0.45
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+---
+title: Lines
+description: Draw lines in the world for one frame, for tools and helpers.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+import Example from '../../../components/Example.astro';
+
+<Realms client />
+<Status state="works" />
+
+`Lines.draw` draws a straight line in the world for one frame. Draw it again every frame, from `Events.Update`, for as long as you want it shown. Stop drawing it and it's gone. It's made for tools and helpers: axis arrows, outlines around what you're looking at, bones, aim guides.
+
+<Example name="lines/crate_axes" />
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `color` | white | The line's color. Alpha below 1 makes it see-through |
+| `width` | `0.01` | How thick it is, in meters |
+| `onTop` | `false` | `true` draws it over everything, so walls don't hide it |
+
+All the lines in a frame are drawn together as one mesh, so thousands of them are cheap. A frame can have up to 8192. Lines only show on your own screen.
+
+For a line that's part of the action, like a laser sight or a lightning bolt that other players see, use [`Effects.beam`](/api/effects/) instead.

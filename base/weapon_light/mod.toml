@@ -1,0 +1,7 @@
+id = "weapon_light"
+name = "Weapon Light"
+version = "0.1.0"
+api_version = "0.2"
+kind = "addon"
+description = "Press L to switch the light on your gun on or off. Everyone sees it, and it lights the fog in front of you."
+authors = ["True Sandbox"]

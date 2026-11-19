@@ -1,0 +1,6 @@
+id = "money_label"
+name = "Money Label"
+version = "0.1.0"
+api_version = "0.2"
+description = "Every player has money only they can see, shown in the top right corner of their screen."
+authors = ["True Sandbox"]

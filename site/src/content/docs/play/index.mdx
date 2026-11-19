@@ -1,0 +1,93 @@
+---
+title: Join a server
+description: Find a server on the public list and join it with one press, or join a friend by address. What every message means and what to do about it.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+There are two ways in from the main menu: **Find a server** lists every public server, and **Join a game** takes an address a friend gave you.
+
+## Find a server
+
+![The Find a server page: a search box, a game mode filter, a tag filter, Refresh and Quick join on top; sorting by players, ping or name and switches to hide full, empty and locked servers; Every server and Favorites tabs with how many servers there are; then a list of servers, favorites first with a star, each with its name, game mode, map and tags, a lock for a password, a rating like 16+ when its host gave one, players like 14 / 16, and ping as bars and milliseconds](../../../assets/play/find-a-server.webp)
+
+Press a server to join it. **Quick join** picks one for you: somewhere people are playing, with room for you, no password, and a good ping. It picks from what the search and filters show, so pick a game mode first to quick join that mode.
+
+| On a row | What it means |
+| --- | --- |
+| Star | One of your [favorites](#favorites). |
+| Name, then mode · map · tags | What the server calls itself, what it's playing, and the few words its host picked to say what it's like, like *Sandbox · Foundry · build, chill, eu*. Point at a row (or move onto it with a controller) to read its description and all its tags underneath. |
+| Lock | It needs a password. Picking it asks for the password first. |
+| 13+, 16+ | The age its host would like players to be, if they gave one. It's the host's own label: it never stops anyone joining. See [Ratings](#ratings). |
+| 12 / 16 | Playing now, and how many fit. |
+| Bars and ms | How long the server takes to answer you: four bars under 50 ms, three under 100, two under 150. **…** means the game is still asking; **No answer** means it didn't answer you (you can still try to join). |
+
+Sort by **Players**, **Ping**, or **Name**, search names, game modes, maps and tags, pick a game mode or a tag (**Every tag** lists the ones on the list, the most used first), or hide full, empty, and locked servers. The list stays in its order while pings come in, so nothing jumps under your pointer; it's sorted again when you change something or press **Refresh**.
+
+Joining from the list works exactly like typing the address: the server's mods download if you don't have them. While you load, the loading screen shows the server's name and its **welcome**: what its host wrote for newcomers, like its rules or when its events are. It's plain text; nothing on it can be clicked or play.
+
+What a server sends goes in a folder of that server's, apart from your own mods and every other server's, and the game checks every file's name and kind before anything downloads, so a server can't put a file anywhere else on your computer or learn what another server sent. One server keeps at most 8 GB of mods and 10 MB of saves; once all of them pass 32 GB of mods, or 100 MB of saves, the game clears the mods, or the saves, of the server you joined longest ago. **Mods > Server downloads** lists each server with the size of its mods and saves, and **Clear** takes them away (they download again next time you join).
+
+<Aside>
+With **Streamer mode** on (Settings, Accessibility), servers' addresses are never shown, only their names.
+</Aside>
+
+### Favorites
+
+Found a server you want to come back to? **Right-click** its row, or press **Y** on it with a controller, to star it. Do it again to unstar it.
+
+- Your favorites come **first** in the list, whatever the order.
+- **Favorites**, beside **Every server**, shows only them.
+- They stay even when the public list doesn't have them, or can't be reached: the game asks each one directly, the same small question, and its row says *Not on the list right now* until it answers.
+- They're kept by the game on this computer, never by a mod or a server: only the main menu sees them, and a server's mods never learn where else you play. Only servers on the public list can be starred.
+
+### Ratings
+
+A server's host can label it **13+** or **16+**: the age they'd like players to be, for a community or the kind of game it runs. Many leave it out. The game doesn't work it out or check it, and it never stops anyone joining: every player can join every server. Choosing where to play is up to you, and for a teenager, up to them and their parents (Steam's family settings are the place for limits). Nothing rated 18+ is allowed in True Sandbox. If a server's label is plainly wrong, report it: **Report to True Sandbox...** on the scoreboard has *The server's age rating is wrong*.
+
+### Your name
+
+Until you type a name in **Your name** on the main menu, the game gives you a friendly random one, like *Swift Otter 42*, made once and kept on this computer. Type your own there any time; a nickname is better than your real name. Servers clean every name and star out the words their chat filters. Once True Sandbox is on Steam, your name will be your Steam nickname.
+
+### What the game sends
+
+The game fetches the list from `true.studioblack.dev` when you open **Find a server** or press **Refresh**, never in the background. Then it asks each server on the list, and each of your favorites, how many are playing, the same small question the list asks, a few at a time. Like joining, that shows each listed server your address. Nothing is fetched or asked while the page is closed or while you play.
+
+A server's mods learn little about you while you play there: only about the mods that server plays (never your own game modes, maps, or mods), the time in UTC (never your time zone), and the settings mods may read. Your microphone opens only while you hold a talk key, and the Keys page in Settings says which keys those are.
+
+## The strip at the top of the screen
+
+The top middle of the screen belongs to the game. Nothing a server sends can draw over it or click through it, so it always tells you the truth about what you're looking at:
+
+- **True Sandbox** and a window's name, on amber, means it's one of the game's own windows: Settings, Mods, Report a problem, the console. They hang right under it.
+- **From the server** and the server's name means what's on the screen came from the server you're on: its shop, its menus, its scoreboard. **Typing to the server** means what you type goes to it.
+- Small icons that flash yellow or red mean your connection, your processor, or your graphics card is struggling. A note beside them says what's loading.
+
+The game never asks for your password, or anything else private, in a window from a server. If something asks and the strip names a server, don't type it in, and press **F8** to report the server.
+
+## Join by address
+
+Open **Join a game**, type the address (with the port after a colon if it isn't 27020, like `203.0.113.7:27025`), and a password if the server has one, then press **Join**. Servers you joined before are under **Recent servers**: one press fills in the address. If joining doesn't work, the loading screen says why, and [Fix a problem](/host/fix/#joining) has every message.
+
+## A server isn't on the list
+
+- **It isn't listed.** Servers can stay off the list (`listed = false` in [server.toml](/host/make-it-yours/#servertoml), or unticking **Show it on the public server list** when hosting from the menu). Ask its owner for the address and use **Join a game**.
+- **The list can't reach it.** A server only shows up once the list has reached it from the internet. Its owner can find out why on [Fix a problem](/host/fix/#not-on-the-server-list).
+- **More than 100 match.** The list shows the first 100 in the order you picked. Search or filter to find the rest.
+
+## Messages
+
+### The server list can't be reached
+
+> Couldn't reach the server list. Check that this computer is online. You can still join by address on Join a game.
+
+The game asked `true.studioblack.dev` for the list and got no answer within 10 seconds, or an error.
+
+1. **Check you're online.** Open any website.
+2. **A firewall or antivirus** may block the game from the internet. Allow True Sandbox, then press **Try again**.
+3. **School and work networks** sometimes block games. Try another network.
+4. **The list itself may be down.** Check [true.studioblack.dev/servers](https://true.studioblack.dev/servers/). If it doesn't load either, try again later. Friends can still give you their address for **Join a game**.
+
+> The server list sent something this game can't read. Try again in a minute, or join by address on Join a game.
+
+The list answered with something other than a list of servers, most often an error page while it restarts. Press **Try again** in a minute.

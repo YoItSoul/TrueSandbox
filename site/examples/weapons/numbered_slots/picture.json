@@ -1,0 +1,14 @@
+{
+	"alt": "The top of the screen over Training Yard with Base's weapon slots row: six boxes numbered 1 to 6, Basic Pistol in box 2, lit up because it's in your hands, Basic Rifle in box 3, and Welder in box 6",
+	"with": [
+		"basic_weapons",
+		"weapon_slots"
+	],
+	"frames": 40,
+	"crop": {
+		"x": 0,
+		"y": 0,
+		"width": 1920,
+		"height": 360
+	}
+}

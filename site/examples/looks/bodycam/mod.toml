@@ -1,0 +1,6 @@
+id = "bodycam"
+name = "Bodycam"
+version = "0.1.0"
+api_version = "0.2"
+description = "The bodycam look over the whole screen."
+authors = ["True Sandbox"]

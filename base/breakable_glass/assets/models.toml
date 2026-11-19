@@ -1,0 +1,62 @@
+[[model]]
+name = "pane_100"
+file = "models/pane_100.glb"
+collision = "box"
+mass = 18.0
+surface = "glass"
+
+[[model]]
+name = "pane_140"
+file = "models/pane_140.glb"
+collision = "box"
+mass = 25.2
+surface = "glass"
+
+[[model]]
+name = "pane_150"
+file = "models/pane_150.glb"
+collision = "box"
+mass = 27.0
+surface = "glass"
+
+[[model]]
+name = "pane_200"
+file = "models/pane_200.glb"
+collision = "box"
+mass = 36.0
+surface = "glass"
+
+[[model]]
+name = "pane_250"
+file = "models/pane_250.glb"
+collision = "box"
+mass = 45.0
+surface = "glass"
+
+[[model]]
+name = "pane_300"
+file = "models/pane_300.glb"
+collision = "box"
+mass = 54.0
+surface = "glass"
+
+[[model]]
+name = "pane_400"
+file = "models/pane_400.glb"
+collision = "box"
+mass = 72.0
+surface = "glass"
+
+[[model]]
+name = "pane_500"
+file = "models/pane_500.glb"
+collision = "box"
+mass = 90.0
+surface = "glass"
+
+[[model]]
+name = "pane_800"
+file = "models/pane_800.glb"
+collision = "box"
+mass = 144.0
+surface = "glass"

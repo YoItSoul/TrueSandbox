@@ -1,0 +1,7 @@
+id = "settings"
+name = "Settings"
+version = "0.1.0"
+api_version = "0.2"
+kind = "addon"
+description = "Says when the game's settings window (graphics, screen, look, sound, keys) opens and closes, as settings:opened and settings:closed. A player's settings are theirs: mods can read them but never change them."
+authors = ["True Sandbox"]

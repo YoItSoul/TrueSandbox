@@ -1,0 +1,382 @@
+---
+title: Players
+description: Find players, read their health, and change it on the server.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+import Example from '../../../components/Example.astro';
+
+<Realms server client shared />
+<Status state="works" />
+
+A player is an [entity](/api/entities/) with a name and health. Everyone can read players. Only the server can change them.
+
+```lua server
+for _, player in Players.inRadius(vector.create(0, 0, 0), 10) do
+    player:damage(5)
+end
+```
+
+## The body players see and hear
+
+`Players.setBodyModel(model)` picks the character model every player is drawn with. It should be a rig (`kind = "rig"`) with clips named `idle`, `crouch_idle`, `walk_fwd` (and `_fwdleft`, `_left`, `_bwdleft`, `_bwd`, `_bwdright`, `_right`, `_fwdright`), the same for `jog_` and `crouch_`, plus `jump` and `fall`. The game picks the clip from how each player moves. In first person you see your own body below you, without its head, and its whole shadow falls where you stand. Pass `""` to go back to the plain capsule.
+
+When a player holds a weapon, the body holds it too. The upper body (from `spine_01` up) takes the weapon's `idle` clip from its arms model, the gun sits in the right hand where the arms model puts it, and the chest leans up and down with where the player looks. So the body model and the arms model should share the same skeleton, like KINEMATION's operator.
+
+`Players.setMoveSounds(sounds)` sets the footstep, jump, and landing sounds for every player. Each call replaces the last one, and anything you leave out is silent.
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `walk` | none | [Sound](/api/sound/) for each step while walking. Numbered variations play at random |
+| `run` | none | Sound for each step while running |
+| `jump` | none | Sound when a player leaves the ground |
+| `land` | none | Sound when a player lands |
+| `walkStepSeconds` | `0.48` | Seconds between walking steps |
+| `runStepSeconds` | `0.34` | Seconds between running steps |
+| `crouchVolume` | `0.4` | How loud steps are while crouching, from 0 to 1 |
+
+Other players' steps come from their feet, so you hear where they are.
+
+Steps sound like the floor. Each step plays, best first: the floor's surface sound from [`Sounds.setSurfaceSounds`](/api/sound/#surface-sounds) (`walk` on `"metal"`), your own sound named after the surface (`boots_walk_metal`), your plain sound (`boots_walk`), and then the `"default"` surface's. A floor's surface is its model's `surface` in `models.toml`. Bullet impacts pick their effect the same way.
+
+```luau
+Players.setMoveSounds({ walk = "boots_walk", run = "boots_run", jump = "jump", land = "land" })
+```
+
+## Finding players
+
+| Function | What it gives back |
+| --- | --- |
+| `Players.all()` | Every player. |
+| `Players.get(matchId)` | One player, or `nil`. |
+| `Players.fromEntity(entity)` | The player that entity is, or `nil` if it isn't a player. Handy for raycast hits. |
+| `Players.count()` | How many players there are. |
+| `Players.inRadius(center, radius)` | Players within that distance. Faster than checking `Players.all()` yourself. |
+| `Players.shownNameOf(matchId, name)` | Players' games only: the name to show for someone you know by `matchId` and name, even after they left, like `shownName` below. |
+| `Players.shownText(text)` | Players' games only: the text with every player's name in it shown the same way, for text someone else wrote, like a line from the server. |
+
+### Everyone, now and later
+
+`Players.each(callback)` calls `callback` for every player here now, then for each player who joins, once each. It gives back a [connection](/api/types/#connection): `disconnect()` stops it.
+
+```lua server
+Players.each(function(player)
+    player:setValue("money", 250, { visibleTo = "owner" })
+end)
+```
+
+Use it instead of connecting `Events.PlayerJoined` alone: a mod that only hears who joins misses everyone already playing when it loads, which happens when it's reloaded in a running game, or turned on after players joined. And unlike looping over `Players.all()` and then connecting `PlayerJoined` yourself, it never calls `callback` twice for someone who was joining just as your mod loaded.
+
+## What a player has
+
+Everything an entity has, plus:
+
+| Member | What it is |
+| --- | --- |
+| `name` | The name they play under. |
+| `shownName` | Players' games only: the name to show on screen. It's `name`, except with [streamer mode](#names-on-screen) on. |
+| `matchId` | Who they are **in this match only**, like `"guest_3"`. The next match gives everyone a new one, and so does leaving and joining again, so never save it or keep it between matches: save by `serverId` instead (see [Knowing someone again](#knowing-someone-again)). Its old name, `userId`, still works until API 1.0, with a warning. |
+| `serverId` | Who they are **on this server**, like `"3f9a2c71d0e5b48a"`: the same every match and every visit, and different on every other server. Every game has it for every player. The server makes it from their account and its own key, so it never leads back to the account and can't be compared between servers. `nil` for players with no account, like one a mod added without a game behind it, and for the host's own player until others can join. |
+| `health`, `maxHealth` | Current and highest health. |
+| `isAlive` | `true` while alive. On [`LocalPlayer`](#localplayer), `false` before you join. |
+| `isBot` | `true` for a [bot](#bots): a player a mod added, with nobody behind it. |
+| `healthChanged` | A [signal](/api/types/#signal). Gives the new and old health. |
+| `bind.health`, `bind.maxHealth` | [Bindings](/api/types/#binding) for the UI. |
+
+A player turns points and directions between their own space and the world with `toWorld`, `toLocal`, `toWorldDirection`, and `toLocalDirection`, like an [entity](/api/entities/#what-an-entity-has), on both sides. Their own space turns with their body: `player:toWorld(vector.create(0, 0, -2))` is two meters in front of them.
+
+### Knowing someone again
+
+Three ids name a player, each for as long as it lasts:
+
+| Id | Lasts | Who has it | Keep by it |
+| --- | --- | --- | --- |
+| `matchId` | This match | Every game | What only this match needs, like votes. Requests to the server name players by it. |
+| `serverId` | Every match and visit on this server | Every game | What a player's game remembers about other players, like Base's voice and chat mutes. |
+| `accountId` | Every visit to every server | The server | Ranks, bans, and saved progress (see below). |
+
+```lua client
+Events.PlayerJoined:connect(function(player)
+    local serverId = player.serverId
+    if serverId and Storage.get(`seen:{serverId}`) then
+        Log.info(`{player.name} is back`)
+    elseif serverId then
+        Storage.set(`seen:{serverId}`, true)
+    end
+end)
+```
+
+A server that loses its key file (`server.key`) knows everyone by new serverIds from then on, and players' games warn that its key changed.
+
+### Names on screen
+
+<Realms client />
+
+With streamer mode on in the game's settings, nobody's name should end up on a stream. `shownName` handles it: it's `"Player 3"` for others and `"You"` for this player while streamer mode is on, and `name` the rest of the time. Show `shownName` wherever a name goes on screen, and your mod follows the setting, the moment it changes, with no setting of its own to read.
+
+```lua
+for _, player in Players.all() do
+    UI.label({ anchor = "top_left", text = player.shownName })
+end
+```
+
+The numbers go by the order players joined this match, and the game keeps them, so the same person is `"Player 3"` in every mod: on the scoreboard, in chat, and over their head. A number is never given to anyone else, even after its player leaves. When all you have is someone's `matchId` and name, like a line of chat or a kill the server told you about, `Players.shownNameOf(matchId, name)` gives the same answer, so have your server send the `matchId` along with a name. Keep using `name` for anything that isn't shown, like sorting a saved list or a log.
+
+Text with names already written into it, like a line your server made (`"Sam kicked Bea"`) or one a player typed, goes through `Players.shownText(text)` before it's shown. With streamer mode on, every name of a player this game has seen this match, there now or gone, becomes their shown name wherever it stands as a whole word, in any case: `"You kicked Player 3"`. With it off, the text comes back as it was. Base's chat shows every line this way, so a line another mod posts with `chat:say` is covered too, and so do the admin menu, the inspector, and Traitor's clues. Since a name is only a word to it, a name that's also an everyday word is hidden there too.
+
+```lua client given="Announcement: EventDescriptor<{ text: string }>, banner: UILabel"
+Net.listen(Announcement, function(data)
+    banner.text = Players.shownText(data.text)
+end)
+```
+
+## Movement
+
+Players walk, run, crouch, and jump with keyboard, mouse, or controller, and swim in water (see [Water](/api/physics/#water)). The server can tune how they move.
+
+```lua server
+Events.PlayerSpawned:connect(function(player)
+    player.walkSpeed = 3.0
+    player.runSpeed = 6.5
+    player.jumpHeight = 1.1
+end)
+```
+
+| Member | Where | What it is |
+| --- | --- | --- |
+| `walkSpeed`, `runSpeed`, `crouchSpeed` | Server can change, everyone can read | Meters per second. Defaults: 3.5, 6.5, 1.6 |
+| `jumpHeight` | Server can change | Meters. Default: 1 |
+| `swimSpeed` | Server can change, everyone can read | Meters per second, a little faster with run held. Default: 2.2 |
+| `body` | Server can change | The model this player wears, like `"kinemation_weapons:operator_body"`, or `nil` for the game's body (`Players.setBodyModel`). Every player sees it. |
+| `bodyParts`, `bodyPartColors` | Server | What the body wears of its model's [parts](/api/entities/#parts): each part's choice, and each part's color. Change them with `setBodyPart` and `setBodyPartColor`. A new body starts in its model's defaults. Every player sees them. |
+| `bodyAnchor` | Server can change | While the player is dead, an object their body is tied to, or `nil`. Every game drags its copy of the body after the object by the part nearest to it, like a hand holding an arm. Set it back to `nil` to let go: the player is put where the body was left. Coming back to life unties it. The carry tool uses it with an unseen handle. |
+| `isCrouching`, `isOnGround` | Read | What the player is doing right now. Crouching makes them 1.1 m tall instead of 1.8 m, so they fit under anything 1.2 m high, and their eyes ease down over 0.2 seconds. Under something too low to stand up in, they stay crouched (and `isCrouching` stays `true`) after crouch is let go, until there's room |
+| `waterLevel` | Read | How deep in water the player is: `0` dry, `1` feet wet, `2` in to the waist, `3` eyes under. Good for drowning, wet footsteps, or an underwater look. |
+| `isSwimming` | Read | `true` once the water is up to their chest. Swimmers go where they look, jump swims up, crouch swims down, and letting go floats them up until their head is out. Jumping at a ledge from the surface climbs out. |
+| `isHost` | Server reads | Whether this is the player hosting the game from their own copy (a dedicated server has none). Only the server knows. Ranks like admin and moderator come from Base's admin mod: read them with `player:getValue("admin:rank")` (see [Admins and bans](/host/admins/)). |
+| `isAdmin` | Server reads | Old name for `isHost`; it still works until API 1.0 and logs a warning once. |
+| `accountId` | Server reads | Who the player is, the same every time they join and on every server, like `"key:3f9a2c71d0e5b48a19c2"`. Their game proves it with its [identity](/host/admins/#ids) when it joins, so it can't be faked by a name. `nil` for players a mod added without a game behind them. The engine never sends it to anyone's game. Keep ranks, bans, and saved progress by this, not by `matchId` (which is only for this match) or name. |
+| `voiceMuted` | Server can change | `true` stops everything the player says by voice from reaching anyone, whatever the game mode's [voice rules](/api/voice/#who-hears-whom) say. |
+| `pingSeconds` | Server reads | How long a message takes to the player's game and back, in seconds: `0.05` is 50 milliseconds. 0 for the host playing on the server's own machine. `ping`, the same in milliseconds, still works until API 1.0, with a warning. |
+| `lean` | Server can change, everyone can read | How far to lean, from `-1` (left) to `1` (right). The player eases over, stops short of walls, the view tilts, and shots come from the leaned eye. A game mode could set it from Q and E. |
+| `lookDirection` | Read | Where the player is looking |
+| `eyePosition` | Read | Where the player's eyes are, the start for rays along `lookDirection` |
+
+## Values
+
+Store small values on a player, like a rank or a team. The server sets them and chooses who can see each one.
+
+```lua server given="player: ServerPlayer"
+player:setValue("rank", "admin")
+player:setValue("team", "blue", { visibleTo = "everyone" })
+player:setValue("money", 250, { visibleTo = "owner" })
+local rank = player:getValue("rank")
+local money = player:getValue("money", 0) -- 0 when there's none, or it isn't a number
+```
+
+| `visibleTo` | Who can read it |
+| --- | --- |
+| `"server"` (the default) | Only the server |
+| `"owner"` | The server and that player |
+| `"everyone"` | Everyone |
+
+Values can be text, numbers, true or false, tables of those, and [entities](/api/entities/#values) (read one back with `player:getEntity(key)`). They last for the session.
+
+`getValue(key, default)` gives back `default` when there's nothing to read (or you can't see it) or the value is another type, so `player:getValue("money", 0)` is always a number and needs no checking. Only the top level is checked: a table default takes any table.
+
+Every mod reads and writes the same values on a player, on purpose: that's how mods work together, like a spawn list item `restricted` to players whose `team` is `"blue"`, set by your game mode. So a key belongs to everyone. For a value only your mod means, start the key with your mod's id, like `"my_mod:money"`, the way Base's mods do (`"scoreboard:kills"`, `"admin:rank"`). Use [`Storage`](/api/storage/) to keep them longer. Remove one with `player:removeValue(key)`, or by setting it to `nil`.
+
+`player.valueChanged` fires on the server, and on every client that can see the value, whenever one changes. It gets the key, the new value, and the old one (`nil` when it was just added or removed), so you never need to check values every frame.
+
+<Example name="players/money_label" />
+
+[Entities](/api/entities/#values) have values too, with the same rules.
+
+## Changing a player
+
+<Realms server />
+
+| Method | What it does |
+| --- | --- |
+| `damage(amount, options?)` | Lowers health by exactly that much. Fires `PlayerDamaged`, and `PlayerDied` at zero. Options say who did it: `attacker`, `inflictor`, `kind`, `direction`, `bodyPart` (see [Damage](/api/damage/#who-did-it)). Use this instead of setting `health` yourself. For a hit that goes through resistances and damage rules, use [`Damage.deal`](/api/damage/#dealing-damage). |
+| `heal(amount)` | Raises health, up to `maxHealth`. |
+| `kill()` | Kills the player. |
+| `respawn(options?)` | Brings the player back. Options: `position`, and `rotation` in degrees (which way they face, see [Which way they look](#which-way-they-look)). |
+| `teleport(position, options?)` | Moves the player. Option: `rotation` in degrees, to turn their view too. |
+| `revealDeath()` | Tells every player's game that this player is dead, when deaths are kept secret (see below). |
+| `showPositionTo(players)` | While positions are kept secret (see below), these players' games are always sent where this one is, walls or not, like traitors seeing each other. Replaces the last list; `{}` takes it back. Server. |
+| `spectate(target?)` | Takes the player out of the world to watch `target` from their eyes, or with no target to fly as a free camera. Calling it again changes whom they watch. See [Spectating](#spectating). Server. |
+| `stopSpectating()` | Puts them back in the world, where they were when they started. Server. |
+| `walkTo(position)` | Walks the player there along the way around walls, like a character's `moveTo`. Gives back `false` if there's no way there. See [Walking to a point](#walking-to-a-point). Server. |
+| `setBodyPart(part, choice)`, `setBodyPartColor(part, color?)` | Dresses the body the player wears: shows another choice of one of its model's [parts](/api/entities/#parts), or tints the part (`nil` for its own colors). A part or choice the model doesn't have is an error. Their own first-person body hides what's hidden, in the body they see and in the shadow it casts. Server. |
+| `stopWalking()` | Stops a walk where the player is. Server. |
+| `shareWith(other)`, `stopSharingWith(other)` | Lets `other` change this player's things (`entity:allows`), or stops it. Server. `share(other, isShared)` is the old form, and works until API 1.0 with a warning. |
+| `isSharingWith(other)` | Whether this player shares their things with `other`. Server. |
+| `kick(reason)` | Removes the player from the server. A player who joined over the network is disconnected and sees "You were kicked: " and your reason. |
+| `ban(reason, options?)` | Like `kick`, and the player's account and address can't join this server again until the ban ends or is removed. Options: `duration` in seconds (forever if left out), `by` (who banned, shown to admins), and `note` (private to admins, up to 400 characters). They see "You're banned from this server: " and your reason, and when it ends. Only players who joined over the network can be banned. |
+
+Players are also entities, tagged `player`. You can't `destroy()` a player. Use `kick` instead.
+
+### Which way they look
+
+A player turns their own view with the mouse or stick, and their game tells the server where they look. A `rotation` on `respawn` or `teleport` turns their view for them, once: `y` turns them round (0 looks along -z, 90 along -x), and `x` tilts the view up (positive) or down. That's how a map's spawn points face the way they should. After that, the player turns from there as usual: the server doesn't hold their view, and nothing pulls it back.
+
+```lua given="player: ServerPlayer"
+-- Back at the north door, looking south into the room (along +z).
+player:respawn({ position = vector.create(0, 1, -8), rotation = vector.create(0, 180, 0) })
+```
+
+The turn reaches the player's game a moment later, so any look their game sent in between is from before it, and the server leaves it out. Only the player's own game is told the turn.
+
+### Secret deaths
+
+<Realms server />
+
+In a mode where who's dead is the secret, like Traitor, `Players.setSecrets({ deaths = true })` stops the server telling everyone when someone dies. A player's game only hears of a death once that player could see the body: from where their eyes are, with nothing solid in between (glass, people, and loose objects don't count), within 150 m. Until then it shows the dead player standing where they last were, and `player.isAlive` there stays `true`. Seeing the spot where their game still shows the dead player standing counts too, so nobody watches a dead player stand there after their body was dragged away. A body found later is already lying down, not falling as you watch.
+
+The dead player themselves, and anyone who is dead, hear of every death. `player:revealDeath()` tells everyone at once, say when a body is found or the round ends, and coming back to life ends the secret. `Players.setSecrets({ deaths = false })` tells everyone about every death. `Players.getSecrets()` says what's secret now: `{ deaths, positions }`, each `true` or `false`. A secret you leave out of `setSecrets` stays as it was. (`Players.keepDeathsSecret(secret)`, `keepPositionsSecret(secret)`, `areDeathsSecret()`, and `arePositionsSecret()` are the old forms, and work until API 1.0 with a warning.)
+
+### Secret positions
+
+`Players.setSecrets({ positions = true })` stops the server sending everyone where everyone is (`Players.getSecrets().positions` says whether it's on). Each player's game is only sent where another living person is while it could see them, with nothing solid in between, or while they're within 8 m (close enough to hear their footsteps). Glass, people, and loose objects don't block the view. It looks a moment ahead of where both are moving, so someone running round a corner is sent just before they come into view, and someone glimpsed stays sent for about a third of a second.
+
+Anyone else is out of sight in that game: `player.isOutOfSight` is `true` there, their body and footsteps are hidden, and their `position` is wherever they were last seen, never where they are. A cheat reading the game's memory can't see through walls. The dead are sent everyone, and `player:showPositionTo({ ... })` always sends one player to some others. Traitor turns this on during rounds.
+
+### How a player sees
+
+<Realms server />
+
+Secret positions are worked out from each player's eyes, which suits first person. A game mode whose [camera](/api/cameras/) looks from above shows people the character can't see: behind a wall, round a corner. `player.sight` tells the server how this player really sees, so what's on their screen is sent and nothing more:
+
+```lua
+Events.PlayerSpawned:connect(function(player)
+    player.sight = { radius = 30 }  -- everyone within 30 m of their character, about what a top-down view shows
+end)
+```
+
+| Field | What it does |
+| --- | --- |
+| `radius` | Everyone within this many meters of the player's character is sent, walls or not (instead of 8 m). Up to 500. |
+| `from` | Sightlines start here, an offset from the character in world axes, instead of the character's eyes: where a camera that doesn't turn looks from, like `vector.create(0, 20, 12)`. Up to 100 m away. |
+
+`player.sight = nil` goes back to the eyes. Only the server sets it: a player's game never says how it sees, so a cheat can't widen its own view.
+
+Your own messages can still give a death away, so send them with care: a mod that tells everyone where a body is gives away the same thing.
+
+### Walking to a point
+
+<Realms server />
+
+`player:walkTo(position)` walks the player there by the same way around walls and up ramps that [characters](/api/characters/) take ([Navigation](/api/navigation/)). It's how click to walk works: the player's game sends where they clicked, and the server decides.
+
+```lua given="WalkTo: EventDescriptor<{ position: vector }>"
+Net.listen(WalkTo, function(sender, data)
+    if sender.isAlive and vector.magnitude(data.position - sender.position) < 40 then
+        sender:walkTo(data.position)
+    end
+end)
+```
+
+The walk stops when they get there, when they press a movement key, die, sit, or spectate, or when they stop getting any closer (stuck on something) for two seconds. `player.isWalking` says whether they're walking (on a player's game, only `LocalPlayer.isWalking`). The walk moves them exactly as their keys would, at walking speed, so nothing else changes: their game knows the way and walks with them, so it looks as smooth as walking yourself.
+
+### Spectating
+
+<Realms server />
+
+`player:spectate(target)` takes a player out of the world to watch `target`; `player:spectate()` lets them fly as a free camera instead (move keys go where they look, jump goes up, crouch down, run goes faster). `player:stopSpectating()` puts them back where they were. Base's admin mod uses it to let admins watch players unseen, and a game mode can use it for whoever's out of the round.
+
+While a player spectates:
+
+- **Nobody else's game is sent where they are,** in every game mode. To everyone else they're out of sight, like someone behind a wall (`isOutOfSight` is `true` there), and their weapon isn't sent either. No other game is ever told they're spectating: `player.isSpectating` and `player.watching` are only set in their own game.
+- **They're not in the world.** Nothing collides with them, shots and raycasts go through them, `damage` does nothing, characters can't see them, and `Players.inRadius` leaves them out. Nobody hears them nearby; a game mode can still let them talk by [radio](/api/voice/).
+- **What they press does nothing to the world.** Their triggers, use, and turning what they hold are ignored, and they can't spawn from the spawn list or use things. Their movement keys fly their camera, so `player.moveInput` reads as no keys pressed: anything a mod steers with it (a car they were in) stays still. Spectating stands them up from any seat.
+- **Your own messages still arrive from them.** Most are things a spectator should still do, like chatting, using a menu, voting, or the admin mod's watching keys, so the engine can't drop them for you. A handler that acts in the world on a key press (switching a light, throwing something) checks the sender first, next to `isAlive`: `if not player.isAlive or player.isSpectating then return end`.
+- **Their game is sent what the watched player's would be** about other people, since their body is kept with the one they watch. With secret positions or deaths, watching shows no more than that player could see. Free, they're sent what's around their camera.
+- **Their camera** is in the watched player's eyes, turning as they look, with neither body in the way. A client mod can show them from behind with a [camera rig](/api/cameras/) on the `"tool"` layer that follows them (`turnWith = "target"`). A game mode's own rig that follows `LocalPlayer` follows whoever they watch.
+
+| Member | What it is |
+| --- | --- |
+| `isSpectating` | `true` while spectating. On a client, only ever for your own player, and `false` before you join. |
+| `watching` | The player they watch, or `nil` (not spectating, or flying free). On a client, only for your own player. |
+
+You can't spectate yourself, or watch someone who is spectating. When the player you watch leaves or starts spectating, you go on as a free camera from where you are.
+
+### Bans
+
+<Realms server />
+
+Bans are kept in the server's [ban file](/host/admins/#the-ban-file) and last until they end or are removed.
+
+```lua given="player: ServerPlayer, admin: ServerPlayer"
+player:ban("Griefing", { duration = 24 * 3600, by = admin.name, note = "walls round the spawn" })
+Bans.add({ accountId = "key:81d0c4e2b7a95f3360de", name = "Dan", reason = "Cheating" })
+```
+
+| Function | What it does |
+| --- | --- |
+| `Bans.all()` | Every ban still running: `{ address?, accountId?, name?, reason, note?, by?, when, expires?, secondsLeft? }`. `name` is `nil` for a ban made without one, like one by account or address alone. `when` is the date it was made, like `2026-11-13`; `expires` is when it ends in UTC, like `2026-11-14T21:04:51`, or `nil` for never, and `secondsLeft` how long that is from now. |
+| `Bans.add(ban)` | Bans someone who isn't here, by `accountId` or `address` (one is needed): `{ accountId?, address?, name?, reason, duration?, by?, note? }`. For someone who's on, use `player:ban`. |
+| `Bans.remove(accountIdOrAddress)` | Lifts the ban on that account or address. Gives back whether there was one. |
+
+`Bans.list()` was the old name of `Bans.all()`. It still works until 1.0, with one warning in your mod's log.
+
+### Grabbing objects
+
+A player can hold one loose object in front of them. It follows where they look, bumps into things, and can be thrown. When the floor or a wall is nearer than the hold distance, the object rests against it instead of being pushed into it (loose things in the way don't count). This is how a gravity gun or a pick-up key works. `grab` doesn't ask whose the object is, so ask [`entity:allows(player)`](/api/entities/#what-an-entity-has) first, as Base's hand, carry, tool gun, and Odd Weapons' gravity gun do: then nobody picks up someone else's things or the map's, and a game mode's protection (`base:protection`) decides the rest.
+
+<Example name="players/pick_up_and_throw" />
+
+| Member | What it does |
+| --- | --- |
+| `grab(entity, options?)` | Starts holding a loose object and gives back `true`, or `false` if it can't (it's frozen, someone else holds it, or it's a player). `distance` (2.5 meters) is how far in front, `strength` (20) is how fast it can move to keep up, and `keepFacing = true` keeps the angle it had when grabbed |
+| `isTurningHeld` | Server can set it. While `true` (and the object was grabbed with `keepFacing`), the player's mouse turns the held object instead of their view |
+| `release()` | Lets go. Gives back the object, or `nil` |
+| `throw(options?)` | Lets go and throws it where the player looks. Options: `speed` in meters per second (12) and `spin` in degrees a second (0). Gives back the object, or `nil` |
+| `held` | The object being held, or `nil` |
+
+## Bots
+
+<Realms server />
+
+A bot is a player with nobody behind it. `Players.addBot()` adds one and gives back its player, and from then on it's a player like any other: `PlayerJoined` fires for it, `Players.all()` and `Players.count()` include it, it's hurt and dies and comes back through your game mode's own code, and every player's game shows it as an ordinary player, with `isBot` set. Use bots to try a game mode alone, to test its rules, or to fill a quiet server until people come.
+
+<Example name="players/bots_on_the_scoreboard" />
+
+| Function | What it does |
+| --- | --- |
+| `Players.addBot(options?)` | Adds a bot and gives back its player. Option: `name`, cleaned and filtered like anyone's; without one it's "Bot 1", "Bot 2", and so on. Its `matchId` is `bot_1`, `bot_2`, and so on, never used twice in a match. Past the server's limit it's an error. |
+| `Players.mostBots()` | How many bots the server takes at once: `most_bots` in [server.toml](/host/make-it-yours/#bots), 16 unless its owner changed it, 0 for none. |
+| `kick(reason)` | Takes a bot out, like any player: `PlayerLeft` fires. |
+
+A bot moves, fires, and uses things with what a player's game would send, so walking to a point, vehicles, seats, guns, and the use key all work for it the same way. Set these on a bot from your server code:
+
+| Member | What it does |
+| --- | --- |
+| `moveInput` | The keys it holds, until you change them: `{ forward, right, jump, run, crouch }`, with `forward` and `right` from -1 to 1. The same table [vehicles](/api/vehicles/) read. |
+| `lookDirection` | Turns its view to look that way, at once. For a slower turn, turn it a little each [`FixedUpdate`](/api/events/). |
+| `triggerDown`, `aiming` | Holds the trigger, or aims, until you change them. A gun that fires once a press needs the trigger let go and pressed again. |
+| `using` | Holds the use key. `PlayerUsed` fires once each time it goes down. |
+
+`walkTo`, `sit`, `giveWeapon`, `equip`, `reload`, `grab`, and everything else in [Changing a player](#changing-a-player) work on a bot too. Setting these four on someone who isn't a bot is an error, since their own game sends them. On the server, `triggerDown`, `aiming`, and `using` read what any player holds right now.
+
+Only server code adds and drives bots; nothing a player's game sends can. A mod that lets players add them, with a chat command say, checks [`Permissions.has`](/api/permissions/) first.
+
+- **A bot belongs to the mod that added it.** When that mod reloads or stops, its bots leave first, so a mod that adds bots when it starts has the same number after a reload.
+- **It has no account,** so `accountId` and `serverId` are `nil`, it can't be banned (`ban` is an error; `kick` it), and `pingSeconds` is 0.
+- **It has no game of its own,** so anything sent only to a player's game (UI, `Net.sendTo`, values only their owner sees) goes nowhere. What a bot needs to know, your server code reads.
+- **It never takes a person's place.** People can join up to `most_players` however many bots there are, and the server list counts people only. When someone joins, a mode that fills empty places with bots sends one away itself.
+
+Traitor's `fillWithBots` is a whole small example: bots that fill a lone game, wander, take guns, and shoot at who they see (`base/traitor/server/bots.luau`, see [Traitor](/start/base-mod-contracts/)).
+
+## LocalPlayer
+
+<Realms client />
+
+`LocalPlayer` is you: the player on this computer. It is read-only. It always points at your current player, so it keeps working after you respawn. Before you have joined, `LocalPlayer.isAlive` and `LocalPlayer.isSpectating` are `false` (there's nobody yet to be either), so `if LocalPlayer.isAlive then` is all a HUD needs; anything else gives an error that says to wait for `Events.LocalPlayerSpawned`, and `LocalPlayer:isValid()` says whether you have joined.
+
+```lua
+LocalPlayer.healthChanged:connect(function(newHealth, oldHealth)
+    Log.info(`Health went from {oldHealth} to {newHealth}`)
+end)
+```

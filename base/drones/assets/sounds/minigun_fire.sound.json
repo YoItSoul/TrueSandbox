@@ -1,0 +1,8 @@
+{
+    "layers": [
+        { "sound": "minigun_near", "upToMeters": 70 },
+        { "sound": "minigun_far", "volume": 0.8 }
+    ],
+    "crossfadeMeters": 35,
+    "volumeRange": [0.85, 1]
+}

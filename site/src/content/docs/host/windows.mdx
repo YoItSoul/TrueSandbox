@@ -1,0 +1,119 @@
+---
+title: Dedicated server on Windows
+description: Double-click start-server.bat in the game's folder, make yourself its superadmin in its window, then name it in server.toml to put it on the public list. It starts again by itself if it stops.
+---
+
+import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+A dedicated server runs the world and nothing else: no window, no player of its own. Leave it on and play from any computer, this one included.
+
+## What you need
+
+- **The game's folder.** The server is the game itself. It's the folder with `TrueSandbox.exe`, `TrueSandbox.console.exe`, `TrueSandbox.pck`, and `mods` in it. To find it, right-click your shortcut to the game and choose **Open file location**. To run the server on another computer, copy that whole folder there.
+
+    That `mods` folder holds the game's own mods. Your own mods go somewhere else: see [Your own mods](/host/mods/#add-a-mod).
+- **1 GB of free memory** for each server. A match on Route 9 Motel, one of the biggest maps, holds about 450 MB.
+- **A computer that stays on** while people play.
+
+## Start it
+
+<Tabs>
+<TabItem label="The easy way">
+
+<Steps>
+
+1. Open the game's folder and double-click **start-server.bat**. The server starts and makes a `server` folder next to the file with **server.toml** in it. Friends can join it by address straight away, but it isn't on the public server list until you give it a name, so no stranger finds it before you're ready.
+
+2. Close the window to stop the server. Open the `server` folder, right-click **server.toml**, and choose **Open with**, then **Notepad**. Every setting has a note above it saying what it does:
+
+    ```toml title="server\server.toml"
+    # The server's name on the server list, up to 64 letters, like "Friday Builds".
+    # The server isn't on the public list until it has one, so nobody finds it before you're ready.
+    title = ""
+
+    # Players type this to join. "" lets anyone in.
+    password = ""
+
+    # The game mode, like "sandbox" or "traitor". A game mode from your own mods works too, by its id.
+    game_mode = "sandbox"
+    ```
+
+    Give it a title, change what's inside the other quotes if you like, then save. All the settings are on [Make it yours](/host/make-it-yours/#all-settings). With a title and `listed = true`, it goes on the public server list; with no `password`, anyone who finds it there can join, so set one to keep it to friends.
+
+3. Double-click **start-server.bat** again.
+
+4. Make yourself its superadmin: join it from your game, then type `rank <your name> superadmin` in the server's window and press Enter (see [Who's the admin](/host/admins/#whos-the-admin)).
+
+</Steps>
+
+If the server ever stops, the window says so and starts it again 10 seconds later. Close the window to stop it for good. If `server.toml` has a mistake, the server says which line and stops, rather than starting without your password.
+
+Your settings stay when you update the game: `server.toml`, your bans, and your admins all live in the `server` folder, and a new copy of the game never brings one.
+
+</TabItem>
+<TabItem label="With PowerShell">
+
+<Steps>
+
+1. Open the game's folder, hold **Shift**, right-click an empty spot, and choose **Open PowerShell window here** (or **Open in Terminal**).
+
+2. Copy and paste this, then press Enter:
+
+    ```powershell
+    .\TrueSandbox.console.exe --headless -- --server --title "My Sandbox"
+    ```
+
+</Steps>
+
+Use `TrueSandbox.console.exe`, not `TrueSandbox.exe`: it's the same game, but it shows the server's messages in the window. `--headless` means no window of its own. Everything after the `--` standing on its own is a server setting ([all of them](/host/make-it-yours/#all-settings)), and wins over the same setting in `server.toml`. Press **Ctrl+C** to stop it.
+
+Started this way, the server keeps `server.toml` in the [game's data folder](/host/admins/#the-server-folder). Add `--server-folder server` to keep it in a `server` folder next to the game, the way start-server.bat does.
+
+</TabItem>
+</Tabs>
+
+## Allow it through the firewall
+
+The first time the server starts, Windows asks whether True Sandbox may use the network. Tick **Private networks** and press **Allow access**. If no question appears, or you pressed Cancel, open PowerShell as administrator (right-click Start, **Terminal (Admin)**) and paste:
+
+```powershell
+New-NetFirewallRule -DisplayName "True Sandbox" -Direction Inbound -Protocol UDP -LocalPort 27020-27021 -Action Allow
+```
+
+## Check it worked
+
+After a few seconds to a minute (the first start prepares every model, so it's slower), the window shows:
+
+```txt
+Hosting on port 27020
+
+  Friday Builds is ready for players.
+  On the same network, friends join with:  192.168.1.20
+  Over the internet, friends join with:    your public address, once UDP 27020 and 27021 are forwarded
+  The server list checks in a moment whether it can reach this server.
+  It's on the public server list with no password: anyone who finds it can join. To keep it to friends, set a password in server.toml.
+  Settings: C:\Games\TrueSandbox\server\server.toml
+  Help: truedocs.studioblack.dev/host/
+```
+
+The very first time, before it has a title, it says `It isn't on the public server list yet: give it a title in server.toml, then restart it.` instead of the two lines about the list.
+
+Then, within a minute, one of these:
+
+| The window says | What it means |
+| --- | --- |
+| `The server list reached this server from the internet. Over the internet, friends join with: 203.0.113.7` | Done. Anyone can join with that address, and the server is on the [server list](https://true.studioblack.dev/servers/). |
+| `WARNING: The server list couldn't add this server: The list couldn't reach this server's query port (UDP 27021)...` | People on your network can join. For everyone else, [open the ports](/host/ports/). |
+| `WARNING: The server list couldn't add this server: The list reached this server's query port (UDP 27021) but not its game port (UDP 27020)...` | Port 27021 is open but 27020 isn't. [Forward both](/host/ports/#forward-the-ports). |
+
+To join it yourself from the same computer, start the game normally, open **Join a game**, and type `127.0.0.1`.
+
+<Aside>
+A few lines that start with `ERROR` and mention PNG, JPEG, WebP, or glTF pictures show up while the server starts. They're expected: a dedicated server never draws anything, so it skips the pictures inside models to save memory.
+</Aside>
+
+## Next
+
+- [Let friends over the internet in](/host/ports/)
+- [Name it, set a password, and pick maps](/host/make-it-yours/)
+- [Start it with Windows](/host/keep-it-running/#windows)

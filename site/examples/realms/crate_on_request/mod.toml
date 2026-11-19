@@ -1,0 +1,6 @@
+id = "crate_on_request"
+name = "Crate on Request"
+version = "0.1.0"
+api_version = "0.2"
+description = "A player's game asks for a crate with a key, and the server checks the request before it spawns one."
+authors = ["True Sandbox"]

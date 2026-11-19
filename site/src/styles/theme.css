@@ -1,0 +1,103 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+:root {
+	--sl-font: 'Inter Variable';
+	--sl-font-mono: 'JetBrains Mono Variable';
+
+	--sl-color-accent-low: hsl(172, 60%, 14%);
+	--sl-color-accent: hsl(172, 70%, 42%);
+	--sl-color-accent-high: hsl(170, 75%, 80%);
+
+	--sl-color-white: hsl(0, 0%, 100%);
+	--sl-color-gray-1: hsl(215, 20%, 93%);
+	--sl-color-gray-2: hsl(215, 12%, 76%);
+	--sl-color-gray-3: hsl(215, 9%, 56%);
+	--sl-color-gray-4: hsl(215, 10%, 35%);
+	--sl-color-gray-5: hsl(215, 14%, 21%);
+	--sl-color-gray-6: hsl(215, 18%, 13%);
+	--sl-color-black: hsl(215, 22%, 8%);
+
+	--realm-server: hsl(212, 90%, 62%);
+	--realm-client: hsl(36, 95%, 58%);
+	--realm-shared: hsl(145, 60%, 50%);
+}
+
+:root[data-theme='light'] {
+	--sl-color-accent-low: hsl(172, 60%, 88%);
+	--sl-color-accent: hsl(174, 80%, 28%);
+	--sl-color-accent-high: hsl(176, 85%, 18%);
+
+	--sl-color-white: hsl(215, 22%, 10%);
+	--sl-color-gray-1: hsl(215, 18%, 16%);
+	--sl-color-gray-2: hsl(215, 12%, 26%);
+	--sl-color-gray-3: hsl(215, 9%, 40%);
+	--sl-color-gray-4: hsl(215, 8%, 58%);
+	--sl-color-gray-5: hsl(215, 12%, 80%);
+	--sl-color-gray-6: hsl(215, 20%, 93%);
+	--sl-color-gray-7: hsl(215, 25%, 97%);
+	--sl-color-black: hsl(0, 0%, 100%);
+
+	--realm-server: hsl(212, 80%, 42%);
+	--realm-client: hsl(30, 90%, 40%);
+	--realm-shared: hsl(145, 60%, 32%);
+}
+
+.sl-markdown-content h2 {
+	letter-spacing: -0.015em;
+}
+
+.sl-markdown-content table {
+	font-size: var(--sl-text-sm);
+}
+
+.sl-markdown-content :not(pre) > code {
+	border-radius: 0.3rem;
+	padding: 0.1em 0.35em;
+}
+
+.realms {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	margin-block: 0.25rem 1rem;
+}
+
+.realm {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	border: 1px solid color-mix(in srgb, var(--realm-color) 55%, transparent);
+	background: color-mix(in srgb, var(--realm-color) 12%, transparent);
+	color: var(--realm-color);
+	border-radius: 999px;
+	padding: 0.05rem 0.65rem;
+	font-size: var(--sl-text-xs);
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	white-space: nowrap;
+}
+
+.realm::before {
+	content: '';
+	width: 0.45rem;
+	height: 0.45rem;
+	border-radius: 50%;
+	background: var(--realm-color);
+}
+
+.realm.server {
+	--realm-color: var(--realm-server);
+}
+
+.realm.client {
+	--realm-color: var(--realm-client);
+}
+
+.realm.shared {
+	--realm-color: var(--realm-shared);
+}
+
+.hero .tagline {
+	max-width: 36rem;
+}

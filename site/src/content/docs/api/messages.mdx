@@ -1,0 +1,157 @@
+---
+title: Messages
+description: Let mods on the same side talk to each other.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Status from '../../../components/Status.astro';
+
+<Realms server client shared />
+<Status state="works" />
+
+`Messages` lets mods talk to each other without needing each other's code, like hooks in Garry's Mod. The spawn menu and the tool gun use it: the tool gun posts its list of tools, and the spawn menu shows them.
+
+```lua
+-- In the tool gun
+Messages.post("tools:list", { tools = { "Weld", "Rope" } })
+
+-- In the spawn menu: the shape says what the topic carries, and checks it
+type ToolList = { tools: { string } }
+
+local ToolList: MessageDescriptor<ToolList> = Messages.define("tools:list", { tools = "{string}" })
+
+Messages.listen(ToolList, function(data: ToolList, fromMod)
+    Log.info(`{fromMod} has {#data.tools} tools`)
+end)
+```
+
+| Function | What it does |
+| --- | --- |
+| `Messages.post(topic, data?)` | Sends `data` to every mod on the same side that listens to `topic`. |
+| `Messages.listen(topic, handler)` | Calls `handler(data, fromMod)` for each message on `topic`. Gives back a [connection](/api/types/#connection). |
+| `Messages.define(topic, shape)` | Says what a topic carries, so what arrives is checked. See [Shapes](#shapes). |
+| `Messages.takeSettings(topic, settings, options?)` | Keeps a table of your mod's settings up to date from what other mods post. See [Settings](#settings-other-mods-change). |
+
+- Messages stay on the side they're posted on: server to server, client to client. To cross between server and players, use [Net](/api/net/).
+- They arrive next frame, so a mod can post while it loads and every other mod still hears it.
+- They come after the spawns and removals before them. Spawn or remove something, then post about it, and every mod has had its [`EntitySpawned` or `EntityRemoved`](/api/events/#spawns-and-removals) by the time the message arrives, so a mod that keeps its own list of things already has it. That holds wherever you post (as your mod loads, in a frame, in `FixedUpdate`, in a timer, or in a listener) and at any frame rate.
+- `data` can be text, numbers, booleans, and tables of those, like [Storage](/api/storage/) values. Each listener gets its own copy.
+- Name topics `owner:what`, like `"tools:list"`, so two mods don't use the same topic by accident. Document the topics your mod posts and listens to, so others can use them.
+
+## Shapes
+
+Another mod can send anything on a topic, and Luau can't know what. Give the topic a shape, in the same field words as [Net](/api/net/#field-types), and listen with what `Messages.define` gives back: the data is checked before your handler sees it, and players and entities arrive as themselves.
+
+```lua server
+type DoorOpened = { door: ServerEntity?, player: ServerPlayer? }
+
+local DoorOpened: MessageDescriptor<DoorOpened> = Messages.define("doors:opened", {
+    door = "entity",
+    player = "player?",
+})
+
+Messages.listen(DoorOpened, function(data: DoorOpened, fromMod)
+    if data.door and data.player then
+        Log.info(`{data.player.name} opened door {data.door.id} ({fromMod} said so)`)
+    end
+end)
+```
+
+- **Name the data's type on your handler**, like `data: DoorOpened` above. Luau can't work it out through `Messages.listen`, which also takes a topic's name, so without it `data` has no type you can use.
+- **Data that doesn't fit is left out.** That handler isn't called, and one line in your mod's log names the topic, the mod that sent it, and what was wrong, like `doors:opened from my_doors didn't fit, so this listener skipped it: "door" must be an entity's id (a number).` Other listeners, and listeners by the topic's name, still get it.
+- **Fields the shape doesn't name pass through**, unchecked. So a mod can add a field to a topic it posts without breaking anyone who listens with an older shape.
+- **Post, listen, and ask take what `define` gives back, or the topic's name.** Posting with it checks your data first: data that doesn't fit is an error in your code, and players, entities, and vectors go out in the plain form below, so a mod that listens by the topic's name gets them that way.
+- **Each mod defines its own.** A shape belongs to the mod that defines it, the way listening does. Define it once, in a module your files `require`, and use it everywhere: defining the same topic twice in one mod with other fields is an error.
+
+| Field word | Arrives as | Between mods, as plain data |
+| --- | --- | --- |
+| `number`, `string`, `boolean` | The same | The same. A number that's NaN or infinity doesn't fit |
+| `vector` | A vector | `{ x = 1, y = 2, z = 3 }` |
+| `color` | A [color](/api/types/#color) | `{ r = 1, g = 0, b = 0, a = 1 }`, `a` optional |
+| `entity` | An [entity](/api/entities/), or `nil` if it's gone | Its `id` |
+| `player` | A [player](/api/players/), or `nil` if they left | Their `matchId`. With `player?`, `""` means nobody |
+
+Add `?` for a field that can be left out, like `note = "string?"`, and braces for a list, like `tags = "{string}"`. For a table of fields inside, write its shape; for a list of them, a list holding one shape:
+
+```lua server
+type Spot = { x: number, y: number, z: number, facing: number? }
+type MapSpawns = { points: { Spot } }
+
+local MapSpawns: MessageDescriptor<MapSpawns> = Messages.define("map:spawns", {
+    points = { { x = "number", y = "number", z = "number", facing = "number?" } },
+})
+```
+
+What `define` gives back holds the `topic`, the `shape` as written, and `validate(data)`, which says whether data fits it.
+
+## Settings other mods change
+
+A mod that other mods tune, like a game mode setting how far the hand reaches, keeps its numbers in a table and hands it to `Messages.takeSettings`. Each post on the topic changes the settings it names, if they fit:
+
+```lua server
+local settings = {
+    reach = 40,
+    strength = 60,
+    canThrow = true,
+    offset = { x = 0, y = 120 },
+}
+
+Messages.takeSettings("my_hand:setup", settings, {
+    ranges = {
+        reach = { min = 1, max = 200 },
+        strength = { min = 1 },
+        ["offset.y"] = { min = -540, max = 540 },
+    },
+    changed = function(names)
+        Log.info(`now reaching {settings.reach} m, after {#names} changes`)
+    end,
+})
+
+-- In a game mode
+Messages.post("my_hand:setup", { reach = 10, canThrow = false })
+```
+
+- **A post changes only what it names.** Any you leave out stay as they were.
+- **A value is taken only if it fits**: a name the table has, the same kind as the value there now (a number for a number, `true` or `false` for a boolean), and a number inside its range. A value that doesn't fit is left as it was, and one line in your mod's log names every one that didn't and the mod that sent them, like `my_hand:setup from my_mode ignored reach = 500, which isn't between 1 and 200; raech = 5, which isn't one of its settings. Its settings are canThrow, offset, reach, strength.`
+- **Tables inside work the same way**: `offset = { y = 0 }` changes only `offset.y`. A list, like `names = { "Blue", "Red" }`, is replaced whole, by a list of the same kind of thing. A table that's empty to start with, like `bodies = {}`, takes any table, replaced whole. What kind each table is goes by your settings as you hand them over, so it never changes with what's posted.
+- **`ranges`** names a number setting, or one inside a table with a dot, like `"offset.y"`, with `min`, `max`, or both. A range for a list holds every number in it.
+- **`changed(names)`** runs after each post, once its settings are changed, with the names it changed (none, if nothing fit). Use it to pass the news on, like telling players' games a new reach. A post that isn't a table at all is ignored, with a line in the log, and `changed` isn't called.
+- It gives back a [connection](/api/types/#connection): `disconnect()` stops taking posts. The table must not be frozen, and its values must fit their own ranges to start with: either is an error in your code.
+
+## Asking every mod
+
+Sometimes a mod needs every other mod's say before it does something, like Base's chat before a line goes out. `Messages.ask` hands a table to every mod on the same side that listens to the topic, right away, one after another in the order they loaded, and gives back the table as the last one left it:
+
+```lua given="line: string"
+type Sending = { text: string, allowed: boolean, reason: string? }
+
+local Sending: MessageDescriptor<Sending> = Messages.define("chat:sending", {
+    text = "string",
+    allowed = "boolean",
+    reason = "string?",
+})
+
+-- In a chat mod
+local asking: Sending = { text = line, allowed = true }
+local answer = Messages.ask(Sending, asking)
+if answer and answer.allowed then
+    -- send answer.text
+end
+
+-- In any other mod
+Messages.listen(Sending, function(data: Sending, fromMod)
+    if string.find(data.text, "free robux", 1, true) then
+        data.allowed = false
+        data.reason = "No adverts here."
+    end
+end)
+```
+
+| Function | What it does |
+| --- | --- |
+| `Messages.ask(topic, data)` | Calls every listener of `topic` on this side now, your own mod's too, each with the same table to change. Gives back the table after the last one, or `nil` if a listener errored, so a broken check stops what it was asked about rather than letting it through. |
+
+- `data` is a table of named fields, holding what `post` can carry. Each listener gets the table as the one before left it, a copy in its own mod.
+- Listeners are the same `Messages.listen` handlers that hear `post`. Listen to the topics your mod is asked about, and change only the fields the asking mod documents.
+- Asked with what `define` gave back, the answer is checked against the shape too, and gives back `nil` when a listener left it so it doesn't fit, with a line in the log. A shaped listener that changes a field so it doesn't fit its own shape counts as erroring.
+- An ask can ask again inside a listener, up to 8 deep, then it's an error, so two mods asking each other can't go on forever.

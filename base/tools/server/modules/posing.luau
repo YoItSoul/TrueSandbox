@@ -1,0 +1,269 @@
+--!strict
+
+-- ============================================================
+-- The tool gun: Pose
+-- ============================================================
+-- Poses a ragdoll bone by bone:
+--
+--   Left click a ragdoll   -> pick the bone you aim at. The whole
+--                             body holds still (frozen) while you
+--                             pose it. Click another bone to pick
+--                             that one.
+--   Arrows                 -> turn the bone one angle step: left
+--                             and right around up, forward and
+--                             back around your side
+--   Page Up / Page Down    -> turn it around the way you look
+--   Middle mouse, held     -> turn it with the mouse
+--   Shift + arrows, Page   -> move the whole body one grid step
+--   End                    -> freeze or free the bone
+--   Shift + End            -> freeze or free the whole body
+--   M                      -> mirror the pose, left for right
+--   Home                   -> back to the model's own pose
+--   P                      -> your poses: put on a built-in or a
+--                             saved one, or save this one
+--   Right click            -> let go. The pose stays.
+--
+-- The bones below the one you turn go with it, the way a hand
+-- goes with its arm. Every change goes on your undo list, so Z
+-- takes it back (server/modules/pose_undo.luau).
+--
+-- Your game (client/modules/pose_view.luau) turns keys into
+-- requests; this file checks each one and makes it, so you only
+-- ever pose what you may change.
+-- ============================================================
+
+local Shared = require("../../shared/tools")
+local PlayerSettings = require("./player_settings")
+local PoseUndo = require("./pose_undo")
+
+-- ============================================================
+-- 1. Settings and who holds what
+-- ============================================================
+
+local SMALLEST_GRID, LARGEST_GRID = 0.01, 4 -- meters
+local SMALLEST_ANGLE, LARGEST_ANGLE = 1, 90 -- degrees
+-- The mouse sends many small turns while you drag, never a big one.
+local MOST_DRAG = 30 -- degrees
+local MOST_TIP = 180 -- degrees
+local MOST_NAME = 40 -- letters of a pose's name on the undo list
+local undoable = PoseUndo.undoable
+
+type Settings = { angle: number, grid: number }
+type Held = { ragdoll: ServerEntity, bone: string, isDragging: boolean }
+
+local playerSettings = PlayerSettings.new(function(): Settings
+    return { angle = 15, grid = 0.25 }
+end)
+local settingsOf = playerSettings.of
+local heldByPlayer: { [string]: Held } = {}
+
+-- Your game marks the bone you picked, so it needs to know which
+-- ragdoll and bone that is. Only you can see these values.
+local function share(player: ServerPlayer)
+    local held = heldByPlayer[player.matchId]
+    player:setValue("toolPicked", if held then held.ragdoll else nil, { visibleTo = "owner" })
+    player:setValue("toolPickedBone", if held then held.bone else nil, { visibleTo = "owner" })
+end
+
+-- ============================================================
+-- 2. Picking a bone, and letting go
+-- ============================================================
+-- Picking a ragdoll freezes it, so it holds the pose you give it
+-- (that's a step you can undo too). Letting go leaves it as it is.
+
+local function letGo(player: ServerPlayer)
+    if heldByPlayer[player.matchId] then
+        heldByPlayer[player.matchId] = nil
+        share(player)
+    end
+end
+
+local function use(player: ServerPlayer, reach: number): boolean
+    local hit = Physics.raycast(player.eyePosition, player.lookDirection, {
+        range = reach,
+        ignore = { player },
+    })
+    local ragdoll = if hit then hit.entity else nil
+    if not (hit and ragdoll and ragdoll.isRagdoll and ragdoll:allows(player)) then
+        return false
+    end
+    local held = heldByPlayer[player.matchId]
+    if not ragdoll.frozen and not (held and held.ragdoll.id == ragdoll.id) then
+        undoable(player, ragdoll, "hold still", function()
+            ragdoll.frozen = true
+        end)
+    end
+    local bone = hit.bone or ragdoll.bones[1].name
+    heldByPlayer[player.matchId] = { ragdoll = ragdoll, bone = bone, isDragging = false }
+    share(player)
+    return true
+end
+
+-- ============================================================
+-- 3. Turning, moving, freezing, mirroring, resetting
+-- ============================================================
+
+-- A move goes along one world axis, like (0, 0, -1), as Precision's
+-- do. A turn can go around any way: only its length must be 1.
+local function isAxis(direction: vector): boolean
+    local parts = { direction.x, direction.y, direction.z }
+    local count = 0
+    for _, part in parts do
+        if part ~= 0 and math.abs(part) ~= 1 then
+            return false
+        end
+        count += math.abs(part)
+    end
+    return count == 1
+end
+
+local function isTurnAxis(axis: vector): boolean
+    return math.abs(vector.magnitude(axis) - 1) < 0.01
+end
+
+-- A drag is one step on the undo list however long it lasts: the
+-- first turn of a drag notes the pose, the rest just turn.
+local function turnBone(
+    player: ServerPlayer,
+    held: Held,
+    axis: vector,
+    degrees: number,
+    isDrag: boolean
+)
+    local bone = held.ragdoll:getBone(held.bone)
+    if not (bone and isTurnAxis(axis)) then
+        return
+    end
+    if isDrag and held.isDragging then
+        bone:turn(axis, degrees)
+        return
+    end
+    held.isDragging = isDrag
+    undoable(player, held.ragdoll, `turn {held.bone}`, function()
+        bone:turn(axis, degrees)
+    end)
+end
+
+local function toggleBone(player: ServerPlayer, held: Held)
+    local bone = held.ragdoll:getBone(held.bone)
+    if bone then
+        local verb = if bone.frozen then "free" else "freeze"
+        undoable(player, held.ragdoll, `{verb} {held.bone}`, function()
+            bone.frozen = not bone.frozen
+        end)
+    end
+end
+
+local function toggleBody(player: ServerPlayer, held: Held)
+    local ragdoll = held.ragdoll
+    undoable(player, ragdoll, if ragdoll.frozen then "free" else "freeze", function()
+        ragdoll.frozen = not ragdoll.frozen
+    end)
+end
+
+type Request = { action: string, axis: vector, degrees: number }
+
+local ACTIONS: { [string]: (ServerPlayer, Held, Request) -> () } = {
+    turn = function(player, held, request)
+        turnBone(player, held, request.axis, settingsOf(player).angle, false)
+    end,
+    drag = function(player, held, request)
+        local degrees = math.clamp(request.degrees, -MOST_DRAG, MOST_DRAG)
+        turnBone(player, held, request.axis, degrees, true)
+    end,
+    dragEnd = function(_, held)
+        held.isDragging = false
+    end,
+    move = function(player, held, request)
+        if isAxis(request.axis) then
+            undoable(player, held.ragdoll, "move", function()
+                held.ragdoll.position += request.axis * settingsOf(player).grid
+            end)
+        end
+    end,
+    freeze = toggleBone,
+    freezeBody = toggleBody,
+    mirror = function(player, held)
+        local ragdoll = held.ragdoll
+        undoable(player, ragdoll, "mirror", function()
+            ragdoll:setPose(ragdoll:getPose() or {}, { mirrored = true })
+        end)
+    end,
+    reset = function(player, held)
+        local ragdoll = held.ragdoll
+        undoable(player, ragdoll, "reset", function()
+            ragdoll:setPose(ragdoll:getRestPose() or {})
+        end)
+    end,
+}
+
+-- The ragdoll must still be there, and still yours to change
+-- (someone may have taken it away from you since you picked it).
+local function heldFor(player: ServerPlayer): Held?
+    local held = heldByPlayer[player.matchId]
+    if held and not (held.ragdoll:isValid() and held.ragdoll:allows(player)) then
+        letGo(player)
+        return nil
+    end
+    return held
+end
+
+Net.listen(Shared.PoseAct, function(player, request)
+    local held = heldFor(player)
+    local doThis = ACTIONS[request.action]
+    if held and doThis then
+        held.isDragging = held.isDragging and request.action == "drag"
+        doThis(player, held, request)
+    end
+end)
+
+-- ============================================================
+-- 4. Putting a whole pose on
+-- ============================================================
+-- Your game sends a pose (a built-in one, or one you saved) as two
+-- lists, the bones' names and their turns, with its name for the
+-- undo list. setPose checks every number, and refuses a pose with
+-- none of this ragdoll's bones; we check the lists match.
+--
+-- `tipsBack` then turns the whole body back around its own side,
+-- the line through its hips: 90 lies it on its back.
+
+local function tipBack(ragdoll: ServerEntity, degrees: number)
+    local left, right = ragdoll:getBone("thigh_l"), ragdoll:getBone("thigh_r")
+    local side = if left and right then left.position - right.position else vector.zero
+    if degrees ~= 0 and vector.magnitude(side) > 0.01 then
+        ragdoll.bones[1]:turn(vector.normalize(side), -degrees)
+    end
+end
+
+Net.listen(Shared.PoseApply, function(player, request)
+    local held = heldFor(player)
+    local isMatched = #request.bones == #request.turns and #request.bones > 0
+    if not (held and isMatched and math.abs(request.tipsBack) <= MOST_TIP) then
+        return
+    end
+    local pose: Pose = {}
+    for index, name in request.bones do
+        pose[name] = request.turns[index]
+    end
+    local ragdoll = held.ragdoll
+    undoable(player, ragdoll, string.sub(request.name, 1, MOST_NAME), function()
+        ragdoll:setPose(pose)
+        tipBack(ragdoll, request.tipsBack)
+    end)
+end)
+
+Net.listen(Shared.PoseSettings, function(player, picked)
+    local settings = settingsOf(player)
+    settings.angle = math.clamp(picked.angle, SMALLEST_ANGLE, LARGEST_ANGLE)
+    settings.grid = math.clamp(picked.grid, SMALLEST_GRID, LARGEST_GRID)
+end)
+
+Events.PlayerLeft:connect(function(player)
+    heldByPlayer[player.matchId] = nil
+end)
+
+return table.freeze({
+    use = use,
+    letGo = letGo,
+})

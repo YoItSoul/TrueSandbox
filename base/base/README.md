@@ -1,0 +1,27 @@
+# Base
+
+What every game mode starts with. Every game mode is built on Base unless its `mod.toml` says `derives_from = "none"`, so you never pick Base from the menu; Sandbox is built on it, and so is any mode you make.
+
+| Part | What it does |
+| --- | --- |
+| A body | Players wear one of the soldier's outfits, from its spawn list, when that pack is installed, or the operator body. Anyone can pick another from the spawn list's Ragdolls: the spawn menu's right-click **Wear as your body** asks for it, and they keep it when they come back. (`server/bodies.luau`, `client/bodies.luau`) |
+| Health and ammo | Health in the bottom left, ammo in the bottom right for weapons that use it. Solid cards with high contrast on, and a blue and orange health bar in a colour-blind mode. (`client/hud.luau`) |
+| A crosshair | In the middle of the screen, hidden while you aim, sit in a vehicle, or use a menu. |
+| Coming back | A few seconds after you die you come back at one of the map's spawn points nobody else stands on, with a countdown on screen. (`server/respawn.luau`, `client/death.luau`) |
+| The pause menu | Resume, Let others join, Settings, Mods, and Back to main menu. Under Resume is the game's own hosting card (`UI.hostingCard`): in a game you play alone it's **Let others join**, which opens the game you're in to friends with everything you built still there; while others can join it shows what they type, on your network and over the internet, with Copy buttons and **Stop letting people join**. The game fills it in, so no mod sees your address. (`client/pause_menu.luau`) |
+| Talking and seeing who's here | Chat (T), the scoreboard (hold Tab), name tags over other players, and the kill feed in the top right. |
+| Addons | All of these come as addons in `includes`: `chat`, `scoreboard`, `nametags`, `kill_feed`, plus the use prompt, the settings window, and the weapon slots row. |
+
+## Building your mode on it
+
+You get all of the above without doing anything. To change it:
+
+- Drop an addon: `excludes = ["weapon_slots"]` in your `mod.toml`.
+- Hide parts of the HUD to draw your own: `Messages.post("base:hud", { health = false, ammo = false, crosshair = false })` on the client.
+- Handle coming back yourself (rounds where the fallen wait, say): `Messages.post("base:respawn", { automatic = false })`, on the server, and on the client too if you don't want the countdown.
+- Dress everyone yourself (teams in uniforms, say): `Messages.post("base:bodies", { choosing = false })` on the server, and players can't pick their own body. Any client mod can ask for a body the way the spawn menu does: `Messages.post("base:wear", { item = "bodies:robot" })`, with the answer on `base:wore`.
+- Let everyone grab, carry, tool, and remove anyone's things: `Messages.post("base:protection", { on = false })` on the server, and `{ on = true }` to stop. People and the map stay off limits either way. (`server/protection.luau`)
+- Use Escape in a window of your own (to close it, or to step back inside it): post `Messages.post("base:escape_taken", { by = "my_window" })` on the client in the same press, and the pause menu stays shut for that press. The spawn menu does this.
+- Start from nothing: `derives_from = "none"`.
+
+Your mode's own scripts load after Base's, so anything Base sets up, you can change.

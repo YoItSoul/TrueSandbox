@@ -1,0 +1,11 @@
+{
+  "duration": 3.0,
+  "layers": [
+    {"kind": "flipbook", "texture": "frag_smoke_positive.webp", "negativeTexture": "frag_smoke_negative.webp", "columns": 8, "rows": 8, "framesPerSecond": 32, "size": 7, "baseHeight": 0.15, "color": [0.618, 0.575, 0.527], "glow": 3},
+    {"kind": "flipbook", "texture": "frag_fire.webp", "columns": 8, "rows": 8, "framesPerSecond": 32, "size": 7, "baseHeight": 0.15, "blend": "add", "brightness": 3},
+    {"kind": "light", "color": [1.0, 0.7, 0.42], "energy": 25, "range": 18, "size": 1, "fadeSeconds": 0.25, "shadows": true},
+    {"kind": "sparks", "count": 60, "speed": [12, 30], "lifetime": [0.15, 0.5], "particleSize": [0.05, 0.12], "gravity": 0.5, "spreadRadius": 0.3, "color": [1.0, 0.68, 0.32], "brightness": 4},
+    {"kind": "debris", "count": 45, "speed": [6, 18], "lifetime": [0.6, 1.6], "particleSize": [0.03, 0.12], "gravity": 1.0, "spreadRadius": 0.4, "color": [0.32, 0.29, 0.25]},
+    {"kind": "shake", "strength": 3, "range": 30}
+  ]
+}

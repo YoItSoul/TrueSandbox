@@ -1,0 +1,6 @@
+id = "zone_edges"
+name = "Zone Edges"
+version = "0.1.0"
+api_version = "0.2"
+description = "A zone in front of the pile of crates, shared with players, whose edges each player's game draws with lines."
+authors = ["True Sandbox"]

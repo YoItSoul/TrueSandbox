@@ -1,0 +1,6 @@
+id = "no_spawning_now"
+name = "No Spawning Now"
+version = "0.1.0"
+api_version = "0.2"
+description = "The server says no to every spawn while a round is on, and the player's game shows why."
+authors = ["True Sandbox"]

@@ -1,0 +1,6 @@
+id = "hurt_flash"
+name = "Hurt Flash"
+version = "0.1.0"
+api_version = "0.2"
+description = "A red flash over the screen that fades out, like the one when you are hurt."
+authors = ["True Sandbox"]

@@ -1,0 +1,6 @@
+id = "ghost_crate"
+name = "Ghost Crate"
+version = "0.1.0"
+api_version = "0.2"
+description = "A see-through preview of a large crate beside the pile of crates."
+authors = ["True Sandbox"]

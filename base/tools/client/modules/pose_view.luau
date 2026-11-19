@@ -1,0 +1,254 @@
+--!strict
+
+-- ============================================================
+-- The tool gun: Pose on your screen
+-- ============================================================
+-- While Pose holds a ragdoll, this marks the bone you picked and
+-- turns your keys and mouse into requests the server makes
+-- (server/modules/posing.luau):
+--
+--   Arrows              turn the bone left and right (around up),
+--                       and forward and back (around your side)
+--   Page Up / Down      turn it around the way you look
+--   Middle mouse, held  turn it with the mouse: across turns it
+--                       around up, up and down around your side
+--   Shift + those keys  move the whole body instead
+--   End                 freeze or free the bone (Shift: the body)
+--   M                   mirror the pose, left for right
+--   Home                back to the model's own pose
+--
+-- Those are the starting keys of named actions, so players can
+-- change them in the settings window. Turns go around the way you
+-- look along the ground, so "left" is left on your screen. Moves
+-- go along the world direction closest to that, so they land on
+-- the grid, as Precision's do.
+-- ============================================================
+
+local Shared = require("../../shared/tools")
+
+local MARK_COLOR = { r = 0.35, g = 0.85, b = 1, a = 1 }
+local MARK_LINE: LineOptions = { width = 0.025, color = MARK_COLOR }
+local CROSS_LINE: LineOptions = { width = 0.02, color = MARK_COLOR }
+local MARK_SIZE = 0.05 -- meters, for a bone with nothing below it
+local DEGREES_PER_PIXEL = 0.4
+local SEND_EVERY_TICKS = 3 -- a mouse turn goes to the server 20 times a second
+local SMALLEST_SEND = 0.05 -- degrees
+local UP = vector.create(0, 1, 0)
+
+-- Every key is a named action in the settings window's Tool gun list.
+local function poseAction(name: string, key: KeyName, label: string): InputAction
+    local options: InputActionOptions = {
+        keys = { key },
+        label = `Pose: {label}`,
+        category = "Tool gun",
+    }
+    return Input.action(`pose_{name}`, options)
+end
+
+local moving = poseAction("move", "Shift", "hold to move the whole body instead")
+local dragging = poseAction("drag", "MouseMiddle", "hold to turn with the mouse")
+
+local function pickedRagdoll(): Entity?
+    if not LocalPlayer:isValid() then
+        return nil
+    end
+    return LocalPlayer:getEntity("toolPicked")
+end
+
+local function pickedBone(): EntityBone?
+    local ragdoll = pickedRagdoll()
+    local name = LocalPlayer:getValue("toolPickedBone")
+    if ragdoll and type(name) == "string" then
+        return ragdoll:getBone(name)
+    end
+    return nil
+end
+
+local function send(action: string, axis: vector, degrees: number?)
+    Net.send(Shared.PoseAct, { action = action, axis = axis, degrees = degrees or 0 })
+end
+
+-- ============================================================
+-- 1. Which way is which
+-- ============================================================
+-- Forward is where you look along the ground. Turns use it as it
+-- is; moves snap it to the nearest world direction.
+
+local function flatForward(): vector
+    local look = LocalPlayer.lookDirection
+    local flat = vector.create(look.x, 0, look.z)
+    if vector.magnitude(flat) < 0.001 then
+        return vector.create(0, 0, -1)
+    end
+    return vector.normalize(flat)
+end
+
+local function snapped(direction: vector): vector
+    if math.abs(direction.x) > math.abs(direction.z) then
+        return vector.create(math.sign(direction.x), 0, 0)
+    end
+    return vector.create(0, 0, if direction.z < 0 then -1 else 1)
+end
+
+local function axesOf(forward: vector): { [string]: vector }
+    local right = vector.cross(forward, UP)
+    return { forward = forward, back = -forward, right = right, left = -right, up = UP, down = -UP }
+end
+
+-- Left and right turn around up; forward and back tip the bone
+-- away from you and toward you; Page Up and Down roll it.
+local function turnAxisFor(nudge: string): vector
+    local forward = flatForward()
+    local right = vector.cross(forward, UP)
+    local turns: { [string]: vector } = {
+        left = UP,
+        right = -UP,
+        forward = -right,
+        back = right,
+        up = forward,
+        down = -forward,
+    }
+    return turns[nudge]
+end
+
+local function onNudge(nudge: string)
+    if moving:isDown() then
+        send("move", axesOf(snapped(flatForward()))[nudge])
+    else
+        send("turn", turnAxisFor(nudge))
+    end
+end
+
+-- ============================================================
+-- 2. Turning with the mouse
+-- ============================================================
+-- Holding the drag button frees the pointer, so the view stays
+-- put, and the pointer's travel turns the bone instead. Travel
+-- adds up between sends, so a turn is as far at any frame rate.
+
+local lastPointer: Point2? = nil
+local acrossDegrees, upDegrees = 0, 0
+local ticksSinceSend = 0
+
+local function startDrag()
+    Input.freeMouse()
+    lastPointer = UI.mouse()
+    acrossDegrees, upDegrees = 0, 0
+end
+
+local function sendDrag()
+    local forward = flatForward()
+    local right = vector.cross(forward, UP)
+    local spin = -UP * acrossDegrees + right * -upDegrees
+    local degrees = vector.magnitude(spin)
+    if degrees >= SMALLEST_SEND then
+        send("drag", spin / degrees, degrees)
+        acrossDegrees, upDegrees = 0, 0
+    end
+end
+
+local function stopDrag()
+    if lastPointer then
+        sendDrag()
+        send("dragEnd", UP)
+        Input.captureMouse()
+        lastPointer = nil
+    end
+end
+
+local function followPointer()
+    local last = lastPointer
+    if not last then
+        return
+    end
+    local now = UI.mouse()
+    acrossDegrees += (now.x - last.x) * DEGREES_PER_PIXEL
+    upDegrees += (now.y - last.y) * DEGREES_PER_PIXEL
+    lastPointer = now
+end
+
+-- ============================================================
+-- 3. The mark
+-- ============================================================
+-- A line from where the bone joins the one above it to each bone
+-- that hangs from it, or a small cross for a bone at the end.
+
+local function drawMark(bone: EntityBone)
+    local ragdoll = bone.entity
+    local hasBelow = false
+    for _, other in ragdoll.bones do
+        local parent = other.parent
+        if parent and parent.name == bone.name then
+            Lines.draw(bone.position, other.position, MARK_LINE)
+            hasBelow = true
+        end
+    end
+    if not hasBelow then
+        for _, axis in { vector.create(1, 0, 0), UP, vector.create(0, 0, 1) } do
+            local reach = axis * MARK_SIZE
+            Lines.draw(bone.position - reach, bone.position + reach, CROSS_LINE)
+        end
+    end
+end
+
+-- ============================================================
+-- 4. Hooking it up
+-- ============================================================
+-- `isActive` comes from client/tools.luau: true while the tool gun
+-- is out with Pose picked.
+
+type Nudge = { name: string, key: KeyName, label: string }
+
+local NUDGES: { Nudge } = {
+    { name = "forward", key = "Up", label = "turn forward" },
+    { name = "back", key = "Down", label = "turn back" },
+    { name = "left", key = "Left", label = "turn left" },
+    { name = "right", key = "Right", label = "turn right" },
+    { name = "up", key = "PageUp", label = "roll one way" },
+    { name = "down", key = "PageDown", label = "roll the other way" },
+}
+
+local function start(isActive: () -> boolean)
+    local function whenHolding(act: () -> ())
+        return function()
+            if isActive() and pickedRagdoll() then
+                act()
+            end
+        end
+    end
+    for _, nudge in NUDGES do
+        poseAction(nudge.name, nudge.key, nudge.label).pressed:connect(whenHolding(function()
+            onNudge(nudge.name)
+        end))
+    end
+    poseAction("freeze", "End", "freeze or free the bone").pressed:connect(whenHolding(function()
+        send(if moving:isDown() then "freezeBody" else "freeze", UP)
+    end))
+    poseAction("mirror", "M", "mirror the pose").pressed:connect(whenHolding(function()
+        send("mirror", UP)
+    end))
+    local reset = poseAction("reset", "Home", "back to the model's own pose")
+    reset.pressed:connect(whenHolding(function()
+        send("reset", UP)
+    end))
+    dragging.pressed:connect(whenHolding(startDrag))
+    dragging.released:connect(stopDrag)
+    Events.Update:connect(function()
+        local bone = pickedBone()
+        if not (bone and isActive()) then
+            stopDrag()
+            return
+        end
+        followPointer()
+        drawMark(bone)
+    end)
+    Events.FixedUpdate:connect(function()
+        ticksSinceSend += 1
+        if lastPointer and ticksSinceSend >= SEND_EVERY_TICKS then
+            ticksSinceSend = 0
+            sendDrag()
+        end
+    end)
+end
+
+return table.freeze({ start = start })
