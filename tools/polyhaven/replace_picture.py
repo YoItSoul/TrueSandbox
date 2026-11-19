@@ -64,7 +64,7 @@ def name_through_webp_extension(document, image_index):
         used.append(WEBP_EXTENSION)
 
 
-def replace_picture(path, name_part, picture):
+def replace_picture(path, name_part, picture, lossless=False):
     document, binary = read_glb(path)
     images = document["images"]
     matches = [index for index, image in enumerate(images) if name_part in image.get("name", "")]
@@ -72,7 +72,10 @@ def replace_picture(path, name_part, picture):
         names = ", ".join(image.get("name", "?") for image in images)
         sys.exit(f"{len(matches)} pictures match '{name_part}'; the model has: {names}")
     encoded = io.BytesIO()
-    picture.save(encoded, "WEBP", quality=WEBP_QUALITY)
+    if lossless:
+        picture.save(encoded, "WEBP", lossless=True)
+    else:
+        picture.save(encoded, "WEBP", quality=WEBP_QUALITY)
     # Every view's bytes again, in order, with the picture's swapped.
     swapped = images[matches[0]]["bufferView"]
     packed = bytearray()
@@ -96,4 +99,5 @@ def main():
     print(f"Replaced the {name_part} picture in {path.name}")
 
 
-main()
+if __name__ == "__main__":
+    main()

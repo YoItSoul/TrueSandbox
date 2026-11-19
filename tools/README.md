@@ -33,7 +33,7 @@ blender --background --factory-startup --python tools/blender/make_crates.py -- 
 
 ## Adding Models From Poly Haven
 
-`tools/polyhaven/import_polyhaven.py` brings CC0 models from Poly Haven into a mod: it downloads them, turns each into one `.glb`, adds it to `models.toml`, and credits it in `CREDITS.md`. See `tools/polyhaven/README.md`.
+`tools/polyhaven/import_polyhaven.py` brings CC0 models from Poly Haven into a mod: it downloads them, turns each into one `.glb`, adds it to `models.toml`, and credits it in `CREDITS.md`. See `tools/polyhaven/README.md`. `tools/polyhaven/paint_out.py <mod>` paints writing off a mod's props from the list in its `source/painted_out.json` (see `base/true/README.md`).
 
 ## Maps From TrenchBroom and Hammer
 
