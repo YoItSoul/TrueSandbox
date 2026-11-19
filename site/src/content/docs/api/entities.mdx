@@ -155,7 +155,7 @@ These are every setting Jolt uses. Ones you leave out keep what the object has.
 Mass is the object's own `mass`. Things to know:
 
 - Soft objects don't bump into each other, only into solid things. That's a limit of Jolt itself.
-- Jolt's soft objects creep a little when resting, so once one has been slow and pressed against something for a third of a second, the game turns its damping up to hold it still. Bounces aren't affected.
+- Jolt's soft objects creep when left alone (a ball could wander a few metres), so once one is slow and resting on something, the game turns its damping up, and once it has stayed within 2 cm for half a second, it's put to sleep. A sleeping soft object stays exactly where it is and costs nothing, and wakes the moment something touches it or a script pushes, moves, or changes it. Bounces aren't affected.
 - A world holds up to 64 soft objects. Players, characters, and map pieces can't be soft.
 - Welds, ropes, and hinges can't hold soft objects.
 
