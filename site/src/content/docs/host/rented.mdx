@@ -50,6 +50,8 @@ Any provider works. You get the server's address (like `203.0.113.7`) and a way 
     scp -r TrueSandbox sandbox@203.0.113.7:~/
     ```
 
+    Once the server on its own is out (the dedicated server build, `TrueSandboxServer-linux.tar.gz`: the game without its pictures and sounds, about 0.5 GB instead of 3.4 GB), it's the one to put on a rented server: less to copy, less disk. It's a free download with Valve's SteamCMD, so the server can fetch it itself, without owning the game. Its folder is `TrueSandboxServer`; the steps below work the same with that name.
+
 4. **Open the ports**, in two places:
 
     - In the provider's website, find the firewall (it may be called "firewall", "security group", or "network rules") and allow **UDP 27020-27021** in. Skip this if your plan has no firewall there.
