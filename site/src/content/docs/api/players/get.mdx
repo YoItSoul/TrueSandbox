@@ -1,0 +1,26 @@
+---
+title: Players.get
+description: Looks up a player by match id.
+member: PlayerRegistry.get
+summary: Looks up a player by match id.
+group: Finding players
+related: [PlayerRegistry.all]
+guide: /api/players/#finding-players
+---
+
+Looks up a player by match id.
+
+```lua
+local player = Players.get("guest_3")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `matchId` | `string` |  |
+
+## Returns
+
+The player, or `nil`.
+

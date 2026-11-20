@@ -1,0 +1,28 @@
+---
+title: player:teleport()
+description: Moves the player.
+member: ServerPlayer:teleport
+covers: [TeleportOptions]
+summary: Moves the player.
+group: Movement
+related: [ServerPlayer:respawn, ServerPlayer:walkTo]
+guide: /api/players/#room-to-stand
+---
+
+Moves the player.
+
+```lua given="player: ServerPlayer"
+player:teleport(vector.create(10, 1, 0), { rotation = vector.create(0, 90, 0) })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `position` | `vector` | The player's middle. |
+| `options` | `TeleportOptions?` | `rotation` in degrees, to turn their view. |
+
+## Returns
+
+Placed beside anyone already there, and on top of a floor their legs would be in.
+

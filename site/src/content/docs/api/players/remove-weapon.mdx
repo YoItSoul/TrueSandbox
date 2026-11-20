@@ -1,0 +1,22 @@
+---
+title: player:removeWeapon()
+description: Takes a weapon away.
+member: ServerPlayer:removeWeapon
+covers: [WeaponInSlot]
+summary: Takes a weapon away.
+group: Weapons
+related: [ServerPlayer:giveWeapon]
+guide: /api/weapons/
+---
+
+Takes a weapon away.
+
+```lua given="player: ServerPlayer"
+player:removeWeapon({ slot = "primary" })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `weapon` | `ServerWeapon \| WeaponDescriptor \| string \| WeaponInSlot` | `{ slot = ... }` removes the whole slot. |

@@ -1,0 +1,21 @@
+---
+title: player:showPositionTo()
+description: Always sends this player's position to the given players, while positions are secret.
+member: ServerPlayer:showPositionTo
+summary: Always sends this player's position to the given players, while positions are secret.
+group: Secrets
+related: [Players.setSecrets]
+guide: /api/players/#secret-positions
+---
+
+Always sends this player's position to the given players, while positions are secret.
+
+```lua given="traitor: ServerPlayer, partner: ServerPlayer"
+traitor:showPositionTo({ partner })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `viewers` | `{ ServerPlayer }` | Replaces the last list; `{}` clears. |

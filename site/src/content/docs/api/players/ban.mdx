@@ -1,0 +1,37 @@
+---
+title: player:ban()
+description: Kicks the player and bans their account and address.
+member: ServerPlayer:ban
+covers: [BanOptions]
+summary: Kicks the player and bans their account and address.
+group: Kicks and bans
+related: [Bans.add, ServerPlayer:kick]
+guide: /api/players/#bans
+---
+
+Kicks the player and bans their account and address.
+
+```lua given="player: ServerPlayer, admin: ServerPlayer"
+player:ban("Griefing", { duration = 24 * 3600, by = admin.name })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `reason` | `string` |  |
+| `options` | `BanOptions?` |  |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `duration` | `number?` | Seconds; forever if omitted. |
+| `by` | `string?` | Shown to admins. |
+| `note` | `string?` | Private to admins; up to 400 characters. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| On a bot or a player without a network connection | Says so. |

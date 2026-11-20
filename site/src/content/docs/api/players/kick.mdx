@@ -1,0 +1,26 @@
+---
+title: player:kick()
+description: Removes the player from the server.
+member: ServerPlayer:kick
+summary: Removes the player from the server.
+group: Kicks and bans
+related: [ServerPlayer:ban]
+guide: /api/players/#changing-a-player
+---
+
+Removes the player from the server.
+
+```lua given="player: ServerPlayer"
+player:kick("AFK")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `reason` | `string` | Shown as "You were kicked: " + reason. |
+
+## Returns
+
+Fires `PlayerLeft`. Works on bots.
+

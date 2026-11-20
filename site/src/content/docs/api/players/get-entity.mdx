@@ -1,0 +1,26 @@
+---
+title: player:getEntity()
+description: Reads a player value that holds an entity.
+member: ServerPlayer:getEntity
+summary: Reads a player value that holds an entity.
+group: Values
+related: [ServerPlayer:setValue]
+guide: /api/players/#values
+---
+
+Reads a player value that holds an entity.
+
+```lua given="player: ServerPlayer"
+local carried = player:getEntity("my_mod:carrying")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `key` | `string` |  |
+
+## Returns
+
+`ServerEntity?`.
+

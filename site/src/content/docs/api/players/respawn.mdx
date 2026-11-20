@@ -1,0 +1,28 @@
+---
+title: player:respawn()
+description: Brings the player back.
+member: ServerPlayer:respawn
+covers: [RespawnOptions]
+summary: Brings the player back.
+group: Health and life
+related: [ServerPlayer:teleport, ServerPlayer:kill]
+guide: /api/players/#which-way-they-look
+---
+
+Brings the player back.
+
+```lua given="player: ServerPlayer"
+player:respawn({ position = vector.create(0, 1, -8), rotation = vector.create(0, 180, 0) })
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `position` | `vector?` | The player's middle (0.9 m above the feet). |
+| `rotation` | `vector?` | Degrees; turns their view once. |
+
+## Returns
+
+Placed beside anyone already there, and on top of a floor their legs would be in. (`respawn(position)` is deprecated.)
+

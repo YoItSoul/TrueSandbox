@@ -1,0 +1,29 @@
+---
+title: player:sit()
+description: Seats the player on an entity.
+member: ServerPlayer:sit
+covers: [SitOptions]
+summary: Seats the player on an entity.
+group: Seats
+related: [ServerPlayer:stand]
+guide: /api/seats/
+---
+
+Seats the player on an entity.
+
+```lua given="player: ServerPlayer, car: ServerEntity"
+player:sit(car, 1)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `vehicle` | `Entity` |  |
+| `seat` | `number \| vector?` | Seat number (default 1), or a point in the entity's space. |
+| `options` | `SitOptions?` | `evenIfTaken`. |
+
+## Returns
+
+`boolean`: `false` if taken (unless `evenIfTaken`). A driver's seat drives the vehicle; use gets out.
+

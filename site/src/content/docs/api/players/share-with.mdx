@@ -1,0 +1,27 @@
+---
+title: player:shareWith()
+description: Lets another player change this player's things.
+member: ServerPlayer:shareWith
+covers: [ServerPlayer:share]
+summary: Lets another player change this player's things.
+group: Sharing
+related: [ServerPlayer:stopSharingWith, ServerPlayer:isSharingWith]
+guide: /api/players/#changing-a-player
+---
+
+Lets another player change this player's things.
+
+```lua given="player: ServerPlayer, friend: ServerPlayer"
+player:shareWith(friend)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `other` | `ServerPlayer` |  |
+
+## Returns
+
+Affects [`entity:allows`](/api/entities/allows/). `share(other, isShared)` is deprecated.
+

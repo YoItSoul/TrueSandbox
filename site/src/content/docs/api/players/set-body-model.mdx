@@ -1,0 +1,26 @@
+---
+title: Players.setBodyModel
+description: Sets the model every player is drawn with.
+member: PlayerRegistry.setBodyModel
+summary: Sets the model every player is drawn with.
+group: Bodies and sounds
+related: [PlayerRegistry.setMoveSounds, ServerPlayer:setBodyPart]
+guide: /api/players/#the-body-players-see-and-hear
+---
+
+Sets the model every player is drawn with.
+
+```lua
+Players.setBodyModel("kinemation_weapons:operator_body")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `model` | `string` | A rig with clips `idle`, `crouch_idle`, `walk_fwd` (and 7 directions), the same for `jog_` and `crouch_`, `jump`, and `fall`. `""` for the capsule. |
+
+## Returns
+
+A held weapon's `idle` clip drives the upper body, so the body and arms models should share a skeleton.
+

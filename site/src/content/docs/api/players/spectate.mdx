@@ -1,0 +1,26 @@
+---
+title: player:spectate()
+description: Takes the player out of the world to watch someone, or as a free camera.
+member: ServerPlayer:spectate
+summary: Takes the player out of the world to watch someone, or as a free camera.
+group: Spectating
+related: [ServerPlayer:stopSpectating]
+guide: /api/players/#spectating
+---
+
+Takes the player out of the world to watch someone, or as a free camera.
+
+```lua given="player: ServerPlayer, target: ServerPlayer"
+player:spectate(target)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `target` | `ServerPlayer?` | `nil` for a free camera. |
+
+## Returns
+
+While spectating, other games aren't sent their position, nothing collides with or damages them, and their actions in the world are ignored; your own Net messages still arrive, so check `isSpectating`.
+

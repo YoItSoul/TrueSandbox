@@ -1,0 +1,27 @@
+---
+title: Players.shownNameOf
+description: The on-screen name for someone known by match id and name, respecting streamer mode.
+member: Players.shownNameOf
+summary: The on-screen name for someone known by match id and name, respecting streamer mode.
+group: Finding players
+related: [Players.shownText]
+guide: /api/players/#names-on-screen
+---
+
+The on-screen name for someone known by match id and name, respecting streamer mode.
+
+```lua client
+local shown = Players.shownNameOf("guest_3", "Bea")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `matchId` | `string` |  |
+| `name` | `string` |  |
+
+## Returns
+
+`string`: `name`, or `"Player 3"`/`"You"` with streamer mode on. Works after they left.
+

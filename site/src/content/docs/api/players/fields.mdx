@@ -1,0 +1,56 @@
+---
+title: Every player's fields
+description: Fields every player has, and which the server can set.
+member: Player
+covers: [ServerPlayer, PlayerRegistry, PlayerBindings, PlayerSight, PlayerView, Person, LocalPlayer, PlayerValueOptions]
+summary: Fields every player has, and which the server can set.
+group: Every player
+related: [ServerEntity, PlayerRegistry.get]
+guide: /api/players/#what-a-player-has
+---
+
+Fields every player has, and which the server can set.
+
+```lua server given="player: ServerPlayer"
+player.walkSpeed = 3.0
+player.jumpHeight = 1.1
+print(player.name, player.health, player.isAlive)
+```
+
+## Returns
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| Every [entity field](/api/entities/fields/) |  | A player is an entity tagged `player`; it can't be destroyed (`kick` it). |
+| `name` | `string` |  |
+| `shownName` | `string` | Client: `name`, or a stand-in with streamer mode on. Use it on screen. |
+| `matchId` | `string` | This match only, like `guest_3`. (`userId` is deprecated.) |
+| `serverId` | `string?` | Stable on this server, unlinkable across servers. `nil` without an account. |
+| `accountId` | `string?` | Server: stable everywhere; private. Key bans and saves on it. |
+| `health`, `maxHealth` | `number` |  |
+| `healthChanged` | `Signal<number, number>` | New, old. |
+| `isAlive` | `boolean` |  |
+| `isBot` | `boolean` |  |
+| `bind` | `PlayerBindings` | `bind.health`, `bind.maxHealth`: [bindings](/api/types/#binding) for UI. |
+| `walkSpeed`, `runSpeed`, `crouchSpeed`, `swimSpeed` | `number` | m/s; defaults 3.5, 6.5, 1.6, 2.2. Server: settable. |
+| `jumpHeight` | `number` | Meters; default 1. Server: settable. |
+| `lean` | `number` | -1..1. Server: settable. |
+| `isCrouching`, `isOnGround`, `isSwimming`, `waterLevel` |  | `waterLevel` 0..3. |
+| `lookDirection`, `eyePosition` | `vector` | Bots: `lookDirection` settable. |
+| `moveInput` | `{ forward, right, jump, run, crouch }` | Keys held. Bots: settable. |
+| `triggerDown`, `aiming`, `using` | `boolean` | Server. Bots: settable. |
+| `body` | `string?` | Model worn; `nil` for the default. Server: settable. |
+| `bodyParts`, `bodyPartColors` |  | Server. Change with `setBodyPart`. |
+| `bodyAnchor` | `Entity?` | Server: ties a dead player's body to an object. |
+| `isHost` | `boolean` | Server. (`isAdmin` is deprecated.) |
+| `voiceMuted` | `boolean` | Server: settable. |
+| `pingSeconds` | `number` | Server. (`ping` is deprecated.) |
+| `sight` | `PlayerSight?` | Server: `{ radius?, from? }` for [secret positions](/api/players/#how-a-player-sees) with non-eye cameras. |
+| `isOutOfSight` | `boolean` | Client: hidden by secret positions. |
+| `isSpectating`, `watching` |  | Own game and server only. |
+| `isWalking` | `boolean` | During `walkTo`. |
+| `held`, `isTurningHeld` |  | Server. See [`grab`](/api/players/grab/). |
+| `seat`, `seatNumber` |  | See [Seats](/api/seats/). |
+| `activeWeapon`, `inventory` |  | See [Weapons](/api/weapons/). (`weapons` is deprecated.) |
+
+`LocalPlayer` (client) is this game's player; before joining, `isAlive` and `isSpectating` are `false`, `isValid()` is `false`, and other reads error until `Events.LocalPlayerSpawned`.

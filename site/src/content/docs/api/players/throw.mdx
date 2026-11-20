@@ -1,0 +1,28 @@
+---
+title: player:throw()
+description: Throws the held object where the player looks.
+member: ServerPlayer:throw
+covers: [PlayerThrowOptions]
+summary: Throws the held object where the player looks.
+group: Holding things
+related: [ServerPlayer:grab]
+guide: /api/players/#grabbing-objects
+---
+
+Throws the held object where the player looks.
+
+```lua given="player: ServerPlayer"
+player:throw({ speed = 18, spin = 90 })
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `speed` | `number` | m/s; default 12. |
+| `spin` | `number` | Degrees/s; default 0. |
+
+## Returns
+
+`ServerEntity?`: what was thrown.
+

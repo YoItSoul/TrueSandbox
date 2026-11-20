@@ -1,0 +1,27 @@
+---
+title: player:weaponsIn()
+description: The weapons a player carries in a slot.
+member: Player:weaponsIn
+covers: [ServerPlayer:weaponsIn]
+summary: The weapons a player carries in a slot.
+group: Weapons
+related: [Player:hasWeapon]
+guide: /api/weapons/
+---
+
+The weapons a player carries in a slot.
+
+```lua given="player: Player"
+local secondaries = player:weaponsIn("secondary")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `slot` | `WeaponSlot` |  |
+
+## Returns
+
+`{ Weapon }`, in order.
+

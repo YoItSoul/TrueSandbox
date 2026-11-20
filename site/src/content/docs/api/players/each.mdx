@@ -1,0 +1,28 @@
+---
+title: Players.each
+description: Calls a function for every player now and every player who joins later.
+member: PlayerRegistry.each
+summary: Calls a function for every player now and every player who joins later.
+group: Finding players
+related: [PlayerRegistry.all]
+guide: /api/players/#everyone-now-and-later
+---
+
+Calls a function for every player now and every player who joins later.
+
+```lua
+Players.each(function(player)
+    print(player.name)
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `callback` | `(player: Player) -> ()` | Called once per player. |
+
+## Returns
+
+`Connection`; `disconnect()` stops it. Unlike `Events.PlayerJoined`, it includes players already here, and never calls twice for one joining as the mod loads.
+

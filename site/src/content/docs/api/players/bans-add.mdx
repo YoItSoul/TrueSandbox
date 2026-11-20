@@ -1,0 +1,32 @@
+---
+title: Bans.add
+description: Bans an account or address that isn't on the server.
+member: Bans.add
+covers: [BanAddOptions]
+summary: Bans an account or address that isn't on the server.
+group: Bans
+related: [ServerPlayer:ban, Bans.remove]
+guide: /api/players/#bans
+---
+
+Bans an account or address that isn't on the server.
+
+```lua
+Bans.add({ accountId = "key:81d0c4e2b7a95f3360de", name = "Dan", reason = "Cheating" })
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `accountId`, `address` | `string?` | One is required. |
+| `reason` | `string` | Required. |
+| `name` | `string?` |  |
+| `duration` | `number?` | Seconds; forever if omitted. |
+| `by` | `string?` | Shown to admins. |
+| `note` | `string?` | Private to admins; up to 400 characters. |
+
+## Returns
+
+Saved to the server's [ban file](/host/admins/#the-ban-file).
+

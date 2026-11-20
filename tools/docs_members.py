@@ -25,6 +25,8 @@ OWNERS_WITH_PAGES = (
     "UI*",
     "Entities", "Entity", "EntityBone", "EntityRegistry", "EntityRestoreOptions", "EntitySaveOptions",
     "EntitySpawnOptions", "ServerEntities", "ServerEntity", "ServerEntityBone",
+    "Players", "Player", "ServerPlayer", "PlayerRegistry", "PlayerBindings", "PlayerSight", "PlayerThrowOptions",
+    "PlayerValueOptions", "PlayerView", "LocalPlayer", "Bans", "Ban", "BanOptions", "BanAddOptions",
 )
 FRONTMATTER = re.compile(r"\A---\n(?P<body>.*?)\n---\n", re.DOTALL)
 FIELD = re.compile(r"^(?P<key>member|covers|related):\s*(?P<value>.*?)\s*$", re.MULTILINE)

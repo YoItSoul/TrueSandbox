@@ -1,0 +1,21 @@
+---
+title: player:quickSwitch()
+description: Draws a weapon without the holster animation.
+member: ServerPlayer:quickSwitch
+summary: Draws a weapon without the holster animation.
+group: Weapons
+related: [ServerPlayer:equip]
+guide: /api/weapons/
+---
+
+Draws a weapon without the holster animation.
+
+```lua given="player: ServerPlayer"
+player:quickSwitch("basic_weapons:pistol_basic")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `weapon` | `ServerWeapon \| WeaponDescriptor \| string \| WeaponInSlot` |  |

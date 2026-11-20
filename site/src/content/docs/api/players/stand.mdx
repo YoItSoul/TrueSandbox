@@ -1,0 +1,20 @@
+---
+title: player:stand()
+description: Stands the player up from a seat.
+member: ServerPlayer:stand
+summary: Stands the player up from a seat.
+group: Seats
+related: [ServerPlayer:sit]
+guide: /api/seats/
+---
+
+Stands the player up from a seat.
+
+```lua given="player: ServerPlayer"
+player:stand()
+```
+
+## Returns
+
+Placed at the first spot with room: the seat's exits, then beside, front, back, or top.
+

@@ -1,0 +1,28 @@
+---
+title: player:setBodyPart()
+description: Sets a part choice on the body the player wears.
+member: ServerPlayer:setBodyPart
+summary: Sets a part choice on the body the player wears.
+group: Bodies and sounds
+related: [ServerPlayer:setBodyPartColor, ServerEntity:setPart]
+guide: /api/entities/#parts
+---
+
+Sets a part choice on the body the player wears.
+
+```lua given="player: ServerPlayer"
+player:setBodyPart("hat", "helmet")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `part` | `string` |  |
+| `choice` | `string` |  |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Unknown part or choice | Lists the ones the model has. |

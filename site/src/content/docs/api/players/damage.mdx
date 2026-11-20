@@ -1,0 +1,27 @@
+---
+title: player:damage()
+description: Reduces health by an exact amount.
+member: ServerPlayer:damage
+summary: Reduces health by an exact amount.
+group: Health and life
+related: [ServerPlayer:heal, ServerPlayer:kill]
+guide: /api/players/#changing-a-player
+---
+
+Reduces health by an exact amount.
+
+```lua given="player: ServerPlayer, attacker: ServerPlayer"
+player:damage(10, { attacker = attacker, kind = "melee" })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `amount` | `number` |  |
+| `options` | `DamageOptions?` | `attacker`, `inflictor`, `kind`, `direction`, `bodyPart`. See [Damage](/api/damage/#who-did-it). |
+
+## Returns
+
+Fires `PlayerDamaged`, and `PlayerDied` at 0. Bypasses resistances; use [`Damage.deal`](/api/damage/#dealing-damage) for those.
+

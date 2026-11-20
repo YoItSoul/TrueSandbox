@@ -1,0 +1,21 @@
+---
+title: player:equip()
+description: Holsters the current weapon and draws another.
+member: ServerPlayer:equip
+summary: Holsters the current weapon and draws another.
+group: Weapons
+related: [ServerPlayer:quickSwitch]
+guide: /api/weapons/
+---
+
+Holsters the current weapon and draws another.
+
+```lua given="player: ServerPlayer"
+player:equip({ slot = "primary" })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `weapon` | `ServerWeapon \| WeaponDescriptor \| string \| WeaponInSlot` | A slot draws its first weapon, or the next if one's out. |

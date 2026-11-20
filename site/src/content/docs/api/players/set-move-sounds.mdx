@@ -1,0 +1,30 @@
+---
+title: Players.setMoveSounds
+description: Sets every player's footstep, jump, and landing sounds.
+member: PlayerRegistry.setMoveSounds
+covers: [MoveSoundSettings]
+summary: Sets every player's footstep, jump, and landing sounds.
+group: Bodies and sounds
+related: [PlayerRegistry.setBodyModel]
+guide: /api/players/#the-body-players-see-and-hear
+---
+
+Sets every player's footstep, jump, and landing sounds.
+
+```lua
+Players.setMoveSounds({ walk = "boots_walk", run = "boots_run", jump = "jump", land = "land" })
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `walk`, `run`, `jump`, `land` | `string?` | [Sound](/api/sound/) names; numbered variations play at random. Omitted is silent. |
+| `walkStepSeconds` | `number` | Default 0.48. |
+| `runStepSeconds` | `number` | Default 0.34. |
+| `crouchVolume` | `number` | 0..1; default 0.4. |
+
+## Returns
+
+Each call replaces the last. Steps use the floor's surface sound first (`Sounds.setSurfaceSounds`), then `<sound>_<surface>`, then `<sound>`.
+

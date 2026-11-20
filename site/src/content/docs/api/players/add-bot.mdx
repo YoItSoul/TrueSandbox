@@ -1,0 +1,34 @@
+---
+title: Players.addBot
+description: "Adds a bot: a player with nobody behind it."
+member: Players.addBot
+covers: [BotOptions]
+summary: "Adds a bot: a player with nobody behind it."
+group: Bots
+related: [Players.mostBots, ServerPlayer:kick]
+guide: /api/players/#bots
+---
+
+import Example from '../../../../components/Example.astro';
+
+Adds a bot: a player with nobody behind it.
+
+<Example name="players/bots_on_the_scoreboard" />
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `name` | `string?` | Filtered like anyone's. Default `Bot 1`, `Bot 2`, … |
+
+## Returns
+
+`ServerPlayer` with `isBot = true` and `matchId` `bot_1`, … Fires `PlayerJoined`. Drive it by setting `moveInput`, `lookDirection`, `triggerDown`, `aiming`, and `using`. It leaves when its mod stops or reloads. No account: `accountId`/`serverId` are `nil` and it can't be banned.
+
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Past the server's bot limit | Says so. |
+| Setting `moveInput`, `lookDirection`, `triggerDown`, or `using` on a non-bot | Says so. |

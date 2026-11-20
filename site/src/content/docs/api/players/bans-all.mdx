@@ -1,0 +1,23 @@
+---
+title: Bans.all
+description: Every active ban.
+member: Bans.all
+covers: [Ban, Bans.list]
+summary: Every active ban.
+group: Bans
+related: [Bans.add, Bans.remove, ServerPlayer:ban]
+guide: /api/players/#bans
+---
+
+Every active ban.
+
+```lua
+for _, ban in Bans.all() do
+    print(ban.name, ban.reason, ban.expires)
+end
+```
+
+## Returns
+
+`{ Ban }`: `{ address?, accountId?, name?, reason, note?, by?, when, expires?, secondsLeft? }`. `when` is a date; `expires` is UTC or `nil` for never. `Bans.list` is a deprecated name.
+

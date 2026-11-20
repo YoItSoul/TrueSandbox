@@ -1,0 +1,38 @@
+---
+title: player:grab()
+description: Starts holding a loose object in front of the player.
+member: ServerPlayer:grab
+covers: [GrabOptions]
+summary: Starts holding a loose object in front of the player.
+group: Holding things
+related: [ServerPlayer:release, ServerPlayer:throw]
+guide: /api/players/#grabbing-objects
+---
+
+Starts holding a loose object in front of the player.
+
+```lua given="player: ServerPlayer, crate: ServerEntity"
+if crate:allows(player) then
+    player:grab(crate, { distance = 2.5, keepFacing = true })
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `entity` | `Entity` | Check [`allows`](/api/entities/allows/) first. |
+| `options` | `GrabOptions?` |  |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `distance` | `number` | Meters; default 2.5. |
+| `strength` | `number` | How fast it catches up; default 20. |
+| `keepFacing` | `boolean` | Keep its grabbed angle; `isTurningHeld` then turns it with the mouse. |
+
+## Returns
+
+`boolean`: `false` if frozen, already held, or a player. `held` reads it.
+

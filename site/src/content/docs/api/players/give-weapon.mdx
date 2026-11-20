@@ -1,0 +1,35 @@
+---
+title: player:giveWeapon()
+description: Gives the player a weapon.
+member: ServerPlayer:giveWeapon
+covers: [GiveWeaponOptions]
+summary: Gives the player a weapon.
+group: Weapons
+related: [ServerPlayer:removeWeapon, ServerPlayer:equip]
+guide: /api/weapons/
+---
+
+Gives the player a weapon.
+
+```lua given="player: ServerPlayer"
+local pistol = player:giveWeapon("basic_weapons:pistol_basic")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `weapon` | `WeaponDescriptor \| string` |  |
+| `options` | `GiveWeaponOptions?` |  |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `draw` | `boolean?` | `false` puts it in the slot without drawing it. |
+| `attachments` |  | See [Weapons](/api/weapons/). |
+
+## Returns
+
+`ServerWeapon`. A full slot drops its oldest weapon. Giving one they carry tops up spare ammo.
+

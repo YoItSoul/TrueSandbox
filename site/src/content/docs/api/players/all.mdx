@@ -1,0 +1,22 @@
+---
+title: Players.all
+description: Every player.
+member: PlayerRegistry.all
+summary: Every player.
+group: Finding players
+related: [PlayerRegistry.each, PlayerRegistry.count]
+guide: /api/players/#finding-players
+---
+
+Every player.
+
+```lua
+for _, player in Players.all() do
+    print(player.name)
+end
+```
+
+## Returns
+
+`{ Player }` (`{ ServerPlayer }` on the server), bots included.
+

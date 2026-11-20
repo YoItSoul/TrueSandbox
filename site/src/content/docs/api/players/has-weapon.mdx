@@ -1,0 +1,26 @@
+---
+title: player:hasWeapon()
+description: Whether a player carries a weapon.
+member: Player:hasWeapon
+summary: Whether a player carries a weapon.
+group: Weapons
+related: [Player:weaponsIn]
+guide: /api/weapons/
+---
+
+Whether a player carries a weapon.
+
+```lua given="player: Player"
+local armed = player:hasWeapon("basic_weapons:pistol_basic")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `weapon` | `Weapon \| WeaponDescriptor \| string` |  |
+
+## Returns
+
+`boolean`.
+

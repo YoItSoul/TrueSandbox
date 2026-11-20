@@ -1,0 +1,20 @@
+---
+title: Players.mostBots
+description: How many bots the server allows at once.
+member: Players.mostBots
+summary: How many bots the server allows at once.
+group: Bots
+related: [Players.addBot]
+guide: /api/players/#bots
+---
+
+How many bots the server allows at once.
+
+```lua
+local room = Players.mostBots() - #Players.all()
+```
+
+## Returns
+
+`number`: `most_bots` in [server.toml](/host/make-it-yours/#bots), default 16.
+

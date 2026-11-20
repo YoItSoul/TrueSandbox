@@ -1,0 +1,27 @@
+---
+title: Players.inRadius
+description: Every player within a radius of a point.
+member: PlayerRegistry.inRadius
+summary: Every player within a radius of a point.
+group: Finding players
+related: [PlayerRegistry.all]
+guide: /api/players/#finding-players
+---
+
+Every player within a radius of a point.
+
+```lua
+local near = Players.inRadius(vector.create(0, 0, 0), 10)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `center` | `vector` |  |
+| `radius` | `number` | Meters. |
+
+## Returns
+
+`{ Player }`. Spectators are left out.
+

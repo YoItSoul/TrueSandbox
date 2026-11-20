@@ -1,0 +1,20 @@
+---
+title: player:release()
+description: Lets go of the held object.
+member: ServerPlayer:release
+summary: Lets go of the held object.
+group: Holding things
+related: [ServerPlayer:grab]
+guide: /api/players/#grabbing-objects
+---
+
+Lets go of the held object.
+
+```lua given="player: ServerPlayer"
+local dropped = player:release()
+```
+
+## Returns
+
+`ServerEntity?`: what was held.
+

@@ -1,0 +1,28 @@
+---
+title: player:setValue()
+description: Sets a value on the player.
+member: ServerPlayer:setValue
+summary: Sets a value on the player.
+group: Values
+related: [Entity.getValue, ServerPlayer:removeValue]
+guide: /api/players/#values
+---
+
+Sets a value on the player.
+
+```lua given="player: ServerPlayer"
+player:setValue("my_mod:money", 250, { visibleTo = "owner" })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `key` | `string` | Shared by all mods; prefix your own with your mod id. |
+| `value` | `JsonValue \| Entity?` | `nil` removes it. |
+| `options` | `ValueOptions?` | `visibleTo`: `server` (default), `owner` (the player), or `everyone`. |
+
+## Returns
+
+Fires `valueChanged` where visible. Lasts the session.
+
