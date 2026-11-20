@@ -5,14 +5,14 @@ description: Start the server with the computer, bring it back when it stops, re
 
 import { Steps, Aside } from '@astrojs/starlight/components';
 
-A dedicated server stops if it can't do its job, like when its port is taken, saying why first. Whatever starts it then tries again, so a short problem fixes itself.
+A dedicated server that can't do its job (its port is taken, say) says why and stops; whatever started it tries again.
 
 ## Windows
 
-**start-server.bat** in the game's folder already starts the server again 10 seconds after it stops. To start it by itself:
+**start-server.bat** restarts the server 10 seconds after it stops. To start it automatically:
 
-- **When you sign in:** press **Win + R**, type `shell:startup`, press Enter, and put a shortcut to `start-server.bat` in the folder that opens (right-click the file, **Show more options**, **Create shortcut**, then move the shortcut).
-- **When the computer starts, even with nobody signed in:** open **Task Scheduler**, choose **Create Task**, and set:
+- **At sign-in:** put a shortcut to `start-server.bat` in `shell:startup` (**Win + R**).
+- **At boot, with nobody signed in:** in **Task Scheduler**, **Create Task**:
 
     | Tab | Setting |
     | --- | --- |
@@ -21,47 +21,29 @@ A dedicated server stops if it can't do its job, like when its port is taken, sa
     | Actions | New, **Start a program**: the full path to `start-server.bat`, and in **Start in**, the game's folder |
     | Settings | Untick **Stop the task if it runs longer than** |
 
-    With nobody signed in there's no window, so use the [log](#the-log) to see what it's doing. Make yourself a superadmin before you set this up, while start-server.bat still has its window (see [Who's the admin](/host/admins/#whos-the-admin)).
+    There's no window then, so read the [log](#the-log). Make yourself superadmin first, from start-server.bat's window ([Who's the admin](/host/admins/#whos-the-admin)).
 
 ## Linux
 
-A systemd service starts the server with the computer and brings it back if it stops.
+`install-service.sh` in the game's folder makes the server a systemd service: it starts with the computer, starts again 10 seconds after it stops by itself, and keeps a note each time that happens (see [Crash notes](#crash-notes)).
 
 <Steps>
 
-1. Make the service's file. This opens it in nano, a simple text editor:
+1. Install it, once:
 
     ```bash
-    mkdir -p ~/.config/systemd/user
-    nano ~/.config/systemd/user/true-sandbox.service
+    ~/TrueSandbox/install-service.sh
     ```
 
-    Paste this in, then press **Ctrl+O** and **Enter** to save, and **Ctrl+X** to leave. `%h` is your home folder, so it works as it is if the game is in `~/TrueSandbox`. Your settings stay in [server.toml](/host/make-it-yours/#servertoml), so this file never needs them:
+    It makes the service `true-sandbox`, with its settings in `~/TrueSandbox/server/server.toml`, and starts it. For a second server with a folder of its own, name the folder: `~/TrueSandbox/install-service.sh second` makes `true-sandbox-second`, using `~/TrueSandbox/second`.
 
-    ```ini title="~/.config/systemd/user/true-sandbox.service"
-    [Unit]
-    Description=True Sandbox server
-    After=network-online.target
-
-    [Service]
-    WorkingDirectory=%h/TrueSandbox
-    ExecStart=%h/TrueSandbox/TrueSandbox.x86_64 --headless -- --server --server-folder %h/TrueSandbox/server
-    Restart=on-failure
-    RestartSec=10
-
-    [Install]
-    WantedBy=default.target
-    ```
-
-2. Turn it on:
+2. Keep it running after you log out. If the script says so, run this once:
 
     ```bash
-    systemctl --user daemon-reload
-    systemctl --user enable --now true-sandbox
     sudo loginctl enable-linger $USER
     ```
 
-    The last line keeps it running after you log out, and starts it when the computer starts. It needs `sudo` once. If your account can't use `sudo`, ask whoever looks after the computer to run it for you; without it, the server runs only while you're logged in.
+    It also starts the server at boot. Without it (it needs `sudo` once), the server runs only while you're logged in.
 
 3. Check it:
 
@@ -79,8 +61,43 @@ A systemd service starts the server with the computer and brings it back if it s
 | Start it | `systemctl --user start true-sandbox` |
 | Restart it (after changing server.toml or mods) | `systemctl --user restart true-sandbox` |
 | Keep it from starting with the computer | `systemctl --user disable true-sandbox` |
+| See how many times systemd has started it again since you last started it | `systemctl --user show true-sandbox -p NRestarts` |
+| Remove the service (the server folder stays) | `~/TrueSandbox/install-service.sh --remove` |
 
-After you edit the service file, run `systemctl --user daemon-reload` and restart it.
+If you'd rather write the service yourself, this is what the script writes, in `~/.config/systemd/user/true-sandbox.service` (`%n` is the service's own name, which the crash note uses to read its log). After you edit it, run `systemctl --user daemon-reload` and restart it.
+
+```ini title="~/.config/systemd/user/true-sandbox.service"
+[Unit]
+Description=True Sandbox server
+After=network-online.target
+
+[Service]
+WorkingDirectory=/home/you/TrueSandbox
+ExecStart="/home/you/TrueSandbox/TrueSandbox.x86_64" --headless -- --server --server-folder "/home/you/TrueSandbox/server"
+ExecStopPost=-/usr/bin/env bash "/home/you/TrueSandbox/crash-note.sh" "/home/you/TrueSandbox/server" %n
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target
+```
+
+### Crash notes
+
+When the server stops without being asked to (it crashed, it ran out of memory, or it couldn't start), the service keeps a note in the server folder's `crashes` folder, named for when it happened (in UTC), like `server/crashes/2026-11-19T21-08-56Z.txt`. It says why it stopped, in plain words, which crash this is, and the last 80 lines the server printed:
+
+```txt title="server/crashes/2026-11-19T21-08-56Z.txt"
+The server stopped at 2026-11-19 21:08:56 UTC without being asked to.
+It crashed (signal ABRT). This is a bug in the game or a mod: send this note with your report.
+This is crash 1. It starts again in a few seconds.
+
+Its last lines:
+...
+```
+
+`crashes/count.txt` counts them; the newest 30 notes are kept. Stopping or restarting it yourself makes no note. If it keeps stopping, the notes say why (a mod's error, a port in use, a setting it can't read), with the [fix](/host/fix/). Send the note with any crash report.
+
+On Windows, start-server.bat starts the server again in the same way, but keeps no notes: what it said is in its window, or in its [log file](#the-log).
 
 ## The log
 
@@ -88,19 +105,19 @@ Everything the server says, including its [ready banner](/host/windows/#check-it
 
 | How it's running | Where the log is |
 | --- | --- |
-| start-server.bat or PowerShell | The window. To keep it in a file instead, open start-server.bat in Notepad and add `>> server.log 2>&1` to the end of the `TrueSandbox.console.exe` line. The window then stays empty, and everything goes into `server.log` next to start-server.bat. |
+| start-server.bat or PowerShell | The window. For a file instead, add `>> server.log 2>&1` to the end of start-server.bat's `TrueSandbox.console.exe` line: it then writes `server.log` next to it, and the window stays empty. |
 | Linux service | `journalctl --user -u true-sandbox -f` shows it live (Ctrl+C to stop watching). |
 
 Look for lines starting with `ERROR` or `WARNING`: each one about hosting ends with the [page that fixes it](/host/fix/).
 
 ## Updating
 
-Update the server when the game updates. Most small updates still let players on the new version join a server on the old one, but an update that changes how games talk to each other (the network version) needs the server on it too, and players' games then say the server needs updating ([The versions are different](/host/fix/#the-versions-are-different)).
+Players on a newer game can join an older server after most small updates, but not after one that changes the network version: then their games say the server needs updating ([The versions are different](/host/fix/#the-versions-are-different)).
 
 <Steps>
 
 1. Stop the server (close start-server.bat's window, or `systemctl --user stop true-sandbox`).
-2. Copy the new game folder over the old one. Your settings, admins, bans, logs, and your mods' data (`server/data`, see [Your server's data](/host/your-data/)) are in the `server` folder, and a new copy of the game never brings one, so they stay. So do your mods, in [your own mods folder](/host/mods/#add-a-mod). If you changed start-server.bat (like the log line above), keep a copy first: the new game folder brings its own, and you'll need to put yours back.
+2. Copy the new game folder over the old one. The `server` folder (settings, admins, bans, logs, and [your mods' data](/host/your-data/)) and [your own mods folder](/host/mods/#add-a-mod) aren't touched. A changed start-server.bat is replaced: keep a copy.
 3. Start it again.
 
 </Steps>
