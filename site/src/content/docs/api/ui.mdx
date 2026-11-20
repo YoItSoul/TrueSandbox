@@ -524,6 +524,12 @@ Like other widgets, a field you set from your script doesn't fire its signal. Se
 
 `changed` fires while the player picks; `picked` when they settle, which adds the color to `recent`. Arrows and the d-pad move through the parts and adjust them. Recent colors are each mod's own, kept in its [Storage](/api/storage/) as `"colorPicker:recent"`.
 
+## Key binders
+
+[`UI.keyBinder(options)`](/api/ui/key-binder/) lets the player pick the key, or the controller button, trigger, or stick direction, for one of your mod's actions, inside your own menu. The press goes into the player's keys, the same as picking it on the Keys page in Settings, and `changed` says what it was. Your code can't pick a key for the player, and the game's own actions stay in Settings.
+
+<Example name="ui/key_binder" />
+
 ## Screens in the world
 
 `UI.screen(options)` is a picture standing in the world, on an entity, or drawn on a model's own surface, that holds widgets like a panel: give it to them as their `parent`. Use it for a shop's price board, a scoreboard on a wall, a computer's desktop, a car's dashboard, or a control panel with buttons. Everything a panel can hold works on it, painted canvases included, in the game's [theme](#theme).

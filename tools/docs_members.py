@@ -42,6 +42,7 @@ OWNERS_WITH_PAGES = (
     "Camera*", "ViewOptions",
     "Animation*", "Character", "Characters", "CharacterOptions",
     "Sound*", "CurrentSoundMix", "SurfaceSound*",
+    "Input*", "KeyName", "KeyChoice", "ControllerButton", "DefaultKeySettings", "LookSettings",
     "Material*", "ShaderPreset",
 )
 FRONTMATTER = re.compile(r"\A---\n(?P<body>.*?)\n---\n", re.DOTALL)

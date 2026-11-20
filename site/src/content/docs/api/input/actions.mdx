@@ -1,0 +1,30 @@
+---
+title: Input.actions
+description: Lists every action, the game's own and every mod's.
+member: Input.actions
+covers: [InputActionDescriptor]
+summary: Lists every action, the game's own and every mod's.
+group: Actions
+related: [Input.action, Input.getAction]
+guide: /api/input/
+---
+
+Lists every action, the game's own and every mod's, for a settings menu of your own.
+
+```lua
+for _, action in Input.actions() do
+    print(action.label, action.category, #action.keys)
+end
+```
+
+## Returns
+
+`{ InputActionDescriptor }`.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `name`, `label`, `category` | `string` | The action's name, and how the Keys page names and groups it. |
+| `keys` | `{ KeyName }` | The keys and mouse buttons it's on right now. |
+| `buttons` | `{ ControllerButton }` | The controller buttons it's on right now. |
+| `isChanged` | `boolean` | `true` when the player picked its keys. |
+| `isPushToTalk` | `boolean` | `true` when it's a [talk key](/api/input/#talk-keys). |

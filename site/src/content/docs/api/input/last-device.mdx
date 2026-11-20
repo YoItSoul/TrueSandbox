@@ -1,0 +1,22 @@
+---
+title: Input.lastDevice
+description: Tells you whether the player last played with a keyboard and mouse or a controller.
+member: Input.lastDevice
+covers: [InputDevice]
+summary: Tells you whether the player last played with a keyboard and mouse or a controller.
+group: Devices and settings
+related: [ClientEvents.InputDeviceChanged, Input.action]
+guide: /api/input/#keyboard-or-controller
+---
+
+Tells you whether the player last played with a keyboard and mouse or a controller. `Events.InputDeviceChanged` fires when it changes.
+
+```lua
+if Input.lastDevice() == "controller" then
+    print("On a controller")
+end
+```
+
+## Returns
+
+`InputDevice`, which is `"keyboard_mouse"` or `"controller"`. It starts as `"keyboard_mouse"`. A stick only counts once it's past halfway, and the mouse once it has moved a little way, so a drifting stick or a bumped desk doesn't switch it.

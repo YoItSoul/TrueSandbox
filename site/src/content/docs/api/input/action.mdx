@@ -1,0 +1,64 @@
+---
+title: Input.action
+description: Gives back a named action, and makes it if no one has yet.
+member: Input.action
+covers: [InputActionOptions, InputAction, Input]
+summary: Gives back a named action, and makes it if no one has yet.
+group: Actions
+related: [InputAction:isDown, Input.getAction, Input.setDefaultKeys]
+guide: /api/input/
+---
+
+Gives back a named action, and makes it if no one has yet. Players choose its keys and buttons in the game's settings window.
+
+```lua
+local boost = Input.action("rocket_boost", {
+    keys = { "Shift" },
+    buttons = { "LeftShoulder" },
+    label = "Rocket boost",
+    category = "Rocket Pack",
+})
+boost.pressed:connect(function()
+    print("Boost!")
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | Lowercase letters, numbers, and underscores, like `spawn_crate`. Two mods that use the same name share the action. |
+| `options` | `InputActionOptions?` | The keys you suggest, and how the Keys page names it. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `keys` | `{ KeyName }?` | The keyboard keys and mouse buttons you suggest. A new action has no key until someone gives it one. |
+| `buttons` | `{ ControllerButton }?` | The controller buttons you suggest. |
+| `label` | `string?` | What the Keys page calls it. The default is its name. |
+| `category` | `string?` | Which group the Keys page lists it under. |
+| `pushToTalk` | `boolean?` | With `true`, it's a [talk key](/api/input/#talk-keys), and `Voice.startTalking()` only opens the microphone while the player holds it. A talk key can't share a key with any other action. |
+
+## Returns
+
+`InputAction`. If two actions suggest the same key, both get it, and the key does both until the player changes one.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The action's name. |
+| `pressed`, `released` | `Signal<>` | Fire when its key goes down and comes back up. |
+| `keyText` | `string?` | What to call its key in a hint, for the device the player last used, like `"Q"` or `"Back"`. It's `nil` when the action has no key there. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The name has capitals, spaces, or other signs. | `Action names use lowercase letters, numbers, and underscores, like "spawn_crate".` |
+| A key isn't a key name. | `"Spacebar" isn't a key name.` The message lists the key names. |
+| A button isn't a controller button. | `"Trigger" isn't a controller button.` The message lists the buttons. |
+| A key is the one under Escape. | `"QuoteLeft" is the key under Escape, which opens the game's console, so no action can have it. Pick another key.` |
+| The name is `report`. | `"report" is the game's own: it opens the report window, and no mod hears it or moves its key (decision 0029). To open the window from a button, use UI.report.` |
+| A talk key shares a key with another action. | The message names the key and the action it belongs to. |
+
+Older key names from the engine, like `"BackSlash"`, or names in other capitals, like `"space"`, still work until API 1.0, with a warning.

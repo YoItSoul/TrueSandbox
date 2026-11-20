@@ -1,0 +1,52 @@
+---
+title: UI.keyBinder
+description: A button where the player picks the key or controller button for one of your mod's actions.
+member: UI.keyBinder
+covers: [UIKeyBinder, UIKeyBinderOptions, UIKeyBinderDevice]
+summary: A button where the player picks the key or controller button for one of your mod's actions.
+group: Widgets
+related: [UI.openSettings, UI.button]
+guide: /api/ui/#key-binders
+---
+
+import Example from '../../../../components/Example.astro';
+
+A button where the player picks the key or controller button for one of your mod's actions.
+
+<Example name="ui/key_binder" />
+
+## Options
+
+It also takes [every widget's options](/api/ui/widget-options/).
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `action` | `string` | An action your mod made with [`Input.action`](/api/input/). You have to give one. |
+| `device` | `UIKeyBinderDevice?` | `"keyboard"`, the default, takes keys and mouse buttons. `"controller"` takes buttons, triggers, and stick directions. |
+| `enabled` | `boolean` | `false` greys it out. |
+| `textSize` | `number` | The text's size in pixels. |
+| `font` | `Font?` | A font from [`UI.font`](/api/ui/font/), or `nil` for the game's own. |
+
+## Returns
+
+`UIKeyBinder`. You can change any option later.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `changed` | `Signal<string?>` | Fires when the player picks. It gives the input's name, like `"F"` or `"RightTrigger"`, or `nil` for none. Changes made in Settings don't fire it. |
+| `input` | `string?` | The action's first input on this device, or `nil`. You can only read it. |
+| `text` | `string` | What the button shows. That's `input` in the game's words, like `"LB"`, or `"None"`. You can only read it. |
+| `conflicts` | `{ string }` | Other actions on the same input. The button shows them in yellow and names them in its tooltip. You can only read it. |
+| `listening` | `boolean` | It's `true` while the button waits for a press. You can only read it. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `action` is missing. | `UI.keyBinder needs "action".` |
+| `action` is one of the game's own actions. | `"jump" is the game's own action: players pick its keys in Settings, which UI.openSettings opens.` |
+| `action` wasn't made by your mod. | `A key binder binds an action this mod made: call Input.action("name") first.` |
+| `device` isn't one of the two. | `device must be one of: keyboard, controller` |
+| You set a field you can only read. | `UI.keyBinder's text can only be read: only the player's own press changes the key.` |
+
+When it's clicked, it waits for the next press. That press replaces the action's inputs on that device and is saved in the player's keys, the same as on the Keys page in Settings. Escape, or Start on a controller, keeps the old one, and so do 5 seconds without a press. Backspace leaves the action with none. F8 and the console's key belong to the game, so they can't be picked. A stick counts once it's pushed past halfway. While it waits, no mod hears keys or actions. Your code can't pick a key. Only the player's press can.

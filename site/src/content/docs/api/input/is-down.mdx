@@ -1,0 +1,22 @@
+---
+title: action:isDown()
+description: Tells you whether the action's key is held down right now.
+member: InputAction:isDown
+summary: Tells you whether the action's key is held down right now.
+group: Actions
+related: [Input.action]
+guide: /api/input/
+---
+
+Tells you whether the action's key is held down right now.
+
+```lua
+local jump = Input.action("jump")
+if jump:isDown() then
+    print("Still holding jump")
+end
+```
+
+## Returns
+
+`boolean`. It's `false` for every action while one of the game's own windows is open, or while the player types into another mod's text field.

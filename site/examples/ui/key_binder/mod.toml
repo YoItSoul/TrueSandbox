@@ -1,0 +1,6 @@
+id = "key_binder"
+name = "Lean Keys"
+version = "0.1.0"
+api_version = "0.2"
+description = "A Controls window where players pick the keyboard key and controller button for two actions of the mod's own."
+authors = ["True Sandbox"]

@@ -1,0 +1,39 @@
+---
+title: Input.setDefaultKeys
+description: Changes an action's default keys for the game being played.
+member: Input.setDefaultKeys
+covers: [DefaultKeySettings, KeyChoice, KeyName, ControllerButton]
+summary: Changes an action's default keys for the game being played.
+group: Actions
+related: [Input.action]
+guide: /api/input/
+---
+
+Changes an action's default keys for the game being played, for a game mode that wants different keys. The player's own choice still wins.
+
+```lua
+Input.setDefaultKeys("use", { keys = { "F" }, buttons = { "RightShoulder" } })
+Input.action("lean_right", { keys = { "E" } })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The action's name. |
+| `keys` | `DefaultKeySettings` | `keys` for the keyboard and mouse, and `buttons` for controllers. |
+
+## Returns
+
+Nothing. The defaults last for the game they're set in, and the next game starts without them, so set them every time your game mode starts, at the top of a client script. The settings window's Reset puts a key back on the game mode's default while it's played.
+
+`KeyChoice` is an old name for `DefaultKeySettings`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| No one has made the action. | `There's no action named "lean". Make it with Input.action first.` |
+| The name is `report`. | `"report" is the game's own: it opens the report window, and no mod hears it or moves its key (decision 0029). To open the window from a button, use UI.report.` |
+| A key is the one under Escape. | `"QuoteLeft" is the key under Escape, which opens the game's console, so no action can have it. Pick another key.` |
+| A key or button name isn't one. | The message lists the names. |

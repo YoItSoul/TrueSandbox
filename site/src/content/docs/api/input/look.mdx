@@ -1,0 +1,27 @@
+---
+title: Input.look
+description: Gives back how the player set the view to turn.
+member: Input.look
+covers: [LookSettings]
+summary: Gives back how the player set the view to turn.
+group: Devices and settings
+related: [Input.lastDevice]
+guide: /api/input/
+---
+
+Gives back how the player set the view to turn. You can read a player's settings, but never change them.
+
+```lua
+local look = Input.look()
+print(look.mouseSensitivity, look.fieldOfView)
+```
+
+## Returns
+
+`LookSettings`.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `mouseSensitivity`, `stickSensitivity` | `number` | How fast the mouse and the right stick turn the view. 1 is normal. |
+| `invertY` | `boolean` | `true` when up and down are swapped. |
+| `fieldOfView` | `number` | How wide the view is, in degrees. It's 90 to start, and aiming zooms in from it. |

@@ -248,7 +248,7 @@ all           read ConsoleCommandDescriptor.mod: string
 all           read ConsoleCommandDescriptor.name: string
 all           export type ConsoleCommandOptions = {...}
 all           read ConsoleCommandOptions.help: string
-client        export type ControllerButton = "A" | "B" | "X" | "Y" | "LeftShoulder" | "RightShoulder" | "LeftStick" | "RightStick" | "Back" | "Start" | "DpadUp" | "DpadDown" | "DpadLeft" | "DpadRight"
+client        export type ControllerButton = "A" | "B" | "X" | "Y" | "LeftShoulder" | "RightShoulder" | "LeftStick" | "RightStick" | "Back" | "Start" | "DpadUp" | "DpadDown" | "DpadLeft" | "DpadRight" | "LeftTrigger" | "RightTrigger" | "LeftStickUp" | "LeftStickDown" | "LeftStickLeft" | "LeftStickRight" | "RightStickUp" | "RightStickDown" | "RightStickLeft" | "RightStickRight"
 all           declare extern type Cooldown
 all           function Cooldown:secondsLeft(key: Player | string): number
 all           function Cooldown:take(key: Player | string): boolean
@@ -1700,6 +1700,7 @@ client        UI.fit: (text: string, width: number, options: UIFitOptions?) -> s
 client        UI.font: (options: { read file: string }) -> Font
 client        UI.getTheme: () -> UITheme
 client        UI.hostingCard: (options: UIHostingCardOptions) -> UIHostingCard
+client        UI.keyBinder: (options: UIKeyBinderOptions) -> UIKeyBinder
 client        UI.label: (options: UILabelOptions) -> UILabel
 client        UI.measure: (text: string, options: { read font: Font?, read size: number?, read bold: boolean? }?) -> (number, number)
 client        UI.menu: (options: UIMenuOptions) -> UIMenu
@@ -1843,6 +1844,24 @@ client        read UIImageOptions.file: string?
 client        read UIImageOptions.model: string?
 client        read UIImageOptions.partColors: { read [string]: Color }?
 client        read UIImageOptions.parts: { read [string]: string }?
+client        declare extern type UIKeyBinder extends UIWidget
+client        UIKeyBinder.action: string
+client        read UIKeyBinder.changed: Signal<string?>
+client        read UIKeyBinder.conflicts: { string }
+client        UIKeyBinder.device: UIKeyBinderDevice
+client        UIKeyBinder.enabled: boolean
+client        UIKeyBinder.font: Font?
+client        read UIKeyBinder.input: string?
+client        read UIKeyBinder.listening: boolean
+client        read UIKeyBinder.text: string
+client        UIKeyBinder.textSize: number
+client        export type UIKeyBinderDevice = "keyboard" | "controller"
+client        export type UIKeyBinderOptions = UIPlacement & {...}
+client        read UIKeyBinderOptions.action: string
+client        read UIKeyBinderOptions.device: UIKeyBinderDevice?
+client        read UIKeyBinderOptions.enabled: boolean?
+client        read UIKeyBinderOptions.font: Font?
+client        read UIKeyBinderOptions.textSize: number?
 client        declare extern type UILabel extends UIWidget
 client        UILabel.align: UIAlign
 client        UILabel.color: Color

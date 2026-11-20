@@ -463,6 +463,33 @@ export type UIColorPickerOptions = UIPlacement & {
     read recent: { Color }?,
 }
 
+export type UIKeyBinderDevice = "keyboard" | "controller"
+
+-- The game's key binder for one of the mod's own actions (UI.keyBinder). The player clicks it and
+-- presses a key (keyboard) or a button, trigger, or stick direction (controller), which goes on the
+-- action as on the Keys page. Only the player's press changes it. changed gives the new input's name,
+-- or nil for none; conflicts names the other actions on the same input.
+declare extern type UIKeyBinder extends UIWidget with
+    action: string
+    device: UIKeyBinderDevice
+    enabled: boolean
+    textSize: number
+    font: Font?
+    read input: string?
+    read text: string
+    read conflicts: { string }
+    read listening: boolean
+    read changed: Signal<string?>
+end
+
+export type UIKeyBinderOptions = UIPlacement & {
+    read action: string,
+    read device: UIKeyBinderDevice?,
+    read enabled: boolean?,
+    read textSize: number?,
+    read font: Font?,
+}
+
 export type UIWindowOptions = {
     read title: string,
     read anchor: UIAnchor?,
@@ -888,6 +915,7 @@ declare UI: {
     window: (options: UIWindowOptions) -> UIWindow,
     table: (options: UITableOptions) -> UITable,
     colorPicker: (options: UIColorPickerOptions) -> UIColorPicker,
+    keyBinder: (options: UIKeyBinderOptions) -> UIKeyBinder,
     button: (options: UIButtonOptions) -> UIButton,
     textField: (options: UITextFieldOptions) -> UITextField,
     slider: (options: UISliderOptions) -> UISlider,
@@ -1021,6 +1049,9 @@ declare Session: {
 export type ControllerButton =
     "A" | "B" | "X" | "Y" | "LeftShoulder" | "RightShoulder" | "LeftStick" | "RightStick"
     | "Back" | "Start" | "DpadUp" | "DpadDown" | "DpadLeft" | "DpadRight"
+    | "LeftTrigger" | "RightTrigger"
+    | "LeftStickUp" | "LeftStickDown" | "LeftStickLeft" | "LeftStickRight"
+    | "RightStickUp" | "RightStickDown" | "RightStickLeft" | "RightStickRight"
 
 -- The game's names for keys and mouse buttons. The key under Escape opens the console, so it
 -- has no name here.
@@ -1201,8 +1232,8 @@ declare Looks: {
     apply: (profile: LookProfile) -> (),
     current: () -> LookProfile,
     flash: (options: FlashOptions) -> (),
-    setBackdrop: (settings: BackdropSettings | false) -> (),
     setUnderwater: (settings: UnderwaterSettings | false) -> (),
+    setBackdrop: (settings: BackdropSettings | false) -> (),
 }
 
 export type WeaponPositions = {

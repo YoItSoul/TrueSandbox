@@ -1,0 +1,21 @@
+---
+title: Input.isMouseFree
+description: Tells you whether your mod asked for the mouse pointer.
+member: Input.isMouseFree
+summary: Tells you whether your mod asked for the mouse pointer.
+group: The mouse
+related: [Input.freeMouse, Input.captureMouse]
+guide: /api/input/
+---
+
+Tells you whether your mod asked for the mouse pointer.
+
+```lua
+if not Input.isMouseFree() then
+    Input.freeMouse()
+end
+```
+
+## Returns
+
+`boolean`. It's `true` while your mod has freed the pointer with `Input.freeMouse`.

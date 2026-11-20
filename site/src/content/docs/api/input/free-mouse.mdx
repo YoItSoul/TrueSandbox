@@ -1,0 +1,18 @@
+---
+title: Input.freeMouse
+description: Shows the mouse pointer and stops it turning the view.
+member: Input.freeMouse
+covers: [Input.setMouseFree]
+summary: Shows the mouse pointer and stops it turning the view.
+group: The mouse
+related: [Input.captureMouse, Input.isMouseFree]
+guide: /api/input/
+---
+
+Shows the mouse pointer and stops it turning the view, even with no menu open, like for a map you click on. Players can still move.
+
+```lua
+Input.freeMouse()
+```
+
+Menus always free the mouse while they're open, and so does a [camera rig](/api/cameras/#moving-and-aiming) with `aim = "cursor"` while it shows. `Input.setMouseFree(true)` is the old form of this function. It works until API 1.0, with a warning.

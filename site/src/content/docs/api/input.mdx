@@ -4,10 +4,11 @@ description: React when the player presses a button.
 ---
 
 import Realms from '../../../components/Realms.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms client />
 
-Mods use named **actions**, not keys. Naming one makes it, on the keys you suggest, and players choose their own keys and buttons in the game's settings window.
+Mods use named actions, not keys. Naming an action makes it, on the keys you suggest, and players choose their own keys and buttons in the game's settings window.
 
 ```lua
 local jump = Input.action("jump")
@@ -21,16 +22,11 @@ if jump:isDown() then
 end
 ```
 
-| Function | What it gives back |
-| --- | --- |
-| `Input.action(name, options?)` | An action with `pressed`, `released`, `isDown()`, and `keyText`, what to call its key in a hint (see [Keyboard or controller](#keyboard-or-controller)). It makes the action if no one has yet. |
-| `Input.getAction(name)` | The same action, if the game or a mod has made it, or `nil`. It only looks: it never makes one. Use it for another mod's action (see [Another mod's action](#another-mods-action)). |
-| `Input.actions()` | Every action, built-in or made by a mod, with `name`, `label`, `category`, the `keys` and `buttons` it's on right now, `isChanged` (`true` if the player picked its keys), and `isPushToTalk` (`true` if it's a [talk key](#talk-keys)). For a settings menu of your own. |
-| `Input.lastDevice()` | `"keyboard_mouse"` or `"controller"`: what the player last played with. See [Keyboard or controller](#keyboard-or-controller). |
-| `Input.setDefaultKeys(name, { keys?, buttons? })` | Changes an action's default keys, for a game mode that wants different keys. The player's own choice still wins. They last for the game they're set in, and the next game starts without them. |
-| `Input.look()` | How the player set the view to turn: `{ mouseSensitivity, stickSensitivity, invertY, fieldOfView }` (sensitivity 1 is normal; the view is 90° wide to start, and aiming zooms in from it). Read only, like all of a player's settings. |
-| `Input.freeMouse()` and `Input.captureMouse()` | `freeMouse` shows the pointer and stops it turning the view, even with no menu open, like for a map you click on. Players can still move. `captureMouse` hands the mouse back to looking. (`Input.setMouseFree(true or false)` is their old form, and works until API 1.0 with a warning.) Menus always free it while they're open, and so does a [camera rig](/api/cameras/#moving-and-aiming) with `aim = "cursor"` while it shows. |
-| `Input.isMouseFree()` | Whether your mod asked for the pointer. |
+<Members area="input" group="Actions" />
+
+<Members area="input" group="Devices and settings" />
+
+<Members area="input" group="The mouse" />
 
 A new action has no key until someone gives it one. Suggest keys with `keys`:
 
@@ -47,7 +43,7 @@ Input.action("lean_right", { keys = { "E" } })
 
 Set them every time your game mode starts, at the top of a client script: they last for that game only, so the next game starts with `use` back on E (or wherever the player put it). The settings window's **Reset** puts a key back on the game mode's default while it's played, and on the action's own default anywhere else.
 
-Mouse buttons work as keys too: `"MouseLeft"`, `"MouseRight"`, `"MouseMiddle"`, `"WheelUp"`, `"WheelDown"`, `"MouseBack"`, and `"MouseForward"`. Sticks and triggers stay on their actions when you change keys.
+Mouse buttons work as keys too: `"MouseLeft"`, `"MouseRight"`, `"MouseMiddle"`, `"WheelUp"`, `"WheelDown"`, `"MouseBack"`, and `"MouseForward"`. The game's own actions keep their sticks and triggers when you change their keys.
 
 `label` and `category` name it on the game's Keys page:
 
@@ -60,7 +56,7 @@ local boost = Input.action("rocket_boost", {
 })
 ```
 
-Controller buttons are `A`, `B`, `X`, `Y`, `LeftShoulder`, `RightShoulder`, `LeftStick`, `RightStick`, `Back`, `Start`, `DpadUp`, `DpadDown`, `DpadLeft`, and `DpadRight`. If two actions suggest the same key, both get it, and the key does both until the player changes one. The one exception is a controller button that a menu and the game share, like A for `ui_accept` and `jump`: see [Menus and the game share buttons](#menus-and-the-game-share-buttons). Key names are True Sandbox's own, not the engine's. The type `KeyName` lists them all:
+Controller buttons are `A`, `B`, `X`, `Y`, `LeftShoulder`, `RightShoulder`, `LeftStick`, `RightStick`, `Back`, `Start`, `DpadUp`, `DpadDown`, `DpadLeft`, `DpadRight`, `LeftTrigger`, and `RightTrigger`. A stick's four directions are buttons too, like `LeftStickUp` and `RightStickLeft` (the type `ControllerButton` lists them), pressed once the stick is past halfway. If two actions suggest the same key, both get it, and the key does both until the player changes one. The one exception is a controller button that a menu and the game share, like A for `ui_accept` and `jump`: see [Menus and the game share buttons](#menus-and-the-game-share-buttons). Key names are True Sandbox's own, not the engine's. The type `KeyName` lists them all:
 
 | Keys | Names |
 | --- | --- |
