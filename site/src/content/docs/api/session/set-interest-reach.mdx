@@ -1,0 +1,49 @@
+---
+title: Session.setInterestReach
+description: Sets how far each player is sent the people around them, and how often by distance.
+member: Session.setInterestReach
+covers: [InterestTiers]
+summary: Sets how far each player is sent the people around them, and how often by distance.
+group: Reach
+related: [Session.interestReach, Session.interestTiers, Players.setSecrets]
+guide: /api/session/#reach
+---
+
+Sets how far each player is sent the people around them. People farther away than that are out of reach: the player's game hides them, and the server sends nothing about them until they come back. The closer someone is, the more often they're sent. Call it from your game mode when it loads, for a big world like an MMO's. Most maps need no reach at all.
+
+```lua
+Session.setInterestReach(500)
+Session.setInterestReach(800, { near = 60, middle = 200 })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `meters` | `number?` | The reach, from 16 to 100,000 m. `0` or `nil` turns your mode's reach off. If the host set one in [server.toml](/host/make-it-yours/#reach), the smaller of the two is used. |
+| `tiers` | `InterestTiers?` | How far each tier goes, and how often each is sent. Leave it out for the usual tiers. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `near` | `number?` | People this close are sent every snapshot, 30 times a second. The usual is 40 m. |
+| `middle` | `number?` | People this close are sent `middleRate` times a second, unless they're near for another reason. The usual is 150 m. |
+| `middleRate` | `number?` | How many times a second the middle tier is sent, from 2 to 30. The usual is 10. |
+| `farRate` | `number?` | How many times a second everyone else in reach is sent, from 2 up to `middleRate`. The usual is 2. |
+| `nearLimit` | `number?` | How many near people with a move to send come every snapshot, from 1 to 1,000. The rest of a crowd come `crowdRate` times a second. Anyone who could hit the player comes every snapshot, past the limit too. The usual is 24. If the host set `interest_near_limit`, the smaller of the two is used. |
+| `crowdRate` | `number?` | How many times a second the rest of a crowd comes, from 2 to 30. The usual is 10. |
+
+Someone already in reach stays in it until they're 10% past it. In a crowd, the near people that matter most come first: the nearest, those in front of the player, those walking, and those looking at the player. Some people are near whatever the distance: anyone in front of the player within `middle`, anyone looking at the player from within `middle`, anyone the player aims at or who aims at the player, and anything that would reach the player within 3 seconds. Props follow the same tiers, but they're never hidden: one out of reach keeps its last place on the player's game until it's back in reach.
+
+## Returns
+
+Nothing. Tiers that don't fit are fitted: `near` stays within the reach, `middle` stays between `near` and the reach, and `farRate` is never faster than `middleRate`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `meters` is below 0, or isn't a number. | `meters must be a number, 0 or more.` |
+| A tier isn't above 0. | `near must be a number above 0.` |
+| `tiers` has a field it doesn't take. | `Session.setInterestReach doesn't take "nearby". It takes near, middle, middleRate, farRate.` |

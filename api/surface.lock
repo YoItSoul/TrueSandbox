@@ -690,6 +690,13 @@ server        Interactions.all: () -> { InteractionDescriptor }
 client        Interactions.ask: (answer: (offer: InteractionOffer) -> ()) -> ()
 server+client read Interactions.reach: number
 client        Interactions.run: (name: string, answer: ((answer: RequestAnswer) -> ())?) -> ()
+server        export type InterestTiers = {...}
+server        read InterestTiers.crowdRate: number?
+server        read InterestTiers.farRate: number?
+server        read InterestTiers.middle: number?
+server        read InterestTiers.middleRate: number?
+server        read InterestTiers.near: number?
+server        read InterestTiers.nearLimit: number?
 all           declare extern type Joint
 all           read Joint.first: Entity
 all           read Joint.firstBone: EntityBone?
@@ -1477,6 +1484,8 @@ server+client Session.current: () -> SessionDescriptor?
 client        Session.forgetRecentServer: (address: string) -> ()
 server+client Session.gameModes: () -> { GameModeDescriptor }
 client        Session.hasMapEditor: () -> boolean
+server        Session.interestReach: () -> number?
+server        Session.interestTiers: () -> InterestTiers
 client        Session.join: (options: SessionJoinOptions) -> ()
 client        Session.leave: () -> ()
 server+client Session.maps: (gameMode: string?) -> { MapDescriptor }
@@ -1487,6 +1496,7 @@ client        Session.recentServers: () -> { RecentServer }
 client        Session.refreshServerList: () -> ()
 client        Session.removeFavorite: (server: ServerAddress) -> ()
 client        Session.serverList: () -> ServerList
+server        Session.setInterestReach: (meters: number?, tiers: InterestTiers?) -> ()
 client        Session.start: (options: SessionStartOptions) -> ()
 all           export type SessionDescriptor = {...}
 all           read SessionDescriptor.gameMode: SessionGameMode

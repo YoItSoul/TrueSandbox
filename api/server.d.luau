@@ -938,6 +938,18 @@ export type NextMatchOptions = {
     read map: string?,
 }
 
+-- How far each tier of Session.setInterestReach goes, in meters, how many times a second its
+-- people and things are sent, and how many near people come every snapshot before the rest
+-- count as a crowd.
+export type InterestTiers = {
+    read near: number?,
+    read middle: number?,
+    read middleRate: number?,
+    read farRate: number?,
+    read nearLimit: number?,
+    read crowdRate: number?,
+}
+
 -- How player:sit and character:sit take a seat: evenIfTaken sits them even where someone else sits.
 export type SitOptions = {
     read evenIfTaken: boolean?,
@@ -1035,6 +1047,9 @@ declare Session: {
     next: (options: NextMatchOptions?) -> (),
     gameModes: () -> { GameModeDescriptor },
     maps: (gameMode: string?) -> { MapDescriptor },
+    setInterestReach: (meters: number?, tiers: InterestTiers?) -> (),
+    interestReach: () -> number?,
+    interestTiers: () -> InterestTiers,
 }
 
 declare Log: LogService & {

@@ -23,6 +23,8 @@ most_players = 16
 most_bots = 16
 player_bandwidth = 128
 upload_bandwidth = 10
+interest_reach = 0
+interest_near_limit = 0
 port = 27020
 listed = true
 join_address = ""
@@ -118,6 +120,14 @@ Everything a player is sent counts. Their own state and moves always go, and so 
 
 Files players download when they join have limits of their own and don't count.
 
+## Reach
+
+`interest_reach = 500` sends each player only the people within 500 m of them. Farther people are hidden on their game, and the farther someone is, the less often they're sent: every snapshot within 40 m or in front of them, 10 times a second within 150 m, and twice a second past that. `0` (the usual) sends everyone everywhere, which suits every map where people play near each other. Set one for a big world with many players spread out. In an MMO-style test world with 300 players, a 500 m reach cut what each player was sent from 124 KB a second to 24.
+
+A game mode can set a reach of its own, and then the smaller of the two is used. Choose one longer than your weapons shoot and your nearby voices carry. See [Reach](/api/session/#reach).
+
+`interest_near_limit = 16` says how many of the people near each player come every snapshot when there's a reach. The rest of a crowd, like a busy town, come 10 times a second, and anyone aiming at the player always comes every snapshot. `0` (the usual) leaves it to the game mode, which is 24 unless it says otherwise. A lower number saves upload in crowded places.
+
 ## Bots
 
 `most_bots = 4`: how many bots your server's mods may add at once, 0 (off) to 64, usually 16. Game modes add them to fill a game (Traitor's `fillWithBots`, with `botSkill` set to `"easy"`, `"normal"`, or `"hard"` for how well they play). Bots don't count toward `most_players` or on the server list. A bot costs about what a player does, minus the upload. See [Bots](/api/players/#bots).
@@ -166,6 +176,8 @@ It runs after Sandbox's scripts, so blood stays off. Start it by id (`game_mode 
 | `most_bots` | `--most-bots <number>` | How many bots mods may add, from 0 to 64. Usually 16. See [Bots](#bots). |
 | `player_bandwidth` | `--player-bandwidth <KB>` | The most the server sends each player, in KB a second, from 16 to 1048576. Usually 128. See [Upload](#upload). |
 | `upload_bandwidth` | `--upload-bandwidth <Mbit/s>` | Your server's whole upload in Mbit/s, from 1 to 100000. Usually 10. Each player gets the smaller of `player_bandwidth` and their share of it. |
+| `interest_reach` | `--interest-reach <meters>` | How far each player is sent other people, up to 100000 m. Usually `0`, which sends everyone everywhere. Less than 16 counts as 16. See [Reach](#reach). |
+| `interest_near_limit` | `--interest-near-limit <people>` | With a reach, how many near people come every snapshot, up to 1000. Usually `0`, which leaves it to the game mode (24). See [Reach](#reach). |
 | `port` | `--port <number>` | The game port, from 1024 to 65534. Usually `27020`. The server list's query port is always the one after it. |
 | `listed` | `--unlisted` | `false` (or the flag) keeps your server off the public server list. |
 | `join_address` | `--join-address <name[:port]>` | What the server list tells players to type, like `play.example.com`. |

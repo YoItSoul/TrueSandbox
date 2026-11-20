@@ -203,6 +203,8 @@ The dead player themselves, and anyone who is dead, hear of every death. `player
 
 Anyone else is out of sight in that game: `player.isOutOfSight` is `true` there, their body and footsteps are hidden, and their `position` is wherever they were last seen, never where they are. A cheat reading the game's memory can't see through walls. The dead are sent everyone, and `player:showPositionTo({ ... })` always sends one player to some others. Traitor turns this on during rounds.
 
+A [reach](/api/session/#reach) hides people the same way, by distance instead of walls, in any game mode that sets one. With both on, a player's game is sent someone only while they're in reach and could be seen.
+
 ### How a player sees
 
 <Realms server />

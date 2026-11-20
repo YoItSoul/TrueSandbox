@@ -46,7 +46,7 @@ print(player.name, player.health, player.isAlive)
 | `voiceMuted` | `boolean` | The server can change it. |
 | `pingSeconds` | `number` | Only on the server. `ping` is an old name for `pingSeconds`. It still works, but it's deprecated. |
 | `sight` | `PlayerSight?` | The server sets it to `{ radius?, from? }` for [secret positions](/api/players/#how-a-player-sees) when the camera doesn't look from the player's eyes. |
-| `isOutOfSight` | `boolean` | On a client, it's `true` while secret positions hide this player. |
+| `isOutOfSight` | `boolean` | On a client, it's `true` while secret positions or the server's [reach](/api/session/#reach) hide this player. |
 | `isSpectating`, `watching` |  | Only the server and the player's own game have these. |
 | `isWalking` | `boolean` | It's `true` during a `walkTo`. |
 | `held`, `isTurningHeld` |  | Only on the server. See [`grab`](/api/players/grab/). |

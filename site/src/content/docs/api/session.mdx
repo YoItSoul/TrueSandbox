@@ -25,6 +25,8 @@ Session.start({ gameMode = "sandbox", map = "training_yard" })
 
 <Members area="session" group="The game being played" />
 
+<Members area="session" group="Reach" />
+
 <Members area="session" group="Menus" />
 
 <Members area="session" group="The server list" />
@@ -108,6 +110,34 @@ On the server, `Session.next()` ends the current match. The server moves to the 
 ```lua server
 Session.next({ gameMode = "sandbox", map = "warehouse" })
 ```
+
+## Reach
+
+Every player is usually sent every person on the server, 30 times a second. That suits most maps, where everyone plays within sight of each other. A big world, like an MMO's with a few hundred players spread over a square kilometre, would send each player hundreds of people they can't see. A reach makes each player's game get only the people around them:
+
+```lua server
+Session.setInterestReach(500)
+```
+
+Around each player, everyone falls in a tier:
+
+| Tier | Who | How often they're sent |
+| --- | --- | --- |
+| Near | Within 40 m. Also anyone in front of the player within 150 m, anyone looking at the player from within 150 m, anyone the player aims at or who aims at the player, and anything that would reach the player within 3 seconds. | Every snapshot, 30 times a second, for the 24 that matter most |
+| Crowd | Near people past those 24 | 10 times a second |
+| Middle | Within 150 m | 10 times a second |
+| Far | Within the reach | Twice a second |
+| Out of reach | Farther | Not at all |
+
+Someone already in reach stays in it until they're 10% past it, so people at the edge don't flicker in and out.
+
+In a busy town or a market, a hundred people can stand near a player at once. Of the near people with a move to send, the 24 that matter most to the player come every snapshot, and the rest of the crowd come 10 times a second. Those nearer to the player come first, then those in front of them, those walking rather than standing, and those looking at the player. Anyone who could hit the player always comes every snapshot, however many there are: anyone within 4 m, anyone aiming at them, anyone they aim at, and anything coming at them. People standing still cost nothing either way, since a person is only sent when they move. In a town of 100, most of them idle, a crowd's moves waited at most a few snapshots. Your mode can change the 24 and the 10 with `nearLimit` and `crowdRate`, and the host can lower the 24 with `interest_near_limit` in [server.toml](/host/make-it-yours/#reach).
+
+A player's game still lists everyone in `Players.all()`. Someone out of reach is hidden there like someone behind a wall with [secret positions](/api/players/#secret-positions): `isOutOfSight` is `true`, their body and footsteps are hidden, and their `position`, health, pose, and gun stay as they were when they left reach (someone never in reach is at the middle of the world). Their name and tags still change. The moment they come back into reach, the player's game gets all of it at once and shows them where they are. People in the middle and far tiers are drawn a moment later than near ones, so they move smoothly between their moves.
+
+Props follow the same tiers, but they're never hidden. One that moves while out of reach keeps its last place on the player's game, and its new place is sent as soon as it's back in reach.
+
+Everything still comes out of each player's [budget](/host/make-it-yours/#upload), near people first. The host can also set a reach, `interest_reach` in [server.toml](/host/make-it-yours/#reach), and the smaller of the two is used. Choose a reach longer than your weapons shoot and your nearby voices carry, since a player can't see what's out of reach. The server still knows everyone: on the server, `Players.all()`, shots, and zones are the same with or without a reach. `Session.interestReach()` tells a mod which reach is in play, and `Session.interestTiers()` gives the tiers. Pass tiers of your own as the second argument to [`setInterestReach`](/api/session/set-interest-reach/).
 
 ## What happens when you join
 

@@ -6529,6 +6529,60 @@
 			"experimental": false
 		}
 	],
+	"InterestTiers.crowdRate": [
+		{
+			"declaration": "read InterestTiers.crowdRate: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"InterestTiers.farRate": [
+		{
+			"declaration": "read InterestTiers.farRate: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"InterestTiers.middle": [
+		{
+			"declaration": "read InterestTiers.middle: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"InterestTiers.middleRate": [
+		{
+			"declaration": "read InterestTiers.middleRate: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"InterestTiers.near": [
+		{
+			"declaration": "read InterestTiers.near: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"InterestTiers.nearLimit": [
+		{
+			"declaration": "read InterestTiers.nearLimit: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"Joint.first": [
 		{
 			"declaration": "read Joint.first: Entity",
@@ -12918,6 +12972,24 @@
 			"experimental": false
 		}
 	],
+	"Session.interestReach": [
+		{
+			"declaration": "Session.interestReach: () -> number?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"Session.interestTiers": [
+		{
+			"declaration": "Session.interestTiers: () -> InterestTiers",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"Session.join": [
 		{
 			"declaration": "Session.join: (options: SessionJoinOptions) -> ()",
@@ -13005,6 +13077,15 @@
 			"declaration": "Session.serverList: () -> ServerList",
 			"realms": [
 				"client"
+			],
+			"experimental": false
+		}
+	],
+	"Session.setInterestReach": [
+		{
+			"declaration": "Session.setInterestReach: (meters: number?, tiers: InterestTiers?) -> ()",
+			"realms": [
+				"server"
 			],
 			"experimental": false
 		}
@@ -22199,6 +22280,15 @@
 	"type InteractionTargets": [
 		{
 			"declaration": "export type InteractionTargets = \"things\" | \"people\" | \"everything\"",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"type InterestTiers": [
+		{
+			"declaration": "export type InterestTiers = {...}",
 			"realms": [
 				"server"
 			],
