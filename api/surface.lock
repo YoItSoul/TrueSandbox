@@ -796,6 +796,7 @@ server        read MapPoint.position: vector
 server        read MapPoint.properties: { [string]: string }
 server        read MapPoint.size: vector
 server        declare Maps: {...}
+server        Maps.killHeight: () -> number
 server        Maps.points: (model: string) -> { MapPoint }
 client        export type MaterialParameter = "color" | "windStrength" | "windSpeed" | "waveHeight" | "waveSpeed" | "roughness" | "brightness"
 all           export type MaterialPreset = "paint" | "wind_foliage" | "water" | "glass" | "emissive"

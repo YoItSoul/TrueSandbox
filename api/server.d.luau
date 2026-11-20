@@ -111,7 +111,7 @@ export type EntityHit = {
 
 -- Which sort of damage: the game's own kinds are "bullet", "projectile",
 -- "explosion", "melee", "prop", "fire", "fall", "poison", "crush",
--- "drown", and "other"; a mod's own (Damage.defineKind) are named
+-- "drown", "void", and "other"; a mod's own (Damage.defineKind) are named
 -- "mod_id:name".
 export type DamageKind = string
 export type HitKind = DamageKind -- deprecated: use DamageKind
@@ -1012,6 +1012,7 @@ export type MapPoint = {
 
 declare Maps: {
     points: (model: string) -> { MapPoint },
+    killHeight: () -> number,
 }
 
 -- How one listener hears one speaker. VoiceHearing handlers change it.

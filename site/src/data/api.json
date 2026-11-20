@@ -7362,6 +7362,15 @@
 			"experimental": false
 		}
 	],
+	"Maps.killHeight": [
+		{
+			"declaration": "Maps.killHeight: () -> number",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"Maps.points": [
 		{
 			"declaration": "Maps.points: (model: string) -> { MapPoint }",

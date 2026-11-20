@@ -19,3 +19,5 @@ Here a small map, `table_and_chairs.map`, has a `prop` marker for a table and on
 
 Each marker has its `kind`, `position`, `facing`, `size`, and `properties`. They're on [`Maps.points`](/api/maps/points/).
 
+Anyone who falls below the map, or walks far past its edge, dies with the damage kind `void` ("fell out of the world"), and the game mode decides what happens next. [`Maps.killHeight`](/api/maps/kill-height/) tells you where that height is.
+

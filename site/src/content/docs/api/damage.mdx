@@ -81,9 +81,10 @@ Every hit has a kind. The game's own kinds are plain words that every mod shares
 | `poison` | Poison and gas |
 | `crush` | Being squashed, like under a closing door or a falling weight |
 | `drown` | Running out of air underwater |
+| `void` | Falling out of the world, below the map or far past its edge |
 | `other` | Anything else, and script damage that doesn't say |
 
-The game itself only deals the first five. The rest are shared names, so a mod that adds burning and a mod that adds fire armor agree without knowing about each other.
+The game itself only deals the first five, and `void`. The rest are shared names, so a mod that adds burning and a mod that adds fire armor agree without knowing about each other.
 
 Your mod can add its own kinds. `Damage.defineKind(name)` gives back its descriptor, read-only: `name`, its full name, like `"my_mod:acid"`, and `mod`. Pass it, or the name, wherever a kind is asked for. `hit.kind` is always the full name:
 
