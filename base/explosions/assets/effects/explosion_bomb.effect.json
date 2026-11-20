@@ -1,11 +1,11 @@
 {
-  "duration": 8.0,
+  "duration": 11.0,
   "layers": [
-    {"kind": "flipbook", "texture": "bomb_smoke_positive.webp", "negativeTexture": "bomb_smoke_negative.webp", "columns": 8, "rows": 8, "framesPerSecond": 12, "size": 44, "baseHeight": 0.12, "color": [0.349, 0.332, 0.313], "glow": 8, "glowColor": [1.0, 0.45, 0.14]},
-    {"kind": "flipbook", "texture": "bomb_fire.webp", "columns": 8, "rows": 8, "framesPerSecond": 12, "size": 44, "baseHeight": 0.12, "blend": "add", "brightness": 3, "core": 1, "coreSeconds": 0.8},
+    {"kind": "flipbook", "texture": "bomb_smoke_positive.webp", "negativeTexture": "bomb_smoke_negative.webp", "columns": 8, "rows": 8, "framesPerSecond": 12, "slowdown": 0.25, "size": 44, "baseHeight": 0.12, "color": [0.33, 0.31, 0.29], "glow": 6, "glowColor": [1.0, 0.45, 0.14], "riseSpeed": 1.2, "swell": 0.04},
+    {"kind": "flipbook", "texture": "bomb_fire.webp", "columns": 8, "rows": 8, "framesPerSecond": 12, "slowdown": 0.25, "size": 44, "baseHeight": 0.12, "blend": "add", "brightness": 0.8, "core": 1, "coreSeconds": 0.5},
     {"kind": "volume", "size": 30, "height": 6, "baseHeight": 0.0, "shape": "ball", "density": 0.6, "growthSeconds": 0.6, "riseSpeed": 0.0, "fireSeconds": 0.2, "glow": 0, "color": [0.55, 0.5, 0.44], "detail": 4.0},
-    {"kind": "light", "color": [1.0, 0.62, 0.32], "energy": 60, "range": 70, "size": 6, "fadeSeconds": 1.4, "shadows": true},
-    {"kind": "sparks", "count": 220, "speed": [20, 55], "lifetime": [0.4, 1.4], "particleSize": [0.15, 0.35], "gravity": 0.6, "spreadRadius": 2, "color": [1.0, 0.62, 0.28], "brightness": 3},
+    {"kind": "light", "color": [1.0, 0.7, 0.42], "energy": 30, "range": 70, "size": 6, "fadeSeconds": 1.4, "shadows": true},
+    {"kind": "sparks", "count": 160, "speed": [15, 45], "lifetime": [0.6, 1.8], "particleSize": [0.6, 1.2], "gravity": 1.0, "spreadRadius": 2, "color": [1.0, 0.72, 0.35], "brightness": 1.4},
     {"kind": "debris", "count": 120, "speed": [10, 32], "lifetime": [1.5, 3.5], "particleSize": [0.08, 0.4], "gravity": 1.0, "spreadRadius": 2, "color": [0.18, 0.16, 0.14]},
     {"kind": "shake", "strength": 6, "range": 120}
   ]
