@@ -30,11 +30,11 @@ Then open http://localhost:4321.
 
 ## The Website Online
 
-The website is published to GitHub Pages from `main` by `.github/workflows/publish-site.yml`. It turns on by itself once this repository is public. To build it the way GitHub does:
+The website lives at [truedocs.studioblack.dev](https://truedocs.studioblack.dev), the only place it's published. It's built from what's committed and put on the server by `tools/server/publish_docs.sh` in the engine repository. To build it the way that script does:
 
 ```
 cd site
-SITE_BASE=/TrueSandbox npm run build
+SITE_ADDRESS=https://truedocs.studioblack.dev npm run build
 ```
 
 ## Check Your Changes
