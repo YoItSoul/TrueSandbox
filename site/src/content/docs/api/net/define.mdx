@@ -1,0 +1,40 @@
+---
+title: Net.define
+description: Declares a network event and its payload shape.
+member: NetDefinitions.define
+covers: [Net, NetDefinitions, EventDescriptor, PayloadSchema, PayloadFieldType]
+summary: Declares a network event and its payload shape.
+group: Net
+related: [ClientNet.send, ServerNet.listen]
+guide: /api/net/#field-types
+---
+
+Declares a network event and its payload shape.
+
+```lua title="shared/events.luau"
+local Picked: EventDescriptor<{ target: Entity, note: string? }> = Net.define("picked", {
+    target = "entity",
+    note = "string?",
+})
+return table.freeze({ Picked = Picked })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | Scoped to your mod: two mods can both have `"ping"`. |
+| `schema` | `PayloadSchema` | Field name to type, see below. |
+
+## Returns
+
+`EventDescriptor<T>` with `name` (`"my_mod:picked"`), `schema`, and `validate(payload)`. Declare in `shared/` so both sides use one.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `number`, `string`, `boolean`, `vector` |  | Numbers and vectors must be finite. Strings up to 16 KB. |
+| `color` |  | A [color](/api/types/#color). |
+| `entity` |  | Arrives as `nil` if removed in transit. |
+| `player` |  | A player or character; `nil` if they left. Clients get characters as players. |
+| `type?` |  | Optional field. |
+| `{type}` |  | A list, up to 256 items. |

@@ -1,0 +1,40 @@
+---
+title: Net.listen
+description: "Handles an event: from players on the server, from the server on a player's game."
+member: ServerNet.listen
+covers: [ClientNet.listen, ServerNet]
+summary: "Handles an event: from players on the server, from the server on a player's game."
+group: Net
+related: [ClientNet.send, ServerNet.sendTo, ServerNet.broadcast]
+guide: /api/net/
+---
+
+Handles an event: from players on the server, from the server on a player's game.
+
+```lua server given="Picked: EventDescriptor<{ target: Entity, note: string? }>"
+Net.listen(Picked, function(sender, payload)
+    if not sender.isAlive or sender.isSpectating then
+        return
+    end
+    print(sender.name, payload.target.id)
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `descriptor` | `EventDescriptor<T>` |  |
+| `handler` |  | Server: `(sender: ServerPlayer, payload: T)`. Client: `(payload: T)`. |
+
+## Returns
+
+`Connection`. Handlers run after the current code finishes. Spectators' and dead players' messages arrive too: check before acting in the world. Validate every payload on the server.
+
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Payload doesn't match the event's shape | Dropped before handlers run; the server log says why. |
+| Over 30 a second from one player for one event | Dropped. |

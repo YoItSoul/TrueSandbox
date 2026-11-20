@@ -28,6 +28,7 @@ OWNERS_WITH_PAGES = (
     "Players", "Player", "ServerPlayer", "PlayerRegistry", "PlayerBindings", "PlayerSight", "PlayerThrowOptions",
     "PlayerValueOptions", "PlayerView", "LocalPlayer", "Bans", "Ban", "BanOptions", "BanAddOptions",
     "Events", "CommonEvents", "ServerEvents", "ClientEvents", "Signal", "Connection",
+    "Net", "NetDefinitions", "ClientNet", "ServerNet", "EventDescriptor", "PayloadSchema", "PayloadFieldType",
 )
 FRONTMATTER = re.compile(r"\A---\n(?P<body>.*?)\n---\n", re.DOTALL)
 FIELD = re.compile(r"^(?P<key>member|covers|related):\s*(?P<value>.*?)\s*$", re.MULTILINE)

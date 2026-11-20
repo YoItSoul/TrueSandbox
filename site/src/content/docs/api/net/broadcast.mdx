@@ -1,0 +1,22 @@
+---
+title: Net.broadcast
+description: Sends an event from the server to every player.
+member: ServerNet.broadcast
+summary: Sends an event from the server to every player.
+group: Net
+related: [ServerNet.sendTo]
+guide: /api/net/
+---
+
+Sends an event from the server to every player.
+
+```lua server given="Picked: EventDescriptor<{ target: Entity, note: string? }>, crate: ServerEntity"
+Net.broadcast(Picked, { target = crate })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `descriptor` | `EventDescriptor<T>` |  |
+| `payload` | `T` |  |

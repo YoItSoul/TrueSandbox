@@ -5,6 +5,7 @@ description: Send your own data between the server and players.
 
 import { Steps, Aside } from '@astrojs/starlight/components';
 import Realms from '../../../components/Realms.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server client shared />
 
@@ -50,14 +51,7 @@ Health and positions are sent for you. For your own data, use a **remote event**
 
 ## Functions
 
-| Function | Where | What it does |
-| --- | --- | --- |
-| `Net.define(name, shape)` | All | Declares an event and gives back its descriptor. Its `name` is the full name, like `"my_mod:spawn_crate"`; each mod's events are its own. See [Field types](#field-types). |
-| `Net.send(event, data)` | Client | Sends to the server. |
-| `Net.listen(event, handler)` | Server | Receives from players. You get the sender and the data. |
-| `Net.sendTo(event, player, data)` | Server | Sends to one player. |
-| `Net.broadcast(event, data)` | Server | Sends to every player. |
-| `Net.listen(event, handler)` | Client | Receives from the server. You get the data. |
+<Members area="net" />
 
 <Aside type="note" title="The engine protects you">
 Events that were not declared are blocked. Data with the wrong shape is thrown away before your code sees it, and the server log says why. Each player can send each event up to 30 times a second. Anything more is dropped.
@@ -65,12 +59,7 @@ Events that were not declared are blocked. Data with the wrong shape is thrown a
 
 ## Field types
 
-| Type | What it carries |
-| --- | --- |
-| `number`, `string`, `boolean`, `vector` | Plain values. Numbers and vectors always arrive as real numbers: one that's NaN or infinity doesn't fit, so the data is thrown away before your code sees it |
-| `color` | A [color](/api/types/#color) |
-| `entity` | An [entity](/api/entities/). It arrives as `nil` if the entity was removed on the way |
-| `player` | A [player](/api/players/), or a [character](/api/characters/). It arrives as `nil` if they left. Clients get a character as a player: they can read its name, health, and position, but can't drive it |
+Each field is `number`, `string`, `boolean`, `vector`, `color`, `entity`, or `player` (details on [`Net.define`](/api/net/define/)).
 
 Add `?` to make a field optional, like `note = "string?"`, and wrap a type in braces for a list, like `tags = "{string}"`. A list can hold up to 256 items.
 

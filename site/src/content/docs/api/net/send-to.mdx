@@ -1,0 +1,23 @@
+---
+title: Net.sendTo
+description: Sends an event from the server to one player.
+member: ServerNet.sendTo
+summary: Sends an event from the server to one player.
+group: Net
+related: [ServerNet.broadcast, ServerNet.listen]
+guide: /api/net/
+---
+
+Sends an event from the server to one player.
+
+```lua server given="Picked: EventDescriptor<{ target: Entity, note: string? }>, player: ServerPlayer, crate: ServerEntity"
+Net.sendTo(Picked, player, { target = crate })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `descriptor` | `EventDescriptor<T>` |  |
+| `recipient` | `Player` | Bots receive nothing. |
+| `payload` | `T` |  |

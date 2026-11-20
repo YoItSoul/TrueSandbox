@@ -1,0 +1,31 @@
+---
+title: Net.send
+description: Sends an event from a player's game to the server.
+member: ClientNet.send
+covers: [ClientNet]
+summary: Sends an event from a player's game to the server.
+group: Net
+related: [ServerNet.listen, NetDefinitions.define]
+guide: /api/net/
+---
+
+Sends an event from a player's game to the server.
+
+```lua client given="Picked: EventDescriptor<{ target: Entity, note: string? }>, crate: Entity"
+Net.send(Picked, { target = crate, note = "this one" })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `descriptor` | `EventDescriptor<T>` |  |
+| `payload` | `T` |  |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Payload doesn't match the shape | Raised here, in your code. |
+| Sent before joining | Raised; wait for `Events.LocalPlayerSpawned`. |
+| Over 30 a second from one player for one event | Dropped. |
