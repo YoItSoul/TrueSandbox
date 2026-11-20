@@ -516,6 +516,14 @@ Like other widgets, a field you set from your script doesn't fire its signal. Se
 
 **How quick it is.** On the development PC, a table of 10,000 rows of three cells took 4 ms to make, 3 ms to sort, and 6 ms to fill again while sorted. Drawing a whole new page of rows as it scrolls took about 0.3 ms, and a table that doesn't change costs nothing. `setRow` and `addRow` change one row and leave the rest, so a list that changes a little each second, like players' pings, should use them rather than setting `rows` each time.
 
+## Color pickers
+
+[`UI.colorPicker(options)`](/api/ui/color-picker/) picks a color: hue and saturation in a square, brightness and alpha in bars, a hex field, and the mod's recent colors.
+
+<Example name="ui/color_picker" />
+
+`changed` fires while the player picks; `picked` when they settle, which adds the color to `recent`. Arrows and the d-pad move through the parts and adjust them. Recent colors are each mod's own, kept in its [Storage](/api/storage/) as `"colorPicker:recent"`.
+
 ## Screens in the world
 
 `UI.screen(options)` is a picture standing in the world, on an entity, or drawn on a model's own surface, that holds widgets like a panel: give it to them as their `parent`. Use it for a shop's price board, a scoreboard on a wall, a computer's desktop, a car's dashboard, or a control panel with buttons. Everything a panel can hold works on it, painted canvases included, in the game's [theme](#theme).

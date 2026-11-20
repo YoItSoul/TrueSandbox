@@ -445,6 +445,24 @@ export type UITableOptions = UIPlacement & {
     read font: Font?,
 }
 
+-- A color picker (UI.colorPicker): a square of hue across and saturation down, a brightness bar,
+-- an alpha bar, a hex field, and the mod's recent colors. changed fires while the player picks, at
+-- most once a frame; picked when they let go, press Enter (A), or leave it after using the keys,
+-- and puts the color first in recent, which each mod keeps in its Storage as "colorPicker:recent".
+declare extern type UIColorPicker extends UIWidget with
+    color: Color
+    alpha: boolean
+    recent: { Color }
+    read changed: Signal<Color>
+    read picked: Signal<Color>
+end
+
+export type UIColorPickerOptions = UIPlacement & {
+    read color: Color?,
+    read alpha: boolean?,
+    read recent: { Color }?,
+}
+
 export type UIWindowOptions = {
     read title: string,
     read anchor: UIAnchor?,
@@ -869,6 +887,7 @@ declare UI: {
     scroll: (options: UIScrollOptions) -> UIScroll,
     window: (options: UIWindowOptions) -> UIWindow,
     table: (options: UITableOptions) -> UITable,
+    colorPicker: (options: UIColorPickerOptions) -> UIColorPicker,
     button: (options: UIButtonOptions) -> UIButton,
     textField: (options: UITextFieldOptions) -> UITextField,
     slider: (options: UISliderOptions) -> UISlider,

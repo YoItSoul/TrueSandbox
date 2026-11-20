@@ -1,0 +1,45 @@
+---
+title: UI.colorPicker
+description: A color picker with hue/saturation, brightness, alpha, hex, and the mod's recent colors.
+member: UI.colorPicker
+covers: [UIColorPicker, UIColorPickerOptions]
+summary: A color picker with hue/saturation, brightness, alpha, hex, and the mod's recent colors.
+group: Widgets
+related: [UI.slider, UI.window]
+guide: /api/ui/#color-pickers
+---
+
+import Example from '../../../../components/Example.astro';
+
+A color picker with hue/saturation, brightness, alpha, hex, and the mod's recent colors.
+
+<Example name="ui/color_picker" />
+
+## Options
+
+Plus [every widget's options](/api/ui/widget-options/).
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `color` | `Color?` | Default white. |
+| `alpha` | `boolean?` | Default `true`. `false` hides the alpha bar and keeps colors opaque. |
+| `recent` | `{ Color }?` | The mod's recent colors, newest first, at most 8; shared by all its pickers. |
+
+## Returns
+
+`UIColorPicker`. Options are settable fields; setting `color` doesn't fire a signal.
+
+| Signal | Type | Description |
+| --- | --- | --- |
+| `changed` | `Signal<Color>` | While the player picks, at most once a frame. |
+| `picked` | `Signal<Color>` | Mouse released, Enter (A), hex sent, recent color clicked, or keys left the picker. Adds the color to `recent`. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Over 8 colors in `recent` | `recent holds at most 8 colors.` |
+| `recent` isn't a list of colors | Names the field. |
+| `alpha` isn't a boolean | `alpha must be true or false.` |
+
+Recent colors are kept in the mod's [Storage](/api/storage/) as `"colorPicker:recent"`. While the player types in the hex field, only this mod hears keys.

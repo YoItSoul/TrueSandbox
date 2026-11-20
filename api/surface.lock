@@ -1689,6 +1689,7 @@ client        UI.bar: (options: UIBarOptions) -> UIBar
 client        UI.button: (options: UIButtonOptions) -> UIButton
 client        UI.canvas: (options: UICanvasOptions) -> UICanvas
 client        UI.checkbox: (options: UICheckboxOptions) -> UICheckbox
+client        UI.colorPicker: (options: UIColorPickerOptions) -> UIColorPicker
 client        UI.copy: (text: string) -> ()
 client        UI.dropdown: (options: UIDropdownOptions) -> UIDropdown
 client        UI.fit: (text: string, width: number, options: UIFitOptions?) -> string
@@ -1790,6 +1791,16 @@ client        read UICheckboxOptions.enabled: boolean?
 client        read UICheckboxOptions.font: Font?
 client        read UICheckboxOptions.text: string
 client        read UICheckboxOptions.textSize: number?
+client        declare extern type UIColorPicker extends UIWidget
+client        UIColorPicker.alpha: boolean
+client        read UIColorPicker.changed: Signal<Color>
+client        UIColorPicker.color: Color
+client        read UIColorPicker.picked: Signal<Color>
+client        UIColorPicker.recent: { Color }
+client        export type UIColorPickerOptions = UIPlacement & {...}
+client        read UIColorPickerOptions.alpha: boolean?
+client        read UIColorPickerOptions.color: Color?
+client        read UIColorPickerOptions.recent: { Color }?
 client        declare extern type UIDropdown extends UIWidget
 client        read UIDropdown.changed: Signal<number>
 client        UIDropdown.enabled: boolean

@@ -1,0 +1,6 @@
+id = "color_picker"
+name = "Paint Color"
+version = "0.1.0"
+api_version = "0.2"
+description = "A window with a color picker that starts the player off with a few recent colors, and hears each color they pick."
+authors = ["True Sandbox"]
