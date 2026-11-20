@@ -1,0 +1,41 @@
+---
+title: Session.start
+description: Starts a game mode on a map, from a menu.
+member: Session.start
+covers: [SessionStartOptions]
+summary: Starts a game mode on a map, from a menu.
+group: Menus
+related: [Session.join, Session.gameModes]
+guide: /api/session/
+---
+
+Starts a game mode on a map, from a menu. Only mods with `kind = "menu"` can call it, and menus are only ever the player's own installed mods.
+
+```lua
+Session.start({ gameMode = "sandbox", hosted = true, listed = true, title = "Sam's build server" })
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `gameMode` | `string` | The game mode's id. You have to give one. |
+| `map` | `string?` | The map's id. Without it, the game mode's `default_map` is used, or else the first map it fits. |
+| `hosted` | `boolean?` | With `true`, other players can join. |
+| `listed` | `boolean?` | With `hosted` too, the game shows on the public server list as `title`. |
+| `title` | `string?` | The name on the server list. |
+| `voiceQuality` | `VoiceQuality?` | How good voices sound for everyone: `"low"`, `"standard"` (the default), `"high"`, or `"studio"`. |
+| `password` | `string?` | Lets in only players who type it. Ask for it in a secret text field. It never leaves this computer. |
+| `rating` | `AgeRating?` | The age the host would like players to be, `"13+"` or `"16+"`, shown on the server list. Leave it out for none. |
+| `name` | `string?` | What the player is called in the game. The game remembers it. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| There's no `gameMode`. | `Session.start needs a gameMode, like { gameMode = "sandbox" }.` |
+| There's no game mode or map by that id. | `There is no game mode named "sandbx".` |
+| The game mode has no maps. | `sandbox has no maps to play on.` |
+| `voiceQuality` isn't one of the four. | `voiceQuality must be low, standard, high, or studio.` |
+| `rating` isn't one of the two. | `rating must be "13+" or "16+". It's optional: leave it out to say nothing.` |
+| Your mod isn't a menu. | The message says only mods with `kind = "menu"` can do it. |

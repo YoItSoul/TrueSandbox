@@ -4,6 +4,7 @@ description: List the game modes, maps, and public servers, and start, join, or 
 ---
 
 import Realms from '../../../components/Realms.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms client server />
 
@@ -22,22 +23,15 @@ Session.start({ gameMode = "sandbox", map = "training_yard" })
 
 ## Functions
 
-| Function | What it does |
-| --- | --- |
-| `Session.current()` | The game being played: its title, game mode, and map (see [below](#the-game-being-played)), or `nil` in the main menu. Client and server. |
-| `Session.gameModes()` | A list of every game mode. On a game that joined someone's server, only the ones that server plays (see [below](#on-someone-elses-server)). |
-| `Session.maps(gameMode?)` | A list of maps. Give a game mode id to get only the maps it fits. On a game that joined someone's server, only the ones that server plays. |
-| `Session.start({ gameMode, map?, hosted?, listed?, title?, voiceQuality?, password?, rating?, name? })` | Starts the game mode on the map. Leave out the map to use the game mode's `default_map`, or else the first map it fits. With `hosted = true`, other players can join, and with `listed = true` too, the game shows on the public server list as `title`. `password` lets in only players who type it (ask for it in a secret text field; it never leaves this computer). `voiceQuality` is how good voices sound for everyone: `"low"`, `"standard"` (the default), `"high"`, or `"studio"` ([Voice](/api/voice/#quality)). `rating` is the age the host would like players to be, `"13+"` or `"16+"`, shown on the server list; leave it out for none (see [Ratings](#ratings)). `name` is what the player is called in the game; the game remembers it. Only mods with `kind = "menu"` can do this. |
-| `Session.join({ address, port?, name?, password? })` | Joins someone else's game. `address` may end with the port after a colon, like `"203.0.113.7:27025"`, exactly as players copy it from the server list; otherwise `port` is used, 27020 if left out. `name` is what other players see you called, and `password` is for servers that have one (it never leaves this computer; the game proves it knows it instead). Only mods with `kind = "menu"` can do this. |
-| `Session.recentServers()` | The last five servers this game joined, newest first, each `{ address, title }`: the address as the player typed it (like `"203.0.113.7:27025"`) and the server's title. Base's main menu shows them on Join a game. Passwords are never kept. Only mods with `kind = "menu"` can do this, so a server's mods never learn where else a player plays. With [streamer mode](/api/looks/#accessibility) on, show titles only. |
-| `Session.serverList()` | The public server list as the game last read it: how finding it is going, and the servers on it (see [below](#the-server-list)). Only mods with `kind = "menu"` can do this. |
-| `Session.refreshServerList()` | Asks the game to fetch the server list again and ask each server for its players and ping. Call it when your server browser opens and when the player presses Refresh. The game does nothing if it's already fetching or fetched less than 5 seconds ago. Only mods with `kind = "menu"` can do this. |
-| `Session.addFavorite(server)` | Asks the game to keep a server from `Session.serverList()` as one of the player's favorites (anything with its `address` and `port` works). The game keeps favorites in its own file and only takes servers that are on the list it fetched, so a menu can't make it remember, and later ask, an address of its own. `Events.ServerListChanged` fires with the server's `isFavorite` set. Only mods with `kind = "menu"` can do this. |
-| `Session.removeFavorite(server)` | Asks the game to forget a favorite. Only mods with `kind = "menu"` can do this. |
-| `Session.playerName()` | The name the game remembers for the player, or `nil` when they haven't chosen one. Fill your menu's name box with it. Only mods with `kind = "menu"` can do this. |
-| `Session.leave()` | Ends the game and goes back to the main menu. Only mods with `kind = "game_mode"` can do this. |
-| `Session.hasMapEditor()` | Whether TrenchBroom, the map editor, came with this copy of the game. |
-| `Session.openMapEditor(map?)` | Opens TrenchBroom on a map mod, with the map's own textures and the shared `true` textures and props, and opens the map's first `.map` file. Leave out the map to just start TrenchBroom. It returns at once: the game gets TrenchBroom's files ready and starts it. When the shared files have changed, that takes a few seconds, shown on the loading screen, and a problem from then on shows there too. Raises an error if the map doesn't exist or TrenchBroom isn't there. Only mods with `kind = "menu"` can do this. |
+<Members area="session" group="The game being played" />
+
+<Members area="session" group="Menus" />
+
+<Members area="session" group="The server list" />
+
+<Members area="session" group="The map editor" />
+
+Only mods with `kind = "menu"` can start, join, and read the server list, recent servers, and the player's name, and only mods with `kind = "game_mode"` can leave.
 
 A game that's already being played opens to others from the game's own [hosting card](/api/ui/#the-hosting-card), never from a mod: a pause menu places it, and the player chooses in the game's window.
 
@@ -49,15 +43,7 @@ On a game that joined someone else's server, the mods that server plays there le
 
 ## What the lists hold
 
-| Field | Game modes | Maps |
-| --- | --- | --- |
-| `id` | Yes | Yes |
-| `name` | Yes | Yes |
-| `description` | Yes | Yes |
-| `rating` | The rating its maker gave it in `mod.toml`, `"13+"` or `"16+"`, or `nil` | The same |
-| `maps` | The ids of the maps it fits | |
-| `defaultMap` | The `default_map` from `mod.toml`, or `nil` | |
-| `partOf` | The `part_of` from `mod.toml`: the id of the bigger mode this one belongs to, or `nil` | |
+Game modes and maps both have an `id`, `name`, `description`, and `rating`. Game modes also have the `maps` they fit, their `defaultMap`, and `partOf`. They're on [`Session.gameModes`](/api/session/game-modes/) and [`Session.maps`](/api/session/maps/).
 
 These come from each mod's [`mod.toml`](/start/mod-format/#kinds-of-mods).
 
@@ -74,11 +60,7 @@ if session then
 end
 ```
 
-| Field | What it is |
-| --- | --- |
-| `title` | The server's title, the one on the server list, or `nil` for a game nobody named. |
-| `gameMode` | `{ id, name }` of the game mode, plus `subName` (its `sub_name` from `mod.toml`, or `nil`) and `partOf` (`{ id, name }` of the bigger mode it belongs to, or `nil`). |
-| `map` | `{ id, name }` of the map. |
+It has the server's `title`, the `gameMode`, and the `map`. They're on [`Session.current`](/api/session/current/).
 
 Names come from each mod's `mod.toml`, and fall back to the id when there isn't one.
 
@@ -103,30 +85,7 @@ Events.ServerListChanged:connect(show)
 Session.refreshServerList()
 ```
 
-| Field | What it is |
-| --- | --- |
-| `state` | `"idle"` (not fetched yet), `"finding"`, `"ready"`, or `"unreachable"` (the list couldn't be reached or read). |
-| `servers` | The servers, in the list's order (most players first). While a refresh is finding, the last list stays here. |
-| `isAsking` | Whether the game is still asking servers for their ping. Servers it asked that didn't answer have no `pingSeconds` once this is `false`. |
-| `problem` | Why the list is `"unreachable"`, in words to show the player, or `nil`. |
-| `helpPage` | The page on the docs site that helps with the problem, like `"truedocs.studioblack.dev/play/#the-server-list-cant-be-reached"`, or `nil`. Open it with [`UI.openHelp`](/api/ui/#copying-text). |
-
-Each server:
-
-| Field | What it is |
-| --- | --- |
-| `address`, `port` | Where to join it. Pass both to `Session.join`. With [streamer mode](/api/looks/#accessibility) on, don't show the address. |
-| `title` | The server's name, never empty ("Unnamed server" if it gave none). |
-| `description` | The server's own description, or `nil`. |
-| `gameMode`, `subName`, `map` | What it plays, as names to show: the game mode (the bigger mode for modes with `part_of`), the part being played, and the map, the words `Session.current()` uses. Each can be `nil`. `mode` and `subMode` are their old names, and work until API 1.0 with a warning. |
-| `players`, `mostPlayers` | How many are playing and how many fit, from the server's own answer once it gave one. |
-| `rating` | The age its host would like players to be, `"13+"` or `"16+"`, or `nil` when they gave none. Only a label: show it, never use it to hide a server or stop a join. |
-| `hasPassword` | Whether it needs a password. Ask for it in your menu, then pass it to `Session.join`. |
-| `version` | The True Sandbox version it runs, or `nil`. |
-| `pingSeconds` | How long the server took to answer this computer, in seconds, or `nil` while the game is asking or if it didn't answer. |
-| `tags` | The few words its host picked to say what it's like, like `{ "build", "chill", "eu" }`: up to 5, each lower-case letters a to z, digits, and hyphens. Empty when it has none. |
-| `isFavorite` | Whether the player starred it. Favorites stay on the list even when the public list doesn't have them, or can't be reached. |
-| `isListed` | `false` for a favorite that isn't on the public list right now: the game asks it directly. Until it answers, it shows what was kept when it was starred, and `mostPlayers` is `0`. |
+The list and every server's fields are on [`Session.serverList`](/api/session/server-list/).
 
 All text came from servers and was cleaned by the game (no invisible or direction-changing letters, cut to the list's limits), but it's still a stranger's words: show it as text, never use it as a key, a file name, or code.
 

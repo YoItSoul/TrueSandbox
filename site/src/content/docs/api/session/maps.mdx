@@ -1,0 +1,34 @@
+---
+title: Session.maps
+description: Lists the maps, or only the ones a game mode fits.
+member: Session.maps
+covers: [MapDescriptor]
+summary: Lists the maps, or only the ones a game mode fits.
+group: The game being played
+related: [Session.gameModes]
+guide: /api/session/#what-the-lists-hold
+---
+
+Lists the maps, or only the ones a game mode fits. On a game that joined someone's server, it lists only the ones that server plays.
+
+```lua
+for _, map in Session.maps("sandbox") do
+    print(map.id, map.name)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `gameMode` | `string?` | A game mode's id, to get only the maps it fits. |
+
+## Returns
+
+`{ MapDescriptor }`, each with its `id`, `name`, `description`, and `rating`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| There's no game mode by that id. | `There is no game mode named "sandbx".` |

@@ -1,0 +1,19 @@
+---
+title: Session.playerName
+description: Gives back the name the game remembers for the player.
+member: Session.playerName
+summary: Gives back the name the game remembers for the player.
+group: Menus
+related: [Session.start, Session.join]
+guide: /api/session/
+---
+
+Gives back the name the game remembers for the player, to fill your menu's name box. Only mods with `kind = "menu"` can call it.
+
+```lua
+local name = Session.playerName() or ""
+```
+
+## Returns
+
+`string?`, or `nil` when they haven't chosen one.

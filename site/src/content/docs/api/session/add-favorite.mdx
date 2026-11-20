@@ -1,0 +1,24 @@
+---
+title: Session.addFavorite
+description: Asks the game to keep a server from the list as a favorite.
+member: Session.addFavorite
+covers: [ServerAddress]
+summary: Asks the game to keep a server from the list as a favorite.
+group: The server list
+related: [Session.removeFavorite, Session.serverList]
+guide: /api/session/#the-server-list
+---
+
+Asks the game to keep a server from `Session.serverList()` as one of the player's favorites. Only mods with `kind = "menu"` can call it.
+
+```lua given="server: ListedServer"
+Session.addFavorite(server)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `server` | `ServerAddress` | Anything with the server's `address` and `port`. |
+
+The game keeps favorites in its own file and only takes servers that are on the list it fetched, so a menu can't make it remember an address of its own. `Events.ServerListChanged` fires with the server's `isFavorite` set.

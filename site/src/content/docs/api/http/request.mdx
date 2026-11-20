@@ -1,0 +1,57 @@
+---
+title: Http.request
+description: Sends any web request, with its method, headers, and body.
+member: Http.request
+covers: [HttpRequest, HttpMethod]
+summary: Sends any web request, with its method, headers, and body.
+group: Requests
+related: [Http.get, Http.secret]
+guide: /api/http/
+---
+
+Sends any web request, with its method, headers, and body.
+
+```lua
+local token = Http.secret("token")
+if token then
+    Http.request({
+        url = "https://api.example.com/v1/scores",
+        headers = { Authorization = "Bearer " .. token },
+    }, function(response)
+        print(response.body)
+    end)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `request` | `HttpRequest` | The request. |
+| `callback` | `((response: HttpResponse) -> ())?` | Your function, which gets the answer like [`Http.get`'s](/api/http/get/). |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `url` | `HttpText` | The address. You have to give one. |
+| `method` | `HttpMethod?` | `"GET"` (the default), `"POST"`, `"PUT"`, `"PATCH"`, or `"DELETE"`. |
+| `headers` | `{ [string]: HttpText }?` | Up to 32, each up to 8192 letters, with no line breaks. The game sets `Host`, `Content-Length`, `Transfer-Encoding`, `Connection`, and `Accept-Encoding` itself. |
+| `body` | `HttpText?` | Text to send, up to 1 MB. |
+| `json` | `JsonValue?` | A table to send as JSON, instead of `body`. |
+| `timeoutSeconds` | `number?` | How long to wait for an answer, from 0.5 to 30. The default is 10. |
+
+A mod can have 4 requests waiting at once, and send 20 in a burst, then one a second. Refused requests count too.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| There's no `url`. | `Http.request needs a url, like { url = "https://example.com/news" }.` |
+| `method` isn't one of the five. | `method must be "GET", "POST", "PUT", "PATCH", or "DELETE".` |
+| You give both `body` and `json`. | `A request has a body or json, not both.` |
+| A `GET` request has a body. | `A GET request has no body. Use method = "POST" to send one.` |
+| `timeoutSeconds` is out of range. | `timeoutSeconds must be from 0.5 to 30.` |
+| You set a header the game sets. | `The game sets the Host header itself. Leave it out.` |
+| More than 32 headers. | `A request can have up to 32 headers.` |
+| A header is too long or has a line break. | The message names the header. |

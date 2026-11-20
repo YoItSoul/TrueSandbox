@@ -1,0 +1,31 @@
+---
+title: A voice hearing's fields
+description: What Events.VoiceHearing handlers get for each speaker and listener pair.
+member: VoiceHearing
+summary: What Events.VoiceHearing handlers get for each speaker and listener pair.
+group: On the server
+related: [ServerEvents.VoiceHearing, Voice.setReach]
+guide: /api/voice/#who-hears-whom
+---
+
+What `Events.VoiceHearing` handlers get. It fires on the server a few times a second for each speaker and listener pair, only while someone talks. Several mods can listen, and each sees the last one's answer.
+
+```lua
+Events.VoiceHearing:connect(function(hearing)
+    if hearing.speaker:getValue("team") == hearing.listener:getValue("team") then
+        hearing.how = "radio"
+    else
+        hearing.how = "nearby"
+        hearing.meters = 15
+    end
+end)
+```
+
+## Returns
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `speaker` | `ServerPlayer` | Who is talking. |
+| `listener` | `ServerPlayer` | Who might hear them. |
+| `how` | `"radio" \| "nearby" \| "none"` | How the listener hears them. It starts as the reach says. You can change it. |
+| `meters` | `number` | How far a nearby voice carries. You can change it. |

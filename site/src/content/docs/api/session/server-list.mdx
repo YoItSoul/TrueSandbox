@@ -1,0 +1,48 @@
+---
+title: Session.serverList
+description: Gives back the public server list as the game last read it.
+member: Session.serverList
+covers: [ServerList, ServerListState, ListedServer]
+summary: Gives back the public server list as the game last read it.
+group: The server list
+related: [Session.refreshServerList, Session.join, ClientEvents.ServerListChanged]
+guide: /api/session/#the-server-list
+---
+
+Gives back the public server list as the game last read it. Only mods with `kind = "menu"` can call it.
+
+```lua
+local list = Session.serverList()
+for _, server in list.servers do
+    print(server.title, server.players, server.mostPlayers)
+end
+```
+
+## Returns
+
+`ServerList`.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `state` | `ServerListState` | `"idle"` before it's fetched, `"finding"`, `"ready"`, or `"unreachable"` when the list couldn't be reached or read. |
+| `servers` | `{ ListedServer }` | The servers, most players first. While a refresh is finding, the last list stays here. |
+| `isAsking` | `boolean` | Whether the game is still asking servers for their ping. |
+| `problem` | `string?` | Why the list is `"unreachable"`, in words to show the player. |
+| `helpPage` | `string?` | The docs page that helps with the problem. Open it with [`UI.openHelp`](/api/ui/open-help/). |
+
+Each server:
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `address`, `port` |  | Where to join it. Pass both to `Session.join`. With streamer mode on, don't show the address. |
+| `title` | `string` | The server's name. It's never empty. |
+| `description` | `string?` | The server's own description. |
+| `gameMode`, `subName`, `map` | `string?` | What it plays, as names to show. `mode` and `subMode` are their old names, and they work until API 1.0, with a warning. |
+| `players`, `mostPlayers` | `number` | How many are playing, and how many fit. |
+| `rating` | `AgeRating?` | The age its host would like players to be. It's only a label, so show it, but never use it to hide a server or stop a join. |
+| `hasPassword` | `boolean` | Whether it needs a password. |
+| `version` | `string?` | The True Sandbox version it runs. |
+| `pingSeconds` | `number?` | How long it took to answer, or `nil` while the game asks or if it didn't answer. |
+| `tags` | `{ string }` | Up to 5 words its host picked, like `{ "build", "chill", "eu" }`. |
+| `isFavorite` | `boolean` | Whether the player starred it. |
+| `isListed` | `boolean` | `false` for a favorite that isn't on the public list right now. |

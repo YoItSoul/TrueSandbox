@@ -1,0 +1,48 @@
+---
+title: Http.get
+description: Gets a web page from the server, where the host allows it.
+member: Http.get
+covers: [HttpResponse, Http]
+summary: Gets a web page from the server, where the host allows it.
+group: Requests
+related: [Http.post, Http.request]
+guide: /api/http/
+---
+
+Gets a web page from the server, where the host allows it. Requests never block, so the callback gets the answer on a later tick.
+
+```lua
+Http.get("https://stats.example.com/online.json", function(response)
+    if response.ok then
+        print(response.body)
+    else
+        print(`Couldn't get the stats: {response.problem or response.status}`)
+    end
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `url` | `HttpText` | The address, as text or with an [`Http.secret`](/api/http/secret/) in it. It must be plain ASCII, so write a space as `%20`. |
+| `callback` | `(response: HttpResponse) -> ()` | Your function, which gets the answer. |
+
+The answer:
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `ok` | `boolean` | `true` when the website answered with a 2xx status. A `404` is still an answer, so `ok` is `false` and `problem` is `nil`. |
+| `status` | `number` | The status, like `200` or `404`. It's `0` when no answer came. |
+| `body` | `string` | What the website sent, as text. |
+| `json` | `JsonValue?` | The body read as JSON, when the website says it's JSON. |
+| `headers` | `{ [string]: string }` | The answer's headers, with lowercase names, like `response.headers["content-type"]`. |
+| `problem` | `string?` | Why no answer came, like refused, timed out, too big, or the connection failed. It's `nil` when the website answered. |
+
+A refused request still calls your callback, with `problem` saying why, and the log says what the host would do to allow it. Redirects aren't followed, so a `301` or `302` comes back to you with `headers.location`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| More than 20 requests are refused in one tick. | Asking again in the same tick is an error. |

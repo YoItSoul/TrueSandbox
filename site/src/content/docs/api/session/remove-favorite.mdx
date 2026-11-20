@@ -1,0 +1,21 @@
+---
+title: Session.removeFavorite
+description: Asks the game to forget a favorite server.
+member: Session.removeFavorite
+summary: Asks the game to forget a favorite server.
+group: The server list
+related: [Session.addFavorite]
+guide: /api/session/#the-server-list
+---
+
+Asks the game to forget a favorite server. Only mods with `kind = "menu"` can call it.
+
+```lua given="server: ListedServer"
+Session.removeFavorite(server)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `server` | `ServerAddress` | Anything with the server's `address` and `port`. |

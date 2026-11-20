@@ -1,0 +1,22 @@
+---
+title: Session.recentServers
+description: Lists the last five servers this game joined, newest first.
+member: Session.recentServers
+covers: [RecentServer]
+summary: Lists the last five servers this game joined, newest first.
+group: Menus
+related: [Session.join]
+guide: /api/session/
+---
+
+Lists the last five servers this game joined, newest first. Only mods with `kind = "menu"` can call it, so a server's mods never learn where else a player plays.
+
+```lua
+for _, server in Session.recentServers() do
+    print(server.title, server.address)
+end
+```
+
+## Returns
+
+`{ RecentServer }`, each with the `address` as the player typed it, like `"203.0.113.7:27025"`, and the server's `title`. Passwords are never kept. With streamer mode on, show titles only.

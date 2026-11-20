@@ -1,0 +1,32 @@
+---
+title: Session.openMapEditor
+description: Opens TrenchBroom on a map mod, with its textures and the shared props.
+member: Session.openMapEditor
+summary: Opens TrenchBroom on a map mod, with its textures and the shared props.
+group: The map editor
+related: [Session.hasMapEditor]
+guide: /api/session/
+---
+
+Opens TrenchBroom on a map mod, with the map's own textures and the shared `true` textures and props, and opens the map's first `.map` file. Only mods with `kind = "menu"` can call it.
+
+```lua
+Session.openMapEditor("my_yard")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `map` | `string?` | The map mod's id. Leave it out to just start TrenchBroom. |
+
+## Returns
+
+Nothing. It returns at once, while the game gets TrenchBroom's files ready and starts it. When the shared files have changed, that takes a few seconds, shown on the loading screen.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| There's no map by that id. | `There is no map named "my_yrd".` |
+| TrenchBroom isn't there. | `TrenchBroom isn't installed with this copy of the game.` |

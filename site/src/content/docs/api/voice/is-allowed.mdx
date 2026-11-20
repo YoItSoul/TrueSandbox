@@ -1,0 +1,21 @@
+---
+title: Voice.isAllowed
+description: Tells you whether voice chat is on for this player.
+member: Voice.isAllowed
+summary: Tells you whether voice chat is on for this player.
+group: On the player's game
+related: [UI.openVoiceSettings]
+guide: /api/voice/#the-voice-and-audio-window
+---
+
+Tells you whether voice chat is on for this player. It's their own switch in the game's Voice and audio window.
+
+```lua
+if not Voice.isAllowed() then
+    print("Voice chat is off in your settings")
+end
+```
+
+## Returns
+
+`boolean`. While it's `false`, the microphone never opens and nobody is heard.

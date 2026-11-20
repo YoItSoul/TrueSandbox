@@ -1,0 +1,29 @@
+---
+title: Voice.setReach
+description: Sets who hears whom, to start with, for everyone.
+member: Voice.setReach
+covers: [VoiceReach, Voice]
+summary: Sets who hears whom, to start with, for everyone.
+group: On the server
+related: [Voice.reach, Voice.reachMeters, ServerEvents.VoiceHearing]
+guide: /api/voice/#who-hears-whom
+---
+
+Sets who hears whom, to start with, for everyone. `Events.VoiceHearing` can still change each speaker and listener pair.
+
+```lua
+Voice.setReach("nearby", 20)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `reach` | `VoiceReach` | `"everyone"` (the default) for every player, flat like a radio. `"team"` for the players with the same `team` value. `"nearby"` for the players within `meters`, from the speaker's mouth through the sound engine. |
+| `meters` | `number?` | How far `"nearby"` reaches, from 2 to 500. The default is 30. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `reach` isn't one of the three. | `There's no voice reach named "local". Use everyone, team, or nearby.` |

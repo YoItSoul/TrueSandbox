@@ -1,0 +1,32 @@
+---
+title: Session.join
+description: Joins someone else's game, from a menu.
+member: Session.join
+covers: [SessionJoinOptions]
+summary: Joins someone else's game, from a menu.
+group: Menus
+related: [Session.start, Session.serverList]
+guide: /api/session/#what-happens-when-you-join
+---
+
+Joins someone else's game, from a menu. Only mods with `kind = "menu"` can call it.
+
+```lua
+Session.join({ address = "203.0.113.7:27025", name = "Sam" })
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `address` | `string` | Where to join. It can end with the port after a colon, like `"203.0.113.7:27025"`, as players copy it from the server list. You have to give one. |
+| `port` | `number?` | The port, when `address` has none. The default is 27020. |
+| `name` | `string?` | What other players see you called. |
+| `password` | `string?` | For servers that have one. It never leaves this computer, since the game proves it knows it instead. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| There's no `address`. | `Session.join needs an address, like { address = "192.168.1.20" }.` |
+| Your mod isn't a menu. | The message says only mods with `kind = "menu"` can do it. |

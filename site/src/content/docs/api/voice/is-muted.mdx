@@ -1,0 +1,27 @@
+---
+title: Voice.isMuted
+description: Tells you whether you've muted a player.
+member: Voice.isMuted
+summary: Tells you whether you've muted a player.
+group: On the player's game
+related: [Voice.mute, Voice.unmute]
+guide: /api/voice/#functions
+---
+
+Tells you whether you've muted a player.
+
+```lua given="player: Player"
+if Voice.isMuted(player) then
+    Voice.unmute(player)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `Player` | The player. |
+
+## Returns
+
+`boolean`.

@@ -54,6 +54,9 @@ OWNERS_WITH_PAGES = (
     "Saved*", "RestoredEntities", "Use", "Interaction*", "OfferedInteraction", "RequestAnswer",
     "Zone*", "ServerZone", "Seat", "SeatDefinition", "VehicleSeat", "Navigation", "WalkerSizeOptions",
     "Status*", "AppliedStatus", "Effect*", "Beam*", "Spawnlist", "SharedSpawnlist", "Spawn*", "Undo*", "Maps", "MapPoint",
+    "Http*", "Voice*",
+    "Session*", "GameModeDescriptor", "MapDescriptor", "NamedMod", "AgeRating", "NextMatchOptions", "RecentServer", "ServerAddress",
+    "ServerList", "ServerListState", "ListedServer",
 )
 FRONTMATTER = re.compile(r"\A---\n(?P<body>.*?)\n---\n", re.DOTALL)
 FIELD = re.compile(r"^(?P<key>member|covers|related):\s*(?P<value>.*?)\s*$", re.MULTILINE)

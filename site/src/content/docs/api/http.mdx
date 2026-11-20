@@ -4,6 +4,7 @@ description: Reach a website from the server, only where the host allows.
 ---
 
 import Realms from '../../../components/Realms.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server />
 
@@ -31,23 +32,9 @@ Http.get("https://stats.example.com/online.json", function(response)
 end)
 ```
 
-| Function | What it does |
-| --- | --- |
-| `Http.get(url, callback)` | Gets a page. |
-| `Http.post(url, json, callback?)` | Sends a table as JSON, like a message to a webhook. The callback is optional. |
-| `Http.request(request, callback?)` | Any request: `url`, `method` (`"GET"`, `"POST"`, `"PUT"`, `"PATCH"`, or `"DELETE"`), `headers`, and `body` (text) or `json` (a table), and `timeoutSeconds`. |
-| `Http.secret(name)` | One of your mod's [secrets](#secrets), or `nil` if the host hasn't given it. |
+<Members area="http" />
 
-The callback gets a table:
-
-| Field | What it is |
-| --- | --- |
-| `ok` | `true` when the website answered with a 2xx status. A `404` is still an answer: `ok` is `false`, and `problem` is `nil`. |
-| `status` | The status, like `200` or `404`. `0` when no answer came. |
-| `body` | What the website sent, as text. |
-| `json` | The body read as JSON, when the website says it's JSON (`Content-Type` with `json` in it). Otherwise `nil`. |
-| `headers` | The answer's headers, with lowercase names: `response.headers["content-type"]`. |
-| `problem` | Why no answer came, when none did: refused, timed out, too big, or the connection failed. `nil` when the website answered. Like every [result](/start/api-stability/#when-something-goes-wrong) that can fail in a working game. |
+The callback gets `ok`, `status`, `body`, `json`, `headers`, and a `problem` when no answer came. They're on [`Http.get`](/api/http/get/).
 
 ## Post to a webhook
 
@@ -103,8 +90,6 @@ end
 | Body you send | 1 MB. |
 | Answer you get | 4 MB. A bigger one is cut off with a `problem`. |
 | Headers you send | 32, each up to 8192 letters, with no line breaks. The game sets `Host`, `Content-Length`, `Transfer-Encoding`, `Connection`, and `Accept-Encoding` itself. |
-
-Good to know:
 
 - A refused request still calls your callback, on a later tick, with `problem` saying why. The log says it too, once, with what the host would do to allow it. After 16 different refusals, the log says the rest aren't each told.
 - Redirects aren't followed: a `301` or `302` comes back to you with `headers.location`, and you can ask for that address, which is checked like any other.

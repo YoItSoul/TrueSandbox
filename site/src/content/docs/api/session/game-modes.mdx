@@ -1,0 +1,30 @@
+---
+title: Session.gameModes
+description: Lists every game mode.
+member: Session.gameModes
+covers: [GameModeDescriptor, AgeRating]
+summary: Lists every game mode.
+group: The game being played
+related: [Session.maps, Session.start]
+guide: /api/session/#what-the-lists-hold
+---
+
+Lists every game mode. On a game that joined someone's server, it lists only the ones that server plays. On the server, it lists what the server has.
+
+```lua
+for _, mode in Session.gameModes() do
+    print(mode.name, #mode.maps)
+end
+```
+
+## Returns
+
+`{ GameModeDescriptor }`.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `id`, `name`, `description` | `string` | From its `mod.toml`. |
+| `rating` | `AgeRating?` | The rating its maker gave it, `"13+"` or `"16+"`, or `nil`. |
+| `maps` | `{ string }` | The ids of the maps it fits. |
+| `defaultMap` | `string?` | The `default_map` from its `mod.toml`. |
+| `partOf` | `string?` | The `part_of` from its `mod.toml`, the id of the bigger mode it belongs to. |

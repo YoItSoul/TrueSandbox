@@ -1,0 +1,33 @@
+---
+title: Session.next
+description: Ends the current match and moves the server on to the next one.
+member: Session.next
+covers: [NextMatchOptions]
+summary: Ends the current match and moves the server on to the next one.
+group: The game being played
+related: [Session.current, Session.gameModes]
+guide: /api/session/#ending-a-match
+---
+
+Ends the current match. The server moves on to the next match in its [rotation](/host/make-it-yours/#rotations), or plays the same game mode and map again, and every player follows.
+
+```lua
+Session.next({ gameMode = "sandbox", map = "warehouse" })
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `gameMode` | `string` | The next game mode, instead of the rotation's, once. The rotation carries on after it. |
+| `map` | `string?` | The map. Leave it out for the game mode's own. |
+
+## Returns
+
+Nothing. A match lasts at least 20 seconds, so a mistake can't make a server change map nonstop.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The game mode doesn't fit the map. | The message lists the game modes or maps you can use. |

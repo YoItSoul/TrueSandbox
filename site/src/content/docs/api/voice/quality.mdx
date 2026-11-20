@@ -1,0 +1,20 @@
+---
+title: Voice.quality
+description: Gives back the server's voice quality.
+member: Voice.quality
+covers: [VoiceQuality]
+summary: Gives back the server's voice quality.
+group: On the server
+related: [Voice.reach]
+guide: /api/voice/#quality
+---
+
+Gives back the server's voice quality, which the host sets.
+
+```lua
+print(Voice.quality())
+```
+
+## Returns
+
+`VoiceQuality`, which is `"low"`, `"standard"` (the default), `"high"`, or `"studio"`.

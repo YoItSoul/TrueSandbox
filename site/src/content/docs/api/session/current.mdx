@@ -1,0 +1,29 @@
+---
+title: Session.current
+description: Gives back the game being played, or nil in the main menu.
+member: Session.current
+covers: [SessionDescriptor, SessionGameMode, NamedMod, Session]
+summary: Gives back the game being played, or nil in the main menu.
+group: The game being played
+related: [Session.gameModes, Session.maps]
+guide: /api/session/#the-game-being-played
+---
+
+Gives back the game being played: its title, game mode, and map.
+
+```lua
+local session = Session.current()
+if session then
+    print(session.gameMode.name, session.map.name)
+end
+```
+
+## Returns
+
+`SessionDescriptor?`, or `nil` in the main menu.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `title` | `string?` | The server's title, the one on the server list, or `nil` for a game nobody named. |
+| `gameMode` | `SessionGameMode` | `{ id, name }` of the game mode, plus `subName`, its `sub_name` from `mod.toml`, and `partOf`, the `{ id, name }` of the bigger mode it belongs to. Both can be `nil`. |
+| `map` | `NamedMod` | `{ id, name }` of the map. |

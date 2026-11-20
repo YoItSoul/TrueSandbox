@@ -1,0 +1,30 @@
+---
+title: Voice.startTalking
+description: Opens the microphone, while the player holds a talk key.
+member: Voice.startTalking
+covers: [Voice.talk]
+summary: Opens the microphone, while the player holds a talk key.
+group: On the player's game
+related: [Voice.stopTalking, Voice.isTalking, Input.action]
+guide: /api/voice/#functions
+---
+
+Opens the microphone. It only works while the player holds a [talk key](/api/input/#talk-keys), or once right after a click on one of your mod's own buttons, so no mod can open the microphone on its own.
+
+```lua
+local talk = Input.action("radio", { keys = { "X" }, label = "Radio", pushToTalk = true })
+talk.pressed:connect(function()
+    Voice.startTalking()
+end)
+talk.released:connect(function()
+    Voice.stopTalking()
+end)
+```
+
+`Voice.talk(isTalking)` is the old form of `startTalking` and `stopTalking`. It still works until API 1.0, with a warning.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| No talk key is held and no button was just clicked. | `Voice.startTalking() only works while the player holds a push-to-talk key (an action made with pushToTalk = true, on a key nothing else uses), or right after they click one of this mod's own buttons, so no mod can open the microphone on its own.` |

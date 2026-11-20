@@ -1,0 +1,33 @@
+---
+title: Http.post
+description: Sends a table as JSON, like a message to a webhook.
+member: Http.post
+summary: Sends a table as JSON, like a message to a webhook.
+group: Requests
+related: [Http.get, Http.secret]
+guide: /api/http/#post-to-a-webhook
+---
+
+Sends a table as JSON, like a message to a webhook.
+
+```lua
+local webhook = Http.secret("webhook")
+if webhook then
+    Http.post(webhook, { content = "The server started" })
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `url` | `HttpText` | The address, as text or with an `Http.secret` in it. |
+| `json` | `JsonValue` | The table to send. |
+| `callback` | `((response: HttpResponse) -> ())?` | Your function, which gets the answer like [`Http.get`'s](/api/http/get/). Without it, a request that fails says so in your mod's log. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The JSON holds NaN or infinity. | `JSON can't hold NaN or infinity.` |
+| The body is over 1 MB. | `A request's body can be up to 1 MB.` |

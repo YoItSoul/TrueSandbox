@@ -1,0 +1,21 @@
+---
+title: Session.leave
+description: Ends the game and goes back to the main menu.
+member: Session.leave
+summary: Ends the game and goes back to the main menu.
+group: The game being played
+related: [Session.start]
+guide: /api/session/
+---
+
+Ends the game and goes back to the main menu. Only mods with `kind = "game_mode"` can call it.
+
+```lua
+Session.leave()
+```
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Your mod isn't a game mode. | The message says only mods with `kind = "game_mode"` can do it. |

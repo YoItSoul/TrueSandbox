@@ -1,0 +1,17 @@
+---
+title: Session.refreshServerList
+description: Asks the game to fetch the server list again.
+member: Session.refreshServerList
+summary: Asks the game to fetch the server list again.
+group: The server list
+related: [Session.serverList]
+guide: /api/session/#the-server-list
+---
+
+Asks the game to fetch the server list again, and to ask each server for its players and ping. Call it when your server browser opens and when the player presses Refresh. Only mods with `kind = "menu"` can call it.
+
+```lua
+Session.refreshServerList()
+```
+
+The game does nothing if it's already fetching, or fetched less than 5 seconds ago. `Events.ServerListChanged` fires as the list changes.

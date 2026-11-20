@@ -1,0 +1,19 @@
+---
+title: Voice.reachMeters
+description: Gives back how far nearby voices reach, in meters.
+member: Voice.reachMeters
+summary: Gives back how far nearby voices reach, in meters.
+group: On the server
+related: [Voice.setReach, Voice.reach]
+guide: /api/voice/#who-hears-whom
+---
+
+Gives back how far `"nearby"` voices reach, in meters. It's what `setReach` was given, or the starting distance.
+
+```lua
+print(Voice.reachMeters())
+```
+
+## Returns
+
+`number`. The default is 30.

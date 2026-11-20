@@ -1,0 +1,24 @@
+---
+title: Voice.mute
+description: Stops hearing a player, on this computer only.
+member: Voice.mute
+covers: [Voice.setMuted]
+summary: Stops hearing a player, on this computer only.
+group: On the player's game
+related: [Voice.unmute, Voice.isMuted]
+guide: /api/voice/#functions
+---
+
+Stops hearing a player, on this computer only. They're never told.
+
+```lua given="player: Player"
+Voice.mute(player)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `Player` | Who to stop hearing. |
+
+`Voice.setMuted(player, isMuted)` is the old form of `mute` and `unmute`. It still works until API 1.0, with a warning.

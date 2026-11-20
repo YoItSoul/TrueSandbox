@@ -1,0 +1,19 @@
+---
+title: Voice.hearers
+description: Lists the players who hear you, as the server decided when you last talked.
+member: Voice.hearers
+summary: Lists the players who hear you, as the server decided when you last talked.
+group: On the player's game
+related: [Voice.isTalking]
+guide: /api/voice/#who-hears-whom
+---
+
+Lists the players who hear you, as the server decided when you last talked. Base shows it under the microphone, like "Heard by everyone".
+
+```lua
+print(`{#Voice.hearers()} people hear you`)
+```
+
+## Returns
+
+`{ Player }`.

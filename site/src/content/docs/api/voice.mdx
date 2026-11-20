@@ -5,6 +5,7 @@ description: Voice chat with Opus, from phone-call quality to studio sound, play
 
 import { Aside } from '@astrojs/starlight/components';
 import Realms from '../../../components/Realms.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server client />
 
@@ -97,28 +98,11 @@ Several mods can listen; each sees the last one's answer. It runs only for peopl
 
 ## Functions
 
-On the server:
+<Members area="voice" group="On the server" />
 
-| Function | What it does |
-| --- | --- |
-| `Voice.setReach(reach, meters?)` | Who hears whom to start with: `"everyone"`, `"team"`, or `"nearby"` (with how far, in meters). |
-| `Events.VoiceHearing` | Decides each pair: see [who hears whom](#who-hears-whom). |
-| `Voice.reach()` | The current reach. |
-| `Voice.reachMeters()` | How far `"nearby"` reaches, in meters: what `setReach` was given, or the starting distance. On both sides. |
-| `Voice.quality()` | The server's quality: `"low"`, `"standard"`, `"high"`, or `"studio"`. |
+<Members area="voice" group="On the player's game" />
 
-On the client:
-
-| Function | What it does |
-| --- | --- |
-| `Voice.startTalking()`, `Voice.stopTalking()` | Opens or closes the microphone. `startTalking` only works while the player holds a talk key, or once right after a click on one of this mod's own buttons; otherwise it's an error that says so. `false` always works. |
-| `Voice.isTalking(player)` | Whether that player is talking now. For the local player, whether the microphone is open. |
-| `Voice.mute(player)`, `Voice.unmute(player)` | Stops or starts hearing that player. Only on this computer; they're never told. |
-| `Voice.isMuted(player)` | Whether you've muted them. |
-| `Voice.isAllowed()` | Whether voice chat is on for this player: their own switch in the [Voice and audio window](#the-voice-and-audio-window). While it's off, the microphone never opens and nobody is heard. |
-| `Voice.hearers()` | The players who hear you, as the server decided when you last talked. |
-| `UI.openVoiceSettings()` | Opens the game's [Voice and audio window](#the-voice-and-audio-window). Only right after a press. |
-| `Voice.reach()`, `Voice.reachMeters()`, `Voice.quality()` | The server's settings, as this game was told. |
+`UI.openVoiceSettings()` opens the game's [Voice and audio window](#the-voice-and-audio-window), only right after a press.
 
 ## The Voice and audio window
 
