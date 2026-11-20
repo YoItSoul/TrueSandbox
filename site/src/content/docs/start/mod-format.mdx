@@ -234,6 +234,7 @@ old_props = { incompatible = true }                # can't run together
 | Kind | Format |
 | --- | --- |
 | Models | glTF (`.glb`), listed in `assets/models.toml` |
+| Animation packs | glTF (`.glb`), listed in `assets/animations.toml` |
 | Maps | A glTF model ([from Blender](/start/maps-blender/)) or a TrenchBroom `.map` ([guide](/start/maps-trenchbroom/)), listed in `assets/models.toml` |
 | Textures | PNG, WebP, or JPG, in `assets/textures/`. Maps and models can use another mod's as `<mod id>/<name>` |
 | Sounds | WAV, in `assets/sounds/`, plus `<name>.sound.json` for [near and far layers](/api/sound/#near-and-far-layers) |
@@ -367,6 +368,26 @@ wheels = [
 | `engine_pitch`, `engine_top_speed` | The sound's pitch at idle and full revs (`[0.8, 2.0]`, from 0.1 to 4), and the speed in m/s at full revs in the usual gear (25). |
 | `center_of_mass` | Where its weight sits. Leave it out for between the wheels, as low as their middles, which keeps it steady in turns. |
 
+### animations.toml
+
+Each `[[pack]]` is a `.glb` file of clips that any body with the same bone names can play, with [`Animation.play`](/api/animation/play/). It can hold only animations (in Blender, an armature with its actions and no mesh) or be a whole model, whose clips are all it gives. Each clip is named for your mod, like `my_dances:wave`, so another mod's `wave` never clashes with yours.
+
+```toml title="assets/animations.toml"
+[[pack]]
+file = "animations/dances.glb"
+
+[[pack]]
+file = "animations/walks.glb"
+markers = { walk_forward = { left_foot = 0.1, right_foot = 0.6 } }
+```
+
+| Field | What it does |
+| --- | --- |
+| `file` | Needed. A `.glb` inside `assets/`. |
+| `markers` | Moments in a clip to hear about, by clip, then by name, in seconds into the clip. They join the clip's own markers from the file, and the play's. |
+
+The game checks each pack as your mod loads, and a mod whose packs break a rule doesn't load. A mod lists at most 64 packs with 1,000 clips between them. Two of a mod's clips can't share a name. Each clip needs a name of up to 64 bytes, a length, at least one bone it moves, at most 1,024 bone tracks, and at most 32 markers, each within the clip. Only the clips' bone tracks are kept.
+
 <Aside type="caution">
 Programs (like `.dll` or `.exe`), other scripting languages, and unknown file types are rejected. Keep work files in `source/`.
 </Aside>
@@ -381,7 +402,7 @@ Programs (like `.dll` or `.exe`), other scripting languages, and unknown file ty
 
 - `mod.toml` is valid, and the folder has the same name as the `id`.
 - Every script compiles. Errors name the file and line.
-- Every model in `models.toml` loads, every sound reads, and every effect and sound file is right.
+- Every model in `models.toml` and every pack in `animations.toml` loads, every sound reads, and every effect and sound file is right.
 - No programs or unknown file types, and no file over 100 MB.
 - Every picture is within the size limit.
 

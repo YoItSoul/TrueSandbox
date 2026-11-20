@@ -297,3 +297,21 @@ name = "type UnderwaterLook"
 replacement = "type UnderwaterSettings"
 since = "0.2"
 removed_in = "1.0"
+
+[[deprecated]]
+name = "character:playAnimation(clip, options)"
+replacement = "Animation.play(character, clip, options)"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "character:stopAnimation()"
+replacement = "Animation.stop(character, { layer = 0 })"
+since = "0.2"
+removed_in = "1.0"
+
+[[deprecated]]
+name = "character.animation"
+replacement = "Animation.playing(character)"
+since = "0.2"
+removed_in = "1.0"

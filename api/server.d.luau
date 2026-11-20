@@ -204,7 +204,7 @@ declare extern type Character with -- experimental
     read isAlive: boolean -- experimental
     read isMoving: boolean -- experimental
     read destination: vector? -- experimental
-    read animation: string? -- experimental
+    read animation: string? -- experimental, deprecated: use Animation.playing(character)
     read lookDirection: vector -- experimental
     read eyePosition: vector -- experimental
     read entity: ServerEntity -- experimental
@@ -225,8 +225,8 @@ declare extern type Character with -- experimental
     function moveTo(self, destination: vector, options: { read run: boolean? }?): boolean -- experimental
     function stop(self): () -- experimental
     function canSee(self, target: ServerPlayer | Character | ServerEntity | vector): boolean -- experimental
-    function playAnimation(self, clip: string, options: { read speed: number? }?): () -- experimental
-    function stopAnimation(self): () -- experimental
+    function playAnimation(self, clip: string, options: { read speed: number? }?): () -- experimental, deprecated: use Animation.play(character, clip, options)
+    function stopAnimation(self): () -- experimental, deprecated: use Animation.stop(character, { layer = 0 })
     function pose(self, turns: { [string]: vector }?): () -- experimental
     function lookAt(self, point: vector?): () -- experimental
     function sit(self, vehicle: Entity, seat: (number | vector)?, options: SitOptions?): boolean -- experimental
@@ -266,7 +266,8 @@ declare Characters: { -- experimental
 --- by default). weight goes from 0 to 1. startAt is seconds into the clip. bones limits it to those
 --- bones and every bone under them. rootMotion carries a character or bot along with the clip's own
 --- travel; without it the clip plays in place. markers are names and seconds into the clip that
---- markerReached fires at, besides the clip's own.
+--- markerReached fires at, besides the clip's own. A clip named "mod_id:clip" comes from that mod's
+--- animation packs (assets/animations.toml) and plays on any body with the same bone names.
 export type AnimationPlayOptions = { -- experimental
     read layer: number?, -- experimental
     read fade: number?, -- experimental

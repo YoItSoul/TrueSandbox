@@ -35,7 +35,7 @@ print(guard.name, guard.health, guard.isMoving)
 | `inventory`, `activeWeapon` |  | The weapons it carries, and the one in its hands. |
 | `triggerDown` | `boolean` | Set it to `true` to hold the trigger and `false` to let go. A semi-automatic gun fires once each time it goes down. |
 | `aiming` | `boolean` | Set it to `true` to aim down the sights, which tightens the spread. |
-| `animation` | `string?` | The clip [`playAnimation`](/api/characters/play-animation/) is playing, or `nil`. |
+| `animation` | `string?` | The clip on layer 0, or `nil`. It's deprecated: use [`Animation.playing`](/api/animation/playing/). |
 
 A character shoots where it looks, from its eyes, with the same spread and recoil a player gets. When it hurts someone, it's the `attacker` in that hit. Characters also have the player methods for [weapons](/api/players/give-weapon/), [seats](/api/players/sit/), [body parts](/api/players/set-body-part/), and `heal` and `kill`, and the entity methods that turn points between [its space and the world](/api/entities/to-world/). Its front is -Z.
 

@@ -70,6 +70,15 @@
 			"experimental": true
 		}
 	],
+	"Animation.markerReached": [
+		{
+			"declaration": "Animation.markerReached: Signal<Player, string, string>",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"Animation.play": [
 		{
 			"declaration": "Animation.play: (person: Person, clip: string, options: AnimationPlayOptions?) -> AnimationTrack",

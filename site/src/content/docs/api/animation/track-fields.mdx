@@ -27,10 +27,12 @@ swing.speed = 1.5
 | `isLooping` | `boolean` | Whether it goes round. |
 | `time` | `number` | How many seconds into the clip it is. Set it to jump there. |
 | `speed`, `weight` | `number` | You can change them while it plays, and it carries on from where it is. |
-| `isPlaying` | `boolean` | It's `false` once the clip has stopped or another clip took its layer. After that, you can only read `isPlaying` and the signals. |
+| `isPlaying` | `boolean` | It's `false` once the clip has stopped or another clip took its layer. After that, you can only read `isPlaying` and the signals, which never fire again. |
 | `hasEnded` | `boolean` | `true` when a clip that doesn't loop has reached its end and holds its last frame. |
 | `markerReached` | `Signal<string>` | Fires with the marker's name each time the clip passes it. A fast loop that passes a marker twice in one tick fires it twice. |
 | `ended` | `Signal<>` | Fires when a clip that doesn't loop reaches its end. |
+
+A track's signals, and the handlers connected to them, are freed at the end of the tick it stops on. Connecting to one after that gives a connection that isn't connected.
 
 ## Errors
 

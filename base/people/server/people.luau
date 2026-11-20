@@ -92,7 +92,7 @@ local function takeHostage(taker: Person, facing: number)
     local hostage = remember(character, "civilian", "complier", { morale = 0 })
     hostage.heldBy = taker.character.entity.id
     Person.setState(hostage, "held")
-    character:playAnimation("kneel_idle")
+    Animation.play(character, "kneel_idle")
     Messages.post("people:spawned", { entity = character.entity.id, role = "civilian", extra = true })
 end
 

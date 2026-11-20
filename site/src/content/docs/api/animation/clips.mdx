@@ -1,15 +1,15 @@
 ---
 title: Animation.clips
-description: Lists the clips a body can play, or a rigged model's clips.
+description: Lists the clips a body or a rigged model can play.
 member: Animation.clips
 covers: [AnimationClip]
-summary: Lists the clips a body can play, or a rigged model's clips.
+summary: Lists the clips a body or a rigged model can play.
 group: Playing and stopping
 related: [Animation.play]
 guide: /api/animation/#bodies-of-different-sizes
 ---
 
-Lists the clips a body can play, or a rigged model's clips.
+Lists the clips a body or a rigged model can play: its own, then those from mods' [animation packs](/api/animation/#animation-packs) that fit its bones.
 
 ```lua server given="guard: Character"
 for _, clip in Animation.clips(guard) do
@@ -29,7 +29,7 @@ end
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `name` | `string` | The clip's name, which `Animation.play` takes. |
+| `name` | `string` | The clip's name, which `Animation.play` takes. A pack's clips are named for their mod, like `"my_dances:wave"`. |
 | `length` | `number` | How long it is, in seconds. |
 | `loops` | `boolean` | Whether the clip goes round on its own. |
 | `markers` | `{ [string]: number }` | The clip's marked moments, in seconds into it, by name. |

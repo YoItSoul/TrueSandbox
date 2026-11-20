@@ -56,18 +56,17 @@ A character turns at its `turnSpeed`. When it has to turn far to face the next p
 
 ## Body animations
 
-For layers, bone masks, fades, markers, and players too, use [Animation](/api/animation/). `playAnimation` will become a part of it.
-
-`character:playAnimation(clip, { speed? })` plays one of the body's animations in place of walking, like kneeling down. Animations that loop keep going, and ones that don't hold their last frame, so a character that kneels stays kneeling. `character:stopAnimation()` goes back to standing and walking, and `character.animation` is the one playing, or `nil`.
+A character plays its body's clips with [Animation](/api/animation/), like any person. A clip that doesn't loop holds its last frame, so a character that kneels stays kneeling until you stop it.
 
 ```lua given="suspect: Character"
-suspect:stopAnimation()
 suspect:stop()
-suspect:playAnimation("kneel_down")
+Animation.play(suspect, "kneel_down")
 Timers.after(1.2, function()
-    suspect:playAnimation("kneel_idle")
+    Animation.play(suspect, "kneel_idle")
 end)
 ```
+
+`character:playAnimation(clip, { speed? })`, `character:stopAnimation()`, and `character.animation` are the old way. They still work on layer 0, but they're deprecated.
 
 `character:pose({ bone = vector })` turns bones on top of whatever animation plays, in degrees, like a model preview's `pose`. The people mod uses it for hands on the head and hands behind the back. `character:pose({})` clears it. Asking for a bone the body doesn't have is an error that lists the ones it has.
 

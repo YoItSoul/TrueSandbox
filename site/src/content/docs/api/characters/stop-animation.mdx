@@ -1,15 +1,18 @@
 ---
 title: character:stopAnimation()
-description: Goes back to standing and walking.
+description: This method is deprecated. Use Animation.stop instead.
 member: Character:stopAnimation
-summary: Goes back to standing and walking.
+summary: This method is deprecated. Use Animation.stop instead.
 group: Body animations
-related: [Character:playAnimation]
+related: [Animation.stop, Character:playAnimation]
 guide: /api/characters/#body-animations
 ---
 
-Stops the animation `playAnimation` started, so the character goes back to standing and walking.
+This method is deprecated. Use [`Animation.stop`](/api/animation/stop/) instead. It still works until API 1.0, fading out layer 0, and your mod's log says so once.
 
 ```lua given="suspect: Character"
+-- The old way:
 suspect:stopAnimation()
+-- The same with Animation:
+Animation.stop(suspect, { layer = 0 })
 ```

@@ -67,11 +67,11 @@ local function giveUp(person: Person, now: number)
     else
         Person.dropWeapons(person)
     end
-    character:playAnimation("kneel_down")
+    Animation.play(character, "kneel_down")
     Timers.after(Settings.KNEEL_SECONDS, function()
         local isKneeling = person.state == "complying" or person.state == "cuffed"
         if character:isValid() and character.isAlive and isKneeling then
-            character:playAnimation("kneel_idle")
+            Animation.play(character, "kneel_idle")
             Person.pose(person, if person.state == "cuffed" then Settings.HANDS_BEHIND else Settings.HANDS_ON_HEAD)
         end
     end)
@@ -181,7 +181,7 @@ function Minds.stun(person: Person, now: number)
     person.stunnedUntil = now + Settings.STUN_SECONDS
     Combat.stop(person)
     person.character:stop()
-    person.character:playAnimation("flinch")
+    Animation.play(person.character, "flinch")
     Minds.notice(person, nil, now)
 end
 
@@ -194,7 +194,7 @@ local function recoverFromStun(person: Person, now: number): boolean
     end
     person.stunnedUntil = 0
     if person.state ~= "complying" and person.state ~= "cuffed" then
-        person.character:stopAnimation()
+        Animation.stop(person.character)
     end
     return true
 end
@@ -214,7 +214,7 @@ local function thinkFaking(person: Person, now: number)
         return
     end
     person.fakeUntil = 0
-    person.character:stopAnimation()
+    Animation.stop(person.character)
     Person.pose(person, {})
     Person.setState(person, "fighting")
 end

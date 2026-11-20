@@ -1375,9 +1375,13 @@ export type AnimationPlaying = { -- experimental
     read isLooping: boolean, -- experimental
 }
 
+--- Animation on a player's game: what the server plays, read here. markerReached fires with the
+--- person, the marker, and the clip each time a clip this game shows passes a marker, on the tick
+--- the server's clock reaches it, for footsteps and dust in step.
 declare Animation: { -- experimental
     clips: (personOrModel: Player | string) -> { AnimationClip }, -- experimental
     playing: (person: Player) -> { AnimationPlaying }, -- experimental
+    markerReached: Signal<Player, string, string>, -- experimental
 } -- experimental
 
 export type LineOptions = {

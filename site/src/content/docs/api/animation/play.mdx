@@ -5,7 +5,7 @@ member: Animation.play
 covers: [AnimationPlayOptions, Animation]
 summary: Plays one of a body's clips on a player, a bot, or a character.
 group: Playing and stopping
-related: [Animation.stop, AnimationTrack, Animation.clips]
+related: [Animation.stop, AnimationTrack, Animation.clips, Character:playAnimation]
 guide: /api/animation/#playing-and-stopping
 ---
 
@@ -20,7 +20,7 @@ Animation.play(guard, "look_around", { layer = 1, bones = { "spine_01" }, loop =
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `person` | `Person` | The player, bot, or character to animate. |
-| `clip` | `string` | The name of one of the body's clips. [`Animation.clips`](/api/animation/clips/) lists them. |
+| `clip` | `string` | The name of one of the body's clips, or of a clip from a mod's [animation pack](/api/animation/#animation-packs), like `"my_dances:wave"`. [`Animation.clips`](/api/animation/clips/) lists what the body can play. |
 | `options` | `AnimationPlayOptions?` | Where it plays, how fast, and on which bones. |
 
 ## Options
@@ -37,9 +37,11 @@ Animation.play(guard, "look_around", { layer = 1, bones = { "spine_01" }, loop =
 | `rootMotion` | `boolean?` | With `true`, a character or bot travels with the clip's own movement, through its walking, so it still stops at walls. Without it, a clip that travels plays in place. |
 | `markers` | `{ [string]: number }?` | Extra moments to hear about, in seconds into the clip, like `{ hit = 0.4 }`. The clip's own markers from its file are there too. A clip can have up to 32. |
 
+`character:playAnimation(clip, options)` is the old form for characters. It still works, playing on layer 0, but it's deprecated.
+
 ## Returns
 
-`AnimationTrack`, the clip that's now playing. A clip that doesn't loop holds its last frame until you stop it or play another on its layer. See [every track's fields](/api/animation/track-fields/).
+`AnimationTrack`, the clip that's now playing. A clip that doesn't loop holds its last frame until you stop it or play another on its layer. A person with no body model has no clips to check the name against, so any clip plays there unseen, with a length of 0. See [every track's fields](/api/animation/track-fields/).
 
 ## Errors
 
@@ -47,6 +49,8 @@ Animation.play(guard, "look_around", { layer = 1, bones = { "spine_01" }, loop =
 | --- | --- |
 | `person` isn't a player, bot, or character. | `Animation plays on people: a player, a bot, or a character. A ragdoll moves by physics; pose one with entity:setPose.` |
 | The body has no clip by that name. | `The body has no animation named "wave". It has: idle, walk, kneel_down.` The message lists up to 12 of them. |
+| No mod's pack has the clip. | `No animation pack has a clip named "my_dances:wave".` |
+| The body has fewer than half the bones a pack's clip moves. | `The body has 3 of the 40 bones "my_dances:wave" moves, too few to play it. A clip from a pack plays on bodies whose bones have the same names.` |
 | You give `rootMotion` for a player. | `rootMotion moves characters and bots. A player moves with their own keys, so their clip plays in place.` |
 | `bones` names a bone the body doesn't have. | `The body has no bone named "tail".` |
 | `bones` has more than 32 names. | `bones takes at most 32 bones; each brings every bone under it.` |

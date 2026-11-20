@@ -1,18 +1,20 @@
 ---
 title: character:playAnimation()
-description: Plays one of the body's animations instead of walking.
+description: This method is deprecated. Use Animation.play instead.
 member: Character:playAnimation
-summary: Plays one of the body's animations instead of walking.
+summary: This method is deprecated. Use Animation.play instead.
 group: Body animations
-related: [Character:stopAnimation, Character:pose, Animation.play]
+related: [Animation.play, Character:stopAnimation]
 guide: /api/characters/#body-animations
 ---
 
-Plays one of the body's animations instead of walking, like kneeling down. For layers, bone masks, fades, and markers, use [`Animation.play`](/api/animation/play/), which `playAnimation` will become a part of.
+This method is deprecated. Use [`Animation.play`](/api/animation/play/) instead. It still works until API 1.0, playing the clip on layer 0, and your mod's log says so once.
 
 ```lua given="suspect: Character"
-suspect:stop()
-suspect:playAnimation("kneel_down")
+-- The old way:
+suspect:playAnimation("kneel_down", { speed = 1.5 })
+-- The same with Animation:
+Animation.play(suspect, "kneel_down", { speed = 1.5 })
 ```
 
 ## Parameters
@@ -20,11 +22,7 @@ suspect:playAnimation("kneel_down")
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `clip` | `string` | The name of one of the body's clips. |
-| `options` | `{ speed: number? }?` | How fast it plays. |
-
-## Returns
-
-Nothing. Animations that loop keep going, and ones that don't hold their last frame, so a character that kneels stays kneeling. `character.animation` is the one playing.
+| `options` | `{ speed: number? }?` | How fast it plays, above 0. A speed above 10 plays at 10. |
 
 ## Errors
 

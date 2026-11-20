@@ -65,14 +65,38 @@ for _, playing in Animation.playing(LocalPlayer) do
 end
 ```
 
+## Markers on players' games
+
+Every player's game gets each clip's markers with what plays, and [`Animation.markerReached`](/api/animation/marker-reached/) fires there on the same tick the server reaches them. Play footsteps and dust there, where only that player hears and sees them, and keep what changes the game on the server.
+
+```lua client
+Animation.markerReached:connect(function(person, marker)
+    if marker == "left_foot" or marker == "right_foot" then
+        Log.info(`{person.name} takes a step`)
+    end
+end)
+```
+
 ## Bodies of different sizes
 
 Every body plays the clips its model has. A body that borrows another model's animations (`animations_from` in [`models.toml`](/start/mod-format/#modelstoml)) plays them at its own size, with the hips' movement scaled to its own height. `Animation.clips` lists what a body can play, and naming a clip it doesn't have is an error that lists the ones it has.
+
+## Animation packs
+
+A mod can add clips that any body can play, without a model of their own. List `.glb` files of animations in [`assets/animations.toml`](/start/mod-format/#animationstoml), and each clip is named for your mod, like `my_dances:wave`. Two mods can both have a `wave`, and neither replaces the other.
+
+```lua server given="guard: Character"
+Animation.play(guard, "my_dances:wave", { layer = 1, bones = { "spine_01" } })
+```
+
+A pack's clip plays on any body that has at least half the bones it moves, matched by name. Bones the body doesn't have are skipped. Turning a clip made for one skeleton to fit another isn't supported yet.
 
 ## Limits
 
 - 8 layers, 32 bones in `bones`, and 32 markers a clip.
 - At most 4,096 people playing clips at once.
 - What plays has its own 32 KB a second for each player, besides moves. A change waits for the next tick if it doesn't fit.
+- A mod's packs hold at most 1,000 clips, each with a name of up to 64 bytes and at most 1,024 bone tracks.
+- A player's game reaches at most 256 markers a tick. Any more in the same tick are skipped.
 
-Animation is experimental: its names can still change before custom rigs (bone maps, retargeting between skeletons, IK, and animated props) come. See decision 0062 in the engine.
+Animation is experimental: its names can still change before custom rigs (bone maps, retargeting between skeletons, IK, and animated props) come. See decision 0062 in the engine. `character:playAnimation`, `stopAnimation`, and `character.animation` are the old way to play a character's clips. They still work, on layer 0, but they're deprecated.

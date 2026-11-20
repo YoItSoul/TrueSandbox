@@ -1,0 +1,29 @@
+---
+title: Animation.markerReached
+description: Fires on a player's game each time a clip it shows passes a marker.
+member: Animation.markerReached
+summary: Fires on a player's game each time a clip it shows passes a marker.
+group: Tracks
+related: [AnimationTrack, Animation.play]
+guide: /api/animation/#markers-on-players-games
+---
+
+Fires on a player's game each time a clip it shows passes a marker. Use it for footsteps, dust, and other things only that player sees and hears.
+
+```lua client
+Animation.markerReached:connect(function(person, marker, clip)
+    if marker == "left_foot" or marker == "right_foot" then
+        Log.info(`{person.name} steps in {clip}`)
+    end
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `person` | `Player` | Who plays the clip. |
+| `marker` | `string` | The marker's name. |
+| `clip` | `string` | The clip's name. |
+
+It fires on the same tick as the server's own `markerReached`, by `Timers.ticks()`, whatever the frame rate. The markers come from what the server sent: the clip's own, its pack's, and the play's `markers`. A player's game only hears about people it can see. When it learns of a clip late, it still fires markers passed in the last quarter of a second.
