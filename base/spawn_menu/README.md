@@ -9,14 +9,16 @@ Hold **Q**. Tabs along the top (Spawn, Weapons, Vehicles, NPCs, and any a mod ad
 | Click a tile | It spawns resting on whatever you look at, so bottles and vases arrive whole (weapons go in your hands). If the server says no (a game mode that stops spawning during a round, say), a note over the tiles says why. |
 | Scroll to the end of the tiles | With more than 100 things, they come 100 to a page: **Next** and **Previous** under the tiles turn the pages, and the line above the tiles says which ones you're looking at ("101–200 of 2400"). A new tab, search, or side-list pick starts again at the first page. |
 | Rest the pointer on a tile | A card says what it is, where it's from, and what you can press. It sits over the other half of the tiles, so it never hides the one you're on. |
-| Point at a tile and press **F** | It's a favorite: the tile says "Favorite" under its name. |
+| Point at a tile and press **F** (**X** on a controller) | It's a favorite: the tile says "Favorite" under its name. |
 | Right-click a tile | A menu: spawn, favorite, hide its mod, copy its name, or **Change how this works**, which opens the game's Mods window at the mod it came from: its guide, its files, and how to change it with a mod of your own. |
 | Home, Categories, Sources | What you spawned lately, your favorites, and new things; one category on this tab; or everything from one mod. Each row says how many things it holds. Click a title to fold it away. Right-click a source to hide it; right-click again to bring it back. |
 | Tools on the right | Grouped by what they do. Click a tool to pick it, and its settings open right under it: drag a slider or type a number, flip a switch, pick from a list, or click a key box and press a key. Rest the pointer on a setting to see what it does. Right-click a tool to pin it to the top. |
 | **Z** | Undoes the last thing you spawned or made, like a weld. The menu shows what Z will take back next. You can only undo your own things. |
 | Options | Soft (the standard look), Dark, Light, or Glass; the highlight color; text size; and whether Q is held or tapped. Every mod's menus follow the same look. |
 
-A controller or the arrow keys start on the tabs; down moves into the tiles, and from there to the side list and the tools.
+A controller or the arrow keys start on the tabs; down moves into the tiles, and from there to the side list and the tools. On a controller, **LB** and **RB** go to the previous and next tab, **Y** opens a tile's menu, and the tips and the card over a tile name the controller's buttons instead of the mouse's. Every key is one the player can change in the settings window, and the tips name it where it is.
+
+While the menu is open, the world behind it is blurred and a little darker (`Looks.setBackdrop`), so the tiles stand out. The blur needs screen effects on in the graphics settings; without them it only darkens.
 
 With **hold Q**, the menu closes when you let go, unless you typed in the search box or a key box is waiting for a key.
 
@@ -42,7 +44,7 @@ It's built only from the public API, in small commented files. It uses the game'
 - `client/modules/pacing.luau` refills the grid at most every tenth of a second while you type.
 - `client/modules/tools_column.luau` lists tools from any mod that answers `"tools:list"` (`Messages`; checked in `tool_list.luau`), so it works with the base tool gun or yours. `tool_settings.luau` draws the picked tool's settings on a raised card (sliders, switches, `UI.dropdown`, key boxes), changing them with `"tools:set"`.
 - `client/modules/options_panel.luau` sets the theme for every mod (`UI.setTheme`) with dropdowns, a slider, and a switch.
-- `client/modules/menu_keys.luau` names the F action (`Input.action`); `undo_line.luau` sends Z and says what it will undo.
+- `client/modules/menu_keys.luau` names the favorite and tab actions (`Input.action`) and what to call each key for the player's keyboard or controller (`keyText`, `Input.lastDevice`); `undo_line.luau` sends Z and says what it will undo.
 - `client/modules/memory.luau` saves what you like (`Storage`).
 - `server/undo.luau` hands Z to the game's undo list: `Undo.undoLast(player)` takes back the newest thing on it, whether the spawn list or another mod (the tool gun's welds, say) put it there with `Undo.add`. The client only says "undo", so it can never remove someone else's things.
 

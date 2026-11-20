@@ -96,7 +96,8 @@ Events.Update:connect(function()
     if not LocalPlayer:isValid() then
         return -- Not in the game yet.
     end
-    local mode = if showsHints then HandState.currentMode() else "away"
+    -- In a vehicle's seat the vehicle's card takes this spot.
+    local mode = if showsHints and not LocalPlayer.seat then HandState.currentMode() else "away"
     if mode == shownMode then
         return
     end

@@ -8,7 +8,7 @@ The hand is the tool every Sandbox player starts with. It's a physics gun and a 
 | Right click | Pulls a loose object in. Light things come from far away and fast, heavy things only from close and slowly | Freezes it where it is | Drops it in front of you |
 | Hold E | | Turns it with the mouse; your view stays put | |
 
-While the hand is out, a card at the bottom of the screen says what it's doing and what your keys do right now, like the tool gun's. It names the keys you picked in the settings window. With hints off in the game's settings, it's gone.
+While the hand is out, a card at the bottom of the screen says what it's doing and what your keys do right now, like the tool gun's. It names the keys you picked in the settings window. With hints off in the game's settings, it's gone, and in a vehicle's seat the vehicle's own card takes its place.
 
 ## Learning from it
 

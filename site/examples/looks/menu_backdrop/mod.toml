@@ -1,0 +1,6 @@
+id = "menu_backdrop"
+name = "Menu Backdrop"
+version = "0.1.0"
+api_version = "0.2"
+description = "A window with the world blurred and darkened behind it."
+authors = ["True Sandbox"]

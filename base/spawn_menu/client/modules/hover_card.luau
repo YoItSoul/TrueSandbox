@@ -16,6 +16,7 @@
 
 local Catalog = require("./catalog")
 local Layout = require("./layout")
+local MenuKeys = require("./menu_keys")
 
 local POINTER_GAP = 24
 local LIKELY_HEIGHT = 360
@@ -25,10 +26,22 @@ export type HoverCard = {
     hide: () -> (),
 }
 
--- One line of the key help: the key, then what it does.
-local function keyRow(grid: UIPanel, key: string, action: string): UILabel
-    UI.label({ parent = grid, text = key, role = "caption" })
-    return UI.label({ parent = grid, text = action, role = "small" })
+-- One line of the key help: the key, then what it does. The key's
+-- name changes with what the player plays with, so both are kept.
+type KeyRow = { key: UILabel, does: UILabel }
+
+local function keyRow(grid: UIPanel, key: string, does: string): KeyRow
+    return {
+        key = UI.label({ parent = grid, text = key, role = "caption" }),
+        does = UI.label({ parent = grid, text = does, role = "small" }),
+    }
+end
+
+-- A row shows only when its key is there to press.
+local function nameKey(row: KeyRow, key: string?)
+    row.key.text = key or ""
+    row.key.visible = key ~= nil
+    row.does.visible = key ~= nil
 end
 
 local function build(isOpen: () -> boolean): HoverCard
@@ -47,9 +60,9 @@ local function build(isOpen: () -> boolean): HoverCard
     local favorite = UI.label({ parent = card, text = "One of your favorites", role = "small" })
     local locked = UI.label({ parent = card, text = "Locked in this game", role = "small" })
     local keys = UI.panel({ parent = card, layout = "grid", columns = 2, gap = Layout.SMALL_GAP })
-    keyRow(keys, "Click", "Spawn")
-    local favoriteAction = keyRow(keys, "F", "Add to favorites")
-    keyRow(keys, "Right-click", "More")
+    local pickRow = keyRow(keys, "Click", "Spawn")
+    local favoriteRow = keyRow(keys, "F", "Add to favorites")
+    local moreRow = keyRow(keys, "Right-click", "More")
 
     -- Where the tile is across the screen.
     local besideX: number? = nil
@@ -68,7 +81,11 @@ local function build(isOpen: () -> boolean): HoverCard
         local sort = if entry.kind == "weapon" then "Weapon" else "Prop"
         details.text = `{sort} · {entry.category} · from {entry.sourceName}`
         locked.visible = entry.isLocked
-        favoriteAction.text = if isFavorite then "Remove from favorites" else "Add to favorites"
+        favoriteRow.does.text = if isFavorite then "Remove from favorites" else "Add to favorites"
+        local said = MenuKeys.words()
+        nameKey(pickRow, said.pick)
+        nameKey(favoriteRow, said.favorite)
+        nameKey(moreRow, said.more)
         keys.visible = Accessibility.current().hints
     end
 

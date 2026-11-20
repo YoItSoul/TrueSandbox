@@ -70,6 +70,14 @@ local function hurt(hit: ServerRaycastHit, direction: vector)
     end
 end
 
+-- The muzzle flash and the puff where a round lands come from Base's
+-- impacts mod, which a server may leave out.
+local function playImpactEffect(name: string, at: vector, options: EffectOptions)
+    if Mod.isLoaded("impacts") then
+        Effects.play(`impacts:{name}`, at, options)
+    end
+end
+
 -- One round, fired the way the barrels point: a trace from the muzzle,
 -- a tracer to wherever it stops.
 local function fireRound(drone: Drone.Drone, target: Person)
@@ -83,10 +91,10 @@ local function fireRound(drone: Drone.Drone, target: Person)
     local hit = Physics.raycast(muzzle, direction, { range = RANGE, ignore = Drone.parts(drone) })
     local stop = if hit then hit.point else muzzle + direction * RANGE
     Effects.beam(muzzle, stop, TRACER)
-    Effects.play("impacts:muzzle_flash", muzzle, { scale = 0.8 })
+    playImpactEffect("muzzle_flash", muzzle, { scale = 0.8 })
     Sounds.play("drones:minigun_fire", { position = muzzle, pitch = 1.08, volume = 0.8, caption = "Drone gunfire" })
     if hit then
-        Effects.play("impacts:bullet_impact", hit.point, { normal = hit.normal })
+        playImpactEffect("bullet_impact", hit.point, { normal = hit.normal })
         hurt(hit, direction)
     end
 end

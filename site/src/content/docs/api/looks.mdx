@@ -18,6 +18,7 @@ A look changes how the world is drawn on the player's screen. Your HUD stays sha
 | `Looks.current()` | Gives back the look in use. |
 | `Looks.flash({ color?, seconds })` | Fills the screen with a color that fades out over `seconds`, like the white-out of a stun grenade or a red flash when you're hurt. White if you leave out `color`; its alpha sets how strong the flash starts. It sits under the look, so the bodycam bends it too. At most 3 flashes start in any second (WCAG 2.3.1, for photosensitive players): any more are skipped, and the log says so once. |
 | `Looks.setUnderwater({ murk?, reach?, muffle? })` | How the world looks and sounds with your eyes under water. `murk` is the water's [color](/api/types/#color) (a light teal by default), `reach` how far you can see in meters before things fade into it (6 by default), and `muffle` whether sounds go dull (`true` by default). Pass `false` to see and hear clearly under water. Set it again as the player swims into different water. |
+| `Looks.setBackdrop({ blur?, shade? })` | Blurs and darkens the world behind your menus until you pass `false`. `blur` and `shade` go from 0 to 1 (1 and 0.35 by default). Without screen effects in the player's [graphics settings](#graphics) it only darkens. It's under every window, the HUD, and the console, and never darker than 0.8. Each mod has its own; the strongest shows, and yours goes when your mod stops. |
 
 | Look | Style |
 | --- | --- |
@@ -34,6 +35,10 @@ A red flash, like the one when you're hurt:
 A swamp, under its murky brown-green water:
 
 <Example name="looks/swamp_water" />
+
+A window with the world blurred behind it, like the spawn menu's:
+
+<Example name="looks/menu_backdrop" />
 
 ## Graphics
 

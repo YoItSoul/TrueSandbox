@@ -18,7 +18,8 @@
 --   * Rest the pointer on a tile, or move onto it with the arrow
 --     keys or the d-pad, for a card that says what it is and what
 --     you can do. F favorites it, and right-click opens a menu
---     of everything else.
+--     of everything else. On a controller it's A, X, and Y, LB and
+--     RB change tabs, and the tips name the controller's buttons.
 --   * Z undoes the last thing you spawned or made, and the menu
 --     shows what Z will take back next (server/undo.luau).
 --   * Any number of things: the grid shows a page of 100 at a
@@ -63,7 +64,6 @@ local Window = require("./modules/window")
 
 local NOTHING_FOUND = 'Nothing matches. Letters only need to come in order: "smll crt" finds '
     .. "Small crate."
-local KEY_HELP = "Click: spawn · F: favorite · Right-click: more"
 local REFUSED = "The server didn't allow it."
 local SECTION_TITLES =
     { recent = "Recent", favorites = "Favorites", new = "New", all = "Everything" }
@@ -293,11 +293,13 @@ sidebar = Sidebar.build(parts.left, {
 -- 3. Tabs, buttons, and typing
 -- ============================================================
 
-tabs.changed:connect(function(picked)
+local function pickTab(picked: number)
     tab = tabNames[picked]
     view = { section = "all" }
     refreshGrid()
-end)
+end
+
+tabs.changed:connect(pickTab)
 
 -- Typing fills the grid at once, then at most every SEARCH_WAIT
 -- seconds while you keep typing (modules/pacing.luau), so a fast
@@ -311,9 +313,13 @@ search.changed:connect(function(text)
 end)
 
 -- The tip line under the tiles: what a tool does while you point
--- at it, otherwise the keys for tiles. Empty with hints off.
+-- at it, otherwise the keys for tiles, named for what the player
+-- plays with (modules/menu_keys.luau). Empty with hints off.
+local tipText = ""
+
 local function showTip(text: string)
-    hint.text = if not hintsOn() then "" elseif text ~= "" then text else KEY_HELP
+    tipText = text
+    hint.text = if not hintsOn() then "" elseif text ~= "" then text else MenuKeys.helpLine()
 end
 
 local tools = ToolsColumn.build(toolsPanel, showTip)
@@ -325,7 +331,7 @@ optionsButton.pressed:connect(function()
 end)
 
 -- ============================================================
--- 4. Keys: F favorites the tile you point at
+-- 4. Keys: F favorites the tile you point at; LB and RB change tabs
 -- ============================================================
 -- modules/menu_keys.luau names the action, so players can change
 -- the key in the settings window. It only does anything while the
@@ -343,7 +349,34 @@ local function favoritePointedAt()
     end
 end
 
-MenuKeys.bind({ favorite = favoritePointedAt })
+-- LB and RB go round the tabs, from the last back to the first.
+local function stepTab(step: number)
+    if not isListening() or #tabNames < 2 then
+        return
+    end
+    local picked = (tabs.selected - 1 + step) % #tabNames + 1
+    tabs.selected = picked
+    pickTab(picked)
+end
+
+MenuKeys.bind({
+    favorite = favoritePointedAt,
+    previousTab = function()
+        stepTab(-1)
+    end,
+    nextTab = function()
+        stepTab(1)
+    end,
+})
+
+-- Picking up a controller, or going back to the keyboard and mouse,
+-- names the other keys at once.
+Events.InputDeviceChanged:connect(function()
+    if isOpen() then
+        showTip(tipText)
+        describe(pointedAt, pointedMiddle)
+    end
+end)
 
 -- ============================================================
 -- 5. Opening and closing
@@ -355,13 +388,17 @@ MenuKeys.bind({ favorite = favoritePointedAt })
 -- tabs do, so a controller's d-pad or the arrow keys can move from
 -- there into the side list, the tiles, and the tools.
 -- "New" stops counting things as new once the menu has shown
--- them to you.
+-- them to you. While it's open the world behind it is blurred and
+-- darkened (Looks.setBackdrop), so the tiles stand out; the blur
+-- needs screen effects on in the player's graphics settings.
 --
 -- Opening and closing post "spawn_menu:opened" and
 -- "spawn_menu:closed", so other mods can tell: Sandbox's first-game
 -- card, for one, knows you've found the menu.
 
 local checkListIfChanged: () -> ()
+
+local BACKDROP = table.freeze({ blur = 1, shade = 0.3 })
 
 local function opened()
     local isHinting = hintsOn()
@@ -374,9 +411,11 @@ local function opened()
         refreshGrid()
     end
     tabs:focus()
+    Looks.setBackdrop(BACKDROP)
 end
 
 local function closed()
+    Looks.setBackdrop(false)
     hoverCard.hide()
     pointedAt = nil
     local ids = {}

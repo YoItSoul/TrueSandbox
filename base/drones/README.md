@@ -28,9 +28,10 @@ The Raptor fires six missiles at once, three from under each wing engine, then w
 - `server/drones.luau` keeps track of every drone, runs them every physics step, and sends hits on any part to the right drone through `Events.EntityHit`.
 - `server/modules/drone.luau` builds a drone around its body and carries the fans along with it.
 - `server/modules/hunting.luau` picks targets and checks line of sight.
+- `client/hints.luau` is the card the first time a drone comes near you in a game: shoot the fans first. It finds drones by their `drone_body` tag, and leaves itself out with hints off in the game's settings.
 - `server/modules/flight.luau` decides where each style wants to be and steers there.
 - `server/modules/turret.luau` aims the gun on its mount.
-- `server/modules/minigun.luau` spins the barrels, fires, and draws tracers.
+- `server/modules/minigun.luau` spins the barrels, fires, and draws tracers. Its muzzle flash and bullet puffs come from Base's impacts mod, and are left out when a server doesn't run it.
 - `server/modules/wrecking.luau` is the damage: armor, fans blowing off, falling, exploding.
 - `server/modules/missiles.luau` is the Raptor's salvo: projectiles with a `target`, `steerAfterSeconds`, and a smoke `trail` (see Projectiles in the Weapons API).
 - `assets/effects/missile_trail.effect.json` is the smoke and motor glow. `source/make_smoke_puffs.py` draws the smoke puffs and `source/make_missile.py` builds the missile model.

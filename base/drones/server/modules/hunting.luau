@@ -16,9 +16,14 @@ local SIGHT_RANGE = 70
 local CHEST = vector.create(0, 1.2, 0)
 local GRUDGE_SECONDS = 8
 
--- A player is an object in the world; a character carries one.
+-- A player is an object in the world; a character carries one. A
+-- player has no `entity` field (asking for one is an error), so the
+-- kind is told by its type.
 function Hunting.entityOf(person: Person): Entity
-    return (person :: any).entity or person
+    if typeof(person) == "Character" then
+        return (person :: Character).entity
+    end
+    return person :: ServerPlayer
 end
 
 local function isAlive(target: Person): boolean

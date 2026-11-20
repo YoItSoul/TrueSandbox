@@ -806,6 +806,24 @@
 			"experimental": false
 		}
 	],
+	"BackdropSettings.blur": [
+		{
+			"declaration": "read BackdropSettings.blur: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"BackdropSettings.shade": [
+		{
+			"declaration": "read BackdropSettings.shade: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"Ban.accountId": [
 		{
 			"declaration": "read Ban.accountId: string?",
@@ -7177,6 +7195,15 @@
 	"Looks.flash": [
 		{
 			"declaration": "Looks.flash: (options: FlashOptions) -> ()",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"Looks.setBackdrop": [
+		{
+			"declaration": "Looks.setBackdrop: (settings: BackdropSettings | false) -> ()",
 			"realms": [
 				"client"
 			],
@@ -20663,6 +20690,15 @@
 				"server",
 				"client",
 				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"type BackdropSettings": [
+		{
+			"declaration": "export type BackdropSettings = {...}",
+			"realms": [
+				"client"
 			],
 			"experimental": false
 		}

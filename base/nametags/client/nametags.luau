@@ -15,6 +15,11 @@
 --
 -- With streamer mode on in the game's settings, tags say "Player 3"
 -- instead of the name (player.shownName).
+--
+-- Muting someone's chat (the scoreboard's "Mute chat") hides what
+-- they write, and a name is something they wrote too, so their tag
+-- hides as well, until you unmute them. Muting only their voice
+-- leaves the tag: you still see who's who.
 -- ============================================================
 
 local RANGE = 25 -- meters
@@ -113,11 +118,49 @@ local function canSee(player: Player): boolean
     return hit == nil
 end
 
--- Someone else, alive, in sight, and not behind anything.
+-- ============================================================
+-- Whose chat you muted
+-- ============================================================
+-- Base's chat mod keeps that list, saved on your computer by
+-- serverId so it outlasts the match. We ask it ("chat:mutes") as we
+-- start and just after anyone joins (the chat mod puts their saved
+-- mute back as they join), and hear each mute and unmute as the
+-- scoreboard posts it ("chat:mute").
+
+local chatMuted: { [string]: boolean } = {}
+
+local function askWhoIsMuted()
+    local answer = Messages.ask("chat:mutes", { matchIds = {} })
+    local matchIds = if answer then answer.matchIds else nil
+    table.clear(chatMuted)
+    if type(matchIds) ~= "table" then
+        return
+    end
+    for _, matchId in matchIds :: { any } do
+        if type(matchId) == "string" then
+            chatMuted[matchId] = true
+        end
+    end
+end
+
+Messages.listen("chat:mute", function(data: any)
+    if type(data) == "table" and type(data.matchId) == "string" then
+        chatMuted[data.matchId] = if data.muted == true then true else nil
+    end
+end)
+
+Events.PlayerJoined:connect(function()
+    Timers.after(0, askWhoIsMuted)
+end)
+
+askWhoIsMuted()
+
+-- Someone else, alive, in sight, not behind anything, and not muted.
 local function canShowTag(player: Player): boolean
     return player.matchId ~= LocalPlayer.matchId
         and player.isAlive
         and not player.isOutOfSight
+        and not chatMuted[player.matchId]
         and canSee(player)
 end
 

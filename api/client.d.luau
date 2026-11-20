@@ -1189,10 +1189,19 @@ export type UnderwaterSettings = {
 
 export type UnderwaterLook = UnderwaterSettings -- deprecated: use UnderwaterSettings
 
+-- How Looks.setBackdrop blurs and darkens the world behind your menu, each from 0 to 1: blur 1
+-- and shade 0.35 by default. The blur needs screen effects on in the player's graphics settings;
+-- without them it only darkens. It never goes darker than 0.8, and it's under every window.
+export type BackdropSettings = {
+    read blur: number?,
+    read shade: number?,
+}
+
 declare Looks: {
     apply: (profile: LookProfile) -> (),
     current: () -> LookProfile,
     flash: (options: FlashOptions) -> (),
+    setBackdrop: (settings: BackdropSettings | false) -> (),
     setUnderwater: (settings: UnderwaterSettings | false) -> (),
 }
 
