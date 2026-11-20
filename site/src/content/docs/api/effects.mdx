@@ -5,23 +5,22 @@ description: Play visual effects like explosions, and make your own.
 
 import Realms from '../../../components/Realms.astro';
 import Example from '../../../components/Example.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server client />
 
-An effect played on the server is seen by every player; one played on a client only by that player.
+An effect played on the server is seen by every player. One played on a player's game is seen only by that player.
 
 ```lua given="position: vector"
 Effects.play("explosion_rocket", position)
 Effects.play("explosion_frag", position, { scale = 0.5 })
 ```
 
-| Function | What it does |
-| --- | --- |
-| `Effects.play(name, at, options?)` | Plays an effect at a spot. `scale` makes it bigger or smaller, `normal` lays it flat on a surface and points sparks away from it, and `attachTo` (an entity) makes it move with that entity |
+<Members area="effects" />
 
 <Example name="effects/rocket_explosion" />
 
-`Effects.beam(from, to, options?)` draws a beam between two points: a crackling, branching `lightning` bolt (the default), a straight `laser`, or a `rope` that hangs down by `sag` meters in the middle. Options: `style`, `width` (meters), `duration` (seconds), `brightness`, `sag`, and `color`. Give a rope a thin `width`, like 0.04, and a `color`.
+`Effects.beam(from, to, options?)` draws a beam between two points: a crackling, branching `lightning` bolt (the default), a straight `laser`, or a `rope` that hangs down by `sag` meters in the middle. Its options are on [`Effects.beam`](/api/effects/beam/). Give a rope a thin `width`, like 0.04, and a `color`.
 
 <Example name="effects/three_beams" />
 

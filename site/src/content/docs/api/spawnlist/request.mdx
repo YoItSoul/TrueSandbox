@@ -1,0 +1,28 @@
+---
+title: Spawnlist.request
+description: Asks the server to spawn an item for the local player.
+member: Spawnlist.request
+summary: Asks the server to spawn an item for the local player.
+group: Using items
+related: [Spawnlist.canUse, SpawnRequest]
+guide: /api/spawnlist/#stopping-spawns
+---
+
+Asks the server to spawn an item for the local player. Everything a player spawns from the list goes on their [undo list](/api/undo/) by itself.
+
+```lua
+Spawnlist.request("crates:small_crate", function(result)
+    if not result.allowed then
+        print(result.reason)
+    end
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `item` | `SpawnItem \| string` | The item, or its full `id`. |
+| `answer` | `((answer: RequestAnswer) -> ())?` | Your function, which a moment later says what happened. `allowed` is `true` if it spawned. When it didn't, `reason` says why, ready to show the player. |
+
+The game has reasons of its own too, like an item that isn't on the list, a player who's dead or watching, a locked item, and asking more than 10 times a second.

@@ -1,0 +1,21 @@
+---
+title: Spawnlist.all
+description: Lists every item on the spawn list, from every mod.
+member: SharedSpawnlist.all
+summary: Lists every item on the spawn list, from every mod.
+group: The spawn list
+related: [SharedSpawnlist.add, CommonEvents.SpawnlistChanged]
+guide: /api/spawnlist/#when-the-list-changes
+---
+
+Lists every item on the spawn list, from every mod, in the order they were added. `Events.SpawnlistChanged` says when to read it again.
+
+```lua
+for _, item in Spawnlist.all() do
+    print(item.id, item.name, item.category)
+end
+```
+
+## Returns
+
+`{ SpawnItem }`, with the fields of [`Spawnlist.add`](/api/spawnlist/add/).

@@ -1,0 +1,29 @@
+---
+title: Undo.entriesOf
+description: Lists the entries on a player's undo list, newest first.
+member: Undo.entriesOf
+covers: [UndoEntry]
+summary: Lists the entries on a player's undo list, newest first.
+group: Undo
+related: [Undo.add, Undo.undoLast]
+guide: /api/undo/
+---
+
+Lists the entries on a player's undo list, newest first, so a menu can say what the key will take back.
+
+```lua client
+local entries = Undo.entriesOf(LocalPlayer)
+if entries[1] then
+    print(`Z takes back: {entries[1].text}`)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `Player` | Whose list. A player's game only knows its own, so pass `LocalPlayer` there. |
+
+## Returns
+
+`{ UndoEntry }`, each with its `text`. A player's game gets the newest 10.

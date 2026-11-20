@@ -5,6 +5,7 @@ description: Add things to the spawn menu, and decide who can spawn them.
 
 import Realms from '../../../components/Realms.astro';
 import Example from '../../../components/Example.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server client shared />
 
@@ -16,14 +17,9 @@ Add items in a `shared/` file, and require that file from both `server/` and `cl
 
 ## Functions
 
-| Function | Where | What it does |
-| --- | --- | --- |
-| `Spawnlist.add(item)` | Both | Adds an item and gives it back, with its full `id`. |
-| `Spawnlist.all()` | Both | Every item, from every mod, in the order they were added. |
-| `Spawnlist.canUse(item, player)` | Server | Whether the player may use the item. |
-| `Spawnlist.remove(item)` | Server | Takes an item off the list, like a game mode hiding things it doesn't allow. Players' games hear of it too, players who join later included: the item leaves their `Spawnlist.all()`, and `canUse` says `false`. Adding it again on the server puts it back for everyone. |
-| `Spawnlist.canUse(item, player?)` | Client | Whether the local player may use the item. `player` is `LocalPlayer` or left out, so code shared with the server can pass it; a player's game can't answer for anyone else. |
-| `Spawnlist.request(item, answer?)` | Client | Asks the server to spawn the item for the local player. With `answer`, a moment later `answer(result)` says what happened: `result.allowed` is `true` if it spawned, and when it didn't, `result.reason` says why, ready to show the player. |
+<Members area="spawnlist" group="The spawn list" />
+
+<Members area="spawnlist" group="Using items" />
 
 You can pass an item or its `id` to `canUse` and `request`.
 
@@ -46,19 +42,7 @@ Each side hears of its own list. A server that takes an item off and puts it bac
 
 ## Item fields
 
-| Field | Needed | What it is |
-| --- | --- | --- |
-| `id` | Yes | Its short id, lowercase letters, digits, and `_`, like `"small_crate"`. The game puts your mod's id in front: `"crates:small_crate"`. Pick one that never changes, since it's how menus remember favorites and how other mods find it, while `name` can change or be translated. Adding a second item with an id your mod already used is an error. Before, the id was made from the name; an item without an `id` still gets one that way until API 1.0, with a warning in the log. |
-| `category` | Yes | The tab it shows under, like `"Props"`. |
-| `name` | Yes | The name players see. |
-| `tab` | No | Which tab of the spawn menu it goes on. Leave it out and weapons go on Weapons, the `"Vehicles"` and `"NPCs"` categories on their own tabs, and everything else on Spawn. A new name makes a new tab. |
-| `spawns` | One of these | A model name. It spawns resting on whatever the player looks at (the floor, a table, a wall), or on the ground a little ahead when they look at nothing. |
-| `ragdoll` | No | With `spawns` set to a rigged model (`kind = "rig"`): `true` spawns it as a [ragdoll](/api/entities/#ragdolls). Reading it back gives `true` or `false`. |
-| `parts`, `partColors` | No | With `spawns`: what it wears of its model's [parts](/api/entities/#parts), like `{ hat = "helmet" }`, and their colors, like `{ hat = Color.fromHex("#4a5a32") }`. A part or choice the model doesn't have is an error when the item is added. One model can be several items this way, each an outfit. |
-| `gives` | One of these | A weapon, or a weapon's name. The player gets it and switches to it (a second one tops up their reserve ammo instead). Reading it back gives the weapon's full id, like `my_guns:rifle` |
-| `attachments` | No | With `gives`: the attachments the weapon comes with, like `{ optic = RedDot }`, the same as [`giveWeapon`](/api/weapons/#attachments) takes. Reading it back gives each slot's full attachment id |
-| `picture` | No | A model to draw on the item's tile in the spawn menu instead of its own: for a tool with no model, like the tool gun, or a weapon whose models don't show what it is. A model that isn't loaded is an error. Without it, a tile shows what the item spawns, or the weapon's still `model`, or its `viewModel`, and its initials only when it has none of these. Reading it back gives the model's full name |
-| `restricted` | No | Who may use it. See below. |
+An item needs an `id`, a `category`, a `name`, and either `spawns` for a model or `gives` for a weapon. Every field is on [`Spawnlist.add`](/api/spawnlist/add/).
 
 Items you get back have their full `id`, like `"crates:crate_small"`, and `restricted` is `true` or `false`.
 
@@ -80,11 +64,7 @@ Spawnlist.add({
 })
 ```
 
-| Field | What it is |
-| --- | --- |
-| `accounts` | Players' `accountId`s (on the server, `player.accountId`): the same player on every visit, unlike `matchId`, which is new each match. |
-| `permission` | A permission, or its name: short for your own mod's, full for another's, like `"admin:spawn_anything"`. Whoever has it may use the item, whichever admin mod decides. |
-| `values` | Player values and the texts that let a player in, like `{ rank = { "admin" } }`. |
+`accounts` are players' `accountId`s, the same player on every visit. `permission` is a [permission](/api/permissions/) they need, and `values` are player values and the texts that let a player in.
 
 `users` is the old name of `accounts`. It still works until API 1.0, with a warning in the log, and matches account ids, since a `matchId` changes every match.
 
@@ -100,12 +80,7 @@ Before the server spawns anything, it asks every server mod through `Events.Spaw
 
 <Example name="spawnlist/no_spawning_now" />
 
-| Field | What it is |
-| --- | --- |
-| `player` | The player asking. |
-| `item` | The [item](#item-fields) being asked for, with its `id`, `name`, `category`, and what it spawns or gives. |
-| `allowed` | `true` unless a mod set it to `false`. |
-| `reason` | With `allowed = false`: one line the player is told, up to 200 letters. Leave it out and they're told "The server didn't allow that." |
+The handler gets [the request](/api/spawnlist/spawn-request/), with the player, the item, `allowed`, and a `reason` to tell the player.
 
 The player hears why through `Spawnlist.request`'s `answer`, and the base spawn menu shows it on a note over its tiles. The game has reasons of its own too: an item that isn't on the list, a player who's dead or watching, a locked item, and asking more than 10 times a second.
 

@@ -1,0 +1,63 @@
+---
+title: Spawnlist.add
+description: Adds an item to the spawn list, which spawn menus show.
+member: SharedSpawnlist.add
+covers: [SpawnItemDefinition, SpawnItem, SpawnRestriction, SharedSpawnlist, Spawnlist]
+summary: Adds an item to the spawn list, which spawn menus show.
+group: The spawn list
+related: [SharedSpawnlist.all, Spawnlist.remove, Spawnlist.canUse]
+guide: /api/spawnlist/#item-fields
+---
+
+Adds an item to the spawn list, which spawn menus show. Add items in a `shared/` file that both `server/` and `client/` require, so both sides know the same list.
+
+```lua
+Spawnlist.add({
+    id = "small_crate",
+    category = "Props",
+    name = "Small crate",
+    spawns = "crates:crate_small",
+})
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `item` | `SpawnItemDefinition` | The item. Give it `spawns` for a model or `gives` for a weapon. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `id` | `string?` | Its short id, lowercase letters, digits, and `_`, like `"small_crate"`. The game puts your mod's id in front. Pick one that never changes, since menus remember favorites by it. An item without an `id` still gets one made from its name until API 1.0, with a warning. |
+| `category` | `string` | The heading it shows under, like `"Props"`. You have to give one. |
+| `name` | `string` | The name players see. You have to give one. |
+| `tab` | `string?` | Which tab of the spawn menu it goes on. By default weapons go on Weapons, the `"Vehicles"` and `"NPCs"` categories on their own tabs, and everything else on Spawn. A new name makes a new tab. |
+| `spawns` | `string?` | A model name. It spawns resting on whatever the player looks at, or on the ground a little ahead. |
+| `ragdoll` | `boolean?` | With `spawns` set to a rigged model, `true` spawns it as a [ragdoll](/api/entities/#ragdolls). |
+| `parts`, `partColors` |  | With `spawns`, what it wears of its model's [parts](/api/entities/#parts), and their colors. One model can be several items this way, each an outfit. |
+| `gives` | `(WeaponDescriptor \| string)?` | A weapon, or a weapon's name. The player gets it and switches to it, and a second one tops up their reserve ammo. |
+| `attachments` |  | With `gives`, the attachments the weapon comes with, like `{ optic = RedDot }`. |
+| `picture` | `string?` | A model to draw on the item's tile instead of its own, like for a tool with no model. |
+| `restricted` | `SpawnRestriction?` | Who may use it. Having any one of `accounts`, `permission`, or `values` is enough. |
+
+`restricted` takes:
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `accounts` | `{ string }?` | Players' `accountId`s, which stay the same on every visit. `users` is the old name, and it still works until API 1.0, with a warning. |
+| `permission` | `(PermissionDescriptor \| string)?` | A [permission](/api/permissions/) they need. A short name is your own mod's. |
+| `values` | `{ [string]: { string } }?` | Player values and the texts that let a player in, like `{ rank = { "admin" } }`. Set those values with `visibleTo = "owner"` or `"everyone"`, or players' games show the item locked for everyone. |
+
+## Returns
+
+`SpawnItem`, with its full `id`, like `"crates:small_crate"`. Reading it back, `restricted` and `ragdoll` are `true` or `false`, `gives` is the weapon's full id, and `picture` and the attachments are full names. Restricted items still show in the spawn menu, locked, and the server checks again before it spawns anything.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Your mod already added an item with that id. | The message names the id. |
+| A part or choice the model doesn't have. | The message names it. |
+| `picture` is a model that isn't loaded. | The message names it. |

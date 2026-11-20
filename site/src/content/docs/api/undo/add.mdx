@@ -1,0 +1,44 @@
+---
+title: Undo.add
+description: Puts an entry on a player's undo list, so one key takes it back.
+member: Undo.add
+covers: [UndoDefinition, Undo]
+summary: Puts an entry on a player's undo list, so one key takes it back.
+group: Undo
+related: [Undo.undoLast, Undo.entriesOf]
+guide: /api/undo/
+---
+
+Puts an entry on a player's undo list, newest last, so one key takes it back. Every player has one list, shared by every mod.
+
+```lua given="first: ServerEntity, second: ServerEntity, player: ServerPlayer"
+local joint = Physics.weld(first, second)
+Undo.add(player, {
+    text = "Weld",
+    joints = { joint },
+    undo = function()
+        if joint:isValid() then
+            joint:destroy()
+        end
+    end,
+})
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `ServerPlayer` | Whose list it goes on. |
+| `entry` | `UndoDefinition` | What it takes back, and how. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `text` | `string` | What it takes back, for menus, like `"Weld"`, up to 80 letters. You have to give one. |
+| `undo` | `() -> ()` | The function that takes it back. It runs once on the server, in your mod, even if it errors. You have to give one. |
+| `entities`, `joints` |  | What the entry is about. Once none of them is left, the entry goes away by itself, so the key always takes back something that's there. |
+
+## Returns
+
+`Connection`. Call `disconnect()` on it to take the entry off without undoing it. Each list keeps its newest 100 entries. An entry belongs to the mod that added it, and it goes if that mod reloads or stops.

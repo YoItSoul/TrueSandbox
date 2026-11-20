@@ -1,0 +1,27 @@
+---
+title: Undo.undoLast
+description: Undoes the newest entry on a player's undo list.
+member: Undo.undoLast
+summary: Undoes the newest entry on a player's undo list.
+group: Undo
+related: [Undo.add]
+guide: /api/undo/
+---
+
+Undoes the newest entry on a player's undo list and takes it off. Nothing presses the key for you, so a game mode or menu calls this when the player asks.
+
+```lua given="player: ServerPlayer"
+if not Undo.undoLast(player) then
+    print("Nothing to undo")
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `ServerPlayer` | Whose list. |
+
+## Returns
+
+`boolean`. It's `false` when there was nothing to undo. Things from the spawn list are undone only while the player may still change them.

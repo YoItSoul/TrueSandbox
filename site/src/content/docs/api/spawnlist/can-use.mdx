@@ -1,0 +1,28 @@
+---
+title: Spawnlist.canUse
+description: Tells you whether a player may use a spawn list item.
+member: Spawnlist.canUse
+summary: Tells you whether a player may use a spawn list item.
+group: Using items
+related: [Spawnlist.request, SharedSpawnlist.add]
+guide: /api/spawnlist/#restricted-items
+---
+
+Tells you whether a player may use a spawn list item.
+
+```lua server given="player: ServerPlayer"
+if Spawnlist.canUse("crates:small_crate", player) then
+    print("They may spawn it")
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `item` | `SpawnItem \| string` | The item, or its full `id`. |
+| `player` | `Player?` | The player. On a player's game it's `LocalPlayer` or left out, since that game can't answer for anyone else. |
+
+## Returns
+
+`boolean`. On a player's game it knows the player's own account and the permissions the server told it, but only the values the player may see.

@@ -1,0 +1,21 @@
+---
+title: Status.all
+description: Lists every status any mod defined.
+member: Status.all
+summary: Lists every status any mod defined.
+group: Defining statuses
+related: [Status.define]
+guide: /api/status/
+---
+
+Lists every status any mod defined, in order of their full names.
+
+```lua
+for _, status in Status.all() do
+    print(status.name, status.duration)
+end
+```
+
+## Returns
+
+`{ StatusDescriptor }`.

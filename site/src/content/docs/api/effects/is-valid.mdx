@@ -1,0 +1,21 @@
+---
+title: effect:isValid()
+description: Tells you whether an effect or a beam is still playing.
+member: EffectHandle:isValid
+summary: Tells you whether an effect or a beam is still playing.
+group: Playing effects
+related: [EffectHandle:stop]
+guide: /api/effects/
+---
+
+Tells you whether an effect or a beam is still playing.
+
+```lua given="laser: BeamHandle"
+if laser:isValid() then
+    laser.to = vector.create(0, 2, 0)
+end
+```
+
+## Returns
+
+`boolean`. It's `false` once the effect is over.

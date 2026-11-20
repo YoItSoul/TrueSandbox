@@ -1,0 +1,38 @@
+---
+title: Status.get
+description: Gives back one status on a target, or nil.
+member: Status.get
+covers: [AppliedStatus]
+summary: Gives back one status on a target, or nil.
+group: Reading statuses
+related: [Status.of]
+guide: /api/status/#what-a-status-says
+---
+
+Gives back one status on a target, or `nil` when it isn't on. A player's game only knows the statuses its `visibleTo` lets it see.
+
+```lua client
+local burning = Status.get(LocalPlayer, "burning")
+if burning then
+    print(burning.stacks, burning.secondsLeft)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `target` | `DamageTarget` | The player, character, or entity. On players' games, an entity. |
+| `status` | `string \| StatusDescriptor` | The status, by name or descriptor. |
+
+## Returns
+
+`AppliedStatus?`.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | Its full name, like `"my_mod:burning"`. |
+| `stacks` | `number` | How many stacks it has. |
+| `secondsLeft` | `number` | How long until it ends. On a player's game it counts down by itself, so a bar can follow it every frame. |
+| `duration` | `number` | How long it lasts from when it was last applied. |
+| `owner` | `Person?` | Who caused it. Only the server knows it. |

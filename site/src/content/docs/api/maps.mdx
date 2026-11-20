@@ -5,6 +5,7 @@ description: Read the spawn points, props, doors, zones, and other markers place
 
 import Realms from '../../../components/Realms.astro';
 import Example from '../../../components/Example.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server />
 
@@ -14,22 +15,7 @@ Here a small map, `table_and_chairs.map`, has a `prop` marker for a table and on
 
 <Example name="maps/table_and_chairs" />
 
-| Function | What it does |
-| --- | --- |
-| `Maps.points(model)` | Every marker in a `.map` model, in the order they're in the file. `model` is the name in `models.toml`, or the full id like `my_yard:my_yard`. An error if no loaded mod has that model; an empty list for models that aren't `.map` files. |
+<Members area="maps" />
 
-## MapPoint
+Each marker has its `kind`, `position`, `facing`, `size`, and `properties`. They're on [`Maps.points`](/api/maps/points/).
 
-| Field | Type | What it is |
-| --- | --- | --- |
-| `kind` | `string` | The entity's class, like `"info_player_start"`, `"prop"`, or `"zone"`. |
-| `position` | `vector` | Where it is, in meters, relative to the map's origin and with the game's directions. For zones and other brush entities, the middle of their box. |
-| `facing` | `number` | Which way it faces, in degrees around the up axis, ready for `rotation = vector.create(0, facing, 0)`. 0 if it has no `angle`. |
-| `size` | `vector` | For zones and other brush entities, the size of their box in meters. Zero for point entities. |
-| `properties` | `{ [string]: string }` | Every key set on the entity in TrenchBroom, as text, including `classname` and `origin`. |
-
-A `zone` marker (or any marker with a box) can be made into a [zone](/api/zones/) that notices who comes and goes: `Zones.add({ mapPoint = point })`.
-
-Lights (`light`, `light_spot`, `light_sun`) and wall brushes (`func_detail`, `func_illusionary`, plain brushes) are part of the map itself and aren't listed. `water` brushes are listed, with their box: Base's map_props makes each one into [water](/api/physics/#water) on every map, and takes it away with the map.
-
-Maps from Blender bring markers too: empties with a `kind` custom property. Their position and turn come from the empty, their size from a Cube empty's box, and every custom property is in `properties`. See [Markers](/start/maps-blender/#markers).

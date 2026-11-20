@@ -6,10 +6,11 @@ description: Timed states on players and things, like burning, bleeding, slowed,
 import { Aside } from '@astrojs/starlight/components';
 import Realms from '../../../components/Realms.astro';
 import Example from '../../../components/Example.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server client />
 
-A **status** is a timed state on a player or a thing: burning, bleeding, poisoned, slowed, shielded, stunned. You say what it is once, then put it on anyone. The game counts down its time, runs its `tick` on the server's fixed tick, ends it, and tells the players who should know, so their HUD can show it.
+A status is a timed state on a player or a thing: burning, bleeding, poisoned, slowed, shielded, stunned. You say what it is once, then put it on anyone. The game counts down its time, runs its `tick` on the server's fixed tick, ends it, and tells the players who should know, so their HUD can show it.
 
 The game ships no statuses of its own.
 
@@ -39,14 +40,9 @@ end)
 
 `Status.define(name, definition?)` gives back its descriptor: `name`, its full name, like `"my_mod:burning"`, then `mod` and every field below as the game keeps it. It's read-only. Pass the descriptor, or the name, to the functions below. Defining it again replaces it, `tick` included: the old one stops. A definition with a mistake in it changes nothing.
 
-| Field | Default | What it does |
-| --- | --- | --- |
-| `duration` | 5 | How long it lasts, in seconds, when `apply` doesn't say |
-| `stacking` | `"refresh"` | What applying it again, while it's on, does. See below |
-| `mostStacks` | 1 | The most stacks it can have, up to 1000 |
-| `tickSeconds` | none | How often `tick` runs, at least 0.05 (twenty a second). Needed with `tick` |
-| `tick` | none | `function(target, status)`: runs every `tickSeconds` on the server, with the thing's [entity](/api/entities/) and the [status](#what-a-status-says). The first tick is `tickSeconds` after it starts. Needed with `tickSeconds` |
-| `visibleTo` | `"owner"` | Who's told it's on: `"server"` (nobody), `"owner"` (the player it's on, or the thing's owner), or `"everyone"`, like [player values](/api/players/#values) |
+Every field is on [`Status.define`](/api/status/define/).
+
+<Members area="status" group="Defining statuses" />
 
 | `stacking` | Applying it again while it's on |
 | --- | --- |
@@ -61,13 +57,9 @@ Applying it again never changes when it ticks, so something refreshed every mome
 
 <Realms server />
 
-| Function | What it does |
-| --- | --- |
-| `Status.apply(target, status, options?)` | Puts it on a player, a character, or any entity. Gives back `true` if that changed anything: `false` when it's `"keep"` and already on, or the target is dead. Options: `duration` (seconds), `stacks` (how many to add), `owner` (who caused it, like the player who lit the fire) |
-| `Status.remove(target, status)` | Takes it off now. Gives back whether it was on |
-| `Status.get(target, status)` | The status, or `nil` |
-| `Status.of(target)` | Every status on it |
-| `Status.all()` | The descriptor of every status any mod defined, in order of their full names. Server |
+<Members area="status" group="Putting statuses on" />
+
+<Members area="status" group="Reading statuses" />
 
 `status` is what `Status.define` gave back, or the status's name: the short one for your own mod's, like `"burning"`, or the full one for another mod's.
 
@@ -75,13 +67,7 @@ A status ends by itself when its time runs out. One on a person ends when they d
 
 ## What a status says
 
-| Field | What it is |
-| --- | --- |
-| `name` | Its full name, like `"my_mod:burning"` |
-| `stacks` | How many stacks it has |
-| `secondsLeft` | How long until it ends |
-| `duration` | How long it lasts from when it was last applied |
-| `owner` | Who caused it, or `nil`. Only on the server: players' games are never told |
+A status has its full `name`, its `stacks`, its `secondsLeft`, its `duration`, and on the server its `owner`. They're on [`Status.get`](/api/status/get/).
 
 ## Events
 

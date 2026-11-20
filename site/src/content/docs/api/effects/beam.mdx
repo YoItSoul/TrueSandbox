@@ -1,0 +1,45 @@
+---
+title: Effects.beam
+description: Draws a beam between two points, like lightning, a laser, or a rope.
+member: Effects.beam
+covers: [BeamOptions, BeamStyle, BeamHandle]
+summary: Draws a beam between two points, like lightning, a laser, or a rope.
+group: Playing effects
+related: [Effects.play, Shot.beam]
+guide: /api/effects/
+---
+
+import Example from '../../../../components/Example.astro';
+
+Draws a beam between two points: a crackling, branching lightning bolt, a straight laser, or a rope that hangs down in the middle.
+
+<Example name="effects/three_beams" />
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `from`, `to` | `vector` | Where it starts and ends. |
+| `options` | `BeamOptions?` | Its style, size, and color. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `style` | `BeamStyle?` | `"lightning"` (the default), `"laser"`, or `"rope"`. |
+| `width` | `number?` | How wide it is, in meters. Give a rope a thin one, like 0.04. |
+| `duration` | `number?` | How long it lasts, in seconds. |
+| `brightness` | `number?` | How bright it glows. |
+| `sag` | `number?` | How far a rope hangs down in the middle, in meters. |
+| `color` | `Color?` | Its color. |
+
+## Returns
+
+`BeamHandle`, which has `stop()` and `isValid()` like any effect. You can change its `from` and `to` while it plays, so to follow something, move one long beam instead of making one every frame.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| You give an option it doesn't have. | `Effects.beam doesn't take "thickness". It takes style, width, duration, brightness, sag, and color.` |
+| You change a field other than `from` or `to`. | `Only a beam's from and to can be changed.` |

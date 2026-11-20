@@ -1,0 +1,27 @@
+---
+title: Status.of
+description: Lists every status on a target.
+member: Status.of
+summary: Lists every status on a target.
+group: Reading statuses
+related: [Status.get]
+guide: /api/status/#on-the-client
+---
+
+Lists every status on a target. A player's game only knows the statuses its `visibleTo` lets it see.
+
+```lua client
+for _, status in Status.of(LocalPlayer) do
+    print(status.name, status.secondsLeft)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `target` | `DamageTarget` | The player, character, or entity. On players' games, an entity. |
+
+## Returns
+
+`{ AppliedStatus }`, with the fields of [`Status.get`](/api/status/get/).

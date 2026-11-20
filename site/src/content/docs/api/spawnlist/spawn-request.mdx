@@ -1,0 +1,24 @@
+---
+title: A spawn request's fields
+description: What Events.SpawnRequested handlers get before the server spawns anything.
+member: SpawnRequest
+summary: What Events.SpawnRequested handlers get before the server spawns anything.
+group: Using items
+related: [ServerEvents.SpawnRequested, Spawnlist.request]
+guide: /api/spawnlist/#stopping-spawns
+---
+
+import Example from '../../../../components/Example.astro';
+
+What `Events.SpawnRequested` handlers get before the server spawns anything from the list. Set `allowed` to `false` to stop it.
+
+<Example name="spawnlist/no_spawning_now" />
+
+## Returns
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `player` | `Person` | Who is asking. |
+| `item` | `SpawnItem` | The item, with its `id`, `name`, `category`, and what it spawns or gives. |
+| `allowed` | `boolean` | It starts as `true`. Set it to `false` to stop the spawn. A handler that errors counts as `false`. |
+| `reason` | `string?` | One line the player is told when you stop it, up to 200 letters. Without it, they're told "The server didn't allow that." |

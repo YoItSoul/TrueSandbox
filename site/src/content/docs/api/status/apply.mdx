@@ -1,0 +1,43 @@
+---
+title: Status.apply
+description: Puts a status on a player, a character, or any entity.
+member: Status.apply
+covers: [StatusOptions]
+summary: Puts a status on a player, a character, or any entity.
+group: Putting statuses on
+related: [Status.remove, Status.define]
+guide: /api/status/#putting-one-on-and-taking-it-off
+---
+
+Puts a status on a player, a character, or any entity.
+
+```lua given="BURNING: StatusDescriptor, hit: PlayerHit"
+Status.apply(hit.target, BURNING, { owner = hit.attacker })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `target` | `DamageTarget` | The player, character, or entity. |
+| `status` | `string \| StatusDescriptor` | What `Status.define` gave back, or a name. A short name is your own mod's, and another mod's needs its full name. |
+| `options` | `StatusOptions?` | How long, how many stacks, and who caused it. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `duration` | `number?` | How long it lasts this time, in seconds. |
+| `stacks` | `number?` | How many stacks to add. The default is 1. |
+| `owner` | `Person?` | Who caused it, like the player who lit the fire. |
+
+## Returns
+
+`boolean`. It's `true` when that changed anything, and `false` when the status is `"keep"` and already on, or the target is dead. A status ends by itself when its time runs out. One on a person ends when they die, and one on a thing goes with the thing.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| No mod defines that status. | `No mod defines a status named "burnin". Make it with Status.define.` |
+| `status` isn't a name or a descriptor. | `Say which status: its name, like "burning", or what Status.define gave back.` |

@@ -1,0 +1,44 @@
+---
+title: Maps.points
+description: Lists every marker in a map, like spawn points, props, and zones.
+member: Maps.points
+covers: [MapPoint, Maps]
+summary: Lists every marker in a map, like spawn points, props, and zones.
+group: Maps
+related: [Zones.add]
+guide: /api/maps/
+---
+
+Lists every marker in a `.map` model, in the order they're in the file. The map's script reads them and turns them into the game.
+
+```lua
+for _, point in Maps.points("my_yard") do
+    if point.kind == "info_player_start" then
+        print(point.position, point.facing)
+    end
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `model` | `string` | The map's name in `models.toml`, or its full id like `my_yard:my_yard`. |
+
+## Returns
+
+`{ MapPoint }`. It's an empty list for models that aren't `.map` files.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `kind` | `string` | The entity's class, like `"info_player_start"`, `"prop"`, or `"zone"`. |
+| `position` | `vector` | Where it is, in meters, from the map's origin, in the game's directions. For zones and other brush entities, it's the middle of their box. |
+| `facing` | `number` | Which way it faces, in degrees around up, ready for `rotation = vector.create(0, facing, 0)`. It's 0 when it has no `angle`. |
+| `size` | `vector` | The size of a brush entity's box, in meters. It's zero for point entities. |
+| `properties` | `{ [string]: string }` | Every key set on the entity, as text, including `classname` and `origin`. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| No loaded mod has that model. | The message names the model. |

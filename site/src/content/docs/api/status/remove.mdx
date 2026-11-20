@@ -1,0 +1,26 @@
+---
+title: Status.remove
+description: Takes a status off now.
+member: Status.remove
+summary: Takes a status off now.
+group: Putting statuses on
+related: [Status.apply]
+guide: /api/status/#putting-one-on-and-taking-it-off
+---
+
+Takes a status off now. `Events.StatusRemoved` fires with the reason `"removed"`.
+
+```lua given="player: ServerPlayer"
+Status.remove(player, "burning")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `target` | `DamageTarget` | The player, character, or entity. |
+| `status` | `string \| StatusDescriptor` | The status, by name or descriptor. |
+
+## Returns
+
+`boolean`, whether it was on.

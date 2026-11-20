@@ -1,0 +1,42 @@
+---
+title: Effects.play
+description: Plays a visual effect at a spot, like an explosion or sparks.
+member: Effects.play
+covers: [EffectOptions, EffectHandle, Effects]
+summary: Plays a visual effect at a spot, like an explosion or sparks.
+group: Playing effects
+related: [Effects.beam, EffectHandle:stop]
+guide: /api/effects/
+---
+
+import Example from '../../../../components/Example.astro';
+
+Plays a visual effect at a spot, like an explosion or sparks. Played on the server, every player sees it. Played on a player's game, only that player does.
+
+<Example name="effects/rocket_explosion" />
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The effect's name, from a `<name>.effect.json` file in a mod's `assets/effects` folder. |
+| `at` | `vector` | Where it plays. |
+| `options` | `EffectOptions?` | Its size, which way it faces, and what it moves with. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `scale` | `number?` | Makes it bigger or smaller. The default is 1. |
+| `normal` | `vector?` | Lays it flat on a surface, and points sparks away from it. |
+| `attachTo` | `Entity?` | An entity it moves with. |
+
+## Returns
+
+`EffectHandle`. At most 2,000 effects play at once, and the oldest make room.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| No loaded mod has an effect by that name. | `No loaded mod has an effect named "sparkz". Effects are files named <name>.effect.json in a mod's assets/effects folder.` |

@@ -1,0 +1,25 @@
+---
+title: Spawnlist.remove
+description: Takes an item off the spawn list, for every player.
+member: Spawnlist.remove
+summary: Takes an item off the spawn list, for every player.
+group: The spawn list
+related: [SharedSpawnlist.add]
+guide: /api/spawnlist/
+---
+
+Takes an item off the spawn list, like a game mode hiding things it doesn't allow. Players' games hear of it too, those that join later included.
+
+```lua
+Spawnlist.remove("crates:small_crate")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `item` | `SpawnItem \| string` | The item, or its full `id`. |
+
+## Returns
+
+Nothing. The item leaves `Spawnlist.all()`, and `canUse` says `false`. Adding it again on the server puts it back for everyone.
