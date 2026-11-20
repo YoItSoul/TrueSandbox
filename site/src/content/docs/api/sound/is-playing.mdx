@@ -1,0 +1,21 @@
+---
+title: sound:isPlaying()
+description: Tells you whether a sound is still playing.
+member: SoundHandle:isPlaying
+summary: Tells you whether a sound is still playing.
+group: Playing sounds
+related: [SoundPlayer.play, SoundHandle:stop]
+guide: /api/sound/
+---
+
+Tells you whether a sound is still playing.
+
+```lua given="music: SoundHandle"
+if not music:isPlaying() then
+    print("The music ended.")
+end
+```
+
+## Returns
+
+`boolean`. It's `false` once the sound has ended or been stopped.

@@ -1,0 +1,15 @@
+---
+title: sound:stop()
+description: Stops a sound that's playing.
+member: SoundHandle:stop
+summary: Stops a sound that's playing.
+group: Playing sounds
+related: [SoundPlayer.play, SoundHandle:isPlaying]
+guide: /api/sound/
+---
+
+Stops a sound that's playing. A sound with near and far layers stops all its layers at once.
+
+```lua given="music: SoundHandle"
+music:stop()
+```

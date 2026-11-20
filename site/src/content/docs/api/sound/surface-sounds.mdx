@@ -1,0 +1,28 @@
+---
+title: Sounds.surfaceSounds
+description: Gives back a surface's sounds as they are now.
+member: Sounds.surfaceSounds
+summary: Gives back a surface's sounds as they are now.
+group: Surface sounds
+related: [Sounds.setSurfaceSounds]
+guide: /api/sound/#surface-sounds
+---
+
+Gives back a surface's sounds as they are now, so your mod can play them too.
+
+```lua given="at: vector"
+local breaking = Sounds.surfaceSounds("glass").breaking
+if breaking then
+    Sounds.play(breaking, { position = at })
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `surface` | `string` | The surface to read. |
+
+## Returns
+
+`SurfaceSoundSettings`, the fields of [`Sounds.setSurfaceSounds`](/api/sound/set-surface-sounds/). Each one falls back to `default`'s, and it can still be `nil` when neither the surface nor `default` has it.

@@ -1,0 +1,51 @@
+---
+title: Sounds.play
+description: Plays a sound and gives back a handle to stop it.
+member: SoundPlayer.play
+covers: [SoundOptions, SoundPlayer, SoundHandle, Sound]
+summary: Plays a sound and gives back a handle to stop it.
+group: Playing sounds
+related: [SoundHandle:stop, SoundHandle:isPlaying]
+guide: /api/sound/
+---
+
+Plays a sound and gives back a handle to stop it. Played on the server, every player hears it. Played on a player's game, only that player does.
+
+```lua
+local music = Sounds.play("ambient_wind", { volume = 0.5, looping = true })
+music:stop()
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | A sound's name, like `door_open`, or a full id like `basic_weapons:rifle_basic_fire`. A plain name plays your own mod's sound first. |
+| `options` | `SoundOptions?` | How loud, where, and on which slider. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `volume` | `number?` | From 0 to 2. 1, the default, is the sound as it was recorded, and 2 is twice as loud. |
+| `pitch` | `number?` | More than 0. The default is 1. |
+| `position` | `vector?` | A spot in the world to play it at. Without it, the sound plays at the listener. |
+| `looping` | `boolean?` | With `true`, it plays until you stop it. |
+| `travelDelay` | `boolean?` | A far sound waits for the time sound takes to get there, at 343 m a second. With `false`, it plays at once. |
+| `fullVolumeMeters` | `number?` | How far it stays at full volume before it fades with distance. The default is 2 m for a plain sound and 10 m for one with near and far layers. |
+| `channel` | `"effects" \| "interface" \| "music"` | Which of the player's volume sliders it follows. The default is `"effects"`. Use `"interface"` for menu clicks and HUD sounds. |
+| `caption` | `string?` | A few words for players with captions on, like `"Door slams"`, up to 80 letters. |
+
+## Returns
+
+`SoundHandle`. A sound that isn't looping stops by itself when it ends. No sound plays louder than twice full volume, and the game turns down anything that stays near full volume for more than a second or so.
+
+`Sound.play` is an old name for `Sounds.play`. It still works until API 1.0, with a warning.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| No loaded mod has a sound by that name. | `There is no sound named "dor_open". Sounds you can use:` followed by the list. |
+| An option has the wrong kind of value. | The message names the option and says what each one takes. |
+| You give an option it doesn't have. | `Sound options have no "loop". You can use volume, pitch, position, looping, travelDelay, fullVolumeMeters, channel, and caption.` |

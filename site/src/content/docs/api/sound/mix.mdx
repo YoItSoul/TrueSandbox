@@ -1,0 +1,27 @@
+---
+title: Sounds.mix
+description: Gives back the sound mix the player picked.
+member: Sounds.mix
+covers: [CurrentSoundMix, SoundMixName]
+summary: Gives back the sound mix the player picked.
+group: The player's sound
+related: [Sounds.output]
+guide: /api/sound/#the-mix
+---
+
+Gives back the sound mix the player picked in the game's settings window. Mods can read it but never change it.
+
+```lua
+print(Sounds.mix().name)
+```
+
+## Returns
+
+`CurrentSoundMix`.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `name` | `SoundMixName \| "custom"` | `"wide"`, `"standard"`, or `"night"`. Everyone starts on `"standard"`. |
+| `thresholdDecibels` | `number` | How loud a sound gets before the mix squeezes it. |
+| `ratio` | `number` | How hard it squeezes. |
+| `gainDecibels` | `number` | How much it lifts everything afterwards. |

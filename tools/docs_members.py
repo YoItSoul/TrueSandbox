@@ -41,6 +41,8 @@ OWNERS_WITH_PAGES = (
     "HingeOptions", "PistonOptions",
     "Camera*", "ViewOptions",
     "Animation*", "Character", "Characters", "CharacterOptions",
+    "Sound*", "CurrentSoundMix", "SurfaceSound*",
+    "Material*", "ShaderPreset",
 )
 FRONTMATTER = re.compile(r"\A---\n(?P<body>.*?)\n---\n", re.DOTALL)
 FIELD = re.compile(r"^(?P<key>member|covers|related):\s*(?P<value>.*?)\s*$", re.MULTILINE)

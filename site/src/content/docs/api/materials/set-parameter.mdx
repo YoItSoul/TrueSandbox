@@ -1,0 +1,32 @@
+---
+title: Materials.setParameter
+description: Adjusts the effect a preset gave an object.
+member: Materials.setParameter
+covers: [MaterialParameter, MaterialValue]
+summary: Adjusts the effect a preset gave an object.
+group: Materials
+related: [Materials.usePreset]
+guide: /api/materials/#parameters
+---
+
+import Example from '../../../../components/Example.astro';
+
+Adjusts the effect a preset gave an object. Call `Materials.usePreset` first.
+
+<Example name="materials/painted_pile" />
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `entity` | `Entity` | The object, after `usePreset`. |
+| `name` | `MaterialParameter` | One of its preset's parameters. `paint` has `color`. `wind_foliage` has `windStrength`, `windSpeed`, and `color`. `water` has `color`, `waveHeight`, and `waveSpeed`. `glass` has `color` and `roughness`, and `emissive` has `color` and `brightness`. |
+| `value` | `MaterialValue` | A number, a [Color](/api/types/#color), or a vector. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The entity has no preset yet. | `This entity has no preset yet. Call Materials.usePreset first.` |
+| The preset doesn't have that parameter. | `The glass preset has no "brightness". It has:` followed by its parameters. |
+| A number parameter gets something else. | `roughness must be a number.` |

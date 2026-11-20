@@ -1,0 +1,45 @@
+---
+title: Sounds.setSurfaceSounds
+description: Sets what a surface sounds like underfoot and when things hit it.
+member: Sounds.setSurfaceSounds
+covers: [SurfaceSoundSettings, SurfaceSoundSet]
+summary: Sets what a surface sounds like underfoot and when things hit it.
+group: Surface sounds
+related: [Sounds.surfaceSounds]
+guide: /api/sound/#surface-sounds
+---
+
+Sets what a surface sounds like underfoot and when things hit it. It's one table for the whole game, and every player's game gets it from the server.
+
+```lua
+Sounds.setSurfaceSounds("metal", { walk = "steps_metal", impact = "hit_metal" })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `surface` | `string` | A surface, like `metal` or `wood`, or one you make up. `"default"` is for anything without its own. |
+| `sounds` | `SurfaceSoundSettings` | The sounds to set. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `walk`, `run` | `string?` | Each step while walking or running. Numbered variations play at random. |
+| `jump`, `land` | `string?` | Jumping off it, and landing on it. |
+| `impact` | `string?` | A prop of this surface hitting something. |
+| `impactHeavy` | `string?` | A hard hit, about 400 joules and up. Without it, a hard hit plays `impact`. |
+| `breaking` | `string?` | Something made of it breaking. Base's breakables plays it. |
+
+## Returns
+
+Nothing. Fields you leave out stay as they were, and `""` takes one away. The game sets its own surface sounds the same way, so your mod can replace any of them.
+
+`SurfaceSoundSet` is an old name for `SurfaceSoundSettings`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| You give a field it doesn't have. | `Sounds.setSurfaceSounds has no field "step". It takes walk, run, jump, land, impact, impactHeavy, and breaking.` |

@@ -1,0 +1,35 @@
+---
+title: Materials.usePreset
+description: Gives an object a ready-made effect, on this player's screen only.
+member: Materials.usePreset
+covers: [MaterialPreset, ShaderPreset, Materials]
+summary: Gives an object a ready-made effect, on this player's screen only.
+group: Materials
+related: [Materials.setParameter]
+guide: /api/materials/#presets
+---
+
+import Example from '../../../../components/Example.astro';
+
+Gives an object a ready-made effect, on this player's screen only. Each entity gets its own copy, so changing one never changes another.
+
+<Example name="materials/swaying_plant" />
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `entity` | `Entity` | The object to change. |
+| `preset` | `MaterialPreset` | `paint` tints the object's own colors. `wind_foliage` sways it in the wind, in one flat color. `water` is a moving water surface, `glass` is see-through, and `emissive` glows. |
+
+## Returns
+
+Nothing. Presets work on every graphics preset. To change how something looks for everyone, set its [`material`](/api/entities/fields/) on the server instead, which takes the same presets.
+
+`ShaderPreset` is an old name for `MaterialPreset`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| There's no preset by that name. | `There is no preset named "metal". Presets you can use:` followed by the list. |

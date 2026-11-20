@@ -1,0 +1,21 @@
+---
+title: Sounds.output
+description: Tells you whether the player listens on headphones or speakers.
+member: Sounds.output
+summary: Tells you whether the player listens on headphones or speakers.
+group: The player's sound
+related: [Sounds.mix]
+guide: /api/sound/#headphones
+---
+
+Tells you whether the player listens on headphones or speakers. With headphones, the player can turn on Headphone 3D sound, which lets them tell a sound behind them from one in front.
+
+```lua
+if Sounds.output() == "headphones" then
+    print("Headphones")
+end
+```
+
+## Returns
+
+`"speakers" | "headphones"`.
