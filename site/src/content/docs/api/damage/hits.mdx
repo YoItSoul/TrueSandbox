@@ -1,0 +1,32 @@
+---
+title: Every hit's fields
+description: The fields of the hit that PlayerHit, CharacterHit, and EntityHit handlers get.
+member: PlayerHit
+covers: [CharacterHit, EntityHit, Hit]
+summary: The fields of the hit that PlayerHit, CharacterHit, and EntityHit handlers get.
+group: Hits
+related: [ServerEvents.PlayerHit, ServerEvents.EntityHit, Damage.addRule]
+guide: /api/damage/#changing-a-hit
+---
+
+The fields of the hit that `PlayerHit`, `CharacterHit`, and `EntityHit` handlers get.
+
+```lua
+Events.PlayerHit:connect(function(hit)
+    if hit.bodyPart == "head" and hit.target:getValue("helmet") then
+        hit.damage = 0
+    end
+end)
+```
+
+## Returns
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `target` |  | The player who was hit (`PlayerHit`), or the character (`CharacterHit`). |
+| `entity` | `ServerEntity` | The object that was hit (`EntityHit`). |
+| `attacker`, `inflictor`, `weapon` |  | Who did it, the object that did it, and the weapon. Any of them can be `nil`. |
+| `kind` | `DamageKind` | The [kind's](/api/damage/define-kind/) full name. |
+| `bodyPart` | `BodyPart` | Where a person was hit. Explosions always say `chest` and skip the body part multiplier. |
+| `point`, `direction` | `vector` | Where the hit landed, and which way it was going. |
+| `damage` | `number` | The damage that will land. You can change it in `PlayerHit` and `CharacterHit`. In `EntityHit` it's read-only. |

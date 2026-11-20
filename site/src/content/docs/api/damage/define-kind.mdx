@@ -1,0 +1,36 @@
+---
+title: Damage.defineKind
+description: Adds a kind of damage of your mod's own.
+member: Damage.defineKind
+covers: [DamageKindDescriptor, DamageKind, HitKind]
+summary: Adds a kind of damage of your mod's own.
+group: Kinds and resistances
+related: [Damage.kinds, Damage.setResistance]
+guide: /api/damage/#kinds-of-damage
+---
+
+Adds a kind of damage of your mod's own.
+
+```lua given="target: ServerPlayer"
+local ACID = Damage.defineKind("acid")
+Damage.deal(target, 15, { kind = ACID })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | A plain name, like `"acid"`. The game puts your mod's id in front. |
+
+## Returns
+
+`DamageKindDescriptor`, a read-only `{ name, mod }`. Its `name` is the full name, like `my_mod:acid`, and that's what `hit.kind` reports. You can pass the descriptor or the name wherever a kind is asked for.
+
+The game's own kinds are `bullet`, `projectile`, `explosion`, `melee`, `prop`, `fire`, `fall`, `poison`, `crush`, `drown`, and `other`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The name has capitals, spaces, or other signs. | `A damage kind's name is lowercase letters, digits, and _, like "acid". The game adds your mod's id in front.` |
+| The name is one of the game's own kinds. | `"fire" is already one of the game's own damage kinds. Use it as it is.` |

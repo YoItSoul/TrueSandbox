@@ -1,0 +1,20 @@
+---
+title: Damage.getBlood
+description: Gives back the blood settings in use now.
+member: Damage.getBlood
+covers: [CurrentBlood]
+summary: Gives back the blood settings in use now.
+group: Settings
+related: [Damage.setBlood]
+guide: /api/damage/#blood
+---
+
+Gives back the blood settings in use now.
+
+```lua
+local current = Damage.getBlood()
+```
+
+## Returns
+
+`CurrentBlood`, with every field of [`Damage.setBlood`](/api/damage/set-blood/) filled in. `splatter` and `drops` are full effect names, so you can turn blood off for a moment and put back what was there.

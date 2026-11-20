@@ -1,0 +1,55 @@
+---
+title: Damage.addRule
+description: Adds a rule that every hit goes through before it lands.
+member: Damage.addRule
+covers: [DamageHit, DamageRuleOptions]
+summary: Adds a rule that every hit goes through before it lands.
+group: Damage rules
+related: [Damage.deal, ServerEvents.PlayerHit]
+guide: /api/damage/#damage-rules
+---
+
+Adds a rule that every hit goes through before it lands. A rule can change the damage or stop the hit.
+
+```lua
+Damage.addRule(function(hit)
+    if hit.player and hit.player:getValue("protected") then
+        hit.allowed = false
+    end
+end, { order = -100 })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `rule` | `(hit: DamageHit) -> ()` | Your function. It gets the hit, with the fields below. |
+| `options` | `DamageRuleOptions?` | `order` sets when your rule runs. Lower numbers run first, and the default is 0. |
+
+The hit your rule gets:
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `entity` | `ServerEntity` | What was hit. When a person is hit, it's their body. |
+| `player` | `ServerPlayer?` | The player who was hit, or `nil`. |
+| `character` | `Character?` | The character who was hit, or `nil`. |
+| `attacker` | `Person?` | Who did it, when that's known. |
+| `inflictor` | `ServerEntity?` | The object that did it, like a thrown crate. |
+| `weapon` | `ServerWeapon?` | The weapon that did it. |
+| `kind` | `DamageKind` | The kind's full name, like `bullet` or `my_mod:acid`. |
+| `bodyPart` | `BodyPart?` | Where a person was hit. It's `nil` when a thing was hit. |
+| `point`, `direction` | `vector` | Where the hit landed, and which way it was going. |
+| `damage` | `number` | The damage that will land, after the body part and resistance. You can change it. |
+| `allowed` | `boolean` | It starts as `true`. Set it to `false` to stop the hit. |
+
+## Returns
+
+`Connection`. Call `disconnect()` on it to remove the rule.
+
+Rules run lowest `order` first, then in the order they were added. Each rule sees the damage the one before it left. Once a rule sets `allowed` to `false`, later rules don't run and nothing is hurt. The old name `cancelled` still works until API 1.0, with a warning.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Your rule throws an error. | The hit is stopped, as if the rule had set `allowed` to `false`. The error goes to the log. |

@@ -1,0 +1,42 @@
+---
+title: Damage.explode
+description: Hurts and pushes everything around a point.
+member: Damage.explode
+covers: [ExplosionOptions]
+summary: Hurts and pushes everything around a point.
+group: Explosions
+related: [Damage.deal]
+guide: /api/damage/#explosions
+---
+
+import Example from '../../../../components/Example.astro';
+
+Hurts and pushes everything around a point.
+
+<Example name="damage/rocket_blast" />
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `position` | `vector` | Where it goes off. You have to give one. |
+| `preset` | `"frag" \| "rocket" \| "bomb"` | Sets the radius, damage, push, effect, and sound. Any other option you give changes the preset. |
+| `radius` | `number` | How far it reaches, in meters. The default is 5. |
+| `damage`, `push` | `number` | The damage and the shove right at the middle. Both default to 0. |
+| `owner` | `Person?` | Who caused it. Hits report them as `attacker`. |
+| `throughWalls` | `boolean` | Set it to `true` to hurt things behind cover too. |
+| `effect`, `effectScale` |  | An [effect](/api/effects/) to play there, and how big. `false` plays none, even with a preset. |
+| `sound` | `string \| false` | A [sound](/api/sound/) to play there. `false` makes a preset silent. |
+
+`frag` has a radius of 9, damage 110, and push 25. `rocket` has 6, 160, and 60. `bomb` has 22, 500, and 250.
+
+## Returns
+
+`{ ServerEntity }`, everything it reached. People take less damage the farther out they are. Objects take the full damage within 0.6 m of the middle, and less with the square of the distance after that. Walls and objects in between shield what's behind them.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `preset` isn't one of the three. | `"nuke" isn't an explosion preset.` The message lists the presets. |
+| You give an option it doesn't have. | The message names the option and lists the ones it has. |

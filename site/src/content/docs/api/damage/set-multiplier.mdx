@@ -1,0 +1,34 @@
+---
+title: Damage.setMultiplier
+description: Sets a body part's damage multiplier.
+member: Damage.setMultiplier
+covers: [BodyPart]
+summary: Sets a body part's damage multiplier.
+group: Body parts
+related: [Damage.getMultiplier]
+guide: /api/damage/#body-parts
+---
+
+Sets a body part's damage multiplier.
+
+```lua
+Damage.setMultiplier("head", 10)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `bodyPart` | `BodyPart` | `head`, `neck`, `chest`, `stomach`, `arm`, `hand`, `leg`, or `foot`. |
+| `multiplier` | `number` | What a hit's damage is multiplied by. It can't be negative. The defaults are 4 for the head, 2.5 for the neck, 1 for the chest and stomach, 0.6 for arms and hands, 0.75 for legs, and 0.5 for feet. |
+
+## Returns
+
+Nothing. Multipliers are shared by every mod, so the game mode usually sets them.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| It isn't a body part. | `"wing" isn't a body part.` The message lists the body parts. |
+| `multiplier` is negative. | The message says the multiplier can't be negative. |

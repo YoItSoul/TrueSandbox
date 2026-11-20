@@ -1,0 +1,31 @@
+---
+title: Damage.getMultiplier
+description: Gives back a body part's damage multiplier.
+member: Damage.getMultiplier
+summary: Gives back a body part's damage multiplier.
+group: Body parts
+related: [Damage.setMultiplier]
+guide: /api/damage/#body-parts
+---
+
+Gives back a body part's damage multiplier.
+
+```lua
+local head = Damage.getMultiplier("head")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `bodyPart` | `BodyPart` | The body part to read. |
+
+## Returns
+
+`number`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| It isn't a body part. | `"wing" isn't a body part.` The message lists the body parts. |

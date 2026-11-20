@@ -1,0 +1,33 @@
+---
+title: Damage.setResistance
+description: Sets how much of a damage kind a target shrugs off.
+member: Damage.setResistance
+summary: Sets how much of a damage kind a target shrugs off.
+group: Kinds and resistances
+related: [Damage.resistanceOf]
+guide: /api/damage/#resistances
+---
+
+Sets how much of a damage kind a target shrugs off.
+
+```lua given="player: ServerPlayer"
+Damage.setResistance(player, "fire", 0.5)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `target` | `DamageTarget` | A player, character, or entity. |
+| `kind` | `DamageKind \| DamageKindDescriptor` | The kind's name or its descriptor. |
+| `resistance` | `number` | From -9 to 1. 0 is normal, 0.25 stops a quarter, and 1 stops all of it. Below 0 the target takes more, down to ten times as much at -9. |
+
+## Returns
+
+Nothing. A resistance lasts through dying and coming back. An entity loses its own when it's destroyed. Hits that are fully resisted never reach `Events.EntityHit`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `resistance` is outside -9 to 1. | `A resistance goes from -9 (ten times the damage) to 1 (none gets through), with 0 for normal. 0.25 stops a quarter of it.` |

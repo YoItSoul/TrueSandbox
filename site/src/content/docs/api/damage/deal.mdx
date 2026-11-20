@@ -1,0 +1,45 @@
+---
+title: Damage.deal
+description: Deals damage the way any other hit does.
+member: Damage.deal
+covers: [DamageOptions, DamageTarget, Damage]
+summary: Deals damage the way any other hit does.
+group: Dealing damage
+related: [Damage.addRule, ServerPlayer:damage]
+guide: /api/damage/#dealing-damage
+---
+
+Deals damage the way any other hit does. Resistance, damage rules, and `PlayerHit` all get their say, and then the usual events fire.
+
+```lua given="player: ServerPlayer"
+Damage.deal(player, 5, { kind = "poison" })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `target` | `DamageTarget` | The player, character, or entity to hurt. |
+| `amount` | `number` | The damage before resistance and rules. It can't be negative. |
+| `options` | `DamageOptions?` | Who and what did it. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `attacker` | `Person?` | Who did it. Handlers see it as `hit.attacker`. |
+| `inflictor` | `ServerEntity?` | The object that did it. |
+| `kind` | `DamageKind \| DamageKindDescriptor` | The kind of damage. It's `other` if you leave it out. |
+| `direction` | `vector?` | Which way the hit was going. A killing hit throws the body this way. |
+| `bodyPart` | `BodyPart?` | Where a person was hit. It's `chest` if you leave it out. |
+
+## Returns
+
+`number`. This is the damage that landed, or 0 if the hit was stopped or fully resisted. When the target is an entity, the hit is reported with `Events.EntityHit`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `amount` is negative. | `Damage.deal needs an amount of 0 or more.` |
+| A damage rule or hit handler keeps dealing damage from inside itself. | `Damage.deal went 8 deep: a damage rule or hit handler keeps dealing more damage from inside one. Deal it from a timer instead.` |

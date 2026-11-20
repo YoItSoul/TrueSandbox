@@ -1,0 +1,21 @@
+---
+title: Damage.kinds
+description: Lists every kind of damage, the game's and every mod's.
+member: Damage.kinds
+summary: Lists every kind of damage, the game's and every mod's.
+group: Kinds and resistances
+related: [Damage.defineKind]
+guide: /api/damage/#kinds-of-damage
+---
+
+Lists every kind of damage, the game's and every mod's.
+
+```lua
+for _, kind in Damage.kinds() do
+    print(kind.name, kind.mod)
+end
+```
+
+## Returns
+
+`{ DamageKindDescriptor }`. A kind's `mod` is `nil` when it's one of the game's own.

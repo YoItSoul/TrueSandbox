@@ -33,6 +33,9 @@ OWNERS_WITH_PAGES = (
     "AttachmentDefinition", "AttachmentDescriptor", "HoldDefinition", "WeaponSlots", "ServerWeaponSlots", "WeaponSlotRule",
     "WeaponSlotStyle", "WeaponSlot", "WeaponPositions", "CurrentWeaponPositions", "WeaponPositionSettings",
     "WeaponEffectSettings", "WeaponAction", "WeaponInSlot", "GiveWeaponOptions",
+    "Damage", "DamageOptions", "DamageTarget", "DamageHit", "DamageRuleOptions", "DamageKind", "DamageKindDescriptor", "HitKind",
+    "BodyPart", "ExplosionOptions", "BloodSettings", "CurrentBlood", "RagdollSettings", "CurrentRagdolls", "PropDamageSettings",
+    "CurrentPropDamage", "PlayerHit", "CharacterHit", "EntityHit", "Hit",
 )
 FRONTMATTER = re.compile(r"\A---\n(?P<body>.*?)\n---\n", re.DOTALL)
 FIELD = re.compile(r"^(?P<key>member|covers|related):\s*(?P<value>.*?)\s*$", re.MULTILINE)

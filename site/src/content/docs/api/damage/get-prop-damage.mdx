@@ -1,0 +1,20 @@
+---
+title: Damage.getPropDamage
+description: Gives back the prop damage settings in use now.
+member: Damage.getPropDamage
+covers: [CurrentPropDamage]
+summary: Gives back the prop damage settings in use now.
+group: Settings
+related: [Damage.setPropDamage]
+guide: /api/damage/#props-that-hit-players
+---
+
+Gives back the prop damage settings in use now.
+
+```lua
+local current = Damage.getPropDamage()
+```
+
+## Returns
+
+`CurrentPropDamage`, with every field of [`Damage.setPropDamage`](/api/damage/set-prop-damage/) filled in.
