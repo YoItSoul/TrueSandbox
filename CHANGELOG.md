@@ -5,6 +5,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 ## Unreleased
 
 ### Fixed in 0.2
+- **A call stopped at its 250 ms counts as running out of script time.** A mod whose calls keep running into the limit, even with `pcall` catching the stop, is now stopped once that happens 3 times within a minute, like one that empties its store. A held-back mod with thousands of handlers no longer slows the game while its events are skipped. See [How much time scripts get](https://truedocs.studioblack.dev/api/timers/#how-much-time-scripts-get).
 - **Traitor gear hints** no longer log "There is no local player yet" when you join a Traitor match.
 
 ### Added in 0.2
