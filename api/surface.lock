@@ -1697,6 +1697,7 @@ client        UI.checkbox: (options: UICheckboxOptions) -> UICheckbox
 client        UI.colorPicker: (options: UIColorPickerOptions) -> UIColorPicker
 client        UI.copy: (text: string) -> ()
 client        UI.dropdown: (options: UIDropdownOptions) -> UIDropdown
+client        UI.escape: (text: string) -> string
 client        UI.fit: (text: string, width: number, options: UIFitOptions?) -> string
 client        UI.font: (options: { read file: string }) -> Font
 client        UI.getTheme: () -> UITheme
@@ -1768,6 +1769,10 @@ client        read UICanvasOptions.width: number
 client        declare extern type UICard extends UIWidget
 client        UICard.box: UIBox
 client        UICard.columns: number
+client        UICard.dragKind: string?
+client        read UICard.dropKinds: { string }
+client        write UICard.dropKinds: { string }?
+client        read UICard.dropped: Signal<UIDrop>
 client        UICard.gap: number
 client        read UICard.hoverChanged: Signal<boolean>
 client        UICard.layout: UILayout
@@ -1780,6 +1785,8 @@ client        export type UICardLook = "normal" | "quiet"
 client        export type UICardOptions = UIPlacement & {...}
 client        read UICardOptions.box: UIBox?
 client        read UICardOptions.columns: number?
+client        read UICardOptions.dragKind: string?
+client        read UICardOptions.dropKinds: { string }?
 client        read UICardOptions.gap: number?
 client        read UICardOptions.layout: UILayout?
 client        read UICardOptions.look: UICardLook?
@@ -1807,6 +1814,11 @@ client        export type UIColorPickerOptions = UIPlacement & {...}
 client        read UIColorPickerOptions.alpha: boolean?
 client        read UIColorPickerOptions.color: Color?
 client        read UIColorPickerOptions.recent: { Color }?
+client        export type UIDrop = {...}
+client        read UIDrop.kind: string
+client        read UIDrop.row: number?
+client        read UIDrop.source: UIWidget
+client        read UIDrop.targetRow: number?
 client        declare extern type UIDropdown extends UIWidget
 client        read UIDropdown.changed: Signal<number>
 client        UIDropdown.enabled: boolean
@@ -1835,12 +1847,18 @@ client        read UIHostingCardOptions.width: number?
 client        declare extern type UIImage extends UIWidget
 client        read UIImage.camera: Camera?
 client        write UIImage.camera: Camera
+client        UIImage.dragKind: string?
+client        read UIImage.dropKinds: { string }
+client        write UIImage.dropKinds: { string }?
+client        read UIImage.dropped: Signal<UIDrop>
 client        read UIImage.model: string?
 client        write UIImage.model: string
 client        UIImage.partColors: { read [string]: Color }
 client        UIImage.parts: { read [string]: string }
 client        export type UIImageOptions = UIPlacement & {...}
 client        read UIImageOptions.camera: Camera?
+client        read UIImageOptions.dragKind: string?
+client        read UIImageOptions.dropKinds: { string }?
 client        read UIImageOptions.file: string?
 client        read UIImageOptions.model: string?
 client        read UIImageOptions.partColors: { read [string]: Color }?
@@ -1867,6 +1885,8 @@ client        declare extern type UILabel extends UIWidget
 client        UILabel.align: UIAlign
 client        UILabel.color: Color
 client        UILabel.font: Font?
+client        read UILabel.linkPressed: Signal<string>
+client        read UILabel.rich: boolean
 client        UILabel.role: UITextRole
 client        UILabel.size: number
 client        UILabel.text: string
@@ -1876,6 +1896,7 @@ client        export type UILabelOptions = UIPlacement & {...}
 client        read UILabelOptions.align: UIAlign?
 client        read UILabelOptions.color: Color?
 client        read UILabelOptions.font: Font?
+client        read UILabelOptions.rich: boolean?
 client        read UILabelOptions.role: UITextRole?
 client        read UILabelOptions.size: number?
 client        read UILabelOptions.text: string
@@ -1993,6 +2014,10 @@ client        read UISliderOptions.value: number?
 client        export type UIStyle = "soft" | "dark" | "light" | "glass"
 client        declare extern type UITable extends UIWidget
 client        UITable.columns: { UITableColumn }
+client        UITable.dragKind: string?
+client        read UITable.dropKinds: { string }
+client        write UITable.dropKinds: { string }?
+client        read UITable.dropped: Signal<UIDrop>
 client        UITable.font: Font?
 client        read UITable.rowCount: number
 client        UITable.rowHeight: number
@@ -2018,6 +2043,8 @@ client        read UITableColumn.title: string
 client        read UITableColumn.width: number?
 client        export type UITableOptions = UIPlacement & {...}
 client        read UITableOptions.columns: { UITableColumn }
+client        read UITableOptions.dragKind: string?
+client        read UITableOptions.dropKinds: { string }?
 client        read UITableOptions.font: Font?
 client        read UITableOptions.rowHeight: number?
 client        read UITableOptions.rows: { { UITableCell } }?

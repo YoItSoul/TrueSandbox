@@ -25,6 +25,8 @@ It also takes [every widget's options](/api/ui/widget-options/).
 | `box` | `UIBox` | What it sits on. The default is the card look, with small edges. |
 | `look` | `UICardLook` | `normal` is a tile, and `quiet` is a row of a list. A quiet card ignores `box`. |
 | `selected` | `boolean` | Shows a highlight outline, or the pill on a quiet card. |
+| `dragKind` | `string?` | A name for what the card carries, like `"item"`, so the player can [drag it](/api/ui/drag-and-drop/). `nil` means it can't be picked up. |
+| `dropKinds` | `{ string }?` | The kinds the player can drop on the card. |
 
 ## Returns
 
@@ -35,9 +37,11 @@ It also takes [every widget's options](/api/ui/widget-options/).
 | `pressed` | `Signal<>` | Fires on a left click or the confirm button. |
 | `secondaryPressed` | `Signal<>` | Fires on a right click. |
 | `hoverChanged` | `Signal<boolean>` | Fires with `true` when the pointer or keyboard focus moves onto the card, and `false` when it moves off. |
+| `dropped` | `Signal<UIDrop>` | Fires when the player drops one of your widgets on the card. See [Drag and drop](/api/ui/drag-and-drop/). |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
 | You give an option it doesn't have. | The message names the option and lists the ones it has. |
+| `dragKind` or `dropKinds` has a name that isn't in snake_case. | The message names it. |

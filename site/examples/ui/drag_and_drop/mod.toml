@@ -1,0 +1,6 @@
+id = "drag_and_drop"
+name = "Backpack"
+version = "0.1.0"
+api_version = "0.2"
+description = "A backpack window of eight slots whose items the player drags from slot to slot, with the mouse, the keys, or a controller."
+authors = ["True Sandbox"]

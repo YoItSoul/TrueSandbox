@@ -150,6 +150,12 @@ The seconds are real seconds on the player's screen, counted like [`Timers.after
 
 <Example name="ui/cut_names" />
 
+### Rich text
+
+A label made with `rich = true` reads a few tags in its text: `<b>`, `<i>`, `<color=accent>`, `<size=heading>`, `<link=id>`, and `<icon=assets/coin.png>`. The game reads them itself, never as Godot's BBCode, so a label can't open a website, show a file from outside your mod, or draw boxes that look like the game's own windows. Links fire the label's `linkPressed` with their id, for your mod alone. Put text a player wrote through [`UI.escape`](/api/ui/escape/) so it shows as written. [`UI.label`](/api/ui/label/#rich-text) lists every tag.
+
+<Example name="ui/rich_text" />
+
 ## Buttons and text fields
 
 Buttons have a `pressed` signal. Text fields have a `submitted` signal, which fires when someone presses Enter and gives you what they typed, and a `changed` signal, which fires on every key so you can search as people type. You can also read `text` at any time.
@@ -529,6 +535,12 @@ Like other widgets, a field you set from your script doesn't fire its signal. Se
 [`UI.keyBinder(options)`](/api/ui/key-binder/) lets the player pick the key, or the controller button, trigger, or stick direction, for one of your mod's actions, inside your own menu. The press goes into the player's keys, the same as picking it on the Keys page in Settings, and `changed` says what it was. Your code can't pick a key for the player, and the game's own actions stay in Settings.
 
 <Example name="ui/key_binder" />
+
+## Drag and drop
+
+Cards, images, and table rows can be dragged onto each other, inside your own mod. Give what can be picked up a `dragKind`, like `"item"`, and what it can land on `dropKinds = { "item" }`. The target's `dropped` signal says what was dropped there, and your code decides what happens, like swapping two slots. With the keys or a controller, the player picks up with M (X on a controller), moves with the arrows, and puts down with M or Enter (A). [Drag and drop](/api/ui/drag-and-drop/) has the details.
+
+<Example name="ui/drag_and_drop" />
 
 ## Screens in the world
 

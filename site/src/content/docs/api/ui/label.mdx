@@ -5,8 +5,8 @@ member: UI.label
 covers: [UILabel, UILabelOptions, UITextRole, UIAlign]
 summary: A line of text.
 group: Widgets
-related: [UI.fit, UI.measure, UI.font]
-guide: /api/ui/#theme
+related: [UI.escape, UI.fit, UI.measure, UI.font]
+guide: /api/ui/#rich-text
 ---
 
 import Example from '../../../../components/Example.astro';
@@ -28,10 +28,36 @@ It also takes [every widget's options](/api/ui/widget-options/).
 | `color` | `Color` | The text's color. It wins over the role's color. |
 | `align` | `UIAlign` | `start`, `center`, or `end`. The default is `start`. Start and end follow the reading direction. |
 | `verticalAlign` | `UIAlign` | Where the text sits up and down, in a label taller than its text. |
+| `rich` | `boolean` | `true` reads `text` as [rich text](#rich-text). You can only set it when you make the label. |
 
 ## Returns
 
-`UILabel`. You can change any option later. Give it a `width` and the text wraps onto more lines. `size` is an old name for `textSize`. It still works, but it's deprecated.
+`UILabel`. You can change any option later, except `rich`. Give it a `width` and the text wraps onto more lines. `size` is an old name for `textSize`. It still works, but it's deprecated.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `linkPressed` | `Signal<string>` | Fires when the player presses one of the label's links. It gives the link's id. Only your mod hears it. |
+
+## Rich text
+
+A label with `rich = true` reads a few tags in its text. The game reads them itself, so they can't do more than this table says.
+
+<Example name="ui/rich_text" />
+
+| Tag | What it does |
+| --- | --- |
+| `<b>bold</b>` | Makes the text bold. |
+| `<i>italic</i>` | Makes the text italic. |
+| `<color=accent>20</color>` | Colors the text with one of the theme's colors: `text`, `muted`, `dim`, `accent`, `red`, `green`, `blue`, or `yellow`. A hex color like `#ff8800` or `#ff8800cc` works too. |
+| `<size=heading>Title</size>` | Gives the text the size of one of the theme's roles: `small`, `body`, `heading`, or `title`. |
+| `<link=buy>Buy it</link>` | Makes a link in the theme's accent, underlined. Pressing it fires `linkPressed` with `"buy"`. An id is 1 to 64 letters, digits, and `_ - . : /`. |
+| `<icon=assets/coin.png>` | Shows a picture from your own mod as tall as the text around it. It has no closing tag. |
+
+Write `&lt;` for `<`, `&gt;` for `>`, and `&amp;` for `&`. A `<` that isn't followed by a letter or `/`, like in `5 < 6`, shows as it is. Line breaks in the text start new lines. Close tags in the opposite order you opened them. Tags can go 8 deep, and a label can have 256 of them. Text a player wrote, like a name or a chat line, should go through [`UI.escape`](/api/ui/escape/) first, so it shows as written instead of as tags.
+
+Players reach links with the mouse, the keys, and a controller. Once the label has focus, the left and right arrows (or the d-pad) move between its links, and Enter (or A) presses the one that's marked. A link inside a card takes the click for itself, so the card doesn't hear it.
+
+If the markup has a mistake, the label shows its text as written and the log says what's wrong, once for each mistake. The same goes for an icon file that isn't in your mod.
 
 ## Errors
 
@@ -40,3 +66,4 @@ It also takes [every widget's options](/api/ui/widget-options/).
 | `text` is missing. | `UI.label needs "text".` |
 | `textSize` isn't from 1 to 512. | `textSize is more than 0 and at most 512 pixels.` |
 | You give an option it doesn't have. | The message names the option and lists the ones it has. |
+| You set `rich` after making the label. | `rich can only be set when you make the label.` |

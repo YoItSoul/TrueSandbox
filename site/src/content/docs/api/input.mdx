@@ -118,12 +118,13 @@ local talk = Input.action("radio", { keys = { "X" }, label = "Radio", pushToTalk
 | `profiler` | (none) | |
 | `report` | F8 | |
 | `menu_secondary` | (right-click) | Y |
+| `menu_move` | M | X |
 | `ui_accept` | Enter, Space | A |
 | `ui_cancel` | Escape | B |
 | `ui_up`, `ui_down`, `ui_left`, `ui_right` | Arrow keys | D-pad, left stick |
 | `ui_focus_next`, `ui_focus_prev` | Tab, Shift+Tab | |
 
-The slot keys pick weapon slots 1 to 6, in the mode's slot order; press one again for the next weapon in that slot. `menu_secondary` is a card's second action, like right-click, for controllers. `profiler` opens the [profiler window](/start/debugging/#seeing-what-your-mod-costs) and has no key to start with (type `profiler` in the [console](/api/console/#the-games-console)). `report` opens the game's own report window on F8. The only other F keys taken are Base's votes on F1 and F2 (`vote_yes`, `vote_no`). The `ui_` actions and `menu_secondary` are the menus' actions: A presses the button or card that has focus, and B is the back key, so a menu you make closes on its [`backPressed`](/api/ui/#a-small-menu) (see below).
+The slot keys pick weapon slots 1 to 6, in the mode's slot order; press one again for the next weapon in that slot. `menu_secondary` is a card's second action, like right-click, for controllers. `menu_move` picks up and puts down a card, picture, or table row that can be [dragged](/api/ui/drag-and-drop/), for the keys and controllers. `profiler` opens the [profiler window](/start/debugging/#seeing-what-your-mod-costs) and has no key to start with (type `profiler` in the [console](/api/console/#the-games-console)). `report` opens the game's own report window on F8. The only other F keys taken are Base's votes on F1 and F2 (`vote_yes`, `vote_no`). The `ui_` actions, `menu_secondary`, and `menu_move` are the menus' actions: A presses the button or card that has focus, and B is the back key, so a menu you make closes on its [`backPressed`](/api/ui/#a-small-menu) (see below).
 
 ## Menus and the game share buttons
 

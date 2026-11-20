@@ -23,6 +23,16 @@ export type UIButtonLook = "normal" | "primary" | "quiet"
 
 export type UICardLook = "normal" | "quiet"
 
+-- What a card, image, or table's dropped signal gives: the widget that was dragged (the same
+-- handle you made it with), its dragKind, the row dragged when it's a table, and the row it was
+-- dropped on when the target is a table (nil below the last row).
+export type UIDrop = {
+    read source: UIWidget,
+    read kind: string,
+    read row: number?,
+    read targetRow: number?,
+}
+
 declare Log: LogService
 
 -- backPressed fires on the menus' back key (ui_cancel: B on a controller) while the widget is on
@@ -56,6 +66,9 @@ end
 declare extern type Font with
 end
 
+-- With rich = true, the text is markup the game reads itself: <b>, <i>, <color=accent>,
+-- <size=heading>, <link=id>, and <icon=assets/coin.png>, with &lt; &gt; &amp; for the letters.
+-- linkPressed gives a link's id when the player presses it. Bad markup shows plain, with an error.
 declare extern type UILabel extends UIWidget with
     text: string
     align: UIAlign
@@ -65,6 +78,8 @@ declare extern type UILabel extends UIWidget with
     size: number -- deprecated: use textSize
     font: Font?
     color: Color
+    read rich: boolean
+    read linkPressed: Signal<string>
 end
 
 declare extern type UIPanel extends UIWidget with
@@ -135,6 +150,10 @@ declare extern type UICard extends UIWidget with
     box: UIBox
     look: UICardLook
     selected: boolean
+    dragKind: string?
+    read dropKinds: { string }
+    write dropKinds: { string }?
+    read dropped: Signal<UIDrop>
     read pressed: Signal<>
     read secondaryPressed: Signal<>
     read hoverChanged: Signal<boolean>
@@ -182,6 +201,10 @@ declare extern type UIImage extends UIWidget with
     partColors: { read [string]: Color }
     read camera: Camera?
     write camera: Camera
+    dragKind: string?
+    read dropKinds: { string }
+    write dropKinds: { string }?
+    read dropped: Signal<UIDrop>
 end
 
 declare extern type UICanvas extends UIWidget with
@@ -428,6 +451,10 @@ declare extern type UITable extends UIWidget with
     read rowPressed: Signal<number>
     read rowSecondaryPressed: Signal<number>
     read sorted: Signal<number, boolean>
+    dragKind: string?
+    read dropKinds: { string }
+    write dropKinds: { string }?
+    read dropped: Signal<UIDrop>
     function setRow(self, row: number, cells: { UITableCell }): ()
     function addRow(self, cells: { UITableCell }): ()
     function removeRow(self, row: number): ()
@@ -442,6 +469,8 @@ export type UITableOptions = UIPlacement & {
     read sortColumn: number?,
     read sortDescending: boolean?,
     read rowHeight: number?,
+    read dragKind: string?,
+    read dropKinds: { string }?,
     read textSize: number?,
     read font: Font?,
 }
@@ -641,6 +670,7 @@ export type UILabelOptions = UIPlacement & {
     read color: Color?,
     read align: UIAlign?,
     read verticalAlign: UIAlign?,
+    read rich: boolean?,
 }
 
 export type UIPanelOptions = UIPlacement & {
@@ -704,6 +734,8 @@ export type UICardOptions = UIPlacement & {
     read box: UIBox?,
     read look: UICardLook?,
     read selected: boolean?,
+    read dragKind: string?,
+    read dropKinds: { string }?,
 }
 
 export type UITabsOptions = UIPlacement & {
@@ -740,6 +772,8 @@ export type UIImageOptions = UIPlacement & {
     read partColors: { read [string]: Color }?,
     read file: string?,
     read camera: Camera?,
+    read dragKind: string?,
+    read dropKinds: { string }?,
 }
 
 -- What UI.fit measures with, like UI.measure, and how many lines the text may take (1 to start).
@@ -945,6 +979,7 @@ declare UI: {
         options: { read font: Font?, read size: number?, read bold: boolean? }?
     ) -> (number, number),
     fit: (text: string, width: number, options: UIFitOptions?) -> string,
+    escape: (text: string) -> string,
     setTheme: (theme: UIThemeSettings) -> (), -- experimental
     getTheme: () -> UITheme,
 }

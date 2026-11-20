@@ -14740,6 +14740,15 @@
 			"experimental": false
 		}
 	],
+	"UI.escape": [
+		{
+			"declaration": "UI.escape: (text: string) -> string",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"UI.fit": [
 		{
 			"declaration": "UI.fit: (text: string, width: number, options: UIFitOptions?) -> string",
@@ -15285,6 +15294,40 @@
 			"experimental": false
 		}
 	],
+	"UICard.dragKind": [
+		{
+			"declaration": "UICard.dragKind: string?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UICard.dropKinds": [
+		{
+			"declaration": "read UICard.dropKinds: { string }",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		},
+		{
+			"declaration": "write UICard.dropKinds: { string }?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UICard.dropped": [
+		{
+			"declaration": "read UICard.dropped: Signal<UIDrop>",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"UICard.gap": [
 		{
 			"declaration": "UICard.gap: number",
@@ -15369,6 +15412,24 @@
 	"UICardOptions.columns": [
 		{
 			"declaration": "read UICardOptions.columns: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UICardOptions.dragKind": [
+		{
+			"declaration": "read UICardOptions.dragKind: string?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UICardOptions.dropKinds": [
+		{
+			"declaration": "read UICardOptions.dropKinds: { string }?",
 			"realms": [
 				"client"
 			],
@@ -15582,6 +15643,42 @@
 			"experimental": false
 		}
 	],
+	"UIDrop.kind": [
+		{
+			"declaration": "read UIDrop.kind: string",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UIDrop.row": [
+		{
+			"declaration": "read UIDrop.row: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UIDrop.source": [
+		{
+			"declaration": "read UIDrop.source: UIWidget",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UIDrop.targetRow": [
+		{
+			"declaration": "read UIDrop.targetRow: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"UIDropdown.changed": [
 		{
 			"declaration": "read UIDropdown.changed: Signal<number>",
@@ -15778,6 +15875,40 @@
 			"experimental": false
 		}
 	],
+	"UIImage.dragKind": [
+		{
+			"declaration": "UIImage.dragKind: string?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UIImage.dropKinds": [
+		{
+			"declaration": "read UIImage.dropKinds: { string }",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		},
+		{
+			"declaration": "write UIImage.dropKinds: { string }?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UIImage.dropped": [
+		{
+			"declaration": "read UIImage.dropped: Signal<UIDrop>",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"UIImage.model": [
 		{
 			"declaration": "read UIImage.model: string?",
@@ -15815,6 +15946,24 @@
 	"UIImageOptions.camera": [
 		{
 			"declaration": "read UIImageOptions.camera: Camera?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UIImageOptions.dragKind": [
+		{
+			"declaration": "read UIImageOptions.dragKind: string?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UIImageOptions.dropKinds": [
+		{
+			"declaration": "read UIImageOptions.dropKinds: { string }?",
 			"realms": [
 				"client"
 			],
@@ -16019,6 +16168,24 @@
 			"experimental": false
 		}
 	],
+	"UILabel.linkPressed": [
+		{
+			"declaration": "read UILabel.linkPressed: Signal<string>",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UILabel.rich": [
+		{
+			"declaration": "read UILabel.rich: boolean",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"UILabel.role": [
 		{
 			"declaration": "UILabel.role: UITextRole",
@@ -16085,6 +16252,15 @@
 	"UILabelOptions.font": [
 		{
 			"declaration": "read UILabelOptions.font: Font?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UILabelOptions.rich": [
+		{
+			"declaration": "read UILabelOptions.rich: boolean?",
 			"realms": [
 				"client"
 			],
@@ -16964,6 +17140,40 @@
 			"experimental": false
 		}
 	],
+	"UITable.dragKind": [
+		{
+			"declaration": "UITable.dragKind: string?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UITable.dropKinds": [
+		{
+			"declaration": "read UITable.dropKinds: { string }",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		},
+		{
+			"declaration": "write UITable.dropKinds: { string }?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UITable.dropped": [
+		{
+			"declaration": "read UITable.dropped: Signal<UIDrop>",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"UITable.font": [
 		{
 			"declaration": "UITable.font: Font?",
@@ -17156,6 +17366,24 @@
 	"UITableOptions.columns": [
 		{
 			"declaration": "read UITableOptions.columns: { UITableColumn }",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UITableOptions.dragKind": [
+		{
+			"declaration": "read UITableOptions.dragKind: string?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UITableOptions.dropKinds": [
+		{
+			"declaration": "read UITableOptions.dropKinds: { string }?",
 			"realms": [
 				"client"
 			],
@@ -23525,6 +23753,15 @@
 	"type UIColorPickerOptions": [
 		{
 			"declaration": "export type UIColorPickerOptions = UIPlacement & {...}",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"type UIDrop": [
+		{
+			"declaration": "export type UIDrop = {...}",
 			"realms": [
 				"client"
 			],

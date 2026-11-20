@@ -30,6 +30,8 @@ It also takes [every widget's options](/api/ui/widget-options/).
 | `rowHeight` | `number` | Each row's height in pixels, from 16 to 512. The default is the theme's `control` size, 56. |
 | `textSize` | `number` | The text's size in pixels. |
 | `font` | `Font?` | A font from [`UI.font`](/api/ui/font/), or `nil` for the game's own. |
+| `dragKind` | `string?` | A name for what each row carries, like `"song"`, so the player can [drag rows](/api/ui/drag-and-drop/) one at a time. |
+| `dropKinds` | `{ string }?` | The kinds the player can drop on the table's rows. |
 
 ## Returns
 
@@ -42,6 +44,7 @@ It also takes [every widget's options](/api/ui/widget-options/).
 | `rowPressed` | `Signal<number>` | Fires on a double click, or on Enter in a table where players pick one row. |
 | `rowSecondaryPressed` | `Signal<number>` | Fires on a right click or Y. |
 | `sorted` | `Signal<number, boolean>` | Fires when the player sorts, with the column and whether it's highest first. |
+| `dropped` | `Signal<UIDrop>` | Fires when the player drops one of your widgets on the table. `targetRow` is the row it landed on. See [Drag and drop](/api/ui/drag-and-drop/). |
 
 ## Errors
 

@@ -1,0 +1,6 @@
+id = "rich_text"
+name = "Blacksmith Offer"
+version = "0.1.0"
+api_version = "0.2"
+description = "A shop window whose offer is a rich label: bold, italic, an accent price with a coin icon, and two links the mod hears."
+authors = ["True Sandbox"]
