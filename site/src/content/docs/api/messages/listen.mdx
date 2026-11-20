@@ -1,0 +1,32 @@
+---
+title: Messages.listen
+description: Calls a function for each message on a topic.
+member: Messages.listen
+covers: [MessageHandler]
+summary: Calls a function for each message on a topic.
+group: Messages
+related: [Messages.post, Messages.define, Messages.ask]
+guide: /api/messages/
+---
+
+Calls a function for each message on a topic, and for each time a mod asks about it.
+
+```lua
+type ToolList = { tools: { string } }
+local ToolList: MessageDescriptor<ToolList> = Messages.define("tools:list", { tools = "{string}" })
+
+Messages.listen(ToolList, function(data: ToolList, fromMod)
+    print(`{fromMod} has {#data.tools} tools`)
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `topic` | `string \| MessageDescriptor<T>` | The topic's name, or what `Messages.define` gave back. |
+| `handler` | `MessageHandler<T>` | Your function. It gets the data, a copy of its own, and the id of the mod that sent it. Name the data's type on it, like `data: ToolList`, since Luau can't infer it here. |
+
+## Returns
+
+`Connection`. Call `disconnect()` on it to stop listening. With a descriptor, data that doesn't fit the shape is left out, and one line in your mod's log names the topic, the mod that sent it, and what was wrong. Fields the shape doesn't name pass through unchecked.

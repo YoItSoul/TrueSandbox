@@ -1,0 +1,28 @@
+---
+title: Mod.isLoaded
+description: Tells you whether a mod is part of this game.
+member: Mod.isLoaded
+covers: [Mod]
+summary: Tells you whether a mod is part of this game.
+group: Other mods
+related: [Mod.nameOf]
+guide: /api/mod/
+---
+
+Tells you whether a mod is part of this game. Use it for [optional dependencies](/start/mod-format/#dependencies).
+
+```lua
+if Mod.isLoaded("economy") then
+    print("Prices come from the economy mod")
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | The mod's id. |
+
+## Returns
+
+`boolean`. On someone else's server, the mods it plays get `true` only for the mods it plays. See [why](/api/session/#on-someone-elses-server).

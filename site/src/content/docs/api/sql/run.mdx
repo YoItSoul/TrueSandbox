@@ -1,0 +1,48 @@
+---
+title: Sql.run
+description: Runs one SQL statement on your mod's own SQLite database.
+member: Sql.run
+covers: [SqlResult, SqlRow, SqlValue, SqlValues, Sql]
+summary: Runs one SQL statement on your mod's own SQLite database.
+group: Sql
+related: [Sql.transaction]
+guide: /api/sql/
+---
+
+Runs one SQL statement on your mod's own SQLite database, `data/<your mod id>-sql.sqlite` on the server.
+
+```lua given="accountId: string"
+local result = Sql.run("SELECT money FROM wallets WHERE account = ?", { accountId })
+local row = result.rows[1]
+if row then
+    print(row.money)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `statement` | `string` | One SQL statement, up to 1 MB of text. Put `?` or `:name` where values go, and never build SQL out of text. |
+| `values` | `SqlValues?` | A list for `?`, or a table for `:name`. A value can be text, a number, `true` or `false` (kept as 1 and 0), or a `buffer` (kept as a BLOB). Leave a place empty for NULL. |
+
+## Returns
+
+`SqlResult`. A query gives back at most 1000 rows and 16 MB, so add `LIMIT` and `OFFSET` for pages.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `rows` | `{ SqlRow }` | Each row is a table by column name, like `{ account = "key:...", money = 250 }`. A column that's NULL is left out of its row. Values come back as numbers, text, or a `buffer` for a BLOB. Whole numbers past 9,007,199,254,740,991 come back as text. |
+| `columns` | `{ string }` | The column names, in order. |
+| `changes` | `number` | How many rows an `INSERT`, `UPDATE`, or `DELETE` changed. It's 0 for the rest. |
+| `insertedId` | `number?` | The rowid of the row an `INSERT` made. |
+| `problem` | `string?` | `nil` when it worked. Otherwise it says why it didn't, for what can go wrong in a working game, like a `UNIQUE` rule broken, the database full, or another program changing the file. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The text has more than one statement. | The message says only one statement runs at a time. |
+| A statement the game keeps for itself. | `BEGIN`, `COMMIT`, `ROLLBACK`, `SAVEPOINT`, `ATTACH`, `DETACH`, `VACUUM`, extensions, triggers and views that aren't `TEMP`, and most `PRAGMA`s are refused with a message that says why. |
+| The SQL is wrong. | SQLite's own message. |
+| A query runs too long. | It's stopped with the same error as a Luau loop that never ends. |

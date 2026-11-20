@@ -1,0 +1,25 @@
+---
+title: Mod.nameOf
+description: Gives back the name a mod shows, from its mod.toml.
+member: Mod.nameOf
+summary: Gives back the name a mod shows, from its mod.toml.
+group: Other mods
+related: [Mod.isLoaded]
+guide: /api/mod/
+---
+
+Gives back the name a mod shows, from its `mod.toml`, so you can show where something comes from.
+
+```lua
+print(Mod.nameOf("true"))
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | The mod's id. |
+
+## Returns
+
+`string?`, like `"True Content"` for `true`. It's `nil` when the mod isn't part of this game. For the mods someone else's server plays, it's also `nil` when that server doesn't play it.

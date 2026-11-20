@@ -1,0 +1,27 @@
+---
+title: Game's fields
+description: The game's own version and the newest API version it supports.
+member: Game.version
+covers: [Game.apiVersion, Game]
+summary: The game's own version and the newest API version it supports.
+group: The game
+related: [Mod.id]
+guide: /api/mod/#the-game
+---
+
+The game's own version and the newest API version it supports, so a mod can use a newer feature only when it's there.
+
+```lua
+if Game.apiVersion ~= Mod.apiVersion then
+    print(`Written for API {Mod.apiVersion}, running on {Game.apiVersion}`)
+end
+```
+
+## Returns
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `Game.apiVersion` | `string` | The newest API version the game supports, like `"0.2"`. |
+| `Game.version` | `string` | The game's own version, like `"0.2.0"`. |
+
+Versions are text, so compare them with `==`, not `<`. As text, `"0.10"` sorts before `"0.3"`.

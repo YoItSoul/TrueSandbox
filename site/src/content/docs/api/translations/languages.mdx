@@ -1,0 +1,21 @@
+---
+title: Translations.languages
+description: Lists the languages your mod has files for.
+member: Translations.languages
+summary: Lists the languages your mod has files for.
+group: Translations
+related: [Translations.language]
+guide: /api/translations/#the-players-language
+---
+
+Lists the languages your mod has files for in its `lang` folder.
+
+```lua
+for _, language in Translations.languages() do
+    print(language)
+end
+```
+
+## Returns
+
+`{ string }`, like `{ "de", "pt_BR" }`.

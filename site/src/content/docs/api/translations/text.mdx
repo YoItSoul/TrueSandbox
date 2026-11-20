@@ -1,0 +1,35 @@
+---
+title: Translations.text
+description: Gives back your mod's words for a key in the player's language.
+member: Translations.text
+covers: [TranslationValues, Translations]
+summary: Gives back your mod's words for a key in the player's language.
+group: Translations
+related: [Translations.language, Translations.languages]
+guide: /api/translations/#which-words-a-player-sees
+---
+
+Gives back your mod's words for a key in the player's language, from the files in your mod's `lang` folder.
+
+```lua
+print(Translations.text("menu.buy", { item = "Rope" }))
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `key` | `string` | The key, up to 1024 bytes. It can be your words in English, or a name like `menu.title`. |
+| `values` | `TranslationValues?` | Names to fill in, like `{ name = "Sam" }`. Values can be text or numbers. Pass `count` to pick a plural form. |
+
+## Returns
+
+`string`. It comes from the player's language, then the same language without the country, then English, and then the key itself. A name in braces you don't pass stays as it is, braces and all, so a mistake is easy to spot.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `values` isn't a table of names. | `Translations.text takes values by name, like { name = "Sam" }.` |
+| A value isn't text or a number. | `Translations.text: the value "item" must be text or a number.` |
+| `key` is longer than 1024 bytes. | `Translations.text: a key can be up to 1024 bytes long.` |

@@ -4,6 +4,7 @@ description: Information about your own mod.
 ---
 
 import Realms from '../../../components/Realms.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server client shared />
 
@@ -11,28 +12,15 @@ import Realms from '../../../components/Realms.astro';
 Log.info(`{Mod.id} version {Mod.version}`)
 ```
 
-| Property | What it is |
-| --- | --- |
-| `Mod.id` | The `id` from your `mod.toml`. |
-| `Mod.version` | The `version` from your `mod.toml`. |
-| `Mod.kind` | The `kind` from your `mod.toml`: `"content"`, `"addon"`, `"map"`, `"game_mode"` or `"menu"`. |
-| `Mod.apiVersion` | The `api_version` from your `mod.toml`: the API your mod was written for. |
+<Members area="mod" group="Your mod" />
 
-All of them are read-only.
-
-| Function | What it does |
-| --- | --- |
-| `Mod.isLoaded(id)` | `true` if the mod with that id is part of this game. Use it for [optional dependencies](/start/mod-format/#dependencies). On someone else's server, the mods it plays get `true` only for the mods it plays ([why](/api/session/#on-someone-elses-server)). |
-| `Mod.nameOf(id)` | The `name` from that mod's `mod.toml`, like `"True Content"` for `true`, so you can show where something comes from. `nil` if the mod isn't part of this game, and, for the mods someone else's server plays, if that server doesn't play it. |
+<Members area="mod" group="Other mods" />
 
 ## The game
 
 `Game` tells you what the game itself runs, so a mod can use a newer feature only when it's there.
 
-| Property | What it is |
-| --- | --- |
-| `Game.apiVersion` | The newest API version the game supports, like `"0.2"`. |
-| `Game.version` | The game's own version, like `"0.2.0"`. |
+<Members area="mod" group="The game" />
 
 ```lua
 if Game.apiVersion ~= Mod.apiVersion then

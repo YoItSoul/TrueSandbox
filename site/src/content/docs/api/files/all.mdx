@@ -1,0 +1,36 @@
+---
+title: Files.all
+description: Lists what's in your mod's folder, or in a folder inside it.
+member: Files.all
+covers: [FileEntry]
+summary: Lists what's in your mod's folder, or in a folder inside it.
+group: Files
+related: [Files.read]
+guide: /api/files/#when-the-host-changes-a-file
+---
+
+Lists what's in your mod's folder, or in a folder inside it, sorted by name. Names that start with a dot and links to other places are left out.
+
+```lua
+for _, entry in Files.all("imports") do
+    print(entry.path, entry.size, entry.modified)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `folder` | `string?` | A folder inside yours. Leave it out for your folder itself. |
+
+## Returns
+
+`{ FileEntry }`, at most 10,000 of them. To notice the host changing a file, check `modified` on a timer every few seconds.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The file's or folder's name. |
+| `path` | `string` | The path to pass back to the other functions. |
+| `isFolder` | `boolean` | `true` for a folder. |
+| `size` | `number` | Its size in bytes. Folders are 0. |
+| `modified` | `string` | When it last changed, in UTC, like `"2026-11-17T21:04:51"`. |

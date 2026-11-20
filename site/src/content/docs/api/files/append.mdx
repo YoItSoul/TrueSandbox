@@ -1,0 +1,30 @@
+---
+title: Files.append
+description: Adds text to the end of a file, making it if it isn't there.
+member: Files.append
+summary: Adds text to the end of a file, making it if it isn't there.
+group: Files
+related: [Files.write]
+guide: /api/files/#saving-safely
+---
+
+Adds text to the end of a file, making it if it isn't there. It writes in place, so a crash can cut the last line short. Skip a broken last line when you read.
+
+```lua given="player: ServerPlayer, item: string"
+Files.append("sales.csv", `{os.date("!%Y-%m-%d %H:%M")},{player.name},{item}\n`)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `path` | `string` | A path inside your folder, with an extension you can write. |
+| `text` | `string` | What to add. |
+
+## Returns
+
+`FileChange`, like [`Files.write`](/api/files/write/).
+
+## Errors
+
+The same as [`Files.write`](/api/files/write/#errors).

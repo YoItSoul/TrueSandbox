@@ -1,0 +1,48 @@
+---
+title: Config.load
+description: Reads your mod's settings file, which the server's host edits.
+member: Config.load
+covers: [ConfigFile, Config]
+summary: Reads your mod's settings file, which the server's host edits.
+group: Config
+related: [Storage.get]
+guide: /api/config/
+---
+
+Reads your mod's settings file, which the server's host edits. It's `<your mod id>.toml` in the server folder, in TOML.
+
+```lua
+local TEMPLATE = [[
+# How long a round lasts, in seconds.
+round_seconds = 300
+]]
+
+local loaded = Config.load(TEMPLATE)
+if loaded.problem then
+    Log.warn(loaded.problem)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `template` | `string?` | What to write as the file, comments and all, when there isn't one yet. The game never writes the file again after that, so the host's edits stay. |
+
+## Returns
+
+`ConfigFile`. Call `Config.load` again for the host's newest edits, like when someone joins or on a command. It's quick, but not for every frame.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `file` | `string` | Where the file is, to tell the host. |
+| `values` | `{ [string]: JsonValue }?` | The settings, with keys exactly as written in the file. Dates come as text. It's `{}` when there's no file and no template, and `nil` when the file has a mistake. |
+| `problem` | `string?` | What's wrong with the file and on which line, like `"round.toml, line 3: expected '=' after a key"`. When there's a problem, keep using the last good settings. |
+
+A file bigger than 1 MB isn't read. A mod whose id names one of the game's own files, like `rotation`, gets a `problem` saying so, and nothing is read or written.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The template isn't TOML, or is over 1 MB. | `Config.load:` followed by what's wrong and on which line. Nothing is written. |

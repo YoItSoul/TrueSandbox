@@ -4,10 +4,11 @@ description: Run your own SQL on an SQLite database of your mod's own, on the se
 ---
 
 import Realms from '../../../components/Realms.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server />
 
-For mods that want SQL, each server mod can have an [SQLite](https://sqlite.org/lang.html) database of its own: `data/<your mod id>-sql.sqlite` in the server's [data folder](/host/your-data/). Your mod makes the tables it wants and runs its own SQL on them. The host can open the same file with their own tools. It's all on the host's computer; nothing is sent anywhere.
+For mods that want SQL, each server mod can have an [SQLite](https://sqlite.org/lang.html) database of its own: `data/<your mod id>-sql.sqlite` in the server's [data folder](/host/your-data/). Your mod makes the tables it wants and runs its own SQL on them. The host can open the same file with their own tools. It's all on the host's computer, and nothing is sent anywhere.
 
 ```lua given="player: ServerPlayer"
 Sql.run([[
@@ -32,20 +33,9 @@ The [Database](/api/database/) is simpler: no SQL, and the game keeps its indexe
 
 ## Functions
 
-| Function | What it does |
-| --- | --- |
-| `Sql.run(statement, values?)` | Runs one SQL statement. Gives back its rows and what it changed. |
-| `Sql.transaction(change)` | Runs `change`. Every statement in it happens together, or not at all if it stops with an error. |
+<Members area="sql" />
 
-`Sql.run` gives back:
-
-| Field | What it is |
-| --- | --- |
-| `rows` | A list of rows, each a table by column name, like `{ account = "key:...", money = 250 }`. A column that's NULL is left out of its row. |
-| `columns` | The column names, in order. |
-| `changes` | How many rows an `INSERT`, `UPDATE`, or `DELETE` changed. 0 for the rest. |
-| `insertedId` | The rowid of the row an `INSERT` made, or `nil`. |
-| `problem` | `nil` when it worked, or why it didn't, for what can go wrong in a working game: a `UNIQUE` or other rule of the table broken, the database full, another program changing the file right now. |
+`Sql.run` gives back the rows, the column names, how many rows it changed, the inserted rowid, and a `problem` when something outside your code stopped it. They're on [`Sql.run`](/api/sql/run/).
 
 Values come back as numbers, text, or a `buffer` for a BLOB. Whole numbers too big to be exact in Luau (past 9,007,199,254,740,991, like a Steam id) come back as text, so nothing is lost.
 

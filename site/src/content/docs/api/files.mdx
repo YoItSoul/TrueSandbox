@@ -4,6 +4,7 @@ description: Keep files in your mod's own folder on the server, where the host c
 ---
 
 import Realms from '../../../components/Realms.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server />
 
@@ -28,18 +29,9 @@ For records you search and change often, like players' money, use the [Database]
 
 ## Functions
 
-| Function | What it does |
-| --- | --- |
-| `Files.read(path)` | Reads a file. Gives back `{ text, problem }`. |
-| `Files.write(path, text)` | Writes a file, replacing what was there, and makes its folders. Gives back `{ problem }`. |
-| `Files.append(path, text)` | Adds to the end of a file, making it if it isn't there. Gives back `{ problem }`. |
-| `Files.remove(path)` | Removes a file, or a folder that's empty. Nothing there is fine. Gives back `{ problem }`. |
-| `Files.exists(path)` | Whether there's a file or folder there. |
-| `Files.all(folder?)` | What's in your folder, or in a folder inside it, sorted by name: a list of `{ name, path, isFolder, size, modified }`. |
+<Members area="files" />
 
 `problem` is `nil` when it worked, or a sentence saying why it didn't: there's no such file, the host has it open in another program, the disk is full. See [How the API answers](/start/api-stability/#how-the-api-answers).
-
-In `Files.all`, `path` is what you pass back to the other functions, `size` is in bytes (0 for folders), and `modified` is when the file last changed, in UTC, like `"2026-11-17T21:04:51"`.
 
 A file's text is a Luau string with exactly the file's bytes, so binary files work with `buffer.fromstring` and `string.unpack`.
 

@@ -1,0 +1,25 @@
+---
+title: Files.remove
+description: Removes a file, or a folder that's empty.
+member: Files.remove
+summary: Removes a file, or a folder that's empty.
+group: Files
+related: [Files.exists]
+guide: /api/files/
+---
+
+Removes a file, or a folder that's empty. Nothing being there is fine.
+
+```lua
+Files.remove("export/scores.json")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `path` | `string` | A path inside your folder. |
+
+## Returns
+
+`FileChange`, like [`Files.write`](/api/files/write/).

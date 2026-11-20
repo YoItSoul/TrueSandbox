@@ -6,6 +6,7 @@ description: Ship your mod's words in other languages, with names filled in and 
 import { Aside } from '@astrojs/starlight/components';
 import Realms from '../../../components/Realms.astro';
 import Example from '../../../components/Example.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server client shared />
 
@@ -91,11 +92,7 @@ Named keys, a filled-in value, and a plural together, on a player's game set to 
 
 ## The player's language
 
-| Function | What it gives back |
-| --- | --- |
-| `Translations.text(key, values?)` | The words for `key` in the player's language |
-| `Translations.language()` | The player's language, like `"de"` or `"pt_BR"`: the one picked in the game's settings (Accessibility, Language), or the computer's own |
-| `Translations.languages()` | The languages your mod has files for, like `{ "de", "pt_BR" }` |
+<Members area="translations" />
 
 A player's settings are theirs: mods can read the language but never change it. When the player picks another one, the next `Translations.text` uses it, so text you made earlier stays as it was until you look it up again.
 

@@ -1,0 +1,27 @@
+---
+title: Files.exists
+description: Tells you whether there's a file or folder at a path.
+member: Files.exists
+summary: Tells you whether there's a file or folder at a path.
+group: Files
+related: [Files.read, Files.all]
+guide: /api/files/
+---
+
+Tells you whether there's a file or folder at a path in your mod's folder.
+
+```lua
+if not Files.exists("prices.csv") then
+    Files.write("prices.csv", "item,price\n")
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `path` | `string` | A path inside your folder. |
+
+## Returns
+
+`boolean`.

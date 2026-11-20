@@ -1,0 +1,44 @@
+---
+title: Messages.ask
+description: Hands a table to every listener of a topic now, and gives back what they made of it.
+member: Messages.ask
+summary: Hands a table to every listener of a topic now, and gives back what they made of it.
+group: Asking every mod
+related: [Messages.listen, Messages.define]
+guide: /api/messages/#asking-every-mod
+---
+
+Hands a table to every listener of a topic on this side now, your own mod's too, one after another in the order they loaded. It gives back the table as the last one left it.
+
+```lua given="line: string"
+type Sending = { text: string, allowed: boolean, reason: string? }
+local Sending: MessageDescriptor<Sending> = Messages.define("chat:sending", {
+    text = "string",
+    allowed = "boolean",
+    reason = "string?",
+})
+
+local asking: Sending = { text = line, allowed = true }
+local answer = Messages.ask(Sending, asking)
+if answer and answer.allowed then
+    print(answer.text)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `topic` | `string \| MessageDescriptor<T>` | The topic's name, or what `Messages.define` gave back. |
+| `data` | `{ [string]: JsonValue }` | A table of named fields. Each listener gets it as the one before left it, a copy in its own mod. |
+
+## Returns
+
+`T?`, the table after the last listener. It's `nil` when a listener errored, so a broken check stops what it was asked about rather than letting it through. With a descriptor, it's also `nil` when a listener left the table so it doesn't fit the shape.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `data` isn't a table of named fields. | `Messages.ask takes a table of named fields, like { text = "hi" }, so listeners can change them.` |
+| Asks go more than 8 deep inside listeners. | The message says a listener is probably asking its own topic again. |

@@ -1,0 +1,41 @@
+---
+title: Messages.takeSettings
+description: Keeps a table of your mod's settings up to date from what other mods post.
+member: Messages.takeSettings
+covers: [TakeSettingsOptions, SettingRange]
+summary: Keeps a table of your mod's settings up to date from what other mods post.
+group: Settings other mods change
+related: [Messages.post]
+guide: /api/messages/#settings-other-mods-change
+---
+
+Keeps a table of your mod's settings up to date from what other mods post on a topic. Each post changes the settings it names, if they fit.
+
+```lua
+local settings = { reach = 40, canThrow = true }
+Messages.takeSettings("my_hand:setup", settings, {
+    ranges = { reach = { min = 1, max = 200 } },
+    changed = function(names)
+        print(`now reaching {settings.reach} m`)
+    end,
+})
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `topic` | `string` | The topic other mods post settings on. |
+| `settings` | `T` | Your table of settings. It's changed in place. |
+| `options` | `TakeSettingsOptions?` | Ranges for numbers, and a function to run after each post. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `ranges` | `{ [string]: SettingRange }?` | A `min`, a `max`, or both for a number setting. Name one inside a table with a dot, like `"offset.y"`. A range for a list holds every number in it. |
+| `changed` | `((names: { string }) -> ())?` | Runs after each post, with the names it changed. |
+
+## Returns
+
+`Connection`. A value is taken only when the table has that name, the value is the same kind as the one there now, and a number is inside its range. Anything that doesn't fit stays as it was, and one line in your mod's log names it and the mod that sent it. A list is replaced whole, and so is a table that started empty.

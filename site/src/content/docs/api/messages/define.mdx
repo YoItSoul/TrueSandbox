@@ -1,0 +1,46 @@
+---
+title: Messages.define
+description: Says what a topic carries, so what arrives is checked.
+member: Messages.define
+covers: [MessageDescriptor, MessageShape]
+summary: Says what a topic carries, so what arrives is checked.
+group: Messages
+related: [Messages.listen, Messages.post, NetDefinitions.define]
+guide: /api/messages/#shapes
+---
+
+Says what a topic carries, so what arrives is checked before your handler sees it, and players and entities arrive as themselves.
+
+```lua server
+type DoorOpened = { door: ServerEntity?, player: ServerPlayer? }
+local DoorOpened: MessageDescriptor<DoorOpened> = Messages.define("doors:opened", {
+    door = "entity",
+    player = "player?",
+})
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `topic` | `string` | The topic's name. |
+| `shape` | `MessageShape` | Its fields, in the same field words as [Net](/api/net/define/), like `"number"`, `"entity"`, or `"player?"`. Braces make a list, like `"{string}"`. A table of fields nests a shape, and a list holding one shape is a list of them. |
+
+## Returns
+
+`MessageDescriptor<T>`. Pass it to `post`, `listen`, and `ask`.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `topic` | `string` | The topic's name. |
+| `shape` | `MessageShape` | The shape as you wrote it. |
+| `validate` | `(data: T) -> boolean` | Tells you whether data fits the shape. |
+
+A shape belongs to the mod that defines it. Define it once, in a module your files `require`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Your mod defines the same topic twice with other fields. | The message names the topic. |
+| A field word isn't one. | The message lists the field words. |

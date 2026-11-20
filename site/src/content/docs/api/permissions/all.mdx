@@ -1,0 +1,21 @@
+---
+title: Permissions.all
+description: Lists every permission on the server, sorted by name.
+member: Permissions.all
+summary: Lists every permission on the server, sorted by name.
+group: On the server
+related: [Permissions.define]
+guide: /api/permissions/#on-the-server
+---
+
+Lists every permission on the server, sorted by name, for admin menus.
+
+```lua
+for _, permission in Permissions.all() do
+    print(permission.name, permission.default, permission.description)
+end
+```
+
+## Returns
+
+`{ PermissionDescriptor }`, each read-only, with `name`, `description`, `default`, and `mod`.

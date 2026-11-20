@@ -1,0 +1,25 @@
+---
+title: Your mod's fields
+description: Your mod's id, version, kind, and API version, from its mod.toml.
+member: Mod.id
+covers: [Mod.version, Mod.kind, Mod.apiVersion, ModKind]
+summary: Your mod's id, version, kind, and API version, from its mod.toml.
+group: Your mod
+related: [Mod.isLoaded, Game.version]
+guide: /api/mod/
+---
+
+Your mod's id, version, kind, and API version, from its `mod.toml`. They're all read-only.
+
+```lua
+print(`{Mod.id} version {Mod.version}`)
+```
+
+## Returns
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `Mod.id` | `string` | The `id` in your `mod.toml`. |
+| `Mod.version` | `string` | The `version` in your `mod.toml`. |
+| `Mod.kind` | `ModKind` | The `kind` in your `mod.toml`: `"content"`, `"addon"`, `"map"`, `"game_mode"`, or `"menu"`. |
+| `Mod.apiVersion` | `string` | The `api_version` in your `mod.toml`, the API your mod was written for. |

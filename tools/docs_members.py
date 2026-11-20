@@ -47,6 +47,10 @@ OWNERS_WITH_PAGES = (
     "Log", "LogService", "LogFunction", "LogLine",
     "Timers", "Cooldown", "Profiler", "ProfileReport", "ProfileTiming", "ModProfileTiming",
     "Storage", "DataChange", "Database*",
+    "Files", "FileChange", "FileContents", "FileEntry", "Sql*",
+    "Config", "ConfigFile", "Mod", "ModKind", "Game",
+    "Messages", "MessageDescriptor", "MessageHandler", "MessageShape", "TakeSettingsOptions", "SettingRange",
+    "Permission*", "Translation*",
 )
 FRONTMATTER = re.compile(r"\A---\n(?P<body>.*?)\n---\n", re.DOTALL)
 FIELD = re.compile(r"^(?P<key>member|covers|related):\s*(?P<value>.*?)\s*$", re.MULTILINE)

@@ -1,0 +1,38 @@
+---
+title: Permissions.has
+description: Tells you whether a player has a permission.
+member: Permissions.has
+summary: Tells you whether a player has a permission.
+group: On the server
+related: [Permissions.define, ClientEvents.PermissionsChanged]
+guide: /api/permissions/#on-the-server
+---
+
+Tells you whether a player has a permission. Answers can change at any moment, so ask on the server each time instead of keeping them.
+
+```lua server given="sender: ServerPlayer, BUILD_BIG: PermissionDescriptor"
+if not Permissions.has(sender, BUILD_BIG) then
+    return
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `Player` | Who to ask about. On a player's game, it has to be `LocalPlayer`. |
+| `name` | `string \| PermissionDescriptor` | What `define` gave back, or a name. A short name means your own mod's, and another mod's needs its full name, like `"admin:kick"`. |
+| `target` | `Player?` | Server only. The player they'd do it to. An admin mod answers no for someone they don't outrank. |
+
+## Returns
+
+`boolean`. On a player's game it's only for showing things, since the server still checks every request. Before the server has told the game its permissions, on the first tick after joining, every answer there is `false`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| No mod defined that name. | `No mod defined the permission "props:build_bg". Check its spelling, or define it with Permissions.define first.` |
+| A player's game asks about a name the server's mods didn't define. | `No mod on this server defined the permission "props:build_bg". Check its spelling, or that the mod that defines it is on.` |
+| A player's game asks with a `target`. | `A player's game can't ask Permissions.has about a target: only the server knows who may act on whom. Ask without one, for menus.` |
+| The mod that decides asks from inside its hook. | `Permissions.has can't be asked while the permissions provider is answering, or it would ask itself forever. Answer from your own ranks.` |

@@ -4,6 +4,7 @@ description: A settings file for your mod that the server's host edits.
 ---
 
 import Realms from '../../../components/Realms.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server />
 
@@ -23,19 +24,9 @@ local values: { [string]: JsonValue } = loaded.values or {}
 local roundSeconds = if type(values.round_seconds) == "number" then values.round_seconds else 300
 ```
 
-| Function | What it does |
-| --- | --- |
-| `Config.load(template?)` | Reads your mod's settings file. If there isn't one yet and you give a `template`, the template is written as the file first, comments and all. A template that isn't TOML, or is over 1 MB, is an error that names the line, and nothing is written. |
+<Members area="config" />
 
-It gives back:
-
-| Field | What it is |
-| --- | --- |
-| `file` | Where the file is, to tell the host. |
-| `values` | The settings, as a table, with keys exactly as written in the file. Numbers, text, true or false, lists, and tables; dates come as text. `{}` when there's no file and no template. `nil` when the file has a mistake. |
-| `problem` | What's wrong with the file and on which line, like `"round.toml, line 3: expected '=' after a key"`, or `nil`. |
-
-Good to know:
+It gives back where the file is, its `values`, and a `problem` when the file has a mistake. They're on [`Config.load`](/api/config/load/).
 
 - The game never writes your file again after making it from the template, so a host's edits and comments stay. Keep what changes in play (like ranks given in the game) in [`Storage`](/api/storage/).
 - Call `Config.load` again for the host's newest edits, like when someone joins or on a [command](/api/console/#server-commands). It's quick, but not for every frame.

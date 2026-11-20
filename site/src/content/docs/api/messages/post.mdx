@@ -1,0 +1,34 @@
+---
+title: Messages.post
+description: Sends data to every mod on the same side that listens to a topic.
+member: Messages.post
+covers: [Messages]
+summary: Sends data to every mod on the same side that listens to a topic.
+group: Messages
+related: [Messages.listen, Messages.define]
+guide: /api/messages/
+---
+
+Sends data to every mod on the same side that listens to a topic. To cross between the server and players, use [Net](/api/net/).
+
+```lua
+Messages.post("tools:list", { tools = { "Weld", "Rope" } })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `topic` | `string \| MessageDescriptor<T>` | The topic's name, like `"tools:list"`, or what `Messages.define` gave back. Name topics `owner:what` so they don't clash. |
+| `data` | `JsonValue?` | Text, numbers, booleans, and tables of those, like Storage values. With a descriptor, it's checked against the shape first. |
+
+## Returns
+
+Nothing. Messages arrive next frame, so a mod can post while it loads and every other mod still hears it. They come after the spawns and removals before them, so listeners have already had their `EntitySpawned` or `EntityRemoved`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The topic is empty or longer than 100 characters. | `A message topic is 1 to 100 characters, like "tools:list".` |
+| You post with a descriptor and the data doesn't fit its shape. | The message names the field and what was wrong. |

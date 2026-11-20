@@ -1,0 +1,21 @@
+---
+title: Translations.language
+description: Gives back the player's language.
+member: Translations.language
+summary: Gives back the player's language.
+group: Translations
+related: [Translations.text, Translations.languages]
+guide: /api/translations/#the-players-language
+---
+
+Gives back the player's language, the one picked in the game's settings under Accessibility, or the computer's own.
+
+```lua
+if Translations.language() == "de" then
+    print("Hallo!")
+end
+```
+
+## Returns
+
+`string`, like `"de"` or `"pt_BR"`. On the server, it's the host's language, or the computer's on a dedicated server. A server that sends players words should send the key and values and let each player's game translate them.

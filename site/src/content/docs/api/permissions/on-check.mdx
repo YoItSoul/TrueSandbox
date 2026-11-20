@@ -1,0 +1,45 @@
+---
+title: Permissions.onCheck
+description: Makes your mod the one that decides who has which permission.
+member: Permissions.onCheck
+covers: [PermissionCheck]
+summary: Makes your mod the one that decides who has which permission.
+group: Deciding permissions
+related: [Permissions.refresh, Permissions.has]
+guide: /api/permissions/#deciding-permissions
+---
+
+Makes your mod the one that decides who has which permission. Base's admin mod does this from its ranks, unless the host sets `decide_permissions = false` in `admin.toml`.
+
+```lua
+Permissions.onCheck(function(check: PermissionCheck): boolean
+    if check.permission.name == "rp:arrest" then
+        return check.player:getValue("rp:job") == "police"
+    end
+    return check.permission.default == "everyone"
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `hook` | `(check: PermissionCheck) -> boolean` | Your function. Return `true` or `false`. It's asked about every mod's permissions, so answer quickly from what you already know. If it throws an error, the answer is no. |
+
+The check your hook gets:
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `player` | `ServerPlayer` | Who is asking to do it. |
+| `permission` | `PermissionDescriptor` | The permission, with its `name`, `description`, `default`, and `mod`. |
+| `target` | `ServerPlayer?` | The player it's used on, or `nil`. |
+
+## Returns
+
+`Connection`. Disconnecting it, or turning your mod off, hands the answers back to each permission's `default`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Another mod already decides. | `Permissions are already decided by admin. Only one mod decides who may do what: turn the other one off, or for Base's admin mod set decide_permissions = false in admin.toml.` |

@@ -4,6 +4,7 @@ description: Let mods on the same side talk to each other.
 ---
 
 import Realms from '../../../components/Realms.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server client shared />
 
@@ -23,12 +24,9 @@ Messages.listen(ToolList, function(data: ToolList, fromMod)
 end)
 ```
 
-| Function | What it does |
-| --- | --- |
-| `Messages.post(topic, data?)` | Sends `data` to every mod on the same side that listens to `topic`. |
-| `Messages.listen(topic, handler)` | Calls `handler(data, fromMod)` for each message on `topic`. Gives back a [connection](/api/types/#connection). |
-| `Messages.define(topic, shape)` | Says what a topic carries, so what arrives is checked. See [Shapes](#shapes). |
-| `Messages.takeSettings(topic, settings, options?)` | Keeps a table of your mod's settings up to date from what other mods post. See [Settings](#settings-other-mods-change). |
+<Members area="messages" group="Messages" />
+
+<Members area="messages" group="Settings other mods change" />
 
 - Messages stay on the side they're posted on: server to server, client to client. To cross between server and players, use [Net](/api/net/).
 - They arrive next frame, so a mod can post while it loads and every other mod still hears it.
@@ -80,7 +78,7 @@ local MapSpawns: MessageDescriptor<MapSpawns> = Messages.define("map:spawns", {
 })
 ```
 
-What `define` gives back holds the `topic`, the `shape` as written, and `validate(data)`, which says whether data fits it.
+What `define` gives back holds the `topic`, the `shape` as written, and `validate(data)`, which says whether data fits it. See [`Messages.define`](/api/messages/define/).
 
 ## Settings other mods change
 
@@ -145,9 +143,7 @@ Messages.listen(Sending, function(data: Sending, fromMod)
 end)
 ```
 
-| Function | What it does |
-| --- | --- |
-| `Messages.ask(topic, data)` | Calls every listener of `topic` on this side now, your own mod's too, each with the same table to change. Gives back the table after the last one, or `nil` if a listener errored, so a broken check stops what it was asked about rather than letting it through. |
+<Members area="messages" group="Asking every mod" />
 
 - `data` is a table of named fields, holding what `post` can carry. Each listener gets the table as the one before left it, a copy in its own mod.
 - Listeners are the same `Messages.listen` handlers that hear `post`. Listen to the topics your mod is asked about, and change only the fields the asking mod documents.

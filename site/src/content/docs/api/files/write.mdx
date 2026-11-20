@@ -1,0 +1,38 @@
+---
+title: Files.write
+description: Writes a file in your mod's folder, replacing what was there.
+member: Files.write
+covers: [FileChange]
+summary: Writes a file in your mod's folder, replacing what was there.
+group: Files
+related: [Files.append, Files.read]
+guide: /api/files/#saving-safely
+---
+
+Writes a file in your mod's folder, replacing what was there, and makes its folders. It writes the new file beside the old one and then swaps it in, so a crash leaves it all old or all new.
+
+```lua
+local saved = Files.write("export/scores.json", '{"red": 4, "blue": 2}')
+if saved.problem then
+    Log.warn(saved.problem)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `path` | `string` | A path inside your folder. The name has to end in one of the [extensions you can write](/api/files/#what-you-can-write), or have none. |
+| `text` | `string` | What to write, up to 16 MB. |
+
+## Returns
+
+`FileChange`. Its `problem` is `nil` when it worked, or a sentence saying why it didn't, like a full disk.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The extension isn't one you can write. | The message lists the ones you can. |
+| The path would leave your folder, or breaks a path rule. | The message says which rule. |
+| You go past a limit. | The message says which one. Your folder holds 64 MB, and writing is 16 MB at once, then 4 MB a second. |

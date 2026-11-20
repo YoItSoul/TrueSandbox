@@ -1,0 +1,37 @@
+---
+title: Files.read
+description: Reads a file in your mod's folder on the server.
+member: Files.read
+covers: [FileContents, Files]
+summary: Reads a file in your mod's folder on the server.
+group: Files
+related: [Files.write, Files.exists, Files.all]
+guide: /api/files/
+---
+
+Reads a file in your mod's folder on the server, `data/<your mod id>/`.
+
+```lua
+local prices = Files.read("prices.csv")
+if prices.problem then
+    Log.warn(prices.problem)
+else
+    print(prices.text)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `path` | `string` | A path inside your folder, with `/` between folders, like `"imports/2026/list.txt"`. Any file name can be read. See [Paths](/api/files/#paths). |
+
+## Returns
+
+`FileContents`. Its `text` is a Luau string with exactly the file's bytes, so binary files work with `buffer.fromstring` and `string.unpack`. Its `problem` is `nil` when it worked, or a sentence saying why it didn't, like when there's no such file or the host has it open in another program. A file the host made that's over 16 MB is a `problem` too.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The path would leave your folder, or breaks a path rule. | The message says which rule. |
