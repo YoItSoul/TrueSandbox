@@ -1474,6 +1474,7 @@ server        function ServerZone:inside(): { ZoneMember }
 server+client declare Session: {...}
 client        Session.addFavorite: (server: ServerAddress) -> ()
 server+client Session.current: () -> SessionDescriptor?
+client        Session.forgetRecentServer: (address: string) -> ()
 server+client Session.gameModes: () -> { GameModeDescriptor }
 client        Session.hasMapEditor: () -> boolean
 client        Session.join: (options: SessionJoinOptions) -> ()

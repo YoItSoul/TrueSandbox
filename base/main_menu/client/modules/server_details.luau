@@ -7,7 +7,10 @@
 -- the row the pointer or the controller is on: the server's own
 -- description, then whether it's off the public list (a favorite
 -- asked directly), its tags, the age rating its host gave it, its
--- version, and the address it's joined at.
+-- version, and the address it's joined at. A Copy address button
+-- under them puts that address on the clipboard, for sending to a
+-- friend. It copies only when pressed, and stays greyed out in
+-- streamer mode, when the address isn't shown.
 --
 -- With streamer mode on in the game's settings, the address is
 -- left out, so nobody watching learns where you play. Long text is
@@ -25,6 +28,8 @@ local HINT = "Press a server to join it. Right-click it, or press Y on it, to ad
 local NO_DESCRIPTION = "This server has no description."
 local NOT_LISTED = "Not on the public list right now"
 local TAG_SEPARATOR = ", "
+local COPY_WIDTH = 180
+local COPY_HELP = "Copies this server's address, so you can send it to a friend."
 
 export type Details = {
     show: (server: ListedServer?) -> (),
@@ -69,9 +74,21 @@ local function build(parent: UIParent): Details
     local inside = Layout.DETAILS_WIDTH
     local description = UI.label({ parent = strip, text = HINT, role = "small", width = inside })
     local facts = UI.label({ parent = strip, text = "", role = "small", width = inside })
+    local copy = UI.button({
+        parent = strip,
+        text = "Copy address",
+        look = "quiet",
+        align = "center",
+        enabled = false,
+        width = COPY_WIDTH,
+        tooltip = COPY_HELP,
+    })
+    local pointed: ListedServer? = nil
     local small: UIFitOptions = { size = sizes.smallText, lines = DESCRIPTION_LINES }
 
     local function show(server: ListedServer?)
+        pointed = server
+        copy.enabled = server ~= nil and not Accessibility.current().streamerMode
         if not server then
             description.text = HINT
             facts.text = ""
@@ -81,6 +98,12 @@ local function build(parent: UIParent): Details
         description.text = UI.fit(said, inside, small)
         facts.text = UI.fit(factsOf(server), inside, { size = sizes.smallText })
     end
+
+    copy.pressed:connect(function()
+        if pointed and not Accessibility.current().streamerMode then
+            UI.copy(joinAddress(pointed))
+        end
+    end)
 
     local function setVisible(isVisible: boolean)
         strip.visible = isVisible

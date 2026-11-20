@@ -1072,6 +1072,7 @@ declare Session: {
     start: (options: SessionStartOptions) -> (),
     join: (options: SessionJoinOptions) -> (),
     recentServers: () -> { RecentServer },
+    forgetRecentServer: (address: string) -> (),
     serverList: () -> ServerList,
     refreshServerList: () -> (),
     addFavorite: (server: ServerAddress) -> (),

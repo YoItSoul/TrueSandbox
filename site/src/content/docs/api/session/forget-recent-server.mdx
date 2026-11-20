@@ -1,0 +1,21 @@
+---
+title: Session.forgetRecentServer
+description: Takes a server off the list of recent servers.
+member: Session.forgetRecentServer
+summary: Takes a server off the list of recent servers.
+group: Menus
+related: [Session.recentServers]
+guide: /api/session/
+---
+
+Takes a server off the list of recent servers, so the game stops keeping it. Only mods with `kind = "menu"` can call it. An address that isn't on the list changes nothing.
+
+```lua
+Session.forgetRecentServer("203.0.113.7:27025")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `address` | `string` | The `address` of a `RecentServer`, as `Session.recentServers` gave it. |

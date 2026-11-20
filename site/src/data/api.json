@@ -12890,6 +12890,15 @@
 			"experimental": false
 		}
 	],
+	"Session.forgetRecentServer": [
+		{
+			"declaration": "Session.forgetRecentServer: (address: string) -> ()",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"Session.gameModes": [
 		{
 			"declaration": "Session.gameModes: () -> { GameModeDescriptor }",
