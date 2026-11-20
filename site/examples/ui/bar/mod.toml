@@ -1,0 +1,6 @@
+id = "bar"
+name = "Health and Stamina Bars"
+version = "0.1.0"
+api_version = "0.2"
+description = "A health bar that follows the player's health by itself, and a thinner stamina bar under it."
+authors = ["True Sandbox"]

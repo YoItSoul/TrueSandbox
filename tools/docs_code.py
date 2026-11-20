@@ -1,3 +1,4 @@
+import json
 import re
 import subprocess
 import sys
@@ -15,6 +16,7 @@ GIVEN_PUNCTUATION = re.compile(r"->|[(){}\[\]<>,]")
 MOD_FILE = re.compile(r"^(?:server|client|shared)/[\w/]+\.luau$")
 ANALYZER_LINE = re.compile(r"^(?P<file>.+?)\((?P<line>\d+),(?P<column>\d+)\): (?P<kind>\w+): (?P<message>.*)$")
 FAILURE_KINDS = {"TypeError", "SyntaxError"}
+MEMBER_LINE = re.compile(r"^member:\s*['\"]?(?P<name>[^'\"]+?)['\"]?\s*$")
 
 
 @dataclass(frozen=True)
@@ -62,9 +64,20 @@ def unindented(line: str, indent: int) -> str:
     return line[min(indent, len(line) - len(line.lstrip())) :]
 
 
-def blocks_in(page: Path) -> list[Block]:
+def member_realms(lines: list[str], members: dict[str, list[dict]]) -> tuple[str, ...]:
+    """A member page's code runs in the realms its member is in, as src/data/api.json says."""
+    named = next((found["name"] for line in lines[:20] if (found := MEMBER_LINE.match(line))), None)
+    if named is not None and named not in members:
+        named = f"type {named}"
+    if named is None or named not in members:
+        return ()
+    realms = {realm for form in members[named] for realm in form["realms"]}
+    return tuple(realm for realm in REALMS if realm in realms)
+
+
+def blocks_in(page: Path, members: dict[str, list[dict]] | None = None) -> list[Block]:
     lines = page.read_text(encoding="utf-8").splitlines()
-    blocks, section_realms, index = [], (), 0
+    blocks, section_realms, index = [], member_realms(lines, members or {}), 0
     while index < len(lines):
         if component := REALMS_COMPONENT.search(lines[index]):
             section_realms = tuple(realm for realm in REALMS if realm in component["realms"].split())
@@ -201,7 +214,9 @@ def main(arguments: list[str]) -> int:
         return 2
     analyzer, definitions, docs = arguments[0], Path(arguments[1]).resolve(), Path(arguments[2])
     try:
-        pages = [blocks_in(page) for page in sorted(docs.rglob("*.mdx"))]
+        members_file = docs.parent.parent / "data" / "api.json"
+        members = json.loads(members_file.read_text(encoding="utf-8")) if members_file.exists() else {}
+        pages = [blocks_in(page, members) for page in sorted(docs.rglob("*.mdx"))]
         failures = [failure for realm in REALMS for failure in check_realm(analyzer, definitions, realm, pages)]
     except ValueError as problem:
         print(problem)

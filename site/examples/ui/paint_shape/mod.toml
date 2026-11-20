@@ -1,0 +1,6 @@
+id = "paint_shape"
+name = "Painted Arrow"
+version = "0.1.0"
+api_version = "0.2"
+description = "An arrow painted as one filled shape."
+authors = ["True Sandbox"]

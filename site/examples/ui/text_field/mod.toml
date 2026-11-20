@@ -1,0 +1,6 @@
+id = "text_field"
+name = "Name and Chat Fields"
+version = "0.1.0"
+api_version = "0.2"
+description = "A name field filled in once, and a chat field that keeps taking lines."
+authors = ["True Sandbox"]

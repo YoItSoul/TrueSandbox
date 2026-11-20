@@ -1,0 +1,43 @@
+---
+title: UI.menu
+description: A pop-up list, like the one you get when you right-click something.
+member: UI.menu
+covers: [UIMenu, UIMenuOptions]
+summary: A pop-up list, like the one you get when you right-click something. It shows when you call open().
+group: Widgets
+related: [UIMenu:open, UI.card, UI.dropdown]
+guide: /api/ui/#tabs-dropdowns-sections-and-menus
+---
+
+A list that pops up where the mouse is when you call [`open()`](/api/ui/menu-open/), like the one you get when you right-click something, and fires `chosen` with what was picked.
+
+```lua given="tile: UICard"
+local actions = UI.menu({ items = { "Spawn", "Add to favorites", "-", "Hide" } })
+tile.secondaryPressed:connect(function()
+    actions:open()
+end)
+actions.chosen:connect(function(item)
+    Log.info(`picked {actions.items[item]}`)
+end)
+```
+
+## Options
+
+| Option | Type | What it does |
+| --- | --- | --- |
+| `items` | `{ string }` | The items, in order. `"-"` draws a line between groups. Needed. |
+| `parent` | | The menu goes away when its parent goes. |
+
+It always opens where the mouse is, so the other [options every widget has](/api/ui/widget-options/) change nothing.
+
+## What you get back
+
+A `UIMenu`, with [`open()`](/api/ui/menu-open/). `items` can be changed later.
+
+| Signal | When it fires |
+| --- | --- |
+| `chosen` | The player picked an item. Gives its number, counting the `"-"` lines too. |
+
+## Mistakes it stops
+
+- Leaving out `items`: "UI.menu needs "items"."

@@ -1,0 +1,29 @@
+---
+title: paint:line()
+description: Paint a straight line.
+member: Painter:line
+covers: [PaintLineOptions]
+summary: Paints a straight line.
+group: Painting
+related: [UI.canvas, UICanvas:redraw]
+guide: /api/ui/#painting-your-own
+---
+
+import Example from '../../../../components/Example.astro';
+
+Paints a straight line. Only inside a [canvas](/api/ui/canvas/)'s `draw`, with the `paint` it's given.
+
+<Example name="ui/paint_line" />
+
+## Options
+
+| Option | Type | What it does |
+| --- | --- | --- |
+| `from`, `to` | `Point2` | Its ends, like `{ x = 0, y = 0 }`. Needed. |
+| `color` | `Color` | White if you leave it out. |
+| `width` | `number` | How thick it is, in pixels. |
+
+## Mistakes it stops
+
+- Painting outside the canvas's `draw`: "A painter only works inside its canvas's draw function."
+- An option it doesn't have: an error that names it and lists the ones it has.

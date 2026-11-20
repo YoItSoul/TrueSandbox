@@ -1,0 +1,23 @@
+---
+title: UI.openVoiceSettings
+description: Open the game's Voice and audio window.
+member: UI.openVoiceSettings
+summary: Opens the game's Voice and audio window.
+group: The game's windows
+related: [UI.openSettings]
+guide: /api/ui/#copying-text
+---
+
+Opens the game's Voice and audio window: voice chat on or off, push to talk or voice activation, the microphone and speakers, and tests for each. It belongs to the game; mods can open it but not change it.
+
+```lua given="voiceButton: UIButton"
+voiceButton.pressed:connect(function()
+    UI.openVoiceSettings()
+end)
+```
+
+This only works right after the player clicks one of your mod's own widgets, or presses Enter or a controller's confirm button on it (a button, a card, a menu item, a text field sent, a table's row), or after the Enter in the game's console that runs your mod's own command. One press is one call. A key in play doesn't count, since every mod hears it, and neither does a click on another mod's widget.
+
+## Mistakes it stops
+
+- Not right after a click on your own widget: "UI.openVoiceSettings only works right after the player clicks, or presses Enter or a controller's confirm button, on one of this mod's own widgets."

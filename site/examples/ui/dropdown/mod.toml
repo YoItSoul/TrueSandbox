@@ -1,0 +1,6 @@
+id = "dropdown"
+name = "Quality Dropdown"
+version = "0.1.0"
+api_version = "0.2"
+description = "A dropdown to pick a quality from."
+authors = ["True Sandbox"]

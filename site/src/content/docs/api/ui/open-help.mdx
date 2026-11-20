@@ -1,0 +1,30 @@
+---
+title: UI.openHelp
+description: Open a page of the game's docs in the player's browser.
+member: UI.openHelp
+summary: Opens a page of the game's docs site in the player's web browser.
+group: The game's windows
+related: [UI.openMods]
+guide: /api/ui/#copying-text
+---
+
+Opens a page of the game's docs site in the player's web browser, like the help a failed join links to. The address must be on `truedocs.studioblack.dev`, with or without `https://`, so a mod can never send a player somewhere else.
+
+```lua given="helpButton: UIButton"
+helpButton.pressed:connect(function()
+    UI.openHelp("truedocs.studioblack.dev/play/#the-server-list-cant-be-reached")
+end)
+```
+
+This only works right after the player clicks one of your mod's own widgets, or presses Enter or a controller's confirm button on it (a button, a card, a menu item, a text field sent, a table's row), or after the Enter in the game's console that runs your mod's own command. One press is one call. A key in play doesn't count, since every mod hears it, and neither does a click on another mod's widget.
+
+## Parameters
+
+| Parameter | Type | What it is |
+| --- | --- | --- |
+| `address` | `string` | A page on `truedocs.studioblack.dev`, like the `helpPage` of [`Session.serverList()`](/api/session/#the-server-list). |
+
+## Mistakes it stops
+
+- Not right after a click on your own widget: "UI.openHelp only works right after the player clicks, or presses Enter or a controller's confirm button, on one of this mod's own widgets."
+- An address that isn't on the docs site: "UI.openHelp only opens pages on truedocs.studioblack.dev, like "truedocs.studioblack.dev/play/"."

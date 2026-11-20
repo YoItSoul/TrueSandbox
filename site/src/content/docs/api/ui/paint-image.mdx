@@ -1,0 +1,35 @@
+---
+title: paint:image()
+description: Paint a picture from your mod.
+member: Painter:image
+covers: [PaintImageOptions]
+summary: Paints a picture from your mod.
+group: Painting
+related: [UI.canvas, UICanvas:redraw]
+guide: /api/ui/#painting-your-own
+---
+
+import Example from '../../../../components/Example.astro';
+
+Paints a picture from your mod. Only inside a [canvas](/api/ui/canvas/)'s `draw`, with the `paint` it's given.
+
+<Example name="ui/paint_image" />
+
+## Options
+
+| Option | Type | What it does |
+| --- | --- | --- |
+| `file` | `string` | A PNG, WebP, or JPG in your mod, like `"assets/icons/heart.png"`. Needed. |
+| `x`, `y` | `number` | Its top left. |
+| `width`, `height` | `number` | Its size. The picture's own if you leave them out. |
+| `rotation` | `number` | Degrees, around its middle. |
+| `region` | `{ x, y, width, height }` | Part of the picture, in its own pixels, for one picture holding many icons. |
+| `tint` | `Color` | Multiplies its colors. |
+| `tiles` | `boolean` | `true` repeats it to fill `width` and `height` instead of stretching it. |
+
+## Mistakes it stops
+
+- Painting outside the canvas's `draw`: "A painter only works inside its canvas's draw function."
+- An option it doesn't have: an error that names it and lists the ones it has.
+
+The same picture file is one picture in video memory however many canvases paint it. Its path follows the same rules as [`Files`](/api/files/#paths).

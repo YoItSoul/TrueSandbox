@@ -7,9 +7,10 @@ import Realms from '../../../components/Realms.astro';
 import Status from '../../../components/Status.astro';
 import Experimental from '../../../components/Experimental.astro';
 import Example from '../../../components/Example.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms client />
-<Status state="works" note="Bars, labels, panels, windows, buttons, text fields, scroll lists, sliders, checkboxes, tabs, dropdowns, sections, and menus work. Controllers move between buttons with the d-pad." />
+<Status state="works" note="Bars, labels, panels, windows, tables, buttons, text fields, scroll lists, sliders, checkboxes, tabs, dropdowns, sections, and menus work. Controllers move between buttons with the d-pad." />
 
 ```lua
 UI.bar({
@@ -23,34 +24,41 @@ local title = UI.label({ anchor = "top_center", text = "Welcome!" })
 title.visible = false
 ```
 
-## Functions
+## Every part of UI
 
-| Function | What it makes |
-| --- | --- |
-| `UI.bar(options)` | A bar, like a health bar. |
-| `UI.label(options)` | A line of text. |
-| `UI.panel(options)` | A box that holds other widgets in a column, a row or a grid. |
-| `UI.scroll(options)` | A list you can scroll, for when there's too much to fit. |
-| `UI.window(options)` | A [window](#windows) players drag by its title bar and resize from its edges, which can open where they left it. |
-| `UI.button(options)` | A button people can click or press with a controller. |
-| `UI.textField(options)` | A box people can type into. |
-| `UI.slider(options)` | A handle people drag along a line to pick a number, like a volume setting. |
-| `UI.checkbox(options)` | A box people tick on or off, with text beside it. |
-| `UI.card(options)` | A box you can click, hover, and right-click, holding other widgets, like a tile in a spawn menu. |
-| `UI.tabs(options)` | A row of tabs; one is picked at a time. |
-| `UI.dropdown(options)` | A button that opens a list to pick one option from. |
-| `UI.section(options)` | A title people click to fold away or unfold what's inside it. |
-| `UI.menu(options)` | A pop-up list, like the one you get when you right-click something. It shows when you call `open()`. |
-| `UI.mouse()` | Where the mouse is, as `{ x, y }` from the screen's top left, in the same pixels as `offset`. |
-| `UI.toScreen(position)` | Now [`Cameras.toScreen`](/api/cameras/#picking-things-on-screen), which does the same. This name still works until API 1.0, with a warning. |
-| `UI.image(options)` | A picture: a thumbnail of any model (`model`), a picture file from your mod (`file`), or a live view from a [camera](/api/cameras/) (`camera`). |
-| `UI.canvas(options)` | A space you [paint yourself](#painting-your-own): boxes, lines, circles, shapes, pictures, and text. |
-| `UI.font({ file })` | A font from your mod (TTF, OTF, or WOFF), for painted text. |
-| `UI.measure(text, { font?, size?, bold? })` | How wide and tall some text would be, so you can size things around it. |
-| `UI.fit(text, width, { font?, size?, bold?, lines? })` | The text cut short with "…" so it fits in `lines` lines (1 if you leave it out) that many pixels wide. See [Text that doesn't fit](#text-that-doesnt-fit). |
-| `UI.screen(options)` | A [screen in the world](#screens-in-the-world): widgets drawn onto a surface, like a sign, a TV, or a control panel. |
-| `UI.worldLabel(options)` | Text floating in the world that faces the camera, like a name over a head. See [Billboards](#billboards). |
-| `UI.hostingCard({ parent, width? })` | The game's own card about [letting others join](#the-hosting-card), filled in by the game. |
+Each has a page of its own, with its options, what it gives back, the mistakes it stops, and an example. This page is how they fit together.
+
+### Widgets
+
+<Members area="ui" group="Widgets" />
+
+### In the world
+
+<Members area="ui" group="In the world" />
+
+### Text
+
+<Members area="ui" group="Text" />
+
+### Painting
+
+<Members area="ui" group="Painting" />
+
+### Theme
+
+<Members area="ui" group="Theme" />
+
+### Every widget
+
+<Members area="ui" group="Every widget" />
+
+### The game's windows
+
+<Members area="ui" group="The game's windows" />
+
+### Where things are
+
+<Members area="ui" group="Where things are" />
 
 ## Limits
 
@@ -61,6 +69,7 @@ UI is drawn by the game, outside your script's own memory, so it has limits of i
 | Widgets (screens count too) | 2,000 | 5,000 |
 | Things drawn on its canvases (each `paint:` call is one) | 20,000 | 50,000 |
 | Pictures from `UI.image` and `paint:image` in video memory | | 256 MB |
+| Text in [tables](#tables) (each cell counts its bytes and 8 more) | 16 MB | 32 MB |
 
 Past a limit, making one more is an error that names it, like "A mod can have at most 2000 widgets at once." Destroy widgets you're done with, and they give their room back. The base mods use at most a few hundred widgets each. Mods the player installed only have the limit for each mod; a server's mods also share theirs, so sending more mods gets no more room.
 
@@ -104,39 +113,9 @@ end)
 
 A mod can have 2,000 widgets at once, so a list can't hold more rows than that in any case. For a longer list, either show a page at a time and change the rows you have when the page turns, as the spawn menu's `client/modules/pager.luau` does, or keep only the rows in view and change what they say as the list scrolls ([a long list](#a-long-list), below).
 
-## Options every widget has
+## Options
 
-| Option | What it does |
-| --- | --- |
-| `anchor` | Which part of the screen it sticks to: `"top_left"` if you leave it out. Not used with a `parent`. |
-| `parent` | A panel or scroll to put it inside. It then lines up with the other widgets in there, so `anchor` and `offset` aren't used. You can only set this when you make the widget. |
-| `offset` | How far to move it from the anchor, in pixels: `{ x = 24, y = -24 }` or `vector.create(24, -24, 0)`. |
-| `width`, `height` | The smallest size it can be, in pixels. It can grow to fit what's inside. |
-| `visible` | `false` to hide it. |
-| `layer` | `"over_look"` (the default) keeps it sharp on top of the [look](/api/looks/). `"under_look"` puts it beneath, so the look's effects apply to it too. |
-| `level` | What it draws over, for a widget with no `parent`: `"world"`, `"hud"`, `"menu"`, or `"popup"`. See [Draw order](#draw-order). |
-| `tooltip` | Text that pops up when the pointer rests on it, to explain what it does. |
-| `grow` | `true` makes it take the room left over in its `parent`: the height in a column, the width in a row. Use it for the list in a [window](#windows) players resize. |
-
-## Options for each widget
-
-| Widget | Needed | Optional |
-| --- | --- | --- |
-| Bar | `value`, `max` (a number or a [binding](/api/types/#binding), when you make it or later; reading them gives the number shown now) | `color` |
-| Label | `text` | `role` (see [Theme](#theme)), `textSize`, `font`, `color`, `align`, `verticalAlign` |
-| Panel | | `layout` (`"column"`, `"row"` or `"grid"`; changing it later lays out what it holds again, in the same order), `columns` (for grids), `gap` (space between widgets), `box` (see [Theme](#theme)), `clickThrough` (`true` lets the pointer pass through it and everything in it, to whatever is underneath) |
-| Scroll | `height` | `gap`, `followEnd` (`true` keeps the newest line in view as lines are added, like a chat or log), `box`, `scrollTop` (how far down it starts; see [Scrolls](#scrolls)) |
-| Button | `text` | `enabled` (`false` greys it out), `look` (`"normal"`, `"primary"` or `"quiet"`), `selected` (`true` makes it the highlighted pill, for the open page in a side list), `role`, `align`, `textSize`, `font` |
-| Card | | `layout`, `columns`, `gap` (like a panel), `box` (if you leave it out, the card look with small edges, so a grid of them stays tight), `look` (`"normal"` or `"quiet"`, see [Cards](#cards-and-pictures)), `selected` (`true` outlines it in the highlight color, or fills a quiet card with it) |
-| Image | `model`, `file`, or `camera` (reading `camera` gives the camera it shows, or `nil` when it shows a model or file) | `width`, `height` (96 by 96 if you leave them out), and for a model `parts` and `partColors`: the model wearing those [parts](/api/entities/#parts), like a spawn list item's |
-| Text field | | `text`, `placeholder` (grey hint text shown while it's empty), `enabled`, `secret` (shows dots instead of letters; menu mods only, which a server's mods never are), `keepTyping` (whether it still takes letters after Enter, see [Buttons and text fields](#buttons-and-text-fields)), `textSize`, `font` |
-| Slider | | `value` (where the handle starts), `min` (0), `max` (100), `step` (1; the handle snaps to multiples of it, 0 for no snapping), `enabled` |
-| Checkbox | `text` | `checked` (`false`), `enabled`, `textSize`, `font` |
-| Tabs | `tabs` (a list of names) | `selected` (which one, counting from 1), `enabled`, `textSize`, `font` |
-| Dropdown | `options` (a list of names) | `selected` (counting from 1), `enabled`, `textSize`, `font` |
-| Section | `title` | `expanded` (`true`), `gap`, `textSize`, `font` |
-| Menu | `items` (a list of names; `"-"` draws a line between groups) | The options every widget has. It always opens where the mouse is, so only `parent` (it goes when its parent goes) changes anything |
-| Window | `title` | `minWidth`, `minHeight`, `maxWidth`, `maxHeight`, `resizable`, `movable`, `closable`, `remember`, `layout`, `columns`, `gap`. See [Windows](#windows) |
+Every widget has the same [options for where it goes and what it draws over](/api/ui/widget-options/), and each has its own on its page: [`UI.label`](/api/ui/label/), [`UI.button`](/api/ui/button/), and the rest in the tables above.
 
 Any widget with text takes a `font` from [`UI.font`](#painting-your-own), and you can change it later (`label.font = stencil`, or `nil` for the game's font). A label with a `width` wraps its text onto more lines, from the moment it's made. A panel inside another panel has no box of its own unless you give it a `box`, so you can use it to put a row of buttons inside a menu.
 
@@ -144,16 +123,7 @@ A widget with no `parent` fits what's inside it: it grows when that grows, and s
 
 You can change options later by setting them, like `title.text = "Hi"`. Setting an option to the value it already has does nothing, so there's no need to read it first: a HUD can set `label.text` every frame, and only a new text costs anything. Call `destroy()` to remove a widget, and `isValid()` to check whether it's still there. Destroying a panel or scroll removes everything inside it too.
 
-| Method | What it does |
-| --- | --- |
-| `widget:destroy()` | Takes it off the screen for good, with everything inside it. |
-| `widget:showFor(seconds)` | Shows it, then hides it after that many seconds. Calling it again starts the wait over; setting `visible` yourself stops it. See [Showing something for a moment](#showing-something-for-a-moment). |
-| `widget:focus()` | Gives it the keyboard and the controller, see [A small menu](#a-small-menu). |
-| `container:destroyChildren()` | Destroys everything inside a panel, scroll, card, section, [window](#windows), or [screen](#screens-in-the-world), and keeps the box itself, for a list you fill again. |
-
-| Signal | When it fires |
-| --- | --- |
-| `widget.backPressed` | The player pressed the menus' back key (B on a controller) while the widget is on screen. See [A small menu](#a-small-menu). |
+Every widget has [`destroy()`](/api/ui/widget-destroy/), [`isValid()`](/api/ui/widget-is-valid/), [`focus()`](/api/ui/widget-focus/), [`showFor(seconds)`](/api/ui/widget-show-for/), and the [`backPressed`](/api/ui/widget-options/#fields-and-signals) signal, and a widget that holds others has [`destroyChildren()`](/api/ui/destroy-children/):
 
 ```lua
 local list = UI.panel({ anchor = "center", gap = 4 })
@@ -386,7 +356,7 @@ copyButton.pressed:connect(function()
 end)
 ```
 
-**Only right after a click on your own widget.** `UI.copy`, and the calls below that open the game's windows, work only within a second of the player clicking one of your mod's widgets, or pressing Enter or a controller's confirm button on it (a button, a card, a menu item, a text field sent), or of the Enter in the game's console that runs your mod's own command. One press is one call: copying twice needs two clicks. At any other time it's an error that says so. A key in play doesn't count, since every mod hears it, and neither does a click on another mod's widget, so put copying on a button, a menu item, or a console command.
+**Only right after a click on your own widget.** `UI.copy`, and the calls below that open the game's windows, work only within a second of the player clicking one of your mod's widgets, or pressing Enter or a controller's confirm button on it (a button, a card, a menu item, a text field sent, a table's row pressed or right-clicked), or of the Enter in the game's console that runs your mod's own command. One press is one call: copying twice needs two clicks. At any other time it's an error that says so. A key in play doesn't count, since every mod hears it, and neither does a click on another mod's widget, so put copying on a button, a menu item, or a console command.
 
 **The game shows every copy.** A note from the game names your mod and shows the start of what it copied, so a player always knows what's on their clipboard and who put it there.
 
@@ -466,6 +436,8 @@ end)
 
 ### A long list
 
+For rows of text and numbers, a [table](#tables) is simplest: it draws only the rows in view by itself. For rows of other widgets, like cards with pictures and buttons, a scroll can do the same.
+
 A list of 10,000 things can't have a widget for each (a mod has 2,000). Make only the rows that fit, and as the list scrolls, change what they say. An empty panel above them and one below keep the list as tall as all 10,000 rows would be, so the scroll bar and the wheel work as if they were all there:
 
 <Example name="ui/long_list" />
@@ -488,9 +460,9 @@ With `gap = 0`, every row is `ROW_HEIGHT` tall, so the first one in view is `scr
 | `resizable`, `movable` | `false` stops players resizing or moving it. Both `true` to start. |
 | `closable` | `false` takes the close button away. `true` to start. |
 | `remember` | A name to keep where it was left under, like `"backpack"`: letters, numbers, and `_`, at most 64. Only when you make it. See below. |
-| `layout`, `columns`, `gap` | Like a [panel's](#options-for-each-widget). |
+| `layout`, `columns`, `gap` | Like a [panel's](/api/ui/panel/). |
 
-A window is always on its own, so a `parent` is an error. It has the other [options every widget has](#options-every-widget-has), and you can change everything later but `remember`, like `backpack.maxWidth = nil`.
+A window is always on its own, so a `parent` is an error. It has the other [options every widget has](/api/ui/widget-options/), and you can change everything later but `remember`, like `backpack.maxWidth = nil`.
 
 | Field or signal | What it is |
 | --- | --- |
@@ -505,6 +477,46 @@ A window is always on its own, so a `parent` is an error. It has the other [opti
 **Where it was left.** With `remember`, the window opens where the player last left it, at the size they gave it. The game keeps that in your mod's own [Storage](/api/storage/), as `"window:"` and the name (`"window:backpack"`), so it follows the rules of your other saves: each mod has its own, a server's mods keep theirs in that server's folder, and it counts toward your room (a few dozen bytes). `Storage.remove("window:backpack")` forgets it. It's never in the player's settings, which mods don't change. A window whose `anchor` changed since opens at its new `anchor` and `offset`, at the size it was left.
 
 `grow = true` on a widget inside, like the list above, makes it take the room the player gives the window.
+
+## Tables
+
+`UI.table(options)` shows rows and columns, like a list of everything spawned, a server's players, or a shop's stock. It draws only the rows in view, so 10,000 rows cost no more on screen than ten, and it's one widget however many rows it has. Players click a column's title to sort by it (again for the other way), click rows to pick them, and scroll with the wheel, the scroll bar, or the keys.
+
+<Example name="ui/table" />
+
+| Option | What it does |
+| --- | --- |
+| `columns` | Needed. A list of columns, each `{ title, width?, align?, sortable? }`: `width` in pixels (leave it out, or 0, and the columns without one share the room left), `align` (`"start"`, `"center"`, or `"end"`, good for numbers), and `sortable = false` for a column players can't sort by. 1 to 32 columns. |
+| `rows` | A list of rows, each a list of cells: text or numbers, like `{ "Crate", 40 }`. At most 100,000 rows, and 1,000 bytes a cell. A row with fewer cells than columns shows the rest empty. |
+| `selection` | How many rows players can pick: `"one"` (the default), `"many"`, or `"none"`. |
+| `selected` | The picked rows' numbers, like `{ 2, 5 }`. |
+| `sortColumn`, `sortDescending` | The column it's sorted by, counting from 1 (`nil`, the default, keeps your order), and `true` for highest first. |
+| `rowHeight` | Each row's height in pixels, 16 to 512 (the theme's `control` size, 56, to start). |
+| `textSize`, `font` | Like a label's, for the cells. |
+
+**Rows keep your numbers.** Row 3 is always the third row you gave, however the table is sorted, so `selected`, the signals, and the functions below all count rows that way, and you can look a row up in your own list. Numbers sort as numbers and text the way people read it (`"Crate 2"` before `"Crate 10"`, capitals or not); numbers come before text, and rows that tie keep your order.
+
+| Field, function, or signal | What it does |
+| --- | --- |
+| `rowCount` | How many rows it has. You can only read it. |
+| `table:setRow(row, cells)` | Changes one row. |
+| `table:addRow(cells)` | Adds a row at the end, or sorted into place when the table is sorted. |
+| `table:removeRow(row)` | Takes a row out. The rows after it, and the picked ones, count down by one. |
+| `table:showRow(row)` | Scrolls so the row is in view. |
+| `selectionChanged` | A signal with the picked rows' numbers, when the player picks. |
+| `rowPressed` | A signal with a row's number when the player double-clicks it, or presses Enter (A) on it in a table of one, like opening it. |
+| `rowSecondaryPressed` | A signal with a row's number on a right click or the controller's second button (Y), for a [menu](#tabs-dropdowns-sections-and-menus). The row is picked first, if it wasn't. |
+| `sorted` | A signal with the column's number and `sortDescending` when the player sorts. |
+
+Like other widgets, a field you set from your script doesn't fire its signal. Setting `rows` again keeps the picked rows by their numbers, letting go of any past the new end. Reading `rows` gives you a copy of every row, so keep your own list and read from it, as the example does. When the player sorts, a picked row stays in view; with nothing picked, the table goes back to its top.
+
+**Picking.** With the mouse, a click picks one row, Ctrl and a click picks or lets go of one more, and Shift and a click picks every row between it and the last one clicked; a double click presses a row. With the keys or a controller, the arrows (the d-pad) move a ring from row to row, and so do Page Up, Page Down, Home, and End:
+
+- In a table of one, the ring picks as it goes, and Enter (A) presses the row.
+- In a table of many, the ring moves alone, Enter (A) picks or lets go of the row it's on, and Shift with the arrows picks the rows it passes.
+- Up from the first row reaches the column titles, where left and right move between the ones that sort and Enter (A) sorts. Up from the titles, or down from the last row, moves on to the widgets around the table.
+
+**How quick it is.** On the development PC, a table of 10,000 rows of three cells took 4 ms to make, 3 ms to sort, and 6 ms to fill again while sorted. Drawing a whole new page of rows as it scrolls took about 0.3 ms, and a table that doesn't change costs nothing. `setRow` and `addRow` change one row and leave the rest, so a list that changes a little each second, like players' pings, should use them rather than setting `rows` each time.
 
 ## Screens in the world
 
@@ -537,7 +549,7 @@ A whole one to try, on the wall in Training Yard:
 | `constantSize` | `true` shows its picture at its own pixel size on screen, whatever the distance or zoom. |
 | `onTop` | `true` draws it over the world, so walls never hide it. |
 | `everyFrame` | `true` draws it every frame, for something that moves all the time. |
-| `layout`, `columns`, `gap`, `box`, `visible` | Like a [panel's](#options-for-each-widget). |
+| `layout`, `columns`, `gap`, `box`, `visible` | Like a [panel's](/api/ui/panel/). |
 
 A screen is placed in the world, not on the HUD, so it has no `anchor`, `offset`, `layer`, `level`, or `tooltip`. You can change `visible`, `width`, `height`, `layout`, `columns`, `gap`, `box`, and `everyFrame` later. A new `width` or `height` draws its picture at that size.
 
@@ -585,7 +597,7 @@ Widgets with no `parent` draw in four levels, each over the one before. Within a
 | --- | --- | --- |
 | `"world"` | Things floating over the world, like name tags and markers over heads (see `Cameras.toScreen`), so they never cover the HUD. | Only when you ask for it. |
 | `"hud"` | The HUD: health, ammo, a round's timer, notices. | Anything with nothing to click in it. |
-| `"menu"` | Windows you click in: a spawn menu, a scoreboard, a shop. | A [window](#windows), and anything with a button, card, text field, slider, checkbox, tabs, dropdown, or section in it. |
+| `"menu"` | Windows you click in: a spawn menu, a scoreboard, a shop. | A [window](#windows) or [table](#tables), and anything with a button, card, text field, slider, checkbox, tabs, dropdown, or section in it. |
 | `"popup"` | Things over a menu, like a card that follows the pointer, or a box asking "Are you sure?". | Only when you ask for it. |
 
 ```lua

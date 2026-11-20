@@ -1,0 +1,41 @@
+---
+title: UI.checkbox
+description: A switch people turn on or off, with text beside it.
+member: UI.checkbox
+covers: [UICheckbox, UICheckboxOptions]
+summary: A box people tick on or off, with text beside it.
+group: Widgets
+related: [UI.slider, UI.button, UI.panel]
+guide: /api/ui/#buttons-and-text-fields
+---
+
+import Example from '../../../../components/Example.astro';
+
+An on and off switch with text beside it, for a setting that's on or off. It draws as a switch in the game's theme.
+
+<Example name="ui/checkbox" />
+
+## Options
+
+The [options every widget has](/api/ui/widget-options/) work too.
+
+| Option | Type | What it does |
+| --- | --- | --- |
+| `text` | `string` | What it says. Needed. |
+| `checked` | `boolean` | Whether it starts on. `false` if you leave it out. |
+| `enabled` | `boolean` | `false` greys it out. |
+| `textSize`, `font` | | Like a [label's](/api/ui/label/). |
+
+## What you get back
+
+A `UICheckbox`. Every option above can be changed later.
+
+| Signal | When it fires |
+| --- | --- |
+| `changed` | The player turned it on or off. Gives `true` or `false`. |
+
+Setting `checked` from your script doesn't fire `changed`.
+
+## Mistakes it stops
+
+- Leaving out `text`: "UI.checkbox needs "text"."

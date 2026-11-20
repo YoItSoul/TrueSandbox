@@ -1,0 +1,6 @@
+id = "panel"
+name = "Panels and Grids"
+version = "0.1.0"
+api_version = "0.2"
+description = "A window-like panel holding a row of buttons and a grid of cards."
+authors = ["True Sandbox"]

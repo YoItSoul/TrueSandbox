@@ -1,0 +1,44 @@
+---
+// The overview table of an area's member pages (src/content/docs/api/<area>/), made from each
+// page's title and summary, so it lists every member page and never one that's gone. With
+// `group`, only the pages in that group.
+import { getCollection } from 'astro:content';
+import { linkOf } from '../members';
+
+interface Props {
+	area: string;
+	group?: string;
+}
+
+const { area, group } = Astro.props;
+const pages = (await getCollection('docs', (page) => page.id.startsWith(`api/${area}/`) && page.data.member))
+	.filter((page) => group === undefined || page.data.group === group)
+	.sort((a, b) => Number(a.data.title.includes(':')) - Number(b.data.title.includes(':')) || a.data.title.localeCompare(b.data.title));
+if (pages.length === 0) {
+	throw new Error(`<Members area="${area}"${group ? ` group="${group}"` : ''} />: no member pages there.`);
+}
+const withBase = (link: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}${link}`;
+---
+
+<table>
+	<thead>
+		<tr>
+			<th>Member</th>
+			<th>What it does</th>
+		</tr>
+	</thead>
+	<tbody>
+		{
+			pages.map((page) => (
+				<tr>
+					<td>
+						<a href={withBase(linkOf(page))}>
+							<code>{page.data.title}</code>
+						</a>
+					</td>
+					<td>{page.data.summary}</td>
+				</tr>
+			))
+		}
+	</tbody>
+</table>

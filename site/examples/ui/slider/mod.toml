@@ -1,0 +1,6 @@
+id = "slider"
+name = "Volume Slider"
+version = "0.1.0"
+api_version = "0.2"
+description = "A volume slider that snaps to steps of 0.05, and the number it's on."
+authors = ["True Sandbox"]

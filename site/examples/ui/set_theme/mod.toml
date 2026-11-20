@@ -1,0 +1,6 @@
+id = "set_theme"
+name = "Light Theme"
+version = "0.1.0"
+api_version = "0.2"
+description = "Mods' menus in the light style with a blue highlight."
+authors = ["True Sandbox"]

@@ -1,0 +1,31 @@
+---
+title: paint:rect()
+description: Paint a box, filled or outlined.
+member: Painter:rect
+covers: [PaintRectOptions]
+summary: Paints a box, filled or outlined.
+group: Painting
+related: [UI.canvas, UICanvas:redraw]
+guide: /api/ui/#painting-your-own
+---
+
+import Example from '../../../../components/Example.astro';
+
+Paints a box, filled or outlined. Only inside a [canvas](/api/ui/canvas/)'s `draw`, with the `paint` it's given.
+
+<Example name="ui/paint_rect" />
+
+## Options
+
+| Option | Type | What it does |
+| --- | --- | --- |
+| `x`, `y` | `number` | Its top left. |
+| `width`, `height` | `number` | Its size. |
+| `color` | `Color` | White if you leave it out. |
+| `corners` | `number` | How round its corners are, in pixels. |
+| `outline` | `number` | A border this thick instead of a filled box. |
+
+## Mistakes it stops
+
+- Painting outside the canvas's `draw`: "A painter only works inside its canvas's draw function."
+- An option it doesn't have: an error that names it and lists the ones it has.

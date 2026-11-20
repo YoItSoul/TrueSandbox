@@ -1,0 +1,25 @@
+---
+title: widget:focus()
+description: Give a widget the keyboard and the controller.
+member: UIWidget:focus
+summary: Gives a widget the keyboard and the controller, so the keys start on it.
+group: Every widget
+related: [UI.button, UI.textField, UI.window]
+guide: /api/ui/#a-small-menu
+---
+
+Picks which widget the arrow keys and a controller's d-pad start on. From there they move between buttons on their own. On a text field it puts the keyboard in it, ready to type, the same as clicking it. On a [window](/api/ui/window/) it puts the keys on its title bar.
+
+```lua
+local menu = UI.panel({ anchor = "center", gap = 12 })
+local play = UI.button({ parent = menu, text = "Play", look = "primary" })
+UI.button({ parent = menu, text = "Quit" })
+play:focus()
+```
+
+## What it does
+
+- The focus ring only shows once the player presses an arrow key or the d-pad, so mouse players never see it.
+- You can call it while your mod loads, or on a widget that's still hidden: it takes focus as soon as it's on screen.
+- While one of the game's own windows is open, it waits until that closes, so nothing typed there can reach a mod.
+- In a [scroll](/api/ui/scroll/), it scrolls just enough to show the widget, ring and all.

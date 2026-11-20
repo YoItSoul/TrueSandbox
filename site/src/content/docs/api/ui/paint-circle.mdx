@@ -1,0 +1,30 @@
+---
+title: paint:circle()
+description: Paint a circle, filled or outlined.
+member: Painter:circle
+covers: [PaintCircleOptions]
+summary: Paints a circle, filled or outlined.
+group: Painting
+related: [UI.canvas, UICanvas:redraw]
+guide: /api/ui/#painting-your-own
+---
+
+import Example from '../../../../components/Example.astro';
+
+Paints a circle, filled or outlined. Only inside a [canvas](/api/ui/canvas/)'s `draw`, with the `paint` it's given.
+
+<Example name="ui/paint_circle" />
+
+## Options
+
+| Option | Type | What it does |
+| --- | --- | --- |
+| `x`, `y` | `number` | Its middle. |
+| `radius` | `number` | Its radius, in pixels. Needed. |
+| `color` | `Color` | White if you leave it out. |
+| `outline` | `number` | A ring this thick instead of a filled circle. |
+
+## Mistakes it stops
+
+- Painting outside the canvas's `draw`: "A painter only works inside its canvas's draw function."
+- An option it doesn't have: an error that names it and lists the ones it has.

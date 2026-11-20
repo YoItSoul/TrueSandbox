@@ -1,0 +1,33 @@
+---
+title: UI.fit
+description: Text cut short with "…" so it fits in a width.
+member: UI.fit
+covers: [UIFitOptions]
+summary: The text cut short with "…" so it fits in that many lines that many pixels wide.
+group: Text
+related: [UI.measure, UI.label]
+guide: /api/ui/#text-that-doesnt-fit
+---
+
+import Example from '../../../../components/Example.astro';
+
+Cuts text short with "…" where it runs out of room, in one call: it wraps the words the way a label of that width does, and cuts the last line it has room for. For names in a list, or a long title on a tile.
+
+<Example name="ui/cut_names" />
+
+## Parameters
+
+| Parameter | Type | What it is |
+| --- | --- | --- |
+| `text` | `string` | The text to fit. |
+| `width` | `number` | How many pixels wide it may be, more than 0. |
+| `options` | `UIFitOptions` | `font`, `size`, and `bold`, like [`UI.measure`](/api/ui/measure/)'s, and `lines`: how many lines it may take, 1 to 100. 1 if you leave it out. |
+
+## What you get back
+
+The text as it fits. Text that fits comes back as it is; text that's cut comes back with a new line between its lines, so it shows the same in any label that's wide enough.
+
+## Mistakes it stops
+
+- A `width` that isn't more than 0: "width is how many pixels wide the text may be, more than 0, like 200."
+- `lines` that isn't a whole number from 1 to 100.

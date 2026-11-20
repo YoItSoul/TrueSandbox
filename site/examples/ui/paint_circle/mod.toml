@@ -1,0 +1,6 @@
+id = "paint_circle"
+name = "Painted Circles"
+version = "0.1.0"
+api_version = "0.2"
+description = "A filled circle and a ring."
+authors = ["True Sandbox"]

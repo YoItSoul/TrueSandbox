@@ -1,0 +1,41 @@
+---
+title: UI.dropdown
+description: A button that opens a list to pick one option from.
+member: UI.dropdown
+covers: [UIDropdown, UIDropdownOptions]
+summary: A button that opens a list to pick one option from.
+group: Widgets
+related: [UI.tabs, UI.menu, UI.slider]
+guide: /api/ui/#tabs-dropdowns-sections-and-menus
+---
+
+import Example from '../../../../components/Example.astro';
+
+A button that shows the picked option, and opens a list to pick another from, like a quality setting.
+
+<Example name="ui/dropdown" />
+
+## Options
+
+The [options every widget has](/api/ui/widget-options/) work too.
+
+| Option | Type | What it does |
+| --- | --- | --- |
+| `options` | `{ string }` | The names to pick from, in order. Needed. |
+| `selected` | `number` | Which one is picked, counting from 1. The first if you leave it out. |
+| `enabled` | `boolean` | `false` greys it out. |
+| `textSize`, `font` | | Like a [label's](/api/ui/label/). |
+
+## What you get back
+
+A `UIDropdown`. Every option above can be changed later.
+
+| Signal | When it fires |
+| --- | --- |
+| `changed` | The player picked an option. Gives its number, counting from 1. |
+
+Setting `selected` from your script doesn't fire `changed`.
+
+## Mistakes it stops
+
+- Leaving out `options`: "UI.dropdown needs "options"."

@@ -1,0 +1,38 @@
+---
+title: UI.slider
+description: A handle people drag along a line to pick a number.
+member: UI.slider
+covers: [UISlider, UISliderOptions]
+summary: A handle people drag along a line to pick a number, like a volume setting.
+group: Widgets
+related: [UI.checkbox, UI.textField, UI.panel]
+guide: /api/ui/#buttons-and-text-fields
+---
+
+import Example from '../../../../components/Example.astro';
+
+A handle on a track that people drag, or move with the arrows or the d-pad, to pick a number between `min` and `max`, like a volume setting.
+
+<Example name="ui/slider" />
+
+## Options
+
+The [options every widget has](/api/ui/widget-options/) work too.
+
+| Option | Type | What it does |
+| --- | --- | --- |
+| `value` | `number` | Where the handle starts. |
+| `min` | `number` | The left end. 0 if you leave it out. |
+| `max` | `number` | The right end. 100 if you leave it out. |
+| `step` | `number` | The handle snaps to multiples of it. 1 if you leave it out; 0 for no snapping. |
+| `enabled` | `boolean` | `false` greys it out. |
+
+## What you get back
+
+A `UISlider`. Every option above can be changed later. Its `value` always reads where the handle is: change `min`, `max`, or `step`, and it moves inside the new range and onto a step.
+
+| Signal | When it fires |
+| --- | --- |
+| `changed` | The player moved the handle. Gives the new number. |
+
+Setting `value` from your script moves the handle without firing `changed`, so you can show a saved setting without reacting to it.

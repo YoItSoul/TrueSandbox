@@ -1,0 +1,42 @@
+---
+title: UI.worldLabel
+description: Text floating in the world that faces the camera, like a name over a head.
+member: UI.worldLabel
+covers: [UIWorldLabel, UIWorldLabelOptions]
+summary: Text floating in the world that faces the camera, like a name over a head.
+group: In the world
+related: [UI.screen, UI.label]
+guide: /api/ui/#billboards
+---
+
+import Example from '../../../../components/Example.astro';
+
+Text in the world that always faces the camera, so players can read it from any side: a name over a head, a price over a shop. It's drawn by the world itself, not as a picture, so it's cheap enough for a name over every player in a full server.
+
+<Example name="ui/name_and_bar" />
+
+## Options
+
+| Option | Type | What it does |
+| --- | --- | --- |
+| `text` | `string` | What it says. `""` to start. A new line starts with `\n`. |
+| `position` | `vector` | Where its middle is. Needed unless you give `entity`. |
+| `entity` | `Entity` or `Player` | Something to float over. `position` is then in its own space (`vector.create(0, 1.5, 0)` is above a person's head), and it moves with it and goes with it. |
+| `billboard` | `boolean` or `"upright"` | `true` (the default) always faces the camera, `"upright"` turns only around up, `false` stays turned by `rotation`, like a sign. |
+| `rotation` | `vector` | Which way it's turned, in degrees, when `billboard` is `false`. |
+| `constantSize` | `boolean` | `true` (the default) keeps it `textSize` pixels tall on screen at any distance. With `false`, each pixel is a centimeter in the world. |
+| `onTop` | `boolean` | `true` draws it over walls and everything else. |
+| `textSize` | `number` | Pixels, 4 to 512. 26 to start. |
+| `color`, `outline`, `outlineColor` | | Its color (white), and the width (8) and color (dark) of the line round each letter that keeps it readable. |
+| `visible` | `boolean` | Whether it shows. |
+
+## What you get back
+
+A `UIWorldLabel`. `text`, `textSize`, `color`, `visible`, and `position` can be changed any time. It has [`destroy()`](/api/ui/widget-destroy/) and [`isValid()`](/api/ui/widget-is-valid/).
+
+## Mistakes it stops
+
+- Neither `position` nor `entity`.
+- A field it doesn't have: "World labels have no field named ...".
+- Using one that's gone: "This world label is gone. Check label:isValid() before using it."
+- More than 1024 at once in a game.

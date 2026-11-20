@@ -1,6 +1,8 @@
 // @ts-check
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { anchorMemberRows, anchorOf, memberRowsOf } from './src/sidebar-members.mjs';
 
 const siteBase = process.env.SITE_BASE ?? '/';
 const siteAddress = process.env.SITE_ADDRESS;
@@ -30,10 +32,41 @@ function prefixInternalLinks() {
 	return (tree) => fixNode(tree);
 }
 
+const docsFolder = new URL('./src/content/docs/', import.meta.url);
+
+function titleOf(file) {
+	const title = readFileSync(file, 'utf-8').match(/^title:\s*['"]?(.+?)['"]?\s*$/m);
+	if (!title) {
+		throw new Error(`${file.pathname} has no title.`);
+	}
+	return title[1];
+}
+
+const byFunctionsThenMethods = (a, b) => Number(a.label.includes(':')) - Number(b.label.includes(':')) || a.label.localeCompare(b.label);
+
+// Each API page is a group in the sidebar: the page itself, then its members, by name, with
+// methods (like widget:destroy()) after the functions. An area with a folder of member pages
+// beside it (api/ui.mdx and api/ui/) lists those pages; any other lists the members in its own
+// tables, each linking to its row on the page (src/sidebar-members.mjs). Both are read again each
+// build, so a member added or removed shows up or goes with nothing to keep in step by hand.
+function area(slug) {
+	const page = new URL(`${slug}.mdx`, docsFolder);
+	const folder = new URL(`${slug}/`, docsFolder);
+	const members = existsSync(folder)
+		? readdirSync(folder)
+				.filter((file) => /\.mdx?$/.test(file))
+				.map((file) => ({ label: titleOf(new URL(file, folder)), slug: `${slug}/${file.replace(/\.mdx?$/, '')}` }))
+		: memberRowsOf(readFileSync(page, 'utf-8')).map((member) => ({ label: member.label, link: withBase(`/${slug}/#${anchorOf(member.name)}`) }));
+	if (members.length === 0) {
+		return slug;
+	}
+	return { label: titleOf(page), collapsed: true, items: [{ label: 'Overview', slug }, ...members.sort(byFunctionsThenMethods)] };
+}
+
 export default defineConfig({
 	site: siteAddress,
 	base: siteBase,
-	markdown: { rehypePlugins: [prefixInternalLinks] },
+	markdown: { rehypePlugins: [prefixInternalLinks, anchorMemberRows] },
 	redirects: { '/start/servers': '/host/', '/next/v0-2': '/api/changes-0-2/' },
 	integrations: [
 		starlight({
@@ -42,6 +75,10 @@ export default defineConfig({
 			logo: { src: './src/assets/logo.svg', alt: 'True Sandbox' },
 			favicon: '/favicon.svg',
 			customCss: ['./src/styles/theme.css'],
+			components: {
+				PageTitle: './src/components/MemberTitle.astro',
+				MarkdownContent: './src/components/MemberContent.astro',
+			},
 			lastUpdated: false,
 			pagination: true,
 			expressiveCode: {
@@ -52,10 +89,12 @@ export default defineConfig({
 				{ label: 'Home', link: '/' },
 				{
 					label: 'Play',
+					collapsed: true,
 					items: [{ label: 'Join a server', slug: 'play' }],
 				},
 				{
 					label: 'Host a server',
+					collapsed: true,
 					items: [
 						{ label: 'Pick a way', slug: 'host' },
 						{ label: 'Host from the game', slug: 'host/from-the-game' },
@@ -74,6 +113,7 @@ export default defineConfig({
 				},
 				{
 					label: 'Make a mod',
+					collapsed: true,
 					items: [
 						{ label: 'Change a mod', slug: 'start/change-a-mod' },
 						{ label: 'Your first mod', slug: 'start/first-mod' },
@@ -92,24 +132,29 @@ export default defineConfig({
 				},
 				{
 					label: 'API reference',
+					collapsed: true,
 					items: [
 						{ label: 'Overview', slug: 'api' },
 						{ label: 'Changes in 0.2', slug: 'api/changes-0-2' },
 						{
 							label: 'Core',
-							items: ['api/log', 'api/timers', 'api/storage', 'api/database', 'api/files', 'api/sql', 'api/config', 'api/mod', 'api/events', 'api/messages', 'api/permissions', 'api/translations'],
+							collapsed: true,
+							items: ['api/log', 'api/timers', 'api/storage', 'api/database', 'api/files', 'api/sql', 'api/config', 'api/mod', 'api/events', 'api/messages', 'api/permissions', 'api/translations'].map(area),
 						},
 						{
 							label: 'World',
-							items: ['api/entities', 'api/saving', 'api/players', 'api/characters', 'api/physics', 'api/use', 'api/interactions', 'api/zones', 'api/seats', 'api/vehicles', 'api/navigation', 'api/weapons', 'api/damage', 'api/status', 'api/effects', 'api/spawnlist', 'api/undo', 'api/maps'],
+							collapsed: true,
+							items: ['api/entities', 'api/saving', 'api/players', 'api/characters', 'api/physics', 'api/use', 'api/interactions', 'api/zones', 'api/seats', 'api/vehicles', 'api/navigation', 'api/weapons', 'api/damage', 'api/status', 'api/effects', 'api/spawnlist', 'api/undo', 'api/maps'].map(area),
 						},
 						{
 							label: 'Networking',
-							items: ['api/net', 'api/http', 'api/voice'],
+							collapsed: true,
+							items: ['api/net', 'api/http', 'api/voice'].map(area),
 						},
 						{
 							label: 'Client',
-							items: ['api/ui', 'api/session', 'api/text', 'api/input', 'api/sound', 'api/materials', 'api/lights', 'api/looks', 'api/arms', 'api/models', 'api/lines', 'api/cameras', 'api/console'],
+							collapsed: true,
+							items: ['api/ui', 'api/session', 'api/text', 'api/input', 'api/sound', 'api/materials', 'api/lights', 'api/looks', 'api/arms', 'api/models', 'api/lines', 'api/cameras', 'api/console'].map(area),
 						},
 						{ label: 'Types', slug: 'api/types' },
 					],

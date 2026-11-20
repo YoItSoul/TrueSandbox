@@ -1,0 +1,42 @@
+---
+title: UI.label
+description: Put a line of text on the screen.
+member: UI.label
+covers: [UILabel, UILabelOptions, UITextRole, UIAlign]
+summary: A line of text.
+group: Widgets
+related: [UI.fit, UI.measure, UI.font, UI.panel]
+guide: /api/ui/#theme
+---
+
+import Example from '../../../../components/Example.astro';
+
+Puts text on the screen: a title, a number on your HUD, a line in a list. Change its `text` whenever you like, even every frame: a label only costs anything when its text is new.
+
+<Example name="ui/label" />
+
+## Options
+
+The [options every widget has](/api/ui/widget-options/) work too.
+
+| Option | Type | What it does |
+| --- | --- | --- |
+| `text` | `string` | What it says. Needed. |
+| `role` | `"title"`, `"heading"`, `"body"`, `"small"`, or `"caption"` | Which of the theme's text sizes and colors it takes: `"title"` (40, bold) names a window, `"heading"` (30, bold) starts a part of it, `"body"` (26) is the default, `"small"` (22, grey) is for notes, and `"caption"` (22, bold, grey) labels a group of rows. |
+| `textSize` | `number` | Its size in pixels, instead of the role's. |
+| `font` | `Font` | A font from [`UI.font`](/api/ui/font/), instead of the game's. `nil` for the game's again. |
+| `color` | `Color` | Its color, instead of the role's. |
+| `align` | `"start"`, `"center"`, or `"end"` | Where the text sits across the label. Start and end follow the reading direction, so they stay right in languages read right to left. |
+| `verticalAlign` | `"start"`, `"center"`, or `"end"` | Where it sits up and down, for a label taller than its text, like one with a `height` in a row. |
+
+A label with a `width` wraps its text onto more lines. When the player turns on high contrast, its text gets a dark outline.
+
+## What you get back
+
+A `UILabel`. Every option above can be read and set later, like `label.text = "Hi"`. Setting one to what it already is does nothing. (`size` still works for `textSize`, with a warning, until API 1.0.)
+
+## Mistakes it stops
+
+- Leaving out `text`: "UI.label needs "text"."
+- A `role` or `align` that isn't one of its words.
+- A `textSize` that isn't more than 0 and at most 512.

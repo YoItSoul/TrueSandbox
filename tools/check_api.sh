@@ -168,6 +168,18 @@ check_surface() {
     run_python "$ROOT/tools/api_surface.py" check "$DIST_DIR" "$SURFACE_LOCK"
 }
 
+# Every part of the API gets its own docs page (decision 0060 in the engine repository): the site
+# reads each part's realms and signature from site/src/data/api.json, written here from the
+# definitions, and every part must be on a page.
+write_members() {
+    run_python "$ROOT/tools/api_members.py" "$DIST_DIR" "$ROOT/site/src/data/api.json"
+}
+
+check_docs_members() {
+    echo "Checking that every part of the API has a docs page"
+    run_python "$ROOT/tools/docs_members.py" "$ROOT/site/src/data/api.json" "$ROOT/site/src/content/docs"
+}
+
 check_docs_code() {
     echo "Type-checking the code on the docs pages"
     run_python "$ROOT/tools/docs_code.py" "$(command -v "$ANALYZER")" "$DIST_DIR" "$ROOT/site/src/content/docs"
@@ -214,6 +226,8 @@ main() {
     check_game_time || status=1
     check_realm_violations || status=1
     check_surface || status=1
+    write_members || status=1
+    check_docs_members || status=1
     check_docs_code || status=1
     check_the_checks || status=1
     "$ROOT/tools/doc_pictures.sh" check || status=1

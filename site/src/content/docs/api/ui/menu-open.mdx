@@ -1,0 +1,20 @@
+---
+title: menu:open()
+description: Show a menu where the mouse is.
+member: UIMenu:open
+summary: Shows a menu where the mouse is.
+group: Widgets
+related: [UI.menu, UI.card]
+guide: /api/ui/#tabs-dropdowns-sections-and-menus
+---
+
+Shows the [menu](/api/ui/menu/) where the mouse is. Picking an item, or clicking outside it, closes it again.
+
+```lua given="tile: UICard"
+local actions = UI.menu({ items = { "Spawn", "Hide" } })
+tile.secondaryPressed:connect(function()
+    actions:open()
+end)
+```
+
+While one of the game's own windows is open, the menu doesn't open, so nothing typed there can reach a mod.

@@ -1,0 +1,48 @@
+---
+title: UI.scroll
+description: A list you can scroll, for when there's too much to fit.
+member: UI.scroll
+covers: [UIScroll, UIScrollOptions]
+summary: A list you can scroll, for when there's too much to fit.
+group: Widgets
+related: [UI.panel, UI.table, UIPanel:destroyChildren, UIWidget:focus]
+guide: /api/ui/#scrolls
+---
+
+import Example from '../../../../components/Example.astro';
+
+Holds widgets in a column like a panel, `height` pixels tall, and scrolls when they don't fit: with the wheel, its scroll bar, and the arrow keys or a controller's d-pad, which reach the rows out of view too. For thousands of rows of text, a [table](/api/ui/table/) is simpler. A list of 10,000 rows of other widgets keeps only the rows that fit and changes what they say as it scrolls:
+
+<Example name="ui/long_list" />
+
+## Options
+
+The [options every widget has](/api/ui/widget-options/) work too.
+
+| Option | Type | What it does |
+| --- | --- | --- |
+| `height` | `number` | How tall it is, in pixels. Needed. |
+| `gap` | `number` | The space between rows, in pixels. |
+| `followEnd` | `boolean` | `true` keeps the newest row in view as rows are added, like a chat or a log. |
+| `box` | the same as a [panel's](/api/ui/panel/) | What it sits on. |
+| `scrollTop` | `number` | How far down it starts, in pixels. |
+
+It keeps room for the focus ring inside each edge (`focusRing + focusGap` from [`UI.getTheme().sizes`](/api/ui/get-theme/), 7 pixels at the standard size), and its scroll bar takes `gapMedium` on the right when there's more than fits. So cards that fill its width add up to its width less `2 * (focusRing + focusGap) + gapMedium`.
+
+## What you get back
+
+A `UIScroll`, with [`destroyChildren()`](/api/ui/destroy-children/), and:
+
+| Field or signal | What it is |
+| --- | --- |
+| `scrollTop` | How far down it's scrolled, in pixels: 0 at the top. Set it to scroll there; past the end, it stops at the end. |
+| `contentHeight` | How tall everything in it is. You can only read it. |
+| `viewHeight` | How much of that shows at once: its `height` less the room inside its edges. You can only read it. |
+| `scrolled` | A signal with the new `scrollTop` whenever it moves, at most once a frame. |
+
+`scrollTop` goes from 0 to `contentHeight - viewHeight`. Rows made in a call are measured once the call ends, so you can make them and set `scrollTop` in the same call, and it goes there as they show.
+
+## Mistakes it stops
+
+- Leaving out `height`: "UI.scroll needs "height"."
+- Setting `contentHeight` or `viewHeight`: the game measures them, so they can only be read.

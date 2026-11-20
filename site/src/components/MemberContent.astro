@@ -1,0 +1,37 @@
+---
+// A page's content, and on a member page, after it, where the guide explains the idea and the
+// members that go with this one. Each name in `related` must have a member page, so a renamed
+// or removed member fails the build instead of leaving a dead link.
+import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+import { linkOf, pageOf } from '../members';
+
+const { member, related, guide } = Astro.locals.starlightRoute.entry.data;
+const relatedPages = member ? await Promise.all(related.map((name) => pageOf(name))) : [];
+const withBase = (link: string) => (link.startsWith('/') ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}${link}` : link);
+---
+
+<Default>
+	<slot />
+	{
+		member && (guide || relatedPages.length > 0) && (
+			<>
+				<h2 id="see-also">See also</h2>
+				<ul>
+					{guide && (
+						<li>
+							<a href={withBase(guide)}>How it fits together</a>, in the guide.
+						</li>
+					)}
+					{relatedPages.map((page) => (
+						<li>
+							<a href={withBase(linkOf(page))}>
+								<code>{page.data.title}</code>
+							</a>
+							{page.data.summary && <>: {page.data.summary}</>}
+						</li>
+					))}
+				</ul>
+			</>
+		)
+	}
+</Default>

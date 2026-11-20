@@ -1,0 +1,23 @@
+---
+title: UI.openSettings
+description: Open the game's Settings window.
+member: UI.openSettings
+summary: Opens the game's Settings window.
+group: The game's windows
+related: [UI.openVoiceSettings, UI.openMods]
+guide: /api/ui/#copying-text
+---
+
+Opens the game's Settings window: graphics and the screen, how the view turns, sound, and keys. A player's settings are theirs, so the window belongs to the game: mods can open it, and read what's chosen (`Graphics.current`, `Input.look`, `Sounds.mix`, `Input.actions`), but never change it. `Events.SettingsOpened` and `Events.SettingsClosed` say when it opens and closes, so a pause menu can step aside.
+
+```lua given="settingsButton: UIButton"
+settingsButton.pressed:connect(function()
+    UI.openSettings()
+end)
+```
+
+This only works right after the player clicks one of your mod's own widgets, or presses Enter or a controller's confirm button on it (a button, a card, a menu item, a text field sent, a table's row), or after the Enter in the game's console that runs your mod's own command. One press is one call. A key in play doesn't count, since every mod hears it, and neither does a click on another mod's widget.
+
+## Mistakes it stops
+
+- Not right after a click on your own widget: "UI.openSettings only works right after the player clicks, or presses Enter or a controller's confirm button, on one of this mod's own widgets."

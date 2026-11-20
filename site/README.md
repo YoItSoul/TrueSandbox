@@ -8,3 +8,19 @@ npm run dev
 ```
 
 Then open http://localhost:4321. Pages live in `src/content/docs/`. Write for beginners: short sentences, everyday words, one example per idea. Mark each API page with `<Status state="works" />`, `partly`, or `planned`.
+
+## A page for each part of the API
+
+Each function, method, and widget has its own page beside its area's page: `src/content/docs/api/ui/label.mdx` is `UI.label`. Its frontmatter says what it's about:
+
+```yaml
+title: UI.label
+member: UI.label            # as src/data/api.json names it
+covers: [UILabel, UILabelOptions]  # more parts this page documents; a type covers its fields
+summary: A line of text.    # its line in the area page's tables
+group: Widgets              # which of those tables
+related: [UI.fit, UI.font]  # "See also" (each needs a page)
+guide: /api/ui/#theme       # where the area page explains the idea
+```
+
+Don't write the signature or realms: the page title shows them from `src/data/api.json`, which `tools/check_api.sh` writes from the API's definitions. The sidebar lists the page by its title, and `<Members area="ui" group="Widgets" />` on the area page lists it by its summary. `tools/check_api.sh` fails when a part of a finished area has no page.

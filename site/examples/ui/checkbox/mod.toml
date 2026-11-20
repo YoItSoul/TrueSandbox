@@ -1,0 +1,6 @@
+id = "checkbox"
+name = "Switches"
+version = "0.1.0"
+api_version = "0.2"
+description = "Two settings that are on or off, drawn as switches."
+authors = ["True Sandbox"]

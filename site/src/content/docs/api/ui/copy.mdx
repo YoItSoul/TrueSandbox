@@ -1,0 +1,35 @@
+---
+title: UI.copy
+description: Put text on the player's clipboard.
+member: UI.copy
+summary: Puts text on the player's clipboard, right after a click on your widget.
+group: The game's windows
+related: [UI.button, UI.textField, UI.report]
+guide: /api/ui/#copying-text
+---
+
+Puts text on the player's clipboard, for buttons like "Copy as code" or "Copy log". Mods can't read the clipboard.
+
+```lua given="copyButton: UIButton, codeField: UITextField"
+copyButton.pressed:connect(function()
+    UI.copy(codeField.text)
+end)
+```
+
+This only works right after the player clicks one of your mod's own widgets, or presses Enter or a controller's confirm button on it (a button, a card, a menu item, a text field sent, a table's row), or after the Enter in the game's console that runs your mod's own command. One press is one call. A key in play doesn't count, since every mod hears it, and neither does a click on another mod's widget.
+
+**The game shows every copy.** A note from the game names your mod and shows the start of what it copied, so a player always knows what's on their clipboard and who put it there.
+
+**A server's mods copy one plain line.** In a mod the player got from a server, it refuses, with why, anything that could be a command for the player to paste somewhere: more than 200 letters; a line break, a tab, or a letter nobody can see; any of `` ; | & ` $ % ^ < > ``; a web address (`://`) or a path (`\\server`, `C:\`); or text that starts with a program's name, like `powershell` or `curl`, or a file that runs. Codes, names, coordinates, and `discord.gg/invite` still copy. The player's own installed mods aren't limited this way.
+
+## Parameters
+
+| Parameter | Type | What it is |
+| --- | --- | --- |
+| `text` | `string` | What to copy, up to 100,000 characters. |
+
+## Mistakes it stops
+
+- Not right after a click on your own widget: "UI.copy only works right after the player clicks, or presses Enter or a controller's confirm button, on one of this mod's own widgets, so mods can't change the clipboard behind the player's back."
+- Over 100,000 characters: "UI.copy takes at most 100000 characters."
+- In a server's mod, anything but one plain line, as above.

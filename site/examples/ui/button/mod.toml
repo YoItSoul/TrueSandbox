@@ -1,0 +1,6 @@
+id = "button"
+name = "Button Looks"
+version = "0.1.0"
+api_version = "0.2"
+description = "Buttons in each look: normal, primary, quiet, selected, and greyed out."
+authors = ["True Sandbox"]

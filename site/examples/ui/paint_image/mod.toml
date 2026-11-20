@@ -1,0 +1,6 @@
+id = "paint_image"
+name = "Painted Hearts"
+version = "0.1.0"
+api_version = "0.2"
+description = "A heart picture from the mod, painted three times, the last one tinted."
+authors = ["True Sandbox"]

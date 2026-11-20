@@ -1,0 +1,37 @@
+---
+title: UI.bar
+description: A bar, like a health bar.
+member: UI.bar
+covers: [UIBar, UIBarOptions]
+summary: A bar, like a health bar.
+group: Widgets
+related: [UI.label, UI.panel, UI.canvas]
+guide: /api/ui/
+---
+
+import Example from '../../../../components/Example.astro';
+
+A bar that fills from the left as `value` goes from 0 to `max`, like health, stamina, or a round's time. Give it a number, or a [binding](/api/types/#binding) like `LocalPlayer.bind.health`, and the game keeps it up to date for you, with no script running each frame.
+
+<Example name="ui/bar" />
+
+## Options
+
+The [options every widget has](/api/ui/widget-options/) work too.
+
+| Option | Type | What it does |
+| --- | --- | --- |
+| `value` | `number` or `Binding<number>` | How full it is. Needed. |
+| `max` | `number` or `Binding<number>` | What full is. Needed. |
+| `color` | `Color` | Its fill. Green if you leave it out. |
+
+It's 220 by 18 pixels unless you give it a `width` or `height`; smaller works too, like a 100 by 8 bar over a head.
+
+## What you get back
+
+A `UIBar`. `value`, `max`, and `color` can be set later, to a number or a binding. Reading `value` or `max` gives the number shown now.
+
+## Mistakes it stops
+
+- Leaving out `value` or `max`: "UI.bar needs "value"."
+- A `value` or `max` that's neither a number nor a binding.

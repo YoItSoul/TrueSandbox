@@ -1,0 +1,6 @@
+id = "label"
+name = "Label Roles"
+version = "0.1.0"
+api_version = "0.2"
+description = "Labels in each of the theme's text roles, and one in a color of its own."
+authors = ["True Sandbox"]

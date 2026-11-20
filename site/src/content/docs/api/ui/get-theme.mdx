@@ -1,0 +1,50 @@
+---
+title: UI.getTheme
+description: The theme every mod's UI shares, with its colors and sizes.
+member: UI.getTheme
+covers: [UITheme, UIThemeColors, UIThemeSizes, UIStyle]
+summary: The theme every mod's UI shares, with its colors and sizes, so a canvas can match it.
+group: Theme
+related: [UI.setTheme, UI.canvas, UI.scroll]
+guide: /api/ui/#theme
+---
+
+Every mod's UI shares one theme, so menus from different mods match the game's own windows. This gives you its colors and sizes, so a [canvas](/api/ui/canvas/) can match it, or a grid can fill a scroll exactly.
+
+```lua
+local theme = UI.getTheme()
+UI.canvas({
+    anchor = "bottom_right",
+    width = 200,
+    height = theme.sizes.control,
+    draw = function(paint, width, height)
+        paint:rect({ width = width, height = height, color = theme.colors.raised, corners = theme.sizes.smallCorner })
+        paint:text({ text = "Ready", x = theme.sizes.gapLarge, y = 12, size = theme.sizes.bodyText, color = theme.colors.green })
+    end,
+})
+```
+
+## What you get back
+
+A `UITheme`: `{ style, accent, scale, colors, sizes }`. Sizes are in pixels, already multiplied by `scale`. Changing the tables you get back changes nothing.
+
+| `colors` | What it's for |
+| --- | --- |
+| `panel`, `side`, `raised`, `sunken` | Backgrounds: a window, its side column, a card on it, a sunken field |
+| `hover`, `hoverSoft` | A row or card that's pointed at; `hoverSoft` is see-through |
+| `line`, `lineStrong` | Edges and dividers |
+| `text`, `muted`, `dim` | Main text, secondary text, and switched-off text |
+| `accent`, `accentHover`, `accentSoft`, `onAccent` | The highlight, lighter when pointed at, a see-through tint, and text drawn on top of it |
+| `red`, `green`, `blue`, `yellow` | Status colors, readable as text on the panel. Pair each with a word, not color alone |
+| `focus` | The ring around what a keyboard or controller is on |
+
+| `sizes` | Soft, at scale 1 |
+| --- | --- |
+| `titleText`, `headingText`, `bodyText`, `smallText` | 40, 30, 26, 22 |
+| `row`, `control` | 72 (a settings row), 56 (a button or field) |
+| `corner`, `smallCorner` | 16, 12 |
+| `switchWidth`, `switchHeight`, `track`, `knob` | 72, 40, 10, 30 |
+| `focusRing`, `focusGap` | 4, 3 |
+| `gapTiny`, `gapSmall`, `gapMedium`, `gapLarge`, `gapHuge`, `gapGiant` | 8, 12, 16, 24, 32, 48 |
+
+`style` is `"soft"` (the standard look), `"dark"`, `"light"`, or `"glass"`.

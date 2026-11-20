@@ -1,0 +1,6 @@
+id = "section"
+name = "Folding Sections"
+version = "0.1.0"
+api_version = "0.2"
+description = "Two sections of buttons, one open and one folded away."
+authors = ["True Sandbox"]

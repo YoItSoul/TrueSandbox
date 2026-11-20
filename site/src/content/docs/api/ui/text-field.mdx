@@ -1,0 +1,45 @@
+---
+title: UI.textField
+description: A box people can type into.
+member: UI.textField
+covers: [UITextField, UITextFieldOptions]
+summary: A box people can type into.
+group: Widgets
+related: [UI.button, UIWidget:focus, UI.panel]
+guide: /api/ui/#buttons-and-text-fields
+---
+
+import Example from '../../../../components/Example.astro';
+
+A box people type into. `submitted` gives you what they typed when they press Enter, and `changed` fires on every key, so you can search as they type. You can read `text` any time.
+
+<Example name="ui/text_field" />
+
+## Options
+
+The [options every widget has](/api/ui/widget-options/) work too.
+
+| Option | Type | What it does |
+| --- | --- | --- |
+| `text` | `string` | What's in it to start. |
+| `placeholder` | `string` | Grey hint text shown while it's empty. |
+| `enabled` | `boolean` | `false` greys it out. |
+| `keepTyping` | `boolean` | Whether it keeps taking letters after Enter. `true` to start, for a chat or a search box. `false` for a field filled in once, like a name: Enter sends it and lets go of the keyboard, so the arrows and the d-pad move on. |
+| `secret` | `boolean` | Shows dots instead of letters. Only in the player's menu mods, which a server's mods never are. |
+| `textSize`, `font` | | Like a [label's](/api/ui/label/). |
+
+## What you get back
+
+A `UITextField`. Every option above but `secret` can be changed later.
+
+| Signal | When it fires |
+| --- | --- |
+| `submitted` | The player pressed Enter. Gives what they typed. |
+| `changed` | The text changed, on every key. Gives the new text. |
+
+Escape stops typing in any field. While the player types into your field, only your mod hears their keys. In a mod a server sent, the field shows the server's mark at its right end.
+
+## Mistakes it stops
+
+- `secret` in a mod that isn't one of the player's menu mods.
+- Text over 16,384 bytes.

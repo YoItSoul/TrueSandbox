@@ -1,0 +1,6 @@
+id = "paint_text"
+name = "Painted Text"
+version = "0.1.0"
+api_version = "0.2"
+description = "Bold text with an outline, and a line centered under it."
+authors = ["True Sandbox"]

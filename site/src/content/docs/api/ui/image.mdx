@@ -1,0 +1,41 @@
+---
+title: UI.image
+description: A picture of a model, a picture file, or a live view from a camera.
+member: UI.image
+covers: [UIImage, UIImageOptions]
+summary: "A picture: a thumbnail of any model, a picture file from your mod, or a live view from a camera."
+group: Widgets
+related: [UI.card, UI.canvas, Painter:image]
+guide: /api/ui/#cards-and-pictures
+---
+
+import Example from '../../../../components/Example.astro';
+
+A picture on the screen: a thumbnail of any model (`model`), a picture file (`file`), or a live view from a [camera](/api/cameras/) (`camera`).
+
+<Example name="ui/model_cards" />
+
+## Options
+
+The [options every widget has](/api/ui/widget-options/) work too. Give it one of `model`, `file`, or `camera`.
+
+| Option | Type | What it does |
+| --- | --- | --- |
+| `model` | `string` | A model to show, by its name, like `"crates:crate_small"`. |
+| `parts`, `partColors` | | For a model: the model wearing those [parts](/api/entities/#parts), in those colors, like a spawn list item's. |
+| `file` | `string` | A PNG, WebP, or JPG in your mod, like `"assets/icons/crate.png"`, or another mod's by its full name, like `"hand:assets/icons/freeze.png"`. |
+| `camera` | `Camera` | A camera whose live view it shows. |
+
+It's 96 by 96 pixels unless you give it a `width` and `height`.
+
+A model's thumbnail is drawn by the game the first time it's asked for, then kept, also for the next time the game starts, so the picture shows a moment after the widget. The first time ever, it waits for the model's pictures to load ([Models](/api/models/#when-a-model-is-read)).
+
+## What you get back
+
+A `UIImage`. `model`, `parts`, `partColors`, and `camera` can be changed later. Reading `camera` gives the camera it shows, or `nil` when it shows a model or a file; `model` reads `nil` for an image that shows a file.
+
+## Mistakes it stops
+
+- A model nobody has: "There is no model named ...".
+- A `file` path that starts with `/` or a drive, or has `..`, `\`, or a name that starts with a dot, or a name in another spelling than on disk: the same rules as [`Files`](/api/files/#paths).
+- Past the 256 MB that a server's mods' pictures may take in video memory, once the game has let go of pictures nothing shows.

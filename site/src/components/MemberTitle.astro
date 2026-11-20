@@ -1,0 +1,44 @@
+---
+// The page title, and on a member page, under it, what the API says about the member: the realms
+// it's in, whether it's experimental, and its signature, all from src/data/api.json.
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import { Code } from '@astrojs/starlight/components';
+import Experimental from './Experimental.astro';
+import { formsOf, realmsOf, shown } from '../members';
+
+const { member } = Astro.locals.starlightRoute.entry.data;
+const forms = member ? formsOf(member) : [];
+const realms = member ? realmsOf(member) : [];
+const realmLabels = { server: 'Server', client: 'Client', shared: 'Shared' };
+const realmPlaces = { server: 'On the server', client: 'In players’ games', shared: 'In shared scripts' };
+const differsByRealm = forms.length > 1;
+const isExperimental = forms.some((form) => form.experimental);
+---
+
+<Default />
+{
+	member && (
+		<div class="member">
+			<div class="realms" aria-label="Available in">
+				{realms.map((realm) => <span class:list={['realm', realm]}>{realmLabels[realm]}</span>)}
+			</div>
+			{isExperimental && <Experimental />}
+			{forms.map((form) => (
+				<Code
+					code={shown(form.declaration)}
+					lang="luau"
+					title={differsByRealm ? form.realms.map((realm) => realmPlaces[realm]).join(', ') : undefined}
+				/>
+			))}
+		</div>
+	)
+}
+
+<style>
+	.member {
+		margin-top: 1rem;
+	}
+	.member .realms {
+		margin-bottom: 0.75rem;
+	}
+</style>

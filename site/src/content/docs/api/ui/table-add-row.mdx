@@ -1,0 +1,25 @@
+---
+title: table:addRow()
+description: Add a row to a table.
+member: UITable:addRow
+summary: Adds a row at the end, or sorted into place when the table is sorted.
+group: Widgets
+related: [UI.table]
+guide: /api/ui/#tables
+---
+
+Adds a row after the last one you gave, so it's numbered one more than `rowCount` was. When the table is sorted, it shows sorted into place.
+
+```lua given="spawned: UITable"
+spawned:addRow({ "Crate", 40 })
+```
+
+## Parameters
+
+| Parameter | Type | What it is |
+| --- | --- | --- |
+| `cells` | `{ string \| number }` | Its cells. |
+
+## Mistakes it stops
+
+- A row number the table doesn't have: "There's no row 9: this table has rows 1 to 3."

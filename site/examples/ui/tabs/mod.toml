@@ -1,0 +1,6 @@
+id = "tabs"
+name = "Tabbed Pages"
+version = "0.1.0"
+api_version = "0.2"
+description = "Tabs that show one page at a time."
+authors = ["True Sandbox"]
