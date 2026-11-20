@@ -14677,6 +14677,15 @@
 			"experimental": false
 		}
 	],
+	"UI.colorPicker": [
+		{
+			"declaration": "UI.colorPicker: (options: UIColorPickerOptions) -> UIColorPicker",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"UI.copy": [
 		{
 			"declaration": "UI.copy: (text: string) -> ()",
@@ -15450,6 +15459,78 @@
 	"UICheckboxOptions.textSize": [
 		{
 			"declaration": "read UICheckboxOptions.textSize: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UIColorPicker.alpha": [
+		{
+			"declaration": "UIColorPicker.alpha: boolean",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UIColorPicker.changed": [
+		{
+			"declaration": "read UIColorPicker.changed: Signal<Color>",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UIColorPicker.color": [
+		{
+			"declaration": "UIColorPicker.color: Color",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UIColorPicker.picked": [
+		{
+			"declaration": "read UIColorPicker.picked: Signal<Color>",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UIColorPicker.recent": [
+		{
+			"declaration": "UIColorPicker.recent: { Color }",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UIColorPickerOptions.alpha": [
+		{
+			"declaration": "read UIColorPickerOptions.alpha: boolean?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UIColorPickerOptions.color": [
+		{
+			"declaration": "read UIColorPickerOptions.color: Color?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UIColorPickerOptions.recent": [
+		{
+			"declaration": "read UIColorPickerOptions.recent: { Color }?",
 			"realms": [
 				"client"
 			],
@@ -23237,6 +23318,24 @@
 	"type UICheckboxOptions": [
 		{
 			"declaration": "export type UICheckboxOptions = UIPlacement & {...}",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"type UIColorPicker": [
+		{
+			"declaration": "declare extern type UIColorPicker extends UIWidget",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"type UIColorPickerOptions": [
+		{
+			"declaration": "export type UIColorPickerOptions = UIPlacement & {...}",
 			"realms": [
 				"client"
 			],
