@@ -5,7 +5,7 @@ description: Name your server, lock it with a password, choose game modes and ma
 
 ## server.toml
 
-A dedicated server keeps its settings in **server.toml**, in its [server folder](/host/admins/#the-server-folder): the `server` folder next to start-server.bat (or start-server.sh on Linux). The server makes the file the first time it starts, with a note above every line. Open it in Notepad (or `nano` on Linux), change what you like, save, and restart the server.
+A dedicated server's settings are in **server.toml** in its [server folder](/host/admins/#the-server-folder) (`server`, next to start-server). It's made on first start with a note above every line. Edit it and restart the server.
 
 ```toml title="server.toml"
 title = "Friday Night Builds"
@@ -28,15 +28,13 @@ voice_quality = "standard"
 rating = "16+"
 ```
 
-- Text goes in quotes. `""` means none, or the usual choice.
-- Numbers and `true` or `false` go without quotes.
-- A `#` starts a note. The server skips everything after it on that line.
-- The game never changes this file. Delete it and the server makes a fresh one.
-- A mistake stops the server with the file, the line, and what's wrong, like `server.toml, line 2: there's no setting called "pasword". Did you mean password?` ([more](/host/fix/#the-server-settings-have-a-mistake)). It stops rather than guessing, so a typo never starts your server without its password.
+- It's TOML. `""` means none, or the usual choice.
+- The game never changes it. Delete it for a fresh one.
+- A mistake stops the server with the line and what's wrong, like `server.toml, line 2: there's no setting called "pasword". Did you mean password?` ([more](/host/fix/#the-server-settings-have-a-mistake)), so a typo never starts it without its password.
 
 ### Or on the command line
 
-Every setting also works after the `--` standing on its own in the command that starts the server, and wins over the same one in `server.toml`:
+Every setting also works after the lone `--` in the start command, and wins over `server.toml`:
 
 ```powershell
 .\TrueSandbox.console.exe --headless -- --server --title "Friday Night Builds" --password "open sesame" --mode traitor
@@ -46,13 +44,13 @@ On Linux, the same settings follow `./TrueSandbox.x86_64 --headless --`. Games h
 
 ## Name and description
 
-`title` is the name on the server list, up to 64 letters. `description` is a line or two under it, up to 300 letters. A server without a title is called "True Sandbox server", and isn't on the public server list: a new `server.toml` has `title = ""`, so a server never shows up to strangers before you've looked at its settings. Games hosted from the menu are called "*your name*'s game".
+`title` is the name on the server list, up to 64 letters; `description` goes under it, up to 300. Without a title (a new `server.toml` has `title = ""`) the server is "True Sandbox server" and isn't on the public list. Games hosted from the menu are "*your name*'s game".
 
 ## Tags
 
-`tags = ["build", "chill", "eu"]` are a few words that say what your server is like. Players see them on its row in **Find a server**, can search for them, and can pick one in the **Every tag** filter to see only servers with it. Up to 5 tags, each up to 16 letters: small letters a to z, digits, and hyphens between words, like `"build-night"`. Capitals are fine; they're shown in small letters. Only plain letters, so every server's "chill" is the same "chill" and the filter finds them all.
+`tags = ["build", "chill", "eu"]` show on your row in **Find a server**, are searched, and fill the **Every tag** filter. Up to 5, each up to 16 characters: a to z, digits, and hyphens between words, like `"build-night"` (capitals are shown lower case).
 
-Tags that help players most:
+Common tags:
 
 | What | Tags |
 | --- | --- |
@@ -62,17 +60,17 @@ Tags that help players most:
 
 ## Welcome
 
-`welcome` is what players read on the loading screen while they join: your rules, what to try first, when your events are, where your community talks. It shows under your server's name, the first thing anyone sees of it. Up to 500 letters and 8 lines; for more than one line, put three quotes around it, like the example above. Without a welcome, the loading screen shows your `description`.
+`welcome` shows under your server's name on the loading screen while players join: rules, events, where your community talks. Up to 500 characters and 8 lines (triple quotes for several, as above). Without one, the loading screen shows `description`.
 
 ![The loading screen while joining: the server's name, Friday Night Builds, as the heading, the download's progress, and under it a box From the server with three numbered rules and when build night is](../../../assets/play/loading-welcome.webp)
 
-It's plain text, on purpose. Garry's Mod lets servers show a web page while players load, and those pages became a place for ads and loud music, and are told who's joining before they're in. Here nothing on the loading screen can be clicked, play, or load a picture, so a link like `discord.gg/yourserver` is shown for players to type. Every player's game cleans the text again before showing it.
+Plain text only: nothing on the loading screen can be clicked, play sound, or load a picture (unlike Garry's Mod's loading web pages), so write a link like `discord.gg/yourserver` for players to type. Players' games clean the text before showing it.
 
 ## Password
 
-`password = "open sesame"` lets in only players who type it in the **Password** box on **Join a game**. The server list shows a lock. Passwords are case-sensitive. A listed server with no password says so in its ready banner, since anyone who finds it can join. Hosting from the game, the **Password** box on the main menu's Hosting card, or in the pause menu's **Let others join**, does the same.
+`password = "open sesame"` (case-sensitive) lets in only players who type it on **Join a game**; the list shows a lock. A listed server without one says so in its ready banner. Hosting from the game, use the **Password** box on the Hosting card or in **Let others join**.
 
-The password never travels over the network: the player's game proves it knows it instead. After five wrong guesses in a minute, that address has to wait a minute.
+The password never crosses the network: the player's game proves it knows it. Five wrong guesses in a minute make that address wait a minute.
 
 ## Game mode and map
 
@@ -98,49 +96,47 @@ mode = "traitor"
 map = "foundry"
 ```
 
-Then set `rotation = "rotation.toml"` in `server.toml`. A file named there is looked for next to `server.toml`, unless you give a full path. (On the command line, `--rotation rotation.toml` is looked for in the folder you started the server from.) The list loops forever. A mod's settings file is named by its id in the same folder, so a mod can never read or make your rotation file: one named like it gets a problem in the log instead of settings.
+Then set `rotation = "rotation.toml"` in `server.toml`: a relative path is next to `server.toml` (with `--rotation`, relative to the folder the server started in). The list loops. A mod whose id matches the rotation file's name gets a problem in the log, never your rotation.
 
-When a game mode ends its match (with [`Session.next()`](/api/session/)), every player sees "Changing to *mode* on *map*", the server loads the next match on the same port, and players' games reconnect by themselves, downloading anything new. Sandbox never ends a match by itself, so a Sandbox-only rotation moves on only when a mod (like a vote or admin mod) asks. A match that can't run on its map is left out when the server starts, and the log says why. A match lasts at least 20 seconds.
+When a game mode ends its match ([`Session.next()`](/api/session/)), players see "Changing to *mode* on *map*", the server loads the next match on the same port, and players' games reconnect and download anything new. Sandbox never ends a match itself, so a Sandbox-only rotation moves on only when a mod (a vote, an admin) asks. A match that can't run on its map is left out at start, with the reason in the log. A match lasts at least 20 seconds.
 
 ## Voice quality
 
-`voice_quality = "high"` sets how good voices sound: `low`, `standard` (the usual), `high`, or `studio`. Better costs your upload, and every player's download, more for each person talking. See [Voice](/api/voice/#quality).
+`voice_quality`: `low`, `standard` (the usual), `high`, or `studio`. Higher costs more upload and download per talker. See [Voice](/api/voice/#quality).
 
 ## How many players
 
-`most_players = 24` lets up to 24 people play at once, from 1 to 64. The usual is 16. On a game you host from the game, you're one of them. When the server is full, anyone else trying to join is told "This server is full" straight away, instead of waiting for an answer.
-
-Each player adds to the work your server's processor does and to its upload, so raise it a step at a time and watch how the server copes ([how much it needs](/host/keep-it-running/#how-much-it-needs)).
+`most_players = 24`: 1 to 64, usually 16. Hosting from the game, you count. Past it, joiners are told "This server is full" at once. Each player costs processor time and upload ([how much it needs](/host/keep-it-running/#how-much-it-needs)).
 
 ## Bots
 
-`most_bots = 4` lets your server's mods add up to 4 bots at once, from 0 to 64. The usual is 16, and `0` turns bots off. A bot is a player with nobody behind it, which a game mode adds to fill a game or so someone can try it alone (Traitor's `fillWithBots`, say). Bots never take a person's place: people can still join up to `most_players`, and the server list counts people only. A bot costs your server about what a player does, without the upload of sending to its game. See [Bots](/api/players/#bots).
+`most_bots = 4`: how many bots your server's mods may add at once, 0 (off) to 64, usually 16. Game modes add them to fill a game (Traitor's `fillWithBots`). Bots don't count toward `most_players` or on the server list. A bot costs about what a player does, minus the upload. See [Bots](/api/players/#bots).
 
 ## The server list
 
-Every server started with `--server`, or hosted from the menu with **Show it on the public server list** ticked, shows up on [true.studioblack.dev/servers](https://true.studioblack.dev/servers/) within a minute: its title, description, tags, rating (if you gave one), game mode, map, players, and the address to join. Players who like it can star it in **Find a server**: their game keeps it under **Favorites** and asks your server directly, so regulars find you even on a day the list can't. Modes that are part of a bigger one show both names, like **Heist · Deathmatch**.
+A dedicated server with a `title`, or a game hosted with **Show it on the public server list** ticked, is on [true.studioblack.dev/servers](https://true.studioblack.dev/servers/) within a minute: title, description, tags, rating, mode, map, players, and the address to join. Players can star it in **Find a server**; their game then asks your server directly, even when the list is down. A mode built on another shows both names, like **Heist · Deathmatch**.
 
-- **Stay off it:** set `listed = false` (or add `--unlisted`). Friends can still join with your address.
-- **It needs a name.** A server without a `title` stays off the list until you give it one, and its ready banner says so.
-- **It checks for itself.** The list asks your server directly on the [query port](/host/ports/#the-ports) instead of taking its word, so that port must be open to be listed. The first time, it also starts a connection on the game port, the way a player's game does, and lets go of it at once, so it only lists servers players can really join.
-- **Show a name instead of numbers:** point a DNS name at your server and set `join_address = "play.example.com"` (with `:27025` on the end if you changed the port). The list shows the name only if it really leads back to your server.
+- **Stay off it:** `listed = false` (or `--unlisted`). Friends still join by address.
+- **It needs a title.** Until then it stays off, and its ready banner says so.
+- **It checks for itself.** The list asks your server on the [query port](/host/ports/#the-ports), so that port must be open. The first time, it also opens and drops a connection on the game port, so it only lists servers players can join.
+- **A name instead of numbers:** point a DNS name at your server and set `join_address = "play.example.com"` (`:27025` on the end for another port). The list shows it only if it leads back to your server.
 
 ## A rating
 
-`rating = "16+"` labels your server with the age you'd like players to be: `"13+"` or `"16+"`, or `""` for none, which is how a new `server.toml` starts. It shows next to your server's name on the server list, in the game and on [true.studioblack.dev/servers](https://true.studioblack.dev/servers/). Hosting from the game, pick it under **Rating** on the main menu's Hosting card, or in the pause menu's **Let others join**.
+`rating = "16+"`: `"13+"`, `"16+"`, or `""` (none, the default), shown next to your server's name on the server list. Hosting from the game, pick it under **Rating** on the Hosting card or in **Let others join**.
 
-It's your label, for players and their parents. The game doesn't work it out from your mods, and it never stops anyone joining. Every player is at least 13, the age Steam accounts start at, so `"13+"` says anyone is welcome, and `"16+"` that your server is for older players: realistic weapons and blood, say, or a chat where people swear. Mods can give a rating of their own (Sandbox and its weapons say 16+), shown in the **Mods** window; they never change yours.
+It's your own label: the game doesn't work it out from your mods, and it never stops anyone joining. Players are taken to be at least 13 (Steam's minimum), so `"13+"` means anyone, and `"16+"` older players (realistic weapons and blood, a chat that swears). A mod's own rating (Sandbox and its weapons say 16+) shows in the **Mods** window and never changes yours.
 
-**Nothing rated 18+, and no explicit or adult content, is allowed on any server.** Players can report a server whose label is plainly wrong.
+**Nothing rated 18+, and no explicit or adult content, is allowed on any server.** Players can report a plainly wrong label.
 
 ### No blood
 
-Sandbox splashes blood. For a server without it, make a game mode of your own built on Sandbox. Open the game's **Mods** window, press **Make a new mod**, and in the folder it opens:
+Sandbox splashes blood. To turn it off, make a game mode built on Sandbox (**Make a new mod** in the **Mods** window):
 
-1. In `mod.toml`, give it a name like `name = "Sandbox without blood"`, and add `kind = "game_mode"`, `derives_from = "sandbox"`, and `default_map = "training_yard"`.
-2. Delete `client/hello.luau`, which only says hello. Make a `server` folder, and in it `blood.luau` with one line: `Damage.setBlood({ enabled = false })`, or `Damage.setBlood({ style = "paint" })` for paint instead.
+1. In `mod.toml`: `name = "Sandbox without blood"`, `kind = "game_mode"`, `derives_from = "sandbox"`, `default_map = "training_yard"`.
+2. Replace `client/hello.luau` with `server/blood.luau`: `Damage.setBlood({ enabled = false })` (or `{ style = "paint" }`).
 
-Your mode gets everything Sandbox has, and its scripts run after Sandbox's, so blood stays off. Sandbox itself stays as it is. Start your mode with its id, like `game_mode = "my_mod"`; for a server on another computer, put its folder in the mods folder there (see [Change a mod](/start/change-a-mod/) and [Your own mods](/host/mods/#add-a-mod)).
+It runs after Sandbox's scripts, so blood stays off. Start it by id (`game_mode = "my_mod"`); on another computer, put its folder in the mods folder there ([Change a mod](/start/change-a-mod/), [Your own mods](/host/mods/#add-a-mod)).
 
 ## All settings
 
@@ -161,6 +157,7 @@ Your mode gets everything Sandbox has, and its scripts run after Sandbox's, so b
 | `join_address` | `--join-address <name[:port]>` | What the server list tells players to type, like `play.example.com`. |
 | `addresses` | | Other addresses players reach your server at, written as numbers with the port, like `["203.0.113.7:27100"]`: only for a port your router or Docker forwards from another number, or a second public address. `[]` (usual): your server knows this computer's addresses and the one the server list reached it at. It turns away players whose game reached any other address, so no other server can pass their sign-in on. See [The server doesn't know that address](/host/fix/#the-server-doesnt-know-that-address). |
 | `voice_quality` | `--voice-quality <quality>` | `low`, `standard`, `high`, or `studio`. |
+| `content_address` | `--content-address <address>` | A website folder (https) players' games get your mods' files from. See [A website for your mods](/host/mods/#a-website-for-your-mods). |
 | `rating` | `--rating <age>` | `"13+"` or `"16+"`: the age you'd like players to be, shown on the server list. `""` (usual) for none. It never stops anyone joining. See [A rating](#a-rating). |
 | `data_folder` | `--data-folder <folder>` | Where your server keeps what its mods remember. `""` (usual): the `data` folder in the server folder. See [Your server's data](/host/your-data/#keep-it-somewhere-else). |
 | `[data_room]` | | More room for a mod's files and its own SQL, in MB, one line per mod, like `leaderboard = 500`. Empty (usual): 64 MB each. See [Give a mod more room](/host/your-data/#give-a-mod-more-room). |
@@ -177,6 +174,7 @@ These only work on the command line:
 | `--no-console` | Don't read commands typed into the server window (only needed if something else is feeding it text). |
 | `--identity <file>` | Which [identity](/host/admins/#ids) this copy of the game uses. Usually `identity.key` in the game's data folder. |
 | `--mods-folder <folder>` | Where your server's own mods are. Usually [your own mods folder](/host/mods/#add-a-mod). |
+| `--write-content <folder>` | Writes every file of your server's own mods into that folder (next to `server.toml` when it's a plain name), named the way a [website for your mods](/host/mods/#a-website-for-your-mods) serves them, then plays as usual. |
 | `--timings` | Prints each loading step with the seconds since the game started, so you can see what makes a start slow. The first start reads and checks every mod; later starts reuse what it kept in the `cache` folder of the game's data folder. On a game with a screen it also prints when a model's pictures are wanted and when they went on, with how long that took. |
 
 To join a server from the command line (handy for testing): `.\TrueSandbox.console.exe -- --join 203.0.113.7 --name Alex` in PowerShell, from the game's folder, with `--port` and `--password` if needed.

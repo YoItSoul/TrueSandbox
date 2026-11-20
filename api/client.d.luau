@@ -445,6 +445,11 @@ export type UITableOptions = UIPlacement & {
     read font: Font?,
 }
 
+-- most once a frame; picked when they let go, press Enter (A), or leave it after using the keys,
+    alpha: boolean
+end
+    read alpha: boolean?,
+}
 export type UIWindowOptions = {
     read title: string,
     read anchor: UIAnchor?,
@@ -1259,6 +1264,29 @@ declare Models: {
     preview: (name: string, position: vector, options: ModelPreviewOptions?) -> ModelPreview, -- experimental
 }
 
+--- A clip a body can play (Animation.clips): its name, its length in seconds, whether it goes round
+--- by itself, and its markers, by name, in seconds into the clip.
+export type AnimationClip = { -- experimental
+    read name: string, -- experimental
+    read length: number, -- experimental
+    read loops: boolean, -- experimental
+    read markers: { read [string]: number }, -- experimental
+}
+--- What plays on one layer of a person, as this game shows it (Animation.playing): the server
+--- decides it, and its time is the server's clock.
+export type AnimationPlaying = { -- experimental
+    read clip: string, -- experimental
+    read layer: number, -- experimental
+    read time: number, -- experimental
+    read speed: number, -- experimental
+    read weight: number, -- experimental
+    read length: number, -- experimental
+    read isLooping: boolean, -- experimental
+}
+declare Animation: { -- experimental
+    clips: (personOrModel: Player | string) -> { AnimationClip }, -- experimental
+    playing: (person: Player) -> { AnimationPlaying }, -- experimental
+} -- experimental
 export type LineOptions = {
     read color: Color?,
     read width: number?,

@@ -37,15 +37,15 @@ The address isn't a number like `203.0.113.7` and no name like that exists. Chec
 
 > This server runs an older True Sandbox (*0.2.1*) than your game (*0.3.0*), and the two can't play together. Its owner needs to update it.
 
-Games of different versions can play together as long as they speak the same network version, the way they talk to each other. Most small updates keep it, so a server that's one small update behind still works. An update that changes it needs everyone on it. The mods a server runs never decide this: if yours differ, your game downloads the server's (see [Your own mods](/host/mods/)).
+Different versions play together while their network version matches; most small updates keep it. Mods never decide this: differing mods are downloaded from the server ([Your own mods](/host/mods/)).
 
-The first message means your game is older: update it where you got it. The second means the server is: tell its owner. Server owners: [Updating](/host/keep-it-running/#updating). Two test builds with the same version name show their network versions too, like *0.2.0-dev, network version 22*.
+The first message: update your game. The second: the server's owner must update ([Updating](/host/keep-it-running/#updating)). Test builds with the same version name also show their network versions, like *0.2.0-dev, network version 22*.
 
 ### Wrong password
 
 > Wrong password.
 
-Passwords are case-sensitive: `Open Sesame` isn't `open sesame`. Ask whoever runs the server for it. Server owners: the password is `password` in [server.toml](/host/make-it-yours/#servertoml), or whatever follows `--password`.
+Passwords are case-sensitive. Server owners: it's `password` in [server.toml](/host/make-it-yours/#servertoml), or `--password`.
 
 ### The server needs a password
 
@@ -57,13 +57,13 @@ Type it in the **Password** box on **Join a game**, then press **Join**. Servers
 
 > This server is full: it holds *16 players*. Try again in a little while.
 
-Everyone the server has room for is already playing. Try again later, or pick another server. Server owners: raise `most_players` in [server.toml](/host/make-it-yours/#how-many-players) (up to 64), and restart the server.
+Server owners: raise `most_players` in [server.toml](/host/make-it-yours/#how-many-players) (up to 64) and restart.
 
 ### Too many wrong passwords
 
 > Too many wrong passwords. Try again in a minute.
 
-After five wrong guesses in a minute, the server stops listening to your address for a while, so nobody can guess a password by trying them all. Wait a minute and try once more with the right one.
+Five wrong guesses in a minute make the server ignore your address for a minute.
 
 ### The game isn't letting new people join
 
@@ -77,7 +77,19 @@ The host pressed **Stop letting people join**: everyone who was already playing 
 
 > The server runs an edited copy of *mod*. It's licensed content, so it can't be shared with you.
 
-Your game needs a mod the server can't send. Tell the server's owner. Server owners: the first means the server has a mod that isn't in its [mods folder](/host/mods/) the normal way (it came from somewhere players can't be sent from); put the mod in [your own mods folder](/host/mods/#add-a-mod) or `--mods-folder`. The second means you changed a licensed pack that comes with the game: licensed content is never sent to players, so put the original back.
+Your game can't get that mod from the server. It joins without it: what the mod adds shows as plain shapes and makes no sound, and the note at the top of the screen names it. Only when it's the server's map can't you join, since there's nothing to play on without it. Tell the server's owner. Server owners: the first means the server has a mod that isn't in its [mods folder](/host/mods/) the normal way (it came from somewhere players can't be sent from); put the mod in [your own mods folder](/host/mods/#add-a-mod) or `--mods-folder`. The second means you changed a licensed pack that comes with the game: licensed content is never sent to players, so put the original back.
+
+### The content address is wrong
+
+> The content address must start with https://, like "https://files.example.com/sandbox/", so nothing on the way can change the files or watch what players get.
+
+`content_address` in `server.toml` (or `--content-address`) names the website folder players' games get your mods' files from. It must be an `https://` web address for a folder on a website players can reach: not this computer (`localhost`, `127.0.0.1`) or a home network (`192.168.…`, `10.…`), and without a `?` part. A dedicated server stops on a mistake here, like any other in `server.toml`. Fix the line, or set it to `""` to send everything from your server. See [A website for your mods](/host/mods/#a-website-for-your-mods).
+
+### Playing without some of a server's mods
+
+> Playing without *mods* from this server. What they add shows as plain shapes and makes no sound.
+
+You chose **Join without them**, or their download stopped, or there wasn't room for them. You can still play: the server decides what happens, so hits and physics stay right. To get them, press **Get them now** on the note, or **Get them** on the Mods window's **Server downloads** page: your game joins again and downloads them.
 
 ### The connection was lost
 
@@ -101,7 +113,7 @@ The server's admins banned you. A ban with an end lifts itself then; only they c
 
 > Your game couldn't prove who you are to this server. Try joining again.
 
-Every copy of the game proves who it is when it joins, with its identity file (`identity.key` in the game's data folder), and this time the server couldn't check it. Join again. If it keeps happening, both games may be different versions, or the identity file may be damaged: the game says so when it starts, sets the old file aside as `identity.key.broken`, and makes a new one. A new identity means servers see you as someone new, so admins will need to give you your rank again. See [Ids](/host/admins/#ids).
+The server couldn't check the proof made with your identity file (`identity.key` in the game's data folder). Join again. If it keeps happening, the versions may differ, or the file is damaged: the game says so at start, keeps it as `identity.key.broken`, and makes a new one. A new identity is a new person to servers, so ranks must be given again. See [Ids](/host/admins/#ids).
 
 ### The server's key changed
 
@@ -136,7 +148,7 @@ A server proves its key when it lets you in, and this one's proof didn't check o
 
 > Couldn't start networking on this computer.
 
-The game couldn't open any network connection at all. Check you're connected to the internet, then restart the game. A security program or VPN that blocks programs from using the network can cause this too: allow True Sandbox in it.
+The game couldn't open any network connection. Check the connection and restart the game; a security program or VPN blocking it can cause this too.
 
 ## Hosting
 
@@ -261,9 +273,9 @@ The port isn't reaching your computer. [Check it worked](/host/ports/#check-it-w
 
 Reserve your computer's address in the router ([how](/host/ports/#keep-it-from-changing)). If it's your public address that changes, use a name with dynamic DNS ([more](/host/ports/#your-public-address)).
 
-### Scary `ERROR` lines when a dedicated server starts
+### `ERROR` lines in the server's log
 
-Lines about PNG, JPEG, WebP, or glTF pictures are expected: a dedicated server never draws anything, so it skips the pictures inside models to save memory. Other `ERROR` lines are worth reading: hosting ones end with the address of their fix.
+Lines printed as the server stops, like `ERROR: BUG: Unreferenced static string` or `RID allocations ... were leaked at exit`, come from Godot itself shutting down. Read the rest: hosting ones end with the address of their fix.
 
 ### A mod's database is damaged
 

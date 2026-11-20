@@ -259,6 +259,61 @@ declare Characters: { -- experimental
     spawn: (position: vector, options: CharacterOptions?) -> Character, -- experimental
     all: () -> { Character }, -- experimental
 } -- experimental
+--- How Animation.play plays a clip (decision 0062). layer goes from 0 to 7, drawn in order over the
+--- body's own moves, 0 first. fade is the seconds it takes over from what the layer played before
+--- (0.2). speed goes from 0 (held) to 10. loop says whether it goes round (the clip's own setting
+--- by default). weight goes from 0 to 1. startAt is seconds into the clip. bones limits it to those
+--- bones and every bone under them. rootMotion carries a character or bot along with the clip's own
+--- travel; without it the clip plays in place. markers are names and seconds into the clip that
+--- markerReached fires at, besides the clip's own.
+export type AnimationPlayOptions = { -- experimental
+    read layer: number?, -- experimental
+    read fade: number?, -- experimental
+    read speed: number?, -- experimental
+    read loop: boolean?, -- experimental
+    read weight: number?, -- experimental
+    read startAt: number?, -- experimental
+    read bones: { string }?, -- experimental
+    read rootMotion: boolean?, -- experimental
+    read markers: { read [string]: number }?, -- experimental
+}
+--- Which layer Animation.stop stops (every layer without one), and how many seconds it fades out.
+export type AnimationStopOptions = { -- experimental
+    read layer: number?, -- experimental
+    read fade: number?, -- experimental
+}
+--- A clip a body can play (Animation.clips): its name, its length in seconds, whether it goes round
+--- by itself, and its markers, by name, in seconds into the clip.
+export type AnimationClip = { -- experimental
+    read name: string, -- experimental
+    read length: number, -- experimental
+    read loops: boolean, -- experimental
+    read markers: { read [string]: number }, -- experimental
+}
+--- One clip playing on one layer of a person (Animation.play). Its time follows the server's fixed
+--- tick, the same on every player's game. Change its speed, time, and weight while it plays. Once
+--- it's stopped or another clip takes its layer, isPlaying is false, and only isPlaying and its
+--- signals can be read. A clip that doesn't loop holds its last frame until it's stopped.
+declare extern type AnimationTrack with -- experimental
+    read clip: string -- experimental
+    read layer: number -- experimental
+    read length: number -- experimental
+    read isLooping: boolean -- experimental
+    read isPlaying: boolean -- experimental
+    read hasEnded: boolean -- experimental
+    time: number -- experimental
+    speed: number -- experimental
+    weight: number -- experimental
+    read markerReached: Signal<string> -- experimental
+    read ended: Signal<> -- experimental
+    function stop(self, fade: number?): () -- experimental
+end
+declare Animation: { -- experimental
+    play: (person: Person, clip: string, options: AnimationPlayOptions?) -> AnimationTrack, -- experimental
+    stop: (person: Person, options: AnimationStopOptions?) -> (), -- experimental
+    clips: (personOrModel: Person | string) -> { AnimationClip }, -- experimental
+    playing: (person: Person) -> { AnimationTrack }, -- experimental
+} -- experimental
 
 -- How a game mode says a player sees, while positions are kept secret: everyone within radius
 -- of their character, and sightlines from their character plus from (where the mode's camera

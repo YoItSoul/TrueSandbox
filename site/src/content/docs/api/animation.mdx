@@ -1,0 +1,101 @@
+---
+title: Animation
+description: Play, layer, and blend a body's clips on players, bots, and characters, the same on every player's game.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Experimental from '../../../components/Experimental.astro';
+
+<Realms server client />
+<Experimental />
+
+Animation plays a body's clips on people: players, bots, and characters (other rigged models aren't supported yet). The server decides what plays, and every player's game shows it at the same moment. You can play several clips at once on layers, keep a clip to some bones (waving while the legs walk), fade from one clip to the next, and wait for marked moments to time a sound or a hit.
+
+```lua server given="guard: Character"
+-- The whole body kneels, held at the clip's last frame.
+local kneeling = Animation.play(guard, "kneel_down")
+
+-- Layer 1, from the waist up: look around over whatever the legs do.
+Animation.play(guard, "look_around", { layer = 1, bones = { "spine_01" }, loop = true })
+
+-- Stand up again when the kneel is done, fading over half a second.
+kneeling.ended:connect(function()
+    Animation.play(guard, "kneel_up", { fade = 0.5 })
+end)
+```
+
+## Playing and stopping
+
+| Function | What it does |
+| --- | --- |
+| `Animation.play(person, clip, options?)` | Plays one of the body's clips and gives back its [track](#tracks). `person` is a player, a bot, or a character |
+| `Animation.stop(person, { layer?, fade? }?)` | Fades out the clip on that layer, or every layer, over `fade` seconds (0.2 if left out) |
+| `Animation.clips(person or model)` | The clips a body has, or a rigged model by name: `{ name, length, loops, markers }` each, where `markers` are seconds into the clip by name |
+| `Animation.playing(person)` | The track playing on each layer, from layer 0 up |
+
+Options for `Animation.play`:
+
+| Option | What it does |
+| --- | --- |
+| `layer` | 0 to 7. Layers draw in order over the body's own moves (walking, running, crouching, sitting), 0 first. Each layer plays one clip; a new one on the same layer takes over from the old |
+| `fade` | Seconds to blend from what the layer played before, bone by bone. 0.2 if left out; 0 cuts straight to the new clip |
+| `speed` | 0 to 10, 1 if left out. 0 holds the clip still |
+| `loop` | Whether it goes round. Left out, it's the clip's own setting, and most clips in model files don't loop |
+| `weight` | 0 to 1, how much it covers what's under it. 1 if left out |
+| `startAt` | Seconds into the clip to start from |
+| `bones` | Only these bones and every bone under them, like `{ "spine_01" }` for the upper body. Left out, the clip moves every bone it has a track for and leaves the rest to the layers under it |
+| `rootMotion` | `true` carries a character or bot along with the clip's own travel, through its walking, so it still stops at walls. Left out, a clip that travels plays in place. Players move with their own keys, so it's an error for them |
+| `markers` | Extra moments to hear about, in seconds into the clip, like `{ hit = 0.4 }`. A clip's own markers (from its file) are there too |
+
+A clip that doesn't loop holds its last frame until you stop it or play another on its layer. A held weapon's pose and a character's [`pose`](/api/characters/#body-animations) still draw after the layers, so a gun stays in the hands.
+
+## Tracks
+
+`Animation.play` gives back the track of what it started.
+
+| Member | What it is |
+| --- | --- |
+| `clip`, `layer`, `length`, `isLooping` | What it plays, where, and how long the clip is |
+| `time` | Seconds into the clip. Set it to jump there |
+| `speed`, `weight` | Set them while it plays; the clip carries on from where it is |
+| `isPlaying` | `false` once it's stopped or another clip took its layer. After that, only `isPlaying` and the signals can be read |
+| `hasEnded` | Whether a clip that doesn't loop has reached its end and is holding its last frame |
+| `markerReached` | A [signal](/api/events/) with the marker's name, each time the clip passes it |
+| `ended` | A signal when a clip that doesn't loop reaches its end |
+| `track:stop(fade?)` | Fades it out, like `Animation.stop` on its layer |
+
+```lua server given="guard: Character"
+local swing = Animation.play(guard, "pick_up", { markers = { grab = 2.5 } })
+swing.markerReached:connect(function(marker)
+    if marker == "grab" then
+        Log.info("the guard picks it up now")
+    end
+end)
+swing.speed = 1.5
+```
+
+## Time and every player's game
+
+A track's time is worked out from the server's clock, which moves on the fixed tick (60 a second), never with the frame rate. Markers and ends fire on the server on the tick the clip reaches them, once each time round, so a fast loop that passes a marker twice in a tick fires it twice.
+
+Every player's game gets what plays when it changes: the clip, its layer, when it started, its speed, weight, fade, and bones. Each works out the pose itself, from the same clock and the same clip, so a player who joins halfway through sees the same moment as everyone else. A pause (`speed = 0`) is the same on every game. Nothing is sent while a clip simply plays on.
+
+On a player's game, `Animation.playing(person)` reads what plays there: `{ clip, layer, time, speed, weight, length, isLooping }` for each layer. Only the server plays and stops clips.
+
+```lua client
+for _, playing in Animation.playing(LocalPlayer) do
+    Log.info(`{playing.clip} on layer {playing.layer} at {playing.time} s`)
+end
+```
+
+## Bodies of different sizes
+
+Every body plays the clips its model has. A body that borrows another model's animations (`animations_from` in [`models.toml`](/start/mod-format/#modelstoml)) plays them at its own size, with the hips' movement scaled to its own height. `Animation.clips` lists what a body can play, and naming a clip it doesn't have is an error that lists the ones it has.
+
+## Limits
+
+- 8 layers, 32 bones in `bones`, and 32 markers a clip.
+- At most 4,096 people playing clips at once.
+- What plays has its own 32 KB a second for each player, besides moves. A change waits for the next tick if it doesn't fit.
+
+Animation is experimental: its names can still change before custom rigs (bone maps, retargeting between skeletons, IK, and animated props) come. See decision 0062 in the engine.

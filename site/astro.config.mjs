@@ -144,7 +144,7 @@ export default defineConfig({
 						{
 							label: 'World',
 							collapsed: true,
-							items: ['api/entities', 'api/saving', 'api/players', 'api/characters', 'api/physics', 'api/use', 'api/interactions', 'api/zones', 'api/seats', 'api/vehicles', 'api/navigation', 'api/weapons', 'api/damage', 'api/status', 'api/effects', 'api/spawnlist', 'api/undo', 'api/maps'].map(area),
+							items: ['api/entities', 'api/saving', 'api/players', 'api/characters', 'api/animation', 'api/physics', 'api/use', 'api/interactions', 'api/zones', 'api/seats', 'api/vehicles', 'api/navigation', 'api/weapons', 'api/damage', 'api/status', 'api/effects', 'api/spawnlist', 'api/undo', 'api/maps'].map(area),
 						},
 						{
 							label: 'Networking',
