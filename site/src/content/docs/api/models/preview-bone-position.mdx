@@ -1,0 +1,25 @@
+---
+title: preview:bonePosition()
+description: Gives back where one of a preview's bones is in the world.
+member: ModelPreview:bonePosition
+summary: Gives back where one of a preview's bones is in the world.
+group: Previews
+related: [ModelPreview:bonePositions]
+guide: /api/models/#previews
+---
+
+Gives back where one of a preview's bones is in the world.
+
+```lua given="preview: ModelPreview"
+local hand = preview:bonePosition("hand_r")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `bone` | `string` | The bone's name. |
+
+## Returns
+
+`vector?`, or `nil` when the model has no such bone.

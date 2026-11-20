@@ -5,6 +5,7 @@ description: Pose and animate your own first-person arms.
 
 import Realms from '../../../components/Realms.astro';
 import Experimental from '../../../components/Experimental.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms client />
 <Experimental />
@@ -22,13 +23,7 @@ Arms.clear("point")
 Arms.play("hand_push", { speed = 2 })
 ```
 
-| Function | What it does |
-| --- | --- |
-| `Arms.pose(name, bones, options?)` | Turns bones by the given degrees, around each bone's own x, y, and z axes. Poses with different names stack; setting a name again replaces it. Names are your mod's own, so another mod's `"point"` is a different pose and never replaces yours. `blendSeconds` is how long it takes to ease in (0.15 the first time, instant after that) |
-| `Arms.pose(name, shape, options?)` | Uses a clip from the arms model as a still shape instead, like `"hand_finger_gun"`. The bones in the clip take the clip's pose |
-| `Arms.bonePosition(bone)` | Where a bone of your arms is in the world, after every pose, like a fingertip to start a beam from. `nil` without arms |
-| `Arms.clear(name, options?)` | Eases a pose back out over `blendSeconds` |
-| `Arms.play(clip, options?)` | Plays a clip from the arms model once, then goes back to idle. `speed` makes it faster or slower. A name the arms don't have plays nothing |
+<Members area="arms" />
 
 The hold's `idle` clip can be the arms' rest pose. Godot leaves out a track that only holds a bone at rest when it reads a model, so a still idle often has no tracks at all; every other clip still plays.
 

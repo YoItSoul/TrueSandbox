@@ -1,0 +1,23 @@
+---
+title: preview:play()
+description: Plays one of the model's clips on a preview, looping.
+member: ModelPreview:play
+covers: [ModelPreviewPlayOptions]
+summary: Plays one of the model's clips on a preview, looping.
+group: Previews
+related: [ModelPreview:stop, ModelPreview:pose]
+guide: /api/models/#previews
+---
+
+Plays one of the model's clips on a preview. It loops.
+
+```lua given="preview: ModelPreview"
+preview:play("idle", { time = 0.5, speed = 0 })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `clip` | `string` | The clip's name. |
+| `options` | `ModelPreviewPlayOptions?` | `time` is where to start, in seconds. `speed` is 1 for normal, 0 to hold still, and negative to play backward. |

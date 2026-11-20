@@ -1,0 +1,22 @@
+---
+title: Arms.play
+description: Plays a clip from the arms model once, then goes back to idle.
+member: Arms.play
+summary: Plays a clip from the arms model once, then goes back to idle.
+group: Arms
+related: [Arms.pose]
+guide: /api/arms/
+---
+
+Plays a clip from the arms model once, then goes back to idle. A name the arms don't have plays nothing.
+
+```lua
+Arms.play("hand_push", { speed = 2 })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `clip` | `string` | The clip's name in the arms model. |
+| `options` | `{ speed: number? }?` | How fast it plays. The default is 1. |

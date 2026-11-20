@@ -1,0 +1,21 @@
+---
+title: preview:isValid()
+description: Tells you whether a preview is still there.
+member: ModelPreview:isValid
+summary: Tells you whether a preview is still there.
+group: Previews
+related: [ModelPreview:destroy]
+guide: /api/models/#previews
+---
+
+Tells you whether a preview is still there.
+
+```lua given="preview: ModelPreview"
+if preview:isValid() then
+    preview.seeThrough = 0.5
+end
+```
+
+## Returns
+
+`boolean`.

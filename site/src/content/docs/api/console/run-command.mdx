@@ -1,0 +1,28 @@
+---
+title: Console.runCommand
+description: Runs a command line as if someone typed it.
+member: Console.runCommand
+summary: Runs a command line as if someone typed it.
+group: Commands
+related: [Console.command]
+guide: /api/console/#server-commands
+---
+
+Runs a command line as if someone typed it, like `"kick bea griefing"`. A leading `/` is fine. The command runs once your code finishes, in the same frame. Base's chat mod uses it for lines starting with `/`.
+
+```lua server given="player: ServerPlayer, line: string"
+if not Console.runCommand(line, player) then
+    print("There's no command by that name")
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `text` | `string` | The command line. |
+| `caller` | `ServerPlayer?` | Server only. Who it runs as. Without it, it runs as the server window. |
+
+## Returns
+
+`boolean`, whether a command by that name exists. On a player's game, the game's own commands never run this way, and on someone else's server, the mods it plays get `false` for a command of a mod it doesn't play.

@@ -1,0 +1,31 @@
+---
+title: Console.run
+description: Runs Luau code on your own game or the server, as its own small mod.
+member: Console.run
+covers: [Console]
+summary: Runs Luau code on your own game or the server, as its own small mod.
+group: Running code
+related: [LogService.since]
+guide: /api/console/
+---
+
+Runs Luau code on your own game or the server, after your script finishes, during the same frame. Read the results with [`Log.since`](/api/log/since/).
+
+```lua
+Console.run("#Players.all()")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `code` | `string` | The code. An expression logs its value, like `[prompt] 3`, and anything else runs as statements. Locals last only for that one line. |
+| `realm` | `Realm?` | `"client"` (the default) for your own game, or `"server"`. Only the host's typed code runs on the server. |
+
+It runs as its own small mod called `prompt`, with the same services, rules, and time limits as any script on that side. The code is logged first, starting with `> `, and errors are logged with a hint about the usual fix. At most 64 can wait each frame.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| A joined server plays your mod. | `Console.run doesn't work in mods a server plays` |

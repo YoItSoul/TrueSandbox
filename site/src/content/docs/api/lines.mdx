@@ -5,6 +5,7 @@ description: Draw lines in the world for one frame, for tools and helpers.
 
 import Realms from '../../../components/Realms.astro';
 import Example from '../../../components/Example.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms client />
 
@@ -12,10 +13,6 @@ import Example from '../../../components/Example.astro';
 
 <Example name="lines/crate_axes" />
 
-| Option | Default | What it does |
-| --- | --- | --- |
-| `color` | white | The line's color. Alpha below 1 makes it see-through |
-| `width` | `0.01` | How thick it is, in meters |
-| `onTop` | `false` | `true` draws it over everything, so walls don't hide it |
+<Members area="lines" />
 
-A frame's lines are drawn as one mesh, so thousands are cheap; up to 8192 a frame. Lines only show on your own screen. For a line other players see, like a laser sight, use [`Effects.beam`](/api/effects/).
+A frame's lines are drawn as one mesh, so thousands are cheap, up to 8192 a frame. Lines only show on your own screen. For a line other players see, like a laser sight, use [`Effects.beam`](/api/effects/).

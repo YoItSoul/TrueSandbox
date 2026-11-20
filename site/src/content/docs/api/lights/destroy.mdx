@@ -1,0 +1,16 @@
+---
+title: light:destroy()
+description: Takes a light away.
+member: LightHandle:destroy
+covers: [LightHandle:remove]
+summary: Takes a light away.
+group: Lights
+related: [LightHandle:isValid]
+guide: /api/lights/#light-handles
+---
+
+Takes a light away. Reading a destroyed light is an error. `light:remove()` is its old name, and it still works until API 1.0, with one warning.
+
+```lua given="lamp: LightHandle"
+lamp:destroy()
+```

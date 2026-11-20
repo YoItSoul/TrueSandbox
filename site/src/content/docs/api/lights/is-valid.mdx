@@ -1,0 +1,21 @@
+---
+title: light:isValid()
+description: Tells you whether a light still exists.
+member: LightHandle:isValid
+summary: Tells you whether a light still exists.
+group: Lights
+related: [LightHandle:destroy]
+guide: /api/lights/#light-handles
+---
+
+Tells you whether a light still exists.
+
+```lua given="lamp: LightHandle"
+if lamp:isValid() then
+    lamp.enabled = not lamp.enabled
+end
+```
+
+## Returns
+
+`boolean`.

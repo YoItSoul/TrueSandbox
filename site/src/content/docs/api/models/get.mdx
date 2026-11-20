@@ -1,0 +1,39 @@
+---
+title: Models.get
+description: Gives back what's known about a model, like its bones, clips, and parts.
+member: Models.get
+covers: [ModelLookup.get, ModelDescriptor, ModelPartDescriptor, BoneDescriptor, ClipDescriptor, ModelFacts, ModelLookup, Models]
+summary: Gives back what's known about a model, like its bones, clips, and parts.
+group: Looking inside models
+related: [Models.names, Models.preview]
+guide: /api/models/
+---
+
+Gives back what's known about a model, like its bones, clips, and parts. It works in `shared` code too, so a mod can skip what an optional pack would add when it isn't loaded.
+
+```lua
+local body = Models.get("operator_body")
+if body then
+    print(body.kind, #body.parts)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | A model's name, or its full id like `crates:crate_small`. |
+
+## Returns
+
+`ModelDescriptor?`, or `nil` when there's no such model. On the server, it gives everything but `bones` and `clips`. On a player's game that joined without some of a server's mods, it's `nil` for those mods' models.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The model's full id. |
+| `kind` | `"prop" \| "rig"` | A prop, or a rigged model. |
+| `surface`, `mass`, `health` |  | From [models.toml](/start/mod-format/#modelstoml), or `nil` when it doesn't say. `health` is how much damage breaks it. |
+| `pieces` | `{ string }` | The models it breaks into. It's empty when it doesn't break, and for rigs. |
+| `parts` | `{ ModelPartDescriptor }` | Its [parts](/api/entities/#parts), each with `name`, `choices`, and `default`. |
+| `bones` | `{ BoneDescriptor }` | Players' games only. Each bone's `name` and `parent`, in skeleton order. The top bone's `parent` is `nil`. Props have none. |
+| `clips` | `{ ClipDescriptor }` | Players' games only. Each clip's `name` and `duration` in seconds. Props have none. |

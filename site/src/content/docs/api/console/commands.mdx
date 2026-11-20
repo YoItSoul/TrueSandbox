@@ -1,0 +1,22 @@
+---
+title: Console.commands
+description: Lists every command on this side, by name.
+member: Console.commands
+covers: [ConsoleCommandDescriptor]
+summary: Lists every command on this side, by name.
+group: Commands
+related: [Console.command]
+guide: /api/console/
+---
+
+Lists every command on this side, by name. On someone else's server, the mods it plays see only the commands of the mods it plays.
+
+```lua
+for _, command in Console.commands() do
+    print(command.name, command.help, command.mod)
+end
+```
+
+## Returns
+
+`{ ConsoleCommandDescriptor }`, each with its `name`, `help`, and the `mod` that added it.

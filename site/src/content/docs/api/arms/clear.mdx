@@ -1,0 +1,22 @@
+---
+title: Arms.clear
+description: Eases one of your arm poses back out.
+member: Arms.clear
+summary: Eases one of your arm poses back out.
+group: Arms
+related: [Arms.pose]
+guide: /api/arms/
+---
+
+Eases one of your arm poses back out.
+
+```lua
+Arms.clear("point", { blendSeconds = 0.2 })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The pose's name. |
+| `options` | `{ blendSeconds: number? }?` | How long it takes to ease out. |

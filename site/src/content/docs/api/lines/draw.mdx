@@ -1,0 +1,35 @@
+---
+title: Lines.draw
+description: Draws a straight line in the world for one frame.
+member: Lines.draw
+covers: [LineOptions, Lines]
+summary: Draws a straight line in the world for one frame.
+group: Lines
+related: [Effects.beam]
+guide: /api/lines/
+---
+
+import Example from '../../../../components/Example.astro';
+
+Draws a straight line in the world for one frame, so call it from `Events.Update` for as long as it should show. It's for tools and helpers, like axis arrows, outlines, and aim guides.
+
+<Example name="lines/crate_axes" />
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `from`, `to` | `vector` | Where it starts and ends. |
+| `options` | `LineOptions?` | Its color, width, and whether walls hide it. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `color` | `Color?` | The line's color. The default is white, and alpha below 1 makes it see-through. |
+| `width` | `number?` | How thick it is, in meters. The default is 0.01. |
+| `onTop` | `boolean?` | With `true`, it's drawn over everything, so walls don't hide it. |
+
+## Returns
+
+Nothing. A frame's lines are drawn as one mesh, so thousands are cheap, up to 8192 a frame. Lines only show on your own screen. For a line other players see, use [`Effects.beam`](/api/effects/beam/).

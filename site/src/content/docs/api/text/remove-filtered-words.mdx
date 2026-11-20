@@ -1,0 +1,21 @@
+---
+title: Text.removeFilteredWords
+description: Takes words out of this side's filter, whichever mod added them.
+member: Text.removeFilteredWords
+summary: Takes words out of this side's filter, whichever mod added them.
+group: Filtered words
+related: [Text.addFilteredWords]
+guide: /api/text/
+---
+
+Takes words out of this side's filter, whichever mod added them, so a server's own mod can let through a word Base's chat stars out.
+
+```lua
+Text.removeFilteredWords({ "heck" })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `words` | `{ string }` | The words to take out. |

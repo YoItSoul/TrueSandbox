@@ -1,0 +1,41 @@
+---
+title: Console.command
+description: Adds a command that the host, or a player in chat or the console, can type.
+member: Console.command
+covers: [ConsoleCommandOptions]
+summary: Adds a command that the host, or a player in chat or the console, can type.
+group: Commands
+related: [Console.runCommand, Console.commands, Permissions.has]
+guide: /api/console/#server-commands
+---
+
+Adds a command. On the server, the host types it into the server window, or a player types it in chat after a `/`. On a player's game, the player types it in the game's console. Your mod decides itself who may use it.
+
+```lua server
+local HEAL = Permissions.define("heal", { description = "Heal anyone with /heal", default = "admin" })
+Console.command("heal", { help = "heal <name>: fills their health" }, function(caller, text)
+    if caller and not Permissions.has(caller, HEAL) then
+        return
+    end
+    print(`Healing {text}`)
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | 1 to 32 lowercase letters, digits, or `_`. |
+| `options` | `ConsoleCommandOptions` | `help` says how to use it, like `"heal <name>: fills their health"`. The `help` command lists it. |
+| `handler` |  | On the server, `(caller: ServerPlayer?, text: string)`, with `nil` for the server window. On a player's game, `(text: string)`. `text` is the rest of the line after the name. |
+
+## Returns
+
+`Connection`. Call `disconnect()` on it to take the command away. Commands typed in chat come from players' games, so check `Permissions.has(caller, ...)` every time. A command added on a player's game is never in chat or the server window.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Another mod already has that name. | The message says so. On someone else's server, the mods it plays are told only that it's another mod's, not whose. |
+| On a player's game, the name is one of the game's own. | `leave`, `disconnect`, `quit`, `exit`, `report`, `settings`, `mods`, `help`, and `clear` are refused. |

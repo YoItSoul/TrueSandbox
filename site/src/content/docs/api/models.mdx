@@ -6,10 +6,11 @@ description: Look inside models, and stand a posable copy in the world.
 import Realms from '../../../components/Realms.astro';
 import Experimental from '../../../components/Experimental.astro';
 import Example from '../../../components/Example.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server client />
 
-`Models` tells you what's inside a model (its bones and animation clips) and lets you stand a preview of it in the world, only on your own screen. Previews don't collide or replicate; they're for tools, menus, and posing. The base [Pose Viewer](#the-pose-viewer) is built on it.
+`Models` tells you what's inside a model (its bones and animation clips) and lets you stand a preview of it in the world, only on your own screen. Previews don't collide or replicate, since they're for tools, menus, and posing. The base [Pose Viewer](#the-pose-viewer) is built on it.
 
 ```lua client
 local body = Models.get("operator_body")
@@ -22,11 +23,9 @@ if body then
 end
 ```
 
-| Function | What it does |
-| --- | --- |
-| `Models.names({ kind? })` | Every model's full id, like `crates:crate_small`, sorted. `kind = "rig"` for rigged models only, or `"prop"` for props only. |
-| `Models.get(name)` | `{ name, kind, surface, mass, health, pieces, parts, bones, clips }`, or `nil` if there's no such model. `surface`, `health` (how much damage breaks it), and `mass` come from [models.toml](/start/mod-format/#modelstoml) and are `nil` when it doesn't say; `pieces` lists the models it breaks into (empty when it doesn't break into any, and for rigs). `parts` lists its [parts](/api/entities/#parts), each with `name`, `choices`, and `default` (empty for a model without any). Each bone has `name` and `parent` (`nil` for the top bone), in skeleton order. Each clip has `name` and `duration` in seconds. Props have no bones or clips. On the server, `get` gives everything but `bones` and `clips`, and there are no previews. A mod can have 32 previews at once, and a server's mods 64 between them; destroy ones you're done with. |
-| `Models.preview(name, position, { rotation? })` | Stands a copy of the model at `position`, turned by `rotation` (degrees). Gives back a preview. |
+<Members area="models" group="Looking inside models" />
+
+On the server, `Models.get` gives everything but `bones` and `clips`, and there are no previews.
 
 `Models.names` and `Models.get` work in `shared` code too, so a mod can skip what an optional pack would add when it isn't loaded:
 
@@ -50,17 +49,7 @@ So a mod with many models costs players almost nothing until they use them. A fi
 
 <Experimental />
 
-| Method | What it does |
-| --- | --- |
-| `preview.position`, `preview.rotation` | Where it is and how it's turned (degrees). Set them to move it. |
-| `preview:play(clip, { time?, speed? })` | Plays a clip from `time` seconds at `speed` (1 is normal, 0 holds still, negative plays backward). It loops. |
-| `preview:stop()` | Back to the rest pose. |
-| `preview.time` | Where the clip is, in seconds. Read only. |
-| `preview:pose(bones)` | Turns bones on top of the clip, in degrees: `{ hand_r = vector.create(0, 0, 30) }`. Replaces the last pose; `{}` clears it. |
-| `preview:bonePosition(bone)` | Where a bone is in the world, or `nil`. |
-| `preview:bonePositions()` | Every bone's position at once, by name. Use this when drawing a whole skeleton. |
-| `preview.seeThrough` | `0` is solid, `1` is invisible. In between lets you see bones drawn inside. |
-| `preview:isValid()`, `preview:destroy()` | Check it, remove it. |
+<Members area="models" group="Previews" />
 
 Bone turns use the same format as [`Arms.pose`](/api/arms/), so a pose made on a preview works on your arms too. Previews are removed when your mod reloads.
 

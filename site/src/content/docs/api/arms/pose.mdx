@@ -1,0 +1,29 @@
+---
+title: Arms.pose
+description: Turns bones of your first-person arms, on top of what they're doing.
+member: Arms.pose
+covers: [Arms]
+summary: Turns bones of your first-person arms, on top of what they're doing.
+group: Arms
+related: [Arms.clear, Arms.play, Arms.bonePosition]
+guide: /api/arms/
+---
+
+Turns bones of your first-person arms, on top of what they're already doing. It needs an arms pack, like the KINEMATION one. Without arms, it does nothing.
+
+```lua
+Arms.pose("point", {
+    upperarm_l = vector.create(60, 0, 0),
+    thumb_01_r = vector.create(45, 0, 0),
+}, { blendSeconds = 0.15 })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The pose's name. Poses with different names stack, and setting a name again replaces it. Names are your mod's own, so another mod's `"point"` never replaces yours. |
+| `bones` | `{ [string]: vector } \| string` | Bone names and the degrees to turn each around its own x, y, and z axes, like `upperarm_l` or `index_02_l`. Or the name of a clip from the arms model, like `"hand_finger_gun"`, to use as a still shape. |
+| `options` | `{ blendSeconds: number? }?` | How long it takes to ease in. The default is 0.15 the first time, and instant after that. |
+
+Each bone's axes point their own way, so expect to tune the numbers by eye.

@@ -1,0 +1,21 @@
+---
+title: Text.filteredWords
+description: Lists every word in this side's filter.
+member: Text.filteredWords
+summary: Lists every word in this side's filter.
+group: Filtered words
+related: [Text.addFilteredWords]
+guide: /api/text/
+---
+
+Lists every word in this side's filter, in order.
+
+```lua
+for _, word in Text.filteredWords() do
+    print(word)
+end
+```
+
+## Returns
+
+`{ string }`, each word as the filter keeps it: in small letters, with numbers turned back into letters and doubled letters made single. `"D4RN"` is kept as `"darn"`.

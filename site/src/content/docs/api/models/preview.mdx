@@ -1,0 +1,35 @@
+---
+title: Models.preview
+description: Stands a posable copy of a model in the world, on your own screen only.
+member: Models.preview
+covers: [ModelPreviewOptions, ModelPreview]
+summary: Stands a posable copy of a model in the world, on your own screen only.
+group: Previews
+related: [ModelPreview:play, ModelPreview:pose, ModelPreview:destroy]
+guide: /api/models/#previews
+---
+
+import Example from '../../../../components/Example.astro';
+
+Stands a posable copy of a model in the world, on your own screen only. Previews don't collide or replicate, since they're for tools, menus, and posing.
+
+<Example name="models/ghost_crate" />
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The model's name. |
+| `position` | `vector` | Where it stands. |
+| `options` | `ModelPreviewOptions?` | `rotation` turns it, in degrees. |
+
+## Returns
+
+`ModelPreview`. A mod can have 32 previews at once, and a server's mods 64 between them, so destroy the ones you're done with. Previews are removed when your mod reloads.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `id` | `number` | The preview's number. |
+| `position`, `rotation` | `vector` | Where it is and how it's turned, in degrees. Set them to move it. |
+| `time` | `number` | Where the clip is, in seconds. It's read-only. |
+| `seeThrough` | `number` | 0 is solid and 1 is invisible. In between lets you see bones drawn inside. |

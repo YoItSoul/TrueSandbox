@@ -1,0 +1,28 @@
+---
+title: Models.names
+description: Lists every model's full id, sorted.
+member: Models.names
+covers: [ModelLookup.names]
+summary: Lists every model's full id, sorted.
+group: Looking inside models
+related: [Models.get]
+guide: /api/models/
+---
+
+Lists every model's full id, like `crates:crate_small`, sorted.
+
+```lua
+for _, name in Models.names({ kind = "rig" }) do
+    print(name)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `filter` | `{ kind: ("rig" \| "prop")? }?` | `kind = "rig"` for rigged models only, or `"prop"` for props only. |
+
+## Returns
+
+`{ string }`. On a player's game that joined without some of a server's mods, those mods' models are left out.

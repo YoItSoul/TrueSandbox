@@ -6,6 +6,7 @@ description: The game's own console, and how mods add commands to it, the server
 import Realms from '../../../components/Realms.astro';
 import Experimental from '../../../components/Experimental.astro';
 import Example from '../../../components/Example.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms client server />
 
@@ -18,9 +19,7 @@ Console.run("#Players.all()")                 -- runs on your own game
 Console.run("Entities.spawn(\"crate_small\", vector.create(0, 2, 0))", "server")
 ```
 
-| Function | What it does |
-| --- | --- |
-| `Console.run(code, realm?)` | Runs `code` on `"client"` (your own game, the default) or `"server"`. It runs after your script finishes, during the same frame. At most 64 can wait each frame. Not in mods a joined server plays (see below). |
+<Members area="console" group="Running code" />
 
 What happens to the code:
 
@@ -54,11 +53,7 @@ Console.command("heal", { help = "heal <name>: fills their health" }, function(c
 end)
 ```
 
-| Function | What it does |
-| --- | --- |
-| `Console.command(name, { help }, handler)` | Adds a command. `name` is 1 to 32 lowercase letters, digits, or `_`. `help` says how to use it, like `"heal <name>: fills their health"`. The handler gets who typed it (`nil` for the server window) and the rest of the line after the name. Gives back a [Connection](/api/types/#connection); disconnect it to take the command away. A name another mod already has is an error. |
-| `Console.runCommand(text, caller?)` | Runs a command line as if `caller` typed it (or the server window, without one), like `"kick bea griefing"`; a leading `/` is fine. Gives back whether a command by that name exists. The command runs once your code finishes, in the same frame. Base's chat mod uses this for lines starting with `/`. |
-| `Console.commands()` | Every command: `{ name, help, mod }`, by name. |
+<Members area="console" group="Commands" />
 
 - `help` is built in: typed in the server window, it lists every command with its help. In chat, Base's chat mod answers `/help` the same way.
 - The server window's `caller` is always `nil`: it's whoever runs the server, so allow it everything.
@@ -73,11 +68,7 @@ The same three functions work on the client, for commands that only touch the pl
 
 <Example name="console/compass" />
 
-| Function | What it does |
-| --- | --- |
-| `Console.command(name, { help }, handler)` | Adds a command, with the same rules for `name` and `help` as on the server. The handler gets the rest of the line after the name, and nothing else the player types. Gives back a [Connection](/api/types/#connection). The game's own command names (`leave`, `disconnect`, `quit`, `exit`, `report`, `settings`, `mods`, `help`, `clear`) are an error. A name another mod has is an error too; on someone else's server, the mods it plays are told only that it's another mod's, not whose. |
-| `Console.runCommand(text)` | Runs a mod's command line, like `"inspector"`; a leading `/` is fine. Gives back whether a mod has a command by that name. The game's own commands never run this way, and on someone else's server, the mods it plays can't run a command of a mod it doesn't play: they get `false`, as if there were none. The command runs once your code finishes, in the same frame. |
-| `Console.commands()` | Every command on your own game: `{ name, help, mod }`, by name. On someone else's server, the mods it plays see only the commands of the mods it plays ([why](/api/session/#on-someone-elses-server)). |
+`Console.command`, `Console.runCommand`, and `Console.commands` work the same way here. The game's own command names are refused, and on someone else's server, the mods it plays only see and run the commands of the mods it plays.
 
 - They're apart from the server's: a command added on the client is never in chat or the server window, and a server command isn't in `Console.commands()` on the client.
 - The game's own windows only open right after a click on your mod's own widget (`UI.openSettings`, `UI.openMods`, `UI.report`), and `UI.copy` too. The Enter that ran your command counts, for your mod alone and for one call; nothing else typed into the console does. See [Copying text](/api/ui/#copying-text).

@@ -1,0 +1,28 @@
+---
+title: Arms.bonePosition
+description: Gives back where a bone of your arms is in the world, after every pose.
+member: Arms.bonePosition
+summary: Gives back where a bone of your arms is in the world, after every pose.
+group: Arms
+related: [Arms.pose, Effects.beam]
+guide: /api/arms/
+---
+
+Gives back where a bone of your arms is in the world, after every pose, like a fingertip to start a beam from.
+
+```lua
+local tip = Arms.bonePosition("index_03_r")
+if tip then
+    print(tip)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `bone` | `string` | The bone's name. |
+
+## Returns
+
+`vector?`, or `nil` without arms.

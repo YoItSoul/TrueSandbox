@@ -5,36 +5,20 @@ description: Place lights from a script, and move, aim, dim, and switch them.
 
 import Realms from '../../../components/Realms.astro';
 import Example from '../../../components/Example.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms client />
 
-`Lights` puts lights in the world from a client script: a flashlight, a flickering lamp, a siren. They exist only on the player's own game; to show everyone the same light, keep its state on the server (like a player value) and let each player's script draw it, as the `weapon_light` addon does.
+`Lights` puts lights in the world from a client script: a flashlight, a flickering lamp, a siren. They exist only on the player's own game. To show everyone the same light, keep its state on the server (like a player value) and let each player's script draw it, as the `weapon_light` addon does.
 
 <Example name="lights/flashlight" />
 
-| Function | What it does |
-| --- | --- |
-| `Lights.spot(options?)` | A spotlight, shining along its `direction`. |
-| `Lights.point(options?)` | A lamp, shining every way. |
+<Members area="lights" />
 
-| Option | Default | What it does |
-| --- | --- | --- |
-| `color` | white | The light's color, like `Color.new(1, 0.9, 0.7)`. |
-| `strength` | `1` | How bright it is. 1 is an ordinary lamp. |
-| `range` | `15` | How far it reaches, in meters. |
-| `angle` | `25` | Spotlights only: half the cone's width, in degrees (at most 89). |
-| `shadows` | `true` | Whether things in it cast shadows. Shadows cost the most. |
+The options and a light's fields are on [`Lights.spot`](/api/lights/spot/).
 
 ## Light handles
 
-| Field | What it is |
-| --- | --- |
-| `position` | Where it is. Change it to move the light. |
-| `direction` | Which way a spotlight points. |
-| `strength` | How bright it is. |
-| `color` | Its color. |
-| `enabled` | `false` switches it off without destroying it. |
-| `light:isValid()` | Whether it still exists. |
-| `light:destroy()` | Takes it away. Reading a destroyed light is an error. `light:remove()` was its old name, and still works until 1.0 with one warning. |
+Change a light's `position`, `direction`, `strength`, `color`, and `enabled` at any time.
 
 A game can have up to 64 lights from scripts at once. A mod's lights go away when it's reloaded.

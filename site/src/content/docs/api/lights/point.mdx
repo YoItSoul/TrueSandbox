@@ -1,0 +1,20 @@
+---
+title: Lights.point
+description: Puts a lamp in the world, shining every way.
+member: Lights.point
+summary: Puts a lamp in the world, shining every way.
+group: Lights
+related: [Lights.spot]
+guide: /api/lights/
+---
+
+Puts a lamp in the world, shining every way. It takes the same options as [`Lights.spot`](/api/lights/spot/), except `angle`.
+
+```lua
+local lamp = Lights.point({ color = Color.new(1, 0.8, 0.5), range = 8 })
+lamp.position = vector.create(0, 3, 0)
+```
+
+## Returns
+
+`LightHandle`, with the fields of [`Lights.spot`](/api/lights/spot/#returns).
