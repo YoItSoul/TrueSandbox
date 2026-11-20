@@ -4,6 +4,7 @@ description: Find a walking route around walls, for characters your mod moves.
 ---
 
 import Realms from '../../../components/Realms.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server />
 
@@ -18,11 +19,7 @@ if route then
 end
 ```
 
-| Function | What it does |
-| --- | --- |
-| `Navigation.path(from, to, size?)` | A list of points from `from` to `to`, or `nil` if there's no way to walk there. `size` is for walkers that aren't people-sized: `{ radius = 1.5, height = 3 }`, in meters (radius 0.1 to 5, height 0.1 to 10) |
-| `Navigation.closestPoint(position)` | The nearest spot someone could stand, or `nil` if nothing is walkable |
-| `Navigation.rebuild()` | Works out the walkable ground again. Call it after you build or remove walls |
+<Members area="navigation" />
 
 The walkable ground comes from everything frozen in the world, like the map and frozen props. Loose props don't count, since they can be pushed aside, and neither do frozen things tagged `door`, since doors open. Your script decides what to do at a closed door. It's worked out the first time you ask for a route, so call `Navigation.rebuild()` when the map changes after that.
 

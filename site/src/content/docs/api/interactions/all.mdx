@@ -1,0 +1,29 @@
+---
+title: Interactions.all
+description: Lists every interaction that's still added.
+member: Interactions.all
+covers: [InteractionDescriptor]
+summary: Lists every interaction that's still added.
+group: Adding interactions
+related: [Interactions.add]
+guide: /api/interactions/#adding-one
+---
+
+Lists every interaction that's still added, for an admin menu or a help page.
+
+```lua
+for _, interaction in Interactions.all() do
+    print(interaction.name, interaction.text, interaction.mod)
+end
+```
+
+## Returns
+
+`{ InteractionDescriptor }`. One whose connection was disconnected, or whose mod was taken out, isn't listed.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | Its full name, like `"hand:freeze"`. |
+| `text`, `group` |  | What the menu shows, and its heading, before they're translated. |
+| `order`, `reach` | `number` | Where it sorts, and how close the player has to be. |
+| `mod` | `string` | The id of the mod that added it. |

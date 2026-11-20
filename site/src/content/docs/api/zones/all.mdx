@@ -1,0 +1,21 @@
+---
+title: Zones.all
+description: Lists every zone, oldest first.
+member: Zones.all
+summary: Lists every zone, oldest first.
+group: Finding zones
+related: [Zones.withTag, Zones.at]
+guide: /api/zones/
+---
+
+Lists every zone, oldest first. On a player's game, it lists the zones the server shared.
+
+```lua
+for _, zone in Zones.all() do
+    print(zone.id, zone.shape)
+end
+```
+
+## Returns
+
+`{ ServerZone }` on the server, and `{ Zone }` on players' games.

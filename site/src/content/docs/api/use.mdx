@@ -5,6 +5,7 @@ description: Let players press use on things, like doors, buttons, and vehicles.
 
 import Realms from '../../../components/Realms.astro';
 import Example from '../../../components/Example.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server client />
 
@@ -33,14 +34,15 @@ Things can also be usable from the start, with `usable = true` and `use_text = "
 | `entity.used` | A signal with the player who pressed use on it. |
 | `Events.PlayerUsed` | Fires on every press of use, with the player and the usable thing they used, or `nil` when there was nothing. Use it for things that aren't one entity, like getting out of a vehicle or an open doorway. |
 | `player.isUsing` | Whether the player is still holding use, for things you hold, like picking a lock. Holding counts as one press. |
-| `Use.targetOf(player)` | What the player would use if they pressed now, or `nil`. |
-| `Use.reach` | How far players reach, in meters. |
+
+<Members area="use" />
 
 ## On the client
 
+`Use.targetOf(LocalPlayer)` is what you would use if you pressed now, to show a prompt. It's the same function as on the server, so code in `shared` works on both sides.
+
 | | What it does |
 | --- | --- |
-| `Use.targetOf(LocalPlayer)` | What you would use if you pressed now, or `nil`, to show a prompt like "E: Open". The same function as on the server, so code in `shared` works on both sides; a player's game only knows its own player, so pass `LocalPlayer`. |
 | `entity.usable`, `entity.useText` | Read them to word the prompt. |
 
 A chest to open, and a prompt for whatever you'd use:
@@ -48,7 +50,5 @@ A chest to open, and a prompt for whatever you'd use:
 <Example name="use/open_prompt" />
 
 The base **use_prompt** addon does this for every game mode that includes it.
-
-`Use.target()`, the older name on players' games, still works until API 1.0, with a warning in the log.
 
 Keys starting with `engine.` in `setValue` belong to the game (it keeps `usable` and `useText` there), so mods can't set them directly.

@@ -1,0 +1,21 @@
+---
+title: zone:inside()
+description: Lists what's in a zone now, in the order it came in.
+member: ServerZone:inside
+summary: Lists what's in a zone now, in the order it came in.
+group: Every zone
+related: [Zone, Zone:contains]
+guide: /api/zones/#what-counts-as-inside
+---
+
+Lists what's in a zone now, in the order it came in.
+
+```lua given="hill: ServerZone"
+for _, member in hill:inside() do
+    print(member)
+end
+```
+
+## Returns
+
+`{ ZoneMember }`, the players, characters, and entities inside.

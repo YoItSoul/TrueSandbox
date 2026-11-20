@@ -1,0 +1,21 @@
+---
+title: zone:isValid()
+description: Tells you whether the zone is still there.
+member: Zone:isValid
+summary: Tells you whether the zone is still there.
+group: Every zone
+related: [ServerZone:destroy]
+guide: /api/zones/
+---
+
+Tells you whether the zone is still there.
+
+```lua given="zone: Zone"
+if zone:isValid() then
+    print(zone.id)
+end
+```
+
+## Returns
+
+`boolean`. It's `false` once the zone is gone.

@@ -1,0 +1,28 @@
+---
+title: Use.targetOf
+description: Gives back what a player would use if they pressed use now.
+member: Use.targetOf
+covers: [Use.target, Use]
+summary: Gives back what a player would use if they pressed use now.
+group: Use
+related: [Use.reach, ServerEvents.PlayerUsed]
+guide: /api/use/
+---
+
+import Example from '../../../../components/Example.astro';
+
+Gives back what a player would use if they pressed use now, like to show a prompt such as "E: Open".
+
+<Example name="use/open_prompt" />
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `Player` | The player. A player's game only knows its own player, so pass `LocalPlayer` there. |
+
+## Returns
+
+`Entity?`, or `nil` when there's nothing usable in reach. The server looks from the player's eyes the way they face, up to `Use.reach`, and takes the first thing it hits if that thing is usable. On the server it gives back a server entity.
+
+`Use.target()` is the older name on players' games. It still works until API 1.0, with a warning in the log.

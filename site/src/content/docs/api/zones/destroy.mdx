@@ -1,0 +1,21 @@
+---
+title: zone:destroy()
+description: Takes a zone away.
+member: ServerZone:destroy
+summary: Takes a zone away.
+group: Every zone
+related: [Zone:isValid, Zones.add]
+guide: /api/zones/#what-a-zone-has
+---
+
+Takes a zone away. Its signals don't fire again. Only the mod that made it can destroy it.
+
+```lua given="hill: ServerZone"
+hill:destroy()
+```
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The zone belongs to another mod. | The message names the mod it belongs to. |

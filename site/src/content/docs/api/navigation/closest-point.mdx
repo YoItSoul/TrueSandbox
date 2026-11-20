@@ -1,0 +1,28 @@
+---
+title: Navigation.closestPoint
+description: Finds the nearest spot someone could stand.
+member: Navigation.closestPoint
+summary: Finds the nearest spot someone could stand.
+group: Navigation
+related: [Navigation.path]
+guide: /api/navigation/
+---
+
+Finds the nearest spot a people-sized walker could stand.
+
+```lua given="spot: vector"
+local ground = Navigation.closestPoint(spot)
+if ground then
+    print(ground)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `position` | `vector` | A point in the world. |
+
+## Returns
+
+`vector?`, or `nil` when nothing is walkable.

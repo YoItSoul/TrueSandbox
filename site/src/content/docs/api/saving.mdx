@@ -5,6 +5,7 @@ description: Save a group of things as plain data, bring it back anywhere, and k
 
 import Realms from '../../../components/Realms.astro';
 import Example from '../../../components/Example.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server />
 
@@ -30,10 +31,7 @@ end
 
 `Entities.save(entities, options?)` saves a list of entities and gives back a save. Players and characters can't be saved (leave them out), and an entity in the list twice is saved once.
 
-| Option | What it does |
-| --- | --- |
-| `origin` | The point the save is around. By default the middle of the group, at its bottom, so a restored group sits on what's under it. Give `vector.zero` to keep each thing's own place in the world. |
-| `owners` | `true` keeps who owned each thing, by [account id](/api/players/#bans). Account ids are private: don't send a save with owners to players' games. |
+Its options, `origin` and `owners`, are on [`Entities.save`](/api/entities/save/).
 
 What's saved, for each entity:
 
@@ -54,14 +52,7 @@ A save holds up to 20,000 things. Saving 2,000 welded crates takes about 10 ms, 
 
 `Entities.restore(saved, options?)` makes everything in a save again. It gives back a table with `entities`, the new entities in the save's order; `skipped`, how many were left out; and `problem`, why nothing was made, or `nil`. A `saved` of `nil`, like a record that isn't in the Database, gives back a problem too.
 
-| Option | What it does |
-| --- | --- |
-| `position` | Where the save's origin goes. By default where it was saved. |
-| `rotation` | Turns the whole group around its origin, in degrees, like `vector.create(0, 90, 0)`. |
-| `owner` | The player everything belongs to. Without it, everything belongs to nobody. |
-| `owners` | `true` gives things saved with an owner back to that player, if they're on the server. Only for saves your own server made (see below). `owner` wins over it. |
-| `values` | Which [values](/api/entities/#values) come back. All of them to start with; `false` for none; or a list of how their keys start, like `{ "my_mod:" }`, for only those. |
-| `skipMissing` | `true` leaves out things whose model isn't on this server (a mod was taken off), and their joints, instead of refusing the whole save. |
+Its options, like `position`, `rotation`, `owner`, `values`, and `skipMissing`, are on [`Entities.restore`](/api/entities/restore/).
 
 The new entities are your mod's (`entity.mod`), and `Events.EntitySpawned` hears each one, as with `Entities.spawn`.
 
@@ -144,57 +135,6 @@ The [`kept_things` example](/start/examples/) is a whole mod built this way.
 
 ## The format
 
-A save is a table you can keep in the [Database](/api/database/), turn into JSON, or read yourself. Places and rotations are lists of three numbers; places are in meters from the origin and rotations in degrees, applied in the same order as `entity.rotation`.
+A save is a table you can keep in the [Database](/api/database/), turn into JSON, or read yourself. Places and rotations are lists of three numbers. New fields only ever come with a new `version`, and this game keeps reading the versions it read before.
 
-```lua
-local save: SavedEntities = {
-    format = "true_sandbox.entities",
-    version = 1,
-    origin = { 12, 0.5, -4 },
-    entities = {
-        { model = "crates:crate_small", position = { 0, 0.25, 0 }, rotation = { 0, 30, 0 },
-          frozen = true, tags = { "kept" }, color = { r = 1, g = 0, b = 0, a = 1 }, material = "paint",
-          values = { power = { value = 0.8, visibleTo = "everyone" } } },
-        { model = "crates:crate_small", position = { 1, 0.25, 0 }, rotation = { 0, 0, 0 },
-          velocity = { 0, -2, 0 }, mass = 12, buoyancy = 1 },
-    },
-    joints = {
-        { kind = "hinge", first = 1, second = 2, axis = { 0, 1, 0 }, point = { 0.5, 0.25, 0 }, strength = 80 },
-    },
-    attachments = {
-        { thing = 2, target = 1, offset = { 1, 0, 0 }, rotation = { 0, 0, 0 } },
-    },
-}
-```
-
-| Entity field | What it is |
-| --- | --- |
-| `model`, `position` | Needed. The model's full id, and where it is from the origin. |
-| `rotation` | How it's turned, in degrees. |
-| `frozen`, `usable` | `true` when it is; left out when not. |
-| `velocity`, `spin` | How fast it moves (m/s) and spins (degrees a second). Left out when still. |
-| `mass`, `buoyancy` | For loose things. |
-| `color`, `material` | Its paint and look. `color` goes with the `"paint"` material. |
-| `parts`, `partColors` | What it [wears](/api/entities/#parts): each part's choice, and each part's color, by name. Left out for models without parts. A restore leaves out names the model no longer has. |
-| `soft` | Its soft settings, when it's soft. |
-| `tags`, `useText` | As on the entity. |
-| `values` | Each value, as `{ value = ..., visibleTo = "server" \| "owner" \| "everyone" }`. |
-| `seats` | Its own seats, each as on [`entity.seats`](/api/seats/): `position` (needed), `facing`, `exits`, and `pose`, with `driver` and `use` when `true`. Places are lists of three numbers in the entity's own space. |
-| `owner` | The owner's account id, only with `owners = true`. |
-
-| Joint field | What it is |
-| --- | --- |
-| `kind`, `first`, `second` | Needed. `"weld"`, `"rope"`, `"hinge"`, or `"piston"`, and the places of the two things in `entities`, counting from 1. |
-| `firstBone`, `secondBone` | The names of the [ragdoll bones](/api/physics/#joining-a-ragdolls-bones) it holds. Left out for a whole thing. A restore joins the whole thing when its model has no bone of that name. |
-| `strength` | In kilograms. Left out for joints that never break. |
-| `axis`, `point` | A hinge's axis, and the point it swings around (from the origin). |
-| `length` | A rope's or a piston's. |
-| `tension`, `collide`, `over` | A rope's; `over` is the place of what it hangs over. |
-
-| Attachment field | What it is |
-| --- | --- |
-| `thing`, `target` | Needed. The places in `entities` of what hangs and what it hangs on. |
-| `offset`, `rotation` | Needed. Where it hangs and how it's turned, in the target's own space. |
-| `scale`, `collide` | How big it's drawn (left out for 1), and `true` when it's solid. |
-
-New fields only ever come with a new `version`, and this game keeps reading the versions it read before.
+<Members area="saving" />

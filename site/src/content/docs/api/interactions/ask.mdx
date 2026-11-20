@@ -1,0 +1,41 @@
+---
+title: Interactions.ask
+description: Asks the server what the player could do with what they look at now.
+member: Interactions.ask
+covers: [InteractionOffer, OfferedInteraction]
+summary: Asks the server what the player could do with what they look at now.
+group: Making your own menu
+related: [Interactions.run]
+guide: /api/interactions/#making-your-own-menu
+---
+
+Asks the server what the player could do with what they look at now, for a menu of your own. A moment later, your function runs with the answer.
+
+```lua
+Interactions.ask(function(offer)
+    for _, interaction in offer.interactions do
+        print(interaction.name, interaction.text)
+    end
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `answer` | `(offer: InteractionOffer) -> ()` | Your function. It gets the offer. |
+
+The offer:
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `target` | `Entity?` | The entity looked at, or `nil` when there's nothing to do. |
+| `interactions` | `{ OfferedInteraction }` | What the player can do, in order, at most 64. Each has `name`, `text`, `group`, and `icon`, with `text` and `group` already translated. `icon` is a picture's full name, which `UI.image({ file = icon })` shows. |
+
+A player can ask at most five times a second of game time. Faster asks get an empty list, and the last real answer can still be run.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| You ask before joining. | `Interactions can only be asked for after joining the game. Wait for Events.LocalPlayerSpawned.` |

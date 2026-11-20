@@ -1,0 +1,30 @@
+---
+title: An interaction request's fields
+description: What Events.InteractionRequested handlers get, before an interaction is offered or runs.
+member: InteractionRequest
+summary: What Events.InteractionRequested handlers get, before an interaction is offered or runs.
+group: Adding interactions
+related: [ServerEvents.InteractionRequested, Interactions.add]
+guide: /api/interactions/#stopping-one
+---
+
+What `Events.InteractionRequested` handlers get. It fires before an interaction is offered to a player, and again before it runs.
+
+```lua
+Events.InteractionRequested:connect(function(request)
+    if request.target:hasTag("spawn_area") and request.interaction ~= "hand:freeze" then
+        request.allowed = false
+        request.reason = "Not in the spawn area."
+    end
+end)
+```
+
+## Returns
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `player` | `ServerPlayer` | Who it's for. |
+| `target` | `ServerEntity` | The thing, as an entity. |
+| `interaction` | `string` | Its full name, like `"hand:freeze"`. |
+| `allowed` | `boolean` | It starts as `true`. Set it to `false` to stop it, whichever mod added it. A handler that errors counts as `false`. |
+| `reason` | `string?` | One line the player is told when you stop it, up to 200 letters. Without it, they're told "The server didn't allow that." |

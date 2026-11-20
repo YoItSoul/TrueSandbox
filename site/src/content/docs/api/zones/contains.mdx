@@ -1,0 +1,27 @@
+---
+title: zone:contains()
+description: Tells you whether a point is in the zone.
+member: Zone:contains
+summary: Tells you whether a point is in the zone.
+group: Every zone
+related: [Zones.at, ServerZone:inside]
+guide: /api/zones/#in-players-games
+---
+
+Tells you whether a point is in the zone. On a player's game it works for any shared zone, whenever it arrived.
+
+```lua client given="zone: Zone"
+if zone:contains(LocalPlayer.position) then
+    print("You're in the zone")
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `point` | `vector` | A point in the world. |
+
+## Returns
+
+`boolean`.

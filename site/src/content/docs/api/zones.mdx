@@ -5,10 +5,11 @@ description: Shapes in the world that notice who and what comes in and goes out.
 
 import Realms from '../../../components/Realms.astro';
 import Example from '../../../components/Example.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server client />
 
-A **zone** is a box, ball, or capsule in the world that notices players, characters, and things coming in and going out. Use one for a capture point, a safe area, a finish line, a shop counter, a trap, or a door that opens as you walk up. The server decides what's in each zone, so nobody can claim to be somewhere they aren't.
+A zone is a box, ball, or capsule in the world that notices players, characters, and things coming in and going out. Use one for a capture point, a safe area, a finish line, a shop counter, a trap, or a door that opens as you walk up. The server decides what's in each zone, so nobody can claim to be somewhere they aren't.
 
 ```lua server
 local hill = Zones.add({ position = vector.create(0, 1, 0), size = vector.create(8, 3, 8), tags = { "hill" } })
@@ -25,27 +26,11 @@ end)
 
 <Realms server />
 
-| Function | What it does |
-| --- | --- |
-| `Zones.add(options)` | Makes a zone and gives it back. |
-| `Zones.all()` | Every zone, oldest first. |
-| `Zones.withTag(tag)` | Every zone with that tag. |
-| `Zones.at(position)` | Every zone that point is in. |
+<Members area="zones" group="Making zones" />
 
-| Option | What it is |
-| --- | --- |
-| `shape` | `"box"` (the default), `"sphere"`, or `"capsule"`. |
-| `position` | Its middle. Needed, unless you give `mapPoint`. |
-| `rotation` | Which way it's turned, in degrees, like an entity's. |
-| `size` | A box's width, height, and length, in meters. 1 on each side if you leave it out. |
-| `radius` | A sphere's or capsule's radius, in meters. |
-| `height` | A capsule's height from end to end, standing along its own up. At least twice its `radius`. |
-| `entity` | An entity to carry the zone. Its `position` and `rotation` are then in that entity's own space, and it moves and turns with it, like a zone around a car. It goes away with the entity. |
-| `tags` | Tags of its own, for `Zones.withTag` and `zone:hasTag`. |
-| `kinds` | What it notices: a list of `"player"`, `"character"`, and `"entity"`. All three if you leave it out. |
-| `withTag` | Only notice what has this tag (players and characters have tags too). |
-| `visibleTo` | `"server"` (the default) keeps it to the server. `"everyone"` shares it with every player's game, so a HUD can draw it or say "You're in the safe zone". |
-| `mapPoint` | A marker from [`Maps.points`](/api/maps/), like a `zone` brush from TrenchBroom or a Cube empty from Blender. The zone is a box of the marker's size, turned its way. |
+<Members area="zones" group="Finding zones" />
+
+Every option is on [`Zones.add`](/api/zones/add/). A `mapPoint` from [`Maps.points`](/api/maps/) makes a zone from a map's marker:
 
 ```lua
 -- Every zone brush in the map becomes a zone, tagged with its "name" key.
@@ -58,17 +43,7 @@ end
 
 ## What a zone has
 
-| Member | What it is |
-| --- | --- |
-| `id`, `shape`, `position`, `rotation`, `size`, `radius`, `height` | Its shape and where it is. A carried zone's `position` and `rotation` are in its entity's space. |
-| `entity`, `tags`, `kinds`, `withTag`, `visibleTo`, `mod` | What it was made with, and the mod that made it. |
-| `entered` | Server. A signal with whatever came in: a player, a character, or an entity. |
-| `left` | Server. A signal with whatever went out. |
-| `inside()` | Server. What's in it now, in the order it came in. |
-| `contains(point)` | Whether a point is in it. |
-| `hasTag(tag)` | Whether it has the tag. |
-| `isValid()` | `false` once it's gone. |
-| `destroy()` | Server. Takes it away. Its signals don't fire again. Only the mod that made it. |
+<Members area="zones" group="Every zone" />
 
 On the server, the mod that made a zone can change its `position`, `rotation`, `size`, `radius`, `height`, and `visibleTo` at any time. Every mod can read any zone and listen to `entered` and `left`, but another mod's zone can't be changed or destroyed: that's an error naming the mod it belongs to. Ask that mod with [Messages](/api/messages/) instead.
 

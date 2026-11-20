@@ -1,0 +1,27 @@
+---
+title: Zones.at
+description: Lists every zone a point is in.
+member: Zones.at
+summary: Lists every zone a point is in.
+group: Finding zones
+related: [Zone:contains]
+guide: /api/zones/
+---
+
+Lists every zone a point is in.
+
+```lua given="position: vector"
+for _, zone in Zones.at(position) do
+    print(zone.id)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `position` | `vector` | A point in the world. |
+
+## Returns
+
+`{ ServerZone }` on the server, and `{ Zone }` on players' games.

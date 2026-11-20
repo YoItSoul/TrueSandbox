@@ -1,0 +1,55 @@
+---
+title: Zones.add
+description: Makes a box, ball, or capsule that notices who and what comes in and goes out.
+member: Zones.add
+covers: [ZoneOptions, ZoneShape, ZoneMemberKind, ZoneVisibility, Zones]
+summary: Makes a box, ball, or capsule that notices who and what comes in and goes out.
+group: Making zones
+related: [Zone, Zones.withTag, ServerZone:destroy]
+guide: /api/zones/#making-zones
+---
+
+Makes a box, ball, or capsule that notices players, characters, and things coming in and going out. The server decides what's in each zone.
+
+```lua
+local hill = Zones.add({ position = vector.create(0, 1, 0), size = vector.create(8, 3, 8), tags = { "hill" } })
+hill.entered:connect(function(member)
+    print(`{member} is on the hill`)
+end)
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `shape` | `ZoneShape?` | `"box"` (the default), `"sphere"`, or `"capsule"`. |
+| `position` | `vector?` | Its middle. You have to give one, unless you give `mapPoint`. |
+| `rotation` | `vector?` | Which way it's turned, in degrees, like an entity's rotation. |
+| `size` | `vector?` | A box's width, height, and length, in meters, from 0.01 to 4096. The default is 1 on each side. |
+| `radius` | `number?` | A sphere's or capsule's radius, in meters, up to 2048. |
+| `height` | `number?` | A capsule's height from end to end, along its own up. It has to be at least twice its `radius`. |
+| `entity` | `Entity?` | An entity to carry the zone, like a zone around a car. `position` and `rotation` are then in that entity's own space, and the zone goes away with it. |
+| `tags` | `{ string }?` | Tags of its own, for `Zones.withTag` and `zone:hasTag`. |
+| `kinds` | `{ ZoneMemberKind }?` | What it notices: `"player"`, `"character"`, and `"entity"`. The default is all three. |
+| `withTag` | `string?` | Only notice what has this tag. Players and characters have tags too. |
+| `visibleTo` | `ZoneVisibility?` | `"server"` (the default) keeps it to the server. `"everyone"` shares it with every player's game, so a HUD can show it. |
+| `mapPoint` | `MapPoint?` | A marker from [`Maps.points`](/api/maps/), like a `zone` brush from TrenchBroom. The zone is a box of the marker's size, turned its way. |
+
+## Returns
+
+`ServerZone`. See [every zone's fields](/api/zones/fields/). A world holds up to 4,096 zones, and one mod up to 1,024 of them.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| There's no `position` or `mapPoint`. | `Zones.add needs a position (or a mapPoint from Maps.points).` |
+| `shape` isn't one of the three. | `shape must be "box", "sphere", or "capsule".` |
+| A box's `size` is out of range. | `A box zone's size is 0.01 to 4096 meters on every side.` |
+| `radius` or `height` is too big. | `A zone's radius goes up to 2048 meters and its height up to 4096.` |
+| A capsule is shorter than twice its radius. | `A capsule's height is from end to end, so it's at least twice its radius.` |
+| `kinds` has another word. | `kinds lists "player", "character", and "entity", not "props".` |
+| `visibleTo` is something else. | `A zone's visibleTo is "server" (the default) or "everyone".` |
+| The map marker has no size. | `That map marker has no box. Zones come from brush entities in TrenchBroom or Cube empties in Blender, which have a size.` |
+| Your mod already has 1,024 zones. | `Your mod already has 1024 zones, the most one mod can have. Destroy the ones you no longer need, or make bigger ones.` |
+| The world already has 4,096 zones. | `The world already has 4096 zones, the most it can hold.` |

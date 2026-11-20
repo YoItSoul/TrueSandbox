@@ -1,0 +1,61 @@
+---
+title: Interactions.add
+description: Adds something players can do with what they look at, like Freeze or Lock.
+member: Interactions.add
+covers: [InteractionDefinition, InteractionTargets, Interactions]
+summary: Adds something players can do with what they look at, like Freeze or Lock.
+group: Adding interactions
+related: [Interactions.all, ServerEvents.InteractionRequested]
+guide: /api/interactions/#adding-one
+---
+
+Adds something players can do with what they look at, like Freeze or Lock. The server checks reach, ownership, permissions, `canRun`, and every mod's say before your `run` is called.
+
+```lua
+Interactions.add("lock", {
+    text = "Lock",
+    canRun = function(player, target)
+        return target:hasTag("door") and not target:getValue("locked")
+    end,
+    run = function(player, target)
+        target:setValue("locked", true)
+    end,
+})
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | Lowercase letters, digits, and `_`, like `"freeze"`. Its full name has your mod's id in front, like `"hand:freeze"`. |
+| `definition` | `InteractionDefinition` | What the menu shows, what happens, and who it's for. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `text` | `string` | What the menu shows, like `"Freeze"`, up to 64 bytes. Each player's game translates it with your mod's [language files](/api/translations/). You have to give one. |
+| `run` | `(player, target) -> ()` | What happens. `target` is the thing's entity, and for a person, `Players.fromEntity(target)` gives the player. You have to give one. |
+| `canRun` | `((player, target) -> boolean)?` | Gives back `true` when it should be offered. Keep it quick, since it runs each time someone opens the menu. If it errors, the answer is no. |
+| `group` | `string?` | A heading it sits under, like `"Physics"`. It's translated like `text`. |
+| `order` | `number?` | Lower comes first. The default is 0, and ties go by when each was added. |
+| `icon` | `string?` | A picture inside your mod, like `"assets/icons/freeze.png"`, shown next to the text. |
+| `on` | `InteractionTargets?` | `"things"` (the default) for anything that isn't a person, `"people"` for players and characters, or `"everything"`. For people, give a `permission` or `anyone = true` too. |
+| `reach` | `number?` | How close the player has to be, in meters, up to 10. |
+| `anyone` | `boolean?` | With `true`, it's offered on things the player may not change too, like other players' things and the map, and on any person. |
+| `permission` | `(string \| PermissionDescriptor)?` | A [permission](/api/permissions/) the player needs. Your own has to be defined before you add the interaction. Another mod's can be defined later. |
+
+## Returns
+
+`Connection`. Call `disconnect()` on it to take it out of every menu. Adding one with the same name again replaces it.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The name has capitals, spaces, or other signs. | `An interaction's name is lowercase letters, digits, and _, like "freeze". The game adds your mod's id in front.` |
+| `text` or `group` is empty or too long. | `text must be 1 to 64 bytes of text.` |
+| `on` isn't one of its words. | The message lists them. |
+| `reach` is more than 10. | `reach can be up to 10 meters.` |
+| `icon` isn't a picture inside your mod. | The message says why, and that it must be a picture inside your mod. |
+| `on` includes people without `permission` or `anyone`. | The message says to give one. |

@@ -1,0 +1,37 @@
+---
+title: Navigation.path
+description: Finds a walking route around walls, from one point to another.
+member: Navigation.path
+covers: [WalkerSizeOptions, Navigation]
+summary: Finds a walking route around walls, from one point to another.
+group: Navigation
+related: [Navigation.closestPoint, Navigation.rebuild, Character:moveTo]
+guide: /api/navigation/
+---
+
+Finds a walking route around walls, up ramps and steps, and never off a ledge, for characters your mod moves.
+
+```lua given="guard: Character, door: ServerEntity"
+local route = Navigation.path(guard.position, door.position)
+if route then
+    print(`{#route} points to the door`)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `from`, `to` | `vector` | Where the route starts and ends. |
+| `size` | `WalkerSizeOptions?` | For walkers that aren't people-sized, like `{ radius = 1.5, height = 3 }`, in meters. `radius` goes from 0.1 to 5, and `height` from 0.1 to 10. |
+
+## Returns
+
+`{ vector }?`, the points to walk to in turn, or `nil` when there's no way to walk there. Routes are for someone about 1.8 m tall with a radius of 0.4 m, who can step up 0.4 m and walk up slopes of up to 45 degrees, unless you give a `size`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| You ask for a fifth size. | The message says a game can use up to 4 sizes, the people-sized one included. |
+| `radius` or `height` is out of range. | The message gives the range. |

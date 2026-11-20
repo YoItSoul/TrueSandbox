@@ -6,10 +6,11 @@ description: Let players pick from a menu of things to do with what they look at
 import { Aside } from '@astrojs/starlight/components';
 import Realms from '../../../components/Realms.astro';
 import Example from '../../../components/Example.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server client />
 
-An **interaction** is one thing a player can do with what they're looking at: **Freeze** a prop, **Lock** a door, **Sell** a car, **Kick** a player. Any mod can add its own. In Sandbox, Base's interaction menu draws them: players hold **G** (the left shoulder button on a controller) on something and pick one.
+An interaction is one thing a player can do with what they're looking at, like Freeze a prop, Lock a door, Sell a car, or Kick a player. Any mod can add its own. In Sandbox, Base's interaction menu draws them: players hold G, or the left shoulder button on a controller, on something and pick one.
 
 ```lua server
 Interactions.add("lock", {
@@ -58,20 +59,9 @@ The ownership check is the same rule the hand, carry, and the tool gun follow, s
 
 `Interactions.add(name, definition)` gives back a [connection](/api/types/#connection): `disconnect()` takes it out of every menu, and lets go of its `run` and `canRun`. Adding one with the same name again replaces it. Its full name is your mod's id and the name, like `"hand:freeze"`.
 
-| Field | | What it does |
-| --- | --- | --- |
-| `text` | Needed | What the menu shows, like `"Freeze"`. Up to 64 bytes. Each player's game translates it with your mod's [language files](/api/translations/) |
-| `run` | Needed | `function(player, target)`: what happens. `target` is the thing's [entity](/api/entities/); for a person, `Players.fromEntity(target)` gives the player |
-| `canRun` | | `function(player, target)`: give back `true` when it should be offered. Keep it quick: it runs for every interaction each time someone opens the menu |
-| `group` | | A heading it sits under, like `"Physics"`. Translated like `text` |
-| `order` | | Lower comes first, 0 to start with. The list is sorted by this, then by when each was added |
-| `icon` | | A picture inside your mod, like `"assets/icons/freeze.png"`, shown next to the text |
-| `on` | | `"things"`, `"people"`, or `"everything"`. For `"people"` and `"everything"`, give a `permission` or `anyone = true` too |
-| `reach` | | How close the player has to be, in meters, up to 10 |
-| `anyone` | | `true` offers it on things the player may not change too (other players' things, the map), and on any person |
-| `permission` | | A [permission](/api/permissions/) the player needs: what `Permissions.define` gave back, or a name, like `"lock_doors"` (your own) or `"admin:kick"` (another mod's). Your own must be defined before you add the interaction, or `add` is an error. Another mod's may be defined later; if it still isn't when someone asks, the log says so once and nobody is offered it |
+Every field is on [`Interactions.add`](/api/interactions/add/).
 
-`Interactions.all()` lists every interaction that's still added, as `{ name, text, group?, order, reach, mod }`, for an admin menu or a help page. One whose connection was disconnected, or whose mod was taken out, isn't listed. `Interactions.reach` is the most any can have: 10.
+<Members area="interactions" group="Adding interactions" />
 
 Base's hand adds two, in `hand/server/interactions.luau`:
 
@@ -104,13 +94,7 @@ Events.InteractionRequested:connect(function(request)
 end)
 ```
 
-| Field | What it is |
-| --- | --- |
-| `player` | Who it's for |
-| `target` | The thing, as an entity |
-| `interaction` | Its full name, like `"hand:freeze"` |
-| `allowed` | `true` to start with. Set it to `false` to stop it |
-| `reason` | With `allowed = false`: one line the player is told, up to 200 letters, like `"Not in the spawn area."`. Leave it out and they're told "The server didn't allow that." |
+The handler gets [the request](/api/interactions/request/): the player, the target, the interaction's full name, `allowed`, and a `reason` to tell the player.
 
 ## The menu
 
@@ -128,10 +112,7 @@ Three interactions in two groups, and the menu Base draws for them on a crate:
 
 Any mod can draw its own menu (a wheel, a list by the crosshair) with these two calls, in a game mode that includes it instead of `interaction_menu`.
 
-| Function | What it does |
-| --- | --- |
-| `Interactions.ask(callback)` | Asks the server what the player could do with what they're looking at now. A moment later, `callback(offer)` runs with the answer |
-| `Interactions.run(name, answer?)` | Asks the server to run one from the last answer, by its `name`. The server checks it all again. With `answer`, a moment later `answer(result)` says what happened: `result.allowed` is `true` if it ran, and when it didn't, `result.reason` says why, ready to show the player (a mod's `reason`, or the game's, like "That isn't on offer any more. Look at it and ask again.") |
+<Members area="interactions" group="Making your own menu" />
 
 The offer is `{ target, interactions }`. `target` is the [entity](/api/entities/) looked at, or `nil` when there's nothing to do. Each interaction is `{ name, text, group?, icon? }`, in order, with `text` and `group` already translated into the player's language. `icon` is the full name of a picture, like `"hand:assets/icons/freeze.png"`, that `UI.image({ file = icon })` shows.
 

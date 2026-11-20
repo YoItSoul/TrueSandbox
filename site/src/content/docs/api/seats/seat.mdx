@@ -1,0 +1,34 @@
+---
+title: A seat's fields
+description: The fields of a seat, as you give them in entity.seats and read them back.
+member: Seat
+covers: [SeatDefinition, VehicleSeat]
+summary: The fields of a seat, as you give them in entity.seats and read them back.
+group: Seats
+related: [ServerPlayer:sit, ServerPlayer:stand]
+guide: /api/seats/#giving-an-entity-seats
+---
+
+The fields of a seat, as you give them in `entity.seats` on the server and read them back on either side.
+
+```lua server given="bench: ServerEntity"
+bench.seats = {
+    { position = vector.create(-0.4, 0.5, 0.1), exits = { vector.create(-0.4, 0, 0.8) }, use = true },
+    { position = vector.create(0.4, 0.5, 0.1), exits = { vector.create(0.4, 0, 0.8) }, use = true },
+}
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `position` | `vector` | Where the sitter's middle goes, at most 50 m from the entity's middle. For the game's bodies that's about 0.1 m above the seat's surface, near its front edge so the legs hang over. You have to give one. |
+| `facing` | `number?` | Which way they face, in degrees around up. 0 faces the entity's +Z, the way vehicles face, and 90 turns them a quarter to their left. |
+| `exits` | `{ vector }?` | Up to 8 places to step off to, where their feet go, each at most 50 m from the entity's middle. |
+| `driver` | `boolean?` | `true` for a driver's seat. On a vehicle with a steering wheel, the body holds it. |
+| `use` | `boolean?` | `true` lets the use key sit people in this seat and stand them up. |
+| `pose` | `string?` | The body animation to sit with, like `"sit_relaxed"`. |
+
+## Returns
+
+Read back, a seat has these fields, defaults filled in, and `occupant`, the person sitting there or `nil`. `VehicleSeat` is an old name for `Seat`.

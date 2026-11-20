@@ -1,0 +1,75 @@
+---
+title: The save format
+description: The fields of a save that Entities.save makes and Entities.restore reads.
+member: SavedEntities
+covers: [SavedEntity, SavedJoint, SavedAttachment, SavedBone, SavedSeat, SavedValue]
+summary: The fields of a save that Entities.save makes and Entities.restore reads.
+group: Saves
+related: [ServerEntities.save, ServerEntities.restore]
+guide: /api/saving/#the-format
+---
+
+The fields of a save that `Entities.save` makes and `Entities.restore` reads. A save is a plain table you can keep in the [Database](/api/database/), turn into JSON, or read yourself. Places and rotations are lists of three numbers. Places are in meters from the origin, and rotations are in degrees, applied in the same order as `entity.rotation`.
+
+```lua
+local save: SavedEntities = {
+    format = "true_sandbox.entities",
+    version = 1,
+    origin = { 12, 0.5, -4 },
+    entities = {
+        { model = "crates:crate_small", position = { 0, 0.25, 0 }, rotation = { 0, 30, 0 }, frozen = true },
+        { model = "crates:crate_small", position = { 1, 0.25, 0 }, velocity = { 0, -2, 0 }, mass = 12 },
+    },
+    joints = {
+        { kind = "hinge", first = 1, second = 2, axis = { 0, 1, 0 }, point = { 0.5, 0.25, 0 }, strength = 80 },
+    },
+}
+```
+
+## Returns
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `format`, `version` |  | Always `"true_sandbox.entities"`, and the format's version. New fields only ever come with a new `version`, and the game keeps reading the versions it read before. |
+| `origin` | `{ number }` | The point the save is around, in the world. |
+| `entities` | `{ SavedEntity }` | The things, in order. Joints and attachments name them by their place in this list, counting from 1. |
+| `joints` | `{ SavedJoint }?` | The joints between two saved things. |
+| `attachments` | `{ SavedAttachment }?` | What's attached to another saved thing. |
+
+Each entity:
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `model`, `position` |  | The model's full id, and where it is from the origin. Both are needed. |
+| `rotation` | `{ number }?` | How it's turned, in degrees. |
+| `frozen`, `usable` | `boolean?` | `true` when it is. They're left out when it isn't. |
+| `velocity`, `spin` | `{ number }?` | How fast it moves in m/s, and spins in degrees a second. They're left out when it's still. |
+| `mass`, `buoyancy` | `number?` | For loose things. |
+| `color`, `material` |  | Its paint and look. `color` goes with the `"paint"` material. |
+| `parts`, `partColors` |  | What it [wears](/api/entities/#parts), by part name. A restore leaves out names the model no longer has. |
+| `soft` | `SoftSettings?` | Its soft settings, when it's soft. |
+| `camera` | `CameraLens?` | Its [camera settings](/api/cameras/lens/), when it's a camera. |
+| `ragdoll`, `bones` |  | Whether it's a ragdoll, and each bone's `name`, `position`, `rotation`, and `frozen`. |
+| `tags`, `useText` |  | As on the entity. |
+| `values` | `{ [string]: SavedValue }?` | Each value, as `{ value = ..., visibleTo = "server" \| "owner" \| "everyone" }`. |
+| `seats` | `{ SavedSeat }?` | Its own seats, as on [`entity.seats`](/api/seats/): `position` (needed), `facing`, `exits`, and `pose`, with `driver` and `use` when they're `true`. |
+| `owner` | `string?` | The owner's account id, only with `owners = true`. |
+
+Each joint:
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `kind`, `first`, `second` |  | `"weld"`, `"rope"`, `"hinge"`, or `"piston"`, and the places of its two things. All three are needed. |
+| `firstBone`, `secondBone` | `string?` | The ragdoll bones it holds. A restore joins the whole thing when its model has no bone of that name. |
+| `strength` | `number?` | In kilograms. It's left out for joints that never break. |
+| `axis`, `point` | `{ number }?` | A hinge's axis, and the point it swings around, from the origin. |
+| `length` | `number?` | A rope's or a piston's length. |
+| `tension`, `collide`, `over` |  | A rope's settings. `over` is the place of what it hangs over. |
+
+Each attachment:
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `thing`, `target` | `number` | The places of what hangs and what it hangs on. Both are needed. |
+| `offset`, `rotation` | `{ number }` | Where it hangs and how it's turned, in the target's own space. Both are needed. |
+| `scale`, `collide` |  | How big it's drawn, left out for 1, and `true` when it's solid. |

@@ -4,6 +4,7 @@ description: Give any entity places to sit, and seat players and characters in t
 ---
 
 import Realms from '../../../components/Realms.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server client />
 
@@ -25,14 +26,9 @@ bench.seats = {
 
 Set `entity.seats` to a list of seats, in the entity's own space. Set it to `nil` to go back to the seats its model has ([vehicles](/api/vehicles/) list theirs in models.toml). Anyone in a seat that's gone stands up.
 
-| Field | What it is |
-| --- | --- |
-| `position` | Needed. Where the sitter's middle goes, at most 50 m from the entity's middle. For the game's bodies that's about 0.1 m above the seat's surface, and near its front edge so the legs hang over. |
-| `facing` | Which way they face, in degrees around up. 0 faces the entity's +Z, the way vehicles face; 90 turns them a quarter to their left. |
-| `exits` | Up to 8 places to step off to, where their feet go, each at most 50 m from the entity's middle. |
-| `driver` | `true` for a driver's seat: on a vehicle with a steering wheel, the body holds it. |
-| `use` | `true` lets the use key sit people in this seat and stand them up (see below). |
-| `pose` | The body animation to sit with, like `"sit_relaxed"`. |
+Every field is on [a seat's fields](/api/seats/seat/).
+
+<Members area="seats" />
 
 An entity holds up to 16 seats. Reading `entity.seats` gives a copy of each one with all its fields, and `occupant`: who sits in it now (on the server, a player or a [character](/api/characters/)), or `nil`.
 

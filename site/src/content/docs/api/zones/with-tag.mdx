@@ -1,0 +1,27 @@
+---
+title: Zones.withTag
+description: Lists every zone with a tag.
+member: Zones.withTag
+summary: Lists every zone with a tag.
+group: Finding zones
+related: [Zones.all, Zone:hasTag]
+guide: /api/zones/
+---
+
+Lists every zone with a tag.
+
+```lua
+for _, zone in Zones.withTag("safe") do
+    print(zone.id)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `tag` | `string` | The tag to look for. |
+
+## Returns
+
+`{ ServerZone }` on the server, and `{ Zone }` on players' games.

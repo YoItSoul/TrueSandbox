@@ -1,0 +1,27 @@
+---
+title: zone:hasTag()
+description: Tells you whether the zone has a tag.
+member: Zone:hasTag
+summary: Tells you whether the zone has a tag.
+group: Every zone
+related: [Zones.withTag]
+guide: /api/zones/
+---
+
+Tells you whether the zone has a tag.
+
+```lua given="zone: Zone"
+if zone:hasTag("safe") then
+    print("A safe zone")
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `tag` | `string` | The tag to look for. |
+
+## Returns
+
+`boolean`.

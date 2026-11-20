@@ -1,0 +1,46 @@
+---
+title: Every zone's fields
+description: The fields and signals every zone has, and which ones the server can change.
+member: Zone
+covers: [ServerZone, ZoneMember]
+summary: The fields and signals every zone has, and which ones the server can change.
+group: Every zone
+related: [Zones.add, ServerZone:inside, Zone:contains]
+guide: /api/zones/#what-a-zone-has
+---
+
+The fields and signals every zone has, and which ones the server can change. Every mod can read any zone and listen to it, but only the mod that made one can change or destroy it.
+
+```lua server given="hill: ServerZone"
+hill.size = vector.create(12, 3, 12)
+hill.left:connect(function(member)
+    print(`{member} left the hill`)
+end)
+```
+
+## Returns
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `id` | `number` | The zone's number. |
+| `shape` | `ZoneShape` | `"box"`, `"sphere"`, or `"capsule"`. |
+| `position`, `rotation` | `vector` | Where it is and how it's turned. A carried zone's are in its entity's space. The server can change them. |
+| `size`, `radius`, `height` |  | Its size. The server can change them. |
+| `visibleTo` | `ZoneVisibility` | Who knows about it. The server can change it. |
+| `entity`, `tags`, `kinds`, `withTag` |  | What it was made with. |
+| `mod` | `string?` | The id of the mod that made it. |
+| `entered` | `Signal<ZoneMember>` | Fires with whatever came in: a player, a character, or an entity. |
+| `left` | `Signal<ZoneMember>` | Fires with whatever went out. When something inside is removed, it fires on that tick, and its `isValid()` is already `false`. |
+
+People are inside while their feet, middle, or eyes are, and things while the middle of their box is. The dead, spectators, ghosts, things attached without `collide`, and the entity carrying the zone don't count. Zones are checked at the end of each physics tick, after `Events.FixedUpdate`.
+
+On players' games, `entered` and `left` are worked out from what that game knows of the world, so they can be a moment off from the server's. Anything that matters belongs on the server's zone.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| You change a field that can't change. | `"shape" can't be changed. You can change position, rotation, size, radius, height, and visibleTo.` |
+| A player's game changes a field. | `Only the server can change zones. Ask it with a Net message.` |
+| You change another mod's zone. | The message names the mod it belongs to. |
+| You read a field zones don't have. | The message lists the fields they have. |
