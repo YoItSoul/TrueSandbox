@@ -1,0 +1,24 @@
+---
+title: Events.StatusAdded
+description: A status went on an entity.
+member: ServerEvents.StatusAdded
+covers: [ClientEvents.StatusAdded]
+summary: A status went on an entity.
+group: Status
+guide: /api/status/
+---
+
+A status went on an entity.
+
+```lua
+Events.StatusAdded:connect(function(entity, status)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `entity` | `Entity` |  |
+| `status` | `AppliedStatus` |  |

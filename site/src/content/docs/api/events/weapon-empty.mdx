@@ -1,0 +1,26 @@
+---
+title: Events.WeaponEmpty
+description: A magazine ran out.
+member: ServerEvents.WeaponEmpty
+summary: A magazine ran out.
+group: Weapons
+related: [ServerEvents.WeaponReloaded]
+guide: /api/events/
+---
+
+A magazine ran out.
+
+```lua server
+Events.WeaponEmpty:connect(function(player, weapon)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `ServerPlayer` / `Player` |  |
+| `weapon` | `ServerWeapon` |  |
+
+Only fires for a weapon still carried.

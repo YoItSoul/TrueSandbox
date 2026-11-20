@@ -1,0 +1,22 @@
+---
+title: Events.EntityHit
+description: A shot, melee hit, or explosion reached an object that isn't a person (after it landed).
+member: ServerEvents.EntityHit
+summary: A shot, melee hit, or explosion reached an object that isn't a person (after it landed).
+group: Entities
+guide: /api/damage/#hits-on-objects
+---
+
+A shot, melee hit, or explosion reached an object that isn't a person (after it landed).
+
+```lua server
+Events.EntityHit:connect(function(hit)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `hit` | `EntityHit` | Read-only. |

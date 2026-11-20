@@ -1,0 +1,23 @@
+---
+title: Events.EntityStreamedOut
+description: An entity left this game.
+member: ClientEvents.EntityStreamedOut
+summary: An entity left this game.
+group: Entities
+related: [ClientEvents.EntityStreamedIn]
+guide: /api/events/
+---
+
+An entity left this game.
+
+```lua client
+Events.EntityStreamedOut:connect(function(id)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `id` | `number` |  |

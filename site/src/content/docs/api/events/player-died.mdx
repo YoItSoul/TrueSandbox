@@ -1,0 +1,25 @@
+---
+title: Events.PlayerDied
+description: A player died.
+member: ServerEvents.PlayerDied
+covers: [ClientEvents.PlayerDied]
+summary: A player died.
+group: Players
+related: [ServerEvents.PlayerDamaged, ServerEvents.PlayerSpawned]
+guide: /api/events/
+---
+
+A player died.
+
+```lua
+Events.PlayerDied:connect(function(player, hit)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `ServerPlayer` / `Player` |  |
+| `hit` | `PlayerHit?` | What killed them (server only). |

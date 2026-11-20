@@ -1,0 +1,22 @@
+---
+title: Events.CharacterHit
+description: A hit is about to damage a character; change `hit.damage` to change it.
+member: ServerEvents.CharacterHit
+summary: A hit is about to damage a character; change `hit.damage` to change it.
+group: Characters
+guide: /api/characters/#events
+---
+
+A hit is about to damage a character; change `hit.damage` to change it.
+
+```lua server
+Events.CharacterHit:connect(function(hit)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `hit` | `CharacterHit` |  |

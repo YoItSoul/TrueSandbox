@@ -4,9 +4,13 @@ description: Run your code when something happens in the game.
 ---
 
 import Realms from '../../../components/Realms.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server client shared />
-Each event is a [Signal](/api/types/#signal). Connect a function and it runs every time the event happens.
+
+Each event is a [Signal](/api/types/#signal), and has a page of its own.
+
+<Members area="events" group="Signals" />
 
 ```lua server client
 Events.PlayerJoined:connect(function(player)
@@ -16,96 +20,72 @@ end)
 
 ## Every side
 
-| Event | You get | When |
-| --- | --- | --- |
-| `Update` | seconds since last frame | Every frame |
-| `FixedUpdate` | seconds since last step | Every physics step |
-| `SpawnlistChanged` | nothing | What this side's [`Spawnlist.all()`](/api/spawnlist/#when-the-list-changes) lists changed: an item was added, added again (with a new name or lock, say), or removed, or on a player's game the server took one off or put it back. At most once a frame, however many changed |
+<Members area="events" group="Frames and steps" />
 
-Physics steps come 60 times a second on every computer, while frames come as fast as each one can draw them. So anything that changes how the game plays (moving things, counting down, damage, deciding who wins) goes in `FixedUpdate`, and `Update` is for what you see and hear: the HUD, lines, the camera, sounds. That way a player with a faster computer never gets a faster door, a shorter round, or more damage. To know how much game time has gone by, read [`Timers.now()`](/api/timers/#game-time) rather than adding up the seconds yourself.
+Physics steps come 60 times a second on every computer; frames come as fast as each can draw. Anything that changes how the game plays (movement, countdowns, damage, who wins) goes in `FixedUpdate`, and `Update` is for what you see and hear: the HUD, lines, the camera, sounds. For game time gone by, read [`Timers.now()`](/api/timers/#game-time) rather than summing the seconds.
 
-When something should ease toward a value, scale by the seconds you're given instead of by a fixed amount each call:
+To ease toward a value, scale by the seconds you're given:
 
 ```lua given="shown: number, wanted: number, deltaSeconds: number"
 -- Halves the gap every 0.1 seconds, however often it runs.
 shown += (wanted - shown) * (1 - 0.5 ^ (deltaSeconds / 0.1))
 ```
 
-## Server
+## By topic
 
-<Realms server />
+Each page says whether the server, players' games, or both have it.
 
-| Event | You get | When |
-| --- | --- | --- |
-| `PlayerJoined` | player | A player joins |
-| `PlayerLeft` | player | A player leaves |
-| `PlayerSpawned` | player | A player spawns, including after a respawn |
-| `WeaponFired` | player, weapon, hit | A weapon fires. See [Weapons](/api/weapons/) |
-| `WeaponEmpty` | player, weapon | A magazine runs out. See [Weapon changes](#weapon-changes) |
-| `WeaponReloaded` | player, weapon | A reload finishes |
-| `ActiveWeaponChanged` | player, weapon? | A player takes out a weapon, or puts theirs away (`nil`). Only for a weapon still carried, see [Weapon changes](#weapon-changes) |
-| `PlayerHit` | hit | A shot hits a player, **before** the damage lands and after the damage rules. Change `hit.damage` to change it. See [Damage](/api/damage/) |
-| `VoiceHearing` | hearing | Decides how one listener hears one speaker. See [Voice](/api/voice/#who-hears-whom) |
-| `EntityHit` | hit | A bullet, projectile, melee hit, or explosion reached an object that isn't a person, **after** it landed. Every field is read-only: objects have no health, so your mod decides what the damage does. See [Damage](/api/damage/#hits-on-objects) |
-| `JointBroken` | broken | A weld, rope, hinge, or piston went away: snapped under load (`broken.reason` is `"overload"`), blown apart (`"explosion"`), or taken away (`"removed"`). `broken` has `joint`, `kind`, `first`, `second`, `firstBone`, `secondBone`, `position`, and `reason`. See [Joints that break](/api/physics/#joints-that-break) |
-| `WaterEntered` | thing, point, speed | Something loose, or a person, comes down into water faster than 1.5 m a second. `thing` is the entity, player, or [character](/api/characters/), `point` where it broke the surface, `speed` how fast it was falling, in meters a second. Something placed in the water already doesn't count. Base's [splashes](/start/base-mod-contracts/#splashes) uses it |
-| `SpawnRequested` | request | A player asks to spawn something from the spawn list. Set `request.allowed = false` to stop it; a handler that errors stops it too. See [Spawnlist](/api/spawnlist/) |
-| `PlayerDamaged` | player, amount, hit? | A player is hurt. `hit` says who and how, see [Damage](/api/damage/#who-did-it) |
-| `PlayerDied` | player, hit? | A player dies. `hit` is what killed them, or `nil` |
-| `PlayerUsed` | player, entity? | A player pressed use. `entity` is the usable thing they used, or `nil` when there was nothing. See [Use](/api/use/) |
-| `CharacterHit` | hit | A hit reaches a [character](/api/characters/#events), before the damage. Change `hit.damage` to change it, like `PlayerHit`. Experimental |
-| `CharacterDamaged` | character, amount, hit? | A character is hurt. Experimental |
-| `CharacterDied` | character, hit? | A character dies. `hit` is what killed it, or `nil`. Experimental |
-| `CharacterFired` | character, weapon, hit? | A character fires a shot, with what it hit. Players' shots are `WeaponFired`. Experimental |
-| `EntitySpawned` | entity | An object is created. It comes in a pair with `EntityRemoved`, see [Spawns and removals](#spawns-and-removals) |
-| `EntityRemoved` | entity | An object is removed. During this event you can still read its `id`, `model`, `tags`, `owner`, `mod`, and `position`, so you can clean up by tag; `isValid()` is already `false` |
-| `EntityDestroyed` | entity id | The same, with only the id. Deprecated: it still works until API 1.0 and logs a warning once. Use `EntityRemoved` instead |
-| `EntityOwnerChanged` | entity, previous owner | A mod gave the object another `owner` (or none). `previous` is who had it, `nil` for nobody, or someone who left. A protection or prop-limit mod listens to keep its own counts right |
-| `StatusAdded`, `StatusChanged` | entity, status | A [status](/api/status/) went on something, or was applied again |
-| `StatusRemoved` | entity, status, reason | A status ended: `"ended"`, `"removed"`, or `"died"` |
-| `InteractionRequested` | request | An [interaction](/api/interactions/#stopping-one) is about to be offered to a player, or run. Set `request.allowed = false` to stop it; a handler that errors stops it too |
-| `PermissionsChanged` | player | What a player may do changed: a mod defined a permission, the mod that decides permissions changed, or it said a player's answers changed (like a new rank). See [Permissions](/api/permissions/) |
-| `SessionStarted` | nothing | Every mod of the session has loaded and the map is in place, before anyone plays: the time to bring a saved world back. Until then the server's world holds still while the mods load, a frame apart and the map among the last: what a mod spawns or puts in place as it loads doesn't move or fall, and `FixedUpdate`, timers, and messages wait, so it all starts together on the map's floor. See [Saving](/api/saving/#keeping-a-world-between-sessions) |
-| `SessionEnding` | nothing | The session is ending (a map change, the server stopping, the host leaving) while everything is still in the world: the time to save it. Only after `SessionStarted`. See [Saving](/api/saving/#keeping-a-world-between-sessions) |
+### Players
+
+<Members area="events" group="Players" />
+
+### Weapons
+
+<Members area="events" group="Weapons" />
+
+### Entities
+
+<Members area="events" group="Entities" />
+
+### Characters
+
+<Members area="events" group="Characters" />
+
+### Status
+
+<Members area="events" group="Status" />
+
+### Requests
+
+<Members area="events" group="Requests" />
+
+### Session
+
+<Members area="events" group="Session" />
 
 ## Client
 
 <Realms client />
 
-| Event | You get | When |
-| --- | --- | --- |
-| `LocalPlayerSpawned` | player | You spawn |
-| `LocalPlayerDied` | player | You die |
-| `EntityStreamedIn` | entity | The server sent you an object |
-| `EntityStreamedOut` | entity id | An object goes out of range |
-| `KeyPressed` | key name | Any key goes down (see Input) |
-| `KeyReleased` | key name | Any key comes back up |
-| `PlayerJoined`, `PlayerLeft` | player | Anyone joins or leaves, for scoreboards and name tags |
-| `PlayerSpawned`, `PlayerDied` | player | Anyone spawns or dies, for kill feeds |
-| `ActiveWeaponChanged` | player, weapon? | Anyone takes out a weapon, or puts theirs away. Only for a weapon still carried |
-| `EntityRemoved` | entity | An object is removed from the game, with the same last look at it as on the server |
-| `SettingsOpened`, `SettingsClosed` | nothing | The game's Settings window opens or closes, so a pause menu can step aside |
-| `ServerListChanged` | nothing | The public server list changed: fetched, or a server answered with its ping. Read it with [`Session.serverList()`](/api/session/#the-server-list). Fires only for menu mods |
-| `InputDeviceChanged` | device | The player went from the keyboard and mouse to a controller (`"controller"`), or back (`"keyboard_mouse"`), so hints can name the buttons they're using. See [Input](/api/input/#keyboard-or-controller) |
-| `StatusAdded`, `StatusChanged`, `StatusRemoved` | entity, status | A [status](/api/status/#on-the-client) you may see went on, changed, or ended |
-| `PermissionsChanged` | player | Your own permissions changed, so menus can show or hide what you may now do. It passes your own player, as the server's passes the player whose permissions changed. Read them with [`Permissions.has`](/api/permissions/#on-the-players-game) |
+Only on players' games:
+
+<Members area="events" group="Input and menus" />
 
 Objects keep arriving while you play, so if you change how objects look, handle `EntityStreamedIn` too, not just the objects there at the start.
 
 ## Spawns and removals
 
-The game doesn't tell you the moment something is spawned or removed. It passes these on a moment later, in the order they happened, and they come in pairs:
+Spawns and removals are passed on a moment later, in the order they happened, and in pairs:
 
-- An object destroyed before its turn in `EntitySpawned` comes round isn't passed on at all: no `EntitySpawned` and no `EntityRemoved`. That happens when something is spawned and destroyed in the same moment, like guns a round puts out and clears again when it restarts at once.
-- So each object you get in `EntitySpawned` is there, and later gets one `EntityRemoved`.
-- You never get `EntityRemoved` for an object you didn't get in `EntitySpawned`.
-- A [message](/api/messages/) posted after something was spawned or removed comes after its `EntitySpawned` or `EntityRemoved`. So when a mod spawns a door and posts `doors:open` for it, the doors mod has already heard of the door.
+- An object destroyed before its `EntitySpawned` comes round gets neither event, like guns a round puts out and clears at once.
+- Each object you get in `EntitySpawned` is there, and later gets one `EntityRemoved`. You never get `EntityRemoved` for one you didn't get in `EntitySpawned`.
+- A [message](/api/messages/) posted after a spawn or removal comes after its event, so when a mod spawns a door and posts `doors:open` for it, the doors mod has already heard of the door.
 
-If you keep an object from `Entities.spawn`, check `isValid()` before you use it, rather than waiting for `EntityRemoved`: one destroyed in the same moment it was spawned never gets one.
+If you keep an object from `Entities.spawn`, check `isValid()` before using it rather than waiting for `EntityRemoved`: one destroyed in the moment it was spawned never gets one.
 
-Since `EntitySpawned` comes a moment later, what the mod that spawned something gave it is there by then: its spawn options (`tags`, `owner`, [`values`](/api/entities/#creating-entities)), and anything it set right after `Entities.spawn`. So a listener can read them at once, with no need to wait a tick.
+By the time `EntitySpawned` comes, the object has its spawn options (`tags`, `owner`, [`values`](/api/entities/#creating-entities)) and anything set right after `Entities.spawn`, so a listener can read them at once.
 
-One case is up to the mods: if a listener destroys an object as soon as it hears of it, the listeners after it still get that `EntitySpawned`, with the object already gone, and then its `EntityRemoved`. If a mod in your game might do that, check `entity:isValid()` before you read the object.
+If a listener destroys an object as soon as it hears of it, the listeners after it still get that `EntitySpawned`, with the object already gone, and then its `EntityRemoved`. If a mod in your game might do that, check `entity:isValid()` first.
 
 On clients, `EntityStreamedIn` and `EntityRemoved` (or `EntityStreamedOut`) pair up the same way.
 
@@ -114,7 +94,7 @@ On clients, `EntityStreamedIn` and `EntityRemoved` (or `EntityStreamedOut`) pair
 Weapon news comes a moment later too, in order, and only while it's still true:
 
 - `ActiveWeaponChanged`, `WeaponEmpty`, and `WeaponReloaded` only name a weapon the player still carries when its turn comes round, so `weapon:isValid()` is `true` when you get it.
-- `ActiveWeaponChanged` only comes when the weapon in hand is different from the one you last heard of. A weapon given and taken away in the same moment, as a round that starts by clearing everyone's hands does, isn't heard of at all: no `ActiveWeaponChanged` for it, and no `nil` after it.
-- On clients the news comes from what the server sends, which is always the weapon in hand at that moment, so the same holds there.
+- `ActiveWeaponChanged` only comes when the weapon in hand differs from the one you last heard of. A weapon given and taken away in the same moment isn't heard of at all: no `ActiveWeaponChanged` for it, and no `nil` after it.
+- The same holds on clients.
 
-The same case as spawns is up to the mods: if a listener takes the weapon away as soon as it hears of it, the listeners after it still get the news, with the weapon already gone. If a mod in your game might do that, check `weapon:isValid()` before you read the weapon.
+As with spawns, if a listener takes the weapon away as soon as it hears of it, the listeners after it still get the news with the weapon already gone; check `weapon:isValid()` if a mod in your game might do that.

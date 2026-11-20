@@ -1,0 +1,25 @@
+---
+title: Events.StatusRemoved
+description: A status ended.
+member: ServerEvents.StatusRemoved
+covers: [ClientEvents.StatusRemoved]
+summary: A status ended.
+group: Status
+guide: /api/status/
+---
+
+A status ended.
+
+```lua
+Events.StatusRemoved:connect(function(entity, status, reason)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `entity` | `Entity` |  |
+| `status` | `AppliedStatus` |  |
+| `reason` | `StatusEnd` | Server: `ended`, `removed`, or `died`. |

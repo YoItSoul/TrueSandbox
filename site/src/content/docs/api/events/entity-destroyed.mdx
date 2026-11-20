@@ -1,0 +1,23 @@
+---
+title: Events.EntityDestroyed
+description: "Deprecated: use EntityRemoved."
+member: ServerEvents.EntityDestroyed
+summary: "Deprecated: use EntityRemoved."
+group: Entities
+related: [ServerEvents.EntityRemoved]
+guide: /api/events/
+---
+
+Deprecated: use EntityRemoved.
+
+```lua server
+Events.EntityDestroyed:connect(function(id)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `id` | `number` |  |

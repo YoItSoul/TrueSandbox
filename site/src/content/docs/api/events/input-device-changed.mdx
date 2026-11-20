@@ -1,0 +1,22 @@
+---
+title: Events.InputDeviceChanged
+description: The player switched between keyboard and mouse and a controller.
+member: ClientEvents.InputDeviceChanged
+summary: The player switched between keyboard and mouse and a controller.
+group: Input and menus
+guide: /api/input/#keyboard-or-controller
+---
+
+The player switched between keyboard and mouse and a controller.
+
+```lua client
+Events.InputDeviceChanged:connect(function(device)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `device` | `InputDevice` | `keyboard_mouse` or `controller`. |

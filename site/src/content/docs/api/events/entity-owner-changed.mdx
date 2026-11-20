@@ -1,0 +1,25 @@
+---
+title: Events.EntityOwnerChanged
+description: An entity's owner changed.
+member: ServerEvents.EntityOwnerChanged
+summary: An entity's owner changed.
+group: Entities
+guide: /api/events/
+---
+
+An entity's owner changed.
+
+```lua server
+Events.EntityOwnerChanged:connect(function(entity, previous)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `entity` | `ServerEntity` |  |
+| `previous` | `ServerPlayer?` |  |
+
+At most once a tick per entity.

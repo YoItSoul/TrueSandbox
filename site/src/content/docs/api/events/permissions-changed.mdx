@@ -1,0 +1,23 @@
+---
+title: Events.PermissionsChanged
+description: "A player's permissions changed (on clients: your own)."
+member: ServerEvents.PermissionsChanged
+covers: [ClientEvents.PermissionsChanged]
+summary: "A player's permissions changed (on clients: your own)."
+group: Players
+guide: /api/permissions/
+---
+
+A player's permissions changed (on clients: your own).
+
+```lua
+Events.PermissionsChanged:connect(function(player)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `ServerPlayer` / `Player` |  |

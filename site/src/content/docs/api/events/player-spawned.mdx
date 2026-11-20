@@ -1,0 +1,24 @@
+---
+title: Events.PlayerSpawned
+description: A player spawned, including respawns.
+member: ServerEvents.PlayerSpawned
+covers: [ClientEvents.PlayerSpawned]
+summary: A player spawned, including respawns.
+group: Players
+related: [ServerEvents.PlayerDied]
+guide: /api/events/
+---
+
+A player spawned, including respawns.
+
+```lua
+Events.PlayerSpawned:connect(function(player)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `ServerPlayer` / `Player` |  |

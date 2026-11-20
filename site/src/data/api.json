@@ -1,22 +1,4 @@
 {
-	"Accessibility": [
-		{
-			"declaration": "declare Accessibility: {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Accessibility.current": [
-		{
-			"declaration": "Accessibility.current: () -> CurrentAccessibility",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"AllowsCheck.entity": [
 		{
 			"declaration": "read AllowsCheck.entity: ServerEntity",
@@ -44,12 +26,299 @@
 			"experimental": false
 		}
 	],
+	"Animation": [
+		{
+			"declaration": "declare Animation: {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Animation.clips": [
+		{
+			"declaration": "Animation.clips: (personOrModel: Person | string) -> { AnimationClip }",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Animation.play": [
+		{
+			"declaration": "Animation.play: (person: Person, clip: string, options: AnimationPlayOptions?) -> AnimationTrack",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Animation.playing": [
+		{
+			"declaration": "Animation.playing: (person: Person) -> { AnimationTrack }",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Animation.stop": [
+		{
+			"declaration": "Animation.stop: (person: Person, options: AnimationStopOptions?) -> ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationClip.length": [
+		{
+			"declaration": "read AnimationClip.length: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationClip.loops": [
+		{
+			"declaration": "read AnimationClip.loops: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationClip.markers": [
+		{
+			"declaration": "read AnimationClip.markers: { read [string]: number }",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationClip.name": [
+		{
+			"declaration": "read AnimationClip.name: string",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationPlayOptions.bones": [
+		{
+			"declaration": "read AnimationPlayOptions.bones: { string }?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationPlayOptions.fade": [
+		{
+			"declaration": "read AnimationPlayOptions.fade: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationPlayOptions.layer": [
+		{
+			"declaration": "read AnimationPlayOptions.layer: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationPlayOptions.loop": [
+		{
+			"declaration": "read AnimationPlayOptions.loop: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationPlayOptions.markers": [
+		{
+			"declaration": "read AnimationPlayOptions.markers: { read [string]: number }?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationPlayOptions.rootMotion": [
+		{
+			"declaration": "read AnimationPlayOptions.rootMotion: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationPlayOptions.speed": [
+		{
+			"declaration": "read AnimationPlayOptions.speed: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationPlayOptions.startAt": [
+		{
+			"declaration": "read AnimationPlayOptions.startAt: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationPlayOptions.weight": [
+		{
+			"declaration": "read AnimationPlayOptions.weight: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationStopOptions.fade": [
+		{
+			"declaration": "read AnimationStopOptions.fade: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationStopOptions.layer": [
+		{
+			"declaration": "read AnimationStopOptions.layer: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationTrack.clip": [
+		{
+			"declaration": "read AnimationTrack.clip: string",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationTrack.ended": [
+		{
+			"declaration": "read AnimationTrack.ended: Signal<>",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationTrack.hasEnded": [
+		{
+			"declaration": "read AnimationTrack.hasEnded: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationTrack.isLooping": [
+		{
+			"declaration": "read AnimationTrack.isLooping: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationTrack.isPlaying": [
+		{
+			"declaration": "read AnimationTrack.isPlaying: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationTrack.layer": [
+		{
+			"declaration": "read AnimationTrack.layer: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationTrack.length": [
+		{
+			"declaration": "read AnimationTrack.length: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationTrack.markerReached": [
+		{
+			"declaration": "read AnimationTrack.markerReached: Signal<string>",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationTrack.speed": [
+		{
+			"declaration": "AnimationTrack.speed: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationTrack.time": [
+		{
+			"declaration": "AnimationTrack.time: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationTrack.weight": [
+		{
+			"declaration": "AnimationTrack.weight: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationTrack:stop": [
+		{
+			"declaration": "function AnimationTrack:stop(fade: number?): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"AppliedStatus.duration": [
 		{
 			"declaration": "read AppliedStatus.duration: number",
 			"realms": [
-				"server",
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
@@ -58,8 +327,7 @@
 		{
 			"declaration": "read AppliedStatus.name: string",
 			"realms": [
-				"server",
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
@@ -77,8 +345,7 @@
 		{
 			"declaration": "read AppliedStatus.secondsLeft: number",
 			"realms": [
-				"server",
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
@@ -87,55 +354,9 @@
 		{
 			"declaration": "read AppliedStatus.stacks: number",
 			"realms": [
-				"server",
-				"client"
+				"server"
 			],
 			"experimental": false
-		}
-	],
-	"Arms": [
-		{
-			"declaration": "declare Arms: {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Arms.bonePosition": [
-		{
-			"declaration": "Arms.bonePosition: (bone: string) -> vector?",
-			"realms": [
-				"client"
-			],
-			"experimental": true
-		}
-	],
-	"Arms.clear": [
-		{
-			"declaration": "Arms.clear: (name: string, options: { read blendSeconds: number? }?) -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": true
-		}
-	],
-	"Arms.play": [
-		{
-			"declaration": "Arms.play: (clip: string, options: { read speed: number? }?) -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": true
-		}
-	],
-	"Arms.pose": [
-		{
-			"declaration": "Arms.pose: (name: string, bones: { [string]: vector } | string, options: { read blendSeconds: number? }?) -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": true
 		}
 	],
 	"AttachOptions.bone": [
@@ -864,24 +1085,6 @@
 			"declaration": "read BloodSettings.style: (\"blood\" | \"paint\")?",
 			"realms": [
 				"server"
-			],
-			"experimental": false
-		}
-	],
-	"BoneDescriptor.name": [
-		{
-			"declaration": "read BoneDescriptor.name: string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"BoneDescriptor.parent": [
-		{
-			"declaration": "read BoneDescriptor.parent: string?",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -2104,222 +2307,6 @@
 			"experimental": false
 		}
 	],
-	"ClientEvents.ActiveWeaponChanged": [
-		{
-			"declaration": "ClientEvents.ActiveWeaponChanged: Signal<Player, Weapon?>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ClientEvents.EntityRemoved": [
-		{
-			"declaration": "ClientEvents.EntityRemoved: Signal<Entity>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ClientEvents.EntityStreamedIn": [
-		{
-			"declaration": "ClientEvents.EntityStreamedIn: Signal<Entity>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ClientEvents.EntityStreamedOut": [
-		{
-			"declaration": "ClientEvents.EntityStreamedOut: Signal<number>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ClientEvents.InputDeviceChanged": [
-		{
-			"declaration": "ClientEvents.InputDeviceChanged: Signal<InputDevice>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ClientEvents.KeyPressed": [
-		{
-			"declaration": "ClientEvents.KeyPressed: Signal<KeyName>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ClientEvents.KeyReleased": [
-		{
-			"declaration": "ClientEvents.KeyReleased: Signal<KeyName>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ClientEvents.LocalPlayerDied": [
-		{
-			"declaration": "ClientEvents.LocalPlayerDied: Signal<Player>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ClientEvents.LocalPlayerSpawned": [
-		{
-			"declaration": "ClientEvents.LocalPlayerSpawned: Signal<Player>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ClientEvents.PermissionsChanged": [
-		{
-			"declaration": "ClientEvents.PermissionsChanged: Signal<Player>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ClientEvents.PlayerDied": [
-		{
-			"declaration": "ClientEvents.PlayerDied: Signal<Player>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ClientEvents.PlayerJoined": [
-		{
-			"declaration": "ClientEvents.PlayerJoined: Signal<Player>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ClientEvents.PlayerLeft": [
-		{
-			"declaration": "ClientEvents.PlayerLeft: Signal<Player>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ClientEvents.PlayerSpawned": [
-		{
-			"declaration": "ClientEvents.PlayerSpawned: Signal<Player>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ClientEvents.ServerListChanged": [
-		{
-			"declaration": "ClientEvents.ServerListChanged: Signal<>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ClientEvents.SettingsClosed": [
-		{
-			"declaration": "ClientEvents.SettingsClosed: Signal<>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ClientEvents.SettingsOpened": [
-		{
-			"declaration": "ClientEvents.SettingsOpened: Signal<>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ClientEvents.StatusAdded": [
-		{
-			"declaration": "ClientEvents.StatusAdded: Signal<Entity, AppliedStatus>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ClientEvents.StatusChanged": [
-		{
-			"declaration": "ClientEvents.StatusChanged: Signal<Entity, AppliedStatus>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ClientEvents.StatusRemoved": [
-		{
-			"declaration": "ClientEvents.StatusRemoved: Signal<Entity, AppliedStatus>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ClientNet.listen": [
-		{
-			"declaration": "ClientNet.listen: <T>(descriptor: EventDescriptor<T>, handler: (payload: T) -> ()) -> Connection",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ClientNet.send": [
-		{
-			"declaration": "ClientNet.send: <T>(descriptor: EventDescriptor<T>, payload: T) -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ClipDescriptor.duration": [
-		{
-			"declaration": "read ClipDescriptor.duration: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ClipDescriptor.name": [
-		{
-			"declaration": "read ClipDescriptor.name: string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"Color": [
 		{
 			"declaration": "declare Color: {...}",
@@ -2501,8 +2488,7 @@
 		{
 			"declaration": "declare Console: {...}",
 			"realms": [
-				"server",
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
@@ -2514,42 +2500,18 @@
 				"server"
 			],
 			"experimental": false
-		},
-		{
-			"declaration": "Console.command: (name: string, options: ConsoleCommandOptions, handler: (text: string) -> ()) -> Connection",
-			"realms": [
-				"client"
-			],
-			"experimental": false
 		}
 	],
 	"Console.commands": [
 		{
 			"declaration": "Console.commands: () -> { ConsoleCommandDescriptor }",
 			"realms": [
-				"server",
-				"client"
+				"server"
 			],
 			"experimental": false
-		}
-	],
-	"Console.run": [
-		{
-			"declaration": "Console.run: (code: string, realm: Realm?) -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": true
 		}
 	],
 	"Console.runCommand": [
-		{
-			"declaration": "Console.runCommand: (text: string) -> boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		},
 		{
 			"declaration": "Console.runCommand: (text: string, caller: ServerPlayer?) -> boolean",
 			"realms": [
@@ -2624,168 +2586,6 @@
 			"experimental": false
 		}
 	],
-	"CurrentAccessibility.aimSensitivity": [
-		{
-			"declaration": "read CurrentAccessibility.aimSensitivity: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentAccessibility.calmerFlashes": [
-		{
-			"declaration": "read CurrentAccessibility.calmerFlashes: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentAccessibility.cameraShake": [
-		{
-			"declaration": "read CurrentAccessibility.cameraShake: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentAccessibility.captions": [
-		{
-			"declaration": "read CurrentAccessibility.captions: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentAccessibility.colorBlind": [
-		{
-			"declaration": "read CurrentAccessibility.colorBlind: ColorBlindMode",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentAccessibility.highContrast": [
-		{
-			"declaration": "read CurrentAccessibility.highContrast: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentAccessibility.hints": [
-		{
-			"declaration": "read CurrentAccessibility.hints: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentAccessibility.lessBlood": [
-		{
-			"declaration": "read CurrentAccessibility.lessBlood: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentAccessibility.showFps": [
-		{
-			"declaration": "read CurrentAccessibility.showFps: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentAccessibility.showPing": [
-		{
-			"declaration": "read CurrentAccessibility.showPing: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentAccessibility.stickDeadzone": [
-		{
-			"declaration": "read CurrentAccessibility.stickDeadzone: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentAccessibility.streamerMode": [
-		{
-			"declaration": "read CurrentAccessibility.streamerMode: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentAccessibility.textScale": [
-		{
-			"declaration": "read CurrentAccessibility.textScale: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentAccessibility.toggleAim": [
-		{
-			"declaration": "read CurrentAccessibility.toggleAim: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentAccessibility.toggleCrouch": [
-		{
-			"declaration": "read CurrentAccessibility.toggleCrouch: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentAccessibility.toggleRun": [
-		{
-			"declaration": "read CurrentAccessibility.toggleRun: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentAccessibility.toggleTalk": [
-		{
-			"declaration": "read CurrentAccessibility.toggleTalk: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentAccessibility.viewBob": [
-		{
-			"declaration": "read CurrentAccessibility.viewBob: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"CurrentBlood.drops": [
 		{
 			"declaration": "read CurrentBlood.drops: string",
@@ -2827,222 +2627,6 @@
 			"declaration": "read CurrentBlood.style: \"blood\" | \"paint\"",
 			"realms": [
 				"server"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.bounceLight": [
-		{
-			"declaration": "read CurrentGraphics.bounceLight: BounceLight",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.displayMode": [
-		{
-			"declaration": "read CurrentGraphics.displayMode: DisplayMode",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.edgeSmoothing": [
-		{
-			"declaration": "read CurrentGraphics.edgeSmoothing: EdgeSmoothing",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.focusDistance": [
-		{
-			"declaration": "read CurrentGraphics.focusDistance: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.fog": [
-		{
-			"declaration": "read CurrentGraphics.fog: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.fogDetail": [
-		{
-			"declaration": "read CurrentGraphics.fogDetail: FogDetail",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.frameLimit": [
-		{
-			"declaration": "read CurrentGraphics.frameLimit: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.hdTextures": [
-		{
-			"declaration": "read CurrentGraphics.hdTextures: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.liveLighting": [
-		{
-			"declaration": "read CurrentGraphics.liveLighting: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.modelDetail": [
-		{
-			"declaration": "read CurrentGraphics.modelDetail: ModelDetail",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.msaa": [
-		{
-			"declaration": "read CurrentGraphics.msaa: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.occlusion": [
-		{
-			"declaration": "read CurrentGraphics.occlusion: CornerShading",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.photo": [
-		{
-			"declaration": "read CurrentGraphics.photo: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.photoScale": [
-		{
-			"declaration": "read CurrentGraphics.photoScale: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.preset": [
-		{
-			"declaration": "read CurrentGraphics.preset: GraphicsPreset | \"custom\"",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.reflections": [
-		{
-			"declaration": "read CurrentGraphics.reflections: Reflections",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.renderScale": [
-		{
-			"declaration": "read CurrentGraphics.renderScale: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.screenEffects": [
-		{
-			"declaration": "read CurrentGraphics.screenEffects: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.shadows": [
-		{
-			"declaration": "read CurrentGraphics.shadows: ShadowQuality",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.taa": [
-		{
-			"declaration": "read CurrentGraphics.taa: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.textureFiltering": [
-		{
-			"declaration": "read CurrentGraphics.textureFiltering: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.upscaler": [
-		{
-			"declaration": "read CurrentGraphics.upscaler: Upscaler",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.variableRefresh": [
-		{
-			"declaration": "read CurrentGraphics.variableRefresh: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentGraphics.vsync": [
-		{
-			"declaration": "read CurrentGraphics.vsync: VSyncMode",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -3168,42 +2752,6 @@
 				"server",
 				"client",
 				"shared"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentWeaponPositions.aimPoint": [
-		{
-			"declaration": "read CurrentWeaponPositions.aimPoint: vector?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentWeaponPositions.ejectPoint": [
-		{
-			"declaration": "read CurrentWeaponPositions.ejectPoint: vector?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentWeaponPositions.holdOffset": [
-		{
-			"declaration": "read CurrentWeaponPositions.holdOffset: { read position: vector, read rotation: vector }",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CurrentWeaponPositions.muzzlePoint": [
-		{
-			"declaration": "read CurrentWeaponPositions.muzzlePoint: vector?",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -3741,24 +3289,6 @@
 			"experimental": false
 		}
 	],
-	"DefaultKeySettings.buttons": [
-		{
-			"declaration": "read DefaultKeySettings.buttons: { ControllerButton }?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"DefaultKeySettings.keys": [
-		{
-			"declaration": "read DefaultKeySettings.keys: { KeyName }?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"DriveControls.brake": [
 		{
 			"declaration": "read DriveControls.brake: number?",
@@ -3892,25 +3422,9 @@
 			"experimental": false
 		},
 		{
-			"declaration": "declare Entities: EntityRegistry<Entity> & {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		},
-		{
 			"declaration": "declare Entities: ServerEntities",
 			"realms": [
 				"server"
-			],
-			"experimental": false
-		}
-	],
-	"Entities.personOf": [
-		{
-			"declaration": "Entities.personOf: (entity: Entity) -> Player?",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -4767,13 +4281,6 @@
 	],
 	"Events": [
 		{
-			"declaration": "declare Events: ClientEvents",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		},
-		{
 			"declaration": "declare Events: CommonEvents",
 			"realms": [
 				"shared"
@@ -5013,24 +4520,6 @@
 			"experimental": false
 		}
 	],
-	"FlashOptions.color": [
-		{
-			"declaration": "read FlashOptions.color: Color?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"FlashOptions.seconds": [
-		{
-			"declaration": "read FlashOptions.seconds: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"Game": [
 		{
 			"declaration": "declare Game: {...}",
@@ -5182,24 +4671,6 @@
 			"declaration": "read GrabOptions.strength: number?",
 			"realms": [
 				"server"
-			],
-			"experimental": false
-		}
-	],
-	"Graphics": [
-		{
-			"declaration": "declare Graphics: {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Graphics.current": [
-		{
-			"declaration": "Graphics.current: () -> CurrentGraphics",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -5581,258 +5052,6 @@
 			"experimental": false
 		}
 	],
-	"Input": [
-		{
-			"declaration": "declare Input: {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Input.action": [
-		{
-			"declaration": "Input.action: (name: string, options: InputActionOptions?) -> InputAction",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Input.actions": [
-		{
-			"declaration": "Input.actions: () -> { InputActionDescriptor }",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Input.captureMouse": [
-		{
-			"declaration": "Input.captureMouse: () -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Input.freeMouse": [
-		{
-			"declaration": "Input.freeMouse: () -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Input.getAction": [
-		{
-			"declaration": "Input.getAction: (name: string) -> InputAction?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Input.isMouseFree": [
-		{
-			"declaration": "Input.isMouseFree: () -> boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Input.lastDevice": [
-		{
-			"declaration": "Input.lastDevice: () -> InputDevice",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Input.look": [
-		{
-			"declaration": "Input.look: () -> LookSettings",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Input.setDefaultKeys": [
-		{
-			"declaration": "Input.setDefaultKeys: (name: string, keys: DefaultKeySettings) -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Input.setMouseFree": [
-		{
-			"declaration": "Input.setMouseFree: (isFree: boolean) -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"InputAction.keyText": [
-		{
-			"declaration": "read InputAction.keyText: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"InputAction.name": [
-		{
-			"declaration": "read InputAction.name: string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"InputAction.pressed": [
-		{
-			"declaration": "read InputAction.pressed: Signal<>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"InputAction.released": [
-		{
-			"declaration": "read InputAction.released: Signal<>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"InputAction:isDown": [
-		{
-			"declaration": "function InputAction:isDown(): boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"InputActionDescriptor.buttons": [
-		{
-			"declaration": "read InputActionDescriptor.buttons: { ControllerButton }",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"InputActionDescriptor.category": [
-		{
-			"declaration": "read InputActionDescriptor.category: string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"InputActionDescriptor.isChanged": [
-		{
-			"declaration": "read InputActionDescriptor.isChanged: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"InputActionDescriptor.isPushToTalk": [
-		{
-			"declaration": "read InputActionDescriptor.isPushToTalk: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"InputActionDescriptor.keys": [
-		{
-			"declaration": "read InputActionDescriptor.keys: { KeyName }",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"InputActionDescriptor.label": [
-		{
-			"declaration": "read InputActionDescriptor.label: string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"InputActionDescriptor.name": [
-		{
-			"declaration": "read InputActionDescriptor.name: string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"InputActionOptions.buttons": [
-		{
-			"declaration": "read InputActionOptions.buttons: { ControllerButton }?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"InputActionOptions.category": [
-		{
-			"declaration": "read InputActionOptions.category: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"InputActionOptions.keys": [
-		{
-			"declaration": "read InputActionOptions.keys: { KeyName }?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"InputActionOptions.label": [
-		{
-			"declaration": "read InputActionOptions.label: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"InputActionOptions.pushToTalk": [
-		{
-			"declaration": "read InputActionOptions.pushToTalk: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"InteractionDefinition.anyone": [
 		{
 			"declaration": "read InteractionDefinition.anyone: boolean?",
@@ -5977,24 +5196,6 @@
 			"experimental": false
 		}
 	],
-	"InteractionOffer.interactions": [
-		{
-			"declaration": "read InteractionOffer.interactions: { OfferedInteraction }",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"InteractionOffer.target": [
-		{
-			"declaration": "read InteractionOffer.target: Entity?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"InteractionRequest.allowed": [
 		{
 			"declaration": "InteractionRequest.allowed: boolean",
@@ -6044,8 +5245,7 @@
 		{
 			"declaration": "declare Interactions: {...}",
 			"realms": [
-				"server",
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
@@ -6068,30 +5268,11 @@
 			"experimental": false
 		}
 	],
-	"Interactions.ask": [
-		{
-			"declaration": "Interactions.ask: (answer: (offer: InteractionOffer) -> ()) -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"Interactions.reach": [
 		{
 			"declaration": "read Interactions.reach: number",
 			"realms": [
-				"server",
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Interactions.run": [
-		{
-			"declaration": "Interactions.run: (name: string, answer: ((answer: RequestAnswer) -> ())?) -> ()",
-			"realms": [
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
@@ -6256,366 +5437,6 @@
 			"experimental": false
 		}
 	],
-	"LightHandle.color": [
-		{
-			"declaration": "LightHandle.color: Color",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"LightHandle.direction": [
-		{
-			"declaration": "LightHandle.direction: vector",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"LightHandle.enabled": [
-		{
-			"declaration": "LightHandle.enabled: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"LightHandle.position": [
-		{
-			"declaration": "LightHandle.position: vector",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"LightHandle.strength": [
-		{
-			"declaration": "LightHandle.strength: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"LightHandle:destroy": [
-		{
-			"declaration": "function LightHandle:destroy(): ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"LightHandle:isValid": [
-		{
-			"declaration": "function LightHandle:isValid(): boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"LightHandle:remove": [
-		{
-			"declaration": "function LightHandle:remove(): ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"LightOptions.angle": [
-		{
-			"declaration": "read LightOptions.angle: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"LightOptions.color": [
-		{
-			"declaration": "read LightOptions.color: Color?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"LightOptions.range": [
-		{
-			"declaration": "read LightOptions.range: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"LightOptions.shadows": [
-		{
-			"declaration": "read LightOptions.shadows: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"LightOptions.strength": [
-		{
-			"declaration": "read LightOptions.strength: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Lights": [
-		{
-			"declaration": "declare Lights: {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Lights.point": [
-		{
-			"declaration": "Lights.point: (options: LightOptions?) -> LightHandle",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Lights.spot": [
-		{
-			"declaration": "Lights.spot: (options: LightOptions?) -> LightHandle",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"LineOptions.color": [
-		{
-			"declaration": "read LineOptions.color: Color?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"LineOptions.onTop": [
-		{
-			"declaration": "read LineOptions.onTop: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"LineOptions.width": [
-		{
-			"declaration": "read LineOptions.width: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Lines": [
-		{
-			"declaration": "declare Lines: {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Lines.draw": [
-		{
-			"declaration": "Lines.draw: (from: vector, to: vector, options: LineOptions?) -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ListedServer.address": [
-		{
-			"declaration": "read ListedServer.address: string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ListedServer.description": [
-		{
-			"declaration": "read ListedServer.description: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ListedServer.gameMode": [
-		{
-			"declaration": "read ListedServer.gameMode: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ListedServer.hasPassword": [
-		{
-			"declaration": "read ListedServer.hasPassword: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ListedServer.isFavorite": [
-		{
-			"declaration": "read ListedServer.isFavorite: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ListedServer.isListed": [
-		{
-			"declaration": "read ListedServer.isListed: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ListedServer.map": [
-		{
-			"declaration": "read ListedServer.map: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ListedServer.mode": [
-		{
-			"declaration": "read ListedServer.mode: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ListedServer.mostPlayers": [
-		{
-			"declaration": "read ListedServer.mostPlayers: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ListedServer.pingSeconds": [
-		{
-			"declaration": "read ListedServer.pingSeconds: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ListedServer.players": [
-		{
-			"declaration": "read ListedServer.players: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ListedServer.port": [
-		{
-			"declaration": "read ListedServer.port: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ListedServer.rating": [
-		{
-			"declaration": "read ListedServer.rating: AgeRating?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ListedServer.subMode": [
-		{
-			"declaration": "read ListedServer.subMode: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ListedServer.subName": [
-		{
-			"declaration": "read ListedServer.subName: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ListedServer.tags": [
-		{
-			"declaration": "read ListedServer.tags: { string }",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ListedServer.title": [
-		{
-			"declaration": "read ListedServer.title: string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ListedServer.version": [
-		{
-			"declaration": "read ListedServer.version: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"LocalPlayer": [
-		{
-			"declaration": "declare LocalPlayer: Player",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"Log": [
 		{
 			"declaration": "declare Log: LogService",
@@ -6741,87 +5562,6 @@
 			"experimental": false
 		}
 	],
-	"LookSettings.fieldOfView": [
-		{
-			"declaration": "read LookSettings.fieldOfView: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"LookSettings.invertY": [
-		{
-			"declaration": "read LookSettings.invertY: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"LookSettings.mouseSensitivity": [
-		{
-			"declaration": "read LookSettings.mouseSensitivity: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"LookSettings.stickSensitivity": [
-		{
-			"declaration": "read LookSettings.stickSensitivity: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Looks": [
-		{
-			"declaration": "declare Looks: {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Looks.apply": [
-		{
-			"declaration": "Looks.apply: (profile: LookProfile) -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Looks.current": [
-		{
-			"declaration": "Looks.current: () -> LookProfile",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Looks.flash": [
-		{
-			"declaration": "Looks.flash: (options: FlashOptions) -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Looks.setUnderwater": [
-		{
-			"declaration": "Looks.setUnderwater: (settings: UnderwaterSettings | false) -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"MapDescriptor.description": [
 		{
 			"declaration": "read MapDescriptor.description: string",
@@ -6925,33 +5665,6 @@
 			"declaration": "Maps.points: (model: string) -> { MapPoint }",
 			"realms": [
 				"server"
-			],
-			"experimental": false
-		}
-	],
-	"Materials": [
-		{
-			"declaration": "declare Materials: {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Materials.setParameter": [
-		{
-			"declaration": "Materials.setParameter: (entity: Entity, name: MaterialParameter, value: MaterialValue) -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Materials.usePreset": [
-		{
-			"declaration": "Materials.usePreset: (entity: Entity, preset: MaterialPreset) -> ()",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -7256,84 +5969,11 @@
 			"experimental": false
 		}
 	],
-	"ModProfileTiming.averageMs": [
-		{
-			"declaration": "read ModProfileTiming.averageMs: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ModProfileTiming.averageSeconds": [
-		{
-			"declaration": "read ModProfileTiming.averageSeconds: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ModProfileTiming.longestMs": [
-		{
-			"declaration": "read ModProfileTiming.longestMs: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ModProfileTiming.longestSeconds": [
-		{
-			"declaration": "read ModProfileTiming.longestSeconds: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ModProfileTiming.mod": [
-		{
-			"declaration": "read ModProfileTiming.mod: string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ModProfileTiming.realm": [
-		{
-			"declaration": "read ModProfileTiming.realm: \"server\" | \"client\"",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ModelDescriptor.bones": [
-		{
-			"declaration": "read ModelDescriptor.bones: { BoneDescriptor }",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ModelDescriptor.clips": [
-		{
-			"declaration": "read ModelDescriptor.clips: { ClipDescriptor }",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"ModelDescriptor.health": [
 		{
 			"declaration": "read ModelDescriptor.health: number?",
 			"realms": [
 				"server",
-				"client",
 				"shared"
 			],
 			"experimental": false
@@ -7344,7 +5984,6 @@
 			"declaration": "read ModelDescriptor.kind: \"prop\" | \"rig\"",
 			"realms": [
 				"server",
-				"client",
 				"shared"
 			],
 			"experimental": false
@@ -7355,7 +5994,6 @@
 			"declaration": "read ModelDescriptor.mass: number?",
 			"realms": [
 				"server",
-				"client",
 				"shared"
 			],
 			"experimental": false
@@ -7366,7 +6004,6 @@
 			"declaration": "read ModelDescriptor.name: string",
 			"realms": [
 				"server",
-				"client",
 				"shared"
 			],
 			"experimental": false
@@ -7377,7 +6014,6 @@
 			"declaration": "read ModelDescriptor.parts: { ModelPartDescriptor }",
 			"realms": [
 				"server",
-				"client",
 				"shared"
 			],
 			"experimental": false
@@ -7388,7 +6024,6 @@
 			"declaration": "read ModelDescriptor.pieces: { string }",
 			"realms": [
 				"server",
-				"client",
 				"shared"
 			],
 			"experimental": false
@@ -7399,7 +6034,6 @@
 			"declaration": "read ModelDescriptor.surface: string?",
 			"realms": [
 				"server",
-				"client",
 				"shared"
 			],
 			"experimental": false
@@ -7460,141 +6094,6 @@
 			"experimental": false
 		}
 	],
-	"ModelPreview.id": [
-		{
-			"declaration": "read ModelPreview.id: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ModelPreview.position": [
-		{
-			"declaration": "ModelPreview.position: vector",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ModelPreview.rotation": [
-		{
-			"declaration": "ModelPreview.rotation: vector",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ModelPreview.seeThrough": [
-		{
-			"declaration": "ModelPreview.seeThrough: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ModelPreview.time": [
-		{
-			"declaration": "read ModelPreview.time: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ModelPreview:bonePosition": [
-		{
-			"declaration": "function ModelPreview:bonePosition(bone: string): vector?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ModelPreview:bonePositions": [
-		{
-			"declaration": "function ModelPreview:bonePositions(): { [string]: vector }",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ModelPreview:destroy": [
-		{
-			"declaration": "function ModelPreview:destroy(): ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ModelPreview:isValid": [
-		{
-			"declaration": "function ModelPreview:isValid(): boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ModelPreview:play": [
-		{
-			"declaration": "function ModelPreview:play(clip: string, options: ModelPreviewPlayOptions?): ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ModelPreview:pose": [
-		{
-			"declaration": "function ModelPreview:pose(bones: { [string]: vector }): ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ModelPreview:stop": [
-		{
-			"declaration": "function ModelPreview:stop(): ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ModelPreviewOptions.rotation": [
-		{
-			"declaration": "read ModelPreviewOptions.rotation: vector?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ModelPreviewPlayOptions.speed": [
-		{
-			"declaration": "read ModelPreviewPlayOptions.speed: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ModelPreviewPlayOptions.time": [
-		{
-			"declaration": "read ModelPreviewPlayOptions.time: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"Models": [
 		{
 			"declaration": "declare Models: ModelLookup<ModelDescriptor>",
@@ -7603,40 +6102,6 @@
 				"shared"
 			],
 			"experimental": false
-		},
-		{
-			"declaration": "declare Models: {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Models.get": [
-		{
-			"declaration": "Models.get: (name: string) -> ModelDescriptor?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Models.names": [
-		{
-			"declaration": "Models.names: (filter: { read kind: (\"rig\" | \"prop\")? }?) -> { string }",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Models.preview": [
-		{
-			"declaration": "Models.preview: (name: string, position: vector, options: ModelPreviewOptions?) -> ModelPreview",
-			"realms": [
-				"client"
-			],
-			"experimental": true
 		}
 	],
 	"MoveInput.crouch": [
@@ -7831,13 +6296,6 @@
 	],
 	"Net": [
 		{
-			"declaration": "declare Net: ClientNet",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		},
-		{
 			"declaration": "declare Net: NetDefinitions",
 			"realms": [
 				"shared"
@@ -7877,42 +6335,6 @@
 			"declaration": "read NextMatchOptions.map: string?",
 			"realms": [
 				"server"
-			],
-			"experimental": false
-		}
-	],
-	"OfferedInteraction.group": [
-		{
-			"declaration": "read OfferedInteraction.group: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"OfferedInteraction.icon": [
-		{
-			"declaration": "read OfferedInteraction.icon: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"OfferedInteraction.name": [
-		{
-			"declaration": "read OfferedInteraction.name: string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"OfferedInteraction.text": [
-		{
-			"declaration": "read OfferedInteraction.text: string",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -8426,8 +6848,7 @@
 		{
 			"declaration": "declare Permissions: {...}",
 			"realms": [
-				"server",
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
@@ -8451,13 +6872,6 @@
 		}
 	],
 	"Permissions.has": [
-		{
-			"declaration": "Permissions.has: (player: Player, name: string | PermissionDescriptor) -> boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		},
 		{
 			"declaration": "Permissions.has: (player: Player, name: string | PermissionDescriptor, target: Player?) -> boolean",
 			"realms": [
@@ -8493,25 +6907,9 @@
 			"experimental": false
 		},
 		{
-			"declaration": "declare Physics: PhysicsQueries & {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		},
-		{
 			"declaration": "declare Physics: ServerPhysics",
 			"realms": [
 				"server"
-			],
-			"experimental": false
-		}
-	],
-	"Physics.jointsOf": [
-		{
-			"declaration": "Physics.jointsOf: (entity: Entity) -> { Joint }",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -9188,13 +7586,6 @@
 			"experimental": false
 		},
 		{
-			"declaration": "declare Players: PlayerRegistry<Player> & {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		},
-		{
 			"declaration": "declare Players: PlayerRegistry<ServerPlayer> & {...}",
 			"realms": [
 				"server"
@@ -9274,24 +7665,6 @@
 			"experimental": false
 		}
 	],
-	"Players.shownNameOf": [
-		{
-			"declaration": "Players.shownNameOf: (matchId: string, name: string) -> string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Players.shownText": [
-		{
-			"declaration": "Players.shownText: (text: string) -> string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"PoseOptions.frozen": [
 		{
 			"declaration": "read PoseOptions.frozen: boolean?",
@@ -9317,123 +7690,6 @@
 				"server",
 				"client",
 				"shared"
-			],
-			"experimental": false
-		}
-	],
-	"ProfileReport.counts": [
-		{
-			"declaration": "read ProfileReport.counts: { read entities: number, read effects: number, read projectiles: number, read sounds: number, read lines: number }",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ProfileReport.frames": [
-		{
-			"declaration": "read ProfileReport.frames: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ProfileReport.framesPerSecond": [
-		{
-			"declaration": "read ProfileReport.framesPerSecond: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ProfileReport.mods": [
-		{
-			"declaration": "read ProfileReport.mods: { ModProfileTiming }",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ProfileReport.sections": [
-		{
-			"declaration": "read ProfileReport.sections: { ProfileTiming }",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ProfileTiming.averageMs": [
-		{
-			"declaration": "read ProfileTiming.averageMs: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ProfileTiming.averageSeconds": [
-		{
-			"declaration": "read ProfileTiming.averageSeconds: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ProfileTiming.longestMs": [
-		{
-			"declaration": "read ProfileTiming.longestMs: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ProfileTiming.longestSeconds": [
-		{
-			"declaration": "read ProfileTiming.longestSeconds: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ProfileTiming.name": [
-		{
-			"declaration": "read ProfileTiming.name: string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Profiler": [
-		{
-			"declaration": "declare Profiler: {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Profiler.report": [
-		{
-			"declaration": "Profiler.report: () -> ProfileReport",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Profiler.reset": [
-		{
-			"declaration": "Profiler.reset: () -> ()",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -9918,24 +8174,6 @@
 				"server",
 				"client",
 				"shared"
-			],
-			"experimental": false
-		}
-	],
-	"RecentServer.address": [
-		{
-			"declaration": "read RecentServer.address: string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"RecentServer.title": [
-		{
-			"declaration": "read RecentServer.title: string",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -10767,24 +9005,6 @@
 			"experimental": false
 		}
 	],
-	"ServerAddress.address": [
-		{
-			"declaration": "read ServerAddress.address: string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ServerAddress.port": [
-		{
-			"declaration": "read ServerAddress.port: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"ServerEntities.onAllows": [
 		{
 			"declaration": "ServerEntities.onAllows: (hook: (check: AllowsCheck) -> boolean) -> Connection",
@@ -11551,51 +9771,6 @@
 			"declaration": "function ServerJoint:destroy(): ()",
 			"realms": [
 				"server"
-			],
-			"experimental": false
-		}
-	],
-	"ServerList.helpPage": [
-		{
-			"declaration": "read ServerList.helpPage: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ServerList.isAsking": [
-		{
-			"declaration": "read ServerList.isAsking: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ServerList.problem": [
-		{
-			"declaration": "read ServerList.problem: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ServerList.servers": [
-		{
-			"declaration": "read ServerList.servers: { ListedServer }",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"ServerList.state": [
-		{
-			"declaration": "read ServerList.state: ServerListState",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -12405,17 +10580,7 @@
 		{
 			"declaration": "declare Session: {...}",
 			"realms": [
-				"server",
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Session.addFavorite": [
-		{
-			"declaration": "Session.addFavorite: (server: ServerAddress) -> ()",
-			"realms": [
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
@@ -12424,8 +10589,7 @@
 		{
 			"declaration": "Session.current: () -> SessionDescriptor?",
 			"realms": [
-				"server",
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
@@ -12434,35 +10598,7 @@
 		{
 			"declaration": "Session.gameModes: () -> { GameModeDescriptor }",
 			"realms": [
-				"server",
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Session.hasMapEditor": [
-		{
-			"declaration": "Session.hasMapEditor: () -> boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Session.join": [
-		{
-			"declaration": "Session.join: (options: SessionJoinOptions) -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Session.leave": [
-		{
-			"declaration": "Session.leave: () -> ()",
-			"realms": [
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
@@ -12471,8 +10607,7 @@
 		{
 			"declaration": "Session.maps: (gameMode: string?) -> { MapDescriptor }",
 			"realms": [
-				"server",
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
@@ -12482,69 +10617,6 @@
 			"declaration": "Session.next: (options: NextMatchOptions?) -> ()",
 			"realms": [
 				"server"
-			],
-			"experimental": false
-		}
-	],
-	"Session.openMapEditor": [
-		{
-			"declaration": "Session.openMapEditor: (map: string?) -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Session.playerName": [
-		{
-			"declaration": "Session.playerName: () -> string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Session.recentServers": [
-		{
-			"declaration": "Session.recentServers: () -> { RecentServer }",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Session.refreshServerList": [
-		{
-			"declaration": "Session.refreshServerList: () -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Session.removeFavorite": [
-		{
-			"declaration": "Session.removeFavorite: (server: ServerAddress) -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Session.serverList": [
-		{
-			"declaration": "Session.serverList: () -> ServerList",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Session.start": [
-		{
-			"declaration": "Session.start: (options: SessionStartOptions) -> ()",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -12600,123 +10672,6 @@
 				"server",
 				"client",
 				"shared"
-			],
-			"experimental": false
-		}
-	],
-	"SessionJoinOptions.address": [
-		{
-			"declaration": "read SessionJoinOptions.address: string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"SessionJoinOptions.name": [
-		{
-			"declaration": "read SessionJoinOptions.name: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"SessionJoinOptions.password": [
-		{
-			"declaration": "read SessionJoinOptions.password: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"SessionJoinOptions.port": [
-		{
-			"declaration": "read SessionJoinOptions.port: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"SessionStartOptions.gameMode": [
-		{
-			"declaration": "read SessionStartOptions.gameMode: string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"SessionStartOptions.hosted": [
-		{
-			"declaration": "read SessionStartOptions.hosted: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"SessionStartOptions.listed": [
-		{
-			"declaration": "read SessionStartOptions.listed: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"SessionStartOptions.map": [
-		{
-			"declaration": "read SessionStartOptions.map: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"SessionStartOptions.name": [
-		{
-			"declaration": "read SessionStartOptions.name: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"SessionStartOptions.password": [
-		{
-			"declaration": "read SessionStartOptions.password: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"SessionStartOptions.rating": [
-		{
-			"declaration": "read SessionStartOptions.rating: AgeRating?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"SessionStartOptions.title": [
-		{
-			"declaration": "read SessionStartOptions.title: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"SessionStartOptions.voiceQuality": [
-		{
-			"declaration": "read SessionStartOptions.voiceQuality: VoiceQuality?",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -13138,26 +11093,7 @@
 		{
 			"declaration": "declare Sounds: SoundPlayer & {...}",
 			"realms": [
-				"server",
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Sounds.mix": [
-		{
-			"declaration": "Sounds.mix: () -> CurrentSoundMix",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Sounds.output": [
-		{
-			"declaration": "Sounds.output: () -> \"speakers\" | \"headphones\"",
-			"realms": [
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
@@ -13535,20 +11471,12 @@
 		{
 			"declaration": "declare Spawnlist: SharedSpawnlist & {...}",
 			"realms": [
-				"server",
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
 	],
 	"Spawnlist.canUse": [
-		{
-			"declaration": "Spawnlist.canUse: (item: SpawnItem | string, player: Player?) -> boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		},
 		{
 			"declaration": "Spawnlist.canUse: (item: SpawnItem | string, player: ServerPlayer) -> boolean",
 			"realms": [
@@ -13562,15 +11490,6 @@
 			"declaration": "Spawnlist.remove: (item: SpawnItem | string) -> ()",
 			"realms": [
 				"server"
-			],
-			"experimental": false
-		}
-	],
-	"Spawnlist.request": [
-		{
-			"declaration": "Spawnlist.request: (item: SpawnItem | string, answer: ((answer: RequestAnswer) -> ())?) -> ()",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -13660,8 +11579,7 @@
 		{
 			"declaration": "declare Status: {...}",
 			"realms": [
-				"server",
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
@@ -13700,13 +11618,6 @@
 				"server"
 			],
 			"experimental": false
-		},
-		{
-			"declaration": "Status.get: (target: Entity, status: string | StatusDescriptor) -> AppliedStatus?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
 		}
 	],
 	"Status.of": [
@@ -13714,13 +11625,6 @@
 			"declaration": "Status.of: (target: DamageTarget) -> { AppliedStatus }",
 			"realms": [
 				"server"
-			],
-			"experimental": false
-		},
-		{
-			"declaration": "Status.of: (target: Entity) -> { AppliedStatus }",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -14253,312 +12157,6 @@
 			"experimental": false
 		}
 	],
-	"UI": [
-		{
-			"declaration": "declare UI: {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.bar": [
-		{
-			"declaration": "UI.bar: (options: UIBarOptions) -> UIBar",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.button": [
-		{
-			"declaration": "UI.button: (options: UIButtonOptions) -> UIButton",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.canvas": [
-		{
-			"declaration": "UI.canvas: (options: UICanvasOptions) -> UICanvas",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.card": [
-		{
-			"declaration": "UI.card: (options: UICardOptions) -> UICard",
-			"realms": [
-				"client"
-			],
-			"experimental": true
-		}
-	],
-	"UI.checkbox": [
-		{
-			"declaration": "UI.checkbox: (options: UICheckboxOptions) -> UICheckbox",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.copy": [
-		{
-			"declaration": "UI.copy: (text: string) -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.dropdown": [
-		{
-			"declaration": "UI.dropdown: (options: UIDropdownOptions) -> UIDropdown",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.fit": [
-		{
-			"declaration": "UI.fit: (text: string, width: number, options: UIFitOptions?) -> string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.font": [
-		{
-			"declaration": "UI.font: (options: { read file: string }) -> Font",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.getTheme": [
-		{
-			"declaration": "UI.getTheme: () -> UITheme",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.hostingCard": [
-		{
-			"declaration": "UI.hostingCard: (options: UIHostingCardOptions) -> UIHostingCard",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.image": [
-		{
-			"declaration": "UI.image: (options: UIImageOptions) -> UIImage",
-			"realms": [
-				"client"
-			],
-			"experimental": true
-		}
-	],
-	"UI.label": [
-		{
-			"declaration": "UI.label: (options: UILabelOptions) -> UILabel",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.measure": [
-		{
-			"declaration": "UI.measure: (text: string, options: { read font: Font?, read size: number?, read bold: boolean? }?) -> (number, number)",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.menu": [
-		{
-			"declaration": "UI.menu: (options: UIMenuOptions) -> UIMenu",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.mouse": [
-		{
-			"declaration": "UI.mouse: () -> Point2",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.openHelp": [
-		{
-			"declaration": "UI.openHelp: (address: string) -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.openMods": [
-		{
-			"declaration": "UI.openMods: (modId: string?) -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.openSettings": [
-		{
-			"declaration": "UI.openSettings: () -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.openVoiceSettings": [
-		{
-			"declaration": "UI.openVoiceSettings: () -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.panel": [
-		{
-			"declaration": "UI.panel: (options: UIPanelOptions) -> UIPanel",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.report": [
-		{
-			"declaration": "UI.report: (player: Player?) -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.screen": [
-		{
-			"declaration": "UI.screen: (options: UIScreenOptions) -> UIScreen",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.scroll": [
-		{
-			"declaration": "UI.scroll: (options: UIScrollOptions) -> UIScroll",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.section": [
-		{
-			"declaration": "UI.section: (options: UISectionOptions) -> UISection",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.setTheme": [
-		{
-			"declaration": "UI.setTheme: (theme: UIThemeSettings) -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": true
-		}
-	],
-	"UI.slider": [
-		{
-			"declaration": "UI.slider: (options: UISliderOptions) -> UISlider",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.table": [
-		{
-			"declaration": "UI.table: (options: UITableOptions) -> UITable",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.tabs": [
-		{
-			"declaration": "UI.tabs: (options: UITabsOptions) -> UITabs",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.textField": [
-		{
-			"declaration": "UI.textField: (options: UITextFieldOptions) -> UITextField",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.toScreen": [
-		{
-			"declaration": "UI.toScreen: (position: vector) -> Point2?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.window": [
-		{
-			"declaration": "UI.window: (options: UIWindowOptions) -> UIWindow",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UI.worldLabel": [
-		{
-			"declaration": "UI.worldLabel: (options: UIWorldLabelOptions) -> UIWorldLabel",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"UIBar.color": [
 		{
 			"declaration": "UIBar.color: Color",
@@ -14594,33 +12192,6 @@
 		},
 		{
 			"declaration": "write UIBar.value: number | Binding<number>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIBarOptions.color": [
-		{
-			"declaration": "read UIBarOptions.color: Color?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIBarOptions.max": [
-		{
-			"declaration": "read UIBarOptions.max: number | Binding<number>",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIBarOptions.value": [
-		{
-			"declaration": "read UIBarOptions.value: number | Binding<number>",
 			"realms": [
 				"client"
 			],
@@ -14702,78 +12273,6 @@
 	"UIButton.textSize": [
 		{
 			"declaration": "UIButton.textSize: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIButtonOptions.align": [
-		{
-			"declaration": "read UIButtonOptions.align: UIAlign?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIButtonOptions.enabled": [
-		{
-			"declaration": "read UIButtonOptions.enabled: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIButtonOptions.font": [
-		{
-			"declaration": "read UIButtonOptions.font: Font?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIButtonOptions.look": [
-		{
-			"declaration": "read UIButtonOptions.look: UIButtonLook?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIButtonOptions.role": [
-		{
-			"declaration": "read UIButtonOptions.role: UITextRole?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIButtonOptions.selected": [
-		{
-			"declaration": "read UIButtonOptions.selected: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIButtonOptions.text": [
-		{
-			"declaration": "read UIButtonOptions.text: string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIButtonOptions.textSize": [
-		{
-			"declaration": "read UIButtonOptions.textSize: number?",
 			"realms": [
 				"client"
 			],
@@ -14933,60 +12432,6 @@
 			"experimental": false
 		}
 	],
-	"UICardOptions.box": [
-		{
-			"declaration": "read UICardOptions.box: UIBox?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UICardOptions.columns": [
-		{
-			"declaration": "read UICardOptions.columns: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UICardOptions.gap": [
-		{
-			"declaration": "read UICardOptions.gap: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UICardOptions.layout": [
-		{
-			"declaration": "read UICardOptions.layout: UILayout?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UICardOptions.look": [
-		{
-			"declaration": "read UICardOptions.look: UICardLook?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UICardOptions.selected": [
-		{
-			"declaration": "read UICardOptions.selected: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"UICheckbox.changed": [
 		{
 			"declaration": "read UICheckbox.changed: Signal<boolean>",
@@ -15035,51 +12480,6 @@
 	"UICheckbox.textSize": [
 		{
 			"declaration": "UICheckbox.textSize: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UICheckboxOptions.checked": [
-		{
-			"declaration": "read UICheckboxOptions.checked: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UICheckboxOptions.enabled": [
-		{
-			"declaration": "read UICheckboxOptions.enabled: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UICheckboxOptions.font": [
-		{
-			"declaration": "read UICheckboxOptions.font: Font?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UICheckboxOptions.text": [
-		{
-			"declaration": "read UICheckboxOptions.text: string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UICheckboxOptions.textSize": [
-		{
-			"declaration": "read UICheckboxOptions.textSize: number?",
 			"realms": [
 				"client"
 			],
@@ -15140,132 +12540,6 @@
 			"experimental": false
 		}
 	],
-	"UIDropdownOptions.enabled": [
-		{
-			"declaration": "read UIDropdownOptions.enabled: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIDropdownOptions.font": [
-		{
-			"declaration": "read UIDropdownOptions.font: Font?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIDropdownOptions.options": [
-		{
-			"declaration": "read UIDropdownOptions.options: { string }",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIDropdownOptions.selected": [
-		{
-			"declaration": "read UIDropdownOptions.selected: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIDropdownOptions.textSize": [
-		{
-			"declaration": "read UIDropdownOptions.textSize: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIFitOptions.bold": [
-		{
-			"declaration": "read UIFitOptions.bold: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIFitOptions.font": [
-		{
-			"declaration": "read UIFitOptions.font: Font?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIFitOptions.lines": [
-		{
-			"declaration": "read UIFitOptions.lines: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIFitOptions.size": [
-		{
-			"declaration": "read UIFitOptions.size: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIHostingCard.width": [
-		{
-			"declaration": "UIHostingCard.width: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIHostingCard:destroy": [
-		{
-			"declaration": "function UIHostingCard:destroy(): ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIHostingCard:isValid": [
-		{
-			"declaration": "function UIHostingCard:isValid(): boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIHostingCardOptions.parent": [
-		{
-			"declaration": "read UIHostingCardOptions.parent: UIParent",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIHostingCardOptions.width": [
-		{
-			"declaration": "read UIHostingCardOptions.width: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"UIImage.camera": [
 		{
 			"declaration": "read UIImage.camera: Camera?",
@@ -15310,51 +12584,6 @@
 	"UIImage.parts": [
 		{
 			"declaration": "UIImage.parts: { read [string]: string }",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIImageOptions.camera": [
-		{
-			"declaration": "read UIImageOptions.camera: Camera?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIImageOptions.file": [
-		{
-			"declaration": "read UIImageOptions.file: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIImageOptions.model": [
-		{
-			"declaration": "read UIImageOptions.model: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIImageOptions.partColors": [
-		{
-			"declaration": "read UIImageOptions.partColors: { read [string]: Color }?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIImageOptions.parts": [
-		{
-			"declaration": "read UIImageOptions.parts: { read [string]: string }?",
 			"realms": [
 				"client"
 			],
@@ -15433,78 +12662,6 @@
 			"experimental": false
 		}
 	],
-	"UILabelOptions.align": [
-		{
-			"declaration": "read UILabelOptions.align: UIAlign?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UILabelOptions.color": [
-		{
-			"declaration": "read UILabelOptions.color: Color?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UILabelOptions.font": [
-		{
-			"declaration": "read UILabelOptions.font: Font?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UILabelOptions.role": [
-		{
-			"declaration": "read UILabelOptions.role: UITextRole?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UILabelOptions.size": [
-		{
-			"declaration": "read UILabelOptions.size: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UILabelOptions.text": [
-		{
-			"declaration": "read UILabelOptions.text: string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UILabelOptions.textSize": [
-		{
-			"declaration": "read UILabelOptions.textSize: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UILabelOptions.verticalAlign": [
-		{
-			"declaration": "read UILabelOptions.verticalAlign: UIAlign?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"UIMenu.chosen": [
 		{
 			"declaration": "read UIMenu.chosen: Signal<number>",
@@ -15526,15 +12683,6 @@
 	"UIMenu:open": [
 		{
 			"declaration": "function UIMenu:open(): ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIMenuOptions.items": [
-		{
-			"declaration": "read UIMenuOptions.items: { string }",
 			"realms": [
 				"client"
 			],
@@ -15589,402 +12737,6 @@
 	"UIPanel:destroyChildren": [
 		{
 			"declaration": "function UIPanel:destroyChildren(): ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIPanelOptions.box": [
-		{
-			"declaration": "read UIPanelOptions.box: UIBox?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIPanelOptions.clickThrough": [
-		{
-			"declaration": "read UIPanelOptions.clickThrough: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIPanelOptions.columns": [
-		{
-			"declaration": "read UIPanelOptions.columns: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIPanelOptions.gap": [
-		{
-			"declaration": "read UIPanelOptions.gap: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIPanelOptions.layout": [
-		{
-			"declaration": "read UIPanelOptions.layout: UILayout?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIPlacement.height": [
-		{
-			"declaration": "read UIPlacement.height: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIPlacement.width": [
-		{
-			"declaration": "read UIPlacement.width: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIPosition.anchor": [
-		{
-			"declaration": "read UIPosition.anchor: UIAnchor?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIPosition.grow": [
-		{
-			"declaration": "read UIPosition.grow: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIPosition.layer": [
-		{
-			"declaration": "read UIPosition.layer: UILayer?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIPosition.level": [
-		{
-			"declaration": "read UIPosition.level: UILevel?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIPosition.offset": [
-		{
-			"declaration": "read UIPosition.offset: Point2?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIPosition.parent": [
-		{
-			"declaration": "read UIPosition.parent: UIParent?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIPosition.tooltip": [
-		{
-			"declaration": "read UIPosition.tooltip: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIPosition.visible": [
-		{
-			"declaration": "read UIPosition.visible: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreen.box": [
-		{
-			"declaration": "UIScreen.box: UIBox",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreen.columns": [
-		{
-			"declaration": "UIScreen.columns: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreen.everyFrame": [
-		{
-			"declaration": "UIScreen.everyFrame: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreen.gap": [
-		{
-			"declaration": "UIScreen.gap: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreen.height": [
-		{
-			"declaration": "UIScreen.height: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreen.layout": [
-		{
-			"declaration": "UIScreen.layout: UILayout",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreen.visible": [
-		{
-			"declaration": "UIScreen.visible: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreen.width": [
-		{
-			"declaration": "UIScreen.width: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreen:destroy": [
-		{
-			"declaration": "function UIScreen:destroy(): ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreen:destroyChildren": [
-		{
-			"declaration": "function UIScreen:destroyChildren(): ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreen:isValid": [
-		{
-			"declaration": "function UIScreen:isValid(): boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreenOptions.billboard": [
-		{
-			"declaration": "read UIScreenOptions.billboard: UIBillboard?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreenOptions.box": [
-		{
-			"declaration": "read UIScreenOptions.box: UIBox?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreenOptions.columns": [
-		{
-			"declaration": "read UIScreenOptions.columns: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreenOptions.constantSize": [
-		{
-			"declaration": "read UIScreenOptions.constantSize: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreenOptions.entity": [
-		{
-			"declaration": "read UIScreenOptions.entity: (Entity | Player)?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreenOptions.everyFrame": [
-		{
-			"declaration": "read UIScreenOptions.everyFrame: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreenOptions.gap": [
-		{
-			"declaration": "read UIScreenOptions.gap: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreenOptions.height": [
-		{
-			"declaration": "read UIScreenOptions.height: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreenOptions.interactive": [
-		{
-			"declaration": "read UIScreenOptions.interactive: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreenOptions.layout": [
-		{
-			"declaration": "read UIScreenOptions.layout: UILayout?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreenOptions.onTop": [
-		{
-			"declaration": "read UIScreenOptions.onTop: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreenOptions.position": [
-		{
-			"declaration": "read UIScreenOptions.position: vector?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreenOptions.reach": [
-		{
-			"declaration": "read UIScreenOptions.reach: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreenOptions.rotation": [
-		{
-			"declaration": "read UIScreenOptions.rotation: vector?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreenOptions.size": [
-		{
-			"declaration": "read UIScreenOptions.size: Point2?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreenOptions.surface": [
-		{
-			"declaration": "read UIScreenOptions.surface: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreenOptions.visible": [
-		{
-			"declaration": "read UIScreenOptions.visible: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScreenOptions.width": [
-		{
-			"declaration": "read UIScreenOptions.width: number?",
 			"realms": [
 				"client"
 			],
@@ -16063,60 +12815,6 @@
 			"experimental": false
 		}
 	],
-	"UIScrollOptions.box": [
-		{
-			"declaration": "read UIScrollOptions.box: UIBox?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScrollOptions.followEnd": [
-		{
-			"declaration": "read UIScrollOptions.followEnd: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScrollOptions.gap": [
-		{
-			"declaration": "read UIScrollOptions.gap: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScrollOptions.height": [
-		{
-			"declaration": "read UIScrollOptions.height: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScrollOptions.scrollTop": [
-		{
-			"declaration": "read UIScrollOptions.scrollTop: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIScrollOptions.width": [
-		{
-			"declaration": "read UIScrollOptions.width: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"UISection.expanded": [
 		{
 			"declaration": "UISection.expanded: boolean",
@@ -16180,51 +12878,6 @@
 			"experimental": false
 		}
 	],
-	"UISectionOptions.expanded": [
-		{
-			"declaration": "read UISectionOptions.expanded: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UISectionOptions.font": [
-		{
-			"declaration": "read UISectionOptions.font: Font?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UISectionOptions.gap": [
-		{
-			"declaration": "read UISectionOptions.gap: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UISectionOptions.textSize": [
-		{
-			"declaration": "read UISectionOptions.textSize: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UISectionOptions.title": [
-		{
-			"declaration": "read UISectionOptions.title: string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"UISlider.changed": [
 		{
 			"declaration": "read UISlider.changed: Signal<number>",
@@ -16273,51 +12926,6 @@
 	"UISlider.value": [
 		{
 			"declaration": "UISlider.value: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UISliderOptions.enabled": [
-		{
-			"declaration": "read UISliderOptions.enabled: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UISliderOptions.max": [
-		{
-			"declaration": "read UISliderOptions.max: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UISliderOptions.min": [
-		{
-			"declaration": "read UISliderOptions.min: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UISliderOptions.step": [
-		{
-			"declaration": "read UISliderOptions.step: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UISliderOptions.value": [
-		{
-			"declaration": "read UISliderOptions.value: number?",
 			"realms": [
 				"client"
 			],
@@ -16522,87 +13130,6 @@
 			"experimental": false
 		}
 	],
-	"UITableOptions.columns": [
-		{
-			"declaration": "read UITableOptions.columns: { UITableColumn }",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITableOptions.font": [
-		{
-			"declaration": "read UITableOptions.font: Font?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITableOptions.rowHeight": [
-		{
-			"declaration": "read UITableOptions.rowHeight: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITableOptions.rows": [
-		{
-			"declaration": "read UITableOptions.rows: { { UITableCell } }?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITableOptions.selected": [
-		{
-			"declaration": "read UITableOptions.selected: { number }?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITableOptions.selection": [
-		{
-			"declaration": "read UITableOptions.selection: UITableSelection?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITableOptions.sortColumn": [
-		{
-			"declaration": "read UITableOptions.sortColumn: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITableOptions.sortDescending": [
-		{
-			"declaration": "read UITableOptions.sortDescending: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITableOptions.textSize": [
-		{
-			"declaration": "read UITableOptions.textSize: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"UITabs.changed": [
 		{
 			"declaration": "read UITabs.changed: Signal<number>",
@@ -16651,51 +13178,6 @@
 	"UITabs.textSize": [
 		{
 			"declaration": "UITabs.textSize: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITabsOptions.enabled": [
-		{
-			"declaration": "read UITabsOptions.enabled: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITabsOptions.font": [
-		{
-			"declaration": "read UITabsOptions.font: Font?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITabsOptions.selected": [
-		{
-			"declaration": "read UITabsOptions.selected: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITabsOptions.tabs": [
-		{
-			"declaration": "read UITabsOptions.tabs: { string }",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITabsOptions.textSize": [
-		{
-			"declaration": "read UITabsOptions.textSize: number?",
 			"realms": [
 				"client"
 			],
@@ -16768,501 +13250,6 @@
 	"UITextField.textSize": [
 		{
 			"declaration": "UITextField.textSize: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITextFieldOptions.enabled": [
-		{
-			"declaration": "read UITextFieldOptions.enabled: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITextFieldOptions.font": [
-		{
-			"declaration": "read UITextFieldOptions.font: Font?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITextFieldOptions.keepTyping": [
-		{
-			"declaration": "read UITextFieldOptions.keepTyping: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITextFieldOptions.placeholder": [
-		{
-			"declaration": "read UITextFieldOptions.placeholder: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITextFieldOptions.secret": [
-		{
-			"declaration": "read UITextFieldOptions.secret: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITextFieldOptions.text": [
-		{
-			"declaration": "read UITextFieldOptions.text: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITextFieldOptions.textSize": [
-		{
-			"declaration": "read UITextFieldOptions.textSize: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITheme.accent": [
-		{
-			"declaration": "UITheme.accent: Color",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITheme.colors": [
-		{
-			"declaration": "UITheme.colors: UIThemeColors",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITheme.scale": [
-		{
-			"declaration": "UITheme.scale: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITheme.sizes": [
-		{
-			"declaration": "UITheme.sizes: UIThemeSizes",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UITheme.style": [
-		{
-			"declaration": "UITheme.style: UIStyle",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeColors.accent": [
-		{
-			"declaration": "UIThemeColors.accent: Color",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeColors.accentHover": [
-		{
-			"declaration": "UIThemeColors.accentHover: Color",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeColors.accentSoft": [
-		{
-			"declaration": "UIThemeColors.accentSoft: Color",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeColors.blue": [
-		{
-			"declaration": "UIThemeColors.blue: Color",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeColors.dim": [
-		{
-			"declaration": "UIThemeColors.dim: Color",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeColors.focus": [
-		{
-			"declaration": "UIThemeColors.focus: Color",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeColors.green": [
-		{
-			"declaration": "UIThemeColors.green: Color",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeColors.hover": [
-		{
-			"declaration": "UIThemeColors.hover: Color",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeColors.hoverSoft": [
-		{
-			"declaration": "UIThemeColors.hoverSoft: Color",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeColors.line": [
-		{
-			"declaration": "UIThemeColors.line: Color",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeColors.lineStrong": [
-		{
-			"declaration": "UIThemeColors.lineStrong: Color",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeColors.muted": [
-		{
-			"declaration": "UIThemeColors.muted: Color",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeColors.onAccent": [
-		{
-			"declaration": "UIThemeColors.onAccent: Color",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeColors.panel": [
-		{
-			"declaration": "UIThemeColors.panel: Color",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeColors.raised": [
-		{
-			"declaration": "UIThemeColors.raised: Color",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeColors.red": [
-		{
-			"declaration": "UIThemeColors.red: Color",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeColors.side": [
-		{
-			"declaration": "UIThemeColors.side: Color",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeColors.sunken": [
-		{
-			"declaration": "UIThemeColors.sunken: Color",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeColors.text": [
-		{
-			"declaration": "UIThemeColors.text: Color",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeColors.yellow": [
-		{
-			"declaration": "UIThemeColors.yellow: Color",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeSettings.accent": [
-		{
-			"declaration": "read UIThemeSettings.accent: Color?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeSettings.scale": [
-		{
-			"declaration": "read UIThemeSettings.scale: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeSettings.style": [
-		{
-			"declaration": "read UIThemeSettings.style: UIStyle?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeSizes.bodyText": [
-		{
-			"declaration": "UIThemeSizes.bodyText: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeSizes.control": [
-		{
-			"declaration": "UIThemeSizes.control: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeSizes.corner": [
-		{
-			"declaration": "UIThemeSizes.corner: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeSizes.focusGap": [
-		{
-			"declaration": "UIThemeSizes.focusGap: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeSizes.focusRing": [
-		{
-			"declaration": "UIThemeSizes.focusRing: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeSizes.gapGiant": [
-		{
-			"declaration": "UIThemeSizes.gapGiant: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeSizes.gapHuge": [
-		{
-			"declaration": "UIThemeSizes.gapHuge: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeSizes.gapLarge": [
-		{
-			"declaration": "UIThemeSizes.gapLarge: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeSizes.gapMedium": [
-		{
-			"declaration": "UIThemeSizes.gapMedium: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeSizes.gapSmall": [
-		{
-			"declaration": "UIThemeSizes.gapSmall: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeSizes.gapTiny": [
-		{
-			"declaration": "UIThemeSizes.gapTiny: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeSizes.headingText": [
-		{
-			"declaration": "UIThemeSizes.headingText: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeSizes.knob": [
-		{
-			"declaration": "UIThemeSizes.knob: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeSizes.row": [
-		{
-			"declaration": "UIThemeSizes.row: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeSizes.smallCorner": [
-		{
-			"declaration": "UIThemeSizes.smallCorner: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeSizes.smallText": [
-		{
-			"declaration": "UIThemeSizes.smallText: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeSizes.switchHeight": [
-		{
-			"declaration": "UIThemeSizes.switchHeight: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeSizes.switchWidth": [
-		{
-			"declaration": "UIThemeSizes.switchWidth: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeSizes.titleText": [
-		{
-			"declaration": "UIThemeSizes.titleText: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIThemeSizes.track": [
-		{
-			"declaration": "UIThemeSizes.track: number",
 			"realms": [
 				"client"
 			],
@@ -17530,390 +13517,11 @@
 			"experimental": false
 		}
 	],
-	"UIWindowOptions.anchor": [
-		{
-			"declaration": "read UIWindowOptions.anchor: UIAnchor?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWindowOptions.closable": [
-		{
-			"declaration": "read UIWindowOptions.closable: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWindowOptions.columns": [
-		{
-			"declaration": "read UIWindowOptions.columns: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWindowOptions.gap": [
-		{
-			"declaration": "read UIWindowOptions.gap: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWindowOptions.height": [
-		{
-			"declaration": "read UIWindowOptions.height: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWindowOptions.layer": [
-		{
-			"declaration": "read UIWindowOptions.layer: UILayer?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWindowOptions.layout": [
-		{
-			"declaration": "read UIWindowOptions.layout: UILayout?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWindowOptions.level": [
-		{
-			"declaration": "read UIWindowOptions.level: UILevel?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWindowOptions.maxHeight": [
-		{
-			"declaration": "read UIWindowOptions.maxHeight: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWindowOptions.maxWidth": [
-		{
-			"declaration": "read UIWindowOptions.maxWidth: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWindowOptions.minHeight": [
-		{
-			"declaration": "read UIWindowOptions.minHeight: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWindowOptions.minWidth": [
-		{
-			"declaration": "read UIWindowOptions.minWidth: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWindowOptions.movable": [
-		{
-			"declaration": "read UIWindowOptions.movable: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWindowOptions.offset": [
-		{
-			"declaration": "read UIWindowOptions.offset: Point2?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWindowOptions.remember": [
-		{
-			"declaration": "read UIWindowOptions.remember: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWindowOptions.resizable": [
-		{
-			"declaration": "read UIWindowOptions.resizable: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWindowOptions.title": [
-		{
-			"declaration": "read UIWindowOptions.title: string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWindowOptions.tooltip": [
-		{
-			"declaration": "read UIWindowOptions.tooltip: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWindowOptions.visible": [
-		{
-			"declaration": "read UIWindowOptions.visible: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWindowOptions.width": [
-		{
-			"declaration": "read UIWindowOptions.width: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWorldLabel.color": [
-		{
-			"declaration": "UIWorldLabel.color: Color",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWorldLabel.position": [
-		{
-			"declaration": "UIWorldLabel.position: vector",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWorldLabel.text": [
-		{
-			"declaration": "UIWorldLabel.text: string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWorldLabel.textSize": [
-		{
-			"declaration": "UIWorldLabel.textSize: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWorldLabel.visible": [
-		{
-			"declaration": "UIWorldLabel.visible: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWorldLabel:destroy": [
-		{
-			"declaration": "function UIWorldLabel:destroy(): ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWorldLabel:isValid": [
-		{
-			"declaration": "function UIWorldLabel:isValid(): boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWorldLabelOptions.billboard": [
-		{
-			"declaration": "read UIWorldLabelOptions.billboard: UIBillboard?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWorldLabelOptions.color": [
-		{
-			"declaration": "read UIWorldLabelOptions.color: Color?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWorldLabelOptions.constantSize": [
-		{
-			"declaration": "read UIWorldLabelOptions.constantSize: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWorldLabelOptions.entity": [
-		{
-			"declaration": "read UIWorldLabelOptions.entity: (Entity | Player)?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWorldLabelOptions.onTop": [
-		{
-			"declaration": "read UIWorldLabelOptions.onTop: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWorldLabelOptions.outline": [
-		{
-			"declaration": "read UIWorldLabelOptions.outline: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWorldLabelOptions.outlineColor": [
-		{
-			"declaration": "read UIWorldLabelOptions.outlineColor: Color?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWorldLabelOptions.position": [
-		{
-			"declaration": "read UIWorldLabelOptions.position: vector?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWorldLabelOptions.rotation": [
-		{
-			"declaration": "read UIWorldLabelOptions.rotation: vector?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWorldLabelOptions.text": [
-		{
-			"declaration": "read UIWorldLabelOptions.text: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWorldLabelOptions.textSize": [
-		{
-			"declaration": "read UIWorldLabelOptions.textSize: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UIWorldLabelOptions.visible": [
-		{
-			"declaration": "read UIWorldLabelOptions.visible: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UnderwaterSettings.muffle": [
-		{
-			"declaration": "read UnderwaterSettings.muffle: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UnderwaterSettings.murk": [
-		{
-			"declaration": "read UnderwaterSettings.murk: Color?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UnderwaterSettings.reach": [
-		{
-			"declaration": "read UnderwaterSettings.reach: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"Undo": [
 		{
 			"declaration": "declare Undo: {...}",
 			"realms": [
-				"server",
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
@@ -17931,8 +13539,7 @@
 		{
 			"declaration": "Undo.entriesOf: (player: Player) -> { UndoEntry }",
 			"realms": [
-				"server",
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
@@ -17997,8 +13604,7 @@
 		{
 			"declaration": "declare Use: {...}",
 			"realms": [
-				"server",
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
@@ -18007,29 +13613,12 @@
 		{
 			"declaration": "read Use.reach: number",
 			"realms": [
-				"server",
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Use.target": [
-		{
-			"declaration": "Use.target: () -> Entity?",
-			"realms": [
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
 	],
 	"Use.targetOf": [
-		{
-			"declaration": "Use.targetOf: (player: Player) -> Entity?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		},
 		{
 			"declaration": "Use.targetOf: (player: ServerPlayer) -> ServerEntity?",
 			"realms": [
@@ -18146,53 +13735,7 @@
 		{
 			"declaration": "declare Voice: {...}",
 			"realms": [
-				"server",
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Voice.hearers": [
-		{
-			"declaration": "Voice.hearers: () -> { Player }",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Voice.isAllowed": [
-		{
-			"declaration": "Voice.isAllowed: () -> boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Voice.isMuted": [
-		{
-			"declaration": "Voice.isMuted: (player: Player) -> boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Voice.isTalking": [
-		{
-			"declaration": "Voice.isTalking: (player: Player) -> boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Voice.mute": [
-		{
-			"declaration": "Voice.mute: (player: Player) -> ()",
-			"realms": [
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
@@ -18201,8 +13744,7 @@
 		{
 			"declaration": "Voice.quality: () -> VoiceQuality",
 			"realms": [
-				"server",
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
@@ -18211,8 +13753,7 @@
 		{
 			"declaration": "Voice.reach: () -> VoiceReach",
 			"realms": [
-				"server",
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
@@ -18221,17 +13762,7 @@
 		{
 			"declaration": "Voice.reachMeters: () -> number",
 			"realms": [
-				"server",
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Voice.setMuted": [
-		{
-			"declaration": "Voice.setMuted: (player: Player, isMuted: boolean) -> ()",
-			"realms": [
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
@@ -18241,42 +13772,6 @@
 			"declaration": "Voice.setReach: (reach: VoiceReach, meters: number?) -> ()",
 			"realms": [
 				"server"
-			],
-			"experimental": false
-		}
-	],
-	"Voice.startTalking": [
-		{
-			"declaration": "Voice.startTalking: () -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Voice.stopTalking": [
-		{
-			"declaration": "Voice.stopTalking: () -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Voice.talk": [
-		{
-			"declaration": "Voice.talk: (isTalking: boolean) -> ()",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Voice.unmute": [
-		{
-			"declaration": "Voice.unmute: (player: Player) -> ()",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -19459,42 +14954,6 @@
 			"experimental": false
 		}
 	],
-	"WeaponPositions.aimPoint": [
-		{
-			"declaration": "read WeaponPositions.aimPoint: (vector | false)?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"WeaponPositions.ejectPoint": [
-		{
-			"declaration": "read WeaponPositions.ejectPoint: (vector | false)?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"WeaponPositions.holdOffset": [
-		{
-			"declaration": "read WeaponPositions.holdOffset: { read position: vector?, read rotation: vector? }?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"WeaponPositions.muzzlePoint": [
-		{
-			"declaration": "read WeaponPositions.muzzlePoint: (vector | false)?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"WeaponSlotRule.holds": [
 		{
 			"declaration": "read WeaponSlotRule.holds: number",
@@ -19561,8 +15020,7 @@
 		{
 			"declaration": "declare Weapons: WeaponsService & {...}",
 			"realms": [
-				"server",
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
@@ -19585,15 +15043,6 @@
 			"experimental": false
 		}
 	],
-	"Weapons.positionsOf": [
-		{
-			"declaration": "Weapons.positionsOf: (weapon: WeaponDescriptor | string) -> CurrentWeaponPositions",
-			"realms": [
-				"client"
-			],
-			"experimental": true
-		}
-	],
 	"Weapons.projectile": [
 		{
 			"declaration": "Weapons.projectile: (options: ProjectileOptions) -> Projectile",
@@ -19610,24 +15059,6 @@
 				"server"
 			],
 			"experimental": false
-		}
-	],
-	"Weapons.tune": [
-		{
-			"declaration": "Weapons.tune: (weapon: WeaponDescriptor | string, positions: WeaponPositions) -> CurrentWeaponPositions",
-			"realms": [
-				"client"
-			],
-			"experimental": true
-		}
-	],
-	"Weapons.viewModelPoint": [
-		{
-			"declaration": "Weapons.viewModelPoint: (point: vector) -> vector?",
-			"realms": [
-				"client"
-			],
-			"experimental": true
 		}
 	],
 	"WeaponsService.define": [
@@ -20037,8 +15468,7 @@
 		{
 			"declaration": "declare Zones: {...}",
 			"realms": [
-				"server",
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
@@ -20059,13 +15489,6 @@
 				"server"
 			],
 			"experimental": false
-		},
-		{
-			"declaration": "Zones.all: () -> { Zone }",
-			"realms": [
-				"client"
-			],
-			"experimental": false
 		}
 	],
 	"Zones.at": [
@@ -20075,13 +15498,6 @@
 				"server"
 			],
 			"experimental": false
-		},
-		{
-			"declaration": "Zones.at: (position: vector) -> { Zone }",
-			"realms": [
-				"client"
-			],
-			"experimental": false
 		}
 	],
 	"Zones.withTag": [
@@ -20089,13 +15505,6 @@
 			"declaration": "Zones.withTag: (tag: string) -> { ServerZone }",
 			"realms": [
 				"server"
-			],
-			"experimental": false
-		},
-		{
-			"declaration": "Zones.withTag: (tag: string) -> { Zone }",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -20120,21 +15529,47 @@
 			"experimental": false
 		}
 	],
-	"type Anchor": [
+	"type AnimationClip": [
 		{
-			"declaration": "export type Anchor = UIAnchor",
+			"declaration": "export type AnimationClip = {...}",
 			"realms": [
-				"client"
+				"server"
 			],
-			"experimental": false
+			"experimental": true
+		}
+	],
+	"type AnimationPlayOptions": [
+		{
+			"declaration": "export type AnimationPlayOptions = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"type AnimationStopOptions": [
+		{
+			"declaration": "export type AnimationStopOptions = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"type AnimationTrack": [
+		{
+			"declaration": "declare extern type AnimationTrack",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"type AppliedStatus": [
 		{
 			"declaration": "export type AppliedStatus = {...}",
 			"realms": [
-				"server",
-				"client"
+				"server"
 			],
 			"experimental": false
 		}
@@ -20268,29 +15703,11 @@
 			"experimental": false
 		}
 	],
-	"type BoneDescriptor": [
-		{
-			"declaration": "export type BoneDescriptor = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type BotOptions": [
 		{
 			"declaration": "export type BotOptions = {...}",
 			"realms": [
 				"server"
-			],
-			"experimental": false
-		}
-	],
-	"type BounceLight": [
-		{
-			"declaration": "export type BounceLight = \"map\" | \"on\"",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -20470,33 +15887,6 @@
 			"experimental": false
 		}
 	],
-	"type ClientEvents": [
-		{
-			"declaration": "export type ClientEvents = CommonEvents & {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type ClientNet": [
-		{
-			"declaration": "export type ClientNet = NetDefinitions & {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type ClipDescriptor": [
-		{
-			"declaration": "export type ClipDescriptor = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type Color": [
 		{
 			"declaration": "export type Color = {...}",
@@ -20504,15 +15894,6 @@
 				"server",
 				"client",
 				"shared"
-			],
-			"experimental": false
-		}
-	],
-	"type ColorBlindMode": [
-		{
-			"declaration": "export type ColorBlindMode = \"off\" | \"protanopia\" | \"deuteranopia\" | \"tritanopia\"",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -20570,15 +15951,6 @@
 			"experimental": false
 		}
 	],
-	"type ControllerButton": [
-		{
-			"declaration": "export type ControllerButton = \"A\" | \"B\" | \"X\" | \"Y\" | \"LeftShoulder\" | \"RightShoulder\" | \"LeftStick\" | \"RightStick\" | \"Back\" | \"Start\" | \"DpadUp\" | \"DpadDown\" | \"DpadLeft\" | \"DpadRight\"",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type Cooldown": [
 		{
 			"declaration": "declare extern type Cooldown",
@@ -20590,38 +15962,11 @@
 			"experimental": false
 		}
 	],
-	"type CornerShading": [
-		{
-			"declaration": "export type CornerShading = \"map\" | \"on\" | \"high\"",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type CurrentAccessibility": [
-		{
-			"declaration": "export type CurrentAccessibility = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type CurrentBlood": [
 		{
 			"declaration": "export type CurrentBlood = {...}",
 			"realms": [
 				"server"
-			],
-			"experimental": false
-		}
-	],
-	"type CurrentGraphics": [
-		{
-			"declaration": "export type CurrentGraphics = {...}",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -20660,15 +16005,6 @@
 				"server",
 				"client",
 				"shared"
-			],
-			"experimental": false
-		}
-	],
-	"type CurrentWeaponPositions": [
-		{
-			"declaration": "export type CurrentWeaponPositions = {...}",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -20783,38 +16119,11 @@
 			"experimental": false
 		}
 	],
-	"type DefaultKeySettings": [
-		{
-			"declaration": "export type DefaultKeySettings = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type DisplayMode": [
-		{
-			"declaration": "export type DisplayMode = \"windowed\" | \"borderless\" | \"fullscreen\"",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type DriveControls": [
 		{
 			"declaration": "export type DriveControls = {...}",
 			"realms": [
 				"server"
-			],
-			"experimental": false
-		}
-	],
-	"type EdgeSmoothing": [
-		{
-			"declaration": "export type EdgeSmoothing = \"off\" | \"fxaa\" | \"smaa\"",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -20968,24 +16277,6 @@
 			"experimental": false
 		}
 	],
-	"type FlashOptions": [
-		{
-			"declaration": "export type FlashOptions = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type FogDetail": [
-		{
-			"declaration": "export type FogDetail = \"low\" | \"high\"",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type Font": [
 		{
 			"declaration": "declare extern type Font",
@@ -21020,15 +16311,6 @@
 			"declaration": "export type GrabOptions = {...}",
 			"realms": [
 				"server"
-			],
-			"experimental": false
-		}
-	],
-	"type GraphicsPreset": [
-		{
-			"declaration": "export type GraphicsPreset = \"low\" | \"medium\" | \"high\" | \"ultra\"",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -21147,42 +16429,6 @@
 			"experimental": false
 		}
 	],
-	"type InputAction": [
-		{
-			"declaration": "declare extern type InputAction",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type InputActionDescriptor": [
-		{
-			"declaration": "export type InputActionDescriptor = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type InputActionOptions": [
-		{
-			"declaration": "export type InputActionOptions = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type InputDevice": [
-		{
-			"declaration": "export type InputDevice = \"keyboard_mouse\" | \"controller\"",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type InteractionDefinition": [
 		{
 			"declaration": "export type InteractionDefinition = {...}",
@@ -21197,15 +16443,6 @@
 			"declaration": "export type InteractionDescriptor = {...}",
 			"realms": [
 				"server"
-			],
-			"experimental": false
-		}
-	],
-	"type InteractionOffer": [
-		{
-			"declaration": "export type InteractionOffer = {...}",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -21279,60 +16516,6 @@
 			"experimental": false
 		}
 	],
-	"type KeyChoice": [
-		{
-			"declaration": "export type KeyChoice = DefaultKeySettings",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type KeyName": [
-		{
-			"declaration": "export type KeyName = \"A\" | \"B\" | \"C\" | \"D\" | \"E\" | \"F\" | \"G\" | \"H\" | \"I\" | \"J\" | \"K\" | \"L\" | \"M\" | \"N\" | \"O\" | \"P\" | \"Q\" | \"R\" | \"S\" | \"T\" | \"U\" | \"V\" | \"W\" | \"X\" | \"Y\" | \"Z\" | \"0\" | \"1\" | \"2\" | \"3\" | \"4\" | \"5\" | \"6\" | \"7\" | \"8\" | \"9\" | \"F1\" | \"F2\" | \"F3\" | \"F4\" | \"F5\" | \"F6\" | \"F7\" | \"F8\" | \"F9\" | \"F10\" | \"F11\" | \"F12\" | \"F13\" | \"F14\" | \"F15\" | \"F16\" | \"F17\" | \"F18\" | \"F19\" | \"F20\" | \"F21\" | \"F22\" | \"F23\" | \"F24\" | \"Space\" | \"Enter\" | \"Escape\" | \"Tab\" | \"Backspace\" | \"Insert\" | \"Delete\" | \"Home\" | \"End\" | \"PageUp\" | \"PageDown\" | \"Up\" | \"Down\" | \"Left\" | \"Right\" | \"Shift\" | \"Ctrl\" | \"Alt\" | \"Meta\" | \"CapsLock\" | \"NumLock\" | \"ScrollLock\" | \"Pause\" | \"PrintScreen\" | \"Menu\" | \"Minus\" | \"Equal\" | \"BracketLeft\" | \"BracketRight\" | \"Backslash\" | \"Semicolon\" | \"Apostrophe\" | \"Comma\" | \"Period\" | \"Slash\" | \"Numpad0\" | \"Numpad1\" | \"Numpad2\" | \"Numpad3\" | \"Numpad4\" | \"Numpad5\" | \"Numpad6\" | \"Numpad7\" | \"Numpad8\" | \"Numpad9\" | \"NumpadAdd\" | \"NumpadSubtract\" | \"NumpadMultiply\" | \"NumpadDivide\" | \"NumpadPeriod\" | \"NumpadEnter\" | \"MouseLeft\" | \"MouseRight\" | \"MouseMiddle\" | \"WheelUp\" | \"WheelDown\" | \"MouseBack\" | \"MouseForward\"",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type LightHandle": [
-		{
-			"declaration": "declare extern type LightHandle",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type LightOptions": [
-		{
-			"declaration": "export type LightOptions = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type LineOptions": [
-		{
-			"declaration": "export type LineOptions = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type ListedServer": [
-		{
-			"declaration": "export type ListedServer = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type LogFunction": [
 		{
 			"declaration": "export type LogFunction = (message: string) -> ()",
@@ -21366,24 +16549,6 @@
 			"experimental": false
 		}
 	],
-	"type LookProfile": [
-		{
-			"declaration": "export type LookProfile = \"default\" | \"bodycam\" | \"cinematic\"",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type LookSettings": [
-		{
-			"declaration": "export type LookSettings = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type MapDescriptor": [
 		{
 			"declaration": "export type MapDescriptor = {...}",
@@ -21404,15 +16569,6 @@
 			"experimental": false
 		}
 	],
-	"type MaterialParameter": [
-		{
-			"declaration": "export type MaterialParameter = \"color\" | \"windStrength\" | \"windSpeed\" | \"waveHeight\" | \"waveSpeed\" | \"roughness\" | \"brightness\"",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type MaterialPreset": [
 		{
 			"declaration": "export type MaterialPreset = \"paint\" | \"wind_foliage\" | \"water\" | \"glass\" | \"emissive\"",
@@ -21420,15 +16576,6 @@
 				"server",
 				"client",
 				"shared"
-			],
-			"experimental": false
-		}
-	],
-	"type MaterialValue": [
-		{
-			"declaration": "export type MaterialValue = number | Color | vector",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -21497,31 +16644,12 @@
 			"experimental": false
 		}
 	],
-	"type ModProfileTiming": [
-		{
-			"declaration": "export type ModProfileTiming = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type ModelDescriptor": [
 		{
 			"declaration": "export type ModelDescriptor = {...}",
 			"realms": [
 				"server",
-				"client",
 				"shared"
-			],
-			"experimental": false
-		}
-	],
-	"type ModelDetail": [
-		{
-			"declaration": "export type ModelDetail = \"low\" | \"high\"",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -21531,7 +16659,6 @@
 			"declaration": "export type ModelFacts = ModelDescriptor",
 			"realms": [
 				"server",
-				"client",
 				"shared"
 			],
 			"experimental": false
@@ -21555,33 +16682,6 @@
 				"server",
 				"client",
 				"shared"
-			],
-			"experimental": false
-		}
-	],
-	"type ModelPreview": [
-		{
-			"declaration": "declare extern type ModelPreview",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type ModelPreviewOptions": [
-		{
-			"declaration": "export type ModelPreviewOptions = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type ModelPreviewPlayOptions": [
-		{
-			"declaration": "export type ModelPreviewPlayOptions = {...}",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -21646,15 +16746,6 @@
 			"declaration": "export type NextMatchOptions = {...}",
 			"realms": [
 				"server"
-			],
-			"experimental": false
-		}
-	],
-	"type OfferedInteraction": [
-		{
-			"declaration": "export type OfferedInteraction = {...}",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -21926,24 +17017,6 @@
 			"experimental": false
 		}
 	],
-	"type ProfileReport": [
-		{
-			"declaration": "export type ProfileReport = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type ProfileTiming": [
-		{
-			"declaration": "export type ProfileTiming = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type Projectile": [
 		{
 			"declaration": "declare extern type Projectile",
@@ -22022,15 +17095,6 @@
 			"experimental": false
 		}
 	],
-	"type RecentServer": [
-		{
-			"declaration": "export type RecentServer = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type RecoilSettings": [
 		{
 			"declaration": "export type RecoilSettings = {...}",
@@ -22038,15 +17102,6 @@
 				"server",
 				"client",
 				"shared"
-			],
-			"experimental": false
-		}
-	],
-	"type Reflections": [
-		{
-			"declaration": "export type Reflections = \"off\" | \"half\" | \"full\"",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -22181,15 +17236,6 @@
 			"experimental": false
 		}
 	],
-	"type ServerAddress": [
-		{
-			"declaration": "export type ServerAddress = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type ServerEntities": [
 		{
 			"declaration": "export type ServerEntities = EntityRegistry<ServerEntity, Entity | Character> & {...}",
@@ -22240,24 +17286,6 @@
 			"declaration": "declare extern type ServerJoint extends Joint",
 			"realms": [
 				"server"
-			],
-			"experimental": false
-		}
-	],
-	"type ServerList": [
-		{
-			"declaration": "export type ServerList = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type ServerListState": [
-		{
-			"declaration": "export type ServerListState = \"idle\" | \"finding\" | \"ready\" | \"unreachable\"",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -22347,24 +17375,6 @@
 			"experimental": false
 		}
 	],
-	"type SessionJoinOptions": [
-		{
-			"declaration": "export type SessionJoinOptions = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type SessionStartOptions": [
-		{
-			"declaration": "export type SessionStartOptions = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type SettingRange": [
 		{
 			"declaration": "export type SettingRange = {...}",
@@ -22372,24 +17382,6 @@
 				"server",
 				"client",
 				"shared"
-			],
-			"experimental": false
-		}
-	],
-	"type ShaderPreset": [
-		{
-			"declaration": "export type ShaderPreset = MaterialPreset",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type ShadowQuality": [
-		{
-			"declaration": "export type ShadowQuality = \"low\" | \"medium\" | \"high\" | \"ultra\"",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -22710,24 +17702,6 @@
 			"experimental": false
 		}
 	],
-	"type UIBarOptions": [
-		{
-			"declaration": "export type UIBarOptions = UIPlacement & {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type UIBillboard": [
-		{
-			"declaration": "export type UIBillboard = boolean | \"upright\"",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type UIBox": [
 		{
 			"declaration": "export type UIBox = \"window\" | \"card\" | \"inset\" | \"side\" | \"none\" | \"shade\"",
@@ -22749,15 +17723,6 @@
 	"type UIButtonLook": [
 		{
 			"declaration": "export type UIButtonLook = \"normal\" | \"primary\" | \"quiet\"",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type UIButtonOptions": [
-		{
-			"declaration": "export type UIButtonOptions = UIPlacement & {...}",
 			"realms": [
 				"client"
 			],
@@ -22800,27 +17765,9 @@
 			"experimental": false
 		}
 	],
-	"type UICardOptions": [
-		{
-			"declaration": "export type UICardOptions = UIPlacement & {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type UICheckbox": [
 		{
 			"declaration": "declare extern type UICheckbox extends UIWidget",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type UICheckboxOptions": [
-		{
-			"declaration": "export type UICheckboxOptions = UIPlacement & {...}",
 			"realms": [
 				"client"
 			],
@@ -22836,42 +17783,6 @@
 			"experimental": false
 		}
 	],
-	"type UIDropdownOptions": [
-		{
-			"declaration": "export type UIDropdownOptions = UIPlacement & {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type UIFitOptions": [
-		{
-			"declaration": "export type UIFitOptions = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type UIHostingCard": [
-		{
-			"declaration": "declare extern type UIHostingCard",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type UIHostingCardOptions": [
-		{
-			"declaration": "export type UIHostingCardOptions = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type UIImage": [
 		{
 			"declaration": "declare extern type UIImage extends UIWidget",
@@ -22881,27 +17792,9 @@
 			"experimental": false
 		}
 	],
-	"type UIImageOptions": [
-		{
-			"declaration": "export type UIImageOptions = UIPlacement & {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type UILabel": [
 		{
 			"declaration": "declare extern type UILabel extends UIWidget",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type UILabelOptions": [
-		{
-			"declaration": "export type UILabelOptions = UIPlacement & {...}",
 			"realms": [
 				"client"
 			],
@@ -22944,27 +17837,9 @@
 			"experimental": false
 		}
 	],
-	"type UIMenuOptions": [
-		{
-			"declaration": "export type UIMenuOptions = UIPlacement & {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type UIPanel": [
 		{
 			"declaration": "declare extern type UIPanel extends UIWidget",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type UIPanelOptions": [
-		{
-			"declaration": "export type UIPanelOptions = UIPlacement & {...}",
 			"realms": [
 				"client"
 			],
@@ -22980,54 +17855,9 @@
 			"experimental": false
 		}
 	],
-	"type UIPlacement": [
-		{
-			"declaration": "export type UIPlacement = UIPosition & {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type UIPosition": [
-		{
-			"declaration": "export type UIPosition = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type UIScreen": [
-		{
-			"declaration": "declare extern type UIScreen",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type UIScreenOptions": [
-		{
-			"declaration": "export type UIScreenOptions = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type UIScroll": [
 		{
 			"declaration": "declare extern type UIScroll extends UIWidget",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type UIScrollOptions": [
-		{
-			"declaration": "export type UIScrollOptions = UIPosition & {...}",
 			"realms": [
 				"client"
 			],
@@ -23043,27 +17873,9 @@
 			"experimental": false
 		}
 	],
-	"type UISectionOptions": [
-		{
-			"declaration": "export type UISectionOptions = UIPlacement & {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type UISlider": [
 		{
 			"declaration": "declare extern type UISlider extends UIWidget",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type UISliderOptions": [
-		{
-			"declaration": "export type UISliderOptions = UIPlacement & {...}",
 			"realms": [
 				"client"
 			],
@@ -23108,7 +17920,7 @@
 	],
 	"type UITableOptions": [
 		{
-			"declaration": "export type UITableOptions = UIPlacement & {...}",
+			"declaration": "export type UITableOptions = UIPlacement & { read columns: { UITableColumn }, read rows: { { UITableCell } }?, read selection: UITableSelection?, read selected: { number }?, read sortColumn: number?, read sortDescending: boolean?, read rowHeight: number?, read textSize: number?, read font: Font? } alpha: boolean end read alpha: boolean? } export type UIWindowOptions = { read title: string, read anchor: UIAnchor?, read offset: Point2?, read width: number?, read height: number?, read minWidth: number?, read minHeight: number?, read maxWidth: number?, read maxHeight: number?, read movable: boolean?, read resizable: boolean?, read closable: boolean?, read remember: string?, read layout: UILayout?, read columns: number?, read gap: number?, read layer: UILayer?, read level: UILevel?, read visible: boolean?, read tooltip: string? } declare extern type UIScreen with visible: boolean width: number height: number layout: UILayout columns: number gap: number box: UIBox everyFrame: boolean function destroy(self): () function destroyChildren(self): () function isValid(self): boolean end export type UIBillboard = boolean | \"upright\" export type UIScreenOptions = { read position: vector?, read entity: (Entity | Player)?, read rotation: vector?, read billboard: UIBillboard?, read constantSize: boolean?, read onTop: boolean?, read size: Point2?, read surface: string?, read width: number?, read height: number?, read interactive: boolean?, read reach: number?, read everyFrame: boolean?, read layout: UILayout?, read columns: number?, read gap: number?, read box: UIBox?, read visible: boolean? } declare extern type UIWorldLabel with text: string textSize: number color: Color visible: boolean position: vector function destroy(self): () function isValid(self): boolean end export type UIWorldLabelOptions = { read text: string?, read position: vector?, read entity: (Entity | Player)?, read rotation: vector?, read billboard: UIBillboard?, read constantSize: boolean?, read onTop: boolean?, read textSize: number?, read color: Color?, read outline: number?, read outlineColor: Color?, read visible: boolean? } declare Zones: { all: () -> { Zone }, withTag: (tag: string) -> { Zone }, at: (position: vector) -> { Zone } } declare extern type UIHostingCard with width: number function destroy(self): () function isValid(self): boolean end export type UIHostingCardOptions = { read parent: UIParent, read width: number? } declare extern type InputAction with read name: string read keyText: string? read pressed: Signal<> read released: Signal<> function isDown(self): boolean end export type UIPosition = { read anchor: UIAnchor?, read parent: UIParent?, read offset: Point2?, read layer: UILayer?, read level: UILevel?, read visible: boolean?, read tooltip: string?, read grow: boolean? } export type UIPlacement = UIPosition & { read width: number?, read height: number? } export type UIBarOptions = UIPlacement & { read value: number | Binding<number>, read max: number | Binding<number>, read color: Color? } export type UILabelOptions = UIPlacement & { read text: string, read role: UITextRole?, read textSize: number?, read size: number?, read font: Font?, read color: Color?, read align: UIAlign?, read verticalAlign: UIAlign? } export type UIPanelOptions = UIPlacement & { read layout: UILayout?, read columns: number?, read gap: number?, read box: UIBox?, read clickThrough: boolean? } export type UIScrollOptions = UIPosition & { read width: number?, read height: number, read gap: number?, read followEnd: boolean?, read box: UIBox?, read scrollTop: number? } export type UIButtonOptions = UIPlacement & { read text: string, read role: UITextRole?, read look: UIButtonLook?, read selected: boolean?, read textSize: number?, read font: Font?, read enabled: boolean?, read align: UIAlign? } export type UITextFieldOptions = UIPlacement & { read text: string?, read textSize: number?, read font: Font?, read placeholder: string?, read enabled: boolean?, read secret: boolean?, read keepTyping: boolean? } export type UISliderOptions = UIPlacement & { read value: number?, read min: number?, read max: number?, read step: number?, read enabled: boolean? } export type UICheckboxOptions = UIPlacement & { read text: string, read textSize: number?, read font: Font?, read checked: boolean?, read enabled: boolean? } export type UICardOptions = UIPlacement & { read layout: UILayout?, read columns: number?, read gap: number?, read box: UIBox?, read look: UICardLook?, read selected: boolean? } export type UITabsOptions = UIPlacement & { read tabs: { string }, read selected: number?, read enabled: boolean?, read textSize: number?, read font: Font? } export type UIDropdownOptions = UIPlacement & { read options: { string }, read selected: number?, read enabled: boolean?, read textSize: number?, read font: Font? } export type UISectionOptions = UIPlacement & { read title: string, read expanded: boolean?, read gap: number?, read textSize: number?, read font: Font? } export type UIMenuOptions = UIPlacement & { read items: { string } } export type UIImageOptions = UIPlacement & { read model: string?, read parts: { read [string]: string }?, read partColors: { read [string]: Color }?, read file: string?, read camera: Camera? } export type UIFitOptions = { read font: Font?, read size: number?, read bold: boolean?, read lines: number? } export type UIThemeColors = { panel: Color, side: Color, raised: Color, hover: Color, hoverSoft: Color, sunken: Color, line: Color, lineStrong: Color, text: Color, muted: Color, dim: Color, accent: Color, accentHover: Color, accentSoft: Color, onAccent: Color, red: Color, green: Color, blue: Color, yellow: Color, focus: Color } export type UIThemeSizes = { titleText: number, headingText: number, bodyText: number, smallText: number, row: number, control: number, corner: number, smallCorner: number, switchWidth: number, switchHeight: number, track: number, knob: number, focusRing: number, focusGap: number, gapTiny: number, gapSmall: number, gapMedium: number, gapLarge: number, gapHuge: number, gapGiant: number } export type UITheme = { style: UIStyle, accent: Color, scale: number, colors: UIThemeColors, sizes: UIThemeSizes } export type UIThemeSettings = { read style: UIStyle?, read accent: Color?, read scale: number? } export type UIThemeOptions = UIThemeSettings export type MaterialValue = number | Color | vector export type LookProfile = \"default\" | \"bodycam\" | \"cinematic\" export type ClientEvents = CommonEvents & { LocalPlayerSpawned: Signal<Player>, LocalPlayerDied: Signal<Player>, EntityStreamedIn: Signal<Entity>, EntityStreamedOut: Signal<number>, KeyPressed: Signal<KeyName>, KeyReleased: Signal<KeyName>, PlayerJoined: Signal<Player>, PlayerLeft: Signal<Player>, PlayerSpawned: Signal<Player>, PlayerDied: Signal<Player>, ActiveWeaponChanged: Signal<Player, Weapon?>, EntityRemoved: Signal<Entity>, SettingsOpened: Signal<>, SettingsClosed: Signal<>, ServerListChanged: Signal<>, InputDeviceChanged: Signal<InputDevice>, PermissionsChanged: Signal<Player>, StatusAdded: Signal<Entity, AppliedStatus>, StatusChanged: Signal<Entity, AppliedStatus>, StatusRemoved: Signal<Entity, AppliedStatus> } export type ClientNet = NetDefinitions & { send: <T>(descriptor: EventDescriptor<T>, payload: T) -> (), listen: <T>(descriptor: EventDescriptor<T>, handler: (payload: T) -> ()) -> Connection } declare Players: PlayerRegistry<Player> & { shownNameOf: (matchId: string, name: string) -> string, shownText: (text: string) -> string } declare Entities: EntityRegistry<Entity> & { personOf: (entity: Entity) -> Player? } declare Physics: PhysicsQueries & { jointsOf: (entity: Entity) -> { Joint } } declare Events: ClientEvents declare Sounds: SoundPlayer & { mix: () -> CurrentSoundMix, output: () -> \"speakers\" | \"headphones\" } declare Net: ClientNet declare Permissions: { has: (player: Player, name: string | PermissionDescriptor) -> boolean } declare Undo: { entriesOf: (player: Player) -> { UndoEntry } } declare Use: { read reach: number, targetOf: (player: Player) -> Entity?, target: () -> Entity? } export type AppliedStatus = { read name: string, read stacks: number, read secondsLeft: number, read duration: number } declare Status: { of: (target: Entity) -> { AppliedStatus }, get: (target: Entity, status: string | StatusDescriptor) -> AppliedStatus? } export type OfferedInteraction = { read name: string, read text: string, read group: string?, read icon: string? } export type InteractionOffer = { read target: Entity?, read interactions: { OfferedInteraction } } declare Interactions: { read reach: number, ask: (answer: (offer: InteractionOffer) -> ()) -> (), run: (name: string, answer: ((answer: RequestAnswer) -> ())?) -> () } declare LocalPlayer: Player declare UI: { bar: (options: UIBarOptions) -> UIBar, label: (options: UILabelOptions) -> UILabel, panel: (options: UIPanelOptions) -> UIPanel, scroll: (options: UIScrollOptions) -> UIScroll, window: (options: UIWindowOptions) -> UIWindow, table: (options: UITableOptions) -> UITable, button: (options: UIButtonOptions) -> UIButton, textField: (options: UITextFieldOptions) -> UITextField, slider: (options: UISliderOptions) -> UISlider, checkbox: (options: UICheckboxOptions) -> UICheckbox, copy: (text: string) -> (), report: (player: Player?) -> (), openVoiceSettings: () -> (), openSettings: () -> (), openMods: (modId: string?) -> (), openHelp: (address: string) -> (), card: (options: UICardOptions) -> UICard, hostingCard: (options: UIHostingCardOptions) -> UIHostingCard, image: (options: UIImageOptions) -> UIImage, screen: (options: UIScreenOptions) -> UIScreen, worldLabel: (options: UIWorldLabelOptions) -> UIWorldLabel, canvas: (options: UICanvasOptions) -> UICanvas, tabs: (options: UITabsOptions) -> UITabs, dropdown: (options: UIDropdownOptions) -> UIDropdown, section: (options: UISectionOptions) -> UISection, menu: (options: UIMenuOptions) -> UIMenu, mouse: () -> Point2, toScreen: (position: vector) -> Point2?, font: (options: { read file: string }) -> Font, measure: (text: string, options: { read font: Font?, read size: number?, read bold: boolean? }?) -> (number, number), fit: (text: string, width: number, options: UIFitOptions?) -> string, setTheme: (theme: UIThemeSettings) -> (), getTheme: () -> UITheme } declare Spawnlist: SharedSpawnlist & { canUse: (item: SpawnItem | string, player: Player?) -> boolean, request: (item: SpawnItem | string, answer: ((answer: RequestAnswer) -> ())?) -> () } export type SessionStartOptions = { read gameMode: string, read map: string?, read hosted: boolean?, read listed: boolean?, read title: string?, read voiceQuality: VoiceQuality?, read password: string?, read rating: AgeRating?, read name: string? } export type SessionJoinOptions = { read address: string, read port: number?, read name: string?, read password: string? } export type RecentServer = { read address: string, read title: string } export type ListedServer = { read address: string, read port: number, read title: string, read description: string?, read gameMode: string?, read subName: string?, read map: string?, read players: number, read mostPlayers: number, read rating: AgeRating?, read hasPassword: boolean, read version: string?, read pingSeconds: number?, read tags: { string }, read isFavorite: boolean, read isListed: boolean, read mode: string?, read subMode: string? } export type ServerAddress = { read address: string, read port: number } export type ServerListState = \"idle\" | \"finding\" | \"ready\" | \"unreachable\" export type ServerList = { read state: ServerListState, read servers: { ListedServer }, read isAsking: boolean, read problem: string?, read helpPage: string? } declare Voice: { startTalking: () -> (), stopTalking: () -> (), talk: (isTalking: boolean) -> (), isTalking: (player: Player) -> boolean, mute: (player: Player) -> (), unmute: (player: Player) -> (), setMuted: (player: Player, isMuted: boolean) -> (), isMuted: (player: Player) -> boolean, isAllowed: () -> boolean, hearers: () -> { Player }, reach: () -> VoiceReach, reachMeters: () -> number, quality: () -> VoiceQuality } declare Session: { current: () -> SessionDescriptor?, gameModes: () -> { GameModeDescriptor }, maps: (gameMode: string?) -> { MapDescriptor }, start: (options: SessionStartOptions) -> (), join: (options: SessionJoinOptions) -> (), recentServers: () -> { RecentServer }, serverList: () -> ServerList, refreshServerList: () -> (), addFavorite: (server: ServerAddress) -> (), removeFavorite: (server: ServerAddress) -> (), playerName: () -> string?, leave: () -> (), hasMapEditor: () -> boolean, openMapEditor: (map: string?) -> () } export type ControllerButton = \"A\" | \"B\" | \"X\" | \"Y\" | \"LeftShoulder\" | \"RightShoulder\" | \"LeftStick\" | \"RightStick\" | \"Back\" | \"Start\" | \"DpadUp\" | \"DpadDown\" | \"DpadLeft\" | \"DpadRight\" export type KeyName = \"A\" | \"B\" | \"C\" | \"D\" | \"E\" | \"F\" | \"G\" | \"H\" | \"I\" | \"J\" | \"K\" | \"L\" | \"M\" | \"N\" | \"O\" | \"P\" | \"Q\" | \"R\" | \"S\" | \"T\" | \"U\" | \"V\" | \"W\" | \"X\" | \"Y\" | \"Z\" | \"0\" | \"1\" | \"2\" | \"3\" | \"4\" | \"5\" | \"6\" | \"7\" | \"8\" | \"9\" | \"F1\" | \"F2\" | \"F3\" | \"F4\" | \"F5\" | \"F6\" | \"F7\" | \"F8\" | \"F9\" | \"F10\" | \"F11\" | \"F12\" | \"F13\" | \"F14\" | \"F15\" | \"F16\" | \"F17\" | \"F18\" | \"F19\" | \"F20\" | \"F21\" | \"F22\" | \"F23\" | \"F24\" | \"Space\" | \"Enter\" | \"Escape\" | \"Tab\" | \"Backspace\" | \"Insert\" | \"Delete\" | \"Home\" | \"End\" | \"PageUp\" | \"PageDown\" | \"Up\" | \"Down\" | \"Left\" | \"Right\" | \"Shift\" | \"Ctrl\" | \"Alt\" | \"Meta\" | \"CapsLock\" | \"NumLock\" | \"ScrollLock\" | \"Pause\" | \"PrintScreen\" | \"Menu\" | \"Minus\" | \"Equal\" | \"BracketLeft\" | \"BracketRight\" | \"Backslash\" | \"Semicolon\" | \"Apostrophe\" | \"Comma\" | \"Period\" | \"Slash\" | \"Numpad0\" | \"Numpad1\" | \"Numpad2\" | \"Numpad3\" | \"Numpad4\" | \"Numpad5\" | \"Numpad6\" | \"Numpad7\" | \"Numpad8\" | \"Numpad9\" | \"NumpadAdd\" | \"NumpadSubtract\" | \"NumpadMultiply\" | \"NumpadDivide\" | \"NumpadPeriod\" | \"NumpadEnter\" | \"MouseLeft\" | \"MouseRight\" | \"MouseMiddle\" | \"WheelUp\" | \"WheelDown\" | \"MouseBack\" | \"MouseForward\" export type InputActionOptions = { read keys: { KeyName }?, read buttons: { ControllerButton }?, read label: string?, read category: string?, read pushToTalk: boolean? } export type InputActionDescriptor = { read name: string, read label: string, read category: string, read keys: { KeyName }, read buttons: { ControllerButton }, read isChanged: boolean, read isPushToTalk: boolean } export type InputDevice = \"keyboard_mouse\" | \"controller\" export type LookSettings = { read mouseSensitivity: number, read stickSensitivity: number, read invertY: boolean, read fieldOfView: number } export type DefaultKeySettings = { read keys: { KeyName }?, read buttons: { ControllerButton }? } export type KeyChoice = DefaultKeySettings declare Input: { action: (name: string, options: InputActionOptions?) -> InputAction, getAction: (name: string) -> InputAction?, actions: () -> { InputActionDescriptor }, lastDevice: () -> InputDevice, setDefaultKeys: (name: string, keys: DefaultKeySettings) -> (), look: () -> LookSettings, freeMouse: () -> (), captureMouse: () -> (), setMouseFree: (isFree: boolean) -> (), isMouseFree: () -> boolean } export type MaterialParameter = \"color\" | \"windStrength\" | \"windSpeed\" | \"waveHeight\" | \"waveSpeed\" | \"roughness\" | \"brightness\" declare Materials: { usePreset: (entity: Entity, preset: MaterialPreset) -> (), setParameter: (entity: Entity, name: MaterialParameter, value: MaterialValue) -> () } export type FlashOptions = { read color: Color?, read seconds: number } export type GraphicsPreset = \"low\" | \"medium\" | \"high\" | \"ultra\" export type ShadowQuality = \"low\" | \"medium\" | \"high\" | \"ultra\" export type FogDetail = \"low\" | \"high\" export type CornerShading = \"map\" | \"on\" | \"high\" export type BounceLight = \"map\" | \"on\" export type Reflections = \"off\" | \"half\" | \"full\" export type ModelDetail = \"low\" | \"high\" export type EdgeSmoothing = \"off\" | \"fxaa\" | \"smaa\" export type Upscaler = \"fsr1\" | \"fsr2\" export type VSyncMode = \"off\" | \"on\" | \"adaptive\" | \"mailbox\" export type DisplayMode = \"windowed\" | \"borderless\" | \"fullscreen\" export type CurrentGraphics = { read preset: GraphicsPreset | \"custom\", read liveLighting: boolean, read shadows: ShadowQuality, read fog: boolean, read fogDetail: FogDetail, read screenEffects: boolean, read occlusion: CornerShading, read bounceLight: BounceLight, read reflections: Reflections, read modelDetail: ModelDetail, read renderScale: number, read msaa: number, read edgeSmoothing: EdgeSmoothing, read taa: boolean, read upscaler: Upscaler, read textureFiltering: number, read hdTextures: boolean, read vsync: VSyncMode, read displayMode: DisplayMode, read frameLimit: number, read variableRefresh: boolean, read photo: boolean, read photoScale: number, read focusDistance: number } export type ColorBlindMode = \"off\" | \"protanopia\" | \"deuteranopia\" | \"tritanopia\" export type CurrentAccessibility = { read textScale: number, read highContrast: boolean, read colorBlind: ColorBlindMode, read calmerFlashes: boolean?, read cameraShake: number, read viewBob: number, read captions: boolean, read streamerMode: boolean, read lessBlood: boolean?, read hints: boolean, read showFps: boolean, read showPing: boolean, read toggleCrouch: boolean, read toggleRun: boolean, read toggleAim: boolean, read toggleTalk: boolean, read aimSensitivity: number, read stickDeadzone: number } declare Accessibility: { current: () -> CurrentAccessibility } declare Graphics: { current: () -> CurrentGraphics } export type UnderwaterSettings = { read murk: Color?, read reach: number?, read muffle: boolean? } export type UnderwaterLook = UnderwaterSettings declare Looks: { apply: (profile: LookProfile) -> (), current: () -> LookProfile, flash: (options: FlashOptions) -> (), setUnderwater: (settings: UnderwaterSettings | false) -> () } export type WeaponPositions = { read holdOffset: { read position: vector?, read rotation: vector? }?, read aimPoint: (vector | false)?, read muzzlePoint: (vector | false)?, read ejectPoint: (vector | false)? } export type CurrentWeaponPositions = { read holdOffset: { read position: vector, read rotation: vector }, read aimPoint: vector?, read muzzlePoint: vector?, read ejectPoint: vector? } declare Weapons: WeaponsService & { tune: (weapon: WeaponDescriptor | string, positions: WeaponPositions) -> CurrentWeaponPositions, positionsOf: (weapon: WeaponDescriptor | string) -> CurrentWeaponPositions, viewModelPoint: (point: vector) -> vector? } declare Arms: { pose: (name: string, bones: { [string]: vector } | string, options: { read blendSeconds: number? }?) -> (), clear: (name: string, options: { read blendSeconds: number? }?) -> (), play: (clip: string, options: { read speed: number? }?) -> (), bonePosition: (bone: string) -> vector? } declare Console: { run: (code: string, realm: Realm?) -> (), command: (name: string, options: ConsoleCommandOptions, handler: (text: string) -> ()) -> Connection, runCommand: (text: string) -> boolean, commands: () -> { ConsoleCommandDescriptor } } export type BoneDescriptor = { read name: string, read parent: string? } export type ClipDescriptor = { read name: string, read duration: number } export type ModelDescriptor = { read name: string, read kind: \"prop\" | \"rig\", read surface: string?, read mass: number?, read health: number?, read pieces: { string }, read parts: { ModelPartDescriptor }, read bones: { BoneDescriptor }, read clips: { ClipDescriptor } } export type ModelFacts = ModelDescriptor export type ModelPreviewOptions = { read rotation: vector? } export type ModelPreviewPlayOptions = { read time: number?, read speed: number? } declare extern type ModelPreview with read id: number position: vector rotation: vector seeThrough: number read time: number function isValid(self): boolean function play(self, clip: string, options: ModelPreviewPlayOptions?): () function stop(self): () function pose(self, bones: { [string]: vector }): () function bonePosition(self, bone: string): vector? function bonePositions(self): { [string]: vector } function destroy(self): () end declare Models: { names: (filter: { read kind: (\"rig\" | \"prop\")? }?) -> { string }, get: (name: string) -> ModelDescriptor?, preview: (name: string, position: vector, options: ModelPreviewOptions?) -> ModelPreview } export type AnimationClip = { read name: string, read length: number, read loops: boolean, read markers: { read [string]: number } } export type AnimationPlaying = { read clip: string, read layer: number, read time: number, read speed: number, read weight: number, read length: number, read isLooping: boolean } declare Animation: { clips: (personOrModel: Player | string) -> { AnimationClip }, playing: (person: Player) -> { AnimationPlaying } } export type LineOptions = { read color: Color?, read width: number?, read onTop: boolean? } export type ProfileTiming = { read name: string, read averageSeconds: number, read longestSeconds: number, read averageMs: number, read longestMs: number } export type ModProfileTiming = { read mod: string, read realm: \"server\" | \"client\", read averageSeconds: number, read longestSeconds: number, read averageMs: number, read longestMs: number } export type ProfileReport = { read framesPerSecond: number, read frames: number, read sections: { ProfileTiming }, read mods: { ModProfileTiming }, read counts: { read entities: number, read effects: number, read projectiles: number, read sounds: number, read lines: number } } declare Profiler: { report: () -> ProfileReport, reset: () -> () } declare extern type LightHandle with position: vector direction: vector enabled: boolean strength: number color: Color function isValid(self): boolean function destroy(self): () function remove(self): () end export type LightOptions = { read color: Color?, read strength: number?, read range: number?, read angle: number?, read shadows: boolean? } declare Lights: { spot: (options: LightOptions?) -> LightHandle, point: (options: LightOptions?) -> LightHandle } declare Lines: { draw: (from: vector, to: vector, options: LineOptions?) -> () } export type Anchor = UIAnchor export type ShaderPreset = MaterialPreset",
 			"realms": [
 				"client"
 			],
@@ -23133,15 +17945,6 @@
 			"experimental": false
 		}
 	],
-	"type UITabsOptions": [
-		{
-			"declaration": "export type UITabsOptions = UIPlacement & {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type UITextField": [
 		{
 			"declaration": "declare extern type UITextField extends UIWidget",
@@ -23151,63 +17954,9 @@
 			"experimental": false
 		}
 	],
-	"type UITextFieldOptions": [
-		{
-			"declaration": "export type UITextFieldOptions = UIPlacement & {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type UITextRole": [
 		{
 			"declaration": "export type UITextRole = \"title\" | \"heading\" | \"body\" | \"small\" | \"caption\"",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type UITheme": [
-		{
-			"declaration": "export type UITheme = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type UIThemeColors": [
-		{
-			"declaration": "export type UIThemeColors = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type UIThemeOptions": [
-		{
-			"declaration": "export type UIThemeOptions = UIThemeSettings",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type UIThemeSettings": [
-		{
-			"declaration": "export type UIThemeSettings = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type UIThemeSizes": [
-		{
-			"declaration": "export type UIThemeSizes = {...}",
 			"realms": [
 				"client"
 			],
@@ -23232,51 +17981,6 @@
 			"experimental": false
 		}
 	],
-	"type UIWindowOptions": [
-		{
-			"declaration": "export type UIWindowOptions = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type UIWorldLabel": [
-		{
-			"declaration": "declare extern type UIWorldLabel",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type UIWorldLabelOptions": [
-		{
-			"declaration": "export type UIWorldLabelOptions = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type UnderwaterLook": [
-		{
-			"declaration": "export type UnderwaterLook = UnderwaterSettings",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type UnderwaterSettings": [
-		{
-			"declaration": "export type UnderwaterSettings = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type UndoDefinition": [
 		{
 			"declaration": "export type UndoDefinition = {...}",
@@ -23293,24 +17997,6 @@
 				"server",
 				"client",
 				"shared"
-			],
-			"experimental": false
-		}
-	],
-	"type Upscaler": [
-		{
-			"declaration": "export type Upscaler = \"fsr1\" | \"fsr2\"",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type VSyncMode": [
-		{
-			"declaration": "export type VSyncMode = \"off\" | \"on\" | \"adaptive\" | \"mailbox\"",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}
@@ -23499,15 +18185,6 @@
 				"server",
 				"client",
 				"shared"
-			],
-			"experimental": false
-		}
-	],
-	"type WeaponPositions": [
-		{
-			"declaration": "export type WeaponPositions = {...}",
-			"realms": [
-				"client"
 			],
 			"experimental": false
 		}

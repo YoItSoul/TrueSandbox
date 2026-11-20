@@ -1,0 +1,17 @@
+---
+title: connection:disconnect()
+description: Stops a handler.
+member: Connection.disconnect
+covers: [Connection]
+summary: Stops a handler.
+group: Signals
+related: [Signal.connect, Signal.once]
+guide: /api/types/#signal
+---
+
+Stops a handler.
+
+```lua
+local connection = Events.Update:connect(function() end)
+connection:disconnect()
+```

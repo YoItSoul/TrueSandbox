@@ -1,0 +1,25 @@
+---
+title: Events.PlayerDamaged
+description: A player was hurt.
+member: ServerEvents.PlayerDamaged
+summary: A player was hurt.
+group: Players
+related: [ServerEvents.PlayerHit]
+guide: /api/events/
+---
+
+A player was hurt.
+
+```lua server
+Events.PlayerDamaged:connect(function(player, amount, hit)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `ServerPlayer` / `Player` |  |
+| `amount` | `number` |  |
+| `hit` | `PlayerHit?` | Who and how; see [Damage](/api/damage/#who-did-it). |

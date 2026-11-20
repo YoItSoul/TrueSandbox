@@ -1,0 +1,22 @@
+---
+title: Events.JointBroken
+description: A weld, rope, hinge, or piston went away.
+member: ServerEvents.JointBroken
+summary: A weld, rope, hinge, or piston went away.
+group: Entities
+guide: /api/physics/#joints-that-break
+---
+
+A weld, rope, hinge, or piston went away.
+
+```lua server
+Events.JointBroken:connect(function(broken)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `broken` | `JointBreak` | `joint`, `kind`, `first`, `second`, `firstBone`, `secondBone`, `position`, `reason` (`overload`, `explosion`, or `removed`). |

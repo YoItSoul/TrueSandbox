@@ -1,0 +1,23 @@
+---
+title: Events.LocalPlayerDied
+description: This game's player died.
+member: ClientEvents.LocalPlayerDied
+summary: This game's player died.
+group: Players
+related: [ClientEvents.LocalPlayerSpawned]
+guide: /api/events/
+---
+
+This game's player died.
+
+```lua client
+Events.LocalPlayerDied:connect(function(player)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `Player` |  |

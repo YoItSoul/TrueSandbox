@@ -1,0 +1,23 @@
+---
+title: Events.KeyPressed
+description: Any key went down.
+member: ClientEvents.KeyPressed
+summary: Any key went down.
+group: Input and menus
+related: [ClientEvents.KeyReleased]
+guide: /api/input/
+---
+
+Any key went down.
+
+```lua client
+Events.KeyPressed:connect(function(key)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `key` | `KeyName` |  |

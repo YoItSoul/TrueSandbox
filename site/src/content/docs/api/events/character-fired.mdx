@@ -1,0 +1,24 @@
+---
+title: Events.CharacterFired
+description: A character fired a shot.
+member: ServerEvents.CharacterFired
+summary: A character fired a shot.
+group: Characters
+guide: /api/characters/#events
+---
+
+A character fired a shot.
+
+```lua server
+Events.CharacterFired:connect(function(character, weapon, hit)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `character` | `Character` |  |
+| `weapon` | `ServerWeapon` |  |
+| `hit` | `ServerRaycastHit?` |  |

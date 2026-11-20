@@ -1,0 +1,23 @@
+---
+title: Events.EntityStreamedIn
+description: An entity reached this game from the server.
+member: ClientEvents.EntityStreamedIn
+summary: An entity reached this game from the server.
+group: Entities
+related: [ClientEvents.EntityStreamedOut]
+guide: /api/events/
+---
+
+An entity reached this game from the server.
+
+```lua client
+Events.EntityStreamedIn:connect(function(entity)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `entity` | `Entity` |  |

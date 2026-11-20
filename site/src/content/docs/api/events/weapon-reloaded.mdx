@@ -1,0 +1,24 @@
+---
+title: Events.WeaponReloaded
+description: A reload finished.
+member: ServerEvents.WeaponReloaded
+summary: A reload finished.
+group: Weapons
+related: [ServerEvents.WeaponEmpty]
+guide: /api/events/
+---
+
+A reload finished.
+
+```lua server
+Events.WeaponReloaded:connect(function(player, weapon)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `ServerPlayer` / `Player` |  |
+| `weapon` | `ServerWeapon` |  |

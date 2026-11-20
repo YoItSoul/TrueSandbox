@@ -1,0 +1,24 @@
+---
+title: Events.SpawnRequested
+description: A player asked to spawn from the spawn list; set `request.allowed = false` to stop it.
+member: ServerEvents.SpawnRequested
+summary: A player asked to spawn from the spawn list; set `request.allowed = false` to stop it.
+group: Requests
+guide: /api/spawnlist/
+---
+
+A player asked to spawn from the spawn list; set `request.allowed = false` to stop it.
+
+```lua server
+Events.SpawnRequested:connect(function(request)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `request` | `SpawnRequest` |  |
+
+A handler that errors stops it too.

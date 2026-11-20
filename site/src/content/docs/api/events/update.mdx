@@ -1,0 +1,26 @@
+---
+title: Events.Update
+description: Every frame.
+member: CommonEvents.Update
+covers: [Events, CommonEvents, ServerEvents, ClientEvents]
+summary: Every frame.
+group: Frames and steps
+related: [CommonEvents.FixedUpdate]
+guide: /api/events/
+---
+
+Every frame.
+
+```lua
+Events.Update:connect(function(deltaSeconds)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `deltaSeconds` | `number` | Seconds since the last frame. |
+
+For what you see and hear (HUD, camera, effects). Game logic goes in `FixedUpdate`. Read game time with [`Timers.now()`](/api/timers/#game-time).

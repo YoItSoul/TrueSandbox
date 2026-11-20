@@ -1,0 +1,24 @@
+---
+title: Events.CharacterDamaged
+description: A character was hurt.
+member: ServerEvents.CharacterDamaged
+summary: A character was hurt.
+group: Characters
+guide: /api/characters/#events
+---
+
+A character was hurt.
+
+```lua server
+Events.CharacterDamaged:connect(function(character, amount, hit)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `character` | `Character` |  |
+| `amount` | `number` |  |
+| `hit` | `CharacterHit?` |  |

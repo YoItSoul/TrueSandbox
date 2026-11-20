@@ -1,0 +1,28 @@
+---
+title: signal:once()
+description: Calls a handler the next time a signal fires, then disconnects.
+member: Signal.once
+summary: Calls a handler the next time a signal fires, then disconnects.
+group: Signals
+related: [Signal.connect, Connection.disconnect]
+guide: /api/types/#signal
+---
+
+Calls a handler the next time a signal fires, then disconnects.
+
+```lua
+Events.FixedUpdate:once(function()
+    print("first step")
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `handler` | `(T...) -> ()` |  |
+
+## Returns
+
+`Connection`.
+

@@ -1,0 +1,24 @@
+---
+title: Events.InteractionRequested
+description: An interaction is about to be offered or run; set `request.allowed = false` to stop it.
+member: ServerEvents.InteractionRequested
+summary: An interaction is about to be offered or run; set `request.allowed = false` to stop it.
+group: Requests
+guide: /api/interactions/#stopping-one
+---
+
+An interaction is about to be offered or run; set `request.allowed = false` to stop it.
+
+```lua server
+Events.InteractionRequested:connect(function(request)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `request` | `InteractionRequest` |  |
+
+A handler that errors stops it too.

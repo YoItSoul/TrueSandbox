@@ -1,0 +1,26 @@
+---
+title: Events.PlayerJoined
+description: A player joined.
+member: ServerEvents.PlayerJoined
+covers: [ClientEvents.PlayerJoined]
+summary: A player joined.
+group: Players
+related: [ServerEvents.PlayerLeft, PlayerRegistry.each]
+guide: /api/events/
+---
+
+A player joined.
+
+```lua
+Events.PlayerJoined:connect(function(player)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `ServerPlayer` / `Player` |  |
+
+Misses players already here when the mod loads: use [`Players.each`](/api/players/each/).

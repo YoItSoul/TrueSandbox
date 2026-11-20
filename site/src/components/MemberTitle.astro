@@ -6,15 +6,22 @@
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 import { Code } from '@astrojs/starlight/components';
 import Experimental from './Experimental.astro';
-import { formsOf, realmsOf, shown } from '../members';
+import { formsOf, shown } from '../members';
 
-const { member, title } = Astro.locals.starlightRoute.entry.data;
+const { member, title, covers } = Astro.locals.starlightRoute.entry.data;
 const calledOn = title.match(/^([A-Z]\w*)\.\w+$/)?.[1];
-const declaredOn = member?.split(/[.:]/)[0];
 const asCalled = (declaration: string) =>
-	calledOn && declaredOn && calledOn !== declaredOn ? declaration.replace(new RegExp(String.raw`^(function )?${declaredOn}\.`), `$1${calledOn}.`) : declaration;
-const forms = member ? formsOf(member) : [];
-const realms = member ? realmsOf(member) : [];
+	calledOn ? declaration.replace(/^(function |read |write )?[A-Z]\w*\./, `$1${calledOn}.`) : declaration;
+// The same member declared for another realm on another type, like ClientEvents.PlayerJoined
+// beside ServerEvents.PlayerJoined, shows its own signature too.
+const nameOf = (name: string) => name.split(/[.:]/).pop();
+const ownForms = member ? formsOf(member) : [];
+const ownRealms = new Set(ownForms.flatMap((form) => form.realms));
+const otherRealms = (name: string) => formsOf(name).some((form) => form.realms.some((realm) => !ownRealms.has(realm)));
+const sameMember = member ? covers.filter((name) => name !== member && /[.:]/.test(name) && nameOf(name) === nameOf(member) && otherRealms(name)) : [];
+const forms = [...ownForms, ...sameMember.flatMap((name) => formsOf(name))];
+const realmOrder = ['server', 'client', 'shared'] as const;
+const realms = realmOrder.filter((realm) => forms.some((form) => form.realms.includes(realm)));
 const realmLabels = { server: 'Server', client: 'Client', shared: 'Shared' };
 const realmPlaces = { server: 'On the server', client: 'In players’ games', shared: 'In shared scripts' };
 const differsByRealm = forms.length > 1;

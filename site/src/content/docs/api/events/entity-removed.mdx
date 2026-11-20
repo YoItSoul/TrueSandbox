@@ -1,0 +1,26 @@
+---
+title: Events.EntityRemoved
+description: An entity was removed.
+member: ServerEvents.EntityRemoved
+covers: [ClientEvents.EntityRemoved]
+summary: An entity was removed.
+group: Entities
+related: [ServerEvents.EntitySpawned, ClientEvents.EntityStreamedIn]
+guide: /api/events/
+---
+
+An entity was removed.
+
+```lua
+Events.EntityRemoved:connect(function(entity)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `entity` | `Entity` | `id`, `model`, `tags`, `owner`, `mod`, `position` still readable; `isValid()` is `false`. |
+
+`EntityDestroyed` (id only) is deprecated.

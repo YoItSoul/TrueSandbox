@@ -1,0 +1,23 @@
+---
+title: Events.PlayerUsed
+description: A player pressed use.
+member: ServerEvents.PlayerUsed
+summary: A player pressed use.
+group: Players
+guide: /api/use/
+---
+
+A player pressed use.
+
+```lua server
+Events.PlayerUsed:connect(function(player, entity)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `ServerPlayer` / `Player` |  |
+| `entity` | `ServerEntity?` | The usable thing, or `nil`. |

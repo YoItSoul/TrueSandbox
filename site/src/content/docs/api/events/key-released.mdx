@@ -1,0 +1,23 @@
+---
+title: Events.KeyReleased
+description: Any key came up.
+member: ClientEvents.KeyReleased
+summary: Any key came up.
+group: Input and menus
+related: [ClientEvents.KeyPressed]
+guide: /api/input/
+---
+
+Any key came up.
+
+```lua client
+Events.KeyReleased:connect(function(key)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `key` | `KeyName` |  |

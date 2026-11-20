@@ -1,0 +1,24 @@
+---
+title: Events.PlayerLeft
+description: A player left.
+member: ServerEvents.PlayerLeft
+covers: [ClientEvents.PlayerLeft]
+summary: A player left.
+group: Players
+related: [ServerEvents.PlayerJoined]
+guide: /api/events/
+---
+
+A player left.
+
+```lua
+Events.PlayerLeft:connect(function(player)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `ServerPlayer` / `Player` |  |

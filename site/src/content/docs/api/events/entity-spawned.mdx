@@ -1,0 +1,25 @@
+---
+title: Events.EntitySpawned
+description: An entity was created.
+member: ServerEvents.EntitySpawned
+summary: An entity was created.
+group: Entities
+related: [ServerEvents.EntityRemoved]
+guide: /api/events/
+---
+
+An entity was created.
+
+```lua server
+Events.EntitySpawned:connect(function(entity)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `entity` | `ServerEntity` | Spawn options already applied. |
+
+Pairs with exactly one `EntityRemoved`. An entity destroyed before its turn gets neither. A message posted after a spawn arrives after its event.

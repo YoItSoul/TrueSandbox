@@ -1,0 +1,19 @@
+---
+title: Events.SessionEnding
+description: The session is ending, with everything still in the world.
+member: ServerEvents.SessionEnding
+summary: The session is ending, with everything still in the world.
+group: Session
+related: [ServerEvents.SessionStarted]
+guide: /api/saving/#keeping-a-world-between-sessions
+---
+
+The session is ending, with everything still in the world.
+
+```lua server
+Events.SessionEnding:connect(function()
+    -- ...
+end)
+```
+
+Only after `SessionStarted`.

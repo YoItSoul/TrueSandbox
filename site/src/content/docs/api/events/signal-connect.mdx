@@ -1,0 +1,29 @@
+---
+title: signal:connect()
+description: Calls a handler each time a signal fires.
+member: Signal.connect
+covers: [Signal]
+summary: Calls a handler each time a signal fires.
+group: Signals
+related: [Signal.once, Connection.disconnect]
+guide: /api/types/#signal
+---
+
+Calls a handler each time a signal fires.
+
+```lua
+local connection = Events.Update:connect(function(deltaSeconds)
+    print(deltaSeconds)
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `handler` | `(T...) -> ()` | Gets the signal's arguments. |
+
+## Returns
+
+`Connection`.
+

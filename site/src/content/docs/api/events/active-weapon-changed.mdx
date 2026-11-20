@@ -1,0 +1,26 @@
+---
+title: Events.ActiveWeaponChanged
+description: A player drew a weapon or put theirs away.
+member: ServerEvents.ActiveWeaponChanged
+covers: [ClientEvents.ActiveWeaponChanged]
+summary: A player drew a weapon or put theirs away.
+group: Weapons
+guide: /api/events/
+---
+
+A player drew a weapon or put theirs away.
+
+```lua
+Events.ActiveWeaponChanged:connect(function(player, weapon)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `ServerPlayer` / `Player` |  |
+| `weapon` | `Weapon?` | `nil` when put away. |
+
+Only when the weapon in hand differs from the last one heard of, and only for a weapon still carried.

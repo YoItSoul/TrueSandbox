@@ -1,0 +1,23 @@
+---
+title: Events.CharacterDied
+description: A character died.
+member: ServerEvents.CharacterDied
+summary: A character died.
+group: Characters
+guide: /api/characters/#events
+---
+
+A character died.
+
+```lua server
+Events.CharacterDied:connect(function(character, hit)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `character` | `Character` |  |
+| `hit` | `CharacterHit?` |  |

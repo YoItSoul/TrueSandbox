@@ -1,0 +1,22 @@
+---
+title: Events.VoiceHearing
+description: Decides how one listener hears one speaker.
+member: ServerEvents.VoiceHearing
+summary: Decides how one listener hears one speaker.
+group: Requests
+guide: /api/voice/#who-hears-whom
+---
+
+Decides how one listener hears one speaker.
+
+```lua server
+Events.VoiceHearing:connect(function(hearing)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `hearing` | `VoiceHearing` |  |

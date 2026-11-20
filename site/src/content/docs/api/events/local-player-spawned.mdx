@@ -1,0 +1,23 @@
+---
+title: Events.LocalPlayerSpawned
+description: This game's player spawned.
+member: ClientEvents.LocalPlayerSpawned
+summary: This game's player spawned.
+group: Players
+related: [ClientEvents.LocalPlayerDied]
+guide: /api/events/
+---
+
+This game's player spawned.
+
+```lua client
+Events.LocalPlayerSpawned:connect(function(player)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `Player` |  |

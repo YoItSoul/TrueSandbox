@@ -1,0 +1,24 @@
+---
+title: Events.StatusChanged
+description: A status was applied again.
+member: ServerEvents.StatusChanged
+covers: [ClientEvents.StatusChanged]
+summary: A status was applied again.
+group: Status
+guide: /api/status/
+---
+
+A status was applied again.
+
+```lua
+Events.StatusChanged:connect(function(entity, status)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `entity` | `Entity` |  |
+| `status` | `AppliedStatus` |  |

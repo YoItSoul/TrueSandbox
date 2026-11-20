@@ -1,0 +1,23 @@
+---
+title: Events.PlayerHit
+description: A hit is about to damage a player, after damage rules; change `hit.damage` to change it.
+member: ServerEvents.PlayerHit
+summary: A hit is about to damage a player, after damage rules; change `hit.damage` to change it.
+group: Players
+related: [ServerEvents.PlayerDamaged]
+guide: /api/damage/
+---
+
+A hit is about to damage a player, after damage rules; change `hit.damage` to change it.
+
+```lua server
+Events.PlayerHit:connect(function(hit)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `hit` | `PlayerHit` |  |
