@@ -93,7 +93,7 @@ local heldGear = if LocalPlayer:isValid() then gearName(LocalPlayer.activeWeapon
 local showsHints = Accessibility.current().hints
 
 Events.ActiveWeaponChanged:connect(function(player, weapon)
-    if player.matchId == LocalPlayer.matchId then
+    if LocalPlayer:isValid() and player.matchId == LocalPlayer.matchId then
         heldGear = gearName(weapon)
     end
 end)
