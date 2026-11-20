@@ -4,13 +4,11 @@ description: Place lights from a script, and move, aim, dim, and switch them.
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 import Example from '../../../components/Example.astro';
 
 <Realms client />
-<Status state="works" />
 
-`Lights` puts real lights in the world from a client script: a flashlight, a lamp that flickers, a siren. They only exist on the player's own game, so to show everyone the same light, keep the on/off state on the server (like a player value) and let each player's script draw it. The `weapon_light` addon does exactly that.
+`Lights` puts lights in the world from a client script: a flashlight, a flickering lamp, a siren. They exist only on the player's own game; to show everyone the same light, keep its state on the server (like a player value) and let each player's script draw it, as the `weapon_light` addon does.
 
 <Example name="lights/flashlight" />
 
@@ -25,7 +23,7 @@ import Example from '../../../components/Example.astro';
 | `strength` | `1` | How bright it is. 1 is an ordinary lamp. |
 | `range` | `15` | How far it reaches, in meters. |
 | `angle` | `25` | Spotlights only: half the cone's width, in degrees (at most 89). |
-| `shadows` | `true` | Whether things in it cast shadows. Shadows cost the most; turn them off for lights the player won't look at closely. |
+| `shadows` | `true` | Whether things in it cast shadows. Shadows cost the most. |
 
 ## Light handles
 

@@ -4,11 +4,11 @@ description: Change the look of the whole screen.
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 import Example from '../../../components/Example.astro';
 
 <Realms client />
-<Status state="works" note="Your HUD stays sharp on top of every look." />
+
+A look changes how the world is drawn on the player's screen. Your HUD stays sharp on top of every look.
 
 <Example name="looks/bodycam" />
 
@@ -16,8 +16,8 @@ import Example from '../../../components/Example.astro';
 | --- | --- |
 | `Looks.apply(look)` | Changes the whole screen's style. |
 | `Looks.current()` | Gives back the look in use. |
-| `Looks.flash({ color?, seconds })` | Fills the screen with a color that fades out over `seconds`, like the white-out of a stun grenade or a red flash when you're hurt. White if you leave out `color`; its alpha sets how strong the flash starts. It sits under the look, so the bodycam bends it too. At most 3 flashes start in any second, to keep the game safe for people with photosensitive epilepsy (WCAG 2.3.1): any more are skipped, and the log says so once. |
-| `Looks.setUnderwater({ murk?, reach?, muffle? })` | How the world looks and sounds with your eyes under water. `murk` is the water's [color](/api/types/#color) (a light teal by default), `reach` how far you can see in meters before things fade into it (6 by default), and `muffle` whether sounds go dull (`true` by default). Pass `false` to see and hear clearly under water. A pool of clear blue and a swamp of brown-green can share one map: set it when the player swims into each. |
+| `Looks.flash({ color?, seconds })` | Fills the screen with a color that fades out over `seconds`, like the white-out of a stun grenade or a red flash when you're hurt. White if you leave out `color`; its alpha sets how strong the flash starts. It sits under the look, so the bodycam bends it too. At most 3 flashes start in any second (WCAG 2.3.1, for photosensitive players): any more are skipped, and the log says so once. |
+| `Looks.setUnderwater({ murk?, reach?, muffle? })` | How the world looks and sounds with your eyes under water. `murk` is the water's [color](/api/types/#color) (a light teal by default), `reach` how far you can see in meters before things fade into it (6 by default), and `muffle` whether sounds go dull (`true` by default). Pass `false` to see and hear clearly under water. Set it again as the player swims into different water. |
 
 | Look | Style |
 | --- | --- |
@@ -39,7 +39,7 @@ A swamp, under its murky brown-green water:
 
 <Realms client />
 
-The player's graphics and screen settings, from the game's settings window. A player's settings are theirs: they choose them in the game's own settings window, and mods can read them but never change them. A HUD can read them, say to leave room on a small render or to show a frame limit.
+The player's graphics and screen settings, from the game's settings window. Mods can read them, never change them.
 
 ```lua
 local graphics = Graphics.current()
@@ -79,13 +79,13 @@ print(graphics.preset, graphics.vsync) -- "high", "on"
 | `high` | On | High | On | On | On | Where the map asks | Off | High | Off | 4x | Off | 100% |
 | `ultra` | On | Ultra | On | On | High | On | Full size | High | On | 16x | On | 100% |
 
-A first run picks the preset the computer can carry by timing a short test on its graphics card, behind the loading screen: up to `high` on a card of its own, up to `medium` on graphics built into the processor, and `low` when it can't tell. Ultra is only ever the player's own pick.
+A first run picks a preset by timing a short test on the graphics card, behind the loading screen: up to `high` on a card of its own, up to `medium` on graphics built into the processor, and `low` when it can't tell. Ultra is only ever the player's own pick.
 
 ## Accessibility
 
 <Realms client />
 
-The player's comfort and accessibility choices, from the Accessibility and Controls tabs of the game's settings window. Mods read them, never change them. The game puts most of them into effect by itself; the rest are for your mod to follow.
+The player's comfort and accessibility choices, from the Accessibility and Controls tabs of the game's settings window. Mods read them, never change them. The game applies most itself; the rest are for your mod to follow.
 
 ```lua given="hint: UILabel"
 local choice = Accessibility.current()
@@ -96,7 +96,7 @@ end
 
 | Part | What the game does | What your mod should do |
 | --- | --- | --- |
-| `textScale` | Grows all UI, yours included (0.8 to 2). | Leave room: don't place things at fixed pixel sizes that only just fit. |
+| `textScale` | Grows all UI, yours included (0.8 to 2). | Leave room around fixed pixel sizes. |
 | `highContrast` | Outlines all text. | Use solid backgrounds behind your HUD text. |
 | `colorBlind` | `"off"`, `"protanopia"`, `"deuteranopia"`, or `"tritanopia"`: a filter over the picture. | Don't tell things apart by red and green alone; switch to blue and orange, or add a word or shape. |
 | `captions` | Shows captions for sounds that have one. | Give your sounds a `caption` ([Sound](/api/sound/)). |
@@ -104,7 +104,7 @@ end
 | `cameraShake`, `viewBob` | Scales the picture's recoil shake and walking sway (0 to 1), never where you aim. | |
 | `lessBlood` | Shrinks blood effects and leaves out drops, from any mod, on either side. | Keep your own gore to a little. `nil` in a server's mods (below). |
 | `hints` | | Hide tips and key prompts when it's `false`. |
-| `streamerMode` | | Hide other players' names and any addresses. Show names with [`player.shownName`](/api/players/#names-on-screen), which does it for you. |
+| `streamerMode` | | Hide other players' names and any addresses. Show names with [`player.shownName`](/api/players/#names-on-screen), and text with names in it with `Players.shownText`, which do it for you. |
 | `showFps`, `showPing` | Shows a counter in the corner. | |
 | `toggleCrouch`, `toggleRun`, `toggleAim` | Makes those keys switch on and off with each press. | |
 | `toggleTalk` | | Push to talk switches on and off with each press, if your mod does voice. |
@@ -112,5 +112,5 @@ end
 
 Choices that would help one player against another, like crosshairs, brightness, or how much recoil moves your aim, aren't here: they're the game mode's to decide.
 
-In mods a server sent, `calmerFlashes` and `lessBlood` are `nil`. The game does both itself, for every mod, and telling a stranger's server who turned on calmer flashes would tell it who may be photosensitive. Everything else, like `textScale` and `colorBlind`, is there for every mod, since a mod needs it to draw its own UI well.
+In mods a server sent, `calmerFlashes` and `lessBlood` are `nil`: the game applies both itself, and a server has no need to know who may be photosensitive. Everything else is there for every mod.
 

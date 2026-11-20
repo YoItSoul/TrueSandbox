@@ -4,10 +4,8 @@ description: Put what a player makes on their undo list, so one key takes it bac
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 
 <Realms server client />
-<Status state="works" note="Base's spawn menu has the key: Z, unless the player changed it." />
 
 Every player has one undo list, shared by every mod. Whatever they spawn from the [spawn list](/api/spawnlist/) goes on it by itself. Put what your mod makes for them on it too, and the same key takes it back, newest first:
 

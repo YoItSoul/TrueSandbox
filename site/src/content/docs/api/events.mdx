@@ -4,11 +4,8 @@ description: Run your code when something happens in the game.
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 
 <Realms server client shared />
-<Status state="works" />
-
 Each event is a [Signal](/api/types/#signal). Connect a function and it runs every time the event happens.
 
 ```lua server client
@@ -79,7 +76,7 @@ shown += (wanted - shown) * (1 - 0.5 ^ (deltaSeconds / 0.1))
 | --- | --- | --- |
 | `LocalPlayerSpawned` | player | You spawn |
 | `LocalPlayerDied` | player | You die |
-| `EntityStreamedIn` | entity | An object comes into range |
+| `EntityStreamedIn` | entity | The server sent you an object |
 | `EntityStreamedOut` | entity id | An object goes out of range |
 | `KeyPressed` | key name | Any key goes down (see Input) |
 | `KeyReleased` | key name | Any key comes back up |
@@ -93,7 +90,7 @@ shown += (wanted - shown) * (1 - 0.5 ^ (deltaSeconds / 0.1))
 | `StatusAdded`, `StatusChanged`, `StatusRemoved` | entity, status | A [status](/api/status/#on-the-client) you may see went on, changed, or ended |
 | `PermissionsChanged` | player | Your own permissions changed, so menus can show or hide what you may now do. It passes your own player, as the server's passes the player whose permissions changed. Read them with [`Permissions.has`](/api/permissions/#on-the-players-game) |
 
-Objects load in and out as you move around a map. If you change how objects look, handle `EntityStreamedIn` too, not just the objects there at the start.
+Objects keep arriving while you play, so if you change how objects look, handle `EntityStreamedIn` too, not just the objects there at the start.
 
 ## Spawns and removals
 

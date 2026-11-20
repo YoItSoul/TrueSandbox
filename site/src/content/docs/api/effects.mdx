@@ -4,11 +4,11 @@ description: Play visual effects like explosions, and make your own.
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 import Example from '../../../components/Example.astro';
 
 <Realms server client />
-<Status state="works" note="An effect played on the server is seen by every player. One played on a client is seen only by that player." />
+
+An effect played on the server is seen by every player; one played on a client only by that player.
 
 ```lua given="position: vector"
 Effects.play("explosion_rocket", position)
@@ -25,7 +25,7 @@ Effects.play("explosion_frag", position, { scale = 0.5 })
 
 <Example name="effects/three_beams" />
 
-Both give back a handle. `stop()` ends the effect early, and `isValid()` is `false` once it's over. A beam's `from` and `to` can be changed while it plays, so a beam that follows something needs one long beam you move, not a new one every frame:
+Both give back a handle. `stop()` ends the effect early, and `isValid()` is `false` once it's over. A beam's `from` and `to` can be changed while it plays, so to follow something, move one long beam instead of making one every frame:
 
 ```lua client given="muzzle: vector, target: vector"
 local laser = Effects.beam(muzzle, target, { style = "laser", duration = 60 })
@@ -42,9 +42,9 @@ The base game has `explosion_frag`, `explosion_rocket`, and `explosion_bomb`. [E
 
 ## Making an effect
 
-An effect is a file in your mod's `assets/effects/` folder named `<name>.effect.json`, with the textures it uses next to it. It is a list of layers that play together. A texture is named by its path from the effects folder, like `"smoke.png"` or `"fire/burst.png"`; a path that leaves the folder (`..`, a leading `/`, a drive) or names a dot-named file is a mistake, and the effect doesn't load.
+An effect is a `<name>.effect.json` file in your mod's `assets/effects/` folder, with its textures next to it: a list of layers that play together. A texture is named by its path from the effects folder, like `"smoke.png"` or `"fire/burst.png"`; a path that leaves the folder (`..`, a leading `/`, a drive) or names a dot-named file is a mistake, and the effect doesn't load.
 
-The game gives every effect texture smaller copies for when it's far away and compresses it for the graphics card, the first time it's read on a computer, and keeps the result: a 4096 by 4096 flipbook takes 21 MB of video memory that way instead of 64 MB. The effects that ship with the game come with that done. An effect's look is made when its mod loads, so its first play doesn't hold up a frame.
+The first time an effect texture is read on a computer, the game makes its mipmaps and compresses it for the graphics card, and keeps the result: a 4096 by 4096 flipbook then takes 21 MB of video memory instead of 64 MB. Shipped effects come with that done. An effect's look is made when its mod loads, so its first play doesn't hold up a frame.
 
 Effects belong to their mod, like weapons and sounds. A plain name plays your own mod's effect first, and a full id like `impacts:bullet_impact` plays exactly that one.
 

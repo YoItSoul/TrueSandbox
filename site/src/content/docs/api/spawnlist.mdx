@@ -4,11 +4,9 @@ description: Add things to the spawn menu, and decide who can spawn them.
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 import Example from '../../../components/Example.astro';
 
 <Realms server client shared />
-<Status state="works" />
 
 The spawn list is every item players can spawn from a menu, from every mod. The Sandbox game mode's spawn menu shows it, and you can make your own menu from it too.
 
@@ -75,7 +73,7 @@ Spawnlist.add({
     name = "Minigun",
     gives = Weapons.get("minigun"),
     restricted = {
-        accounts = { "a1b2c3d4e5f6a7b8" },
+        accounts = { "key:3f9a2c71d0e5b48a19c2" },
         permission = "admin:spawn_anything",
         values = { rank = { "admin", "moderator" } },
     },
@@ -113,6 +111,4 @@ The player hears why through `Spawnlist.request`'s `answer`, and the base spawn 
 
 Everything a player spawns from the list goes on their [undo list](/api/undo/) by itself.
 
-A handler that errors counts as `allowed = false`, with the error in the log, so a broken rule stops spawns rather than letting everything through.
-
-A game mode can use this to turn off spawning completely.
+A handler that errors counts as `allowed = false`, with the error in the log.

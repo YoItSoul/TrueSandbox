@@ -4,10 +4,8 @@ description: Run code later, or over and over, and read the game's clock.
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 
 <Realms server client shared />
-<Status state="works" />
 
 ```lua
 Timers.after(3, function()
@@ -59,7 +57,7 @@ end)
 ```
 
 - **It's game time, not the computer's.** When the game stops ticking (a debugger stopped at a breakpoint) it stands still. A server too busy to keep up plays fewer ticks than it should, and then game time goes slower than a wall clock, with everything that goes by it: rounds, fuses, and waits all stretch together. Luau's `os.clock()` keeps going whatever the game does, so it's only for timing your own code, and `os.time()` is for dates (see [Dates and times](/api/#dates-and-times)).
-- **Seconds are a decimal number**, so two times that should be the same can differ in the last digit. Compare them with `<` and `>=`, never `==`. `Timers.ticks()` is a whole number you can compare exactly: use it to do something once a tick, or to tell whether two things happened on the same tick.
+- **Seconds are a decimal number**: compare them with `<` and `>=`, never `==`. `Timers.ticks()` is a whole number you can compare exactly: use it to do something once a tick, or to tell whether two things happened on the same tick.
 
 ### On players' games
 

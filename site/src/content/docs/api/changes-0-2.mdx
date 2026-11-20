@@ -9,7 +9,7 @@ import { Aside } from '@astrojs/starlight/components';
 0.2 is the API the game uses now. This page began as its plan, before it was built. Each part says whether it's built and links to its page; the parts that aren't built yet can still change.
 </Aside>
 
-0.2 is about making the sandbox playable: players that move, animations, weapons, real menus, and a spawn menu. Everything below is built the same way as 0.1. The base game uses exactly what you get.
+0.2 is about making the sandbox playable: players that move, animations, weapons, real menus, and a spawn menu. The base game uses the same API you do.
 
 ## Players that move
 
@@ -17,7 +17,7 @@ import { Aside } from '@astrojs/starlight/components';
 Movement settings, `Events.PlayerSpawned`, and player values below are built. See [Players](/api/players/).
 </Aside>
 
-Players get a real body that walks, runs, crouches, and jumps. The engine moves it, so it feels the same in every mod. The server can tune it.
+Players get a body that walks, runs, crouches, and jumps. The engine moves it, the same in every mod, and the server can tune it.
 
 ```lua server
 Events.PlayerSpawned:connect(function(player)
@@ -59,8 +59,8 @@ Clips are listed in your mod's `assets/animations.toml`, like models are in `mod
 
 ## Weapons
 
-<Aside type="tip" title="Mostly built">
-Weapons are built: defining, giving, switching, the quick switch, firing, ammo, reloading, hits, events, recoil, aiming, attachments, and the weapon in first person. See [Weapons](/api/weapons/). Attachment models on the gun come later.
+<Aside type="tip" title="Built">
+Weapons are built: defining, giving, switching, the quick switch, firing, ammo, reloading, hits, events, recoil, aiming, attachments (shown on the gun, with scopes that zoom), and the weapon in first person. Slots are open: any mod can name its own. See [Weapons](/api/weapons/).
 </Aside>
 
 You describe a weapon once, in `shared/`. The engine does the firing, ammo, reloading, recoil, and hit checks on the server, so weapons can't be cheated and feel the same everywhere.
@@ -93,10 +93,10 @@ return table.freeze({ Rifle = Rifle })
 
 | New | Where | What it does |
 | --- | --- | --- |
-| `Weapons.define(definition)` | Shared | Describes a weapon. Slots are `primary`, `secondary`, and `melee` |
+| `Weapons.define(definition)` | Shared | Describes a weapon. Slots are `primary`, `secondary`, `melee`, `tool`, `utility`, or a name of your own |
 | `player:giveWeapon(weapon)`, `player:removeWeapon(weapon)` | Server | Hands a weapon over or takes it away |
-| `player:equip(slot)` | Server | Switches weapons, with the draw and holster animations |
-| `player:quickSwitch(slot)` | Server | A fast swap that skips the normal holster, using the weapon's quick animations |
+| `player:equip(weapon)` | Server | Switches weapons, with the draw and holster animations |
+| `player:quickSwitch(weapon)` | Server | A fast swap that skips the normal holster, using the weapon's quick animations |
 | `player.inventory`, `player:weaponsIn(slot)`, `player.activeWeapon` | Read | What the player carries and holds |
 | `weapon.ammo`, `weapon.reserveAmmo` | Server can change | Rounds in the magazine and in reserve |
 | `Events.WeaponFired` | Server | `player`, `weapon`, and the `hit` (or `nil`) |
@@ -141,15 +141,15 @@ Events.WeaponEmpty:connect(function(player, weapon)
 end)
 ```
 
-That's the whole feature. The quick draw and holster animations come from the weapon's `animations` table.
+The quick draw and holster animations come from the weapon's `animations` table.
 
 ## Hits and body parts
 
 <Aside type="tip" title="Built">
-Body parts, multipliers, and `Events.PlayerHit` are built. See [Damage](/api/damage/). `dropWeapon` comes later.
+Body parts, multipliers, and `Events.PlayerHit` are built. See [Damage](/api/damage/). There's no `dropWeapon`: a mode drops guns from its own code, the way Traitor does.
 </Aside>
 
-Every character has hit zones on the standard skeleton, so a shot knows exactly what it hit.
+Every person has hit zones, so a shot knows which part of the body it hit. They come from where on the body the shot lands, not yet from the skeleton's bones.
 
 | Body part | Default damage multiplier |
 | --- | --- |
@@ -189,7 +189,7 @@ end)
 | `hit.point`, `hit.direction` | Where and from which way |
 | `hit.damage` | Damage after the multiplier. Change it, or set it to 0 to cancel |
 
-Handlers run in the order mods load. The base game's own effects (flinching, blood, limping) are mods too, so a game mode can turn them off or replace them.
+Handlers run in the order mods load. Blood is set by the Sandbox mode with [`Damage.setBlood`](/api/damage/#blood), so a game mode can turn it off or change it.
 
 ## Player values
 
@@ -209,14 +209,14 @@ local rank = player:getValue("rank")
 Panels, buttons, pictures, text fields, scroll lists, and more are built. See [UI](/api/ui/).
 </Aside>
 
-0.1 had bars and labels. Menus need more, and they all work with a controller by default. The selected item always has a clear highlight, and the D-pad and stick move between items.
+0.1 had bars and labels. Every widget works with a controller: the selected item is highlighted, and the D-pad and stick move between items.
 
 | New | What it makes |
 | --- | --- |
 | `UI.panel(options)` | A box that holds other widgets, in a row, a column, or a grid |
 | `UI.button(options)` | A button. `pressed` is a signal |
 | `UI.image(options)` | A picture, or a live preview of a model |
-| `UI.textField(options)` | A place to type. Opens the on-screen keyboard on the Steam Deck |
+| `UI.textField(options)` | A place to type |
 | `UI.scroll(options)` | A panel that scrolls |
 
 ```lua client given="RemoteEvents: { read RespawnRequest: EventDescriptor<{}> }"
@@ -263,17 +263,17 @@ Spawnlist.add({
     name = "Minigun",
     gives = "minigun",
     restricted = {
-        accounts = { "76561198000000000" },
+        accounts = { "key:3f9a2c71d0e5b48a19c2" },
         values = { rank = { "admin", "moderator" } },
     },
 })
 ```
 
-A player may use the item if they're in `accounts`, or if they have any of the listed values. Restricted items still show in the menu, locked, so players know they exist. The server always checks again before spawning.
+A player may use the item if their `accountId` is in `accounts`, or if they have any of the listed values. Restricted items still show in the menu, locked, so players know they exist. The server always checks again before spawning.
 
 ## Game modes and rounds
 
-Game modes decide how players get their weapons. In the sandbox, players spawn whatever they like from the spawn menu. A round-based mode could have players build a loadout before a round, then spawn into the round with it. That flow would be the mode's own code, built from these pieces:
+Game modes decide how players get their weapons. In the sandbox, players spawn whatever they like. A round-based mode with loadouts builds that from these pieces:
 
 - The loadout screen is made with the menu widgets, and saved with `Storage`.
 - When the round starts, the server gives each player their weapons with `player:giveWeapon(weapon, { attachments = ... })`.
@@ -297,7 +297,7 @@ Leave out `maps` and the game mode works on every map. The main menu is a mod to
 
 ## Http that never freezes the game
 
-In 0.1, `Http.get` waited for the answer. A slow website would freeze the whole game, so in 0.2 it takes a function instead:
+In 0.1, `Http.get` waited for the answer, so a slow website froze the game. In 0.2 it takes a callback:
 
 ```lua server
 Http.get("https://api.example.com/news", function(response)
@@ -325,6 +325,8 @@ These came from feedback while building 0.2, and are already in:
 - Talk keys: `Input.action(name, { pushToTalk = true })`. `Voice.startTalking()` now works only while one is held, or after a click on your mod's own button. See [Talk keys](/api/input/#talk-keys).
 - `Input.getAction(name)`, which looks an action up without making it, for naming another mod's key. See [Another mod's action](/api/input/#another-mods-action).
 - Whole ragdoll poses: `entity:getPose()` and `setPose(pose, { mirrored?, frozen? })`, a pose that fits any body with the same bones' names, `getRestPose()`, `bone:turn(axis, degrees)`, and `bone.parent`. Base's tool gun has a Pose tool built on them. See [Poses](/api/entities/#poses).
+- Bots: `Players.addBot`, players with no connection that server scripts drive, who play a mode like anyone else. See [Bots](/api/players/#bots).
+- Windows players drag and resize (`UI.window`), and tables of up to 100,000 rows that draw only the rows in view (`UI.table`). See [UI.window](/api/ui/window/) and [UI.table](/api/ui/table/).
 - Cameras you place: any entity with `camera = { fieldOfView, focus, blur }` is a camera, `Entities.cameras()` lists them, and a rig with `through = camera` looks through one, with `rig:glideTo(camera, seconds)` to move to another. Base's tool gun has a Camera tool built on them. See [Cameras you place](/api/cameras/#cameras-you-place).
 
 ## Smaller changes

@@ -5,9 +5,9 @@ description: Draw rooms out of brushes, place spawn points, lamps, doors, and pr
 
 import { Aside, FileTree, Steps } from '@astrojs/starlight/components';
 
-[TrenchBroom](https://trenchbroom.github.io/) is a free level editor for Windows, macOS, and Linux. You draw rooms out of boxes (brushes), paint them with pictures, and drop in markers for spawn points, lamps, doors, and props. The game reads the `.map` file it saves directly: no export step.
+[TrenchBroom](https://trenchbroom.github.io/) is a free brush-based level editor for Windows, macOS, and Linux. The game reads the `.map` files it saves directly, with no export or compile step.
 
-The Warehouse that comes with the game is made this way (`base/warehouse`). Open its `assets/maps/warehouse.map` to see how it's built. Made a map in Hammer before? [Bring it over](/start/maps-from-hammer/) and keep working on it here.
+The Warehouse is made this way: open `base/warehouse/assets/maps/warehouse.map` to see how. Made a map in Hammer? [Bring it over](/start/maps-from-hammer/).
 
 ![The Warehouse in TrenchBroom: a 3D view and three flat views, with spawn points, lamps, crates, and a door](../../../assets/maps/trenchbroom-warehouse.webp)
 
@@ -15,15 +15,15 @@ The Warehouse that comes with the game is made this way (`base/warehouse`). Open
 
 ## Set up TrenchBroom
 
-The game comes with TrenchBroom, already set up. In the main menu, pick your map and press **Map editor**: TrenchBroom opens that map, with the map's own textures and the game's shared ones under `true/`. Once your mod is in your [mods folder](/host/mods/#add-a-mod), that's all you need.
+The game ships with TrenchBroom, already set up: pick your map in the main menu and press **Map editor**. It opens that map with the map's own textures and the shared ones under `true/`. Your mod only needs to be in your [mods folder](/host/mods/#add-a-mod).
 
-To use your own copy of TrenchBroom instead (on macOS, say, or a newer version):
+To use your own copy of TrenchBroom (on macOS, or a newer version):
 
 <Steps>
 
-1. **Install TrenchBroom** from [trenchbroom.github.io](https://trenchbroom.github.io/).
+1. Install it from [trenchbroom.github.io](https://trenchbroom.github.io/).
 
-2. **Add the True Sandbox game setup.** Copy the `tools/trenchbroom/TrueSandbox` folder from the modding repository into TrenchBroom's `games` folder:
+2. Copy the modding repository's `tools/trenchbroom/TrueSandbox` folder into TrenchBroom's `games` folder, so you have `games/TrueSandbox/GameConfig.cfg`, and restart TrenchBroom:
 
    | System | Folder |
    | --- | --- |
@@ -31,11 +31,9 @@ To use your own copy of TrenchBroom instead (on macOS, say, or a newer version):
    | Linux | `~/.TrenchBroom/games/` |
    | macOS | `~/Library/Application Support/TrenchBroom/games/` |
 
-   You should end up with `games/TrueSandbox/GameConfig.cfg`. Restart TrenchBroom.
+3. In **Preferences**, under **Games**, pick **TrueSandbox** and set **Game Path** to your mod's `assets` folder, like `C:\mods\my_yard\assets`. The shared `true/` textures only show when TrenchBroom is opened from the game, but typing their names works either way.
 
-3. **Point it at your mod.** Open **Preferences** (File > Preferences on Windows and Linux), pick **TrueSandbox** under **Games**, and set **Game Path** to your mod's `assets` folder, like `C:\mods\my_yard\assets`. TrenchBroom finds your textures there. The shared `true/` textures only show up when you open TrenchBroom from the game, but you can type their names, and they work in the game either way.
-
-4. **Start a map:** **File > New Map**, pick **TrueSandbox**. The format is Valve, which is the one the game reads.
+4. **File > New Map**, **TrueSandbox**. The format is Valve, the one the game reads.
 
 </Steps>
 
@@ -71,11 +69,11 @@ doors = { version = "0.1", optional = true }
 crates = { version = "0.1", optional = true }
 ```
 
-`offers` tells game modes what the map has. A free-for-all mode might need `spawns`, and a team mode `team_spawns`. The dependencies are for the door and crate models placed below.
+`offers` is what the map has for game modes: a free-for-all might need `spawns`, a team mode `team_spawns`. The dependencies are for the door and crate models placed below.
 
 ## Sizes
 
-**32 units are 1 meter.** TrenchBroom's grid of 16 is half a meter.
+**32 units are 1 meter**; a grid of 16 is half a meter. TrenchBroom's up (Z) is the game's up, and the map's origin, `0 0 0`, is where it's placed.
 
 | Thing | Units | Meters |
 | --- | --- | --- |
@@ -84,19 +82,23 @@ crates = { version = "0.1", optional = true }
 | Room height | 128 | 4 |
 | Wall thickness | 16 | 0.5 |
 
-Up in TrenchBroom (Z) is up in the game. The map's origin, `0 0 0`, is where the map is placed.
-
 ## Textures
 
-Put pictures (PNG, WebP, or JPG) in `assets/textures/`, with lowercase names. Folders work too: `textures/walls/brick.png` is the texture `walls/brick`. Pick textures in TrenchBroom's **Face** tab.
+Pictures (PNG, WebP, or JPG) go in `assets/textures/`, with lowercase names; `textures/walls/brick.png` is the texture `walls/brick`. Pick them in TrenchBroom's **Face** tab.
 
-Every texture in every mod the game knows can be used too: `true/asphalt_02` is the picture `asphalt_02` in the `true` mod. `true` ships with the game and is in every game, so its concrete, asphalt, metal, plaster, and wood cost players nothing to download. Use those instead of your own copies when they fit; [base/true](https://github.com/YoItSoul/TrueSandbox/tree/main/base/true) lists them.
+Any mod's textures work as `<mod id>/<name>`, like `true/asphalt_02`. `true` is in every game, so its concrete, asphalt, metal, plaster, and wood cost players no download; [base/true](https://github.com/YoItSoul/TrueSandbox/tree/main/base/true) lists them.
 
-At scale `1`, one pixel covers one unit, so a 64-pixel picture repeats every 2 m. Scale `0.5` makes it repeat every meter.
+At scale `1` a pixel covers a unit, so a 64-pixel picture repeats every 2 m; scale `0.5` repeats it every meter.
 
-For photo textures, put more pictures beside the color: `<name>_normal` for the bumps (OpenGL style, like Poly Haven's `nor_gl`), `<name>_arm` with ambient occlusion, roughness, and metalness in red, green, and blue, and, for surfaces with real depth like bricks, cobbles, and gravel, `<name>_height` (white is the surface, black the deepest point). With a height picture, a four-cornered face is built with real bumps within 12 m of you: bricks stand out of the mortar, cobbles cast shadows on each other, and the wall's outline is bumpy too. Farther away it turns back into a flat face that only looks sunken in (parallax), which costs almost nothing. The bumps ease down to flat at a face's edges, so corners stay closed, and collision stays flat. The game finds them all by name, and the game setup hides them from TrenchBroom's texture list. Pictures with see-through parts (glass, chain-link) draw see-through.
+Photo textures take more pictures beside the color, found by name and hidden from TrenchBroom's list:
 
-Some texture names are special. They don't need a picture for the game; `true/clip`, `true/nodraw`, and `true/trigger` have striped ones so you can see them in TrenchBroom:
+- `<name>_normal`: bumps, OpenGL style (like Poly Haven's `nor_gl`).
+- `<name>_arm`: ambient occlusion, roughness, and metalness in red, green, and blue.
+- `<name>_height`, for surfaces with real depth like bricks, cobbles, and gravel (white is the surface, black the deepest point). Within 12 m, a four-cornered face gets real bumps, outline and shadows included, easing to flat at its edges so corners stay closed; farther away it's flat with parallax. Collision stays flat.
+
+Pictures with see-through parts (glass, chain-link) draw see-through.
+
+These names need no picture in the game; `true/clip`, `true/nodraw`, and `true/trigger` have striped ones for TrenchBroom:
 
 | Texture | Drawn | Solid | Use it for |
 | --- | --- | --- | --- |
@@ -106,17 +108,17 @@ Some texture names are special. They don't need a picture for the game; `true/cl
 
 ## What you can place
 
-Brushes are walls and floors. Select some and right-click to turn them into one of these:
+Brush entities (select brushes, right-click):
 
 | Brush entity | What it is |
 | --- | --- |
 | (plain brushes) | Walls, floors, and ceilings. Solid. |
-| `func_detail` | The same as plain brushes. Use it to group small details. |
+| `func_detail` | The same as plain brushes, for grouping details. |
 | `func_illusionary` | Seen but not solid, like hanging cloth or a bush. |
-| `zone` | An area for scripts: a point to hold, a trap, a finish line. Not drawn and not solid. Give it a `name`. |
-| `water` | Water to swim in. Its top is the surface, drawn as water whatever texture it has; build the pool's walls and floor around it. Light things float, people swim. `density` is 1000 for fresh water, 1025 for the sea. Base puts it in on every map, so no script is needed. |
+| `zone` | An area for scripts: a point to hold, a trap, a finish line. Not drawn, not solid. Give it a `name`. |
+| `water` | Water to swim in. Its top is the surface, drawn as water whatever its texture; build the pool around it. Light things float, people swim. `density` is 1000 for fresh water, 1025 for the sea. Base puts it in on every map, with no script. |
 
-Point entities are markers. Right-click in a 2D view, or drag them from the **Entity** tab:
+Point entities (right-click in a 2D view, or drag from the **Entity** tab):
 
 | Entity | What it is | Settings |
 | --- | --- | --- |
@@ -125,18 +127,16 @@ Point entities are markers. Right-click in a 2D view, or drag them from the **En
 | `light` | A lamp | `light` (brightness, 300 is an ordinary lamp), `_color`, `range` (reach in units) |
 | `light_spot` | A spotlight | The same, plus `angles` (aim: `-90 0 0` is straight down) and `_cone` (half its width, in degrees) |
 | `light_sun` | Sunlight for the whole map | `light`, `_color`, `angles` |
-| `prop` | A model from any mod. Pick one of the shared `true` props from the list, shown in 3D, or type another, like `crates:crate_small` | `model`, `frozen`, `angle` |
-| `door` | A door from the doors mod, hinged on its left. Its box is the door itself, 1 m wide and 2.09 m tall: build the doorway 32 units wide and 68 tall, and stand the box 1 unit above the floor | `angle`, `locked` |
-| `weapon_spot` | Where a gun lies when a round starts, in modes that hand them out, like Traitor. Put it on the floor | `weapon` (`any`, `primary` for a long gun, `secondary` for a pistol, or one weapon's name), `chance` (out of 100) |
+| `prop` | A model from any mod: a shared `true` prop from the list, shown in 3D, or another typed in, like `crates:crate_small` | `model`, `frozen`, `angle` |
+| `door` | A door from the doors mod, hinged on its left. Its box is the door, 1 m wide and 2.09 m tall: build the doorway 32 units wide and 68 tall, and stand the box 1 unit above the floor | `angle`, `locked` |
+| `weapon_spot` | Where a gun lies when a round starts, in modes that hand them out, like Traitor. On the floor | `weapon` (`any`, `primary` for a long gun, `secondary` for a pistol, or one weapon's name), `chance` (out of 100) |
 | `ammo_spot` | Where a box of ammo lies when a round starts | `chance` (out of 100) |
 
-Weapon and ammo spots need no script either: modes that use them, like Traitor, find them on the map themselves. A map without them still works; those modes then put guns near the spawn points.
+Lamps, props (Base's `map_props` addon, on every map), and weapon and ammo spots need no script: modes like Traitor find the spots themselves, and put guns near the spawn points on maps without them.
 
-The game lights the map live: walls and roofs keep the sky's light out of rooms, and lamp light bounces off the walls. So put lamps where a room would have them; a room with none is dark.
+The map is lit live: walls and roofs keep the sky's light out of rooms, and lamp light bounces, so a room with no lamps is dark. A `light` of 300 reaches about 8 m; leave `range` empty to fit the brightness. Every lamp casts shadows, so a few bright ones look better and cost less than many dim ones.
 
-Lamps and props come in by themselves; you don't need a script for them (Base's `map_props` addon puts in every `prop`, on every map). A `light` of 300 reaches about 8 m. Leave `range` empty to fit the brightness. Every lamp casts shadows, so a few bright ones look better and cost less than many dim ones.
-
-You can also add any key you like to any marker (in the **Entity** tab, press **+**). Scripts read it in `properties`.
+Any marker can take keys of your own (**+** in the **Entity** tab); scripts read them in `properties`.
 
 ## List it as a model
 
@@ -149,11 +149,11 @@ mass = 1000
 surface = "concrete"
 ```
 
-`collision` must be `"exact"` for maps, so every wall is solid where it's drawn.
+Maps need `collision = "exact"`, so every wall is solid where it's drawn.
 
 ## Bring the markers to life
 
-The map's script runs on the server. It places the map, then reads every marker with [`Maps.points`](/api/maps/) and decides what each one does. Props and lamps already come in on their own, so it only handles the rest. This one is the Warehouse's, shortened:
+The map's server script places the map, then reads the markers with [`Maps.points`](/api/maps/) and handles what doesn't come in by itself. The Warehouse's, shortened:
 
 ```lua title="server/layout.luau"
 --!strict
@@ -188,11 +188,11 @@ end
 Messages.post("map:spawns", { points = spawns })
 ```
 
-Positions are already in meters with the game's directions, and `facing` is already turned so players face the way TrenchBroom's arrow points.
+Positions are in meters with the game's directions, and `facing` already matches TrenchBroom's arrow.
 
 ### Zones
 
-A zone comes through as one point at the middle of its box, with the box's `size` in meters. Game modes that fight over an area, like king of the hill, read zones from `map:zones`. Pass them on from the same loop, and add `"zones"` to `offers` in `mod.toml`:
+A zone comes through as one point at its box's middle, with the box's `size` in meters. Modes that fight over an area, like king of the hill, read zones from `map:zones`: pass them on from the same loop and add `"zones"` to `offers`:
 
 ```lua title="server/layout.luau" given="MODEL: string"
 local zones = {}
@@ -208,7 +208,7 @@ end
 Messages.post("map:zones", { zones = zones })
 ```
 
-Give each zone a `name`, so a mode can find the one it wants. Your own scripts can check who is standing in a zone:
+Name each zone, so a mode can find the one it wants. Checking who's in one yourself:
 
 ```lua server
 local function isInside(position: vector, zone: MapPoint): boolean
@@ -233,28 +233,26 @@ end
 
 ## Try it
 
-Open TrenchBroom with **Map editor** in the game's menu, and the game sets it up to play your map. In TrenchBroom, choose **Run > Compile Map...**, pick **Play in True Sandbox**, and press **Compile**. It saves a copy of the map as it is, unsaved changes and all, and starts a private Sandbox game on it. There's nothing to compile: the game reads `.map` files as they are. After the first time, **Run > Re-run compilation** does it again.
-
-The copy plays with the textures of the mod you opened the editor for, your spawn points, zones, and doors, the same way the Warehouse's script brings them in. Start the game yourself on any `.map` with `--play-map`:
+With TrenchBroom opened by **Map editor**, **Run > Compile Map...**, **Play in True Sandbox**, **Compile** saves a copy of the map as it is, unsaved changes included, and starts a private Sandbox game on it, with the opened mod's textures, your spawn points, zones, and doors. **Run > Re-run compilation** does it again. Any `.map` starts with `--play-map`:
 
 ```powershell
 .\TrueSandbox.exe -- --play-map "C:/mods/my_yard/assets/maps/my_yard.map"
 ```
 
-When the map is ready to share, check the mod for mistakes, then start Sandbox on it from the menu:
+Before sharing, check the mod, then start Sandbox on it from the menu:
 
 ```
 .\TrueSandbox.console.exe --headless -- --check-mod "C:/mods/my_yard"
 ```
 
 <Aside type="tip">
-Turn on hot reload (start the game with `--dev`) and changes to `layout.luau` apply while you play. Changes to the `.map` itself need the map started again.
+Start the map again after changing `layout.luau` or the `.map`. Saving a script does reload it while you play, but what it spawned before stays, so the map and its doors would be put down a second time.
 </Aside>
 
 ## Limits
 
-- A map can have up to 20,000 brushes and 160,000 faces in all, and a brush up to 128 faces (the limit Quake II's and Source's map tools have too).
-- A map can have up to 256 lights. Only the first 16 lamps and spotlights in the file, and the first sun, cast shadows, since every shadow costs a picture of the room each frame. A light's strength (`light`) goes up to 4800 (16 times a 300 lamp), its `range` to 64 m (2048 units), and a spotlight's `_cone` from 1 to 89 degrees.
+- Up to 20,000 brushes and 160,000 faces in a map, and 128 faces in a brush (the limit Quake II's and Source's tools have too).
+- Up to 256 lights. Only the first 16 lamps and spotlights in the file, and the first sun, cast shadows, since each shadow costs a picture of the room every frame. `light` goes up to 4800 (16 times a 300 lamp), `range` to 64 m (2048 units), and a spotlight's `_cone` from 1 to 89 degrees.
 - Brushes must be convex, which is all TrenchBroom makes. Bad brushes are skipped.
-- Only the Valve format is read. The True Sandbox game setup always saves in it.
-- Entities other than the ones above still reach your script through `Maps.points`, with all their keys, so you can invent your own.
+- Only the Valve format is read; the True Sandbox game setup always saves in it.
+- Other entities reach your script through `Maps.points` with all their keys, so you can invent your own.

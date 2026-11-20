@@ -4,11 +4,9 @@ description: Read the spawn points, props, doors, zones, and other markers place
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 import Example from '../../../components/Example.astro';
 
 <Realms server />
-<Status state="works" />
 
 A map made in [TrenchBroom](/start/maps-trenchbroom/) or [Blender](/start/maps-blender/) brings its walls and lamps in by itself. Everything else placed in it (spawn points, props, doors, zones, and any entity you invent) is a marker the map's script reads with `Maps.points` and turns into the game.
 

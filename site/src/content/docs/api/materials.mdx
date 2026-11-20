@@ -4,11 +4,9 @@ description: Make objects sway, shine, or look like glass or water.
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 import Example from '../../../components/Example.astro';
 
 <Realms client />
-<Status state="works" note="Changes only show on your screen. Each entity gets its own copy, so changing one never changes another." />
 
 <Example name="materials/swaying_plant" />
 
@@ -17,7 +15,7 @@ import Example from '../../../components/Example.astro';
 | `Materials.usePreset(entity, preset)` | Gives an object a ready-made effect. |
 | `Materials.setParameter(entity, name, value)` | Adjusts the effect. The value can be a number, a [Color](/api/types/#color), or a vector. |
 
-`Materials` only works in players' games, and changes only that player's screen. The server has no `Materials`: to change how something looks for everyone, set its [`material` or `color`](/api/entities/#changing-an-entity) on the server instead. `material` takes the same presets.
+`Materials` only works in players' games, and changes only that player's screen. Each entity gets its own copy, so changing one never changes another. The server has no `Materials`: to change how something looks for everyone, set its [`material` or `color`](/api/entities/#changing-an-entity) on the server instead. `material` takes the same presets.
 
 ## Presets
 
@@ -29,7 +27,7 @@ import Example from '../../../components/Example.astro';
 | `glass` | See-through glass. |
 | `emissive` | Glows. |
 
-Presets work on every graphics setting, from low-end PCs to high-end ones.
+Presets work on every graphics preset.
 
 The same small crate in each one, from the left: as it was, then `paint`, `wind_foliage`, `water`, `glass`, and `emissive`, each in the colors it starts with:
 

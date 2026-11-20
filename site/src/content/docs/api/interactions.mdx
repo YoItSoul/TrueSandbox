@@ -5,16 +5,13 @@ description: Let players pick from a menu of things to do with what they look at
 
 import { Aside } from '@astrojs/starlight/components';
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 import Example from '../../../components/Example.astro';
 
 <Realms server client />
-<Status state="works" note="Base's interaction menu draws them in Sandbox: hold G (the left shoulder button on a controller)." />
 
-An **interaction** is one thing a player can do with what they're looking at: **Freeze** a prop, **Lock** a door, **Sell** a car, **Kick** a player. Any mod can add its own. Players hold **G** on something and pick one from a menu.
+An **interaction** is one thing a player can do with what they're looking at: **Freeze** a prop, **Lock** a door, **Sell** a car, **Kick** a player. Any mod can add its own. In Sandbox, Base's interaction menu draws them: players hold **G** (the left shoulder button on a controller) on something and pick one.
 
 ```lua server
--- On the server
 Interactions.add("lock", {
     text = "Lock",
     canRun = function(player, target)
@@ -26,17 +23,17 @@ Interactions.add("lock", {
 })
 ```
 
-That's all it takes: Sandbox's menu shows **Lock** on every unlocked door the player owns, and nowhere else.
+Sandbox's menu then shows **Lock** on every unlocked door the player owns, and nowhere else.
 
 ## How it's kept safe
 
-The server decides everything, so a cheat can only ask, the same as everyone else.
+The server decides everything:
 
-1. A player's game asks what they could do. It doesn't say with what: the server looks from the player's eyes, the way they face, up to 10 m, like [Use](/api/use/).
-2. The server checks every interaction against that thing, and sends that player a list of only the ones that pass, with their words and pictures. Nothing else about them leaves the server.
-3. When the player picks one, their game asks to run it by name. The server runs it only if it was in the list it just sent that player, less than a minute of game time ago, and every check still passes now: the player is alive and not spectating, the thing is still there and still in reach, and `canRun` still says yes.
+1. A player's game asks what they could do, without saying with what: the server looks from the player's eyes, up to 10 m, like [Use](/api/use/).
+2. The server checks every interaction against that thing and sends that player only the ones that pass, with their words and pictures.
+3. When the player picks one, their game asks to run it by name. The server runs it only if it was in the list it sent that player less than a minute of game time ago, and every check still passes: the player is alive and not spectating, the thing is still there and in reach, and `canRun` still says yes.
 
-Asking for anything else, like an interaction that wasn't offered, does nothing. You never check twice: `run` only ever runs after the checks.
+Asking for anything else does nothing, and `run` only ever runs after the checks.
 
 The checks, in order:
 
@@ -44,16 +41,16 @@ The checks, in order:
 | --- | --- |
 | What it's for (`on`) | `"things"` (the default): anything that isn't a person. `"people"`: players and characters. `"everything"` |
 | Reach (`reach`) | The thing is at most this far from the player's eyes, in meters. 10 to start with, and never more |
-| Whose it is | Things the player may change: whatever [`entity:allows`](/api/entities/) says, so never a piece of the map, and otherwise their own things, things shared with them, and things nobody owns, which includes things whose owner left, unless a mod [decides otherwise](/api/entities/#deciding-who-may-change-what). People aren't owned, so this doesn't apply to them (see below). `anyone = true` skips this, for things like Inspect or Buy |
+| Whose it is | Whatever [`entity:allows`](/api/entities/) says: never a piece of the map; otherwise their own things, things shared with them, and things nobody owns (or whose owner left), unless a mod [decides otherwise](/api/entities/#deciding-who-may-change-what). Not for people (see below). `anyone = true` skips this, for things like Inspect or Buy |
 | Permission (`permission`) | The player has that [permission](/api/permissions/). When no mod decides who has what, the permission's own default does |
 | `canRun(player, target)` | Gives back `true`. If it errors, the error goes to the log and the answer is no |
 | `Events.InteractionRequested` | No mod set `allowed = false` (see [Stopping one](#stopping-one)). A handler that errors counts as `false` |
 
-Any check that fails, even with an error, means no: a broken mod hides an interaction, never lets one through.
+Any check that fails, even with an error, means no.
 
-People aren't owned, so the ownership check doesn't keep anyone safe from an interaction on people. That's why one with `on = "people"` or `on = "everything"` needs a `permission` or `anyone = true`: without either, `Interactions.add` is an error, so nobody gives every player Slap on every other player by mistake.
+People aren't owned, so an interaction with `on = "people"` or `on = "everything"` needs a `permission` or `anyone = true`; without either, `Interactions.add` is an error.
 
-Things nobody owns pass the ownership check: props the map or a mod made without an owner, and things whose owner left the server. Pieces of the map (tagged `"map"`) don't. That's the same rule the hand, carry, and the tool gun follow, and a protection mod that decides it with [`Entities.onAllows`](/api/entities/#deciding-who-may-change-what) decides it here too. An interaction that should only work on some things needs a `permission` or `canRun`, and any mod can stop one through `Events.InteractionRequested`.
+The ownership check is the same rule the hand, carry, and the tool gun follow, so a protection mod using [`Entities.onAllows`](/api/entities/#deciding-who-may-change-what) decides it here too. To limit an interaction further, give it a `permission` or `canRun`; any mod can stop one through `Events.InteractionRequested`.
 
 ## Adding one
 
@@ -96,7 +93,7 @@ Interactions.add("freeze", {
 
 <Realms server />
 
-`Events.InteractionRequested` fires before an interaction is offered to a player, and again before it runs. Set `allowed = false` to stop it, whichever mod added it. A protection or admin mod can stop anything this way without knowing about every mod. If your handler errors, that counts as `allowed = false` too, so a mistake in a protection mod never opens things up.
+`Events.InteractionRequested` fires before an interaction is offered to a player, and again before it runs. Set `allowed = false` to stop it, whichever mod added it. A handler that errors counts as `allowed = false`.
 
 ```lua
 Events.InteractionRequested:connect(function(request)
@@ -117,7 +114,7 @@ end)
 
 ## The menu
 
-Sandbox includes Base's **interaction_menu**: hold **G** (the left shoulder button on a controller) on something to see what you can do with it. Let go with the pointer over one, or click it, or press A on it with a controller. Tap G instead of holding it and the menu stays open until you pick one, tap G again, or press Escape. Players move the key in the settings window, under Menus, and a game mode can move it with `Input.setDefaultKeys("interaction_menu", { ... })`.
+Sandbox includes Base's **interaction_menu**: hold **G** (the left shoulder button on a controller) on something, then let go with the pointer over one, click it, or press A on it. Tap G instead of holding it and the menu stays open until you pick one, tap G again, or press Escape. Players move the key in the settings window, under Menus, and a game mode can move it with `Input.setDefaultKeys("interaction_menu", { ... })`.
 
 A game mode built on Base gets it with `includes = ["interaction_menu"]`. From its client scripts, it can move the menu, change how many rows show before the list scrolls, and how short a press counts as a tap, with `interaction_menu:setup` (see [How the base mods talk to each other](/start/base-mod-contracts/#tools-and-settings)).
 
@@ -129,7 +126,7 @@ Three interactions in two groups, and the menu Base draws for them on a crate:
 
 <Realms client />
 
-A wheel, a list beside the crosshair, buttons on a tablet: any mod can draw its own menu with the same two calls. Make a game mode that includes yours instead of `interaction_menu`.
+Any mod can draw its own menu (a wheel, a list by the crosshair) with these two calls, in a game mode that includes it instead of `interaction_menu`.
 
 | Function | What it does |
 | --- | --- |
@@ -141,12 +138,12 @@ The offer is `{ target, interactions }`. `target` is the [entity](/api/entities/
 <Example name="interactions/own_menu" />
 
 <Aside type="note">
-A player can ask at most five times a second of game time; faster asks are answered with an empty list, and the last real answer can still be run. At most 64 interactions are offered at once, in order, so a mod that adds hundreds can't hide everyone else's.
+A player can ask at most five times a second of game time; faster asks are answered with an empty list, and the last real answer can still be run. At most 64 interactions are offered at once, in order.
 </Aside>
 
 ## Not like Garry's Mod's properties
 
-Garry's Mod's right-click "properties" are the same idea. Two things go wrong there, and are built differently here:
+Garry's Mod's right-click "properties" are the same idea, with two differences:
 
-- **Permissions were up to each addon.** A property's server half had to check everything itself, and many didn't, so cheats could run them on anything. Here the game checks reach, ownership, `canRun`, permissions, and every mod's say, on the server, every time, before your `run` is called.
-- **Menus fill up.** Every addon added its lines to every prop. Here `on`, `reach`, `canRun`, and ownership keep each interaction to the things it's for, the list is ordered and grouped, and a player only sees what they could actually do right now.
+- **The game checks, not each addon.** A property's server half had to check everything itself, and many didn't. Here the server checks reach, ownership, `canRun`, permissions, and every mod's say before your `run` is called.
+- **Menus stay short.** `on`, `reach`, `canRun`, and ownership keep each interaction to the things it's for, and a player only sees what they could do right now.

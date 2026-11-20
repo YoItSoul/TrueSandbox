@@ -4,10 +4,8 @@ description: Star out filtered words in what players type.
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 
 <Realms server client shared />
-<Status state="works" />
 
 `Text` stars out words you don't want shown, for chat and anything else players type. Matching ignores capital letters and catches common tricks: numbers for letters (`d4rn`) and stretched letters (`heeeck`). A filtered word becomes one star per letter.
 

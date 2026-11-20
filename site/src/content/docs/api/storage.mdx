@@ -4,10 +4,8 @@ description: Save data that is still there next time.
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 
 <Realms server client shared />
-<Status state="works" />
 
 Saves data for your mod. The server and each client have their own separate storage.
 
@@ -50,6 +48,6 @@ What a client saves stays on that player's computer. When they join a server:
 - All of one server's mods share **10 MB** on each player's computer, counting what they saved on earlier visits, even by mods the server doesn't send any more. Once it's full, `Storage.set` keeps nothing and gives back a `problem` saying so, rather than stopping your code with an error: other mods may have filled it, so your mod can't prevent it, only handle it. The player's log says it once per mod. Removing values makes room again. The player's own mods never count toward it.
 - Every server's saves together get **100 MB** on each computer. When the player joins a server and the others' saves would leave it less than its 10 MB, the game clears the saves of the servers they joined longest ago, never the one they're joining, and the log says so. Saves on a server the player keeps coming back to stay.
 
-The 10 MB is what the web settled on: a website gets about 5 MB of saved data, and 10 MB at most, however many scripts and pages it has, and Firefox shares it across a site's subdomains since a page filled people's disks by spreading its saves over thousands of them. A server sending more mods, or new ones each time, is the same trick.
+The 10 MB follows the web, where a site gets about 5 to 10 MB of saved data however many pages it has, shared across its subdomains so it can't fill a disk by spreading over thousands of them. A server sending more mods, or new ones each time, is the same trick.
 
 So if you host a changed copy of a mod, players start with empty saves for it, and keep them from then on. The server's own storage (`server/` scripts) is on the server's computer, as always.

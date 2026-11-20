@@ -4,12 +4,10 @@ description: Define weapons once, hand them to players, and react when they're f
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 import Experimental from '../../../components/Experimental.astro';
 import Example from '../../../components/Example.astro';
 
 <Realms server client shared />
-<Status state="works" />
 
 Describe a weapon once in `shared/`, so both sides know it. The engine fires it, counts ammo, reloads it, and checks every hit on the server, so weapons can't be cheated.
 
@@ -77,7 +75,7 @@ Only `name` and `slot` are needed. Everything else has a sensible default. If yo
 | `sounds`, `animations` | none | Names, like `{ fire = "ak105_fire" }`. Sound moments are `fire`, `reload`, `reloadEmpty`, `draw`, `holster`, `aimIn`, `aimOut`, and `fireMode`, plus `reloadLoop` (each shell) and `reloadEnd` for guns that load one shell at a time; a [sound](/api/sound/) with numbered variations plays a random one each shot. You hear your own gun up close; everyone else's, including characters', plays from where they stand, so it travels, echoes and gets muffled like any other sound. Animation moments are `idle`, `draw`, `holster`, `fire`, `reload`, `reloadEmpty`, `quickDraw`, `quickHolster`, `inspect`, and `equip` (played the first time the gun comes out). If a clip named like the reload clip plus `_` and the number of missing rounds exists, such as `r08_reload_3`, it plays instead |
 | `aimZoom` | 1.25 | How much the view zooms while aiming |
 | `attachmentSlots` | none | Like `{ "optic", "muzzle" }` |
-| `tags` | none | Words other mods can look for, like `{ "less_lethal" }`. Read them back from `weapon.tags`. A scoring mod could treat any weapon tagged `less_lethal` as less-lethal force |
+| `tags` | none | Words other mods can look for, like `{ "less_lethal" }`. Read them back from `weapon.tags` |
 | `hold` | none | How it's held: `rifle`, `pistol`, `handgun` (a pistol's hold with the gun 8 cm lower, for full-size pistols), or any hold a mod defines. The player's arms then hold this gun with that hold's animations. See [Holding any gun](#holding-any-gun) |
 | `positions` | none | Where things sit on your model, in the model's space. See [Positions](#positions) |
 | `viewMotion` | given for each part | `{ aimPosition?, lowered?, swing?, swingSeconds?, aimSpeed?, lowerSpeed? }` for weapons without `arms` or a `hold`, which use the plain first-person model: where it sits while aiming (default `(0, -0.13, -0.32)`), how far it drops while reloading or switching (`(0.04, -0.28, 0.08)`), the turn in degrees a melee weapon (`slot = "melee"`) chops through (`(-75, 25, 0)`) and how long the chop takes (0.3 s), and how fast it moves into aim (12) and down (7). It goes next to `positions`, not inside it. Weapons with `arms` or a `hold` get all of this from their animations, except a melee weapon's chop when its animations have no `fire`: the arms then swing it with the same `swing`. A weapon with a `melee` field chops overhead in time with its blow instead: lifted at the top right, down through the crosshair at the blow, through to the lower left (see [Melee weapons](#melee-weapons)); one without strikes at once, follows through, and comes back in about twice `swingSeconds` |
@@ -196,7 +194,7 @@ Name a flat mesh in your gun model `Reticle` (or anything starting with `Reticle
 
 <Realms client />
 
-Getting `holdOffset`, `aimPoint`, `muzzlePoint`, and `ejectPoint` right used to mean guessing numbers and restarting. Change them while you play instead:
+Change `holdOffset`, `aimPoint`, `muzzlePoint`, and `ejectPoint` while you play:
 
 | Function | What it does |
 | --- | --- |
@@ -332,7 +330,7 @@ Weapons.projectile({
 
 The Raptor drone in the base game mod `drones` fires salvos like this.
 
-The base game mod `odd_weapons` (in `base/`) has a shotgun, a grenade launcher with an explosion, and a crossbow. They are in the Sandbox spawn menu.
+The base game mod `odd_weapons` (in `base/`) has a shotgun, a grenade launcher, a rocket launcher, a bomb marker, a gravity gun, a lightning gun, a crossbow, a railgun, a crowbar, and a hand grenade. They are in the Sandbox spawn menu.
 
 ## Tools and buttons
 
@@ -354,7 +352,7 @@ The base mod `hand` is the tool every Sandbox player starts with: a physics gun 
 
 | Input | Nothing held | Picked up with left click | Pulled in with right click |
 | --- | --- | --- | --- |
-| Hold left click | Picks up what you look at, up to 40 m away, even if it was frozen | Keeps holding. Let go to drop it | Shoves it away hard |
+| Hold left click | Shoots a beam that picks up the first object it touches, up to 40 m away, even if it was frozen. Sweep it across things to catch them | Keeps holding. Let go to drop it | Shoves it away hard |
 | Right click | Pulls a loose object in. Light things come from up to 30 m away and fast, heavy things only from close and slowly, and nothing over 150 kg moves | Freezes it where it is | Drops it in front of you |
 | Hold E | | Turns it with the mouse | |
 
@@ -364,7 +362,7 @@ Those numbers are where the hand starts. A game mode changes them on the server 
 
 ### The tool gun
 
-The base mod `tools` is the other tool Sandbox players start with, written the same way. R switches tools and left click uses them. Lasso tools (Weld, Rope) join two objects: lasso the first, then the one to connect it to. Whip tools (Paint, Remove) change one object. Read `base/tools` to see how to add your own tools; its README shows how. A game mode shortens its reach or makes it wait between uses with `tools:setup` on the server.
+The base mod `tools` is the other tool Sandbox players start with, written the same way. R switches tools and left click uses them. Lasso tools (like Weld, Rope, and Hinge) join two objects: lasso the first, then the one to connect it to. Whip tools (like Paint, Balloon, and Remove) change one object. Others place things exactly, pose ragdolls, and place cameras. Read `base/tools` to see how to add your own tools; its README shows how. A game mode shortens its reach or makes it wait between uses with `tools:setup` on the server.
 
 ## Finding a weapon
 

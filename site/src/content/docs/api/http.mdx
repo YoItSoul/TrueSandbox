@@ -4,19 +4,17 @@ description: Reach a website from the server, only where the host allows.
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 
 <Realms server />
-<Status state="works" />
 
-Server mods can reach websites: post to a Discord channel, read stats from your community's site, check a ban list. Mods in players' games never can.
+Server mods can reach websites, like a Discord webhook or a ban list. Mods in players' games never can.
 
-Two things have to be true before a request leaves the server:
+A request only leaves the server when:
 
 1. Your `mod.toml` asks for it: `network = true` under [`[permissions]`](/start/mod-format/#permissions).
-2. The server's host allows the websites your mod may reach: under `[http]` in `server.toml` on a dedicated server, or in the game's **Mods that use the internet** window when they play or host from the menu. Nothing is allowed to start with, so nothing is reached until the host says so. How hosts do it: [Web requests](/host/web-requests/).
+2. The host allows the websites your mod may reach: under `[http]` in `server.toml` on a dedicated server, or in the game's **Mods that use the internet** window when playing or hosting from the menu. Nothing is allowed to start with. See [Web requests](/host/web-requests/).
 
-A request never makes the game wait. You give it a function, and the game calls it with the answer on a later tick.
+Requests never block: the callback gets the answer on a later tick.
 
 ```lua
 local function fieldsOf(value: JsonValue?): { [string]: JsonValue }
@@ -67,7 +65,7 @@ With no callback, a request that fails says so in your mod's log.
 
 ## Secrets
 
-API keys and webhook addresses don't belong in your mod's files, where anyone who gets a copy can read them, or in `Config` files the host shares when asking for help. The host puts them in `mod-secrets.toml` in the server folder, under your mod's id:
+API keys and webhook addresses don't belong in your mod's files or its `Config` file. The host puts them in `mod-secrets.toml` in the server folder, under your mod's id:
 
 ```toml
 [discord_relay]
@@ -96,13 +94,11 @@ end
 
 ## Limits
 
-These keep one mod from flooding a website from the server's address, or holding up the game:
-
 | Limit | |
 | --- | --- |
 | Requests waiting at once | 4 per mod, never more. A fifth is refused straight away. |
 | How often | 20 requests in a burst, then one a second, per mod. Refused requests count too. |
-| Refused at once | 20 refused requests in one tick. Asking again in the same tick is an error, so a loop that keeps asking stops with a clear message. |
+| Refused at once | 20 refused requests in one tick. Asking again in the same tick is an error. |
 | Timeout | 10 seconds unless you say otherwise; `timeoutSeconds` from 0.5 to 30. |
 | Body you send | 1 MB. |
 | Answer you get | 4 MB. A bigger one is cut off with a `problem`. |
@@ -113,6 +109,6 @@ Good to know:
 - A refused request still calls your callback, on a later tick, with `problem` saying why. The log says it too, once, with what the host would do to allow it. After 16 different refusals, the log says the rest aren't each told.
 - Redirects aren't followed: a `301` or `302` comes back to you with `headers.location`, and you can ask for that address, which is checked like any other.
 - Addresses on the server's own computer or home network (`localhost`, `127.0.0.1`, `192.168.x.x`, and the like) are refused unless the host lists the address itself, even when a website's name leads there.
-- Web addresses can only have plain letters a to z, digits, and symbols in them. Write a space as `%20`.
-- Each request uses a new connection. Answers aren't unpacked: the game asks for plain text.
-- There's no way to run code that came from a website. That's on purpose: in other games, "fetch code and run it" is how most backdoors work.
+- Web addresses must be plain ASCII: write a space as `%20`.
+- Each request uses a new connection. Answers aren't compressed: the game asks for plain text.
+- Code from a website can't be run, on purpose: "fetch code and run it" is how most backdoors in other games work.

@@ -4,12 +4,10 @@ description: Look inside models, and stand a posable copy in the world.
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 import Experimental from '../../../components/Experimental.astro';
 import Example from '../../../components/Example.astro';
 
 <Realms server client />
-<Status state="works" />
 
 `Models` tells you what's inside a model (its bones and animation clips) and lets you stand a preview of it in the world, only on your own screen. Previews don't collide or replicate; they're for tools, menus, and posing. The base [Pose Viewer](#the-pose-viewer) is built on it.
 
@@ -30,13 +28,15 @@ end
 | `Models.get(name)` | `{ name, kind, surface, mass, health, pieces, parts, bones, clips }`, or `nil` if there's no such model. `surface`, `health` (how much damage breaks it), and `mass` come from [models.toml](/start/mod-format/#modelstoml) and are `nil` when it doesn't say; `pieces` lists the models it breaks into (empty when it doesn't break into any, and for rigs). `parts` lists its [parts](/api/entities/#parts), each with `name`, `choices`, and `default` (empty for a model without any). Each bone has `name` and `parent` (`nil` for the top bone), in skeleton order. Each clip has `name` and `duration` in seconds. Props have no bones or clips. On the server, `get` gives everything but `bones` and `clips`, and there are no previews. A mod can have 32 previews at once, and a server's mods 64 between them; destroy ones you're done with. |
 | `Models.preview(name, position, { rotation? })` | Stands a copy of the model at `position`, turned by `rotation` (degrees). Gives back a preview. |
 
-`Models.names` and `Models.get` work in `shared` code too, so a script that runs on both sides can check that a model is there before it uses one. That's how a mod with an optional pack skips what the pack would add when it isn't loaded:
+`Models.names` and `Models.get` work in `shared` code too, so a mod can skip what an optional pack would add when it isn't loaded:
 
 ```lua
 if Models.get("space_props:rocket") then
     Spawnlist.add({ id = "rocket", category = "Props", name = "Rocket", spawns = "space_props:rocket" })
 end
 ```
+
+A player can join a server without some of its mods (they chose not to download them, or the download stopped). Their game shows those mods' models as plain gray boxes, the size the server says each one is, so nothing the server spawns is missing from their screen. On that player's game, `Models.get` still gives `nil` for those models and `Models.names` leaves them out: the boxes stand in for models the game doesn't have, and a client script shouldn't count on them. The server is unchanged: it has every model and decides how they move and what they hit.
 
 ## When a model is read
 

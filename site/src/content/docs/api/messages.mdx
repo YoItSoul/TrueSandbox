@@ -4,10 +4,8 @@ description: Let mods on the same side talk to each other.
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 
 <Realms server client shared />
-<Status state="works" />
 
 `Messages` lets mods talk to each other without needing each other's code, like hooks in Garry's Mod. The spawn menu and the tool gun use it: the tool gun posts its list of tools, and the spawn menu shows them.
 
@@ -36,7 +34,7 @@ end)
 - They arrive next frame, so a mod can post while it loads and every other mod still hears it.
 - They come after the spawns and removals before them. Spawn or remove something, then post about it, and every mod has had its [`EntitySpawned` or `EntityRemoved`](/api/events/#spawns-and-removals) by the time the message arrives, so a mod that keeps its own list of things already has it. That holds wherever you post (as your mod loads, in a frame, in `FixedUpdate`, in a timer, or in a listener) and at any frame rate.
 - `data` can be text, numbers, booleans, and tables of those, like [Storage](/api/storage/) values. Each listener gets its own copy.
-- Name topics `owner:what`, like `"tools:list"`, so two mods don't use the same topic by accident. Document the topics your mod posts and listens to, so others can use them.
+- Name topics `owner:what`, like `"tools:list"`, so they don't clash.
 
 ## Shapes
 
@@ -57,7 +55,7 @@ Messages.listen(DoorOpened, function(data: DoorOpened, fromMod)
 end)
 ```
 
-- **Name the data's type on your handler**, like `data: DoorOpened` above. Luau can't work it out through `Messages.listen`, which also takes a topic's name, so without it `data` has no type you can use.
+- **Name the data's type on your handler**, like `data: DoorOpened` above. Luau can't infer it through `Messages.listen`, which also takes a topic's name.
 - **Data that doesn't fit is left out.** That handler isn't called, and one line in your mod's log names the topic, the mod that sent it, and what was wrong, like `doors:opened from my_doors didn't fit, so this listener skipped it: "door" must be an entity's id (a number).` Other listeners, and listeners by the topic's name, still get it.
 - **Fields the shape doesn't name pass through**, unchecked. So a mod can add a field to a topic it posts without breaking anyone who listens with an older shape.
 - **Post, listen, and ask take what `define` gives back, or the topic's name.** Posting with it checks your data first: data that doesn't fit is an error in your code, and players, entities, and vectors go out in the plain form below, so a mod that listens by the topic's name gets them that way.

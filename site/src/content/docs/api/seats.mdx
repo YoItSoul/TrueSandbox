@@ -4,10 +4,8 @@ description: Give any entity places to sit, and seat players and characters in t
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 
 <Realms server client />
-<Status state="works" />
 
 Any entity can have **seats**: a chair, a bench, a cannon, a crane's cab, a horse. Someone sitting moves with it, looks around from it, and sits the way their body can. Your mod decides what their keys do, so the same seats work for a chair, a turret, or a car.
 
@@ -71,7 +69,7 @@ Two people only share a seat when a mod asks for it with `evenIfTaken`: `sit` re
 
 ### Standing up safely
 
-Standing up puts the person at the seat's first exit with room for them: their whole body has to fit, clear of walls, props, and the entity itself. If no exit has room, or the seat has none, it tries beside the seat, in front of it, behind it, and on top of it, and only if none of those has room does it leave them where they sat. So nobody stands up inside a wall or a car's roof.
+Standing up puts the person at the seat's first exit with room for them: their whole body has to fit, clear of walls, props, and the entity itself. If no exit has room, or the seat has none, it tries beside the seat, in front of it, behind it, and on top of it, and only if none of those has room does it leave them where they sat.
 
 ## The use key
 

@@ -3,19 +3,15 @@ title: How the base mods talk to each other
 description: Every message, tag, and value the base mods share, so you can swap one for your own and keep the rest working.
 ---
 
-Base mods never `require` each other. They talk through [messages](/api/messages/), tags on entities, values on entities, and a few ids of each other's weapons and models. If your mod sends and answers the same things, the other mods can't tell it apart from the original.
-
-This page lists all of it, read from the code.
+Base mods never `require` each other. They talk through [messages](/api/messages/), tags and values on entities, and a few ids of each other's weapons and models, all listed here from the code. A mod that sends and answers the same things is indistinguishable from the original.
 
 ## Reading the tables
 
-- Entities are sent by id, a number. Use `Entities.get(id)`.
-- Players are sent by user id, a text. Use `Players.get(id)`. `""` means no player, like a person opening a door on their own.
-- "Your mod" under Sent by means no base mod sends it. The base mods listen, so your mod can send it.
-- "Nobody" under Heard by means no base mod listens. The message is there for your mods.
-- Messages stay on the side they're posted on. Each section says which side its topics are on, and a row on the other side says so.
-- A `setup` message changes only what you send. Any you leave out stay as they were. Every one is taken with [`Messages.takeSettings`](/api/messages/#settings-other-mods-change), so they're all checked the same way: a name that isn't one of its settings, a value of the wrong kind, or a number out of its range is ignored, and one line in the log names each one and the mod that sent it. So do `base:hud`, `base:protection`, `base:respawn`, and `people:tune`.
-- The base mods listen with [shapes](/api/messages/#shapes) to the topics in these tables that carry players, entities, and lists: `people:spawn`, `doors:open`, `doors:opened` (for people), `compliance:yell`, `stun_grenade:bang`, `less_lethal:hit`, `teams:assign_bot`, `map:spawns`, `map:pickup_spots`, and `traitor:end_round`. A message that doesn't fit its row is left out, and the log names the mod that sent it. A field the row doesn't name is passed by.
+- Entities are sent by id (a number): `Entities.get(id)`. Players by user id (a text): `Players.get(id)`; `""` is no player, like a person opening a door on their own.
+- "Your mod" under Sent by: no base mod sends it, but they listen. "Nobody" under Heard by: no base mod listens; it's there for your mods.
+- Messages stay on the side they're posted on. Each section says its side, and rows on the other side say so.
+- A `setup` message changes only the settings you send. Every one, and `base:hud`, `base:protection`, `base:respawn`, and `people:tune`, is taken with [`Messages.takeSettings`](/api/messages/#settings-other-mods-change): an unknown name, a wrong kind, or a number out of range is ignored, with one log line naming it and the mod that sent it.
+- Topics that carry players, entities, and lists are heard with [shapes](/api/messages/#shapes): `people:spawn`, `doors:open`, `doors:opened` (for people), `compliance:yell`, `stun_grenade:bang`, `less_lethal:hit`, `teams:assign_bot`, `map:spawns`, `map:pickup_spots`, and `traitor:end_round`. A message that doesn't fit is left out, and the log names its sender. Fields the row doesn't name pass through.
 
 ## People
 
@@ -255,13 +251,13 @@ A plain name finds the weapon in whichever mod defines it. If two loaded mods de
 
 ## Your own version of a base mod
 
-Don't edit a base mod's folder (it's replaced when the game updates), and don't copy it. First look at the tables above: whatever a base mod sends, your mod can send too, so you may not need a new version at all. When you do, make a mod of your own, with its own id, and take what you need from the base mod's code:
+Don't edit a base mod's folder (it's replaced on update) or copy it. Whatever a base mod sends, your mod can send too, so check the tables first. To replace one, make a mod with its own id and take what you need from the base mod's code:
 
-1. Press **Make a new mod** in the Mods window ([Change a mod](/start/change-a-mod/)), and rename its folder and its `id` together, like `my_people`.
-2. Keep the topic names as they are, old prefix and all. `people:spawn` stays `people:spawn` in `my_people`, because that's what the other mods send and listen for.
-3. Send and answer every topic in that mod's rows above, with the same fields. Set the same tags and values.
-4. Check the ids table. Anything that names the old mod's content needs one of your own too. The Drill House spawns `doors:door`, so a new doors mod needs a map that spawns its own door, or tags its doors `door`. A less-lethal gun of your own keeps `tags = { "less_lethal" }`, so mods that look for the tag still treat it as less-lethal.
-5. Make a game mode that loads yours instead. `people` is a content mod, and content mods load in every game, so Sandbox would load the original too, and both would answer `people:spawn`. Build a mode on Sandbox with `content = "included"`: then only the content mods in `includes` load. List the ones you want, with yours in place of the old one, and add yours to `[dependencies]`:
+1. **Make a new mod** in the Mods window ([Change a mod](/start/change-a-mod/)), and rename its folder and `id` together, like `my_people`.
+2. Keep the topic names, old prefix and all: `people:spawn` stays `people:spawn` in `my_people`, since that's what the other mods use.
+3. Send and answer every topic in that mod's rows, with the same fields, and set the same tags and values.
+4. Check the ids table: anything naming the old mod's content needs one of yours. The Drill House spawns `doors:door`, so a new doors mod needs a map that spawns its own door, or tags its doors `door`. A less-lethal gun of your own keeps `tags = { "less_lethal" }`.
+5. Make a game mode that loads yours instead. `people` is a content mod, which loads in every game, so with Sandbox alone both would answer `people:spawn`. Build on Sandbox with `content = "included"`, so only the content mods in `includes` load, with yours in place of the old one, and add yours to `[dependencies]`:
 
 ```toml title="mod.toml"
 id = "my_sandbox"
@@ -276,16 +272,16 @@ derives_from = "sandbox"
 content = "included"
 includes = [
     "hand", "tools", "basic_weapons", "building_blocks", "crates", "doors",
-    "my_people", "stun_grenade", "less_lethal", "impacts", "console",
+    "my_people", "stun_grenade", "less_lethal", "impacts",
 ]
 
 [dependencies]
 my_people = "0.1"
 ```
 
-`content` only picks content mods, so Sandbox's spawn menu and Base's addons still load. Sandbox stays as it is, next to yours.
+`content` only picks content mods, so Sandbox's spawn menu and Base's addons still load, and Sandbox stays as it is.
 
-To swap an addon, like `spawn_menu` or `settings`, you don't need `content = "included"`. Addons only load when a game mode lists them, so leave the old one out with `excludes` and list yours in `includes`:
+To swap an addon, like `spawn_menu` or `settings`, leave the old one out with `excludes` and list yours in `includes`; addons only load when a mode lists them:
 
 ```toml title="mod.toml"
 kind = "game_mode"

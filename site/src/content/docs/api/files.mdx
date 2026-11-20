@@ -4,12 +4,10 @@ description: Keep files in your mod's own folder on the server, where the host c
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 
 <Realms server />
-<Status state="works" />
 
-Each server mod has a folder of its own on the server: `data/<your mod id>/` in the server's [data folder](/host/your-data/). Your mod reads and writes plain files there, and the host can open them too: drop in a list to import, take out a CSV to look at in a spreadsheet, or fix a file by hand. Everything stays on the host's own computer. Nothing is sent anywhere.
+Each server mod has a folder of its own on the server: `data/<your mod id>/` in the server's [data folder](/host/your-data/). Your mod reads and writes plain files there, and the host can open and change them too. Nothing is sent anywhere.
 
 ```lua given="player: ServerPlayer, item: string"
 -- The host drops prices.csv into data/shop/. The shop reads it.
@@ -26,7 +24,7 @@ end
 Files.append("sales.csv", `{os.date("!%Y-%m-%d %H:%M")},{player.name},{item}\n`)
 ```
 
-[Database](/api/database/) is the easy way to keep records you search and change often, like players' money. Files are for what the host reads or writes too: lists to import, exports, logs of your own, settings in a format of your choice. Want SQL? There's [Sql](/api/sql/).
+For records you search and change often, like players' money, use the [Database](/api/database/) (or [Sql](/api/sql/)). Files are for what the host reads or writes too: imports, exports, your own logs, settings in your own format.
 
 ## Functions
 
@@ -39,17 +37,17 @@ Files.append("sales.csv", `{os.date("!%Y-%m-%d %H:%M")},{player.name},{item}\n`)
 | `Files.exists(path)` | Whether there's a file or folder there. |
 | `Files.all(folder?)` | What's in your folder, or in a folder inside it, sorted by name: a list of `{ name, path, isFolder, size, modified }`. |
 
-`problem` is `nil` when it worked, or a sentence saying why it didn't: there's no such file, the host has it open in another program, the disk is full. Check it and carry on. See [How the API answers](/start/api-stability/#how-the-api-answers).
+`problem` is `nil` when it worked, or a sentence saying why it didn't: there's no such file, the host has it open in another program, the disk is full. See [How the API answers](/start/api-stability/#how-the-api-answers).
 
 In `Files.all`, `path` is what you pass back to the other functions, `size` is in bytes (0 for folders), and `modified` is when the file last changed, in UTC, like `"2026-11-17T21:04:51"`.
 
-A file's text is a Luau string with exactly the bytes in the file, so other kinds of files work too: read them with `buffer.fromstring` and `string.unpack`.
+A file's text is a Luau string with exactly the file's bytes, so binary files work with `buffer.fromstring` and `string.unpack`.
 
 ## Paths
 
 A path names a file inside your folder, with `/` between folders: `"prices.csv"`, `"imports/2026/list.txt"`. A path can't leave your folder, so these are mistakes, and an error says why:
 
-- `..`, or any name that starts with a dot (`.git`, `.hidden`). Those are the computer's own files, so the game leaves them out everywhere.
+- `..`, or any name that starts with a dot (`.git`, `.hidden`), which the game leaves out everywhere.
 - A path that starts with `/`, a drive (`C:`), or has `\`, `:`, `*`, `?`, `"`, `<`, `>`, `|` in it.
 - Names Windows keeps for itself, with or without an extension (`con`, `nul`, `com1`, `com¹`, `lpt1.txt`, `conin$`...), names that end with a dot or a space, and empty names (`a//b`).
 - Text that isn't UTF-8, or has control letters in it.
@@ -59,7 +57,7 @@ These are the same rules the game uses for every path a mod or a server gives it
 
 ## What you can write
 
-`Files.write` and `Files.append` take names that end in `.txt`, `.log`, `.md`, `.json`, `.jsonl`, `.csv`, `.tsv`, `.toml`, `.yaml`, `.yml`, `.xml`, `.dat`, `.bin`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.ogg`, `.wav`, or `.mp3`, or that have no extension. Anything else is a mistake, and the error lists these. That keeps out every kind of file the host's computer could run or open with a script: programs, shortcuts, `desktop.ini`, web pages, and databases (use [`Sql`](/api/sql/) for those). `Files.read` reads any name.
+`Files.write` and `Files.append` take names that end in `.txt`, `.log`, `.md`, `.json`, `.jsonl`, `.csv`, `.tsv`, `.toml`, `.yaml`, `.yml`, `.xml`, `.dat`, `.bin`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.ogg`, `.wav`, or `.mp3`, or that have no extension. Anything else is an error that lists these, which keeps out anything the host's computer could run or open with a script: programs, shortcuts, `desktop.ini`, web pages, and databases (use [`Sql`](/api/sql/)). `Files.read` reads any name.
 
 Another mod's folder is never reachable: `Files.read("other_mod/x.txt")` reads `data/<your mod id>/other_mod/x.txt`, in your own folder.
 
@@ -67,13 +65,13 @@ Another mod's folder is never reachable: `Files.read("other_mod/x.txt")` reads `
 
 ## Saving safely
 
-`Files.write` writes the new file beside the old one first, then swaps it in. If the server crashes in the middle, the file is either all old or all new, never half of each. A power cut can still lose a file written in the seconds before it, as with most programs. Keep what must survive one in the [Database](/api/database/), which never loses a saved tick.
+`Files.write` writes the new file beside the old one, then swaps it in, so a crash leaves it all old or all new. A power cut can still lose a file written in the seconds before it; keep what must survive one in the [Database](/api/database/).
 
-`Files.append` adds to the end where the file is. A crash in the middle can leave the last line cut short, so start each line whole and skip a broken last line when you read.
+`Files.append` writes in place, so a crash can cut the last line short. Skip a broken last line when you read.
 
 ## When the host changes a file
 
-There's no event for it. Read the file again when your mod needs it: when the server starts, when someone joins, or on a [command](/api/console/#server-commands), the way the admin mod reads `admin.toml` again on `admin_reload`:
+There's no event for it. Read the file again when you need it: at start, when someone joins, or on a [command](/api/console/#server-commands), the way the admin mod reads `admin.toml` again on `admin_reload`:
 
 ```lua
 local function loadPrices()
@@ -87,7 +85,7 @@ Console.command("shop_reload", { help = "shop_reload: read prices.csv again" }, 
 end)
 ```
 
-To notice changes by yourself, look at `modified` in `Files.all` on a [timer](/api/timers/) every few seconds and read the file when it's different. That's one look at the folder, so it's cheap.
+To notice changes yourself, check `modified` in `Files.all` on a [timer](/api/timers/) every few seconds; it's cheap.
 
 ## Limits
 
@@ -98,10 +96,10 @@ To notice changes by yourself, look at `modified` in `Files.all` on a [timer](/a
 | Writing | 16 MB at once, then 4 MB a second, like the Database. Spread big writes over a few seconds. |
 | `Files.all` | 10,000 files and folders in one folder |
 
-Going past a limit is an error that says which one. A file the host made that's over 16 MB is a `problem` when you read it, not an error. Reading and writing count against your script's time, like any work it asks for.
+Going past a limit is an error that says which one. A file the host made that's over 16 MB is a `problem` when you read it, not an error. Reading and writing count against your script's time.
 
 ## Where it's kept
 
-`data/<your mod id>/` in the server's data folder: see [where it is for each way of hosting](/host/your-data/#where-it-is). Files the game is writing are named like `.prices.csv.writing` for a moment; names that start with a dot are left out of `Files.all`, so you never see them.
+`data/<your mod id>/` in the server's data folder: see [where it is for each way of hosting](/host/your-data/#where-it-is). Files the game is writing are named like `.prices.csv.writing` for a moment; `Files.all` leaves out dot-names.
 
-It runs on the server only. A player's game has no `Files`, and a game that joined someone else's server has no server side at all, so nothing a server sends can write to a player's computer this way.
+It runs on the server only. A player's game has no `Files`, so nothing a server sends can write to a player's computer this way.

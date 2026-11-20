@@ -5,10 +5,8 @@ description: Send your own data between the server and players.
 
 import { Steps, Aside } from '@astrojs/starlight/components';
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 
 <Realms server client shared />
-<Status state="works" />
 
 Health and positions are sent for you. For your own data, use a **remote event**: a named message with a fixed shape.
 
@@ -87,8 +85,8 @@ local Picked = Net.define("picked", {
 
 ## Good to know
 
-- Messages arrive a moment later, after your current code finishes. Don't expect an answer on the next line.
-- A spectator's messages arrive like anyone's, since chat, menus, and votes should still work for them. The engine already ignores what it knows acts in the world (their triggers, use, movement keys as mods read them, and spawn requests); skipping spectators in your own handlers that do is up to you.
+- Messages arrive after your current code finishes.
+- Spectators' messages arrive like anyone's, so chat, menus, and votes still work for them. The engine already ignores their triggers, use, movement keys as mods read them, and spawn requests; your own handlers that act in the world skip spectators themselves.
 - Event names belong to your mod. Two mods can both have a `"ping"` event without mixing them up.
 - Text fields can hold up to 16 KB.
 - `Net.send` checks your data before it leaves, so mistakes show up as errors in your own code.

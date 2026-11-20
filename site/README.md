@@ -7,7 +7,7 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:4321. Pages live in `src/content/docs/`. Write for beginners: short sentences, everyday words, one example per idea. Mark each API page with `<Status state="works" />`, `partly`, or `planned`.
+Then open http://localhost:4321. Pages live in `src/content/docs/`. Write for developers, reference style: what it is in one line, the facts and limits, one example. Short sentences and everyday words; no explaining basic programming, no repeated caveats, no filler. State a limit or something not built yet in one plain sentence on the page; there are no status badges.
 
 ## A page for each part of the API
 

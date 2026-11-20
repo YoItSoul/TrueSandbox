@@ -4,14 +4,12 @@ description: People your mod controls, who walk, look around, and get hurt like 
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 import Experimental from '../../../components/Experimental.astro';
 
 <Realms server />
-<Status state="works" />
 <Experimental />
 
-A character is a person your mod controls instead of a player. It has the same body as a player: it walks and runs at the same speeds, it's hit in the same places, and every player sees it. Your script decides where it goes and where it looks. The People mod builds its suspects and civilians on characters, and in Sandbox you can make guards, crowds, or someone who follows you around.
+A character is a person your mod controls instead of a player: the same body, speeds, and hit zones as a player, seen by every player. Your script decides where it goes and where it looks. The People mod's suspects and civilians are characters.
 
 ```lua given="player: ServerPlayer"
 local guard = Characters.spawn(vector.create(0, 1, 0), { name = "Guard", health = 80 })
@@ -31,7 +29,7 @@ guard:moveTo(vector.create(-4, 0, 0), { run = true })
 | `Characters.spawn(position, { name?, health?, model? })` | Makes a character standing at `position`, or beside whoever stands there ([room to stand](/api/players/#room-to-stand)). `health` sets both its health and its most health (100 if left out). `model` is a rigged body for it to wear; without one it wears the same body as players (see `Players.setBodyModel`) |
 | `Characters.all()` | Every character, in the order they were made |
 
-Characters aren't players, so `Players.all()` doesn't list them.
+Characters aren't players, so `Players.all()` doesn't list them. For a stand-in player that is on the scoreboard and plays the mode like anyone else, add a [bot](/api/players/#bots).
 
 ## What a character has
 
@@ -76,9 +74,11 @@ Timers.after(0.6, function()
 end)
 ```
 
-A character turns at its `turnSpeed`, so it can't snap around faster than a person could. When it has to turn far to face the next part of its route, it turns first and then walks. If it walks into something and stops making progress, it steps to one side for a moment, so characters get around each other and around players.
+A character turns at its `turnSpeed`. When it has to turn far to face the next part of its route, it turns first and then walks. If it stops making progress against something, it steps to one side for a moment, so characters get around each other and around players.
 
 ## Body animations
+
+For layers, bone masks, fades, markers, and players too, use [Animation](/api/animation/). `playAnimation` will become a part of it.
 
 `character:playAnimation(clip, { speed? })` plays one of the body's animations in place of walking, like kneeling down. Animations that loop keep going, and ones that don't hold their last frame, so a character that kneels stays kneeling. `character:stopAnimation()` goes back to standing and walking, and `character.animation` is the one playing, or `nil`.
 
@@ -97,7 +97,7 @@ The tactical body that comes with the licensed weapons has `kneel_down`, `kneel_
 
 ## Seeing
 
-`character:canSee(target)` tells you whether a character can see a player, another character, an entity, or a spot right now. It's `true` only when the target is inside its view (`viewAngle` wide, centered on where it looks), closer than `sightRange`, and not hidden behind anything. For people it checks their head and their body, so someone leaning out from a corner can be seen by the part that sticks out.
+`character:canSee(target)` is `true` when a player, another character, an entity, or a spot is inside the character's view (`viewAngle` wide, centered on where it looks), closer than `sightRange`, and not hidden behind anything. For people it checks their head and their body, so someone leaning out from a corner is seen by the part that sticks out.
 
 ```lua given="guard: Character"
 Events.Update:connect(function()
@@ -109,7 +109,7 @@ Events.Update:connect(function()
 end)
 ```
 
-Everything solid blocks the view, including loose props, so a crate is real cover. A character only sees what a person standing there could.
+Everything solid blocks the view, including loose props, so a crate is real cover.
 
 ## Events
 

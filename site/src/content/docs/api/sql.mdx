@@ -4,10 +4,8 @@ description: Run your own SQL on an SQLite database of your mod's own, on the se
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 
 <Realms server />
-<Status state="works" />
 
 For mods that want SQL, each server mod can have an [SQLite](https://sqlite.org/lang.html) database of its own: `data/<your mod id>-sql.sqlite` in the server's [data folder](/host/your-data/). Your mod makes the tables it wants and runs its own SQL on them. The host can open the same file with their own tools. It's all on the host's computer; nothing is sent anywhere.
 
@@ -30,7 +28,7 @@ for place, row in richest.rows do
 end
 ```
 
-The [Database](/api/database/) is still the easy way, with nothing to learn: no SQL, and indexes the game keeps for you. Use `Sql` when you know SQL and want it: joins, sums, your own schema, or a database made by another program.
+The [Database](/api/database/) is simpler: no SQL, and the game keeps its indexes. Use `Sql` for joins, sums, your own schema, or a database made by another program.
 
 ## Functions
 

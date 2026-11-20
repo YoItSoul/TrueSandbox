@@ -3,7 +3,7 @@ title: Units and directions
 description: Meters, seconds, degrees, and which way is up.
 ---
 
-Every number in the API uses the same units, so you never have to guess.
+Every number in the API uses these units.
 
 | What | Unit | Example |
 | --- | --- | --- |
@@ -24,9 +24,9 @@ Every number in the API uses the same units, so you never have to guess.
 - **Forward is -Z.** A player who hasn't turned looks toward -Z.
 - **Right is +X.**
 - A `rotation` of `(x, y, z)` degrees turns around Y first (left and right), then X (up and down), then Z (roll).
-- Positions and directions are in the world unless a function says otherwise. Use `entity:toLocal` and `entity:toWorld` to switch between the world and an entity's own space.
+- Positions and directions are in world space unless a function says otherwise. `entity:toLocal` and `entity:toWorld` convert to and from an entity's own space.
 
 ## Names
 
-- Anything that holds seconds and isn't obviously a time word ends in `Seconds`, like `reloadSeconds`.
-- Anything in meters per second is a speed or `velocity`.
+- A field in seconds that isn't obviously a time word ends in `Seconds`, like `reloadSeconds`.
+- A field in meters per second is a speed or `velocity`.

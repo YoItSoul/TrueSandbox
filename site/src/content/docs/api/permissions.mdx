@@ -4,13 +4,11 @@ description: Let the server's admins decide who may use what your mod adds.
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 import Example from '../../../components/Example.astro';
 
 <Realms server client />
-<Status state="works" />
 
-Your mod adds something only some people should use: a prop bigger than a car, a jail, a police car. Don't invent your own ranks for it. Register a permission, ask about it, and let whichever admin mod the server runs decide who has it, the same way it decides who may kick.
+For something only some people should use (a prop bigger than a car, a jail, a police car), register a permission and ask about it. Whichever admin mod the server runs decides who has it, as it decides who may kick.
 
 ```lua server given="Shared: { read SpawnHuge: EventDescriptor<{ model: string, position: vector }> }"
 local BUILD_BIG = Permissions.define("build_big", {
@@ -55,7 +53,7 @@ Good to know:
 - Define your permissions when your mod loads. Defining one again (after a reload) updates it, and defining it again unchanged does nothing.
 - `Events.PermissionsChanged` (player) fires when what someone may do changes, for mods that keep their own lists.
 - Interactions take a permission too: `permission = BUILD_BIG` (or its name) in [`Interactions.add`](/api/interactions/#adding-one).
-- Ask every time it matters, on the server. Answers can change at any moment (a rank taken away), so don't keep them.
+- Answers can change at any moment (a rank taken away), so ask on the server each time instead of keeping them.
 
 ## On the player's game
 

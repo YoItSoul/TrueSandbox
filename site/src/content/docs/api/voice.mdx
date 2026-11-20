@@ -5,10 +5,8 @@ description: Voice chat with Opus, from phone-call quality to studio sound, play
 
 import { Aside } from '@astrojs/starlight/components';
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 
 <Realms server client />
-<Status state="works" />
 
 Players talk by holding a key (V in Base) or with voice activation. Their voice goes to the server, which passes it on to whoever should hear it. Game modes decide **who hears whom**; whoever runs the server decides **how good it sounds**.
 
@@ -19,7 +17,7 @@ Voice.setReach("nearby", 25)
 
 ## How it works
 
-Voices are sent with [Opus](https://opus-codec.org/), the open codec Discord, Zoom, and most games use. It's built into the game; nothing extra to install.
+Voices are sent with [Opus](https://opus-codec.org/), built into the game.
 
 1. **Your microphone sends only while you talk.** With push to talk, `Voice.startTalking()` only works while the player holds a talk key (an action made with `pushToTalk = true`, on a key nothing else uses), or right after they click one of the calling mod's own buttons. Walking, firing, or a mod's other keys never count, so no mod can switch the microphone on behind their back, and the game's Keys page says which keys open your microphone. With voice activation (the player's choice, in the game's [Voice and audio window](#the-voice-and-audio-window)), it sends while you're louder than your threshold, and a moment after. While it sends, the game shows a microphone in the top-right corner, above every mod's screen, which no mod can hide. It glows with how loud you are: green for a good voice, yellow for loud, red for so loud it clips.
 2. **Background noise comes out first.** Unless the player turns it off, the microphone goes through [RNNoise](https://jmvalin.ca/demo/rnnoise/), Xiph's noise suppression (from the makers of Opus): a small neural network that takes out keyboards, fans, hum, and traffic and leaves the voice. In our tests it takes steady noise down by over 40 dB and leaves speech as loud as it was, for about 2% of one processor core while you talk. The meter, voice activation, and everyone listening get the cleaned voice.
@@ -38,7 +36,7 @@ Whoever runs the server picks one quality for everyone. It's sent to every playe
 | `high` | 128 kbps | Mono, everything the microphone hears | about 16 KB a second |
 | `studio` | 510 kbps | Stereo, full 48 kHz, everything the microphone hears | about 64 KB a second |
 
-The speech qualities send a little extra so a lost packet can be rebuilt. `high` and `studio` spend every bit on the sound itself, for servers where people use good microphones: podcasts, music, film sets, or just friends who care.
+The speech qualities send a little extra so a lost packet can be rebuilt. `high` and `studio` spend every bit on the sound itself, for servers where people use good microphones.
 
 What it costs the server: each frame goes once to each listener. With 10 players and 3 talking at once, the server sends 3 × 9 voices: about 0.6 Mbps at `low`, 1.7 at `standard`, 3.5 at `high`, and 14 at `studio`. Pick `studio` when the server's upload and everyone's download can take it.
 
@@ -56,7 +54,7 @@ For studio sound, set your audio interface as Windows' default recording device.
 
 ## Who hears whom
 
-Two levels, so simple modes stay simple and any mode can do anything.
+Two levels: a reach for everyone, and a hook for each pair.
 
 **The reach** sets the starting point for everyone, with `Voice.setReach(reach, meters?)` on the server:
 

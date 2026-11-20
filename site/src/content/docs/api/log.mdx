@@ -4,10 +4,8 @@ description: Print messages to the console.
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 
 <Realms server client shared />
-<Status state="works" />
 
 Writes a line to the console, tagged with your mod's id.
 
@@ -25,12 +23,10 @@ Log.error("Something broke")
 
 ### Limits
 
-So no mod can bury the console or fill a player's disk with its log:
-
 - A line is cut to 4 KB, with a note saying how long it was.
-- A mod can write 128 KB of lines at once, then 16 KB a second. A short line counts as 256 bytes, so that's about 500 lines at once and 60 a second, enough to log every frame. Past that its lines are dropped until half the budget is back, and then one warning says how many were dropped. Script errors count too.
+- A mod can write 128 KB of lines at once, then 16 KB a second. A short line counts as 256 bytes: about 500 lines at once and 60 a second. Past that its lines are dropped until half the budget is back, then one warning says how many were dropped. Script errors count too.
 - On someone else's server, the server's mods put at most 16 MB a run in the player's log file. After that their lines still show in the console.
-- The time a line takes to write depends on where the game's output goes (a window, a file, a slow terminal), so it isn't counted as your mod's [script time](/api/timers/#how-much-time-scripts-get), unless your mod came from a server. The limits above keep it small instead.
+- Writing a line doesn't count as your mod's [script time](/api/timers/#how-much-time-scripts-get), unless your mod came from a server.
 
 ## Reading the log
 
@@ -58,19 +54,19 @@ Each line has:
 | `realm` | `"server"`, `"client"`, or `"engine"` for messages from the game itself. |
 | `message` | The text. Script errors include the file, line, and a hint about the usual fix. |
 
-It covers lines written on this computer, from every mod on both sides, except what the player typed into the game's [console](/api/console/#the-games-console) and what it gave back: those are the player's, and no mod reads them.
+It covers lines written on this computer, from every mod on both sides, except what the player typed into the game's [console](/api/console/#the-games-console) and what it gave back.
 
 ### On someone else's server
 
-When a player joins a server, every mod that server plays reads only the lines of the mods it plays: the ones the player downloaded, and the player's own copies too, since they run on the server's say-so and talk to it. They never see what the player's other mods wrote, what the game wrote, or what [`Console.run`](/api/console/) wrote, since those can say things about the player's computer that a server has no business knowing. The player's own mods that the server doesn't play still read everything else.
+On a joined server, the mods that server plays (including the player's own copies of them) read only those mods' lines: never what the player's other mods, the game, or [`Console.run`](/api/console/) wrote. The player's other mods still read everything else.
 
-Code run with `Console.run` (`prompt`) counts as a server's mod, so on someone else's server it reads only the server's mods' lines too, whoever ran it: any mod can run code there.
+Code run with `Console.run` (`prompt`) counts as a server's mod there, whoever ran it, so it too reads only the server's mods' lines.
 
 ## A log file of your own
 
 <Realms server />
 
-`Log.record(text)` adds a line to your mod's own log file on the server, with the date and time, and keeps it for good. It's for things the host should be able to read later, like who an admin kicked and why. Base's admin mod writes its admin log this way.
+`Log.record(text)` adds a dated line to your mod's own log file on the server, kept for good, for things the host reads later, like who an admin kicked and why. Base's admin mod writes its admin log this way.
 
 ```lua given="admin: ServerPlayer, player: ServerPlayer, reason: string"
 Log.record(`{admin.name} kicked {player.name}: {reason}`)

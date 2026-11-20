@@ -6,7 +6,7 @@ description: The folders and the mod.toml file every mod needs.
 import { FileTree, Aside } from '@astrojs/starlight/components';
 import Example from '../../../components/Example.astro';
 
-A mod is a folder with Luau scripts, assets, and one `mod.toml` file. Mods never contain native code like `.dll` files.
+A mod is a folder of Luau scripts, assets, and one `mod.toml`. Mods never contain native code like `.dll` files.
 
 ## Folders
 
@@ -20,16 +20,14 @@ A mod is a folder with Luau scripts, assets, and one `mod.toml` file. Mods never
     - modules/ client libraries
   - assets/ models, textures, sounds, maps
   - lang/ your words in other languages, like de.toml (see [Translations](/api/translations/))
-  - source/ your work files, like .blend files. Never shared. The game's own mods ship without theirs: they're in the public modding repository.
+  - source/ work files, like .blend files. Never shared. The game's own mods ship without theirs: they're in the public modding repository.
 </FileTree>
 
-- Every file directly in `server/` or `client/` runs when the mod loads.
-- Files in `modules/` and `shared/` run only when another file requires them.
-- Files run in alphabetical order.
+- Every file directly in `server/` or `client/` runs when the mod loads, in alphabetical order. Files in `modules/` and `shared/` run only when required.
 - Name files in `snake_case`, like `health_bar.luau`.
-- The game leaves out anything whose name starts with a dot, and everything in a folder whose name does, like `.vscode/` and `.git/`: it never loads them, never sends them to players, and scripts can't `require` them. That's where editors and git keep their settings, which stay on your computer.
-- Folder names are exact, in small letters: `server/`, not `Server/`. A mod with `Server/`, `Client/`, `Shared/`, or `Source/` doesn't load, and the log says to rename the folder. Windows reads `Server/` as `server/` and other computers don't, so the mod would run one way on one server and another way on the next.
-- Links inside a mod (symlinks, and junctions on Windows, which `.tar` files from Linux often bring) are never followed: the game doesn't load, `require`, or send what they point at. Put the files themselves in the mod.
+- Anything whose name starts with a dot, and everything in a folder that does (`.vscode/`, `.git/`), is never loaded, sent to players, or `require`d.
+- Folder names are exact, in small letters. A mod with `Server/`, `Client/`, `Shared/`, or `Source/` doesn't load, and the log says to rename it: Windows reads `Server/` as `server/` and other systems don't.
+- Links inside a mod (symlinks, and Windows junctions, which `.tar` files from Linux often bring) are never followed for loading, `require`, or sending. Put the files themselves in the mod.
 
 ## Using your own files
 
@@ -37,12 +35,11 @@ A mod is a folder with Luau scripts, assets, and one `mod.toml` file. Mods never
 local Constants = require("../shared/constants")
 ```
 
-- Paths start from the file you are in.
-- A file runs once. Later requires get the same value.
-- Server files can require `shared/` and `server/modules/`. Client files can require `shared/` and `client/modules/`.
-- Engine services like `Players` and `UI` are always there. You never require them.
-- Files in `shared/` can only require other files in `shared/`.
-- If two files require each other, you get an error that says so. Move what they share into a third file.
+- Paths are relative to the file you're in.
+- A file runs once; later requires get the same value.
+- Server files can require `shared/` and `server/modules/`, client files `shared/` and `client/modules/`, and `shared/` files only `shared/`.
+- Services like `Players` and `UI` are globals; never require them.
+- Two files requiring each other is an error that says so. Move what they share into a third file.
 
 ## mod.toml
 
@@ -55,36 +52,34 @@ description = "Says hello, and hides a poison cloud in the Training Yard."
 authors = ["Your Name"]
 ```
 
-That's all a mod needs; [Your first mod](/start/first-mod/) builds this one, and **Make a new mod** in the game's Mods window writes one like it for you. The other fields below are for when you need them.
+That's all a mod needs ([Your first mod](/start/first-mod/) builds this one; the Mods window's **Make a new mod** writes one like it).
 
 | Field | Needed | What it is |
 | --- | --- | --- |
-| `id` | Yes | A unique name in `snake_case`: lowercase letters, numbers, and underscores, starting with a letter, at most 64 of them. Never change it after publishing. `console`, `prompt`, `engine` and `server` are the game's own and can't be used, and neither can names Windows keeps for devices (`con`, `nul`, `aux`, `prn`, `com1` to `com9`, `lpt1` to `lpt9`), since your mod's saves and files are named by it. |
+| `id` | Yes | Unique, in `snake_case`: lowercase letters, numbers, and underscores, starting with a letter, at most 64. Never change it after publishing. `console`, `prompt`, `engine` and `server` are the game's own, and Windows device names (`con`, `nul`, `aux`, `prn`, `com1` to `com9`, `lpt1` to `lpt9`) aren't allowed, since saves and files are named by it. |
 | `name` | Yes | The name players see. |
 | `version` | Yes | Your mod's version, like `1.2.0`. |
 | `api_version` | Yes | The API version you wrote the mod for. |
-| `description` | Yes | One or two sentences about what it does, shown in the Mods window. |
+| `description` | Yes | One or two sentences, shown in the Mods window. |
 | `authors` | Yes | A list of names. |
-| `kind` | No | What your mod is: `"content"` (the default), `"addon"`, `"map"`, `"game_mode"` or `"menu"`. See [kinds of mods](#kinds-of-mods). |
-| `rating` | No | The age you'd like players to be, `"13+"` or `"16+"`, shown in the Mods window. Leave it out to say nothing. See [ratings](#ratings). |
-| `maps` | No | Game modes only. The map ids the game mode works on. Leave it out to work on every map. |
-| `offers` | No | Maps only. What the map has for game modes to use, like `["team_spawns", "zones"]`. |
-| `needs` | No | Game modes only. What a map must offer for this mode to run on it. A mode fits a map that offers all of it (and is in `maps`, if the mode has that list). |
-| `default_map` | No | Game modes only. The map to use when the player doesn't pick one. It must be in `maps`, if you have that list. |
-| `part_of` | No | Game modes only. The bigger game mode this one belongs to, like `part_of = "heist"` for a deathmatch played with Heist's rules. The server list shows both ("Heist · Deathmatch"), and the menu lists it under that mode. |
-| `sub_name` | No | Game modes only. For a mode that other modes are part of: the name for its own way of playing, shown after its name on the server list, like `sub_name = "Classic"` for "Heist · Classic". |
+| `kind` | No | `"content"` (the default), `"addon"`, `"map"`, `"game_mode"` or `"menu"`. See [kinds of mods](#kinds-of-mods). |
+| `rating` | No | `"13+"` or `"16+"`, shown in the Mods window. See [ratings](#ratings). |
+| `maps` | No | Game modes only. The map ids the mode works on. Leave it out for every map. |
+| `offers` | No | Maps only. What the map has for game modes, like `["team_spawns", "zones"]`. |
+| `needs` | No | Game modes only. What a map must offer for this mode to run on it (and be in `maps`, if the mode has that list). |
+| `default_map` | No | Game modes only. The map when the player doesn't pick one. Must be in `maps`, if you have that list. |
+| `part_of` | No | Game modes only. The bigger mode this one belongs to, like `part_of = "heist"` for a deathmatch with Heist's rules. The server list shows both ("Heist · Deathmatch"), and the menu lists it under that mode. |
+| `sub_name` | No | Game modes only. For a mode others are part of: the name of its own way of playing, like `sub_name = "Classic"` for "Heist · Classic". |
 | `[permissions]` | No | Extra powers your mod asks for. |
 | `[dependencies]` | No | Other mods yours needs. |
 
 ## Ratings
 
-A rating is optional, and only a label. `rating = "16+"` tells players and their parents the age you'd like players of your mod to be: `"13+"` or `"16+"`. Every player is at least 13, the age Steam accounts start at, so `"13+"` means anyone, and `"16+"` that it's for older players, like realistic weapons and blood. The Mods window shows it ("Rated 16+ by its maker"), and a game mode's shows on its card in the main menu.
+Optional, and only a label: `"13+"` (anyone; every player is at least 13, Steam's minimum) or `"16+"` (older players, like realistic weapons and blood). The Mods window shows "Rated 16+ by its maker", and a game mode's shows on its card in the main menu. It never stops a mod loading or anyone playing it, and doesn't rate a server (a host sets their own: [A rating](/host/make-it-yours/#a-rating)).
 
-It changes nothing: it doesn't rate a server (a server's host gives their own, see [A rating](/host/make-it-yours/#a-rating)), and it never stops your mod loading or anyone playing it. Leave it out and nothing is said.
+**Nothing rated 18+ is allowed.** `rating = "18+"` doesn't load, and explicit or adult content isn't allowed in any mod.
 
-**Nothing rated 18+ is allowed.** A mod that says `rating = "18+"` doesn't load, and explicit or adult content isn't allowed in any mod.
-
-Older lines still load, with a warning that says what to write now: `contains = [...]` isn't used any more (delete it), and `rating = "all"` is read as `"13+"`.
+Older lines load with a warning saying what to write now: `contains = [...]` isn't used (delete it), and `rating = "all"` reads as `"13+"`.
 
 ## Kinds of mods
 
@@ -94,9 +89,9 @@ Older lines still load, with a warning that says what to write now: `contains = 
 | `addon` | A feature game modes choose, like the spawn menu. | When the game mode lists it in `includes`. |
 | `map` | A place to play. | When someone picks it. |
 | `game_mode` | The rules: how you spawn, what you get, how you win. | When someone picks it. |
-| `menu` | A main menu. | Only in the menu, never in a game. Every menu the player has installed runs there at the same time. Only mods the player installs can be menus: a mod a server sends that says `kind = "menu"` plays as `content`, with a warning in the console. |
+| `menu` | A main menu. | Only in the menu. Every installed menu runs there at once. Only mods the player installs can be menus: a server's mod that says `kind = "menu"` plays as `content`, with a console warning. |
 
-Maps and game modes are separate, so people can play any game mode on any map it fits. A game mode lists the maps it fits, or leaves `maps` out to fit them all:
+Maps and game modes are separate, so a mode plays on any map it fits. A mode lists the maps it fits, or leaves `maps` out for all:
 
 ```toml title="mod.toml"
 id = "my_mode"
@@ -106,15 +101,15 @@ maps = ["training_yard"]
 default_map = "training_yard"
 ```
 
-A menu uses [`Session`](/api/session/) to list them and start a game.
+A menu lists them and starts a game with [`Session`](/api/session/).
 
-Every game mode is built on **Base**: the game mode that gives every mode a body, health and ammo on screen, a crosshair, coming back after you die, the use prompt, the settings window, and the pause menu. Base's addons and scripts load first, then your mode's own, so your mode can change anything Base sets up. Base never shows in the menu and can't be played on its own.
+Every game mode is built on **Base**: a body, health and ammo on screen, a crosshair, respawning, the use prompt, the settings window, and the pause menu. Base's addons and scripts load first, then your mode's, so your mode can change anything Base sets up. Base never shows in the menu and can't be played alone.
 
 | Field | What it does |
 | --- | --- |
-| `derives_from` | The game mode yours is built on. Leave it out for Base. Name another mode to build on it (yours gets its addons and scripts too), or `"none"` to start from nothing. |
-| `excludes` | Addons you don't want from the mode you're built on, like `excludes = ["weapon_slots"]`. |
-| `hidden` | `true` keeps a mode out of the menu and stops it being started, for modes that only exist to be built on, like Base. |
+| `derives_from` | The mode yours is built on (its addons and scripts come too). Leave it out for Base, or `"none"` to start from nothing. |
+| `excludes` | Addons you don't want from that mode, like `excludes = ["weapon_slots"]`. |
+| `hidden` | `true` keeps a mode out of the menu and stops it being started, for modes that exist only to be built on, like Base. |
 
 ```toml title="mod.toml"
 kind = "game_mode"
@@ -122,16 +117,16 @@ derives_from = "sandbox"          # everything Sandbox has, plus your own script
 excludes = ["spawn_menu"]         # ...without the spawn menu
 ```
 
-See `base/base/README.md` in the modding repository for the messages that turn parts of the HUD and respawning off.
+`base/base/README.md` in the modding repository lists the messages that turn parts of the HUD and respawning off.
 
-A game mode picks its addons with `includes`. Sandbox includes the spawn menu, so Q opens it there. A mode that leaves it out keeps Q free for something else, like leaning:
+A mode picks its addons with `includes`. Sandbox includes the spawn menu, so Q opens it there; a mode without it keeps Q free, for leaning say:
 
 ```toml title="mod.toml"
 kind = "game_mode"
 includes = ["spawn_menu"]
 ```
 
-To play a different version of an addon, make an addon of your own, with its own id, and a game mode built on the one you play that leaves the original out and includes yours. The original stays as it is, and so does every mode that uses it:
+To play a different version of an addon, make your own with its own id, and a mode built on the one you play that swaps it in. The original, and every mode using it, stays as it is ([Change a mod](/start/change-a-mod/#a-different-version-of-a-feature)):
 
 ```toml title="mod.toml"
 kind = "game_mode"
@@ -140,9 +135,7 @@ excludes = ["spawn_menu"]
 includes = ["my_spawn_menu"]
 ```
 
-See [Change a mod](/start/change-a-mod/#a-different-version-of-a-feature).
-
-A focused game mode can skip content it doesn't use, so it loads faster and nothing unexpected shows up. With `content = "included"`, only the content mods listed in `includes` load:
+With `content = "included"`, only the content mods listed in `includes` load, so a focused mode loads faster:
 
 ```toml title="mod.toml"
 kind = "game_mode"
@@ -150,9 +143,9 @@ content = "included"                          # the default is "all"
 includes = ["basic_weapons", "crates"]
 ```
 
-The `true` mod is in every game, whatever `content` says. It's the game's shared props and textures, the way every Source game had Half-Life 2's: a concrete barrier or an asphalt floor that every map and mod uses, without each one shipping its own copy.
+The `true` mod loads in every game whatever `content` says: the shared props and textures every map and mod can use without shipping a copy.
 
-Mods that may not be there go in `optional_includes`: they load when they're installed, and the mode still runs when they aren't. Sandbox lists the licensed weapons this way, so it still runs without them:
+`optional_includes` load when installed, and the mode runs without them. Sandbox lists the licensed weapons this way:
 
 ```toml title="mod.toml"
 optional_includes = ["kinemation_weapons"]
@@ -160,15 +153,15 @@ optional_includes = ["kinemation_weapons"]
 
 ### A map's sky
 
-A map can set its time of day with `[sky]` in its `mod.toml`. Anything left out stays as the game has it. Here, a low orange sun and a warm haze over Training Yard:
+`[sky]` in a map's `mod.toml` sets its time of day; anything left out keeps the game's. A low orange sun and a warm haze over Training Yard:
 
 <Example name="mod-format/sunset_sky" toml />
 
-`live_lighting` is on unless a map turns it off. It's what makes a TrenchBroom map look lit: walls and roofs keep the sky's light out of rooms, lamps light up the walls around them, and that light bounces. On a map with baked light (Blender's `bake_lightmap.py`), it lights doors, props, and people by the baked light around them, so they don't glow in a dark room.
+`live_lighting` is on unless a map turns it off: walls and roofs keep the sky's light out of rooms, lamps light the walls around them, and that light bounces, which is what makes a TrenchBroom map look lit. On a map with baked light (Blender's `bake_lightmap.py`), it lights doors, props, and people by the baked light around them, so they don't glow in a dark room. It's also a graphics setting, on in the High and Ultra presets.
 
-For a night map, use a weak, cold sun as the moon and a near-black sky. Route 9 Motel does.
+For a night map, use a weak, cold sun as the moon and a near-black sky, as Route 9 Motel does.
 
-For a real sky, give the map a photographed one: an HDRI picture (`.hdr`) in its `assets` folder, like the free ones from [Poly Haven](https://polyhaven.com/hdris). The game shows it as the sky and lights people and moving things with it:
+For a photographed sky, put an HDRI (`.hdr`) in the map's `assets` folder, like Poly Haven's [free ones](https://polyhaven.com/hdris). It's shown as the sky and lights people and moving things:
 
 ```toml title="mod.toml"
 [sky]
@@ -177,18 +170,18 @@ hdri_turn = 163           # turns the picture, in degrees, so its sun sits where
 hdri_strength = 0.6       # brighter or dimmer than the photo
 ```
 
-Pick a "pure sky" picture (no ground in it), since the map is the ground. To line up the sun, start with `hdri_turn = 0`, see which compass bearing the picture's sun lands on, and turn by that bearing minus `sun_bearing`. Foundry and Route 9 Motel both do this, and their bakes use the same sky so the light outside matches what you see.
+Use a "pure sky" picture (no ground). To line up the sun, start with `hdri_turn = 0`, see which compass bearing the picture's sun lands on, and turn by that bearing minus `sun_bearing`. Foundry and Route 9 Motel do this, and bake with the same sky.
 
 <Aside>
-A server sends the sky to players who don't have the map, like every other file in it (see [Your own mods](/host/mods/#limits)). Before the game reads the picture, it checks every row of it. It takes Radiance `.hdr` pictures stored the usual way (RGBE, like Poly Haven's), up to 8192 pixels on each side. Anything else keeps the game's own sky, and the log says why. `--check-mod` checks the sky too.
+A server sends the sky to players who don't have the map, like every other file in it ([limits](/host/mods/#limits)). The game checks every row of the picture before reading it: Radiance `.hdr` stored the usual way (RGBE, like Poly Haven's), up to 8192 pixels a side. Anything else keeps the game's sky, and the log says why. `--check-mod` checks it too.
 </Aside>
 
 ### Making a map in Blender
 
-A map can be built from building blocks in a script (see `base/training_yard`), or modeled as one scene in Blender (see `base/skate_park`):
+A map can be built from building blocks in a script (`base/training_yard`), or modeled as one Blender scene (`base/skate_park`, and [the full guide](/start/maps-blender/)):
 
-1. Model the map and export it as a `.glb` into `assets/models/`.
-2. List it in `assets/models.toml` with `collision = "exact"`, so collision follows every curve, slope, and hole of the mesh.
+1. Export it as a `.glb` into `assets/models/`.
+2. List it in `assets/models.toml` with `collision = "exact"`.
 3. Spawn it once from a server script, frozen and tagged `map` so tools leave it alone:
 
 ```lua title="server/layout.luau"
@@ -199,31 +192,29 @@ Players start at (0, 1, 0), so leave floor there.
 
 ### Parts that spin
 
-Fans, rotors, wheels, and gun barrels can spin without any code on players' screens. In Blender, give the spinning mesh two custom properties: `spin`, the name of a value, and `spin_axis`, the Blender axis it turns around (`x`, `y`, or `z`, through the middle of the mesh). Then set that value on the object from the server, in turns a second; 0 stops it:
+Fans, rotors, wheels, and gun barrels can spin on players' screens with no client code. In Blender, give the mesh two custom properties: `spin`, the name of a value, and `spin_axis`, the Blender axis it turns around (`x`, `y`, or `z`, through the mesh's middle). Then set that value from the server, in turns a second; 0 stops it:
 
 ```lua server given="drone: ServerEntity"
 drone:setValue("fan_spin", 40, { visibleTo = "everyone" })  -- 40 turns a second
 drone:setValue("gun_spin", 0, { visibleTo = "everyone" })   -- barrels stopped
 ```
 
-Each player's game turns the part smoothly every frame, so only the speed goes over the network.
+Only the speed goes over the network; each player's game turns the part every frame.
 
 ## Permissions
 
-Everything is off unless you ask for it.
-
-A mod players download from a server gets no permissions, since they never approved any for it: `file_storage` and `network` are ignored there (it gets 1 MB, with a warning in the console). Ship a mod that needs a permission for players to install themselves.
+Everything is off unless asked for.
 
 | Permission | What it allows |
 | --- | --- |
-| `network` | Use [`Http`](/api/http/) on the server, to reach the websites the host allows for your mod (in `server.toml`, or in the game's Mods that use the internet window) |
-| `file_storage` | Save up to 64 MB with [`Storage`](/api/storage/) instead of 1 MB |
+| `network` | [`Http`](/api/http/) on the server, to the websites the host allows for your mod (in `server.toml`, or in the game's Mods that use the internet window) |
+| `file_storage` | Up to 64 MB of [`Storage`](/api/storage/) instead of 1 MB |
 
-If your mod uses something it did not ask for, it stops with an error that names the missing permission. A misspelled permission in `mod.toml` stops the mod from loading, with an error that lists the real ones.
+A mod players download from a server gets no permissions, since they never approved any: `file_storage` and `network` are ignored there (it gets 1 MB, with a console warning). A mod that needs a permission has to be one players install themselves.
+
+Using something you didn't ask for stops your mod with an error naming the permission. A misspelled permission stops the mod loading, with an error listing the real ones.
 
 ## Dependencies
-
-List other mods yours needs, could use, or can't run with:
 
 ```toml
 [dependencies]
@@ -232,11 +223,11 @@ fancy_ui = { version = "1.0", optional = true }    # uses it if it's there
 old_props = { incompatible = true }                # can't run together
 ```
 
-- A version means that version or newer. Use `"*"` for any version.
-- Your mod loads after everything it depends on, so their names, events, and spawn list entries are ready.
-- If something it needs is missing, too old, or can't load, or an incompatible mod is on, your mod doesn't load. The [console](/api/console/) says why, like `Not loaded. It needs "crates" 0.2 or newer, but 0.1.0 is installed.` Mods that need yours are skipped too, with their own message.
-- Check for optional mods with [`Mod.isLoaded`](/api/mod/): `if Mod.isLoaded("fancy_ui") then ... end`.
-- Two mods that each need the other to load first are both skipped.
+- A version means that version or newer; `"*"` is any.
+- Your mod loads after what it depends on, so their names, events, and spawn list entries are ready.
+- If one it needs is missing, too old, or can't load, or an incompatible mod is on, your mod doesn't load, and the [console](/api/console/) says why: `Not loaded. It needs "crates" 0.2 or newer, but 0.1.0 is installed.` Mods that need yours are skipped too, with their own message.
+- Check optional mods with [`Mod.isLoaded`](/api/mod/): `if Mod.isLoaded("fancy_ui") then ... end`.
+- Two mods that each need the other first are both skipped.
 
 ## Assets
 
@@ -250,19 +241,19 @@ old_props = { incompatible = true }                # can't run together
 
 Players' games download your mod when they join a server that uses it, so the game is strict about what it reads:
 
-- A `.glb` must have everything packed inside it. Models that point at outside files (separate `.bin` buffers or picture files) don't load; in Blender, export as "glTF Binary".
-- A model can have at most 10,000 nodes, 2,000 meshes, 10,000 primitives, 10,000 morph targets, 100,000 accessors, 512 pictures, 1,000 materials, 2,000 animations, and 256 skins, and 16 MB of glTF text (the part that isn't meshes or pictures; Blender's biggest exports are a few MB).
-- Pictures, on their own or inside a model, are PNG, WebP, or JPG, at most 8192 pixels on each side. KTX2 (Basis Universal) pictures aren't read: the KTX reader inside Godot 4.8 can be made to take gigabytes of memory by a picture of a few hundred bytes, so a model with one is refused (in Blender, export pictures as PNG, WebP, or JPEG). The game compresses pictures for the graphics card itself.
-- Don't make levels of detail for your models: the game makes simpler versions of every model's meshes for when it's far away, the first time it reads the file (and keeps them with its copy in the player's cache), and draws whichever looks the same at the size the model is on screen. The first 1,000,000 triangles of a file get them; past that, a mesh is always drawn whole. Levels of detail don't change your model's shape, collision, bones, or morphs. Smaller versions you put in the file yourself, as meshes of their own, would all be drawn at once, so leave them out.
-- A model a server sends can take at most 512 MB once its pictures and meshes are unpacked, and all of a server's models 1 GB between them. A picture takes its width × height × 4 bytes, and a third more for its smaller copies, so one 8192-pixel picture is 358 MB and a 2048-pixel one 22 MB. The biggest base model takes 49 MB.
-- A model's parts must point at each other properly, the way Blender exports them: every index names something the file has, nodes form trees at most 256 deep, and each animation's key times are in order from 0 to 600 seconds (all of a model's animations together at most 50 million frames at 30 a second). Broken files are refused, naming what's wrong, because some of them would stop or freeze every player's game.
-- A WAV must be mono or stereo, 8, 16, 24, or 32 bits, and every part of it must end inside the file. Save it again from any sound editor if it's refused.
-- Numbers in `mod.toml` and `models.toml` can't be `inf` or `nan`, a key or table name in any of a mod's TOML files can have at most 16 parts (`a.b.c` has 3), and numbers in a `.map` must be within 1,048,576 units of zero.
-- A file must really be what its name says: a `.png` that's actually something else won't load. Text files must be UTF-8.
+- A `.glb` must have everything packed inside. Models that point at outside files (separate `.bin` buffers or pictures) don't load; export as "glTF Binary".
+- A model can have at most 10,000 nodes, 2,000 meshes, 10,000 primitives, 10,000 morph targets, 100,000 accessors, 512 pictures, 1,000 materials, 2,000 animations, 256 skins, and 16 MB of glTF text (the part that isn't meshes or pictures; Blender's biggest exports are a few MB).
+- Pictures, alone or inside a model, are PNG, WebP, or JPG, at most 8192 pixels a side. KTX2 (Basis Universal) isn't read, since Godot 4.8's KTX reader can be made to take gigabytes of memory by a few hundred bytes; a model with one is refused. The game compresses pictures for the graphics card itself.
+- Don't make levels of detail. The first time the game reads a model, it makes simpler versions of its meshes (kept in the player's cache) and draws whichever looks the same at the model's size on screen; the first 1,000,000 triangles of a file get them, and past that a mesh is always drawn whole. They don't change shape, collision, bones, or morphs. Smaller versions you put in the file as meshes of their own would all be drawn at once.
+- A model a server sends can take at most 512 MB unpacked, and all of a server's models 1 GB together. A picture takes width × height × 4 bytes, plus a third for its smaller copies: 358 MB at 8192 pixels, 22 MB at 2048. The biggest base model takes 49 MB.
+- A model's parts must point at each other properly, as Blender exports them: every index names something the file has, node trees are at most 256 deep, and each animation's key times run in order from 0 to 600 seconds (all of a model's animations together at most 50 million frames at 30 a second). Broken files are refused, naming what's wrong, since some would stop or freeze every player's game.
+- A WAV is mono or stereo, 8, 16, 24, or 32 bits, with every part ending inside the file. Save it again from any sound editor if it's refused.
+- Numbers in `mod.toml` and `models.toml` can't be `inf` or `nan`, a key or table name in a mod's TOML files has at most 16 parts (`a.b.c` has 3), and numbers in a `.map` are within 1,048,576 units of zero.
+- A file must be what its name says (a `.png` that's something else won't load), and text files UTF-8.
 
 ### models.toml
 
-Each model is a `[[model]]` entry. Its `name` is what you pass to `Entities.spawn`. Models belong to your mod, so its full id is your mod's id and the name, like `my_props:picnic_table`. Other mods can use the plain name too, as long as no other mod has a model with that name.
+Each model is a `[[model]]` entry. Its `name` is what you pass to `Entities.spawn`, and its full id is your mod's id and the name, like `my_props:picnic_table`. Other mods can use the plain name while no other mod has a model with it.
 
 ```toml title="assets/models.toml"
 [[model]]
@@ -277,26 +268,26 @@ surface = "wood"
 | --- | --- |
 | `name`, `file` | Needed. The file is inside `assets/`. |
 | `mass` | Needed for props, in kilograms. |
-| `collision` | `"box"` (the default): a box around the whole model. `"convex"`: a tight shape around the whole model, without dents or holes. The game keeps only the corners it needs to stay within about 2 mm of the meshes, and the corners of a flat bottom and top, so things stand, stack, and roll the way they look. `"full_convex"`: the same shape from every corner of the meshes, for a model that must follow them to the millimeter. The physics engine keeps at most 256 corners of either. `"cylinder"`: a round cylinder fitted to the whole model, along the side whose other two sides match, for drums, barrels, and tyres: they roll smoothly instead of bumping along flat sides, and cost the physics engine less than a convex shape. `"exact"`: every triangle of every mesh, for things that never move, like a whole map. Exact models must be spawned frozen and can't be unfrozen. `"none"`: drawn, but nothing touches it, like the hinges a door's pieces hang on. Every kind takes in all of the model's meshes, except one with the custom property `collision` set to `none` in Blender (drawn but not solid); one set to `only` is solid but never drawn. |
+| `collision` | `"box"` (the default): a box around the whole model. `"convex"`: a tight shape around the whole model, without dents or holes, keeping only the corners it needs to stay within about 2 mm of the meshes, plus the corners of a flat bottom and top, so things stand, stack, and roll as they look. `"full_convex"`: the same from every corner of the meshes, to follow them to the millimeter. The physics engine keeps at most 256 corners of either. `"cylinder"`: a cylinder fitted to the model, along the side whose other two sides match, for drums, barrels, and tyres: they roll smoothly and cost less than a convex shape. `"exact"`: every triangle, for things that never move, like a whole map; exact models must be spawned frozen and can't be unfrozen. `"none"`: drawn, but nothing touches it, like the hinges a door's pieces hang on. Every kind takes in all the model's meshes, except one with the Blender custom property `collision` set to `none` (drawn but not solid); one set to `only` is solid but never drawn. |
 | `kind` | `"prop"` (the default), `"rig"` for animated models like bodies, arms, and guns with moving parts, or `"vehicle"` (see [vehicles](#vehicles)). Rigs can be held, worn, and [previewed](/api/models/), not spawned. |
 | `surface` | What it's made of, for impact effects and sounds, like `"wood"` or `"metal"`. |
 | `lightmap` | Lighting baked in Blender, a picture inside `assets/`, drawn on the model's second UV map. See [baked lighting](/start/maps-blender/#baked-lighting). |
 | `lightmap_energy` | How bright the baked lighting is drawn. Default `1.0`. |
-| `lightmap_range` | For lightmaps that hold light brighter than white (baked with `--range`): the same number. Default `1.0`. |
+| `lightmap_range` | For lightmaps baked with `--range` (light brighter than white): the same number. Default `1.0`. |
 | `sharp` | `true` for blades, which cut. |
-| `soft` | `true` to make it a [soft object](/api/entities/#soft-objects) when spawned. Then `pressure`, `stiffness`, `damping`, `shrinking`, and `passes` set how it behaves. |
-| `buoyancy` | How well it floats in [water](/api/physics/#water), 1 being real for its mass and size. Raise it for things that are hollow inside. Default `1.0`. |
-| `spin_damping` | How quickly it loses its spin by itself, each second (Godot's angular damping, added to the game's own). At 1 it keeps about a third of its spin after a second if nothing else turns it. The physics engine has no rolling friction, so give round things a little, and they roll to a stop and settle instead of rocking on. From 0 to 10. Default `0`. |
+| `soft` | `true` makes it a [soft object](/api/entities/#soft-objects) when spawned; `pressure`, `stiffness`, `damping`, `shrinking`, and `passes` set how it behaves. |
+| `buoyancy` | How well it floats in [water](/api/physics/#water), 1 being real for its mass and size. Raise it for hollow things. Default `1.0`. |
+| `spin_damping` | How fast it loses spin by itself, each second (Godot's angular damping, added to the game's own). At 1 it keeps about a third of its spin after a second. The physics engine has no rolling friction, so give round things a little and they roll to a stop instead of rocking on. 0 to 10, default `0`. |
 | `usable` | `true` makes it [usable](/api/use/) from the moment it spawns. Default `false`. |
-| `use_text` | The word a use prompt shows for it, like `"Open"`. |
-| `ragdoll` | For bodies: which bones go limp when the person wearing it dies, and how thick each one is in meters, like `[{ bone = "pelvis", radius = 0.14 }, { bone = "head" }]`. Leave a radius out and it's guessed from the bone's length. Leave the whole list out and the game guesses the bones, skipping ones with `ik_`, `twist`, `weapon`, or `root` in the name and ones under 6 cm. Naming the bones is better: a skeleton full of helper bones guesses badly. Each bone can also set its `joint`: `"cone"` (the default) swings up to `swing` degrees (50) and twists up to `twist` degrees (30), like a shoulder or hip. `"hinge"` bends one way only, like a knee or elbow, between the two angles in `bend` (default `[0, 140]`); it bends the way the limb was already bent when the person died, so knees never bend backwards. A cone joint can go further one way than the other: see [Joint limits](#joint-limits) below. |
-| `animations_from` | For rigs: another rig whose animations this one plays, by full id, like `"kinemation_weapons:role_player_body"`. The skeletons must match: the same bone names and nodes, each bone turned the same way in the pose the model was made in. Bones can sit in other places, so a body can be shorter, taller, or built differently: the donor's hip movement is scaled to this body's own hip height, so its feet stay on the floor. Many bodies can share one set of animations instead of each carrying a copy, so they load much faster. The Bodies base mod's `source/make_bodies.gd` builds a model this way. |
-| `ragdoll_mass` | How heavy the whole ragdoll is, in kilograms. Default 75. Split between the bones by size. |
-| `mesh_parts` | Groups of the model's own meshes that each thing wearing it shows one choice of, like a hat that's a cap, a helmet, or nothing: `mesh_parts = [{ name = "hat", default = "cap", choices = { cap = ["Cap"], helmet = ["Helmet", "Visor"], none = [] } }]`. Each choice lists mesh names from the model's file (none for a choice that shows nothing), and `default` is the one a new thing wears. At most 32 parts of 32 choices; names are lowercase letters, digits, and `_`; a mesh belongs to one part at most, and meshes in no part always show. Scripts choose and tint them: see [Parts](/api/entities/#parts). |
+| `use_text` | The word its use prompt shows, like `"Open"`. |
+| `ragdoll` | For bodies: which bones go limp when the wearer dies, and how thick each is in meters, like `[{ bone = "pelvis", radius = 0.14 }, { bone = "head" }]`. A missing radius is guessed from the bone's length. Without the list, the game guesses the bones, skipping ones with `ik_`, `twist`, `weapon`, or `root` in the name and ones under 6 cm; naming them is better, since helper bones guess badly. Each bone can set its `joint`: `"cone"` (the default) swings up to `swing` degrees (50) and twists up to `twist` degrees (30), like a shoulder or hip; `"hinge"` bends one way only, like a knee or elbow, between the two angles in `bend` (default `[0, 140]`), the way the limb was already bent when the person died, so knees never bend backwards. A cone can go further one way than the other: see [Joint limits](#joint-limits). |
+| `animations_from` | For rigs: another rig whose animations this one plays, by full id, like `"kinemation_weapons:role_player_body"`. The skeletons must match: the same bone names and nodes, each bone turned the same way in the pose the model was made in. Bones can sit elsewhere, so a body can be shorter, taller, or built differently: the donor's hip movement is scaled to this body's hip height, so its feet stay on the floor. Sharing one set of animations loads much faster than each body carrying a copy. The Bodies base mod's `source/make_bodies.gd` builds a model this way. |
+| `ragdoll_mass` | The whole ragdoll's weight in kilograms, split between the bones by size. Default 75. |
+| `mesh_parts` | Groups of the model's meshes that each thing wearing it shows one choice of, like a hat that's a cap, a helmet, or nothing: `mesh_parts = [{ name = "hat", default = "cap", choices = { cap = ["Cap"], helmet = ["Helmet", "Visor"], none = [] } }]`. Each choice lists mesh names from the file (none for a choice that shows nothing), and `default` is what a new thing wears. At most 32 parts of 32 choices; names are lowercase letters, digits, and `_`; a mesh belongs to one part at most, and meshes in no part always show. Scripts choose and tint them: see [Parts](/api/entities/#parts). |
 | `health` | How much damage it takes to break. Leave it out and it never breaks. Base's [breakables](/start/base-mod-contracts/#breakables) does the breaking. |
-| `pieces` | The models it breaks into, like `["vase_piece_1", "vase_piece_2"]`. Each piece is made where it sits in the whole model, so pieces put at the model's place line up with it. `tools/blender/break_into_pieces.py` cuts a model into pieces and writes these entries for you. |
-| `node` | Take only this node of the file (and what's under it), for files that hold several models, like all the pieces of one prop. |
-| `materials_from` | Another model in the same file list whose materials this one wears, matched by name. Pieces use it so their file needs no pictures of its own. That model has to come earlier in `models.toml`. |
+| `pieces` | The models it breaks into, like `["vase_piece_1", "vase_piece_2"]`, each made where it sits in the whole model. `tools/blender/break_into_pieces.py` cuts a model into pieces and writes these entries. |
+| `node` | Take only this node of the file (and what's under it), for files holding several models, like all the pieces of one prop. |
+| `materials_from` | Another model in the same `models.toml`, earlier in the file, whose materials this one wears, matched by name. Pieces use it so their file needs no pictures. |
 
 ```toml
 ragdoll = [
@@ -306,11 +297,11 @@ ragdoll = [
 ]
 ```
 
-When a player or a character dies, the body they wear falls over as a ragdoll, pushed by whatever killed them. It stays until they respawn or are removed. At most 32 lie around at once; past that the oldest one goes. Bones you don't list, like fingers, keep their last pose and follow the bone above them.
+When a player or character dies, the body they wear falls as a ragdoll, pushed by what killed them, and stays until they respawn or are removed. At most 32 lie around at once, the oldest going first; a game mode can change that with [`Damage.setRagdolls`](/api/damage/#ragdolls). Bones you don't list, like fingers, keep their last pose and follow the bone above.
 
 #### Joint limits
 
-A real hip bends far forward but only a little back, and a shoulder lifts an arm much further out than it crosses the body. Give a cone joint a range for each way it turns, in degrees from the pose the model was made in, and it keeps to them:
+Give a cone joint a range for each way it turns, in degrees from the pose the model was made in:
 
 | Key | Which way |
 | --- | --- |
@@ -318,9 +309,9 @@ A real hip bends far forward but only a little back, and a shoulder lifts an arm
 | `spread` | Toward the middle of the body (negative) to away from it. An arm held out to the side goes up. |
 | `twist` | Turning inward (negative) to outward, around the bone's own length. |
 
-Each takes two numbers, lowest first, like `bend = [-20, 100]`, or one number that goes as far each way, like `spread = 30`. `bend` and `spread` go from -170 to 170, and `twist` from -180 to 180. A way you leave out goes `swing` degrees each way, or for `twist`, the `twist` number. Left and right limbs use the same numbers: "away from the body" and "outward" mean the mirrored way on the other side.
+Each takes two numbers, lowest first, like `bend = [-20, 100]`, or one number for both ways, like `spread = 30`. `bend` and `spread` go from -170 to 170, `twist` from -180 to 180. A way left out goes `swing` degrees each way, or for `twist`, the `twist` number. Left and right limbs use the same numbers, mirrored.
 
-Keep the spine and neck loose, around the default 50 degrees each way: leave out their ranges, or give them wide ones. A body with a stiff spine and neck can land standing on its head, and its head, pressed down by the whole body, sinks a few centimeters into the floor.
+Keep the spine and neck loose, around the default 50 degrees each way: a stiff spine and neck can land a body standing on its head, sunk a few centimeters into the floor.
 
 ```toml
 ragdoll = [
@@ -332,11 +323,11 @@ ragdoll = [
 ]
 ```
 
-A ragdoll's bones bump into each other, so legs don't cross through each other and arms stay out of the chest. Two bones don't bump when one hangs off the other, or when they already touch, or nearly do, in the pose the model was made in, like the tops of the thighs and the spine. Limits and bumping work the same for bodies that fall when someone dies and for ragdolls a mod spawns. Limits always count from the pose the model was made in, even for a body that dies mid-stride. A bone of a ragdoll never ends up on the far side of a floor or wall it was pressed into: if one gets through, the game puts it back on the side it came from.
+A ragdoll's bones bump into each other, except a bone and the one it hangs off, and bones that already touch or nearly do in the pose the model was made in, like the tops of the thighs and the spine. Limits and bumping work the same for death bodies and for ragdolls a mod spawns, and limits always count from the pose the model was made in, even for a body that dies mid-stride. A bone pushed through a floor or wall is put back on the side it came from.
 
 #### Vehicles
 
-A `kind = "vehicle"` model rolls on wheels and has seats. Points are in the model's own space, in meters, with its front toward +z. See [vehicles](/api/vehicles/) for driving it.
+A `kind = "vehicle"` model rolls on wheels and has seats. Points are in the model's own space, in meters, front toward +z. See [vehicles](/api/vehicles/) for driving it.
 
 ```toml
 [[model]]
@@ -365,24 +356,24 @@ wheels = [
 
 | Field | What it does |
 | --- | --- |
-| `wheels` | Needed, 1 to 16. Each has a `model` to show and a `position` (where it is when the vehicle rests on the ground; the springs are made just long enough for that), and can set `radius` (0.4 m), `steers` (`false`), `drives` (`true`, the engine turns it), `suspension_travel` (0.3 m), `suspension_stiffness` (40), and `grip` (3). |
-| `seats` | Up to 16 places to sit, each a `position` and whether it's the `driver`'s. With none marked, the first seat drives. For a vehicle with only a driver, `seat = [x, y, z]` does the same. |
+| `wheels` | Needed, 1 to 16. Each has a `model` and a `position` (where it is with the vehicle resting on the ground; the springs are made just long enough for that), and can set `radius` (0.4 m), `steers` (`false`), `drives` (`true`: the engine turns it), `suspension_travel` (0.3 m), `suspension_stiffness` (40), and `grip` (3). |
+| `seats` | Up to 16, each a `position` and whether it's the `driver`'s. With none marked, the first seat drives. For a driver only, `seat = [x, y, z]` does the same. |
 | `engine_force` | How hard the engine pushes each wheel that `drives`, in newtons, so four driven wheels push four times as hard. Default 4000. |
 | `brake_force` | How hard the brakes hold. Default 60. |
 | `steer_degrees` | How far the steering wheels turn at full lock. Default 30, at most 80. |
-| `steering_wheel`, `steering_radius` | The steering wheel's middle and how big it is (0.18 m), so the driver's hands hold its rim. When a part there steers, the hands go round with it. |
-| `parts` | Other models fixed to the body, like the steering wheel or a turret, each a `model` and `position`. A part with `steers = true` turns with the steering on everyone's screen: `steering_turn` degrees at full lock (90; negative turns it the other way), about `steering_axis` through its position (`[0, 0, -1]`, pointing back at the driver: for a steering wheel, its column, toward the driver). |
-| `engine_sound` | A looping sound, from `assets/sounds/`, played at the vehicle while someone sits in the driver's seat. It rises in pitch and gets louder as the engine revs: with speed, more in a low gear (`power` above 1), and with the throttle when standing still. Leave it out for a silent vehicle. The vehicles mod has a stand-in engine loop, `vehicles:engine`. |
-| `engine_pitch`, `engine_top_speed` | The sound's pitch at idle and at full revs (`[0.8, 2.0]`, from 0.1 to 4), and the speed in m/s at full revs in the usual gear (25). |
+| `steering_wheel`, `steering_radius` | The steering wheel's middle and size (0.18 m), so the driver's hands hold its rim. When a part there steers, the hands go round with it. |
+| `parts` | Other models fixed to the body, like the steering wheel or a turret, each a `model` and `position`. A part with `steers = true` turns with the steering on everyone's screen: `steering_turn` degrees at full lock (90; -720 to 720, negative turns it the other way), about `steering_axis` through its position (`[0, 0, -1]`, pointing back at the driver: for a steering wheel, its column). |
+| `engine_sound` | A looping sound from `assets/sounds/`, played at the vehicle while the driver's seat is taken. Pitch and volume rise as the engine revs: with speed, more in a low gear (`power` above 1), and with the throttle when standing still. Leave it out for a silent vehicle. The vehicles mod has a stand-in loop, `vehicles:engine`. |
+| `engine_pitch`, `engine_top_speed` | The sound's pitch at idle and full revs (`[0.8, 2.0]`, from 0.1 to 4), and the speed in m/s at full revs in the usual gear (25). |
 | `center_of_mass` | Where its weight sits. Leave it out for between the wheels, as low as their middles, which keeps it steady in turns. |
 
 <Aside type="caution">
-Uploads with programs (like `.dll` or `.exe`), other scripting languages, or unknown file types are rejected. Keep work files in `source/`.
+Programs (like `.dll` or `.exe`), other scripting languages, and unknown file types are rejected. Keep work files in `source/`.
 </Aside>
 
 ## Checking before you share
 
-Run the game with `--check-mod` and the path to your mod folder. It checks everything the game checks when loading, without starting a game:
+`--check-mod` with the path to your mod folder checks everything the game checks when loading, without starting a game:
 
 ```
 .\TrueSandbox.console.exe --headless -- --check-mod "C:\mods\my_mod"
@@ -394,25 +385,24 @@ Run the game with `--check-mod` and the path to your mod folder. It checks every
 - No programs or unknown file types, and no file over 100 MB.
 - Every picture is within the size limit.
 
-For each folder it prints `C:\mods\my_mod looks ready to share.` or one line per problem. You can pass several folders at once.
+It prints `C:\mods\my_mod looks ready to share.` or one line per problem, for each folder you pass.
 
-If the folder has anything whose name starts with a dot, it says those won't be sent, like `C:\mods\my_mod: .git/, .vscode/ won't be sent to players: names that start with a dot stay on your computer.` That isn't a problem. It's there in case your mod needs one of them: take the dot off its name. It says the same about links, which the game never follows: put the files themselves in the mod.
+It also notes names starting with a dot, which won't be sent (`C:\mods\my_mod: .git/, .vscode/ won't be sent to players: names that start with a dot stay on your computer.`), and links, which are never followed. Neither is a problem unless your mod needs one of them.
 
 ## Your mod's sandbox
 
-- Your mod runs in its own space on each side. Other mods cannot touch your variables or files.
+- Your mod runs in its own space on each side. Other mods can't touch its variables or files.
 - If your mod crashes, only your mod stops.
-- Mods talk to each other only through the game: [messages](/api/messages/), and tags and values on players and things (see [How the base mods talk](/start/base-mod-contracts/)). [Net](/api/net/)'s remote events don't go between mods: they carry one mod's own data between its server scripts and its scripts in players' games.
+- Mods talk only through the game: [messages](/api/messages/), and tags and values on players and things ([How the base mods talk](/start/base-mod-contracts/)). [Net](/api/net/)'s remote events don't go between mods: they carry one mod's data between its server and client scripts.
 
 ## Versions
 
-- Set `api_version` to the API version you wrote the mod for.
-- The game keeps loading mods made for older API versions; see [API stability](/start/api-stability/).
+- Set `api_version` to the API version you wrote the mod for. The game keeps loading mods made for older versions ([API stability](/start/api-stability/)).
 - Big API changes are announced early, with time to update.
 
 ## How a mod loads
 
-1. The engine reads every `mod.toml` in the game, checks the API version and dependencies, and puts mods in order so each loads after what it needs.
+1. The engine reads every `mod.toml`, checks the API version and dependencies, and orders mods so each loads after what it needs.
 2. It checks permissions.
 3. It gives your mod its own sandbox on each side.
 4. It runs the files in `server/` and `client/`.

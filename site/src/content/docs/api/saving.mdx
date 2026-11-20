@@ -4,11 +4,9 @@ description: Save a group of things as plain data, bring it back anywhere, and k
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 import Example from '../../../components/Example.astro';
 
 <Realms server />
-<Status state="works" />
 
 `Entities.save` turns things in the world into a plain table: text, numbers, true or false, and tables of those. `Entities.restore` makes them again, anywhere, turned any way. Together with the [Database](/api/database/) and two session events, they're what a duplicator, a "keep my props" mod, or a whole-world save is made of. The game doesn't ship those; you make them.
 
@@ -106,7 +104,7 @@ if result.problem then
 end
 ```
 
-`problem` isn't only for broken saves: it also says when the world has no room, a model's mod was taken off, or the save is from a newer game. So tell the player what it says, rather than treating them as a cheat.
+`problem` also says when the world has no room, a model's mod was taken off, or the save is from a newer game, so show it to the player rather than treating them as a cheat.
 
 Check your own rules too, before restoring: whether that player may place this many things, there, now.
 

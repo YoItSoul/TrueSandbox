@@ -6,7 +6,7 @@ description: Where your code runs, and why the folder decides.
 import { Aside } from '@astrojs/starlight/components';
 import Example from '../../../components/Example.astro';
 
-The game runs in two realms. The **server** owns all game state. The **client** shows that state and sends requests. Shared code is read by both.
+The **server** owns all game state. The **client** shows it and sends requests. **Shared** code is read by both.
 
 | Folder | Runs on | Sent to players | Use it for |
 | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ The game runs in two realms. The **server** owns all game state. The **client** 
 
 ## The folder decides
 
-There are no file prefixes and no `if SERVER then` checks. A file's folder decides where it runs, and each realm has its own type definitions. A function that does not belong in a realm does not exist there.
+No file prefixes, no `if SERVER then`. Each realm has its own type definitions, so a function that doesn't belong in a realm doesn't exist there:
 
 ```lua title="client/cheat.luau" error
 --!strict
@@ -24,29 +24,27 @@ There are no file prefixes and no `if SERVER then` checks. A file's folder decid
 LocalPlayer.health = 100
 ```
 
-This is a type error in your editor. `health` is read-only on the client, and the engine also rejects it at runtime.
+`health` is read-only on the client: a type error in your editor, and rejected at runtime.
 
 ## The server never trusts the client
 
-Clients send **requests**, never state. The server checks every request before acting on it. Here a player's game asks for a crate, and the server decides whether they get one. The two small files in `shared/` give both sides the same names: `crate_models.luau` lists the crates players may ask for, and `remote_events.luau` declares the request with [`Net.define`](/api/net/). The server checks each request, and the client sends one when the player presses the `spawn_crate` key:
+Clients send **requests**, never state, and the server checks each one. Here `shared/crate_models.luau` lists the crates players may ask for, `shared/remote_events.luau` declares the request with [`Net.define`](/api/net/), the client sends it on the `spawn_crate` key, and the server decides:
 
 <Example name="realms/crate_on_request" />
 
-The same mod is the [`crate_spawner` example](https://github.com/YoItSoul/TrueSandbox/tree/main/examples/crate_spawner).
+The whole mod is the [`crate_spawner` example](https://github.com/YoItSoul/TrueSandbox/tree/main/examples/crate_spawner).
 
 ## Single-player is multiplayer
 
-Single-player runs a server and a client in one process, each with its own copy of the world. The client's copy is built only from what the server sends, exactly as it would be over a network. So a mod that works alone works on a server, with no changes.
+Single-player runs a server and a client in one process, each with its own world. The client's world is built only from what the server sends, as over a network, so a mod that works alone works on a server unchanged. So:
 
-Two things follow from that:
-
-- Content the client needs, like weapon definitions, must be loaded on the client too. Put it in `shared/` and require it from `client/` as well as `server/`.
-- The client sees only what it's allowed to see. Values marked `server` and other players' ammo never reach it.
+- Content the client needs, like weapon definitions, goes in `shared/` and is required from both `client/` and `server/`.
+- The client sees only what it may: values marked `server` and other players' ammo never reach it.
 
 <Aside type="note">
-Server files are never sent to players. Keep anything private, such as validation rules, in `server/`.
+Server files are never sent to players. Keep private rules in `server/`.
 </Aside>
 
 ## What each realm can use
 
-See the [availability table](/api/#what-exists-where) in the API overview.
+See the [availability table](/api/#what-exists-where).

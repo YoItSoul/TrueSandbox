@@ -5,15 +5,13 @@ description: Timed states on players and things, like burning, bleeding, slowed,
 
 import { Aside } from '@astrojs/starlight/components';
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 import Example from '../../../components/Example.astro';
 
 <Realms server client />
-<Status state="works" />
 
 A **status** is a timed state on a player or a thing: burning, bleeding, poisoned, slowed, shielded, stunned. You say what it is once, then put it on anyone. The game counts down its time, runs its `tick` on the server's fixed tick, ends it, and tells the players who should know, so their HUD can show it.
 
-The game ships no statuses of its own. What burning does, and what it looks like, is your mod's to decide.
+The game ships no statuses of its own.
 
 ```lua server
 -- On the server

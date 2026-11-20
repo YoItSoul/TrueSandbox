@@ -1,38 +1,35 @@
 ---
 title: Host a server
-description: Let friends play with you, or run a server that's always on. Pick a way, copy the commands, and check it worked.
+description: Host from the game, or run a dedicated server on Windows or Linux. Pick a way, copy the commands, and check it worked.
 ---
 
 import { LinkCard, CardGrid, Aside } from '@astrojs/starlight/components';
-
-Anyone can host. Your server belongs to you: your name on it, your rules, your mods.
 
 ## Pick a way
 
 | | Host from the game | Dedicated server at home | Rented server |
 | --- | --- | --- | --- |
-| Good for | A night with friends | A server that's on when you aren't | A server for strangers and regulars |
-| You play too | Yes, on the same computer | Yes, from any computer | Yes, from any computer |
-| Costs | Nothing | Nothing, but a computer stays on | A few dollars a month |
-| Hardest part | Nothing | Opening two ports on your router | Typing a few commands |
-| Time | 1 minute | 10 minutes | 20 minutes |
+| Good for | A night with friends | Always on | Strangers and regulars |
+| You play too | On the same computer | From any computer | From any computer |
+| Costs | Nothing | A computer left on | A few dollars a month |
+| Setup | 1 minute | 10 minutes, plus two router ports | 20 minutes |
 
 <CardGrid>
-	<LinkCard title="Host from the game" description="Tick one box and press Play, or press Let others join in the pause menu of the game you're in." href="/host/from-the-game/" />
-	<LinkCard title="Dedicated server on Windows" description="Double-click start-server.bat, then name it in server.toml." href="/host/windows/" />
-	<LinkCard title="Dedicated server on Linux" description="One command, then a service that stays on. The Linux files come with the first public release." href="/host/linux/" />
-	<LinkCard title="On a rented server" description="No router to fight with. Until the Linux files are out, rent a Windows server." href="/host/rented/" />
+	<LinkCard title="Host from the game" description="Tick Let others join and press Play, or press Let others join in the pause menu." href="/host/from-the-game/" />
+	<LinkCard title="Dedicated server on Windows" description="Run start-server.bat, then name it in server.toml." href="/host/windows/" />
+	<LinkCard title="Dedicated server on Linux" description="One command, then a systemd service. The Linux download comes with the first public release." href="/host/linux/" />
+	<LinkCard title="On a rented server" description="No router. Until the Linux download is out, rent a Windows server." href="/host/rented/" />
 </CardGrid>
 
 ## Then
 
-1. **[Let friends in](/host/ports/).** People on your own network can join straight away. Anyone else needs two ports opened on your router (27020 to play, 27021 for the server list), or a rented server.
-2. **[Make it yours](/host/make-it-yours/).** One settings file, server.toml: a name, a password, how many players, game modes and maps that change by themselves, and the public server list.
-3. **[Add your own mods](/host/mods/).** Put them in one folder; players' games download what they're missing.
-4. **[Keep it running](/host/keep-it-running/)** and **[look after it](/host/admins/).** Make yourself a dedicated server's first superadmin from its window.
+1. **[Let friends in](/host/ports/):** forward UDP 27020 (game) and 27021 (server list). Your own network needs nothing.
+2. **[Make it yours](/host/make-it-yours/):** `server.toml` holds the name, password, player count, game mode, map, rotation, and listing.
+3. **[Add your own mods](/host/mods/):** one folder; players' games download what they're missing.
+4. **[Keep it running](/host/keep-it-running/)** and **[admin it](/host/admins/)**: make yourself superadmin from the server window.
 
-Something went wrong? Every hosting and joining message in the game ends with the address of its fix on **[Fix a problem](/host/fix/)**.
+Every hosting and joining message ends with the address of its fix on **[Fix a problem](/host/fix/)**.
 
 <Aside title="What friends type">
-To join, a friend opens **Join a game** in the main menu, types your address in **Address**, and presses **Join**. Next time, your server is under **Recent servers** on that page: one press fills in the address. If your server isn't on port 27020, they add the port after a colon, like `203.0.113.7:27025`. Listed servers show the exact text to type on the [server list](https://true.studioblack.dev/servers/).
+**Join a game** in the main menu, your address in **Address**, then **Join**. Add the port after a colon if it isn't 27020: `203.0.113.7:27025`. Joined servers stay under **Recent servers**; listed servers show their address on the [server list](https://true.studioblack.dev/servers/).
 </Aside>

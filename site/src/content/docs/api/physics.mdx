@@ -4,11 +4,9 @@ description: Check what is in the world, join objects together, and make water t
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 import Example from '../../../components/Example.astro';
 
 <Realms server client shared />
-<Status state="works" />
 
 ```lua given="origin: vector"
 local hit = Physics.raycast(origin, vector.create(0, -1, 0), { range = 50 })
@@ -92,7 +90,7 @@ Explosions push things the same way (see `Damage.explode`), but also hurt player
 | `Physics.hinge(first, second, { axis })` | Lets them swing around an axis, like a door. |
 | `Physics.piston(first, second, options?)` | Holds them as stiff as a weld, but you can change the gap between them with `length`, like a hydraulic arm. |
 
-Each gives back a joint with `id`, `kind`, `first`, `second`, `firstBone`, `secondBone`, `strength`, `load`, `isValid()`, and `destroy()`. Every one takes a `strength` in its options (see [Joints that break](#joints-that-break)). Options are tables so more can be added later (like attach points) without changing your code. `Physics.jointsOf(entity)` lists every joint holding an entity, oldest first:
+Each gives back a joint with `id`, `kind`, `first`, `second`, `firstBone`, `secondBone`, `strength`, `load`, `isValid()`, and `destroy()`. Every one takes a `strength` in its options (see [Joints that break](#joints-that-break)). `Physics.jointsOf(entity)` lists every joint holding an entity, oldest first:
 
 ```luau given="crate: ServerEntity"
 -- Cut everything holding this crate.
@@ -127,7 +125,7 @@ end
 
 ### Joints that break
 
-Give a joint a `strength` and it snaps when it's pulled harder than that. Strength is in kilograms: the heaviest weight the joint could hold up hanging off it. Leave it out (or give `false`) and the joint never breaks, which is how every joint worked before.
+Give a joint a `strength` and it snaps when it's pulled harder than that. Strength is in kilograms: the heaviest weight the joint could hold up hanging off it. Leave it out (or give `false`) and the joint never breaks.
 
 <Example name="physics/loaded_shelf" />
 

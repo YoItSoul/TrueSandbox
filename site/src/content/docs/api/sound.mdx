@@ -4,10 +4,8 @@ description: Play sounds.
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 
 <Realms server client shared />
-<Status state="works" note="A sound played on the server is heard by every player. One played on a client is heard only by that player." />
 
 ```lua
 local music = Sounds.play("ambient_wind", { volume = 0.5, looping = true })
@@ -16,7 +14,7 @@ music:stop()
 
 | Function | What it does |
 | --- | --- |
-| `Sounds.play(name, options?)` | Plays a sound and gives back a handle. On every side. |
+| `Sounds.play(name, options?)` | Plays a sound and gives back a handle. Played on the server, every player hears it; played on a client, only that player does. |
 | `Sounds.setSurfaceSounds(surface, sounds)`, `Sounds.surfaceSounds(surface)` | Server only. What each surface sounds like: see [Surface sounds](#surface-sounds). |
 | `Sounds.mix()`, `Sounds.output()` | Players' games only. The player's sound mix, and whether they listen on headphones: see [The mix](#the-mix) and [Headphones](#headphones). |
 
@@ -26,7 +24,7 @@ No sound plays louder than twice full volume, however its definition's volumes a
 
 `channel` picks which of the player's volume sliders it follows: `"effects"` (the default), `"interface"` for menu clicks and HUD sounds (the built-in `ui_` sounds are already), or `"music"`. Players set each slider, and Voice chat's, in the game's settings window.
 
-`caption` is a few words for players with captions on, like `"Door slams"` or `"Engine starts"` (80 letters at most). Each player who hears it loud enough sees `[Door slams], to the left` near the bottom of the screen, and the same sound again soon after counts up instead of adding a line. Give one to anything a player would want to know about. A `.sound.json` can have its own `caption` too. The game already captions other players' gunfire and footsteps.
+`caption` is a few words for players with captions on, like `"Door slams"` or `"Engine starts"` (80 letters at most). Each player who hears it loud enough sees `[Door slams], to the left` near the bottom of the screen, and the same sound again soon after counts up instead of adding a line. A `.sound.json` can have its own `caption` too. The game already captions other players' gunfire and footsteps.
 
 A sound played at a position fades with distance like real sound: full volume up to `fullVolumeMeters`, then about 6 dB quieter each time the distance doubles. A plain sound, like a bottle breaking or a door, is full volume within 2 m, so one 30 m away is about 24 dB quieter. A sound with near and far layers (a `.sound.json` with more than one layer, like gunfire) is loud enough to carry: full volume within 10 m. Set `fullVolumeMeters` for anything else, like a siren that should carry across the map.
 

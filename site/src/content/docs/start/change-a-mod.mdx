@@ -6,73 +6,67 @@ description: Find the mod behind anything in the game, read how it works, and ch
 import { Steps, Aside } from '@astrojs/starlight/components';
 import Example from '../../../components/Example.astro';
 
-Everything in True Sandbox is a mod: the hand, the tool gun, doors, the menus. Every one of them is written to be read, with a guide (its README) and comments that say why each part is there. This page is how to change what one does, from a mod of your own.
+The hand, the tool gun, doors, the menus: the game's content is mods, each with a README and comments that say why. Change one from a mod of your own.
 
-Don't edit the game's own mods, and don't copy them. Their folders are replaced each time the game updates, so an edit is lost. A copy is a second hand or a second spawn menu next to the first, and it never gets the original's fixes. A mod of your own changes only what you want, keeps working when the game updates, and is yours to share.
+Don't edit or copy the game's mods. Their folders are replaced on every update, and a copy runs beside the original (a second hand, a second spawn menu) without its fixes. A mod of your own changes only what you want and survives updates.
 
 <Steps>
 
-1. **Find it.** Press Escape and pick **Mods**, or pick **Mods** in the main menu. In Sandbox's spawn menu, right-click a thing and pick **Change how this works**: the Mods window opens at the mod it came from. Or type `inspector` in the [console](/api/console/), look at something, and type `inspector_mod`: the Mods window opens at the mod that made it.
+1. **Find it.** Open **Mods** from the pause menu or the main menu. Or right-click a thing in Sandbox's spawn menu and pick **Change how this works**. Or type `inspector` in the [console](/api/console/), look at something, and type `inspector_mod`. Each opens the Mods window at that mod: what it does, where its files are, and whether it runs on the server, in your game, or both.
 
-    The window lists the mods running now and the others installed. Pick one to see what it does, where its files are, and whether it runs on the server, in your game, or both.
+2. **Read its guide.** **Read the guide** shows its README in the game: what each file does, and what other mods can change without touching it (the messages it listens for, the names it uses). B or Escape goes back. **Open the folder** opens its code.
 
-2. **Read its guide.** Press **Read the guide**. It opens inside the game and says what each file does, and what other mods can change without touching it: the messages it listens for and the names it uses. B or Escape goes back to the list. **Open the folder** opens its files, so you can read the code itself.
-
-3. **Make a new mod.** Press **Make a new mod**, at the bottom of the Mods window. The game makes `my_mod` in your own mods folder and opens the folder:
+3. **Make a new mod.** **Make a new mod**, at the bottom of the Mods window, makes `my_mod` in your mods folder and opens it:
 
     | System | Your new mod |
     | --- | --- |
-    | Windows | `%APPDATA%\TrueSandbox\mods\my_mod` (paste that into File Explorer's address bar) |
+    | Windows | `%APPDATA%\TrueSandbox\mods\my_mod` |
     | Linux | `~/.local/share/TrueSandbox/mods/my_mod` |
 
-    It holds a `mod.toml` and `client/hello.luau`, a script that puts a card in the top left saying "Hello from My Mod!", and it's set up for VS Code with its Luau extension ([Editor setup](/start/editor-setup/)). If you already have a `my_mod`, the new one is `my_mod_2`, then `my_mod_3`. The window lists it under **Installed**, marked **Yours**. It plays from the next game you start.
+    It holds `mod.toml` and `client/hello.luau` (a card in the top left saying "Hello from My Mod!"), set up for VS Code ([Editor setup](/start/editor-setup/)). Later ones are `my_mod_2`, `my_mod_3`. It's listed under **Installed**, marked **Yours**, and plays from the next game you start.
 
-4. **Play.** Start a game from the main menu. If you're in one, press Escape and **Back to main menu** first. Your card is in the top left.
+4. **Play.** Start a game from the main menu (**Back to main menu** first if you're in one). Your card is in the top left.
 
-5. **Change what Base does.** Base, the game mode every mode is built on, draws your health in the bottom left. Its guide says another mod can hide it with a message. Open `client/hello.luau` in any text editor and add this line at the bottom:
+5. **Change what Base does.** Base, the mode every mode is built on, draws your health in the bottom left, and its guide says another mod can hide it with a message. Add this to `client/hello.luau` and save:
 
     ```lua title="client/hello.luau"
     Messages.post("base:hud", { health = false })
     ```
 
-    Save. The moment you do, your mod reloads, a note at the top of the screen says so, and the health card is gone. Base didn't change: your mod asked it. Change `false` to `true` and save, and the card is back. If you made a mistake, the note says where, and has a button that opens the script at that line (see [When a script has a mistake](#when-a-script-has-a-mistake)).
-
-    The whole script now, and the game once it's saved:
+    Your mod reloads and the health card is gone. Base didn't change: your mod asked it. `true` brings it back.
 
     <Example name="change-a-mod/hello_without_health" />
 
 </Steps>
 
 <Aside type="tip" title="Scripts reload, the rest waits">
-Saving a `.luau` file reloads your mod. Changes to `mod.toml`, models, sounds, and textures show up in your next game.
+Saving a `.luau` file reloads your mod. `mod.toml`, models, sounds, and textures change in your next game.
 </Aside>
 
 ## When a script has a mistake
 
-Every script is checked before the reload swaps anything:
+Every script is checked before a reload swaps anything:
 
-- **A script that doesn't compile** (a missing `end`, a stray bracket) changes nothing. The version that was running keeps running, and the note says which file and line: "My Mod wasn't reloaded: there's a mistake in my_mod/client/hello.luau, line 11. The last version that worked is still running." Fix it and save again.
-- **A script that stops while it starts** (calling something that's `nil`, say) reloads the rest, and the note names the file and line where it stopped.
+- **A script that doesn't compile** changes nothing. The running version keeps running, and the note names the file and line: "My Mod wasn't reloaded: there's a mistake in my_mod/client/hello.luau, line 11. The last version that worked is still running."
+- **A script that stops while it starts** (calling something `nil`) reloads the rest, and the note names where it stopped.
 
 To open the script at the line:
 
-- **On the note:** press **Open line 11**. A note with a mistake stays until the mod reloads again or you press **Close**, so there's time to press Escape and click it.
-- **In the [console](/api/console/):** an error that names a script has an **Open** button. It opens the Mods window at that mod.
+- **On the note:** **Open line 11**. A note with a mistake stays until the next reload or **Close**, so there's time to press Escape and click it.
+- **In the [console](/api/console/):** **Open** on an error that names a script opens the Mods window at that mod.
 - **In the Mods window:** a mod's latest mistakes are listed under it, each with **Open line ...**.
 
-Only the game's own windows can open a file or start your editor. A mod can open the Mods window, but never a file or a program.
+Only the game's own windows open files or start your editor. A mod can open the Mods window, never a file or a program.
 
 ### Pick your editor
 
-The Mods window's **Opening scripts** button (at the bottom) picks what opens them:
+The Mods window's **Opening scripts** button picks what opens them:
 
 | Choice | What it does |
 | --- | --- |
-| **VS Code, at the line** (the default) | Opens your mod's folder in VS Code at the file and line. If VS Code isn't installed, your computer's app for `.luau` files opens instead. |
-| **Your computer's app for `.luau` files** | Opens the file in whatever your computer uses for `.luau` files. It can't jump to the line, so the note says which line to look for. |
-| **A program of your own** | A program and its arguments. `{file}`, `{line}` and `{folder}` are filled in. |
-
-Some programs of your own:
+| **VS Code, at the line** (the default) | Opens your mod's folder in VS Code at the file and line, or your computer's app for `.luau` files without VS Code. |
+| **Your computer's app for `.luau` files** | Opens the file there. It can't jump to the line, so the note says which. |
+| **A program of your own** | A program and its arguments, with `{file}`, `{line}` and `{folder}` filled in. |
 
 | Editor | Program | Arguments |
 | --- | --- | --- |
@@ -82,13 +76,11 @@ Some programs of your own:
 | Zed | `zed` | `{file}:{line}` |
 | VS Code, your way | the full path to `Code.exe` | `{folder} --goto {file}:{line}` |
 
-Put quotes around an argument that's a path with spaces in it, like `"{file}"`. The choice is saved with your settings and mods can't see it.
+Quote arguments that are paths with spaces, like `"{file}"`. The choice is saved with your settings, and mods can't see it.
 
 ## Talk to a mod
 
-Base mods never `require` each other. They talk through messages, tags, values on players and things, and each other's weapon and model names. Your mod can use all of it: anything one base mod can ask another for, yours can ask for too. Each mod's guide lists what it listens for, and [How the base mods talk to each other](/start/base-mod-contracts/) lists all of it, read from the code.
-
-Some of what your mod can change without touching anyone else's:
+Base mods never `require` each other. They talk through messages, tags, values on players and things, and each other's weapon and model names, and your mod can use all of it. Each mod's guide lists what it listens for; [How the base mods talk to each other](/start/base-mod-contracts/) lists everything.
 
 | To | Use | Where |
 | --- | --- | --- |
@@ -110,19 +102,19 @@ Some of what your mod can change without touching anyone else's:
 
 ## Learn from its code
 
-Every base mod is plain Luau with comments that say why. Read it to learn how it's done, then write your own mod, with its own id, that does something new. If a base mod already takes a message that does what you want, send it that ([Talk to a mod](#talk-to-a-mod)) instead of making a second one. Give anything your mod adds that players see or press a name of its own, so it works next to the base mods:
+Read a base mod to see how it's done, then write your own, with its own id, that does something new. If a base mod already takes a message that does what you want, send it that ([Talk to a mod](#talk-to-a-mod)). Give what players see or press a name of its own:
 
-- **Weapons and tools:** their own `name` in `Weapons.define`, like `grapple_gun`. If two loaded mods have a weapon with one name, a mod that asks for it by that name (like Sandbox asking for `hand`) gets an error.
-- **Keys and commands:** their own names in `Input.action` and `Console.command`, like `grapple_reel`. Two mods that use one action name share it, so one key would do both. A command name another mod already has is an error.
-- **Spawn menu items:** their own `name`, or the menu lists two of the same.
+- **Weapons and tools:** their own `name` in `Weapons.define`, like `grapple_gun`. Two loaded mods with one weapon name make asking for it by that name (like Sandbox asking for `hand`) an error.
+- **Keys and commands:** their own names in `Input.action` and `Console.command`, like `grapple_reel`. Two mods using one action name share one key. A command name another mod has is an error.
+- **Spawn menu items:** their own `name`, or the menu lists two.
 - **Messages:** topics that start with your mod's id, like `my_mod:ready`. [Net](/api/net/) event names already belong to your mod.
 
 ## A different version of a feature
 
-How depends on the kind of mod, the `kind` in its `mod.toml` (see [kinds of mods](/start/mod-format/#kinds-of-mods)):
+It depends on the mod's `kind` ([kinds of mods](/start/mod-format/#kinds-of-mods)):
 
-- **Content mods** (no `kind`: the hand, the tool gun, carry, doors, the console, the inspector, the profiler, and the rest) load in every game. Yours loads next to the original, so with names of its own, both work. To leave the original out, make a game mode with `content = "included"`: it loads only the content mods it lists in `includes`.
-- **Addons** (`kind = "addon"`: the spawn menu, admin, map props, chat, the scoreboard, and more) load only when a game mode includes them. Make an addon of your own, and a game mode built on the one you play that leaves the original out and includes yours:
+- **Content mods** (no `kind`: the hand, the tool gun, carry, doors, the inspector, the profiler, and the rest) load in every game. Yours loads next to the original, so with names of its own both work. To leave the original out, make a game mode with `content = "included"`: it loads only the content mods in its `includes`.
+- **Addons** (`kind = "addon"`: the spawn menu, admin, map props, chat, the scoreboard, and more) load only when a game mode includes them. Make an addon of your own and a mode built on the one you play that swaps it in:
 
     ```toml title="my_sandbox/mod.toml"
     id = "my_sandbox"
@@ -138,34 +130,27 @@ How depends on the kind of mod, the `kind` in its `mod.toml` (see [kinds of mods
     includes = ["my_spawn_menu"]  # ...and with yours
     ```
 
-    Pick **My Sandbox** in the main menu. Sandbox stays as it was, next to it.
-- **Game modes** load when someone picks them. A mode built on another (`derives_from`) gets all its addons and scripts, and its own scripts run after them, so it can change anything they set up. Sandbox turns blood on in `server/blood.luau`; a mode built on Sandbox turns it off again with one line in a server script of its own, `Damage.setBlood({ enabled = false })`.
-- **Maps** load when someone picks them. A map of your own, with its own id, shows next to the original in the main menu's map list, for the game modes it fits.
-- **Menus** (`kind = "menu"`): every menu mod you have installed runs on the main menu screen at the same time, so a menu of your own shows together with the game's Main Menu, not in its place. There's no setting yet to pick one.
-
-That's how everything in the game can be changed: features live in mods, and you change one by adding your own next to it, never by changing the game's.
+    **My Sandbox** shows in the main menu next to Sandbox, which is unchanged.
+- **Game modes** load when picked. A mode built on another (`derives_from`) gets its addons and scripts, and its own scripts run after them, so it can change anything they set up: Sandbox turns blood on in `server/blood.luau`, and a mode built on it turns it off with `Damage.setBlood({ enabled = false })`.
+- **Maps** load when picked. Yours, with its own id, shows next to the original in the map list for the modes it fits.
+- **Menus** (`kind = "menu"`): every installed menu mod runs on the main menu screen at once, so yours shows together with the game's Main Menu, not in its place. There's no setting to pick one.
 
 ## Where your mod plays
 
 | When you're | What happens |
 | --- | --- |
 | Playing on your own | Your mod plays, and reloads each time you save a script |
-| Hosting a game | Your mod plays. A script you save reloads for everyone in your game: their games get just the changed files and reload it too. Players who join download it |
-| On someone else's server | You play exactly their mods. Your game uses a mod you have only if it's the same, file for file, as theirs, and downloads theirs if not. Nothing reloads there |
+| Hosting a game | Your mod plays. Players who join download it, and a script you save reloads for everyone: their games get just the changed files |
+| On someone else's server | You play their mods. Your game uses your copy of a mod only if it matches theirs file for file, and downloads theirs if not. Nothing reloads |
 
-A server decides its own mods. To run yours on a dedicated server, put its folder in the server's mods folder (see [Your own mods](/host/mods/#add-a-mod)). A dedicated server only reloads mods when it's started with `--dev` (see [Changing a mod while players are on](/host/mods/#changing-a-mod-while-players-are-on)).
+A server picks its own mods: to run yours on a dedicated server, put its folder in the server's mods folder ([Your own mods](/host/mods/#add-a-mod)). A dedicated server reloads mods only when started with `--dev` ([Changing a mod while players are on](/host/mods/#changing-a-mod-while-players-are-on)).
 
 ## Before you share it
 
-- **Give it an id of its own.** Rename the folder and the `id` in `mod.toml` together, like `alex_spawn_menu`: the two must match, and the id must match no other mod you have installed. Pick one nobody else uses before you share it, and never change it after.
-- **Say what it is.** `name` and `description` are what players see in the Mods window.
-- **Check it** with `--check-mod` (see [Before you share it](/start/first-mod/#before-you-share-it)).
+- **Give it an id of its own.** Rename the folder and the `id` in `mod.toml` together, like `alex_spawn_menu`; the id must match no other mod you have. Pick one nobody else uses, and never change it after sharing.
+- **Say what it is:** `name` and `description` show in the Mods window.
+- **Check it** with `--check-mod` ([Before you share it](/start/first-mod/#before-you-share-it)).
 
 ## Next
 
-- [Your first mod](/start/first-mod/): a mod from nothing, step by step.
-- [How the base mods talk to each other](/start/base-mod-contracts/): every message, tag, and value they share.
-- [Mod format](/start/mod-format/): every line of `mod.toml`, and the kinds of mods.
-- [Realms](/start/realms/): why some files run on the server and some in your game.
-- [Editor setup](/start/editor-setup/): autocomplete and type errors while you write.
-- [Debugging](/start/debugging/): stop at a line and look around.
+- [Your first mod](/start/first-mod/), [How the base mods talk to each other](/start/base-mod-contracts/), [Mod format](/start/mod-format/), [Realms](/start/realms/), [Editor setup](/start/editor-setup/), [Debugging](/start/debugging/).

@@ -3,7 +3,7 @@ title: API overview
 description: How the True Sandbox API works, and what exists on each side.
 ---
 
-The API is a set of **services**. A service is a ready-made global like `Players` or `UI`. You never need to require it.
+The API is a set of **services**: globals like `Players` or `UI`, never required.
 
 ## Three rules to know
 
@@ -13,11 +13,11 @@ The API is a set of **services**. A service is a ready-made global like `Players
 
 ## Names belong to their mod
 
-Weapons, attachments, sounds, effects, and models you add belong to your mod, so you never have to worry about another mod picking the same name. The full id is your mod's id, a colon, and the name, like `my_guns:rifle`.
+Weapons, attachments, sounds, effects, and models belong to the mod that adds them. The full id is the mod's id, a colon, and the name, like `my_guns:rifle`.
 
 - A plain name like `"rifle"` finds your own mod's first.
 - If you don't have one, it finds the only mod that does.
-- If several mods do, it's an error that lists their full ids. Use one of those.
+- If several mods do, it's an error listing their full ids.
 
 ## When things go wrong
 
@@ -31,9 +31,9 @@ What making something gives back, and how lists are named, is in [How the API an
 
 ## Dates and times
 
-Luau's `os.time()` is the seconds since 1970 in UTC, the same on every computer, and `os.clock()` counts seconds for timing your own code. `os.date` gives the local time on the player's own mods and on a host's mods. On someone else's server, the mods it plays get UTC from `os.date` whatever you ask for: `os.date("*t")` is the same as `os.date("!*t")`, `%z` is `+0000`, and `%Z` is `UTC`, so a server can't tell where in the world a player is. A clock for the player in their own time is for their own mods. To show a server's time, send it from the server and say it's the server's.
+`os.time()` is seconds since 1970 in UTC; `os.clock()` times your own code. `os.date` gives local time in the player's own mods and a host's mods. In mods a joined server plays, it always gives UTC (`os.date("*t")` is `os.date("!*t")`, `%z` is `+0000`, `%Z` is `UTC`), so a server can't tell where a player is. To show a server's time, send it from the server.
 
-Neither is game time. Anything that changes how the game plays (a wait between uses, picking a lock, a round) goes by the game's own clock, the physics tick. Read it with [`Timers.now()`](/api/timers/#game-time), the seconds of game time since the match began, and server [timers](/api/timers/) keep it too:
+Neither is game time. Anything that changes play (a cooldown, a lock pick, a round) goes by the physics tick: [`Timers.now()`](/api/timers/#game-time), seconds of game time since the match began, which server [timers](/api/timers/) also use:
 
 ```lua server
 local startedAt = Timers.now()
@@ -43,11 +43,11 @@ Events.PlayerDied:connect(function(player)
 end)
 ```
 
-`os.clock()` goes on whatever the game does. Ticks that catch up after a slow frame run one after another at almost the same `os.clock()`, and a server that falls behind plays fewer ticks than it says, so what it decides changes with the frame rate and how busy the computer is. On players' games it's fine for what they see, like how far a bar has filled. There, `Timers.now()` is the server's clock as its latest update said, so a time the server sends can be counted down to.
+`os.clock()` runs regardless of ticks: catch-up ticks share almost the same `os.clock()`, so rules timed by it change with frame rate and load. It's fine for what players see. On players' games, `Timers.now()` is the server's clock as of its latest update, so a time the server sends can be counted down to.
 
 ## Luau's own helpers
 
-Luau comes with the math mods do all the time, in every realm. Use these rather than writing your own:
+Built into Luau, in every realm:
 
 | Helper | What it gives back |
 | --- | --- |
@@ -78,7 +78,7 @@ print(fade(0, 1, 2)) -- 1
 | **Signal** | Something you can listen to. Call `:connect(yourFunction)` and your function runs each time it happens. |
 | **Connection** | What `connect` gives back. Call `:disconnect()` to stop listening. |
 | **Binding** | A live value for the UI, like `LocalPlayer.bind.health`. The UI follows it by itself. |
-| **Read-only** | You can read it but not change it. Changing it is an error. |
+| **Read-only** | Changing it is an error. |
 | **vector** | A 3D position or direction: `vector.create(x, y, z)`. |
 
 ## What exists where
@@ -102,19 +102,12 @@ Each page shows where it works: <span class="realm server">Server</span> <span c
 | [`Session`](/api/session/) | No | The match: what's on, next | Menus: start, join, recent servers, leave |
 | [`Interactions`](/api/interactions/) | No | Add, and decide what's offered | Ask what you could do, and pick one |
 | [`Zones`](/api/zones/) | No | Add, and hear what comes and goes | Read the ones shared with players, and hear what comes and goes |
+| [`Animation`](/api/animation/) | No | Play, layer, stop, and hear markers | Read what plays and what a body has |
 | [`Undo`](/api/undo/) | No | Add to a player's list, and undo | Read your own list |
 | [`Status`](/api/status/) | No | Define, apply, remove, read | Read what you may see |
 | [`Console`](/api/console/) | No | Commands | Commands, and run typed code |
 | [`LocalPlayer`](/api/players/#localplayer) | No | No | Yes |
 | [`UI`](/api/ui/), [`Input`](/api/input/), [`Materials`](/api/materials/), [`Looks`](/api/looks/), [`Lights`](/api/lights/), [`Lines`](/api/lines/), [`Cameras`](/api/cameras/), [`Arms`](/api/arms/), [`Graphics`](/api/looks/#graphics), [`Accessibility`](/api/looks/#accessibility), [`Profiler`](/start/debugging/#seeing-what-your-mod-costs) | No | No | Yes |
-
-## What works today
-
-The engine is being built one service at a time. Each page shows its status at the top.
-
-| Works in the engine | Partly works | Planned |
-| --- | --- | --- |
-| [`Log`](/api/log/), [`Timers`](/api/timers/), [`Storage`](/api/storage/), [`Database`](/api/database/), [`Files`](/api/files/), [`Sql`](/api/sql/), [`Mod`](/api/mod/), [`Events`](/api/events/), [`Entities`](/api/entities/), [`Players`](/api/players/), [`Net`](/api/net/), [`UI`](/api/ui/), [`Session`](/api/session/), [`Input`](/api/input/), [`Sounds`](/api/sound/), [`Materials`](/api/materials/), [`Looks`](/api/looks/), [`Physics`](/api/physics/), [`Weapons`](/api/weapons/), [`Damage`](/api/damage/), [`Spawnlist`](/api/spawnlist/), [`Maps`](/api/maps/), [`Models`](/api/models/), [`Console`](/api/console/), [`Config`](/api/config/), [`Characters`](/api/characters/), [`Navigation`](/api/navigation/), [`Use`](/api/use/), [`Vehicles`](/api/vehicles/), [`Voice`](/api/voice/), [`Effects`](/api/effects/), [`Text`](/api/text/), [`Lights`](/api/lights/), [`Lines`](/api/lines/), [`Cameras`](/api/cameras/), [`Arms`](/api/arms/), [`Messages`](/api/messages/), [`Interactions`](/api/interactions/), [`Status`](/api/status/), [`Translations`](/api/translations/), [`Http`](/api/http/), [`Permissions`](/api/permissions/), [`Undo`](/api/undo/), [`Zones`](/api/zones/), [`Seats`](/api/seats/), [Saving](/api/saving/), [`Bans`](/api/players/#bans), [`Game`](/api/mod/#the-game), [`Color`](/api/types/#color), [`Graphics`](/api/looks/#graphics), [`Accessibility`](/api/looks/#accessibility), [`Profiler`](/start/debugging/#seeing-what-your-mod-costs) | | |
 
 ## Version
 

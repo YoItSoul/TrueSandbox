@@ -4,12 +4,10 @@ description: The game's own console, and how mods add commands to it, the server
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 import Experimental from '../../../components/Experimental.astro';
 import Example from '../../../components/Example.astro';
 
 <Realms client server />
-<Status state="works" />
 
 The console is the game's own: press the key under **Escape** in any game ([The game's console](#the-games-console)). `Console` lets your mod add commands to it, to the server window, and to chat, and run a line of Luau.
 
@@ -26,13 +24,12 @@ Console.run("Entities.spawn(\"crate_small\", vector.create(0, 2, 0))", "server")
 
 What happens to the code:
 
-- It runs as its own small mod called `prompt`, with the same services, rules, and time limit as any script on that side, and [the same store of script time](/api/timers/#how-much-time-scripts-get). What the player types into the game's console runs apart from it, as `console`, so nothing your code leaves in `prompt` is there, and the player's lines never reach `Log.since`.
-- If it's an expression, like `1 + 2`, its value is logged: `[prompt] 3`. Turning the value into text runs under the same time limit, so a value whose `__tostring` errors or never finishes is an error in the log, not a frozen game. Otherwise it runs as statements, like `for i = 1, 3 do Log.info(i) end`.
-- The code itself is logged first, starting with `> `, so you can see what was run.
-- Errors are logged too, with a hint about the usual fix.
-- Local variables last only for that one line. To keep something, use a global: `crate = Entities.spawn("crate_small", vector.create(0, 2, 0))`, then `crate.position` later.
+- It runs as its own small mod called `prompt`, with the same services, rules, time limit, and [store of script time](/api/timers/#how-much-time-scripts-get) as any script on that side. What the player types into the game's console runs apart from it, as `console`, and never reaches `Log.since`.
+- An expression, like `1 + 2`, logs its value: `[prompt] 3`. Turning the value into text runs under the same time limit, so a `__tostring` that errors or never finishes is an error in the log, not a frozen game. Anything else runs as statements.
+- The code is logged first, starting with `> `. Errors are logged with a hint about the usual fix.
+- Locals last only for that one line; use a global to keep something: `crate = Entities.spawn("crate_small", vector.create(0, 2, 0))`.
 
-**Not in a server's mods.** In every mod a joined server plays, `Console.run` is an error: "Console.run doesn't work in mods a server plays". That's the mods the player got from the server and also the player's own copies of mods it plays, since those run on the server's say-so too. A server's mods can't turn text into code on the player's game, so nothing a server or a website sends can ever become code there. Put the code in your mod's own scripts. The player's other mods keep it, and so does every mod in single player or on a game the player hosts.
+**Not in a server's mods.** In every mod a joined server plays, `Console.run` is an error: "Console.run doesn't work in mods a server plays". That includes the player's own copies of mods the server plays, since those run on the server's say-so. So nothing a server or a website sends can become code on a player's game. The player's other mods keep it, and so does every mod in single player or in a game the player hosts.
 
 Read the results with [`Log.since`](/api/log/#reading-the-log). Only the host's typed code runs on the server. On someone else's server, `"server"` runs nothing and logs why: your game has no server side there, so use `"client"`.
 
@@ -64,15 +61,15 @@ end)
 | `Console.commands()` | Every command: `{ name, help, mod }`, by name. |
 
 - `help` is built in: typed in the server window, it lists every command with its help. In chat, Base's chat mod answers `/help` the same way.
-- The server window always has a `caller` of `nil`. It belongs to whoever runs the server, so treat it as allowed to do anything.
-- Anything you `Log.info` shows in the server window, so that's how to answer there. To answer a player, send them a chat line (`Messages.post("chat:tell", { matchId, text })`, see [How base mods talk](/start/base-mod-contracts/)).
-- Commands typed in chat come from players' games: check [`Permissions.has(caller, ...)`](/api/permissions/) yourself, every time. Whichever admin mod the server runs decides who has each permission. Base's [admin mod](/host/admins/) adds `kick`, `ban`, `mute`, and the rest this way.
+- The server window's `caller` is always `nil`: it's whoever runs the server, so allow it everything.
+- `Log.info` answers in the server window. To answer a player, send a chat line (`Messages.post("chat:tell", { matchId, text })`, see [How base mods talk](/start/base-mod-contracts/)).
+- Commands typed in chat come from players' games: check [`Permissions.has(caller, ...)`](/api/permissions/) every time. The server's admin mod decides who has each permission. Base's [admin mod](/host/admins/) adds `kick`, `ban`, `mute`, and the rest this way.
 
 ## Commands on your own game
 
 <Realms client />
 
-The same three functions work on the client, for commands that only touch the player's own game: opening a tool or a window, showing something. The player types them in the [game's console](#the-games-console), and nobody else sees them. Here `help` in the console lists the compass's command after the game's own:
+The same three functions work on the client, for commands that only touch the player's own game, like opening a tool or a window. The player types them in the [game's console](#the-games-console). Here `help` lists the compass's command after the game's own:
 
 <Example name="console/compass" />
 
@@ -96,13 +93,13 @@ Base's own commands:
 | `profiler` | profiler | Shows or hides the [profiler](/start/debugging/#seeing-what-your-mod-costs). |
 | `admin` | admin | Opens or closes the [admin menu](/host/admins/), once you have a rank. |
 
-Each of these used to have an F key. They have none to start with now, so the F keys are free for your mods; every one is an action too, so players can give it a key in Settings, Keys.
+None has a key to start with, so the F keys are free for your mods. Each is an action too, so players can give it a key in Settings, Keys.
 
 ## The game's console
 
-Press the key under **Escape**, left of **1** (**`** or **~** on most keyboards), like the console in Source games, or press both sticks in on a controller. It works in any game, in the main menu, and while a game loads. It's the key itself, not the letter on it, so it's the same key on every keyboard layout (`QuoteLeft`).
+Press the key under **Escape**, left of **1** (**`** or **~** on most keyboards), or both sticks in on a controller. It works in any game, in the main menu, and while a game loads. It's the physical key (`QuoteLeft`), the same on every keyboard layout.
 
-The console is part of the game, like the settings window: no mod or server can remove it, replace it, cover it, or keep it from opening, so there's always a way out, whatever a server's mods hide.
+The console is part of the game, like the settings window: no mod or server can remove it, replace it, cover it, or keep it from opening.
 
 - **Its key is the game's.** It opens before any menu, text box, or mod sees the key, and never types a **`** anywhere. No action can have the key (`Input.action` and `Input.setDefaultKeys` say so), and no mod hears it.
 - **It draws over everything**: every mod's UI at any `level`, the game's windows, the loading screen, and drop-down lists and tooltips, which it closes as it opens.
@@ -136,4 +133,4 @@ The game's own commands, which no mod can take, change, or run:
 | `help` | Every command: the game's, then each mod's. |
 | `clear` | Empties the log. |
 
-Base's console mod used to be all of this; it's part of the game now, so there's nothing to replace or turn off. Your mod adds commands with `Console.command` and reads the log with [`Log.since`](/api/log/#reading-the-log).
+This used to be Base's console mod; it's part of the game now. Your mod adds commands with `Console.command` and reads the log with [`Log.since`](/api/log/#reading-the-log).

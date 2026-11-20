@@ -3,13 +3,10 @@ title: Damage
 description: Hits by body part, kinds of damage, resistances, damage rules that change or cancel a hit, and explosions.
 ---
 
-import { Aside } from '@astrojs/starlight/components';
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 import Example from '../../../components/Example.astro';
 
 <Realms server />
-<Status state="works" note="Body parts come from where on the body a shot lands, not yet from the bones of the character's skeleton." />
 
 Every shot knows which body part it hit. Each part has a damage multiplier, every hit has a kind (bullet, fire, fall...), anything can resist kinds, and mods can change or cancel any hit before it's applied.
 
@@ -37,7 +34,7 @@ A hit a rule stopped, or one with no damage left, stops there: nothing is hurt a
 | `leg` | 0.75 |
 | `foot` | 0.5 |
 
-A hit's damage is the weapon's `damage` times the body part's multiplier.
+A hit's damage is the weapon's `damage` times the body part's multiplier. The body part comes from where on the body the shot lands, not yet from the bones of the character's skeleton.
 
 ## Changing a multiplier
 
@@ -105,7 +102,7 @@ Every hit has a kind. The game's own kinds are plain words that every mod shares
 | `drown` | Running out of air underwater |
 | `other` | Anything else, and script damage that doesn't say |
 
-The game itself only deals the first five. The rest are there so that mods that add burning, fall damage, or drowning, and mods that add armor against them, use the same words without knowing about each other.
+The game itself only deals the first five. The rest are shared names, so a mod that adds burning and a mod that adds fire armor agree without knowing about each other.
 
 Your mod can add its own kinds. `Damage.defineKind(name)` gives back its descriptor, read-only: `name`, its full name, like `"my_mod:acid"`, and `mod`. Pass it, or the name, wherever a kind is asked for. `hit.kind` is always the full name:
 
@@ -160,7 +157,7 @@ Damage.addRule(function(hit)
 end, { order = -100 })
 ```
 
-Rules run lowest `order` first (0 to start with), and rules with the same order run in the order they were added. Each rule sees the damage the one before it left. Setting `allowed = false` stops the hit: later rules don't run, and nothing is hurt. Give rules that should have the first say a low order, like spawn protection, and rules that only watch a high one, like a damage log.
+Rules run lowest `order` first (0 to start with), then in the order they were added. Each rule sees the damage the one before it left. Setting `allowed = false` stops the hit: later rules don't run, and nothing is hurt. Give spawn protection a low order and a damage log a high one.
 
 | Field | What it is |
 | --- | --- |
@@ -174,7 +171,7 @@ Rules run lowest `order` first (0 to start with), and rules with the same order 
 | `damage` | What will land, after the body part and resistance. You can change it |
 | `allowed` | `true` at first. Set it to `false` to stop the hit, the way spawn and interaction requests are stopped. `cancelled = true`, its old name, still works until API 1.0, with a warning |
 
-A rule that errors stops the hit, with the error in the log, as if it had set `allowed = false`. So a mistake in god mode or spawn protection never lets through the damage it was there to stop. `Events.PlayerHit` and `CharacterHit` are older and stay as they were: a handler there that errors leaves the damage as it was. Stop hits with a rule.
+A rule that errors stops the hit, with the error in the log, as if it had set `allowed = false`, so a broken god mode never lets damage through. A `PlayerHit` or `CharacterHit` handler that errors leaves the damage as it was, so stop hits with a rule.
 
 ## Dealing damage
 
@@ -189,13 +186,13 @@ Timers.every(1, function()
 end)
 ```
 
-On a thing, the hit is reported with `Events.EntityHit`. Damage dealt from inside a damage rule or a hit handler, which deals more, and so on, is stopped eight deep with an error in the log, so a rule can't loop forever.
+On a thing, the hit is reported with `Events.EntityHit`. Damage dealt from inside a damage rule or a hit handler is stopped eight deep with an error in the log, so a rule can't loop forever.
 
 Timed damage, like burning or bleeding, is a [status](/api/status/) whose `tick` calls `Damage.deal`.
 
 ## Hits on objects
 
-Objects have no health of their own, so bullets, projectiles, melee, and explosions that reach one are reported with `Events.EntityHit` and your mod decides what they do: chip a crate, shatter glass, knock a drone's fan off. So are hard crashes, with `kind = "prop"`: a loose object that lands, is thrown into a wall, or is knocked flying takes a point of damage for every 10 joules past the first 10 (a wine bottle dropped about 1.7 m takes 1, a 5 kg crate dropped 7 m about 35), and `attacker` is whoever threw it. Base's [breakables](/start/base-mod-contracts/#breakables) uses these hits to break models that have `health`. It fires on the server once the shot has landed. The hit has the same fields as above, with `hit.entity` (the object) instead of `target` and no body part. The damage is what the weapon would have done to a person; you can't change it here, since nothing takes it but your own code.
+Objects have no health of their own, so bullets, projectiles, melee, and explosions that reach one are reported with `Events.EntityHit` and your mod decides what they do: chip a crate, shatter glass, knock a drone's fan off. So are hard crashes, with `kind = "prop"`: a loose object that lands, is thrown into a wall, or is knocked flying takes a point of damage for every 10 joules past the first 10 (a wine bottle dropped about 1.7 m takes 1, a 5 kg crate dropped 7 m about 35), and `attacker` is whoever threw it. Base's [breakables](/start/base-mod-contracts/#breakables) uses these hits to break models that have `health`. It fires on the server once the shot has landed. The hit has the same fields as above, with `hit.entity` (the object) instead of `target` and no body part. The damage is what the weapon would have done to a person, and is read-only.
 
 ```lua
 local armor = 0.25 -- a quarter of the damage gets through
@@ -210,7 +207,7 @@ end)
 
 ## Explosions
 
-`Damage.explode` hurts players and shoves objects and players around a point. The closer to the middle, the more it does. People take less evenly out to the edge. Objects take it like a blast's pressure: the full damage within 0.6 m of the middle, then falling off with the square of the distance (to the middle of each object), so a grenade at the foot of a door breaks the bottom of it, and a crate across the room is untouched while a bottle there still shatters. Walls and objects in between protect whatever is behind them.
+`Damage.explode` hurts and shoves players and objects around a point, more toward the middle. People take less evenly out to the edge. Objects take the full damage within 0.6 m of the middle, then less with the square of the distance to their middle, so a grenade at the foot of a door breaks its bottom, and a crate across the room is untouched while a bottle there still shatters. Walls and objects in between shield what's behind them.
 
 ```lua given="grenade: ServerEntity, thrower: ServerPlayer, position: vector"
 Damage.explode({ preset = "frag", position = grenade.position, owner = thrower })
@@ -239,15 +236,11 @@ An explosion with `damage` also breaks joints in reach that have a `strength`, p
 | `rocket` | 6 | 160 | 60 | `explosion_rocket`: a fireball that turns into black smoke, with a heavier bang |
 | `bomb` | 22 | 500 | 250 | `explosion_bomb`: a huge rolling fireball and a smoke column, with a deep boom that rolls on for seconds |
 
-The effects and sounds come from Base's `explosions` mod. Up close you hear the crack, far away a low thump that arrives late, and indoors a short ring instead of the long outdoor echo. Players with captions on see `[Explosion]`. At most four frag or rocket blasts and three bombs sound at once, so a hundred grenades going off together stay loud without drowning out everything else. To use your own, give `sound`, or add an `explosion_frag.sound.json` (or `_rocket`, `_bomb`) to your mod: your own mod's sound plays first.
+The effects and sounds come from Base's `explosions` mod. Up close you hear the crack, far away a low thump that arrives late, and indoors a short ring instead of the long outdoor echo. Players with captions on see `[Explosion]`. At most four frag or rocket blasts and three bombs sound at once. To use your own, give `sound`, or add an `explosion_frag.sound.json` (or `_rocket`, `_bomb`) to your mod: your own mod's sound plays first.
 
 A rocket's blast just behind the pile of crates in Training Yard:
 
 <Example name="damage/rocket_blast" />
-
-<Aside type="note">
-The hit passes through every mod's damage rules, lowest order first, then every mod's `PlayerHit` handlers in the order the mods loaded. Each one sees the damage the one before it left.
-</Aside>
 
 ## Blood
 
@@ -265,7 +258,7 @@ Damage.setBlood({ enabled = false })
 | `drops` | `blood_drops` | The effect left on the ground below |
 | `reach` | 2.5 | How far behind the player, in meters, blood can land |
 
-The Sandbox game mode sets this in `server/blood.luau`, so switching it off for a mode is one line. `Damage.getBlood()` gives back what's set now, every field filled in, with `splatter` and `drops` as full effect names, so a mod can turn blood off for a moment and put back what was there.
+The Sandbox game mode sets this in `server/blood.luau`. `Damage.getBlood()` gives back what's set now, every field filled in, with `splatter` and `drops` as full effect names, so a mod can turn blood off for a moment and put back what was there.
 
 A dart hits a player in the back, and blood sprays onto the wall in front of them:
 
@@ -295,7 +288,7 @@ These bodies are drawn by each player's game, from the pose the person died in; 
 
 ## Props that hit players
 
-Loose objects hurt players they hit hard. The damage comes from the energy of the hit: half the object's mass times its speed toward the player, squared. Walking into a still object does nothing. The hit reaches `Events.PlayerHit` with `kind = "prop"`, and its `attacker` is whoever last held or threw the object in the last 10 seconds (with `player:grab`, `player:throw`, or `shot:throw`), so prop kills count.
+Loose objects hurt players they hit hard, by the hit's energy (½mv², with the speed toward the player). Walking into a still object does nothing. The hit reaches `Events.PlayerHit` with `kind = "prop"`, and its `attacker` is whoever last held or threw the object in the last 10 seconds (with `player:grab`, `player:throw`, or `shot:throw`), so prop kills count.
 
 Models marked `sharp = true` in `models.toml` do more damage, like a saw blade.
 

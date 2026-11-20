@@ -5,36 +5,32 @@ description: Make a mod from nothing, see it in the game, change it while you pl
 
 import { Steps, FileTree, Aside } from '@astrojs/starlight/components';
 
-In about ten minutes you'll have a mod of your own running in the game: a message on screen, then an invisible poison cloud that hurts anyone who walks into it, with a warning when their health gets low. Along the way you'll change it while you play and make a mistake on purpose, so you know what both look like.
+A mod with a card on screen, then a poison cloud on the server and a low-health warning on the client. Along the way: a live reload and a mistake on purpose.
 
-You need True Sandbox and a text editor. Any editor works. VS Code with its Luau extension also fills in names and points out mistakes as you type, and a mod made with **Make a new mod** is set up for it already ([Editor setup](/start/editor-setup/)).
-
-Want to change what one of the game's own mods does? [Change a mod](/start/change-a-mod/) shows how, from a mod of your own.
+You need True Sandbox and a text editor. VS Code with the Luau extension adds autocomplete and type errors ([Editor setup](/start/editor-setup/)). To change one of the game's own mods instead, see [Change a mod](/start/change-a-mod/).
 
 ## Make it and see it
 
 <Steps>
 
-1. **Make your mod's folder.** Your own mods go in your mods folder:
+1. **Make the folder** `my_first_mod` in your mods folder (make `TrueSandbox` and `mods` if they aren't there):
 
     | System | Your mods folder |
     | --- | --- |
-    | Windows | `%APPDATA%\TrueSandbox\mods` (paste that into File Explorer's address bar) |
+    | Windows | `%APPDATA%\TrueSandbox\mods` |
     | Linux | `~/.local/share/TrueSandbox/mods` |
 
-    If there's no `TrueSandbox` or `mods` folder there yet, make them. Then, inside `mods`, make a folder called `my_first_mod`.
-
     <Aside type="caution">
-    Not the `mods` folder next to `TrueSandbox.exe`. That one holds the game's own mods, and the game doesn't look for yours there.
+    Not the `mods` folder next to `TrueSandbox.exe`: that holds the game's own mods, and the game doesn't look for yours there.
     </Aside>
 
     <Aside type="tip" title="The quick way">
-    Pick **Mods** on the main menu (or press Escape in a game, then **Mods**), and press **Make a new mod** at the bottom. It makes a mod like the one on this page, called `my_mod`, with its `mod.toml` and a `client/hello.luau`, set up for VS Code ([Editor setup](/start/editor-setup/)), and opens its folder. That's steps 1 to 3 done: skip to step 4. Wherever this page says `my_first_mod`, yours is `my_mod`, and its card says "Hello from My Mod!". This page makes them by hand, so you know what each part is.
+    **Mods** on the main menu (or Escape in a game, then **Mods**), then **Make a new mod**, makes `my_mod` with a `mod.toml` and `client/hello.luau`, set up for VS Code, and opens its folder. Skip to step 4; read `my_first_mod` as `my_mod`, and its card says "Hello from My Mod!".
 
     ![The Mods window right after pressing Make a new mod: My Mod is in the list, marked Yours. Beside it: my_mod, version 0.1.0, Made by Your Name, Your mods › my_mod, and a green note: Made My Mod in your mods folder and opened it. It plays from the next game you start, and after that a script you save reloads right away.](../../../assets/start/first-mod-make-a-new-mod.webp)
     </Aside>
 
-2. **Say what your mod is.** Every mod has a file called `mod.toml`. Make it in `my_first_mod`, and paste this in:
+2. **Add `mod.toml`:**
 
     ```toml title="mod.toml"
     id = "my_first_mod"
@@ -45,17 +41,9 @@ Want to change what one of the game's own mods does? [Change a mod](/start/chang
     authors = ["Your Name"]
     ```
 
-    - `id` is your mod's name for the game: lowercase letters, numbers, and underscores, the same as its folder. Before you share a mod, pick an id nobody else uses, and never change it after.
-    - `name` and `description` are what players see in the Mods window.
-    - `api_version = "0.2"` says which version of the modding API you wrote it for. This page is written for 0.2.
+    `id` is lowercase letters, numbers, and underscores, the same as the folder; pick one nobody else uses before you share, and never change it. `name` and `description` show in the Mods window. `api_version` is the API you wrote it for. Every other field is optional ([Mod format](/start/mod-format/)).
 
-    That's all a mod needs. Other lines are optional, like a `rating` the Mods window shows: see [Mod format](/start/mod-format/).
-
-    <Aside type="tip" title="On Windows">
-    Notepad adds `.txt` to the end unless you set **Save as type** to **All files**. To see whether a file is really `mod.toml.txt`, turn on **View › Show › File name extensions** in File Explorer.
-    </Aside>
-
-3. **Write a script.** In `my_first_mod`, make a folder called `client`, and in it a file called `hello.luau`:
+3. **Add `client/hello.luau`.** Files in `client/` run in your game:
 
     ```lua title="client/hello.luau"
     --!strict
@@ -72,10 +60,6 @@ Want to change what one of the game's own mods does? [Change a mod](/start/chang
     })
     ```
 
-    Files in `client/` run in your game, the one on your screen. This one puts a card in the top left corner with a line of text on it. `--!strict` at the top asks your editor to check the file closely.
-
-    Your folder now looks like this:
-
     <FileTree>
     - my_first_mod/
       - mod.toml
@@ -83,68 +67,57 @@ Want to change what one of the game's own mods does? [Change a mod](/start/chang
         - hello.luau
     </FileTree>
 
-4. **Play.** Start True Sandbox. On the main menu, Sandbox and Training Yard are already picked: press **Play**. Your card is in the top left corner. If you're already in a game, press Escape and **Back to main menu** first: a new mod plays from the next game you start.
+4. **Play.** On the main menu, Sandbox and Training Yard are already picked: press **Play**. A new mod plays from the next game you start, so if you're in a game, go **Back to main menu** first. Sandbox loads every mod in your mods folder; there's nothing to switch on.
 
     ![The game on Training Yard: your card in the top left corner says Hello from my first mod!. The game's own cards show your weapon slots, Hold Q to spawn things, your health, and what the hand does. Ahead is a pile of crates with bottles on top](../../../assets/start/first-mod-hello.webp)
-
-    There's nothing to switch on: Sandbox loads every mod like this one that you have.
 
 </Steps>
 
 ### If your card isn't there
 
-- **Was the game already open** when you made the folder? It looks for new mods when it starts and each time the main menu opens. Close it and start it again.
-- **Press Mods** on the main menu. Your mod should be in the list, marked **Yours**, with its folder under **Your mods**. If it isn't, check where the folder is, and that `mod.toml` isn't really `mod.toml.txt`.
+- The game looks for new mods when it starts and each time the main menu opens. Restart it if it was open when you made the folder.
+- **Mods** on the main menu should list it, marked **Yours**, under **Your mods**. If not, check the folder's place, and that `mod.toml` isn't `mod.toml.txt`.
 
     ![The Mods window: My First Mod in the list, marked Yours, and beside it its description, my_first_mod, version 0.1.0, content, Made by Your Name, Runs in your game only, Your mods › my_first_mod, and an Open the folder button](../../../assets/start/first-mod-mods-window.webp)
 
-- **Press the key under Escape** (**`**, left of **1**) in a game for the console. A mistake in `mod.toml` is there, in red, with your folder's name and what to fix.
+- The console (the key under **Escape**, left of **1**) shows a `mod.toml` mistake in red, with the folder and the fix.
 
 ## Change it while you play
 
-Leave the game running. In `hello.luau`, change the text to `"I changed this while playing!"` and save.
-
-Within half a second the card changes, and a note at the top of the screen says your mod reloaded:
+With the game running, change the text to `"I changed this while playing!"` and save. Within half a second the card changes and a note says your mod reloaded:
 
 ![The card in the top left now says I changed this while playing!, and a note at the top says My First Mod reloaded.](../../../assets/start/first-mod-reloaded.webp)
 
-That works for every mod in your mods folder, whenever you play on your own or host. On someone else's server nothing reloads: you play the files they sent.
+Mods in your mods folder reload whenever you play alone or host. On someone else's server nothing reloads: you play the files they sent. A reload:
 
-What a reload does:
-
-- Your mod's scripts run again from the top, on the server and in your game.
-- Everything your scripts set up is replaced: cards and labels, event handlers, timers, `Net` listeners, weapon hooks. Nothing old keeps running twice.
-- Things already in the world stay as they are: spawned objects, ropes and welds, players' health.
-- Models, sounds, and pictures don't reload. Changes to them, and to `mod.toml`, show up in your next game.
+- Runs your scripts again from the top, on the server and in your game.
+- Replaces everything they set up: UI, event handlers, timers, `Net` listeners, weapon hooks.
+- Leaves the world alone: spawned objects, ropes and welds, players' health.
+- Doesn't reload models, sounds, pictures, or `mod.toml`. Those show in your next game.
 
 ## When there's a mistake
 
-Everyone makes typos, so make one now. In `hello.luau`, delete the comma after `parent = card` and save.
-
-The note turns yellow, says which file and line, and what Luau found there. Your mod keeps running the last version that worked, so the card still says what it said before:
+Delete the comma after `parent = card` and save. The note turns yellow with the file, the line, and Luau's message, and the last version that worked keeps running:
 
 ![A yellow note: My First Mod wasn't reloaded: there's a mistake in my_first_mod/client/hello.luau, line 11. The last version that worked is still running. Under it: Expected ',' after table constructor element, and the buttons Open line 11 and Close. The card in the top left still says I changed this while playing!](../../../assets/start/first-mod-mistake.webp)
 
-1. Press **Escape** to free the mouse, then **Open line 11**. Your script opens at that line, in VS Code if you have it ([pick another editor](/start/change-a-mod/#pick-your-editor)).
-2. Put the comma back, after `parent = card` on the line above, and save. The note says your mod reloaded.
+Press **Escape** to free the mouse, then **Open line 11**: the script opens at that line, in VS Code if you have it ([pick another editor](/start/change-a-mod/#pick-your-editor)). Put the comma back and save. The note stays until the next reload or **Close**.
 
-The note stays until your mod reloads again or you press **Close**.
-
-Some mistakes only show up while a script runs, like using something that's `nil`. Then the note says where the script stopped, and the console (the key under **Escape**) has the file, the line, and a hint about the usual fix:
+A mistake that only shows while a script runs, like calling something `nil`, gets a note where the script stopped, and the console has the file, the line, and a hint:
 
 ```
 my_mod/client/hud.luau:3: attempt to call a nil value Hint: `Entities.spawn` only works on the server. Move this code into server/, or ask the server with a Net message.
 ```
 
-Hints cover the mistakes people make most: calling a server-only function from a client file (or the other way round), using something that's `nil` (like a removed object or a player who left), a misspelled function name, and math or text joining with a `nil` value. An error that names a script has an **Open** button in the console too. More in [When a script has a mistake](/start/change-a-mod/#when-a-script-has-a-mistake).
+Hints cover a server-only function called from a client file (or the reverse), using something `nil` (a removed object, a player who left), a misspelled function, and math or text joining with `nil`. An error that names a script has an **Open** button in the console. More in [When a script has a mistake](/start/change-a-mod/#when-a-script-has-a-mistake).
 
 ## Add a poison cloud
 
-So far everything ran in your game. Now for the server: the part of the game that decides what happens, like who gets hurt. When you play on your own, your computer runs the server too.
+The server decides what happens, like who gets hurt. Playing alone, your computer runs the server too.
 
 <Steps>
 
-1. **Hurt players on the server.** In `my_first_mod`, make a folder called `server`, and in it `poison_cloud.luau`:
+1. **Hurt players on the server**, in `server/poison_cloud.luau`:
 
     ```lua title="server/poison_cloud.luau"
     --!strict
@@ -165,13 +138,13 @@ So far everything ran in your game. Now for the server: the part of the game tha
     Timers.every(EVERY_SECONDS, hurtEveryoneInTheCloud)
     ```
 
-    Once a second, `Timers.every` runs `hurtEveryoneInTheCloud`. `Players.inRadius` lists the players within 4 meters of the cloud's middle, and `player:damage` takes 5 health from each one that's alive. The middle, `(0, 1, -6)`, is where Training Yard's pile of crates stands. Distances are in meters ([more on positions](/start/units/)).
+    Once a second, every living player within 4 m of `(0, 1, -6)`, where Training Yard's pile of crates stands, takes 5 damage. Distances are in meters ([Units](/start/units/)).
 
     <Aside type="tip" title="In VS Code">
-    When your mod is set up for VS Code, a window on its folder checks every script as client code, so this file gets red marks there for `player:damage`, which only the server has. To check it as server code, open the `server` folder in a window of its own ([how](/start/editor-setup/#each-side-is-checked-on-its-own)).
+    A window on the mod's folder checks every script as client code, so `player:damage`, which only the server has, is marked here. Open the `server` folder in a window of its own to check it as server code ([how](/start/editor-setup/#each-side-is-checked-on-its-own)).
     </Aside>
 
-2. **Warn the player.** In `client`, make `low_health.luau`:
+2. **Warn the player**, in `client/low_health.luau`:
 
     ```lua title="client/low_health.luau"
     --!strict
@@ -192,19 +165,17 @@ So far everything ran in your game. Now for the server: the part of the game tha
     end)
     ```
 
-    `LocalPlayer` is you. Each time your health changes, the warning shows if it's 50 or less, and hides if it isn't.
+    `LocalPlayer` is you. The warning shows at 50 health or less.
 
-3. **Try it.** Your mod reloads as you save each file. Walk up to the pile of crates in front of you and stay there. Your health, in the bottom left, drops by 5 every second, and at 50 the warning appears:
+3. **Try it.** Both files reload as you save. Stand by the pile of crates: your health (bottom left) drops 5 a second, and at 50 the warning shows.
 
     ![Standing next to the pile of crates in Training Yard: the health card says 45, and Low health! shows in red above the middle of the screen](../../../assets/start/first-mod-low-health.webp)
 
-    Walk away to stop it. If you stay until you die, you come back 4 seconds later with full health, away from the cloud, and the warning hides.
+    If you die, you come back 4 seconds later with full health, away from the cloud.
 
-4. **Tune it.** Change `DAMAGE` to `20` and save. The next second in the cloud hurts four times as much. Change `CLOUD_REACH` to `2`, and you have to stand right against the crates.
+4. **Tune it.** Set `DAMAGE` to `20` or `CLOUD_REACH` to `2` and save.
 
 </Steps>
-
-Your whole mod:
 
 <FileTree>
 - my_first_mod/
@@ -218,25 +189,22 @@ Your whole mod:
 
 ## What just happened
 
-- **The folder decides where a file runs.** Files in `server/` run on the server. Files in `client/` run in each player's own game. That's all [Realms](/start/realms/) is about.
-- **The server owns health.** `player:damage` only exists on the server, so no player can hurt someone by changing their own game. Put it in a client file and your editor marks it as a mistake.
-- **Nobody wrote any networking.** The server changed your health, the game sent the new value to you, and `healthChanged` fired in your game. For your own data, see [Net](/api/net/).
-- **Your friends get it too.** When you [host from the game](/host/from-the-game/), players who join download your mod: its `client/` scripts, never `server/`. A script you save while hosting reloads for them as well ([how](/host/mods/#changing-a-mod-while-players-are-on)).
+- **The folder decides where a file runs:** `server/` on the server, `client/` in each player's game ([Realms](/start/realms/)).
+- **The server owns health.** `player:damage` exists only on the server, so no player can hurt someone from their own game.
+- **No networking code.** The server changed your health, the game sent it, and `healthChanged` fired. For your own data, see [Net](/api/net/).
+- **Players who join you get it.** When you [host from the game](/host/from-the-game/), they download its `client/` and `shared/` scripts, never `server/`, and a script you save reloads for them too ([how](/host/mods/#changing-a-mod-while-players-are-on)).
 
 ## Before you share it
 
-Check your mod for anything players' games would refuse. Open the game's folder (the one with `TrueSandbox.exe`), hold **Shift**, right-click an empty spot, choose **Open in Terminal** (or **Open PowerShell window here**), and paste:
+Check for anything players' games would refuse, from a terminal in the game's folder:
 
 ```powershell
 .\TrueSandbox.console.exe --headless -- --check-mod "$env:APPDATA\TrueSandbox\mods\my_first_mod"
 ```
 
-It ends with `looks ready to share.`, or names each problem with its file and line. See [Checking before you share](/start/mod-format/#checking-before-you-share) for what it checks.
+It ends with `looks ready to share.`, or lists each problem with its file and line ([what it checks](/start/mod-format/#checking-before-you-share)).
 
 ## Next
 
-- The repository's [`health_hud` example](https://github.com/YoItSoul/TrueSandbox/tree/main/examples/health_hud) is this mod, grown: values both sides share, a client library file, and a health bar that follows your health by itself.
-- [Realms](/start/realms/): what runs where, and why.
-- [Mod format](/start/mod-format/): every folder and every line of `mod.toml`.
-- [Editor setup](/start/editor-setup/): autocomplete and mistakes marked as you type.
-- [Change a mod](/start/change-a-mod/): change what the game's own mods do, from a mod of your own.
+- The [`health_hud` example](https://github.com/YoItSoul/TrueSandbox/tree/main/examples/health_hud): this mod grown, with shared values, a client library file, and a health bar bound to your health.
+- [Realms](/start/realms/), [Mod format](/start/mod-format/), [Editor setup](/start/editor-setup/), [Change a mod](/start/change-a-mod/).
