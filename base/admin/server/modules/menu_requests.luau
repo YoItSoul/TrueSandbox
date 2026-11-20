@@ -16,6 +16,7 @@
 local Actions = require("./actions")
 local AdminLog = require("./admin_log")
 local Moving = require("./moving")
+local RankEditor = require("./rank_editor")
 local Ranks = require("./ranks")
 local Reports = require("./reports")
 local ServerActions = require("./server_actions")
@@ -107,7 +108,7 @@ local function sendPlayers(asker: ServerPlayer)
 end
 
 local function sendBans(asker: ServerPlayer)
-    local lists = { keys = {}, names = {}, reasons = {}, ends = {}, bannedBy = {}, notes = {} }
+    local lists = { keys = {}, names = {}, reasons = {}, ends = {}, bannedBy = {}, notes = {}, appeals = {} }
     for index, entry in Bans.all() do
         table.insert(lists.keys, keyOf(entry, index))
         table.insert(lists.names, Telling.bannedName(entry))
@@ -115,6 +116,8 @@ local function sendBans(asker: ServerPlayer)
         table.insert(lists.ends, if entry.expires then Telling.readableTime(entry.expires) else "never")
         table.insert(lists.bannedBy, entry.by or "")
         table.insert(lists.notes, entry.note or "")
+        local appealed = if entry.appealed then Telling.readableTime(entry.appealed) else ""
+        table.insert(lists.appeals, if entry.appeal then `{appealed}: {entry.appeal}` else "")
     end
     Net.sendTo(Shared.BanList, asker, lists)
 end
@@ -178,6 +181,7 @@ local function sendEverything(asker: ServerPlayer)
     end
     sendPlayers(asker)
     sendRanks(asker)
+    RankEditor.send(asker)
     Reports.sendList(asker)
     if Ranks.has(asker, "ban") or Ranks.has(asker, "unban") then
         sendBans(asker)
@@ -233,6 +237,12 @@ local function listen()
         if Telling.isStaff(asker) then
             local rank = string.sub(asked.rank, 1, LONGEST_TEXT)
             Telling.tell(asker, ServerActions.setRankOf(asker, asked.accountId, rank, asked.confirmed))
+            sendEverything(asker)
+        end
+    end)
+    Net.listen(Shared.EditRank, function(asker, asked)
+        if Telling.isStaff(asker) then
+            Telling.tell(asker, RankEditor.fromMenu(asker, asked))
             sendEverything(asker)
         end
     end)

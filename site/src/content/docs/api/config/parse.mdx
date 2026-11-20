@@ -1,0 +1,32 @@
+---
+title: Config.parse
+description: Reads TOML text you already have, like a file from your own folder.
+member: Config.parse
+summary: Reads TOML text you already have, like a file from your own folder.
+group: Config
+related: [Config.load, Files.read]
+guide: /api/config/
+---
+
+Reads TOML text you already have, like a file from your own folder. Nothing is read from or written to the disk.
+
+```lua
+local contents = Files.read("prices.toml")
+local parsed = Config.parse(contents.text or "", "prices.toml")
+if parsed.problem then
+    Log.warn(parsed.problem)
+end
+```
+
+Base's admin mod keeps ranks changed in the game this way, in `ranks.toml` in its own folder.
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `text` | `string` | The TOML to read, up to 1 MB. |
+| `name` | `string?` | What to call it in a `problem`, like `"prices.toml"`. |
+
+## Returns
+
+`ConfigFile`, the same as [`Config.load`](/api/config/load/): `values` with the keys as written, or a `problem` that names the line, like `"prices.toml, line 3: expected '=' after a key"`. `file` is the `name` you gave, or `""`.

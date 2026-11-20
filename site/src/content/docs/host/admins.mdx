@@ -1,6 +1,6 @@
 ---
 title: Admins and bans
-description: Ranks, kicks, bans, mutes, warnings, spectating, votes, reports, and the admin log.
+description: Ranks, kicks, bans, appeals, mutes, warnings, spectating, votes, reports, and the admin log.
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
@@ -42,6 +42,16 @@ Nobody can act on someone of the same or a higher level, and you can only give r
 
 `owner`, the old name for superadmin, still works everywhere a rank is written.
 
+### Editing ranks in the game
+
+If your rank has the `ranks` power, open the admin menu's **Ranks** page and pick **Ranks** at the top. You can make a rank, rename it, move it up or down, tick the powers it has, set its longest ban, and remove it. Changes work at once, and **Undo** takes back the last one. The server keeps the last 20 until it stops.
+
+The server checks every change. You can only change ranks below your own, a rank you change stays below your level, and you can only give it powers your own rank has. It can't ban for longer than you can, either. Superadmin can't be changed or removed in the game, so nobody can lock the server out of it. Giving or taking the `ranks` power, and removing a rank someone has, ask **Are you sure?** first.
+
+The changes are saved in `ranks.toml`, in the admin mod's folder in your [server's data](/host/your-data/) (`data/admin/ranks.toml`). It's plain TOML in the same `[ranks.helper]` form as `admin.toml`, so you can read it or copy a rank from it. Change it only while the server is stopped, or delete it to go back to the built-in ranks. A rank you write in `admin.toml` wins over the same rank in `ranks.toml`, and can only be changed in `admin.toml`. If `ranks.toml` has a mistake, ranks can't be changed in the game until you fix it, so the file is never written over.
+
+The same changes can be typed: `rankedit new helper Helper`, then `rankedit helper give kick`, `rankedit helper level 15`, or `rankedit undo` (see [Commands](#commands)).
+
 ## admin.toml
 
 Made in the [server folder](#the-server-folder) on first start, with notes. Read again whenever someone joins, or with `admin_reload`.
@@ -62,7 +72,7 @@ decide_permissions = true
 ```
 
 - `welcome`, `announce_actions`, and `decide_permissions` go **above** `[people]`: every line after a `[table]` belongs to it.
-- People listed here can only be changed here. The game keeps ranks given in the game itself and never writes this file.
+- People listed here can only be changed here. The game keeps ranks given in the game itself and never writes this file. Ranks changed in the game go in [`ranks.toml`](#editing-ranks-in-the-game).
 - A mistake keeps the ranks the server had and is reported, with the line, in the server window and on the admin menu's **Server** page.
 
 ### Your own ranks
@@ -72,7 +82,7 @@ decide_permissions = true
 title = "Helper"          # after their name on the scoreboard; "" for nothing
 level = 10                # they can only act on people with a lower level
 powers = ["kick", "mute"]
-longest_ban_hours = 24    # with the ban power: the longest ban they can give
+longest_ban_hours = 24    # with the ban power: the longest ban they can give; 0 for any length
 ```
 
 Powers: `kick`, `warn`, `ban`, `unban`, `mute`, `spectate`, `teleport` (bring, goto, return), `freeze`, `cleanup`, `map` (change map, restart), `announce` (say), `ranks`, `see_log`.
@@ -119,9 +129,9 @@ map_after_minutes = 10       # map votes open this long into a match
 `admin` in the console (the key under **Escape**), or a key bound to **Admin menu** in Settings, Keys. Pages:
 
 - **Players:** kick, [warn](#warnings), [watch](#watching-players), bring, go to, send back, freeze, mute chat or voice, clean up, ban (length, reason, private note), set rank, copy id. Warnings are listed under each name.
-- **Bans:** reason, end, who, note, **Unban**.
-- **Ranks:** everyone with a rank, online or not. People in `admin.toml` say "change it there". Changing a rank that can give ranks asks **Are you sure?**
-- **Reports:** [reports to admins](#reports-to-admins), newest first, with **Watch**, **Go to**, **Dealt with**.
+- **Bans:** reason, end, who, note, the player's [appeal](#appeals), **Unban**.
+- **Ranks:** **People** lists everyone with a rank, online or not. People in `admin.toml` say "change it there". Changing a rank that can give ranks asks **Are you sure?** **Ranks** [changes the ranks themselves](#editing-ranks-in-the-game).
+- **Reports:** [reports to admins](#reports-to-admins) and [appeals](#appeals), newest first, with **Watch**, **Go to**, **Unban**, **Dealt with**.
 - **Server:** change map or mode, restart the match, message everyone, `admin.toml` mistakes.
 - **Log:** the newest lines of the [admin log](#the-admin-log).
 
@@ -147,6 +157,7 @@ In chat with a `/` (`/kick bea griefing`, unseen by others), or in the server wi
 | `restart` | Restarts the match. |
 | `say <message>` | Your message in everyone's chat. |
 | `rank <player> <rank> [confirm]` | Sets a rank; `player` removes it. Ranks that can give ranks need `confirm`. Works on ids of absent people. `ranks` lists them. |
+| `rankedit <rank> title <title>` | Also `level <number>`, `up`, `down`, `give <power>`, `take <power>`, `bans <hours>` (0 for any length), and `remove [confirm]`. `rankedit new <name> [title]` makes a rank, and `rankedit undo` takes back the last change. See [Editing ranks in the game](#editing-ranks-in-the-game). |
 | `warn <player> <reason>` | A [warning](#warnings). Works on someone who just left, or an id: shown when they next join. |
 | `warnings <player>` / `unwarn <player>` | Lists them, or removes the newest. |
 | `spectate [player]` / `unspectate` | [Watch unseen](#watching-players), or fly free with no name; then back. |
@@ -244,10 +255,10 @@ Holds [server.toml](/host/make-it-yours/#servertoml), `admin.toml`, `bans.txt`, 
 
 ## The ban file
 
-`bans.txt` in the server folder, or `--bans <file>`. One ban per line, tab-separated: address, name, reason, date, id, end (empty for never), banned by, note.
+`bans.txt` in the server folder, or `--bans <file>`. One ban per line, tab-separated: address, name, reason, date, id, end (empty for never), banned by, note, when it was appealed, and the appeal.
 
 ```txt title="bans.txt"
-# Bans for this server, one per line, separated by tabs: address, name, reason, when, account, expires (empty for never), banned by, note.
+# Bans for this server, one per line, separated by tabs: address, name, reason, when, account, expires (empty for never), banned by, note, when it was appealed, appeal.
 203.0.113.50	Sam	Cheating	2026-11-16	key:2c71d0e5b48a19c23f9a		Bea	aimbot
 	Dan	Griefing	2026-11-16	key:81d0c4e2b7a95f3360de	2026-11-17T21:04:51	Bea	walls round the spawn
 ```
@@ -260,7 +271,20 @@ Address bans can catch a whole household or school, and a new identity gets arou
 
 ## What a kicked or banned player sees
 
-"You were kicked: *reason*", or "You're banned from this server: *reason*. The ban ends on *date* at *time* UTC.", back at the main menu.
+A kicked player sees "You were kicked: *reason*" and goes back to the main menu. A banned player sees why they were banned, who banned them, when the ban ends, and how to [appeal](#appeals).
+
+## Appeals
+
+Every ban can be appealed. Tell players how in [`server.toml`](/host/make-it-yours/#all-settings):
+
+```toml title="server.toml"
+appeal = "Ask on https://discord.gg/abcd, or email bans@example.com"
+appeal_form = true
+```
+
+A banned player sees `appeal` next to why they were banned. If it has a web address, they get a button that opens it, but only when they press it. With `appeal_form = true` (the usual), they can also write one appeal of up to 500 letters on the ban screen. It goes to your server and nowhere else.
+
+The appeal waits on the admin menu's **Reports** page next to what the ban was, with **Unban**. Admins on get it in chat and as a card, and it's in the [admin log](#the-admin-log) and kept with the ban in [`bans.txt`](#the-ban-file). Each ban takes one appeal, and an address can send one a minute. A ban made again is a new ban, so it can be appealed again. `appeal_form = false` turns the form off and leaves `appeal` on the ban screen.
 
 ## Make your own
 

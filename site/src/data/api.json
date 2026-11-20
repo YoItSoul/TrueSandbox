@@ -842,6 +842,24 @@
 			"experimental": false
 		}
 	],
+	"Ban.appeal": [
+		{
+			"declaration": "read Ban.appeal: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"Ban.appealed": [
+		{
+			"declaration": "read Ban.appealed: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"Ban.by": [
 		{
 			"declaration": "read Ban.by: string?",
@@ -2839,6 +2857,15 @@
 	"Config.load": [
 		{
 			"declaration": "Config.load: (template: string?) -> ConfigFile",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"Config.parse": [
+		{
+			"declaration": "Config.parse: (text: string, name: string?) -> ConfigFile",
 			"realms": [
 				"server"
 			],
@@ -11649,6 +11676,15 @@
 	"ServerEvents.ActiveWeaponChanged": [
 		{
 			"declaration": "ServerEvents.ActiveWeaponChanged: Signal<ServerPlayer, ServerWeapon?>",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerEvents.BanAppealed": [
+		{
+			"declaration": "ServerEvents.BanAppealed: Signal<Ban>",
 			"realms": [
 				"server"
 			],

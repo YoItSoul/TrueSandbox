@@ -23,16 +23,23 @@ local Arrived: EventDescriptor<{ text: string }> = Net.define("admin_report_arri
 -- The recent reports, newest first, as lists that line up. ids
 -- give back to mark one dealt with; targetIds are matchIds of those
 -- still here ("" when they've left), for Watch and Go to.
+-- An appeal from a banned player is on the list too: details says
+-- what the ban was, and banKeys the account to give back to unban
+-- them ("" for reports, and for bans by address).
 local List: EventDescriptor<{
     ids: { number },
     lines: { string },
     targetIds: { string },
     isDealtWith: { boolean },
+    details: { string },
+    banKeys: { string },
 }> = Net.define("admin_reports", {
     ids = "{number}",
     lines = "{string}",
     targetIds = "{string}",
     isDealtWith = "{boolean}",
+    details = "{string}",
+    banKeys = "{string}",
 })
 
 local DealtWith: EventDescriptor<{ id: number }> = Net.define("admin_report_dealt", { id = "number" })

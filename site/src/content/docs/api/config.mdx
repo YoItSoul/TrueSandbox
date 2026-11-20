@@ -26,7 +26,7 @@ local roundSeconds = if type(values.round_seconds) == "number" then values.round
 
 <Members area="config" />
 
-It gives back where the file is, its `values`, and a `problem` when the file has a mistake. They're on [`Config.load`](/api/config/load/).
+It gives back where the file is, its `values`, and a `problem` when the file has a mistake. They're on [`Config.load`](/api/config/load/). To read TOML you already have, like a file the host drops in your [own folder](/api/files/), use [`Config.parse`](/api/config/parse/).
 
 - The game never writes your file again after making it from the template, so a host's edits and comments stay. Keep what changes in play (like ranks given in the game) in [`Storage`](/api/storage/).
 - Call `Config.load` again for the host's newest edits, like when someone joins or on a [command](/api/console/#server-commands). It's quick, but not for every frame.

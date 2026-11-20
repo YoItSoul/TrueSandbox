@@ -1,0 +1,25 @@
+---
+title: Events.BanAppealed
+description: Fires when a banned player sends an appeal from their ban screen.
+member: ServerEvents.BanAppealed
+summary: Fires when a banned player sends an appeal from their ban screen.
+group: Players
+related: [Bans.all]
+guide: /host/admins/#appeals
+---
+
+Fires when a banned player sends an appeal from their ban screen. The game has already kept it with the ban, so it's in [`Bans.all`](/api/players/bans-all/) and the server's `bans.txt` too.
+
+```lua server
+Events.BanAppealed:connect(function(ban)
+    print(ban.name, "appealed their ban for", ban.reason, ":", ban.appeal)
+end)
+```
+
+A player can appeal only when the host leaves `appeal_form = true` in `server.toml`. Each ban takes one appeal of up to 500 letters, and one address can send one a minute. Base's admin mod puts it on the admin menu's **Reports** page.
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `ban` | `Ban` | The ban, with `appeal` and `appealed` filled in. |

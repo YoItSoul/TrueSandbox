@@ -14,6 +14,15 @@
 -- changes one or adds one, starting from the built-in rank of that
 -- name if there is one.
 --
+-- Ranks changed on the admin menu's Ranks page are kept in another
+-- file, ranks.toml in this mod's own data folder, in the same
+-- [ranks.<name>] form (modules/rank_edits.luau writes it). Ranks
+-- come from three places, and the later wins:
+--   1. the built-in ranks,
+--   2. ranks.toml, which can also remove a built-in rank,
+--   3. admin.toml, which the game never writes: a rank there can
+--      only be changed there.
+--
 -- The top rank used to be called "owner". That name still works
 -- everywhere a rank name is read, so older files and saved ranks
 -- keep working: "owner" in [people], [ranks.owner], ranks given in
@@ -24,12 +33,23 @@
 local RulesFile = require("./rules_file")
 local Shared = require("../../shared/admin")
 
+-- Where a rank comes from, for the Ranks page.
+export type RankSource = "built in" | "the game" | "admin.toml"
+
 export type Rank = {
     name: string,
     title: string,
     level: number,
     powers: { [string]: boolean },
     longestBanSeconds: number?,
+    source: RankSource,
+}
+
+-- What ranks.toml says: ranks made or changed in the game, and
+-- built-in ranks removed in the game.
+export type Edited = {
+    ranks: { [string]: Rank },
+    removed: { [string]: boolean },
 }
 
 export type Settings = {
@@ -65,7 +85,13 @@ local function powerSet(names: { string }): { [string]: boolean }
 end
 
 local BUILT_IN: { [string]: Rank } = {
-    [TOP_RANK] = { name = TOP_RANK, title = "Superadmin", level = 100, powers = powerSet(Shared.POWERS) },
+    [TOP_RANK] = {
+        name = TOP_RANK,
+        title = "Superadmin",
+        level = 100,
+        powers = powerSet(Shared.POWERS),
+        source = "built in",
+    },
     admin = {
         name = "admin",
         title = "Admin",
@@ -84,6 +110,7 @@ local BUILT_IN: { [string]: Rank } = {
             "announce",
             "see_log",
         }),
+        source = "built in",
     },
     moderator = {
         name = "moderator",
@@ -101,6 +128,7 @@ local BUILT_IN: { [string]: Rank } = {
             "see_log",
         }),
         longestBanSeconds = Shared.DAY,
+        source = "built in",
     },
 }
 
@@ -122,7 +150,7 @@ local function readPowers(name: string, written: any, found: { string }): { [str
     return powers
 end
 
-local function readRank(writtenName: string, written: any, found: { string }): Rank?
+local function readRank(writtenName: string, written: any, found: { string }, source: RankSource): Rank?
     if type(written) ~= "table" then
         table.insert(found, `[ranks.{writtenName}] should be a table, like [ranks.{writtenName}] then powers = ["kick"].`)
         return nil
@@ -135,6 +163,7 @@ local function readRank(writtenName: string, written: any, found: { string }): R
         level = if base then base.level else 1,
         powers = if base then table.clone(base.powers) else {},
         longestBanSeconds = if base then base.longestBanSeconds else nil,
+        source = source,
     }
     if type(written.title) == "string" then
         rank.title = written.title
@@ -145,14 +174,55 @@ local function readRank(writtenName: string, written: any, found: { string }): R
     if type(written.powers) == "table" then
         rank.powers = readPowers(writtenName, written.powers, found)
     end
-    if type(written.longest_ban_hours) == "number" and written.longest_ban_hours > 0 then
-        rank.longestBanSeconds = written.longest_ban_hours * Shared.HOUR
+    -- 0 means no longest ban.
+    if type(written.longest_ban_hours) == "number" then
+        local hours = written.longest_ban_hours
+        rank.longestBanSeconds = if hours > 0 then hours * Shared.HOUR else nil
     end
     return rank
 end
 
-local function readRanks(values: { [string]: any }, found: { string }): { [string]: Rank }
+local function noEdits(): Edited
+    return { ranks = {}, removed = {} }
+end
+
+-- ranks.toml, as Config.parse read it. Superadmin can't be changed
+-- there: it always has every power, so nobody can lock the server
+-- out of it.
+local function readEdited(values: { [string]: any }, found: { string }): Edited
+    local edited = noEdits()
+    if type(values.removed) == "table" then
+        for _, name in values.removed do
+            if type(name) == "string" and BUILT_IN[name] and name ~= TOP_RANK then
+                edited.removed[name] = true
+            end
+        end
+    end
+    if type(values.ranks) ~= "table" then
+        return edited
+    end
+    for name, written in values.ranks do
+        local writtenName = tostring(name)
+        if currentName(writtenName) == TOP_RANK then
+            table.insert(found, `[ranks.{writtenName}] can't be changed here: superadmin always has every power. Its title can be changed in admin.toml.`)
+            continue
+        end
+        local rank = readRank(writtenName, written, found, "the game")
+        if rank then
+            edited.ranks[rank.name] = rank
+        end
+    end
+    return edited
+end
+
+local function readRanks(values: { [string]: any }, edited: Edited, found: { string }): { [string]: Rank }
     local read = table.clone(BUILT_IN)
+    for name in edited.removed do
+        read[name] = nil
+    end
+    for name, rank in edited.ranks do
+        read[name] = rank
+    end
     if type(values.ranks) ~= "table" then
         return read
     end
@@ -163,7 +233,7 @@ local function readRanks(values: { [string]: any }, found: { string }): { [strin
             table.insert(found, `[ranks.{writtenName}] and [ranks.{now}] are the same rank. Only [ranks.{now}] counts.`)
             continue
         end
-        local rank = readRank(writtenName, written, found)
+        local rank = readRank(writtenName, written, found, "admin.toml")
         if rank then
             read[rank.name] = rank
         end
@@ -197,9 +267,10 @@ local function readPeople(
     return people
 end
 
--- Everything in the file, with any mistakes added to found.
-local function read(values: { [string]: any }, found: { string }): Settings
-    local ranks = readRanks(values, found)
+-- Everything in admin.toml, with ranks.toml's ranks under its own,
+-- and any mistakes added to found.
+local function read(values: { [string]: any }, edited: Edited, found: { string }): Settings
+    local ranks = readRanks(values, edited, found)
     return {
         ranks = ranks,
         people = readPeople(values, ranks, found),
@@ -226,6 +297,11 @@ end
 
 return table.freeze({
     read = read,
+    readEdited = readEdited,
+    noEdits = noEdits,
+    builtIn = function(name: string): Rank?
+        return BUILT_IN[name]
+    end,
     defaults = defaults,
     currentName = currentName,
     HIGHEST_LEVEL = HIGHEST_LEVEL,

@@ -19,13 +19,24 @@
 -- To stop floods: one report every 30 seconds from each player, and
 -- the same person can't be reported by the same player twice in
 -- five minutes. The newest 50 are kept.
+--
+-- Appeals from banned players come here too. A banned player can
+-- send one from their ban screen (when server.toml has
+-- appeal_form = true); the engine keeps it with the ban in bans.txt
+-- and fires Events.BanAppealed. It waits here next to what the ban
+-- was, with Unban for admins who can lift bans. The ban's private
+-- note only reaches admins who can ban or unban, as on the Bans page.
 -- ============================================================
 
 local AdminLog = require("./admin_log")
+local Ranks = require("./ranks")
 local Telling = require("./telling")
 local Shared = require("../../shared/reports")
 
-type Report = { id: number, line: string, targetMatchId: string, dealtBy: string }
+-- For an appeal, what the ban was.
+type BanFacts = { key: string, reason: string, by: string, when: string, ends: string, note: string }
+
+type Report = { id: number, line: string, targetMatchId: string, dealtBy: string, ban: BanFacts? }
 
 local STORAGE_KEY = "reports"
 local MOST_KEPT = 50
@@ -39,6 +50,24 @@ local SAFETY_TEAM = "For something unsafe, like a threat or a child at risk, pic
 local betweenReports = Timers.cooldown(BETWEEN_REPORTS_SECONDS)
 local aboutSamePerson = Timers.cooldown(SAME_PERSON_SECONDS)
 
+local function text(value: any): string
+    return if type(value) == "string" then value else ""
+end
+
+local function readBan(saved: any): BanFacts?
+    if type(saved) ~= "table" then
+        return nil
+    end
+    return {
+        key = text(saved.key),
+        reason = text(saved.reason),
+        by = text(saved.by),
+        when = text(saved.when),
+        ends = text(saved.ends),
+        note = text(saved.note),
+    }
+end
+
 local function readReports(): { Report }
     local list: { Report } = {}
     for _, entry in Storage.get(STORAGE_KEY, {} :: { any }) do
@@ -47,7 +76,8 @@ local function readReports(): { Report }
                 id = entry.id,
                 line = entry.line,
                 targetMatchId = "",
-                dealtBy = if type(entry.dealtBy) == "string" then entry.dealtBy else "",
+                dealtBy = text(entry.dealtBy),
+                ban = readBan(entry.ban),
             })
         end
     end
@@ -59,7 +89,8 @@ local reports = readReports()
 local function save()
     local saved: { JsonValue } = {}
     for _, report in reports do
-        saved[#saved + 1] = { id = report.id, line = report.line, dealtBy = report.dealtBy }
+        local ban: JsonValue? = if report.ban then table.clone(report.ban) :: any else nil
+        saved[#saved + 1] = { id = report.id, line = report.line, dealtBy = report.dealtBy, ban = ban }
     end
     Storage.set(STORAGE_KEY, saved)
 end
@@ -88,13 +119,14 @@ local function floodProblem(reporter: ServerPlayer, target: ServerPlayer?): stri
     return nil
 end
 
-local function keep(line: string, target: ServerPlayer?): Report
+local function keep(line: string, target: ServerPlayer?, ban: BanFacts?): Report
     local newest = reports[1]
     local report = {
         id = if newest then newest.id + 1 else 1,
         line = line,
         targetMatchId = if target then target.matchId else "",
         dealtBy = "",
+        ban = ban,
     }
     table.insert(reports, 1, report)
     while #reports > MOST_KEPT do
@@ -136,11 +168,46 @@ local function report(reporter: ServerPlayer?, target: ServerPlayer?, typed: str
 end
 
 -- ============================================================
--- 2. For admins
+-- 2. Appeals
 -- ============================================================
 
+local function appeal(ban: Ban)
+    local name = Telling.bannedName(ban)
+    local said = ban.appeal or ""
+    local line = `{os.date("!%Y-%m-%d %H:%M")} UTC, appeal from {name}: {said}`
+    keep(line, nil, {
+        key = ban.accountId or "",
+        reason = ban.reason,
+        by = ban.by or "",
+        when = ban.when,
+        ends = if ban.expires then Telling.readableTime(ban.expires) else "never",
+        note = ban.note or "",
+    })
+    AdminLog.record(`{name} ({ban.accountId or "banned by address"}) appealed their ban for {ban.reason}: {said}`)
+    local told = `Appeal from {name}, banned for {ban.reason}: {said}`
+    for _, player in Players.all() do
+        if Telling.isStaff(player) then
+            Messages.post("chat:tell", { matchId = player.matchId, text = told })
+            Net.sendTo(Shared.Arrived, player, { text = told })
+        end
+    end
+end
+
+-- ============================================================
+-- 3. For admins
+-- ============================================================
+
+-- What an appealed ban was. The note is private, so only admins who
+-- can ban or unban see it.
+local function detailsOf(ban: BanFacts, asker: ServerPlayer): string
+    local by = if ban.by ~= "" then ` by {ban.by}` else ""
+    local seesNote = Ranks.has(asker, "ban") or Ranks.has(asker, "unban")
+    local note = if seesNote and ban.note ~= "" then `. Note: {ban.note}` else ""
+    return `Banned on {ban.when}{by} for {ban.reason}, ends {ban.ends}{note}`
+end
+
 local function sendList(asker: ServerPlayer)
-    local lists = { ids = {}, lines = {}, targetIds = {}, isDealtWith = {} }
+    local lists = { ids = {}, lines = {}, targetIds = {}, isDealtWith = {}, details = {}, banKeys = {} }
     for _, entry in reports do
         local isHere = entry.targetMatchId ~= "" and Players.get(entry.targetMatchId) ~= nil
         table.insert(lists.ids, entry.id)
@@ -148,6 +215,8 @@ local function sendList(asker: ServerPlayer)
         table.insert(lists.lines, entry.line .. dealt)
         table.insert(lists.targetIds, if isHere then entry.targetMatchId else "")
         table.insert(lists.isDealtWith, entry.dealtBy ~= "")
+        table.insert(lists.details, if entry.ban then detailsOf(entry.ban, asker) else "")
+        table.insert(lists.banKeys, if entry.ban then entry.ban.key else "")
     end
     Net.sendTo(Shared.List, asker, lists)
 end
@@ -205,6 +274,7 @@ end
 
 return table.freeze({
     report = report,
+    appeal = appeal,
     sendList = sendList,
     listWaiting = listWaiting,
     remind = remind,

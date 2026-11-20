@@ -15,9 +15,10 @@
 -- of the window shows the answer.
 --
 -- The pages are in client/modules/: players_page, bans_page,
--- ranks_page, reports_page, and server_page (which also makes the
--- Log page); admin_window makes the window they sit in, and
--- confirm_card the "Are you sure?" for big rank changes.
+-- ranks_page (with rank_definitions, the rank editor), reports_page,
+-- and server_page (which also makes the Log page); admin_window
+-- makes the window they sit in, and confirm_card the "Are you sure?"
+-- for big rank changes.
 --
 -- Everyone (admin or not) sees ranks on the scoreboard: each
 -- player's public "admin:title" value becomes a tag after their
@@ -32,6 +33,7 @@ local AdminWindow = require("./modules/admin_window")
 local BansPage = require("./modules/bans_page")
 local ConfirmCard = require("./modules/confirm_card")
 local PlayersPage = require("./modules/players_page")
+local RankDefinitions = require("./modules/rank_definitions")
 local RankTags = require("./modules/rank_tags")
 local RanksPage = require("./modules/ranks_page")
 local Reports = require("../shared/reports")
@@ -71,19 +73,43 @@ local function askToSetRank(accountId: string, rankName: string, confirmed: bool
     Net.send(Shared.SetRank, { accountId = accountId, rank = rankName, confirmed = confirmed })
 end
 
+-- The last change asked of a rank, sent again with confirmed when
+-- the server asks "Are you sure?".
+local lastRankEdit: Shared.EditRankPayload? = nil
+
+local function askToEditRank(action: string, rankName: string, rankTitle: string, level: number, rankPowers: { string }, banHours: number)
+    local asked: Shared.EditRankPayload = {
+        action = action,
+        rank = rankName,
+        title = rankTitle,
+        level = level,
+        powers = rankPowers,
+        banHours = banHours,
+        confirmed = false,
+    }
+    lastRankEdit = asked
+    Net.send(Shared.EditRank, asked)
+end
+
 local playersPage = PlayersPage.build(view.pages[1], view.pageWidth, view.pageHeight, askToAct)
 local bansPage = BansPage.build(view.pages[2], view.pageWidth, view.pageHeight, function(key)
     Net.send(Shared.Unban, { key = key })
 end)
-local ranksPage = RanksPage.build(view.pages[3], view.pageWidth, view.pageHeight, function(accountId, rankName)
-    askToSetRank(accountId, rankName, false)
-end)
+local ranksPage = RanksPage.build(view.pages[3], view.pageWidth, view.pageHeight, {
+    setRank = function(accountId: string, rankName: string)
+        askToSetRank(accountId, rankName, false)
+    end,
+    editRank = askToEditRank,
+})
 local reportsPage = ReportsPage.build(view.pages[4], view.pageWidth, view.pageHeight, {
     act = function(action: string, matchId: string)
         askToAct(action, matchId, "", "", 0)
     end,
     dealtWith = function(id: number)
         Net.send(Reports.DealtWith, { id = id })
+    end,
+    unban = function(key: string)
+        Net.send(Shared.Unban, { key = key })
     end,
 })
 local serverPages =
@@ -201,9 +227,49 @@ Net.listen(Reports.List, function(list)
             line = list.lines[index] or "",
             targetId = list.targetIds[index] or "",
             isDealtWith = list.isDealtWith[index] == true,
+            details = list.details[index] or "",
+            banKey = list.banKeys[index] or "",
         })
     end
     reportsPage.show(rows, powers)
+end)
+
+Net.listen(Shared.RankDefinitions, function(told: Shared.RankDefinitionsPayload)
+    local definitions: { RankDefinitions.Definition } = {}
+    for index, name in told.names do
+        local rankPowers: { [string]: boolean } = {}
+        local listed: string = told.powers[index] or ""
+        for power in string.gmatch(listed, "[^,]+") do
+            rankPowers[power] = true
+        end
+        table.insert(definitions, {
+            name = name,
+            title = told.titles[index] or "",
+            level = told.levels[index] or 0,
+            powers = rankPowers,
+            banHours = told.banHours[index] or 0,
+            source = told.sources[index] or "",
+            canChange = told.canChange[index] == true,
+            whyNot = told.whyNot[index] or "",
+            holders = told.holders[index] or 0,
+        })
+    end
+    local givable: { [string]: boolean } = {}
+    for _, power in told.givable do
+        givable[power] = true
+    end
+    ranksPage.showDefinitions({ definitions = definitions, givable = givable, highest = told.highest, undo = told.undo })
+end)
+
+Net.listen(Shared.ConfirmRankEdit, function(asked)
+    confirmCard.ask(Players.shownText(asked.question), function()
+        local last = lastRankEdit
+        if last then
+            local again = table.clone(last)
+            again.confirmed = true
+            Net.send(Shared.EditRank, again)
+        end
+    end)
 end)
 
 Net.listen(Shared.ConfirmRank, function(asked)
@@ -222,6 +288,7 @@ Net.listen(Shared.BanList, function(list)
             ends = list.ends[index] or "",
             bannedBy = list.bannedBy[index] or "",
             note = list.notes[index] or "",
+            appeal = list.appeals[index] or "",
         })
     end
     bansPage.show(rows, powers.unban == true)

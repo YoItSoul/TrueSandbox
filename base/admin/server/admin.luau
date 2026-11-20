@@ -17,7 +17,10 @@
 --   modules/warnings.luau       warnings players see and admins keep
 --   modules/votes.luau          vote kick and vote map, with
 --                               vote_rules.luau and vote_outcomes.luau
---   modules/reports.luau        reports from players to admins
+--   modules/reports.luau        reports from players to admins, and
+--                               appeals from banned players
+--   modules/rank_editor.luau    changing ranks in the game, saved to
+--                               ranks.toml by modules/rank_edits.luau
 --   modules/admin_log.luau      the admin log
 --   modules/telling.luau        telling players, and showing ranks
 --   modules/targets.luau        who a typed name means
@@ -119,3 +122,7 @@ end)
 
 -- What players spawn, so "cleanup" knows what's theirs.
 Events.EntitySpawned:connect(Moving.noteOwned)
+
+-- A banned player sent an appeal from their ban screen. It waits on
+-- the menu's Reports page next to what the ban was.
+Events.BanAppealed:connect(Reports.appeal)

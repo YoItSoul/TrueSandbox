@@ -52,6 +52,8 @@ client        read BackdropSettings.shade: number?
 server        export type Ban = {...}
 server        read Ban.accountId: string?
 server        read Ban.address: string?
+server        read Ban.appeal: string?
+server        read Ban.appealed: string?
 server        read Ban.by: string?
 server        read Ban.expires: string?
 server        read Ban.name: string?
@@ -230,6 +232,7 @@ all           CommonEvents.SpawnlistChanged: Signal<>
 all           CommonEvents.Update: Signal<number>
 server        declare Config: {...}
 server        Config.load: (template: string?) -> ConfigFile
+server        Config.parse: (text: string, name: string?) -> ConfigFile
 server        export type ConfigFile = {...}
 server        read ConfigFile.file: string
 server        read ConfigFile.problem: string?
@@ -1331,6 +1334,7 @@ server        function ServerEntityBone:push(impulse: vector): ()
 server        function ServerEntityBone:turn(axis: vector, degrees: number): ()
 server        export type ServerEvents = CommonEvents & {...}
 server        ServerEvents.ActiveWeaponChanged: Signal<ServerPlayer, ServerWeapon?>
+server        ServerEvents.BanAppealed: Signal<Ban>
 server        ServerEvents.EntityDestroyed: Signal<number>
 server        ServerEvents.EntityHit: Signal<EntityHit>
 server        ServerEvents.EntityOwnerChanged: Signal<ServerEntity, ServerPlayer?>

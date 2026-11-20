@@ -8,6 +8,10 @@
 --   Bea                                                  Unban
 --   Griefing · ends 2026-11-18 03:00 UTC · by Sam
 --   Note: kept building walls round the spawn
+--   Appeal, 2026-11-17 21:04 UTC: it wasn't me, it was my brother
+--
+-- A ban's appeal is what the banned player sent from their ban
+-- screen; it's on the Reports page too.
 --
 -- Notes are private: only admins who can ban or unban get them,
 -- and never the banned player. Each card's Unban button sends the
@@ -24,6 +28,7 @@ export type BanRow = {
     ends: string,
     bannedBy: string,
     note: string,
+    appeal: string,
 }
 
 export type Page = { show: (rows: { BanRow }, canUnban: boolean) -> () }
@@ -66,6 +71,14 @@ local function build(
             UI.label({
                 parent = words,
                 text = `Note: {ban.note}`,
+                role = "small",
+                width = textWidth,
+            })
+        end
+        if ban.appeal ~= "" then
+            UI.label({
+                parent = words,
+                text = `Appeal, {Players.shownText(ban.appeal)}`,
                 role = "small",
                 width = textWidth,
             })

@@ -787,6 +787,7 @@ export type ServerEvents = CommonEvents & {
     StatusChanged: Signal<ServerEntity, AppliedStatus>,
     StatusRemoved: Signal<ServerEntity, AppliedStatus, StatusEnd>,
     InteractionRequested: Signal<InteractionRequest>,
+    BanAppealed: Signal<Ban>,
 }
 
 export type ServerNet = NetDefinitions & {
@@ -908,6 +909,8 @@ export type Ban = {
     read when: string,
     read expires: string?,
     read secondsLeft: number?,
+    read appealed: string?,
+    read appeal: string?,
 }
 
 export type BanOptions = {
@@ -1038,6 +1041,7 @@ declare Log: LogService & {
 
 declare Config: {
     load: (template: string?) -> ConfigFile,
+    parse: (text: string, name: string?) -> ConfigFile,
 }
 
 declare Console: {

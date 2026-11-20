@@ -11,17 +11,32 @@
 --
 -- Watch and Go to only show while the reported player is still
 -- here. Dealt with puts your name on it, so other admins know.
+--
+-- Appeals from banned players are here too, with what the ban was
+-- under them, and Unban for admins who can lift bans:
+--
+--   2026-11-19 21:04 UTC, appeal from Dan: it was my brother
+--   Banned on 2026-11-16 by Sam for Griefing, ends never
+--                                         Unban   Dealt with
 -- The game's own reports (UI.report) never come here: they go to the True
 -- Sandbox safety team.
 -- ============================================================
 
 local BUTTON_WIDTH = 180
 
-export type ReportRow = { id: number, line: string, targetId: string, isDealtWith: boolean }
+export type ReportRow = {
+    id: number,
+    line: string,
+    targetId: string,
+    isDealtWith: boolean,
+    details: string,
+    banKey: string,
+}
 
 export type Handlers = {
     act: (action: string, matchId: string) -> (),
     dealtWith: (id: number) -> (),
+    unban: (key: string) -> (),
 }
 
 export type Page = { show: (rows: { ReportRow }, powers: { [string]: boolean }) -> () }
@@ -45,6 +60,9 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
     local function addCard(report: ReportRow, powers: { [string]: boolean })
         local card = UI.panel({ parent = list, box = "card", gap = sizes.gapSmall, width = inside })
         UI.label({ parent = card, text = Players.shownText(report.line), role = "small", width = inside - 2 * sizes.gapLarge })
+        if report.details ~= "" then
+            UI.label({ parent = card, text = Players.shownText(report.details), role = "caption", width = inside - 2 * sizes.gapLarge })
+        end
         local buttons = UI.panel({ parent = card, layout = "row", gap = sizes.gapSmall })
         if report.targetId ~= "" and powers.spectate then
             addButton(buttons, "Watch", function()
@@ -54,6 +72,11 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
         if report.targetId ~= "" and powers.teleport then
             addButton(buttons, "Go to", function()
                 handlers.act("goto", report.targetId)
+            end)
+        end
+        if report.banKey ~= "" and powers.unban then
+            addButton(buttons, "Unban", function()
+                handlers.unban(report.banKey)
             end)
         end
         if not report.isDealtWith then

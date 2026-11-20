@@ -5,7 +5,7 @@ member: Bans.all
 covers: [Ban, Bans.list]
 summary: Gives back every active ban.
 group: Bans
-related: [Bans.add, Bans.remove, ServerPlayer:ban]
+related: [Bans.add, Bans.remove, ServerPlayer:ban, ServerEvents.BanAppealed]
 guide: /api/players/#bans
 ---
 
@@ -19,5 +19,5 @@ end
 
 ## Returns
 
-`{ Ban }`. Each ban is `{ address?, accountId?, name?, reason, note?, by?, when, expires?, secondsLeft? }`. `when` is the date it was made. `expires` is in UTC, or `nil` if the ban never ends. `Bans.list` is an old name for `Bans.all`. It still works, but it's deprecated.
+`{ Ban }`. Each ban is `{ address?, accountId?, name?, reason, note?, by?, when, expires?, secondsLeft?, appealed?, appeal? }`. `when` is the date it was made. `expires` is in UTC, or `nil` if the ban never ends. `appeal` is what the banned player wrote to appeal it, from their ban screen, and `appealed` is when it came, in UTC. Both are `nil` until then. `Bans.list` is an old name for `Bans.all`. It still works, but it's deprecated.
 

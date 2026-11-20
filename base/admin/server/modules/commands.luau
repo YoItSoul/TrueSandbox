@@ -25,6 +25,7 @@
 -- ============================================================
 
 local PlayerCommands = require("./player_commands")
+local RankEditor = require("./rank_editor")
 local Ranks = require("./ranks")
 local ServerCommands = require("./server_commands")
 local Targets = require("./targets")
@@ -152,6 +153,11 @@ local COMMANDS: { Command } = table.freeze({
         name = "ranks",
         help = "ranks: the ranks and what each can do",
         run = ServerCommands.listRanks,
+    },
+    {
+        name = "rankedit",
+        help = "rankedit <rank> title, level, up, down, give, take, bans, or remove; rankedit new <name> [title]; rankedit undo: changes what a rank is",
+        run = RankEditor.typed,
     },
     {
         name = "map",

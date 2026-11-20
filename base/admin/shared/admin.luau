@@ -141,8 +141,75 @@ local SetRank: EventDescriptor<{ accountId: string, rank: string, confirmed: boo
 local ConfirmRank: EventDescriptor<{ accountId: string, rank: string, question: string }> =
     Net.define("admin_confirm_rank", { accountId = "string", rank = "string", question = "string" })
 
+-- What each rank is, highest first, for the Ranks page's editor.
+-- powers lines up with names: each rank's powers, separated by
+-- commas. banHours is its longest ban (0 for any length). canChange
+-- says whether the asker may change it, and why not when they can't.
+-- givable is the powers the asker may give a rank, highest the
+-- highest level they may give one, and undo what Undo would take
+-- back ("" for nothing).
+export type RankDefinitionsPayload = {
+    names: { string },
+    titles: { string },
+    levels: { number },
+    powers: { string },
+    banHours: { number },
+    sources: { string },
+    canChange: { boolean },
+    whyNot: { string },
+    holders: { number },
+    givable: { string },
+    highest: number,
+    undo: string,
+}
+
+local RankDefinitions: EventDescriptor<RankDefinitionsPayload> = Net.define("admin_rank_definitions", {
+    names = "{string}",
+    titles = "{string}",
+    levels = "{number}",
+    powers = "{string}",
+    banHours = "{number}",
+    sources = "{string}",
+    canChange = "{boolean}",
+    whyNot = "{string}",
+    holders = "{number}",
+    givable = "{string}",
+    highest = "number",
+    undo = "string",
+})
+
+-- Change what a rank is. action is "make" (a new rank called rank,
+-- with title), "save" (title, level, powers, and banHours for rank),
+-- "up", "down", "remove", or "undo". The server checks every rule
+-- and may ask to confirm first (ConfirmRankEdit), and the menu then
+-- sends the same request with confirmed.
+export type EditRankPayload = {
+    action: string,
+    rank: string,
+    title: string,
+    level: number,
+    powers: { string },
+    banHours: number,
+    confirmed: boolean,
+}
+
+local EditRank: EventDescriptor<EditRankPayload> = Net.define("admin_edit_rank", {
+    action = "string",
+    rank = "string",
+    title = "string",
+    level = "number",
+    powers = "{string}",
+    banHours = "number",
+    confirmed = "boolean",
+})
+
+-- The server's "Are you sure?" about a change to a rank.
+local ConfirmRankEdit: EventDescriptor<{ question: string }> =
+    Net.define("admin_confirm_rank_edit", { question = "string" })
+
 -- The bans, the same way. key is the account or address to give
--- back to unban.
+-- back to unban. appeals has the banned player's appeal with when it
+-- came, or "" when there's none.
 local BanList: EventDescriptor<{
     keys: { string },
     names: { string },
@@ -150,6 +217,7 @@ local BanList: EventDescriptor<{
     ends: { string },
     bannedBy: { string },
     notes: { string },
+    appeals: { string },
 }> = Net.define("admin_bans", {
     keys = "{string}",
     names = "{string}",
@@ -157,6 +225,7 @@ local BanList: EventDescriptor<{
     ends = "{string}",
     bannedBy = "{string}",
     notes = "{string}",
+    appeals = "{string}",
 })
 
 -- The game modes and maps to switch to, the ranks the asker may
@@ -229,6 +298,9 @@ return table.freeze({
     RankList = RankList,
     SetRank = SetRank,
     ConfirmRank = ConfirmRank,
+    RankDefinitions = RankDefinitions,
+    EditRank = EditRank,
+    ConfirmRankEdit = ConfirmRankEdit,
     Unban = Unban,
     ServerAct = ServerAct,
     Result = Result,

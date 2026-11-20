@@ -266,7 +266,7 @@ You can't spectate yourself, or watch someone who is spectating. When the player
 
 <Realms server />
 
-Bans are kept in the server's [ban file](/host/admins/#the-ban-file) and last until they end or are removed.
+Bans are kept in the server's [ban file](/host/admins/#the-ban-file) and last until they end or are removed. A banned player sees the reason, who banned them, and when it ends. They can send one [appeal](/host/admins/#appeals) for each ban, which mods hear about with [`Events.BanAppealed`](/api/events/ban-appealed/).
 
 ```lua given="player: ServerPlayer, admin: ServerPlayer"
 player:ban("Griefing", { duration = 24 * 3600, by = admin.name, note = "walls round the spawn" })

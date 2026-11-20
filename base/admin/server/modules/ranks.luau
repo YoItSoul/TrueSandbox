@@ -10,11 +10,16 @@
 --      it).
 --   3. Ranks given in the game, kept with Storage.
 --
+-- What each rank is (its title, level, and powers) comes from the
+-- built-in ranks, then ranks.toml (ranks changed in the game, see
+-- modules/rank_edits.luau), then admin.toml's [ranks].
+--
 -- Levels stop admins acting on someone equal or above them: a
 -- moderator (20) can't kick an admin (50), and two admins can't
 -- kick each other. The server window is above everyone.
 -- ============================================================
 
+local RankEdits = require("./rank_edits")
 local RankFile = require("./rank_file")
 local RulesFile = require("./rules_file")
 local Template = require("./config_template")
@@ -28,6 +33,12 @@ local STORAGE_KEY = "ranks"
 local settings = RankFile.defaults()
 local problems: { string } = {}
 local lastProblems = ""
+
+-- admin.toml's last good values, and what ranks.toml says, so a
+-- change made in the game is merged in without reading admin.toml.
+local fileValues: { [string]: any } = {}
+local edited = RankFile.noEdits()
+local editProblem: string? = nil
 
 -- Other mods' permissions named in [ranks] are checked from
 -- the second reading on (the first person joining), once every
@@ -62,27 +73,61 @@ end
 -- Reads admin.toml again (making it from the template the first
 -- time). A file with a mistake in it keeps the last good ranks, so
 -- a typo while the server runs doesn't take everyone's rank away.
+local function merge(found: { string })
+    settings = RankFile.read(fileValues, edited, found)
+    if hasEveryModLoaded then
+        noteUnknownPermissions(found)
+    end
+end
+
+local function readRanksFile(found: { string })
+    local read = RankEdits.read()
+    editProblem = read.problem
+    if read.problem then
+        table.insert(found, `{RankEdits.FILE} in the admin mod's data folder: {read.problem} Ranks can't be changed in the game until it's fixed. Fix it and type admin_reload.`)
+    else
+        edited = read.edited
+    end
+end
+
 local function reload(): { string }
     local loaded = Config.load(Template)
     local found: { string } = {}
     if loaded.problem then
         table.insert(found, `{loaded.problem} The server keeps the ranks it had. Fix the file and type admin_reload.`)
     elseif loaded.values then
-        settings = RankFile.read(loaded.values :: any, found)
-        if hasEveryModLoaded then
-            noteUnknownPermissions(found)
-        end
+        fileValues = loaded.values :: any
     end
+    readRanksFile(found)
+    merge(found)
     hasEveryModLoaded = true
     problems = found
     local summary = table.concat(found, "\n")
     if summary ~= lastProblems then
         lastProblems = summary
         for _, problem in found do
-            Log.warn(`admin.toml: {problem}`)
+            local isRanksFile = string.sub(problem, 1, #RankEdits.FILE) == RankEdits.FILE
+            Log.warn(if isRanksFile then problem else `admin.toml: {problem}`)
         end
     end
     return found
+end
+
+-- Saves ranks changed in the game to ranks.toml and uses them at
+-- once. Gives back why not, or nil once they're saved.
+local function useEdited(changed: RankFile.Edited): string?
+    if editProblem then
+        return `{RankEdits.FILE} has a mistake, so ranks can't be changed in the game until it's fixed: {editProblem}`
+    end
+    local failure = RankEdits.write(changed)
+    if failure then
+        return `The ranks couldn't be saved: {failure}`
+    end
+    edited = changed
+    local found: { string } = {}
+    merge(found)
+    problems = found
+    return nil
 end
 
 -- ============================================================
@@ -109,6 +154,14 @@ end
 
 local given = savedRanks()
 
+local function saveGiven()
+    local saved: { [string]: JsonValue } = {}
+    for account, entry in given do
+        saved[account] = { rank = entry.rank, name = entry.name, by = entry.by, when = entry.when }
+    end
+    Storage.set(STORAGE_KEY, saved)
+end
+
 -- Gives someone a rank in the game ("" takes it away). Returns why
 -- not, or nil when it's done.
 local function give(accountId: string, rank: string, name: string, by: string): string?
@@ -120,12 +173,32 @@ local function give(accountId: string, rank: string, name: string, by: string): 
     end
     given[accountId] = if rank == "" then nil
         else { rank = rank, name = name, by = by, when = os.date("!%Y-%m-%d") }
-    local saved: { [string]: JsonValue } = {}
-    for account, entry in given do
-        saved[account] = { rank = entry.rank, name = entry.name, by = entry.by, when = entry.when }
-    end
-    Storage.set(STORAGE_KEY, saved)
+    saveGiven()
     return nil
+end
+
+-- Takes a rank from everyone it was given to in the game (when the
+-- rank is removed), and gives back who had it, for undo.
+local function takeFromEveryone(rankName: string): { [string]: GivenRank }
+    local taken: { [string]: GivenRank } = {}
+    for account, entry in given do
+        if entry.rank == rankName then
+            taken[account] = entry
+        end
+    end
+    for account in taken do
+        given[account] = nil
+    end
+    saveGiven()
+    return taken
+end
+
+-- Gives ranks back exactly as they were, for undo.
+local function giveBack(entries: { [string]: GivenRank })
+    for account, entry in entries do
+        given[account] = entry
+    end
+    saveGiven()
 end
 
 -- ============================================================
@@ -219,6 +292,24 @@ local function everyoneRanked(namesHere: { [string]: string }): { Ranked }
     return list
 end
 
+-- Who has a rank: the accounts admin.toml's [people] give it to,
+-- and those it was given to in the game.
+local function holders(rankName: string): ({ string }, { string })
+    local inFile: { string } = {}
+    local inGame: { string } = {}
+    for account, named in settings.people do
+        if named == rankName then
+            table.insert(inFile, account)
+        end
+    end
+    for account, entry in given do
+        if entry.rank == rankName and not settings.people[account] then
+            table.insert(inGame, account)
+        end
+    end
+    return inFile, inGame
+end
+
 local function sorted(): { Rank }
     local list: { Rank } = {}
     for _, rank in settings.ranks do
@@ -232,7 +323,13 @@ end
 
 return table.freeze({
     reload = reload,
+    useEdited = useEdited,
+    edited = function(): RankFile.Edited
+        return edited
+    end,
     give = give,
+    takeFromEveryone = takeFromEveryone,
+    giveBack = giveBack,
     rankOf = rankOf,
     levelOf = levelOf,
     has = has,
@@ -268,4 +365,5 @@ return table.freeze({
     isInFile = function(accountId: string): boolean
         return settings.people[accountId] ~= nil
     end,
+    holders = holders,
 })
