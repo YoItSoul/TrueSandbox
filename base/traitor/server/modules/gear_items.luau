@@ -16,6 +16,7 @@
 
 local Gear = require("../../shared/gear")
 local Placing = require("../../shared/gear_placing")
+local Noises = require("./noises")
 
 -- ============================================================
 -- 1. Numbers you can change
@@ -39,6 +40,11 @@ local MED_KIT_REST_SECONDS = 1
 local MED_KIT_COLOR = Color.fromHex("#e8e6e1")
 local TRACK_SECONDS = 60
 local TRACK_REPORT_SECONDS = 0.5
+-- How far away a person would hear each, for the bots' ears
+-- (modules/noises.luau).
+local BEEP_METERS = 9
+local DECOY_METERS = 70
+local BLAST_METERS = 120
 
 -- If a model's mod isn't installed, the next one is used instead.
 local STAND_INS: { [string]: string } = {
@@ -83,6 +89,7 @@ local function countDown(charge: ServerEntity, owner: ServerPlayer, secondsLeft:
         charge:destroy()
         local blamed = if owner:isValid() then owner else nil
         Damage.explode({ preset = "rocket", position = at, owner = blamed })
+        Noises.make({ kind = "explosion", position = at, meters = BLAST_METERS })
         return
     end
     Sounds.play("charge_beep", {
@@ -90,6 +97,7 @@ local function countDown(charge: ServerEntity, owner: ServerPlayer, secondsLeft:
         volume = BEEP_VOLUME,
         caption = "Beeping",
     })
+    Noises.make({ kind = "beep", position = charge.position, meters = BEEP_METERS })
     local wait = if secondsLeft > FAST_BEEPS_FROM then SLOW_BEEP_SECONDS else FAST_BEEP_SECONDS
     Timers.after(wait, function()
         countDown(charge, owner, secondsLeft - wait)
@@ -115,6 +123,7 @@ local function burst(decoy: ServerEntity)
         Timers.after(shot * DECOY_SHOT_GAP, function()
             if decoy:isValid() then
                 Sounds.play(DECOY_SOUND, { position = decoy.position, caption = "Gunfire" })
+                Noises.make({ kind = "gunshot", position = decoy.position, meters = DECOY_METERS })
             end
         end)
     end
@@ -190,6 +199,8 @@ end
 -- ============================================================
 -- Twice a second for a minute, only the shooter's game is told where
 -- the darted player is. A new dart moves the mark to whoever it hit.
+-- "traitor:tracking" { player, target, seconds } is posted on the
+-- server too, so a bot inspector knows what its game would show.
 
 local newestDart: { [string]: number } = {}
 
@@ -197,6 +208,7 @@ local function track(shooter: ServerPlayer, target: ServerPlayer)
     local dart = (newestDart[shooter.matchId] or 0) + 1
     newestDart[shooter.matchId] = dart
     local reportsLeft = TRACK_SECONDS / TRACK_REPORT_SECONDS
+    Messages.post("traitor:tracking", { player = shooter.matchId, target = target.matchId, seconds = TRACK_SECONDS })
     local function report()
         local isNewest = newestDart[shooter.matchId] == dart
         if not isNewest or reportsLeft <= 0 or not shooter:isValid() or not target:isValid() then

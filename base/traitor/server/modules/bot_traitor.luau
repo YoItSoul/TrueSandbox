@@ -1,0 +1,345 @@
+--!strict
+
+-- ============================================================
+-- Traitor bots: playing a traitor
+-- ============================================================
+-- A traitor bot plays it like a careful person. It knows the other
+-- traitors (its role tells it) and nothing more. Each time it thinks:
+--
+--   1. Get out of a blast; fight back against anyone shooting it or
+--      a partner; call for help; and in the last moments of the round,
+--      stop hiding.
+--   2. Go after its prey: someone it sees on their own. It walks along
+--      with them like anyone would, and waits for its moment: nobody
+--      who could see it (bot_witnesses.luau), the prey looking away,
+--      and a look behind it first. Then it lines up the shot. If the
+--      moment never comes, it lets them go and tries again later.
+--      After a kill it walks away from the body.
+--   3. Use its gear when nobody's around (bot_traitor_gear.luau).
+--   4. Otherwise blend in: stay with others, keep off bodies, pick up
+--      guns like anyone.
+--
+-- It talks like anyone, lies when it must, and works with its
+-- partners (bot_traitor_talk.luau). It tells them who it's after
+-- ("I'm on Bea."), so no two go after the same person.
+-- ============================================================
+
+local BotAim = require("./bot_aim")
+local BotChat = require("./bot_chat")
+local BotFight = require("./bot_fight")
+local BotGear = require("./bot_gear")
+local BotMind = require("./bot_mind")
+local BotMoves = require("./bot_moves")
+local BotRound = require("./bot_round")
+local BotSkill = require("./bot_skill")
+local BotTraitorGear = require("./bot_traitor_gear")
+local BotTraitorTalk = require("./bot_traitor_talk")
+local BotWitnesses = require("./bot_witnesses")
+
+type Mind = BotMind.Mind
+type Moment = BotFight.Moment
+
+-- ============================================================
+-- 1. Numbers you can change
+-- ============================================================
+
+-- How close it gets before it strikes, by gun.
+local STRIKE_METERS: { [string]: number } = { quiet_pistol = 8, secondary = 9, primary = 14, melee = 1.9 }
+-- Someone looking this straight at it would see it draw on them; with
+-- nobody else about, it walks right up to them instead, closer than
+-- this, the way a friend would.
+local FACING_COSINE = 0.6
+local POINT_BLANK_METERS = 3
+local LOSE_PREY_SECONDS = 6
+-- How long it follows someone waiting for its moment, how close it
+-- keeps meanwhile (like someone walking along with them), and how far
+-- from anyone else they must be to be worth following.
+local STALK_SECONDS = 60
+local STALK_METERS = 6
+local APART_METERS = 8
+local LEAVE_BODY_METERS = 18
+local AVOID_BODY_METERS = 9
+local CHECK_BEHIND_SECONDS = 0.8
+local HURT_RECENTLY_SECONDS = 8
+local DESPERATE_METERS = 25
+local COMPANY_METERS = 30
+local COMPANY_MEMORY_SECONDS = 15
+
+local BotTraitor = {}
+
+-- Who each traitor bot is after, by prey, as traitors would share it
+-- on the radio.
+local claimed: { [string]: string } = {}
+
+Messages.listen("traitor:phase", function()
+    table.clear(claimed)
+end)
+
+local isPartner = BotWitnesses.isPartner
+
+-- ============================================================
+-- 2. Fighting back
+-- ============================================================
+
+local function attackedPartner(mind: Mind, matchId: string, now: number): boolean
+    for victim, strike in mind.struck do
+        if strike.by == matchId and now - strike.at < HURT_RECENTLY_SECONDS and isPartner(mind, victim) then
+            return true
+        end
+    end
+    return false
+end
+
+local function threatTo(mind: Mind, bot: ServerPlayer, moment: Moment): ServerPlayer?
+    local now = moment.now
+    local isBold = BotSkill.current().boldness >= 0.6
+    return BotFight.closestSeen(mind, bot, moment, function(other)
+        local id = other.matchId
+        if isPartner(mind, id) then
+            return false
+        end
+        local hurtAt = mind.hurtBy[id]
+        local sawMe = mind.seenAttackingBy[id] ~= nil and isBold
+        local isLast = BotWitnesses.isDesperate(now) and vector.magnitude(other.position - bot.position) < DESPERATE_METERS
+        return (hurtAt ~= nil and now - hurtAt < HURT_RECENTLY_SECONDS) or sawMe or isLast or attackedPartner(mind, id, now)
+    end)
+end
+
+-- ============================================================
+-- 3. The hunt
+-- ============================================================
+
+local function stopHunting(mind: Mind, waitSeconds: number)
+    if mind.prey then
+        claimed[mind.prey] = nil
+    end
+    mind.prey = nil
+    mind.strikeAt = 0
+    mind.retryAt = Timers.now() + waitSeconds
+end
+
+local function canHunt(mind: Mind, now: number): boolean
+    local blend = math.min(BotSkill.current().blendSeconds, BotRound.length() * 0.12)
+    return BotRound.secondsIn(now) >= blend and now >= mind.retryAt
+end
+
+local function isTaken(mind: Mind, matchId: string): boolean
+    local by = claimed[matchId]
+    local hunter = if by and by ~= mind.matchId then Players.get(by) else nil
+    return hunter ~= nil and hunter.isAlive
+end
+
+-- Whether nobody else it sees is close to them: someone on their own
+-- is worth following until the moment comes.
+local function isApart(mind: Mind, prey: ServerPlayer, moment: Moment): boolean
+    for _, other in moment.people do
+        local id = other.matchId
+        local isNear = mind.inView[id] and vector.magnitude(other.position - prey.position) < APART_METERS
+        if other ~= prey and isNear and not isPartner(mind, id) and id ~= mind.matchId then
+            return false
+        end
+    end
+    return true
+end
+
+-- Someone it sees on their own, that no partner is after. The
+-- inspector, and anyone who accused it, come first.
+local function choosePrey(mind: Mind, bot: ServerPlayer, moment: Moment): ServerPlayer?
+    local best: ServerPlayer? = nil
+    local bestScore = BotWitnesses.WITNESS_METERS
+    for _, other in moment.people do
+        local id = other.matchId
+        if other == bot or not mind.inView[id] or isPartner(mind, id) or isTaken(mind, id) then
+            continue
+        end
+        local isWanted = BotRound.isInspector(id) or mind.rivals[id] == true
+        local score = vector.magnitude(other.position - bot.position) * (if isWanted then 0.6 else 1)
+        if score < bestScore and isApart(mind, other, moment) then
+            best, bestScore = other, score
+        end
+    end
+    return best
+end
+
+local function startHunting(mind: Mind, prey: ServerPlayer, now: number)
+    mind.prey = prey.matchId
+    mind.preySince = now
+    claimed[prey.matchId] = mind.matchId
+    BotChat.say(mind, `I'm on {prey.name}.`, true)
+end
+
+-- Turns round once before striking, the way a person checks nobody
+-- is behind them. Gives back true once it has looked.
+local function hasCheckedBehind(mind: Mind, bot: ServerPlayer, prey: ServerPlayer, now: number): boolean
+    if now - mind.checkedBehindAt < 3 then
+        return now >= mind.glanceUntil
+    end
+    mind.checkedBehindAt = now
+    mind.glance = bot.position - prey.position
+    mind.glanceUntil = now + CHECK_BEHIND_SECONDS
+    return false
+end
+
+-- Whether the prey faces it, as anyone can see which way someone looks.
+local function isWatchedBy(prey: ServerPlayer, bot: ServerPlayer, meters: number): boolean
+    local toward = bot.position - prey.position
+    local isFacing = vector.dot(vector.normalize(prey.lookDirection), toward / math.max(meters, 0.01)) > FACING_COSINE
+    return isFacing and meters > POINT_BLANK_METERS
+end
+
+local function strike(mind: Mind, bot: ServerPlayer, prey: ServerPlayer, moment: Moment)
+    if mind.strikeAt == 0 then
+        mind.strikeAt = moment.now
+        BotAim.ambush(mind, prey)
+    end
+    for id in mind.inView do
+        if id ~= prey.matchId and not isPartner(mind, id) then
+            mind.seenAttackingBy[id] = moment.now
+        end
+    end
+    local weapon = BotGear.weaponFor(bot, true)
+    if weapon then
+        BotFight.fightWith(mind, bot, prey, weapon, moment)
+    end
+end
+
+local function closeIn(mind: Mind, bot: ServerPlayer, sighting: BotMind.Sighting, moment: Moment, meters: number)
+    BotFight.calmDown(mind, bot)
+    BotMoves.near(mind, bot, sighting.position, meters, "hunt")
+    local glance = mind.glance
+    if glance and moment.now < mind.glanceUntil then
+        BotAim.turn(bot, glance, moment.seconds)
+    else
+        BotAim.turn(bot, sighting.position - bot.position, moment.seconds)
+    end
+end
+
+-- The prey it knows is dead: walk off from the body.
+local function leaveBody(mind: Mind, bot: ServerPlayer)
+    local body = if mind.prey then mind.bodies[mind.prey] else nil
+    stopHunting(mind, BotSkill.current().retrySeconds * 0.5)
+    if body then
+        BotFight.calmDown(mind, bot)
+        BotMoves.flee(mind, bot, body.position, LEAVE_BODY_METERS)
+        BotMoves.doing(mind, "leave")
+    end
+end
+
+local function hunt(mind: Mind, bot: ServerPlayer, moment: Moment): boolean
+    local preyId = mind.prey
+    local prey = if preyId then Players.get(preyId) else nil
+    local sighting = if preyId then mind.sightings[preyId] else nil
+    if not preyId or not prey or not sighting then
+        return false
+    end
+    if mind.bodies[preyId] then
+        leaveBody(mind, bot)
+        return true
+    end
+    local isInView = mind.inView[preyId] == true
+    if not isInView and moment.now - sighting.at > LOSE_PREY_SECONDS then
+        stopHunting(mind, 3)
+        return false
+    end
+    local isStriking = mind.strikeAt > 0
+    if not isStriking and moment.now - mind.preySince > STALK_SECONDS then
+        stopHunting(mind, BotSkill.current().retrySeconds * (0.7 + math.random() * 0.6))
+        return false
+    end
+    local isUnseen = BotWitnesses.count(mind, bot, preyId, moment.now) <= BotWitnesses.allowed(moment.now)
+    local weapon = BotGear.weaponFor(bot, true)
+    local reach = if weapon then STRIKE_METERS[weapon.name] or STRIKE_METERS[weapon.slot] or 10 else 0
+    local meters = vector.magnitude(sighting.position - bot.position)
+    local isWatched = isInView and isWatchedBy(prey, bot, meters)
+    local isReady = isUnseen and meters <= reach and not isWatched
+    if isInView and (isStriking or (isReady and hasCheckedBehind(mind, bot, prey, moment.now))) then
+        strike(mind, bot, prey, moment)
+    else
+        local isWalkingUp = isUnseen and isWatched and meters <= reach
+        closeIn(mind, bot, sighting, moment, if isWalkingUp then POINT_BLANK_METERS - 0.8 else STALK_METERS)
+    end
+    return true
+end
+
+-- ============================================================
+-- 4. Blending in
+-- ============================================================
+
+local function nearBody(mind: Mind, bot: ServerPlayer): vector?
+    for _, body in mind.bodies do
+        if not body.isFound and vector.magnitude(body.position - bot.position) < AVOID_BODY_METERS then
+            return body.position
+        end
+    end
+    return nil
+end
+
+local function blendIn(mind: Mind, bot: ServerPlayer, moment: Moment)
+    if mind.goalKind == "leave" and bot.isWalking then
+        return
+    end
+    local body = nearBody(mind, bot)
+    if body then
+        BotMoves.flee(mind, bot, body, AVOID_BODY_METERS + 4)
+        return
+    end
+    local pickup = BotGear.wantedPickup(mind, bot, 40)
+    if pickup then
+        BotGear.take(mind, bot, pickup, moment.seconds)
+        return
+    end
+    local closest: vector? = nil
+    local closestMeters = COMPANY_METERS
+    for id, sighting in mind.sightings do
+        local meters = vector.magnitude(sighting.position - bot.position)
+        if not isPartner(mind, id) and moment.now - sighting.at < COMPANY_MEMORY_SECONDS and meters < closestMeters then
+            closest, closestMeters = sighting.position, meters
+        end
+    end
+    if closest then
+        BotMoves.near(mind, bot, closest, 5, "company")
+    else
+        BotMoves.roam(mind, bot)
+    end
+end
+
+-- ============================================================
+-- 5. One think
+-- ============================================================
+
+BotTraitor.heard = BotTraitorTalk.heard
+
+function BotTraitor.think(mind: Mind, bot: ServerPlayer, moment: Moment)
+    BotTraitorTalk.sayNews(mind)
+    if mind.goalKind ~= "place" then
+        BotGear.putAway(bot)
+    end
+    local hazard = BotMoves.hazardAt(mind, bot.position)
+    if hazard then
+        BotMoves.flee(mind, bot, hazard, 10)
+        return
+    end
+    BotTraitorTalk.callForHelp(mind, moment.now)
+    local threat = threatTo(mind, bot, moment)
+    if threat and BotFight.fight(mind, bot, threat, moment) then
+        return
+    end
+    BotMoves.lookAround(mind, bot, moment.now, moment.seconds)
+    if hunt(mind, bot, moment) or BotTraitorTalk.answerHelp(mind, bot, moment) then
+        return
+    end
+    BotFight.calmDown(mind, bot)
+    BotGear.reloadWhenCalm(bot)
+    BotTraitorGear.shop(mind, bot)
+    if BotTraitorGear.use(mind, bot, moment) then
+        return
+    end
+    BotGear.putAway(bot)
+    local prey = if canHunt(mind, moment.now) then choosePrey(mind, bot, moment) else nil
+    if prey then
+        startHunting(mind, prey, moment.now)
+    end
+    blendIn(mind, bot, moment)
+end
+
+return BotTraitor

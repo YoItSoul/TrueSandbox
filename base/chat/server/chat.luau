@@ -17,6 +17,10 @@
 --   post "chat:say" { text }     to put a line from the game in
 --                                everyone's chat (no name)
 --   post "chat:tell" { matchId, text }  the same, for one player only
+--   post "chat:speak" { player, text, toTeam? }  says a line as a
+--                                bot (only bots: a person's own game
+--                                sends their lines), through the same
+--                                checks, rooms, and teams as anyone's
 --   set a player's "chat:muted"  value (server only) to true to stop
 --                                their lines reaching anyone; they're
 --                                told they're muted
@@ -140,22 +144,15 @@ local function runCommand(player: ServerPlayer, text: string)
     end
 end
 
-Net.listen(Shared.Say, function(player, said)
-    local text = tidied(said.text)
-    if text == "" or not mayTalk(player.matchId) then
-        return
-    end
-    if string.sub(text, 1, #COMMAND_START) == COMMAND_START then
-        runCommand(player, text)
-        return
-    end
+-- A line someone says, after it's tidied and their pace is checked.
+local function speak(player: ServerPlayer, text: string, toTeam: boolean)
     if player:getValue("chat:muted") == true then
         tellOne(player, MUTED_LINE)
         return
     end
     local team = player:getValue("team", "")
     local room = player:getValue("chat:room", "")
-    local isTeamLine = said.toTeam and team ~= ""
+    local isTeamLine = toTeam and team ~= ""
     local shown = checkedLine(player, text, if isTeamLine then team else "")
     if not shown then
         return
@@ -172,6 +169,30 @@ Net.listen(Shared.Say, function(player, said)
     end
     team = if isTeamLine then team else ""
     Messages.post("chat:said", { player = player.matchId, text = shown, team = team, heardBy = heardBy })
+end
+
+Net.listen(Shared.Say, function(player, said)
+    local text = tidied(said.text)
+    if text == "" or not mayTalk(player.matchId) then
+        return
+    end
+    if string.sub(text, 1, #COMMAND_START) == COMMAND_START then
+        runCommand(player, text)
+        return
+    end
+    speak(player, text, said.toTeam)
+end)
+
+-- A bot has no game to type in, so the mod that drives it says its
+-- lines: "chat:speak" { player = matchId, text, toTeam? }. Only bots,
+-- and never commands.
+Messages.listen("chat:speak", function(data: any)
+    local player = if type(data) == "table" and type(data.player) == "string" then Players.get(data.player) else nil
+    local text = if player and player.isBot and type(data.text) == "string" then tidied(data.text) else ""
+    local isCommand = string.sub(text, 1, #COMMAND_START) == COMMAND_START
+    if player and text ~= "" and not isCommand and mayTalk(player.matchId) then
+        speak(player, text, data.toTeam == true)
+    end
 end)
 
 Messages.listen("chat:say", function(data: any)

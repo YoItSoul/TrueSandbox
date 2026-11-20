@@ -22,9 +22,11 @@ local values = {
     warmUpRespawnSeconds = 3,
     -- Whether to warm up while there are too few players, or just wait.
     warmUp = true,
-    -- Whether to fill the game with simple bots up to leastPlayers, for
-    -- trying the mode alone (bots.luau).
+    -- Whether to fill the game with bots up to leastPlayers, for trying
+    -- the mode alone or filling a quiet server (bots.luau), and how well
+    -- they play: "easy", "normal", or "hard".
     fillWithBots = false,
+    botSkill = "normal",
     -- One traitor for this many players, and an inspector once a round
     -- has this many.
     playersPerTraitor = 4,

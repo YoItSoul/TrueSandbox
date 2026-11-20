@@ -1,11 +1,11 @@
 --!strict
 
 -- ============================================================
--- Traitor: bots for trying the mode alone
+-- Traitor: bots
 -- ============================================================
 -- Off unless a server or a mod turns it on:
 --
---   Messages.post("traitor:setup", { fillWithBots = true })
+--   Messages.post("traitor:setup", { fillWithBots = true, botSkill = "normal" })
 --
 -- Then bots fill the game up to leastPlayers while there are too few
 -- people, as many as the server takes (most_bots in server.toml). When
@@ -13,64 +13,62 @@
 -- make room. To the rest of the mode a bot is an ordinary player: it's
 -- dealt a role, dies, and comes back like anyone (Players.addBot).
 --
--- They're simple on purpose. Each wanders to places it can walk to,
--- takes a gun lying near it, and shoots at someone it can see: anyone
--- while warming up, and during a round, the crew if it's a traitor and
--- whoever last hurt it if it's not. They're for trying the mode, not
--- for playing against.
+-- They play like a person with common sense, and they play fair: a
+-- bot knows only what a person in its place could know. What it sees
+-- (in front of it, with nothing in the way), hears, and is told in
+-- chat, and what its own role says. It never reads anyone's role, and
+-- its aim has a person's reaction time and misses.
+--
+--   modules/bot_round.luau      what the round lets a bot know
+--   modules/bot_mind.luau       what each bot knows
+--   modules/bot_senses.luau     seeing, on a budget of rays
+--   modules/bot_hearing.luau    hearing, and feeling a hit
+--   modules/bot_evidence.luau   who to trust
+--   modules/bot_chat.luau       talking and reading the chat
+--   modules/bot_aim.luau        aiming and shooting
+--   modules/bot_moves.luau      walking, cover, doors, and harm
+--   modules/bot_gear.luau       guns, ammo, and gear
+--   modules/bot_fight.luau      a fight
+--   modules/bot_crew.luau       playing the crew
+--   modules/bot_inspector.luau  the inspector's tools
+--   modules/bot_traitor.luau    playing a traitor
+--   modules/bot_witnesses.luau  who could see a traitor strike
+--   modules/bot_traitor_gear.luau  a traitor's gear
+--   modules/bot_traitor_talk.luau  a traitor's talk and teamwork
+--   modules/bot_skill.luau      easy, normal, and hard
+--
+-- Every bot thinks a few times a second on the game's clock, never
+-- each frame, and spreads out from the others, so 20 bots stay cheap.
 -- ============================================================
 
 local Shared = require("../shared/traitor")
-local Roles = require("./modules/roles")
+local BotChat = require("./modules/bot_chat")
+local BotCrew = require("./modules/bot_crew")
+local BotEvidence = require("./modules/bot_evidence")
+local BotFight = require("./modules/bot_fight")
+local BotHearing = require("./modules/bot_hearing")
+local BotMind = require("./modules/bot_mind")
+local BotMoves = require("./modules/bot_moves")
+local BotRound = require("./modules/bot_round")
+local BotSenses = require("./modules/bot_senses")
+local BotSkill = require("./modules/bot_skill")
+local BotTraitor = require("./modules/bot_traitor")
 local Settings = require("./modules/settings")
+
+type Mind = BotMind.Mind
+type Moment = BotFight.Moment
 
 -- fillWithBots and leastPlayers, changed with "traitor:setup".
 local settings = Settings.values
 
--- ============================================================
--- 1. Numbers you can change
--- ============================================================
-
--- How often each bot looks around and decides, in seconds.
-local THINK_SECONDS = 0.2
--- How far a bot sees, and how wide: someone is in view when the
--- direction to them is at most about 65 degrees from where it looks.
-local SIGHT_METERS = 40
-local SIGHT_COSINE = 0.4
--- How far a bot goes for a gun.
-local GUN_SEARCH_METERS = 25
--- How far a bot wanders at a time, at most, and how near a gun must
--- still be to where it last walked for the bot to count as stuck there.
-local WANDER_METERS = 12
-local GOAL_SLACK_METERS = 0.5
--- How far from the middle of someone a bot's aim can be, so it misses
--- sometimes, and how many looks someone stays in sight before it fires.
-local AIM_SPREAD_METERS = 0.35
-local REACTION_THINKS = 2
-local PICKUP_TAG = "traitor_pickup"
+-- How often the bots that are due to think get to, in seconds.
+local SLICE_SECONDS = 0.05
+local DEAD_THINK_SECONDS = 0.5
 local MAKE_ROOM = "Someone joined, so this bot made room"
 
-type BotState = { seenFor: number, goal: vector?, hurtBy: string? }
-
--- This mode's own bots, by matchId. Bots other mods add are left alone.
-local mine: { [string]: BotState } = {}
-local phase = Shared.WAITING
-
-Messages.listen("traitor:phase", function(data: any)
-    phase = data.phase
-end)
-
 -- ============================================================
--- 2. Filling the game
+-- 1. Filling the game
 -- ============================================================
-
-local function countMine(): number
-    local count = 0
-    for _ in mine do
-        count += 1
-    end
-    return count
-end
 
 local function botsOnServer(): number
     local count = 0
@@ -83,11 +81,11 @@ local function botsOnServer(): number
 end
 
 local function sendOneAway()
-    local matchId = next(mine)
+    local matchId = next(BotMind.all())
     if matchId == nil then
         return
     end
-    mine[matchId] = nil
+    BotMind.remove(matchId)
     local bot = Players.get(matchId)
     if bot then
         bot:kick(MAKE_ROOM)
@@ -95,13 +93,15 @@ local function sendOneAway()
 end
 
 -- Enough bots to reach leastPlayers, never more than the server takes.
+-- Bots other mods add are left alone.
 local function fill()
-    local own = countMine()
+    local own = BotMind.count()
     local others = Players.count() - own
     local wanted = if settings.fillWithBots then math.max(settings.leastPlayers - others, 0) else 0
     local room = Players.mostBots() - botsOnServer()
     for _ = 1, math.min(wanted - own, room) do
-        mine[Players.addBot().matchId] = { seenFor = 0 }
+        local mind = BotMind.add(Players.addBot().matchId)
+        mind.nextThinkAt = Timers.now() + math.random() * 0.3
     end
     for _ = 1, own - wanted do
         sendOneAway()
@@ -126,174 +126,100 @@ Events.PlayerJoined:connect(function(player)
 end)
 
 Events.PlayerLeft:connect(function(player)
-    mine[player.matchId] = nil
+    BotMind.remove(player.matchId)
     fillSoon()
 end)
 
 -- ============================================================
--- 3. Who a bot shoots at
+-- 2. A new round, and what's said in chat
 -- ============================================================
 
-local function isEnemy(bot: ServerPlayer, other: ServerPlayer): boolean
-    if phase == Shared.WARM_UP then
-        return true
-    end
-    if phase ~= Shared.PLAYING then
-        return false
-    end
-    if Roles.of(bot.matchId) == Roles.TRAITOR then
-        local theirs = Roles.of(other.matchId)
-        return theirs ~= nil and Roles.sideOf(theirs) ~= Roles.TRAITOR
-    end
-    return mine[bot.matchId].hurtBy == other.matchId
-end
-
--- In front of the bot, close enough, and nothing in the way.
-local function canSee(bot: ServerPlayer, other: ServerPlayer): boolean
-    local toward = other.eyePosition - bot.eyePosition
-    local meters = vector.magnitude(toward)
-    if meters < 0.01 or meters > SIGHT_METERS then
-        return false
-    end
-    local direction = toward / meters
-    if vector.dot(direction, bot.lookDirection) < SIGHT_COSINE then
-        return false
-    end
-    local hit = Physics.raycast(bot.eyePosition, direction, { range = meters, ignore = { bot } })
-    return hit == nil or (hit.entity ~= nil and Players.fromEntity(hit.entity) == other)
-end
-
-local function nearestEnemy(bot: ServerPlayer): ServerPlayer?
-    local nearest: ServerPlayer? = nil
-    local nearestMeters = math.huge
-    for _, other in Players.all() do
-        local meters = vector.magnitude(other.position - bot.position)
-        local isCloser = other ~= bot and other.isAlive and meters < nearestMeters
-        if isCloser and isEnemy(bot, other) and canSee(bot, other) then
-            nearest, nearestMeters = other, meters
+Messages.listen("traitor:phase", function(data: any)
+    if data.phase == Shared.PREPARING or data.phase == Shared.WARM_UP then
+        for _, mind in BotMind.all() do
+            BotMind.forget(mind)
         end
     end
-    return nearest
-end
+end)
 
-Events.PlayerDamaged:connect(function(player, _amount, hit)
-    local state = mine[player.matchId]
-    local attacker: any = if hit then hit.attacker else nil
-    if state and attacker and typeof(attacker) ~= "Character" and attacker ~= player then
-        state.hurtBy = (attacker :: ServerPlayer).matchId
+BotChat.onClaim(function(mind, speaker, claim)
+    BotEvidence.heard(mind, speaker, claim)
+    if BotRound.isPlaying() and BotRound.isTraitor(mind.matchId) then
+        BotTraitor.heard(mind, speaker, claim)
     end
 end)
 
 -- ============================================================
--- 4. Guns, fighting, and wandering
+-- 3. Thinking
 -- ============================================================
 
-local function gunOf(bot: ServerPlayer): ServerWeapon?
-    for _, weapon in bot.inventory do
-        if weapon.slot == "primary" or weapon.slot == "secondary" then
-            return weapon
+-- Everyone alive and in the game, gathered once for every bot that
+-- thinks in this slice.
+local people: { ServerPlayer } = {}
+
+local function gatherPeople()
+    table.clear(people)
+    for _, player in Players.all() do
+        if player.isAlive and not player.isSpectating then
+            table.insert(people, player)
         end
     end
-    return nil
 end
 
-local function nearestGunLyingAround(bot: ServerPlayer): ServerEntity?
-    local nearest: ServerEntity? = nil
-    local nearestMeters = GUN_SEARCH_METERS
-    for _, pickup in Entities.withTag(PICKUP_TAG) do
-        local meters = vector.magnitude(pickup.position - bot.position)
-        if type(pickup:getValue("traitor:weapon")) == "string" and meters < nearestMeters then
-            nearest, nearestMeters = pickup, meters
-        end
-    end
-    return nearest
-end
-
-local function wander(bot: ServerPlayer)
-    if bot.isWalking then
-        return
-    end
-    local angle = math.random() * 2 * math.pi
-    local reach = WANDER_METERS * (0.4 + math.random() * 0.6)
-    local away = vector.create(math.cos(angle), 0, math.sin(angle)) * reach
-    local goal = Navigation.closestPoint(bot.position + away)
-    if goal and vector.magnitude(goal - bot.position) > 1 and bot:walkTo(goal) then
-        mine[bot.matchId].goal = goal
-        bot.lookDirection = vector.create(goal.x - bot.position.x, 0, goal.z - bot.position.z)
+-- While warming up it's a free for all: anyone it sees is fair game.
+local function warmUp(mind: Mind, bot: ServerPlayer, moment: Moment)
+    local anyone = BotFight.closestSeen(mind, bot, moment, function()
+        return true
+    end)
+    if not anyone or not BotFight.fight(mind, bot, anyone, moment) then
+        BotCrew.getReady(mind, bot, moment)
     end
 end
 
-local function wasWalkingTo(bot: ServerPlayer, point: vector): boolean
-    local goal = mine[bot.matchId].goal
-    return goal ~= nil and vector.magnitude(goal - point) < GOAL_SLACK_METERS
-end
-
--- Walks to the gun looking at it, and presses use once it's in reach,
--- like a player. Stopped short of it (stuck on something), it wanders a
--- little and comes at it again from there.
-local function take(bot: ServerPlayer, pickup: ServerEntity)
-    bot.lookDirection = pickup.position - bot.eyePosition
-    if Use.targetOf(bot) == pickup then
-        bot:stopWalking()
-        bot.using = true
-    elseif bot.isWalking then
-        return
-    elseif wasWalkingTo(bot, pickup.position) then
-        wander(bot)
-    elseif bot:walkTo(pickup.position) then
-        mine[bot.matchId].goal = pickup.position
-    end
-end
-
--- Stops, turns to the target with a little spread, and pulls the
--- trigger every other look, so guns that fire once a press keep firing.
--- The gun comes out first: a trigger held on the crowbar swings it.
-local function fight(bot: ServerPlayer, target: ServerPlayer, gun: ServerWeapon)
-    local state = mine[bot.matchId]
-    bot:stopWalking()
-    state.goal = nil
-    if not gun.isActive then
-        bot.triggerDown = false
-        bot:equip(gun)
-    elseif gun.ammo == 0 then
-        bot:reload()
-    end
-    local spread = vector.create(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5)
-    bot.lookDirection = target.position + spread * (AIM_SPREAD_METERS * 2) - bot.eyePosition
-    state.seenFor += 1
-    bot.triggerDown = gun.isActive and state.seenFor >= REACTION_THINKS and not bot.triggerDown
-end
-
-local function think(bot: ServerPlayer)
-    local state = mine[bot.matchId]
-    bot.using = false
-    if not bot.isAlive then
-        bot.triggerDown = false
-        state.seenFor = 0
-        state.goal = nil
-        return
-    end
-    local gun = gunOf(bot)
-    local target = if gun then nearestEnemy(bot) else nil
-    if gun and target then
-        fight(bot, target, gun)
-        return
-    end
-    state.seenFor = 0
-    bot.triggerDown = false
-    local pickup = if gun then nil else nearestGunLyingAround(bot)
-    if pickup then
-        take(bot, pickup)
+local function act(mind: Mind, bot: ServerPlayer, moment: Moment)
+    if BotRound.isWarmingUp() then
+        warmUp(mind, bot, moment)
+    elseif not BotRound.isPlaying() then
+        BotCrew.getReady(mind, bot, moment)
+    elseif BotRound.isTraitor(bot.matchId) then
+        BotTraitor.think(mind, bot, moment)
     else
-        wander(bot)
+        BotCrew.think(mind, bot, moment)
     end
 end
 
-Timers.every(THINK_SECONDS, function()
-    for matchId in mine do
-        local bot = Players.get(matchId)
-        if bot then
-            think(bot)
+local function think(mind: Mind, bot: ServerPlayer, now: number)
+    bot.using = false
+    if not bot.isAlive or bot.isSpectating then
+        BotFight.calmDown(mind, bot)
+        mind.nextThinkAt = now + DEAD_THINK_SECONDS
+        return
+    end
+    local skill = BotSkill.current()
+    local moment: Moment = { now = now, seconds = math.clamp(now - mind.lastThinkAt, SLICE_SECONDS, 1), people = people }
+    mind.lastThinkAt = now
+    BotSenses.look(mind, bot, people, now)
+    BotHearing.listen(mind, bot, now)
+    BotEvidence.fade(mind, moment.seconds)
+    act(mind, bot, moment)
+    BotMoves.keepUp(mind, bot, now)
+    local interval = if mind.target then skill.fightThinkSeconds else skill.thinkSeconds
+    mind.nextThinkAt = now + interval * (0.85 + math.random() * 0.3)
+end
+
+Timers.every(SLICE_SECONDS, function()
+    BotSenses.refill(SLICE_SECONDS)
+    local now = Timers.now()
+    local isGathered = false
+    for matchId, mind in BotMind.all() do
+        local bot = if now >= mind.nextThinkAt then Players.get(matchId) else nil
+        if not bot then
+            continue
         end
+        if not isGathered then
+            gatherPeople()
+            isGathered = true
+        end
+        think(mind, bot, now)
     end
 end)

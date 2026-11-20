@@ -36,8 +36,8 @@ end
 -- 1. Tools that put something down
 -- ============================================================
 -- `put` places the thing and says whether it worked. Only a press of
--- left click counts, not letting go, and only a player's: bots don't
--- set gear down. Only the wall charge can find no spot: the others go
+-- left click counts, not letting go, and only a player's (bots too):
+-- characters don't set gear down. Only the wall charge can find no spot: the others go
 -- on the floor in front of you.
 
 type Put = (owner: ServerPlayer, at: vector) -> boolean

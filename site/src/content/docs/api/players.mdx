@@ -306,7 +306,7 @@ Only server code adds and drives bots; nothing a player's game sends can. A mod 
 - **It has no game of its own,** so anything sent only to a player's game (UI, `Net.sendTo`, values only their owner sees) goes nowhere. What a bot needs to know, your server code reads.
 - **It never takes a person's place.** People can join up to `most_players` however many bots there are, and the server list counts people only. When someone joins, a mode that fills empty places with bots sends one away itself.
 
-Traitor's `fillWithBots` is a whole small example: bots that fill a lone game, wander, take guns, and shoot at who they see (`base/traitor/server/bots.luau`, see [Traitor](/start/base-mod-contracts/)).
+Traitor's `fillWithBots` is a full example: bots that fill a game and play it like a person would (`base/traitor/server/bots.luau`, see [Traitor](/start/base-mod-contracts/)). They play fair. Each one knows only what it sees in front of it with a ray to check nothing's in the way, what it hears close by, what it reads in chat, and what its own role says. They think a few times a second, on a shared budget of rays.
 
 ## LocalPlayer
 

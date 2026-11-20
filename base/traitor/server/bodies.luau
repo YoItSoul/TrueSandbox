@@ -137,10 +137,18 @@ local function bodyInSight(player: ServerPlayer): Body?
     return nearest
 end
 
+-- The inspector's game is told; "traitor:clue" says the same on the
+-- server, for a bot inspector, which has no game.
 local function tellInspector(inspector: ServerPlayer, body: Body)
     local seconds = math.floor(Timers.now() - body.diedAt)
     local with = if body.weapon ~= "" then ` by {body.weapon}` else ""
     Net.sendTo(Shared.Clue, inspector, { text = `{body.name} died {seconds} seconds ago{with}.` })
+    Messages.post("traitor:clue", {
+        player = inspector.matchId,
+        matchId = body.matchId,
+        seconds = seconds,
+        weapon = body.weapon,
+    })
 end
 
 local function search(player: ServerPlayer)
