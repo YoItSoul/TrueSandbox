@@ -98,7 +98,7 @@ map = "foundry"
 
 Then set `rotation = "rotation.toml"` in `server.toml`: a relative path is next to `server.toml` (with `--rotation`, relative to the folder the server started in). The list loops. A mod whose id matches the rotation file's name gets a problem in the log, never your rotation.
 
-When a game mode ends its match ([`Session.next()`](/api/session/)), players see "Changing to *mode* on *map*", the server loads the next match on the same port, and players' games reconnect and download anything new. Sandbox never ends a match itself, so a Sandbox-only rotation moves on only when a mod (a vote, an admin) asks. A match that can't run on its map is left out at start, with the reason in the log. A match lasts at least 20 seconds.
+When a game mode ends its match ([`Session.next()`](/api/session/)), players see "Changing to *mode* on *map*", the server loads the next match on the same port, and players' games reconnect and download anything new. A player who joins while it loads is told the same and waits on the loading screen, which says what it's waiting for, then joins the next match as soon as it's ready. Sandbox never ends a match itself, so a Sandbox-only rotation moves on only when a mod (a vote, an admin) asks. A match that can't run on its map is left out at start, with the reason in the log. A match lasts at least 20 seconds.
 
 ## Voice quality
 

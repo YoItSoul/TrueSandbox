@@ -110,6 +110,8 @@ Everything the server says, including its [ready banner](/host/windows/#check-it
 
 Look for lines starting with `ERROR` or `WARNING`: each one about hosting ends with the [page that fixes it](/host/fix/).
 
+A broken mod can't fill the disk with its errors: the same error again is counted, not printed, with one line a minute saying how many came, and all mods together write about 50 MB a day to the log at most ([the limits](/api/log/#limits)).
+
 ## Updating
 
 Players on a newer game can join an older server after most small updates, but not after one that changes the network version: then their games say the server needs updating ([The versions are different](/host/fix/#the-versions-are-different)).
