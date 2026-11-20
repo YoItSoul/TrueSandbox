@@ -1,15 +1,15 @@
 ---
 title: UI.menu
-description: A pop-up menu shown at the mouse by open().
+description: A pop-up menu that open() shows at the mouse.
 member: UI.menu
 covers: [UIMenu, UIMenuOptions]
-summary: A pop-up menu shown at the mouse by open().
+summary: A pop-up menu that open() shows at the mouse.
 group: Widgets
 related: [UIMenu:open, UI.card]
 guide: /api/ui/#tabs-dropdowns-sections-and-menus
 ---
 
-A pop-up menu shown at the mouse by open().
+A pop-up menu that open() shows at the mouse.
 
 ```lua given="tile: UICard"
 local actions = UI.menu({ items = { "Spawn", "Add to favorites", "-", "Hide" } })
@@ -25,19 +25,19 @@ end)
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `items` | `{ string }` | Required. `"-"` is a separator. |
-| `parent` | `UIParent?` | The menu goes with its parent. Other placement options are ignored. |
+| `items` | `{ string }` | The items in the menu. An item of `"-"` is a dividing line. You have to give them. |
+| `parent` | `UIParent?` | The menu goes with its parent. The other options for where it goes are ignored. |
 
 ## Returns
 
-`UIMenu`, with [`open()`](/api/ui/menu-open/). `items` is settable.
+`UIMenu`, which has [`open()`](/api/ui/menu-open/). You can change `items` later.
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `chosen` | `Signal<number>` | 1-based index, counting separators. |
+| `chosen` | `Signal<number>` | Fires with the number of the item picked, counting from 1. The `"-"` lines count too. |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| `items` is missing | `UI.menu needs "items".` |
+| `items` is missing. | `UI.menu needs "items".` |

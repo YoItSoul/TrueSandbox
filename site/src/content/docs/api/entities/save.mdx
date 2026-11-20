@@ -1,15 +1,15 @@
 ---
 title: Entities.save
-description: Serializes entities, their joints, attachments, and values to a plain table.
+description: Saves entities, with their joints, attachments, and values, as a plain table.
 member: ServerEntities.save
 covers: [EntitySaveOptions]
-summary: Serializes entities, their joints, attachments, and values to a plain table.
+summary: Saves entities, with their joints, attachments, and values, as a plain table.
 group: Making and saving
 related: [ServerEntities.restore]
 guide: /api/saving/
 ---
 
-Serializes entities, their joints, attachments, and values to a plain table.
+Saves entities, with their joints, attachments, and values, as a plain table.
 
 ```lua given="player: ServerPlayer"
 local saved = Entities.save(Entities.withTag(`build:{player.accountId}`))
@@ -20,17 +20,17 @@ Database.table("builds"):set(`{player.accountId}:house`, saved)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `entities` | `{ ServerEntity }` | No players or characters; duplicates are saved once. |
+| `entities` | `{ ServerEntity }` | Leave out players and characters, since they can't be saved. An entity in the list twice is saved once. |
 | `options` | `EntitySaveOptions?` |  |
 
 ## Options
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `origin` | `vector` | Default: the group's bottom center. `vector.zero` keeps world positions. |
-| `owners` | `boolean` | Keep owners by account id (private; don't send to clients). |
+| `origin` | `vector` | The point the save is around. The default is the middle of the group, at its bottom. Give `vector.zero` to keep world positions. |
+| `owners` | `boolean` | Set it to `true` to keep who owns each thing, by account id. Account ids are private, so don't send the save to clients. |
 
 ## Returns
 
-A save table (format on [Saving](/api/saving/)). Up to 20,000 things.
+A save table. [Saving](/api/saving/) shows its format. A save holds up to 20,000 things.
 

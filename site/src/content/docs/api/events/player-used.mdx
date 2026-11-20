@@ -1,13 +1,13 @@
 ---
 title: Events.PlayerUsed
-description: A player pressed use.
+description: Fires when a player presses use.
 member: ServerEvents.PlayerUsed
-summary: A player pressed use.
+summary: Fires when a player presses use.
 group: Players
 guide: /api/use/
 ---
 
-A player pressed use.
+Fires when a player presses use.
 
 ```lua server
 Events.PlayerUsed:connect(function(player, entity)
@@ -20,4 +20,4 @@ end)
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `player` | `ServerPlayer` / `Player` |  |
-| `entity` | `ServerEntity?` | The usable thing, or `nil`. |
+| `entity` | `ServerEntity?` | The usable thing they used, or `nil` if there was nothing. |

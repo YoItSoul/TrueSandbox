@@ -1,0 +1,41 @@
+---
+title: Characters.spawn
+description: Makes a character, a person your mod controls.
+member: Characters.spawn
+covers: [CharacterOptions, Characters]
+summary: Makes a character, a person your mod controls.
+group: Making and finding characters
+related: [Characters.all, Character, Character:destroy]
+guide: /api/characters/#making-and-finding-characters
+---
+
+Makes a character, a person your mod controls. It has the same body, speeds, and hit zones as a player, and every player sees it.
+
+```lua
+local guard = Characters.spawn(vector.create(0, 1, 0), { name = "Guard", health = 80 })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `position` | `vector` | Where it stands. If someone already stands there, it's put on the floor beside them, up to about 3 m away and never through a wall. |
+| `options` | `CharacterOptions?` | Its name, health, and body. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `name` | `string?` | The name it goes by. |
+| `health` | `number?` | Sets both its health and its most health. The default is 100. |
+| `model` | `string?` | A rigged body for it to wear. Without one it wears the same body as players, which `Players.setBodyModel` sets. |
+
+## Returns
+
+`Character`. See [every character's fields](/api/characters/fields/). Characters aren't players, so `Players.all()` doesn't list them. For a stand-in player who is on the scoreboard, add a [bot](/api/players/add-bot/) instead.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `model` isn't a rigged body. | `"my_mod:crate" isn't a rigged body model.` |

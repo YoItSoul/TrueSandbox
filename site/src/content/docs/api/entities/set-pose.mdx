@@ -1,15 +1,15 @@
 ---
 title: entity:setPose()
-description: Applies a pose to a ragdoll.
+description: Puts a pose on a ragdoll.
 member: ServerEntity:setPose
 covers: [PoseOptions]
-summary: Applies a pose to a ragdoll.
+summary: Puts a pose on a ragdoll.
 group: Parts and poses
 related: [Entity:getPose, ServerEntityBone:turn]
 guide: /api/entities/#poses
 ---
 
-Applies a pose to a ragdoll.
+Puts a pose on a ragdoll.
 
 ```lua given="dummy: ServerEntity"
 dummy:setPose({ upperarm_r = vector.create(-10, 0, -80) }, { frozen = true, mirrored = true })
@@ -19,23 +19,23 @@ dummy:setPose({ upperarm_r = vector.create(-10, 0, -80) }, { frozen = true, mirr
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `pose` | `Pose` | Degrees from rest, by bone name. Omitted bones keep their place on their parent; unknown names are skipped. |
+| `pose` | `Pose` | How far each bone turns from rest, in degrees, by bone name. Bones you leave out keep their place on their parent. Names the ragdoll doesn't have are skipped. |
 | `options` | `PoseOptions?` |  |
 
 ## Options
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `mirrored` | `boolean?` | Swap left and right by bone names (`_l`/`_r`, `.L`/`.R`, `Left`/`Right`, `l_`/`r_`). |
-| `frozen` | `boolean?` | `true` freezes every bone; `false` frees every bone. |
+| `mirrored` | `boolean?` | Set it to `true` to swap left and right. It goes by the bone names: `_l` and `_r`, `.L` and `.R`, `Left` and `Right`, or `l_` and `r_`. |
+| `frozen` | `boolean?` | `true` freezes every bone, and `false` frees every bone. |
 
 ## Returns
 
-The body doesn't move (the first bone isn't posed).
+Nothing. The body itself doesn't move, because the first bone isn't posed.
 
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| Invalid pose (non-vector, non-finite or over 1,000,000°, over 256 bones, name over 128 bytes, or no matching bone) | Says which; nothing changes. |
+| The pose has a turn that isn't a vector, isn't a real number, or is over 1,000,000°. Or it has over 256 bones, a name over 128 bytes, or no bone the ragdoll has. | The message says which, and nothing changes. |

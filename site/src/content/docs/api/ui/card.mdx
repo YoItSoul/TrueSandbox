@@ -17,27 +17,27 @@ A clickable container, like a spawn menu tile.
 
 ## Options
 
-Plus [every widget's options](/api/ui/widget-options/).
+It also takes [every widget's options](/api/ui/widget-options/).
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `layout`, `columns`, `gap` |  | Like a [panel's](/api/ui/panel/). |
-| `box` | `UIBox` | Default: the card look with small edges. |
-| `look` | `UICardLook` | `normal` (a tile) or `quiet` (a list row; ignores `box`). |
-| `selected` | `boolean` | Highlight outline, or the pill on a quiet card. |
+| `layout`, `columns`, `gap` |  | They work like a [panel's](/api/ui/panel/). |
+| `box` | `UIBox` | What it sits on. The default is the card look, with small edges. |
+| `look` | `UICardLook` | `normal` is a tile, and `quiet` is a row of a list. A quiet card ignores `box`. |
+| `selected` | `boolean` | Shows a highlight outline, or the pill on a quiet card. |
 
 ## Returns
 
-`UICard`. Options are settable fields. Has [`destroyChildren()`](/api/ui/destroy-children/).
+`UICard`. You can change any option later. It has [`destroyChildren()`](/api/ui/destroy-children/).
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `pressed` | `Signal<>` | Left click or confirm. |
-| `secondaryPressed` | `Signal<>` | Right click. |
-| `hoverChanged` | `Signal<boolean>` | Pointer or keyboard focus moved on or off. |
+| `pressed` | `Signal<>` | Fires on a left click or the confirm button. |
+| `secondaryPressed` | `Signal<>` | Fires on a right click. |
+| `hoverChanged` | `Signal<boolean>` | Fires with `true` when the pointer or keyboard focus moves onto the card, and `false` when it moves off. |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| An option it doesn't have | Names the option and lists the ones it has. |
+| You give an option it doesn't have. | The message names the option and lists the ones it has. |

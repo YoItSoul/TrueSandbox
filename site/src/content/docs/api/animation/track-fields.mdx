@@ -1,0 +1,41 @@
+---
+title: Every track's fields
+description: The fields and signals of a clip that's playing.
+member: AnimationTrack
+summary: The fields and signals of a clip that's playing.
+group: Tracks
+related: [AnimationTrack:stop, Animation.play]
+guide: /api/animation/#tracks
+---
+
+The fields and signals of a clip that's playing. Its time comes from the server's clock, which moves on the fixed tick, so markers and ends fire the same at any frame rate.
+
+```lua given="guard: Character"
+local swing = Animation.play(guard, "pick_up", { markers = { grab = 2.5 } })
+swing.markerReached:connect(function(marker)
+    print(marker)
+end)
+swing.speed = 1.5
+```
+
+## Returns
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `clip`, `layer` |  | What it plays, and on which layer. |
+| `length` | `number` | How long the clip is, in seconds. |
+| `isLooping` | `boolean` | Whether it goes round. |
+| `time` | `number` | How many seconds into the clip it is. Set it to jump there. |
+| `speed`, `weight` | `number` | You can change them while it plays, and it carries on from where it is. |
+| `isPlaying` | `boolean` | It's `false` once the clip has stopped or another clip took its layer. After that, you can only read `isPlaying` and the signals. |
+| `hasEnded` | `boolean` | `true` when a clip that doesn't loop has reached its end and holds its last frame. |
+| `markerReached` | `Signal<string>` | Fires with the marker's name each time the clip passes it. A fast loop that passes a marker twice in one tick fires it twice. |
+| `ended` | `Signal<>` | Fires when a clip that doesn't loop reaches its end. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| You read a field after the track stopped. | `This animation track has stopped, or another clip took its layer. Check track.isPlaying before using it.` |
+| You change a field other than `speed`, `time`, or `weight`. | `An animation track's speed, time, and weight can change; "clip" can't.` |
+| You read a field tracks don't have. | `Animation tracks have no field named "name".` |

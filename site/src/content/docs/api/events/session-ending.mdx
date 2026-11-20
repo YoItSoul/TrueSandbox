@@ -1,14 +1,14 @@
 ---
 title: Events.SessionEnding
-description: The session is ending, with everything still in the world.
+description: Fires when the session is ending, while everything is still in the world.
 member: ServerEvents.SessionEnding
-summary: The session is ending, with everything still in the world.
+summary: Fires when the session is ending, while everything is still in the world.
 group: Session
 related: [ServerEvents.SessionStarted]
 guide: /api/saving/#keeping-a-world-between-sessions
 ---
 
-The session is ending, with everything still in the world.
+Fires when the session is ending, while everything is still in the world.
 
 ```lua server
 Events.SessionEnding:connect(function()
@@ -16,4 +16,4 @@ Events.SessionEnding:connect(function()
 end)
 ```
 
-Only after `SessionStarted`.
+It only fires after `SessionStarted`.

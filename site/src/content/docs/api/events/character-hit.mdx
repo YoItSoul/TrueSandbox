@@ -1,13 +1,13 @@
 ---
 title: Events.CharacterHit
-description: A hit is about to damage a character; change `hit.damage` to change it.
+description: Fires when a hit is about to damage a character.
 member: ServerEvents.CharacterHit
-summary: A hit is about to damage a character; change `hit.damage` to change it.
+summary: Fires when a hit is about to damage a character.
 group: Characters
 guide: /api/characters/#events
 ---
 
-A hit is about to damage a character; change `hit.damage` to change it.
+Fires when a hit is about to damage a character. Change `hit.damage` to change how much it does.
 
 ```lua server
 Events.CharacterHit:connect(function(hit)

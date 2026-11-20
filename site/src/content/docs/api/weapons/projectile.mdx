@@ -27,33 +27,33 @@ local bolt = Weapons.projectile({
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `origin` | `vector` | Required (filled by `shot:projectile`). |
-| `direction` + `speed`, or `velocity` |  | m/s; default speed 30. |
-| `gravity` | `number` | Default 1. |
-| `drag` | `number` | Default 0. |
-| `lifetime` | `number` | Seconds; default 10. |
-| `bounces`, `bounciness` | `number` | Default 0, 0.5. |
-| `stick` | `boolean` | Stick to what it hits and ride along. |
-| `damage`, `push` | `number` | Default 0. Damage goes through `PlayerHit`. |
-| `model`, `modelRotation` |  | Visual only. |
+| `origin` | `vector` | You have to give one, unless you use `shot:projectile`, which fills it in. |
+| `direction` + `speed`, or `velocity` |  | In meters a second. The default speed is 30. |
+| `gravity` | `number` | The default is 1. |
+| `drag` | `number` | The default is 0. |
+| `lifetime` | `number` | How long it lasts, in seconds. The default is 10. |
+| `bounces`, `bounciness` | `number` | They default to 0 and 0.5. |
+| `stick` | `boolean` | Makes it stick to what it hits and ride along with it. |
+| `damage`, `push` | `number` | Both default to 0. Damage goes through `PlayerHit`. |
+| `model`, `modelRotation` |  | They only change how it looks. |
 | `owner` | `ServerPlayer?` |  |
-| `onHit` | `(projectile, hit) -> ()` | After every hit. |
-| `onExpire` | `(projectile) -> ()` | On lifetime end or reaching `target`. |
-| `target` | `vector?` | Steer to this point, then expire. |
-| `turnSpeed` | `number` | Degrees/s; default 180. (`turnRate` deprecated.) |
-| `acceleration`, `topSpeed` | `number` | While steering. |
-| `steerAfterSeconds` | `number` | Default 0. |
-| `trail` | `string?` | An [effect](/api/effects/) to follow it (needs `model`). |
+| `onHit` | `(projectile, hit) -> ()` | Runs after every hit. |
+| `onExpire` | `(projectile) -> ()` | Runs when its lifetime ends or it reaches `target`. |
+| `target` | `vector?` | It steers to this point, then expires. |
+| `turnSpeed` | `number` | In degrees a second. The default is 180. `turnRate` is an old name for `turnSpeed`. It still works, but it's deprecated. |
+| `acceleration`, `topSpeed` | `number` | They apply while it steers. |
+| `steerAfterSeconds` | `number` | How long it waits before it starts to steer. The default is 0. |
+| `trail` | `string?` | An [effect](/api/effects/) that follows it. It needs a `model`. |
 
 ## Returns
 
-`Projectile`.
+`Projectile`. It has these fields:
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `position`, `velocity` | `vector` | Settable. |
-| `target` | `vector?` | Settable; `nil` stops steering. |
-| `age` | `number` | Seconds. |
+| `position`, `velocity` | `vector` | You can change them. |
+| `target` | `vector?` | You can change it. Set it to `nil` to stop steering. |
+| `age` | `number` | How old it is, in seconds. |
 | `owner` | `ServerPlayer?` |  |
 
-On a hit: damage and push, then `onHit`, then bounce, stick, rest, or disappear.
+When it hits something, it deals its damage and push first. Then `onHit` runs. Then it bounces, sticks, comes to rest, or disappears.

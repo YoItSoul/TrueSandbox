@@ -1,15 +1,15 @@
 ---
 title: Events.PlayerDied
-description: A player died.
+description: Fires when a player dies.
 member: ServerEvents.PlayerDied
 covers: [ClientEvents.PlayerDied]
-summary: A player died.
+summary: Fires when a player dies.
 group: Players
 related: [ServerEvents.PlayerDamaged, ServerEvents.PlayerSpawned]
 guide: /api/events/
 ---
 
-A player died.
+Fires when a player dies.
 
 ```lua
 Events.PlayerDied:connect(function(player, hit)
@@ -22,4 +22,4 @@ end)
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `player` | `ServerPlayer` / `Player` |  |
-| `hit` | `PlayerHit?` | What killed them (server only). |
+| `hit` | `PlayerHit?` | What killed them. Only the server gets it. |

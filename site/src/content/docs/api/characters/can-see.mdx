@@ -1,0 +1,33 @@
+---
+title: character:canSee()
+description: Tells you whether the character can see a person, an entity, or a spot.
+member: Character:canSee
+summary: Tells you whether the character can see a person, an entity, or a spot.
+group: Moving and looking
+related: [Character:lookAt, Character]
+guide: /api/characters/#seeing
+---
+
+Tells you whether the character can see a person, an entity, or a spot.
+
+```lua given="guard: Character, player: ServerPlayer"
+if guard:canSee(player) then
+    guard:lookAt(player.eyePosition)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `target` | `ServerPlayer \| Character \| ServerEntity \| vector` | Who or what to look for. |
+
+## Returns
+
+`boolean`. It's `true` when the target is inside the character's view, closer than `sightRange`, and not hidden behind anything. The view is `viewAngle` wide, centered on where it looks. For people it checks the head and the body, so someone leaning out from a corner is seen by the part that sticks out. Everything solid blocks the view, loose props too, so a crate is real cover.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `target` is something else. | `canSee takes a player, a character, an entity, or a position.` |

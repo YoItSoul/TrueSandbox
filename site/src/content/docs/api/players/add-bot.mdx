@@ -19,16 +19,16 @@ Adds a bot: a player with nobody behind it.
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `name` | `string?` | Filtered like anyone's. Default `Bot 1`, `Bot 2`, … |
+| `name` | `string?` | It's filtered like anyone's name. The default is `Bot 1`, `Bot 2`, and so on. |
 
 ## Returns
 
-`ServerPlayer` with `isBot = true` and `matchId` `bot_1`, … Fires `PlayerJoined`. Drive it by setting `moveInput`, `lookDirection`, `triggerDown`, `aiming`, and `using`. It leaves when its mod stops or reloads. No account: `accountId`/`serverId` are `nil` and it can't be banned.
+`ServerPlayer`, the new bot. Its `isBot` is `true` and its `matchId` is `bot_1`, `bot_2`, and so on. `PlayerJoined` fires for it. You drive it by setting `moveInput`, `lookDirection`, `triggerDown`, `aiming`, and `using`. It leaves when its mod stops or reloads. It has no account, so `accountId` and `serverId` are `nil` and it can't be banned.
 
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| Past the server's bot limit | Says so. |
-| Setting `moveInput`, `lookDirection`, `triggerDown`, or `using` on a non-bot | Says so. |
+| You add more bots than the server allows. | The message gives the limit and says where the server's owner sets it. |
+| You set `moveInput`, `lookDirection`, `triggerDown`, or `using` on a player who isn't a bot. | The message says these can only be set on a bot, since a player's own game sends them. |

@@ -19,10 +19,10 @@ player:teleport(vector.create(10, 1, 0), { rotation = vector.create(0, 90, 0) })
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `position` | `vector` | The player's middle. |
-| `options` | `TeleportOptions?` | `rotation` in degrees, to turn their view. |
+| `position` | `vector` | Where the player's middle goes. |
+| `options` | `TeleportOptions?` | `rotation` turns their view, in degrees. |
 
 ## Returns
 
-Placed beside anyone already there, and on top of a floor their legs would be in.
+Nothing. If someone is already there, the player is put beside them. If their legs would be in a floor, they're put on top of it.
 

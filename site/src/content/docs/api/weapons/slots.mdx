@@ -1,14 +1,14 @@
 ---
 title: Weapons.slots
-description: The slots, in order.
+description: Gives back the slots, in order.
 member: WeaponsService.slots
-summary: The slots, in order.
+summary: Gives back the slots, in order.
 group: Slots
 related: [Weapons.setSlots]
 guide: /api/weapons/#slots
 ---
 
-The slots, in order.
+Gives back the slots, in order.
 
 ```lua
 for _, slot in Weapons.slots() do
@@ -18,5 +18,5 @@ end
 
 ## Returns
 
-`{ WeaponSlotRule }`, the same on every side.
+`{ WeaponSlotRule }`. It reads the same on the server and in every player's game.
 

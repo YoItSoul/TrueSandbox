@@ -2,6 +2,7 @@
 title: player:equip()
 description: Holsters the current weapon and draws another.
 member: ServerPlayer:equip
+covers: [Character:equip]
 summary: Holsters the current weapon and draws another.
 group: Weapons
 related: [ServerPlayer:quickSwitch]
@@ -18,4 +19,6 @@ player:equip({ slot = "primary" })
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `weapon` | `ServerWeapon \| WeaponDescriptor \| string \| WeaponInSlot` | A slot draws its first weapon, or the next if one's out. |
+| `weapon` | `ServerWeapon \| WeaponDescriptor \| string \| WeaponInSlot` | Give a slot to draw its first weapon. If one from that slot is already out, the next one is drawn. |
+
+[Characters](/api/characters/) have `character:equip()` too.

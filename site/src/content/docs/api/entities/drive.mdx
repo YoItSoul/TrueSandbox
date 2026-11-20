@@ -1,15 +1,15 @@
 ---
 title: entity:drive()
-description: Sets a vehicle's controls until changed.
+description: Sets a vehicle's controls until you change them.
 member: ServerEntity:drive
 covers: [DriveControls]
-summary: Sets a vehicle's controls until changed.
+summary: Sets a vehicle's controls until you change them.
 group: Changing an entity
 related: [ServerEntities.spawn]
 guide: /api/vehicles/
 ---
 
-Sets a vehicle's controls until changed.
+Sets a vehicle's controls until you change them.
 
 ```lua given="buggy: ServerEntity"
 buggy:drive({ throttle = 1, steer = -0.5 })
@@ -19,4 +19,4 @@ buggy:drive({ throttle = 1, steer = -0.5 })
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `controls` | `DriveControls` | `throttle` -1..1, `steer` -1..1, `brake` 0..1 (omitted = 0), `power` 0..2 (default 1). |
+| `controls` | `DriveControls` | `throttle` and `steer` go from -1 to 1. `brake` goes from 0 to 1, and it's 0 if you leave it out. `power` goes from 0 to 2, and the default is 1. |

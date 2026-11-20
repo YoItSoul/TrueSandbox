@@ -1,15 +1,15 @@
 ---
 title: entity:getPose()
-description: "A ragdoll's pose: each bone's rotation from rest, by name."
+description: Gives back a ragdoll's pose, which is each bone's rotation from rest, by name.
 member: Entity:getPose
 covers: [Pose]
-summary: "A ragdoll's pose: each bone's rotation from rest, by name."
+summary: Gives back a ragdoll's pose, which is each bone's rotation from rest, by name.
 group: Parts and poses
 related: [ServerEntity:setPose, Entity:getRestPose]
 guide: /api/entities/#poses
 ---
 
-A ragdoll's pose: each bone's rotation from rest, by name.
+Gives back a ragdoll's pose, which is each bone's rotation from rest, by name.
 
 ```lua given="dummy: Entity"
 local pose = dummy:getPose()
@@ -17,5 +17,5 @@ local pose = dummy:getPose()
 
 ## Returns
 
-`Pose?`: `{ [string]: vector }` in degrees in the body's space (x left, y up, z forward), every bone but the first; `nil` if not a ragdoll.
+`Pose?`, a `{ [string]: vector }` with every bone but the first. The turns are in degrees, in the body's own space, where x is left, y is up, and z is forward. It's `nil` if the entity isn't a ragdoll.
 

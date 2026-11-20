@@ -17,24 +17,23 @@ A progress bar, like a health bar.
 
 ## Options
 
-Plus [every widget's options](/api/ui/widget-options/).
+It also takes [every widget's options](/api/ui/widget-options/).
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `value` | `number \| Binding<number>` | Required. A [binding](/api/types/#binding) updates without a script. |
-| `max` | `number \| Binding<number>` | Required. |
-| `color` | `Color` | Default green. |
+| `value` | `number \| Binding<number>` | How full the bar is. You have to give one. With a [binding](/api/types/#binding), it updates without a script. |
+| `max` | `number \| Binding<number>` | The value of a full bar. You have to give one. |
+| `color` | `Color` | The bar's color. It's green by default. |
 
 ## Returns
 
-`UIBar`. Options are settable fields; reading `value` or `max` gives the number shown. Default size 220 × 18.
-
+`UIBar`. You can change any option later. Reading `value` or `max` gives the number the bar shows. A bar is 220 by 18 pixels by default.
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| `value` is missing | `UI.bar needs "value".` |
-| `max` is missing | `UI.bar needs "max".` |
-| `value` or `max` not a number or binding | Names the field. |
-| An option it doesn't have | Names the option and lists the ones it has. |
+| `value` is missing. | `UI.bar needs "value".` |
+| `max` is missing. | `UI.bar needs "max".` |
+| `value` or `max` isn't a number or a binding. | The message names the field. |
+| You give an option it doesn't have. | The message names the option and lists the ones it has. |

@@ -38,10 +38,11 @@ Require the shared file from `client/` as well, even if the client never uses it
 
 ### What each client sees
 
-This holds in single-player too, since the client always builds its world from what the server sends.
+Your game sees everything you carry, with its ammo, reserve ammo, and fire mode.
 
-- **Your own weapons:** everything you carry, with ammo, reserve ammo, and fire mode.
-- **Other people's weapons:** only the weapon in their hands (or the one they're drawing). Its `ammo` and `reserveAmmo` read 0, and their `inventory` lists just that weapon. This stops cheats from showing who is about to reload.
+Of other people's weapons, it only sees the one in their hands, or the one they're drawing. That weapon's `ammo` and `reserveAmmo` read 0, and their `inventory` lists just that weapon. This stops cheats from showing who is about to reload.
+
+This holds in single-player too, since your game always builds its world from what the server sends.
 
 ## Defining a weapon
 

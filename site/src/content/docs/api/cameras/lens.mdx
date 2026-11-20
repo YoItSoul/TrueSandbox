@@ -1,0 +1,36 @@
+---
+title: A placed camera's settings
+description: The settings that make an entity a camera players can look through.
+member: CameraLens
+summary: The settings that make an entity a camera players can look through.
+group: Cameras you place
+related: [CameraRig:glideTo, EntityRegistry.cameras]
+guide: /api/cameras/#cameras-you-place
+---
+
+import Example from '../../../../components/Example.astro';
+
+The settings that make an entity a camera players can look through. Give `camera = { ... }` when you spawn the entity, or set `entity.camera` on the server at any time. Set it to `nil` to make the entity ordinary again.
+
+<Example name="cameras/placed_cameras" />
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `fieldOfView` | `number?` | How wide it sees, from 10 to 150 degrees. The default is 70. |
+| `focus` | `number?` | How far away it focuses, in meters, from 0.1 to 10,000. What's nearer or farther blurs. Leave it out to keep everything sharp. |
+| `blur` | `number?` | How much what's out of focus blurs, from 0 to 1. The default is 0.1. |
+
+## Returns
+
+Everyone can read `entity.camera`. A camera films out of its front, along -Z, from its position, so a camera model has its lens at its origin. [`Entities.save`](/api/saving/) keeps its settings.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `camera` isn't a table or `nil`. | `camera is a table of how it sees, like { fieldOfView = 50, focus = 4 }, or nil for an entity that isn't a camera.` |
+| You set it on a player. | `A person can't be a camera. Place an entity where they stand instead.` |
+| A setting is out of range. | The message names the setting and its range. |
+| You give a setting it doesn't have. | The message names it and lists `fieldOfView`, `focus`, and `blur`. |

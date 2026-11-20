@@ -2,6 +2,7 @@
 title: player:setBodyPart()
 description: Sets a part choice on the body the player wears.
 member: ServerPlayer:setBodyPart
+covers: [Character:setBodyPart]
 summary: Sets a part choice on the body the player wears.
 group: Bodies and sounds
 related: [ServerPlayer:setBodyPartColor, ServerEntity:setPart]
@@ -25,4 +26,6 @@ player:setBodyPart("hat", "helmet")
 
 | When | Error |
 | --- | --- |
-| Unknown part or choice | Lists the ones the model has. |
+| You give a part or choice the model doesn't have. | The message lists the ones it has. |
+
+[Characters](/api/characters/) have `character:setBodyPart()` too.

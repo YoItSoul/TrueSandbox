@@ -1,9 +1,9 @@
 ---
 title: UI.colorPicker
-description: A color picker with hue/saturation, brightness, alpha, hex, and the mod's recent colors.
+description: A color picker with hue, saturation, brightness, alpha, a hex field, and your mod's recent colors.
 member: UI.colorPicker
 covers: [UIColorPicker, UIColorPickerOptions]
-summary: A color picker with hue/saturation, brightness, alpha, hex, and the mod's recent colors.
+summary: A color picker with hue, saturation, brightness, alpha, a hex field, and your mod's recent colors.
 group: Widgets
 related: [UI.slider, UI.window]
 guide: /api/ui/#color-pickers
@@ -11,35 +11,35 @@ guide: /api/ui/#color-pickers
 
 import Example from '../../../../components/Example.astro';
 
-A color picker with hue/saturation, brightness, alpha, hex, and the mod's recent colors.
+A color picker with hue, saturation, brightness, alpha, a hex field, and your mod's recent colors.
 
 <Example name="ui/color_picker" />
 
 ## Options
 
-Plus [every widget's options](/api/ui/widget-options/).
+It also takes [every widget's options](/api/ui/widget-options/).
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `color` | `Color?` | Default white. |
-| `alpha` | `boolean?` | Default `true`. `false` hides the alpha bar and keeps colors opaque. |
-| `recent` | `{ Color }?` | The mod's recent colors, newest first, at most 8; shared by all its pickers. |
+| `color` | `Color?` | The color it shows. The default is white. |
+| `alpha` | `boolean?` | The default is `true`. Set it to `false` to hide the alpha bar and keep colors opaque. |
+| `recent` | `{ Color }?` | Your mod's recent colors, newest first, at most 8. All of your mod's pickers share them. |
 
 ## Returns
 
-`UIColorPicker`. Options are settable fields; setting `color` doesn't fire a signal.
+`UIColorPicker`. You can change any option later. Setting `color` doesn't fire a signal.
 
 | Signal | Type | Description |
 | --- | --- | --- |
-| `changed` | `Signal<Color>` | While the player picks, at most once a frame. |
-| `picked` | `Signal<Color>` | Mouse released, Enter (A), hex sent, recent color clicked, or keys left the picker. Adds the color to `recent`. |
+| `changed` | `Signal<Color>` | Fires while the player picks, at most once a frame. |
+| `picked` | `Signal<Color>` | Fires when the player settles on a color. That's when they let go of the mouse, press Enter (A), send the hex field, click a recent color, or move the keys out of the picker. The color is added to `recent`. |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| Over 8 colors in `recent` | `recent holds at most 8 colors.` |
-| `recent` isn't a list of colors | Names the field. |
-| `alpha` isn't a boolean | `alpha must be true or false.` |
+| `recent` has more than 8 colors. | `recent holds at most 8 colors.` |
+| `recent` isn't a list of colors. | The message names the field. |
+| `alpha` isn't `true` or `false`. | `alpha must be true or false.` |
 
-Recent colors are kept in the mod's [Storage](/api/storage/) as `"colorPicker:recent"`. While the player types in the hex field, only this mod hears keys.
+Recent colors are kept in your mod's [Storage](/api/storage/) as `"colorPicker:recent"`. While the player types in the hex field, only your mod hears the keys.

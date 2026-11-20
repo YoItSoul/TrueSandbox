@@ -1,0 +1,21 @@
+---
+title: joint:destroy()
+description: Removes a joint.
+member: ServerJoint:destroy
+summary: Removes a joint.
+group: Joints
+related: [Joint:isValid, ServerEvents.JointBroken]
+guide: /api/physics/#joining-objects
+---
+
+Removes a joint. `Events.JointBroken` fires for it with the reason `"removed"`.
+
+```lua given="joint: ServerJoint"
+joint:destroy()
+```
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The joint was already removed. | `This joint was removed.` |

@@ -2,7 +2,7 @@
 title: player:giveWeapon()
 description: Gives the player a weapon.
 member: ServerPlayer:giveWeapon
-covers: [GiveWeaponOptions]
+covers: [GiveWeaponOptions, Character:giveWeapon]
 summary: Gives the player a weapon.
 group: Weapons
 related: [ServerPlayer:removeWeapon, ServerPlayer:equip]
@@ -26,10 +26,11 @@ local pistol = player:giveWeapon("basic_weapons:pistol_basic")
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `draw` | `boolean?` | `false` puts it in the slot without drawing it. |
+| `draw` | `boolean?` | Set it to `false` to put it in the slot without drawing it. |
 | `attachments` |  | See [Weapons](/api/weapons/). |
 
 ## Returns
 
-`ServerWeapon`. A full slot drops its oldest weapon. Giving one they carry tops up spare ammo.
+`ServerWeapon`, the weapon the player now carries. If the slot is full, its oldest weapon is taken away first. Giving them a weapon they already carry tops up its spare ammo.
 
+[Characters](/api/characters/) have `character:giveWeapon()` too.

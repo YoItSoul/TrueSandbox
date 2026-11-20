@@ -1,14 +1,14 @@
 ---
 title: Entities.attachedTo
-description: Everything attached to an entity, player, or character.
+description: Finds everything attached to an entity, player, or character.
 member: EntityRegistry.attachedTo
-summary: Everything attached to an entity, player, or character.
+summary: Finds everything attached to an entity, player, or character.
 group: Finding entities
 related: [ServerEntity:attachTo]
 guide: /api/entities/#finding-entities
 ---
 
-Everything attached to an entity, player, or character.
+Finds everything attached to an entity, player, or character.
 
 ```lua
 local hats = Entities.attachedTo(Players.all()[1])
@@ -22,5 +22,5 @@ local hats = Entities.attachedTo(Players.all()[1])
 
 ## Returns
 
-`{ Entity }`, in attach order.
+`{ Entity }`, in the order they were attached.
 

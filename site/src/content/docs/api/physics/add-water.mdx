@@ -1,0 +1,46 @@
+---
+title: Physics.addWater
+description: Makes a box of water that floats things and that players swim in.
+member: ServerPhysics.addWater
+covers: [WaterOptions, Water]
+summary: Makes a box of water that floats things and that players swim in.
+group: Water
+related: [Water:destroy, Water:isValid, ServerEvents.WaterEntered]
+guide: /api/physics/#water
+---
+
+Makes a box of water that floats things and that players swim in. Its top is the surface.
+
+```lua
+local pool = Physics.addWater({
+    position = vector.create(12, 0.5, 12),
+    size = vector.create(5, 0.9, 5),
+})
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `position` | `vector` | The middle of the box. You have to give one. |
+| `size` | `vector` | Its width, depth, and length, in meters. Every side has to be more than 0. |
+| `density` | `number?` | How heavy the water is, in kilograms per cubic meter. The default is 1000, fresh water. Sea water is 1025. It goes up to 20000. |
+| `drag` | `number?` | How blunt things moving through it are taken to be. The default is 1, and lower lets things glide. It goes up to 100. |
+
+## Returns
+
+`Water`. Its fields are read-only. Water is only physics, so spawn something with the `"water"` [material](/api/materials/) at its surface if players should see it.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `position`, `size` | `vector` | Where it is and how big, as you gave them. |
+| `density`, `drag` | `number` | What it was made with, defaults filled in. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `size` is missing, or a side is 0 or less. | `Physics.addWater needs a size above 0 on every side, in meters.` |
+| `density` or `drag` is too high. | `Water density goes up to 20000 and drag up to 100.` |
+| The world already has 64 bodies of water. | `The world already has 64 bodies of water, the most it can hold.` |
+| You read a field after the water was removed. | `This water was removed.` |

@@ -1,9 +1,9 @@
 ---
 title: UI.panel
-description: A container that lays out its children in a column, row, or grid.
+description: Holds widgets and lays them out in a column, a row, or a grid.
 member: UI.panel
 covers: [UIPanel, UIPanelOptions, UILayout, UIBox]
-summary: A container that lays out its children in a column, row, or grid.
+summary: Holds widgets and lays them out in a column, a row, or a grid.
 group: Widgets
 related: [UI.scroll, UI.window, UIPanel:destroyChildren]
 guide: /api/ui/#theme
@@ -11,29 +11,28 @@ guide: /api/ui/#theme
 
 import Example from '../../../../components/Example.astro';
 
-A container that lays out its children in a column, row, or grid.
+Holds widgets and lays them out in a column, a row, or a grid.
 
 <Example name="ui/panel" />
 
 ## Options
 
-Plus [every widget's options](/api/ui/widget-options/).
+It also takes [every widget's options](/api/ui/widget-options/).
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `layout` | `UILayout` | `column` (default), `row`, or `grid`. |
-| `columns` | `number` | Columns in a grid. |
-| `gap` | `number` | Pixels between children. |
-| `box` | `UIBox` | `window` (default on its own), `card`, `inset`, `side`, `shade`, or `none` (default inside another panel). |
-| `clickThrough` | `boolean` | Pointer passes through it and its children. |
+| `layout` | `UILayout` | `column`, `row`, or `grid`. The default is `column`. |
+| `columns` | `number` | How many columns a grid has. |
+| `gap` | `number` | The pixels between the widgets inside. |
+| `box` | `UIBox` | What it sits on: `window`, `card`, `inset`, `side`, `shade`, or `none`. A panel on its own is a `window` by default, and one inside another panel is `none`. |
+| `clickThrough` | `boolean` | Set it to `true` to let the pointer pass through it and everything inside it. |
 
 ## Returns
 
-`UIPanel`. Options are settable fields. Has [`destroyChildren()`](/api/ui/destroy-children/).
-
+`UIPanel`. You can change any option later. It has [`destroyChildren()`](/api/ui/destroy-children/).
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| An option it doesn't have | Names the option and lists the ones it has. |
+| You give an option it doesn't have. | The message names the option and lists the ones it has. |

@@ -19,19 +19,19 @@ Draws text.
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `text` | `string` | Required. Up to 2,000 bytes. |
-| `x`, `y` | `number` | Top left. |
-| `font` | `Font?` | From [`UI.font`](/api/ui/font/). |
-| `size` | `number` | Up to 512. |
-| `color` | `Color` | Default white. |
-| `bold` | `boolean` |  |
-| `width`, `align` | `number`, `UIAlign` | Aligns within a width. |
-| `outline`, `outlineColor` | `number`, `Color` | Up to 64. |
+| `text` | `string` | What it says, up to 2,000 bytes. You have to give one. |
+| `x`, `y` | `number` | Where its top left goes. |
+| `font` | `Font?` | A font from [`UI.font`](/api/ui/font/). |
+| `size` | `number` | Its size in pixels, up to 512. |
+| `color` | `Color` | The default is white. |
+| `bold` | `boolean` | Set it to `true` to draw the text heavier. |
+| `width`, `align` | `number`, `UIAlign` | `align` lines the text up inside `width`. |
+| `outline`, `outlineColor` | `number`, `Color` | How thick the outline is, up to 64, and its color. |
 | `shadow` | `boolean` |  |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| Called outside the canvas's `draw` | `A painter only works inside its canvas's draw function.` |
-| An option it doesn't have | Names the option and lists the ones it has. |
+| You call it outside the canvas's `draw`. | `A painter only works inside its canvas's draw function.` |
+| You give an option it doesn't have. | The message names the option and lists the ones it has. |

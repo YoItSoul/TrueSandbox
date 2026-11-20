@@ -1,0 +1,28 @@
+---
+title: character:moveTo()
+description: Walks the character to a point, along a route around walls.
+member: Character:moveTo
+summary: Walks the character to a point, along a route around walls.
+group: Moving and looking
+related: [Character:stop, Character:lookAt]
+guide: /api/characters/#what-a-character-has
+---
+
+Walks the character to a point, along a route around walls. See [Navigation](/api/navigation/) for how routes are found.
+
+```lua given="guard: Character"
+if not guard:moveTo(vector.create(6, 0, 4), { run = true }) then
+    print("There's no way there.")
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `destination` | `vector` | Where to go. |
+| `options` | `{ run: boolean? }?` | Set `run` to `true` to run instead of walk. |
+
+## Returns
+
+`boolean`. It's `false` when there's no way there. A character turns at its `turnSpeed`, so when it has to turn far to face the next part of its route, it turns first and then walks. If it stops making progress against something, it steps to one side for a moment, so characters get around each other and around players.

@@ -19,14 +19,14 @@ Draws a filled or outlined circle.
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `x`, `y` | `number` | Center. |
-| `radius` | `number` | Required. |
-| `color` | `Color` | Default white. |
-| `outline` | `number` | Ring width instead of a fill. |
+| `x`, `y` | `number` | Where its middle is. |
+| `radius` | `number` | How big it is. You have to give one. |
+| `color` | `Color` | The default is white. |
+| `outline` | `number` | Draws a ring this wide instead of filling it. |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| Called outside the canvas's `draw` | `A painter only works inside its canvas's draw function.` |
-| An option it doesn't have | Names the option and lists the ones it has. |
+| You call it outside the canvas's `draw`. | `A painter only works inside its canvas's draw function.` |
+| You give an option it doesn't have. | The message names the option and lists the ones it has. |

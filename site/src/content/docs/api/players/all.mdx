@@ -1,14 +1,14 @@
 ---
 title: Players.all
-description: Every player.
+description: Gives back every player.
 member: PlayerRegistry.all
-summary: Every player.
+summary: Gives back every player.
 group: Finding players
 related: [PlayerRegistry.each, PlayerRegistry.count]
 guide: /api/players/#finding-players
 ---
 
-Every player.
+Gives back every player.
 
 ```lua
 for _, player in Players.all() do
@@ -18,5 +18,5 @@ end
 
 ## Returns
 
-`{ Player }` (`{ ServerPlayer }` on the server), bots included.
+`{ Player }`, with bots included. On the server, it's `{ ServerPlayer }`.
 

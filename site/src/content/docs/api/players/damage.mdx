@@ -19,9 +19,9 @@ player:damage(10, { attacker = attacker, kind = "melee" })
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `amount` | `number` |  |
-| `options` | `DamageOptions?` | `attacker`, `inflictor`, `kind`, `direction`, `bodyPart`. See [Damage](/api/damage/#who-did-it). |
+| `options` | `DamageOptions?` | It takes `attacker`, `inflictor`, `kind`, `direction`, and `bodyPart`. See [Damage](/api/damage/#who-did-it). |
 
 ## Returns
 
-Fires `PlayerDamaged`, and `PlayerDied` at 0. Bypasses resistances; use [`Damage.deal`](/api/damage/#dealing-damage) for those.
+Nothing. `PlayerDamaged` fires, and `PlayerDied` fires too if health reaches 0. This skips resistances, so use [`Damage.deal`](/api/damage/#dealing-damage) when you want them to count.
 

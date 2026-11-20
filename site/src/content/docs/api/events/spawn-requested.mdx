@@ -1,13 +1,13 @@
 ---
 title: Events.SpawnRequested
-description: A player asked to spawn from the spawn list; set `request.allowed = false` to stop it.
+description: Fires when a player asks to spawn something from the spawn list.
 member: ServerEvents.SpawnRequested
-summary: A player asked to spawn from the spawn list; set `request.allowed = false` to stop it.
+summary: Fires when a player asks to spawn something from the spawn list.
 group: Requests
 guide: /api/spawnlist/
 ---
 
-A player asked to spawn from the spawn list; set `request.allowed = false` to stop it.
+Fires when a player asks to spawn something from the spawn list. Set `request.allowed = false` to stop it.
 
 ```lua server
 Events.SpawnRequested:connect(function(request)
@@ -21,4 +21,4 @@ end)
 | --- | --- | --- |
 | `request` | `SpawnRequest` |  |
 
-A handler that errors stops it too.
+A handler that throws an error stops it too.

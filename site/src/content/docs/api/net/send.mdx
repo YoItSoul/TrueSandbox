@@ -26,6 +26,6 @@ Net.send(Picked, { target = crate, note = "this one" })
 
 | When | Error |
 | --- | --- |
-| Payload doesn't match the shape | Raised here, in your code. |
-| Sent before joining | Raised; wait for `Events.LocalPlayerSpawned`. |
-| Over 30 a second from one player for one event | Dropped. |
+| The payload doesn't match the event's shape. | It raises an error right here, in your code. |
+| You send it before you've joined. | It raises an error. Wait for `Events.LocalPlayerSpawned` first. |
+| You send the same event more than 30 times a second. | The extra messages are dropped. |

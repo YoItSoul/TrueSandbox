@@ -1,15 +1,15 @@
 ---
 title: Every widget's options
-description: "Placement, size, visibility, and draw order: options and fields every widget has."
+description: The options and fields every widget has, for where it goes, its size, whether it shows, and what it draws over.
 member: UIWidget
 covers: [UIPosition, UIPlacement, UIParent, UIAnchor, UILayer, UILevel]
-summary: "Placement, size, visibility, and draw order: options and fields every widget has."
+summary: The options and fields every widget has, for where it goes, its size, whether it shows, and what it draws over.
 group: Every widget
 related: [UIWidget:destroy, UIWidget:showFor, UIWidget:focus, UIPanel:destroyChildren]
 guide: /api/ui/#draw-order
 ---
 
-Placement, size, visibility, and draw order: options and fields every widget has.
+The options and fields every widget has, for where it goes, its size, whether it shows, and what it draws over.
 
 ```lua
 local hint = UI.label({ anchor = "bottom_center", offset = { x = 0, y = -120 }, text = "Press E" })
@@ -20,29 +20,29 @@ hint.visible = false
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `anchor` | `UIAnchor` | Screen anchor: `top_left` (default), `top_center`, `top_right`, `center_left`, `center`, `center_right`, `bottom_left`, `bottom_center`, `bottom_right`, or `fill`. Ignored with a `parent`. |
-| `parent` | `UIParent` | A panel, scroll, card, section, window, or screen of this mod. Only when made. |
-| `offset` | `Point2` | Pixels from the anchor: `{ x, y }` or a vector. |
-| `width`, `height` | `number` | Minimum size in pixels; grows to fit its content. |
-| `visible` | `boolean` | `false` hides it and its children. |
-| `layer` | `UILayer` | `over_look` (default) or `under_look`, relative to the [look](/api/looks/). |
+| `anchor` | `UIAnchor` | Where on the screen it goes: `top_left`, `top_center`, `top_right`, `center_left`, `center`, `center_right`, `bottom_left`, `bottom_center`, `bottom_right`, or `fill`. The default is `top_left`. It's ignored when the widget has a `parent`. |
+| `parent` | `UIParent` | A panel, scroll, card, section, window, or screen of your mod to put it in. You can only give it when you make the widget. |
+| `offset` | `Point2` | How many pixels it's moved from the anchor, as `{ x, y }` or a vector. |
+| `width`, `height` | `number` | The smallest it can be, in pixels. It grows to fit what's inside. |
+| `visible` | `boolean` | `false` hides it and everything inside it. |
+| `layer` | `UILayer` | `over_look` or `under_look`, which draws it over or under the [look](/api/looks/). The default is `over_look`. |
 | `level` | `UILevel` | `world`, `hud`, `menu`, or `popup`, for widgets with no parent. See [Draw order](/api/ui/#draw-order). |
-| `tooltip` | `string?` | Text shown on hover. |
-| `grow` | `boolean` | Takes the space left in its parent. |
+| `tooltip` | `string?` | Text that shows when the pointer is over it. |
+| `grow` | `boolean` | Set it to `true` to make it take the room left in its parent. |
 
 ## Returns
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| Every option but `parent` |  | Readable and settable. Setting a value it already has is free. |
-| `backPressed` | `Signal<>` | The menus' back key (B) while it's on screen. Not Escape. |
+| Every option but `parent` |  | You can read and change it. Setting it to the value it already has costs nothing. |
+| `backPressed` | `Signal<>` | Fires on the menus' back key (B) while the widget is on screen. Escape doesn't fire it. |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| An option it doesn't have | Names the option and lists the ones it has. |
-| `parent` that isn't a container of this mod | `parent must be a UI.panel, UI.scroll, UI.card, UI.section, UI.window, or UI.screen made by this mod.` |
-| `parent` set after creation | `parent can only be set when you make the widget.` |
-| Used after `destroy()` | `This widget was destroyed.` |
-| Text over 16,384 bytes | Names the option. |
+| You give an option it doesn't have. | The message names the option and lists the ones it has. |
+| `parent` isn't a container your mod made. | `parent must be a UI.panel, UI.scroll, UI.card, UI.section, UI.window, or UI.screen made by this mod.` |
+| You set `parent` after making the widget. | `parent can only be set when you make the widget.` |
+| You use the widget after `destroy()`. | `This widget was destroyed.` |
+| Its text is over 16,384 bytes. | The message names the option. |

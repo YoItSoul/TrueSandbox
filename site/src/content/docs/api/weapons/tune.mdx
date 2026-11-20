@@ -19,10 +19,10 @@ Weapons.tune("ak105", { aimPoint = vector.create(0, 0.12, 0.2) })
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `weapon` | `WeaponDescriptor \| string` | A descriptor, or a name (`rifle`, `my_mod:rifle`). |
-| `positions` | `WeaponPositions` | Any of `holdOffset`, `aimPoint`, `muzzlePoint`, `ejectPoint`; `false` removes a point. |
+| `weapon` | `WeaponDescriptor \| string` | A descriptor, or a name like `rifle` or `my_mod:rifle`. |
+| `positions` | `WeaponPositions` | Any of `holdOffset`, `aimPoint`, `muzzlePoint`, and `ejectPoint`. Set one to `false` to remove that point. |
 
 ## Returns
 
-`CurrentWeaponPositions`. In a hosted game it reaches the server and every player until the game ends.
+`CurrentWeaponPositions`. In a game you host, the change reaches the server and every player, and it lasts until the game ends.
 

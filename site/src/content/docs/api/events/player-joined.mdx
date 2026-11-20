@@ -1,15 +1,15 @@
 ---
 title: Events.PlayerJoined
-description: A player joined.
+description: Fires when a player joins.
 member: ServerEvents.PlayerJoined
 covers: [ClientEvents.PlayerJoined]
-summary: A player joined.
+summary: Fires when a player joins.
 group: Players
 related: [ServerEvents.PlayerLeft, PlayerRegistry.each]
 guide: /api/events/
 ---
 
-A player joined.
+Fires when a player joins.
 
 ```lua
 Events.PlayerJoined:connect(function(player)
@@ -23,4 +23,4 @@ end)
 | --- | --- | --- |
 | `player` | `ServerPlayer` / `Player` |  |
 
-Misses players already here when the mod loads: use [`Players.each`](/api/players/each/).
+It doesn't fire for players who are already here when your mod loads. Use [`Players.each`](/api/players/each/) for those.

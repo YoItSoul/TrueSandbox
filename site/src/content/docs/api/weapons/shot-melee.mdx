@@ -21,12 +21,12 @@ end)
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `range` | `number` | Default 2 m. |
-| `arc` | `number` | Default 70°. |
-| `damage` | `number` | Default the weapon's. |
+| `range` | `number` | The default is 2 m. |
+| `arc` | `number` | The default is 70°. |
+| `damage` | `number` | The default is the weapon's damage. |
 | `push` | `number` |  |
 
 ## Returns
 
-`{ ServerRaycastHit }`. Hits have `kind = "melee"`; the first is the shot's hit.
+`{ ServerRaycastHit }`. Each hit has `kind = "melee"`, and the first one counts as the shot's hit.
 

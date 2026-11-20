@@ -19,13 +19,13 @@ Draws a line.
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `from`, `to` | `Point2` | Required. |
-| `color` | `Color` | Default white. |
-| `width` | `number` | Thickness. |
+| `from`, `to` | `Point2` | Where it starts and ends. You have to give both. |
+| `color` | `Color` | The default is white. |
+| `width` | `number` | How thick it is. |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| Called outside the canvas's `draw` | `A painter only works inside its canvas's draw function.` |
-| An option it doesn't have | Names the option and lists the ones it has. |
+| You call it outside the canvas's `draw`. | `A painter only works inside its canvas's draw function.` |
+| You give an option it doesn't have. | The message names the option and lists the ones it has. |

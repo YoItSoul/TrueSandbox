@@ -1,15 +1,15 @@
 ---
 title: Every weapon's fields
-description: Fields of a carried weapon.
+description: The fields every carried weapon has.
 member: Weapon
 covers: [ServerWeapon, WeaponSlots, ServerWeaponSlots, WeaponSlot, WeaponsService, Weapons]
-summary: Fields of a carried weapon.
+summary: The fields every carried weapon has.
 group: Carried weapons
 related: [Weapon:isValid, Player:weaponsIn]
 guide: /api/weapons/#reading-weapons
 ---
 
-Fields of a carried weapon.
+The fields every carried weapon has.
 
 ```lua client
 local weapon = LocalPlayer.activeWeapon
@@ -22,14 +22,14 @@ end
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `id`, `name`, `title` | `string` | Full id, name, and shown name. |
+| `id`, `name`, `title` | `string` | The full id, the name, and the name players see. |
 | `slot`, `slotNumber`, `priority` |  |  |
 | `magazineSize` | `number` |  |
-| `ammo`, `reserveAmmo` | `number` | Server: settable. Other players' weapons read 0. |
+| `ammo`, `reserveAmmo` | `number` | You can change them on the server. On other players' weapons, they read 0. |
 | `fireMode` | `FireMode` |  |
-| `charge` | `number` | 0..1. |
-| `isActive` | `boolean` | In hand. |
-| `attachments` | `{ [string]: string }` | Full ids by slot. |
+| `charge` | `number` | From 0 to 1. |
+| `isActive` | `boolean` | It's `true` while the weapon is in hand. |
+| `attachments` | `{ [string]: string }` | The full id of each attachment, by slot. |
 | `tags` | `{ string }` |  |
 
-Other players' games see only the weapon in someone's hands. For the HUD, bind `LocalPlayer.bind.ammo` and `bind.reserveAmmo`.
+Other players' games only see the weapon in someone's hands. For the HUD, bind `LocalPlayer.bind.ammo` and `bind.reserveAmmo`.

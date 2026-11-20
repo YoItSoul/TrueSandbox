@@ -1,9 +1,9 @@
 ---
 title: Entities.restore
-description: Recreates a save anywhere, rotated.
+description: Recreates a save anywhere, at any angle.
 member: ServerEntities.restore
 covers: [EntityRestoreOptions]
-summary: Recreates a save anywhere, rotated.
+summary: Recreates a save anywhere, at any angle.
 group: Making and saving
 related: [ServerEntities.save, ServerEntities.spawn]
 guide: /api/saving/
@@ -11,7 +11,7 @@ guide: /api/saving/
 
 import Example from '../../../../components/Example.astro';
 
-Recreates a save anywhere, rotated.
+Recreates a save anywhere, at any angle.
 
 <Example name="saving/restored_copies" />
 
@@ -19,21 +19,21 @@ Recreates a save anywhere, rotated.
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `saved` | `SavedEntities \| JsonValue?` | From `Entities.save`, or anywhere: every field is validated first. |
+| `saved` | `SavedEntities \| JsonValue?` | A save from `Entities.save`, or from anywhere else. Every field is checked first. |
 | `options` | `EntityRestoreOptions?` |  |
 
 ## Options
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `position` | `vector` | Where the origin goes. Default: where it was saved. |
-| `rotation` | `vector` | Degrees, around the origin. |
-| `owner` | `Player` | Default: nobody. |
-| `owners` | `boolean` | Return things to their saved owners. Own server's saves only; `owner` wins. |
-| `values` | `boolean \| { string }` | Default all; `false` none; or key prefixes like `{ "my_mod:" }`. |
-| `skipMissing` | `boolean` | Skip things whose model is missing instead of failing. |
+| `position` | `vector` | Where the save's origin goes. The default is where it was saved. |
+| `rotation` | `vector` | How far to turn it around the origin, in degrees. |
+| `owner` | `Player` | The player everything belongs to. By default it's nobody. |
+| `owners` | `boolean` | Set it to `true` to give things back to the owners they were saved with. It's only for saves your own server made. If you also give `owner`, `owner` wins. |
+| `values` | `boolean \| { string }` | Which values come back. The default is all of them. Give `false` for none, or a list of key prefixes like `{ "my_mod:" }` for only those. |
+| `skipMissing` | `boolean` | Set it to `true` to skip things whose model is missing, instead of failing. |
 
 ## Returns
 
-`{ entities, skipped, problem }`: the new entities in save order, how many were skipped, and why nothing was made (or `nil`). A `nil` save returns a problem. Fires `Events.EntitySpawned` for each.
+`{ entities, skipped, problem }`. `entities` are the new entities in save order, and `skipped` is how many were left out. `problem` says why nothing was made, or it's `nil`. A `nil` save gives back a problem too. `Events.EntitySpawned` fires for each new entity.
 

@@ -1,13 +1,13 @@
 ---
 title: Events.InteractionRequested
-description: An interaction is about to be offered or run; set `request.allowed = false` to stop it.
+description: Fires when an interaction is about to be offered or run.
 member: ServerEvents.InteractionRequested
-summary: An interaction is about to be offered or run; set `request.allowed = false` to stop it.
+summary: Fires when an interaction is about to be offered or run.
 group: Requests
 guide: /api/interactions/#stopping-one
 ---
 
-An interaction is about to be offered or run; set `request.allowed = false` to stop it.
+Fires when an interaction is about to be offered or run. Set `request.allowed = false` to stop it.
 
 ```lua server
 Events.InteractionRequested:connect(function(request)
@@ -21,4 +21,4 @@ end)
 | --- | --- | --- |
 | `request` | `InteractionRequest` |  |
 
-A handler that errors stops it too.
+A handler that throws an error stops it too.

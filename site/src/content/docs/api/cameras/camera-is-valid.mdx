@@ -1,0 +1,21 @@
+---
+title: camera:isValid()
+description: Tells you whether a camera that draws into a picture is still running.
+member: Camera:isValid
+summary: Tells you whether a camera that draws into a picture is still running.
+group: Cameras that draw into pictures
+related: [Camera:destroy]
+guide: /api/cameras/#cameras-that-draw-into-pictures
+---
+
+Tells you whether a camera that draws into a picture is still running.
+
+```lua given="monitor: Camera"
+if monitor:isValid() then
+    monitor.fieldOfView = 40
+end
+```
+
+## Returns
+
+`boolean`. It's `false` once the camera has been destroyed.

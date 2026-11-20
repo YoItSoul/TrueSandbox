@@ -19,10 +19,10 @@ player:respawn({ position = vector.create(0, 1, -8), rotation = vector.create(0,
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `position` | `vector?` | The player's middle (0.9 m above the feet). |
-| `rotation` | `vector?` | Degrees; turns their view once. |
+| `position` | `vector?` | Where the player's middle goes, 0.9 m above their feet. |
+| `rotation` | `vector?` | In degrees. It turns their view once. |
 
 ## Returns
 
-Placed beside anyone already there, and on top of a floor their legs would be in. (`respawn(position)` is deprecated.)
+Nothing. If someone is already there, the player is put beside them. If their legs would be in a floor, they're put on top of it. `respawn(position)` is the old form. It still works, but it's deprecated.
 

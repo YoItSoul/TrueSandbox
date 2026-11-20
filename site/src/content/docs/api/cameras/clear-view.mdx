@@ -1,0 +1,15 @@
+---
+title: Cameras.clearView
+description: The old way to give the view back. Use rig:destroy() instead.
+member: Cameras.clearView
+summary: The old way to give the view back. Use rig:destroy() instead.
+group: Old ways
+related: [Cameras.setView, CameraRig:destroy]
+guide: /api/cameras/#old-ways
+---
+
+The old way to give the view back after `Cameras.setView`. It still works until API 1.0, with a warning in the log. Use [`rig:destroy()`](/api/cameras/rig-destroy/) instead.
+
+```lua given="rig: CameraRig"
+rig:destroy()
+```

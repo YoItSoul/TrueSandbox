@@ -1,14 +1,14 @@
 ---
 title: Events.PermissionsChanged
-description: "A player's permissions changed (on clients: your own)."
+description: Fires when a player's permissions change. On clients, it only fires for your own.
 member: ServerEvents.PermissionsChanged
 covers: [ClientEvents.PermissionsChanged]
-summary: "A player's permissions changed (on clients: your own)."
+summary: Fires when a player's permissions change. On clients, it only fires for your own.
 group: Players
 guide: /api/permissions/
 ---
 
-A player's permissions changed (on clients: your own).
+Fires when a player's permissions change. On clients, it only fires for your own.
 
 ```lua
 Events.PermissionsChanged:connect(function(player)

@@ -18,9 +18,9 @@ player:spectate(target)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `target` | `ServerPlayer?` | `nil` for a free camera. |
+| `target` | `ServerPlayer?` | Leave it `nil` for a free camera. |
 
 ## Returns
 
-While spectating, other games aren't sent their position, nothing collides with or damages them, and their actions in the world are ignored; your own Net messages still arrive, so check `isSpectating`.
+Nothing. While they spectate, other games aren't sent their position, nothing collides with or damages them, and what they do in the world is ignored. Your own Net messages from them still arrive, so check `isSpectating`.
 

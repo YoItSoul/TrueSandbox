@@ -1,14 +1,14 @@
 ---
 title: Players.shownText
-description: Text with every seen player's name replaced by their on-screen name.
+description: Swaps every seen player's name in some text for their on-screen name.
 member: Players.shownText
-summary: Text with every seen player's name replaced by their on-screen name.
+summary: Swaps every seen player's name in some text for their on-screen name.
 group: Finding players
 related: [Players.shownNameOf]
 guide: /api/players/#names-on-screen
 ---
 
-Text with every seen player's name replaced by their on-screen name.
+Swaps every seen player's name in some text for their on-screen name.
 
 ```lua client
 local line = Players.shownText("Bea joined")
@@ -22,5 +22,5 @@ local line = Players.shownText("Bea joined")
 
 ## Returns
 
-`string`. Unchanged unless streamer mode is on.
+`string`. It comes back unchanged unless streamer mode is on.
 

@@ -17,27 +17,26 @@ A line of text.
 
 ## Options
 
-Plus [every widget's options](/api/ui/widget-options/).
+It also takes [every widget's options](/api/ui/widget-options/).
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `text` | `string` | Required. |
-| `role` | `UITextRole` | `title` (40, bold), `heading` (30, bold), `body` (26, default), `small` (22), or `caption` (22, bold). |
-| `textSize` | `number` | Size in pixels. |
-| `font` | `Font?` | From [`UI.font`](/api/ui/font/); `nil` for the game's. |
-| `color` | `Color` | Overrides the role's color. |
-| `align` | `UIAlign` | `start` (default), `center`, or `end`, following reading direction. |
-| `verticalAlign` | `UIAlign` | Within a taller label. |
+| `text` | `string` | What it says. You have to give one. |
+| `role` | `UITextRole` | What the text is, which sets its size. `title` is 40 and bold, `heading` is 30 and bold, `body` is 26, `small` is 22, and `caption` is 22 and bold. The default is `body`. |
+| `textSize` | `number` | The text's size in pixels. |
+| `font` | `Font?` | A font from [`UI.font`](/api/ui/font/), or `nil` for the game's own. |
+| `color` | `Color` | The text's color. It wins over the role's color. |
+| `align` | `UIAlign` | `start`, `center`, or `end`. The default is `start`. Start and end follow the reading direction. |
+| `verticalAlign` | `UIAlign` | Where the text sits up and down, in a label taller than its text. |
 
 ## Returns
 
-`UILabel`. Options are settable fields. A `width` wraps the text. (`size` is a deprecated name for `textSize`.)
-
+`UILabel`. You can change any option later. Give it a `width` and the text wraps onto more lines. `size` is an old name for `textSize`. It still works, but it's deprecated.
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| `text` is missing | `UI.label needs "text".` |
-| `textSize` not in 1..512 | `textSize is more than 0 and at most 512 pixels.` |
-| An option it doesn't have | Names the option and lists the ones it has. |
+| `text` is missing. | `UI.label needs "text".` |
+| `textSize` isn't from 1 to 512. | `textSize is more than 0 and at most 512 pixels.` |
+| You give an option it doesn't have. | The message names the option and lists the ones it has. |

@@ -1,0 +1,33 @@
+---
+title: A broken joint's fields
+description: What Events.JointBroken handlers get when a joint goes away.
+member: JointBreak
+covers: [JointBreakReason]
+summary: What Events.JointBroken handlers get when a joint goes away.
+group: Joints
+related: [ServerEvents.JointBroken, Joint]
+guide: /api/physics/#joints-that-break
+---
+
+What `Events.JointBroken` handlers get when a joint goes away, for any reason.
+
+```lua
+Events.JointBroken:connect(function(broken)
+    if broken.reason == "overload" then
+        Log.info(`A {broken.kind} snapped at {broken.position}`)
+    end
+end)
+```
+
+## Returns
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `joint` | `ServerJoint` | The joint. It's already gone, so only `id` and `isValid()` still work. |
+| `kind` | `JointKind` | `"weld"`, `"rope"`, `"hinge"`, or `"piston"`. |
+| `first`, `second` | `ServerEntity` | The two objects it held. If one of them was removed, its `isValid()` is `false`. |
+| `firstBone`, `secondBone` | `ServerEntityBone?` | The bones it held on them, or `nil` for a whole object. |
+| `position` | `vector` | Where it was. For a weld, hinge, or piston that's where it was made, moving with its first object. For a rope it's halfway along. |
+| `reason` | `JointBreakReason` | `"overload"` when it was pulled harder than its strength, `"explosion"` when a blast broke it, and `"removed"` when a script destroyed it or one of its objects was removed. |
+
+It fires once for each joint, on the physics tick the joint went, so breaking is the same at any frame rate.

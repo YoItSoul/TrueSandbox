@@ -1,0 +1,23 @@
+---
+title: character:lookAt()
+description: Turns the character to look at a point, even while it walks.
+member: Character:lookAt
+summary: Turns the character to look at a point, even while it walks.
+group: Moving and looking
+related: [Character:moveTo, Character:canSee]
+guide: /api/characters/#what-a-character-has
+---
+
+Turns the character to look at a point, even while it walks.
+
+```lua given="guard: Character, player: ServerPlayer"
+guard:lookAt(player.eyePosition)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `point` | `vector?` | What to look at. Pass `nil` to go back to looking where it walks. |
+
+To aim a gun, look at the target and wait for the character to turn before you pull the trigger.

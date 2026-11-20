@@ -1,0 +1,56 @@
+---
+title: Physics.raycast
+description: Finds the first thing a straight line hits.
+member: PhysicsQueries.raycast
+covers: [RaycastOptions, RaycastHit, ServerRaycastHit, ServerHit, PhysicsQueries]
+summary: Finds the first thing a straight line hits.
+group: Looking into the world
+related: [PhysicsQueries.overlapSphere]
+guide: /api/physics/#looking-into-the-world
+---
+
+Finds the first thing a straight line hits.
+
+```lua given="origin: vector"
+local hit = Physics.raycast(origin, vector.create(0, -1, 0), { range = 50 })
+if hit then
+    print(hit.distance, hit.entity)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `origin` | `vector` | Where the line starts. |
+| `direction` | `vector` | Which way it goes. Any length works, but it can't be zero. |
+| `options` | `RaycastOptions?` | How far it reaches, and what it skips. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `range` | `number?` | How far the line reaches, in meters. The default is 1000. |
+| `ignore` | `{ Entity \| Player }?` | Entities and players the line passes through. |
+| `withTag` | `string?` | Only hit entities with this tag. The line passes through everything else, the map included. |
+
+## Returns
+
+`RaycastHit?`, or `nil` when the line hits nothing. On the server, `hit.entity` is a server entity you can move or destroy straight away.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `entity` | `Entity?` | What the line hit. It's `nil` when it hit the map itself. |
+| `point` | `vector` | Where it hit. |
+| `normal` | `vector` | The direction the surface faces there. |
+| `distance` | `number` | How far the hit is from `origin`, in meters. |
+| `bone` | `string?` | The ragdoll bone it hit, like `"lowerarm_r"`. Pass it to [`entity:getBone`](/api/entities/get-bone/). |
+
+`ServerHit` is an old name for `ServerRaycastHit`. It still works, but it's deprecated.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `direction` is zero. | The message says the direction can't be zero. |
+| You give an option it doesn't have, or a wrong value. | `Raycast options are range (more than 0), ignore (a list of entities and players), and withTag (text). "radius" isn't one of them or has the wrong value.` |

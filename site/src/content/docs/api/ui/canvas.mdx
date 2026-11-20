@@ -17,24 +17,23 @@ A widget you draw yourself.
 
 ## Options
 
-Plus [every widget's options](/api/ui/widget-options/).
+It also takes [every widget's options](/api/ui/widget-options/).
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `width`, `height` | `number` | Required. |
-| `draw` | `(paint: Painter, width: number, height: number) -> ()` | Required. Called with the size it's shown at. |
-| `everyFrame` | `boolean` | Redraw every frame. |
+| `width`, `height` | `number` | How big it is. You have to give both. |
+| `draw` | `(paint: Painter, width: number, height: number) -> ()` | Your function that paints it. It's called with the size the canvas is shown at. You have to give one. |
+| `everyFrame` | `boolean` | Set it to `true` to paint it again every frame. |
 
 ## Returns
 
-`UICanvas`. `draw` (redraws) and `everyFrame` are settable.
-
+`UICanvas`. You can change `draw` and `everyFrame` later. A new `draw` paints it again.
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| `draw` is missing | `UI.canvas needs "draw".` |
-| Over 20,000 painted things for the mod | Names the limit. |
+| `draw` is missing. | `UI.canvas needs "draw".` |
+| Your mod would have more than 20,000 painted things. | The message names the limit. |
 
-Draws once, then on [`redraw()`](/api/ui/canvas-redraw/) and on resize. Clipped to its box. Painter methods: [`rect`](/api/ui/paint-rect/), [`line`](/api/ui/paint-line/), [`circle`](/api/ui/paint-circle/), [`shape`](/api/ui/paint-shape/), [`image`](/api/ui/paint-image/), [`text`](/api/ui/paint-text/).
+A canvas paints once, then again when you call [`redraw()`](/api/ui/canvas-redraw/) and when its size changes. Anything outside its box is cut off. These are the ways to paint: [`rect`](/api/ui/paint-rect/), [`line`](/api/ui/paint-line/), [`circle`](/api/ui/paint-circle/), [`shape`](/api/ui/paint-shape/), [`image`](/api/ui/paint-image/), and [`text`](/api/ui/paint-text/).

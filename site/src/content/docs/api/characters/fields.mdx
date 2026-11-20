@@ -1,0 +1,48 @@
+---
+title: Every character's fields
+description: The fields every character has, and which ones you can change.
+member: Character
+summary: The fields every character has, and which ones you can change.
+group: Every character
+related: [Characters.spawn, Character:moveTo, Character:canSee]
+guide: /api/characters/#what-a-character-has
+---
+
+The fields every character has, and which ones you can change.
+
+```lua given="guard: Character"
+guard.turnSpeed = 120
+guard.crouching = true
+print(guard.name, guard.health, guard.isMoving)
+```
+
+## Returns
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `name`, `health`, `maxHealth`, `isAlive` |  | They work like a player's. |
+| `position` | `vector` | Where it stands. Set it to move the character there at once. If someone stands there, it's put beside them. |
+| `lookDirection`, `eyePosition` | `vector` | Which way it's looking, and where its eyes are. |
+| `isMoving` | `boolean` | Whether it's walking somewhere. |
+| `destination` | `vector?` | Where it's walking to, or `nil` when it isn't. |
+| `turnSpeed` | `number` | How fast it can turn, in degrees a second. It starts at 240. Lower is slower and fairer. |
+| `crouching` | `boolean` | Set it to `true` to crouch, which is slower and lower. It reads back at once, the body goes down on the next tick, and its eyes ease down over 0.2 seconds, the same as a player's. |
+| `body` | `string?` | The model it wears. Change it to dress the character differently, or set it to `nil` for the game's body. |
+| `bodyParts`, `bodyPartColors` |  | What its body wears of its model's [parts](/api/entities/#parts). Change them with `setBodyPart` and `setBodyPartColor`. A new body starts in its model's defaults. |
+| `viewAngle` | `number` | How wide it sees, in degrees. It starts at 120 and goes up to 360. |
+| `sightRange` | `number` | How far it sees, in meters. It starts at 50. |
+| `entity` | `ServerEntity` | Its body as an entity, for raycasts and tags. [`Entities.personOf`](/api/entities/person-of/) goes the other way. |
+| `inventory`, `activeWeapon` |  | The weapons it carries, and the one in its hands. |
+| `triggerDown` | `boolean` | Set it to `true` to hold the trigger and `false` to let go. A semi-automatic gun fires once each time it goes down. |
+| `aiming` | `boolean` | Set it to `true` to aim down the sights, which tightens the spread. |
+| `animation` | `string?` | The clip [`playAnimation`](/api/characters/play-animation/) is playing, or `nil`. |
+
+A character shoots where it looks, from its eyes, with the same spread and recoil a player gets. When it hurts someone, it's the `attacker` in that hit. Characters also have the player methods for [weapons](/api/players/give-weapon/), [seats](/api/players/sit/), [body parts](/api/players/set-body-part/), and `heal` and `kill`, and the entity methods that turn points between [its space and the world](/api/entities/to-world/). Its front is -Z.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| You change a field that can't change. | `Characters can't change "name". You can change position, turnSpeed, viewAngle, sightRange, crouching, triggerDown, aiming, and body.` |
+| You read a field after the character was removed. | `This character was removed, so it has no "health".` |
+| `viewAngle` is more than 360. | The message says `viewAngle` is at most 360. |

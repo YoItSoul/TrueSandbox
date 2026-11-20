@@ -1,15 +1,15 @@
 ---
 title: UI.font
-description: Loads a font file from the mod.
+description: Loads a font file from your mod.
 member: UI.font
 covers: [Font]
-summary: Loads a font file from the mod.
+summary: Loads a font file from your mod.
 group: Text
 related: [UI.measure, Painter:text]
 guide: /api/ui/#painting-your-own
 ---
 
-Loads a font file from the mod.
+Loads a font file from your mod.
 
 ```lua
 local stencil = UI.font({ file = "assets/fonts/stencil.ttf" })
@@ -20,16 +20,15 @@ UI.label({ anchor = "top_center", text = "WANTED", textSize = 64, font = stencil
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `file` | `string` | TTF, OTF, or WOFF in the mod. Paths follow [`Files`](/api/files/#paths). |
+| `file` | `string` | A TTF, OTF, or WOFF file in your mod. Paths follow the rules of [`Files`](/api/files/#paths). |
 
 ## Returns
 
-`Font`, for any `font` option or field.
-
+`Font`. You can use it for any `font` option or field.
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| No such file | `There's no font at ... in your mod.` |
-| Not a font | `... couldn't be read as a font. Use TTF, OTF, or WOFF.` |
+| There's no file at that path. | `There's no font at ... in your mod.` |
+| The file isn't a font. | `... couldn't be read as a font. Use TTF, OTF, or WOFF.` |

@@ -1,0 +1,28 @@
+---
+title: Cameras.toScreen
+description: Finds where a point in the world shows on screen.
+member: Cameras.toScreen
+summary: Finds where a point in the world shows on screen.
+group: Picking things on screen
+related: [Cameras.toWorld, Cameras.pick]
+guide: /api/cameras/#picking-things-on-screen
+---
+
+Finds where a point in the world shows on screen, for things like floating names over heads.
+
+```lua given="player: Player"
+local spot = Cameras.toScreen(player.position + vector.create(0, 1.2, 0))
+if spot then
+    print(spot.x, spot.y)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `position` | `vector` | A point in the world. |
+
+## Returns
+
+`Point2?`. It's in the same pixels as a widget's `offset`, from the screen's top left. You get `nil` when the point is behind the camera. `UI.toScreen` is an old name for this function.

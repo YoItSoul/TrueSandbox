@@ -17,26 +17,26 @@ A slider for picking a number in a range.
 
 ## Options
 
-Plus [every widget's options](/api/ui/widget-options/).
+It also takes [every widget's options](/api/ui/widget-options/).
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `value` | `number` | Initial value. |
-| `min` | `number` | Default 0. |
-| `max` | `number` | Default 100. |
-| `step` | `number` | Default 1; 0 for none. |
+| `value` | `number` | The number it starts on. |
+| `min` | `number` | The lowest number. The default is 0. |
+| `max` | `number` | The highest number. The default is 100. |
+| `step` | `number` | How far apart the numbers it stops on are. The default is 1, and 0 means no steps. |
 | `enabled` | `boolean` | `false` greys it out. |
 
 ## Returns
 
-`UISlider`. Options are settable fields; `value` is clamped and snapped when `min`, `max`, or `step` change.
+`UISlider`. You can change any option later. When `min`, `max`, or `step` change, `value` moves inside the new range and onto a step.
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `changed` | `Signal<number>` | The player moved it. Not fired by setting `value`. |
+| `changed` | `Signal<number>` | Fires when the player moves it. Setting `value` doesn't fire it. |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| An option it doesn't have | Names the option and lists the ones it has. |
+| You give an option it doesn't have. | The message names the option and lists the ones it has. |

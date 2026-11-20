@@ -1,9 +1,9 @@
 ---
 title: UI.section
-description: A collapsible container with a title.
+description: A group of widgets under a title, which folds away when the title is clicked.
 member: UI.section
 covers: [UISection, UISectionOptions]
-summary: A collapsible container with a title.
+summary: A group of widgets under a title, which folds away when the title is clicked.
 group: Widgets
 related: [UI.panel, UI.tabs]
 guide: /api/ui/#tabs-dropdowns-sections-and-menus
@@ -11,33 +11,33 @@ guide: /api/ui/#tabs-dropdowns-sections-and-menus
 
 import Example from '../../../../components/Example.astro';
 
-A collapsible container with a title.
+A group of widgets under a title, which folds away when the title is clicked.
 
 <Example name="ui/section" />
 
 ## Options
 
-Plus [every widget's options](/api/ui/widget-options/).
+It also takes [every widget's options](/api/ui/widget-options/).
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `title` | `string` | Required. |
-| `expanded` | `boolean` | Default `true`. |
-| `gap` | `number` | Pixels between children. |
-| `textSize` | `number` | Size in pixels. |
-| `font` | `Font?` | From [`UI.font`](/api/ui/font/); `nil` for the game's. |
+| `title` | `string` | What the title says. You have to give one. |
+| `expanded` | `boolean` | Whether it's open. The default is `true`. |
+| `gap` | `number` | The pixels between the widgets inside. |
+| `textSize` | `number` | The text's size in pixels. |
+| `font` | `Font?` | A font from [`UI.font`](/api/ui/font/), or `nil` for the game's own. |
 
 ## Returns
 
-`UISection`. Options are settable fields. Has [`destroyChildren()`](/api/ui/destroy-children/).
+`UISection`. You can change any option later. It has [`destroyChildren()`](/api/ui/destroy-children/).
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `toggled` | `Signal<boolean>` | `true` when opened. |
+| `toggled` | `Signal<boolean>` | Fires when it opens or closes, with `true` when it opens. |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| `title` is missing | `UI.section needs "title".` |
-| An option it doesn't have | Names the option and lists the ones it has. |
+| `title` is missing. | `UI.section needs "title".` |
+| You give an option it doesn't have. | The message names the option and lists the ones it has. |

@@ -1,14 +1,14 @@
 ---
 title: Players.fromEntity
-description: The player an entity is, if it's a player's body.
+description: Finds which player an entity is, if it's a player's body.
 member: PlayerRegistry.fromEntity
-summary: The player an entity is, if it's a player's body.
+summary: Finds which player an entity is, if it's a player's body.
 group: Finding players
 related: [ServerEntities.personOf]
 guide: /api/players/#finding-players
 ---
 
-The player an entity is, if it's a player's body.
+Finds which player an entity is, if it's a player's body.
 
 ```lua given="hit: RaycastHit<Entity>"
 local player = if hit.entity then Players.fromEntity(hit.entity) else nil
@@ -22,5 +22,5 @@ local player = if hit.entity then Players.fromEntity(hit.entity) else nil
 
 ## Returns
 
-The player, or `nil`.
+`Player?`. It's `nil` if the entity isn't a player's body.
 

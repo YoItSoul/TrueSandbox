@@ -16,12 +16,12 @@ crate:destroy()
 
 ## Returns
 
-Fires `Events.EntityRemoved`. Attached things fall next tick.
+Nothing. It fires `Events.EntityRemoved`. Things attached to it fall on the next tick.
 
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| On a player | `Players can't be destroyed. Use player:kick() to remove a player.` |
-| On a character | `Characters are taken out with character:destroy().` |
+| You call it on a player. | `Players can't be destroyed. Use player:kick() to remove a player.` |
+| You call it on a character. | `Characters are taken out with character:destroy().` |

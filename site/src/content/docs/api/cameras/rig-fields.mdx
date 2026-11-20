@@ -1,0 +1,38 @@
+---
+title: Every rig's fields
+description: The fields of a camera rig, and which ones you can change.
+member: CameraRig
+summary: The fields of a camera rig, and which ones you can change.
+group: Rigs
+related: [Cameras.rig, CameraRig:destroy]
+guide: /api/cameras/#making-a-rig
+---
+
+The fields of a camera rig, and which ones you can change. A change eases in over the rig's `smoothSeconds`.
+
+```lua given="rig: CameraRig"
+rig.yaw += 90
+rig.zoom -= 2
+```
+
+## Returns
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `yaw`, `pitch` | `number` | Its angles, in degrees. You can change them. |
+| `zoom` | `number` | Its `distance`, or its `size` when it's orthographic. You can change it, and it stays between `zoomMin` and `zoomMax`, so `rig.zoom -= 2` on the mouse wheel just stops at the limit. |
+| `follow`, `offset` |  | What it follows, and where on it. You can change them. |
+| `position`, `lookAt` | `vector?` | Where a rig that stands still is, and what it looks at. You can change them on a rig made with them. |
+| `through` | `Entity?` | The entity a rig made with `through` looks out of. Set it to another entity to cut there. |
+| `layer` | `CameraLayer` | Its layer. It's read-only. |
+| `isShown` | `boolean` | `true` while this rig is the one on screen. It's read-only. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The rig was destroyed. | `This camera rig was destroyed. Check rig:isValid() before using it.` |
+| You change a field that can't change. | `Camera rigs can't change "layer". You can change follow, offset, yaw, pitch, zoom, position, lookAt, and through.` |
+| You set `position` or `lookAt` on a rig that follows something. | `Only a rig made with a position and a lookAt can be moved that way. Change follow or offset to move one that follows something.` |
+| You set `through` on a rig made without it. | `Only a rig made to look through something ({ through = camera }) can look through another. Make one with through.` |
+| You set `through` to `nil`. | `through needs an entity to look through. To show something else, destroy the rig.` |

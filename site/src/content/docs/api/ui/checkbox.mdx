@@ -17,27 +17,27 @@ An on/off switch with a label.
 
 ## Options
 
-Plus [every widget's options](/api/ui/widget-options/).
+It also takes [every widget's options](/api/ui/widget-options/).
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `text` | `string` | Required. |
-| `checked` | `boolean` | Default `false`. |
+| `text` | `string` | What the label says. You have to give one. |
+| `checked` | `boolean` | Whether it's on. The default is `false`. |
 | `enabled` | `boolean` | `false` greys it out. |
-| `textSize` | `number` | Size in pixels. |
-| `font` | `Font?` | From [`UI.font`](/api/ui/font/); `nil` for the game's. |
+| `textSize` | `number` | The text's size in pixels. |
+| `font` | `Font?` | A font from [`UI.font`](/api/ui/font/), or `nil` for the game's own. |
 
 ## Returns
 
-`UICheckbox`. Options are settable fields.
+`UICheckbox`. You can change any option later.
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `changed` | `Signal<boolean>` | The player toggled it. Not fired by setting `checked`. |
+| `changed` | `Signal<boolean>` | Fires when the player switches it. Setting `checked` doesn't fire it. |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| `text` is missing | `UI.checkbox needs "text".` |
-| An option it doesn't have | Names the option and lists the ones it has. |
+| `text` is missing. | `UI.checkbox needs "text".` |
+| You give an option it doesn't have. | The message names the option and lists the ones it has. |

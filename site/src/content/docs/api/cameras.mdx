@@ -6,10 +6,11 @@ description: Camera rigs for the player's view, picking things on screen, and li
 import Realms from '../../../components/Realms.astro';
 import Experimental from '../../../components/Experimental.astro';
 import Example from '../../../components/Example.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms client />
 
-A **camera rig** decides what the player sees: behind their shoulder, from above, at an isometric angle, or from a fixed spot. Make a rig once; the game moves it every frame.
+A camera rig decides what the player sees. It can sit behind their shoulder, look down from above or at an isometric angle, or stand at a fixed spot. You make a rig once, and the game moves it every frame.
 
 ```lua
 -- A third-person camera, 4 m behind where the player looks.
@@ -22,7 +23,7 @@ local rig = Cameras.rig({ turnWith = "look", distance = 4, offset = vector.creat
 
 These two follow a point, so the pictures show the yard. Leave out `follow` and they follow the player; add `movement = "camera"` and `aim = "cursor"` for a game played from above (see [Moving and aiming](#moving-and-aiming)).
 
-`rig:destroy()` hands the view back; `rig:isValid()` is then `false`. The [examples](/start/examples/) `iso_camera_test` and `top_down_test` use everything on this page.
+`rig:destroy()` hands the view back, and `rig:isValid()` is then `false`. The [examples](/start/examples/) `iso_camera_test` and `top_down_test` use everything on this page.
 
 ## Who gets the view
 
@@ -43,43 +44,9 @@ Two things always stay the game's:
 
 ## Making a rig
 
-A rig either **follows** something or **stands still**.
+A rig follows something, stands still at a `position` looking at `lookAt`, or looks out of an entity with `through`. Change one at any time, and it eases to the new values over its `smoothSeconds`. Every option is on [`Cameras.rig`](/api/cameras/rig/).
 
-| Option | Default | What it does |
-| --- | --- | --- |
-| `layer` | `"mode"` | See [Who gets the view](#who-gets-the-view). |
-| `follow` | `LocalPlayer` | What it follows: a player, an entity, or a point (`vector`). |
-| `offset` | none | Added to what it follows, in world axes: the point the camera looks at. People's positions are their middle, so `vector.create(0, 0.6, 0)` is about their head. |
-| `yaw` | `0` | Which way it faces, in degrees around up. `0` looks along -Z, like a player facing 0. |
-| `pitch` | `-30` | How far it looks down (negative) or up, from -90 (straight down) to 90. |
-| `distance` | `6` | How far back from the point it sits, in meters. |
-| `turnWith` | `"world"` | `"look"` adds the player's look to `yaw` and `pitch` (a third-person camera the mouse turns). `"target"` adds the facing of what it follows to `yaw` (behind someone). |
-| `position`, `lookAt` | | A rig that stands still: where it is and what it looks at. Leave out the follow options. |
-| `through` | | A rig that looks out of an entity, like a [camera you place](#cameras-you-place): it goes where the entity is and turns the way it does. Leave out the follow and still options. |
-| `projection` | `"perspective"` | Or `"orthographic"`: things don't get smaller with distance, like an isometric game. |
-| `fieldOfView` | the player's setting | How wide a perspective view is, 10 to 150 degrees. |
-| `size` | `20` | How many meters of world an orthographic view shows from the bottom of the screen to the top. |
-| `zoomMin`, `zoomMax` | `0.5`, no limit | The limits of `zoom`. |
-| `smoothSeconds` | `0` | About how long the camera takes to catch up when what it follows moves, or when you change it. `0` keeps it locked on. |
-| `blendSeconds` | `0` | How long the camera takes to glide from the view before to this one when it starts showing. |
-| `collide` | `false` | Stops the camera in front of walls instead of going through them. |
-| `bounds` | none | `{ min = vector, max = vector }`: the point it looks at stays inside this box. |
-| `movement` | `"look"` | Which way the movement keys go. See [Moving and aiming](#moving-and-aiming). |
-| `aim` | `"look"` | Or `"cursor"`. See [Moving and aiming](#moving-and-aiming). |
-| `hearAt` | `"camera"` | Or `"character"`: sounds are heard where the followed character stands, not where the camera is. Left and right still follow the screen. |
-| `fadeWalls` | `false` | Things between the camera and the followed character fade so you can see them. See [Walls and roofs](#walls-and-roofs). |
-| `roofTag` | none | A tag on roof pieces that hide while the character stands under them. |
-
-Change a rig any time, and it eases to the new values over its `smoothSeconds`:
-
-| Field | What it is |
-| --- | --- |
-| `rig.yaw`, `rig.pitch` | Its angles. `rig.yaw += 90` turns it a quarter round. |
-| `rig.zoom` | Its `distance`, or its `size` when it's orthographic. Kept between `zoomMin` and `zoomMax`, so `rig.zoom -= 2` on the mouse wheel just stops at the limit. |
-| `rig.follow`, `rig.offset` | What it follows, and where on it. |
-| `rig.position`, `rig.lookAt` | For a rig that stands still. |
-| `rig.through` | For a rig that looks through an entity: set it to another to cut there. |
-| `rig.layer`, `rig.isShown` | Read only. |
+<Members area="cameras" group="Rigs" />
 
 The keys that turn and zoom a rig are your mod's own [actions](/api/input/), so players can move them.
 
@@ -101,11 +68,7 @@ Seated players and spectators always move as usual, so vehicles keep working.
 
 ## Picking things on screen
 
-| Function | What it gives back |
-| --- | --- |
-| `Cameras.toScreen(position)` | Where a point in the world shows on screen, as `{ x, y }` in the same pixels as a widget's `offset`, or `nil` when it's behind the camera. For floating names over heads. |
-| `Cameras.toWorld(point)` | The line through the world under a spot on screen: `{ origin, direction }`. |
-| `Cameras.pick(options?)` | What's under the mouse pointer: a hit like `Physics.raycast`'s (`entity`, `point`, `normal`, `distance`), or `nil`. It skips the local player. Options: `at` (a spot on screen instead of the pointer), `range`, `ignore`, `withTag`. |
+<Members area="cameras" group="Picking things on screen" />
 
 ```lua given="WalkTo: EventDescriptor<{ position: vector }>"
 Input.action("walk_here", { keys = { "MouseLeft" } }).pressed:connect(function()
@@ -166,16 +129,7 @@ A whole small mod: a film set with two posed dummies and two cameras, seen throu
 
 <Example name="cameras/placed_cameras" />
 
-| `entity.camera` | Default | What it is |
-| --- | --- | --- |
-| `fieldOfView` | `70` | How wide it sees, 10 to 150 degrees. |
-| `focus` | none | How far away it focuses, in meters (0.1 to 10,000). What's nearer or farther blurs. Leave it out to keep everything sharp. |
-| `blur` | `0.1` | How much what's out of focus blurs, 0 to 1. |
-
-| Function | What it does |
-| --- | --- |
-| `rig:glideTo(camera, seconds)` | Moves from what's on screen to looking through `camera`, easing in and out over `seconds` (up to 60). Only for a rig made with `through`. |
-| `Entities.cameras()` | Every camera in the world, oldest first. Players' games can call it too. |
+<Members area="cameras" group="Cameras you place" />
 
 - **The server sets it.** Give `camera = { ... }` when you spawn the entity, or set `entity.camera` any time (`nil` makes it an ordinary entity again). Everyone can read it. A setting out of range, or one it doesn't have, is an error that says which.
 - **A camera films out of its front**: -Z, the way a player turned like it would look. It films from its position, so a camera model has its lens at its origin, like the tool gun's, and looking through it never shows its own body.
@@ -191,12 +145,7 @@ A whole small mod: a film set with two posed dummies and two cameras, seen throu
 
 <Example name="cameras/security_monitor" />
 
-| Option | Default | What it is |
-| --- | --- | --- |
-| `position` | the origin | Where the camera sits |
-| `rotation` | facing -Z | Which way it points, in degrees, like an entity's rotation |
-| `fieldOfView` | `70` | How wide it sees, in degrees, from 10 to 150, like a camera rig's |
-| `width`, `height` | `320`, `180` | The picture's size in pixels, up to 1024 on a side |
+<Members area="cameras" group="Cameras that draw into pictures" />
 
 `position`, `rotation`, and `fieldOfView` can be changed any time. `camera:destroy()` stops it, and `camera:isValid()` is `false` afterwards. Give an image a camera with `camera = camera` when you make it, or later with `image.camera = camera`.
 
@@ -205,3 +154,5 @@ Each camera draws the whole world again, so at most 4 can run at once. Keep them
 ## Old ways
 
 `Cameras.setView({ position, lookAt, fieldOfView? })` and `Cameras.clearView()` still work until API 1.0, with a warning in the log. Each mod's calls drive one rig of its own on the `"tool"` layer. Use `Cameras.rig({ position = ..., lookAt = ... })` and `rig:destroy()` instead, or better, a rig that follows what you were following by hand. `UI.toScreen` is now `Cameras.toScreen`.
+
+<Members area="cameras" group="Old ways" />

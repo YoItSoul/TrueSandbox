@@ -1,14 +1,14 @@
 ---
 title: table:setRow()
-description: Replaces one row's cells.
+description: Replaces the cells of one row.
 member: UITable:setRow
-summary: Replaces one row's cells.
+summary: Replaces the cells of one row.
 group: Widgets
 related: [UI.table]
 guide: /api/ui/#tables
 ---
 
-Replaces one row's cells.
+Replaces the cells of one row.
 
 ```lua given="players: UITable"
 players:setRow(2, { "Bea", 48 })
@@ -25,4 +25,4 @@ players:setRow(2, { "Bea", 48 })
 
 | When | Error |
 | --- | --- |
-| Unknown row | `There's no row 9: this table has rows 1 to 3.` |
+| There's no row with that number. | `There's no row 9: this table has rows 1 to 3.` |

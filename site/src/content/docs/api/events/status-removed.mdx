@@ -1,14 +1,14 @@
 ---
 title: Events.StatusRemoved
-description: A status ended.
+description: Fires when a status ends.
 member: ServerEvents.StatusRemoved
 covers: [ClientEvents.StatusRemoved]
-summary: A status ended.
+summary: Fires when a status ends.
 group: Status
 guide: /api/status/
 ---
 
-A status ended.
+Fires when a status ends.
 
 ```lua
 Events.StatusRemoved:connect(function(entity, status, reason)
@@ -22,4 +22,4 @@ end)
 | --- | --- | --- |
 | `entity` | `Entity` |  |
 | `status` | `AppliedStatus` |  |
-| `reason` | `StatusEnd` | Server: `ended`, `removed`, or `died`. |
+| `reason` | `StatusEnd` | On the server, it's `ended`, `removed`, or `died`. |

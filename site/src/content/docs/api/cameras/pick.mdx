@@ -1,0 +1,40 @@
+---
+title: Cameras.pick
+description: Finds what's under the mouse pointer.
+member: Cameras.pick
+covers: [CameraPickOptions]
+summary: Finds what's under the mouse pointer.
+group: Picking things on screen
+related: [Cameras.toWorld, PhysicsQueries.raycast]
+guide: /api/cameras/#picking-things-on-screen
+---
+
+Finds what's under the mouse pointer. A pick is only what this player's game sees, so send it to the server and check it there.
+
+```lua given="WalkTo: EventDescriptor<{ position: vector }>"
+local hit = Cameras.pick()
+if hit then
+    Net.send(WalkTo, { position = hit.point })
+end
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `at` | `Point2?` | A spot on screen to pick at instead of the pointer. |
+| `range` | `number?` | How far it reaches, in meters. The default is 1000, and it goes up to 4000. |
+| `ignore` | `{ Entity \| Player }?` | Entities and players to skip. Without it, the pick skips the local player. Your own list replaces that, so add `LocalPlayer` to it if you still want them skipped. |
+| `withTag` | `string?` | Only pick entities with this tag. |
+
+## Returns
+
+`RaycastHit?`, a hit like [`Physics.raycast`](/api/physics/raycast/) gives, or `nil` when nothing is under the pointer.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `ignore` isn't a list. | `ignore must be a list of entities, players, and characters.` |
+| `at` isn't a point on screen. | `Cameras.pick needs a point on screen, like { x = 640, y = 360 }.` |
+| You give an option it doesn't have. | The message names the option and lists the ones it takes. |

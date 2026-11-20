@@ -1,0 +1,45 @@
+---
+title: Cameras.create
+description: Films the world into a picture that an image widget shows live.
+member: Cameras.create
+covers: [CameraOptions, Camera]
+summary: Films the world into a picture that an image widget shows live.
+group: Cameras that draw into pictures
+related: [Camera:destroy, Camera:isValid, UI.image]
+guide: /api/cameras/#cameras-that-draw-into-pictures
+---
+
+import Example from '../../../../components/Example.astro';
+
+Films the world from wherever you put it into a picture that an image widget shows live. Use it for security monitors, rear-view mirrors, or a director's monitor.
+
+<Example name="cameras/security_monitor" />
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `position` | `vector?` | Where the camera sits. The default is the origin. |
+| `rotation` | `vector?` | Which way it points, in degrees, like an entity's rotation. By default it faces -Z. |
+| `fieldOfView` | `number?` | How wide it sees, from 10 to 150 degrees. The default is 70. |
+| `width`, `height` | `number?` | The picture's size in pixels, up to 1024 on a side. The defaults are 320 and 180. |
+
+## Returns
+
+`Camera`. Give it to an image with `camera = camera` when you make the image, or later with `image.camera = camera`.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `position`, `rotation` | `vector` | Where it is and which way it points. You can change them at any time. |
+| `fieldOfView` | `number` | How wide it sees. You can change it at any time. |
+
+Each camera draws the whole world again, so keep them small and destroy the ones that aren't on screen.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| 4 cameras are already running. | `There can be at most 4 cameras at once. Destroy one first.` |
+| A side is more than 1024 pixels. | The message says a camera is at most 1024 pixels on a side. |
+| You change a field that can't change. | `Cameras can't change "width". You can change position, rotation, and fieldOfView.` |
+| You use a camera after destroying it. | `This camera was destroyed. Check camera:isValid() before using it.` |

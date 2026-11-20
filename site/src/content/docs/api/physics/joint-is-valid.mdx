@@ -1,0 +1,21 @@
+---
+title: joint:isValid()
+description: Tells you whether the joint still holds.
+member: Joint:isValid
+summary: Tells you whether the joint still holds.
+group: Joints
+related: [Joint, ServerJoint:destroy]
+guide: /api/physics/#joining-objects
+---
+
+Tells you whether the joint still holds.
+
+```lua given="joint: Joint"
+if joint:isValid() then
+    print(joint.kind)
+end
+```
+
+## Returns
+
+`boolean`. It's `false` once the joint has broken or been removed, or when either of its objects was destroyed.

@@ -1,0 +1,21 @@
+---
+title: rig:isValid()
+description: Tells you whether the rig is still there.
+member: CameraRig:isValid
+summary: Tells you whether the rig is still there.
+group: Rigs
+related: [CameraRig:destroy]
+guide: /api/cameras/
+---
+
+Tells you whether the rig is still there.
+
+```lua given="rig: CameraRig"
+if rig:isValid() then
+    rig.yaw += 45
+end
+```
+
+## Returns
+
+`boolean`. It's `false` once the rig has been destroyed.

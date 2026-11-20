@@ -1,14 +1,14 @@
 ---
 title: Events.EntitySpawned
-description: An entity was created.
+description: Fires when an entity is created.
 member: ServerEvents.EntitySpawned
-summary: An entity was created.
+summary: Fires when an entity is created.
 group: Entities
 related: [ServerEvents.EntityRemoved]
 guide: /api/events/
 ---
 
-An entity was created.
+Fires when an entity is created.
 
 ```lua server
 Events.EntitySpawned:connect(function(entity)
@@ -20,6 +20,6 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `entity` | `ServerEntity` | Spawn options already applied. |
+| `entity` | `ServerEntity` | Its spawn options are already applied. |
 
-Pairs with exactly one `EntityRemoved`. An entity destroyed before its turn gets neither. A message posted after a spawn arrives after its event.
+Each entity you get here later gets exactly one `EntityRemoved`. An entity destroyed before its turn comes gets neither event. A message posted after a spawn arrives after this event.

@@ -1,0 +1,36 @@
+---
+title: Cameras.toWorld
+description: Gives back the line through the world under a spot on screen.
+member: Cameras.toWorld
+covers: [CameraRay]
+summary: Gives back the line through the world under a spot on screen.
+group: Picking things on screen
+related: [Cameras.toScreen, Cameras.pick, PhysicsQueries.raycast]
+guide: /api/cameras/#picking-things-on-screen
+---
+
+Gives back the line through the world under a spot on screen.
+
+```lua
+local ray = Cameras.toWorld({ x = 640, y = 360 })
+if ray then
+    local hit = Physics.raycast(ray.origin, ray.direction)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `point` | `Point2` | A spot on screen, in the same pixels as a widget's `offset`. |
+
+## Returns
+
+`CameraRay?`, a table of `origin` and `direction`. The direction is one meter long. You get `nil` before there's a camera to look through.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `point` isn't a table or a vector. | `Cameras.toWorld needs a point on screen, like { x = 640, y = 360 }.` |
+| `x` or `y` isn't a number. | `Cameras.toWorld's point needs numbers for x and y.` |

@@ -1,0 +1,34 @@
+---
+title: Cameras.setView
+description: The old way to put the view at a spot. Use Cameras.rig instead.
+member: Cameras.setView
+covers: [ViewOptions]
+summary: The old way to put the view at a spot. Use Cameras.rig instead.
+group: Old ways
+related: [Cameras.rig, Cameras.clearView]
+guide: /api/cameras/#old-ways
+---
+
+The old way to put the view at a spot. It still works until API 1.0, with a warning in the log. Use `Cameras.rig({ position = ..., lookAt = ... })` instead.
+
+```lua
+local rig = Cameras.rig({ position = vector.create(0, 20, 0), lookAt = vector.zero })
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `position` | `vector` | Where the view is. |
+| `lookAt` | `vector` | What it looks at. |
+| `fieldOfView` | `number?` | How wide it sees, in degrees. |
+
+## Returns
+
+Nothing. Each mod's calls drive one rig of its own on the `"tool"` layer.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `position` or `lookAt` isn't a vector. | `Cameras.setView's position must be a vector.` |

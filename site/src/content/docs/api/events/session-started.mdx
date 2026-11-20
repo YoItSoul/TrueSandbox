@@ -1,14 +1,14 @@
 ---
 title: Events.SessionStarted
-description: Every mod has loaded and the map is in, before anyone plays.
+description: Fires once every mod has loaded and the map is in, before anyone plays.
 member: ServerEvents.SessionStarted
-summary: Every mod has loaded and the map is in, before anyone plays.
+summary: Fires once every mod has loaded and the map is in, before anyone plays.
 group: Session
 related: [ServerEvents.SessionEnding]
 guide: /api/saving/#keeping-a-world-between-sessions
 ---
 
-Every mod has loaded and the map is in, before anyone plays.
+Fires once every mod has loaded and the map is in, before anyone plays.
 
 ```lua server
 Events.SessionStarted:connect(function()
@@ -16,4 +16,4 @@ Events.SessionStarted:connect(function()
 end)
 ```
 
-Until then the server's world holds still: no physics, `FixedUpdate`, timers, or messages.
+Until then, the server's world holds still. There's no physics, no `FixedUpdate`, and no timers or messages.

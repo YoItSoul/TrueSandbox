@@ -17,27 +17,27 @@ A row of tabs with one selected.
 
 ## Options
 
-Plus [every widget's options](/api/ui/widget-options/).
+It also takes [every widget's options](/api/ui/widget-options/).
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `tabs` | `{ string }` | Required. |
-| `selected` | `number` | 1-based; default 1. |
+| `tabs` | `{ string }` | What each tab says. You have to give them. |
+| `selected` | `number` | The tab that's picked, counting from 1. The default is 1. |
 | `enabled` | `boolean` | `false` greys them out. |
-| `textSize` | `number` | Size in pixels. |
-| `font` | `Font?` | From [`UI.font`](/api/ui/font/); `nil` for the game's. |
+| `textSize` | `number` | The text's size in pixels. |
+| `font` | `Font?` | A font from [`UI.font`](/api/ui/font/), or `nil` for the game's own. |
 
 ## Returns
 
-`UITabs`. Options are settable fields. Tabs only select: show your own pages on `changed`.
+`UITabs`. You can change any option later. Tabs only pick, so show your own pages when `changed` fires.
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `changed` | `Signal<number>` | 1-based index picked. Not fired by setting `selected`. |
+| `changed` | `Signal<number>` | Fires with the number of the tab the player picked, counting from 1. Setting `selected` doesn't fire it. |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| `tabs` is missing | `UI.tabs needs "tabs".` |
-| An option it doesn't have | Names the option and lists the ones it has. |
+| `tabs` is missing. | `UI.tabs needs "tabs".` |
+| You give an option it doesn't have. | The message names the option and lists the ones it has. |

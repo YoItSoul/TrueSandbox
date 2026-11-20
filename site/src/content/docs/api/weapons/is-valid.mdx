@@ -1,14 +1,14 @@
 ---
 title: weapon:isValid()
-description: Whether a weapon is still carried.
+description: Tells you whether a weapon is still carried.
 member: Weapon:isValid
-summary: Whether a weapon is still carried.
+summary: Tells you whether a weapon is still carried.
 group: Carried weapons
 related: [type Weapon]
 guide: /api/weapons/#reading-weapons
 ---
 
-Whether a weapon is still carried.
+Tells you whether a weapon is still carried.
 
 ```lua given="weapon: Weapon"
 local carried = weapon:isValid()
@@ -16,5 +16,5 @@ local carried = weapon:isValid()
 
 ## Returns
 
-`boolean`: `false` once taken away.
+`boolean`. It's `false` once the weapon is taken away.
 

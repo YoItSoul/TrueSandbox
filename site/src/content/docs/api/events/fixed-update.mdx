@@ -1,14 +1,14 @@
 ---
 title: Events.FixedUpdate
-description: Every physics step (60 a second on every computer).
+description: Fires every physics step, 60 times a second on every computer.
 member: CommonEvents.FixedUpdate
-summary: Every physics step (60 a second on every computer).
+summary: Fires every physics step, 60 times a second on every computer.
 group: Frames and steps
 related: [CommonEvents.Update]
 guide: /api/events/
 ---
 
-Every physics step (60 a second on every computer).
+Fires every physics step, 60 times a second on every computer.
 
 ```lua
 Events.FixedUpdate:connect(function(deltaSeconds)
@@ -20,6 +20,6 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `deltaSeconds` | `number` | Seconds per step. |
+| `deltaSeconds` | `number` | The seconds in one step. |
 
-For anything that changes how the game plays: movement, countdowns, damage.
+Use it for anything that changes how the game plays, like movement, countdowns, and damage.

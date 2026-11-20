@@ -27,20 +27,20 @@ hat:attachTo(player, { bone = "head", offset = vector.create(0, 0.12, 0) })
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `bone` | `string?` | A bone of a person, like `head` or `hand_r`. |
-| `offset` | `vector?` | Meters, in the bone's or target's space; max 50. |
-| `rotation` | `vector?` | Degrees. |
-| `scale` | `number?` | 0.01..100; visual only. |
-| `collide` | `boolean?` | Keep it solid. Default: no collision. |
+| `bone` | `string?` | A person's bone to attach to, like `head` or `hand_r`. |
+| `offset` | `vector?` | Where it sits, in meters, in the bone's or the target's own space. It can be at most 50. |
+| `rotation` | `vector?` | In degrees. |
+| `scale` | `number?` | From 0.01 to 100. It only changes how it looks. |
+| `collide` | `boolean?` | Set it to `true` to keep it solid. By default it doesn't collide. |
 
 ## Returns
 
-Calling again moves it. Reads `frozen = true` while attached. Follows animations on every client with no network cost. Up to 8 deep, 32 per target; released when the target goes.
+Nothing. Calling it again moves it. While it's attached, `frozen` reads `true`. It follows animations on every client, with no network cost. Things can hang up to 8 deep, and up to 32 on one target. When the target goes away, they're let go.
 
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| Unknown bone | Lists the body's bones. |
-| Attaching to itself or its own child, or attaching a person | Says so. |
+| The body has no bone by that name. | The message lists the body's bones. |
+| You attach it to itself or to something attached to it, or you attach a person. | The message says what went wrong. |

@@ -36,6 +36,11 @@ OWNERS_WITH_PAGES = (
     "Damage", "DamageOptions", "DamageTarget", "DamageHit", "DamageRuleOptions", "DamageKind", "DamageKindDescriptor", "HitKind",
     "BodyPart", "ExplosionOptions", "BloodSettings", "CurrentBlood", "RagdollSettings", "CurrentRagdolls", "PropDamageSettings",
     "CurrentPropDamage", "PlayerHit", "CharacterHit", "EntityHit", "Hit",
+    "Physics", "PhysicsQueries", "ServerPhysics", "RaycastOptions", "RaycastHit", "ServerRaycastHit", "ServerHit", "PushOptions",
+    "Water", "WaterOptions", "Joint", "ServerJoint", "JointKind", "JointBreak", "JointBreakReason", "WeldOptions", "RopeOptions",
+    "HingeOptions", "PistonOptions",
+    "Camera*", "ViewOptions",
+    "Animation*", "Character", "Characters", "CharacterOptions",
 )
 FRONTMATTER = re.compile(r"\A---\n(?P<body>.*?)\n---\n", re.DOTALL)
 FIELD = re.compile(r"^(?P<key>member|covers|related):\s*(?P<value>.*?)\s*$", re.MULTILINE)

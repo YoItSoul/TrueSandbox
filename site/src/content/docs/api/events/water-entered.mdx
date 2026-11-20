@@ -1,13 +1,13 @@
 ---
 title: Events.WaterEntered
-description: Something fell into water faster than 1.5 m/s.
+description: Fires when something falls into water faster than 1.5 m/s.
 member: ServerEvents.WaterEntered
-summary: Something fell into water faster than 1.5 m/s.
+summary: Fires when something falls into water faster than 1.5 m/s.
 group: Entities
 guide: /api/physics/#water
 ---
 
-Something fell into water faster than 1.5 m/s.
+Fires when something falls into water faster than 1.5 m/s.
 
 ```lua server
 Events.WaterEntered:connect(function(thing, point, speed)
@@ -21,4 +21,4 @@ end)
 | --- | --- | --- |
 | `thing` | `ServerEntity \| ServerPlayer \| Character` |  |
 | `point` | `vector` |  |
-| `speed` | `number` | m/s. |
+| `speed` | `number` | In meters a second. |

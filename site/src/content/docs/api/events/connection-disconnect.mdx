@@ -1,15 +1,15 @@
 ---
 title: connection:disconnect()
-description: Stops a handler.
+description: Stops a handler, so it isn't called again.
 member: Connection.disconnect
 covers: [Connection]
-summary: Stops a handler.
+summary: Stops a handler, so it isn't called again.
 group: Signals
 related: [Signal.connect, Signal.once]
 guide: /api/types/#signal
 ---
 
-Stops a handler.
+Stops a handler, so it isn't called again.
 
 ```lua
 local connection = Events.Update:connect(function() end)

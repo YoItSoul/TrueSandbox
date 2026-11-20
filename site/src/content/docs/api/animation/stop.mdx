@@ -1,0 +1,37 @@
+---
+title: Animation.stop
+description: Fades out the clip on one layer, or on every layer.
+member: Animation.stop
+covers: [AnimationStopOptions]
+summary: Fades out the clip on one layer, or on every layer.
+group: Playing and stopping
+related: [Animation.play, AnimationTrack:stop]
+guide: /api/animation/#playing-and-stopping
+---
+
+Fades out the clip on one layer, or on every layer.
+
+```lua given="guard: Character"
+Animation.stop(guard, { layer = 1, fade = 0.5 })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `person` | `Person` | The player, bot, or character. |
+| `options` | `AnimationStopOptions?` | Which layer, and how fast. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `layer` | `number?` | The layer to stop. Without it, every layer stops. |
+| `fade` | `number?` | How many seconds it fades out over, up to 10. The default is 0.2. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `person` isn't a player, bot, or character. | `Animation plays on people: a player, a bot, or a character. A ragdoll moves by physics; pose one with entity:setPose.` |
+| `layer` isn't a whole number from 0 to 7. | `layer is a whole number, from 0 (drawn first) to 7.` |

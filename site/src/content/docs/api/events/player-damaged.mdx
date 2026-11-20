@@ -1,14 +1,14 @@
 ---
 title: Events.PlayerDamaged
-description: A player was hurt.
+description: Fires when a player is hurt.
 member: ServerEvents.PlayerDamaged
-summary: A player was hurt.
+summary: Fires when a player is hurt.
 group: Players
 related: [ServerEvents.PlayerHit]
 guide: /api/events/
 ---
 
-A player was hurt.
+Fires when a player is hurt.
 
 ```lua server
 Events.PlayerDamaged:connect(function(player, amount, hit)
@@ -22,4 +22,4 @@ end)
 | --- | --- | --- |
 | `player` | `ServerPlayer` / `Player` |  |
 | `amount` | `number` |  |
-| `hit` | `PlayerHit?` | Who and how; see [Damage](/api/damage/#who-did-it). |
+| `hit` | `PlayerHit?` | Who hurt them and how. See [Damage](/api/damage/#who-did-it). |

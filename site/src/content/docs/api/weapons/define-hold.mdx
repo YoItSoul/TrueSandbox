@@ -19,13 +19,13 @@ Weapons.defineHold({ name = "rifle", arms = "operator_arms", feel = "ak105", gri
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `name` | `string` | Required. |
-| `arms` | `string` | Arms rig. |
-| `feel` | `string?` | Handling file. |
-| `gripPoint` | `vector?` | Where a gun's origin goes, from the arms' `hold_bone` (+Z forward). |
-| `animations` | `{ [string]: string }` | Clips by moment. |
+| `name` | `string` | You have to give one. |
+| `arms` | `string` | The arms rig to use. |
+| `feel` | `string?` | The handling file. |
+| `gripPoint` | `vector?` | Where a gun's origin goes, measured from the arms' `hold_bone`. Forward is +Z. |
+| `animations` | `{ [string]: string }` | The clip to play at each moment, like `idle` or `reload`. |
 
 ## Returns
 
-`HoldDescriptor`. The last mod loaded wins for a name. A weapon's own `arms`, `animations`, and `feel` override its hold's. Make guns with the grip at the origin and the barrel along -Z.
+`HoldDescriptor`. When two mods define a hold with the same name, the one loaded last wins. A weapon's own `arms`, `animations`, and `feel` win over its hold's. Make your guns with the grip at the model's origin and the barrel along -Z.
 

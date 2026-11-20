@@ -1,0 +1,55 @@
+---
+title: Animation.play
+description: Plays one of a body's clips on a player, a bot, or a character.
+member: Animation.play
+covers: [AnimationPlayOptions, Animation]
+summary: Plays one of a body's clips on a player, a bot, or a character.
+group: Playing and stopping
+related: [Animation.stop, AnimationTrack, Animation.clips]
+guide: /api/animation/#playing-and-stopping
+---
+
+Plays one of a body's clips on a player, a bot, or a character. Every player's game shows it at the same moment.
+
+```lua given="guard: Character"
+Animation.play(guard, "look_around", { layer = 1, bones = { "spine_01" }, loop = true })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `person` | `Person` | The player, bot, or character to animate. |
+| `clip` | `string` | The name of one of the body's clips. [`Animation.clips`](/api/animation/clips/) lists them. |
+| `options` | `AnimationPlayOptions?` | Where it plays, how fast, and on which bones. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `layer` | `number?` | A whole number from 0 to 7. Layers draw in order over the body's own walking, running, crouching, and sitting, 0 first. Each layer plays one clip, so a new one takes over from the old. The default is 0. |
+| `fade` | `number?` | How many seconds it blends from what the layer played before, bone by bone, up to 10. The default is 0.2, and 0 cuts straight to the new clip. |
+| `speed` | `number?` | From 0 to 10. The default is 1, and 0 holds the clip still. |
+| `loop` | `boolean?` | Whether it goes round. Without it, the clip's own setting is used, and most clips in model files don't loop. |
+| `weight` | `number?` | How much it covers what's under it, from 0 to 1. The default is 1. |
+| `startAt` | `number?` | How many seconds into the clip to start. |
+| `bones` | `{ string }?` | Only these bones and every bone under them, like `{ "spine_01" }` for the upper body. You can name up to 32. Without it, the clip moves every bone it has a track for and leaves the rest to the layers under it. |
+| `rootMotion` | `boolean?` | With `true`, a character or bot travels with the clip's own movement, through its walking, so it still stops at walls. Without it, a clip that travels plays in place. |
+| `markers` | `{ [string]: number }?` | Extra moments to hear about, in seconds into the clip, like `{ hit = 0.4 }`. The clip's own markers from its file are there too. A clip can have up to 32. |
+
+## Returns
+
+`AnimationTrack`, the clip that's now playing. A clip that doesn't loop holds its last frame until you stop it or play another on its layer. See [every track's fields](/api/animation/track-fields/).
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `person` isn't a player, bot, or character. | `Animation plays on people: a player, a bot, or a character. A ragdoll moves by physics; pose one with entity:setPose.` |
+| The body has no clip by that name. | `The body has no animation named "wave". It has: idle, walk, kneel_down.` The message lists up to 12 of them. |
+| You give `rootMotion` for a player. | `rootMotion moves characters and bots. A player moves with their own keys, so their clip plays in place.` |
+| `bones` names a bone the body doesn't have. | `The body has no bone named "tail".` |
+| `bones` has more than 32 names. | `bones takes at most 32 bones; each brings every bone under it.` |
+| `layer` isn't a whole number from 0 to 7. | `layer is a whole number, from 0 (drawn first) to 7.` |
+| A number is out of its range. | The message gives the range, like `speed goes from 0 to 10.` |
+| 4,096 people are already playing clips. | `At most 4096 people can play animations at once. Stop some first.` |

@@ -2,7 +2,7 @@
 title: player:sit()
 description: Seats the player on an entity.
 member: ServerPlayer:sit
-covers: [SitOptions]
+covers: [SitOptions, Character:sit]
 summary: Seats the player on an entity.
 group: Seats
 related: [ServerPlayer:stand]
@@ -20,10 +20,11 @@ player:sit(car, 1)
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `vehicle` | `Entity` |  |
-| `seat` | `number \| vector?` | Seat number (default 1), or a point in the entity's space. |
-| `options` | `SitOptions?` | `evenIfTaken`. |
+| `seat` | `number \| vector?` | A seat number, or a point in the entity's own space. The default is seat 1. |
+| `options` | `SitOptions?` | Set `evenIfTaken` to seat them even if someone else sits there. |
 
 ## Returns
 
-`boolean`: `false` if taken (unless `evenIfTaken`). A driver's seat drives the vehicle; use gets out.
+`boolean`. It's `false` if the seat is taken, unless you set `evenIfTaken`. Someone in a driver's seat drives the vehicle, and pressing use gets them out.
 
+[Characters](/api/characters/) have `character:sit()` too.

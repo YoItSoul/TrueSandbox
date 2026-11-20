@@ -20,13 +20,13 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `address` | `string` | A page on `truedocs.studioblack.dev`. |
+| `address` | `string` | The page to open. It has to be on `truedocs.studioblack.dev`. |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| Not right after a click on one of this mod's widgets, or its console command | `UI.openHelp only works right after the player clicks, or presses Enter or a controller's confirm button, on one of this mod's own widgets.` |
-| Another site | `UI.openHelp only opens pages on truedocs.studioblack.dev, like "truedocs.studioblack.dev/play/".` |
+| It isn't right after a click on one of your mod's widgets, or your mod's console command. | `UI.openHelp only works right after the player clicks, or presses Enter or a controller's confirm button, on one of this mod's own widgets.` |
+| The address is on another site. | `UI.openHelp only opens pages on truedocs.studioblack.dev, like "truedocs.studioblack.dev/play/".` |
 
-Requires a press on one of this mod's own widgets (or its console command) within the last second; one press allows one call.
+It only works within a second of the player pressing one of your mod's own widgets, or running your mod's console command. One press allows one call.

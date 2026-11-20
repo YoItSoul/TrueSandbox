@@ -22,9 +22,9 @@ Weapons.setSlots({
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `slots` | `{ WeaponSlotRule }` | `{ name, holds }` each, in key order. |
+| `slots` | `{ WeaponSlotRule }` | Each one is `{ name, holds }`, in the order of the number keys. |
 
 ## Returns
 
-Sent to every player's game. Unlisted slots follow, holding 9. Default: `primary`, `secondary`, `melee`, `tool`, `utility`, 9 each.
+Nothing. The slots are sent to every player's game. Slots you don't list come after the listed ones and hold up to 9. By default the slots are `primary`, `secondary`, `melee`, `tool`, and `utility`, and each holds 9.
 

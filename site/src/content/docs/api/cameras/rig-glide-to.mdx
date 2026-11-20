@@ -1,0 +1,30 @@
+---
+title: rig:glideTo()
+description: Glides the view to look through another camera.
+member: CameraRig:glideTo
+summary: Glides the view to look through another camera.
+group: Cameras you place
+related: [CameraLens, Cameras.rig]
+guide: /api/cameras/#cameras-you-place
+---
+
+Glides the view from what's on screen to looking through another camera, easing in and out. Glides go by game time, like everything a rig does.
+
+```lua given="camera: Entity, other: Entity"
+local view = Cameras.rig({ layer = "scene", through = camera })
+view:glideTo(other, 2)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `camera` | `Entity` | The camera to end up looking through. |
+| `seconds` | `number` | How long the glide takes, up to 60 seconds. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The rig wasn't made with `through`. | `Only a rig made to look through something ({ through = camera }) can look through another. Make one with through.` |
+| `seconds` is out of range. | `seconds goes from 0 to 60.` |

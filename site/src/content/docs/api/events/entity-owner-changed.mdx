@@ -1,13 +1,13 @@
 ---
 title: Events.EntityOwnerChanged
-description: An entity's owner changed.
+description: Fires when an entity's owner changes.
 member: ServerEvents.EntityOwnerChanged
-summary: An entity's owner changed.
+summary: Fires when an entity's owner changes.
 group: Entities
 guide: /api/events/
 ---
 
-An entity's owner changed.
+Fires when an entity's owner changes.
 
 ```lua server
 Events.EntityOwnerChanged:connect(function(entity, previous)
@@ -22,4 +22,4 @@ end)
 | `entity` | `ServerEntity` |  |
 | `previous` | `ServerPlayer?` |  |
 
-At most once a tick per entity.
+It fires at most once a tick for each entity.

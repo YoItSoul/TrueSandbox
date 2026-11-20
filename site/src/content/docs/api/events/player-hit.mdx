@@ -1,14 +1,14 @@
 ---
 title: Events.PlayerHit
-description: A hit is about to damage a player, after damage rules; change `hit.damage` to change it.
+description: Fires when a hit is about to damage a player, after the damage rules run.
 member: ServerEvents.PlayerHit
-summary: A hit is about to damage a player, after damage rules; change `hit.damage` to change it.
+summary: Fires when a hit is about to damage a player, after the damage rules run.
 group: Players
 related: [ServerEvents.PlayerDamaged]
 guide: /api/damage/
 ---
 
-A hit is about to damage a player, after damage rules; change `hit.damage` to change it.
+Fires when a hit is about to damage a player, after the damage rules run. Change `hit.damage` to change how much it does.
 
 ```lua server
 Events.PlayerHit:connect(function(hit)

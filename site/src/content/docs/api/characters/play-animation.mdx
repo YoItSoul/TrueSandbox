@@ -1,0 +1,33 @@
+---
+title: character:playAnimation()
+description: Plays one of the body's animations instead of walking.
+member: Character:playAnimation
+summary: Plays one of the body's animations instead of walking.
+group: Body animations
+related: [Character:stopAnimation, Character:pose, Animation.play]
+guide: /api/characters/#body-animations
+---
+
+Plays one of the body's animations instead of walking, like kneeling down. For layers, bone masks, fades, and markers, use [`Animation.play`](/api/animation/play/), which `playAnimation` will become a part of.
+
+```lua given="suspect: Character"
+suspect:stop()
+suspect:playAnimation("kneel_down")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `clip` | `string` | The name of one of the body's clips. |
+| `options` | `{ speed: number? }?` | How fast it plays. |
+
+## Returns
+
+Nothing. Animations that loop keep going, and ones that don't hold their last frame, so a character that kneels stays kneeling. `character.animation` is the one playing.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The body has no clip by that name. | The message lists the clips it has. |

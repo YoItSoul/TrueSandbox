@@ -1,15 +1,15 @@
 ---
 title: Events.PlayerSpawned
-description: A player spawned, including respawns.
+description: Fires when a player spawns, and again each time they respawn.
 member: ServerEvents.PlayerSpawned
 covers: [ClientEvents.PlayerSpawned]
-summary: A player spawned, including respawns.
+summary: Fires when a player spawns, and again each time they respawn.
 group: Players
 related: [ServerEvents.PlayerDied]
 guide: /api/events/
 ---
 
-A player spawned, including respawns.
+Fires when a player spawns, and again each time they respawn.
 
 ```lua
 Events.PlayerSpawned:connect(function(player)

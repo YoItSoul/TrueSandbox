@@ -19,14 +19,14 @@ Bans.add({ accountId = "key:81d0c4e2b7a95f3360de", name = "Dan", reason = "Cheat
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `accountId`, `address` | `string?` | One is required. |
-| `reason` | `string` | Required. |
+| `accountId`, `address` | `string?` | You have to give one of the two. |
+| `reason` | `string` | You have to give one. |
 | `name` | `string?` |  |
-| `duration` | `number?` | Seconds; forever if omitted. |
-| `by` | `string?` | Shown to admins. |
-| `note` | `string?` | Private to admins; up to 400 characters. |
+| `duration` | `number?` | How long it lasts, in seconds. Leave it out to ban forever. |
+| `by` | `string?` | Who made the ban. Admins can see it. |
+| `note` | `string?` | A note only admins can see, up to 400 characters. |
 
 ## Returns
 
-Saved to the server's [ban file](/host/admins/#the-ban-file).
+Nothing. The ban is saved to the server's [ban file](/host/admins/#the-ban-file).
 

@@ -19,27 +19,26 @@ Text in the world that faces the camera, like a name tag.
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `text` | `string` | Default `""`. |
-| `position` | `vector` | Required without `entity`. |
-| `entity` | `Entity \| Player` | Follow it; `position` becomes local. |
-| `billboard` | `boolean \| "upright"` | Default `true`. `false` uses `rotation`. |
-| `rotation` | `vector` | Degrees, when not a billboard. |
-| `constantSize` | `boolean` | Default `true`; `false` is 1 cm per pixel. |
-| `onTop` | `boolean` | Draw over walls. |
-| `textSize` | `number` | 4..512; default 26. |
-| `color`, `outline`, `outlineColor` |  | Default white, 8, dark. |
+| `text` | `string` | What it says. The default is `""`. |
+| `position` | `vector` | Where it is. You have to give one unless you give `entity`. |
+| `entity` | `Entity \| Player` | Something to follow. `position` is then in its own space. |
+| `billboard` | `boolean \| "upright"` | The default is `true`. With `false`, it's turned by `rotation` instead. |
+| `rotation` | `vector` | Which way it's turned, in degrees, when it isn't a billboard. |
+| `constantSize` | `boolean` | The default is `true`. With `false`, each pixel is 1 cm in the world. |
+| `onTop` | `boolean` | Set it to `true` to draw it over walls. |
+| `textSize` | `number` | Its size in pixels, from 4 to 512. The default is 26. |
+| `color`, `outline`, `outlineColor` |  | They default to white, 8, and dark. |
 | `visible` | `boolean` |  |
 
 ## Returns
 
-`UIWorldLabel`. `text`, `textSize`, `color`, `visible`, `position` are settable. Has `destroy()` and `isValid()`.
-
+`UIWorldLabel`. You can change `text`, `textSize`, `color`, `visible`, and `position` later. It has `destroy()` and `isValid()`.
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| Neither `position` nor `entity` | Says so. |
-| Unknown field | `World labels have no field named "...".` |
-| Used after `destroy()` | `This world label is gone. Check label:isValid() before using it.` |
-| Over 1024 at once | Names the limit. |
+| You give neither `position` nor `entity`. | The message says so. |
+| You use a field it doesn't have. | `World labels have no field named "...".` |
+| You use it after `destroy()`. | `This world label is gone. Check label:isValid() before using it.` |
+| There would be more than 1024 at once. | The message names the limit. |

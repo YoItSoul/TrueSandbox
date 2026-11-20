@@ -1,0 +1,21 @@
+---
+title: character:isValid()
+description: Tells you whether the character is still in the game.
+member: Character:isValid
+summary: Tells you whether the character is still in the game.
+group: Health and life
+related: [Character:destroy]
+guide: /api/characters/#what-a-character-has
+---
+
+Tells you whether the character is still in the game.
+
+```lua given="guard: Character"
+if guard:isValid() then
+    guard:stop()
+end
+```
+
+## Returns
+
+`boolean`. It's `false` once the character is gone.

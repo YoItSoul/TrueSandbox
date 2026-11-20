@@ -1,0 +1,36 @@
+---
+title: Physics.piston
+description: Holds two objects as stiff as a weld, with a gap you can change.
+member: ServerPhysics.piston
+covers: [PistonOptions]
+summary: Holds two objects as stiff as a weld, with a gap you can change.
+group: Joints
+related: [ServerPhysics.weld, Joint]
+guide: /api/physics/#ropes
+---
+
+Holds two objects as stiff as a weld, with a gap you can change, like a hydraulic arm.
+
+```lua given="base: ServerEntity, arm: ServerEntity"
+local piston = Physics.piston(base, arm)
+piston.length = 2
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `first`, `second` | `Entity \| EntityBone` | The two objects, or bones of ragdolls. They can't be in the same place. |
+| `options` | `PistonOptions?` | `strength` is the most it holds up, in kilograms, before it snaps. Leave it out, or give `false`, and it never breaks. |
+
+## Returns
+
+`ServerJoint`. Its `length` starts as the gap between the two objects. Set it and the second object is pushed or pulled along the line between them to match. Change it a little each physics tick for a smooth slide, or all at once for a punch. See [every joint's fields](/api/physics/joint-fields/).
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The two objects are in the same place. | The message says a piston needs a gap between the two objects. |
+| You give an option other than `strength`. | `Physics.piston's only option is strength, not "length".` |
+| Both ends are the same, either is a player, or there are too many joints. | The same errors as [`Physics.weld`](/api/physics/weld/#errors). |

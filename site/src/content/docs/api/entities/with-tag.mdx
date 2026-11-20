@@ -1,14 +1,14 @@
 ---
 title: Entities.withTag
-description: Every entity with a tag.
+description: Finds every entity with a tag.
 member: EntityRegistry.withTag
-summary: Every entity with a tag.
+summary: Finds every entity with a tag.
 group: Finding entities
 related: [Entity:hasTag, ServerEntity:addTag]
 guide: /api/entities/#finding-entities
 ---
 
-Every entity with a tag.
+Finds every entity with a tag.
 
 ```lua
 local doors = Entities.withTag("door")
@@ -22,5 +22,5 @@ local doors = Entities.withTag("door")
 
 ## Returns
 
-`{ Entity }`. Tags replicate to clients.
+`{ Entity }`. Tags are sent to clients too.
 

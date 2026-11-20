@@ -1,14 +1,14 @@
 ---
 title: entity:isValid()
-description: Whether an entity still exists.
+description: Checks whether an entity still exists.
 member: Entity:isValid
-summary: Whether an entity still exists.
+summary: Checks whether an entity still exists.
 group: Every entity
 related: [ServerEntity:destroy]
 guide: /api/entities/#what-an-entity-has
 ---
 
-Whether an entity still exists.
+Checks whether an entity still exists.
 
 ```lua given="crate: Entity"
 if crate:isValid() then
@@ -25,4 +25,4 @@ end
 
 | When | Error |
 | --- | --- |
-| Used after it's removed | `This entity was destroyed. Check entity:isValid() before using it.` |
+| The entity was destroyed. | `This entity was destroyed. Check entity:isValid() before using it.` |

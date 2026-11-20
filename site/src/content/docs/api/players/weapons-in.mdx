@@ -1,15 +1,15 @@
 ---
 title: player:weaponsIn()
-description: The weapons a player carries in a slot.
+description: Gives back the weapons a player carries in a slot.
 member: Player:weaponsIn
-covers: [ServerPlayer:weaponsIn]
-summary: The weapons a player carries in a slot.
+covers: [ServerPlayer:weaponsIn, Character:weaponsIn]
+summary: Gives back the weapons a player carries in a slot.
 group: Weapons
 related: [Player:hasWeapon]
 guide: /api/weapons/
 ---
 
-The weapons a player carries in a slot.
+Gives back the weapons a player carries in a slot.
 
 ```lua given="player: Player"
 local secondaries = player:weaponsIn("secondary")
@@ -23,5 +23,6 @@ local secondaries = player:weaponsIn("secondary")
 
 ## Returns
 
-`{ Weapon }`, in order.
+`{ Weapon }`, in the order the slot holds them.
 
+[Characters](/api/characters/) have `character:weaponsIn()` too.

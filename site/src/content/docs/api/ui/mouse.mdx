@@ -1,14 +1,14 @@
 ---
 title: UI.mouse
-description: The mouse position in screen pixels.
+description: Gives back where the mouse is, in screen pixels.
 member: UI.mouse
-summary: The mouse position in screen pixels.
+summary: Gives back where the mouse is, in screen pixels.
 group: Where things are
 related: [UI.toScreen]
 guide: /api/ui/
 ---
 
-The mouse position in screen pixels.
+Gives back where the mouse is, in screen pixels.
 
 ```lua
 local card = UI.panel({ box = "card", clickThrough = true, level = "popup" })
@@ -20,5 +20,4 @@ end)
 
 ## Returns
 
-`Point2`: from the screen's top left, in `offset` pixels.
-
+`Point2`. It counts from the screen's top left, in the same pixels as `offset`.

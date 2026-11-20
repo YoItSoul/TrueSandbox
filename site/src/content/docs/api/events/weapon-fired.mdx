@@ -1,14 +1,14 @@
 ---
 title: Events.WeaponFired
-description: A player fired a weapon.
+description: Fires when a player fires a weapon.
 member: ServerEvents.WeaponFired
-summary: A player fired a weapon.
+summary: Fires when a player fires a weapon.
 group: Weapons
 related: [ServerEvents.CharacterFired]
 guide: /api/weapons/
 ---
 
-A player fired a weapon.
+Fires when a player fires a weapon.
 
 ```lua server
 Events.WeaponFired:connect(function(player, weapon, hit)
@@ -22,4 +22,4 @@ end)
 | --- | --- | --- |
 | `player` | `ServerPlayer` / `Player` |  |
 | `weapon` | `ServerWeapon` |  |
-| `hit` | `ServerRaycastHit?` | What it hit. |
+| `hit` | `ServerRaycastHit?` | What the shot hit. |

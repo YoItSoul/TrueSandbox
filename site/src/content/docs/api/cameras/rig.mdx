@@ -1,0 +1,64 @@
+---
+title: Cameras.rig
+description: Makes a camera rig, which decides what the player sees.
+member: Cameras.rig
+covers: [CameraRigOptions, CameraTarget, CameraLayer, CameraTurn, CameraProjection, CameraBounds, CameraMovement, CameraAim, CameraHearing, Cameras]
+summary: Makes a camera rig, which decides what the player sees.
+group: Rigs
+related: [CameraRig, CameraRig:destroy, CameraRig:glideTo]
+guide: /api/cameras/#making-a-rig
+---
+
+Makes a camera rig, which decides what the player sees. You make it once, and the game moves it every frame.
+
+```lua
+local rig = Cameras.rig({ turnWith = "look", distance = 4, offset = vector.create(0, 0.6, 0), collide = true })
+```
+
+A rig follows something, stands still at a `position` looking at `lookAt`, or looks out of an entity with `through`. Give the options for one of the three.
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `layer` | `CameraLayer?` | `"mode"`, `"tool"`, or `"scene"`. The rig on the highest layer is the one on screen. The default is `"mode"`. See [who gets the view](/api/cameras/#who-gets-the-view). |
+| `follow` | `CameraTarget?` | What it follows: a player, an entity, or a point. The default is `LocalPlayer`. |
+| `offset` | `vector?` | Added to what it follows, in world axes. This is the point the camera looks at. People's positions are their middle, so `vector.create(0, 0.6, 0)` is about their head. |
+| `yaw` | `number?` | Which way it faces, in degrees around up. 0, the default, looks along -Z. |
+| `pitch` | `number?` | How far it looks down or up, from -90 (straight down) to 90. The default is -30. |
+| `distance` | `number?` | How far back from the point it sits, in meters, up to 2000. The default is 6. |
+| `turnWith` | `CameraTurn?` | With `"look"`, the player's look turns it, for a third-person camera. With `"target"`, it turns with what it follows, to stay behind someone. The default, `"world"`, keeps it still. |
+| `position`, `lookAt` | `vector?` | For a rig that stands still, where it is and what it looks at. Give both. |
+| `through` | `Entity?` | For a rig that looks out of an entity, like a [camera you place](/api/cameras/#cameras-you-place). It goes where the entity is and turns the way it does. |
+| `projection` | `CameraProjection?` | `"perspective"` by default. With `"orthographic"`, things don't get smaller with distance, like in an isometric game. |
+| `fieldOfView` | `number?` | How wide a perspective view is, from 10 to 150 degrees. The default is the player's own setting. |
+| `size` | `number?` | How many meters of world an orthographic view shows from the bottom of the screen to the top. The default is 20. |
+| `zoomMin`, `zoomMax` | `number?` | The limits of `rig.zoom`, from 0.5 to 2000. The defaults are 0.5 and no limit. |
+| `smoothSeconds` | `number?` | About how long the camera takes to catch up when what it follows moves, or when you change it. It goes up to 10. The default, 0, keeps it locked on. |
+| `blendSeconds` | `number?` | How long the camera glides from the view before when it starts showing, up to 10 seconds. The default is 0. |
+| `collide` | `boolean?` | With `true`, the camera stops in front of walls instead of going through them. |
+| `bounds` | `CameraBounds?` | A box, `{ min = vector, max = vector }`, that the point it looks at stays inside. |
+| `movement` | `CameraMovement?` | Which way the movement keys go: `"look"` (the default), `"camera"`, or `"world"`. See [moving and aiming](/api/cameras/#moving-and-aiming). |
+| `aim` | `CameraAim?` | `"look"` (the default), or `"cursor"` to show the pointer and face the spot under it. |
+| `hearAt` | `CameraHearing?` | With `"character"`, sounds are heard where the followed character stands instead of at the camera. Left and right still follow the screen. |
+| `fadeWalls` | `boolean?` | With `true`, things between the camera and the followed character fade so you can see through them. |
+| `roofTag` | `string?` | A tag on roof pieces. The roof over the character hides while they stand under it. |
+
+## Returns
+
+`CameraRig`. You can change its angles, zoom, and what it follows at any time, and it eases to the new values over its `smoothSeconds`. See [every rig's fields](/api/cameras/rig-fields/).
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| You give `position` without `lookAt`, or the other way round. | `A rig that stands still needs both a position and a lookAt.` |
+| `position` and `lookAt` are the same point. | `A rig that stands still needs a position and a different lookAt, like { position = above, lookAt = player.position }.` |
+| You mix standing still with following. | `A camera rig either stands still (position and lookAt) or follows something (follow, offset, yaw, pitch, distance, turnWith), not both.` |
+| You give `through` with options for following or standing still. | `A rig that looks through an entity (through) goes where it is and turns the way it does, so it takes no position, lookAt, follow, offset, yaw, pitch, distance, or turnWith.` |
+| The starting zoom is outside `zoomMin` and `zoomMax`. | `zoomMin and zoomMax must hold the rig's starting zoom (its distance, or its size when it's orthographic), with zoomMin the smaller.` |
+| A number is out of its range. | The message names the option and its range, like `fieldOfView goes from 10 to 150.` |
+| A choice isn't one of its words. | The message lists them, like `layer is one of "mode", "tool", "scene", not "top".` |
+| `bounds` is missing a corner. | `bounds needs two corners: { min = vector, max = vector }.` |
+| `bounds`' `min` isn't below its `max`. | `bounds' min must be below its max on every axis.` |
+| You give an option it doesn't have. | The message names the option and lists the ones it takes. |

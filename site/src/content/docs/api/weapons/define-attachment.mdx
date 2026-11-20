@@ -20,12 +20,12 @@ player:giveWeapon("rifle", { attachments = { optic = RedDot } })
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `name`, `slot` | `string` | Required. The slot must be in the weapon's `attachmentSlots`. |
-| `spreadMultiplier`, `recoilMultiplier`, `damageMultiplier`, `rangeMultiplier` | `number?` | Multiply the weapon's value. |
-| `magazineSize`, `aimZoom` | `number?` | Replace the weapon's value. |
-| `model` | `string?` | Shown on the gun at the weapon's `mounts` point for the slot. |
-| `aimPoint` | `vector?` | Eye position when aiming through it, from its origin. |
-| `magnification` | `number?` | Scope zoom, via a `ScopeLens` mesh. Weapons with a `hold` only. |
+| `name`, `slot` | `string` | You have to give both. The slot has to be one of the weapon's `attachmentSlots`. |
+| `spreadMultiplier`, `recoilMultiplier`, `damageMultiplier`, `rangeMultiplier` | `number?` | Each one multiplies the weapon's own value. |
+| `magazineSize`, `aimZoom` | `number?` | Each one replaces the weapon's own value. |
+| `model` | `string?` | The model shown on the gun, at the weapon's `mounts` point for this slot. |
+| `aimPoint` | `vector?` | Where your eye goes when you aim through it, measured from its origin. |
+| `magnification` | `number?` | How much a scope zooms, through a `ScopeLens` mesh. It only works on weapons with a `hold`. |
 
 ## Returns
 
@@ -36,4 +36,4 @@ player:giveWeapon("rifle", { attachments = { optic = RedDot } })
 
 | When | Error |
 | --- | --- |
-| Wrong slot or unknown name when given | Says which. |
+| You give a weapon an attachment for the wrong slot, or a name no mod defined. | The message says which one it was. |

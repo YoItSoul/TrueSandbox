@@ -1,0 +1,28 @@
+---
+title: Physics.overlapSphere
+description: Lists every entity touching a ball.
+member: PhysicsQueries.overlapSphere
+summary: Lists every entity touching a ball.
+group: Looking into the world
+related: [PhysicsQueries.raycast, EntityRegistry.inRadius]
+guide: /api/physics/#looking-into-the-world
+---
+
+Lists every entity touching a ball.
+
+```lua given="position: vector"
+for _, entity in Physics.overlapSphere(position, 3) do
+    print(entity.model)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `center` | `vector` | The middle of the ball. |
+| `radius` | `number` | Its radius, in meters. A radius of 0 or less finds nothing. |
+
+## Returns
+
+`{ Entity }`. Each entity is in the list once, and the list holds at most 256. On the server they're server entities.

@@ -2,7 +2,7 @@
 title: player:removeWeapon()
 description: Takes a weapon away.
 member: ServerPlayer:removeWeapon
-covers: [WeaponInSlot]
+covers: [WeaponInSlot, Character:removeWeapon]
 summary: Takes a weapon away.
 group: Weapons
 related: [ServerPlayer:giveWeapon]
@@ -19,4 +19,6 @@ player:removeWeapon({ slot = "primary" })
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `weapon` | `ServerWeapon \| WeaponDescriptor \| string \| WeaponInSlot` | `{ slot = ... }` removes the whole slot. |
+| `weapon` | `ServerWeapon \| WeaponDescriptor \| string \| WeaponInSlot` | Give `{ slot = ... }` to remove everything in that slot. |
+
+[Characters](/api/characters/) have `character:removeWeapon()` too.

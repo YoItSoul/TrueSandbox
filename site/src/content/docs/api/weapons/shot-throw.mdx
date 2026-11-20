@@ -21,18 +21,18 @@ end)
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `model` | `string` | Required. |
-| `speed` | `number` | Default 12. |
-| `spin` | `number` | Default 360°/s. |
+| `model` | `string` | You have to give one. |
+| `speed` | `number` | The default is 12. |
+| `spin` | `number` | The default is 360° a second. |
 | `tags` | `{ string }?` |  |
 
 ## Returns
 
-`ServerEntity`, owned by your mod and the shooter.
+`ServerEntity`. It belongs to your mod and to the shooter.
 
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| World full | `The world is full: it holds at most ... objects.` |
+| The world is full. | `The world is full: it holds at most ... objects.` |

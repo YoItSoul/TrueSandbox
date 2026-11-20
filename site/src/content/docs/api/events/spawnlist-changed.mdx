@@ -1,13 +1,13 @@
 ---
 title: Events.SpawnlistChanged
-description: What this side's `Spawnlist.all()` lists changed; at most once a frame.
+description: Fires when this side's spawn list changes, at most once a frame.
 member: CommonEvents.SpawnlistChanged
-summary: What this side's `Spawnlist.all()` lists changed; at most once a frame.
+summary: Fires when this side's spawn list changes, at most once a frame.
 group: Frames and steps
 guide: /api/spawnlist/#when-the-list-changes
 ---
 
-What this side's `Spawnlist.all()` lists changed; at most once a frame.
+Fires when this side's spawn list changes, at most once a frame. Read `Spawnlist.all()` again to see what it lists now.
 
 ```lua
 Events.SpawnlistChanged:connect(function()

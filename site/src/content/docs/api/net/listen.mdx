@@ -1,15 +1,15 @@
 ---
 title: Net.listen
-description: "Handles an event: from players on the server, from the server on a player's game."
+description: Handles an event from the other side.
 member: ServerNet.listen
 covers: [ClientNet.listen, ServerNet]
-summary: "Handles an event: from players on the server, from the server on a player's game."
+summary: Handles an event from the other side.
 group: Net
 related: [ClientNet.send, ServerNet.sendTo, ServerNet.broadcast]
 guide: /api/net/
 ---
 
-Handles an event: from players on the server, from the server on a player's game.
+Handles an event from the other side. On the server, it hears from players. On a player's game, it hears from the server.
 
 ```lua server given="Picked: EventDescriptor<{ target: Entity, note: string? }>"
 Net.listen(Picked, function(sender, payload)
@@ -25,16 +25,16 @@ end)
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `descriptor` | `EventDescriptor<T>` |  |
-| `handler` |  | Server: `(sender: ServerPlayer, payload: T)`. Client: `(payload: T)`. |
+| `handler` |  | On the server, it gets `(sender: ServerPlayer, payload: T)`. On a client, it gets `(payload: T)`. |
 
 ## Returns
 
-`Connection`. Handlers run after the current code finishes. Spectators' and dead players' messages arrive too: check before acting in the world. Validate every payload on the server.
+`Connection`. Your handler runs after the current code finishes. Messages from spectators and dead players arrive too, so check the sender before acting in the world. On the server, check every payload.
 
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| Payload doesn't match the event's shape | Dropped before handlers run; the server log says why. |
-| Over 30 a second from one player for one event | Dropped. |
+| The payload doesn't match the event's shape. | It's dropped before any handler runs, and the server log says why. |
+| One player sends the same event more than 30 times a second. | The extra messages are dropped. |

@@ -1,0 +1,28 @@
+---
+title: Physics.jointsOf
+description: Lists every joint holding an entity, oldest first.
+member: ServerPhysics.jointsOf
+covers: [Physics.jointsOf, Physics]
+summary: Lists every joint holding an entity, oldest first.
+group: Joints
+related: [Joint, ServerJoint:destroy]
+guide: /api/physics/#joining-objects
+---
+
+Lists every joint holding an entity, oldest first.
+
+```lua server given="crate: ServerEntity"
+for _, joint in Physics.jointsOf(crate) do
+    joint:destroy()
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `entity` | `Entity` | The entity to look at. |
+
+## Returns
+
+`{ ServerJoint }` on the server. On players' games you get `{ Joint }`, which you can read but not change or remove. Players' games don't know a joint's `strength` or `load`.

@@ -1,0 +1,47 @@
+---
+title: Physics.hinge
+description: Lets two objects swing around an axis, like a door.
+member: ServerPhysics.hinge
+covers: [HingeOptions]
+summary: Lets two objects swing around an axis, like a door.
+group: Joints
+related: [ServerPhysics.weld, Joint]
+guide: /api/physics/#ropes
+---
+
+Lets two objects swing around an axis, like a door.
+
+```lua given="door: ServerEntity, frame: ServerEntity"
+Physics.hinge(door, frame, {
+    axis = vector.create(0, 1, 0),
+    pivot = door:toWorld(vector.create(-0.5, 0, 0)),
+})
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `first`, `second` | `Entity \| EntityBone` | The two objects, or bones of ragdolls. |
+| `options` | `HingeOptions` | The axis it turns around. You have to give one. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `axis` | `vector` | The direction it turns around, like `vector.create(0, 1, 0)` for a door. You have to give one. |
+| `pivot` | `vector?` | A point in the world to turn about, like a door's edge. By default it turns about the point halfway between the two objects. Saves keep the point. |
+| `strength` | `(number \| false)?` | The most it holds up, in kilograms, before it snaps. Leave it out, or give `false`, and it never breaks. |
+
+## Returns
+
+`ServerJoint`. A hinge has no length. See [every joint's fields](/api/physics/joint-fields/).
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `axis` is missing. | `Physics.hinge needs an axis, like { axis = vector.create(0, 1, 0) }.` |
+| `axis` is zero. | `Physics.hinge's axis can't be zero.` |
+| You give an option it doesn't have. | The message names it and lists `axis`, `pivot`, and `strength`. |
+| Both ends are the same, either is a player, or there are too many joints. | The same errors as [`Physics.weld`](/api/physics/weld/#errors). |

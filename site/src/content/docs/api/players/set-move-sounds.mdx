@@ -19,12 +19,12 @@ Players.setMoveSounds({ walk = "boots_walk", run = "boots_run", jump = "jump", l
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `walk`, `run`, `jump`, `land` | `string?` | [Sound](/api/sound/) names; numbered variations play at random. Omitted is silent. |
-| `walkStepSeconds` | `number` | Default 0.48. |
-| `runStepSeconds` | `number` | Default 0.34. |
-| `crouchVolume` | `number` | 0..1; default 0.4. |
+| `walk`, `run`, `jump`, `land` | `string?` | [Sound](/api/sound/) names. If a sound has numbered variations, one plays at random. Any you leave out are silent. |
+| `walkStepSeconds` | `number` | Seconds between steps when walking. The default is 0.48. |
+| `runStepSeconds` | `number` | Seconds between steps when running. The default is 0.34. |
+| `crouchVolume` | `number` | How loud steps are while crouching, from 0 to 1. The default is 0.4. |
 
 ## Returns
 
-Each call replaces the last. Steps use the floor's surface sound first (`Sounds.setSurfaceSounds`), then `<sound>_<surface>`, then `<sound>`.
+Nothing. Each call replaces the last one. Each step tries the floor's surface sound from `Sounds.setSurfaceSounds` first, then `<sound>_<surface>`, then `<sound>`.
 

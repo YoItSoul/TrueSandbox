@@ -20,14 +20,16 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `text` | `string` | Up to 100,000 characters. |
+| `text` | `string` | The text to copy, up to 100,000 characters. |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| Not right after a click on one of this mod's widgets, or its console command | `UI.copy only works right after the player clicks, or presses Enter or a controller's confirm button, on one of this mod's own widgets.` |
-| Over 100,000 characters | `UI.copy takes at most 100000 characters.` |
-| In a server's mod: not one plain line (see below) | Says why. |
+| It isn't right after a click on one of your mod's widgets, or your mod's console command. | `UI.copy only works right after the player clicks, or presses Enter or a controller's confirm button, on one of this mod's own widgets.` |
+| `text` is over 100,000 characters. | `UI.copy takes at most 100000 characters.` |
+| In a server's mod, the text isn't one plain line, as described below. | The message says why. |
 
-Requires a press on one of this mod's own widgets (or its console command) within the last second; one press allows one call. The game shows a note naming the mod and what it copied. In a server's mod the text must be one plain line: at most 200 characters, no control or invisible characters, none of `` ; | & ` $ % ^ < > ``, no URL or path, and not starting with a program or runnable file name.
+It only works within a second of the player pressing one of your mod's own widgets, or running your mod's console command. One press allows one call. The game shows a note that names your mod and what it copied.
+
+In a server's mod, the text must be one plain line. It can have at most 200 characters, no control or invisible characters, none of `` ; | & ` $ % ^ < > ``, and no web address or path. It also can't start with the name of a program or of a file that runs.

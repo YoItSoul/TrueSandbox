@@ -23,20 +23,22 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `weapon` | `WeaponDescriptor \| string` | A descriptor, or a name (`rifle`, `my_mod:rifle`). |
+| `weapon` | `WeaponDescriptor \| string` | A descriptor, or a name like `rifle` or `my_mod:rifle`. |
 | `hook` | `(shot: Shot) -> ()` |  |
 
 ## Returns
 
-`Connection`; disconnecting restores the normal shot. One hook per weapon per mod. Ammo, fire rate, animations, and recoil still apply; `WeaponFired` gets the first hit you made.
+`Connection`. Disconnect it to go back to the weapon's normal shot. Each mod has one hook per weapon, so setting it again replaces the old one. Ammo, fire rate, animations, and recoil still work as usual. `WeaponFired` gets the first hit your code made.
+
+The `shot` your hook gets:
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `player` | `Person` | Who fired (player or character). |
-| `weapon`, `slot` |  | `slot` is `nil` if the weapon was taken as it fired. |
-| `origin` | `vector` | The shooter's eye. |
-| `direction` | `vector` | With spread applied. |
-| `lookDirection` | `vector` | Without spread. |
+| `player` | `Person` | Who fired. It's a player or a character. |
+| `weapon`, `slot` |  | `slot` is `nil` if the weapon was taken away as it fired. |
+| `origin` | `vector` | Where the shooter's eye is. |
+| `direction` | `vector` | Which way the shot goes, with spread applied. |
+| `lookDirection` | `vector` | Which way the shooter is looking, without spread. |
 | `isAiming` | `boolean` |  |
-| `spread`, `damage`, `range` | `number` | Current, attachments included. |
-| `charge` | `number` | 0..1; 1 without `charge`. |
+| `spread`, `damage`, `range` | `number` | The current values, with attachments included. |
+| `charge` | `number` | From 0 to 1. It's 1 for a weapon without `charge`. |

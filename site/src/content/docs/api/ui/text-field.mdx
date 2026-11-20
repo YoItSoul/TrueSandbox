@@ -1,9 +1,9 @@
 ---
 title: UI.textField
-description: A single-line text input.
+description: A box the player types one line of text into.
 member: UI.textField
 covers: [UITextField, UITextFieldOptions]
-summary: A single-line text input.
+summary: A box the player types one line of text into.
 group: Widgets
 related: [UI.button, UIWidget:focus]
 guide: /api/ui/#buttons-and-text-fields
@@ -11,38 +11,38 @@ guide: /api/ui/#buttons-and-text-fields
 
 import Example from '../../../../components/Example.astro';
 
-A single-line text input.
+A box the player types one line of text into.
 
 <Example name="ui/text_field" />
 
 ## Options
 
-Plus [every widget's options](/api/ui/widget-options/).
+It also takes [every widget's options](/api/ui/widget-options/).
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `text` | `string` | Initial text. |
-| `placeholder` | `string?` | Hint shown while empty. |
+| `text` | `string` | The text it starts with. |
+| `placeholder` | `string?` | A hint that shows while it's empty. |
 | `enabled` | `boolean` | `false` greys it out. |
-| `keepTyping` | `boolean` | Default `true`: keeps focus after Enter. `false` releases the keyboard on Enter. |
-| `secret` | `boolean` | Masks input. Player's menu mods only. |
-| `textSize` | `number` | Size in pixels. |
-| `font` | `Font?` | From [`UI.font`](/api/ui/font/); `nil` for the game's. |
+| `keepTyping` | `boolean` | With the default, `true`, the field keeps focus after Enter. With `false`, Enter lets go of the keyboard. |
+| `secret` | `boolean` | Hides what's typed. Only the player's own menu mods can use it. |
+| `textSize` | `number` | The text's size in pixels. |
+| `font` | `Font?` | A font from [`UI.font`](/api/ui/font/), or `nil` for the game's own. |
 
 ## Returns
 
-`UITextField`. Options but `secret` are settable fields.
+`UITextField`. You can change any option later, except `secret`.
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `submitted` | `Signal<string>` | Enter pressed. |
-| `changed` | `Signal<string>` | Every edit. |
+| `submitted` | `Signal<string>` | Fires when the player presses Enter. |
+| `changed` | `Signal<string>` | Fires on every edit. |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| `secret` outside a menu mod | Says so. |
-| An option it doesn't have | Names the option and lists the ones it has. |
+| You use `secret` outside a menu mod. | The message says so. |
+| You give an option it doesn't have. | The message names the option and lists the ones it has. |
 
-Only this mod hears keys typed into its field. In a server's mod the field shows the server's mark.
+Only your mod hears the keys typed into its field. In a server's mod, the field shows the server's mark.

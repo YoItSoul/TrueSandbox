@@ -1,15 +1,15 @@
 ---
 title: UI.hostingCard
-description: The game's card for letting others join, placed in your UI.
+description: Puts the game's card for letting others join in your UI.
 member: UI.hostingCard
 covers: [UIHostingCard, UIHostingCardOptions]
-summary: The game's card for letting others join, placed in your UI.
+summary: Puts the game's card for letting others join in your UI.
 group: The game's windows
 related: [UI.panel]
 guide: /api/ui/#the-hosting-card
 ---
 
-The game's card for letting others join, placed in your UI.
+Puts the game's card for letting others join in your UI.
 
 ```lua
 local menu = UI.panel({ anchor = "center", gap = 12, width = 480 })
@@ -21,17 +21,16 @@ UI.hostingCard({ parent = menu })
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `parent` | `UIParent` | Required. |
-| `width` | `number` | Settable later. |
+| `parent` | `UIParent` | Your panel, scroll, card, or section to put it in. You have to give one. |
+| `width` | `number` | Its width. You can change it later. |
 
 ## Returns
 
-`UIHostingCard`: opaque. The game fills it in (Let others join, addresses, Stop) and hides it when not hosting; mods can't read or change it. `destroy()` removes it.
-
+`UIHostingCard`. The game fills it in with the Let others join button, the addresses, and the Stop button. It hides the card when this player isn't hosting, like when they joined someone else's game. Your mod can't read or change anything in it. `destroy()` removes it.
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| `parent` is missing | `UI.hostingCard needs "parent".` |
-| Reading or setting anything but `width` | Says so. |
+| `parent` is missing. | `UI.hostingCard needs "parent".` |
+| You read or set anything but `width`. | The message says so. |

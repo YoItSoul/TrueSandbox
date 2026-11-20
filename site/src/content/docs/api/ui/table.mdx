@@ -1,9 +1,9 @@
 ---
 title: UI.table
-description: A sortable, selectable table that only draws visible rows.
+description: A table that players can sort and pick rows in. It only draws the rows in view.
 member: UI.table
 covers: [UITable, UITableOptions, UITableColumn, UITableCell, UITableSelection]
-summary: A sortable, selectable table that only draws visible rows.
+summary: A table that players can sort and pick rows in. It only draws the rows in view.
 group: Widgets
 related: [UITable:setRow, UITable:addRow, UITable:removeRow, UITable:showRow, UI.scroll]
 guide: /api/ui/#tables
@@ -11,44 +11,44 @@ guide: /api/ui/#tables
 
 import Example from '../../../../components/Example.astro';
 
-A sortable, selectable table that only draws visible rows.
+A table that players can sort and pick rows in. It only draws the rows in view.
 
 <Example name="ui/table" />
 
 ## Options
 
-Plus [every widget's options](/api/ui/widget-options/).
+It also takes [every widget's options](/api/ui/widget-options/).
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `columns` | `{ UITableColumn }` | Required. 1..32 of `{ title, width?, align?, sortable? }`; columns without `width` share the rest. |
-| `rows` | `{ { string \| number } }` | Up to 100,000 rows, 1,000 bytes a cell. |
-| `selection` | `UITableSelection` | `one` (default), `many`, or `none`. |
-| `selected` | `{ number }` | Selected row numbers. |
-| `sortColumn` | `number?` | 1-based; `nil` keeps your order. |
-| `sortDescending` | `boolean` |  |
-| `rowHeight` | `number` | 16..512; default the theme's `control` (56). |
-| `textSize` | `number` | Size in pixels. |
-| `font` | `Font?` | From [`UI.font`](/api/ui/font/); `nil` for the game's. |
+| `columns` | `{ UITableColumn }` | From 1 to 32 columns, each `{ title, width?, align?, sortable? }`. Columns without a `width` share the room left. You have to give them. |
+| `rows` | `{ { string \| number } }` | Up to 100,000 rows, with at most 1,000 bytes in each cell. |
+| `selection` | `UITableSelection` | How many rows players can pick: `one`, `many`, or `none`. The default is `one`. |
+| `selected` | `{ number }` | The numbers of the picked rows. |
+| `sortColumn` | `number?` | The column it's sorted by, counting from 1. `nil` keeps your order. |
+| `sortDescending` | `boolean` | Set it to `true` to sort highest first. |
+| `rowHeight` | `number` | Each row's height in pixels, from 16 to 512. The default is the theme's `control` size, 56. |
+| `textSize` | `number` | The text's size in pixels. |
+| `font` | `Font?` | A font from [`UI.font`](/api/ui/font/), or `nil` for the game's own. |
 
 ## Returns
 
-`UITable`. Options are settable fields; reading `rows` returns a copy. Row numbers are always your order, regardless of sorting.
+`UITable`. You can change any option later. Reading `rows` gives you a copy. Row numbers always follow your order, however the table is sorted.
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `rowCount` | `number` | Read-only. |
-| `selectionChanged` | `Signal<{ number }>` | Player changed the selection. |
-| `rowPressed` | `Signal<number>` | Double click, or Enter in a single-selection table. |
-| `rowSecondaryPressed` | `Signal<number>` | Right click or Y. |
-| `sorted` | `Signal<number, boolean>` | Column and descending, when the player sorts. |
+| `rowCount` | `number` | How many rows it has. You can only read it. |
+| `selectionChanged` | `Signal<{ number }>` | Fires when the player changes which rows are picked. |
+| `rowPressed` | `Signal<number>` | Fires on a double click, or on Enter in a table where players pick one row. |
+| `rowSecondaryPressed` | `Signal<number>` | Fires on a right click or Y. |
+| `sorted` | `Signal<number, boolean>` | Fires when the player sorts, with the column and whether it's highest first. |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| `columns` is missing | `UI.table needs "columns".` |
-| Over 32 columns, 100,000 rows, or 1,000 bytes a cell | Names the limit. |
-| Over 16 MB of table text for the mod | Names the limit. |
+| `columns` is missing. | `UI.table needs "columns".` |
+| There are more than 32 columns or 100,000 rows, or a cell is over 1,000 bytes. | The message names the limit. |
+| Your mod would have more than 16 MB of table text. | The message names the limit. |
 
-Setting a field doesn't fire its signal. Prefer `setRow`/`addRow` over replacing `rows` for small changes.
+Setting a field from your script doesn't fire its signal. For small changes, use `setRow` and `addRow` instead of setting `rows` again.

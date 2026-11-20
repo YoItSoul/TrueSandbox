@@ -1,14 +1,14 @@
 ---
 title: table:addRow()
-description: Appends a row (sorted into place when sorted).
+description: Adds a row at the end, or sorted into place when the table is sorted.
 member: UITable:addRow
-summary: Appends a row (sorted into place when sorted).
+summary: Adds a row at the end, or sorted into place when the table is sorted.
 group: Widgets
 related: [UI.table]
 guide: /api/ui/#tables
 ---
 
-Appends a row (sorted into place when sorted).
+Adds a row at the end, or sorted into place when the table is sorted.
 
 ```lua given="players: UITable"
 players:addRow({ "Cal", 30 })
@@ -24,4 +24,4 @@ players:addRow({ "Cal", 30 })
 
 | When | Error |
 | --- | --- |
-| Over 100,000 rows | `A table can have at most 100000 rows.` |
+| The table would have more than 100,000 rows. | `A table can have at most 100000 rows.` |

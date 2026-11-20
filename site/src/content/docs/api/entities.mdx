@@ -9,14 +9,14 @@ import Members from '../../../components/Members.astro';
 
 <Realms server client shared />
 
-An **entity** is any object in the world: a crate, a car, a plant. Every side can find and read entities. Only the server can create or change them.
+An **entity** is any object in the world, like a crate, a car, or a plant. Every side can find and read entities, but only the server can create or change them.
 
 ```lua server
 local crate = Entities.spawn("crate_small", vector.create(0, 2, 0), { tags = { "crate" } })
 crate:applyImpulse(vector.create(0, 10, 0))
 ```
 
-Each function and method has a page of its own, with its options, what it gives back, and an example: they're in the tables below, and in the list beside this page. This page is how they fit together.
+Each function and method has its own page, with its options, what it gives back, and an example. They're in the tables below and in the list beside this page. This page shows how they fit together.
 
 ## Finding entities
 

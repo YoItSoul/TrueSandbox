@@ -5,11 +5,12 @@ description: People your mod controls, who walk, look around, and get hurt like 
 
 import Realms from '../../../components/Realms.astro';
 import Experimental from '../../../components/Experimental.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server />
 <Experimental />
 
-A character is a person your mod controls instead of a player: the same body, speeds, and hit zones as a player, seen by every player. Your script decides where it goes and where it looks. The People mod's suspects and civilians are characters.
+A character is a person your mod controls instead of a player. It has the same body, speeds, and hit zones as a player, and every player sees it. Your script decides where it goes and where it looks. The People mod's suspects and civilians are characters.
 
 ```lua given="player: ServerPlayer"
 local guard = Characters.spawn(vector.create(0, 1, 0), { name = "Guard", health = 80 })
@@ -24,42 +25,19 @@ guard:moveTo(vector.create(-4, 0, 0), { run = true })
 
 ## Making and finding characters
 
-| Function | What it does |
-| --- | --- |
-| `Characters.spawn(position, { name?, health?, model? })` | Makes a character standing at `position`, or beside whoever stands there ([room to stand](/api/players/#room-to-stand)). `health` sets both its health and its most health (100 if left out). `model` is a rigged body for it to wear; without one it wears the same body as players (see `Players.setBodyModel`) |
-| `Characters.all()` | Every character, in the order they were made |
+<Members area="characters" group="Making and finding characters" />
 
 Characters aren't players, so `Players.all()` doesn't list them. For a stand-in player that is on the scoreboard and plays the mode like anyone else, add a [bot](/api/players/#bots).
 
 ## What a character has
 
-| Member | What it is |
-| --- | --- |
-| `name`, `health`, `maxHealth`, `isAlive` | Like a player's |
-| `position` | Where it stands. Setting it moves it there at once, or beside whoever stands there |
-| `lookDirection`, `eyePosition` | Which way it's looking, and where its eyes are |
-| `isMoving`, `destination` | Whether it's walking somewhere, and where (`nil` when it isn't) |
-| `turnSpeed` | How fast it can turn, in degrees per second. 240 at first. Lower is slower and fairer |
-| `crouching` | Set it to `true` to crouch, which is slower and lower. Like `triggerDown` and `aiming`, it reads back what was set, at once: the body goes down on the next tick, and its eyes ease down over 0.2 seconds (`eyePosition` follows them), the same as a player's |
-| `body` | The model it wears. Change it to dress the character differently, or `nil` for the game's body |
-| `bodyParts`, `bodyPartColors` | What the body wears of its model's [parts](/api/entities/#parts), like a player's. Change them with `setBodyPart` and `setBodyPartColor`; a new body starts in its model's defaults |
-| `viewAngle`, `sightRange` | How wide it sees, in degrees (120 at first, up to 360), and how far, in meters (50 at first). See [Seeing](#seeing) |
-| `entity` | Its body as an [entity](/api/entities/), for raycasts and tags. The other way round, [`Entities.personOf(entity)`](/api/entities/#finding-entities) gives back the character (or player) whose body a ray hit |
-| `inventory`, `activeWeapon` | The weapons it carries and the one in its hands |
-| `triggerDown` | Set it to `true` to hold the trigger and `false` to let go. A semi-automatic gun fires once each time it goes down |
-| `aiming` | Set it to `true` to aim down the sights, which tightens the spread |
+<Members area="characters" group="Every character" />
 
-| Method | What it does |
-| --- | --- |
-| `character:moveTo(destination, { run? })` | Walks there along a route around walls (see [Navigation](/api/navigation/)). Gives back `false` if there's no way there |
-| `character:stop()` | Stops where it is |
-| `character:lookAt(point)` | Turns to look at `point`, even while walking. `character:lookAt(nil)` goes back to looking where it walks |
-| `character:damage(amount)`, `heal(amount)`, `kill()` | Hurts, heals, or kills it. Unlike `player:damage`, `damage` takes only the amount, with no `attacker` or `kind`; to say who did it, use [`Damage.deal`](/api/damage/#dealing-damage). A character that dies falls over as a [ragdoll](/start/mod-format/#modelstoml), unless a mod turned [ragdolls](/api/damage/#ragdolls) off |
-| `character:destroy()` | Takes it out of the game. It was `character:remove()` until 0.2 |
-| `character:setBodyPart(part, choice)`, `setBodyPartColor(part, color?)` | Dresses its body, like a player's: another choice of one of its model's [parts](/api/entities/#parts), or a tint for the part (`nil` for its own colors) |
-| `character:giveWeapon(weapon, options?)` | Gives it a weapon, like a player's. `weaponsIn`, `hasWeapon`, `removeWeapon`, `equip`, `quickSwitch`, and `reload` work too |
-| `character:isValid()` | `false` once it's gone |
-| `character:toWorld(point)`, `toLocal(point)`, `toWorldDirection(direction)`, `toLocalDirection(direction)` | Turn points and directions between the character's own space and the world, like an [entity's](/api/entities/#what-an-entity-has). Its front is -Z |
+<Members area="characters" group="Moving and looking" />
+
+<Members area="characters" group="Health and life" />
+
+Characters also have the player methods for [weapons](/api/players/give-weapon/) (`giveWeapon`, `weaponsIn`, `hasWeapon`, `removeWeapon`, `equip`, `quickSwitch`, and `reload`), [seats](/api/players/sit/), [body parts](/api/players/set-body-part/), `heal`, and `kill`, and the entity methods that turn points and directions between [its own space and the world](/api/entities/to-world/). Its front is -Z.
 
 A character shoots where it looks, from its eyes, with the same spread and recoil a player gets. To aim, `lookAt` the target and wait for it to turn before you pull the trigger.
 
@@ -93,6 +71,8 @@ end)
 
 `character:pose({ bone = vector })` turns bones on top of whatever animation plays, in degrees, like a model preview's `pose`. The people mod uses it for hands on the head and hands behind the back. `character:pose({})` clears it. Asking for a bone the body doesn't have is an error that lists the ones it has.
 
+<Members area="characters" group="Body animations" />
+
 The tactical body that comes with the licensed weapons has `kneel_down`, `kneel_idle`, `kneel_look_down`, `kneel_up`, `ready_idle`, `look_around`, `pick_up`, and `flinch`, along with its walking clips. Asking for one the body doesn't have is an error that lists the ones it has.
 
 ## Seeing
@@ -113,11 +93,6 @@ Everything solid blocks the view, including loose props, so a crate is real cove
 
 ## Events
 
-| Event | When |
-| --- | --- |
-| `Events.CharacterHit(hit)` | Before a hit's damage is applied. Change `hit.damage` to change it, like `PlayerHit` |
-| `Events.CharacterDamaged(character, amount, hit?)` | After it was hurt |
-| `Events.CharacterDied(character, hit?)` | When it died |
-| `Events.CharacterFired(character, weapon, hit?)` | When it fired a shot, with what the shot hit. Players' shots are `WeaponFired` |
+<Members area="events" group="Characters" />
 
 When a character hurts someone, it's the `attacker` in that hit.

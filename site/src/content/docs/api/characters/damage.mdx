@@ -1,0 +1,31 @@
+---
+title: character:damage()
+description: Hurts the character by an amount.
+member: Character:damage
+summary: Hurts the character by an amount.
+group: Health and life
+related: [Damage.deal, Character:destroy]
+guide: /api/characters/#what-a-character-has
+---
+
+Hurts the character by an amount. Unlike [`player:damage`](/api/players/damage/), it takes only the amount. To say who did it, or what kind of damage it was, use [`Damage.deal`](/api/damage/deal/).
+
+```lua given="guard: Character"
+guard:damage(20)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `amount` | `number` | How much to take off. It can't be negative. |
+
+## Returns
+
+Nothing. A character that dies falls over as a ragdoll, unless a mod turned [ragdolls](/api/damage/set-ragdolls/) off.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `amount` is negative. | `amount must be a number, 0 or more.` |

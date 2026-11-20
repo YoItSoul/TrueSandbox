@@ -1,0 +1,46 @@
+---
+title: Physics.rope
+description: Ties two objects together with a rope.
+member: ServerPhysics.rope
+covers: [RopeOptions]
+summary: Ties two objects together with a rope.
+group: Joints
+related: [ServerPhysics.weld, Joint]
+guide: /api/physics/#ropes
+---
+
+import Example from '../../../../components/Example.astro';
+
+Ties two objects together with a rope. They move freely until the rope is pulled tight, and then it holds them at its length. Everyone sees the rope.
+
+<Example name="physics/tetherball" />
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `first`, `second` | `Entity \| EntityBone` | The two objects, or bones of ragdolls. On a bone, the rope ties to its far end, like the wrist of a forearm. |
+| `options` | `RopeOptions?` | How long, how stretchy, and what it wraps around. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `length` | `number?` | How long it is, in meters. The default is the distance between the two objects right now. |
+| `tension` | `number?` | How hard it pulls back once it's tight, from just above 0 (stretchy, like a bungee) to 1 (stiff). The default is 1. |
+| `collide` | `boolean?` | With `true`, the rope wraps around things in its way. The default, `false`, passes through everything and pulls in a straight line. Colliding ropes cost far more, about 80 times as much with a thousand of them. |
+| `over` | `Entity?` | An entity to hang the rope over, like a pulley wheel. The rope starts draped over its top, and its default length goes up and over. |
+| `strength` | `(number \| false)?` | The most it holds up, in kilograms, before it snaps. Leave it out, or give `false`, and it never breaks. |
+
+## Returns
+
+`ServerJoint`. You can change its `length` at any time, and shortening it bit by bit reels in what hangs on it, like a winch. See [every joint's fields](/api/physics/joint-fields/).
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| You give an option it doesn't have, or a wrong value. | `Rope options are length (meters, more than 0), tension (more than 0, up to 1), collide (true or false), over (an entity to hang the rope over), and strength (kilograms). "width" isn't one of them or has the wrong value.` |
+| `over` is one of the rope's own ends. | The message says a rope can't hang over one of its own ends. |
+| The two ends are in the same place and you give no `length`. | The message says the rope must be longer than 0. |
+| Both ends are the same, either is a player, or there are too many joints. | The same errors as [`Physics.weld`](/api/physics/weld/#errors). |

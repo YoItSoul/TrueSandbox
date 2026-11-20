@@ -1,14 +1,14 @@
 ---
 title: entity:applyImpulse()
-description: Applies an impulse.
+description: Pushes an entity with an impulse.
 member: ServerEntity:applyImpulse
-summary: Applies an impulse.
+summary: Pushes an entity with an impulse.
 group: Changing an entity
 related: [ServerEntityBone:push]
 guide: /api/entities/#changing-an-entity
 ---
 
-Applies an impulse.
+Pushes an entity with an impulse.
 
 ```lua given="crate: ServerEntity"
 crate:applyImpulse(vector.create(0, 10, 0))
@@ -18,4 +18,4 @@ crate:applyImpulse(vector.create(0, 10, 0))
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `impulse` | `vector` | kg·m/s. On a ragdoll, the whole body. |
+| `impulse` | `vector` | In kg·m/s. On a ragdoll it pushes the whole body. |

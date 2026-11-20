@@ -18,10 +18,10 @@ Shows a widget, then hides it after a number of seconds.
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `seconds` | `number` | Real seconds, at any frame rate. Calling again restarts the wait; setting `visible` cancels it. |
+| `seconds` | `number` | How long to show it, in real seconds, the same at any frame rate. Calling it again starts the wait over. Setting `visible` cancels it. |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| `seconds` not more than 0 | `showFor takes how many seconds to show it for, more than 0, like 3.` |
+| `seconds` isn't more than 0. | `showFor takes how many seconds to show it for, more than 0, like 3.` |

@@ -1,9 +1,9 @@
 ---
 title: paint:shape()
-description: Draws a filled polygon.
+description: Draws any filled shape, like an arrow.
 member: Painter:shape
 covers: [PaintShapeOptions]
-summary: Draws a filled polygon.
+summary: Draws any filled shape, like an arrow.
 group: Painting
 related: [UI.canvas]
 guide: /api/ui/#painting-your-own
@@ -11,7 +11,7 @@ guide: /api/ui/#painting-your-own
 
 import Example from '../../../../components/Example.astro';
 
-Draws a filled polygon.
+Draws any filled shape, like an arrow.
 
 <Example name="ui/paint_shape" />
 
@@ -19,13 +19,13 @@ Draws a filled polygon.
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `points` | `{ Point2 }` | Required. 3 to 256. |
-| `color` | `Color` | Default white. |
+| `points` | `{ Point2 }` | Its corners, from 3 to 256 of them. You have to give them. |
+| `color` | `Color` | The default is white. |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| Called outside the canvas's `draw` | `A painter only works inside its canvas's draw function.` |
-| An option it doesn't have | Names the option and lists the ones it has. |
-| Fewer than 3 points | `paint:shape needs at least 3 points.` |
+| You call it outside the canvas's `draw`. | `A painter only works inside its canvas's draw function.` |
+| You give an option it doesn't have. | The message names the option and lists the ones it has. |
+| There are fewer than 3 points. | `paint:shape needs at least 3 points.` |

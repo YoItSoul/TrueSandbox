@@ -19,14 +19,14 @@ Changes the theme of every mod's UI.
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `style` | `UIStyle` | `soft` (default), `dark`, `light`, or `glass`. |
-| `accent` | `Color` | Highlight color. |
-| `scale` | `number` | 0.5..3. |
+| `style` | `UIStyle` | `soft`, `dark`, `light`, or `glass`. The default is `soft`. |
+| `accent` | `Color` | The highlight color. |
+| `scale` | `number` | How big text and controls are, from 0.5 to 3. |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| Bad `style` or `scale` | Names the field. |
+| You give a `style` or `scale` it doesn't take. | The message names the field. |
 
-Omitted fields keep their value. The game's own windows and the player's settings are unaffected.
+Anything you leave out keeps its value. It doesn't change the game's own windows or the player's settings.

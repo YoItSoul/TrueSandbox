@@ -21,15 +21,15 @@ end
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `name` | `string` | A name, or a full id `mod:name`. |
+| `name` | `string` | A name, or a full id like `mod:name`. |
 
 ## Returns
 
-`WeaponDescriptor?`. A plain name finds your own mod's first.
+`WeaponDescriptor?`. A plain name finds your own mod's weapon first.
 
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| A plain name more than one other mod defines | Lists the full ids. |
+| Your mod has no weapon by that name, and more than one other mod does. | The message lists the full ids. |

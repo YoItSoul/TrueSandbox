@@ -1,14 +1,14 @@
 ---
 title: Events.WeaponEmpty
-description: A magazine ran out.
+description: Fires when a weapon's magazine runs out.
 member: ServerEvents.WeaponEmpty
-summary: A magazine ran out.
+summary: Fires when a weapon's magazine runs out.
 group: Weapons
 related: [ServerEvents.WeaponReloaded]
 guide: /api/events/
 ---
 
-A magazine ran out.
+Fires when a weapon's magazine runs out.
 
 ```lua server
 Events.WeaponEmpty:connect(function(player, weapon)
@@ -23,4 +23,4 @@ end)
 | `player` | `ServerPlayer` / `Player` |  |
 | `weapon` | `ServerWeapon` |  |
 
-Only fires for a weapon still carried.
+It only fires for a weapon the player still carries.

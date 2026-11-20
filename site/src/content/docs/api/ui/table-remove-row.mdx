@@ -1,14 +1,14 @@
 ---
 title: table:removeRow()
-description: Removes a row; later rows and selections shift down by one.
+description: Removes a row. The rows after it, picked or not, each get a number one lower.
 member: UITable:removeRow
-summary: Removes a row; later rows and selections shift down by one.
+summary: Removes a row. The rows after it, picked or not, each get a number one lower.
 group: Widgets
 related: [UI.table]
 guide: /api/ui/#tables
 ---
 
-Removes a row; later rows and selections shift down by one.
+Removes a row. The rows after it, picked or not, each get a number one lower.
 
 ```lua given="players: UITable"
 players:removeRow(1)
@@ -24,4 +24,4 @@ players:removeRow(1)
 
 | When | Error |
 | --- | --- |
-| Unknown row | `There's no row 9: this table has rows 1 to 3.` |
+| There's no row with that number. | `There's no row 9: this table has rows 1 to 3.` |

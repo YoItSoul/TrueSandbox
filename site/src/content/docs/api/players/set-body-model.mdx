@@ -18,9 +18,9 @@ Players.setBodyModel("kinemation_weapons:operator_body")
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `model` | `string` | A rig with clips `idle`, `crouch_idle`, `walk_fwd` (and 7 directions), the same for `jog_` and `crouch_`, `jump`, and `fall`. `""` for the capsule. |
+| `model` | `string` | A rig with the clips `idle`, `crouch_idle`, and `walk_fwd` with its 7 other directions. It needs the same for `jog_` and `crouch_`, plus `jump` and `fall`. Give `""` for the plain capsule. |
 
 ## Returns
 
-A held weapon's `idle` clip drives the upper body, so the body and arms models should share a skeleton.
+Nothing. A held weapon's `idle` clip plays on the upper body, so the body model and the arms model should share a skeleton.
 

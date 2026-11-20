@@ -18,11 +18,11 @@ thruster:setValue("my_mod:power", 0.8, { visibleTo = "everyone" })
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `key` | `string` | Shared by all mods; prefix your own with your mod id. |
+| `key` | `string` | All mods share the same keys, so start yours with your mod id. |
 | `value` | `JsonValue \| Entity?` | `nil` removes it. An entity is sent as its id. |
-| `options` | `ValueOptions?` | `visibleTo`: `server` (default), `owner`, or `everyone`. |
+| `options` | `ValueOptions?` | `visibleTo` sets who can read it: `server`, `owner`, or `everyone`. The default is `server`. |
 
 ## Returns
 
-Fires `valueChanged`. Late joiners see current values. Values go with the entity.
+Nothing. It fires `valueChanged`. Players who join later see the current values. Values go away with the entity.
 

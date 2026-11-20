@@ -22,7 +22,7 @@ local door = Entities.spawn("doors:door", vector.create(0, 0, 4), {
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `model` | `string` | A model name or full id (`crates:crate_small`). |
+| `model` | `string` | A model's name, or its full id like `crates:crate_small`. |
 | `position` | `vector` |  |
 | `options` | `EntitySpawnOptions?` |  |
 
@@ -30,25 +30,25 @@ local door = Entities.spawn("doors:door", vector.create(0, 0, 4), {
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `rotation` | `vector` | Degrees. |
+| `rotation` | `vector` | In degrees. |
 | `tags` | `{ string }` |  |
 | `frozen` | `boolean` |  |
-| `owner` | `Player` | For undo, cleanup, and `allows`. |
-| `ghost` | `boolean` | No collision. |
-| `ragdoll` | `boolean` | Spawn a rig as a [ragdoll](/api/entities/#ragdolls). |
-| `parts`, `partColors` |  | [Parts](/api/entities/#parts) to wear. |
-| `values` | `{ [string]: value }` | Initial server-only [values](/api/entities/set-value/). |
-| `camera` |  | [Camera settings](/api/cameras/#cameras-you-place). |
+| `owner` | `Player` | Who owns it. Undo, cleanup, and `allows` go by the owner. |
+| `ghost` | `boolean` | Set it to `true` so it doesn't collide with anything. |
+| `ragdoll` | `boolean` | Set it to `true` to spawn a rig as a [ragdoll](/api/entities/#ragdolls). |
+| `parts`, `partColors` |  | [Parts](/api/entities/#parts) for it to wear, and their colors. |
+| `values` | `{ [string]: value }` | The [values](/api/entities/set-value/) it starts with. Only the server can read them. |
+| `camera` |  | [Camera settings](/api/cameras/#cameras-you-place), which make it a camera players can look through. |
 
 ## Returns
 
-`ServerEntity`. Fires `Events.EntitySpawned`. Spawned overlapping more than 8 objects (people excluded), it starts frozen and can't be unfrozen until moved clear.
+`ServerEntity`. Spawning it fires `Events.EntitySpawned`. If it overlaps more than 8 objects when it spawns, not counting people, it starts frozen. You can't unfreeze it until it's moved clear.
 
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| Unknown model | Lists the models you can use. |
-| `values` with non-text keys | `values takes text keys, like { locked = true }.` |
-| World full | `The world is full: it holds at most ... objects.` |
+| There's no model by that name. | The message lists the models you can use. |
+| `values` has keys that aren't text. | `values takes text keys, like { locked = true }.` |
+| The world is full. | `The world is full: it holds at most ... objects.` |

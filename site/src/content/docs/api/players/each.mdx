@@ -20,9 +20,9 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `callback` | `(player: Player) -> ()` | Called once per player. |
+| `callback` | `(player: Player) -> ()` | Your function. It's called once for each player. |
 
 ## Returns
 
-`Connection`; `disconnect()` stops it. Unlike `Events.PlayerJoined`, it includes players already here, and never calls twice for one joining as the mod loads.
+`Connection`. Call `disconnect()` on it to stop. Unlike `Events.PlayerJoined`, it also covers players who are already here. It never calls twice for someone who joins just as your mod loads.
 

@@ -1,9 +1,9 @@
 ---
 title: Weapons.setSlotStyle
-description: "Picks how number keys choose weapons: by slot category or by each weapon's number."
+description: Picks whether the number keys choose weapons by slot category or by each weapon's own number.
 member: WeaponsService.setSlotStyle
 covers: [WeaponSlotStyle]
-summary: "Picks how number keys choose weapons: by slot category or by each weapon's number."
+summary: Picks whether the number keys choose weapons by slot category or by each weapon's own number.
 group: Slots
 related: [WeaponsService.slotStyle]
 guide: /api/weapons/#numbered-slots
@@ -11,7 +11,7 @@ guide: /api/weapons/#numbered-slots
 
 import Example from '../../../../components/Example.astro';
 
-Picks how number keys choose weapons: by slot category or by each weapon's number.
+Picks whether the number keys choose weapons by slot category or by each weapon's own number.
 
 <Example name="weapons/numbered_slots" />
 
@@ -19,9 +19,9 @@ Picks how number keys choose weapons: by slot category or by each weapon's numbe
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `style` | `WeaponSlotStyle` | `categories` (default) or `numbers`. |
+| `style` | `WeaponSlotStyle` | `categories` or `numbers`. The default is `categories`. |
 
 ## Returns
 
-Set on the server; sent to every game. With `numbers`, weapons without `slotNumber` get melee 1, secondary 2, primary 3, other 4, utility 5, tool 6.
+Nothing. Set it on the server, and it's sent to every player's game. With `numbers`, a weapon without a `slotNumber` gets one from its slot. Melee is 1, secondary 2, primary 3, utility 5, and tool 6. Any other slot is 4.
 

@@ -1,0 +1,29 @@
+---
+title: character:pose()
+description: Turns bones on top of whatever animation plays.
+member: Character:pose
+summary: Turns bones on top of whatever animation plays.
+group: Body animations
+related: [Character:playAnimation]
+guide: /api/characters/#body-animations
+---
+
+Turns bones on top of whatever animation plays, like hands on the head or behind the back.
+
+```lua given="suspect: Character"
+suspect:pose({ upperarm_l = vector.create(0, 0, 150), upperarm_r = vector.create(0, 0, -150) })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `turns` | `{ [string]: vector }?` | Bone names and their turns, in degrees, like a model preview's `pose`. Pass `{}` to clear it. |
+
+A held weapon's pose and a character's pose still draw after [Animation](/api/animation/)'s layers, so a gun stays in the hands.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| A bone the body doesn't have. | The message lists the bones it has. |

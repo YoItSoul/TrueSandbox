@@ -1,0 +1,21 @@
+---
+title: water:isValid()
+description: Tells you whether the water is still there.
+member: Water:isValid
+summary: Tells you whether the water is still there.
+group: Water
+related: [Water:destroy, ServerPhysics.addWater]
+guide: /api/physics/#water
+---
+
+Tells you whether the water is still there.
+
+```lua given="pool: Water"
+if pool:isValid() then
+    print(pool.size)
+end
+```
+
+## Returns
+
+`boolean`. It's `false` once the water has been removed.

@@ -2,6 +2,7 @@
 title: player:setBodyPartColor()
 description: Tints a part of the body the player wears.
 member: ServerPlayer:setBodyPartColor
+covers: [Character:setBodyPartColor]
 summary: Tints a part of the body the player wears.
 group: Bodies and sounds
 related: [ServerPlayer:setBodyPart]
@@ -19,4 +20,6 @@ player:setBodyPartColor("vest", Color.fromHex("#4a5a32"))
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `part` | `string` |  |
-| `color` | `Color?` | `nil` clears. |
+| `color` | `Color?` | Give `nil` to clear the tint. |
+
+[Characters](/api/characters/) have `character:setBodyPartColor()` too.

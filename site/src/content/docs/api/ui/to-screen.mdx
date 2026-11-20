@@ -1,14 +1,14 @@
 ---
 title: UI.toScreen
-description: "Deprecated: use Cameras.toScreen."
+description: This is deprecated. Use Cameras.toScreen instead.
 member: UI.toScreen
-summary: "Deprecated: use Cameras.toScreen."
+summary: This is deprecated. Use Cameras.toScreen instead.
 group: Where things are
 related: [UI.mouse]
 guide: /api/cameras/#picking-things-on-screen
 ---
 
-Deprecated: use Cameras.toScreen.
+This is deprecated. Use Cameras.toScreen instead.
 
 ```lua
 local point = Cameras.toScreen(vector.create(0, 2, -5))
@@ -18,9 +18,8 @@ local point = Cameras.toScreen(vector.create(0, 2, -5))
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `position` | `vector` | A world point. |
+| `position` | `vector` | A point in the world. |
 
 ## Returns
 
-`Point2?`: `nil` behind the camera. Warns once; removed in API 1.0.
-
+`Point2?`. It's `nil` when the point is behind the camera. It warns once, and it goes away in API 1.0.

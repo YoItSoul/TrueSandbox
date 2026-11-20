@@ -1,15 +1,15 @@
 ---
 title: Every entity's fields
-description: Fields every entity has, and which the server can set.
+description: The fields every entity has, and which ones the server can change.
 member: Entity
 covers: [ServerEntity, EntityRegistry, ServerEntities]
-summary: Fields every entity has, and which the server can set.
+summary: The fields every entity has, and which ones the server can change.
 group: Every entity
 related: [ServerEntities.spawn, Entity:isValid]
 guide: /api/entities/#what-an-entity-has
 ---
 
-Fields every entity has, and which the server can set.
+The fields every entity has, and which ones the server can change.
 
 ```lua server given="crate: ServerEntity"
 crate.position = vector.create(0, 3, 0)
@@ -21,35 +21,35 @@ crate.color = Color.fromHex("#e05555")
 | Field or signal | Type | Description |
 | --- | --- | --- |
 | `id` | `number` |  |
-| `model` | `string` | Full id. Server: settable (swaps the model). |
-| `position`, `rotation`, `velocity` | `vector` | Rotation in degrees. Server: settable. |
-| `frozen` | `boolean` | Server: settable. |
-| `mass` | `number` | kg, 0.01..100,000; 0 for non-loose. Server: settable. |
-| `soft` | `SoftSettings?` | [Soft body](/api/entities/#soft-objects) settings. Server: settable (`true`, `false`, or settings). |
-| `buoyancy` | `number` | 0..10; 1 is real. Server: settable. |
-| `color` | `Color?` | Server: settable. |
-| `material` | `string?` | [Look preset](/api/materials/). Server: settable. |
-| `camera` | `{ fieldOfView, focus, blur }?` | Server: settable. |
-| `usable`, `useText` |  | See [Use](/api/use/). Server: settable. |
-| `seats` |  | See [Seats](/api/seats/). Server: settable. |
-| `owner` | `Player?` | Server: settable; fires `Events.EntityOwnerChanged`. |
+| `model` | `string` | The model's full id. The server can change it, which swaps the model. |
+| `position`, `rotation`, `velocity` | `vector` | Rotation is in degrees. The server can change all three. |
+| `frozen` | `boolean` | The server can change it. |
+| `mass` | `number` | In kilograms, from 0.01 to 100,000. It's 0 for things that aren't loose. The server can change it. |
+| `soft` | `SoftSettings?` | [Soft body](/api/entities/#soft-objects) settings. The server can set it to `true`, `false`, or your own settings. |
+| `buoyancy` | `number` | From 0 to 10, where 1 is realistic. The server can change it. |
+| `color` | `Color?` | The server can change it. |
+| `material` | `string?` | A [Look preset](/api/materials/). The server can change it. |
+| `camera` | `{ fieldOfView, focus, blur }?` | The server can change it. |
+| `usable`, `useText` |  | See [Use](/api/use/). The server can change them. |
+| `seats` |  | See [Seats](/api/seats/). The server can change it. |
+| `owner` | `Player?` | The server can change it, which fires `Events.EntityOwnerChanged`. |
 | `isRagdoll`, `bones` |  | See [`getBone`](/api/entities/get-bone/). |
-| `parts`, `partColors` |  | Read-only tables. |
-| `bounds` | `{ center, size }` | Local box. |
-| `mod` | `string?` | Mod that made it. |
+| `parts`, `partColors` |  | Both are read-only tables. |
+| `bounds` | `{ center, size }` | The box around it, in local space. |
+| `mod` | `string?` | The mod that made it. |
 | `tags` | `{ string }` |  |
 | `attachedTo`, `attachedBone` |  |  |
 | `isVehicle` | `boolean` |  |
-| `valueChanged` | `Signal<string, value, value>` | Key, new, old. |
-| `used` | `Signal<ServerPlayer>` | Server. |
-| `seatTaken`, `seatFreed` |  | Server. See [Seats](/api/seats/). |
+| `valueChanged` | `Signal<string, value, value>` | It passes the key, the new value, and the old one. |
+| `used` | `Signal<ServerPlayer>` | It's only on the server. |
+| `seatTaken`, `seatFreed` |  | They're only on the server. See [Seats](/api/seats/). |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| Called on a client | Only the server changes entities. |
-| Out-of-range number | Names the field and range. |
-| `frozen = false` on a crowded spawn | Says so. |
-| Setting a player's `model` | `A player's model can't be changed.` |
-| Used after it's removed | `This entity was destroyed. Check entity:isValid() before using it.` |
+| You change a field on a client. | The message says only the server can change entities. |
+| You set a number outside its range. | The message names the field and its range. |
+| You set `frozen = false` on an entity that spawned in a crowd. | The message says it stays frozen until you move it clear. |
+| You set a player's `model`. | `A player's model can't be changed.` |
+| The entity was destroyed. | `This entity was destroyed. Check entity:isValid() before using it.` |

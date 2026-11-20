@@ -1,0 +1,21 @@
+---
+title: Characters.all
+description: Lists every character, in the order they were made.
+member: Characters.all
+summary: Lists every character, in the order they were made.
+group: Making and finding characters
+related: [Characters.spawn]
+guide: /api/characters/#making-and-finding-characters
+---
+
+Lists every character, in the order they were made.
+
+```lua
+for _, character in Characters.all() do
+    print(character.name, character.health)
+end
+```
+
+## Returns
+
+`{ Character }`.

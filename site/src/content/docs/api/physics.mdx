@@ -5,6 +5,7 @@ description: Check what is in the world, join objects together, and make water t
 
 import Realms from '../../../components/Realms.astro';
 import Example from '../../../components/Example.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server client shared />
 
@@ -17,14 +18,9 @@ end
 
 ## Looking into the world
 
-| Function | What it gives back |
-| --- | --- |
-| `Physics.raycast(origin, direction, options?)` | The first thing a straight line hits, or `nil`. |
-| `Physics.overlapSphere(center, radius)` | Every entity touching a ball shape. |
+<Members area="physics" group="Looking into the world" />
 
-Raycast options: `range`, `ignore` (a list of entities and players to skip), and `withTag`.
-
-A hit has `entity`, `point`, `normal` (the direction the surface faces), and `distance`. `entity` is `nil` when the line hit the map itself. On the server, `hit.entity` is a server entity you can move or destroy straight away.
+A ray's hit says what it hit, where, the way the surface faces, and how far away it is. Its `entity` is `nil` when the line hit the map itself. On the server, `hit.entity` is a server entity you can move or destroy straight away.
 
 ## Water
 
@@ -39,14 +35,9 @@ local pool = Physics.addWater({
 
 `Physics.addWater(options)` makes a box of water. Its top is the surface. Every loose object in it is lifted by the weight of the water it pushes aside, so whether it floats comes from its own mass and size: a light crate rides high, a 1 m block of 400 kg floats 40% under, a heavy one sinks. The lift is measured at eight points through the object, so a tilted one is lifted more on its deeper side and rights itself like a boat. Moving through water slows things down, more the faster they go.
 
-| Option | What it is |
-| --- | --- |
-| `position` | The middle of the box. |
-| `size` | Its width, depth, and length, in meters. |
-| `density` | How heavy the water is, in kilograms per cubic meter. 1000 (fresh water) by default, 1025 for sea water. |
-| `drag` | How blunt things moving through it are taken to be. 1 by default; lower lets things glide. |
+<Members area="physics" group="Water" />
 
-It gives back a `Water` with `position`, `size`, `density`, `drag`, `isValid()`, and `destroy()`. Water is only physics: to see it, spawn something with the `"water"` [material](/api/materials/) at its surface as a ghost (`{ frozen = true, ghost = true }`), like the training yard's pool does. A world holds up to 64 bodies of water.
+Water is only physics: to see it, spawn something with the `"water"` [material](/api/materials/) at its surface as a ghost (`{ frozen = true, ghost = true }`), like the training yard's pool does. A world holds up to 64 bodies of water.
 
 Players swim in it once it's up to their chest: they go where they look, jump swims up, crouch swims down, and letting go floats them up with their head out. Jumping at a ledge from the surface climbs out. `player.waterLevel` and `player.isSwimming` tell scripts how deep they are, and `swimSpeed` sets how fast they swim (see [Players](/api/players/#movement)). With their eyes under, the view fades into the water's color and sound goes dull ([`Looks.setUnderwater`](/api/looks/)). Every player's game knows where the water is, so swimming feels as smooth as walking.
 
@@ -63,11 +54,7 @@ To change how well one object floats, set its `buoyancy` (1 is real, 0 sinks, 2 
 - `strength` is the kick at the very center. It fades to nothing at the edge. It's a push in kilograms times meters a second, so the same kick sends light things faster: 60 sends a 5 kg crate off at 12 m/s, and a 50 kg block at 1.2 m/s.
 - A negative `strength` pulls things in instead, like a gravity well.
 
-| Option | What it does |
-| --- | --- |
-| `position`, `radius`, `strength` | Needed. Where, how far (meters), and how hard. |
-| `ignore` | A list of entities and players to leave alone. |
-| `falloff` | `false` gives everything the full kick, however far it is. Default `true`. |
+<Members area="physics" group="Pushing things" />
 
 A shockwave that throws the pile of crates apart:
 
@@ -83,14 +70,9 @@ Explosions push things the same way (see `Damage.explode`), but also hurt player
 
 <Realms server />
 
-| Function | What it does |
-| --- | --- |
-| `Physics.weld(first, second, options?)` | Locks two objects together. |
-| `Physics.rope(first, second, options?)` | Ties them with a rope, as long as the gap between them unless you give a `length`. |
-| `Physics.hinge(first, second, { axis })` | Lets them swing around an axis, like a door. |
-| `Physics.piston(first, second, options?)` | Holds them as stiff as a weld, but you can change the gap between them with `length`, like a hydraulic arm. |
+<Members area="physics" group="Joints" />
 
-Each gives back a joint with `id`, `kind`, `first`, `second`, `firstBone`, `secondBone`, `strength`, `load`, `isValid()`, and `destroy()`. Every one takes a `strength` in its options (see [Joints that break](#joints-that-break)). `Physics.jointsOf(entity)` lists every joint holding an entity, oldest first:
+Each gives back a joint, with [these fields](/api/physics/joint-fields/). Every one takes a `strength` in its options (see [Joints that break](#joints-that-break)). `Physics.jointsOf(entity)` lists every joint holding an entity, oldest first:
 
 ```luau given="crate: ServerEntity"
 -- Cut everything holding this crate.
@@ -163,14 +145,7 @@ Events.JointBroken:connect(function(broken)
 end)
 ```
 
-| Field | What it is |
-| --- | --- |
-| `joint` | The joint. It's already gone: only `id` and `isValid()` (`false`) still work. |
-| `kind` | `"weld"`, `"rope"`, `"hinge"`, or `"piston"`. |
-| `first`, `second` | The two objects it held. When one of them was removed, that one's `isValid()` is `false`. |
-| `firstBone`, `secondBone` | The [bones](#joining-a-ragdolls-bones) it held on them, or `nil` for a whole object. |
-| `position` | Where it was: where a weld, hinge, or piston was made (moving with its first object), or halfway along a rope. |
-| `reason` | `"overload"`: pulled harder than its strength. `"explosion"`: blown apart. `"removed"`: a script destroyed it (`joint:destroy()`), or one of its objects was removed. |
+The handler gets [a broken joint](/api/physics/broken-joint/): the joint, its kind, the two objects and their bones, where it was, and the reason. The reason is `"overload"` when it was pulled harder than its strength, `"explosion"` when a blast broke it, and `"removed"` when a script destroyed it or one of its objects was removed.
 
 It fires once for each joint, on the physics tick it went, so breaking is the same at any frame rate. Base's [breakables](/start/base-mod-contracts/#breakables) mod plays a snap where joints break under load or in a blast: the breaking sound of what tore off, and a puff of dust. Base's tool gun makes joints that break, with a Strength for each joining tool.
 
@@ -180,12 +155,7 @@ Measuring loads costs a little each physics step, only for builds that have a br
 
 A rope is a real rope. It falls, lies on the ground, drapes over things, and wraps around posts. When it wraps, the pull follows the rope: a ball tied to a pole winds around it and gets pulled in, like tetherball.
 
-| Option | What it does |
-| --- | --- |
-| `length` | How long it is, in meters. Default: the distance between the two objects right now. |
-| `tension` | How hard the rope pulls back once it's tight, from just above `0` (stretchy, like a bungee) to `1` (stiff, the default). |
-| `collide` | `true` makes the rope wrap around things in its way. Default `false`: it passes through everything and pulls in a straight line, like ropes in most sandbox games. Colliding ropes cost far more (about 80 times as much with a thousand of them), so use them where the wrapping matters. |
-| `over` | An entity to hang the rope over, like a pulley wheel. The rope starts draped over the top of it, and its default length goes up and over. Pull one end down and the other goes up. |
+A rope can be stretchy (`tension`), wrap around what's in its way (`collide`), and hang over a pulley wheel (`over`). Its options are on [`Physics.rope`](/api/physics/rope/). Colliding ropes cost far more, so use them where the wrapping matters. Over a pulley, pull one end down and the other goes up.
 
 A rope's `length` can be read and changed any time: `rope.length = 1.5`. Shorten it bit by bit and it reels in whatever hangs on it, like a winch. A piston's `length` starts as the gap between the two objects; set it and the second one is pushed or pulled along the line between them to match. Change it a little each physics step for a smooth slide, or all at once for a punch. Welds and hinges have no length (`nil`), and setting one is an error.
 

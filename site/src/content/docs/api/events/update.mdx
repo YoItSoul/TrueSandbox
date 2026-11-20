@@ -1,15 +1,15 @@
 ---
 title: Events.Update
-description: Every frame.
+description: Fires every frame.
 member: CommonEvents.Update
 covers: [Events, CommonEvents, ServerEvents, ClientEvents]
-summary: Every frame.
+summary: Fires every frame.
 group: Frames and steps
 related: [CommonEvents.FixedUpdate]
 guide: /api/events/
 ---
 
-Every frame.
+Fires every frame.
 
 ```lua
 Events.Update:connect(function(deltaSeconds)
@@ -21,6 +21,6 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `deltaSeconds` | `number` | Seconds since the last frame. |
+| `deltaSeconds` | `number` | The seconds since the last frame. |
 
-For what you see and hear (HUD, camera, effects). Game logic goes in `FixedUpdate`. Read game time with [`Timers.now()`](/api/timers/#game-time).
+Use it for what you see and hear, like the HUD, the camera, and effects. Game logic goes in `FixedUpdate`. To read game time, use [`Timers.now()`](/api/timers/#game-time).

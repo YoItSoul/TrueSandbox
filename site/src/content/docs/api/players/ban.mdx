@@ -26,12 +26,12 @@ player:ban("Griefing", { duration = 24 * 3600, by = admin.name })
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `duration` | `number?` | Seconds; forever if omitted. |
-| `by` | `string?` | Shown to admins. |
-| `note` | `string?` | Private to admins; up to 400 characters. |
+| `duration` | `number?` | How long it lasts, in seconds. Leave it out to ban forever. |
+| `by` | `string?` | Who made the ban. Admins can see it. |
+| `note` | `string?` | A note only admins can see, up to 400 characters. |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| On a bot or a player without a network connection | Says so. |
+| The player is a bot or has no network connection. | The message says why they can't be banned. |

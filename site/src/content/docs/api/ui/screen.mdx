@@ -1,9 +1,9 @@
 ---
 title: UI.screen
-description: A widget container rendered onto a surface in the world.
+description: Shows widgets on a surface in the world.
 member: UI.screen
 covers: [UIScreen, UIScreenOptions, UIBillboard]
-summary: A widget container rendered onto a surface in the world.
+summary: Shows widgets on a surface in the world.
 group: In the world
 related: [UI.worldLabel, UIPanel:destroyChildren]
 guide: /api/ui/#screens-in-the-world
@@ -11,7 +11,7 @@ guide: /api/ui/#screens-in-the-world
 
 import Example from '../../../../components/Example.astro';
 
-A widget container rendered onto a surface in the world.
+Shows widgets on a surface in the world.
 
 <Example name="ui/wall_screen" />
 
@@ -19,32 +19,31 @@ A widget container rendered onto a surface in the world.
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `position` | `vector` | Center. Required without `entity`. |
-| `entity` | `Entity \| Player` | Attach to it; `position`/`rotation` become local. |
-| `rotation` | `vector` | Degrees; faces its -Z. |
-| `size` | `Point2` | Meters; default `{ x = 1.6, y = 0.9 }`, 0.05..64. |
-| `surface` | `string` | Draw on the entity's material of this name instead of a plane. |
-| `width`, `height` | `number` | Pixels; default 400 per meter, max 1024. |
-| `interactive` | `boolean` | Crosshair is the pointer; use clicks. |
-| `reach` | `number` | Meters; default 3, max 16. |
-| `billboard` | `boolean \| "upright"` | Face the camera. |
-| `constantSize` | `boolean` | Constant pixel size on screen. |
-| `onTop` | `boolean` | Draw over the world. |
-| `everyFrame` | `boolean` | Redraw every frame. |
-| `layout`, `columns`, `gap`, `box`, `visible` |  | Like a [panel's](/api/ui/panel/). |
+| `position` | `vector` | Where its middle is. You have to give one unless you give `entity`. |
+| `entity` | `Entity \| Player` | Something to stick it to. `position` and `rotation` are then in its own space. |
+| `rotation` | `vector` | Which way it's turned, in degrees. Its picture faces its own -Z. |
+| `size` | `Point2` | How big it is, in meters. Each side can be 0.05 to 64, and the default is `{ x = 1.6, y = 0.9 }`. |
+| `surface` | `string` | Draws it on the parts of the entity's model with this material name, instead of on a plane. |
+| `width`, `height` | `number` | Its picture's size in pixels. The default is 400 for each meter, and each can be at most 1024. |
+| `interactive` | `boolean` | Set it to `true` to let players work it with the crosshair as the pointer. The use key clicks. |
+| `reach` | `number` | How far away it can be worked, in meters. The default is 3, and it can be at most 16. |
+| `billboard` | `boolean \| "upright"` | Turns it to face the camera. |
+| `constantSize` | `boolean` | Keeps it the same pixel size on screen at any distance. |
+| `onTop` | `boolean` | Draws it over the world. |
+| `everyFrame` | `boolean` | Draws it again every frame. |
+| `layout`, `columns`, `gap`, `box`, `visible` |  | They work like a [panel's](/api/ui/panel/). |
 
 ## Returns
 
-`UIScreen`. `visible`, `width`, `height`, `layout`, `columns`, `gap`, `box`, `everyFrame` are settable. Has `destroy()`, `isValid()`, `destroyChildren()`.
-
+`UIScreen`. You can change `visible`, `width`, `height`, `layout`, `columns`, `gap`, `box`, and `everyFrame` later. It has `destroy()`, `isValid()`, and `destroyChildren()`.
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| Neither `position` nor `entity` | Says so. |
-| Unknown `surface` | Lists the model's surfaces. |
-| `billboard` with `interactive` | Says so. |
-| Over 256 screens, or 32 × 1024² pixels | Names the limit. |
+| You give neither `position` nor `entity`. | The message says so. |
+| The model has no `surface` by that name. | The message lists the model's surfaces. |
+| You make a billboard `interactive`. | The message says so. |
+| There would be more than 256 screens, or more pixels than 32 screens of 1024 by 1024. | The message names the limit. |
 
-Redrawn only when its content changes. Its widgets don't free the mouse. Client-side only: sync through the server with [Net](/api/net/).
+A screen is drawn again only when something on it changes. Its widgets don't free the mouse. It shows only in this player's game, so to show everyone the same thing, send it through the server with [Net](/api/net/).

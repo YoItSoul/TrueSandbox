@@ -1,14 +1,14 @@
 ---
 title: Events.ActiveWeaponChanged
-description: A player drew a weapon or put theirs away.
+description: Fires when a player draws a weapon or puts theirs away.
 member: ServerEvents.ActiveWeaponChanged
 covers: [ClientEvents.ActiveWeaponChanged]
-summary: A player drew a weapon or put theirs away.
+summary: Fires when a player draws a weapon or puts theirs away.
 group: Weapons
 guide: /api/events/
 ---
 
-A player drew a weapon or put theirs away.
+Fires when a player draws a weapon or puts theirs away.
 
 ```lua
 Events.ActiveWeaponChanged:connect(function(player, weapon)
@@ -21,6 +21,6 @@ end)
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `player` | `ServerPlayer` / `Player` |  |
-| `weapon` | `Weapon?` | `nil` when put away. |
+| `weapon` | `Weapon?` | It's `nil` when they put their weapon away. |
 
-Only when the weapon in hand differs from the last one heard of, and only for a weapon still carried.
+It only fires when the weapon in hand is different from the last one you heard about, and only for a weapon the player still carries.

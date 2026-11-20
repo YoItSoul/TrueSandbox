@@ -1,15 +1,15 @@
 ---
 title: UI.getTheme
-description: The shared UI theme's colors and sizes.
+description: Gives back the shared UI theme, with its colors and sizes.
 member: UI.getTheme
 covers: [UITheme, UIThemeColors, UIThemeSizes, UIStyle]
-summary: The shared UI theme's colors and sizes.
+summary: Gives back the shared UI theme, with its colors and sizes.
 group: Theme
 related: [UI.setTheme, UI.canvas]
 guide: /api/ui/#theme
 ---
 
-The shared UI theme's colors and sizes.
+Gives back the shared UI theme, with its colors and sizes.
 
 ```lua
 local theme = UI.getTheme()
@@ -25,10 +25,10 @@ UI.canvas({
 
 ## Returns
 
-`UITheme`: `{ style, accent, scale, colors, sizes }`, a copy. Sizes are pixels, already scaled.
+`UITheme`. This is a copy of `{ style, accent, scale, colors, sizes }`. Sizes are in pixels, already multiplied by `scale`.
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `colors` | `UIThemeColors` | `panel`, `side`, `raised`, `sunken`, `hover`, `hoverSoft`, `line`, `lineStrong`, `text`, `muted`, `dim`, `accent`, `accentHover`, `accentSoft`, `onAccent`, `red`, `green`, `blue`, `yellow`, `focus`. |
-| `sizes` | `UIThemeSizes` | `titleText` 40, `headingText` 30, `bodyText` 26, `smallText` 22, `row` 72, `control` 56, `corner` 16, `smallCorner` 12, `switchWidth` 72, `switchHeight` 40, `track` 10, `knob` 30, `focusRing` 4, `focusGap` 3, `gapTiny`..`gapGiant` 8, 12, 16, 24, 32, 48 (at scale 1). |
-| `style` | `UIStyle` | `soft`, `dark`, `light`, or `glass`. |
+| `colors` | `UIThemeColors` | It has `panel`, `side`, `raised`, `sunken`, `hover`, `hoverSoft`, `line`, `lineStrong`, `text`, `muted`, `dim`, `accent`, `accentHover`, `accentSoft`, `onAccent`, `red`, `green`, `blue`, `yellow`, and `focus`. |
+| `sizes` | `UIThemeSizes` | At scale 1, `titleText` is 40, `headingText` 30, `bodyText` 26, `smallText` 22, `row` 72, `control` 56, `corner` 16, `smallCorner` 12, `switchWidth` 72, `switchHeight` 40, `track` 10, `knob` 30, `focusRing` 4, and `focusGap` 3. `gapTiny` through `gapGiant` are 8, 12, 16, 24, 32, and 48. |
+| `style` | `UIStyle` | It's `soft`, `dark`, `light`, or `glass`. |

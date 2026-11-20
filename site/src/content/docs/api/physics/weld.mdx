@@ -1,0 +1,38 @@
+---
+title: Physics.weld
+description: Locks two objects together.
+member: ServerPhysics.weld
+covers: [WeldOptions]
+summary: Locks two objects together.
+group: Joints
+related: [ServerPhysics.rope, ServerPhysics.hinge, ServerPhysics.piston, Joint]
+guide: /api/physics/#joining-objects
+---
+
+Locks two objects together. Either end can be a ragdoll's bone, which holds that bone where it is.
+
+```lua given="shelf: ServerEntity, wall: ServerEntity"
+Physics.weld(shelf, wall, { strength = 80 })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `first`, `second` | `Entity \| EntityBone` | The two objects, or bones of ragdolls. |
+| `options` | `WeldOptions?` | `strength` is the most the weld holds up, in kilograms, before it snaps. Leave it out, or give `false`, and it never breaks. |
+
+## Returns
+
+`ServerJoint`. It goes away by itself when either object is destroyed. See [every joint's fields](/api/physics/joint-fields/).
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Both ends are the same entity, or two bones of one ragdoll. | `Pick two different entities. Two bones of one ragdoll are already joined by the ragdoll itself.` |
+| Either end is a player. | `Players can't be joined with welds, ropes, or hinges.` |
+| The world already has 4096 joints. | `The world already has 4096 joints, the most it can hold.` |
+| One of the objects already has 32 joints. | `That object already has 32 joints, the most one can have.` |
+| You give an option other than `strength`. | `Physics.weld's only option is strength, not "length".` |
+| `strength` is 0 or less. | `strength must be a number above 0.` |

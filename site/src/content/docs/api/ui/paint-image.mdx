@@ -1,9 +1,9 @@
 ---
 title: paint:image()
-description: Draws a picture file from the mod.
+description: Draws a picture file from your mod.
 member: Painter:image
 covers: [PaintImageOptions]
-summary: Draws a picture file from the mod.
+summary: Draws a picture file from your mod.
 group: Painting
 related: [UI.canvas]
 guide: /api/ui/#painting-your-own
@@ -11,7 +11,7 @@ guide: /api/ui/#painting-your-own
 
 import Example from '../../../../components/Example.astro';
 
-Draws a picture file from the mod.
+Draws a picture file from your mod.
 
 <Example name="ui/paint_image" />
 
@@ -19,17 +19,17 @@ Draws a picture file from the mod.
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `file` | `string` | Required. PNG, WebP, or JPG; paths follow [`Files`](/api/files/#paths). |
-| `x`, `y` | `number` | Top left. |
-| `width`, `height` | `number` | Default: the picture's size. |
-| `rotation` | `number` | Degrees around its center. |
-| `region` | `{ x, y, width, height }` | Part of the picture, in its pixels. |
-| `tint` | `Color` | Multiplies its colors. |
-| `tiles` | `boolean` | Repeat instead of stretch. |
+| `file` | `string` | A PNG, WebP, or JPG. Paths follow the rules of [`Files`](/api/files/#paths). You have to give one. |
+| `x`, `y` | `number` | Where its top left goes. |
+| `width`, `height` | `number` | The default is the picture's own size. |
+| `rotation` | `number` | Turns it this many degrees around its middle. |
+| `region` | `{ x, y, width, height }` | The part of the picture to draw, in its own pixels. |
+| `tint` | `Color` | Its colors are multiplied by this. |
+| `tiles` | `boolean` | Set it to `true` to repeat the picture instead of stretching it. |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| Called outside the canvas's `draw` | `A painter only works inside its canvas's draw function.` |
-| An option it doesn't have | Names the option and lists the ones it has. |
+| You call it outside the canvas's `draw`. | `A painter only works inside its canvas's draw function.` |
+| You give an option it doesn't have. | The message names the option and lists the ones it has. |

@@ -1,15 +1,15 @@
 ---
 title: widget:destroy()
-description: Removes a widget and its children.
+description: Removes a widget and everything inside it.
 member: UIWidget:destroy
 covers: [UIScreen:destroy, UIWorldLabel:destroy, UIHostingCard:destroy]
-summary: Removes a widget and its children.
+summary: Removes a widget and everything inside it.
 group: Every widget
 related: [UIWidget:isValid, UIPanel:destroyChildren]
 guide: /api/ui/#limits
 ---
 
-Removes a widget and its children.
+Removes a widget and everything inside it.
 
 ```lua
 local banner = UI.label({ anchor = "top_center", text = "Round starts in 10" })
@@ -18,4 +18,4 @@ Timers.after(10, function()
 end)
 ```
 
-Its room counts toward [the limits](/api/ui/#limits) again. A mod's widgets are removed when it stops or reloads.
+The room it took under [the limits](/api/ui/#limits) is free again. A mod's widgets are also removed when the mod stops or reloads.

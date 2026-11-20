@@ -1,15 +1,15 @@
 ---
 title: Weapons.onAction
-description: Handles a weapon's buttons, for tools and alongside normal shots.
+description: Handles a weapon's buttons, for tools and for guns.
 member: Weapons.onAction
 covers: [WeaponAction]
-summary: Handles a weapon's buttons, for tools and alongside normal shots.
+summary: Handles a weapon's buttons, for tools and for guns.
 group: Firing
 related: [WeaponsService.define]
 guide: /api/weapons/#tools-and-buttons
 ---
 
-Handles a weapon's buttons, for tools and alongside normal shots.
+Handles a weapon's buttons, for tools and for guns. On a gun, it runs alongside the normal shots.
 
 ```lua given="MyTool: WeaponDescriptor"
 Weapons.onAction(MyTool, function(person, action, isDown)
@@ -23,10 +23,10 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `weapon` | `WeaponDescriptor \| string` | A descriptor, or a name (`rifle`, `my_mod:rifle`). |
-| `handler` | `(person: Person, action: WeaponAction, isDown: boolean) -> ()` | `action`: `fire`, `aim`, `use`, or `reload`. Only for the active weapon. |
+| `weapon` | `WeaponDescriptor \| string` | A descriptor, or a name like `rifle` or `my_mod:rifle`. |
+| `handler` | `(person: Person, action: WeaponAction, isDown: boolean) -> ()` | `action` is `fire`, `aim`, `use`, or `reload`. It's only called for the active weapon. |
 
 ## Returns
 
-`Connection`. One handler per weapon per mod. `person` may be a character; check `typeof(person) == "Character"`.
+`Connection`. Each mod has one handler per weapon, so setting it again replaces the old one. `person` may be a character, so check `typeof(person) == "Character"` before using what only players have.
 

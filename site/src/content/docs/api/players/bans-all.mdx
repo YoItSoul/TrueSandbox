@@ -1,15 +1,15 @@
 ---
 title: Bans.all
-description: Every active ban.
+description: Gives back every active ban.
 member: Bans.all
 covers: [Ban, Bans.list]
-summary: Every active ban.
+summary: Gives back every active ban.
 group: Bans
 related: [Bans.add, Bans.remove, ServerPlayer:ban]
 guide: /api/players/#bans
 ---
 
-Every active ban.
+Gives back every active ban.
 
 ```lua
 for _, ban in Bans.all() do
@@ -19,5 +19,5 @@ end
 
 ## Returns
 
-`{ Ban }`: `{ address?, accountId?, name?, reason, note?, by?, when, expires?, secondsLeft? }`. `when` is a date; `expires` is UTC or `nil` for never. `Bans.list` is a deprecated name.
+`{ Ban }`. Each ban is `{ address?, accountId?, name?, reason, note?, by?, when, expires?, secondsLeft? }`. `when` is the date it was made. `expires` is in UTC, or `nil` if the ban never ends. `Bans.list` is an old name for `Bans.all`. It still works, but it's deprecated.
 

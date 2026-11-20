@@ -1,9 +1,9 @@
 ---
 title: UI.image
-description: A model thumbnail, a picture file, or a camera's live view.
+description: Shows a model's thumbnail, a picture file, or a camera's live view.
 member: UI.image
 covers: [UIImage, UIImageOptions]
-summary: A model thumbnail, a picture file, or a camera's live view.
+summary: Shows a model's thumbnail, a picture file, or a camera's live view.
 group: Widgets
 related: [UI.card, Painter:image]
 guide: /api/ui/#cards-and-pictures
@@ -11,30 +11,29 @@ guide: /api/ui/#cards-and-pictures
 
 import Example from '../../../../components/Example.astro';
 
-A model thumbnail, a picture file, or a camera's live view.
+Shows a model's thumbnail, a picture file, or a camera's live view.
 
 <Example name="ui/model_cards" />
 
 ## Options
 
-Plus [every widget's options](/api/ui/widget-options/). Give one of `model`, `file`, or `camera`. Default size 96 × 96.
+It also takes [every widget's options](/api/ui/widget-options/). Give it one of `model`, `file`, or `camera`. It's 96 by 96 pixels by default.
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `model` | `string` | A model id, like `crates:crate_small`. Thumbnails are cached across runs. |
-| `parts`, `partColors` |  | The model's [parts](/api/entities/#parts). |
-| `file` | `string` | PNG, WebP, or JPG in the mod, or another mod's as `mod:path`. Paths follow [`Files`](/api/files/#paths). |
-| `camera` | `Camera` | A camera's live view. |
+| `model` | `string` | A model id, like `crates:crate_small`. Thumbnails are kept for the next time the game runs. |
+| `parts`, `partColors` |  | Which choice each of the model's [parts](/api/entities/#parts) shows, and their colors. |
+| `file` | `string` | A PNG, WebP, or JPG in your mod, or another mod's as `mod:path`. Paths follow the rules of [`Files`](/api/files/#paths). |
+| `camera` | `Camera` | Shows this camera's live view. |
 
 ## Returns
 
-`UIImage`. `model`, `parts`, `partColors`, and `camera` are settable; `camera` and `model` read `nil` when not shown.
-
+`UIImage`. You can change `model`, `parts`, `partColors`, and `camera` later. `camera` and `model` read `nil` when the image isn't showing one.
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| Unknown model | `There is no model named "...".` |
-| Bad `file` path | Names the rule. |
-| Over 256 MB of a server's pictures in video memory | Says so. |
+| There's no model by that name. | `There is no model named "...".` |
+| The `file` path breaks a rule. | The message names the rule. |
+| A server's pictures would take more than 256 MB of video memory. | The message says so. |

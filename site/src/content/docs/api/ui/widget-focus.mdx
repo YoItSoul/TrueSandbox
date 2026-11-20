@@ -16,4 +16,4 @@ local play = UI.button({ parent = menu, text = "Play", look = "primary" })
 play:focus()
 ```
 
-Works on hidden widgets and while loading: focus applies once it's on screen. A text field starts taking typing; a window's title bar takes the keys. Waits while one of the game's own windows is open. In a scroll, scrolls it into view.
+You can call it on a hidden widget, or while your mod loads. The widget takes focus as soon as it's on screen. On a text field, it starts taking typing. On a window, it puts the keys on the title bar. While one of the game's own windows is open, it waits. In a scroll, it scrolls the widget into view.

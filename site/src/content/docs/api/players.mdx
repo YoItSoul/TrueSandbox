@@ -9,7 +9,7 @@ import Members from '../../../components/Members.astro';
 
 <Realms server client shared />
 
-A player is an [entity](/api/entities/) with a name and health. Everyone can read players. Only the server can change them.
+A player is an [entity](/api/entities/) with a name and health. Any code can read a player, but only the server can change one.
 
 ```lua server
 for _, player in Players.inRadius(vector.create(0, 0, 0), 10) do

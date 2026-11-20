@@ -26,40 +26,40 @@ return table.freeze({ Rifle = Rifle })
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `name` | `string` | Required. Unique within your mod; full id is `mod:name`. |
-| `slot` | `WeaponSlot` | Required. `primary`, `secondary`, `melee`, `tool`, `utility`, or your own. |
-| `title` | `string?` | Shown name; default from `name`. |
-| `slotNumber`, `priority` | `number?` | Number key 1..9 and order within it ([numbered slots](/api/weapons/set-slot-style/)); priority default 10. |
-| `model`, `viewModel` | `string?` | World model (still) and first-person model. |
-| `arms`, `feel` | `string?` | Arms rig, and handling file in `assets/feel/`. |
-| `hold` | `string?` | A [hold](/api/weapons/define-hold/): `rifle`, `pistol`, `handgun`, or a mod's. |
-| `magazineSize`, `reserveAmmo` | `number?` | Default 30, 90. `magazineSize = 0` needs no ammo. |
-| `fireMode`, `fireModes` | `FireMode` | `semi` (default), `auto`, or `burst`; `fireModes` lists switchable modes. |
-| `burstRounds` | `number?` | Default 3. |
-| `roundsPerMinute`, `damage`, `range`, `spread` | `number?` | Default 600, 25, 300 m, 0.5°. |
-| `reloadSeconds`, `emptyReloadSeconds` | `number?` | Default 2, 2.5. |
-| `drawSeconds`, `holsterSeconds`, `quickSwitchSeconds` | `number?` | Default 0.5, 0.4, 0.25. |
-| `kind` | `"weapon" \| "tool"` | A tool never fires; use [`onAction`](/api/weapons/on-action/). |
-| `charge` | `ChargeSettings?` | `{ seconds, minimum, whenFull }`: fires on release (or when full). |
-| `recoil` | `RecoilSettings?` | Aim kick: `{ kick, sideways, recovery, recoveryDelay }`. Affects where shots go. |
-| `gunRecoil` | `GunRecoilSettings?` | Visual only: `{ pitch, yaw, roll, kickback, rise, whileAiming, speed }`. |
-| `melee` | `MeleeSettings?` | Self-swinging melee: `{ range, arc, damage, push, blowSeconds, missSeconds, animation }`. |
-| `sounds`, `animations` | `{ [string]: string }?` | By moment: `fire`, `reload`, `reloadEmpty`, `draw`, `holster`, … and `idle`, `quickDraw`, `inspect`, `equip`, … |
-| `aimZoom` | `number?` | Default 1.25. |
-| `attachmentSlots`, `mounts` |  | Attachment slots, and where each mounts on the model. |
+| `name` | `string` | You have to give one. It must be unique within your mod, and the full id is `mod:name`. |
+| `slot` | `WeaponSlot` | You have to give one. It's `primary`, `secondary`, `melee`, `tool`, `utility`, or a slot of your own. |
+| `title` | `string?` | The name players see. If you leave it out, it comes from `name`. |
+| `slotNumber`, `priority` | `number?` | The number key, from 1 to 9, and the order within that key. See [numbered slots](/api/weapons/set-slot-style/). `priority` defaults to 10. |
+| `model`, `viewModel` | `string?` | The still model seen in the world, and the model seen in first person. |
+| `arms`, `feel` | `string?` | The arms rig, and the handling file in `assets/feel/`. |
+| `hold` | `string?` | A [hold](/api/weapons/define-hold/), like `rifle`, `pistol`, `handgun`, or one from a mod. |
+| `magazineSize`, `reserveAmmo` | `number?` | They default to 30 and 90. With `magazineSize = 0`, the weapon needs no ammo. |
+| `fireMode`, `fireModes` | `FireMode` | `semi`, `auto`, or `burst`. The default is `semi`. `fireModes` lists the modes a player can switch between. |
+| `burstRounds` | `number?` | How many rounds a burst fires. The default is 3. |
+| `roundsPerMinute`, `damage`, `range`, `spread` | `number?` | They default to 600, 25, 300 m, and 0.5°. |
+| `reloadSeconds`, `emptyReloadSeconds` | `number?` | They default to 2 and 2.5. |
+| `drawSeconds`, `holsterSeconds`, `quickSwitchSeconds` | `number?` | They default to 0.5, 0.4, and 0.25. |
+| `kind` | `"weapon" \| "tool"` | A tool never fires. Use [`onAction`](/api/weapons/on-action/) to handle its buttons. |
+| `charge` | `ChargeSettings?` | Makes the weapon charge, as `{ seconds, minimum, whenFull }`. It fires when you let go, or when it's full. |
+| `recoil` | `RecoilSettings?` | The aim kick, as `{ kick, sideways, recovery, recoveryDelay }`. It changes where shots go. |
+| `gunRecoil` | `GunRecoilSettings?` | How the gun moves in your hands, as `{ pitch, yaw, roll, kickback, rise, whileAiming, speed }`. It's only for show. |
+| `melee` | `MeleeSettings?` | Makes the weapon swing by itself, as `{ range, arc, damage, push, blowSeconds, missSeconds, animation }`. |
+| `sounds`, `animations` | `{ [string]: string }?` | A sound or clip for each moment, like `fire`, `reload`, `reloadEmpty`, `draw`, and `holster`. Animations also have `idle`, `quickDraw`, `inspect`, `equip`, and more. |
+| `aimZoom` | `number?` | How much aiming zooms the view. The default is 1.25. |
+| `attachmentSlots`, `mounts` |  | The weapon's attachment slots, and where each one mounts on the model. |
 | `tags` | `{ string }?` |  |
-| `positions` | `WeaponPositionSettings?` | `holdOffset`, `aimPoint`, `muzzlePoint`, `ejectPoint`, in model space. |
-| `viewMotion` | `ViewMotionSettings?` | First-person motion for weapons without arms or a hold. |
-| `effects` | `WeaponEffectSettings?` | `muzzle`, `casing`, `impact` effect names; `""` for none. |
+| `positions` | `WeaponPositionSettings?` | Its `holdOffset`, `aimPoint`, `muzzlePoint`, and `ejectPoint`, in model space. |
+| `viewMotion` | `ViewMotionSettings?` | How the gun moves in first person when the weapon has no arms or hold. |
+| `effects` | `WeaponEffectSettings?` | The `muzzle`, `casing`, and `impact` effect names. Use `""` for none. |
 
 ## Returns
 
-`WeaponDescriptor`: the definition as the game keeps it, read-only. Require the shared file from `client/` too: the client builds guns from its copy.
+`WeaponDescriptor`. This is the definition as the game keeps it, and you can only read it. Require the shared file from `client/` too, because the client builds guns from its own copy.
 
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| A field it doesn't have | Lists the fields. |
-| Missing `name` or `slot` | Says so. |
+| You give a field it doesn't have. | The message lists the fields it has. |
+| You leave out `name` or `slot`. | The message says it's missing. |

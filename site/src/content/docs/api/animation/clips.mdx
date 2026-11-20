@@ -1,0 +1,42 @@
+---
+title: Animation.clips
+description: Lists the clips a body can play, or a rigged model's clips.
+member: Animation.clips
+covers: [AnimationClip]
+summary: Lists the clips a body can play, or a rigged model's clips.
+group: Playing and stopping
+related: [Animation.play]
+guide: /api/animation/#bodies-of-different-sizes
+---
+
+Lists the clips a body can play, or a rigged model's clips.
+
+```lua server given="guard: Character"
+for _, clip in Animation.clips(guard) do
+    print(clip.name, clip.length, clip.loops)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `personOrModel` | `Person \| string` | A person, or the name of a rigged model. On players' games, the person is a player. |
+
+## Returns
+
+`{ AnimationClip }`.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The clip's name, which `Animation.play` takes. |
+| `length` | `number` | How long it is, in seconds. |
+| `loops` | `boolean` | Whether the clip goes round on its own. |
+| `markers` | `{ [string]: number }` | The clip's marked moments, in seconds into it, by name. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The model isn't an animated one. | `"my_mod:crate" isn't an animated model.` |
+| The person isn't a player, bot, or character. | `Animation plays on people: a player, a bot, or a character. A ragdoll moves by physics; pose one with entity:setPose.` |

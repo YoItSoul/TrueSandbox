@@ -1,0 +1,36 @@
+---
+title: Animation.playing
+description: Lists what plays on each of a person's layers.
+member: Animation.playing
+covers: [AnimationPlaying]
+summary: Lists what plays on each of a person's layers.
+group: Playing and stopping
+related: [Animation.play, AnimationTrack]
+guide: /api/animation/#time-and-every-players-game
+---
+
+Lists what plays on each of a person's layers, from layer 0 up.
+
+```lua client
+for _, playing in Animation.playing(LocalPlayer) do
+    print(playing.clip, playing.layer, playing.time)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `person` | `Person` | The player, bot, or character. On players' games, it's a player. |
+
+## Returns
+
+On the server, `{ AnimationTrack }`, the same tracks `Animation.play` gave back. On players' games, `{ AnimationPlaying }`, which you can only read. Only the server plays and stops clips.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `clip`, `layer` |  | What plays, and on which layer. |
+| `time` | `number` | How many seconds into the clip it is. |
+| `speed`, `weight` | `number` | How fast it plays, and how much it covers what's under it. |
+| `length` | `number` | How long the clip is, in seconds. |
+| `isLooping` | `boolean` | Whether it goes round. |

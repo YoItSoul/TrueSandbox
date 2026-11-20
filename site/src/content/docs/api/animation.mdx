@@ -5,11 +5,12 @@ description: Play, layer, and blend a body's clips on players, bots, and charact
 
 import Realms from '../../../components/Realms.astro';
 import Experimental from '../../../components/Experimental.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server client />
 <Experimental />
 
-Animation plays a body's clips on people: players, bots, and characters (other rigged models aren't supported yet). The server decides what plays, and every player's game shows it at the same moment. You can play several clips at once on layers, keep a clip to some bones (waving while the legs walk), fade from one clip to the next, and wait for marked moments to time a sound or a hit.
+Animation plays a body's clips on players, bots, and characters. Other rigged models aren't supported yet. The server decides what plays, and every player's game shows it at the same moment. You can play several clips at once on layers, keep a clip to some bones so a person waves while their legs walk, fade from one clip to the next, and wait for marked moments to time a sound or a hit.
 
 ```lua server given="guard: Character"
 -- The whole body kneels, held at the clip's last frame.
@@ -26,26 +27,9 @@ end)
 
 ## Playing and stopping
 
-| Function | What it does |
-| --- | --- |
-| `Animation.play(person, clip, options?)` | Plays one of the body's clips and gives back its [track](#tracks). `person` is a player, a bot, or a character |
-| `Animation.stop(person, { layer?, fade? }?)` | Fades out the clip on that layer, or every layer, over `fade` seconds (0.2 if left out) |
-| `Animation.clips(person or model)` | The clips a body has, or a rigged model by name: `{ name, length, loops, markers }` each, where `markers` are seconds into the clip by name |
-| `Animation.playing(person)` | The track playing on each layer, from layer 0 up |
+<Members area="animation" group="Playing and stopping" />
 
-Options for `Animation.play`:
-
-| Option | What it does |
-| --- | --- |
-| `layer` | 0 to 7. Layers draw in order over the body's own moves (walking, running, crouching, sitting), 0 first. Each layer plays one clip; a new one on the same layer takes over from the old |
-| `fade` | Seconds to blend from what the layer played before, bone by bone. 0.2 if left out; 0 cuts straight to the new clip |
-| `speed` | 0 to 10, 1 if left out. 0 holds the clip still |
-| `loop` | Whether it goes round. Left out, it's the clip's own setting, and most clips in model files don't loop |
-| `weight` | 0 to 1, how much it covers what's under it. 1 if left out |
-| `startAt` | Seconds into the clip to start from |
-| `bones` | Only these bones and every bone under them, like `{ "spine_01" }` for the upper body. Left out, the clip moves every bone it has a track for and leaves the rest to the layers under it |
-| `rootMotion` | `true` carries a character or bot along with the clip's own travel, through its walking, so it still stops at walls. Left out, a clip that travels plays in place. Players move with their own keys, so it's an error for them |
-| `markers` | Extra moments to hear about, in seconds into the clip, like `{ hit = 0.4 }`. A clip's own markers (from its file) are there too |
+Each layer plays one clip, and layers draw in order over the body's own walking, running, crouching, and sitting. Every option is on [`Animation.play`](/api/animation/play/).
 
 A clip that doesn't loop holds its last frame until you stop it or play another on its layer. A held weapon's pose and a character's [`pose`](/api/characters/#body-animations) still draw after the layers, so a gun stays in the hands.
 
@@ -53,16 +37,9 @@ A clip that doesn't loop holds its last frame until you stop it or play another 
 
 `Animation.play` gives back the track of what it started.
 
-| Member | What it is |
-| --- | --- |
-| `clip`, `layer`, `length`, `isLooping` | What it plays, where, and how long the clip is |
-| `time` | Seconds into the clip. Set it to jump there |
-| `speed`, `weight` | Set them while it plays; the clip carries on from where it is |
-| `isPlaying` | `false` once it's stopped or another clip took its layer. After that, only `isPlaying` and the signals can be read |
-| `hasEnded` | Whether a clip that doesn't loop has reached its end and is holding its last frame |
-| `markerReached` | A [signal](/api/events/) with the marker's name, each time the clip passes it |
-| `ended` | A signal when a clip that doesn't loop reaches its end |
-| `track:stop(fade?)` | Fades it out, like `Animation.stop` on its layer |
+You can change a track's `time`, `speed`, and `weight` while it plays, and its `markerReached` and `ended` signals tell you when the clip gets somewhere.
+
+<Members area="animation" group="Tracks" />
 
 ```lua server given="guard: Character"
 local swing = Animation.play(guard, "pick_up", { markers = { grab = 2.5 } })

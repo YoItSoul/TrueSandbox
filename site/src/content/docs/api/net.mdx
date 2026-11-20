@@ -9,11 +9,11 @@ import Members from '../../../components/Members.astro';
 
 <Realms server client shared />
 
-Health and positions are sent for you. For your own data, use a **remote event**: a named message with a fixed shape.
+The game sends health and positions for you. For your own data, use a remote event. It's a named message with a fixed shape.
 
 <Steps>
 
-1. **Declare it in `shared/`**, so both sides use the same one.
+1. Declare the event in `shared/`, so both sides use the same one.
 
     ```lua title="shared/remote_events.luau"
     local SpawnCrateRequest: EventDescriptor<{ model: string }> = Net.define("spawn_crate", {
@@ -23,7 +23,7 @@ Health and positions are sent for you. For your own data, use a **remote event**
     return table.freeze({ SpawnCrateRequest = SpawnCrateRequest })
     ```
 
-2. **Send it from the client.**
+2. Send it from the client.
 
     ```lua title="client/spawn_input.luau"
     local RemoteEvents = require("../shared/remote_events")
@@ -31,7 +31,7 @@ Health and positions are sent for you. For your own data, use a **remote event**
     Net.send(RemoteEvents.SpawnCrateRequest, { model = "crate_small" })
     ```
 
-3. **Check it on the server.** Never trust what a client sends. Check the sender can act, too: messages come from every player, dead ones and [spectators](/api/players/#spectating) included.
+3. Check it on the server. Never trust what a client sends. Also check that the sender can act, because messages come from every player, including dead ones and [spectators](/api/players/#spectating).
 
     ```lua title="server/crate_spawner.luau" given="CrateModels: { isAllowed: (model: string) -> boolean }, SPAWN_OPTIONS: EntitySpawnOptions"
     local RemoteEvents = require("../shared/remote_events")
