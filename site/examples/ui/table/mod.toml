@@ -1,0 +1,6 @@
+id = "table"
+name = "Everything Spawned"
+version = "0.1.0"
+api_version = "0.2"
+description = "A table of 10,000 things in a window, sorted heaviest first, which says what the player picks."
+authors = ["True Sandbox"]

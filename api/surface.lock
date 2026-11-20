@@ -1709,6 +1709,7 @@ client        UI.screen: (options: UIScreenOptions) -> UIScreen
 client        UI.scroll: (options: UIScrollOptions) -> UIScroll
 client        UI.section: (options: UISectionOptions) -> UISection
 client        UI.slider: (options: UISliderOptions) -> UISlider
+client        UI.table: (options: UITableOptions) -> UITable
 client        UI.tabs: (options: UITabsOptions) -> UITabs
 client        UI.textField: (options: UITextFieldOptions) -> UITextField
 client        UI.toScreen: (position: vector) -> Point2?
@@ -1955,6 +1956,42 @@ client        read UISliderOptions.min: number?
 client        read UISliderOptions.step: number?
 client        read UISliderOptions.value: number?
 client        export type UIStyle = "soft" | "dark" | "light" | "glass"
+client        declare extern type UITable extends UIWidget
+client        UITable.columns: { UITableColumn }
+client        UITable.font: Font?
+client        read UITable.rowCount: number
+client        UITable.rowHeight: number
+client        read UITable.rowPressed: Signal<number>
+client        read UITable.rowSecondaryPressed: Signal<number>
+client        UITable.rows: { { UITableCell } }
+client        UITable.selected: { number }
+client        UITable.selection: UITableSelection
+client        read UITable.selectionChanged: Signal<{ number }>
+client        UITable.sortColumn: number?
+client        UITable.sortDescending: boolean
+client        read UITable.sorted: Signal<number, boolean>
+client        UITable.textSize: number
+client        function UITable:addRow(cells: { UITableCell }): ()
+client        function UITable:removeRow(row: number): ()
+client        function UITable:setRow(row: number, cells: { UITableCell }): ()
+client        function UITable:showRow(row: number): ()
+client        export type UITableCell = string | number
+client        export type UITableColumn = {...}
+client        read UITableColumn.align: UIAlign?
+client        read UITableColumn.sortable: boolean?
+client        read UITableColumn.title: string
+client        read UITableColumn.width: number?
+client        export type UITableOptions = UIPlacement & {...}
+client        read UITableOptions.columns: { UITableColumn }
+client        read UITableOptions.font: Font?
+client        read UITableOptions.rowHeight: number?
+client        read UITableOptions.rows: { { UITableCell } }?
+client        read UITableOptions.selected: { number }?
+client        read UITableOptions.selection: UITableSelection?
+client        read UITableOptions.sortColumn: number?
+client        read UITableOptions.sortDescending: boolean?
+client        read UITableOptions.textSize: number?
+client        export type UITableSelection = "none" | "one" | "many"
 client        declare extern type UITabs extends UIWidget
 client        read UITabs.changed: Signal<number>
 client        UITabs.enabled: boolean

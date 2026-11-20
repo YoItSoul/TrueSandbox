@@ -397,6 +397,54 @@ declare extern type UIWindow extends UIWidget with
     function destroyChildren(self): ()
 end
 
+export type UITableCell = string | number
+
+export type UITableSelection = "none" | "one" | "many"
+
+export type UITableColumn = {
+    read title: string,
+    read width: number?,
+    read align: UIAlign?,
+    read sortable: boolean?,
+}
+
+-- Rows and columns that draw only the rows in view (UI.table), so thousands stay quick. Rows are
+-- numbered as you gave them, whatever order they're shown in. selectionChanged gives the picked
+-- rows' numbers; rowPressed is a double click, or Enter (A) in a table of one; rowSecondaryPressed
+-- is a right click or Y; sorted gives the column and whether it's highest first.
+declare extern type UITable extends UIWidget with
+    columns: { UITableColumn }
+    rows: { { UITableCell } }
+    read rowCount: number
+    selection: UITableSelection
+    selected: { number }
+    sortColumn: number?
+    sortDescending: boolean
+    rowHeight: number
+    textSize: number
+    font: Font?
+    read selectionChanged: Signal<{ number }>
+    read rowPressed: Signal<number>
+    read rowSecondaryPressed: Signal<number>
+    read sorted: Signal<number, boolean>
+    function setRow(self, row: number, cells: { UITableCell }): ()
+    function addRow(self, cells: { UITableCell }): ()
+    function removeRow(self, row: number): ()
+    function showRow(self, row: number): ()
+end
+
+export type UITableOptions = UIPlacement & {
+    read columns: { UITableColumn },
+    read rows: { { UITableCell } }?,
+    read selection: UITableSelection?,
+    read selected: { number }?,
+    read sortColumn: number?,
+    read sortDescending: boolean?,
+    read rowHeight: number?,
+    read textSize: number?,
+    read font: Font?,
+}
+
 export type UIWindowOptions = {
     read title: string,
     read anchor: UIAnchor?,
@@ -820,6 +868,7 @@ declare UI: {
     panel: (options: UIPanelOptions) -> UIPanel,
     scroll: (options: UIScrollOptions) -> UIScroll,
     window: (options: UIWindowOptions) -> UIWindow,
+    table: (options: UITableOptions) -> UITable,
     button: (options: UIButtonOptions) -> UIButton,
     textField: (options: UITextFieldOptions) -> UITextField,
     slider: (options: UISliderOptions) -> UISlider,
