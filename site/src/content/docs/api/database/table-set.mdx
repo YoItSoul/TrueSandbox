@@ -1,0 +1,40 @@
+---
+title: table:set()
+description: Sets a record, or removes it with nil.
+member: DatabaseTable:set
+covers: [DatabaseValue]
+summary: Sets a record, or removes it with nil.
+group: Records
+related: [DatabaseTable:get, DatabaseTable:remove, Database.transaction]
+guide: /api/database/#when-saving-fails
+---
+
+Sets a record, or removes it with `nil`. Every change is saved on the server's next tick, and saving never makes the server wait for the disk.
+
+```lua given="wallets: DatabaseTable, accountId: string"
+local saved = wallets:set(accountId, { money = 250 })
+if saved.problem then
+    Log.warn(`The wallet wasn't saved: {saved.problem}`)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `key` | `string` | The record's key, up to 256 bytes. It can't be empty. |
+| `value` | `DatabaseValue?` | Text, a number, `true` or `false`, or a table of those. It can also be a [save of entities](/api/saving/). `nil` removes the record. |
+
+## Returns
+
+`DataChange`. Its `problem` is `nil` when the change was kept, or a sentence saying why something outside your mod stopped it, like a full disk or another program holding the database. Nothing of that change is kept.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| You go past a limit. | The message says which one. A record is 4 MB at most, a mod's database 64 MB, and changes 16 MB at once, then 4 MB a second. |
+| The table belongs to another mod. | `economy:wallets belongs to economy, which shares it to read only. Ask economy to make the change, for example with Messages.` |
+| `key` is empty. | The message says the key can't be empty. |
+
+Text must be UTF-8, numbers must be finite, and tables nest 32 deep at most.

@@ -1,0 +1,19 @@
+---
+title: table:clear()
+description: Removes every record in the table.
+member: DatabaseTable:clear
+summary: Removes every record in the table.
+group: Records
+related: [DatabaseTable:remove]
+guide: /api/database/#tables
+---
+
+Removes every record in the table.
+
+```lua given="scores: DatabaseTable"
+scores:clear()
+```
+
+## Returns
+
+`DataChange`, like [`table:set`](/api/database/table-set/).

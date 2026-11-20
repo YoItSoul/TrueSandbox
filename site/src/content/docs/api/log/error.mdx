@@ -1,0 +1,21 @@
+---
+title: Log.error
+description: Writes an error to the console, tagged with your mod's id.
+member: LogService.error
+summary: Writes an error to the console, tagged with your mod's id.
+group: Writing lines
+related: [LogService.info, LogService.warn]
+guide: /api/log/
+---
+
+Writes an error to the console, tagged with your mod's id. Your mod keeps running.
+
+```lua
+Log.error("Something broke")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `message` | `string` | The line to write. It's cut to 4 KB. |

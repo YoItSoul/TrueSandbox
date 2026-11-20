@@ -1,0 +1,42 @@
+---
+title: Database.table
+description: Gives back one of your mod's database tables, or another mod's shared one.
+member: Database.table
+covers: [DatabaseTableOptions, DatabaseTable, Database]
+summary: Gives back one of your mod's database tables, or another mod's shared one.
+group: Tables
+related: [DatabaseTable:set, DatabaseTable:find, Database.transaction]
+guide: /api/database/#tables
+---
+
+Gives back one of your mod's database tables, or another mod's shared one. A table is made the first time something is set in it.
+
+```lua
+local wallets = Database.table("wallets", { indexes = { "money" } })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | Lowercase letters, numbers, and underscores, like `player_money`. For another mod's table, put its id in front, like `"economy:wallets"`. |
+| `options` | `DatabaseTableOptions?` | The fields to keep in order. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `indexes` | `{ string }?` | The fields to keep in order, so `find` and `count` on them are fast. A table can have up to 8. Leave it out to keep what the table has, or give a list to make it exactly those. Building an index reads the whole table. |
+
+## Returns
+
+`DatabaseTable`. Its `name` is its full name, like `"economy:wallets"`. A mod can have up to 100 tables.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The name before the colon isn't a mod id. | `"Economy" isn't a mod id. Another mod's table is named like "economy:wallets".` |
+| You give `indexes` for another mod's table. | The message says only the mod that owns a table sets its indexes. |
+| Another mod's table isn't shared with yours. | `economy hasn't shared its wallets table with this mod. A mod shares a table with table:shareWith({ "shop" }).` |
+| You change a table's field. | `A database table's fields can't be changed. Use table:set(key, value).` |

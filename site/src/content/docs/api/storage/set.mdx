@@ -1,0 +1,39 @@
+---
+title: Storage.set
+description: Saves a value for your mod, still there next time.
+member: Storage.set
+covers: [DataChange]
+summary: Saves a value for your mod, still there next time.
+group: Storage
+related: [Storage.get, Storage.remove]
+guide: /api/storage/
+---
+
+Saves a value for your mod, still there next time. Values are written to disk within 5 seconds of a change, and when the game closes.
+
+```lua given="seconds: number"
+local saved = Storage.set("best_time", seconds)
+if saved.problem then
+    Log.warn(`Couldn't keep the best time: {saved.problem}`)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `key` | `string` | The name to save it under. It can't be empty. |
+| `value` | `JsonValue?` | Text, a number, `true` or `false`, or a table of those. Tables can be lists or use text keys. `nil` deletes the value. |
+
+## Returns
+
+`DataChange`. Its `problem` is `nil` when the value is kept. Otherwise it says why something outside your mod stopped it, like a server's mods filling their 10 MB on the player's computer. A disk that fails later only shows in the log, since `Storage.set` has already given back by then.
+
+Each mod gets up to 1 MB. Ask for the `file_storage` [permission](/start/mod-format/#permissions) to get 64 MB.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Your mod goes past its own 1 MB, or 64 MB. | The message says how much room it has. Remove old values first. |
+| `key` is empty. | The message says the key can't be empty. |

@@ -1,0 +1,37 @@
+---
+title: cooldown:take()
+description: Starts a turn if it's that player's or name's turn.
+member: Cooldown:take
+summary: Starts a turn if it's that player's or name's turn.
+group: Cooldowns
+related: [Timers.cooldown, Cooldown:secondsLeft]
+guide: /api/timers/#cooldowns
+---
+
+Starts a turn if it's that player's or name's turn.
+
+```lua server
+local giving = Timers.cooldown(2)
+
+Events.PlayerUsed:connect(function(player)
+    if giving:take(player) then
+        print(`{player.name} gets a crate`)
+    end
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `key` | `Player \| string` | A player, or any text. A player counts as their `matchId`, so `take(player)` and `take(player.matchId)` share one wait. |
+
+## Returns
+
+`boolean`. It's `true` when `key` isn't waiting, and its wait starts again. It's `false` while it's waiting, and then nothing changes.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `key` isn't a player or text. | `A cooldown waits for each player, or for each name you give it as text.` |

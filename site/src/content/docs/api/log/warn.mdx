@@ -1,0 +1,21 @@
+---
+title: Log.warn
+description: Writes a warning to the console, tagged with your mod's id.
+member: LogService.warn
+summary: Writes a warning to the console, tagged with your mod's id.
+group: Writing lines
+related: [LogService.info, LogService.error]
+guide: /api/log/
+---
+
+Writes a warning to the console, tagged with your mod's id.
+
+```lua
+Log.warn("Something looks wrong")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `message` | `string` | The line to write. It's cut to 4 KB. |

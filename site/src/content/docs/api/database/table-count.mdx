@@ -1,0 +1,31 @@
+---
+title: table:count()
+description: Counts the records that match a query.
+member: DatabaseTable:count
+summary: Counts the records that match a query.
+group: Records
+related: [DatabaseTable:find]
+guide: /api/database/#finding-records
+---
+
+Counts the records that match a query.
+
+```lua given="scores: DatabaseTable"
+local middle = scores:count({ orderBy = "points", atLeast = 100, atMost = 200 })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `query` | `DatabaseQuery?` | It takes `where`, `orderBy`, `atLeast`, and `atMost`, like [`table:find`](/api/database/table-find/). `orderBy` names the field `atLeast` and `atMost` bound, and leaves out records without it. |
+
+## Returns
+
+`number`, every record that matches.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| You give `limit`, `offset`, or `descending`. | `count counts every record that matches, so it doesn't take limit. Leave it out, or use find for some of them.` |

@@ -1,0 +1,48 @@
+---
+title: table:find()
+description: Gives back the records that match a query.
+member: DatabaseTable:find
+covers: [DatabaseQuery, DatabaseRecord]
+summary: Gives back the records that match a query.
+group: Records
+related: [DatabaseTable:count, Database.table]
+guide: /api/database/#finding-records
+---
+
+Gives back the records that match a query.
+
+```lua given="scores: DatabaseTable"
+local page = scores:find({ where = { team = "red" }, orderBy = "points", descending = true, limit = 10, offset = 10 })
+for _, record in page do
+    print(record.key, record.value)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `query` | `DatabaseQuery?` | Which records, in what order. Every part is optional. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `where` | `{ [string]: string \| number \| boolean }?` | Fields that must have these values, like `{ team = "red" }`. It can name up to 16 fields. |
+| `orderBy` | `string?` | The field to sort by. Records without it, or where it's a table, are left out. |
+| `descending` | `boolean?` | With `true`, the biggest comes first. |
+| `atLeast`, `atMost` | `(string \| number \| boolean)?` | Bounds on the `orderBy` field, both included. Without `orderBy` they bound the key, so they have to be text. |
+| `limit` | `number?` | The most to give back. The default is 100, and it goes up to 1000. |
+| `offset` | `number?` | How many to skip first, for pages. |
+
+## Returns
+
+`{ DatabaseRecord }`, each with its `key` and `value`. Without `orderBy`, records come in key order. Numbers sort before text, and `false` and `true` before both. Index the fields you sort or search by: a query on an indexed field is about a tenth of a millisecond, and on any other field it reads the whole table.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `limit` or `offset` isn't a whole number in range. | The message names the option and gives its range. |
+| `where` has more than 16 fields. | `A query's where can name at most 16 fields.` |
+| `atLeast` or `atMost` isn't text without `orderBy`. | `Without orderBy, atLeast and atMost are bounds on the key, so they must be text. Add orderBy to bound a field instead.` |

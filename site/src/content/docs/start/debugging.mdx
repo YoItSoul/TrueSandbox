@@ -3,6 +3,8 @@ title: Debugging
 description: Pause your scripts, step through them, and look at every variable.
 ---
 
+import Members from '../../../components/Members.astro';
+
 The game has a debugger for mod scripts, used from VS Code: breakpoints, stepping, and every variable your script sees.
 
 ## Set it up once
@@ -33,9 +35,6 @@ Type `profiler` in the [console](/api/console/#the-games-console) (the key under
 
 That window is the base mod `profiler`, built on this client API:
 
-| Function | What it gives back |
-| --- | --- |
-| `Profiler.report()` | `framesPerSecond`, `frames` (counted since the last reset), `sections` (the engine's parts, each with `name`, `averageSeconds`, `longestSeconds`), `mods` (each with `mod`, `realm`, `averageSeconds`, `longestSeconds`), and `counts` (`entities`, `effects`, `projectiles`, `sounds`, `lines`). On someone else's server, the mods that server plays see only its own mods in `mods` ([why](/api/session/#on-someone-elses-server)). |
-| `Profiler.reset()` | Starts counting again from zero. |
+<Members area="timers" group="Profiler" />
 
 Times are in seconds, like every time in the API (`0.002` is 2 ms). `averageMs` and `longestMs` still give milliseconds, with a warning, until API 1.0. A section's `name` is for people to read, like `"Players: movement"`, and changes as the engine does: show it, don't look one up by name.

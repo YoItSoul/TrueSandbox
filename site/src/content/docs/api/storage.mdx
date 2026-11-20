@@ -4,6 +4,7 @@ description: Save data that is still there next time.
 ---
 
 import Realms from '../../../components/Realms.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server client shared />
 
@@ -16,16 +17,12 @@ local visits = Storage.get("visits", 0)
 Storage.set("visits", visits + 1)
 ```
 
-| Function | What it does |
-| --- | --- |
-| `Storage.get(key, default?)` | Gives back the saved value, or `nil`. With a `default`, gives back `default` when nothing is saved there or the value is another type, so `Storage.get("visits", 0)` is always a number. Only the top level is checked: a table default takes any saved table. |
-| `Storage.set(key, value)` | Saves a value. Gives back `{ problem }`: `problem` is `nil` when it's kept, or says why it wasn't, when something outside your mod stopped it (see below). |
-| `Storage.remove(key)` | Deletes a value. |
+<Members area="storage" />
 
 You can save text, numbers, true or false, and tables of those. Tables can be lists, or use text keys.
 
 - Each mod gets up to **1 MB**. Ask for the `file_storage` [permission](/start/mod-format/#permissions) to get **64 MB**.
-- Values are saved to disk within 5 seconds of a change, and when the game closes. If the disk fails then (full, or read-only), the last good save is kept and the log says so; `Storage.set` already gave back by then, so it can't tell you.
+- Values are saved to disk within 5 seconds of a change, and when the game closes. If the disk fails then, because it's full or read-only, the last good save is kept and the log says so. `Storage.set` has already given back by then, so it can't tell you.
 - Going past your mod's own 1 MB (or 64 MB) is an error, since it's your mod's doing: remove old values first.
 
 ```lua given="seconds: number"

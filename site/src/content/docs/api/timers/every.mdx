@@ -1,0 +1,36 @@
+---
+title: Timers.every
+description: Runs a function again and again, with a wait between runs.
+member: Timers.every
+summary: Runs a function again and again, with a wait between runs.
+group: Timers
+related: [Timers.after]
+guide: /api/timers/#when-they-run
+---
+
+Runs a function again and again, with a wait between runs.
+
+```lua
+local ticking = Timers.every(1, function()
+    print("Every second")
+end)
+ticking:disconnect()
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `seconds` | `number` | The time between runs, in seconds of game time. It has to be more than 0. |
+| `callback` | `() -> ()` | What to run. |
+
+## Returns
+
+`Connection`. Call `disconnect()` on it to stop the timer. A timer that falls behind, like one shorter than a tick, runs up to 10 times at once to catch up, then skips the runs it missed. One `Timers.every` for many things is cheaper than a timer each.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `seconds` is 0 or less. | The message says the time between runs must be more than 0. |
+| Your mod already has 10,000 timers waiting. | `This mod already has 10000 timers waiting, the most a mod can have. Disconnect timers it no longer needs, or use one Timers.every for many things.` |

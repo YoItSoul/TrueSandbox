@@ -4,6 +4,7 @@ description: Run code later, or over and over, and read the game's clock.
 ---
 
 import Realms from '../../../components/Realms.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server client shared />
 
@@ -19,15 +20,11 @@ end)
 ticking:disconnect()
 ```
 
-| Function | What it does |
-| --- | --- |
-| `Timers.after(seconds, callback)` | Runs once after a delay. |
-| `Timers.every(seconds, callback)` | Runs again and again. |
-| `Timers.now()` | The game's clock: seconds of game time since this match began. See [Game time](#game-time). |
-| `Timers.ticks()` | The physics ticks since this match began, a whole number. |
-| `Timers.cooldown(seconds)` | A wait between turns, for each player or name, on the game's clock. See [Cooldowns](#cooldowns). |
+<Members area="timers" group="Timers" />
 
-`after` and `every` return a [Connection](/api/types/#connection). Call `:disconnect()` to cancel.
+<Members area="timers" group="The game's clock" />
+
+`after` and `every` give back a [Connection](/api/types/#connection). Call `:disconnect()` on it to cancel.
 
 ## When they run
 
@@ -127,10 +124,7 @@ Events.PlayerUsed:connect(function(player)
 end)
 ```
 
-| Method | What it does |
-| --- | --- |
-| `cooldown:take(key)` | `true`, and their wait starts again, when `key` isn't waiting; `false`, and nothing changes, while it is. |
-| `cooldown:secondsLeft(key)` | How many seconds `key` still waits, or `0`. Check this first when a turn should only start once something works. |
+<Members area="timers" group="Cooldowns" />
 
 - `key` is a player or any text. A player counts as their `matchId`, so `take(player)` and `take(player.matchId)` share one wait. Text keys keep waits for anything else, like one per pair of players.
 - It goes by [game time](#game-time), so a wait is as long at any frame rate.
@@ -155,3 +149,5 @@ Each call into your mod (a timer, an event handler, a widget's `pressed`) can ru
 - **A mod that runs out 3 times within a minute is stopped.** None of its scripts run again until it's reloaded or the game starts again, and the game shows the player a note saying which mod it stopped. This keeps one mod, or a server's mod, from freezing the game.
 
 Loading your mod's scripts, Luau the player types into the console, what you do in `Events.SessionStarted` and `Events.SessionEnding`, and time a debugger is paused don't count; each call still has its 250 ms. Engine work you ask for (the database, `Files`, `Sql`, paths, picking, writing [log](/api/log/) lines) doesn't count either, unless your mod came from a server. Putting the widgets a call made on screen happens as the call ends, after your script: it counts toward the store but never runs a call past its 250 ms (see [Big interfaces](/api/ui/#big-interfaces)). Spread big jobs out: do part each `FixedUpdate` (or each `Update`, for drawing on players' games), or a few hundred things per timer run. The profiler (`profiler` in the console, or `Profiler.report()`, see [Debugging](/start/debugging/)) shows your mod's worst frame in milliseconds.
+
+<Members area="timers" group="Profiler" />

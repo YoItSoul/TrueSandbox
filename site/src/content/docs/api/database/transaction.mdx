@@ -1,0 +1,35 @@
+---
+title: Database.transaction
+description: Runs a function whose changes all happen together, or not at all.
+member: Database.transaction
+summary: Runs a function whose changes all happen together, or not at all.
+group: Tables
+related: [DatabaseTable:set, DatabaseTable:remove]
+guide: /api/database/#changing-several-records-at-once
+---
+
+Runs a function whose changes all happen together, or not at all.
+
+```lua given="wallets: DatabaseTable, payer: string, payee: string, amount: number"
+Database.transaction(function()
+    local from = wallets:get(payer) :: { money: number }
+    local to = wallets:get(payee) :: { money: number }
+    if from.money < amount then
+        error("not enough money")
+    end
+    wallets:set(payer, { money = from.money - amount })
+    wallets:set(payee, { money = to.money + amount })
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `change` | `() -> ()` | Your function. Everything it sets or removes is kept together. |
+
+## Returns
+
+`DataChange`. Its `problem` is `nil` when the changes were kept. When something outside your mod stops a change inside it, like a full disk, `change` stops there, nothing of it is kept, and `problem` says why.
+
+If `change` throws an error, every change it made is undone and the error carries on. Use `pcall` to handle it. Transactions can go inside each other, and an inner one that fails undoes only its own changes. A transaction can hold 16 MB of changes at most.

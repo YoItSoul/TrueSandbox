@@ -1,0 +1,25 @@
+---
+title: table:remove()
+description: Removes a record.
+member: DatabaseTable:remove
+summary: Removes a record.
+group: Records
+related: [DatabaseTable:set, DatabaseTable:clear]
+guide: /api/database/#tables
+---
+
+Removes a record. Removing records makes room in your mod's database again.
+
+```lua given="wallets: DatabaseTable, accountId: string"
+wallets:remove(accountId)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `key` | `string` | The record's key. |
+
+## Returns
+
+`DataChange`, like [`table:set`](/api/database/table-set/).

@@ -1,0 +1,32 @@
+---
+title: Timers.cooldown
+description: Makes a wait between turns, kept for each player or name on its own.
+member: Timers.cooldown
+covers: [Cooldown]
+summary: Makes a wait between turns, kept for each player or name on its own.
+group: Cooldowns
+related: [Cooldown:take, Cooldown:secondsLeft]
+guide: /api/timers/#cooldowns
+---
+
+Makes a wait between turns, kept for each player or name on its own, on the game's clock.
+
+```lua
+local giving = Timers.cooldown(2)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `seconds` | `number` | How long each wait lasts. It can't be negative, and 0 never waits. |
+
+## Returns
+
+`Cooldown`. Each wait is forgotten once it's over, so there's nothing to clean up when a player leaves. To change the length, make a new cooldown.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `seconds` is negative. | The message says a cooldown's seconds must be 0 or more. |

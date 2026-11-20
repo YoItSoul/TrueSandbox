@@ -4,10 +4,11 @@ description: Keep your mod's records on the server, find them fast, and change s
 ---
 
 import Realms from '../../../components/Realms.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server />
 
-Each server mod has a database of its own on the server: named **tables** of **records**. A record is a key (text) and a value: text, a number, true or false, or a table of those. It's for what a server keeps between restarts: players' money and ranks, saved builds, a leaderboard, a shop's stock.
+Each server mod has a database of its own on the server, made of named tables of records. A record is a text key and a value, which is text, a number, true or false, or a table of those. It's for what a server keeps between restarts: players' money and ranks, saved builds, a leaderboard, a shop's stock.
 
 ```lua given="player: ServerPlayer"
 local wallets = Database.table("wallets", { indexes = { "money" } })
@@ -30,38 +31,19 @@ Everything stays on the server's computer, in its [data folder](/host/your-data/
 
 ## Tables
 
-| Function | What it does |
-| --- | --- |
-| `Database.table(name, options?)` | Gives back the table with that name. It's made the first time something is set in it. |
-| `Database.transaction(change)` | Runs `change`. Everything it sets or removes happens together, or not at all if it stops with an error. Gives back `{ problem }`, like `set`: when a change inside it couldn't be kept for an outside reason, `change` stops there, nothing of it is kept, and `problem` says why. |
+A table's name uses lowercase letters, numbers, and underscores, like `player_money`. Its `indexes` are the fields kept in order (see [Finding records](#finding-records)).
 
-A table's name uses lowercase letters, numbers, and underscores, like `player_money`. The option is `indexes`: the fields to keep in order (see [Finding records](#finding-records)). Leave it out to keep what the table has; give a list to make it exactly those.
+<Members area="database" group="Tables" />
 
-| Method | What it does |
-| --- | --- |
-| `table:get(key)` | The record's value, or `nil`. |
-| `table:set(key, value)` | Sets the record. `nil` removes it. A value can also be a [save of entities](/api/saving/). Gives back `{ problem }` (see [When saving fails](#when-saving-fails)). |
-| `table:remove(key)` | Removes the record. Gives back `{ problem }`. |
-| `table:find(query?)` | Records that match, as a list of `{ key, value }`. |
-| `table:count(query?)` | How many records match. Takes `where`, `orderBy`, `atLeast`, and `atMost`; `limit`, `offset`, and `descending` are only for `find`, and an error here. |
-| `table:clear()` | Removes every record. Gives back `{ problem }`. |
-| `table:shareWith(mods)` | Lets these mods read the table (see [Sharing](#sharing)). |
-| `table.name` | Its full name, like `"economy:wallets"`. |
+<Members area="database" group="Records" />
+
+`set`, `remove`, `clear`, and `transaction` give back `{ problem }` (see [When saving fails](#when-saving-fails)).
 
 Every change is saved on the server's next tick (60 a second), with the others made since the last one. Nothing is lost when the server stops or changes map, and after a crash every saved tick is there, whole, and nothing after it. (A power cut can also lose the last few seconds not yet on the disk, but never leaves anything half-written.) A read right after a set gives what you set. Saving never makes the server wait for the disk.
 
 ## Finding records
 
-`find` and `count` take a query. Every part is optional:
-
-| Field | What it does |
-| --- | --- |
-| `where` | Fields that must have these values, like `{ team = "red" }`. |
-| `orderBy` | The field to sort by. Records without it (or where it's a table) are left out. |
-| `descending` | `true` puts the biggest first. |
-| `atLeast`, `atMost` | Bounds on the `orderBy` field, both included. With no `orderBy` they bound the key, which is how to find keys that start alike: `{ atLeast = "2026-11-", atMost = "2026-11-~" }`. |
-| `limit` | The most to give back: 100 unless you say, 1000 at most. |
-| `offset` | How many to skip first, for pages. |
+`find` and `count` take a query of `where`, `orderBy`, `descending`, `atLeast`, `atMost`, `limit`, and `offset`, every part optional. They're on [`table:find`](/api/database/table-find/).
 
 Without `orderBy`, records come in key order. Numbers sort before text, and false and true before both.
 

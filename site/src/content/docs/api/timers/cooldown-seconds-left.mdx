@@ -1,0 +1,28 @@
+---
+title: cooldown:secondsLeft()
+description: Gives back how long a player or name still waits.
+member: Cooldown:secondsLeft
+summary: Gives back how long a player or name still waits.
+group: Cooldowns
+related: [Cooldown:take]
+guide: /api/timers/#cooldowns
+---
+
+Gives back how long a player or name still waits. Check it first when a turn should only start once something works.
+
+```lua given="giving: Cooldown, player: Player"
+local left = giving:secondsLeft(player)
+if left > 0 then
+    print(`Wait {math.ceil(left)} more seconds`)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `key` | `Player \| string` | A player, or any text. |
+
+## Returns
+
+`number`. It's 0 when `key` isn't waiting.

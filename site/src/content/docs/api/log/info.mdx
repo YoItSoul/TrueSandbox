@@ -1,0 +1,24 @@
+---
+title: Log.info
+description: Writes a normal line to the console, tagged with your mod's id.
+member: LogService.info
+covers: [LogService, LogFunction, Log]
+summary: Writes a normal line to the console, tagged with your mod's id.
+group: Writing lines
+related: [LogService.warn, LogService.error, LogService.since]
+guide: /api/log/
+---
+
+Writes a normal line to the console, tagged with your mod's id.
+
+```lua
+Log.info("Mod loaded")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `message` | `string` | The line to write. It's cut to 4 KB, with a note saying how long it was. |
+
+A mod can write 128 KB of lines at once, then 16 KB a second. Past that its lines are dropped for a while, and one warning says how many. See [the limits](/api/log/#limits).

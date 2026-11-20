@@ -1,0 +1,40 @@
+---
+title: Log.since
+description: Gives back the log lines written after a given one.
+member: LogService.since
+covers: [LogLine]
+summary: Gives back the log lines written after a given one.
+group: Reading the log
+related: [LogService.info]
+guide: /api/log/#reading-the-log
+---
+
+Gives back the log lines written after a given one, oldest first.
+
+```lua
+local seen = 0
+for _, line in Log.since(seen) do
+    seen = line.index
+    if line.level == "error" then
+        print(line.mod, line.message)
+    end
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `index` | `number?` | The newest line you've seen. Start with 0 to get everything still kept, which is the last 500 lines and at most 1 MB of them. |
+
+## Returns
+
+`{ LogLine }`. It covers lines written on this computer, from every mod on both sides. On someone else's server, that server's mods read only those mods' lines.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `index` | `number` | The line's number. Each new line is one higher. |
+| `mod` | `string` | The id of the mod that wrote it. `prompt` is code a mod ran with [`Console.run`](/api/console/). |
+| `level` | `"info" \| "warn" \| "error"` | How serious it is. |
+| `realm` | `Realm \| "engine"` | `"server"` or `"client"`, or `"engine"` for messages from the game itself. |
+| `message` | `string` | The text. Script errors include the file, the line, and a hint about the usual fix. |

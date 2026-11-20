@@ -1,0 +1,21 @@
+---
+title: Timers.ticks
+description: Gives back how many physics ticks have passed since this match began.
+member: Timers.ticks
+summary: Gives back how many physics ticks have passed since this match began.
+group: The game's clock
+related: [Timers.now]
+guide: /api/timers/#game-time
+---
+
+Gives back how many physics ticks have passed since this match began. There are 60 a second.
+
+```lua given="hitTick: number"
+if Timers.ticks() == hitTick then
+    print("This happened on the same tick as the hit")
+end
+```
+
+## Returns
+
+`number`, a whole number you can compare exactly. Use it to do something once a tick, or to tell whether two things happened on the same tick.

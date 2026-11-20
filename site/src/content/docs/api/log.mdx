@@ -4,6 +4,7 @@ description: Print messages to the console.
 ---
 
 import Realms from '../../../components/Realms.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server client shared />
 
@@ -15,11 +16,7 @@ Log.warn("Something looks wrong")
 Log.error("Something broke")
 ```
 
-| Function | What it does |
-| --- | --- |
-| `Log.info(message)` | Normal message. |
-| `Log.warn(message)` | Warning. |
-| `Log.error(message)` | Error. Your mod keeps running. |
+<Members area="log" group="Writing lines" />
 
 ### Limits
 
@@ -44,15 +41,9 @@ Events.Update:connect(function()
 end)
 ```
 
-Each line has:
+Each line has its number, the mod that wrote it, its level, its realm, and its text. They're on [`Log.since`](/api/log/since/).
 
-| Field | What it is |
-| --- | --- |
-| `index` | Its number. Each new line is one higher. |
-| `mod` | The id of the mod that wrote it. `prompt` is code a mod ran with [`Console.run`](/api/console/). |
-| `level` | `"info"`, `"warn"`, or `"error"`. |
-| `realm` | `"server"`, `"client"`, or `"engine"` for messages from the game itself. |
-| `message` | The text. Script errors include the file, line, and a hint about the usual fix. |
+<Members area="log" group="Reading the log" />
 
 It covers lines written on this computer, from every mod on both sides, except what the player typed into the game's [console](/api/console/#the-games-console) and what it gave back.
 
@@ -77,3 +68,5 @@ Log.record(`{admin.name} kicked {player.name}: {reason}`)
 - A record is 2000 characters at most.
 - A mod can add 256 KB of records at once, then 16 KB a second, and 64 MB to each month's file. Past either, records are left out and one warning in the log says so. A full month's file takes records again when the host moves it away or the next month starts.
 - Only server scripts can record, and nothing in the game can read, change, or delete the file. Players never see it.
+
+<Members area="log" group="A log file of your own" />

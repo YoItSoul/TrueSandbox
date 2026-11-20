@@ -1,0 +1,25 @@
+---
+title: table:get()
+description: Gives back a record's value.
+member: DatabaseTable:get
+summary: Gives back a record's value.
+group: Records
+related: [DatabaseTable:set, DatabaseTable:find]
+guide: /api/database/#tables
+---
+
+Gives back a record's value. A read right after a set gives what you set.
+
+```lua given="wallets: DatabaseTable, accountId: string"
+local wallet = wallets:get(accountId)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `key` | `string` | The record's key. It can't be empty. |
+
+## Returns
+
+`JsonValue?`. It's `nil` when there's no record with that key.

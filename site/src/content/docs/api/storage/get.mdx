@@ -1,0 +1,27 @@
+---
+title: Storage.get
+description: Gives back a value your mod saved.
+member: Storage.get
+covers: [Storage]
+summary: Gives back a value your mod saved.
+group: Storage
+related: [Storage.set, Storage.remove]
+guide: /api/storage/
+---
+
+Gives back a value your mod saved. The server and each player's game have their own storage.
+
+```lua
+local visits = Storage.get("visits", 0)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `key` | `string` | The name it was saved under. It can't be empty. |
+| `default` | `T?` | What to give back when nothing is saved there, or when the saved value is another type. Only the top level is checked, so a table default takes any saved table. |
+
+## Returns
+
+`JsonValue?`, or the saved value with the type of `default` when you give one. `Storage.get("visits", 0)` is always a number.

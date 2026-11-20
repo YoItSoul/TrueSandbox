@@ -1,0 +1,22 @@
+---
+title: Timers.now
+description: Gives back the game's clock, in seconds since this match began.
+member: Timers.now
+summary: Gives back the game's clock, in seconds since this match began.
+group: The game's clock
+related: [Timers.ticks, Timers.after]
+guide: /api/timers/#game-time
+---
+
+Gives back the game's clock, in seconds since this match began. Only the physics tick moves it on, so it reads the same at any frame rate.
+
+```lua
+local startedAt = Timers.now()
+Timers.after(2, function()
+    print(Timers.now() - startedAt)
+end)
+```
+
+## Returns
+
+`number`. It starts at 0 when the map starts loading. It's a decimal number, so compare it with `<` and `>=`, never `==`. On players' games it's the server's clock as of its latest update, so a time the server sends means the same there. Use it to show what the server decided, never to decide.

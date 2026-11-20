@@ -1,0 +1,31 @@
+---
+title: Log.record
+description: Adds a dated line to your mod's own log file on the server.
+member: Log.record
+summary: Adds a dated line to your mod's own log file on the server.
+group: A log file of your own
+related: [LogService.info]
+guide: /api/log/#a-log-file-of-your-own
+---
+
+Adds a dated line to your mod's own log file on the server, kept for good, for things the host reads later. Players never see it.
+
+```lua given="admin: ServerPlayer, player: ServerPlayer, reason: string"
+Log.record(`{admin.name} kicked {player.name}: {reason}`)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `text` | `string` | The line to add, up to 2000 characters. Line breaks become spaces, so a player can't fake a line by putting one in their name. |
+
+## Returns
+
+Nothing. The file is `logs/<your mod id>-<year>-<month>.txt` in the server folder, a new one each month. A mod can add 256 KB of records at once, then 16 KB a second, and 64 MB to each month's file. Past either limit, records are left out and one warning in the log says so.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `text` is longer than 2000 characters. | The message says a record is 2000 characters at most. |

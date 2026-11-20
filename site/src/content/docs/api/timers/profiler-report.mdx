@@ -1,0 +1,31 @@
+---
+title: Profiler.report
+description: Gives back how long the engine's parts and each mod took, and how much there is.
+member: Profiler.report
+covers: [ProfileReport, ProfileTiming, ModProfileTiming, Profiler]
+summary: Gives back how long the engine's parts and each mod took, and how much there is.
+group: Profiler
+related: [Profiler.reset]
+guide: /start/debugging/
+---
+
+Gives back how long the engine's parts and each mod took since the last reset, and how much of everything there is. The `profiler` window in the console shows the same.
+
+```lua
+local report = Profiler.report()
+for _, timing in report.mods do
+    print(timing.mod, timing.realm, timing.longestSeconds)
+end
+```
+
+## Returns
+
+`ProfileReport`. Times are in seconds, like every time in the API, so `0.002` is 2 ms. `averageMs` and `longestMs` still give milliseconds until API 1.0, with a warning.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `framesPerSecond` | `number` | The frame rate. |
+| `frames` | `number` | Frames counted since the last reset. |
+| `sections` | `{ ProfileTiming }` | The engine's parts, each with `name`, `averageSeconds`, and `longestSeconds`. A `name` is for people to read, like `"Players: movement"`, and changes as the engine does, so show it rather than look one up. |
+| `mods` | `{ ModProfileTiming }` | Each mod, with `mod`, `realm`, `averageSeconds`, and `longestSeconds`. On someone else's server, that server's mods see only its own mods here. |
+| `counts` |  | How many `entities`, `effects`, `projectiles`, `sounds`, and `lines` there are. |

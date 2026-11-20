@@ -44,6 +44,9 @@ OWNERS_WITH_PAGES = (
     "Sound*", "CurrentSoundMix", "SurfaceSound*",
     "Input*", "KeyName", "KeyChoice", "ControllerButton", "DefaultKeySettings", "LookSettings",
     "Material*", "ShaderPreset",
+    "Log", "LogService", "LogFunction", "LogLine",
+    "Timers", "Cooldown", "Profiler", "ProfileReport", "ProfileTiming", "ModProfileTiming",
+    "Storage", "DataChange", "Database*",
 )
 FRONTMATTER = re.compile(r"\A---\n(?P<body>.*?)\n---\n", re.DOTALL)
 FIELD = re.compile(r"^(?P<key>member|covers|related):\s*(?P<value>.*?)\s*$", re.MULTILINE)
