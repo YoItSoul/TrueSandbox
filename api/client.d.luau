@@ -445,11 +445,6 @@ export type UITableOptions = UIPlacement & {
     read font: Font?,
 }
 
--- most once a frame; picked when they let go, press Enter (A), or leave it after using the keys,
-    alpha: boolean
-end
-    read alpha: boolean?,
-}
 export type UIWindowOptions = {
     read title: string,
     read anchor: UIAnchor?,
@@ -1272,6 +1267,7 @@ export type AnimationClip = { -- experimental
     read loops: boolean, -- experimental
     read markers: { read [string]: number }, -- experimental
 }
+
 --- What plays on one layer of a person, as this game shows it (Animation.playing): the server
 --- decides it, and its time is the server's clock.
 export type AnimationPlaying = { -- experimental
@@ -1283,10 +1279,12 @@ export type AnimationPlaying = { -- experimental
     read length: number, -- experimental
     read isLooping: boolean, -- experimental
 }
+
 declare Animation: { -- experimental
     clips: (personOrModel: Player | string) -> { AnimationClip }, -- experimental
     playing: (person: Player) -> { AnimationPlaying }, -- experimental
 } -- experimental
+
 export type LineOptions = {
     read color: Color?,
     read width: number?,

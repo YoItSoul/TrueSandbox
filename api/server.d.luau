@@ -259,6 +259,7 @@ declare Characters: { -- experimental
     spawn: (position: vector, options: CharacterOptions?) -> Character, -- experimental
     all: () -> { Character }, -- experimental
 } -- experimental
+
 --- How Animation.play plays a clip (decision 0062). layer goes from 0 to 7, drawn in order over the
 --- body's own moves, 0 first. fade is the seconds it takes over from what the layer played before
 --- (0.2). speed goes from 0 (held) to 10. loop says whether it goes round (the clip's own setting
@@ -277,11 +278,13 @@ export type AnimationPlayOptions = { -- experimental
     read rootMotion: boolean?, -- experimental
     read markers: { read [string]: number }?, -- experimental
 }
+
 --- Which layer Animation.stop stops (every layer without one), and how many seconds it fades out.
 export type AnimationStopOptions = { -- experimental
     read layer: number?, -- experimental
     read fade: number?, -- experimental
 }
+
 --- A clip a body can play (Animation.clips): its name, its length in seconds, whether it goes round
 --- by itself, and its markers, by name, in seconds into the clip.
 export type AnimationClip = { -- experimental
@@ -290,6 +293,7 @@ export type AnimationClip = { -- experimental
     read loops: boolean, -- experimental
     read markers: { read [string]: number }, -- experimental
 }
+
 --- One clip playing on one layer of a person (Animation.play). Its time follows the server's fixed
 --- tick, the same on every player's game. Change its speed, time, and weight while it plays. Once
 --- it's stopped or another clip takes its layer, isPlaying is false, and only isPlaying and its
@@ -308,6 +312,7 @@ declare extern type AnimationTrack with -- experimental
     read ended: Signal<> -- experimental
     function stop(self, fade: number?): () -- experimental
 end
+
 declare Animation: { -- experimental
     play: (person: Person, clip: string, options: AnimationPlayOptions?) -> AnimationTrack, -- experimental
     stop: (person: Person, options: AnimationStopOptions?) -> (), -- experimental
