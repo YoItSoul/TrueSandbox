@@ -1,0 +1,26 @@
+---
+title: Weapons.getAttachment
+description: Finds an attachment any loaded mod defined.
+member: WeaponsService.getAttachment
+summary: Finds an attachment any loaded mod defined.
+group: Defining
+related: [WeaponsService.defineAttachment]
+guide: /api/weapons/#attachments
+---
+
+Finds an attachment any loaded mod defined.
+
+```lua
+local scope = Weapons.getAttachment("rifle_scope")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` |  |
+
+## Returns
+
+`AttachmentDescriptor?`; its `model` is `nil` when it has none.
+

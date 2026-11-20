@@ -1,0 +1,35 @@
+---
+title: Weapons.get
+description: Finds a weapon any loaded mod defined.
+member: WeaponsService.get
+summary: Finds a weapon any loaded mod defined.
+group: Defining
+related: [WeaponsService.define, WeaponsService.getAttachment]
+guide: /api/weapons/#finding-a-weapon
+---
+
+Finds a weapon any loaded mod defined.
+
+```lua server given="player: ServerPlayer"
+local rifle = Weapons.get("rifle_basic")
+if rifle then
+    player:giveWeapon(rifle)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | A name, or a full id `mod:name`. |
+
+## Returns
+
+`WeaponDescriptor?`. A plain name finds your own mod's first.
+
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| A plain name more than one other mod defines | Lists the full ids. |

@@ -1,0 +1,32 @@
+---
+title: shot:hitscan()
+description: Fires one ray, like the default shot.
+member: Shot.hitscan
+covers: [HitscanOptions]
+summary: Fires one ray, like the default shot.
+group: Firing
+related: [Weapons.onFire]
+guide: /api/weapons/#the-shot
+---
+
+Fires one ray, like the default shot.
+
+```lua
+Weapons.onFire("my_gun", function(shot)
+    shot:hitscan({ spread = 5 })
+end)
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `direction` | `vector` | Default `shot.direction`. |
+| `spread` | `number` | Degrees around the look direction. |
+| `damage`, `range` | `number` | Default the weapon's. |
+| `push` | `number` | Default damage × 0.05. |
+
+## Returns
+
+`ServerRaycastHit?`.
+

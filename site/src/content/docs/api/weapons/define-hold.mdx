@@ -1,0 +1,31 @@
+---
+title: Weapons.defineHold
+description: Defines how player arms hold any gun that names this hold.
+member: WeaponsService.defineHold
+covers: [HoldDefinition, HoldDescriptor]
+summary: Defines how player arms hold any gun that names this hold.
+group: Defining
+related: [WeaponsService.define]
+guide: /api/weapons/#holding-any-gun
+---
+
+Defines how player arms hold any gun that names this hold.
+
+```lua title="shared/holds.luau"
+Weapons.defineHold({ name = "rifle", arms = "operator_arms", feel = "ak105", gripPoint = vector.create(0, 0, -0.13), animations = { idle = "ak105_idle" } })
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | Required. |
+| `arms` | `string` | Arms rig. |
+| `feel` | `string?` | Handling file. |
+| `gripPoint` | `vector?` | Where a gun's origin goes, from the arms' `hold_bone` (+Z forward). |
+| `animations` | `{ [string]: string }` | Clips by moment. |
+
+## Returns
+
+`HoldDescriptor`. The last mod loaded wins for a name. A weapon's own `arms`, `animations`, and `feel` override its hold's. Make guns with the grip at the origin and the barrel along -Z.
+

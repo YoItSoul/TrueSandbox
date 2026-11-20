@@ -1,0 +1,59 @@
+---
+title: Weapons.projectile
+description: Launches a projectile from anywhere on the server.
+member: Weapons.projectile
+covers: [ProjectileOptions, Projectile]
+summary: Launches a projectile from anywhere on the server.
+group: Firing
+related: [Shot.projectile, Projectile:destroy]
+guide: /api/weapons/#projectiles
+---
+
+Launches a projectile from anywhere on the server.
+
+```lua
+local bolt = Weapons.projectile({
+    origin = vector.create(0, 2, 0),
+    direction = vector.create(0, 0, -1),
+    speed = 70,
+    stick = true,
+    onHit = function(projectile, hit)
+        print(hit.point)
+    end,
+})
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `origin` | `vector` | Required (filled by `shot:projectile`). |
+| `direction` + `speed`, or `velocity` |  | m/s; default speed 30. |
+| `gravity` | `number` | Default 1. |
+| `drag` | `number` | Default 0. |
+| `lifetime` | `number` | Seconds; default 10. |
+| `bounces`, `bounciness` | `number` | Default 0, 0.5. |
+| `stick` | `boolean` | Stick to what it hits and ride along. |
+| `damage`, `push` | `number` | Default 0. Damage goes through `PlayerHit`. |
+| `model`, `modelRotation` |  | Visual only. |
+| `owner` | `ServerPlayer?` |  |
+| `onHit` | `(projectile, hit) -> ()` | After every hit. |
+| `onExpire` | `(projectile) -> ()` | On lifetime end or reaching `target`. |
+| `target` | `vector?` | Steer to this point, then expire. |
+| `turnSpeed` | `number` | Degrees/s; default 180. (`turnRate` deprecated.) |
+| `acceleration`, `topSpeed` | `number` | While steering. |
+| `steerAfterSeconds` | `number` | Default 0. |
+| `trail` | `string?` | An [effect](/api/effects/) to follow it (needs `model`). |
+
+## Returns
+
+`Projectile`.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `position`, `velocity` | `vector` | Settable. |
+| `target` | `vector?` | Settable; `nil` stops steering. |
+| `age` | `number` | Seconds. |
+| `owner` | `ServerPlayer?` |  |
+
+On a hit: damage and push, then `onHit`, then bounce, stick, rest, or disappear.

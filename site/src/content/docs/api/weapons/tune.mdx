@@ -1,0 +1,28 @@
+---
+title: Weapons.tune
+description: Changes a weapon's hold offset and points live.
+member: Weapons.tune
+covers: [WeaponPositions, CurrentWeaponPositions]
+summary: Changes a weapon's hold offset and points live.
+group: Lining up
+related: [Weapons.positionsOf, Weapons.viewModelPoint]
+guide: /api/weapons/#lining-up-a-gun-live
+---
+
+Changes a weapon's hold offset and points live.
+
+```lua
+Weapons.tune("ak105", { aimPoint = vector.create(0, 0.12, 0.2) })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `weapon` | `WeaponDescriptor \| string` | A descriptor, or a name (`rifle`, `my_mod:rifle`). |
+| `positions` | `WeaponPositions` | Any of `holdOffset`, `aimPoint`, `muzzlePoint`, `ejectPoint`; `false` removes a point. |
+
+## Returns
+
+`CurrentWeaponPositions`. In a hosted game it reaches the server and every player until the game ends.
+

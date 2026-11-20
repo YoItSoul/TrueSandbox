@@ -29,6 +29,10 @@ OWNERS_WITH_PAGES = (
     "PlayerValueOptions", "PlayerView", "LocalPlayer", "Bans", "Ban", "BanOptions", "BanAddOptions",
     "Events", "CommonEvents", "ServerEvents", "ClientEvents", "Signal", "Connection",
     "Net", "NetDefinitions", "ClientNet", "ServerNet", "EventDescriptor", "PayloadSchema", "PayloadFieldType",
+    "Weapons", "WeaponsService", "Weapon", "ServerWeapon", "WeaponDefinition", "WeaponDescriptor", "Shot", "Projectile",
+    "AttachmentDefinition", "AttachmentDescriptor", "HoldDefinition", "WeaponSlots", "ServerWeaponSlots", "WeaponSlotRule",
+    "WeaponSlotStyle", "WeaponSlot", "WeaponPositions", "CurrentWeaponPositions", "WeaponPositionSettings",
+    "WeaponEffectSettings", "WeaponAction", "WeaponInSlot", "GiveWeaponOptions",
 )
 FRONTMATTER = re.compile(r"\A---\n(?P<body>.*?)\n---\n", re.DOTALL)
 FIELD = re.compile(r"^(?P<key>member|covers|related):\s*(?P<value>.*?)\s*$", re.MULTILINE)

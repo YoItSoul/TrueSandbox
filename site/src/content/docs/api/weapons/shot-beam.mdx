@@ -1,0 +1,31 @@
+---
+title: shot:beam()
+description: Fires a ray and draws a beam to the hit.
+member: Shot.beam
+covers: [BeamShotOptions]
+summary: Fires a ray and draws a beam to the hit.
+group: Firing
+related: [Weapons.onFire]
+guide: /api/weapons/#the-shot
+---
+
+Fires a ray and draws a beam to the hit.
+
+```lua
+Weapons.onFire("my_gun", function(shot)
+    shot:beam({ style = "lightning", width = 0.05 })
+end)
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| Every `hitscan` option |  |  |
+| `style` | `string` | `lightning`, `laser`, or `rope`. |
+| `width`, `duration`, `brightness`, `sag`, `color` |  |  |
+
+## Returns
+
+`ServerRaycastHit?`.
+

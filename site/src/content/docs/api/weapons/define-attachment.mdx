@@ -1,0 +1,39 @@
+---
+title: Weapons.defineAttachment
+description: Defines an attachment that changes a weapon's numbers.
+member: WeaponsService.defineAttachment
+covers: [AttachmentDefinition, AttachmentDescriptor, SavedAttachment]
+summary: Defines an attachment that changes a weapon's numbers.
+group: Defining
+related: [WeaponsService.getAttachment, ServerPlayer:giveWeapon]
+guide: /api/weapons/#attachments
+---
+
+Defines an attachment that changes a weapon's numbers.
+
+```lua server given="player: ServerPlayer"
+local RedDot = Weapons.defineAttachment({ name = "red_dot", slot = "optic", aimZoom = 1.6, spreadMultiplier = 0.85 })
+player:giveWeapon("rifle", { attachments = { optic = RedDot } })
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `name`, `slot` | `string` | Required. The slot must be in the weapon's `attachmentSlots`. |
+| `spreadMultiplier`, `recoilMultiplier`, `damageMultiplier`, `rangeMultiplier` | `number?` | Multiply the weapon's value. |
+| `magazineSize`, `aimZoom` | `number?` | Replace the weapon's value. |
+| `model` | `string?` | Shown on the gun at the weapon's `mounts` point for the slot. |
+| `aimPoint` | `vector?` | Eye position when aiming through it, from its origin. |
+| `magnification` | `number?` | Scope zoom, via a `ScopeLens` mesh. Weapons with a `hold` only. |
+
+## Returns
+
+`AttachmentDescriptor`.
+
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Wrong slot or unknown name when given | Says which. |

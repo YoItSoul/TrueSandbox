@@ -1,0 +1,32 @@
+---
+title: shot:melee()
+description: Hits everything in an arc in front of the shooter once.
+member: Shot.melee
+covers: [MeleeOptions]
+summary: Hits everything in an arc in front of the shooter once.
+group: Firing
+related: [Weapons.onFire]
+guide: /api/weapons/#the-shot
+---
+
+Hits everything in an arc in front of the shooter once.
+
+```lua
+Weapons.onFire("my_gun", function(shot)
+    shot:melee({ range = 2, arc = 60 })
+end)
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `range` | `number` | Default 2 m. |
+| `arc` | `number` | Default 70°. |
+| `damage` | `number` | Default the weapon's. |
+| `push` | `number` |  |
+
+## Returns
+
+`{ ServerRaycastHit }`. Hits have `kind = "melee"`; the first is the shot's hit.
+

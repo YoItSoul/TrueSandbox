@@ -1,0 +1,22 @@
+---
+title: Weapons.slots
+description: The slots, in order.
+member: WeaponsService.slots
+summary: The slots, in order.
+group: Slots
+related: [Weapons.setSlots]
+guide: /api/weapons/#slots
+---
+
+The slots, in order.
+
+```lua
+for _, slot in Weapons.slots() do
+    print(slot.name, slot.holds)
+end
+```
+
+## Returns
+
+`{ WeaponSlotRule }`, the same on every side.
+

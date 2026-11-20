@@ -1,0 +1,32 @@
+---
+title: Weapons.onAction
+description: Handles a weapon's buttons, for tools and alongside normal shots.
+member: Weapons.onAction
+covers: [WeaponAction]
+summary: Handles a weapon's buttons, for tools and alongside normal shots.
+group: Firing
+related: [WeaponsService.define]
+guide: /api/weapons/#tools-and-buttons
+---
+
+Handles a weapon's buttons, for tools and alongside normal shots.
+
+```lua given="MyTool: WeaponDescriptor"
+Weapons.onAction(MyTool, function(person, action, isDown)
+    if action == "fire" and isDown then
+        print(person.name)
+    end
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `weapon` | `WeaponDescriptor \| string` | A descriptor, or a name (`rifle`, `my_mod:rifle`). |
+| `handler` | `(person: Person, action: WeaponAction, isDown: boolean) -> ()` | `action`: `fire`, `aim`, `use`, or `reload`. Only for the active weapon. |
+
+## Returns
+
+`Connection`. One handler per weapon per mod. `person` may be a character; check `typeof(person) == "Character"`.
+

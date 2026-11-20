@@ -1,0 +1,42 @@
+---
+title: Weapons.onFire
+description: Replaces a weapon's shot with your own code.
+member: Weapons.onFire
+covers: [Shot]
+summary: Replaces a weapon's shot with your own code.
+group: Firing
+related: [Shot.hitscan, Shot.projectile, Shot.melee, Shot.throw, Shot.beam]
+guide: /api/weapons/#custom-firing
+---
+
+Replaces a weapon's shot with your own code.
+
+```lua title="server/shots.luau"
+Weapons.onFire("shotgun", function(shot)
+    for _ = 1, 8 do
+        shot:hitscan({ spread = 5 })
+    end
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `weapon` | `WeaponDescriptor \| string` | A descriptor, or a name (`rifle`, `my_mod:rifle`). |
+| `hook` | `(shot: Shot) -> ()` |  |
+
+## Returns
+
+`Connection`; disconnecting restores the normal shot. One hook per weapon per mod. Ammo, fire rate, animations, and recoil still apply; `WeaponFired` gets the first hit you made.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `player` | `Person` | Who fired (player or character). |
+| `weapon`, `slot` |  | `slot` is `nil` if the weapon was taken as it fired. |
+| `origin` | `vector` | The shooter's eye. |
+| `direction` | `vector` | With spread applied. |
+| `lookDirection` | `vector` | Without spread. |
+| `isAiming` | `boolean` |  |
+| `spread`, `damage`, `range` | `number` | Current, attachments included. |
+| `charge` | `number` | 0..1; 1 without `charge`. |

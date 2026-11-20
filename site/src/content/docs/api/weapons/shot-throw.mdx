@@ -1,0 +1,38 @@
+---
+title: shot:throw()
+description: Throws a physics object, keeping the thrower's velocity.
+member: Shot.throw
+covers: [ThrowOptions]
+summary: Throws a physics object, keeping the thrower's velocity.
+group: Firing
+related: [Weapons.onFire]
+guide: /api/weapons/#the-shot
+---
+
+Throws a physics object, keeping the thrower's velocity.
+
+```lua
+Weapons.onFire("my_gun", function(shot)
+    local grenade = shot:throw({ model = "my_mod:grenade", speed = 15 })
+end)
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `model` | `string` | Required. |
+| `speed` | `number` | Default 12. |
+| `spin` | `number` | Default 360°/s. |
+| `tags` | `{ string }?` |  |
+
+## Returns
+
+`ServerEntity`, owned by your mod and the shooter.
+
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| World full | `The world is full: it holds at most ... objects.` |

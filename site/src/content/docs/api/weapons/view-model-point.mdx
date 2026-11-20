@@ -1,0 +1,26 @@
+---
+title: Weapons.viewModelPoint
+description: Converts a point on the held gun's model to world space.
+member: Weapons.viewModelPoint
+summary: Converts a point on the held gun's model to world space.
+group: Lining up
+related: [Weapons.tune, Weapons.positionsOf]
+guide: /api/weapons/#lining-up-a-gun-live
+---
+
+Converts a point on the held gun's model to world space.
+
+```lua
+local muzzle = Weapons.viewModelPoint(vector.create(0, 0.05, -0.6))
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `point` | `vector` | Model space. |
+
+## Returns
+
+`vector?`: `nil` with no gun out.
+

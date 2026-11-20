@@ -1,0 +1,28 @@
+---
+title: shot:projectile()
+description: Launches a projectile from the eye along shot.direction, owned by the shooter.
+member: Shot.projectile
+summary: Launches a projectile from the eye along shot.direction, owned by the shooter.
+group: Firing
+related: [Weapons.onFire]
+guide: /api/weapons/#the-shot
+---
+
+Launches a projectile from the eye along shot.direction, owned by the shooter.
+
+```lua
+Weapons.onFire("my_gun", function(shot)
+    shot:projectile({ speed = 25, bounces = 4, lifetime = 2.5 })
+end)
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| Every [`Weapons.projectile`](/api/weapons/projectile/) option |  | `origin` and `owner` are filled in. |
+
+## Returns
+
+`Projectile`.
+

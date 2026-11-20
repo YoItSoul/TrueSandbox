@@ -1,0 +1,30 @@
+---
+title: Weapons.setSlots
+description: Sets the slots players carry weapons in, in order.
+member: Weapons.setSlots
+covers: [WeaponSlotRule]
+summary: Sets the slots players carry weapons in, in order.
+group: Slots
+related: [WeaponsService.slots, WeaponsService.setSlotStyle]
+guide: /api/weapons/#slots
+---
+
+Sets the slots players carry weapons in, in order.
+
+```lua
+Weapons.setSlots({
+    { name = "primary", holds = 1 },
+    { name = "secondary", holds = 1 },
+})
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `slots` | `{ WeaponSlotRule }` | `{ name, holds }` each, in key order. |
+
+## Returns
+
+Sent to every player's game. Unlisted slots follow, holding 9. Default: `primary`, `secondary`, `melee`, `tool`, `utility`, 9 each.
+

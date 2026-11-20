@@ -1,0 +1,65 @@
+---
+title: Weapons.define
+description: Defines a weapon. Call it in shared/ so both sides know it.
+member: WeaponsService.define
+covers: [WeaponDefinition, WeaponDescriptor, WeaponEffectSettings, WeaponPositionSettings, FireMode, ChargeSettings, RecoilSettings, GunRecoilSettings, MeleeSettings]
+summary: Defines a weapon. Call it in shared/ so both sides know it.
+group: Defining
+related: [WeaponsService.get, Weapons.onFire, ServerPlayer:giveWeapon]
+guide: /api/weapons/#defining-a-weapon
+---
+
+Defines a weapon. Call it in shared/ so both sides know it.
+
+```lua title="shared/weapons.luau"
+local Rifle = Weapons.define({
+    name = "ak105",
+    slot = "primary",
+    fireMode = "auto",
+    roundsPerMinute = 650,
+    damage = 34,
+})
+return table.freeze({ Rifle = Rifle })
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | Required. Unique within your mod; full id is `mod:name`. |
+| `slot` | `WeaponSlot` | Required. `primary`, `secondary`, `melee`, `tool`, `utility`, or your own. |
+| `title` | `string?` | Shown name; default from `name`. |
+| `slotNumber`, `priority` | `number?` | Number key 1..9 and order within it ([numbered slots](/api/weapons/set-slot-style/)); priority default 10. |
+| `model`, `viewModel` | `string?` | World model (still) and first-person model. |
+| `arms`, `feel` | `string?` | Arms rig, and handling file in `assets/feel/`. |
+| `hold` | `string?` | A [hold](/api/weapons/define-hold/): `rifle`, `pistol`, `handgun`, or a mod's. |
+| `magazineSize`, `reserveAmmo` | `number?` | Default 30, 90. `magazineSize = 0` needs no ammo. |
+| `fireMode`, `fireModes` | `FireMode` | `semi` (default), `auto`, or `burst`; `fireModes` lists switchable modes. |
+| `burstRounds` | `number?` | Default 3. |
+| `roundsPerMinute`, `damage`, `range`, `spread` | `number?` | Default 600, 25, 300 m, 0.5°. |
+| `reloadSeconds`, `emptyReloadSeconds` | `number?` | Default 2, 2.5. |
+| `drawSeconds`, `holsterSeconds`, `quickSwitchSeconds` | `number?` | Default 0.5, 0.4, 0.25. |
+| `kind` | `"weapon" \| "tool"` | A tool never fires; use [`onAction`](/api/weapons/on-action/). |
+| `charge` | `ChargeSettings?` | `{ seconds, minimum, whenFull }`: fires on release (or when full). |
+| `recoil` | `RecoilSettings?` | Aim kick: `{ kick, sideways, recovery, recoveryDelay }`. Affects where shots go. |
+| `gunRecoil` | `GunRecoilSettings?` | Visual only: `{ pitch, yaw, roll, kickback, rise, whileAiming, speed }`. |
+| `melee` | `MeleeSettings?` | Self-swinging melee: `{ range, arc, damage, push, blowSeconds, missSeconds, animation }`. |
+| `sounds`, `animations` | `{ [string]: string }?` | By moment: `fire`, `reload`, `reloadEmpty`, `draw`, `holster`, … and `idle`, `quickDraw`, `inspect`, `equip`, … |
+| `aimZoom` | `number?` | Default 1.25. |
+| `attachmentSlots`, `mounts` |  | Attachment slots, and where each mounts on the model. |
+| `tags` | `{ string }?` |  |
+| `positions` | `WeaponPositionSettings?` | `holdOffset`, `aimPoint`, `muzzlePoint`, `ejectPoint`, in model space. |
+| `viewMotion` | `ViewMotionSettings?` | First-person motion for weapons without arms or a hold. |
+| `effects` | `WeaponEffectSettings?` | `muzzle`, `casing`, `impact` effect names; `""` for none. |
+
+## Returns
+
+`WeaponDescriptor`: the definition as the game keeps it, read-only. Require the shared file from `client/` too: the client builds guns from its copy.
+
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| A field it doesn't have | Lists the fields. |
+| Missing `name` or `slot` | Says so. |
