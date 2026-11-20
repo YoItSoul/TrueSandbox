@@ -1,0 +1,25 @@
+---
+title: Color.fromHex
+description: Makes a color from text like "#ff8800".
+member: Color.fromHex
+summary: Makes a color from text like "#ff8800".
+group: Colors
+related: [Color.new]
+guide: /api/types/#color
+---
+
+Makes a color from text like `"#ff8800"`, or `"#ff8800cc"` with alpha. The `#` is optional.
+
+```lua
+local ORANGE = Color.fromHex("#ff8800")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `hex` | `string` | Six hex digits, or eight with alpha. |
+
+## Returns
+
+`Color`.

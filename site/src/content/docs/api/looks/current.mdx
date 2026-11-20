@@ -1,0 +1,21 @@
+---
+title: Looks.current
+description: Gives back the look in use.
+member: Looks.current
+summary: Gives back the look in use.
+group: Looks
+related: [Looks.apply]
+guide: /api/looks/
+---
+
+Gives back the look in use.
+
+```lua
+if Looks.current() == "bodycam" then
+    print("Recording")
+end
+```
+
+## Returns
+
+`LookProfile`, which is `"default"`, `"bodycam"`, or `"cinematic"`.

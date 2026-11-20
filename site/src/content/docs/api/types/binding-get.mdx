@@ -1,0 +1,20 @@
+---
+title: binding:get()
+description: Reads a binding's value now.
+member: Binding.get
+covers: [Binding]
+summary: Reads a binding's value now.
+group: Values that change
+related: [UI.bar, Player]
+guide: /api/types/#binding
+---
+
+Reads a binding's value now. A binding is a live value for the UI: pass it to [`UI.bar`](/api/ui/bar/) and the bar follows it by itself.
+
+```lua client
+local health = LocalPlayer.bind.health:get()
+```
+
+## Returns
+
+The value it holds now.

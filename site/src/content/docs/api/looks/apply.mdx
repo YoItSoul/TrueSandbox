@@ -1,0 +1,28 @@
+---
+title: Looks.apply
+description: Changes the style the whole screen is drawn in.
+member: Looks.apply
+covers: [LookProfile, Looks]
+summary: Changes the style the whole screen is drawn in.
+group: Looks
+related: [Looks.current, Looks.flash]
+guide: /api/looks/
+---
+
+import Example from '../../../../components/Example.astro';
+
+Changes the style the whole screen is drawn in, on this player's screen. Your HUD stays sharp on top of every look.
+
+<Example name="looks/bodycam" />
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `profile` | `LookProfile` | `"default"` is the normal look. `"bodycam"` has a wide lens, color fringing, and video compression, like body camera footage. `"cinematic"` is a film style, with black bars above and below, warmer colors with more contrast, and darker corners. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| There's no look by that name. | `There is no look named "noir". Looks you can use:` followed by the list. |

@@ -1,0 +1,32 @@
+---
+title: Looks.setUnderwater
+description: Sets how the world looks and sounds with your eyes under water.
+member: Looks.setUnderwater
+covers: [UnderwaterSettings, UnderwaterLook]
+summary: Sets how the world looks and sounds with your eyes under water.
+group: Looks
+related: [ServerPhysics.addWater]
+guide: /api/looks/
+---
+
+import Example from '../../../../components/Example.astro';
+
+Sets how the world looks and sounds with your eyes under water. Set it again as the player swims into different water.
+
+<Example name="looks/swamp_water" />
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `settings` | `UnderwaterSettings \| false` | How the water looks and sounds. Pass `false` to see and hear clearly under water. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `murk` | `Color?` | The water's color. The default is a light teal. |
+| `reach` | `number?` | How far you can see, in meters, before things fade into the murk. The default is 6. |
+| `muffle` | `boolean?` | Whether sounds go dull. It's `true` by default. |
+
+`UnderwaterLook` is an old name for `UnderwaterSettings`.

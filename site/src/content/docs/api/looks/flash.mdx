@@ -1,0 +1,33 @@
+---
+title: Looks.flash
+description: Fills the screen with a color that fades out, like a stun grenade's white-out.
+member: Looks.flash
+covers: [FlashOptions]
+summary: Fills the screen with a color that fades out, like a stun grenade's white-out.
+group: Looks
+related: [Looks.apply, Accessibility.current]
+guide: /api/looks/
+---
+
+import Example from '../../../../components/Example.astro';
+
+Fills the screen with a color that fades out, like the white-out of a stun grenade or a red flash when you're hurt. It sits under the look, so the bodycam bends it too.
+
+<Example name="looks/hurt_flash" />
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `seconds` | `number` | How long it takes to fade out. You have to give one. |
+| `color` | `Color?` | The flash's color. The default is white, and its alpha sets how strong the flash starts. |
+
+## Returns
+
+Nothing. At most 3 flashes start in any second, for photosensitive players (WCAG 2.3.1). Any more are skipped, and the log says so once. With calmer flashes on in the player's settings, the flash is dark instead, just as blinding but without the glare.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `seconds` is missing. | `Looks.flash needs seconds, like { seconds = 2 }.` |

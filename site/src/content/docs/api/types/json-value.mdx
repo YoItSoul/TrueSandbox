@@ -1,0 +1,18 @@
+---
+title: JsonValue
+description: Plain data, the kind Storage, the Database, and Messages keep.
+member: JsonValue
+covers: [Realm]
+summary: Plain data, the kind Storage, the Database, and Messages keep.
+group: Shapes of values
+related: [Storage.set, DatabaseTable:set]
+guide: /api/types/
+---
+
+Plain data: text, a number, `true` or `false`, or a table of those, as a list or with text keys. It's what [Storage](/api/storage/), the [Database](/api/database/), [Messages](/api/messages/), and JSON keep. Text must be UTF-8, numbers must be finite, and tables nest 32 deep at most.
+
+```lua
+local saved: JsonValue = { name = "Sam", scores = { 3, 5, 8 }, online = true }
+```
+
+`Realm` is `"server"` or `"client"`, the side code runs on.

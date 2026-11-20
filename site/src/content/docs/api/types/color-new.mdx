@@ -1,0 +1,27 @@
+---
+title: Color.new
+description: Makes a color from red, green, blue, and alpha.
+member: Color.new
+covers: [type Color]
+summary: Makes a color from red, green, blue, and alpha.
+group: Colors
+related: [Color.fromHex]
+guide: /api/types/#color
+---
+
+Makes a color from red, green, blue, and alpha, which is how see-through it is. A plain table like `{ r = 1, g = 0, b = 0 }` works anywhere a color does too.
+
+```lua
+local GLASS = Color.new(0.6, 0.8, 1, 0.3)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r`, `g`, `b` | `number` | Red, green, and blue, each from 0 to 1. |
+| `a` | `number?` | Alpha, from 0 to 1. Leave it out for a solid color. |
+
+## Returns
+
+`Color`, a table with `r`, `g`, `b`, and `a`.

@@ -1,0 +1,40 @@
+---
+title: Accessibility.current
+description: Gives back the player's comfort and accessibility choices.
+member: Accessibility.current
+covers: [CurrentAccessibility, ColorBlindMode, Accessibility]
+summary: Gives back the player's comfort and accessibility choices.
+group: The player's settings
+related: [Graphics.current, Looks.flash]
+guide: /api/looks/#accessibility
+---
+
+Gives back the player's comfort and accessibility choices, from the Accessibility and Controls tabs of the game's settings window. Mods read them, but never change them. The game applies most of them itself, and the rest are for your mod to follow.
+
+```lua given="hint: UILabel"
+if Accessibility.current().hints then
+    hint.text = "Press E to open"
+end
+```
+
+## Returns
+
+`CurrentAccessibility`.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `textScale` | `number` | The game grows all UI by it, yours included, from 0.8 to 2. Leave room around fixed pixel sizes. |
+| `highContrast` | `boolean` | The game outlines all text. Use solid backgrounds behind your HUD text. |
+| `colorBlind` | `ColorBlindMode` | `"off"`, `"protanopia"`, `"deuteranopia"`, or `"tritanopia"`, a filter over the picture. Don't tell things apart by red and green alone. Switch to blue and orange, or add a word or shape. |
+| `captions` | `boolean` | The game shows captions for sounds that have one. Give your sounds a `caption`. |
+| `calmerFlashes` | `boolean?` | The game turns `Looks.flash` dark. Don't fake flashes with bright UI. It's `nil` in mods a server sent. |
+| `cameraShake`, `viewBob` | `number` | How much of the picture's recoil shake and walking sway to keep, from 0 to 1. It never changes where you aim. |
+| `lessBlood` | `boolean?` | The game shrinks blood effects and leaves out drops, from any mod. Keep your own gore to a little. It's `nil` in mods a server sent. |
+| `hints` | `boolean` | Hide tips and key prompts when it's `false`. |
+| `streamerMode` | `boolean` | Hide other players' names and any addresses. [`player.shownName`](/api/players/fields/) and `Players.shownText` do it for you. |
+| `showFps`, `showPing` | `boolean` | The game shows a counter in the corner. |
+| `toggleCrouch`, `toggleRun`, `toggleAim` | `boolean` | The game makes those keys switch on and off with each press. |
+| `toggleTalk` | `boolean` | Push to talk switches on and off with each press, if your mod does voice. |
+| `aimSensitivity`, `stickDeadzone` | `number` | Turning speed while aiming, and how far a stick moves before it counts. |
+
+In mods a server sent, `calmerFlashes` and `lessBlood` are `nil`. The game applies both itself, and a server has no need to know who may be photosensitive.

@@ -1,0 +1,39 @@
+---
+title: Looks.setBackdrop
+description: Blurs and darkens the world behind your menus.
+member: Looks.setBackdrop
+covers: [BackdropSettings]
+summary: Blurs and darkens the world behind your menus.
+group: Looks
+related: [UI.window]
+guide: /api/looks/
+---
+
+import Example from '../../../../components/Example.astro';
+
+Blurs and darkens the world behind your menus until you pass `false`. It's under every window, the HUD, and the console.
+
+<Example name="looks/menu_backdrop" />
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `settings` | `BackdropSettings \| false` | How much to blur and darken. Pass `false` to take your backdrop away. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `blur` | `number?` | How much it blurs, from 0 to 1. The default is 1. Without screen effects in the player's [graphics settings](/api/looks/graphics-current/), it only darkens. |
+| `shade` | `number?` | How much it darkens, from 0 to 1. The default is 0.35, and it's never darker than 0.8. |
+
+## Returns
+
+Nothing. Each mod has its own backdrop, and the strongest one shows. Yours goes when your mod stops.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `blur` or `shade` is outside 0 to 1. | `blur goes from 0 to 1.` |

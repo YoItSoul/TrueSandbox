@@ -3,6 +3,8 @@ title: Types
 description: The small building blocks used across the API.
 ---
 
+import Members from '../../../components/Members.astro';
+
 ## Signal
 
 Something you can listen to.
@@ -31,6 +33,8 @@ What `connect`, `once`, and [`Timers`](/api/timers/) give back.
 
 A live value for the UI. Pass it to [`UI.bar`](/api/ui/) and the bar follows it by itself. Call `get()` to read it now.
 
+<Members area="types" group="Values that change" />
+
 ```lua client
 local health = LocalPlayer.bind.health:get()
 ```
@@ -45,14 +49,13 @@ local ORANGE = Color.fromHex("#ff8800")
 local GLASS = Color.new(0.6, 0.8, 1, 0.3)
 ```
 
-| Function | What it gives back |
-| --- | --- |
-| `Color.new(r, g, b, a?)` | A color from four numbers from `0` to `1`. `a` is `1` if you leave it out |
-| `Color.fromHex(hex)` | A color from text like `"#ff8800"`, or `"#ff8800cc"` with alpha. The `#` is optional |
+<Members area="types" group="Colors" />
 
 ## Point2
 
-A position on the screen in pixels: `{ x = 24, y = -24 }`.
+A position on the screen in pixels, like `{ x = 24, y = -24 }`.
+
+<Members area="types" group="Shapes of values" />
 
 ## vector
 
