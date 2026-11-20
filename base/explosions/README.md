@@ -7,8 +7,10 @@ a `preset` plays its effect and sound for you.
 | Preset | Effect | Sound |
 | --- | --- | --- |
 | `frag` | `explosion_frag`: a short flash, dust, dirt, and sparks | `explosion_frag`: a sharp crack |
-| `rocket` | `explosion_rocket`: a fireball that turns into black smoke | `explosion_rocket`: a heavier bang with more body |
+| `rocket` | `explosion_rocket`: a fireball with a white-hot core that turns into black smoke | `explosion_rocket`: a heavier bang with more body |
 | `bomb` | `explosion_bomb`: a huge rolling fireball and a smoke column | `explosion_bomb`: a deep boom that rolls on for seconds |
+
+Each fire flipbook burns white-hot in its middle for its first moments (`core` and `coreSeconds` in the effect file), then cools to orange. When many explosions go off at once, the game draws the extra smoke more simply and trims lights and sparks, so a pile of them stays smooth on a weak computer.
 
 Each sound (`assets/sounds/explosion_<kind>.sound.json`) has a near layer
 (the crack and body), a far layer (only the low thump, the way a blast

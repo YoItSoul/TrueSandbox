@@ -37,6 +37,8 @@ laser:stop()
 
 Every bullet hit plays the base game's `bullet_impact` effect: a bullet hole with sparks and chips. Set a weapon's `effects.impact` to your own effect, or to `""` for none. At most 2,000 effects play at once; the oldest make room.
 
+Many effects at once stay cheap enough for weak computers. Every effect still plays its fire and flashes, but at most 6 lit smokes draw at a time; smoke past that is lit more simply, and smoke that would sit right on top of a newer one of its kind (within a fifth of its size, in its first half second) is left out. A spot gets at most 4 effect lights reaching it, 24 in all, and 2 of them cast shadows. At most 2,000 sparks, chunks, and dust puffs fly at once, so the effects after that get fewer.
+
 The base game has `explosion_frag`, `explosion_rocket`, and `explosion_bomb`. [Explosion presets](/api/damage/#explosions) play them for you.
 
 ## Making an effect
@@ -77,7 +79,8 @@ Effects belong to their mod, like weapons and sounds. A plain name plays your ow
 | `texture` | flipbook, sparks, dust, trail | A PNG next to the effect file |
 | `normalTexture` | trail | Bumps for the puffs, so the light picks out their lumps |
 | `leavesTrail` | trail | `false` keeps the puffs on the object instead of behind it |
-| `negativeTexture` | flipbook | Turns a flipbook into lit smoke. `texture` then holds the smoke lit from the right, top, and back (red, green, blue) with its opacity in alpha, and `negativeTexture` holds it lit from the left, bottom, and front, with the glow from fire inside it in alpha. The game lights it from the real lights in the scene, so it reacts to the sun, flashes, and shadows |
+| `negativeTexture` | flipbook | Turns a flipbook into lit smoke. `texture` then holds the smoke lit from the right, top, and back (red, green, blue) with its opacity in alpha, and `negativeTexture` holds it lit from the left, bottom, and front, with the glow from fire inside it in alpha. The game lights it from the real lights in the scene, so it reacts to the sun, flashes, and shadows. It draws thin wisps from a softer copy of the picture so they don't look grainy, and fades smoke out before the sides and top of its frame, more as it grows, so smoke that filled its frame never shows a square edge |
+| `core`, `coreSeconds` | flipbook | How white-hot the thick middle of a glowing (`blend` `add`) flipbook burns, from 0 (the texture's own color, the default) to 1, and how many seconds it takes to cool (0.3 by default). The middle is found from the texture's opacity |
 | `glowColor`, `glow` | flipbook, volume | The color and strength of fire glowing inside smoke |
 | `columns`, `rows` | flipbook, dust, trail | How many frames across and down |
 | `framesPerSecond` | flipbook | How fast the frames play |
