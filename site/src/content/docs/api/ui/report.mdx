@@ -1,14 +1,14 @@
 ---
 title: UI.report
-description: Open the game's report window.
+description: Opens the game's report window.
 member: UI.report
-summary: Opens the game's report window, with a player already picked.
+summary: Opens the game's report window.
 group: The game's windows
-related: [UI.openSettings, UI.copy]
+related: [UI.button]
 guide: /api/ui/#copying-text
 ---
 
-Opens the game's report window (the one F8 and **Report to True Sandbox** on the scoreboard open), with that player already picked, or the server itself if you leave it out. The window belongs to the game: mods can open it but can't change, hide, or replace it, and what's in a report goes straight to the True Sandbox safety team.
+Opens the game's report window.
 
 ```lua given="reportButton: UIButton, target: Player"
 reportButton.pressed:connect(function()
@@ -16,14 +16,16 @@ reportButton.pressed:connect(function()
 end)
 ```
 
-This only works right after the player clicks one of your mod's own widgets, or presses Enter or a controller's confirm button on it (a button, a card, a menu item, a text field sent, a table's row), or after the Enter in the game's console that runs your mod's own command. One press is one call. A key in play doesn't count, since every mod hears it, and neither does a click on another mod's widget.
-
 ## Parameters
 
-| Parameter | Type | What it is |
+| Parameter | Type | Description |
 | --- | --- | --- |
-| `player` | `Player?` | Who the report is about. The server, if you leave it out. |
+| `player` | `Player?` | Who it's about; `nil` for the server. |
 
-## Mistakes it stops
+## Errors
 
-- Not right after a click on your own widget: "UI.report only works right after the player clicks, or presses Enter or a controller's confirm button, on one of this mod's own widgets."
+| When | Error |
+| --- | --- |
+| Not right after a click on one of this mod's widgets, or its console command | `UI.report only works right after the player clicks, or presses Enter or a controller's confirm button, on one of this mod's own widgets.` |
+
+Requires a press on one of this mod's own widgets (or its console command) within the last second; one press allows one call. The window belongs to the game; mods can open it, not change it.

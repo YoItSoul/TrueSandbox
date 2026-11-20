@@ -1,0 +1,39 @@
+---
+title: Entities.restore
+description: Recreates a save anywhere, rotated.
+member: ServerEntities.restore
+covers: [EntityRestoreOptions]
+summary: Recreates a save anywhere, rotated.
+group: Making and saving
+related: [ServerEntities.save, ServerEntities.spawn]
+guide: /api/saving/
+---
+
+import Example from '../../../../components/Example.astro';
+
+Recreates a save anywhere, rotated.
+
+<Example name="saving/restored_copies" />
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `saved` | `SavedEntities \| JsonValue?` | From `Entities.save`, or anywhere: every field is validated first. |
+| `options` | `EntityRestoreOptions?` |  |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `position` | `vector` | Where the origin goes. Default: where it was saved. |
+| `rotation` | `vector` | Degrees, around the origin. |
+| `owner` | `Player` | Default: nobody. |
+| `owners` | `boolean` | Return things to their saved owners. Own server's saves only; `owner` wins. |
+| `values` | `boolean \| { string }` | Default all; `false` none; or key prefixes like `{ "my_mod:" }`. |
+| `skipMissing` | `boolean` | Skip things whose model is missing instead of failing. |
+
+## Returns
+
+`{ entities, skipped, problem }`: the new entities in save order, how many were skipped, and why nothing was made (or `nil`). A `nil` save returns a problem. Fires `Events.EntitySpawned` for each.
+

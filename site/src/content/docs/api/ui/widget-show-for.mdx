@@ -1,27 +1,27 @@
 ---
 title: widget:showFor()
-description: Show a widget, then hide it after some seconds.
+description: Shows a widget, then hides it after a number of seconds.
 member: UIWidget:showFor
-summary: Shows a widget, then hides it again after that many seconds.
+summary: Shows a widget, then hides it after a number of seconds.
 group: Every widget
-related: [UI.panel, UI.label, UIWidget:destroy]
+related: [UI.panel, UIWidget:destroy]
 guide: /api/ui/#showing-something-for-a-moment
 ---
 
 import Example from '../../../../components/Example.astro';
 
-Shows the widget now and hides it by itself after `seconds`, for a note that says what just happened, like "Saved your build". Calling it again before the time is up starts the wait over. Setting `visible` yourself stops the wait.
+Shows a widget, then hides it after a number of seconds.
 
 <Example name="ui/short_note" />
 
 ## Parameters
 
-| Parameter | Type | What it is |
+| Parameter | Type | Description |
 | --- | --- | --- |
-| `seconds` | `number` | How long it shows: real seconds on the player's screen, counted like [`Timers.after`](/api/timers/), so the same at any frame rate. |
+| `seconds` | `number` | Real seconds, at any frame rate. Calling again restarts the wait; setting `visible` cancels it. |
 
-It hides on the first frame after its time is up.
+## Errors
 
-## Mistakes it stops
-
-- `seconds` that isn't more than 0: "showFor takes how many seconds to show it for, more than 0, like 3."
+| When | Error |
+| --- | --- |
+| `seconds` not more than 0 | `showFor takes how many seconds to show it for, more than 0, like 3.` |

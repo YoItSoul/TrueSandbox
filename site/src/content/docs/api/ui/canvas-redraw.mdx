@@ -1,14 +1,14 @@
 ---
 title: canvas:redraw()
-description: Paint a canvas again.
+description: Calls a canvas's draw function again.
 member: UICanvas:redraw
-summary: Paints a canvas again, after what it shows has changed.
+summary: Calls a canvas's draw function again.
 group: Painting
 related: [UI.canvas]
 guide: /api/ui/#painting-your-own
 ---
 
-Calls the canvas's `draw` again, for when what it shows has changed, like the ammo count after a shot. Painting only when something changes is cheaper than `everyFrame`.
+Calls a canvas's draw function again.
 
 ```lua
 local ammo = 30
@@ -16,15 +16,16 @@ local counter = UI.canvas({
     anchor = "bottom_right",
     width = 160,
     height = 48,
-    draw = function(paint, width, height)
+    draw = function(paint)
         paint:text({ text = `{ammo} / 30`, x = 16, y = 8, size = 28, bold = true })
     end,
 })
-
-local function shoot()
-    ammo -= 1
-    counter:redraw()
-end
-shoot()
+ammo -= 1
+counter:redraw()
 ```
 
+## Errors
+
+| When | Error |
+| --- | --- |
+| Called on another widget | `Only a canvas can be redrawn.` |

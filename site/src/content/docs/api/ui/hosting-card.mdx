@@ -1,44 +1,37 @@
 ---
 title: UI.hostingCard
-description: The game's own card about letting others join, filled in by the game.
+description: The game's card for letting others join, placed in your UI.
 member: UI.hostingCard
 covers: [UIHostingCard, UIHostingCardOptions]
-summary: The game's own card about letting others join, filled in by the game.
+summary: The game's card for letting others join, placed in your UI.
 group: The game's windows
-related: [UI.panel, UI.openSettings]
+related: [UI.panel]
 guide: /api/ui/#the-hosting-card
 ---
 
-Puts the game's own card about letting others join inside one of your widgets, like a pause menu. Base's pause menu has one under Resume. The game fills it in and decides what it shows:
-
-| The game is | The card shows |
-| --- | --- |
-| Played alone | A **Let others join** button, which opens the game's own window to open this game to others. |
-| Letting others join | What friends type to join, each with **Copy**, whether it's listed and has a password, how many are here, and **Stop letting people join**. With streamer mode on, no address. |
-| Closed to new players | That nobody new can join, and **Let people join again**. |
-| Joined from someone else, or the main menu | Nothing: it's hidden and takes no room. |
+The game's card for letting others join, placed in your UI.
 
 ```lua
-local sizes = UI.getTheme().sizes
-local menu = UI.panel({ anchor = "center", gap = sizes.gapSmall, width = 480 })
-UI.label({ parent = menu, text = "Paused", role = "title" })
+local menu = UI.panel({ anchor = "center", gap = 12, width = 480 })
 UI.button({ parent = menu, text = "Resume", look = "primary", align = "center" })
 UI.hostingCard({ parent = menu })
-UI.button({ parent = menu, text = "Settings", align = "center" })
 ```
 
 ## Options
 
-| Option | Type | What it does |
+| Option | Type | Description |
 | --- | --- | --- |
-| `parent` | `UIParent` | A panel, scroll, card, or section of yours to put it in. Needed. |
-| `width` | `number` | Its width, in pixels. |
+| `parent` | `UIParent` | Required. |
+| `width` | `number` | Settable later. |
 
-## What you get back
+## Returns
 
-A `UIHostingCard`. Your mod only places it: it can't read what's in it, hide it, or put anything inside it, because it holds this computer's address, and only the player can open their game to others. To leave it out, don't make one; [`destroy()`](/api/ui/widget-destroy/) takes it away. `width` can be changed later.
+`UIHostingCard`: opaque. The game fills it in (Let others join, addresses, Stop) and hides it when not hosting; mods can't read or change it. `destroy()` removes it.
 
-## Mistakes it stops
 
-- Leaving out `parent`: "UI.hostingCard needs "parent"."
-- Reading or setting anything but `width`, like `card.visible`.
+## Errors
+
+| When | Error |
+| --- | --- |
+| `parent` is missing | `UI.hostingCard needs "parent".` |
+| Reading or setting anything but `width` | Says so. |

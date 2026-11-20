@@ -1,0 +1,27 @@
+---
+title: entity:fadeOut()
+description: Fades an entity out on every client, then removes it.
+member: ServerEntity:fadeOut
+summary: Fades an entity out on every client, then removes it.
+group: Changing an entity
+related: [ServerEntity:destroy]
+guide: /api/entities/#changing-an-entity
+---
+
+Fades an entity out on every client, then removes it.
+
+```lua given="piece: ServerEntity"
+piece:fadeOut(3)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `seconds` | `number` | 0 or more. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Negative time | `fadeOut takes the seconds the fade lasts, 0 or more.` |

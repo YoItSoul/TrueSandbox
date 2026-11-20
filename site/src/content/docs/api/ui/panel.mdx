@@ -1,37 +1,39 @@
 ---
 title: UI.panel
-description: A box that holds other widgets in a column, a row, or a grid.
+description: A container that lays out its children in a column, row, or grid.
 member: UI.panel
 covers: [UIPanel, UIPanelOptions, UILayout, UIBox]
-summary: A box that holds other widgets in a column, a row, or a grid.
+summary: A container that lays out its children in a column, row, or grid.
 group: Widgets
-related: [UI.scroll, UI.window, UI.card, UIPanel:destroyChildren]
+related: [UI.scroll, UI.window, UIPanel:destroyChildren]
 guide: /api/ui/#theme
 ---
 
 import Example from '../../../../components/Example.astro';
 
-Holds other widgets: give it to them as their `parent`, and it lines them up. On its own it's a window-like box; inside another panel it has no box, so you can use it to put a row of buttons in a menu.
+A container that lays out its children in a column, row, or grid.
 
 <Example name="ui/panel" />
 
 ## Options
 
-The [options every widget has](/api/ui/widget-options/) work too.
+Plus [every widget's options](/api/ui/widget-options/).
 
-| Option | Type | What it does |
+| Option | Type | Description |
 | --- | --- | --- |
-| `layout` | `"column"`, `"row"`, or `"grid"` | How it lines up what it holds. `"column"` if you leave it out. Changing it later lays them out again, in the same order. |
-| `columns` | `number` | How many across, for a grid. |
-| `gap` | `number` | The space between the widgets in it, in pixels. |
-| `box` | `"window"`, `"card"`, `"inset"`, `"side"`, `"shade"`, or `"none"` | What it sits on. `"window"` (round corners, a soft shadow, roomy edges) is the default for a panel on its own, and `"none"` for one inside another. `"card"` is a raised group inside a window, `"inset"` is sunken, `"side"` is the darker side column, and `"shade"` dims what's behind it, like the shade behind a pause menu. |
-| `clickThrough` | `boolean` | `true` lets the pointer pass through it and everything in it, to whatever is under it, like a card that follows the pointer. |
+| `layout` | `UILayout` | `column` (default), `row`, or `grid`. |
+| `columns` | `number` | Columns in a grid. |
+| `gap` | `number` | Pixels between children. |
+| `box` | `UIBox` | `window` (default on its own), `card`, `inset`, `side`, `shade`, or `none` (default inside another panel). |
+| `clickThrough` | `boolean` | Pointer passes through it and its children. |
 
-## What you get back
+## Returns
 
-A `UIPanel`. Every option above can be changed later. It also has [`destroyChildren()`](/api/ui/destroy-children/), which empties it.
+`UIPanel`. Options are settable fields. Has [`destroyChildren()`](/api/ui/destroy-children/).
 
-## Mistakes it stops
 
-- A `layout` or `box` that isn't one of its words.
-- A `gap` or `columns` that isn't a number.
+## Errors
+
+| When | Error |
+| --- | --- |
+| An option it doesn't have | Names the option and lists the ones it has. |

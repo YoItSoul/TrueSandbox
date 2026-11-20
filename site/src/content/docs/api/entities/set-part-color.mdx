@@ -1,0 +1,22 @@
+---
+title: entity:setPartColor()
+description: Tints one of a model's parts.
+member: ServerEntity:setPartColor
+summary: Tints one of a model's parts.
+group: Parts and poses
+related: [ServerEntity:setPart]
+guide: /api/entities/#parts
+---
+
+Tints one of a model's parts.
+
+```lua given="soldier: ServerEntity"
+soldier:setPartColor("vest", Color.fromHex("#4a5a32"))
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `part` | `string` |  |
+| `color` | `Color?` | Multiplies the part's colors; `nil` clears. |

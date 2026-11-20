@@ -1,0 +1,28 @@
+---
+title: entity:setValue()
+description: Sets a value on an entity.
+member: ServerEntity:setValue
+summary: Sets a value on an entity.
+group: Values
+related: [Entity.getValue, ServerEntity:removeValue]
+guide: /api/entities/#values
+---
+
+Sets a value on an entity.
+
+```lua given="thruster: ServerEntity"
+thruster:setValue("my_mod:power", 0.8, { visibleTo = "everyone" })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `key` | `string` | Shared by all mods; prefix your own with your mod id. |
+| `value` | `JsonValue \| Entity?` | `nil` removes it. An entity is sent as its id. |
+| `options` | `ValueOptions?` | `visibleTo`: `server` (default), `owner`, or `everyone`. |
+
+## Returns
+
+Fires `valueChanged`. Late joiners see current values. Values go with the entity.
+

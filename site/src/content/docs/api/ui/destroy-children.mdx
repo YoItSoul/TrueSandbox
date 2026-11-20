@@ -1,15 +1,15 @@
 ---
 title: container:destroyChildren()
-description: Empty a panel, scroll, card, section, window, or screen, and keep the box.
+description: Destroys everything inside a container and keeps the container.
 member: UIPanel:destroyChildren
 covers: [UIScroll:destroyChildren, UICard:destroyChildren, UISection:destroyChildren, UIWindow:destroyChildren, UIScreen:destroyChildren]
-summary: Destroys everything inside a panel, scroll, card, section, window, or screen, and keeps the box itself.
+summary: Destroys everything inside a container and keeps the container.
 group: Every widget
-related: [UIWidget:destroy, UI.panel, UI.scroll]
+related: [UIWidget:destroy, UI.scroll]
 guide: /api/ui/#big-interfaces
 ---
 
-Destroys every widget inside it and keeps the box itself, for a list you fill again. Panels, scrolls, cards, sections, windows, and screens have it.
+Destroys everything inside a container and keeps the container.
 
 ```lua
 local list = UI.panel({ anchor = "center", gap = 4 })
@@ -20,8 +20,6 @@ local function show(names: { string })
         UI.label({ parent = list, text = name })
     end
 end
-
-show({ "Alex", "Bea" })
 ```
 
-For a list that changes often, changing the rows you have costs less than making them again: see [Big interfaces](/api/ui/#big-interfaces).
+On panels, scrolls, cards, sections, windows, and screens. For lists that change often, reuse rows instead: see [Big interfaces](/api/ui/#big-interfaces).

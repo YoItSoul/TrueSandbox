@@ -1,35 +1,35 @@
 ---
 title: paint:image()
-description: Paint a picture from your mod.
+description: Draws a picture file from the mod.
 member: Painter:image
 covers: [PaintImageOptions]
-summary: Paints a picture from your mod.
+summary: Draws a picture file from the mod.
 group: Painting
-related: [UI.canvas, UICanvas:redraw]
+related: [UI.canvas]
 guide: /api/ui/#painting-your-own
 ---
 
 import Example from '../../../../components/Example.astro';
 
-Paints a picture from your mod. Only inside a [canvas](/api/ui/canvas/)'s `draw`, with the `paint` it's given.
+Draws a picture file from the mod.
 
 <Example name="ui/paint_image" />
 
 ## Options
 
-| Option | Type | What it does |
+| Option | Type | Description |
 | --- | --- | --- |
-| `file` | `string` | A PNG, WebP, or JPG in your mod, like `"assets/icons/heart.png"`. Needed. |
-| `x`, `y` | `number` | Its top left. |
-| `width`, `height` | `number` | Its size. The picture's own if you leave them out. |
-| `rotation` | `number` | Degrees, around its middle. |
-| `region` | `{ x, y, width, height }` | Part of the picture, in its own pixels, for one picture holding many icons. |
+| `file` | `string` | Required. PNG, WebP, or JPG; paths follow [`Files`](/api/files/#paths). |
+| `x`, `y` | `number` | Top left. |
+| `width`, `height` | `number` | Default: the picture's size. |
+| `rotation` | `number` | Degrees around its center. |
+| `region` | `{ x, y, width, height }` | Part of the picture, in its pixels. |
 | `tint` | `Color` | Multiplies its colors. |
-| `tiles` | `boolean` | `true` repeats it to fill `width` and `height` instead of stretching it. |
+| `tiles` | `boolean` | Repeat instead of stretch. |
 
-## Mistakes it stops
+## Errors
 
-- Painting outside the canvas's `draw`: "A painter only works inside its canvas's draw function."
-- An option it doesn't have: an error that names it and lists the ones it has.
-
-The same picture file is one picture in video memory however many canvases paint it. Its path follows the same rules as [`Files`](/api/files/#paths).
+| When | Error |
+| --- | --- |
+| Called outside the canvas's `draw` | `A painter only works inside its canvas's draw function.` |
+| An option it doesn't have | Names the option and lists the ones it has. |

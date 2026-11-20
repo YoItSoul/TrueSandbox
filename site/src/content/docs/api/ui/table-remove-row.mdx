@@ -1,25 +1,27 @@
 ---
 title: table:removeRow()
-description: Take a row out of a table.
+description: Removes a row; later rows and selections shift down by one.
 member: UITable:removeRow
-summary: Takes a row out; the rows after it count down by one.
+summary: Removes a row; later rows and selections shift down by one.
 group: Widgets
 related: [UI.table]
 guide: /api/ui/#tables
 ---
 
-Takes a row out. The rows after it, and the picked ones, count down by one, so row 5 is then row 4.
+Removes a row; later rows and selections shift down by one.
 
-```lua given="spawned: UITable"
-spawned:removeRow(1)
+```lua given="players: UITable"
+players:removeRow(1)
 ```
 
 ## Parameters
 
-| Parameter | Type | What it is |
+| Parameter | Type | Description |
 | --- | --- | --- |
-| `row` | `number` | The row's number, as you gave it. |
+| `row` | `number` |  |
 
-## Mistakes it stops
+## Errors
 
-- A row number the table doesn't have: "There's no row 9: this table has rows 1 to 3."
+| When | Error |
+| --- | --- |
+| Unknown row | `There's no row 9: this table has rows 1 to 3.` |

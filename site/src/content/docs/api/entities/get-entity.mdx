@@ -1,0 +1,27 @@
+---
+title: entity:getEntity()
+description: Reads a value that holds an entity.
+member: Entity:getEntity
+covers: [ServerEntity:getEntity]
+summary: Reads a value that holds an entity.
+group: Values
+related: [ServerEntity:setValue]
+guide: /api/entities/#values
+---
+
+Reads a value that holds an entity.
+
+```lua server given="cart: ServerEntity"
+local load = cart:getEntity("my_mod:load")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `key` | `string` |  |
+
+## Returns
+
+The entity (`ServerEntity` on the server), or `nil` if it holds something else, nothing, or a gone entity.
+

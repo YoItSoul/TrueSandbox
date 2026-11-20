@@ -1,52 +1,54 @@
 ---
 title: UI.table
-description: Rows and columns that draw only the rows in view, so thousands stay quick.
+description: A sortable, selectable table that only draws visible rows.
 member: UI.table
 covers: [UITable, UITableOptions, UITableColumn, UITableCell, UITableSelection]
-summary: Rows and columns that players sort and pick from, drawing only the rows in view.
+summary: A sortable, selectable table that only draws visible rows.
 group: Widgets
-related: [UITable:setRow, UITable:addRow, UITable:removeRow, UITable:showRow, UI.scroll, UI.menu]
+related: [UITable:setRow, UITable:addRow, UITable:removeRow, UITable:showRow, UI.scroll]
 guide: /api/ui/#tables
 ---
 
 import Example from '../../../../components/Example.astro';
 
-Shows rows and columns, like a list of everything spawned, a server's players, or a shop's stock. It draws only the rows in view, so 10,000 rows cost no more on screen than ten, and it's one widget however many rows it has. Players click a column's title to sort by it (again for the other way), click rows to pick them, and scroll with the wheel, the scroll bar, or the keys.
+A sortable, selectable table that only draws visible rows.
 
 <Example name="ui/table" />
 
 ## Options
 
-The [options every widget has](/api/ui/widget-options/) work too.
+Plus [every widget's options](/api/ui/widget-options/).
 
-| Option | Type | What it does |
+| Option | Type | Description |
 | --- | --- | --- |
-| `columns` | `{ UITableColumn }` | Needed. Each `{ title, width?, align?, sortable? }`: `width` in pixels (the columns without one share the room left), `align` (`"start"`, `"center"`, or `"end"`), and `sortable = false` for one players can't sort by. 1 to 32 columns. |
-| `rows` | `{ { string \| number } }` | The rows, each a list of cells, like `{ "Crate", 40 }`. At most 100,000 rows, and 1,000 bytes a cell. |
-| `selection` | `"one"`, `"many"`, or `"none"` | How many rows players can pick. `"one"` to start. |
-| `selected` | `{ number }` | The picked rows' numbers. |
-| `sortColumn`, `sortDescending` | `number?`, `boolean` | The column it's sorted by, counting from 1 (`nil` keeps your order), and `true` for highest first. |
-| `rowHeight` | `number` | Each row's height, 16 to 512 pixels: the theme's `control` size (56) to start. |
-| `textSize`, `font` | | Like a [label's](/api/ui/label/), for the cells. |
+| `columns` | `{ UITableColumn }` | Required. 1..32 of `{ title, width?, align?, sortable? }`; columns without `width` share the rest. |
+| `rows` | `{ { string \| number } }` | Up to 100,000 rows, 1,000 bytes a cell. |
+| `selection` | `UITableSelection` | `one` (default), `many`, or `none`. |
+| `selected` | `{ number }` | Selected row numbers. |
+| `sortColumn` | `number?` | 1-based; `nil` keeps your order. |
+| `sortDescending` | `boolean` |  |
+| `rowHeight` | `number` | 16..512; default the theme's `control` (56). |
+| `textSize` | `number` | Size in pixels. |
+| `font` | `Font?` | From [`UI.font`](/api/ui/font/); `nil` for the game's. |
 
-**Rows keep your numbers.** Row 3 is always the third row you gave, however the table is sorted, so `selected`, the signals, and the methods all count rows that way. Numbers sort as numbers and text the way people read it (`"Crate 2"` before `"Crate 10"`).
+## Returns
 
-## What you get back
+`UITable`. Options are settable fields; reading `rows` returns a copy. Row numbers are always your order, regardless of sorting.
 
-A `UITable`. Every option above can be changed later. Reading `rows` gives a copy of every row, so keep your own list and read from it. It has [`setRow`](/api/ui/table-set-row/), [`addRow`](/api/ui/table-add-row/), [`removeRow`](/api/ui/table-remove-row/), and [`showRow`](/api/ui/table-show-row/), and:
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `rowCount` | `number` | Read-only. |
+| `selectionChanged` | `Signal<{ number }>` | Player changed the selection. |
+| `rowPressed` | `Signal<number>` | Double click, or Enter in a single-selection table. |
+| `rowSecondaryPressed` | `Signal<number>` | Right click or Y. |
+| `sorted` | `Signal<number, boolean>` | Column and descending, when the player sorts. |
 
-| Field or signal | What it is |
+## Errors
+
+| When | Error |
 | --- | --- |
-| `rowCount` | How many rows it has. You can only read it. |
-| `selectionChanged` | A signal with the picked rows' numbers, when the player picks. |
-| `rowPressed` | A signal with a row's number on a double click, or Enter (A) on it in a table of one. |
-| `rowSecondaryPressed` | A signal with a row's number on a right click or Y, for a [menu](/api/ui/menu/). |
-| `sorted` | A signal with the column's number and `sortDescending` when the player sorts. |
+| `columns` is missing | `UI.table needs "columns".` |
+| Over 32 columns, 100,000 rows, or 1,000 bytes a cell | Names the limit. |
+| Over 16 MB of table text for the mod | Names the limit. |
 
-A field you set from your script doesn't fire its signal.
-
-## Mistakes it stops
-
-- Leaving out `columns`: "UI.table needs "columns"."
-- More than 32 columns, 100,000 rows, or 1,000 bytes in a cell.
-- Past [the limits](/api/ui/#limits): 16 MB of table text for each mod.
+Setting a field doesn't fire its signal. Prefer `setRow`/`addRow` over replacing `rows` for small changes.

@@ -1,24 +1,24 @@
 ---
 title: UI.mouse
-description: Where the mouse is on the screen.
+description: The mouse position in screen pixels.
 member: UI.mouse
-summary: Where the mouse is, as { x, y } from the screen's top left.
+summary: The mouse position in screen pixels.
 group: Where things are
-related: [UI.toScreen, UI.menu]
+related: [UI.toScreen]
 guide: /api/ui/
 ---
 
-Where the mouse is, as `{ x, y }` from the screen's top left, in the same pixels as `offset`. For a card that follows the pointer.
+The mouse position in screen pixels.
 
 ```lua
 local card = UI.panel({ box = "card", clickThrough = true, level = "popup" })
-UI.label({ parent = card, text = "Crate: 40 kg" })
 Events.Update:connect(function()
     local at = UI.mouse()
     card.offset = { x = at.x + 16, y = at.y + 16 }
 end)
 ```
 
-## What you get back
+## Returns
 
-A `Point2`: `{ x, y }` in pixels.
+`Point2`: from the screen's top left, in `offset` pixels.
+

@@ -1,0 +1,22 @@
+---
+title: Entities.all
+description: Every entity, oldest first.
+member: EntityRegistry.all
+summary: Every entity, oldest first.
+group: Finding entities
+related: [EntityRegistry.withTag, EntityRegistry.inRadius]
+guide: /api/entities/#finding-entities
+---
+
+Every entity, oldest first.
+
+```lua
+for _, entity in Entities.all() do
+    print(entity.model)
+end
+```
+
+## Returns
+
+`{ Entity }`, including people's bodies.
+

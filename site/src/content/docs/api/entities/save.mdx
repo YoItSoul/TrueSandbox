@@ -1,0 +1,36 @@
+---
+title: Entities.save
+description: Serializes entities, their joints, attachments, and values to a plain table.
+member: ServerEntities.save
+covers: [EntitySaveOptions]
+summary: Serializes entities, their joints, attachments, and values to a plain table.
+group: Making and saving
+related: [ServerEntities.restore]
+guide: /api/saving/
+---
+
+Serializes entities, their joints, attachments, and values to a plain table.
+
+```lua given="player: ServerPlayer"
+local saved = Entities.save(Entities.withTag(`build:{player.accountId}`))
+Database.table("builds"):set(`{player.accountId}:house`, saved)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `entities` | `{ ServerEntity }` | No players or characters; duplicates are saved once. |
+| `options` | `EntitySaveOptions?` |  |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `origin` | `vector` | Default: the group's bottom center. `vector.zero` keeps world positions. |
+| `owners` | `boolean` | Keep owners by account id (private; don't send to clients). |
+
+## Returns
+
+A save table (format on [Saving](/api/saving/)). Up to 20,000 things.
+

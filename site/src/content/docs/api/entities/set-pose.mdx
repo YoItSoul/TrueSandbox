@@ -1,0 +1,41 @@
+---
+title: entity:setPose()
+description: Applies a pose to a ragdoll.
+member: ServerEntity:setPose
+covers: [PoseOptions]
+summary: Applies a pose to a ragdoll.
+group: Parts and poses
+related: [Entity:getPose, ServerEntityBone:turn]
+guide: /api/entities/#poses
+---
+
+Applies a pose to a ragdoll.
+
+```lua given="dummy: ServerEntity"
+dummy:setPose({ upperarm_r = vector.create(-10, 0, -80) }, { frozen = true, mirrored = true })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `pose` | `Pose` | Degrees from rest, by bone name. Omitted bones keep their place on their parent; unknown names are skipped. |
+| `options` | `PoseOptions?` |  |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `mirrored` | `boolean?` | Swap left and right by bone names (`_l`/`_r`, `.L`/`.R`, `Left`/`Right`, `l_`/`r_`). |
+| `frozen` | `boolean?` | `true` freezes every bone; `false` frees every bone. |
+
+## Returns
+
+The body doesn't move (the first bone isn't posed).
+
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Invalid pose (non-vector, non-finite or over 1,000,000°, over 256 bones, name over 128 bytes, or no matching bone) | Says which; nothing changes. |

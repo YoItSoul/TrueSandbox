@@ -1,9 +1,9 @@
 ---
 title: UI.setTheme
-description: Change how mods' menus look.
+description: Changes the theme of every mod's UI.
 member: UI.setTheme
 covers: [UIThemeSettings, UIThemeOptions]
-summary: Changes how mods' menus look, leaving the player's own settings and the game's windows as they are.
+summary: Changes the theme of every mod's UI.
 group: Theme
 related: [UI.getTheme]
 guide: /api/ui/#theme
@@ -11,20 +11,22 @@ guide: /api/ui/#theme
 
 import Example from '../../../../components/Example.astro';
 
-Changes the theme every mod's menus share: its style, its highlight color, and how big text and controls are. It only changes how mods' menus look: the player's own settings, and the game's own windows, stay as the player set them.
+Changes the theme of every mod's UI.
 
 <Example name="ui/set_theme" />
 
 ## Options
 
-Leave out what you don't want to change.
-
-| Option | Type | What it does |
+| Option | Type | Description |
 | --- | --- | --- |
-| `style` | `"soft"`, `"dark"`, `"light"`, or `"glass"` | The look. `"soft"` is the standard one. |
-| `accent` | `Color` | The highlight color. |
-| `scale` | `number` | How big text and controls are, from 0.5 to 3. |
+| `style` | `UIStyle` | `soft` (default), `dark`, `light`, or `glass`. |
+| `accent` | `Color` | Highlight color. |
+| `scale` | `number` | 0.5..3. |
 
-## Mistakes it stops
+## Errors
 
-- A `style` that isn't one of its words, or a `scale` outside 0.5 to 3.
+| When | Error |
+| --- | --- |
+| Bad `style` or `scale` | Names the field. |
+
+Omitted fields keep their value. The game's own windows and the player's settings are unaffected.

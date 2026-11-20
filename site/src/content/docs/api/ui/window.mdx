@@ -1,56 +1,51 @@
 ---
 title: UI.window
-description: A window players drag by its title bar and resize from its edges.
+description: A window players move, resize, and close, which can reopen where they left it.
 member: UI.window
 covers: [UIWindow, UIWindowOptions]
-summary: A window players drag by its title bar and resize from its edges, which can open where they left it.
+summary: A window players move, resize, and close, which can reopen where they left it.
 group: Widgets
-related: [UI.panel, UI.scroll, UIWidget:focus, UIPanel:destroyChildren]
+related: [UI.panel, UIWidget:focus]
 guide: /api/ui/#windows
 ---
 
 import Example from '../../../../components/Example.astro';
 
-A window players move and size themselves: they drag it by its title bar, and resize it from any edge or corner, or the lines at its bottom right. It holds widgets like a panel (give it as their `parent`), under the game's title bar with its `title` and a close button. Clicking in a window, or moving the keys into it, brings it in front of the others on its [level](/api/ui/#draw-order).
+A window players move, resize, and close, which can reopen where they left it.
 
 <Example name="ui/window" />
 
 ## Options
 
-| Option | Type | What it does |
+| Option | Type | Description |
 | --- | --- | --- |
-| `title` | `string` | The name in its title bar, cut short with "…" when the bar is too narrow. Needed. |
-| `anchor`, `offset` | | Where it first opens, like any widget's: `"center"` if you leave `anchor` out. |
-| `width`, `height` | `number` | The size it opens at. Like a panel, it grows to fit what's inside. |
-| `minWidth`, `minHeight` | `number` | The smallest players can make it, in pixels. 0 to start: as small as what's inside lets it be. |
-| `maxWidth`, `maxHeight` | `number?` | The largest, or `nil` (the default) for as big as the screen. A smallest bigger than the largest wins. |
-| `resizable`, `movable` | `boolean` | `false` stops players resizing or moving it. Both `true` to start. |
-| `closable` | `boolean` | `false` takes the close button away. `true` to start. |
-| `remember` | `string` | A name to keep where it was left under, like `"backpack"`: letters, numbers, and `_`, at most 64. Only when you make it. |
-| `layout`, `columns`, `gap` | | Like a [panel's](/api/ui/panel/). |
-| `layer`, `level`, `visible`, `tooltip` | | Like [every widget's](/api/ui/widget-options/). |
+| `title` | `string` | Required. |
+| `anchor`, `offset` |  | Where it first opens; `anchor` defaults to `center`. |
+| `width`, `height` | `number` | Size it opens at. |
+| `minWidth`, `minHeight` | `number` | Default 0 (its content's size). |
+| `maxWidth`, `maxHeight` | `number?` | Default `nil` (the screen). |
+| `movable`, `resizable`, `closable` | `boolean` | All `true` by default. |
+| `remember` | `string?` | Keeps its place and size in the mod's [Storage](/api/storage/) as `"window:"` .. name. Letters, digits, `_`; at most 64. Only when made. |
+| `layout`, `columns`, `gap` |  | Like a [panel's](/api/ui/panel/). |
+| `layer`, `level`, `visible`, `tooltip` |  | Like [every widget's](/api/ui/widget-options/). |
 
-**Where it was left.** With `remember`, it opens where the player last left it, at the size they gave it. The game keeps that in your mod's own [Storage](/api/storage/) as `"window:"` and the name, so `Storage.remove("window:backpack")` forgets it. It's never in the player's settings.
+## Returns
 
-**It stays on the screen.** Players can't drag it past the screen's edges. When the screen gets smaller, each window moves and shrinks to stay whole on it, and goes back once there's room.
+`UIWindow`. Options but `remember` are settable fields. Has [`destroyChildren()`](/api/ui/destroy-children/).
 
-**Keys and controllers.** The title bar is a stop for the arrow keys and the d-pad, and [`window:focus()`](/api/ui/widget-focus/) puts the keys on it. Enter there (A) picks the window up to move it with the arrows, the d-pad, or the stick; Enter again resizes it, and once more puts it down. The back key (B) puts it down too.
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `offset`, `width`, `height` |  | As the player left it; settable. |
+| `resized` | `Signal<number, number>` | New width and height while resizing, at most once a frame. |
+| `closed` | `Signal<>` | Close button pressed; the window is already hidden. |
 
-## What you get back
+## Errors
 
-A `UIWindow`. Everything above can be changed later but `remember`, like `backpack.maxWidth = nil`. It has [`destroyChildren()`](/api/ui/destroy-children/), and:
-
-| Field or signal | What it is |
+| When | Error |
 | --- | --- |
-| `offset`, `width`, `height` | Where it is from its `anchor`, and its size, as the player left it. Set them to move or resize it yourself. |
-| `resized` | A signal with the new `width` and `height` while the player resizes it, at most once a frame. |
-| `closed` | A signal for when the player presses its close button. It has already hidden itself: set `visible = true` to show it again. |
+| `title` is missing | `UI.window needs "title".` |
+| A `parent` | `A window is always on its own, so it can't have a parent.` |
+| `anchor = "fill"` | Names the field. |
+| A bad `remember` name | Names the rule. |
 
-`grow = true` on a widget inside, like the list above, makes it take the room the player gives the window.
-
-## Mistakes it stops
-
-- Leaving out `title`: "UI.window needs "title"."
-- A `parent`: "A window is always on its own, so it can't have a parent."
-- `anchor = "fill"`: players size it themselves.
-- A `remember` name with other letters, or over 64.
+Windows stay on screen as it resizes. Keyboard and controller: Enter (A) on the title bar picks it up to move, again to resize, again to put down.

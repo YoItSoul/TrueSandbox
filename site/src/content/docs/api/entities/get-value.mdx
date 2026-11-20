@@ -1,0 +1,27 @@
+---
+title: entity:getValue()
+description: Reads a value, with an optional typed default.
+member: Entity.getValue
+summary: Reads a value, with an optional typed default.
+group: Values
+related: [ServerEntity:setValue, Entity:getEntity]
+guide: /api/entities/#values
+---
+
+Reads a value, with an optional typed default.
+
+```lua given="crate: Entity"
+local health = crate:getValue("health", 100)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `key` | `string` |  |
+| `default` | `T?` | Returned when unset, hidden, or another type (top level only). |
+
+## Returns
+
+The value, `default`, or `nil`.
+

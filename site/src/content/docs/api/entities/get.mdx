@@ -1,0 +1,26 @@
+---
+title: Entities.get
+description: Looks up an entity by id.
+member: EntityRegistry.get
+summary: Looks up an entity by id.
+group: Finding entities
+related: [EntityRegistry.all]
+guide: /api/entities/#finding-entities
+---
+
+Looks up an entity by id.
+
+```lua
+local crate = Entities.get(12)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `id` | `number` |  |
+
+## Returns
+
+The entity, or `nil`. Ids aren't reused in a session.
+

@@ -1,35 +1,27 @@
 ---
 title: UI.measure
-description: How wide and tall some text would be.
+description: Measures text in pixels.
 member: UI.measure
-summary: How wide and tall some text would be, so you can size things around it.
+summary: Measures text in pixels.
 group: Text
-related: [UI.fit, UI.font, Painter:text]
+related: [UI.fit, UI.font]
 guide: /api/ui/#painting-your-own
 ---
 
-Says how wide and tall some text would be, in pixels, so you can size a box or a canvas around it before you show it.
+Measures text in pixels.
 
 ```lua
-local stencil = UI.font({ file = "assets/fonts/stencil.ttf" })
-local width, height = UI.measure("WANTED", { font = stencil, size = 48 })
-UI.canvas({
-    anchor = "top_center",
-    width = width + 32,
-    height = height + 16,
-    draw = function(paint)
-        paint:text({ text = "WANTED", x = 16, y = 8, font = stencil, size = 48 })
-    end,
-})
+local width, height = UI.measure("WANTED", { size = 48, bold = true })
 ```
 
 ## Parameters
 
-| Parameter | Type | What it is |
+| Parameter | Type | Description |
 | --- | --- | --- |
-| `text` | `string` | The text to measure. |
-| `options` | `{ font?, size?, bold? }` | The `font` (the game's if you leave it out), the `size` in pixels, and `bold = true` for bold text, which is wider. |
+| `text` | `string` |  |
+| `options` | `{ font?, size?, bold? }?` |  |
 
-## What you get back
+## Returns
 
-Two numbers: its width and its height, in pixels.
+`number, number`: width and height.
+

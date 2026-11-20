@@ -1,0 +1,26 @@
+---
+title: Entities.ownedBy
+description: Every entity a player owns, oldest first.
+member: EntityRegistry.ownedBy
+summary: Every entity a player owns, oldest first.
+group: Finding entities
+related: [type Entity]
+guide: /api/entities/#finding-entities
+---
+
+Every entity a player owns, oldest first.
+
+```lua
+local count = #Entities.ownedBy(Players.all()[1])
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `Player` |  |
+
+## Returns
+
+`{ Entity }`. Indexed per player, so cheap.
+

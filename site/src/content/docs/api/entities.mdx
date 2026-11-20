@@ -4,11 +4,10 @@ description: Find, create, and change objects in the world.
 ---
 
 import Realms from '../../../components/Realms.astro';
-import Status from '../../../components/Status.astro';
 import Example from '../../../components/Example.astro';
+import Members from '../../../components/Members.astro';
 
 <Realms server client shared />
-<Status state="works" />
 
 An **entity** is any object in the world: a crate, a car, a plant. Every side can find and read entities. Only the server can create or change them.
 
@@ -17,71 +16,27 @@ local crate = Entities.spawn("crate_small", vector.create(0, 2, 0), { tags = { "
 crate:applyImpulse(vector.create(0, 10, 0))
 ```
 
+Each function and method has a page of its own, with its options, what it gives back, and an example: they're in the tables below, and in the list beside this page. This page is how they fit together.
+
 ## Finding entities
 
-| Function | What it gives back |
-| --- | --- |
-| `Entities.get(id)` | The entity with that id, or `nil`. |
-| `Entities.all()` | Every entity, in the order they were made. |
-| `Entities.count()` | How many there are, without making a list. |
-| `Entities.ownedBy(player)` | Every entity that player owns (`owner`), in the order they were made. The game keeps a list for each player, so it's quick however many things there are, like for a prop limit. |
-| `Entities.personOf(entity)` | The player or [character](/api/characters/) whose body it is, or `nil` for anything else. Players' and characters' bodies are entities too, in every list here, so a ray that hits someone, or `inRadius`, can find them. On players' games a character comes back as a player. |
-| `Entities.inRadius(center, radius)` | Every entity within that distance. |
-| `Entities.withTag(tag)` | Every entity with that tag. |
-| `Entities.attachedTo(target)` | Everything [attached](#attaching-things) to an entity, player, or character, in the order it was attached. |
+Every side can find and read entities.
+
+<Members area="entities" group="Finding entities" />
 
 ## Creating entities
 
 <Realms server />
 
-| Function | What it does |
-| --- | --- |
-| `Entities.spawn(model, position, options?)` | Creates an entity and gives it back. |
-| `Entities.save(entities, options?)` | Saves things, with their joints and values, as a plain table. See [Saving](/api/saving/). |
-| `Entities.restore(saved, options?)` | Makes a save's things again, anywhere, turned any way. See [Saving](/api/saving/). |
+<Members area="entities" group="Making and saving" />
 
-Options: `rotation`, `tags`, `frozen` (true to stop it from moving), `owner` (the player it belongs to, for undo and cleanup), `ghost` (true for something that's only looks: nothing bumps into it, like a water surface), `ragdoll` (true for a [ragdoll](#ragdolls) of a rigged model), `parts` and `partColors` (what it [wears](#parts), like `{ hat = "helmet" }`), and `values` (the [values](#values) it starts with, by key, like `{ locked = true }`), and `camera` (its [camera settings](/api/cameras/#cameras-you-place), like `{ fieldOfView = 50 }`).
-
-`values` are set as `setValue(key, value)` would, so only the server sees them. For one players' games should see, call `setValue` with `visibleTo` right after: it reaches them with the entity either way.
-
-```lua server
-local door = Entities.spawn("doors:door", vector.create(0, 0, 4), {
-    frozen = true,
-    values = { locked = true, unbreakable = true },
-})
-```
-
-`model` is a model's name, like `crate_small`, or its full id, like `crates:crate_small`. Every loaded mod's models work, and [`Models.names()`](/api/models/) lists them. A name no mod has is an error that lists the ones you can use.
-
-**Too many in one spot.** If the new thing would overlap more than 8 other objects where it spawns (people don't count), it starts frozen, as if you'd passed `frozen = true`. That stops a pile of things spawned on top of each other from bursting apart and slowing the server down. Setting `frozen = false` on it is an error until it's moved clear.
+[`Entities.spawn`](/api/entities/spawn/) takes a model's name, like `crate_small`, or its full id, like `crates:crate_small`, and options for how it starts: frozen, tagged, owned, worn, and with its values.
 
 ## What an entity has
 
-| Member | What it is |
-| --- | --- |
-| `id` | Its unique number. |
-| `model` | Its model's full id, like `crates:crate_small`. |
-| `position`, `rotation`, `velocity` | Where it is, which way it faces (in degrees), and how fast it moves. |
-| `frozen` | `true` if it's pinned in place and ignores physics. |
-| `mass` | Its weight in kilograms (0 for things that aren't loose objects). |
-| `soft` | Its [soft body settings](#soft-objects) if it's soft, or `nil` if it's solid. |
-| `camera` | How it films, if it's a camera: `{ fieldOfView, focus, blur }`, or `nil`. The server can set it. See [Cameras you place](/api/cameras/#cameras-you-place). |
-| `isRagdoll`, `bones`, `getBone(name)` | Whether it's a [ragdoll](#ragdolls), its bones (an empty list if it isn't one), and the bone with that name, or `nil`. |
-| `parts`, `partColors` | The choice it shows of each of its model's [parts](#parts), by part, and the color of each part that has one. Read-only tables; empty for a model without parts. |
-| `buoyancy` | How well it floats in [water](/api/physics/#water): 1 is real (from its own mass and size), 0 sinks like a stone. |
-| `usable`, `useText` | Whether pressing use on it does anything, and the word a prompt shows for it, like `"Open"`. See [Use](/api/use/). |
-| `bounds` | Its box in its own space: `center` and `size`, in meters. A 1 m cube has `size` (1, 1, 1). Use `toWorld` to place points from it in the world. |
-| `mod` | The id of the mod that made it, from a script or its spawn list. `nil` for things the game made, and for players. |
-| `owner` | The player who spawned it from the spawn menu, or the `owner` a mod gave it. `nil` if nobody owns it or they left. The server can change it (`crate.owner = player`, or `nil` for nobody), and then `Events.EntityOwnerChanged` fires with the entity and who had it before (once a tick at most for each entity; given away and back in the same tick, it doesn't fire). Everything that follows ownership follows the new owner at once: who may grab, tool, or remove it (`allows`), `Entities.ownedBy`, and values set with `visibleTo = "owner"`, which reach the new owner's game and leave the old one's. People's bodies have no owner. |
-| `tags` | Its list of tags. Players' games see them too, characters' included, so a client script can find bots with `Entities.withTag("bot")`. |
-| `color` | The color it's painted, or `nil`. |
-| `material` | Its [look preset](/api/materials/), or `nil`. |
-| `attachedTo`, `attachedBone` | What it's [attached](#attaching-things) to and on which bone, or `nil`. |
-| `seats` | Its [seats](/api/seats/), each with who sits in it. |
-| `isValid()` | `false` once it has been removed. |
-| `hasTag(tag)` | `true` if it has the tag. |
-| `toWorld(point)`, `toLocal(point)` | Turn a point on the entity into a point in the world, and back. |
-| `toWorldDirection(direction)`, `toLocalDirection(direction)` | The same for directions, which only turn and don't move. |
+Where it is, what it looks like, who owns it, and the rest are [every entity's fields](/api/entities/fields/). Its methods:
+
+<Members area="entities" group="Every entity" />
 
 The local ones follow the entity as it moves and spins. `crate:toWorldDirection(vector.create(0, 0, -1))` is always the way the crate's front faces, however it has tumbled.
 
@@ -89,19 +44,9 @@ The local ones follow the entity as it moves and spins. `crate:toWorldDirection(
 
 <Realms server />
 
-On the server you can also set `position`, `rotation`, `velocity`, `frozen`, `model` (to swap it for another model, keeping where it is), `color` (paints it, like the tool gun's Paint), `material` (a [look preset](/api/materials/) like `"glass"`; set either to `nil` to put the model's own look back), `mass` (0.01 to 100000 kilograms), `buoyancy` (0 to 10), `usable` and `useText` (see [Use](/api/use/)), `seats` (see [Seats](/api/seats/)), and `soft` (see below), and call:
+On the server you can set most of an entity's [fields](/api/entities/fields/), like `position`, `frozen`, `color`, or `owner`, and call:
 
-| Method | What it does |
-| --- | --- |
-| `allows(player)` | Whether the player may grab, tool, or remove it. Never for people's bodies (players and [characters](/api/characters/)) or things tagged `"map"`. Otherwise true for the player's own things, things their owner shares with them (`player:shareWith`), things nobody owns (or whose owner left), and anything for the host, unless a mod [decides otherwise](#deciding-who-may-change-what). Server. Base's hand, carry, tool gun, interactions, and Odd Weapons' gravity gun ask it, so asking it in your own tools is enough. |
-| `destroy()` | Removes it. |
-| `addTag(tag)`, `removeTag(tag)` | Adds or removes a tag. |
-| `applyImpulse(impulse)` | Gives it a push. |
-| `fadeOut(seconds)` | Server. Every player sees it fade away over that many seconds, then it's removed. For leftovers like the pieces of something broken: one call, and each player's game does the fading itself. |
-| `attachTo(target, options?)` | Hangs it on another entity, a player, or a character, or one of their bones. See [Attaching things](#attaching-things). |
-| `detach()` | Lets go of it, where it is, as it was before. |
-| `turn(axis, degrees)` | Turns it around a world direction through its middle, like `crate:turn(vector.create(0, 1, 0), 90)` for a quarter turn left. Easier than working out `rotation` numbers for anything but simple turns. |
-| `setPart(part, choice)`, `setPartColor(part, color?)` | Shows another choice of one of its [parts](#parts), or tints the part (`nil` for its own colors). Server. |
+<Members area="entities" group="Changing an entity" />
 
 ## Deciding who may change what
 
@@ -185,16 +130,9 @@ A whole small mod: a dummy of boxes with its own `models.toml` (which bones, how
 
 The bones are the ones its `ragdoll` list in `models.toml` names, each a capsule joined to the bone above with the joint and limits given there, and its `ragdoll_mass` is split between them by size. Without a list, the game guesses the bones, as it does for bodies that die. A rig can only be spawned as a ragdoll, and a world holds 48.
 
-| Bone member | What it is |
-| --- | --- |
-| `name` | The bone's name in the model's skeleton, like `"head"`. |
-| `entity` | The ragdoll it belongs to. |
-| `parent` | The bone it hangs from, or `nil` for the first bone. |
-| `position`, `rotation` | Where the bone is in the world, and which way it's turned, in degrees. Its position is where it joins the bone above. The server can set both, which moves that bone alone. |
-| `frozen` | `true` while it's held where it is. The server can set it: freeze a few bones and the rest hang from them, which is how you pose a ragdoll. |
-| `push(impulse)` | Server. Pushes that bone alone. |
-| `turn(axis, degrees)` | Server. Turns the bone around a world axis, at the point where it joins the bone above, and every bone below it goes with it, the way a hand goes with its arm. Turning the first bone turns the whole body. See [Poses](#poses). |
-| `isValid()` | `false` once the ragdoll is gone. |
+A ragdoll's bones, from [`entity:getBone`](/api/entities/get-bone/) or `entity.bones`, each have a name, a parent, and a place, and the server can move, turn, freeze, and push them:
+
+<Members area="entities" group="Ragdolls and bones" />
 
 The ragdoll itself is its first bone, usually the hips: its `position`, `rotation`, and `velocity` are that bone's, and setting them moves the whole body with it. `frozen = true` freezes every bone, and `frozen` reads `true` while every bone is frozen. `applyImpulse` pushes the whole body; a shot pushes the bone it hits.
 
@@ -234,11 +172,7 @@ A whole small mod: four dummies, each given a pose: waving, waving with the othe
 
 <Example name="entities/posed_dummies" />
 
-| Function | What it does |
-| --- | --- |
-| `entity:getPose()` | The ragdoll's pose: each bone's turn (a vector of degrees) by its name, for every bone but the first. `nil` if it isn't a ragdoll. Players' games can read it too. |
-| `entity:getRestPose()` | The model's own pose: every turn `(0, 0, 0)`. It names every bone a pose can name. `nil` if it isn't a ragdoll. |
-| `entity:setPose(pose, options?)` | Server. Puts the pose on. Options: `mirrored` (`true` swaps left and right), and `frozen` (`true` freezes every bone once it's posed, `false` frees every bone). |
+<Members area="entities" group="Parts and poses" />
 
 - **Turns are measured in the body's own space**: x is its left side, y is up, and z is the way it faces. So `(-90, 0, 0)` on a thigh swings it forward, however the body lies, and `(0, 0, 90)` on the left upper arm raises it out to the side. A turn's three numbers go in the same order as `rotation`'s.
 - **The first bone isn't in a pose.** Where it is and how it's turned are the ragdoll's own `position` and `rotation`, so putting a pose on never moves the body.
@@ -289,13 +223,7 @@ thruster.valueChanged:connect(function(key, value, previous)
 end)
 ```
 
-| | What it does |
-| --- | --- |
-| `setValue(key, value, options?)` | Server only. Sets a value: text, a number, true or false, a table of those, or an entity. `nil` removes it. |
-| `removeValue(key)` | Server only. Removes a value. |
-| `getValue(key, default?)` | The value, or `nil` if it isn't set or you can't see it. With a `default`, gives back `default` when there's nothing to give or the value is another type, so `crate:getValue("health", 100)` is always a number. Only the top level is checked: a table default takes any table. |
-| `getEntity(key)` | The entity a value holds, or `nil` when it holds something else, nothing, or an entity that's gone (or that this game can't see). On the server it's one you can change. |
-| `valueChanged` | Fires with the key, the new value, and the old one. |
+<Members area="entities" group="Values" />
 
 A value set before a player joins is still there when they read it, so there's nothing to resend to late joiners. Values go away with the entity.
 
@@ -325,13 +253,7 @@ flag:attachTo(car, { offset = vector.create(0.6, 1.4, -1.8), collide = true })
 
 <Example name="entities/lantern_post" />
 
-| Option | What it does |
-| --- | --- |
-| `bone` | One of a person's bones, like `"head"`, `"spine_03"`, or `"hand_r"`. Leave it out to hang it on the target itself. Asking for a bone the body doesn't have is an error that lists the ones it has. |
-| `offset` | Where it hangs, in meters, in the bone's (or the target's) own space. At most 50 m away. A bone's space is its rig's: on the game's bodies, as on most rigs made for Unreal, a bone's X runs along it, so on `"head"` an offset of `vector.create(0.2, 0, 0)` is above the head. |
-| `rotation` | How it's turned there, in degrees. |
-| `scale` | How big it's drawn, from 0.01 to 100 (1 if left out). Only its look changes: what it bumps into keeps its model's size. |
-| `collide` | `true` keeps it solid, so people and things bump into it (never into what it hangs on). Left out, nothing bumps into it, and [zones](/api/zones/) don't count it. |
+<Members area="entities" group="Attaching" />
 
 Calling `attachTo` again moves it. While attached it's held in place (`frozen` reads `true`) and only moves with what it hangs on. `detach()` leaves it where it is and gives back how it was: frozen or loose, solid or not, its own size.
 

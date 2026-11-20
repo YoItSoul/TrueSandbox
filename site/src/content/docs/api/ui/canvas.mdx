@@ -1,9 +1,9 @@
 ---
 title: UI.canvas
-description: A space you paint yourself with boxes, lines, circles, shapes, pictures, and text.
+description: A widget you draw yourself.
 member: UI.canvas
 covers: [UICanvas, UICanvasOptions, Painter]
-summary: "A space you paint yourself: boxes, lines, circles, shapes, pictures, and text."
+summary: A widget you draw yourself.
 group: Painting
 related: [UICanvas:redraw, Painter:rect, Painter:text, UI.getTheme]
 guide: /api/ui/#painting-your-own
@@ -11,31 +11,30 @@ guide: /api/ui/#painting-your-own
 
 import Example from '../../../../components/Example.astro';
 
-When the widgets don't look the way you want, paint it yourself. A canvas calls your `draw` function with a `paint` that puts things on it, and its size. Things are painted in the order you list them, later ones on top.
+A widget you draw yourself.
 
 <Example name="ui/ammo_counter" />
 
 ## Options
 
-The [options every widget has](/api/ui/widget-options/) work too.
+Plus [every widget's options](/api/ui/widget-options/).
 
-| Option | Type | What it does |
+| Option | Type | Description |
 | --- | --- | --- |
-| `width`, `height` | `number` | Its size, in pixels. Needed. |
-| `draw` | `(paint: Painter, width: number, height: number) -> ()` | Paints it. Needed. `width` and `height` are the size it's shown at. |
-| `everyFrame` | `boolean` | `true` paints it every frame, for something that moves all the time, like a compass. |
+| `width`, `height` | `number` | Required. |
+| `draw` | `(paint: Painter, width: number, height: number) -> ()` | Required. Called with the size it's shown at. |
+| `everyFrame` | `boolean` | Redraw every frame. |
 
-A canvas paints once, then again each time you call [`redraw()`](/api/ui/canvas-redraw/) and each time its size changes. Inside a panel it waits for the panel to give it its size first, which can be bigger than you asked for: in a row, it's stretched to the row's height. Anything outside its box is cut off.
+## Returns
 
-## What you get back
+`UICanvas`. `draw` (redraws) and `everyFrame` are settable.
 
-A `UICanvas`. Setting `draw` later (`canvas.draw = drawFull`) swaps the function and paints again; `everyFrame` can be changed too.
 
-## Painting
+## Errors
 
-The `paint` you're given only works inside `draw`; keep the numbers you need in your own variables. Colors are white unless you say, and `x` and `y` count from the canvas's top left, in pixels. Each has a page: [`paint:rect`](/api/ui/paint-rect/), [`paint:line`](/api/ui/paint-line/), [`paint:circle`](/api/ui/paint-circle/), [`paint:shape`](/api/ui/paint-shape/), [`paint:image`](/api/ui/paint-image/), and [`paint:text`](/api/ui/paint-text/).
+| When | Error |
+| --- | --- |
+| `draw` is missing | `UI.canvas needs "draw".` |
+| Over 20,000 painted things for the mod | Names the limit. |
 
-## Mistakes it stops
-
-- Leaving out `width`, `height`, or `draw`: "UI.canvas needs "draw"."
-- Past [the limits](/api/ui/#limits): 20,000 things painted on a mod's canvases.
+Draws once, then on [`redraw()`](/api/ui/canvas-redraw/) and on resize. Clipped to its box. Painter methods: [`rect`](/api/ui/paint-rect/), [`line`](/api/ui/paint-line/), [`circle`](/api/ui/paint-circle/), [`shape`](/api/ui/paint-shape/), [`image`](/api/ui/paint-image/), [`text`](/api/ui/paint-text/).

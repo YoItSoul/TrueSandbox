@@ -1,0 +1,27 @@
+---
+title: bone:turn()
+description: Rotates a bone and its children around a world axis at its joint.
+member: ServerEntityBone:turn
+summary: Rotates a bone and its children around a world axis at its joint.
+group: Ragdolls and bones
+related: [ServerEntity:setPose]
+guide: /api/entities/#poses
+---
+
+Rotates a bone and its children around a world axis at its joint.
+
+```lua given="arm: ServerEntityBone"
+arm:turn(vector.create(1, 0, 0), -45)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `axis` | `vector` | World direction. |
+| `degrees` | `number` |  |
+
+## Returns
+
+Moved bones hold still. Turning the first bone turns the body.
+

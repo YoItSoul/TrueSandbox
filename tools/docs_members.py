@@ -10,7 +10,8 @@ This fails when a part of the API has no page, when a page names a part that isn
 when two pages claim the same part, or when `related` names a part with no page.
 
 Areas move to member pages one at a time. Until every area has, only the parts whose owner (the
-global or type before the first . or :) starts with one of AREAS_WITH_PAGES must have a page.
+global or type before the first . or :) is in OWNERS_WITH_PAGES must have a page; a name ending
+in * stands for every owner that starts with it.
 
     docs_members.py <api.json> <docs folder>
 """
@@ -20,7 +21,11 @@ import re
 import sys
 from pathlib import Path
 
-AREAS_WITH_PAGES = ("UI",)
+OWNERS_WITH_PAGES = (
+    "UI*",
+    "Entities", "Entity", "EntityBone", "EntityRegistry", "EntityRestoreOptions", "EntitySaveOptions",
+    "EntitySpawnOptions", "ServerEntities", "ServerEntity", "ServerEntityBone",
+)
 FRONTMATTER = re.compile(r"\A---\n(?P<body>.*?)\n---\n", re.DOTALL)
 FIELD = re.compile(r"^(?P<key>member|covers|related):\s*(?P<value>.*?)\s*$", re.MULTILINE)
 OWNER = re.compile(r"[.:\[]")
@@ -66,7 +71,8 @@ def covered(subject: str, claimed: set[str], api: dict) -> bool:
 
 
 def must_have_page(subject: str) -> bool:
-    return owner_of(subject).startswith(AREAS_WITH_PAGES)
+    owner = owner_of(subject)
+    return any(owner.startswith(name[:-1]) if name.endswith("*") else owner == name for name in OWNERS_WITH_PAGES)
 
 
 def problems_in(api: dict, docs: Path) -> list[str]:
@@ -101,7 +107,7 @@ def main(arguments: list[str]) -> int:
     for problem in problems:
         print(problem)
     if not problems:
-        print(f"Every part of the API in {', '.join(AREAS_WITH_PAGES)} has a docs page")
+        print("Every part of the API in the areas with member pages has a docs page")
     return 1 if problems else 0
 
 

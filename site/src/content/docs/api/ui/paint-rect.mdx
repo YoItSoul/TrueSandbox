@@ -1,31 +1,33 @@
 ---
 title: paint:rect()
-description: Paint a box, filled or outlined.
+description: Draws a filled or outlined rectangle.
 member: Painter:rect
 covers: [PaintRectOptions]
-summary: Paints a box, filled or outlined.
+summary: Draws a filled or outlined rectangle.
 group: Painting
-related: [UI.canvas, UICanvas:redraw]
+related: [UI.canvas]
 guide: /api/ui/#painting-your-own
 ---
 
 import Example from '../../../../components/Example.astro';
 
-Paints a box, filled or outlined. Only inside a [canvas](/api/ui/canvas/)'s `draw`, with the `paint` it's given.
+Draws a filled or outlined rectangle.
 
 <Example name="ui/paint_rect" />
 
 ## Options
 
-| Option | Type | What it does |
+| Option | Type | Description |
 | --- | --- | --- |
-| `x`, `y` | `number` | Its top left. |
-| `width`, `height` | `number` | Its size. |
-| `color` | `Color` | White if you leave it out. |
-| `corners` | `number` | How round its corners are, in pixels. |
-| `outline` | `number` | A border this thick instead of a filled box. |
+| `x`, `y` | `number` | Top left. |
+| `width`, `height` | `number` | Size. |
+| `color` | `Color` | Default white. |
+| `corners` | `number` | Corner radius. |
+| `outline` | `number` | Border width instead of a fill. |
 
-## Mistakes it stops
+## Errors
 
-- Painting outside the canvas's `draw`: "A painter only works inside its canvas's draw function."
-- An option it doesn't have: an error that names it and lists the ones it has.
+| When | Error |
+| --- | --- |
+| Called outside the canvas's `draw` | `A painter only works inside its canvas's draw function.` |
+| An option it doesn't have | Names the option and lists the ones it has. |

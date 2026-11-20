@@ -1,41 +1,43 @@
 ---
 title: UI.tabs
-description: A row of tabs, one picked at a time.
+description: A row of tabs with one selected.
 member: UI.tabs
 covers: [UITabs, UITabsOptions]
-summary: A row of tabs; one is picked at a time.
+summary: A row of tabs with one selected.
 group: Widgets
-related: [UI.dropdown, UI.section, UI.panel]
+related: [UI.dropdown, UI.section]
 guide: /api/ui/#tabs-dropdowns-sections-and-menus
 ---
 
 import Example from '../../../../components/Example.astro';
 
-A row of tabs drawn as pills, one picked at a time. Tabs only pick: show and hide your own panels when the picked one changes.
+A row of tabs with one selected.
 
 <Example name="ui/tabs" />
 
 ## Options
 
-The [options every widget has](/api/ui/widget-options/) work too.
+Plus [every widget's options](/api/ui/widget-options/).
 
-| Option | Type | What it does |
+| Option | Type | Description |
 | --- | --- | --- |
-| `tabs` | `{ string }` | The tabs' names, in order. Needed. |
-| `selected` | `number` | Which one is picked, counting from 1. The first if you leave it out. |
+| `tabs` | `{ string }` | Required. |
+| `selected` | `number` | 1-based; default 1. |
 | `enabled` | `boolean` | `false` greys them out. |
-| `textSize`, `font` | | Like a [label's](/api/ui/label/). |
+| `textSize` | `number` | Size in pixels. |
+| `font` | `Font?` | From [`UI.font`](/api/ui/font/); `nil` for the game's. |
 
-## What you get back
+## Returns
 
-A `UITabs`. Every option above can be changed later, like `tabs.selected = 2`.
+`UITabs`. Options are settable fields. Tabs only select: show your own pages on `changed`.
 
-| Signal | When it fires |
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `changed` | `Signal<number>` | 1-based index picked. Not fired by setting `selected`. |
+
+## Errors
+
+| When | Error |
 | --- | --- |
-| `changed` | The player picked a tab. Gives its number, counting from 1. |
-
-Setting `selected` from your script doesn't fire `changed`.
-
-## Mistakes it stops
-
-- Leaving out `tabs`: "UI.tabs needs "tabs"."
+| `tabs` is missing | `UI.tabs needs "tabs".` |
+| An option it doesn't have | Names the option and lists the ones it has. |

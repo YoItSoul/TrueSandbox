@@ -1,0 +1,28 @@
+---
+title: entity:allows()
+description: Whether a player may grab, tool, or remove an entity.
+member: ServerEntity:allows
+summary: Whether a player may grab, tool, or remove an entity.
+group: Changing an entity
+related: [ServerEntities.onAllows]
+guide: /api/entities/#deciding-who-may-change-what
+---
+
+Whether a player may grab, tool, or remove an entity.
+
+```lua given="player: ServerPlayer, crate: ServerEntity"
+if crate:allows(player) then
+    crate:destroy()
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `ServerPlayer` |  |
+
+## Returns
+
+`boolean`. Always `false` for people's bodies and `"map"` things; otherwise their own, shared, unowned, or anything for the host, unless [`Entities.onAllows`](/api/entities/on-allows/) decides.
+

@@ -1,32 +1,35 @@
 ---
 title: UI.font
-description: A font from your mod, for labels, buttons, and painted text.
+description: Loads a font file from the mod.
 member: UI.font
 covers: [Font]
-summary: A font from your mod (TTF, OTF, or WOFF), for labels, buttons, and painted text.
+summary: Loads a font file from the mod.
 group: Text
-related: [UI.measure, Painter:text, UI.label]
+related: [UI.measure, Painter:text]
 guide: /api/ui/#painting-your-own
 ---
 
-Reads a font file from your mod, for any widget with text (`label.font = stencil`) and for [painted text](/api/ui/paint-text/). Set a widget's `font` to `nil` for the game's font again.
+Loads a font file from the mod.
 
 ```lua
 local stencil = UI.font({ file = "assets/fonts/stencil.ttf" })
-local title = UI.label({ anchor = "top_center", text = "WANTED", textSize = 64, font = stencil })
+UI.label({ anchor = "top_center", text = "WANTED", textSize = 64, font = stencil })
 ```
 
 ## Options
 
-| Option | Type | What it is |
+| Option | Type | Description |
 | --- | --- | --- |
-| `file` | `string` | A TTF, OTF, or WOFF file in your mod, like `"assets/fonts/stencil.ttf"`. Its path follows the same rules as [`Files`](/api/files/#paths). Needed. |
+| `file` | `string` | TTF, OTF, or WOFF in the mod. Paths follow [`Files`](/api/files/#paths). |
 
-## What you get back
+## Returns
 
-A `Font`, to give to `font` options and fields. Leaving a server lets go of all its fonts.
+`Font`, for any `font` option or field.
 
-## Mistakes it stops
 
-- A file that isn't there: "There's no font at ... in your mod."
-- A file that isn't a font: "... couldn't be read as a font. Use TTF, OTF, or WOFF."
+## Errors
+
+| When | Error |
+| --- | --- |
+| No such file | `There's no font at ... in your mod.` |
+| Not a font | `... couldn't be read as a font. Use TTF, OTF, or WOFF.` |

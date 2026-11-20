@@ -1,12 +1,18 @@
 ---
 // The page title, and on a member page, under it, what the API says about the member: the realms
-// it's in, whether it's experimental, and its signature, all from src/data/api.json.
+// it's in, whether it's experimental, and its signature, all from src/data/api.json. A function
+// that mods call on a global, like Entities.spawn, is declared on the global's type
+// (ServerEntities.spawn), so its signature is shown with the name the page's title calls it by.
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 import { Code } from '@astrojs/starlight/components';
 import Experimental from './Experimental.astro';
 import { formsOf, realmsOf, shown } from '../members';
 
-const { member } = Astro.locals.starlightRoute.entry.data;
+const { member, title } = Astro.locals.starlightRoute.entry.data;
+const calledOn = title.match(/^([A-Z]\w*)\.\w+$/)?.[1];
+const declaredOn = member?.split(/[.:]/)[0];
+const asCalled = (declaration: string) =>
+	calledOn && declaredOn && calledOn !== declaredOn ? declaration.replace(new RegExp(String.raw`^(function )?${declaredOn}\.`), `$1${calledOn}.`) : declaration;
 const forms = member ? formsOf(member) : [];
 const realms = member ? realmsOf(member) : [];
 const realmLabels = { server: 'Server', client: 'Client', shared: 'Shared' };
@@ -25,7 +31,7 @@ const isExperimental = forms.some((form) => form.experimental);
 			{isExperimental && <Experimental />}
 			{forms.map((form) => (
 				<Code
-					code={shown(form.declaration)}
+					code={shown(asCalled(form.declaration))}
 					lang="luau"
 					title={differsByRealm ? form.realms.map((realm) => realmPlaces[realm]).join(', ') : undefined}
 				/>

@@ -1,0 +1,28 @@
+---
+title: entity:setPart()
+description: Sets the choice shown for one of a model's parts.
+member: ServerEntity:setPart
+summary: Sets the choice shown for one of a model's parts.
+group: Parts and poses
+related: [ServerEntity:setPartColor]
+guide: /api/entities/#parts
+---
+
+Sets the choice shown for one of a model's parts.
+
+```lua given="soldier: ServerEntity"
+soldier:setPart("hat", "none")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `part` | `string` | From `models.toml`. |
+| `choice` | `string` |  |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Unknown part or choice | Lists the ones the model has. |

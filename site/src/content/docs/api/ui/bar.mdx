@@ -1,37 +1,40 @@
 ---
 title: UI.bar
-description: A bar, like a health bar.
+description: A progress bar, like a health bar.
 member: UI.bar
 covers: [UIBar, UIBarOptions]
-summary: A bar, like a health bar.
+summary: A progress bar, like a health bar.
 group: Widgets
-related: [UI.label, UI.panel, UI.canvas]
+related: [UI.label, UI.canvas]
 guide: /api/ui/
 ---
 
 import Example from '../../../../components/Example.astro';
 
-A bar that fills from the left as `value` goes from 0 to `max`, like health, stamina, or a round's time. Give it a number, or a [binding](/api/types/#binding) like `LocalPlayer.bind.health`, and the game keeps it up to date for you, with no script running each frame.
+A progress bar, like a health bar.
 
 <Example name="ui/bar" />
 
 ## Options
 
-The [options every widget has](/api/ui/widget-options/) work too.
+Plus [every widget's options](/api/ui/widget-options/).
 
-| Option | Type | What it does |
+| Option | Type | Description |
 | --- | --- | --- |
-| `value` | `number` or `Binding<number>` | How full it is. Needed. |
-| `max` | `number` or `Binding<number>` | What full is. Needed. |
-| `color` | `Color` | Its fill. Green if you leave it out. |
+| `value` | `number \| Binding<number>` | Required. A [binding](/api/types/#binding) updates without a script. |
+| `max` | `number \| Binding<number>` | Required. |
+| `color` | `Color` | Default green. |
 
-It's 220 by 18 pixels unless you give it a `width` or `height`; smaller works too, like a 100 by 8 bar over a head.
+## Returns
 
-## What you get back
+`UIBar`. Options are settable fields; reading `value` or `max` gives the number shown. Default size 220 × 18.
 
-A `UIBar`. `value`, `max`, and `color` can be set later, to a number or a binding. Reading `value` or `max` gives the number shown now.
 
-## Mistakes it stops
+## Errors
 
-- Leaving out `value` or `max`: "UI.bar needs "value"."
-- A `value` or `max` that's neither a number nor a binding.
+| When | Error |
+| --- | --- |
+| `value` is missing | `UI.bar needs "value".` |
+| `max` is missing | `UI.bar needs "max".` |
+| `value` or `max` not a number or binding | Names the field. |
+| An option it doesn't have | Names the option and lists the ones it has. |

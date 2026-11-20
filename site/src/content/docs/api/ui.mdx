@@ -518,6 +518,20 @@ Like other widgets, a field you set from your script doesn't fire its signal. Se
 
 **How quick it is.** On the development PC, a table of 10,000 rows of three cells took 4 ms to make, 3 ms to sort, and 6 ms to fill again while sorted. Drawing a whole new page of rows as it scrolls took about 0.3 ms, and a table that doesn't change costs nothing. `setRow` and `addRow` change one row and leave the rest, so a list that changes a little each second, like players' pings, should use them rather than setting `rows` each time.
 
+## Color pickers
+
+`UI.colorPicker(options)` lets players pick a color: a square with hue across and saturation down, a bar for brightness, a bar for how see-through it is (alpha), a field for its hex code, and the colors your mod's players picked last. See [UI.colorPicker](/api/ui/color-picker/) for its options.
+
+<Example name="ui/color_picker" />
+
+`changed` gives the color while the player drags or presses keys, at most once a frame. `picked` gives it when they settle: they let go of the mouse, press Enter (A), send the hex field, click a recent color, or move on from the picker after changing it with the keys. A picked color goes first in the recent colors.
+
+**Keys and controllers.** The square, both bars, the hex field, and each recent color are stops for the arrow keys and the d-pad. On the square, left and right turn the hue a seventy-second of the way round, and up and down change the saturation by a twentieth; on a bar, left and right move it by a fiftieth. Holding a key repeats. At an edge, the key moves on to the next part.
+
+**Recent colors are your mod's.** Every picker your mod makes shows the same eight at most, newest first. They're kept in your mod's [Storage](/api/storage/) as `"colorPicker:recent"`, a list of hex codes, so they're there the next time the player plays, follow the rules of your other saves, and never mix with another mod's. Setting `recent` changes them for all your mod's pickers; the example starts them off only when there are none, since they're the player's.
+
+Typing in the hex field is like typing in one of your text fields: while the player types, only your mod hears the keys.
+
 ## Screens in the world
 
 `UI.screen(options)` is a picture standing in the world, on an entity, or drawn on a model's own surface, that holds widgets like a panel: give it to them as their `parent`. Use it for a shop's price board, a scoreboard on a wall, a computer's desktop, a car's dashboard, or a control panel with buttons. Everything a panel can hold works on it, painted canvases included, in the game's [theme](#theme).

@@ -19,7 +19,7 @@ const withBase = (link: string) => (link.startsWith('/') ? `${import.meta.env.BA
 				<ul>
 					{guide && (
 						<li>
-							<a href={withBase(guide)}>How it fits together</a>, in the guide.
+							<a href={withBase(guide)}>Guide</a>
 						</li>
 					)}
 					{relatedPages.map((page) => (
@@ -27,7 +27,6 @@ const withBase = (link: string) => (link.startsWith('/') ? `${import.meta.env.BA
 							<a href={withBase(linkOf(page))}>
 								<code>{page.data.title}</code>
 							</a>
-							{page.data.summary && <>: {page.data.summary}</>}
 						</li>
 					))}
 				</ul>

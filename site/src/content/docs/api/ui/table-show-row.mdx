@@ -1,25 +1,27 @@
 ---
 title: table:showRow()
-description: Scroll a table so a row is in view.
+description: Scrolls a row into view.
 member: UITable:showRow
-summary: Scrolls the table so the row is in view.
+summary: Scrolls a row into view.
 group: Widgets
 related: [UI.table]
 guide: /api/ui/#tables
 ---
 
-Scrolls so the row is in view, wherever it's sorted to.
+Scrolls a row into view.
 
-```lua given="spawned: UITable"
-spawned:showRow(spawned.rowCount)
+```lua given="players: UITable"
+players:showRow(players.rowCount)
 ```
 
 ## Parameters
 
-| Parameter | Type | What it is |
+| Parameter | Type | Description |
 | --- | --- | --- |
-| `row` | `number` | The row's number, as you gave it. |
+| `row` | `number` |  |
 
-## Mistakes it stops
+## Errors
 
-- A row number the table doesn't have: "There's no row 9: this table has rows 1 to 3."
+| When | Error |
+| --- | --- |
+| Unknown row | `There's no row 9: this table has rows 1 to 3.` |

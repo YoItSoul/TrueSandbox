@@ -1,0 +1,55 @@
+---
+title: Every entity's fields
+description: Fields every entity has, and which the server can set.
+member: Entity
+covers: [ServerEntity, EntityRegistry, ServerEntities]
+summary: Fields every entity has, and which the server can set.
+group: Every entity
+related: [ServerEntities.spawn, Entity:isValid]
+guide: /api/entities/#what-an-entity-has
+---
+
+Fields every entity has, and which the server can set.
+
+```lua server given="crate: ServerEntity"
+crate.position = vector.create(0, 3, 0)
+crate.color = Color.fromHex("#e05555")
+```
+
+## Returns
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `id` | `number` |  |
+| `model` | `string` | Full id. Server: settable (swaps the model). |
+| `position`, `rotation`, `velocity` | `vector` | Rotation in degrees. Server: settable. |
+| `frozen` | `boolean` | Server: settable. |
+| `mass` | `number` | kg, 0.01..100,000; 0 for non-loose. Server: settable. |
+| `soft` | `SoftSettings?` | [Soft body](/api/entities/#soft-objects) settings. Server: settable (`true`, `false`, or settings). |
+| `buoyancy` | `number` | 0..10; 1 is real. Server: settable. |
+| `color` | `Color?` | Server: settable. |
+| `material` | `string?` | [Look preset](/api/materials/). Server: settable. |
+| `camera` | `{ fieldOfView, focus, blur }?` | Server: settable. |
+| `usable`, `useText` |  | See [Use](/api/use/). Server: settable. |
+| `seats` |  | See [Seats](/api/seats/). Server: settable. |
+| `owner` | `Player?` | Server: settable; fires `Events.EntityOwnerChanged`. |
+| `isRagdoll`, `bones` |  | See [`getBone`](/api/entities/get-bone/). |
+| `parts`, `partColors` |  | Read-only tables. |
+| `bounds` | `{ center, size }` | Local box. |
+| `mod` | `string?` | Mod that made it. |
+| `tags` | `{ string }` |  |
+| `attachedTo`, `attachedBone` |  |  |
+| `isVehicle` | `boolean` |  |
+| `valueChanged` | `Signal<string, value, value>` | Key, new, old. |
+| `used` | `Signal<ServerPlayer>` | Server. |
+| `seatTaken`, `seatFreed` |  | Server. See [Seats](/api/seats/). |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Called on a client | Only the server changes entities. |
+| Out-of-range number | Names the field and range. |
+| `frozen = false` on a crowded spawn | Says so. |
+| Setting a player's `model` | `A player's model can't be changed.` |
+| Used after it's removed | `This entity was destroyed. Check entity:isValid() before using it.` |

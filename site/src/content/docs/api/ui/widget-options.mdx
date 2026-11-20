@@ -1,67 +1,48 @@
 ---
 title: Every widget's options
-description: The options and fields every widget has, where it goes on the screen, and what it draws over.
+description: "Placement, size, visibility, and draw order: options and fields every widget has."
 member: UIWidget
 covers: [UIPosition, UIPlacement, UIParent, UIAnchor, UILayer, UILevel]
-summary: Where a widget goes, how big it is, whether it shows, and what it draws over. Every widget has these.
+summary: "Placement, size, visibility, and draw order: options and fields every widget has."
 group: Every widget
-related: [UIWidget:destroy, UIWidget:showFor, UIWidget:focus, UIPanel:destroyChildren, UI.panel]
+related: [UIWidget:destroy, UIWidget:showFor, UIWidget:focus, UIPanel:destroyChildren]
 guide: /api/ui/#draw-order
 ---
 
-Every widget takes these options as you make it, and has them as fields you can read and change after: `label.visible = false`, `bar.offset = { x = 24, y = -60 }`. Setting a field to what it already is does nothing, so a HUD can set them every frame.
+Placement, size, visibility, and draw order: options and fields every widget has.
 
 ```lua
-local hint = UI.label({
-    anchor = "bottom_center",
-    offset = { x = 0, y = -120 },
-    text = "Press E to open",
-    tooltip = "The key you picked for use",
-})
+local hint = UI.label({ anchor = "bottom_center", offset = { x = 0, y = -120 }, text = "Press E" })
 hint.visible = false
 ```
 
 ## Options
 
-| Option | Type | What it does |
+| Option | Type | Description |
 | --- | --- | --- |
-| `anchor` | `UIAnchor` | Which part of the screen it sticks to: `"top_left"` if you leave it out. Not used with a `parent`. See [Anchors](#anchors). |
-| `parent` | `UIParent` | A panel, scroll, card, section, window, or screen to put it inside. It then lines up with the other widgets in there, so `anchor` and `offset` aren't used. Only when you make it. |
-| `offset` | `Point2` | How far to move it from the anchor, in pixels: `{ x = 24, y = -24 }`, or `vector.create(24, -24, 0)`. |
-| `width`, `height` | `number` | The smallest it can be, in pixels. It grows to fit what's inside. |
-| `visible` | `boolean` | `false` hides it, and everything in it. |
-| `layer` | `"over_look"` or `"under_look"` | `"over_look"` (the default) keeps it sharp on top of the [look](/api/looks/). `"under_look"` puts it beneath, so the look's effects apply to it too. See [Layers](/api/ui/#layers). |
-| `level` | `"world"`, `"hud"`, `"menu"`, or `"popup"` | What it draws over, for a widget with no `parent`. See [Draw order](/api/ui/#draw-order). |
-| `tooltip` | `string` | Text that pops up when the pointer rests on it. |
-| `grow` | `boolean` | `true` makes it take the room left in its `parent`: the height in a column, the width in a row. For the list in a [window](/api/ui/window/) players resize. |
+| `anchor` | `UIAnchor` | Screen anchor: `top_left` (default), `top_center`, `top_right`, `center_left`, `center`, `center_right`, `bottom_left`, `bottom_center`, `bottom_right`, or `fill`. Ignored with a `parent`. |
+| `parent` | `UIParent` | A panel, scroll, card, section, window, or screen of this mod. Only when made. |
+| `offset` | `Point2` | Pixels from the anchor: `{ x, y }` or a vector. |
+| `width`, `height` | `number` | Minimum size in pixels; grows to fit its content. |
+| `visible` | `boolean` | `false` hides it and its children. |
+| `layer` | `UILayer` | `over_look` (default) or `under_look`, relative to the [look](/api/looks/). |
+| `level` | `UILevel` | `world`, `hud`, `menu`, or `popup`, for widgets with no parent. See [Draw order](/api/ui/#draw-order). |
+| `tooltip` | `string?` | Text shown on hover. |
+| `grow` | `boolean` | Takes the space left in its parent. |
 
-A widget with no `parent` fits what's inside it: it grows when that grows and shrinks back when it gets smaller, staying on its `anchor`. Give it a `width` or `height` to keep it from getting smaller than that.
+## Returns
 
-## Fields and signals
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| Every option but `parent` |  | Readable and settable. Setting a value it already has is free. |
+| `backPressed` | `Signal<>` | The menus' back key (B) while it's on screen. Not Escape. |
 
-Every option above is a field too, but `parent`. And:
+## Errors
 
-| Signal | When it fires |
+| When | Error |
 | --- | --- |
-| `backPressed` | The menus' back key (B on a controller) while the widget is on screen: it and every widget it's in are visible. Not on Escape, which is the pause key. |
-
-The methods every widget has each have a page: [`widget:destroy()`](/api/ui/widget-destroy/), [`widget:isValid()`](/api/ui/widget-is-valid/), [`widget:focus()`](/api/ui/widget-focus/), and [`widget:showFor(seconds)`](/api/ui/widget-show-for/). Widgets that hold others also have [`destroyChildren()`](/api/ui/destroy-children/).
-
-## Anchors
-
-| | Left | Center | Right |
-| --- | --- | --- | --- |
-| **Top** | `top_left` | `top_center` | `top_right` |
-| **Middle** | `center_left` | `center` | `center_right` |
-| **Bottom** | `bottom_left` | `bottom_center` | `bottom_right` |
-
-`fill` stretches a widget over the whole screen, like a shade behind a menu.
-
-## Mistakes it stops
-
-- An option the widget doesn't have, like `colour` on a label: an error that names it and lists the options it has.
-- An `anchor`, `layer`, or `level` that isn't one of its words, or an `offset` that isn't `{ x, y }` or a vector.
-- A `parent` that can't hold widgets, or another mod's: "parent must be a UI.panel, UI.scroll, UI.card, UI.section, UI.window, or UI.screen made by this mod."
-- Setting `parent` after it's made: "parent can only be set when you make the widget."
-- Using a widget after it's destroyed: "This widget was destroyed."
-- Text over 16,384 bytes in any option.
+| An option it doesn't have | Names the option and lists the ones it has. |
+| `parent` that isn't a container of this mod | `parent must be a UI.panel, UI.scroll, UI.card, UI.section, UI.window, or UI.screen made by this mod.` |
+| `parent` set after creation | `parent can only be set when you make the widget.` |
+| Used after `destroy()` | `This widget was destroyed.` |
+| Text over 16,384 bytes | Names the option. |

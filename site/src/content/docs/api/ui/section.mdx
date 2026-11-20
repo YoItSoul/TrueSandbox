@@ -1,39 +1,43 @@
 ---
 title: UI.section
-description: A title people click to fold away or unfold what's inside it.
+description: A collapsible container with a title.
 member: UI.section
 covers: [UISection, UISectionOptions]
-summary: A title people click to fold away or unfold what's inside it.
+summary: A collapsible container with a title.
 group: Widgets
-related: [UI.panel, UI.tabs, UIPanel:destroyChildren]
+related: [UI.panel, UI.tabs]
 guide: /api/ui/#tabs-dropdowns-sections-and-menus
 ---
 
 import Example from '../../../../components/Example.astro';
 
-A title that holds widgets like a panel (give it as their `parent`), and folds them away when it's clicked, for a long settings list or a side list of groups.
+A collapsible container with a title.
 
 <Example name="ui/section" />
 
 ## Options
 
-The [options every widget has](/api/ui/widget-options/) work too.
+Plus [every widget's options](/api/ui/widget-options/).
 
-| Option | Type | What it does |
+| Option | Type | Description |
 | --- | --- | --- |
-| `title` | `string` | Its title. Needed. |
-| `expanded` | `boolean` | Whether it starts open. `true` if you leave it out. |
-| `gap` | `number` | The space between what's inside it, in pixels. |
-| `textSize`, `font` | | Like a [label's](/api/ui/label/), for its title. |
+| `title` | `string` | Required. |
+| `expanded` | `boolean` | Default `true`. |
+| `gap` | `number` | Pixels between children. |
+| `textSize` | `number` | Size in pixels. |
+| `font` | `Font?` | From [`UI.font`](/api/ui/font/); `nil` for the game's. |
 
-## What you get back
+## Returns
 
-A `UISection`. Every option above can be changed later. It has [`destroyChildren()`](/api/ui/destroy-children/).
+`UISection`. Options are settable fields. Has [`destroyChildren()`](/api/ui/destroy-children/).
 
-| Signal | When it fires |
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `toggled` | `Signal<boolean>` | `true` when opened. |
+
+## Errors
+
+| When | Error |
 | --- | --- |
-| `toggled` | The player opened or folded it. Gives `true` when it opens. |
-
-## Mistakes it stops
-
-- Leaving out `title`: "UI.section needs "title"."
+| `title` is missing | `UI.section needs "title".` |
+| An option it doesn't have | Names the option and lists the ones it has. |

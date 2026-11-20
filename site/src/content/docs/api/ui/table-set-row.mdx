@@ -1,14 +1,14 @@
 ---
 title: table:setRow()
-description: Change one row of a table.
+description: Replaces one row's cells.
 member: UITable:setRow
-summary: Changes one row.
+summary: Replaces one row's cells.
 group: Widgets
 related: [UI.table]
 guide: /api/ui/#tables
 ---
 
-Changes one row's cells, leaving the rest. For a list that changes a little each second, like players' pings, change the rows that changed rather than setting `rows` again.
+Replaces one row's cells.
 
 ```lua given="players: UITable"
 players:setRow(2, { "Bea", 48 })
@@ -16,11 +16,13 @@ players:setRow(2, { "Bea", 48 })
 
 ## Parameters
 
-| Parameter | Type | What it is |
+| Parameter | Type | Description |
 | --- | --- | --- |
-| `row` | `number` | The row's number, as you gave it. |
-| `cells` | `{ string \| number }` | Its new cells. |
+| `row` | `number` |  |
+| `cells` | `{ string \| number }` |  |
 
-## Mistakes it stops
+## Errors
 
-- A row number the table doesn't have: "There's no row 9: this table has rows 1 to 3."
+| When | Error |
+| --- | --- |
+| Unknown row | `There's no row 9: this table has rows 1 to 3.` |

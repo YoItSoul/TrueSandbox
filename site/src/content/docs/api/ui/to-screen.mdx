@@ -1,28 +1,26 @@
 ---
 title: UI.toScreen
-description: Where a point in the world is on the screen. Now Cameras.toScreen.
+description: "Deprecated: use Cameras.toScreen."
 member: UI.toScreen
-summary: Now Cameras.toScreen, which does the same. This name still works until API 1.0, with a warning.
+summary: "Deprecated: use Cameras.toScreen."
 group: Where things are
-related: [UI.mouse, UI.worldLabel]
+related: [UI.mouse]
 guide: /api/cameras/#picking-things-on-screen
 ---
 
-The same as [`Cameras.toScreen`](/api/cameras/#picking-things-on-screen): where a point in the world shows on the screen, or `nil` when it's behind the camera. Use that name: this one still works until API 1.0, with a warning.
+Deprecated: use Cameras.toScreen.
 
 ```lua
 local point = Cameras.toScreen(vector.create(0, 2, -5))
-if point then
-    Log.info(`on screen at {point.x}, {point.y}`)
-end
 ```
 
 ## Parameters
 
-| Parameter | Type | What it is |
+| Parameter | Type | Description |
 | --- | --- | --- |
-| `position` | `vector` | A point in the world. |
+| `position` | `vector` | A world point. |
 
-## What you get back
+## Returns
 
-A `Point2` in the same pixels as `offset`, or `nil`.
+`Point2?`: `nil` behind the camera. Warns once; removed in API 1.0.
+

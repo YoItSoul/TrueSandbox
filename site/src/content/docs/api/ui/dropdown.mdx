@@ -1,41 +1,43 @@
 ---
 title: UI.dropdown
-description: A button that opens a list to pick one option from.
+description: A dropdown for picking one option.
 member: UI.dropdown
 covers: [UIDropdown, UIDropdownOptions]
-summary: A button that opens a list to pick one option from.
+summary: A dropdown for picking one option.
 group: Widgets
-related: [UI.tabs, UI.menu, UI.slider]
+related: [UI.tabs, UI.menu]
 guide: /api/ui/#tabs-dropdowns-sections-and-menus
 ---
 
 import Example from '../../../../components/Example.astro';
 
-A button that shows the picked option, and opens a list to pick another from, like a quality setting.
+A dropdown for picking one option.
 
 <Example name="ui/dropdown" />
 
 ## Options
 
-The [options every widget has](/api/ui/widget-options/) work too.
+Plus [every widget's options](/api/ui/widget-options/).
 
-| Option | Type | What it does |
+| Option | Type | Description |
 | --- | --- | --- |
-| `options` | `{ string }` | The names to pick from, in order. Needed. |
-| `selected` | `number` | Which one is picked, counting from 1. The first if you leave it out. |
+| `options` | `{ string }` | Required. |
+| `selected` | `number` | 1-based; default 1. |
 | `enabled` | `boolean` | `false` greys it out. |
-| `textSize`, `font` | | Like a [label's](/api/ui/label/). |
+| `textSize` | `number` | Size in pixels. |
+| `font` | `Font?` | From [`UI.font`](/api/ui/font/); `nil` for the game's. |
 
-## What you get back
+## Returns
 
-A `UIDropdown`. Every option above can be changed later.
+`UIDropdown`. Options are settable fields.
 
-| Signal | When it fires |
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `changed` | `Signal<number>` | 1-based index picked. Not fired by setting `selected`. |
+
+## Errors
+
+| When | Error |
 | --- | --- |
-| `changed` | The player picked an option. Gives its number, counting from 1. |
-
-Setting `selected` from your script doesn't fire `changed`.
-
-## Mistakes it stops
-
-- Leaving out `options`: "UI.dropdown needs "options"."
+| `options` is missing | `UI.dropdown needs "options".` |
+| An option it doesn't have | Names the option and lists the ones it has. |

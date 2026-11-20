@@ -1,0 +1,27 @@
+---
+title: Entities.personOf
+description: The player or character whose body an entity is.
+member: ServerEntities.personOf
+covers: [Entities.personOf]
+summary: The player or character whose body an entity is.
+group: Finding entities
+related: [EntityRegistry.inRadius]
+guide: /api/entities/#finding-entities
+---
+
+The player or character whose body an entity is.
+
+```lua server given="hit: RaycastHit<ServerEntity>"
+local person = if hit.entity then Entities.personOf(hit.entity) else nil
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `entity` | `Entity` |  |
+
+## Returns
+
+`Person?` on the server; `Player?` on clients, where characters come back as players.
+

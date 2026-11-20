@@ -1,37 +1,37 @@
 ---
 title: paint:text()
-description: Paint text, in any font from your mod.
+description: Draws text.
 member: Painter:text
 covers: [PaintTextOptions]
-summary: Paints text, in any font from your mod.
+summary: Draws text.
 group: Painting
-related: [UI.canvas, UICanvas:redraw]
+related: [UI.canvas]
 guide: /api/ui/#painting-your-own
 ---
 
 import Example from '../../../../components/Example.astro';
 
-Paints text, in any font from your mod. Only inside a [canvas](/api/ui/canvas/)'s `draw`, with the `paint` it's given.
+Draws text.
 
 <Example name="ui/paint_text" />
 
 ## Options
 
-| Option | Type | What it does |
+| Option | Type | Description |
 | --- | --- | --- |
-| `text` | `string` | What it says, up to 2,000 bytes. Needed. |
-| `x`, `y` | `number` | Its top left. |
-| `font` | `Font` | A font from [`UI.font`](/api/ui/font/). |
-| `size` | `number` | Its size in pixels, up to 512. |
-| `color` | `Color` | White if you leave it out. |
-| `bold` | `boolean` | Heavier, like the theme's headings. |
-| `width`, `align` | `number`, `"start"`, `"center"`, or `"end"` | A width to line it up in. |
-| `outline`, `outlineColor` | `number`, `Color` | A line round each letter, up to 64 pixels. |
-| `shadow` | `boolean` | A soft shadow under it. |
+| `text` | `string` | Required. Up to 2,000 bytes. |
+| `x`, `y` | `number` | Top left. |
+| `font` | `Font?` | From [`UI.font`](/api/ui/font/). |
+| `size` | `number` | Up to 512. |
+| `color` | `Color` | Default white. |
+| `bold` | `boolean` |  |
+| `width`, `align` | `number`, `UIAlign` | Aligns within a width. |
+| `outline`, `outlineColor` | `number`, `Color` | Up to 64. |
+| `shadow` | `boolean` |  |
 
-## Mistakes it stops
+## Errors
 
-- Painting outside the canvas's `draw`: "A painter only works inside its canvas's draw function."
-- An option it doesn't have: an error that names it and lists the ones it has.
-
-Measure text before you paint it with [`UI.measure`](/api/ui/measure/), with `bold = true` for bold text, since it's wider.
+| When | Error |
+| --- | --- |
+| Called outside the canvas's `draw` | `A painter only works inside its canvas's draw function.` |
+| An option it doesn't have | Names the option and lists the ones it has. |

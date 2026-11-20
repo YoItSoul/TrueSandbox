@@ -1,8 +1,9 @@
 // The members an API page documents, read from its own tables, for the sidebar and for anchors
-// to link them by. A member is a row whose first cell starts with a name like `Players.all()`,
-// `player:kick(reason)`, or `entity.position`; in a table whose first column is "Event", a bare
-// event name like `PlayerJoined`; or in a table of methods or functions, a bare call like
-// `kick(reason)`, which the sidebar names after how the page calls it (`player:kick()`). The
+// to link them by. A member is a row whose first cell starts with a call like `Players.all()` or
+// `player:kick(reason)`, or a global's field like `Players.mostBots`; in a table whose first
+// column is "Event", a bare event name like `PlayerJoined`; or in a table of methods or
+// functions, a bare call like `kick(reason)`, which the sidebar names after how the page calls it
+// (`player:kick()`). The
 // sidebar reads the page's text with memberRowsOf; the rehype plugin, giving each such row an id,
 // reads the built table the same way.
 
@@ -14,6 +15,13 @@ const CALL_COLUMNS = new Set(['Method', 'Function', 'Function or field', 'Member
 
 export function memberOfCell(code, header) {
 	const qualified = code.match(QUALIFIED);
+	const isCall = qualified?.[2] === '(';
+	const isOnGlobal = /^[A-Z]/.test(qualified?.[1] ?? '');
+	if (qualified && !isCall && !isOnGlobal) {
+		// A field of something you hold, like `shot.player`, or a message topic, like
+		// `vehicles:setup`: not a call, so not in the list.
+		return undefined;
+	}
 	if (qualified) {
 		const isMethod = qualified[1].includes(':') && qualified[2] === '(';
 		return { name: qualified[1], label: isMethod ? `${qualified[1]}()` : qualified[1] };

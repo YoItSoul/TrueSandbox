@@ -1,45 +1,48 @@
 ---
 title: UI.button
-description: A button people click or press with a controller.
+description: A clickable button.
 member: UI.button
 covers: [UIButton, UIButtonOptions, UIButtonLook]
-summary: A button people can click or press with a controller.
+summary: A clickable button.
 group: Widgets
-related: [UI.panel, UI.card, UIWidget:focus, UI.menu]
+related: [UI.card, UIWidget:focus, UI.menu]
 guide: /api/ui/#a-small-menu
 ---
 
 import Example from '../../../../components/Example.astro';
 
-A button that fires `pressed` when it's clicked, or pressed with Enter or a controller's confirm button while it has focus. While any button is on screen, the mouse is free to click it, and the player stops moving and shooting; when the last one goes, the mouse looks around again.
+A clickable button.
 
 <Example name="ui/button" />
 
 ## Options
 
-The [options every widget has](/api/ui/widget-options/) work too.
+Plus [every widget's options](/api/ui/widget-options/).
 
-| Option | Type | What it does |
+| Option | Type | Description |
 | --- | --- | --- |
-| `text` | `string` | What it says. Needed. |
-| `look` | `"normal"`, `"primary"`, or `"quiet"` | `"primary"` is the highlight color with dark text, for the one main thing to press, like Play. `"quiet"` has no fill until it's pointed at, for lists of pages. |
-| `selected` | `boolean` | `true` makes it the highlighted pill, for the open page in a side list. |
-| `enabled` | `boolean` | `false` greys it out, and it can't be pressed. |
-| `role` | like a [label's](/api/ui/label/) | Its text size and color. |
-| `align` | `"start"`, `"center"`, or `"end"` | Where its text sits. |
-| `textSize`, `font` | | Like a [label's](/api/ui/label/). |
+| `text` | `string` | Required. |
+| `look` | `UIButtonLook` | `normal` (default), `primary`, or `quiet`. |
+| `selected` | `boolean` | Highlighted pill, for the current page of a side list. |
+| `enabled` | `boolean` | `false` greys it out. |
+| `role` | `UITextRole` | Like a [label's](/api/ui/label/). |
+| `align` | `UIAlign` | Text alignment. |
+| `textSize` | `number` | Size in pixels. |
+| `font` | `Font?` | From [`UI.font`](/api/ui/font/); `nil` for the game's. |
 
-## What you get back
+## Returns
 
-A `UIButton`. Every option above can be changed later, like `page.selected = true`.
+`UIButton`. Options are settable fields.
 
-| Signal | When it fires |
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `pressed` | `Signal<>` | Click, or Enter/confirm while focused. |
+
+## Errors
+
+| When | Error |
 | --- | --- |
-| `pressed` | It was clicked, or pressed with Enter or a controller's confirm button. |
+| `text` is missing | `UI.button needs "text".` |
+| An option it doesn't have | Names the option and lists the ones it has. |
 
-A press on your own button is what [`UI.copy`](/api/ui/copy/) and the calls that open the game's windows wait for.
-
-## Mistakes it stops
-
-- Leaving out `text`: "UI.button needs "text"."
-- A `look` that isn't one of its words.
+While any button or field is on screen the mouse is free and the player stops moving.

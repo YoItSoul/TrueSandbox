@@ -1,0 +1,22 @@
+---
+title: entity:turn()
+description: Rotates an entity around a world axis through its center.
+member: ServerEntity:turn
+summary: Rotates an entity around a world axis through its center.
+group: Changing an entity
+related: [ServerEntityBone:turn]
+guide: /api/entities/#changing-an-entity
+---
+
+Rotates an entity around a world axis through its center.
+
+```lua given="crate: ServerEntity"
+crate:turn(vector.create(0, 1, 0), 90)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `axis` | `vector` | World direction. |
+| `degrees` | `number` |  |

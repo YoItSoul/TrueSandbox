@@ -1,9 +1,9 @@
 ---
 title: UI.fit
-description: Text cut short with "…" so it fits in a width.
+description: Truncates text with an ellipsis to fit a width and line count.
 member: UI.fit
 covers: [UIFitOptions]
-summary: The text cut short with "…" so it fits in that many lines that many pixels wide.
+summary: Truncates text with an ellipsis to fit a width and line count.
 group: Text
 related: [UI.measure, UI.label]
 guide: /api/ui/#text-that-doesnt-fit
@@ -11,23 +11,26 @@ guide: /api/ui/#text-that-doesnt-fit
 
 import Example from '../../../../components/Example.astro';
 
-Cuts text short with "…" where it runs out of room, in one call: it wraps the words the way a label of that width does, and cuts the last line it has room for. For names in a list, or a long title on a tile.
+Truncates text with an ellipsis to fit a width and line count.
 
 <Example name="ui/cut_names" />
 
 ## Parameters
 
-| Parameter | Type | What it is |
+| Parameter | Type | Description |
 | --- | --- | --- |
-| `text` | `string` | The text to fit. |
-| `width` | `number` | How many pixels wide it may be, more than 0. |
-| `options` | `UIFitOptions` | `font`, `size`, and `bold`, like [`UI.measure`](/api/ui/measure/)'s, and `lines`: how many lines it may take, 1 to 100. 1 if you leave it out. |
+| `text` | `string` |  |
+| `width` | `number` | Pixels, more than 0. |
+| `options` | `UIFitOptions?` | `font`, `size`, `bold`, and `lines` (1..100, default 1). |
 
-## What you get back
+## Returns
 
-The text as it fits. Text that fits comes back as it is; text that's cut comes back with a new line between its lines, so it shows the same in any label that's wide enough.
+`string`: unchanged if it fits; otherwise wrapped like a label of that width, with lines joined by newlines.
 
-## Mistakes it stops
 
-- A `width` that isn't more than 0: "width is how many pixels wide the text may be, more than 0, like 200."
-- `lines` that isn't a whole number from 1 to 100.
+## Errors
+
+| When | Error |
+| --- | --- |
+| `width` not more than 0 | `width is how many pixels wide the text may be, more than 0, like 200.` |
+| `lines` not a whole number in 1..100 | Names the range. |

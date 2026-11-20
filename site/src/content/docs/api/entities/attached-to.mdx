@@ -1,0 +1,26 @@
+---
+title: Entities.attachedTo
+description: Everything attached to an entity, player, or character.
+member: EntityRegistry.attachedTo
+summary: Everything attached to an entity, player, or character.
+group: Finding entities
+related: [ServerEntity:attachTo]
+guide: /api/entities/#finding-entities
+---
+
+Everything attached to an entity, player, or character.
+
+```lua
+local hats = Entities.attachedTo(Players.all()[1])
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `target` | `Entity \| Character` |  |
+
+## Returns
+
+`{ Entity }`, in attach order.
+

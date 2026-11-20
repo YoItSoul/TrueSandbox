@@ -1,0 +1,21 @@
+---
+title: entity:applyImpulse()
+description: Applies an impulse.
+member: ServerEntity:applyImpulse
+summary: Applies an impulse.
+group: Changing an entity
+related: [ServerEntityBone:push]
+guide: /api/entities/#changing-an-entity
+---
+
+Applies an impulse.
+
+```lua given="crate: ServerEntity"
+crate:applyImpulse(vector.create(0, 10, 0))
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `impulse` | `vector` | kg·m/s. On a ragdoll, the whole body. |

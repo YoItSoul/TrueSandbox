@@ -1,14 +1,14 @@
 ---
 title: UI.openMods
-description: Open the game's Mods window.
+description: Opens the game's Mods window.
 member: UI.openMods
-summary: Opens the game's Mods window, at a mod if you name one.
+summary: Opens the game's Mods window.
 group: The game's windows
-related: [UI.openSettings, UI.openHelp]
+related: [UI.button]
 guide: /api/ui/#copying-text
 ---
 
-Opens the game's Mods window: every mod in the game and the others installed, what each does, where its files are, and **Make a new mod**. Give a mod's id, like `entity.mod`, to open it at that mod. The window writes files, opens folders, and starts the player's editor, which no mod may do, so it belongs to the game: mods can open it but not change it.
+Opens the game's Mods window.
 
 ```lua given="modsButton: UIButton"
 modsButton.pressed:connect(function()
@@ -16,14 +16,16 @@ modsButton.pressed:connect(function()
 end)
 ```
 
-This only works right after the player clicks one of your mod's own widgets, or presses Enter or a controller's confirm button on it (a button, a card, a menu item, a text field sent, a table's row), or after the Enter in the game's console that runs your mod's own command. One press is one call. A key in play doesn't count, since every mod hears it, and neither does a click on another mod's widget.
-
 ## Parameters
 
-| Parameter | Type | What it is |
+| Parameter | Type | Description |
 | --- | --- | --- |
-| `modId` | `string?` | A mod to open it at. |
+| `modId` | `string?` | Open it at this mod. |
 
-## Mistakes it stops
+## Errors
 
-- Not right after a click on your own widget: "UI.openMods only works right after the player clicks, or presses Enter or a controller's confirm button, on one of this mod's own widgets."
+| When | Error |
+| --- | --- |
+| Not right after a click on one of this mod's widgets, or its console command | `UI.openMods only works right after the player clicks, or presses Enter or a controller's confirm button, on one of this mod's own widgets.` |
+
+Requires a press on one of this mod's own widgets (or its console command) within the last second; one press allows one call. The window belongs to the game; mods can open it, not change it.

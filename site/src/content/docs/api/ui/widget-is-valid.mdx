@@ -1,15 +1,15 @@
 ---
 title: widget:isValid()
-description: Whether a widget is still there.
+description: Whether a widget hasn't been destroyed.
 member: UIWidget:isValid
 covers: [UIScreen:isValid, UIWorldLabel:isValid, UIHostingCard:isValid]
-summary: Whether a widget is still there, or was destroyed.
+summary: Whether a widget hasn't been destroyed.
 group: Every widget
 related: [UIWidget:destroy]
 guide: /api/ui/
 ---
 
-`true` until the widget is [destroyed](/api/ui/widget-destroy/): by you, or by the widget it's in being destroyed. Check it before you change a widget that something else might have taken away.
+Whether a widget hasn't been destroyed.
 
 ```lua given="note: UILabel"
 if note:isValid() then
@@ -17,6 +17,7 @@ if note:isValid() then
 end
 ```
 
-## What you get back
+## Returns
 
-`true` while it's there, shown or hidden, and `false` once it's destroyed.
+`boolean`: `false` once it, or a parent, was destroyed.
+

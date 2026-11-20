@@ -1,0 +1,26 @@
+---
+title: entity:toLocalDirection()
+description: Converts a world direction to local space (rotation only).
+member: Entity:toLocalDirection
+summary: Converts a world direction to local space (rotation only).
+group: Every entity
+related: [Entity:toWorldDirection]
+guide: /api/entities/#what-an-entity-has
+---
+
+Converts a world direction to local space (rotation only).
+
+```lua given="crate: Entity"
+local up = crate:toLocalDirection(vector.create(0, 1, 0))
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `direction` | `vector` |  |
+
+## Returns
+
+`vector`.
+

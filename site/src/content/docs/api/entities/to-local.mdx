@@ -1,0 +1,26 @@
+---
+title: entity:toLocal()
+description: Converts a world point to local space.
+member: Entity:toLocal
+summary: Converts a world point to local space.
+group: Every entity
+related: [Entity:toWorld]
+guide: /api/entities/#what-an-entity-has
+---
+
+Converts a world point to local space.
+
+```lua given="crate: Entity"
+local where = crate:toLocal(vector.create(0, 1, 0))
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `point` | `vector` |  |
+
+## Returns
+
+`vector`.
+

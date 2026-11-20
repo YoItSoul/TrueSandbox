@@ -1,15 +1,15 @@
 ---
 title: widget:destroy()
-description: Take a widget off the screen for good.
+description: Removes a widget and its children.
 member: UIWidget:destroy
 covers: [UIScreen:destroy, UIWorldLabel:destroy, UIHostingCard:destroy]
-summary: Takes a widget off the screen for good, with everything inside it.
+summary: Removes a widget and its children.
 group: Every widget
 related: [UIWidget:isValid, UIPanel:destroyChildren]
 guide: /api/ui/#limits
 ---
 
-Takes the widget away for good, with everything inside it, and gives its room back toward [the limits](/api/ui/#limits). Screens, labels in the world, and the hosting card have it too. To hide something you'll show again, set `visible = false` instead: that's cheaper than making it again.
+Removes a widget and its children.
 
 ```lua
 local banner = UI.label({ anchor = "top_center", text = "Round starts in 10" })
@@ -18,8 +18,4 @@ Timers.after(10, function()
 end)
 ```
 
-## What it does
-
-- Everything inside it goes too.
-- After it, [`isValid()`](/api/ui/widget-is-valid/) says `false`, and using it is an error: "This widget was destroyed."
-- When your mod stops or reloads, the game takes all its widgets away for you.
+Its room counts toward [the limits](/api/ui/#limits) again. A mod's widgets are removed when it stops or reloads.

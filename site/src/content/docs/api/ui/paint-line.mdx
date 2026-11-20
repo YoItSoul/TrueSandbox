@@ -1,29 +1,31 @@
 ---
 title: paint:line()
-description: Paint a straight line.
+description: Draws a line.
 member: Painter:line
 covers: [PaintLineOptions]
-summary: Paints a straight line.
+summary: Draws a line.
 group: Painting
-related: [UI.canvas, UICanvas:redraw]
+related: [UI.canvas]
 guide: /api/ui/#painting-your-own
 ---
 
 import Example from '../../../../components/Example.astro';
 
-Paints a straight line. Only inside a [canvas](/api/ui/canvas/)'s `draw`, with the `paint` it's given.
+Draws a line.
 
 <Example name="ui/paint_line" />
 
 ## Options
 
-| Option | Type | What it does |
+| Option | Type | Description |
 | --- | --- | --- |
-| `from`, `to` | `Point2` | Its ends, like `{ x = 0, y = 0 }`. Needed. |
-| `color` | `Color` | White if you leave it out. |
-| `width` | `number` | How thick it is, in pixels. |
+| `from`, `to` | `Point2` | Required. |
+| `color` | `Color` | Default white. |
+| `width` | `number` | Thickness. |
 
-## Mistakes it stops
+## Errors
 
-- Painting outside the canvas's `draw`: "A painter only works inside its canvas's draw function."
-- An option it doesn't have: an error that names it and lists the ones it has.
+| When | Error |
+| --- | --- |
+| Called outside the canvas's `draw` | `A painter only works inside its canvas's draw function.` |
+| An option it doesn't have | Names the option and lists the ones it has. |

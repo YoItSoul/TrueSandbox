@@ -1,0 +1,20 @@
+---
+title: entity:getRestPose()
+description: A ragdoll's rest pose, naming every posable bone.
+member: Entity:getRestPose
+summary: A ragdoll's rest pose, naming every posable bone.
+group: Parts and poses
+related: [Entity:getPose]
+guide: /api/entities/#poses
+---
+
+A ragdoll's rest pose, naming every posable bone.
+
+```lua server given="dummy: ServerEntity"
+dummy:setPose(dummy:getRestPose() or {})
+```
+
+## Returns
+
+`Pose?`: every rotation `(0, 0, 0)`.
+

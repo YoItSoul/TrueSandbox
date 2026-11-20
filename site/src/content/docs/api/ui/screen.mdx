@@ -1,51 +1,50 @@
 ---
 title: UI.screen
-description: Widgets drawn onto a surface in the world, like a sign, a TV, or a control panel.
+description: A widget container rendered onto a surface in the world.
 member: UI.screen
 covers: [UIScreen, UIScreenOptions, UIBillboard]
-summary: "A screen in the world: widgets drawn onto a surface, like a sign, a TV, or a control panel."
+summary: A widget container rendered onto a surface in the world.
 group: In the world
-related: [UI.worldLabel, UI.panel, UIPanel:destroyChildren]
+related: [UI.worldLabel, UIPanel:destroyChildren]
 guide: /api/ui/#screens-in-the-world
 ---
 
 import Example from '../../../../components/Example.astro';
 
-A picture standing in the world, on an entity, or drawn on a model's own surface, that holds widgets like a panel: give it to them as their `parent`. For a shop's price board, a scoreboard on a wall, a computer's desktop, or a control panel with buttons.
+A widget container rendered onto a surface in the world.
 
 <Example name="ui/wall_screen" />
 
 ## Options
 
-| Option | Type | What it does |
+| Option | Type | Description |
 | --- | --- | --- |
-| `position` | `vector` | Where its middle is. Needed unless you give `entity`. |
-| `entity` | `Entity` or `Player` | Something to stand on. `position` and `rotation` are then in its own space, and the screen moves with it and goes with it. |
-| `rotation` | `vector` | Which way it's turned, in degrees. Its picture faces its own front (-Z). |
-| `size` | `Point2` | How big it is in the world, in meters: `{ x = 1.6, y = 0.9 }` to start, 0.05 to 64 each way. |
-| `surface` | `string` | Draw it on the `entity`'s own model, on every part with this material name, like a TV's `"screen"`. |
-| `width`, `height` | `number` | Its picture's pixels: 400 for every meter of `size` to start, at most 1024 each way. Widgets on it are sized in these. |
-| `interactive` | `boolean` | `true` lets players work it with the crosshair: where they look is the pointer, and use (E) clicks. |
-| `reach` | `number` | How far away it can be worked, in meters: 3 to start, at most 16. |
-| `billboard` | `boolean` or `"upright"` | `true` turns it to face the camera; `"upright"` turns it only around up. See [Billboards](/api/ui/#billboards). |
-| `constantSize` | `boolean` | `true` shows it at its own pixel size on screen, at any distance. |
-| `onTop` | `boolean` | `true` draws it over the world, so walls never hide it. |
-| `everyFrame` | `boolean` | `true` draws it every frame, for something that moves all the time. |
-| `layout`, `columns`, `gap`, `box`, `visible` | | Like a [panel's](/api/ui/panel/). |
+| `position` | `vector` | Center. Required without `entity`. |
+| `entity` | `Entity \| Player` | Attach to it; `position`/`rotation` become local. |
+| `rotation` | `vector` | Degrees; faces its -Z. |
+| `size` | `Point2` | Meters; default `{ x = 1.6, y = 0.9 }`, 0.05..64. |
+| `surface` | `string` | Draw on the entity's material of this name instead of a plane. |
+| `width`, `height` | `number` | Pixels; default 400 per meter, max 1024. |
+| `interactive` | `boolean` | Crosshair is the pointer; use clicks. |
+| `reach` | `number` | Meters; default 3, max 16. |
+| `billboard` | `boolean \| "upright"` | Face the camera. |
+| `constantSize` | `boolean` | Constant pixel size on screen. |
+| `onTop` | `boolean` | Draw over the world. |
+| `everyFrame` | `boolean` | Redraw every frame. |
+| `layout`, `columns`, `gap`, `box`, `visible` |  | Like a [panel's](/api/ui/panel/). |
 
-It's in the world, not on the HUD, so it has no `anchor`, `offset`, `layer`, `level`, or `tooltip`.
+## Returns
 
-- **It's drawn only when something on it changes**, so a screen nobody changes costs nothing after its first picture.
-- **Its widgets never free the mouse.** Players press a button on it by looking at it and pressing use, and keep moving.
-- **It's yours alone**: drawn in this player's game only. To show everyone the same, have the server send a [message](/api/net/), and check every request there.
+`UIScreen`. `visible`, `width`, `height`, `layout`, `columns`, `gap`, `box`, `everyFrame` are settable. Has `destroy()`, `isValid()`, `destroyChildren()`.
 
-## What you get back
 
-A `UIScreen`. `visible`, `width`, `height`, `layout`, `columns`, `gap`, `box`, and `everyFrame` can be changed later. It has [`destroy()`](/api/ui/widget-destroy/), [`isValid()`](/api/ui/widget-is-valid/), and [`destroyChildren()`](/api/ui/destroy-children/).
+## Errors
 
-## Mistakes it stops
+| When | Error |
+| --- | --- |
+| Neither `position` nor `entity` | Says so. |
+| Unknown `surface` | Lists the model's surfaces. |
+| `billboard` with `interactive` | Says so. |
+| Over 256 screens, or 32 × 1024² pixels | Names the limit. |
 
-- Neither `position` nor `entity`.
-- A `surface` the model doesn't have: the error lists the ones it has.
-- A `billboard` screen that's `interactive`: it turns to face each camera, so the crosshair can't work it.
-- More than 256 screens at once, or more pixels than 32 screens of 1024 by 1024.
+Redrawn only when its content changes. Its widgets don't free the mouse. Client-side only: sync through the server with [Net](/api/net/).

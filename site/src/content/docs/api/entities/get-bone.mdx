@@ -1,0 +1,45 @@
+---
+title: entity:getBone()
+description: A ragdoll bone by name.
+member: Entity:getBone
+covers: [ServerEntity:getBone, EntityBone, ServerEntityBone]
+summary: A ragdoll bone by name.
+group: Ragdolls and bones
+related: [Entity:getPose, ServerEntityBone:turn]
+guide: /api/entities/#ragdolls
+---
+
+A ragdoll bone by name.
+
+```lua server given="dummy: ServerEntity"
+local head = dummy:getBone("head")
+if head then
+    head.position = vector.create(0, 2.5, 0)
+    head.frozen = true
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` |  |
+
+## Returns
+
+`EntityBone?` (`ServerEntityBone?` on the server). `nil` if no such bone or not a ragdoll; `entity.bones` lists all.
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `name` | `string` |  |
+| `entity` | `Entity` |  |
+| `parent` | `EntityBone?` | `nil` for the first bone. |
+| `position`, `rotation` | `vector` | World. Server: settable (moves this bone only). |
+| `frozen` | `boolean` | Server: settable. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Setting another bone field | Names the settable ones. |
+| Setting a bone on a client | `Bones are read-only on players' games: the server moves and freezes them.` |

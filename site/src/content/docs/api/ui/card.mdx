@@ -1,37 +1,43 @@
 ---
 title: UI.card
-description: A box people click, hover, and right-click, holding other widgets.
+description: A clickable container, like a spawn menu tile.
 member: UI.card
 covers: [UICard, UICardOptions, UICardLook]
-summary: A box you can click, hover, and right-click, holding other widgets, like a tile in a spawn menu.
+summary: A clickable container, like a spawn menu tile.
 group: Widgets
-related: [UI.image, UI.panel, UI.menu, UI.button]
+related: [UI.image, UI.menu, UI.button]
 guide: /api/ui/#cards-and-pictures
 ---
 
 import Example from '../../../../components/Example.astro';
 
-A box that holds widgets like a panel and can be clicked, hovered, and right-clicked, for grids of things to pick, like the spawn menu's tiles. Moving onto a card with the arrow keys or the d-pad counts as hovering too, so a card that pops up on hover follows the controller as well.
+A clickable container, like a spawn menu tile.
 
 <Example name="ui/model_cards" />
 
 ## Options
 
-The [options every widget has](/api/ui/widget-options/) work too.
+Plus [every widget's options](/api/ui/widget-options/).
 
-| Option | Type | What it does |
+| Option | Type | Description |
 | --- | --- | --- |
-| `layout`, `columns`, `gap` | | Like a [panel's](/api/ui/panel/). |
-| `box` | like a [panel's](/api/ui/panel/) | What it sits on. The card look with small edges if you leave it out, so a grid of them stays tight. |
-| `look` | `"normal"` or `"quiet"` | `"normal"` is a tile. `"quiet"` is a row of a side list, drawn like a quiet button: no fill until it's pointed at, and the highlighted pill when `selected`. A quiet card ignores `box`. |
-| `selected` | `boolean` | `true` outlines it in the highlight color, or fills a quiet card with it. Labels on the pill turn dark by themselves, unless you gave them a `color`. |
+| `layout`, `columns`, `gap` |  | Like a [panel's](/api/ui/panel/). |
+| `box` | `UIBox` | Default: the card look with small edges. |
+| `look` | `UICardLook` | `normal` (a tile) or `quiet` (a list row; ignores `box`). |
+| `selected` | `boolean` | Highlight outline, or the pill on a quiet card. |
 
-## What you get back
+## Returns
 
-A `UICard`. Every option above can be changed later. It has [`destroyChildren()`](/api/ui/destroy-children/).
+`UICard`. Options are settable fields. Has [`destroyChildren()`](/api/ui/destroy-children/).
 
-| Signal | When it fires |
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `pressed` | `Signal<>` | Left click or confirm. |
+| `secondaryPressed` | `Signal<>` | Right click. |
+| `hoverChanged` | `Signal<boolean>` | Pointer or keyboard focus moved on or off. |
+
+## Errors
+
+| When | Error |
 | --- | --- |
-| `pressed` | A left click, or the controller's confirm button. |
-| `secondaryPressed` | A right click. Use cards instead of buttons for a list that needs one. |
-| `hoverChanged` | `true` when the pointer or the keys move onto it, `false` when they leave. Once each time that changes. |
+| An option it doesn't have | Names the option and lists the ones it has. |

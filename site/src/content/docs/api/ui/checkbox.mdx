@@ -1,41 +1,43 @@
 ---
 title: UI.checkbox
-description: A switch people turn on or off, with text beside it.
+description: An on/off switch with a label.
 member: UI.checkbox
 covers: [UICheckbox, UICheckboxOptions]
-summary: A box people tick on or off, with text beside it.
+summary: An on/off switch with a label.
 group: Widgets
-related: [UI.slider, UI.button, UI.panel]
+related: [UI.slider, UI.button]
 guide: /api/ui/#buttons-and-text-fields
 ---
 
 import Example from '../../../../components/Example.astro';
 
-An on and off switch with text beside it, for a setting that's on or off. It draws as a switch in the game's theme.
+An on/off switch with a label.
 
 <Example name="ui/checkbox" />
 
 ## Options
 
-The [options every widget has](/api/ui/widget-options/) work too.
+Plus [every widget's options](/api/ui/widget-options/).
 
-| Option | Type | What it does |
+| Option | Type | Description |
 | --- | --- | --- |
-| `text` | `string` | What it says. Needed. |
-| `checked` | `boolean` | Whether it starts on. `false` if you leave it out. |
+| `text` | `string` | Required. |
+| `checked` | `boolean` | Default `false`. |
 | `enabled` | `boolean` | `false` greys it out. |
-| `textSize`, `font` | | Like a [label's](/api/ui/label/). |
+| `textSize` | `number` | Size in pixels. |
+| `font` | `Font?` | From [`UI.font`](/api/ui/font/); `nil` for the game's. |
 
-## What you get back
+## Returns
 
-A `UICheckbox`. Every option above can be changed later.
+`UICheckbox`. Options are settable fields.
 
-| Signal | When it fires |
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `changed` | `Signal<boolean>` | The player toggled it. Not fired by setting `checked`. |
+
+## Errors
+
+| When | Error |
 | --- | --- |
-| `changed` | The player turned it on or off. Gives `true` or `false`. |
-
-Setting `checked` from your script doesn't fire `changed`.
-
-## Mistakes it stops
-
-- Leaving out `text`: "UI.checkbox needs "text"."
+| `text` is missing | `UI.checkbox needs "text".` |
+| An option it doesn't have | Names the option and lists the ones it has. |

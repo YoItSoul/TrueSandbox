@@ -1,38 +1,42 @@
 ---
 title: UI.slider
-description: A handle people drag along a line to pick a number.
+description: A slider for picking a number in a range.
 member: UI.slider
 covers: [UISlider, UISliderOptions]
-summary: A handle people drag along a line to pick a number, like a volume setting.
+summary: A slider for picking a number in a range.
 group: Widgets
-related: [UI.checkbox, UI.textField, UI.panel]
+related: [UI.checkbox, UI.textField]
 guide: /api/ui/#buttons-and-text-fields
 ---
 
 import Example from '../../../../components/Example.astro';
 
-A handle on a track that people drag, or move with the arrows or the d-pad, to pick a number between `min` and `max`, like a volume setting.
+A slider for picking a number in a range.
 
 <Example name="ui/slider" />
 
 ## Options
 
-The [options every widget has](/api/ui/widget-options/) work too.
+Plus [every widget's options](/api/ui/widget-options/).
 
-| Option | Type | What it does |
+| Option | Type | Description |
 | --- | --- | --- |
-| `value` | `number` | Where the handle starts. |
-| `min` | `number` | The left end. 0 if you leave it out. |
-| `max` | `number` | The right end. 100 if you leave it out. |
-| `step` | `number` | The handle snaps to multiples of it. 1 if you leave it out; 0 for no snapping. |
+| `value` | `number` | Initial value. |
+| `min` | `number` | Default 0. |
+| `max` | `number` | Default 100. |
+| `step` | `number` | Default 1; 0 for none. |
 | `enabled` | `boolean` | `false` greys it out. |
 
-## What you get back
+## Returns
 
-A `UISlider`. Every option above can be changed later. Its `value` always reads where the handle is: change `min`, `max`, or `step`, and it moves inside the new range and onto a step.
+`UISlider`. Options are settable fields; `value` is clamped and snapped when `min`, `max`, or `step` change.
 
-| Signal | When it fires |
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `changed` | `Signal<number>` | The player moved it. Not fired by setting `value`. |
+
+## Errors
+
+| When | Error |
 | --- | --- |
-| `changed` | The player moved the handle. Gives the new number. |
-
-Setting `value` from your script moves the handle without firing `changed`, so you can show a saved setting without reacting to it.
+| An option it doesn't have | Names the option and lists the ones it has. |

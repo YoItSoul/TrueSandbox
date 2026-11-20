@@ -1,0 +1,36 @@
+---
+title: Entities.onAllows
+description: Overrides who may grab, tool, or remove things, for every tool.
+member: ServerEntities.onAllows
+covers: [AllowsCheck]
+summary: Overrides who may grab, tool, or remove things, for every tool.
+group: Making and saving
+related: [ServerEntity:allows]
+guide: /api/entities/#deciding-who-may-change-what
+---
+
+Overrides who may grab, tool, or remove things, for every tool.
+
+```lua
+Entities.onAllows(function(check: AllowsCheck): boolean
+    return check.isAllowedByDefault or check.player.isHost
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `hook` | `(check: AllowsCheck) -> boolean` | `check` has `player`, `entity`, and `isAllowedByDefault` (the game's own answer). |
+
+## Returns
+
+`Connection`. Disconnecting restores the default rule. Not asked for people's bodies or `"map"` things (always `false`). An error in the hook means no. Interactions and Undo follow it.
+
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| A second mod hooks it | Names the mod that decides. |
+| `entity:allows` called inside the hook | Says so; use `check.isAllowedByDefault`. |

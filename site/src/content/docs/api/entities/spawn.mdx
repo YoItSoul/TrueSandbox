@@ -1,0 +1,54 @@
+---
+title: Entities.spawn
+description: Creates an entity from a model.
+member: ServerEntities.spawn
+covers: [EntitySpawnOptions]
+summary: Creates an entity from a model.
+group: Making and saving
+related: [ServerEntity:destroy, ServerEntities.save]
+guide: /api/entities/#creating-entities
+---
+
+Creates an entity from a model.
+
+```lua
+local door = Entities.spawn("doors:door", vector.create(0, 0, 4), {
+    frozen = true,
+    values = { locked = true },
+})
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `model` | `string` | A model name or full id (`crates:crate_small`). |
+| `position` | `vector` |  |
+| `options` | `EntitySpawnOptions?` |  |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `rotation` | `vector` | Degrees. |
+| `tags` | `{ string }` |  |
+| `frozen` | `boolean` |  |
+| `owner` | `Player` | For undo, cleanup, and `allows`. |
+| `ghost` | `boolean` | No collision. |
+| `ragdoll` | `boolean` | Spawn a rig as a [ragdoll](/api/entities/#ragdolls). |
+| `parts`, `partColors` |  | [Parts](/api/entities/#parts) to wear. |
+| `values` | `{ [string]: value }` | Initial server-only [values](/api/entities/set-value/). |
+| `camera` |  | [Camera settings](/api/cameras/#cameras-you-place). |
+
+## Returns
+
+`ServerEntity`. Fires `Events.EntitySpawned`. Spawned overlapping more than 8 objects (people excluded), it starts frozen and can't be unfrozen until moved clear.
+
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Unknown model | Lists the models you can use. |
+| `values` with non-text keys | `values takes text keys, like { locked = true }.` |
+| World full | `The world is full: it holds at most ... objects.` |
