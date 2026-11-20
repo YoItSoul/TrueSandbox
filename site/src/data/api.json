@@ -1442,6 +1442,15 @@
 			"experimental": false
 		}
 	],
+	"CameraPickOptions.includeSelf": [
+		{
+			"declaration": "read CameraPickOptions.includeSelf: boolean?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"CameraPickOptions.range": [
 		{
 			"declaration": "read CameraPickOptions.range: number?",

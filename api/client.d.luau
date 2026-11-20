@@ -361,6 +361,7 @@ export type CameraPickOptions = {
     read range: number?,
     read ignore: { read Entity | Player }?,
     read withTag: string?,
+    read includeSelf: boolean?,
 }
 
 declare Cameras: {

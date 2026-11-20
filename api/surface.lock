@@ -125,6 +125,7 @@ client        export type CameraMovement = "look" | "camera" | "world"
 client        export type CameraPickOptions = {...}
 client        read CameraPickOptions.at: Point2?
 client        read CameraPickOptions.ignore: { read Entity | Player }?
+client        read CameraPickOptions.includeSelf: boolean?
 client        read CameraPickOptions.range: number?
 client        read CameraPickOptions.withTag: string?
 client        export type CameraProjection = "perspective" | "orthographic"
