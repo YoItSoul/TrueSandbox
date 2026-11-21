@@ -199,7 +199,7 @@ The dead player themselves, and anyone who is dead, hear of every death. `player
 
 ### Secret positions
 
-`Players.setSecrets({ positions = true })` stops the server sending everyone where everyone is (`Players.getSecrets().positions` says whether it's on). Each player's game is only sent where another living person is while it could see them, with nothing solid in between, or while they're within 8 m (close enough to hear their footsteps). Glass, people, and loose objects don't block the view. It looks a moment ahead of where both are moving, so someone running round a corner is sent just before they come into view, and someone glimpsed stays sent for about a third of a second.
+`Players.setSecrets({ positions = true })` stops the server sending everyone where everyone is (`Players.getSecrets().positions` says whether it's on). Each player's game is only sent where another living person is while it could see their eyes, shoulders, or feet, with nothing solid in between, and they're in front of the player, or while they're within 8 m (close enough to hear their footsteps). Glass, people, and loose objects don't block the view. It looks a moment ahead of where both are moving, so someone running round a corner is sent just before they come into view, and someone glimpsed stays sent for about a third of a second. The eyes and shoulders crouch and lean with the person, so crouching behind cover hides you and leaning out shows you. Someone at a player's back is sent once the player turns towards them, a tick or two after the server hears the turn.
 
 Anyone else is out of sight in that game: `player.isOutOfSight` is `true` there, their body and footsteps are hidden, and their `position` is wherever they were last seen, never where they are. A cheat reading the game's memory can't see through walls. The dead are sent everyone, and `player:showPositionTo({ ... })` always sends one player to some others. Traitor turns this on during rounds.
 
@@ -209,7 +209,7 @@ A [reach](/api/session/#reach) hides people the same way, by distance instead of
 
 <Realms server />
 
-Secret positions are worked out from each player's eyes, which suits first person. A game mode whose [camera](/api/cameras/) looks from above shows people the character can't see: behind a wall, round a corner. `player.sight` tells the server how this player really sees, so what's on their screen is sent and nothing more:
+Secret positions are worked out from each player's eyes and the way they face, which suits first person. A game mode whose [camera](/api/cameras/) looks from above or from behind shows people the character can't see: behind a wall, round a corner, at their back. `player.sight` tells the server how this player really sees, so what's on their screen is sent and nothing more:
 
 ```lua
 Events.PlayerSpawned:connect(function(player)
@@ -220,7 +220,7 @@ end)
 | Field | What it does |
 | --- | --- |
 | `radius` | Everyone within this many meters of the player's character is sent, walls or not (instead of 8 m). Up to 500. |
-| `from` | Sightlines start here, an offset from the character in world axes, instead of the character's eyes: where a camera that doesn't turn looks from, like `vector.create(0, 20, 12)`. Up to 100 m away. |
+| `from` | Sightlines start here, an offset from the character in world axes, instead of the character's eyes: where a camera that doesn't turn looks from, like `vector.create(0, 20, 12)`. Up to 100 m away. With `from` set, people behind the character are sent too if the camera could see them. |
 
 `player.sight = nil` goes back to the eyes. Only the server sets it: a player's game never says how it sees, so a cheat can't widen its own view.
 
