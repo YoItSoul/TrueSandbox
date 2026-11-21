@@ -1,0 +1,38 @@
+---
+title: Session.recentGames
+description: Lists the last 20 games played on this computer, newest first.
+member: Session.recentGames
+covers: [RecentGame]
+summary: Lists the last 20 games played on this computer, newest first.
+group: Menus
+related: [Session.forgetRecentGame, Session.start]
+guide: /api/session/
+---
+
+Lists the last 20 games played on this computer, newest first. The game keeps them however a game started (a menu, the console, or a server's rotation), so they stay right whichever menu runs. A game mode on a map is listed once, as it was played last. Only mods with `kind = "menu"` can call it.
+
+```lua
+for _, game in Session.recentGames() do
+    print(game.gameMode, game.map, os.time() - game.playedAt)
+end
+```
+
+## Returns
+
+`{ RecentGame }`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `gameMode`, `map` | `string` | The ids played. |
+| `hosted` | `boolean` | Whether others could join. |
+| `listed` | `boolean` | Whether it was on the public server list. |
+| `mostPlayers` | `number?` | The most players a hosted game let in, or `nil`. |
+| `playedAt` | `number` | When it started, in seconds since 1970, like `os.time()`. |
+
+Passwords are never kept. Give the same choices back to [`Session.start`](/api/session/start/) to play one again.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| A mod that isn't a menu calls it. | `Only mods with kind = "menu" can see the games played on this computer.` |

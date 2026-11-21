@@ -3,6 +3,7 @@ name = "Drill House"
 version = "0.1.0"
 api_version = "0.2"
 kind = "map"
+picture = "assets/picture.webp"
 description = "A one-floor house of small rooms with doors between them, built from building blocks."
 authors = ["True Sandbox"]
 [dependencies]

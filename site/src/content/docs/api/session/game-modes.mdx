@@ -25,6 +25,9 @@ end
 | --- | --- | --- |
 | `id`, `name`, `description` | `string` | From its `mod.toml`. |
 | `rating` | `AgeRating?` | The rating its maker gave it, `"13+"` or `"16+"`, or `nil`. |
+| `authors` | `{ string }` | Who made it. |
+| `picture` | `string?` | Its [picture](/start/mod-format/#a-maps-picture), or `nil`. The main menu shows a mode without one as its name on a field of color, never a map's picture. |
 | `maps` | `{ string }` | The ids of the maps it fits. |
+| `needs` | `{ string }` | What a map must offer for it to run there (`needs`). |
 | `defaultMap` | `string?` | The `default_map` from its `mod.toml`. |
 | `partOf` | `string?` | The `part_of` from its `mod.toml`, the id of the bigger mode it belongs to. |

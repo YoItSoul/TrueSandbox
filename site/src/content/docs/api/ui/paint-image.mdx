@@ -19,7 +19,7 @@ Draws a picture file from your mod.
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `file` | `string` | A PNG, WebP, or JPG. Paths follow the rules of [`Files`](/api/files/#paths). You have to give one. |
+| `file` | `string` | A PNG, WebP, or JPG. Paths follow the rules of [`Files`](/api/files/#paths). A map's or game mode's `picture` from [`Session`](/api/session/maps/) works too, read in the background and clear until it's ready, so give `width` and `height`. You have to give one. |
 | `x`, `y` | `number` | Where its top left goes. |
 | `width`, `height` | `number` | The default is the picture's own size. |
 | `rotation` | `number` | Turns it this many degrees around its middle. |

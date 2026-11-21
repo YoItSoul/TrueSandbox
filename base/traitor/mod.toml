@@ -3,6 +3,7 @@ name = "Traitor"
 version = "0.1.0"
 api_version = "0.2"
 kind = "game_mode"
+picture = "assets/picture.webp"
 default_map = "foundry"
 # Built on Base. The kill feed would say who died, and teams would show
 # everyone's side, so both stay out: who's who is the whole game.

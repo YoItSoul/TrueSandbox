@@ -1001,6 +1001,7 @@ export type SessionStartOptions = {
     read password: string?,
     read rating: AgeRating?,
     read name: string?,
+    read mostPlayers: number?,
 }
 
 export type SessionJoinOptions = {
@@ -1013,6 +1014,15 @@ export type SessionJoinOptions = {
 export type RecentServer = {
     read address: string,
     read title: string,
+}
+
+export type RecentGame = {
+    read gameMode: string,
+    read map: string,
+    read hosted: boolean,
+    read listed: boolean,
+    read mostPlayers: number?,
+    read playedAt: number,
 }
 
 export type ListedServer = {
@@ -1071,8 +1081,11 @@ declare Session: {
     current: () -> SessionDescriptor?,
     gameModes: () -> { GameModeDescriptor },
     maps: (gameMode: string?) -> { MapDescriptor },
+    mapFit: (gameMode: string, map: string) -> MapFit,
     start: (options: SessionStartOptions) -> (),
     join: (options: SessionJoinOptions) -> (),
+    recentGames: () -> { RecentGame },
+    forgetRecentGame: (gameMode: string, map: string) -> (),
     recentServers: () -> { RecentServer },
     forgetRecentServer: (address: string) -> (),
     serverList: () -> ServerList,

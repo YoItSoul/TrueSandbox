@@ -556,12 +556,15 @@ all           declare Game: {...}
 all           read Game.apiVersion: string
 all           read Game.version: string
 all           export type GameModeDescriptor = {...}
+all           read GameModeDescriptor.authors: { string }
 all           read GameModeDescriptor.defaultMap: string?
 all           read GameModeDescriptor.description: string
 all           read GameModeDescriptor.id: string
 all           read GameModeDescriptor.maps: { string }
 all           read GameModeDescriptor.name: string
+all           read GameModeDescriptor.needs: { string }
 all           read GameModeDescriptor.partOf: string?
+all           read GameModeDescriptor.picture: string?
 all           read GameModeDescriptor.rating: AgeRating?
 server        export type GiveWeaponOptions = {...}
 server        read GiveWeaponOptions.attachments: { read [string]: AttachmentDescriptor | string }?
@@ -792,16 +795,29 @@ client        Looks.flash: (options: FlashOptions) -> ()
 client        Looks.setBackdrop: (settings: BackdropSettings | false) -> ()
 client        Looks.setUnderwater: (settings: UnderwaterSettings | false) -> ()
 all           export type MapDescriptor = {...}
+all           read MapDescriptor.authors: { string }
 all           read MapDescriptor.description: string
 all           read MapDescriptor.id: string
+all           read MapDescriptor.madeFor: { string }
 all           read MapDescriptor.name: string
+all           read MapDescriptor.offers: { string }
+all           read MapDescriptor.picture: string?
 all           read MapDescriptor.rating: AgeRating?
+all           read MapDescriptor.sky: MapSky
+all           export type MapFit = {...}
+all           read MapFit.fit: MapFitKind
+all           read MapFit.missing: { string }
+all           export type MapFitKind = "made_for" | "works" | "doesnt_fit"
 server        export type MapPoint = {...}
 server        read MapPoint.facing: number
 server        read MapPoint.kind: string
 server        read MapPoint.position: vector
 server        read MapPoint.properties: { [string]: string }
 server        read MapPoint.size: vector
+all           export type MapSky = {...}
+all           read MapSky.ground: Color?
+all           read MapSky.horizon: Color?
+all           read MapSky.top: Color?
 server        declare Maps: {...}
 server        Maps.killHeight: () -> number
 server        Maps.points: (model: string) -> { MapPoint }
@@ -1175,6 +1191,13 @@ all           read RaycastOptions.ignore: { read Entity | Player }?
 all           read RaycastOptions.range: number?
 all           read RaycastOptions.withTag: string?
 all           export type Realm = "server" | "client"
+client        export type RecentGame = {...}
+client        read RecentGame.gameMode: string
+client        read RecentGame.hosted: boolean
+client        read RecentGame.listed: boolean
+client        read RecentGame.map: string
+client        read RecentGame.mostPlayers: number?
+client        read RecentGame.playedAt: number
 client        export type RecentServer = {...}
 client        read RecentServer.address: string
 client        read RecentServer.title: string
@@ -1481,6 +1504,7 @@ server        function ServerZone:inside(): { ZoneMember }
 server+client declare Session: {...}
 client        Session.addFavorite: (server: ServerAddress) -> ()
 server+client Session.current: () -> SessionDescriptor?
+client        Session.forgetRecentGame: (gameMode: string, map: string) -> ()
 client        Session.forgetRecentServer: (address: string) -> ()
 server+client Session.gameModes: () -> { GameModeDescriptor }
 client        Session.hasMapEditor: () -> boolean
@@ -1488,10 +1512,12 @@ server        Session.interestReach: () -> number?
 server        Session.interestTiers: () -> InterestTiers
 client        Session.join: (options: SessionJoinOptions) -> ()
 client        Session.leave: () -> ()
+server+client Session.mapFit: (gameMode: string, map: string) -> MapFit
 server+client Session.maps: (gameMode: string?) -> { MapDescriptor }
 server        Session.next: (options: NextMatchOptions?) -> ()
 client        Session.openMapEditor: (map: string?) -> ()
 client        Session.playerName: () -> string?
+client        Session.recentGames: () -> { RecentGame }
 client        Session.recentServers: () -> { RecentServer }
 client        Session.refreshServerList: () -> ()
 client        Session.removeFavorite: (server: ServerAddress) -> ()
@@ -1515,6 +1541,7 @@ client        read SessionStartOptions.gameMode: string
 client        read SessionStartOptions.hosted: boolean?
 client        read SessionStartOptions.listed: boolean?
 client        read SessionStartOptions.map: string?
+client        read SessionStartOptions.mostPlayers: number?
 client        read SessionStartOptions.name: string?
 client        read SessionStartOptions.password: string?
 client        read SessionStartOptions.rating: AgeRating?

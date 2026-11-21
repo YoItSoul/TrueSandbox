@@ -1,0 +1,31 @@
+---
+title: Session.forgetRecentGame
+description: Takes a game off the games played lately.
+member: Session.forgetRecentGame
+summary: Takes a game off the games played lately.
+group: Menus
+related: [Session.recentGames]
+guide: /api/session/
+---
+
+Takes a game mode on a map off the games played lately, from the game's own file too. Only mods with `kind = "menu"` can call it.
+
+```lua
+local last = Session.recentGames()[1]
+if last then
+    Session.forgetRecentGame(last.gameMode, last.map)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `gameMode` | `string` | The game mode's id. |
+| `map` | `string` | The map's id. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| A mod that isn't a menu calls it. | `Only mods with kind = "menu" can forget a recent game.` |

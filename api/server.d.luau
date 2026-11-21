@@ -1047,6 +1047,7 @@ declare Session: {
     next: (options: NextMatchOptions?) -> (),
     gameModes: () -> { GameModeDescriptor },
     maps: (gameMode: string?) -> { MapDescriptor },
+    mapFit: (gameMode: string, map: string) -> MapFit,
     setInterestReach: (meters: number?, tiers: InterestTiers?) -> (),
     interestReach: () -> number?,
     interestTiers: () -> InterestTiers,

@@ -66,6 +66,8 @@ That's all a mod needs ([Your first mod](/start/first-mod/) builds this one; the
 | `rating` | No | `"13+"` or `"16+"`, shown in the Mods window. See [ratings](#ratings). |
 | `maps` | No | Game modes only. The map ids the mode works on. Leave it out for every map. |
 | `offers` | No | Maps only. What the map has for game modes, like `["team_spawns", "zones"]`. |
+| `made_for` | No | Maps only. The game modes the map was made for, like `["prop_hide"]`. Menus list it first for them, as long as it offers what they need. See [how a map fits a mode](/api/session/#how-a-map-fits-a-mode). |
+| `picture` | No | Maps and game modes. A picture in the mod, like `"assets/picture.webp"`: menus show it. See [a map's picture](#a-maps-picture). |
 | `needs` | No | Game modes only. What a map must offer for this mode to run on it (and be in `maps`, if the mode has that list). |
 | `default_map` | No | Game modes only. The map when the player doesn't pick one. Must be in `maps`, if you have that list. |
 | `part_of` | No | Game modes only. The bigger mode this one belongs to, like `part_of = "heist"` for a deathmatch with Heist's rules. The server list shows both ("Heist · Deathmatch"), and the menu lists it under that mode. |
@@ -175,6 +177,25 @@ Use a "pure sky" picture (no ground). To line up the sun, start with `hdri_turn 
 <Aside>
 A server sends the sky to players who don't have the map, like every other file in it ([limits](/host/mods/#limits)). The game checks every row of the picture before reading it: Radiance `.hdr` stored the usual way (RGBE, like Poly Haven's), up to 8192 pixels a side. Anything else keeps the game's sky, and the log says why. `--check-mod` checks it too.
 </Aside>
+
+### A map's picture
+
+Menus show a map's picture on its tile, beside its details, and behind the menu while it's picked. Without one, they show a card in the map's `[sky]` colors with its first letter, so give your map a picture:
+
+```toml title="mod.toml"
+kind = "map"
+picture = "assets/picture.webp"
+```
+
+| | |
+| --- | --- |
+| Shape | 16:9, like 1280 by 720. Menus show it at most 640 by 360, so bigger only makes the mod larger. |
+| File | WebP (smallest), PNG, or JPG, inside the mod. |
+| What's in it | The map as a player sees it, with no HUD, menus, or text, from a spot that shows what kind of place it is. |
+
+A game mode takes the same field. Its picture shows the mode being played, so it never looks like a map: Sandbox's is a tower of crates thrown apart, and Traitor's is someone down in a motel lot at night. A mode without one shows its name on a field of color.
+
+To take one, play the map, stand where it looks its best, open the console (the key under Escape), and type `screenshot`. Or give **Screenshot** a key on the Keys page of Settings and press that. It saves what you see, without the HUD, menus, or the arms and weapon in your hands, as a 1920 by 1080 WebP in the `screenshots` folder of the game's data folder: `%APPDATA%\TrueSandbox\screenshots` on Windows, `~/.local/share/TrueSandbox/screenshots` on Linux. Turn on Photo quality in Settings first for a sharper picture, make it 1280 by 720 in any picture editor, and put it in your map's `assets` folder.
 
 ### Making a map in Blender
 

@@ -33,7 +33,7 @@ Session.start({ gameMode = "sandbox", map = "training_yard" })
 
 <Members area="session" group="The map editor" />
 
-Only mods with `kind = "menu"` can start, join, and read the server list, recent servers, and the player's name, and only mods with `kind = "game_mode"` can leave.
+Only mods with `kind = "menu"` can start, join, and read the server list, recent servers, recent games, and the player's name, and only mods with `kind = "game_mode"` can leave.
 
 A game that's already being played opens to others from the game's own [hosting card](/api/ui/#the-hosting-card), never from a mod: a pause menu places it, and the player chooses in the game's window.
 
@@ -45,9 +45,21 @@ On a game that joined someone else's server, the mods that server plays there le
 
 ## What the lists hold
 
-Game modes and maps both have an `id`, `name`, `description`, and `rating`. Game modes also have the `maps` they fit, their `defaultMap`, and `partOf`. They're on [`Session.gameModes`](/api/session/game-modes/) and [`Session.maps`](/api/session/maps/).
+Game modes and maps both have an `id`, `name`, `description`, `rating`, `authors`, and `picture`. Game modes also have the `maps` they fit, what they `needs`, their `defaultMap`, and `partOf`. Maps also have what they're `madeFor`, what they `offers`, and their `sky` colors. They're on [`Session.gameModes`](/api/session/game-modes/) and [`Session.maps`](/api/session/maps/).
 
 These come from each mod's [`mod.toml`](/start/mod-format/#kinds-of-mods).
+
+## How a map fits a mode
+
+[`Session.mapFit`](/api/session/map-fit/) gives one of three answers, the same way for every menu:
+
+| Fit | When |
+| --- | --- |
+| `"made_for"` | The map's `made_for` names the mode, or the mode's `maps` or `default_map` names the map, and it works there. |
+| `"works"` | The map offers everything the mode `needs`. |
+| `"doesnt_fit"` | It doesn't, and `missing` says what the map lacks. A mode with a `maps` list only plays those. |
+
+The base main menu lists the maps made for the picked mode first, then the ones that work, and says why the rest don't fit ("No hiding props"), in words and a shape rather than color alone.
 
 ## The game being played
 

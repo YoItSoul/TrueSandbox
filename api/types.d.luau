@@ -673,9 +673,18 @@ export type GameModeDescriptor = {
     read name: string,
     read description: string,
     read rating: AgeRating?,
+    read authors: { string },
+    read picture: string?,
     read maps: { string },
+    read needs: { string },
     read defaultMap: string?,
     read partOf: string?,
+}
+
+export type MapSky = {
+    read top: Color?,
+    read horizon: Color?,
+    read ground: Color?,
 }
 
 export type MapDescriptor = {
@@ -683,6 +692,18 @@ export type MapDescriptor = {
     read name: string,
     read description: string,
     read rating: AgeRating?,
+    read authors: { string },
+    read picture: string?,
+    read madeFor: { string },
+    read offers: { string },
+    read sky: MapSky,
+}
+
+export type MapFitKind = "made_for" | "works" | "doesnt_fit"
+
+export type MapFit = {
+    read fit: MapFitKind,
+    read missing: { string },
 }
 
 export type ConsoleCommandOptions = {

@@ -3,6 +3,7 @@ name = "Training Yard"
 version = "0.2.0"
 api_version = "0.2"
 kind = "map"
+picture = "assets/picture.webp"
 description = "A flat 32 by 32 meter grid floor with ramps, steps, walls, and crates, for trying things out."
 authors = ["True Sandbox"]
 offers = ["spawns", "team_spawns", "zones"]

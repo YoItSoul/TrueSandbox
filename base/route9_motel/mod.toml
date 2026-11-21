@@ -3,6 +3,7 @@ name = "Route 9 Motel"
 version = "0.1.0"
 api_version = "0.2"
 kind = "map"
+picture = "assets/picture.webp"
 description = "A roadside motel, diner, and fuel stop at night. Rooms off a covered walkway, a parking lot in the open, and a lit canopy over the pumps."
 authors = ["True Sandbox"]
 offers = ["spawns", "team_spawns", "zones"]

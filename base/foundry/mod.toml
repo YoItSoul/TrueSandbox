@@ -3,6 +3,7 @@ name = "Foundry"
 version = "0.1.0"
 api_version = "0.2"
 kind = "map"
+picture = "assets/picture.webp"
 description = "A one-storey warehouse with offices, a loading bay, and a yard, at dusk. Close quarters through doors and corridors, long sight lines across the yard."
 authors = ["True Sandbox"]
 offers = ["spawns", "team_spawns", "zones"]

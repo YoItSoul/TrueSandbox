@@ -1,0 +1,44 @@
+---
+title: Session.mapFit
+description: Says how a map fits a game mode, and what the map is missing when it doesn't.
+member: Session.mapFit
+covers: [MapFit, MapFitKind]
+summary: Says how a map fits a game mode, and what the map is missing when it doesn't.
+group: The game being played
+related: [Session.maps, Session.gameModes]
+guide: /api/session/#how-a-map-fits-a-mode
+---
+
+Says how a map fits a game mode, and what the map is missing when it doesn't. A menu sorts its maps by it, best fits first, and says why the rest can't be played.
+
+```lua
+local fit = Session.mapFit("traitor", "foundry")
+if fit.fit == "doesnt_fit" and #fit.missing > 0 then
+    print(`Foundry has no {fit.missing[1]}`)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `gameMode` | `string` | A game mode's id. |
+| `map` | `string` | A map's id. |
+
+## Returns
+
+`MapFit`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `fit` | `MapFitKind` | `"made_for"` when the map's `made_for` names the mode, or the mode's `maps` or `default_map` names the map, and it works. `"works"` when the map offers everything the mode needs. `"doesnt_fit"` otherwise. |
+| `missing` | `{ string }` | What the mode `needs` that the map doesn't `offer`. Empty when it fits, or when the mode only plays the maps in its own `maps` list. |
+
+A map that doesn't fit can't be started with [`Session.start`](/api/session/start/).
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| There's no game mode by that id. | `There is no game mode named "sandbx".` |
+| There's no map by that id. | `There is no map named "fondry".` |

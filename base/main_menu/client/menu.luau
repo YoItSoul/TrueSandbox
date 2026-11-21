@@ -3,118 +3,408 @@
 -- ============================================================
 -- The main menu
 -- ============================================================
--- Pick a game mode, pick a map, press Play. Or open "Find a
--- server" and join one of the servers on the public list with one
--- press, or "Join a game" and type someone's address. Game modes,
--- maps and servers come from Session, so new ones show up by
--- themselves.
+-- The menu opens on the game you'll play next: the game mode, the
+-- map, and who can play, as three big tiles filled in from last
+-- time, with Play under them. Most nights that's one press, and
+-- having friends over is "Let others join" and Play. Changing the
+-- mode or the map opens a full-screen picker made for hundreds of
+-- them. Or open "Find a server" and join a server on the public
+-- list with one press, or "Join a game" and type someone's
+-- address. Game modes, maps and servers come from Session, so new
+-- ones show up by themselves.
 --
--- The menu is one window in the game's soft look, laid out like
--- the game's Settings window: a darker side column with the pages,
--- and the open page beside it. The parts are in client/modules:
+-- The parts are in client/modules:
 --
 --   layout.luau        every size
---   side_column.luau   the name, the pages, Settings, your name
---   play_page.luau     game modes, maps, hosting, and Play
+--   top_bar.luau       the name, the pages, Mods, Settings, your name
+--   home_page.luau     Play: your next game, and Play again
+--   picker.luau        the full-screen picker for maps and modes
 --   browse_page.luau   the public server list, and Quick join
 --   join_page.luau     address, password, and Join
+--   hint_bar.luau      what each key does on this screen
+--   backdrop.luau      the picked map, behind everything
+--   choices.luau       your next game, kept between launches
+--   library.luau       the modes and maps you have, and how they fit
 --
--- Mouse, keyboard, and controller all work: the arrow keys and
--- d-pad move between things, A or Enter presses, and B or Escape
--- goes back to the Play page (from Find a server, it first closes
--- a password box if one is open). The menu starts on Play, so
--- Enter right away starts Sandbox.
+-- Mouse, keyboard, and controller all work everywhere, with the
+-- same keys on every screen (menu_keys.luau): A or Enter chooses,
+-- B or Escape goes back one step, LB and RB change the page (or a
+-- picker's tab), and Start plays. The menu starts on Play, so
+-- Enter right away starts your last game.
 -- ============================================================
 
+local Backdrop = require("./modules/backdrop")
 local BrowsePage = require("./modules/browse_page")
+local Choices = require("./modules/choices")
+local HintBar = require("./modules/hint_bar")
+local HomePage = require("./modules/home_page")
 local JoinPage = require("./modules/join_page")
 local Layout = require("./modules/layout")
-local PlayPage = require("./modules/play_page")
-local SideColumn = require("./modules/side_column")
+local Library = require("./modules/library")
+local MenuKeys = require("./modules/menu_keys")
+local Picker = require("./modules/picker")
+local Pickings = require("./modules/pickings")
+local TopBar = require("./modules/top_bar")
 
 local PAGE_NAMES = { "Play", "Find a server", "Join a game" }
 local PLAY_PAGE = 1
 local BROWSE_PAGE = 2
 local JOIN_PAGE = 3
 
+local library = Library.build()
+local choice = Choices.load(library)
+
 -- ============================================================
--- 1. The window
+-- 1. The screen
 -- ============================================================
 
-UI.image({
-    anchor = "center",
-    file = "assets/backdrop.png",
-    width = 1920,
-    height = 1080,
-    layer = "under_look",
+local backdrop = Backdrop.build()
+local top = TopBar.build(PAGE_NAMES)
+local hints = HintBar.build()
+local holder = UI.panel({
+    anchor = "top_center",
+    offset = { x = 0, y = top.height + Layout.COLUMN_GAP },
+    box = "none",
+    width = Layout.INSIDE_WIDTH,
 })
 
-local window = UI.panel({ anchor = "center", layout = "row", gap = Layout.BIG_GAP })
-local side = SideColumn.build(window, PAGE_NAMES)
-local holder = UI.panel({ parent = window, width = Layout.PAGE_WIDTH })
-
 local function playerName(): string
-    return side.playerName.text
+    return top.playerName.text
 end
 
-local playPage = PlayPage.build(holder, playerName)
-local browsePage = BrowsePage.build(holder, playerName)
-local joinPage = JoinPage.build(holder, playerName)
+-- The title other people see on the server list: "Alex's game".
+local function gameTitle(name: string): string?
+    return if name ~= "" then `{name}'s game` else nil
+end
+
+local currentPage = PLAY_PAGE
+local pointedGame: RecentGame? = nil
+local showHints: () -> ()
+local home: HomePage.Home
+local picker: Picker.Picker
+
+local function play()
+    local mode, map = choice.gameMode, choice.map
+    if not mode or not map then
+        return
+    end
+    local name = playerName()
+    local ok, problem = pcall(Session.start, {
+        gameMode = mode,
+        map = map,
+        hosted = choice.hosted,
+        listed = choice.hosted and choice.listed,
+        password = home.who.password(),
+        voiceQuality = choice.voiceQuality,
+        rating = if choice.hosted then choice.rating else nil,
+        mostPlayers = if choice.hosted then choice.mostPlayers else nil,
+        title = gameTitle(name),
+        name = name,
+    })
+    home.problem(if ok then nil else tostring(problem))
+end
+
+local function showChoice(note: string)
+    home.note(note)
+    home.problem(nil)
+    home.refresh()
+    backdrop.show(if choice.map then library.map(choice.map) else nil)
+end
+
+local function step(list: { string }, current: string?, by: number): string?
+    if #list == 0 then
+        return nil
+    end
+    local index = if current then table.find(list, current) or 1 else 1
+    return list[(index - 1 + by) % #list + 1]
+end
+
+local function modeIds(): { string }
+    local ids = {}
+    for _, mode in library.modes do
+        table.insert(ids, mode.id)
+    end
+    return ids
+end
+
+local function mapIds(maps: { MapDescriptor }): { string }
+    local ids = {}
+    for _, map in maps do
+        table.insert(ids, map.id)
+    end
+    return ids
+end
+
+local function stepMode(by: number)
+    local picked = step(modeIds(), choice.gameMode, by)
+    if picked then
+        showChoice(Pickings.movedNote(library, choice, Choices.pickMode(choice, library, picked)))
+    end
+end
+
+local function stepMap(by: number)
+    local fitting = if choice.gameMode then library.fittingMaps(choice.gameMode) else {}
+    local picked = step(mapIds(fitting), choice.map, by)
+    if picked then
+        Choices.pickMap(choice, picked)
+        showChoice("")
+    end
+end
 
 -- ============================================================
--- 2. Changing pages
+-- 2. The picker
 -- ============================================================
+
+local openedFrom: UICard? = nil
+
+picker = Picker.build(function()
+    holder.visible = true
+    top.bar.visible = true
+    top.nameRow.visible = true
+    local tile = openedFrom
+    if tile then
+        tile:focus()
+    end
+    showHints()
+end)
+
+local function openPicker(request: Picker.Request, from: UICard)
+    openedFrom = from
+    holder.visible = false
+    top.bar.visible = false
+    top.nameRow.visible = false
+    picker.open(request)
+    showHints()
+end
+
+local function openModes()
+    openPicker(
+        Pickings.modes(library, choice, {
+            pick = function(picked)
+                local moved = Choices.pickMode(choice, library, picked)
+                picker.close()
+                showChoice(Pickings.movedNote(library, choice, moved))
+            end,
+            favorite = function(picked)
+                library.toggleFavorite("mode", picked)
+                picker.refresh()
+            end,
+        }),
+        home.modeTile.card
+    )
+end
+
+local function openMaps()
+    openPicker(
+        Pickings.maps(library, choice, {
+            pick = function(picked)
+                Choices.pickMap(choice, picked)
+                picker.close()
+                showChoice("")
+            end,
+            favorite = function(picked)
+                library.toggleFavorite("map", picked)
+                picker.refresh()
+            end,
+        }),
+        home.mapTile.card
+    )
+end
+
+-- ============================================================
+-- 3. The pages
+-- ============================================================
+
+local homeScroll = UI.scroll({
+    parent = holder,
+    width = Layout.INSIDE_WIDTH,
+    height = Layout.SCREEN_HEIGHT - top.height - Layout.HINT_BAR_HEIGHT - 3 * Layout.COLUMN_GAP,
+})
+home = HomePage.build(homeScroll, choice, library, {
+    openModes = openModes,
+    openMaps = openMaps,
+    stepMode = stepMode,
+    stepMap = stepMap,
+    hostingChanged = function()
+        Choices.save(choice)
+    end,
+    play = play,
+    playAgain = {
+        play = function(game)
+            Choices.pickGame(choice, library, game)
+            showChoice("")
+            play()
+        end,
+        forget = function(game)
+            library.forgetGame(game)
+            home.playAgain.fill()
+            if not home.playAgain.focusFirst() then
+                home.play:focus()
+            end
+        end,
+        point = function(game)
+            pointedGame = game
+            showHints()
+        end,
+    },
+})
+local window = UI.panel({
+    parent = holder,
+    box = "window",
+    width = Layout.PAGE_WIDTH,
+    visible = false,
+})
+local browsePage = BrowsePage.build(window, playerName)
+local joinPage = JoinPage.build(window, playerName)
 
 local function openPage(number: number)
-    for index, button in side.pages do
+    currentPage = number
+    for index, button in top.pages do
         button.selected = index == number
     end
-    playPage.page.visible = number == PLAY_PAGE
+    homeScroll.visible = number == PLAY_PAGE
+    window.visible = number ~= PLAY_PAGE
     browsePage.page.visible = number == BROWSE_PAGE
     joinPage.page.visible = number == JOIN_PAGE
+    if number == BROWSE_PAGE then
+        browsePage.open()
+    elseif number == JOIN_PAGE then
+        joinPage.focus()
+    else
+        home.play:focus()
+    end
+    showHints()
 end
 
-for index, button in side.pages do
+for index, button in top.pages do
     button.pressed:connect(function()
         openPage(index)
-        if index == BROWSE_PAGE then
-            browsePage.open()
-        elseif index == JOIN_PAGE then
-            joinPage.focus()
-        end
     end)
 end
 
-local function goBackFrom(number: number, page: UIPanel)
-    if page.visible then
-        openPage(PLAY_PAGE)
-        side.pages[number]:focus()
+-- ============================================================
+-- 4. Keys, and what the hint bar says
+-- ============================================================
+
+showHints = function()
+    local said = MenuKeys.words()
+    local shown: { MenuKeys.Hint } = {}
+    MenuKeys.add(shown, said.move, "Move")
+    if picker.isOpen() then
+        MenuKeys.add(shown, said.choose, "Pick")
+        MenuKeys.add(shown, said.more, "Favorite")
+        MenuKeys.add(shown, said.search, "Search")
+        MenuKeys.add(shown, said.pages, "Tabs")
+        MenuKeys.add(shown, said.back, "Back")
+    elseif currentPage == PLAY_PAGE then
+        MenuKeys.add(shown, said.choose, "Choose")
+        MenuKeys.add(shown, said.play, "Play")
+        MenuKeys.add(shown, said.pages, "Pages")
+        MenuKeys.add(shown, if pointedGame then said.more else nil, "Forget this game")
+    else
+        MenuKeys.add(shown, said.choose, "Choose")
+        MenuKeys.add(shown, said.back, "Back to Play")
+        MenuKeys.add(shown, said.pages, "Pages")
     end
+    hints.show(shown)
+    top.showKeys()
 end
 
-Input.action("ui_cancel").pressed:connect(function()
-    if browsePage.page.visible and browsePage.back() then
+local function stepPage(by: number)
+    if picker.isOpen() then
+        picker.stepTab(by)
         return
     end
-    goBackFrom(BROWSE_PAGE, browsePage.page)
-    goBackFrom(JOIN_PAGE, joinPage.page)
+    openPage((currentPage - 1 + by) % #PAGE_NAMES + 1)
+end
+
+MenuKeys.bind({
+    previous = function()
+        stepPage(-1)
+    end,
+    following = function()
+        stepPage(1)
+    end,
+    play = function()
+        if picker.isOpen() then
+            picker.close()
+        end
+        if currentPage == PLAY_PAGE then
+            play()
+        end
+    end,
+    search = function()
+        if picker.isOpen() then
+            picker.focusSearch()
+        end
+    end,
+    pageUp = function()
+        picker.pageBy(-1)
+    end,
+    pageDown = function()
+        picker.pageBy(1)
+    end,
+})
+
+Input.action("menu_secondary").pressed:connect(function()
+    if picker.isOpen() then
+        picker.favoritePointed()
+        return
+    end
+    local game = pointedGame
+    if currentPage == PLAY_PAGE and game then
+        library.forgetGame(game)
+        home.playAgain.fill()
+        if not home.playAgain.focusFirst() then
+            home.play:focus()
+        end
+    end
 end)
 
+Input.action("ui_cancel").pressed:connect(function()
+    if picker.isOpen() then
+        picker.close()
+        return
+    end
+    if currentPage == BROWSE_PAGE and browsePage.back() then
+        return
+    end
+    if currentPage ~= PLAY_PAGE then
+        local from = currentPage
+        openPage(PLAY_PAGE)
+        top.pages[from]:focus()
+    end
+end)
+
+Events.KeyPressed:connect(function(key)
+    if not picker.isOpen() then
+        return
+    end
+    if key == "WheelDown" or key == "WheelUp" then
+        picker.scrollBy(if key == "WheelDown" then 1 else -1)
+    elseif #key == 1 then
+        picker.typed(key)
+    end
+end)
+
+Events.InputDeviceChanged:connect(showHints)
+
 -- ============================================================
--- 3. The map editor
+-- 5. The map editor
 -- ============================================================
 -- It opens on the chosen map, with that map's textures. Maps made
 -- in Blender have no .map file, so for those it opens a blank new
 -- map, ready for True Sandbox. If it can't open, the reason shows
--- in red under the button.
+-- in red under the top bar.
 
-local mapEditor = side.mapEditor
+local mapEditor = top.mapEditor
 if mapEditor then
     mapEditor.pressed:connect(function()
-        local ok, problem = pcall(Session.openMapEditor, playPage.chosenMap())
-        side.problem.text = if ok then "" else tostring(problem)
-        side.problem.visible = not ok
+        local ok, problem = pcall(Session.openMapEditor, choice.map)
+        top.problem.text = if ok then "" else tostring(problem)
+        top.problem.visible = not ok
     end)
 end
 
-playPage.play:focus()
+showChoice("")
+openPage(PLAY_PAGE)

@@ -5497,6 +5497,17 @@
 			"experimental": false
 		}
 	],
+	"GameModeDescriptor.authors": [
+		{
+			"declaration": "read GameModeDescriptor.authors: { string }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"GameModeDescriptor.defaultMap": [
 		{
 			"declaration": "read GameModeDescriptor.defaultMap: string?",
@@ -5552,9 +5563,31 @@
 			"experimental": false
 		}
 	],
+	"GameModeDescriptor.needs": [
+		{
+			"declaration": "read GameModeDescriptor.needs: { string }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"GameModeDescriptor.partOf": [
 		{
 			"declaration": "read GameModeDescriptor.partOf: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"GameModeDescriptor.picture": [
+		{
+			"declaration": "read GameModeDescriptor.picture: string?",
 			"realms": [
 				"server",
 				"client",
@@ -7318,6 +7351,17 @@
 			"experimental": false
 		}
 	],
+	"MapDescriptor.authors": [
+		{
+			"declaration": "read MapDescriptor.authors: { string }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"MapDescriptor.description": [
 		{
 			"declaration": "read MapDescriptor.description: string",
@@ -7340,6 +7384,17 @@
 			"experimental": false
 		}
 	],
+	"MapDescriptor.madeFor": [
+		{
+			"declaration": "read MapDescriptor.madeFor: { string }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"MapDescriptor.name": [
 		{
 			"declaration": "read MapDescriptor.name: string",
@@ -7351,9 +7406,64 @@
 			"experimental": false
 		}
 	],
+	"MapDescriptor.offers": [
+		{
+			"declaration": "read MapDescriptor.offers: { string }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"MapDescriptor.picture": [
+		{
+			"declaration": "read MapDescriptor.picture: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"MapDescriptor.rating": [
 		{
 			"declaration": "read MapDescriptor.rating: AgeRating?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"MapDescriptor.sky": [
+		{
+			"declaration": "read MapDescriptor.sky: MapSky",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"MapFit.fit": [
+		{
+			"declaration": "read MapFit.fit: MapFitKind",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"MapFit.missing": [
+		{
+			"declaration": "read MapFit.missing: { string }",
 			"realms": [
 				"server",
 				"client",
@@ -7403,6 +7513,39 @@
 			"declaration": "read MapPoint.size: vector",
 			"realms": [
 				"server"
+			],
+			"experimental": false
+		}
+	],
+	"MapSky.ground": [
+		{
+			"declaration": "read MapSky.ground: Color?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"MapSky.horizon": [
+		{
+			"declaration": "read MapSky.horizon: Color?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"MapSky.top": [
+		{
+			"declaration": "read MapSky.top: Color?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -10427,6 +10570,60 @@
 			"experimental": false
 		}
 	],
+	"RecentGame.gameMode": [
+		{
+			"declaration": "read RecentGame.gameMode: string",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"RecentGame.hosted": [
+		{
+			"declaration": "read RecentGame.hosted: boolean",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"RecentGame.listed": [
+		{
+			"declaration": "read RecentGame.listed: boolean",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"RecentGame.map": [
+		{
+			"declaration": "read RecentGame.map: string",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"RecentGame.mostPlayers": [
+		{
+			"declaration": "read RecentGame.mostPlayers: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"RecentGame.playedAt": [
+		{
+			"declaration": "read RecentGame.playedAt: number",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"RecentServer.address": [
 		{
 			"declaration": "read RecentServer.address: string",
@@ -12944,6 +13141,15 @@
 			"experimental": false
 		}
 	],
+	"Session.forgetRecentGame": [
+		{
+			"declaration": "Session.forgetRecentGame: (gameMode: string, map: string) -> ()",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"Session.forgetRecentServer": [
 		{
 			"declaration": "Session.forgetRecentServer: (address: string) -> ()",
@@ -13008,6 +13214,16 @@
 			"experimental": false
 		}
 	],
+	"Session.mapFit": [
+		{
+			"declaration": "Session.mapFit: (gameMode: string, map: string) -> MapFit",
+			"realms": [
+				"server",
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"Session.maps": [
 		{
 			"declaration": "Session.maps: (gameMode: string?) -> { MapDescriptor }",
@@ -13039,6 +13255,15 @@
 	"Session.playerName": [
 		{
 			"declaration": "Session.playerName: () -> string?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"Session.recentGames": [
+		{
+			"declaration": "Session.recentGames: () -> { RecentGame }",
 			"realms": [
 				"client"
 			],
@@ -13220,6 +13445,15 @@
 	"SessionStartOptions.map": [
 		{
 			"declaration": "read SessionStartOptions.map: string?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"SessionStartOptions.mostPlayers": [
+		{
+			"declaration": "read SessionStartOptions.mostPlayers: number?",
 			"realms": [
 				"client"
 			],
@@ -22480,11 +22714,44 @@
 			"experimental": false
 		}
 	],
+	"type MapFit": [
+		{
+			"declaration": "export type MapFit = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"type MapFitKind": [
+		{
+			"declaration": "export type MapFitKind = \"made_for\" | \"works\" | \"doesnt_fit\"",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"type MapPoint": [
 		{
 			"declaration": "export type MapPoint = {...}",
 			"realms": [
 				"server"
+			],
+			"experimental": false
+		}
+	],
+	"type MapSky": [
+		{
+			"declaration": "export type MapSky = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -23103,6 +23370,15 @@
 				"server",
 				"client",
 				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"type RecentGame": [
+		{
+			"declaration": "export type RecentGame = {...}",
+			"realms": [
+				"client"
 			],
 			"experimental": false
 		}

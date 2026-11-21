@@ -3,6 +3,7 @@ name = "Sandbox"
 version = "0.1.0"
 api_version = "0.2"
 kind = "game_mode"
+picture = "assets/picture.webp"
 default_map = "training_yard"
 # Built on Base (the pause menu, HUD, coming back after you die, and
 # the rest every mode has); Sandbox adds the spawn menu and the

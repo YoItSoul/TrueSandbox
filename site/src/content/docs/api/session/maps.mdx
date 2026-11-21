@@ -2,10 +2,10 @@
 title: Session.maps
 description: Lists the maps, or only the ones a game mode fits.
 member: Session.maps
-covers: [MapDescriptor]
+covers: [MapDescriptor, MapSky]
 summary: Lists the maps, or only the ones a game mode fits.
 group: The game being played
-related: [Session.gameModes]
+related: [Session.gameModes, Session.mapFit]
 guide: /api/session/#what-the-lists-hold
 ---
 
@@ -25,7 +25,19 @@ end
 
 ## Returns
 
-`{ MapDescriptor }`, each with its `id`, `name`, `description`, and `rating`.
+`{ MapDescriptor }`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id`, `name`, `description` | `string` | From its `mod.toml`. |
+| `rating` | `AgeRating?` | The rating its maker gave it, `"13+"` or `"16+"`, or `nil`. |
+| `authors` | `{ string }` | Who made it. |
+| `picture` | `string?` | Its picture, like `"foundry:assets/picture.webp"`, for a [`UI.image`](/api/ui/image/) `file` or a painter's [`image`](/api/ui/paint-image/). `nil` when it has none: show its `sky` colors instead. |
+| `madeFor` | `{ string }` | The game modes it was made for (`made_for`). |
+| `offers` | `{ string }` | What it has for game modes (`offers`). |
+| `sky` | `MapSky` | The `top`, `horizon`, and `ground` colors of its `[sky]`, each a `Color`, or `nil` when it leaves them out. |
+
+A picture is read in the background the first time it's shown, at most 640 by 360 pixels. Until it's ready it's clear, so paint the map's colors under it and a long list of maps never waits for a picture.
 
 ## Errors
 
