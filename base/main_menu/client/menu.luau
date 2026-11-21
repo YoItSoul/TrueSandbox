@@ -6,7 +6,9 @@
 -- The menu opens on the game you'll play next: the game mode, the
 -- map, and who can play, as three big tiles filled in from last
 -- time, with Play under them. Most nights that's one press, and
--- having friends over is "Let others join" and Play. Changing the
+-- having friends over is "Let others join" and Play. A mode that
+-- can fill empty places with bots, like Traitor, offers them there
+-- too, so trying it alone still starts a round. Changing the
 -- mode or the map opens a full-screen picker made for hundreds of
 -- them. Or open "Find a server" and join a server on the public
 -- list with one press, or "Join a game" and type someone's
@@ -104,6 +106,7 @@ local function play()
         voiceQuality = choice.voiceQuality,
         rating = if choice.hosted then choice.rating else nil,
         mostPlayers = if choice.hosted then choice.mostPlayers else nil,
+        bots = Choices.chosenBots(choice, library),
         title = gameTitle(name),
         name = name,
     })

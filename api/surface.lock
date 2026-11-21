@@ -112,8 +112,11 @@ server        export type BodyPart = "head" | "neck" | "chest" | "stomach" | "ar
 client        export type BoneDescriptor = {...}
 client        read BoneDescriptor.name: string
 client        read BoneDescriptor.parent: string?
+all           export type BotFill = {...}
+all           read BotFill.skill: BotSkill
 server        export type BotOptions = {...}
 server        read BotOptions.name: string?
+all           export type BotSkill = "easy" | "normal" | "hard"
 client        export type BounceLight = "map" | "on"
 client        export type CameraAim = "look" | "cursor"
 client        export type CameraBounds = {...}
@@ -562,6 +565,7 @@ all           export type GameModeDescriptor = {...}
 all           read GameModeDescriptor.authors: { string }
 all           read GameModeDescriptor.defaultMap: string?
 all           read GameModeDescriptor.description: string
+all           read GameModeDescriptor.fillsWithBots: boolean
 all           read GameModeDescriptor.id: string
 all           read GameModeDescriptor.maps: { string }
 all           read GameModeDescriptor.name: string
@@ -1196,6 +1200,7 @@ all           read RaycastOptions.range: number?
 all           read RaycastOptions.withTag: string?
 all           export type Realm = "server" | "client"
 client        export type RecentGame = {...}
+client        read RecentGame.bots: BotFill?
 client        read RecentGame.gameMode: string
 client        read RecentGame.hosted: boolean
 client        read RecentGame.listed: boolean
@@ -1508,6 +1513,7 @@ server        function ServerZone:destroy(): ()
 server        function ServerZone:inside(): { ZoneMember }
 server+client declare Session: {...}
 client        Session.addFavorite: (server: ServerAddress) -> ()
+server        Session.bots: () -> BotFill?
 server+client Session.current: () -> SessionDescriptor?
 client        Session.forgetRecentGame: (gameMode: string, map: string) -> ()
 client        Session.forgetRecentServer: (address: string) -> ()
@@ -1543,6 +1549,7 @@ client        read SessionJoinOptions.name: string?
 client        read SessionJoinOptions.password: string?
 client        read SessionJoinOptions.port: number?
 client        export type SessionStartOptions = {...}
+client        read SessionStartOptions.bots: BotFill?
 client        read SessionStartOptions.gameMode: string
 client        read SessionStartOptions.hosted: boolean?
 client        read SessionStartOptions.listed: boolean?

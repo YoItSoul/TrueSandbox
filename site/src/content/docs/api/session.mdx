@@ -33,7 +33,7 @@ Session.start({ gameMode = "sandbox", map = "training_yard" })
 
 <Members area="session" group="The map editor" />
 
-Only mods with `kind = "menu"` can start, join, quit, and read the server list, recent servers, recent games, and the player's name, and only mods with `kind = "game_mode"` can leave. [`Session.quit`](/api/session/quit/) also works only on the main menu, never during a game.
+Only mods with `kind = "menu"` can start, join, quit, and read the server list, recent servers, recent games, and the player's name, and only mods with `kind = "game_mode"` can leave and set their line on the player's Discord. [`Session.quit`](/api/session/quit/) also works only on the main menu, never during a game.
 
 A game that's already being played opens to others from the game's own [hosting card](/api/ui/#the-hosting-card), never from a mod: a pause menu places it, and the player chooses in the game's window.
 
@@ -45,7 +45,7 @@ On a game that joined someone else's server, the mods that server plays there le
 
 ## What the lists hold
 
-Game modes and maps both have an `id`, `name`, `description`, `rating`, `authors`, and `picture`. Game modes also have the `maps` they fit, what they `needs`, their `defaultMap`, and `partOf`. Maps also have what they're `madeFor`, what they `offers`, and their `sky` colors. They're on [`Session.gameModes`](/api/session/game-modes/) and [`Session.maps`](/api/session/maps/).
+Game modes and maps both have an `id`, `name`, `description`, `rating`, `authors`, and `picture`. Game modes also have the `maps` they fit, what they `needs`, whether they `fillsWithBots`, their `defaultMap`, and `partOf`. Maps also have what they're `madeFor`, what they `offers`, and their `sky` colors. They're on [`Session.gameModes`](/api/session/game-modes/) and [`Session.maps`](/api/session/maps/).
 
 These come from each mod's [`mod.toml`](/start/mod-format/#kinds-of-mods).
 
@@ -77,6 +77,14 @@ end
 It has the server's `title`, the `gameMode`, and the `map`. They're on [`Session.current`](/api/session/current/).
 
 Names come from each mod's `mod.toml`, and fall back to the id when there isn't one.
+
+## On the player's Discord
+
+The game shows what the player is doing on their Discord profile, when they let it in the game's own settings: "Traitor on Foundry", the server's name when it's on the public list, how many are playing, and a Join button. A game mode adds one line under that with [`Session.setPresence`](/api/session/set-presence/), like Traitor's "Round 3 · 4 alive". Everything else on it is the game's, and no mod can turn it on or off, read it, or put an address on it.
+
+```lua
+Session.setPresence({ state = "Round 3 · 4 alive" })
+```
 
 ## The server list
 
@@ -122,6 +130,18 @@ On the server, `Session.next()` ends the current match. The server moves to the 
 ```lua server
 Session.next({ gameMode = "sandbox", map = "warehouse" })
 ```
+
+## Bots that fill a game
+
+A game mode that can fill its empty places with bots says so with `fills_with_bots = true` in its [mod.toml](/start/mod-format/#modtoml), and its `fillsWithBots` is `true`. A menu then offers bots when the host starts it, and asks for them with `bots` in `Session.start`:
+
+```lua client
+Session.start({ gameMode = "traitor", map = "foundry", bots = { skill = "normal" } })
+```
+
+The mode reads the host's choice on the server with [`Session.bots()`](/api/session/bots/) as it loads, and adds the [bots](/api/players/#bots) itself, as many as it needs: Traitor fills a round up to the players it needs, and sends one away as each person joins. Only the host's own menu picks bots, so a player's game never can.
+
+The base main menu shows **Fill the game with bots** and how well they play (Easy, Normal, or Hard) in Who can play for a mode that can use them, kept for each mode. It's on with Just me, so a mode like Traitor starts a round alone. With Let others join it's the host's choice, off to start with, under **More**.
 
 ## Reach
 

@@ -5,16 +5,32 @@
 -- ============================================================
 -- One simple choice: Just me, or Let others join. Letting others
 -- join hosts the game on port 27020 when you press Play, so having
--- friends over is still one press and Play. The few things that
--- only matter then show under it:
+-- friends over is still one press and Play.
+--
+-- A game mode that can fill its empty places with bots
+-- (fills_with_bots in its mod.toml) gets one more choice:
+--
+--   Fill the game with bots      on to start with for Just me, since
+--                                a mode like Traitor can't start a
+--                                round alone
+--   They play on                 Easy, Normal, or Hard (how good they are)
+--
+-- The menu keeps it for each mode (choices.luau). A mode that can't
+-- use bots shows none of it. The few things that only matter when
+-- others can join show under Let others join:
 --
 --   Show it on the server list   whether strangers can find it
 --   Most players                 how many can be in it at once
 --   Password                     what friends type ("" for none)
---   More: voice and rating       how good voices sound, and the
---                                age you'd like players to be
---                                (only a label on the server list:
---                                it never turns anyone away)
+--   More: bots, voice and rating bots (off to start with, and they
+--                                leave as people join), how good
+--                                voices sound, and the age you'd
+--                                like players to be (only a label
+--                                on the server list: it never turns
+--                                anyone away)
+--
+-- Bots go under More when others can join, so Play stays in sight
+-- under the tiles.
 --
 -- Once the game starts, the game itself shows the address friends
 -- type: menus never see this computer's address. The same choices
@@ -24,6 +40,7 @@
 
 local Choices = require("./choices")
 local Layout = require("./layout")
+local Library = require("./library")
 
 local MOST_PLAYERS: { number } = { 2, 4, 6, 8, 10, 12, 16, 24, 32, 48, 64 }
 local VOICE_NAMES = {
@@ -35,6 +52,16 @@ local VOICE_NAMES = {
 local RATING_NAMES = { "None", "13+", "16+" }
 local RATINGS: { AgeRating | false } = { false, "13+", "16+" }
 local ALONE_NOTE = "Only you play. Pick Let others join to play with friends."
+local BOTS_ALONE_NOTE = "You'll play with bots. Pick Let others join to play with friends."
+local BOT_SKILL_NAMES = { "Easy", "Normal", "Hard" }
+local BOTS_SWITCH = "Fill the game with bots"
+local BOTS_HELP = "Bots take any spots nobody's in, so the game can start. They only know what "
+    .. "a player in their spot would."
+local BOTS_LEAVE_NOTE = "They'll leave as people join."
+local SKILL_LABEL = "They play on"
+local SKILL_HELP = "Pick how hard the bots are to beat."
+local MORE_TITLE = "More: voice and rating"
+local MORE_WITH_BOTS_TITLE = "More: bots, voice and rating"
 local HOSTING_NOTE = "Friends join with your address, which shows once you're playing. "
     .. "It uses port 27020."
 local PORTS_HELP = "Hosts your game when you press Play. Friends over the internet: "
@@ -91,6 +118,55 @@ type Parts = {
     controlWidth: number,
 }
 
+-- Bots, for a mode that can use them: once for Just me, and once
+-- under More for Let others join, with a line saying they leave.
+type BotParts = {
+    panel: UIPanel,
+    fill: UICheckbox,
+    skillRow: UIPanel,
+    skill: UIDropdown,
+}
+
+local function buildBotParts(
+    parent: UIParent,
+    choice: Choices.Choice,
+    controlWidth: number,
+    changed: () -> (),
+    note: string?
+): BotParts
+    local panel = UI.panel({ parent = parent, gap = Layout.SMALL_GAP })
+    local fill = UI.checkbox({
+        parent = panel,
+        text = BOTS_SWITCH,
+        tooltip = BOTS_HELP,
+    })
+    local skillRow = labelled(panel, SKILL_LABEL, SKILL_HELP)
+    local skill = UI.dropdown({
+        parent = skillRow,
+        options = BOT_SKILL_NAMES,
+        selected = 2,
+        width = math.floor(controlWidth * 0.66),
+        tooltip = SKILL_HELP,
+    })
+    if note then
+        UI.label({ parent = panel, text = note, role = "small", width = Layout.TILE_INSIDE })
+    end
+    fill.changed:connect(function(isOn)
+        Choices.setBots(choice, isOn)
+        changed()
+    end)
+    skill.changed:connect(function(index)
+        Choices.setBotSkill(choice, Choices.BOT_SKILLS[index])
+        changed()
+    end)
+    return {
+        panel = panel,
+        fill = fill,
+        skillRow = skillRow,
+        skill = skill,
+    }
+end
+
 local function buildHostingParts(parent: UIParent, choice: Choices.Choice, changed: () -> ()): Parts
     local parts = UI.panel({ parent = parent, gap = Layout.SMALL_GAP })
     local listed = UI.checkbox({
@@ -129,13 +205,12 @@ local function buildHostingParts(parent: UIParent, choice: Choices.Choice, chang
     }
 end
 
-local function buildMore(
-    parent: UIParent,
+local function buildVoiceAndRating(
+    more: UISection,
     choice: Choices.Choice,
     controlWidth: number,
     changed: () -> ()
 )
-    local more = UI.section({ parent = parent, title = "More: voice and rating", expanded = false })
     local voice = UI.dropdown({
         parent = labelled(more, "Voice", VOICE_HELP),
         options = VOICE_NAMES,
@@ -161,7 +236,12 @@ local function buildMore(
     end)
 end
 
-local function build(parent: UIParent, choice: Choices.Choice, changed: () -> ()): WhoTile
+local function build(
+    parent: UIParent,
+    choice: Choices.Choice,
+    library: Library.Library,
+    changed: () -> ()
+): WhoTile
     local card = UI.panel({
         parent = parent,
         box = "card",
@@ -189,23 +269,44 @@ local function build(parent: UIParent, choice: Choices.Choice, changed: () -> ()
         tooltip = PORTS_HELP,
     })
     local note = UI.label({ parent = card, text = "", role = "small", width = Layout.TILE_INSIDE })
+    local aloneBots = buildBotParts(card, choice, math.floor(Layout.TILE_INSIDE * 0.55), changed)
     local parts = buildHostingParts(card, choice, changed)
-    buildMore(parts.panel, choice, parts.controlWidth, changed)
+    local more = UI.section({ parent = parts.panel, title = MORE_TITLE, expanded = false })
+    local hostedBots = buildBotParts(more, choice, parts.controlWidth, changed, BOTS_LEAVE_NOTE)
+    buildVoiceAndRating(more, choice, parts.controlWidth, changed)
 
-    -- Shows the choice as it is now, like after Play again picked one.
+    local function showBots(bots: BotParts, isShown: boolean, isOn: boolean)
+        bots.panel.visible = isShown
+        bots.fill.checked = isOn
+        bots.skillRow.visible = isOn
+        bots.skill.selected = table.find(Choices.BOT_SKILLS, Choices.botSkill(choice)) or 2
+    end
+
+    -- Shows the choice as it is now, like after Play again or a new
+    -- mode picked one.
     local function show()
+        local hasBots = Choices.chosenBots(choice, library) ~= nil
         alone.selected = not choice.hosted
         hosted.selected = choice.hosted
         parts.panel.visible = choice.hosted
         parts.listed.checked = choice.listed
         parts.most.selected = nearestIndex(MOST_PLAYERS, choice.mostPlayers)
-        note.text = if choice.hosted then HOSTING_NOTE else ALONE_NOTE
+        note.text = if choice.hosted
+            then HOSTING_NOTE
+            elseif hasBots then BOTS_ALONE_NOTE
+            else ALONE_NOTE
+        local canUse = Choices.canUseBots(choice, library)
+        showBots(aloneBots, canUse and not choice.hosted, hasBots)
+        showBots(hostedBots, canUse, hasBots)
+        more.title = if canUse then MORE_WITH_BOTS_TITLE else MORE_TITLE
     end
     local function pick(isHosted: boolean)
         choice.hosted = isHosted
         show()
         changed()
     end
+    aloneBots.fill.changed:connect(show)
+    hostedBots.fill.changed:connect(show)
     alone.pressed:connect(function()
         pick(false)
     end)

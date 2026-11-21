@@ -14,6 +14,10 @@ With fewer than 3 players, everyone warms up instead of waiting: a free for all 
 
 While the warm-up lasts, a card in the top left, under the round's own card, says what's going on and what to do: practise while you wait, how many more players a round needs, that guns and ammo lie around the map (with the key that takes one), that you're back a few seconds after dying and nothing counts yet, and what a round is. Whoever hosts the game also reads how to bring friends in (the pause menu's **Let others join**). It stays clear of the middle of the screen, and once you've picked up a gun it steps aside; the round's card still counts the players. With the warm-up off, it says it's waiting for players instead. The numbers come from the server, so a server that changes them is told right.
 
+## On Discord
+
+Under the game's own "Traitor on Foundry", your Discord friends see how the round is going: "Round 3 · 4 alive", "Round 4 is about to start", "Round 4 is over", or "Warming up for the next round" (`client/presence.luau`, with `Session.setPresence`). Alive counts everyone whose body hasn't been found, which every player knows, so it never gives away a death the living haven't seen. Whether Discord shows anything at all is the player's choice, in the game's settings.
+
 ## The round's story
 
 A round ends, and the best part of a game night is telling each other what just happened. So when a round is over, everyone sees a card that tells it:
@@ -28,7 +32,9 @@ The moments come in one at a time, like someone telling it. The server writes th
 
 ## Weapons
 
-While a round gets ready, guns and boxes of ammo are put around the map: the licensed tactical weapons when they're installed, and the base rifle, pistol, and shotgun. Maps choose where with `weapon_spot` and `ammo_spot` entities (TrenchBroom or Blender); maps without them get guns near the spawn points. Look at one and press use to take it; whatever you carried in that slot is left on the ground. A gun on the ground has one spare magazine, and an ammo box gives each gun you carry one more. Whoever dies drops their guns where they fall, with whatever ammo was left in them. A gun lies on the ground as its still world model (`model` in `Weapons.define`); a gun from another mod whose only model is animated (a rig) can still be carried, but never lies around.
+While a round gets ready, guns and boxes of ammo are put around the map: the licensed tactical weapons when they're installed, and the base rifle, pistol, and shotgun. Maps choose where with `weapon_spot` and `ammo_spot` entities (TrenchBroom or Blender); maps without them get guns near the spawn points: 4 for each player and never fewer than 16, with a box of ammo for every two guns. Look at one and press use to take it; whatever you carried in that slot is left on the ground, with the ammo that was in it, for anyone to take. A gun on the ground has one spare magazine, and an ammo box gives each gun you carry one more. Whoever dies drops their guns where they fall, with whatever ammo was left in them. A gun lies on the ground as its still world model (`model` in `Weapons.define`); a gun from another mod whose only model is animated (a rig) can still be carried, but never lies around.
+
+The crowbar swings once a second for as long as you hold attack, and three hits take a full 100 health. A swing that hits nothing takes a little longer to recover from.
 
 ## Roles
 
@@ -72,7 +78,7 @@ Everyone starts with a standing of 100, shown on the scoreboard. Hurting your ow
 
 ## Bots
 
-`Messages.post("traitor:setup", { fillWithBots = true })` (off unless a server or a mod turns it on) fills the game with bots up to `leastPlayers` while there are too few people, as many as the server takes (`most_bots` in server.toml). When someone joins and there are enough without a bot, one bot leaves to make room. Bots are players to the rest of the mode: they're dealt roles, die, and come back like anyone.
+Turn on **Fill the game with bots** in the main menu's Who can play when you start Traitor (it's on with Just me), or have a server or a mod post `Messages.post("traitor:setup", { fillWithBots = true })`. That fills the game with bots up to `leastPlayers` while there are too few people, as many as the server takes (`most_bots` in server.toml). When someone joins and there are enough without a bot, one bot leaves to make room. Bots are players to the rest of the mode: they're dealt roles, die, and come back like anyone. Traitor says `fills_with_bots = true` in its `mod.toml`, so menus offer bots, and `server/modules/settings.luau` reads the host's pick with `Session.bots()`; a `traitor:setup` still changes it.
 
 They play the way a person with common sense does, and they play fair. A bot knows only what a person in its place could know: what it sees in front of it with nothing in the way, what it hears (gunshots, a quiet pistol only up close, explosions, footsteps nearby), what it's told in chat, and what its own role says. It never reads anyone's role, and it aims with a person's reaction time and misses.
 
@@ -111,5 +117,6 @@ They play the way a person with common sense does, and they play fair. A bot kno
 - `client/gear.luau`: opening the shop, picking, and buying. The shop's parts are in `client/modules`: `gear_window.luau` (the window), `gear_card.luau` (one card), `gear_icons.luau` (the pictures, made of shapes), `gear_paint.luau` (the role tag, prices, and marks), `gear_toast.luau` (the server's answer), `gear_slot_key.luau` (the key that takes gear out), and `gear_words.luau`. `client/tracker.luau` shows where the tracker dart's mark is.
 - `client/round.luau`: the phase and time left, at the top of the screen. `client/role.luau`: your role and your fellow traitors. They're painted cards in the game's theme (`client/modules/hud_card.luau`). Words over heads and bodies sit on small pills (`client/modules/world_tag.luau`), and the search prompt looks like the use prompt (`client/modules/key_prompt.luau`).
 - `client/warm_up.luau`: the warm-up card. `server/story.luau`: writing the round's moments down and picking the ones to tell. `client/story.luau`: the story card, with who was who. Both cards are the game's own card look (`box = "card"`), with labels that wrap.
-- `shared/traitor.luau`: the messages from the server.
+- `shared/traitor.luau`: the messages from the server. The round's message carries its phase, when it ends, its note, and which round it is.
+- `client/presence.luau`: the round on the player's Discord.
 - `assets/picture.webp`: the picture menus show for Traitor, taken in the game on Route 9 Motel at night. The body in it is the open 3D mannequin by GDQuest and contributors (CC-BY 4.0), from the Bodies mod; its `CREDITS.md` has the details.

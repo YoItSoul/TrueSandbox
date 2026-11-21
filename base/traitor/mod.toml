@@ -5,6 +5,9 @@ api_version = "0.2"
 kind = "game_mode"
 picture = "assets/picture.webp"
 default_map = "foundry"
+# Bots can fill the empty places (server/bots.luau), so a menu offers
+# them when you start a game.
+fills_with_bots = true
 # Built on Base. The kill feed would say who died, and teams would show
 # everyone's side, so both stay out: who's who is the whole game.
 excludes = ["kill_feed", "teams"]

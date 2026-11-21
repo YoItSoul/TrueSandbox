@@ -7,7 +7,7 @@
 -- Session.recentGames(): the game keeps them however a game
 -- started, from this menu, the console, or a server's rotation.
 -- Pressing one starts it again, the way it was played (its mode,
--- map, and who could play). A right-click, or Y on a controller,
+-- map, who could play, and its bots). A right-click, or Y on a controller,
 -- forgets it.
 --
 -- The rows are made once and only change what they show.
@@ -50,10 +50,19 @@ local function rowHeight(): number
     return math.max(Layout.RECENT_PICTURE_HEIGHT, lines) + 2 * Layout.SMALL_GAP
 end
 
--- When and who: "Yesterday · Just you", "Last week · Public".
+-- When and who: "Yesterday · Just you", "Just now · With bots",
+-- "Last week · Public". The line has room for little more, so a
+-- hosted game's bots aren't named (they left as people joined),
+-- but pressing it brings them back too.
+local function whoPlayed(game: RecentGame): string
+    if not game.hosted then
+        return if game.bots then "With bots" else "Just you"
+    end
+    return if game.listed then "Public" else "Friends"
+end
+
 local function whenLine(game: RecentGame): string
-    local who = if not game.hosted then "Just you" elseif game.listed then "Public" else "Friends"
-    return `{Words.ago(game.playedAt)} · {who}`
+    return `{Words.ago(game.playedAt)} · {whoPlayed(game)}`
 end
 
 local function newRow(parent: UIParent, textWidth: number, handlers: Handlers): Row

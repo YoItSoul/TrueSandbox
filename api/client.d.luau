@@ -1005,6 +1005,7 @@ export type SessionStartOptions = {
 }
 
 export type SessionJoinOptions = {
+    read bots: BotFill?,
     read address: string,
     read port: number?,
     read name: string?,
@@ -1032,6 +1033,7 @@ export type ListedServer = {
     read description: string?,
     read gameMode: string?,
     read subName: string?,
+    read bots: BotFill?,
     read map: string?,
     read players: number,
     read mostPlayers: number,

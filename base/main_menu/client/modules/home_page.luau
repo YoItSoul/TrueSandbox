@@ -10,7 +10,8 @@
 --   [Game mode]  [Map]  [Who can play]
 --   [                 Play                 ]       Play again
 --
--- The sentence says what Play will do. The tiles are filled in
+-- The sentence says what Play will do, bots too ("Traitor on
+-- Foundry, just you and some bots."). The tiles are filled in
 -- from last time (choices.luau), so most nights it's one press.
 -- When the text is big and the screen holds less (Layout.IS_SHORT),
 -- Play sits beside the sentence, so it's always in sight.
@@ -50,6 +51,14 @@ export type Home = {
     problem: (text: string?) -> (),
 }
 
+local function whoWords(choice: Choices.Choice, library: Library.Library): string
+    local hasBots = Choices.chosenBots(choice, library) ~= nil
+    if choice.hosted then
+        return if hasBots then "with bots until others join" else "and others can join"
+    end
+    return if hasBots then "just you and some bots" else "just you"
+end
+
 local function sentenceOf(choice: Choices.Choice, library: Library.Library): string
     local mode = if choice.gameMode then library.mode(choice.gameMode) else nil
     local map = if choice.map then library.map(choice.map) else nil
@@ -58,8 +67,7 @@ local function sentenceOf(choice: Choices.Choice, library: Library.Library): str
     elseif not map then
         return `{library.modeName(mode)} has no map to play on.`
     end
-    local who = if choice.hosted then "and others can join" else "just you"
-    return `{library.modeName(mode)} on {map.name}, {who}.`
+    return `{library.modeName(mode)} on {map.name}, {whoWords(choice, library)}.`
 end
 
 local function modeShown(choice: Choices.Choice, library: Library.Library): ChoiceTile.Shown
@@ -159,7 +167,7 @@ local function build(
         open = handlers.openMaps,
         step = handlers.stepMap,
     })
-    local who = WhoTile.build(tiles, choice, function()
+    local who = WhoTile.build(tiles, choice, library, function()
         sentence.text = sentenceOf(choice, library)
         handlers.hostingChanged()
     end)

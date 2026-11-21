@@ -1,0 +1,29 @@
+---
+title: Session.bots
+description: Gives back the bots the host picked to fill empty places when the game started, or nil.
+member: Session.bots
+covers: [BotFill, BotSkill]
+summary: Gives back the bots the host picked to fill empty places when the game started, or nil.
+group: The game being played
+related: [Session.start, Players.addBot, Players.mostBots]
+guide: /api/session/#bots-that-fill-a-game
+---
+
+Gives back the bots the host picked when the game started: how well they play, or `nil` for none. Only a game mode with `fills_with_bots = true` in its [mod.toml](/start/mod-format/#modtoml) gets them. Read it as your mode loads, and fill the game with [`Players.addBot`](/api/players/add-bot/).
+
+```lua
+local bots = Session.bots()
+if bots then
+    print(`Fill the empty places with bots that play {bots.skill}`)
+end
+```
+
+## Returns
+
+`BotFill?`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `skill` | `BotSkill` | `"easy"`, `"normal"`, or `"hard"`. Your mode decides what each means. |
+
+It's what the host's menu gave [`Session.start`](/api/session/start/) as `bots`, and it stays for the next match. It's `nil` when the host picked none, and when the game mode playing doesn't say `fills_with_bots = true`, like after [`Session.next`](/api/session/next/) moves to one that doesn't. Your mode decides how many bots, and sends one away as each person joins. [`Players.mostBots()`](/api/players/most-bots/) still caps them.

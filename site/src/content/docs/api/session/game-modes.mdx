@@ -29,5 +29,6 @@ end
 | `picture` | `string?` | Its [picture](/start/mod-format/#a-maps-picture), or `nil`. The main menu shows a mode without one as its name on a field of color, never a map's picture. |
 | `maps` | `{ string }` | The ids of the maps it fits. |
 | `needs` | `{ string }` | What a map must offer for it to run there (`needs`). |
+| `fillsWithBots` | `boolean` | Whether it can fill its empty places with bots (`fills_with_bots`), so a menu offers them. See [bots that fill a game](/api/session/#bots-that-fill-a-game). |
 | `defaultMap` | `string?` | The `default_map` from its `mod.toml`. |
 | `partOf` | `string?` | The `part_of` from its `mod.toml`, the id of the bigger mode it belongs to. |

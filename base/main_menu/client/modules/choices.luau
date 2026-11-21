@@ -9,6 +9,10 @@
 -- they come from the last game played (Session.recentGames), or
 -- Sandbox on its own map. A password is never kept.
 --
+-- For a mode that can fill its empty places with bots
+-- (fillsWithBots), whether it does is kept for that mode, once for
+-- Just me and once for Let others join, with how well they play.
+--
 -- A mode and a map always fit each other here: picking a mode the
 -- map doesn't fit moves to a map it plays on, and says so.
 -- ============================================================
@@ -20,6 +24,16 @@ local FIRST_MODE = "sandbox"
 local USUAL_MOST_PLAYERS = 8
 local LARGEST_MOST_PLAYERS = 64
 local VOICE_QUALITIES: { VoiceQuality } = { "low", "standard", "high", "studio" }
+local BOT_SKILLS: { BotSkill } = { "easy", "normal", "hard" }
+
+-- Bots for one game mode. With Just me they're on to start with,
+-- since a mode like Traitor can't start a round alone. With Let
+-- others join they're the host's choice, off to start with.
+export type BotChoice = {
+    alone: boolean,
+    hosted: boolean,
+    skill: BotSkill,
+}
 
 export type Choice = {
     gameMode: string?,
@@ -29,6 +43,7 @@ export type Choice = {
     mostPlayers: number,
     voiceQuality: VoiceQuality,
     rating: AgeRating?,
+    bots: { [string]: BotChoice },
 }
 
 local function usual(): Choice
@@ -40,7 +55,56 @@ local function usual(): Choice
         mostPlayers = USUAL_MOST_PLAYERS,
         voiceQuality = "standard",
         rating = nil,
+        bots = {},
     }
+end
+
+local function usualBots(): BotChoice
+    return { alone = true, hosted = false, skill = "normal" }
+end
+
+-- The bots kept for a mode, or the usual ones when nothing is.
+local function botsFor(choice: Choice, modeId: string): BotChoice
+    return choice.bots[modeId] or usualBots()
+end
+
+-- The bots kept for a mode, made and kept when there are none yet.
+local function ownBots(choice: Choice, modeId: string): BotChoice
+    local bots = choice.bots[modeId] or usualBots()
+    choice.bots[modeId] = bots
+    return bots
+end
+
+local function readBots(saved: any): { [string]: BotChoice }
+    local bots: { [string]: BotChoice } = {}
+    if type(saved) ~= "table" then
+        return bots
+    end
+    for modeId, entry in saved do
+        if type(modeId) == "string" and type(entry) == "table" then
+            bots[modeId] = {
+                alone = entry.alone ~= false,
+                hosted = entry.hosted == true,
+                skill = if table.find(BOT_SKILLS, entry.skill) then entry.skill else "normal",
+            }
+        end
+    end
+    return bots
+end
+
+-- A game played with bots turns them on for its mode, that way.
+local function rememberPlayedBots(choice: Choice, game: RecentGame)
+    local played = game.bots
+    if not played then
+        return
+    end
+    local bots = ownBots(choice, game.gameMode)
+    if game.hosted then
+        bots.hosted = true
+    else
+        bots.alone = true
+    end
+    bots.skill = played.skill
 end
 
 -- A map the mode plays on: the one asked for if it fits, else the
@@ -74,6 +138,7 @@ local function readSaved(choice: Choice)
         choice.voiceQuality = saved.voiceQuality
     end
     choice.rating = if saved.rating == "13+" or saved.rating == "16+" then saved.rating else nil
+    choice.bots = readBots(saved.bots)
 end
 
 local function readLastGame(choice: Choice, library: Library.Library)
@@ -86,6 +151,7 @@ local function readLastGame(choice: Choice, library: Library.Library)
     choice.hosted = last.hosted
     choice.listed = last.listed or not last.hosted
     choice.mostPlayers = last.mostPlayers or USUAL_MOST_PLAYERS
+    rememberPlayedBots(choice, last)
 end
 
 -- Makes the choice one that can be played: an installed mode, and
@@ -119,7 +185,52 @@ local function save(choice: Choice)
         mostPlayers = choice.mostPlayers,
         voiceQuality = choice.voiceQuality,
         rating = choice.rating,
+        bots = choice.bots,
     })
+end
+
+-- Whether the picked mode can fill its empty places with bots.
+local function canUseBots(choice: Choice, library: Library.Library): boolean
+    local mode = if choice.gameMode then library.mode(choice.gameMode) else nil
+    return mode ~= nil and mode.fillsWithBots
+end
+
+-- The bots Play asks for (Session.start's bots), or nil for none.
+local function chosenBots(choice: Choice, library: Library.Library): BotFill?
+    local modeId = choice.gameMode
+    if not modeId or not canUseBots(choice, library) then
+        return nil
+    end
+    local bots = botsFor(choice, modeId)
+    local isOn = if choice.hosted then bots.hosted else bots.alone
+    return if isOn then { skill = bots.skill } else nil
+end
+
+-- The skill kept for the picked mode's bots.
+local function botSkill(choice: Choice): BotSkill
+    return if choice.gameMode then botsFor(choice, choice.gameMode).skill else "normal"
+end
+
+-- Turns bots on or off for the picked mode and who can play.
+local function setBots(choice: Choice, isOn: boolean)
+    local modeId = choice.gameMode
+    if not modeId then
+        return
+    end
+    local bots = ownBots(choice, modeId)
+    if choice.hosted then
+        bots.hosted = isOn
+    else
+        bots.alone = isOn
+    end
+    save(choice)
+end
+
+local function setBotSkill(choice: Choice, skill: BotSkill)
+    if choice.gameMode then
+        ownBots(choice, choice.gameMode).skill = skill
+        save(choice)
+    end
 end
 
 -- Picks a mode. Gives back the map it moved to when the map you had
@@ -137,13 +248,14 @@ local function pickMap(choice: Choice, mapId: string)
     save(choice)
 end
 
--- A game played again: its mode, map, and who could play.
+-- A game played again: its mode, map, who could play, and its bots.
 local function pickGame(choice: Choice, library: Library.Library, game: RecentGame)
     choice.gameMode = game.gameMode
     choice.map = game.map
     choice.hosted = game.hosted
     choice.listed = game.listed or not game.hosted
     choice.mostPlayers = game.mostPlayers or choice.mostPlayers
+    rememberPlayedBots(choice, game)
     settle(choice, library)
     save(choice)
 end
@@ -154,6 +266,12 @@ return table.freeze({
     pickMode = pickMode,
     pickMap = pickMap,
     pickGame = pickGame,
+    canUseBots = canUseBots,
+    chosenBots = chosenBots,
+    botSkill = botSkill,
+    setBots = setBots,
+    setBotSkill = setBotSkill,
     VOICE_QUALITIES = VOICE_QUALITIES,
+    BOT_SKILLS = BOT_SKILLS,
     LARGEST_MOST_PLAYERS = LARGEST_MOST_PLAYERS,
 })

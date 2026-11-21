@@ -1321,6 +1321,17 @@
 			"experimental": false
 		}
 	],
+	"BotFill.skill": [
+		{
+			"declaration": "read BotFill.skill: BotSkill",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"BotOptions.name": [
 		{
 			"declaration": "read BotOptions.name: string?",
@@ -5553,6 +5564,17 @@
 	"GameModeDescriptor.description": [
 		{
 			"declaration": "read GameModeDescriptor.description: string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"GameModeDescriptor.fillsWithBots": [
+		{
+			"declaration": "read GameModeDescriptor.fillsWithBots: boolean",
 			"realms": [
 				"server",
 				"client",
@@ -10619,6 +10641,15 @@
 			"experimental": false
 		}
 	],
+	"RecentGame.bots": [
+		{
+			"declaration": "read RecentGame.bots: BotFill?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"RecentGame.listed": [
 		{
 			"declaration": "read RecentGame.listed: boolean",
@@ -13189,6 +13220,15 @@
 			],
 			"experimental": false
 		}
+	"Session.bots": [
+		{
+			"declaration": "Session.bots: () -> BotFill?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	],
 	"Session.gameModes": [
 		{
@@ -13485,6 +13525,15 @@
 	"SessionStartOptions.map": [
 		{
 			"declaration": "read SessionStartOptions.map: string?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"SessionStartOptions.bots": [
+		{
+			"declaration": "read SessionStartOptions.bots: BotFill?",
 			"realms": [
 				"client"
 			],
@@ -21674,11 +21723,33 @@
 			"experimental": false
 		}
 	],
+	"type BotFill": [
+		{
+			"declaration": "export type BotFill = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"type CameraBounds": [
 		{
 			"declaration": "export type CameraBounds = {...}",
 			"realms": [
 				"client"
+			],
+			"experimental": false
+		}
+	],
+	"type BotSkill": [
+		{
+			"declaration": "export type BotSkill = \"easy\" | \"normal\" | \"hard\"",
+			"realms": [
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}

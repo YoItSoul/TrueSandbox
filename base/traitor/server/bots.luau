@@ -3,7 +3,9 @@
 -- ============================================================
 -- Traitor: bots
 -- ============================================================
--- Off unless a server or a mod turns it on:
+-- Off unless the host picks "Fill the game with bots" when the game
+-- starts (the main menu's Who can play, read with Session.bots() in
+-- modules/settings.luau), or a server or a mod turns it on:
 --
 --   Messages.post("traitor:setup", { fillWithBots = true, botSkill = "normal" })
 --

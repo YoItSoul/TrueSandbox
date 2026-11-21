@@ -7,6 +7,10 @@
 --
 --   Messages.post("traitor:setup", { playingSeconds = 600, warmUp = false })
 --
+-- Bots that fill the empty places can also be picked when the game
+-- starts, from the main menu's Who can play (Session.bots()). That's
+-- where fillWithBots and botSkill start, and a setup still changes them.
+--
 -- Any left out stay as they were. A value that doesn't fit (a name
 -- that isn't here, the wrong kind, or out of range) is left as it was,
 -- and one line in the log names it. The rest of the mode reads them
@@ -33,8 +37,8 @@ local values = {
     inspectorFrom = 5,
     -- Guns lying around for each player, and the fewest; ammo boxes for
     -- each gun, when the map has no ammo spots.
-    pickupsPerPlayer = 2,
-    leastPickups = 8,
+    pickupsPerPlayer = 4,
+    leastPickups = 16,
     ammoPerGun = 0.5,
     -- Standing: what hurting your own side costs, what a round gives
     -- back, and how hard you hit with less of it.
@@ -46,6 +50,12 @@ local values = {
 }
 
 export type Values = typeof(values)
+
+local chosenBots = Session.bots()
+if chosenBots then
+    values.fillWithBots = true
+    values.botSkill = chosenBots.skill
+end
 
 local ZERO_OR_MORE = table.freeze({ min = 0 } :: SettingRange)
 local ONE_OR_MORE = table.freeze({ min = 1 } :: SettingRange)

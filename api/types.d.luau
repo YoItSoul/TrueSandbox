@@ -678,8 +678,16 @@ export type GameModeDescriptor = {
     read picture: string?,
     read maps: { string },
     read needs: { string },
+    read fillsWithBots: boolean,
     read defaultMap: string?,
     read partOf: string?,
+}
+
+export type BotSkill = "easy" | "normal" | "hard"
+
+-- Bots fill a game's empty places, and play this well. The game mode decides how many.
+export type BotFill = {
+    read skill: BotSkill,
 }
 
 export type MapSky = {
