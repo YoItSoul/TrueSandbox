@@ -4,7 +4,9 @@
 -- Carry: what a click does
 -- ============================================================
 -- While the carry tool is out, a line under the middle of the screen
--- says what left click would do. The server decides what really
+-- says what fire would do, named by its key for what the player holds
+-- (fire's keyText: "Left click", or "RT" on a controller, or wherever
+-- they put it). The server decides what really
 -- happens; this only reads what this game can see. With hints off
 -- in the game's settings, the line stays hidden.
 
@@ -21,6 +23,8 @@ local BODY_BELOW_MIDDLE = 0.75
 
 -- A light card from the game's theme, under where the use prompt
 -- shows, so the two never cover each other.
+local fire = Input.action("fire")
+
 local card = UI.panel({
     anchor = "center",
     offset = { x = 0, y = 160 },
@@ -65,13 +69,14 @@ Events.Update:connect(function()
         card.visible = false
         return
     end
+    local key = fire.keyText or "Fire"
     local text = ""
     if LocalPlayer:getValue("carry:holding") == true then
-        text = "Click to put it down"
+        text = `{key} to put it down`
     elseif isThingAhead() then
-        text = "Click to pick it up"
+        text = `{key} to pick it up`
     elseif isBodyAhead() then
-        text = "Click to drag the body"
+        text = `{key} to drag the body`
     end
     hint.text = text
     card.visible = text ~= ""

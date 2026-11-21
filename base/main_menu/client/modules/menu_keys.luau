@@ -102,10 +102,11 @@ local function words(): {
     search: string?,
 }
     if not isController() then
+        local enter = choose.keyText
         return {
             move = "Arrow keys",
-            choose = "Click or Enter",
-            back = "Esc",
+            choose = if enter then `Click or {enter}` else "Click",
+            back = back.keyText,
             pages = nil,
             play = nil,
             more = "Right-click",

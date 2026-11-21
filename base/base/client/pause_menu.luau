@@ -16,7 +16,6 @@
 
 local SEPARATOR = "  ·  "
 local WINDOW_WIDTH = 560
-local KEY_HELP = "Escape, Start, or B: back to the game"
 
 -- ============================================================
 -- 1. The window
@@ -49,8 +48,22 @@ local function whatIsPlaying(): string
     return table.concat(parts, SEPARATOR)
 end
 
+-- What takes you back to the game, for what you play with: "Press
+-- Escape to go back to the game", or "Start or B to go back to the
+-- game" on a controller. keyText is wherever the player put the key.
+local pauseAction = Input.action("pause")
+local backAction = Input.action("ui_cancel")
+
 local function keyHelp(): string
-    return if Accessibility.current().hints then KEY_HELP else ""
+    if not Accessibility.current().hints then
+        return ""
+    end
+    local pause, back = pauseAction.keyText, backAction.keyText
+    if Input.lastDevice() ~= "controller" then
+        return `Press {pause or back or "Escape"} to go back to the game`
+    end
+    local keys = if pause and back then `{pause} or {back}` else pause or back
+    return if keys then `{keys} to go back to the game` else ""
 end
 
 local shade = UI.panel({ anchor = "fill", box = "shade", level = "menu", visible = false })
@@ -82,6 +95,11 @@ local function setOpen(isOpen: boolean)
         resume:focus()
     end
 end
+
+Events.InputDeviceChanged:connect(function()
+    keys.text = keyHelp()
+    keys.visible = keys.text ~= ""
+end)
 
 -- ============================================================
 -- 2. Letting others join

@@ -19,4 +19,4 @@ end
 
 ## Returns
 
-`InputDevice`, which is `"keyboard_mouse"` or `"controller"`. It starts as `"keyboard_mouse"`. A stick only counts once it's past halfway, and the mouse once it has moved a little way, so a drifting stick or a bumped desk doesn't switch it.
+`InputDevice`, which is `"keyboard_mouse"` or `"controller"`. It starts as `"keyboard_mouse"` when the game starts and stays what the player holds from one game to the next. A stick only counts once it's past halfway, and the mouse only when it moves a fair way within half a second, so a drifting stick or a bumped desk doesn't switch it.

@@ -628,10 +628,13 @@ export type UIHostingCardOptions = {
 }
 
 -- keyText is what to call the action's key in a hint, for what the player last played with and
--- the keys they chose: "E", "Left click", "RB". nil when it has no key there.
+-- the keys they chose: "E", "Left click", "RB", or a PlayStation pad's "R1" and "✕". keyWords says
+-- the same in words, for a tooltip or a screen reader: "Right bumper", "Cross button". Both are
+-- nil when it has no key there.
 declare extern type InputAction with
     read name: string
     read keyText: string?
+    read keyWords: string?
     read pressed: Signal<>
     read released: Signal<>
     function isDown(self): boolean

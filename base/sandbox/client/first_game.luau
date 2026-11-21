@@ -60,9 +60,9 @@ end)
 type Shortcut = { action: string, what: string }
 
 local SHORTCUTS: { Shortcut } = table.freeze({
-    { action = "slot_primary", what = "the hand" },
-    { action = "slot_6", what = "the tool gun" },
-    { action = "scoreboard", what = "who's here" },
+    { action = "slot_primary", what = "for the hand" },
+    { action = "slot_6", what = "for the tool gun" },
+    { action = "scoreboard", what = "to see who's here" },
 })
 
 local function keyboardWords(spawnKey: string): (string, string)
@@ -70,7 +70,7 @@ local function keyboardWords(spawnKey: string): (string, string)
     for _, shortcut in SHORTCUTS do
         local key = keyOf(shortcut.action)
         if key then
-            table.insert(named, `{key}: {shortcut.what}`)
+            table.insert(named, `{key} {shortcut.what}`)
         end
     end
     return `Hold {spawnKey} to spawn things`, table.concat(named, SEPARATOR)
@@ -79,7 +79,7 @@ end
 local function controllerWords(spawnButton: string): (string, string)
     local nextButton = keyOf("next_weapon")
     local switching = if nextButton
-        then `{nextButton}: next weapon, like the hand or the tool gun`
+        then `{nextButton} for the next weapon, like the hand or the tool gun`
         else ""
     return `Hold the {spawnButton} button to spawn things`, switching
 end
@@ -141,6 +141,12 @@ end)
 
 Events.SettingsClosed:connect(function()
     showsHints = Accessibility.current().hints
+    wordsFor = nil
+end)
+
+-- Another kind of controller names its buttons its own way, so any
+-- change of device writes the words again.
+Events.InputDeviceChanged:connect(function()
     wordsFor = nil
 end)
 

@@ -61,13 +61,19 @@ local LEAST_SIDEWAYS = 0.01
 local ANSWER_SECONDS = 2.5
 local FROM_BOTTOM = -200
 
--- What a click does with each piece of gear.
+-- What fire does with each piece of gear, after fire's key: its
+-- keyText, like "Left click" or "RT", wherever the player put it.
 local HINTS: { [string]: string } = {
-    wall_charge = "Click to stick the charge here",
-    decoy = "Click to set the decoy down",
-    med_kit = "Click to set the med kit down",
+    wall_charge = "%s to stick the charge here",
+    decoy = "%s to set the decoy down",
+    med_kit = "%s to set the med kit down",
     tracker_dart = "Shoot a player to see where they are for 60 seconds",
 }
+local fire = Input.action("fire")
+
+local function hintFor(tool: string): string
+    return string.format(HINTS[tool], fire.keyText or "Fire")
+end
 
 local note = UI.panel({
     anchor = "bottom_center",
@@ -266,10 +272,10 @@ Events.Update:connect(function()
     end
     if not placed then
         removeGhost()
-        showHint(HINTS[tool])
+        showHint(hintFor(tool))
         return
     end
     local spot = Placing.spotFor(tool, LocalPlayer)
     showGhost(tool, spot)
-    showHint(if spot then HINTS[tool] else Placing.OUT_OF_REACH)
+    showHint(if spot then hintFor(tool) else Placing.OUT_OF_REACH)
 end)

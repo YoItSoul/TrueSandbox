@@ -1,13 +1,13 @@
 ---
 title: Events.InputDeviceChanged
-description: Fires when the player switches between keyboard and mouse and a controller.
+description: Fires when the player switches between keyboard and mouse and a controller, or to another kind of controller.
 member: ClientEvents.InputDeviceChanged
-summary: Fires when the player switches between keyboard and mouse and a controller.
+summary: Fires when the player switches between keyboard and mouse and a controller, or to another kind of controller.
 group: Input and menus
 guide: /api/input/#keyboard-or-controller
 ---
 
-Fires when the player switches between keyboard and mouse and a controller.
+Fires when the player switches between keyboard and mouse and a controller, or picks up another kind of controller, like a PlayStation pad after an Xbox one. Say your hints again then: an action's [`keyText`](/api/input/#keyboard-or-controller) has changed.
 
 ```lua client
 Events.InputDeviceChanged:connect(function(device)

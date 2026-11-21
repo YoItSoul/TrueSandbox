@@ -48,7 +48,8 @@ end)
 | --- | --- | --- |
 | `name` | `string` | The action's name. |
 | `pressed`, `released` | `Signal<>` | Fire when its key goes down and comes back up. |
-| `keyText` | `string?` | What to call its key in a hint, for the device the player last used, like `"Q"` or `"Back"`. It's `nil` when the action has no key there. |
+| `keyText` | `string?` | What to call its key in a hint, for the device the player last used, like `"Q"`, `"Left click"`, or `"Back"`, and in the controller's own names: `"R1"` and `"✕"` on a PlayStation pad. It's `nil` when the action has no key there. |
+| `keyWords` | `string?` | The same key said in words, for a tooltip or a screen reader: `"Left click"`, `"Right bumper"`, `"Cross button"`. It's `nil` when `keyText` is. |
 
 ## Errors
 

@@ -160,24 +160,37 @@ A few keys and windows belong to the game, not to any mod:
 
 ## Keyboard or controller
 
-An action's `keyText` names its key for a hint, for the device the player last used: "Q" on a keyboard, "Back" on a controller. It's `nil` when the action has no key there. `Input.lastDevice()` says which device that is, and `Events.InputDeviceChanged` fires with the new one when it changes:
+An action's `keyText` names its key for a hint, for the device the player last used and the keys they chose: "Q" on a keyboard, "Back" on a controller, or wherever the player put it. `keyWords` says the same in words, for a tooltip or a screen reader. Both are `nil` when the action has no key there. `Input.lastDevice()` says which device that is, and `Events.InputDeviceChanged` fires when it changes, so a hint can say it again:
 
 ```lua
 local jump = Input.action("jump")
+local hint = UI.label({ anchor = "bottom_center", text = "" })
 
--- "Space" on a keyboard, "A" on a controller, or wherever the player put jump.
-Events.InputDeviceChanged:connect(function(device)
-    Log.info(`Now on {device}: press {jump.keyText or "jump"} to jump`)
-end)
+-- "Space to jump" on a keyboard, "A to jump" on an Xbox pad, "✕ to jump" on a PlayStation one.
+local function say()
+    hint.text = `{jump.keyText or "Jump"} to jump`
+end
+
+say()
+Events.InputDeviceChanged:connect(say)
 ```
 
-| Key | `keyText` |
-| --- | --- |
-| Keys | The key's name, as in the list above: `"E"`, `"Space"`, `"Shift"` |
-| Mouse buttons | `"Left click"`, `"Right click"`, `"Middle click"`, `"Wheel up"`, `"Wheel down"`, `"Mouse back"`, `"Mouse forward"` |
-| Controller | `"A"`, `"B"`, `"X"`, `"Y"`, `"LB"`, `"RB"`, `"LT"`, `"RT"`, `"LS"` and `"RS"` (a stick pressed in), `"Left stick"`, `"Right stick"`, `"Back"`, `"Start"`, `"D-pad up"` and the other three |
+On a controller, `keyText` uses the names printed on it, read from the controller's name. One the game doesn't know gets Xbox's:
 
-The device goes by the presses the game gets, not by actions. A stick only counts past halfway, and the mouse once it has moved a little way, so a drifting stick or a bumped desk doesn't switch it. It starts as `"keyboard_mouse"`, and is read only.
+| Button | Xbox, and unknown | PlayStation | Nintendo | Steam Deck |
+| --- | --- | --- | --- | --- |
+| `A` (bottom) | `"A"` | `"✕"` | `"B"` | `"A"` |
+| `B` (right) | `"B"` | `"○"` | `"A"` | `"B"` |
+| `X` (left) | `"X"` | `"□"` | `"Y"` | `"X"` |
+| `Y` (top) | `"Y"` | `"△"` | `"X"` | `"Y"` |
+| `LeftShoulder`, `RightShoulder` | `"LB"`, `"RB"` | `"L1"`, `"R1"` | `"L"`, `"R"` | `"L1"`, `"R1"` |
+| `LeftTrigger`, `RightTrigger` | `"LT"`, `"RT"` | `"L2"`, `"R2"` | `"ZL"`, `"ZR"` | `"L2"`, `"R2"` |
+| `LeftStick`, `RightStick` (pressed in) | `"LS"`, `"RS"` | `"L3"`, `"R3"` | `"LS"`, `"RS"` | `"L3"`, `"R3"` |
+| `Back`, `Start` | `"Back"`, `"Start"` | `"Create"`, `"Options"` | `"−"`, `"+"` | `"View"`, `"Menu"` |
+
+The buttons are where they sit, not what they say: `A` is always the bottom one, so on a Nintendo pad it reads "B". The d-pad is `"D-pad up"` and the other three, and a stick `"Left stick"` or `"Right stick"`, on every controller. On a keyboard it's the key's name, as in the list above (`"E"`, `"Space"`, `"Shift"`), and for the mouse `"Left click"`, `"Right click"`, `"Middle click"`, `"Wheel up"`, `"Wheel down"`, `"Mouse back"`, or `"Mouse forward"`. `keyWords` is the same for keys, and for buttons it's like `"A button"`, `"Right bumper"`, `"Left trigger"`, `"Cross button"`, or `"L1 button"`.
+
+The device goes by the presses the game gets, not by actions. A stick only counts past halfway, and the mouse only when it moves a fair way within half a second, so a drifting stick or a bumped desk doesn't switch it. `Events.InputDeviceChanged` also fires when the player picks up a different kind of controller, since the names change. It starts as `"keyboard_mouse"` when the game starts, stays what the player holds from one game to the next, and is read only. The game's own windows (settings, Mods, the loading screen, the console) name their keys the same way.
 
 ## Any key
 

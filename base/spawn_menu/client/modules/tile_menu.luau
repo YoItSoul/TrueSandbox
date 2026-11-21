@@ -21,6 +21,7 @@
 -- ============================================================
 
 local Catalog = require("./catalog")
+local MenuKeys = require("./menu_keys")
 local Memory = require("./memory")
 
 export type Actions = {
@@ -57,9 +58,12 @@ local function build(actions: Actions): TileMenu
 
     local function hide(entry: Catalog.Entry)
         Memory.toggleHidden(entry.source)
-        local tip = if Accessibility.current().hints
-            then " Right-click it under Sources to bring it back."
-            else ""
+        local more = MenuKeys.words().more
+        local tip = if not Accessibility.current().hints
+            then ""
+            elseif Input.lastDevice() == "controller" and more
+            then ` Press {more} on it under Sources to bring it back.`
+            else " Right-click it under Sources to bring it back."
         actions.say(`Hidden: {entry.sourceName}.{tip}`)
         actions.changed()
     end

@@ -260,3 +260,7 @@ Events.SettingsClosed:connect(function()
     repaintRole()
     banner:redraw()
 end)
+
+-- The gear and radio keys are named for what the player holds, so
+-- picking up the other device paints them again.
+Events.InputDeviceChanged:connect(repaintRole)

@@ -33,7 +33,7 @@ local ITEMS: { Item } = {
         role = "traitor",
         cost = 2,
         about = "Stick it on a wall or the floor. It beeps faintly for 20 seconds, then goes off.",
-        howToUse = "Take it out, then click a wall or the floor close by to stick it there.",
+        howToUse = "Take it out, then fire at a wall or the floor close by to stick it there.",
     },
     {
         name = "decoy",
@@ -41,7 +41,7 @@ local ITEMS: { Item } = {
         role = "traitor",
         cost = 1,
         about = "A box that fires make-believe gunshots for half a minute.",
-        howToUse = "Take it out, then click to set it down where you look.",
+        howToUse = "Take it out, then fire to set it down where you look.",
     },
     {
         name = "med_kit",
@@ -49,7 +49,7 @@ local ITEMS: { Item } = {
         role = "inspector",
         cost = 1,
         about = "Set it down; anyone who uses it heals a little at a time.",
-        howToUse = "Take it out, then click to set it down where you look.",
+        howToUse = "Take it out, then fire to set it down where you look.",
     },
     {
         name = "tracker_dart",

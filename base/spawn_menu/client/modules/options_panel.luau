@@ -81,9 +81,9 @@ local function build(parent: UIParent): UIPanel
     })
     local hold = UI.checkbox({
         parent = card,
-        text = "Hold Q to keep the menu open",
+        text = "Hold the spawn menu's key to keep it open",
         checked = options.holdToOpen,
-        tooltip = "Off: tap Q to open it and tap again to close it",
+        tooltip = "Off: tap the key to open it, and tap it again to close it",
     })
 
     style.changed:connect(function(index)

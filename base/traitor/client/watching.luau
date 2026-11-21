@@ -38,8 +38,9 @@ local card = UI.panel({
 local caption = UI.label({ parent = card, text = "", align = "center" })
 local help = UI.label({ parent = card, text = "", role = "small", align = "center" })
 
--- The key can only change in the settings window, so the help is
--- worked out when it closes, not every frame (see below).
+-- The key changes in the settings window, or when the player picks
+-- up the other device, so the help is worked out then, not every
+-- frame (see below).
 local function showHelp()
     local hints = Accessibility.current().hints
     help.visible = hints
@@ -112,6 +113,8 @@ local function watch(target: Player)
     end
     card.visible = true
 end
+
+Events.InputDeviceChanged:connect(showHelp)
 
 -- Streamer mode can change in the settings window: say the name again
 -- the way it shows now.

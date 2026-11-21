@@ -63,7 +63,7 @@ local function buildTop(window: UIPanel, tabNames: { string })
         parent = row,
         text = "Options",
         width = Layout.OPTIONS_BUTTON_WIDTH,
-        tooltip = "Look, highlight color, text size, hold or tap Q",
+        tooltip = "Look, highlight color, text size, and whether you hold or tap to open it",
     })
     return search, tabs, tabsGap, optionsButton
 end

@@ -74,19 +74,19 @@ local function words(): KeyWords
 end
 
 -- The tip line under the tiles: each key and what it does, on one
--- line ("Click: spawn · F: favorite · Right-click: more").
+-- line ("Click to spawn · F to favorite · Right-click for more").
 local function helpLine(): string
     local said = words()
     local parts = {}
     local function add(key: string?, does: string)
         if key then
-            table.insert(parts, `{key}: {does}`)
+            table.insert(parts, `{key} {does}`)
         end
     end
-    add(said.pick, "spawn")
-    add(said.favorite, "favorite")
-    add(said.more, "more")
-    add(said.tabs, "tabs")
+    add(said.pick, "to spawn")
+    add(said.favorite, "to favorite")
+    add(said.more, "for more")
+    add(said.tabs, "to change tabs")
     return table.concat(parts, " · ")
 end
 

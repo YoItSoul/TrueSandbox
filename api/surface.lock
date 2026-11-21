@@ -648,6 +648,7 @@ client        Input.setDefaultKeys: (name: string, keys: DefaultKeySettings) -> 
 client        Input.setMouseFree: (isFree: boolean) -> ()
 client        declare extern type InputAction
 client        read InputAction.keyText: string?
+client        read InputAction.keyWords: string?
 client        read InputAction.name: string
 client        read InputAction.pressed: Signal<>
 client        read InputAction.released: Signal<>

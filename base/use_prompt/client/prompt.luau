@@ -31,6 +31,9 @@ local use = Input.action("use")
 
 local shownKey = ""
 local shownText = ""
+-- On a controller the key is a round button glyph, like the
+-- controller's own; on a keyboard it's a key cap.
+local isShownOnController = false
 
 local function capWidth(key: string): number
     local size = UI.getTheme().sizes.smallText
@@ -50,7 +53,8 @@ local function draw(paint: Painter, width: number, height: number)
     local _, keyHeight = UI.measure(shownKey, { size = sizes.smallText, bold = true })
     local _, textHeight = UI.measure(shownText, { size = sizes.bodyText })
     paint:rect({ width = width, height = height, color = colors.raised, corners = sizes.corner })
-    paint:rect({ x = PADDING, y = capTop, width = keyWidth, height = CAP_HEIGHT, color = colors.text, corners = 8 })
+    local corners = if isShownOnController then CAP_HEIGHT / 2 else 8
+    paint:rect({ x = PADDING, y = capTop, width = keyWidth, height = CAP_HEIGHT, color = colors.text, corners = corners })
     paint:text({
         text = shownKey,
         x = PADDING,
@@ -88,8 +92,9 @@ Events.Update:connect(function()
     end
     local key = use.keyText or "Use"
     local text = target.useText or "Use"
-    if key ~= shownKey or text ~= shownText then
-        shownKey, shownText = key, text
+    local isOnController = Input.lastDevice() == "controller"
+    if key ~= shownKey or text ~= shownText or isOnController ~= isShownOnController then
+        shownKey, shownText, isShownOnController = key, text, isOnController
         prompt.width = promptWidth(key, text)
         prompt:redraw()
     end

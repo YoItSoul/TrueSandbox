@@ -109,12 +109,27 @@ local function boardNow(players: { Player }): Rows.Board
     }
 end
 
+-- What the keys do here, for what the player holds, each named by
+-- its keyText: where the player put it. On a controller a player's
+-- menu is on menu_secondary (Y), and the scoreboard has no button
+-- until the player gives it one.
+local more = Input.action("menu_secondary")
+local pause = Input.action("pause")
+
 local function footerText(): string
-    local key = scoreboard.keyText or "Tab"
+    local key = scoreboard.keyText
+    local isController = Input.lastDevice() == "controller"
+    local moreKey = if isController then more.keyText else nil
+    local parts = { if moreKey then `{moreKey} on a player for more` else "Right-click a player for more" }
     if isPinned then
-        return `Right-click a player for more  ·  Escape clears the search, then closes  ·  {key} closes`
+        table.insert(parts, `{pause.keyText or "Escape"} clears the search, then closes`)
+    elseif not isController then
+        table.insert(parts, "Type in the search to keep it open")
     end
-    return `Right-click a player for more  ·  Type in the search to keep it open  ·  Let go of {key} to close`
+    if key then
+        table.insert(parts, if isPinned then `{key} closes` else `Let go of {key} to close`)
+    end
+    return table.concat(parts, "  ·  ")
 end
 
 local function showWindow(board: Rows.Board, playerCount: number)
@@ -155,6 +170,7 @@ end
 
 Requests.listen(refreshIfOpen)
 PlayerMenu.listen(refreshIfOpen)
+Events.InputDeviceChanged:connect(refreshIfOpen)
 
 local function setOpen(isOpen: boolean)
     if isOpen == window.visible then

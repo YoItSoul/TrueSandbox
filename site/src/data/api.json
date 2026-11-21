@@ -6205,6 +6205,12 @@
 			"realms": [
 				"client"
 			],
+	"InputAction.keyWords": [
+		{
+			"declaration": "read InputAction.keyWords: string?",
+			"realms": [
+				"client"
+			],
 			"experimental": false
 		}
 	],
