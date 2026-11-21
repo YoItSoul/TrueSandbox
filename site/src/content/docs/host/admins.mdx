@@ -135,7 +135,11 @@ map_after_minutes = 10       # map votes open this long into a match
 - **Server:** change map or mode, restart the match, message everyone, `admin.toml` mistakes.
 - **Log:** the newest lines of the [admin log](#the-admin-log).
 
+Players, Bans, and Ranks each have a search box (by name) and show their list a page at a time, with **Previous** and **Next**: 10 players, 6 bans (newest first), or 8 ranked people. The player you picked stays on the right while you look through other pages.
+
 Only the buttons your rank allows show. Right-click a scoreboard name for **Kick**, **Ban...**, and **Admin menu...**.
+
+The server answers each admin's menu at most twice a second; anything asked in between is answered together, a moment later. On a big server that keeps a modified game from making the server look through 500 players over and over.
 
 ## Commands
 
@@ -179,7 +183,7 @@ Targets:
 | `@` | Whoever you're looking at |
 | `*` | Everyone, for `bring`, `return`, `freeze`, `unfreeze`, `mute`, `unmute` |
 
-A name that fits several people does nothing and lists them. Someone who just left can still be banned by name (by their id).
+A name that fits several people does nothing and lists them (the first 8, and how many more). Two people with the very same name are told apart by id, or by right-clicking the one you mean on the scoreboard. Someone who just left can still be banned by name (by their id).
 
 ## Watching players
 
@@ -208,6 +212,7 @@ With no admin on, players can vote to kick (`/votekick bea griefing`, or **Vote 
 - 5 minutes between votes, and before the same person can be voted on again.
 - Nobody with a rank, and never the host, can be voted out; while an admin is on, votes wait for them.
 - Votes are secret: players see totals; the admin log keeps names.
+- A player can change their vote once a second. The vote card's totals catch up twice a second.
 - A vote kick keeps them out 20 minutes, by account. Leaving during the vote doesn't dodge it.
 - Map votes open 10 minutes into a match and need half of everyone, and at least 2.
 

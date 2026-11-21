@@ -57,7 +57,25 @@ Type it in the **Password** box on **Join a game**, then press **Join**. Servers
 
 > This server is full: it holds *16 players*. Try again in a little while.
 
-Server owners: raise `most_players` in [server.toml](/host/make-it-yours/#how-many-players) (up to 64) and restart.
+Server owners: raise `most_players` in [server.toml](/host/make-it-yours/#how-many-players) (up to 1000) and restart. A player who was waiting in line when the server filled is told this too.
+
+### Waiting in line to join
+
+> Waiting in line to join. *12* players are ahead of you in line. The server lets players in a few at a time, so everyone's game keeps up. About *40* seconds left.
+
+Not a problem: a busy server lets 16 players a second start joining, and at most 64 at once, so a crowd joining after a restart doesn't stall everyone's game. Your place counts down, and once the line has moved the screen says about how long is left. Your game joins as soon as it's your turn. If the server fills while you wait, you're told it's full.
+
+### Too many games joining from one network
+
+> Too many games from your network are joining this server at once. Try again in a minute.
+
+A server takes at most 8 joins at once from one address, so one computer can't fill its line. Players in one house or a LAN party share an address: join a few at a time. Games on the server's own computer don't count.
+
+### Your game took too long to answer
+
+> Your game took too long to answer the server. Try joining again.
+
+A joining game has 15 seconds to say hello and 30 to answer the server's question. A very slow connection or a game that froze while joining can miss that. Try again; if it keeps happening, see [The connection was lost](#the-connection-was-lost).
 
 ### Too many wrong passwords
 
@@ -229,7 +247,7 @@ The first means there's no file at that path. A `rotation` in server.toml is loo
 
 > server.toml, line *2*: *listed* needs true or false, without quotes, like listed = true.
 
-> server.toml, line *5*: *most_players* must be from 1 to 64, and *500* isn't.
+> server.toml, line *5*: *most_players* must be from 1 to 1000, and *5000* isn't.
 
 > server.toml, line *6*: *"build night"* can't be a tag. Tags are up to 16 letters a to z, digits, and hyphens between them, like "build-night".
 

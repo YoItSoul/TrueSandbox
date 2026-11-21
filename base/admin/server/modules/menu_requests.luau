@@ -11,10 +11,18 @@
 --
 -- What the menu is shown depends on the asker's powers too: ids
 -- and bans only reach admins, and the log only those with see_log.
+--
+-- Every answer looks through the players, the bans, and the ranks,
+-- so it costs more the bigger the server. A player's game could ask
+-- 30 times a second, so each admin is answered at most once every
+-- ANSWER_SECONDS: asks in between are folded into one answer, sent
+-- when the wait is over, so the menu still ends up showing what's
+-- true now. Lists come a page at a time (menu_lists.luau).
 -- ============================================================
 
 local Actions = require("./actions")
 local AdminLog = require("./admin_log")
+local MenuLists = require("./menu_lists")
 local Moving = require("./moving")
 local RankEditor = require("./rank_editor")
 local Ranks = require("./ranks")
@@ -27,7 +35,7 @@ local Warnings = require("./warnings")
 
 local LOG_LINES = 50
 local LONGEST_TEXT = 400
-local ADDRESS_KEY = "address:"
+local ANSWER_SECONDS = 0.5
 
 type Asked = { action: string, matchId: string, text: string, note: string, seconds: number }
 type OnePlayer = (actor: ServerPlayer?, target: ServerPlayer) -> string
@@ -48,78 +56,16 @@ local SIMPLE: { [string]: OnePlayer } = table.freeze({
     spectate = Spectating.watch,
 } :: { [string]: OnePlayer })
 
--- Which ban a key from the menu means. Bans by address are named
--- by their place in the list instead, so no address ever reaches a
--- player's game.
-local function keyOf(entry: Ban, index: number): string
-    return entry.accountId or `{ADDRESS_KEY}{index}`
-end
-
-local function banWithKey(key: string): Ban?
-    for index, entry in Bans.all() do
-        if keyOf(entry, index) == key then
-            return entry
-        end
-    end
-    return nil
-end
-
 -- ============================================================
 -- 1. What the menu is shown
 -- ============================================================
 
-local function stateOf(player: ServerPlayer): string
-    local mutedChat, mutedVoice = Actions.isMuted(player)
-    local parts = {}
-    if mutedChat then
-        table.insert(parts, "chat muted")
-    end
-    if mutedVoice then
-        table.insert(parts, "voice muted")
-    end
-    if Moving.isFrozen(player) then
-        table.insert(parts, "frozen")
-    end
-    return table.concat(parts, ", ")
-end
+local views: { [string]: MenuLists.Views } = {}
 
-local function sendPlayers(asker: ServerPlayer)
-    local lists = {
-        matchIds = {},
-        names = {},
-        titles = {},
-        accountIds = {},
-        states = {},
-        canAct = {},
-        warnings = {},
-    }
-    for _, player in Players.all() do
-        local rank = Ranks.rankOf(player)
-        table.insert(lists.matchIds, player.matchId)
-        table.insert(lists.names, player.name)
-        table.insert(lists.titles, if rank then rank.title else "")
-        table.insert(lists.accountIds, player.accountId or "")
-        table.insert(lists.states, stateOf(player))
-        table.insert(lists.canAct, player == asker or Ranks.outranks(asker, player))
-        local account = player.accountId
-        table.insert(lists.warnings, if account then table.concat(Warnings.linesOf(account), "\n") else "")
-    end
-    Net.sendTo(Shared.PlayerList, asker, lists)
-end
-
-local function sendBans(asker: ServerPlayer)
-    local lists = { keys = {}, names = {}, reasons = {}, ends = {}, bannedBy = {}, notes = {}, appeals = {} }
-    for index, entry in Bans.all() do
-        table.insert(lists.keys, keyOf(entry, index))
-        table.insert(lists.names, Telling.bannedName(entry))
-        table.insert(lists.reasons, entry.reason)
-        table.insert(lists.ends, if entry.expires then Telling.readableTime(entry.expires) else "never")
-        table.insert(lists.bannedBy, entry.by or "")
-        table.insert(lists.notes, entry.note or "")
-        local appealed = if entry.appealed then Telling.readableTime(entry.appealed) else ""
-        table.insert(lists.appeals, if entry.appeal then `{appealed}: {entry.appeal}` else "")
-    end
-    Net.sendTo(Shared.BanList, asker, lists)
+local function viewsOf(asker: ServerPlayer): MenuLists.Views
+    local kept = views[asker.matchId] or MenuLists.newViews()
+    views[asker.matchId] = kept
+    return kept
 end
 
 local function sendServer(asker: ServerPlayer)
@@ -153,40 +99,58 @@ local function sendServer(asker: ServerPlayer)
     })
 end
 
--- Everyone with a rank, here or not, for the Ranks page.
-local function sendRanks(asker: ServerPlayer)
-    local namesHere: { [string]: string } = {}
-    for _, player in Players.all() do
-        if player.accountId then
-            namesHere[player.accountId] = player.name
-        end
-    end
-    local lists = { accountIds = {}, names = {}, titles = {}, sources = {}, canChange = {}, isHere = {} }
-    local mayChange = Ranks.has(asker, "ranks")
-    for _, ranked in Ranks.everyoneRanked(namesHere) do
-        local isBelow = asker.isHost or ranked.rank.level < Ranks.levelOf(asker)
-        table.insert(lists.accountIds, ranked.accountId)
-        table.insert(lists.names, ranked.name)
-        table.insert(lists.titles, ranked.rank.title)
-        table.insert(lists.sources, if ranked.isInFile then "admin.toml" else `given by {ranked.by}`)
-        table.insert(lists.canChange, mayChange and not ranked.isInFile and isBelow)
-        table.insert(lists.isHere, namesHere[ranked.accountId] ~= nil)
-    end
-    Net.sendTo(Shared.RankList, asker, lists)
-end
-
 local function sendEverything(asker: ServerPlayer)
     if not Telling.isStaff(asker) then
         return
     end
-    sendPlayers(asker)
-    sendRanks(asker)
+    local seen = viewsOf(asker)
+    MenuLists.sendPlayers(asker, seen.players)
+    MenuLists.sendPicked(asker, seen.picked)
+    MenuLists.sendRanks(asker, seen.ranks)
     RankEditor.send(asker)
     Reports.sendList(asker)
     if Ranks.has(asker, "ban") or Ranks.has(asker, "unban") then
-        sendBans(asker)
+        MenuLists.sendBans(asker, seen.bans)
     end
     sendServer(asker)
+end
+
+-- Answers now, or once this admin's wait is over.
+local answering = Timers.cooldown(ANSWER_SECONDS)
+local owed: { [string]: boolean } = {}
+
+local function answer(asker: ServerPlayer)
+    if not Telling.isStaff(asker) then
+        return
+    elseif answering:take(asker) then
+        sendEverything(asker)
+        return
+    elseif owed[asker.matchId] then
+        return
+    end
+    local matchId = asker.matchId
+    owed[matchId] = true
+    Timers.after(answering:secondsLeft(asker), function()
+        owed[matchId] = nil
+        local player = Players.get(matchId)
+        if player then
+            answer(player)
+        end
+    end)
+end
+
+-- Remembers what the menu is looking at: the page's search and
+-- first row, and who's picked.
+local function noteView(asker: ServerPlayer, asked: { page: string, search: string, from: number, picked: string })
+    local seen = viewsOf(asker)
+    seen.picked = string.sub(asked.picked, 1, LONGEST_TEXT)
+    local view = if asked.page == "Players" then seen.players
+        elseif asked.page == "Bans" then seen.bans
+        elseif asked.page == "Ranks" then seen.ranks
+        else nil
+    if view then
+        MenuLists.look(view, asked.search, asked.from)
+    end
 end
 
 -- ============================================================
@@ -221,8 +185,11 @@ local function actOn(asker: ServerPlayer, target: ServerPlayer, asked: Asked): s
 end
 
 local function listen()
-    Net.listen(Shared.Ask, function(asker)
-        sendEverything(asker)
+    Net.listen(Shared.Ask, function(asker, asked)
+        if Telling.isStaff(asker) then
+            noteView(asker, asked)
+            answer(asker)
+        end
     end)
     Net.listen(Shared.Act, function(asker, asked)
         local target = Players.get(asked.matchId)
@@ -231,26 +198,31 @@ local function listen()
         elseif Telling.isStaff(asker) then
             Telling.tell(asker, actOn(asker, target, asked))
         end
-        sendEverything(asker)
+        answer(asker)
     end)
     Net.listen(Shared.SetRank, function(asker, asked)
         if Telling.isStaff(asker) then
             local rank = string.sub(asked.rank, 1, LONGEST_TEXT)
             Telling.tell(asker, ServerActions.setRankOf(asker, asked.accountId, rank, asked.confirmed))
-            sendEverything(asker)
+            answer(asker)
         end
     end)
     Net.listen(Shared.EditRank, function(asker, asked)
         if Telling.isStaff(asker) then
             Telling.tell(asker, RankEditor.fromMenu(asker, asked))
-            sendEverything(asker)
+            answer(asker)
         end
     end)
+    -- Looking for the ban takes a look through all of them, so only
+    -- someone who may lift bans gets that far.
     Net.listen(Shared.Unban, function(asker, asked)
-        local entry = banWithKey(asked.key)
-        local answer = if entry then Actions.unban(asker, entry) else "That ban is gone already."
-        Telling.tell(asker, answer)
-        sendEverything(asker)
+        if not Ranks.has(asker, "unban") then
+            Telling.tell(asker, "Your rank doesn't have the unban power.")
+            return
+        end
+        local entry = MenuLists.banWithKey(asked.key)
+        Telling.tell(asker, if entry then Actions.unban(asker, entry) else "That ban is gone already.")
+        answer(asker)
     end)
     Net.listen(Shared.ServerAct, function(asker, asked)
         if asked.action == "map" then
@@ -260,6 +232,9 @@ local function listen()
         elseif asked.action == "say" then
             Telling.tell(asker, ServerActions.say(asker, asked.text))
         end
+    end)
+    Events.PlayerLeft:connect(function(player)
+        views[player.matchId] = nil
     end)
 end
 

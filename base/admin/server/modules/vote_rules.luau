@@ -36,12 +36,18 @@ local MINUTE = 60
 -- Everyone leaves and joins again on a map change, so coming back
 -- this soon keeps the time they first joined.
 local BACK_SOON_SECONDS = 120
+local SAVE_SECONDS = 5
 
 type Visit = { joined: number, left: number? }
 
 -- When each account joined, kept with Storage, since a map change
--- starts the mods again.
+-- starts the mods again. Someone who left longer ago than
+-- BACK_SOON_SECONDS starts again anyway, so they're let go, and the
+-- list is only ever about as long as the server is full. With
+-- hundreds joining at once after a map change, it's saved once
+-- every SAVE_SECONDS rather than once for each of them.
 local visits: { [string]: Visit } = {}
+local isSaveWaiting = false
 
 local function readVisits()
     for account, visit in Storage.get(JOINED_KEY, {} :: { [any]: any }) do
@@ -52,11 +58,25 @@ local function readVisits()
 end
 
 local function saveVisits()
+    isSaveWaiting = false
+    local now = os.time()
     local saved: { [string]: JsonValue } = {}
     for account, visit in visits do
-        saved[account] = { joined = visit.joined, left = visit.left }
+        local left = visit.left
+        if left and now - left > BACK_SOON_SECONDS then
+            visits[account] = nil
+        else
+            saved[account] = { joined = visit.joined, left = left }
+        end
     end
     Storage.set(JOINED_KEY, saved)
+end
+
+local function saveSoon()
+    if not isSaveWaiting then
+        isSaveWaiting = true
+        Timers.after(SAVE_SECONDS, saveVisits)
+    end
 end
 
 -- Players are known by account. (Test players made by the
@@ -70,14 +90,14 @@ local function noteJoined(player: ServerPlayer)
     local visit = visits[account]
     local isBackSoon = visit and (not visit.left or os.time() - visit.left <= BACK_SOON_SECONDS)
     visits[account] = { joined = if visit and isBackSoon then visit.joined else os.time(), left = nil }
-    saveVisits()
+    saveSoon()
 end
 
 local function noteLeft(player: ServerPlayer)
     local visit = visits[keyOf(player)]
     if visit then
         visit.left = os.time()
-        saveVisits()
+        saveSoon()
     end
 end
 

@@ -31,41 +31,104 @@ local LABEL_WIDTH = 320
 local PILL_HEIGHT = 36
 local PILL_SIDES = 12
 
-type Tag = { pill: UICanvas, name: UILabel, shownText: string, pillWidth: number }
+-- ============================================================
+-- In a crowd
+-- ============================================================
+-- Fifty people in a square would be fifty names on top of each
+-- other. So only the nearest CLEAR show clearly, the next FADED
+-- show faded, and the rest hide. A tag that would cover one already
+-- shown hides too: nearer people go first, so it's always the
+-- farther one that gives way. Ten names is about what you can take
+-- in at a glance, and the nearest are the ones you'd talk to.
+--
+-- Each frame, the cheap checks go first and the costly ones only to
+-- the few that can show:
+--   1. Players.inRadius asks the game who's near (it knows where
+--      everyone is, and checks them all at once)
+--   2. for those: how far, whether they're in front of you, alive,
+--      in sight, and not muted; the nearest MOST_CHECKED are kept
+--   3. for those, nearest first: where on screen, whether the tag
+--      would cover one already placed, and only then a raycast for
+--      walls, until CLEAR + FADED tags are up
+-- So a server with 500 players costs about what one with 20 does.
+--
+-- There are only CLEAR + FADED tags, made as they're first needed.
+-- Someone who keeps showing keeps their tag, so its name isn't set
+-- again every frame.
+local CLEAR = 5
+local FADED = 5
+local FADED_ALPHA = 0.45
+local MOST_CHECKED = 2 * (CLEAR + FADED)
+-- Players.inRadius goes by where people stand, so it reaches a
+-- little past RANGE to take in eyes up to that far.
+local FEET_TO_EYES = 2
+-- About 70 degrees each side of where you look: wider than a 16:9
+-- screen shows, so nobody on screen is left out.
+local IN_FRONT = 0.34
+local GAP_BETWEEN = 2 -- pixels kept between two pills
+local MOST_KEPT_WIDTHS = 256
 
-local tags: { [string]: Tag } = {}
+type Tag = {
+    pill: UICanvas,
+    name: UILabel,
+    shownText: string,
+    pillWidth: number,
+    alpha: number,
+    matchId: string?,
+}
 
-local function drawPill(paint: Painter, width: number, height: number)
-    local raised = UI.getTheme().colors.raised
-    paint:rect({ width = width, height = height, color = raised, corners = height / 2 })
+type Seen = { player: Player, distance: number, eyes: vector }
+type Box = { x: number, y: number, width: number }
+
+local tags: { Tag } = {}
+local tagOf: { [string]: Tag } = {}
+local widths: { [string]: number } = {}
+local widthCount = 0
+
+local function pillWidthOf(text: string): number
+    local kept = widths[text]
+    if kept then
+        return kept
+    end
+    if widthCount >= MOST_KEPT_WIDTHS then
+        table.clear(widths)
+        widthCount = 0
+    end
+    local width = UI.measure(text, { size = UI.getTheme().sizes.smallText }) + PILL_SIDES * 2
+    widths[text] = width
+    widthCount += 1
+    return width
 end
 
-local function tagFor(player: Player): Tag
-    local tag = tags[player.matchId]
-    if not tag then
-        tag = {
-            pill = UI.canvas({
-                anchor = "top_left",
-                level = "world",
-                width = PILL_HEIGHT,
-                height = PILL_HEIGHT,
-                visible = false,
-                draw = drawPill,
-            }),
-            name = UI.label({
-                anchor = "top_left",
-                level = "world",
-                text = "",
-                role = "small",
-                color = UI.getTheme().colors.text,
-                align = "center",
-                width = LABEL_WIDTH,
-                visible = false,
-            }),
-            shownText = "",
-            pillWidth = PILL_HEIGHT,
-        }
-        tags[player.matchId] = tag
+local function newTag(): Tag
+    local tag: Tag = {
+        pill = UI.canvas({
+            anchor = "top_left",
+            level = "world",
+            width = PILL_HEIGHT,
+            height = PILL_HEIGHT,
+            visible = false,
+            draw = function() end,
+        }),
+        name = UI.label({
+            anchor = "top_left",
+            level = "world",
+            text = "",
+            role = "small",
+            color = UI.getTheme().colors.text,
+            align = "center",
+            width = LABEL_WIDTH,
+            visible = false,
+        }),
+        shownText = "",
+        pillWidth = PILL_HEIGHT,
+        alpha = 1,
+        matchId = nil :: string?,
+    }
+    tag.pill.draw = function(paint: Painter, width: number, height: number)
+        local raised = UI.getTheme().colors.raised
+        local color = Color.new(raised.r, raised.g, raised.b, (raised.a or 1) * tag.alpha)
+        paint:rect({ width = width, height = height, color = color, corners = height / 2 })
     end
     return tag
 end
@@ -78,39 +141,43 @@ local function setName(tag: Tag, text: string)
     end
     tag.shownText = text
     tag.name.text = text
-    tag.pillWidth = UI.measure(text, { size = UI.getTheme().sizes.smallText }) + PILL_SIDES * 2
+    tag.pillWidth = pillWidthOf(text)
     tag.pill.width = tag.pillWidth
 end
 
-local function place(tag: Tag, spot: Point2)
-    local x, y = spot.x, spot.y - PILL_HEIGHT
-    tag.pill.offset = { x = x - tag.pillWidth / 2, y = y }
-    tag.name.offset = { x = x - LABEL_WIDTH / 2, y = y + 3 }
+-- Clear or faded. The pill is painted again only when that changes.
+local function setAlpha(tag: Tag, alpha: number)
+    if tag.alpha == alpha then
+        return
+    end
+    tag.alpha = alpha
+    local text = UI.getTheme().colors.text
+    tag.name.color = Color.new(text.r, text.g, text.b, (text.a or 1) * alpha)
+    tag.pill:redraw()
+end
+
+local function place(tag: Tag, box: Box)
+    tag.pill.offset = { x = box.x, y = box.y }
+    tag.name.offset = { x = box.x + box.width / 2 - LABEL_WIDTH / 2, y = box.y + 3 }
     tag.pill.visible = true
     tag.name.visible = true
 end
 
 local function hide(tag: Tag)
-    tag.pill.visible = false
-    tag.name.visible = false
-end
-
-local function destroy(tag: Tag)
-    tag.pill:destroy()
-    tag.name:destroy()
+    if tag.matchId then
+        tag.matchId = nil
+        tag.pill.visible = false
+        tag.name.visible = false
+    end
 end
 
 -- Whether nothing solid stands between your eyes and theirs.
-local function canSee(player: Player): boolean
-    local from = LocalPlayer.eyePosition
-    local toward = player.eyePosition - from
-    local distance = vector.magnitude(toward)
-    if distance > RANGE then
-        return false
-    elseif distance < 0.05 then
+local function canSee(player: Player, from: vector, seen: Seen): boolean
+    if seen.distance < 0.05 then
         return true
     end
-    local hit = Physics.raycast(from, toward / distance, { range = distance, ignore = { LocalPlayer, player } })
+    local toward = (seen.eyes - from) / seen.distance
+    local hit = Physics.raycast(from, toward, { range = seen.distance, ignore = { LocalPlayer, player } })
     return hit == nil
 end
 
@@ -145,62 +212,148 @@ Messages.listen("chat:mute", function(data: any)
     end
 end)
 
+-- However many join at once, one ask after them is enough.
+local isAskWaiting = false
+
 Events.PlayerJoined:connect(function()
-    Timers.after(0, askWhoIsMuted)
+    if isAskWaiting then
+        return
+    end
+    isAskWaiting = true
+    Timers.after(0, function()
+        isAskWaiting = false
+        askWhoIsMuted()
+    end)
 end)
 
 askWhoIsMuted()
 
--- Someone else, alive, in sight, not behind anything, and not muted.
-local function canShowTag(player: Player): boolean
-    return player.matchId ~= LocalPlayer.matchId
-        and player.isAlive
-        and not player.isOutOfSight
-        and not chatMuted[player.matchId]
-        and canSee(player)
+-- ============================================================
+-- Each frame
+-- ============================================================
+
+-- Someone else, alive, in sight, and not muted. Cheap: no raycast.
+local function mayHaveTag(player: Player, me: string): boolean
+    return player.matchId ~= me and player.isAlive and not player.isOutOfSight and not chatMuted[player.matchId]
 end
 
--- Puts the player's tag over their head, if that's on the screen.
--- Gives back whether it's shown.
-local function showTag(player: Player): boolean
-    local spot = Cameras.toScreen(player.eyePosition + ABOVE_HEAD)
-    if not spot then
-        return false
+-- Puts `seen` into the list, nearest first, keeping at most MOST_CHECKED.
+local function keepNearest(nearest: { Seen }, seen: Seen)
+    if #nearest >= MOST_CHECKED and seen.distance >= nearest[#nearest].distance then
+        return
     end
-    local tag = tagFor(player)
-    setName(tag, player.shownName)
-    place(tag, spot)
-    return true
+    local at = #nearest + 1
+    while at > 1 and nearest[at - 1].distance > seen.distance do
+        at -= 1
+    end
+    table.insert(nearest, at, seen)
+    if #nearest > MOST_CHECKED then
+        table.remove(nearest)
+    end
+end
+
+-- The nearest few in front of you who may have a tag.
+local function nearestInFront(eyes: vector): { Seen }
+    local nearest: { Seen } = {}
+    local look = LocalPlayer.lookDirection
+    local me = LocalPlayer.matchId
+    for _, player in Players.inRadius(eyes, RANGE + FEET_TO_EYES) do
+        local theirEyes = player.eyePosition
+        local toward = theirEyes - eyes
+        local distance = vector.magnitude(toward)
+        local isInFront = distance < 0.05 or vector.dot(toward, look) >= IN_FRONT * distance
+        if distance <= RANGE and isInFront and mayHaveTag(player, me) then
+            keepNearest(nearest, { player = player, distance = distance, eyes = theirEyes })
+        end
+    end
+    return nearest
+end
+
+local function overlaps(box: Box, placed: { Box }): boolean
+    for _, other in placed do
+        local apartX = math.abs((box.x + box.width / 2) - (other.x + other.width / 2))
+        local isApartX = apartX >= (box.width + other.width) / 2 + GAP_BETWEEN
+        if not isApartX and math.abs(box.y - other.y) < PILL_HEIGHT + GAP_BETWEEN then
+            return true
+        end
+    end
+    return false
+end
+
+type Showing = { player: Player, box: Box, text: string, alpha: number }
+
+-- Who gets a tag this frame, and where, nearest first.
+local function tagsToShow(eyes: vector): { Showing }
+    local showing: { Showing } = {}
+    local placed: { Box } = {}
+    for _, seen in nearestInFront(eyes) do
+        local spot = Cameras.toScreen(seen.eyes + ABOVE_HEAD)
+        if not spot then
+            continue
+        end
+        local text = seen.player.shownName
+        local width = pillWidthOf(text)
+        local box = { x = spot.x - width / 2, y = spot.y - PILL_HEIGHT, width = width }
+        if not overlaps(box, placed) and canSee(seen.player, eyes, seen) then
+            table.insert(placed, box)
+            local alpha = if #showing < CLEAR then 1 else FADED_ALPHA
+            table.insert(showing, { player = seen.player, box = box, text = text, alpha = alpha })
+        end
+        if #showing >= CLEAR + FADED then
+            break
+        end
+    end
+    return showing
+end
+
+-- A tag for each one shown: the one they had last frame if they had
+-- one, otherwise a free one.
+local function giveTags(showing: { Showing })
+    local wanted: { [string]: boolean } = {}
+    for _, each in showing do
+        wanted[each.player.matchId] = true
+    end
+    local free: { Tag } = {}
+    for _, tag in tags do
+        local matchId = tag.matchId
+        if not matchId or not wanted[matchId] then
+            hide(tag)
+            table.insert(free, tag)
+        end
+    end
+    table.clear(tagOf)
+    for _, tag in tags do
+        if tag.matchId then
+            tagOf[tag.matchId] = tag
+        end
+    end
+    for _, each in showing do
+        local matchId = each.player.matchId
+        local tag = tagOf[matchId] or table.remove(free) or newTag()
+        if not table.find(tags, tag) then
+            table.insert(tags, tag)
+        end
+        tag.matchId = matchId
+        setName(tag, each.text)
+        setAlpha(tag, each.alpha)
+        place(tag, each.box)
+    end
 end
 
 Events.Update:connect(function()
-    local seen: { [string]: boolean } = {}
-    if LocalPlayer.isAlive then
-        for _, player in Players.all() do
-            if canShowTag(player) then
-                seen[player.matchId] = showTag(player)
-            end
-        end
-    end
-    for matchId, tag in tags do
-        if not seen[matchId] then
-            hide(tag)
-        end
-    end
+    local showing: { Showing } = if LocalPlayer.isAlive then tagsToShow(LocalPlayer.eyePosition) else {}
+    giveTags(showing)
 end)
 
 -- The pills are painted once, so paint them again when the player
--- may have turned high contrast on or off.
+-- may have turned high contrast on or off. Tags put away forget their
+-- names, in case streamer mode just went on.
 Events.SettingsClosed:connect(function()
     for _, tag in tags do
+        if not tag.matchId then
+            tag.shownText = ""
+            tag.name.text = ""
+        end
         tag.pill:redraw()
-    end
-end)
-
-Events.PlayerLeft:connect(function(player)
-    local tag = tags[player.matchId]
-    if tag then
-        destroy(tag)
-        tags[player.matchId] = nil
     end
 end)

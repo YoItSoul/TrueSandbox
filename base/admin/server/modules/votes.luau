@@ -16,6 +16,14 @@
 -- A vote kick keeps them out by account for kick_ban_minutes, even
 -- if they left during the vote. Everything goes in the admin log,
 -- with who voted which way, so admins can check a vote was fair.
+--
+-- On a big server a vote is a lot of sending: every vote changes the
+-- card on every screen. So the card is sent at most every
+-- CARD_SECONDS while a vote runs (the totals catch up then), and
+-- right away when it starts and ends. A player can change their
+-- vote once VOTE_SECONDS have gone by since they last voted, so
+-- flipping between yes and no can't make the server count again and
+-- again.
 -- ============================================================
 
 local AdminLog = require("./admin_log")
@@ -28,6 +36,8 @@ local VoteRules = require("./vote_rules")
 type Vote = VoteOutcomes.Vote
 
 local SHOW_RESULT_SECONDS = 6
+local CARD_SECONDS = 0.5
+local VOTE_SECONDS = 1
 local KICK_REASON_HELP = "Pick a reason: cheating, harassment, griefing, hate, or other."
 
 -- A vote's own time goes by the game's clock, Timers.now(), which the
@@ -42,15 +52,25 @@ local failedAgainst: { [string]: number } = {}
 -- 1. Counting and telling everyone
 -- ============================================================
 
--- Players are compared by matchId: two handles to one player are
--- the same player, but not the same table key.
-local function isAmong(list: { ServerPlayer }, player: ServerPlayer): boolean
+-- Each player's wait before they can change their vote.
+local voting = Timers.cooldown(VOTE_SECONDS)
+local isCardWaiting = false
+
+-- Players are known by matchId: two handles to one player are the
+-- same player, but not the same table key.
+local function matchIdsOf(list: { ServerPlayer }): { [string]: boolean }
+    local set: { [string]: boolean } = {}
     for _, listed in list do
-        if listed.matchId == player.matchId then
-            return true
-        end
+        set[listed.matchId] = true
     end
-    return false
+    return set
+end
+
+-- Whether this player may vote on it: here long enough, and not
+-- the one it's about. The same as being among VoteRules.voters,
+-- without going through everyone.
+local function canVoteOn(vote: Vote, player: ServerPlayer): boolean
+    return player.matchId ~= vote.targetMatchId and VoteRules.hasBeenHereLongEnough(player)
 end
 
 local function tally(vote: Vote): (number, number, { ServerPlayer })
@@ -67,6 +87,7 @@ end
 local function sendState(vote: Vote, result: string)
     local yes, no, voters = tally(vote)
     local needed = VoteRules.needed(vote.kind, #voters)
+    local canVote = matchIdsOf(voters)
     for _, player in Players.all() do
         Net.sendTo(Shared.State, player, {
             question = vote.question,
@@ -75,7 +96,7 @@ local function sendState(vote: Vote, result: string)
             needed = needed,
             voters = #voters,
             endsAt = if result == "" then vote.endsAt else 0,
-            canVote = result == "" and isAmong(voters, player),
+            canVote = result == "" and canVote[player.matchId] == true,
             yourVote = vote.choices[player.matchId] or "",
             result = result,
         })
@@ -133,18 +154,32 @@ local function finish(vote: Vote, hasPassed: boolean)
     end)
 end
 
+-- The card of a running vote, sent once CARD_SECONDS have gone by,
+-- however many voted meanwhile.
+local function sendStateSoon()
+    if isCardWaiting then
+        return
+    end
+    isCardWaiting = true
+    Timers.after(CARD_SECONDS, function()
+        isCardWaiting = false
+        if running then
+            sendState(running, "")
+        end
+    end)
+end
+
 -- Passes as soon as there are enough yes votes; fails as soon as
--- there can't be.
-local function decideEarly(vote: Vote)
+-- there can't be. Gives back whether it's still running.
+local function decideEarly(vote: Vote): boolean
     local yes, no, voters = tally(vote)
     local needed = VoteRules.needed(vote.kind, #voters)
     if yes >= needed then
         finish(vote, true)
     elseif #voters - no < needed then
         finish(vote, false)
-    else
-        sendState(vote, "")
     end
+    return running == vote
 end
 
 -- ============================================================
@@ -170,7 +205,9 @@ local function begin(starter: ServerPlayer, vote: Vote): string
     Timers.after(Ranks.voteRules().voteSeconds, function()
         finish(vote, false)
     end)
-    decideEarly(vote)
+    if decideEarly(vote) then
+        sendState(vote, "")
+    end
     return "Vote started. You've voted yes."
 end
 
@@ -237,11 +274,19 @@ local function cast(player: ServerPlayer, choice: string): string
         return "There's no vote running."
     elseif choice ~= "yes" and choice ~= "no" then
         return "Type vote yes or vote no."
-    elseif not isAmong(VoteRules.voters(vote.targetMatchId), player) then
+    elseif not canVoteOn(vote, player) then
         return "You can't vote on this one."
+    elseif vote.choices[player.matchId] == choice then
+        return `You voted {choice}.`
+    end
+    local isChange = vote.choices[player.matchId] ~= nil
+    if not voting:take(player) and isChange then
+        return "You just voted. Wait a moment to change it."
     end
     choose(vote, player, choice)
-    decideEarly(vote)
+    if decideEarly(vote) then
+        sendStateSoon()
+    end
     return `You voted {choice}.`
 end
 
@@ -263,10 +308,10 @@ local function cancel(actor: ServerPlayer?): string
     return "Cancelled."
 end
 
--- Someone joining mid-vote gets the card too.
+-- Someone joining mid-vote gets the card too, with the next one.
 local function showRunning()
     if running then
-        sendState(running, "")
+        sendStateSoon()
     end
 end
 

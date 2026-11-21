@@ -51,6 +51,7 @@ PermissionAnswers.defineOwnPowers()
 PermissionAnswers.follow(Ranks.decidesPermissions())
 
 Commands.register()
+Targets.listen()
 MenuRequests.listen()
 Spectating.listen()
 Warnings.listen()
@@ -62,14 +63,36 @@ Votes.listen()
 -- Joining and leaving
 -- ============================================================
 -- admin.toml is read again whenever someone joins, so a host can
--- add a friend to it and have it work the moment they join.
+-- add a friend to it and have it work the moment they join. When
+-- many join in the same moment (everyone, after a map change), it's
+-- read once for all of them. Only a change in what it says shows
+-- everyone's rank again; otherwise just the one joining is told
+-- theirs. With 500 players, telling everyone for every join would
+-- be 250,000 ranks sent as the server fills.
 
-local function welcome(player: ServerPlayer)
+local readAt = -1
+
+-- Reads the ranks again, once a moment. Gives back whether anyone's
+-- rank may have changed.
+local function readRanksAgain(): boolean
+    if Timers.now() == readAt then
+        return false
+    end
+    readAt = Timers.now()
+    local before = Ranks.fingerprint()
     Ranks.reload()
     PermissionAnswers.follow(Ranks.decidesPermissions())
     Commands.matchVoteCommands()
-    for _, everyone in Players.all() do
-        Telling.showRank(everyone)
+    return Ranks.fingerprint() ~= before
+end
+
+local function welcome(player: ServerPlayer)
+    if readRanksAgain() then
+        for _, everyone in Players.all() do
+            Telling.showRank(everyone)
+        end
+    else
+        Telling.showRank(player)
     end
     Actions.restoreMute(player)
     local message = Ranks.welcome()

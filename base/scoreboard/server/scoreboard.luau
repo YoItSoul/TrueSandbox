@@ -13,11 +13,23 @@
 -- "scoreboard:columns" (see client/scoreboard.luau). When no column
 -- shows kills or deaths, they aren't counted at all, so a mode that
 -- keeps deaths secret doesn't hand them to every player's game.
+--
+-- Every value set for everyone goes to every player's game, so with
+-- 500 players, each ping set once a second is 500 values to each of
+-- 500 games. Ping wobbles by a few milliseconds all the time, and
+-- nobody can tell 42 from 44 on the scoreboard. So a new ping is only
+-- sent once it's moved by at least PING_STEP milliseconds and by at
+-- least PING_SHARE of what's shown: 40 becomes 46 but not 43, and 200
+-- becomes 221 but not 215. That's past the wobble, and the bars,
+-- which step at 50, 100, and 150, are never far behind.
 -- ============================================================
 
 local EVERYONE: ValueOptions = { visibleTo = "everyone" }
 local counted = { ["scoreboard:kills"] = true, ["scoreboard:deaths"] = true }
 local MILLISECONDS_PER_SECOND = 1000
+local PING = "scoreboard:ping"
+local PING_STEP = 5
+local PING_SHARE = 0.1
 
 -- The ping column shows whole milliseconds, the way players are used to reading it.
 local function pingMilliseconds(player: ServerPlayer): number
@@ -57,7 +69,7 @@ Events.PlayerJoined:connect(function(player)
             player:setValue(key, 0, EVERYONE)
         end
     end
-    player:setValue("scoreboard:ping", pingMilliseconds(player), EVERYONE)
+    player:setValue(PING, pingMilliseconds(player), EVERYONE)
 end)
 
 Events.PlayerDied:connect(function(player, hit)
@@ -71,9 +83,21 @@ Events.PlayerDied:connect(function(player, hit)
     end
 end)
 
--- Ping changes all the time; once a second is plenty.
+-- Whether the ping moved enough since `shown` to be worth sending.
+local function hasMoved(ping: number, shown: any): boolean
+    if type(shown) ~= "number" then
+        return true
+    end
+    local moved = math.abs(ping - shown)
+    return moved >= PING_STEP and moved >= PING_SHARE * shown
+end
+
+-- Ping is looked at once a second, and sent when it moved enough.
 Timers.every(1, function()
     for _, player in Players.all() do
-        player:setValue("scoreboard:ping", pingMilliseconds(player), EVERYONE)
+        local ping = pingMilliseconds(player)
+        if hasMoved(ping, player:getValue(PING)) then
+            player:setValue(PING, ping, EVERYONE)
+        end
     end
 end)

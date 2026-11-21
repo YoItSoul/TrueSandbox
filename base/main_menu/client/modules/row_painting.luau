@@ -35,7 +35,8 @@ local LOCK_LINE = 3
 local TAG_WIDTH = 64
 local TAG_TALL = 1.5
 local TAG_EDGE = 2
-local PLAYERS_WIDTH = 100
+-- Wide enough for the biggest servers, "1000 / 1000".
+local PLAYERS_WIDTH = math.max(100, math.ceil((UI.measure("1000 / 1000", { size = sizes.bodyText }))))
 local PING_TEXT_WIDTH = 116
 local PING_BAR_WIDTH = 5
 local PING_BAR_GAP = 3

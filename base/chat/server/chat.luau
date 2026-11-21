@@ -42,6 +42,19 @@
 --                                show the room's name. Everyone else
 --                                still reaches everyone, rooms included
 --                                (the dead hear the living, not back).
+--
+-- Each player has a pace (SECONDS_BETWEEN, and MOST_IN_A_ROW lines
+-- in FLOOD_SECONDS), and so does each room: everyone with no room,
+-- each room, and each team's lines inside a room. A room carries at
+-- most ROOM_LINES_PER_SECOND lines a second, with room for a burst
+-- of ROOM_BURST at once. A line past that doesn't go out, and the
+-- speaker is told chat is busy. Without it, 500 players at their
+-- own pace could say 250 lines a second, each sent to all 500: more
+-- than anyone can read, and a lot of sending. Five lines a second is
+-- about as fast as people can read a chat, and twice what a lively
+-- 16-player game says. The burst lets everyone on a 16-player server
+-- say "gg" at the same moment, and half of them say a second line
+-- straight after, so a server that size never meets it in a game.
 -- ============================================================
 
 local Shared = require("../shared/chat")
@@ -54,6 +67,9 @@ local MUTED_LINE = "You're muted, so nobody sees what you type. You can still us
 local STOPPED_LINE = "That didn't go out: a mod on this server stopped it."
 local MOST_IN_A_ROW = 5 -- How many lines fit in FLOOD_SECONDS before the rest are dropped.
 local FLOOD_SECONDS = 10
+local ROOM_LINES_PER_SECOND = 5
+local ROOM_BURST = 25
+local BUSY_LINE = "Chat's busy right now, so that line didn't go out. Try again in a moment."
 
 Text.addFilteredWords(FilteredWords)
 
@@ -85,6 +101,44 @@ local function mayTalk(matchId: string): boolean
     their.recent, their.last = kept, now
     return true
 end
+
+-- Each room's pace is a bucket of lines: it holds up to ROOM_BURST,
+-- refills at ROOM_LINES_PER_SECOND, and each line takes one out.
+-- Rooms are named by what the line reaches: "" is everyone, "dead"
+-- a room, and "dead/Traitors" a team inside it.
+type Bucket = { lines: number, at: number }
+
+local rooms: { [string]: Bucket } = {}
+
+local function roomFor(room: string, team: string): string
+    return if team == "" then room else `{room}/{team}`
+end
+
+-- Whether a line fits in the room's pace now, and taking its place if so.
+local function roomHasSpace(key: string): boolean
+    local now = Timers.now()
+    local bucket = rooms[key] or { lines = ROOM_BURST, at = now }
+    rooms[key] = bucket
+    bucket.lines = math.min(ROOM_BURST, bucket.lines + (now - bucket.at) * ROOM_LINES_PER_SECOND)
+    bucket.at = now
+    if bucket.lines < 1 then
+        return false
+    end
+    bucket.lines -= 1
+    return true
+end
+
+-- A full bucket is the same as none, so those are let go now and then.
+local function forgetQuietRooms()
+    local now = Timers.now()
+    for key, bucket in rooms do
+        if bucket.lines + (now - bucket.at) * ROOM_LINES_PER_SECOND >= ROOM_BURST then
+            rooms[key] = nil
+        end
+    end
+end
+
+Timers.every(FLOOD_SECONDS, forgetQuietRooms)
 
 -- One line, with no runs of spaces.
 local function flattened(text: string): string
@@ -153,6 +207,10 @@ local function speak(player: ServerPlayer, text: string, toTeam: boolean)
     local team = player:getValue("team", "")
     local room = player:getValue("chat:room", "")
     local isTeamLine = toTeam and team ~= ""
+    if not roomHasSpace(roomFor(room, if isTeamLine then team else "")) then
+        tellOne(player, BUSY_LINE)
+        return
+    end
     local shown = checkedLine(player, text, if isTeamLine then team else "")
     if not shown then
         return

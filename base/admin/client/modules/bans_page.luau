@@ -3,7 +3,8 @@
 -- ============================================================
 -- Admin: the Bans page
 -- ============================================================
--- Every ban on this server, one card each:
+-- Every ban on this server, newest first, one card each, a page at
+-- a time with a search box (pager.luau):
 --
 --   Bea                                                  Unban
 --   Griefing · ends 2026-11-18 03:00 UTC · by Sam
@@ -17,7 +18,13 @@
 -- and never the banned player. Each card's Unban button sends the
 -- ban's key (an account id, or its place in the list for bans by
 -- address, so no address ever reaches a player's game).
+--
+-- The cards are made once and show each new page, so 1,000 bans
+-- are as quick as one.
 -- ============================================================
+
+local Pager = require("./pager")
+local Shared = require("../../shared/admin")
 
 local UNBAN_WIDTH = 180
 
@@ -31,75 +38,95 @@ export type BanRow = {
     appeal: string,
 }
 
-export type Page = { show: (rows: { BanRow }, canUnban: boolean) -> () }
+export type Handlers = {
+    unban: (key: string) -> (),
+    browse: (search: string, from: number) -> (),
+}
 
-local function build(
-    parent: UIPanel,
-    width: number,
-    height: number,
-    unban: (key: string) -> ()
-): Page
+export type Page = { show: (rows: { BanRow }, total: number, from: number, canUnban: boolean) -> () }
+
+type Card = {
+    card: UIPanel,
+    name: UILabel,
+    line: UILabel,
+    note: UILabel,
+    appeal: UILabel,
+    unban: UIButton,
+    key: string,
+}
+
+local function newCard(list: UIScroll, inside: number, textWidth: number, unban: (key: string) -> ()): Card
+    local sizes = UI.getTheme().sizes
+    local card = UI.panel({
+        parent = list,
+        box = "card",
+        layout = "row",
+        gap = sizes.gapLarge,
+        width = inside,
+        visible = false,
+    })
+    local words = UI.panel({ parent = card, gap = 2, width = textWidth })
+    local each: Card = {
+        card = card,
+        name = UI.label({ parent = words, text = "" }),
+        line = UI.label({ parent = words, text = "", role = "small", width = textWidth }),
+        note = UI.label({ parent = words, text = "", role = "small", width = textWidth }),
+        appeal = UI.label({ parent = words, text = "", role = "small", width = textWidth }),
+        unban = UI.button({ parent = card, text = "Unban", width = UNBAN_WIDTH }),
+        key = "",
+    }
+    each.unban.pressed:connect(function()
+        if each.key ~= "" then
+            unban(each.key)
+        end
+    end)
+    return each
+end
+
+local function dress(each: Card, ban: BanRow?, canUnban: boolean)
+    each.card.visible = ban ~= nil
+    each.key = if ban then ban.key else ""
+    if not ban then
+        return
+    end
+    each.name.text = Players.shownText(ban.name)
+    local by = if ban.bannedBy ~= "" then ` · by {Players.shownText(ban.bannedBy)}` else ""
+    each.line.text = `{ban.reason} · ends {ban.ends}{by}`
+    each.note.visible = ban.note ~= ""
+    each.note.text = if ban.note ~= "" then `Note: {ban.note}` else ""
+    each.appeal.visible = ban.appeal ~= ""
+    each.appeal.text = if ban.appeal ~= "" then `Appeal, {Players.shownText(ban.appeal)}` else ""
+    each.unban.enabled = canUnban
+end
+
+local function build(parent: UIPanel, width: number, height: number, handlers: Handlers): Page
     local sizes = UI.getTheme().sizes
     local caption = UI.label({ parent = parent, text = "Bans", role = "caption" })
+    local pager = Pager.build(parent, width, Shared.BANS_PER_PAGE, handlers.browse)
     local list = UI.scroll({
         parent = parent,
         width = width,
-        height = height - sizes.control,
+        height = height - 3 * sizes.control - 2 * sizes.gapSmall,
         gap = sizes.gapSmall,
     })
     local inside = width - 2 * (sizes.focusRing + sizes.focusGap) - sizes.gapMedium
     local textWidth = inside - UNBAN_WIDTH - 3 * sizes.gapLarge
-
-    local function addCard(ban: BanRow, canUnban: boolean)
-        local card = UI.panel({
-            parent = list,
-            box = "card",
-            layout = "row",
-            gap = sizes.gapLarge,
-            width = inside,
-        })
-        local words = UI.panel({ parent = card, gap = 2, width = textWidth })
-        UI.label({ parent = words, text = Players.shownText(ban.name) })
-        local by = if ban.bannedBy ~= "" then ` · by {Players.shownText(ban.bannedBy)}` else ""
-        UI.label({
-            parent = words,
-            text = `{ban.reason} · ends {ban.ends}{by}`,
-            role = "small",
-            width = textWidth,
-        })
-        if ban.note ~= "" then
-            UI.label({
-                parent = words,
-                text = `Note: {ban.note}`,
-                role = "small",
-                width = textWidth,
-            })
-        end
-        if ban.appeal ~= "" then
-            UI.label({
-                parent = words,
-                text = `Appeal, {Players.shownText(ban.appeal)}`,
-                role = "small",
-                width = textWidth,
-            })
-        end
-        local button = UI.button({
-            parent = card,
-            text = "Unban",
-            width = UNBAN_WIDTH,
-            enabled = canUnban,
-        })
-        button.pressed:connect(function()
-            unban(ban.key)
-        end)
+    local cards: { Card } = {}
+    for _ = 1, Shared.BANS_PER_PAGE do
+        table.insert(cards, newCard(list, inside, textWidth, handlers.unban))
     end
 
-    local function show(rows: { BanRow }, canUnban: boolean)
-        list:destroyChildren()
-        caption.text = if #rows == 0 then "Nobody is banned." else `Bans ({#rows})`
-        for _, ban in rows do
-            addCard(ban, canUnban)
+    local function show(rows: { BanRow }, total: number, from: number, canUnban: boolean)
+        local search = pager.searchText()
+        if search ~= "" then
+            caption.text = if total == 0 then `No ban has "{search}" in the name.` else `Bans with "{search}" in the name ({total})`
+        else
+            caption.text = if total == 0 then "Nobody is banned." else `Bans ({total})`
         end
+        for index, each in cards do
+            dress(each, rows[index], canUnban)
+        end
+        pager.show(from, #rows, total)
     end
 
     return { show = show }

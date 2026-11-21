@@ -136,3 +136,38 @@ Players on a newer game can join an older server after most small updates, but n
 <Aside>
 Several servers can run on one computer from one game folder. Give each its own server folder by naming it after start-server: `start-server.bat second` (or `./start-server.sh second`) uses a `second` folder with its own server.toml. Then set each one's `port` two apart (27020, 27022, 27024...), since each also uses the port after it.
 </Aside>
+
+## Hundreds of players
+
+A server can take up to 1,000 players (`most_players`) and 500 bots (`most_bots`). The usual 16 suits a home host; past about 64, change three settings in [server.toml](/host/make-it-yours/):
+
+1. **`most_players`**, how many can join.
+2. **`upload_bandwidth`**, set to what your line really carries. Players share it, and a busy game needs about 20 to 30 KB a second for each.
+3. **`interest_reach`**, like `500`, so each player is sent only the people around them. Without it, each player is sent every other player.
+
+The server says as it starts when its settings leave each player too thin a share of the upload, or set no reach past 64 players.
+
+**On Linux, raise the network buffer.** The server asks for an 8 MB buffer for what players send, since hundreds of players send tens of thousands of small packets a second and a tick can't take them all at once. Linux gives at most `net.core.rmem_max`, 208 KB unless you raise it, and with a few hundred players that drops what they send: their moves, and in the end the players themselves. The server says so as it starts. To raise it now and after a restart:
+
+```sh
+sudo sysctl -w net.core.rmem_max=4194304
+echo "net.core.rmem_max = 4194304" | sudo tee /etc/sysctl.d/90-true-sandbox.conf
+```
+
+What players see on a busy server:
+
+- **A line to join.** The server lets 16 players a second start joining and has at most 64 joining at once, so a crowd coming back after a restart doesn't stall anyone. Players waiting see their place and, once the line moves, about how long is left. A server that fills while they wait tells them it's full.
+- **At most 8 joins at once from one address**, so one computer can't fill the line. Games on the server's own computer don't count.
+- **At most 8 voices at once for each player**: radio first, then the voices they already hear, then the nearest. A game mode that uses nearby voice ([`Voice.setReach`](/api/voice/set-reach/)) keeps a town quiet past a few metres.
+- **Chat that keeps pace**: everyone, each room, and each team within a room carry at most 5 lines a second (25 at once). A line past that doesn't go out, and its speaker is told chat's busy.
+- **The scoreboard and admin menu** list everyone, with a search box, and only make the rows in view.
+
+How much a busy server needs, measured on a Ryzen 9 9900X with 4 of its cores for the server, in a test world with a reach of 500 m where everyone walks, jumps, and fires all the time and one in 50 talks:
+
+| Players | Server tick (median) | Memory | Upload in all | Each player gets |
+| --- | --- | --- | --- | --- |
+| 100 | 1.6 ms | 350 MB | 5 Mbit/s | 5 KB a second |
+| 250 | 5.3 ms | 550 MB | 17 Mbit/s | 7 KB a second |
+| 500 | 18 ms, past the 16.7 a tick has | 1 GB | 31 Mbit/s | 6 KB a second |
+
+So a few hundred players fit on a fast processor; 500 who all keep moving need a faster one, or a game mode that asks less of each. Five people talking in one crowded square sent each player about 28 KB a second of voice, which is why each hears at most 8.

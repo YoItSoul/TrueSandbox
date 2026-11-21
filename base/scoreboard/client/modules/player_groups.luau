@@ -25,6 +25,15 @@
 -- Empty groups aren't shown. Inside a group, the most kills come
 -- first, then the fewest deaths, then names A to Z (the names shown,
 -- so streamer mode doesn't give away anyone's real name by order).
+--
+-- A search keeps only the players whose shown name has those
+-- letters in it, and each heading counts the ones it kept. It looks
+-- at the shown name too, so typing a real name in streamer mode
+-- can't tell you which "Player 3" that is.
+--
+-- With hundreds playing, sorting asks each player for the same
+-- values again and again. So each player's kills, deaths, and shown
+-- name are read once (Ranked), and the sort compares those.
 -- ============================================================
 
 local Requests = require("./requests")
@@ -45,16 +54,42 @@ local function text(player: Player, key: string): string?
     return if type(value) == "string" then value else nil
 end
 
-local function isBefore(first: Player, second: Player): boolean
-    local firstKills, secondKills = number(first, "scoreboard:kills"), number(second, "scoreboard:kills")
-    if firstKills ~= secondKills then
-        return firstKills > secondKills
+type Ranked = { player: Player, kills: number, deaths: number, name: string }
+
+local function rankedOf(player: Player): Ranked
+    return {
+        player = player,
+        kills = number(player, "scoreboard:kills"),
+        deaths = number(player, "scoreboard:deaths"),
+        name = player.shownName,
+    }
+end
+
+local function isBefore(first: Ranked, second: Ranked): boolean
+    if first.kills ~= second.kills then
+        return first.kills > second.kills
     end
-    local firstDeaths, secondDeaths = number(first, "scoreboard:deaths"), number(second, "scoreboard:deaths")
-    if firstDeaths ~= secondDeaths then
-        return firstDeaths < secondDeaths
+    if first.deaths ~= second.deaths then
+        return first.deaths < second.deaths
     end
-    return first.shownName < second.shownName
+    return first.name < second.name
+end
+
+-- The group's players that fit the search, in the order to show them.
+local function sortedMatches(players: { Player }, query: string): { Player }
+    local ranked: { Ranked } = {}
+    for _, player in players do
+        local each = rankedOf(player)
+        if query == "" or string.find(string.lower(each.name), query, 1, true) then
+            table.insert(ranked, each)
+        end
+    end
+    table.sort(ranked, isBefore)
+    local sorted: { Player } = {}
+    for index, each in ranked do
+        sorted[index] = each.player
+    end
+    return sorted
 end
 
 local function byTeam(players: { Player }): { Group }
@@ -118,22 +153,23 @@ local function byRules(players: { Player }, grouping: Requests.Grouping, isViewe
     return groups
 end
 
-local function withoutEmpty(groups: { Group }): { Group }
+local function withoutEmpty(groups: { Group }, query: string): { Group }
     local kept: { Group } = {}
     for _, group in groups do
+        group.players = sortedMatches(group.players, query)
         if #group.players > 0 then
-            table.sort(group.players, isBefore)
             table.insert(kept, group)
         end
     end
     return kept
 end
 
--- Everyone, in groups, in the order to show them.
-local function of(players: { Player }, isViewerDead: boolean): { Group }
+-- Everyone whose shown name has `search` in it (any case; "" for
+-- everyone), in groups, in the order to show them.
+local function of(players: { Player }, isViewerDead: boolean, search: string?): { Group }
     local grouping = Requests.grouping()
     local groups = if grouping then byRules(players, grouping, isViewerDead) else byTeam(players)
-    return withoutEmpty(groups)
+    return withoutEmpty(groups, string.lower(search or ""))
 end
 
 return table.freeze({ of = of })

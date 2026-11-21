@@ -3,13 +3,13 @@
 Gives a server its admins: ranks, an admin menu, commands, watching players unseen, warnings, votes for when no admin is on, reports and appeals to admins, ranks you can change in the game, and a log of everything admins do. How to use it as a host is on the docs site: [Admins and Bans](https://truedocs.studioblack.dev/host/admins/).
 
 - **Ranks** come from `admin.toml` in the server folder (made the first time, with notes), or are given in the game. The top rank is **superadmin**, with every power. The host playing on their own game is always one. On a dedicated server, make the first one from its window: type `players` to see everyone's id, then `rank <name> superadmin`, or put the id in `admin.toml`. The old name `owner` still means superadmin.
-- `admin` in the console (the key under **Escape**) opens the admin menu for anyone with a rank (give **Admin menu** a key in Settings, Keys, if you like): Players, Bans, Ranks, Reports, Server, Log.
+- `admin` in the console (the key under **Escape**) opens the admin menu for anyone with a rank (give **Admin menu** a key in Settings, Keys, if you like): Players, Bans, Ranks, Reports, Server, Log. The Players, Bans, and Ranks lists each have a search box and come a page at a time (10 players, 6 bans, or 8 ranked people), so they stay quick with 500 players or 1,000 bans.
 - **Commands** work in chat with a `/` and in the server window without: `kick`, `warn`, `warnings`, `unwarn`, `ban`, `unban`, `bans`, `mute`, `unmute`, `spectate`, `unspectate`, `bring`, `goto`, `return`, `freeze`, `unfreeze`, `cleanup`, `map`, `maps`, `restart`, `say`, `rank`, `ranks`, `rankedit`, `players`, `admins`, `report`, `reports`, `votekick`, `votemap`, `vote`, `admin_reload`. `/help` lists them.
 - **Everyone** gets Report to admins... and Vote to kick... on the scoreboard, the vote card (F1 yes, F2 no), and the card for a warning.
 - **The admin log** is `logs/admin-<month>.txt` in the server folder.
 - **Every mod's permissions** are decided by the ranks: other mods register theirs with `Permissions.define`, and a rank has one when its level reaches the permission's default, or when `admin.toml` lists it in the rank's `powers` by full name (`"props:build_big"`). This mod's own powers are permissions too (`admin:kick`, ...). `decide_permissions = false` in `admin.toml` leaves the deciding to another permissions mod; the menu and commands then follow it.
 
-Nothing here trusts a player's game: the menu and `/commands` only ask, and the server checks the asker's rank, and the target's, every time.
+Nothing here trusts a player's game: the menu and `/commands` only ask, and the server checks the asker's rank, and the target's, every time. Nor can a game make the server work harder on a big server by asking more: each admin's menu is answered at most twice a second (asks in between are folded into the next answer), only someone who can lift bans has the ban list looked through, the vote card goes out at most twice a second while a vote runs, and a player can change their vote once a second.
 
 ## Don't edit this folder
 
@@ -25,7 +25,7 @@ To ship a whole different admin mod, give it its own id. It reads `<its id>.toml
 It's a teaching mod: each file explains what it does and why, in plain words.
 
 - `shared/admin.luau`: the powers, ban reasons and lengths, and the messages between the menu and the server. `shared/spectating.luau`, `warnings.luau`, `votes.luau`, `reports.luau`: the same for each of those.
-- `server/admin.luau`: wires the parts together, and what happens when people join and leave.
+- `server/admin.luau`: wires the parts together, and what happens when people join and leave. A join reads `admin.toml` again, once for everyone joining in the same moment, and only tells everyone their rank again when the file changed someone's.
 - `server/modules/permission_answers.luau`: this mod's powers as permissions, and how its ranks answer every mod's permissions (`Permissions.onCheck`).
 - `server/modules/ranks.luau`: who has which rank: the host, `admin.toml` (read with `Config.load`), and ranks given in the game (kept with `Storage`). `rank_file.luau` checks what's in `admin.toml`, turns each mistake into a sentence, and keeps the old rank name `owner` working; `rules_file.luau` does the same for `[warnings]` and `[votes]`.
 - `server/modules/rank_editor.luau`: changing ranks in the game, with its rules (nobody makes a rank stronger than their own, and superadmin never changes) and undo. `rank_edits.luau` saves the changes to `ranks.toml` in this mod's data folder with `Files`, and reads it back with `Config.parse`.
@@ -35,9 +35,9 @@ It's a teaching mod: each file explains what it does and why, in plain words.
 - `server/modules/votes.luau`, `vote_rules.luau`, `vote_outcomes.luau`: votes, the rules that stop them being abused, and what a passed vote does.
 - `server/modules/reports.luau`: reports from players to this server's admins, kept apart from the game's own report window (Report to True Sandbox on the scoreboard, or `report` in the console), and appeals from banned players (`Events.BanAppealed`).
 - `server/modules/commands.luau`, `player_commands.luau`, `server_commands.luau`, `vote_commands.luau`, `command_words.luau`, `targets.luau`: the typed commands (`Console.command`) and who a typed name means.
-- `server/modules/menu_requests.luau`: answering the menu.
+- `server/modules/menu_requests.luau`: answering the menu, at most twice a second for each admin. `menu_lists.luau`: the Players, Bans, and Ranks lists, a page of what fits the search at a time.
 - `server/modules/admin_log.luau`: the admin log (`Log.record`). `telling.luau`: telling players, and the `admin:rank`, `admin:powers`, `admin:title` values other mods read.
 - `server/modules/config_template.luau`: the `admin.toml` a new server starts with.
-- `client/admin.luau` and `client/modules/`: the menu and its pages, the scoreboard items, and rank tags on the scoreboard.
+- `client/admin.luau` and `client/modules/`: the menu and its pages, the scoreboard items, and rank tags on the scoreboard. `pager.luau` is the search box and Previous and Next over a list.
 - `client/spectating.luau`: the card and keys while you watch, and the view from behind (a `Cameras.rig` that follows them).
 - `client/warnings.luau`, `client/votes.luau`, `client/reports.luau`: what every player sees: the warning card, the vote card, and Report to admins.

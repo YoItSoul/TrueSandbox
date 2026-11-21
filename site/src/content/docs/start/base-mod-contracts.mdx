@@ -152,6 +152,8 @@ Lines starting with `/` are commands: chat never shows them, and hands them to [
 
 A player whose `chat:room` value (set on the server, like `player:setValue("chat:room", "dead")`) isn't empty is in that room: their lines, team lines too, reach only players in the same room, and show the room's name. Players with no room still reach everyone. Traitor puts the dead in a `dead` room, so they hear the living but the living don't hear them.
 
+Each player may say a line every half second, and 5 in 10 seconds. Each room has a pace too: the lines everyone hears, each room, and each team's lines inside a room carry at most 5 a second, with room for 25 at once. A line past that doesn't go out, and the speaker is told chat's busy. Bots' lines (`chat:speak`) count the same. A 16-player server never meets it.
+
 ## Scoreboard
 
 | Topic | Sent by | Heard by | Data |
@@ -195,7 +197,7 @@ Client.
 | `settings:open` | anyone | settings | Nothing. No longer opens the settings window: opening it takes a click on the opening mod's own button, so call [`UI.openSettings()`](/api/ui/#copying-text) from your button, as Base's pause menu does. Settings says so once in the log, naming the mod that posted it. |
 | `settings:opened`, `settings:closed` | settings | base | Nothing. The pause menu leaves Escape alone while settings is open. |
 | `spawn_menu:opened`, `spawn_menu:closed` | spawn_menu | sandbox, your mod | Nothing. Sent as the spawn menu opens and closes. Sandbox's first-game card goes away for good on the first `spawn_menu:opened`. |
-| `base:escape_taken` | spawn_menu, interaction_menu, your mod | base | `by` (a name). Post it on the press of Escape (or Start) that your window uses for itself, like the spawn menu clearing its search or closing; the pause menu stays shut for that press. It only counts for that one press, so a window that's gone never keeps the pause menu from opening. Client. |
+| `base:escape_taken` | spawn_menu, interaction_menu, scoreboard, your mod | base | `by` (a name). Post it on the press of Escape (or Start) that your window uses for itself, like the spawn menu clearing its search or closing; the pause menu stays shut for that press. It only counts for that one press, so a window that's gone never keeps the pause menu from opening. Client. |
 | `base:hud` | Your mod | base | `health`, `ammo`, `crosshair` (booleans): `false` hides that part of Base's HUD, so your mode can draw its own. Client. |
 | `base:protection` | Your game mode | base | `on` (boolean): `false` lets everyone grab, carry, tool, and remove anyone's things, but never people or the map; `true` stops it. On to start with. While it's off, Base decides [`entity:allows`](/api/entities/#deciding-who-may-change-what), so the hand, carry, the tool gun, interactions, and any mod's tools follow. Server. |
 | `base:hud_covered` | chat, scoreboard, your mod | base | `by` (a name), `covered` (boolean): while anything covers the screen, Base hides its crosshair. Send `covered = false` when yours goes away. Client. |
@@ -236,7 +238,7 @@ Values on players (`hand…`, `carry:…`, `tool…`) each belong to one mod and
 | --- | --- | --- | --- |
 | `scoreboard:kills`, `scoreboard:deaths` | scoreboard | scoreboard | Counted from `Events.PlayerDied`. A game mode can set them to count its own way. |
 | `team` | teams | base, chat, scoreboard, your mod | The player's team, like `"Blue"`. Nothing when there are no teams. Bots have it on their entity. |
-| `scoreboard:ping` | scoreboard | scoreboard | The player's ping in milliseconds, once a second. |
+| `scoreboard:ping` | scoreboard | scoreboard | The player's ping in milliseconds. Looked at once a second, and set once it moved by at least 5 ms and 10% of what's shown. |
 
 ## Ids of other mods' content
 

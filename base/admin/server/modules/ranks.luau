@@ -321,8 +321,31 @@ local function sorted(): { Rank }
     return list
 end
 
+-- Everything admin.toml and ranks.toml say about who has which
+-- rank and what each rank may do, as one text: when it's the same
+-- after reading them again, nobody's rank changed.
+local function fingerprint(): string
+    local lines: { string } = { tostring(settings.decidesPermissions) }
+    for account, rankName in settings.people do
+        table.insert(lines, `{account}={rankName}`)
+    end
+    for name, rank in settings.ranks do
+        local powers: { string } = {}
+        for power, isGiven in rank.powers do
+            if isGiven then
+                table.insert(powers, power)
+            end
+        end
+        table.sort(powers)
+        table.insert(lines, `{name}|{rank.title}|{rank.level}|{table.concat(powers, ",")}`)
+    end
+    table.sort(lines)
+    return table.concat(lines, "\n")
+end
+
 return table.freeze({
     reload = reload,
+    fingerprint = fingerprint,
     useEdited = useEdited,
     edited = function(): RankFile.Edited
         return edited

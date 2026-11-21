@@ -19,6 +19,14 @@
 -- Right-click a name for the menu: mute their chat, copy their name,
 -- report them, and whatever other addons add (modules/player_menu.luau).
 --
+-- With hundreds playing, the list only makes the rows that fit and
+-- changes what they show as it scrolls (modules/player_list.luau).
+-- The search box at the top finds someone by the name shown. It
+-- never takes the keyboard on its own, so holding Tab never types
+-- into it: click it and type, and the scoreboard stays open after
+-- you let go of Tab. Then Escape clears the search (a second Escape
+-- closes it), and Tab closes it too.
+--
 -- Game modes and addons pick the columns, groups, tags, and the
 -- round's note with messages (modules/requests.luau lists them all).
 --
@@ -38,14 +46,21 @@ local Rows = require("./modules/rows")
 
 local REFRESH_SECONDS = 0.5
 local ACTION = "scoreboard"
+local SEARCH_WIDTH = 360
 
 local window = UI.panel({ anchor = "center", visible = false })
 local title = UI.label({ parent = window, role = "title", text = "Players" })
-local line = UI.label({ parent = window, role = "small", text = "" })
+local top = UI.panel({ parent = window, layout = "row" })
+local line = UI.label({ parent = top, role = "small", text = "", grow = true, verticalAlign = "center" })
+local search = UI.textField({ parent = top, placeholder = "Search names", width = SEARCH_WIDTH })
 local headings = UI.panel({ parent = window, layout = "row" })
 PlayerList.create(window)
+local nobody = UI.label({ parent = window, role = "small", text = "", visible = false })
 local footer = UI.label({ parent = window, role = "small", text = "" })
 local headingShape = ""
+local searchText = ""
+-- Typing in the search keeps the scoreboard open after Tab is let go.
+local isPinned = false
 
 local scoreboard =
     Input.action(ACTION, { keys = { "Tab" }, label = "Scoreboard", category = "Communication" })
@@ -94,15 +109,28 @@ local function boardNow(players: { Player }): Rows.Board
     }
 end
 
+local function footerText(): string
+    local key = scoreboard.keyText or "Tab"
+    if isPinned then
+        return `Right-click a player for more  ·  Escape clears the search, then closes  ·  {key} closes`
+    end
+    return `Right-click a player for more  ·  Type in the search to keep it open  ·  Let go of {key} to close`
+end
+
 local function showWindow(board: Rows.Board, playerCount: number)
     local sizes = board.look.sizes
     window.width = board.geometry.windowWidth
     window.gap = sizes.gapMedium
+    top.gap = sizes.gapLarge
     title.text = GameLine.title()
     line.text = GameLine.line(playerCount)
     footer.visible = Accessibility.current().hints
-    local key = scoreboard.keyText or "Tab"
-    footer.text = `Right-click a player for more  ·  Let go of {key} to close`
+    footer.text = footerText()
+end
+
+local function showNobody(groups: { PlayerGroups.Group })
+    nobody.visible = #groups == 0 and searchText ~= ""
+    nobody.text = if nobody.visible then `Nobody here has "{searchText}" in their name.` else ""
 end
 
 local function isViewerDead(): boolean
@@ -114,7 +142,9 @@ local function refresh()
     local board = boardNow(players)
     showWindow(board, #players)
     showHeadings(board)
-    PlayerList.show(PlayerGroups.of(players, isViewerDead()), board)
+    local groups = PlayerGroups.of(players, isViewerDead(), searchText)
+    showNobody(groups)
+    PlayerList.show(groups, board)
 end
 
 local function refreshIfOpen()
@@ -126,14 +156,56 @@ end
 Requests.listen(refreshIfOpen)
 PlayerMenu.listen(refreshIfOpen)
 
+local function setOpen(isOpen: boolean)
+    if isOpen == window.visible then
+        return
+    end
+    isPinned = false
+    if isOpen then
+        refresh()
+    else
+        search.text = ""
+        searchText = ""
+    end
+    window.visible = isOpen
+    Messages.post("base:hud_covered", { by = "scoreboard", covered = isOpen })
+end
+
+-- Tab opens it. Pressed again while it's kept open, Tab closes it.
 scoreboard.pressed:connect(function()
-    refresh()
-    window.visible = true
-    Messages.post("base:hud_covered", { by = "scoreboard", covered = true })
+    setOpen(not isPinned)
 end)
 scoreboard.released:connect(function()
-    window.visible = false
-    Messages.post("base:hud_covered", { by = "scoreboard", covered = false })
+    if not isPinned then
+        setOpen(false)
+    end
+end)
+
+search.changed:connect(function(text)
+    if not window.visible then
+        return
+    end
+    searchText = text
+    isPinned = true
+    PlayerList.toTop()
+    refresh()
+end)
+
+-- Escape, while it's kept open, clears the search, then closes it.
+-- That press is ours, so the pause menu is told to stay shut.
+Input.action("pause").pressed:connect(function()
+    if not window.visible or not isPinned then
+        return
+    end
+    Messages.post("base:escape_taken", { by = "scoreboard" })
+    if searchText ~= "" then
+        search.text = ""
+        searchText = ""
+        PlayerList.toTop()
+        refresh()
+    else
+        setOpen(false)
+    end
 end)
 
 -- Numbers change while it's open; a refresh twice a second keeps up.

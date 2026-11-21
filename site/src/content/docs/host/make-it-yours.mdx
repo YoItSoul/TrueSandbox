@@ -110,7 +110,7 @@ When a game mode ends its match ([`Session.next()`](/api/session/)), players see
 
 ## How many players
 
-`most_players = 24`: 1 to 64, usually 16. Hosting from the game, you count. Past it, joiners are told "This server is full" at once. Each player costs processor time and upload ([how much it needs](/host/keep-it-running/#how-much-it-needs)).
+`most_players = 24`: 1 to 1000, usually 16. Hosting from the game, you count. Past it, joiners are told "This server is full" at once. Each player costs processor time and upload ([how much it needs](/host/keep-it-running/#how-much-it-needs)). For more than about 64, see [Hundreds of players](/host/keep-it-running/#hundreds-of-players).
 
 ## Upload
 
@@ -172,8 +172,8 @@ It runs after Sandbox's scripts, so blood stays off. Start it by id (`game_mode 
 | `game_mode` | `--mode <id>` | The game mode. Usually `sandbox`. |
 | `map` | `--map <id>` | The map. Usually the game mode's own map. |
 | `rotation` | `--rotation <file>` | Plays the matches in this file in turn. See [Rotations](#rotations). |
-| `most_players` | `--most-players <number>` | How many people can play at once, from 1 to 64. Usually 16. |
-| `most_bots` | `--most-bots <number>` | How many bots mods may add, from 0 to 64. Usually 16. See [Bots](#bots). |
+| `most_players` | `--most-players <number>` | How many people can play at once, from 1 to 1000. Usually 16. See [Hundreds of players](/host/keep-it-running/#hundreds-of-players). |
+| `most_bots` | `--most-bots <number>` | How many bots mods may add, from 0 to 500. Usually 16. Each costs the server as much time as a player, but no upload. See [Bots](#bots). |
 | `player_bandwidth` | `--player-bandwidth <KB>` | The most the server sends each player, in KB a second, from 16 to 1048576. Usually 128. See [Upload](#upload). |
 | `upload_bandwidth` | `--upload-bandwidth <Mbit/s>` | Your server's whole upload in Mbit/s, from 1 to 100000. Usually 10. Each player gets the smaller of `player_bandwidth` and their share of it. |
 | `interest_reach` | `--interest-reach <meters>` | How far each player is sent other people, up to 100000 m. Usually `0`, which sends everyone everywhere. Less than 16 counts as 16. See [Reach](#reach). |

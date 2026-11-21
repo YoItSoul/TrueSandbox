@@ -5,7 +5,8 @@
 -- ============================================================
 -- Two views, picked at the top:
 --
--- People: everyone with a rank, here or not, highest first.
+-- People: everyone with a rank, here or not, highest first, a page
+-- at a time with a search box (pager.luau).
 --
 --   Change a rank to [moderator]
 --   Sam        Superadmin · admin.toml          (change it there)
@@ -24,7 +25,9 @@
 -- Ranks: what each rank is, and changing it (rank_definitions).
 -- ============================================================
 
+local Pager = require("./pager")
 local RankDefinitions = require("./rank_definitions")
+local Shared = require("../../shared/admin")
 
 local BUTTON_WIDTH = 200
 local PICK_WIDTH = 280
@@ -42,13 +45,16 @@ export type RankRow = {
 export type Handlers = {
     setRank: (accountId: string, rank: string) -> (),
     editRank: RankDefinitions.Edit,
+    browse: (search: string, from: number) -> (),
 }
 
 export type Page = {
-    show: (rows: { RankRow }) -> (),
+    show: (rows: { RankRow }, total: number, from: number) -> (),
     setRanks: (ranks: { string }) -> (),
     showDefinitions: (facts: RankDefinitions.Facts) -> (),
 }
+
+type Card = { card: UIPanel, name: UILabel, about: UILabel, change: UIButton, takeAway: UIButton, accountId: string }
 
 local function build(parent: UIPanel, width: number, height: number, handlers: Handlers): Page
     local sizes = UI.getTheme().sizes
@@ -76,60 +82,80 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
     UI.label({ parent = top, text = "Change a rank to", verticalAlign = "center" })
     local rankPick =
         UI.dropdown({ parent = top, options = { "(none you can give)" }, width = PICK_WIDTH })
+    local pager = Pager.build(people, width, Shared.RANKS_PER_PAGE, handlers.browse)
     local list = UI.scroll({
         parent = people,
         width = width,
-        height = viewHeight - sizes.control - sizes.gapMedium,
+        height = viewHeight - 3 * sizes.control - 3 * sizes.gapMedium,
         gap = sizes.gapSmall,
     })
+    local nobody = UI.label({ parent = list, text = "", role = "small", visible = false })
     local inside = width - 2 * (sizes.focusRing + sizes.focusGap) - sizes.gapMedium
     local textWidth = inside - 2 * BUTTON_WIDTH - 4 * sizes.gapLarge
     local givable: { string } = {}
     local definitions = RankDefinitions.build(ranks, width, viewHeight, handlers.editRank)
 
-    local function addCard(row: RankRow)
+    -- The cards are made once and show each new page.
+    local function newCard(): Card
         local card = UI.panel({
             parent = list,
             box = "card",
             layout = "row",
             gap = sizes.gapLarge,
             width = inside,
+            visible = false,
         })
         local words = UI.panel({ parent = card, gap = 2, width = textWidth })
-        UI.label({ parent = words, text = Players.shownText(row.name) })
-        local here = if row.isHere then " · here" else " · not on now"
-        local fileNote = if row.source == "admin.toml" then " (change it there)" else ""
-        local about = `{Players.shownText(row.title)} · {row.source}{fileNote}{here}`
-        UI.label({ parent = words, text = about, role = "small", width = textWidth })
-        if not row.canChange then
-            return
-        end
-        local change = UI.button({
-            parent = card,
-            text = "Change",
-            width = BUTTON_WIDTH,
-            enabled = #givable > 0,
-        })
-        change.pressed:connect(function()
+        local each: Card = {
+            card = card,
+            name = UI.label({ parent = words, text = "" }),
+            about = UI.label({ parent = words, text = "", role = "small", width = textWidth }),
+            change = UI.button({ parent = card, text = "Change", width = BUTTON_WIDTH }),
+            takeAway = UI.button({ parent = card, text = "Take away", width = BUTTON_WIDTH }),
+            accountId = "",
+        }
+        each.change.pressed:connect(function()
             local rank = givable[rankPick.selected]
-            if rank then
-                handlers.setRank(row.accountId, rank)
+            if rank and each.accountId ~= "" then
+                handlers.setRank(each.accountId, rank)
             end
         end)
-        local takeAway = UI.button({ parent = card, text = "Take away", width = BUTTON_WIDTH })
-        takeAway.pressed:connect(function()
-            handlers.setRank(row.accountId, "")
+        each.takeAway.pressed:connect(function()
+            if each.accountId ~= "" then
+                handlers.setRank(each.accountId, "")
+            end
         end)
+        return each
     end
 
-    local function show(rows: { RankRow })
-        list:destroyChildren()
-        if #rows == 0 then
-            UI.label({ parent = list, text = "Nobody has a rank yet.", role = "small" })
+    local cards: { Card } = {}
+    for _ = 1, Shared.RANKS_PER_PAGE do
+        table.insert(cards, newCard())
+    end
+
+    local function dress(each: Card, row: RankRow?)
+        each.card.visible = row ~= nil
+        each.accountId = if row then row.accountId else ""
+        if not row then
+            return
         end
-        for _, row in rows do
-            addCard(row)
+        each.name.text = Players.shownText(row.name)
+        local here = if row.isHere then " · here" else " · not on now"
+        local fileNote = if row.source == "admin.toml" then " (change it there)" else ""
+        each.about.text = `{Players.shownText(row.title)} · {row.source}{fileNote}{here}`
+        each.change.visible = row.canChange
+        each.change.enabled = #givable > 0
+        each.takeAway.visible = row.canChange
+    end
+
+    local function show(rows: { RankRow }, total: number, from: number)
+        local search = pager.searchText()
+        nobody.visible = total == 0
+        nobody.text = if search ~= "" then `Nobody with a rank has "{search}" in their name.` else "Nobody has a rank yet."
+        for index, each in cards do
+            dress(each, rows[index])
         end
+        pager.show(from, #rows, total)
     end
 
     -- The lowest rank is picked to start with, so a slip never
@@ -138,6 +164,9 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
         givable = names
         rankPick.options = if #names > 0 then names else { "(none you can give)" }
         rankPick.selected = math.max(1, #names)
+        for _, each in cards do
+            each.change.enabled = #names > 0
+        end
     end
 
     return { show = show, setRanks = setRanks, showDefinitions = definitions.show }

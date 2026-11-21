@@ -92,7 +92,9 @@ Events.VoiceHearing:connect(function(hearing)
 end)
 ```
 
-Several mods can listen; each sees the last one's answer. It runs only for people talking, so it costs nothing while everyone's quiet.
+Several mods can listen; each sees the last one's answer. It runs only for people talking, so it costs nothing while everyone's quiet. The server asks about each pair about once a second, at most 20,000 pairs a second in all, so a server of hundreds stays quick: someone who just started talking is asked about first.
+
+**Each player hears at most 8 voices at once.** Radio voices come first, then the ones they already hear, then the nearest. That keeps each player's download and their game's mixing small in a crowd, and someone they're listening to isn't cut off when a nearer person starts talking.
 
 **The speaker knows who hears them.** While you talk, `Voice.hearers()` on your game lists who the server says hears you, and Base shows it under the microphone: "Heard by everyone", "Heard by nobody", or the names. In Sandbox that's everyone; on a nearby or team server it's the people around you or your team.
 

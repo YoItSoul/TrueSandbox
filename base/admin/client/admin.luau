@@ -12,7 +12,9 @@
 -- server what's on (Shared.Ask); each button asks it to do one
 -- thing (Shared.Act); the server checks your rank, does it or
 -- says why not, and sends what's changed. The line at the bottom
--- of the window shows the answer.
+-- of the window shows the answer. The Players, Bans, and Ranks
+-- lists come a page at a time: each ask says what that page's
+-- search box holds, which page of the list, and who's picked.
 --
 -- The pages are in client/modules/: players_page, bans_page,
 -- ranks_page (with rank_definitions, the rank editor), reports_page,
@@ -51,8 +53,31 @@ local hasKey = false
 
 local view = AdminWindow.build()
 
+type Browsing = { search: string, from: number }
+
+-- What each list's search box holds, and which page of it shows.
+local browsing: { [string]: Browsing } = {
+    Players = { search = "", from = 1 },
+    Bans = { search = "", from = 1 },
+    Ranks = { search = "", from = 1 },
+}
+local pickedId = ""
+
 local function ask(page: string)
-    Net.send(Shared.Ask, { page = page })
+    local seen = browsing[page]
+    Net.send(Shared.Ask, {
+        page = page,
+        search = if seen then seen.search else "",
+        from = if seen then seen.from else 1,
+        picked = pickedId,
+    })
+end
+
+local function browse(page: string): (search: string, from: number) -> ()
+    return function(search: string, from: number)
+        browsing[page] = { search = search, from = from }
+        ask(page)
+    end
 end
 
 local function askToAct(action: string, matchId: string, text: string, note: string, seconds: number)
@@ -91,15 +116,28 @@ local function askToEditRank(action: string, rankName: string, rankTitle: string
     Net.send(Shared.EditRank, asked)
 end
 
-local playersPage = PlayersPage.build(view.pages[1], view.pageWidth, view.pageHeight, askToAct)
-local bansPage = BansPage.build(view.pages[2], view.pageWidth, view.pageHeight, function(key)
-    Net.send(Shared.Unban, { key = key })
-end)
+local playersPage = PlayersPage.build(view.pages[1], view.pageWidth, view.pageHeight, {
+    act = askToAct,
+    browse = browse("Players"),
+    pick = function(matchId: string)
+        pickedId = matchId
+        if view.window.visible then
+            ask("Players")
+        end
+    end,
+})
+local bansPage = BansPage.build(view.pages[2], view.pageWidth, view.pageHeight, {
+    unban = function(key: string)
+        Net.send(Shared.Unban, { key = key })
+    end,
+    browse = browse("Bans"),
+})
 local ranksPage = RanksPage.build(view.pages[3], view.pageWidth, view.pageHeight, {
     setRank = function(accountId: string, rankName: string)
         askToSetRank(accountId, rankName, false)
     end,
     editRank = askToEditRank,
+    browse = browse("Ranks"),
 })
 local reportsPage = ReportsPage.build(view.pages[4], view.pageWidth, view.pageHeight, {
     act = function(action: string, matchId: string)
@@ -195,13 +233,28 @@ Net.listen(Shared.PlayerList, function(list)
             matchId = matchId,
             name = list.names[index] or "",
             title = list.titles[index] or "",
-            accountId = list.accountIds[index] or "",
             state = list.states[index] or "",
-            canAct = list.canAct[index] == true,
-            warnings = list.warnings[index] or "",
         })
     end
-    playersPage.show(rows, powers)
+    playersPage.show(rows, list.total, list.from)
+end)
+
+Net.listen(Shared.Picked, function(told)
+    local row: PlayersPage.PickedRow? = if told.isHere
+        then {
+            matchId = told.matchId,
+            name = told.name,
+            title = told.title,
+            state = told.state,
+            accountId = told.accountId,
+            canAct = told.canAct,
+            warnings = told.warnings,
+        }
+        else nil
+    if not told.isHere and told.matchId == pickedId then
+        pickedId = ""
+    end
+    playersPage.showPicked(told.matchId, row, powers)
 end)
 
 Net.listen(Shared.RankList, function(list)
@@ -216,7 +269,7 @@ Net.listen(Shared.RankList, function(list)
             isHere = list.isHere[index] == true,
         })
     end
-    ranksPage.show(rows)
+    ranksPage.show(rows, list.total, list.from)
 end)
 
 Net.listen(Reports.List, function(list)
@@ -291,7 +344,7 @@ Net.listen(Shared.BanList, function(list)
             appeal = list.appeals[index] or "",
         })
     end
-    bansPage.show(rows, powers.unban == true)
+    bansPage.show(rows, list.total, list.from, powers.unban == true)
 end)
 
 Net.listen(Shared.ServerFacts, function(facts)
@@ -315,9 +368,9 @@ Messages.listen("scoreboard:action", function(data: any)
     if data.id == "admin_kick" then
         askToAct("kick", data.matchId, "", "", 0)
     elseif data.id == "admin_ban" or data.id == "admin_menu" then
+        playersPage.pick(data.matchId)
         setOpen(true)
         AdminWindow.showPage(view, 1)
-        playersPage.pick(data.matchId)
     end
 end)
 

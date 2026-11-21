@@ -6,7 +6,9 @@ Right-click a name to mute or unmute their chat, copy their name, or report them
 
 Chat keeps who you muted (on your computer, by each player's `serverId`). The scoreboard asks it with `Messages.ask("chat:mutes", { matchIds = {} })` to say Unmute chat and show a Muted tag, and asks it to change with `chat:mute`.
 
-It fits a 1920 x 1080 screen with rows 60 pixels tall; past about a dozen players the list scrolls.
+It fits a 1920 x 1080 screen with rows 60 pixels tall; past about a dozen players the list scrolls. However many play, it only makes the rows in view and changes what they show as you scroll, so 500 players open as quickly as 5.
+
+The search box at the top finds people by the name shown (so in streamer mode, "Player 3", never their real name). Holding Tab never types into it: click it and type, and the scoreboard stays open when you let go. Escape then clears the search, a second Escape closes it, and so does Tab.
 
 ## For game modes and addons
 
@@ -26,15 +28,16 @@ With no groups from the game mode, players with a `team` value are listed by tea
 
 Only what this game was allowed to see is shown: player values the server shared, and deaths it was told about. Nothing greys a name just because your game knows that player died, so the scoreboard can't give away a body nobody has found.
 
-The server keeps these player values, which everyone can read: `scoreboard:kills` and `scoreboard:deaths` (from `Events.PlayerDied`; killing yourself is a death, not a kill), and `scoreboard:ping` (in milliseconds, once a second). A game mode can set them itself to count its own way.
+The server keeps these player values, which everyone can read: `scoreboard:kills` and `scoreboard:deaths` (from `Events.PlayerDied`; killing yourself is a death, not a kill), and `scoreboard:ping` (in milliseconds). Ping is looked at once a second, and only sent once it moved by at least 5 ms and 10% of what's shown, so a big server's games aren't sent everyone's wobble every second. A game mode can set them itself to count its own way.
 
 ## Files
 
 - `server/scoreboard.luau`: counts kills, deaths, and ping.
-- `client/scoreboard.luau`: the window, Tab, and refreshing twice a second while it's open.
+- `client/scoreboard.luau`: the window, Tab, the search box, and refreshing twice a second while it's open.
 - `client/modules/requests.luau`: the messages above, read and checked.
-- `client/modules/player_groups.luau`: who goes under which heading, and in what order.
-- `client/modules/player_list.luau`: the scrolling list of headings and rows. It only makes widgets again when who's in which group changes; otherwise it repaints.
+- `client/modules/player_groups.luau`: who goes under which heading, in what order, and who fits the search.
+- `client/modules/player_list.luau`: the scrolling list of headings and rows. It only makes the lines in view, with empty room above and below for the rest, and changes what they show as it scrolls.
+- `client/modules/list_slots.luau`: one line of the list, a heading or a row, kept and shown again for whatever line comes into its place.
 - `client/modules/rows.luau`: what each row says (names cut short with "…" when they don't fit).
 - `client/modules/row_painting.luau`: paints a row: the picture with a letter, name, tags, columns, ping bars, and your row's tint.
 - `client/modules/layout.luau`: sizes, and where each column goes, so headings and rows line up.

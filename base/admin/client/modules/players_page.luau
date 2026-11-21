@@ -4,8 +4,12 @@
 -- Admin: the Players page
 -- ============================================================
 -- Everyone on the server down the left, as quiet cards (the one
--- you picked is the highlighted pill). On the right, what you can
--- do to the one you picked:
+-- you picked is the highlighted pill), ten at a time, with a search
+-- box and Previous and Next over them (pager.luau). The cards are
+-- made once and show each new page, so 500 players are as quick as
+-- five. On the right, what you can do to the one you picked, sent by
+-- the server on its own, so it stays while you look through other
+-- pages:
 --
 --   Bea                               Moderator · key:81d0c4e2...
 --   Warnings: 2026-11-17 18:02 UTC, by Sam: spawn killing
@@ -23,6 +27,7 @@
 -- of this again anyway: the page only makes it clear.
 -- ============================================================
 
+local Pager = require("./pager")
 local Shared = require("../../shared/admin")
 
 local LIST_WIDTH = 400
@@ -31,12 +36,17 @@ local BUTTON_COLUMNS = 3
 local PICK_WIDTH = 210
 local MOST_WARNINGS_SHOWN = 4
 
+-- One card on the left.
 export type PlayerRow = {
     matchId: string,
     name: string,
     title: string,
-    accountId: string,
     state: string,
+}
+
+-- The one picked, on the right.
+export type PickedRow = PlayerRow & {
+    accountId: string,
     canAct: boolean,
     warnings: string,
 }
@@ -44,10 +54,18 @@ export type PlayerRow = {
 export type Ask =
     (action: string, matchId: string, text: string, note: string, seconds: number) -> ()
 
+export type Handlers = {
+    act: Ask,
+    browse: (search: string, from: number) -> (),
+    pick: (matchId: string) -> (),
+}
+
 type ActionButton = { button: UIButton, power: string, action: string }
+type Card = { card: UICard, name: UILabel, note: UILabel, matchId: string }
 
 export type Page = {
-    show: (rows: { PlayerRow }, powers: { [string]: boolean }) -> (),
+    show: (rows: { PlayerRow }, total: number, from: number) -> (),
+    showPicked: (matchId: string, row: PickedRow?, powers: { [string]: boolean }) -> (),
     setRanks: (ranks: { string }) -> (),
     pick: (matchId: string) -> (),
 }
@@ -89,15 +107,18 @@ local function lengthLabels(): { string }
     return labels
 end
 
-local function build(parent: UIPanel, width: number, height: number, ask: Ask): Page
+local function build(parent: UIPanel, width: number, height: number, handlers: Handlers): Page
     local sizes = UI.getTheme().sizes
     local row = UI.panel({ parent = parent, layout = "row", gap = sizes.gapLarge })
+    local left = UI.panel({ parent = row, gap = sizes.gapSmall, width = LIST_WIDTH })
+    local pager = Pager.build(left, LIST_WIDTH, Shared.PLAYERS_PER_PAGE, handlers.browse)
     local list = UI.scroll({
-        parent = row,
+        parent = left,
         width = LIST_WIDTH,
-        height = height,
+        height = height - 2 * sizes.control - 2 * sizes.gapSmall,
         gap = sizes.gapTiny,
     })
+    local nobody = UI.label({ parent = list, text = "", role = "small", visible = false })
     local panelWidth = width - LIST_WIDTH - sizes.gapLarge
     local actions = UI.panel({
         parent = row,
@@ -166,10 +187,10 @@ local function build(parent: UIPanel, width: number, height: number, ask: Ask): 
         tooltip = "For admin.toml",
     })
 
-    local picked: PlayerRow? = nil
+    local picked: PickedRow? = nil
     local wantedId = ""
     local buttons: { ActionButton } = {}
-    local shownRows: { PlayerRow } = {}
+    local cards: { Card } = {}
     local shownPowers: { [string]: boolean } = {}
 
     local function lengthSeconds(): number
@@ -179,7 +200,7 @@ local function build(parent: UIPanel, width: number, height: number, ask: Ask): 
 
     local function send(action: string, text: string)
         if picked then
-            ask(action, picked.matchId, text, reasonField.text, lengthSeconds())
+            handlers.act(action, picked.matchId, text, reasonField.text, lengthSeconds())
         end
     end
 
@@ -229,52 +250,72 @@ local function build(parent: UIPanel, width: number, height: number, ask: Ask): 
         rankButton.enabled = target.canAct
     end
 
-    local pick: (matchId: string) -> ()
-
-    local function rebuildList()
-        list:destroyChildren()
-        local pickedId = if picked then picked.matchId else ""
-        local cardWidth = LIST_WIDTH - 2 * (sizes.focusRing + sizes.focusGap) - sizes.gapMedium
-        for _, player in shownRows do
-            local card = UI.card({
-                parent = list,
-                look = "quiet",
-                selected = pickedId == player.matchId,
-                width = cardWidth,
-                gap = 2,
-            })
-            UI.label({ parent = card, text = Players.shownNameOf(player.matchId, player.name) })
-            local note = if player.title ~= "" then player.title else "Player"
-            UI.label({
-                parent = card,
-                text = if player.state ~= "" then `{note} · {player.state}` else note,
-                role = "small",
-            })
-            card.pressed:connect(function()
-                pick(player.matchId)
-            end)
+    local function markPicked()
+        for _, each in cards do
+            each.card.selected = each.matchId ~= "" and each.matchId == wantedId
         end
     end
 
-    -- Picks someone by matchId. The list may not have arrived yet
-    -- (the scoreboard opens the menu on a player), so the wish is
-    -- kept until it does.
-    function pick(matchId: string)
+    -- Picks someone by matchId. The server sends who they are
+    -- (showPicked), wherever they are in the list.
+    local function pick(matchId: string)
         wantedId = matchId
-        picked = nil
-        for _, player in shownRows do
-            if player.matchId == matchId then
-                picked = player
+        if not picked or picked.matchId ~= matchId then
+            picked = nil
+            showActions()
+        end
+        markPicked()
+        handlers.pick(matchId)
+    end
+
+    local cardWidth = LIST_WIDTH - 2 * (sizes.focusRing + sizes.focusGap) - sizes.gapMedium
+    for _ = 1, Shared.PLAYERS_PER_PAGE do
+        local card = UI.card({ parent = list, look = "quiet", width = cardWidth, gap = 2, visible = false })
+        local each: Card = {
+            card = card,
+            name = UI.label({ parent = card, text = "" }),
+            note = UI.label({ parent = card, text = "", role = "small" }),
+            matchId = "",
+        }
+        card.pressed:connect(function()
+            if each.matchId ~= "" then
+                pick(each.matchId)
+            end
+        end)
+        table.insert(cards, each)
+    end
+
+    local function show(rows: { PlayerRow }, total: number, from: number)
+        for index, each in cards do
+            local player = rows[index]
+            each.card.visible = player ~= nil
+            each.matchId = if player then player.matchId else ""
+            if player then
+                each.name.text = Players.shownNameOf(player.matchId, player.name)
+                local note = if player.title ~= "" then player.title else "Player"
+                each.note.text = if player.state ~= "" then `{note} · {player.state}` else note
             end
         end
-        rebuildList()
-        showActions()
+        local search = pager.searchText()
+        nobody.visible = total == 0
+        nobody.text = if search ~= "" then `Nobody here has "{search}" in their name.` else "Nobody is here."
+        pager.show(from, #rows, total)
+        markPicked()
     end
 
-    local function show(rows: { PlayerRow }, powers: { [string]: boolean })
-        shownRows = rows
+    -- What the server says about the one picked (`matchId`): nil once
+    -- they've left. An answer about someone picked before is let go.
+    local function showPicked(matchId: string, row: PickedRow?, powers: { [string]: boolean })
         shownPowers = powers
-        pick(wantedId)
+        if matchId ~= wantedId then
+            return
+        end
+        picked = row
+        if not row then
+            wantedId = ""
+            markPicked()
+        end
+        showActions()
     end
 
     local function setRanks(ranks: { string })
@@ -287,7 +328,7 @@ local function build(parent: UIPanel, width: number, height: number, ask: Ask): 
     end
 
     actions.visible = false
-    return { show = show, setRanks = setRanks, pick = pick }
+    return { show = show, showPicked = showPicked, setRanks = setRanks, pick = pick }
 end
 
 return table.freeze({ build = build })
