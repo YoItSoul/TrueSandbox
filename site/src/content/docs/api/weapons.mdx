@@ -50,6 +50,8 @@ Only `name` and `slot` are needed; every field is on [`Weapons.define`](/api/wea
 
 <Members area="weapons" group="Defining" />
 
+Every weapon and attachment defined when a game starts, a server's own included, is drawn once on the loading screen: in first person, in a body's hands, and as its model. So taking one out the first time costs what any switch does. One defined later, by a mod reloaded live, is built the first time it's taken out.
+
 ### Positions
 
 `positions` groups every spot on the model. It's the same table [`Weapons.tune`](#lining-up-a-gun-live) takes, so code you tune in game can be pasted straight in.
