@@ -75,7 +75,7 @@ Recoil looks the same however fast the game draws: it moves on the game's own cl
 
 ## Melee weapons
 
-Give a weapon a `melee` field and it swings by itself: each press lifts it overhead, brings it down through the crosshair, and the blow lands `blowSeconds` later on the server's clock, sweeping an arc in front of the player (across, and a little above and below where they look). The blow hurts players and characters (`kind = "melee"`), breaks what can break, shoves objects, shatters windows, and shows the weapon's impact effect and the surface's impact sound where it lands. `WeaponFired` comes when the blow lands, with its first hit, or `nil` for a miss. A miss swings on through: the next swing waits `missSeconds` instead of the usual time between swings (`roundsPerMinute`).
+Give a weapon a `melee` field and it swings by itself: each swing lifts it overhead, brings it down through the crosshair, and the blow lands `blowSeconds` later on the server's clock, sweeping an arc in front of the player (across, and a little above and below where they look). The blow hurts players and characters (`kind = "melee"`), breaks what can break, shoves objects, shatters windows, and shows the weapon's impact effect and the surface's impact sound where it lands. `WeaponFired` comes when the blow lands, with its first hit, or `nil` for a miss. A miss swings on through: the next swing waits `missSeconds` instead of the usual time between swings (`roundsPerMinute`). With `fireMode = "auto"`, holding fire keeps swinging; with `semi`, the default, each swing takes a press.
 
 ```luau
 local Crowbar = Weapons.define({
@@ -84,14 +84,15 @@ local Crowbar = Weapons.define({
     model = "crowbar_basic",
     viewModel = "crowbar_basic",
     magazineSize = 0,
-    roundsPerMinute = 75,
+    fireMode = "auto",
+    roundsPerMinute = 60,
     damage = 35,
-    melee = { range = 2, arc = 60, blowSeconds = 0.3, missSeconds = 1.1 },
+    melee = { range = 2, arc = 60, blowSeconds = 0.3, missSeconds = 1.2 },
     effects = { impact = "melee_impact" },
 })
 ```
 
-A fire hook still wins: a weapon with `Weapons.onFire` does what the hook says, and `shot:melee` swings at once, as before. Odd Weapons' crowbar uses the `melee` field. In licensed builds its swing is the Melee Pack's overhead swing from Mixamo: bodies play it, the KINEMATION arms hold the crowbar in one hand and follow the clip's hand path, and the blow lands as the clip's swing comes down.
+A fire hook still wins: a weapon with `Weapons.onFire` does what the hook says, and `shot:melee` swings at once, as before. Odd Weapons' crowbar uses the `melee` field, and swings once a second while fire is held. In licensed builds its swing is the Melee Pack's overhead swing from Mixamo: bodies play it, the KINEMATION arms hold the crowbar in one fist (the `one_hand_melee` hold's `gripPoint`) and follow the clip's hand path, and the blow lands as the clip's swing comes down.
 
 ## Holding any gun
 

@@ -347,12 +347,14 @@ local function isGear(name: string): boolean
     return Gear.find(name) ~= nil
 end
 
--- One gun per slot: the one already there is left on the ground.
+-- One gun per slot: the one already there is left on the ground, with
+-- its ammo. It's put down before it's taken away, since a weapon that's
+-- been taken away can't be read any more.
 local function dropGunsIn(player: ServerPlayer, slot: WeaponSlot)
     for _, held in player:weaponsIn(slot) do
         if not KEPT[held.name] and not isGear(held.name) then
-            player:removeWeapon(held)
             drop(held, inFront(player))
+            player:removeWeapon(held)
         end
     end
 end

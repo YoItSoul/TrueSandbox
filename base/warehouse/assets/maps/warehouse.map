@@ -253,6 +253,42 @@
 "chance" "100"
 }
 {
+"classname" "weapon_spot"
+"origin" "192 128 49"
+"weapon" "primary"
+"chance" "100"
+}
+{
+"classname" "weapon_spot"
+"origin" "448 320 49"
+"weapon" "primary"
+"chance" "100"
+}
+{
+"classname" "weapon_spot"
+"origin" "64 416 1"
+"weapon" "any"
+"chance" "100"
+}
+{
+"classname" "weapon_spot"
+"origin" "576 32 1"
+"weapon" "any"
+"chance" "100"
+}
+{
+"classname" "weapon_spot"
+"origin" "272 304 1"
+"weapon" "secondary"
+"chance" "100"
+}
+{
+"classname" "weapon_spot"
+"origin" "368 144 1"
+"weapon" "secondary"
+"chance" "100"
+}
+{
 "classname" "ammo_spot"
 "origin" "128 48 1"
 "chance" "100"
@@ -280,5 +316,35 @@
 {
 "classname" "ammo_spot"
 "origin" "512 400 1"
+"chance" "100"
+}
+{
+"classname" "ammo_spot"
+"origin" "40 40 1"
+"chance" "100"
+}
+{
+"classname" "ammo_spot"
+"origin" "600 408 1"
+"chance" "100"
+}
+{
+"classname" "ammo_spot"
+"origin" "160 416 1"
+"chance" "100"
+}
+{
+"classname" "ammo_spot"
+"origin" "480 32 1"
+"chance" "100"
+}
+{
+"classname" "ammo_spot"
+"origin" "280 120 1"
+"chance" "100"
+}
+{
+"classname" "ammo_spot"
+"origin" "360 336 1"
 "chance" "100"
 }

@@ -5,6 +5,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 ## Unreleased
 
 ### Fixed in 0.2
+- **Traitor: the crowbar sits in the fist, swings while you hold attack, and a swap keeps your gun.** The crowbar was held by the fingertips; now the bar runs through the hand. Holding attack swings it once a second, and three hits still take 100 health. Taking a gun with one in its slot used to make the old one vanish; it's left on the ground with its ammo. Rounds put out twice the guns and ammo (`pickupsPerPlayer` 4, `leastPickups` 16), and the Warehouse has twice the spots.
 - **Servers stop cleanly.** Ctrl+C, closing the server's window, `systemctl stop`, and `stop` in its window tell players why (their game shows it on the menu) and fire `Events.SessionEnding`, which gets 1 second for all of a mod's handlers. On the server, `Console.command` refuses `stop`, `quit`, and `exit`. See [Stopping it](https://truedocs.studioblack.dev/host/keep-it-running/#stopping-it).
 - **Traitor brings back someone who joined mid-round, on a map without spawn points too.** They were brought back 2 km under the map and died at once, which ended the round if they were the traitor. Now they come back where they were.
 - **Props and ragdolls lying still no longer slow the server.** One that's asleep costs next to nothing and wakes as before when anything touches, moves, freezes, or changes it. Servers with many bots are cheaper too.

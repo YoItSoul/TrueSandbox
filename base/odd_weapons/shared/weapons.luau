@@ -181,15 +181,15 @@ local Crowbar = Weapons.define({
     positions = {
         holdOffset = CROWBAR_HELD,
     },
-    fireMode = "semi",
-    roundsPerMinute = 75, -- a swing every 0.8 s
+    fireMode = "auto", -- holding fire keeps swinging
+    roundsPerMinute = 60, -- a swing a second: the Melee Pack's 0.82 s swing, then a breath
     magazineSize = 0,
-    damage = 35,
+    damage = 35, -- three hits for a full 100 health
     melee = {
         range = 2,
         arc = 60,
         blowSeconds = 0.3, -- the overhead swing's blow lands 0.3 s in
-        missSeconds = 1.1, -- a miss swings on through and takes longer to recover
+        missSeconds = 1.2, -- a miss swings on through and takes longer to recover
         animation = "licensed_melee:overhead_swing",
     },
     effects = { impact = "melee_impact" },
