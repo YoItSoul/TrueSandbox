@@ -23,7 +23,7 @@ A dedicated server runs the world with no window and no player of its own. Play 
 
 1. Run **start-server.bat** in the game's folder. It makes `server\server.toml` next to it. Friends can join by address straight away; the server isn't on the public list until it has a title.
 
-2. Close the window to stop it. Edit `server\server.toml` (every setting has a note above it):
+2. Close the window to stop it (or press **Ctrl+C**, or type `stop`): players are told why and mods save first. Edit `server\server.toml` (every setting has a note above it):
 
     ```toml title="server\server.toml"
     # The server's name on the server list, up to 64 letters, like "Friday Builds".
@@ -54,7 +54,7 @@ If the server stops, the window restarts it after 10 seconds; close the window t
 .\TrueSandbox.console.exe --headless -- --server --title "My Sandbox"
 ```
 
-`TrueSandbox.console.exe` prints the server's messages; `TrueSandbox.exe` doesn't. Settings after the lone `--` ([all of them](/host/make-it-yours/#all-settings)) win over `server.toml`. **Ctrl+C** stops it.
+`TrueSandbox.console.exe` prints the server's messages; `TrueSandbox.exe` doesn't. Settings after the lone `--` ([all of them](/host/make-it-yours/#all-settings)) win over `server.toml`. **Ctrl+C** [stops it cleanly](/host/keep-it-running/#stopping-it).
 
 Started this way, `server.toml` is in the [game's data folder](/host/admins/#the-server-folder). Add `--server-folder server` to use a `server` folder next to the game, like start-server.bat.
 

@@ -16,4 +16,4 @@ Events.SessionEnding:connect(function()
 end)
 ```
 
-It only fires after `SessionStarted`.
+It only fires after `SessionStarted`. A server [stopped on purpose](/host/keep-it-running/#stopping-it) (Ctrl+C, its window closed, `systemctl stop`, `stop` in its window) fires it too, before it ends: then all of your mod's handlers get 1 second together, and each call still at most 250 ms. Past that the server moves on and the log says so.

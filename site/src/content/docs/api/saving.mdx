@@ -129,7 +129,7 @@ Events.SessionStarted:connect(function()
 end)
 ```
 
-A server that's stopped without warning (its window closed, the computer turned off) has no `SessionEnding`. Save every few minutes too, with [Timers](/api/timers/), so little is lost.
+A server [stopped on purpose](/host/keep-it-running/#stopping-it) (Ctrl+C, its window closed, `systemctl stop`, `stop` in its window) fires `SessionEnding` before it ends, with 1 second for all of your mod's handlers. One that crashes or loses power has none. Save every few minutes too, with [Timers](/api/timers/), so little is lost.
 
 The [`kept_things` example](/start/examples/) is a whole mod built this way.
 

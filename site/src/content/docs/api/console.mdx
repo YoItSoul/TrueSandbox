@@ -56,6 +56,7 @@ end)
 <Members area="console" group="Commands" />
 
 - `help` is built in: typed in the server window, it lists every command with its help. In chat, Base's chat mod answers `/help` the same way.
+- `stop` (and `quit` and `exit`) is built in too: it [stops the server cleanly](/host/keep-it-running/#stopping-it), and mods can't take the name.
 - The server window's `caller` is always `nil`: it's whoever runs the server, so allow it everything.
 - `Log.info` answers in the server window. To answer a player, send a chat line (`Messages.post("chat:tell", { matchId, text })`, see [How base mods talk](/start/base-mod-contracts/)).
 - Commands typed in chat come from players' games: check [`Permissions.has(caller, ...)`](/api/permissions/) every time. The server's admin mod decides who has each permission. Base's [admin mod](/host/admins/) adds `kick`, `ban`, `mute`, and the rest this way.

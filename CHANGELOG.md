@@ -5,6 +5,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 ## Unreleased
 
 ### Fixed in 0.2
+- **Servers stop cleanly.** Ctrl+C, closing the server's window, `systemctl stop`, and `stop` in its window tell players why (their game shows it on the menu) and fire `Events.SessionEnding`, which gets 1 second for all of a mod's handlers. On the server, `Console.command` refuses `stop`, `quit`, and `exit`. See [Stopping it](https://truedocs.studioblack.dev/host/keep-it-running/#stopping-it).
 - **Traitor brings back someone who joined mid-round, on a map without spawn points too.** They were brought back 2 km under the map and died at once, which ended the round if they were the traitor. Now they come back where they were.
 - **Props and ragdolls lying still no longer slow the server.** One that's asleep costs next to nothing and wakes as before when anything touches, moves, freezes, or changes it. Servers with many bots are cheaper too.
 - **Falling out of the world kills.** A player or bot who falls below the map or walks far past its edge dies with the new damage kind `void`, and the game mode respawns them like after any death. `Maps.killHeight()` gives the height they die at.

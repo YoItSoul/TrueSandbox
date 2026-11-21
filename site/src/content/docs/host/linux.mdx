@@ -36,7 +36,7 @@ Linux and Windows servers have the same settings, ports, mods, and server list, 
     ~/TrueSandbox/start-server.sh
     ```
 
-    It makes `~/TrueSandbox/server/server.toml`. Friends can join by address straight away; it isn't on the public list until it has a title. If it stops, it restarts after 10 seconds. **Ctrl+C** stops it for good.
+    It makes `~/TrueSandbox/server/server.toml`. Friends can join by address straight away; it isn't on the public list until it has a title. If it stops, it restarts after 10 seconds. **Ctrl+C** (or typing `stop`) stops it for good, cleanly: players are told why and mods save first.
 
 3. Stop it, give it a `title` (and a `password`) in `~/TrueSandbox/server/server.toml`, and start it again. Every line has a note; all settings are on [Make it yours](/host/make-it-yours/#all-settings).
 
@@ -73,6 +73,12 @@ Hosting on port 27020
 ```
 
 Within a minute it prints `The server list reached this server from the internet...` (anyone can join) or a `WARNING` (only your network can, until you [open the ports](/host/ports/)).
+
+## Stopping it
+
+**Ctrl+C**, `stop` typed in the terminal, and SIGTERM (`systemctl stop` and `restart`, `docker stop`, `kill`) all [stop it cleanly](/host/keep-it-running/#stopping-it): players are told why, mods save, and it ends with exit code 0 within `stop_seconds` (10 unless you change it). A second Ctrl+C ends it at once.
+
+In a systemd service, set `TimeoutStopSec` a few seconds over `stop_seconds`, so systemd waits for it before it sends SIGKILL. `install-service.sh` writes `TimeoutStopSec=15`.
 
 ## Capital letters in file names
 

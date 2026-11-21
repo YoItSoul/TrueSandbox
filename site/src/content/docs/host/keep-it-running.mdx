@@ -77,10 +77,13 @@ ExecStart="/home/you/TrueSandbox/TrueSandbox.x86_64" --headless -- --server --se
 ExecStopPost=-/usr/bin/env bash "/home/you/TrueSandbox/crash-note.sh" "/home/you/TrueSandbox/server" %n
 Restart=on-failure
 RestartSec=10
+TimeoutStopSec=15
 
 [Install]
 WantedBy=default.target
 ```
+
+`TimeoutStopSec` is how long systemd waits for the server to [stop](#stopping-it) before it kills it. Keep it a few seconds over `stop_seconds` in server.toml (10 unless you change it).
 
 ### Crash notes
 
@@ -95,9 +98,31 @@ Its last lines:
 ...
 ```
 
-`crashes/count.txt` counts them; the newest 30 notes are kept. Stopping or restarting it yourself makes no note. If it keeps stopping, the notes say why (a mod's error, a port in use, a setting it can't read), with the [fix](/host/fix/). Send the note with any crash report.
+`crashes/count.txt` counts them; the newest 30 notes are kept. Stopping or restarting it yourself makes no note, unless the stop didn't finish within `stop_seconds` (exit code 2). If it keeps stopping, the notes say why (a mod's error, a port in use, a setting it can't read), with the [fix](/host/fix/). Send the note with any crash report.
 
 On Windows, start-server.bat starts the server again in the same way, but keeps no notes: what it said is in its window, or in its [log file](#the-log).
+
+## Stopping it
+
+Every way of stopping a server stops it cleanly:
+
+| How it's running | Stop it with |
+| --- | --- |
+| start-server.bat, PowerShell | **Ctrl+C**, closing the window, or typing `stop` in it |
+| start-server.sh, a terminal | **Ctrl+C**, or typing `stop` |
+| Linux service | `systemctl --user stop true-sandbox` (or `restart`), which sends SIGTERM |
+
+Then the server:
+
+1. says `Stopping:` and why, in the log;
+2. tells every player why, so their game shows it and goes back to the menu: "The server is shutting down. If it's restarting, you can rejoin in a moment." `stop Back in five minutes` puts your words in its place: "The server is shutting down. The host says: Back in five minutes";
+3. takes itself off the [server list](/host/make-it-yours/#the-server-list) at once;
+4. lets each mod save in [`Events.SessionEnding`](/api/saving/#keeping-a-world-between-sessions), and writes every mod's database;
+5. says `Stopped in 0.4 s.` and ends with exit code 0.
+
+It never hangs. Each mod gets 1 second to save. The whole stop gets `stop_seconds` from server.toml (10 unless you change it, up to 60); past that the server ends anyway, saying so, with exit code 2 if it hadn't saved everything yet. A second **Ctrl+C** ends it at once. Closing the window on Windows gives it 5 seconds, so it uses at most 4.5 of them there.
+
+`quit` and `exit` in the server window are the same as `stop`. Mods can't take those names.
 
 ## The log
 
