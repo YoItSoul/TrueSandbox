@@ -1,22 +1,54 @@
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/rubik';
+@import '@fontsource-variable/rubik/wght-italic.css';
 @import '@fontsource-variable/jetbrains-mono';
 
+/*
+	The True Sandbox palette, Sand & Night. Night, Panel, and Bone are the ends of the gray scale,
+	so the grays between them read as one family. Spade teal is the accent and the links. Sand marks
+	the brand: the site title, primary buttons, and the current page. The light mode swaps the ends
+	and uses a darker teal and deep sand, so text keeps its contrast on Bone. Text, links, and code
+	meet WCAG AA (4.5:1) on their backgrounds in both modes. Check again after changing a color.
+	Code blocks take their frames from these colors (useStarlightUiThemeColors in astro.config.mjs).
+*/
 :root {
-	--sl-font: 'Inter Variable';
+	--sl-font: 'Rubik Variable';
 	--sl-font-mono: 'JetBrains Mono Variable';
 
-	--sl-color-accent-low: hsl(172, 60%, 14%);
-	--sl-color-accent: hsl(172, 70%, 42%);
-	--sl-color-accent-high: hsl(170, 75%, 80%);
+	--ts-night: #14161c;
+	--ts-sand: #ffc24b;
+	--ts-sand-deep: #e8a21c;
+	--ts-brand: var(--ts-sand);
+	--ts-brand-hover: var(--ts-sand-deep);
+	--ts-brand-text: var(--ts-sand);
+	--ts-panel: var(--sl-color-gray-6);
+	--ts-panel-hover: #242833;
 
-	--sl-color-white: hsl(0, 0%, 100%);
-	--sl-color-gray-1: hsl(215, 20%, 93%);
-	--sl-color-gray-2: hsl(215, 12%, 76%);
-	--sl-color-gray-3: hsl(215, 9%, 56%);
-	--sl-color-gray-4: hsl(215, 10%, 35%);
-	--sl-color-gray-5: hsl(215, 14%, 21%);
-	--sl-color-gray-6: hsl(215, 18%, 13%);
-	--sl-color-black: hsl(215, 22%, 8%);
+	--sl-color-accent-low: #0f3833;
+	--sl-color-accent: #1fb5a0;
+	--sl-color-accent-high: #8fe3d6;
+	--sl-color-text-accent: var(--sl-color-accent);
+
+	--sl-color-white: #f4f1ea;
+	--sl-color-gray-1: #e6e2da;
+	--sl-color-gray-2: #d5d1c8;
+	--sl-color-gray-3: #a3a097;
+	--sl-color-gray-4: #6b6c70;
+	--sl-color-gray-5: #2e313a;
+	--sl-color-gray-6: #1c1f27;
+	--sl-color-black: #14161c;
+
+	--sl-color-blue-low: #1a2537;
+	--sl-color-blue: #5b8fd6;
+	--sl-color-blue-high: #a9c6f0;
+	--sl-color-green-low: #10302c;
+	--sl-color-green: #1fb5a0;
+	--sl-color-green-high: #7fdccd;
+	--sl-color-orange-low: #352a13;
+	--sl-color-orange: #ffc24b;
+	--sl-color-orange-high: #ffd27a;
+	--sl-color-red-low: #3a1a1e;
+	--sl-color-red: #ef5a62;
+	--sl-color-red-high: #ffa3a7;
 
 	--realm-server: hsl(212, 90%, 62%);
 	--realm-client: hsl(36, 95%, 58%);
@@ -24,31 +56,108 @@
 }
 
 :root[data-theme='light'] {
-	--sl-color-accent-low: hsl(172, 60%, 88%);
-	--sl-color-accent: hsl(174, 80%, 28%);
-	--sl-color-accent-high: hsl(176, 85%, 18%);
+	--ts-brand: var(--ts-sand-deep);
+	--ts-brand-hover: #cf8d12;
+	--ts-brand-text: #9c5a00;
+	--ts-panel: var(--sl-color-gray-7);
+	--ts-panel-hover: #ffffff;
 
-	--sl-color-white: hsl(215, 22%, 10%);
-	--sl-color-gray-1: hsl(215, 18%, 16%);
-	--sl-color-gray-2: hsl(215, 12%, 26%);
-	--sl-color-gray-3: hsl(215, 9%, 40%);
-	--sl-color-gray-4: hsl(215, 8%, 58%);
-	--sl-color-gray-5: hsl(215, 12%, 80%);
-	--sl-color-gray-6: hsl(215, 20%, 93%);
-	--sl-color-gray-7: hsl(215, 25%, 97%);
-	--sl-color-black: hsl(0, 0%, 100%);
+	--sl-color-accent-low: #d3ede8;
+	--sl-color-accent: #0a6e61;
+	--sl-color-accent-high: #075247;
 
-	--realm-server: hsl(212, 80%, 42%);
-	--realm-client: hsl(30, 90%, 40%);
-	--realm-shared: hsl(145, 60%, 32%);
+	--sl-color-white: #14161c;
+	--sl-color-gray-1: #1c1f27;
+	--sl-color-gray-2: #2a2d35;
+	--sl-color-gray-3: #5c5a55;
+	--sl-color-gray-4: #8e8a81;
+	--sl-color-gray-5: #d3cdc1;
+	--sl-color-gray-6: #e8e3d8;
+	--sl-color-gray-7: #fbfaf6;
+	--sl-color-black: #f4f1ea;
+	--sl-color-bg-sidebar: var(--sl-color-gray-7);
+
+	--sl-color-blue-low: #e1e8f3;
+	--sl-color-blue: #3f72bf;
+	--sl-color-blue-high: #1d4b8a;
+	--sl-color-green-low: #d5ede8;
+	--sl-color-green: #0f8a79;
+	--sl-color-green-high: #075a4f;
+	--sl-color-orange-low: #f9e9c4;
+	--sl-color-orange: #e8a21c;
+	--sl-color-orange-high: #7a5000;
+	--sl-color-red-low: #f6dddc;
+	--sl-color-red: #cc3a42;
+	--sl-color-red-high: #9a1d26;
+
+	--realm-server: hsl(212, 80%, 40%);
+	--realm-client: hsl(30, 90%, 30%);
+	--realm-shared: hsl(145, 60%, 26%);
 }
 
-.sl-markdown-content h2 {
-	letter-spacing: -0.015em;
+::selection {
+	background-color: color-mix(in srgb, var(--ts-sand) 38%, transparent);
+}
+
+.site-title {
+	color: var(--ts-brand-text);
+	font-weight: 900;
+}
+
+h1#_top,
+.hero h1,
+.sl-markdown-content :is(h1, h2, h3, h4, h5, h6) {
+	font-weight: 900;
+	letter-spacing: -0.01em;
+}
+
+.sl-link-button.primary {
+	background: var(--ts-brand);
+	border-color: var(--ts-brand);
+	color: var(--ts-night);
+}
+
+.sl-link-button.primary:is(:hover, :active) {
+	background: var(--ts-brand-hover);
+	border-color: var(--ts-brand-hover);
+}
+
+.sidebar-content [aria-current='page'] {
+	background-color: var(--ts-brand);
+	color: var(--ts-night);
+}
+
+.card,
+.sl-link-card,
+starlight-file-tree {
+	background-color: var(--ts-panel);
+}
+
+starlight-file-tree a {
+	color: var(--sl-color-text-accent);
+}
+
+.sl-link-card:hover {
+	background-color: var(--ts-panel-hover);
+	border-color: var(--ts-brand);
+}
+
+.starlight-aside--tip {
+	--sl-color-asides-text-accent: var(--sl-color-green-high);
+	--sl-color-asides-border: var(--sl-color-green);
+	background-color: var(--sl-color-green-low);
+}
+
+#starlight__search mark {
+	color: var(--ts-brand-text);
 }
 
 .sl-markdown-content table {
 	font-size: var(--sl-text-sm);
+}
+
+.sl-markdown-content :is(th, td) {
+	overflow-wrap: break-word;
 }
 
 .sl-markdown-content :not(pre) > code {

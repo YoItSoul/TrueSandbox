@@ -72,7 +72,7 @@ export default defineConfig({
 		starlight({
 			title: 'True Sandbox Docs',
 			description: 'Host a True Sandbox server and build mods for it with Luau: copy-paste hosting steps, realms, typed services, and examples.',
-			logo: { src: './src/assets/logo.svg', alt: 'True Sandbox' },
+			logo: { dark: './src/assets/logo.svg', light: './src/assets/logo-light.svg', alt: 'True Sandbox' },
 			favicon: '/favicon.svg',
 			customCss: ['./src/styles/theme.css'],
 			components: {
@@ -83,6 +83,7 @@ export default defineConfig({
 			pagination: true,
 			expressiveCode: {
 				themes: ['github-dark-default', 'github-light-default'],
+				useStarlightUiThemeColors: true,
 				styleOverrides: { borderRadius: '0.6rem' },
 			},
 			sidebar: [
