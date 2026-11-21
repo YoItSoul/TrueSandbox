@@ -30,9 +30,10 @@ end
 | --- | --- | --- |
 | `distance` | `number` | How far in front it's held, in meters. The default is 2.5. |
 | `strength` | `number` | How fast it catches up. The default is 20. |
+| `switchesWeapons` | `boolean` | It's `true` by default. Set it to `false` and the player can't switch weapons with the mouse wheel or the next and previous weapon keys while holding it, so the wheel can do something else. |
 | `keepFacing` | `boolean` | Set it to `true` to keep the angle it had when grabbed. Then, while `isTurningHeld` is `true`, the mouse turns it. |
 
 ## Returns
 
-`boolean`. It's `false` if the object is frozen, already held, or a player. Read `held` to get what the player holds.
+`boolean`. It's `false` if the object is frozen, already held, or a player. Read `held` to get what the player holds. While something is held, `holdDistance` is how far in front it is, in meters, and you can set it to move it closer or further (it's `nil` when nothing is held).
 

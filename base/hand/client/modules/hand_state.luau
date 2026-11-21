@@ -16,7 +16,7 @@ local Hand = require("../../shared/hand")
 
 local function isHoldingHand(): boolean
     local weapon = LocalPlayer.activeWeapon
-    return weapon ~= nil and weapon.name == Hand.name
+    return weapon ~= nil and weapon:isValid() and weapon.name == Hand.name
 end
 
 -- "away" while the hand isn't out (you're holding a gun, say),

@@ -13,10 +13,12 @@
 --   Picked up with left click:
 --     right click      -> freeze it where it is
 --     hold E           -> turn it with the mouse (your view stays put)
+--     mouse wheel      -> push it away (up) or pull it closer (down)
 --     let go of left   -> drop it
 --   Pulled in with right click:
 --     left click       -> shove it away hard
 --     right click      -> drop it in front of you
+--     mouse wheel      -> push it away or pull it closer, the same
 --
 -- Everything here uses the public modding API, so read it to learn
 -- how to make tools of your own. Please don't edit it here, and
@@ -25,6 +27,7 @@
 -- ============================================================
 
 local Hand = require("../shared/hand")
+local WheelTurned = require("../shared/wheel")
 
 -- ============================================================
 -- 1. Numbers you can tune
@@ -49,6 +52,12 @@ local settings = {
 }
 
 local NEAREST_HOLD = 1 -- Never hold something closer than this.
+
+local WHEEL_STEP = 0.5 -- How far one wheel notch moves what you hold, close up.
+local WHEEL_STEP_PER_METER = 0.05 -- A longer step the further away it is: a twentieth of the distance.
+local WHEEL_STEP_MOST = 2 -- But never longer than this.
+local WHEEL_NOTCHES_PER_STEP = 1 -- Notches taken on each physics step, so a fast spin stays smooth.
+local WHEEL_QUEUE_MOST = 10 -- Notches kept waiting. A game that sends more doesn't get more.
 
 local PULL_REACH_MOST = 30 -- How far right click reaches for very light things.
 local PULL_REACH_LEAST = 4 -- How far it reaches for heavy things.
@@ -98,11 +107,16 @@ type Mode = "empty" | "reaching" | "pickedUp" | "pulled"
 
 local modes: { [string]: Mode } = {}
 
+-- Wheel notches the player's game has sent that haven't moved
+-- anything yet (section 6).
+local waitingNotches: { [string]: number } = {}
+
 -- Changing the mode also tells the player's own game, through
 -- player values only they can see, so client/arms.luau can pose
 -- their arms and draw the beam to whatever they hold.
 local function setMode(player: ServerPlayer, mode: Mode)
     modes[player.matchId] = mode
+    waitingNotches[player.matchId] = nil
     player:setValue("handMode", mode, { visibleTo = "owner" })
     player:setValue("handHeld", player.held, { visibleTo = "owner" })
 end
@@ -162,7 +176,9 @@ end
 -- Left click with nothing held: pick up the object you look at.
 -- It works even on frozen objects, so we unfreeze it first.
 -- keepFacing makes it keep the angle it had when you grabbed it,
--- which is also what lets E turn it.
+-- which is also what lets E turn it. switchesWeapons = false keeps
+-- the mouse wheel from changing your weapon, because the wheel now
+-- moves what you hold (section 6).
 local function pickUp(player: ServerPlayer)
     local object, distance = objectInSight(player, settings.reach)
     if not object then
@@ -173,6 +189,7 @@ local function pickUp(player: ServerPlayer)
         distance = math.max(NEAREST_HOLD, distance),
         strength = settings.strength,
         keepFacing = true,
+        switchesWeapons = false,
     })
     if grabbed then
         setMode(player, "pickedUp")
@@ -203,6 +220,7 @@ local function pullIn(player: ServerPlayer)
     local grabbed = player:grab(object, {
         distance = PULL_HOLD_DISTANCE,
         strength = pullSpeed(object.mass),
+        switchesWeapons = false,
     })
     if grabbed then
         setMode(player, "pulled")
@@ -296,7 +314,65 @@ Weapons.onAction(Hand, function(person, action, isDown)
 end)
 
 -- ============================================================
--- 6. Cleaning up
+-- 6. The mouse wheel
+-- ============================================================
+-- Each player's game says how many notches the wheel turned
+-- (shared/wheel.luau). We don't trust the number: we only keep it
+-- if the player really is holding something, cap how many wait,
+-- and then take them one physics step at a time, so a hard spin of
+-- the wheel moves the object smoothly instead of jumping.
+--
+-- One notch moves it a short step, a little longer the further
+-- away it already is. It never comes closer than NEAREST_HOLD, so
+-- it can't end up inside you, and never goes further than the
+-- hand's reach.
+
+local function wheelStep(distance: number): number
+    return math.clamp(distance * WHEEL_STEP_PER_METER, WHEEL_STEP, WHEEL_STEP_MOST)
+end
+
+local function moveHeld(player: ServerPlayer, notches: number)
+    local distance = player.holdDistance
+    if not distance then
+        return
+    end
+    local direction = if notches > 0 then 1 else -1
+    local moved = distance + direction * wheelStep(distance)
+    player.holdDistance = math.clamp(moved, NEAREST_HOLD, settings.reach)
+end
+
+Net.listen(WheelTurned, function(player: ServerPlayer, turned: { notches: number })
+    local mode = modeOf(player)
+    local isHolding = mode == "pickedUp" or mode == "pulled"
+    -- A number that isn't equal to itself is nan; neither it nor
+    -- infinity is a real turn of the wheel.
+    local notches = turned.notches
+    if not isHolding or notches ~= notches or math.abs(notches) == math.huge then
+        return
+    end
+    local waiting = waitingNotches[player.matchId] or 0
+    waitingNotches[player.matchId] = math.clamp(
+        waiting + math.clamp(math.round(notches), -WHEEL_QUEUE_MOST, WHEEL_QUEUE_MOST),
+        -WHEEL_QUEUE_MOST,
+        WHEEL_QUEUE_MOST
+    )
+end)
+
+local function takeWheelNotches()
+    for matchId, waiting in waitingNotches do
+        local player = Players.get(matchId)
+        if not player or waiting == 0 then
+            waitingNotches[matchId] = nil
+            continue
+        end
+        local taken = math.clamp(waiting, -WHEEL_NOTCHES_PER_STEP, WHEEL_NOTCHES_PER_STEP)
+        waitingNotches[matchId] = waiting - taken
+        moveHeld(player :: ServerPlayer, taken)
+    end
+end
+
+-- ============================================================
+-- 7. Cleaning up
 -- ============================================================
 -- Switching to another weapon drops whatever the hand held, and
 -- we forget players who leave.
@@ -317,11 +393,13 @@ end)
 
 Events.PlayerLeft:connect(function(player)
     modes[player.matchId] = nil
+    waitingNotches[player.matchId] = nil
 end)
 
 -- While left click is held and nothing is caught yet, keep trying.
 -- pickUp switches the mode to "pickedUp" once it catches something.
 Events.FixedUpdate:connect(function()
+    takeWheelNotches()
     for matchId, mode in modes do
         local player = Players.get(matchId)
         if mode == "reaching" and player then

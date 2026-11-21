@@ -377,6 +377,7 @@ declare extern type ServerPlayer extends Player with
     function quickSwitch(self, weapon: ServerWeapon | WeaponDescriptor | string | WeaponInSlot): ()
     function reload(self): ()
     read held: ServerEntity?
+    holdDistance: number? -- how far in front the held object is, in meters; nil when nothing is held
     isTurningHeld: boolean
     function grab(self, entity: Entity, options: GrabOptions?): boolean
     function release(self): ServerEntity?
@@ -582,6 +583,7 @@ export type GrabOptions = {
     read distance: number?,
     read strength: number?,
     read keepFacing: boolean?,
+    read switchesWeapons: boolean?,
 }
 
 export type PlayerThrowOptions = {

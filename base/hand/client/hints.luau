@@ -9,8 +9,10 @@
 --
 --   Nothing held       -> "Hold Left click: pick up, Right click: pull in"
 --   Picked up          -> "Let go of Left click: drop, Right click:
---                          freeze, hold E: turn"
---   Pulled in          -> "Left click: throw, Right click: drop"
+--                          freeze, hold E: turn" and, under it,
+--                          "Wheel up / Wheel down: push away / pull closer"
+--   Pulled in          -> "Left click: throw, Right click: drop" and
+--                          the same line for the wheel
 --
 -- The keys are the ones the player picked in the settings window,
 -- so someone who moved use to F reads "hold F: turn", and on a
@@ -31,6 +33,8 @@ local HandState = require("./modules/hand_state")
 -- when the action has no key there, so the action's name stands in.
 
 local FIRE, AIM, USE = Input.action("fire"), Input.action("aim"), Input.action("use")
+local PUSH_AWAY, PULL_CLOSER =
+    Input.action("hand_push_away"), Input.action("hand_pull_closer")
 
 local function keyWord(action: InputAction): string
     return action.keyText or action.name
@@ -46,10 +50,11 @@ end
 
 local function hintFor(mode: string): string
     local fire, aim, use = keyWord(FIRE), keyWord(AIM), keyWord(USE)
+    local away, closer = keyWord(PUSH_AWAY), keyWord(PULL_CLOSER)
     if mode == "pickedUp" then
-        return `Holding it on the beam\nLet go of {fire}: drop, {aim}: freeze, hold {use}: turn`
+        return `Holding it on the beam\nLet go of {fire}: drop, {aim}: freeze, hold {use}: turn\n{away} / {closer}: push away / pull closer`
     elseif mode == "pulled" then
-        return `Holding it close\n{fire}: throw, {aim}: drop`
+        return `Holding it close\n{fire}: throw, {aim}: drop\n{away} / {closer}: push away / pull closer`
     end
     return `Picks things up from far away, or pulls them in\nHold {fire}: pick up, {aim}: pull in`
 end

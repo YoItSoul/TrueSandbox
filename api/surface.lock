@@ -576,6 +576,7 @@ server        export type GrabOptions = {...}
 server        read GrabOptions.distance: number?
 server        read GrabOptions.keepFacing: boolean?
 server        read GrabOptions.strength: number?
+server        read GrabOptions.switchesWeapons: boolean?
 client        declare Graphics: {...}
 client        Graphics.current: () -> CurrentGraphics
 client        export type GraphicsPreset = "low" | "medium" | "high" | "ultra"
@@ -1431,6 +1432,7 @@ server        read ServerPlayer.bodyParts: { read [string]: string }
 server        ServerPlayer.crouchSpeed: number
 server        ServerPlayer.health: number
 server        read ServerPlayer.held: ServerEntity?
+server        ServerPlayer.holdDistance: number?
 server        read ServerPlayer.inventory: { ServerWeapon }
 server        read ServerPlayer.isAdmin: boolean
 server        read ServerPlayer.isHost: boolean
