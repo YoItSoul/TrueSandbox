@@ -33,7 +33,7 @@ Session.start({ gameMode = "sandbox", map = "training_yard" })
 
 <Members area="session" group="The map editor" />
 
-Only mods with `kind = "menu"` can start, join, and read the server list, recent servers, recent games, and the player's name, and only mods with `kind = "game_mode"` can leave.
+Only mods with `kind = "menu"` can start, join, quit, and read the server list, recent servers, recent games, and the player's name, and only mods with `kind = "game_mode"` can leave. [`Session.quit`](/api/session/quit/) also works only on the main menu, never during a game.
 
 A game that's already being played opens to others from the game's own [hosting card](/api/ui/#the-hosting-card), never from a mod: a pause menu places it, and the player chooses in the game's window.
 

@@ -1,0 +1,26 @@
+---
+title: Session.quit
+description: Closes the game, from the main menu.
+member: Session.quit
+summary: Closes the game, from the main menu.
+group: Menus
+related: [Session.start, Session.leave]
+guide: /api/session/
+---
+
+Closes the game, from the main menu, the same way as `quit` in the console or closing the window. Only mods with `kind = "menu"` can call it, and only on the main menu, never during a game. Menus are only ever the player's own installed mods, so no server can close a player's game.
+
+Ask first. The base main menu has **Quit** at the right end of its top bar, and B or Escape on Play asks the same: "Done for now?", with **Quit** and **Keep playing**.
+
+```lua
+local function onDoneForNow()
+    Session.quit()
+end
+```
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| A mod that isn't a menu calls it. | `Only mods with kind = "menu" can quit the game.` |
+| It's called during a game. | `Session.quit only works on the main menu, never during a game.` |

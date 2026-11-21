@@ -1094,6 +1094,7 @@ declare Session: {
     removeFavorite: (server: ServerAddress) -> (),
     playerName: () -> string?,
     leave: () -> (),
+    quit: () -> (),
     hasMapEditor: () -> boolean,
     openMapEditor: (map: string?) -> (),
 }

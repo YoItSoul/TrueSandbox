@@ -1522,6 +1522,7 @@ server+client Session.maps: (gameMode: string?) -> { MapDescriptor }
 server        Session.next: (options: NextMatchOptions?) -> ()
 client        Session.openMapEditor: (map: string?) -> ()
 client        Session.playerName: () -> string?
+client        Session.quit: () -> ()
 client        Session.recentGames: () -> { RecentGame }
 client        Session.recentServers: () -> { RecentServer }
 client        Session.refreshServerList: () -> ()

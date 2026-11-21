@@ -13292,6 +13292,15 @@
 			"experimental": false
 		}
 	],
+	"Session.quit": [
+		{
+			"declaration": "Session.quit: () -> ()",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"Session.recentGames": [
 		{
 			"declaration": "Session.recentGames: () -> { RecentGame }",

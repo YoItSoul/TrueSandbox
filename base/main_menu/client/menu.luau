@@ -22,15 +22,17 @@
 --   browse_page.luau   the public server list, and Quick join
 --   join_page.luau     address, password, and Join
 --   hint_bar.luau      what each key does on this screen
+--   quit_card.luau     "Done for now?" before the game closes
 --   backdrop.luau      the picked map, behind everything
 --   choices.luau       your next game, kept between launches
 --   library.luau       the modes and maps you have, and how they fit
 --
 -- Mouse, keyboard, and controller all work everywhere, with the
 -- same keys on every screen (menu_keys.luau): A or Enter chooses,
--- B or Escape goes back one step, LB and RB change the page (or a
--- picker's tab), and Start plays. The menu starts on Play, so
--- Enter right away starts your last game.
+-- B or Escape goes back one step (on Play, the top, it offers to
+-- quit), LB and RB change the page (or a picker's tab), and Start
+-- plays. The menu starts on Play, so Enter right away starts your
+-- last game.
 -- ============================================================
 
 local Backdrop = require("./modules/backdrop")
@@ -44,6 +46,7 @@ local Library = require("./modules/library")
 local MenuKeys = require("./modules/menu_keys")
 local Picker = require("./modules/picker")
 local Pickings = require("./modules/pickings")
+local QuitCard = require("./modules/quit_card")
 local TopBar = require("./modules/top_bar")
 
 local PAGE_NAMES = { "Play", "Find a server", "Join a game" }
@@ -60,6 +63,10 @@ local choice = Choices.load(library)
 
 local backdrop = Backdrop.build()
 local top = TopBar.build(PAGE_NAMES)
+local showHints: () -> ()
+local quitCard = QuitCard.build(function()
+    showHints()
+end)
 local hints = HintBar.build()
 local holder = UI.panel({
     anchor = "top_center",
@@ -79,7 +86,6 @@ end
 
 local currentPage = PLAY_PAGE
 local pointedGame: RecentGame? = nil
-local showHints: () -> ()
 local home: HomePage.Home
 local picker: Picker.Picker
 
@@ -290,7 +296,10 @@ showHints = function()
     local said = MenuKeys.words()
     local shown: { MenuKeys.Hint } = {}
     MenuKeys.add(shown, said.move, "Move")
-    if picker.isOpen() then
+    if quitCard.isOpen() then
+        MenuKeys.add(shown, said.choose, "Choose")
+        MenuKeys.add(shown, said.back, "Keep playing")
+    elseif picker.isOpen() then
         MenuKeys.add(shown, said.choose, "Pick")
         MenuKeys.add(shown, said.more, "Favorite")
         MenuKeys.add(shown, said.search, "Search")
@@ -301,6 +310,7 @@ showHints = function()
         MenuKeys.add(shown, said.play, "Play")
         MenuKeys.add(shown, said.pages, "Pages")
         MenuKeys.add(shown, if pointedGame then said.more else nil, "Forget this game")
+        MenuKeys.add(shown, said.back, "Quit")
     else
         MenuKeys.add(shown, said.choose, "Choose")
         MenuKeys.add(shown, said.back, "Back to Play")
@@ -311,6 +321,9 @@ showHints = function()
 end
 
 local function stepPage(by: number)
+    if quitCard.isOpen() then
+        return
+    end
     if picker.isOpen() then
         picker.stepTab(by)
         return
@@ -329,7 +342,7 @@ MenuKeys.bind({
         if picker.isOpen() then
             picker.close()
         end
-        if currentPage == PLAY_PAGE then
+        if currentPage == PLAY_PAGE and not quitCard.isOpen() then
             play()
         end
     end,
@@ -347,6 +360,9 @@ MenuKeys.bind({
 })
 
 Input.action("menu_secondary").pressed:connect(function()
+    if quitCard.isOpen() then
+        return
+    end
     if picker.isOpen() then
         picker.favoritePointed()
         return
@@ -361,7 +377,13 @@ Input.action("menu_secondary").pressed:connect(function()
     end
 end)
 
+-- B and Escape go back one step. On Play, the top of the menu,
+-- there's nowhere further back, so they offer to quit.
 Input.action("ui_cancel").pressed:connect(function()
+    if quitCard.isOpen() then
+        quitCard.close()
+        return
+    end
     if picker.isOpen() then
         picker.close()
         return
@@ -373,7 +395,13 @@ Input.action("ui_cancel").pressed:connect(function()
         local from = currentPage
         openPage(PLAY_PAGE)
         top.pages[from]:focus()
+        return
     end
+    quitCard.open(home.play)
+end)
+
+top.quit.pressed:connect(function()
+    quitCard.open(top.quit)
 end)
 
 Events.KeyPressed:connect(function(key)

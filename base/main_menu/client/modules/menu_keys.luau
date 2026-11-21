@@ -7,7 +7,8 @@
 --
 --   A, Enter, a click   choose what has the focus
 --   B, Escape           back one step (a picker closes, a page
---                       goes back to Play)
+--                       goes back to Play, and Play, the top,
+--                       asks if you're done for now)
 --   LB and RB           the previous and next page, or a picker's
 --                       previous and next tab
 --   Start               Play, from anywhere on Play

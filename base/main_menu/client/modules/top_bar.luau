@@ -13,6 +13,8 @@
 --   * Mods, the map editor, Settings, and Voice and audio, which
 --     open windows of their own. Mods is where you see what every
 --     mod does, read its guide, and make a new mod of your own.
+--   * Quit, at the right end, where people look for it. It asks
+--     first (quit_card.luau).
 --   * your name, in the bottom right corner ("Playing as"), used
 --     for joining and for the title of a game you host. The game
 --     remembers it (Session.playerName): until you type one, it's a
@@ -26,7 +28,7 @@ local Layout = require("./layout")
 local MenuKeys = require("./menu_keys")
 
 local NAME_FIELD_WIDTH = Layout.scaled(240)
-local TOOL_NAMES = { "Mods", "Map editor", "Settings", "Voice and audio" }
+local TOOL_NAMES = { "Mods", "Map editor", "Settings", "Voice and audio", "Quit" }
 local CHIP_ROOM = Layout.scaled(56)
 
 export type TopBar = {
@@ -35,6 +37,7 @@ export type TopBar = {
     pages: { UIButton },
     mods: UIButton,
     mapEditor: UIButton?,
+    quit: UIButton,
     problem: UILabel,
     nameRow: UIPanel,
     playerName: UITextField,
@@ -90,7 +93,7 @@ local function buildPages(parent: UIParent, names: { string }): ({ UIButton }, U
     return pages, before, after
 end
 
-local function buildTools(parent: UIParent): (UIButton, UIButton?)
+local function buildTools(parent: UIParent): (UIButton, UIButton?, UIButton)
     local row = UI.panel({ parent = parent, layout = "row", gap = Layout.TINY_GAP })
     local mods = tool(row, "Mods")
     mods.pressed:connect(function()
@@ -99,7 +102,7 @@ local function buildTools(parent: UIParent): (UIButton, UIButton?)
     local mapEditor = if Session.hasMapEditor() then tool(row, "Map editor") else nil
     tool(row, "Settings").pressed:connect(UI.openSettings)
     tool(row, "Voice and audio").pressed:connect(UI.openVoiceSettings)
-    return mods, mapEditor
+    return mods, mapEditor, tool(row, "Quit")
 end
 
 -- Bottom right, above the hint bar's status.
@@ -149,7 +152,7 @@ local function build(pageNames: { string }): TopBar
             width = Layout.INSIDE_WIDTH,
         })
     UI.panel({ parent = second, grow = true })
-    local mods, mapEditor = buildTools(second)
+    local mods, mapEditor, quit = buildTools(second)
     local nameRow, playerName = buildName()
     local problem = UI.label({
         parent = bar,
@@ -173,6 +176,7 @@ local function build(pageNames: { string }): TopBar
         pages = pages,
         mods = mods,
         mapEditor = mapEditor,
+        quit = quit,
         problem = problem,
         nameRow = nameRow,
         playerName = playerName,
