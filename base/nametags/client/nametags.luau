@@ -26,12 +26,10 @@ local RANGE = 25 -- meters
 local ABOVE_HEAD = vector.create(0, 0.35, 0)
 -- Each tag is the name, in the theme's small text (22 pixels), on a
 -- small dark pill so it reads against a bright sky or a white wall.
--- The pill is a canvas under the label; it's a touch see-through,
--- and solid with high contrast on in the game's settings.
+-- The pill is a solid canvas under the label.
 local LABEL_WIDTH = 320
 local PILL_HEIGHT = 36
 local PILL_SIDES = 12
-local SEE_THROUGH = 0.9
 
 type Tag = { pill: UICanvas, name: UILabel, shownText: string, pillWidth: number }
 
@@ -39,9 +37,7 @@ local tags: { [string]: Tag } = {}
 
 local function drawPill(paint: Painter, width: number, height: number)
     local raised = UI.getTheme().colors.raised
-    local alpha = if Accessibility.current().highContrast then 1 else SEE_THROUGH
-    local color = Color.new(raised.r, raised.g, raised.b, alpha)
-    paint:rect({ width = width, height = height, color = color, corners = height / 2 })
+    paint:rect({ width = width, height = height, color = raised, corners = height / 2 })
 end
 
 local function tagFor(player: Player): Tag

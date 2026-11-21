@@ -24,14 +24,13 @@ local use = Input.action("use")
 -- It sits just under the use prompt (base/use_prompt puts its 56
 -- pixel box 90 pixels below the middle of the screen), so the two
 -- never cover each other, and it's painted the same way: the game's
--- theme (UI.getTheme), see-through enough to hint at the game behind
--- it, solid with high contrast on. With hints off in the game's
+-- theme (UI.getTheme) on a solid card, with an edge round the bar when
+-- high contrast is on. With hints off in the game's
 -- settings, the "Hold E" line is left out; the card itself still
 -- shows, since it tells you what happened, not what to press.
 
 local SHOWN_SECONDS = 1.5 -- How long "Locked" and "Unlocked" stay up.
 local PROMPT_BOTTOM = 90 + 56 / 2
-local SEE_THROUGH = 0.92
 local PADDING = 10
 local ICON_SIZE = 36
 local BAR_HEIGHT = 8
@@ -50,7 +49,7 @@ local state: State = "hidden"
 local hideAt = 0
 local pickEndsAt = 0
 local hint = ""
-local isSolid = false
+local isHighContrast = false
 -- How much of the bar is filled, in pixels, the last time it was painted.
 local shownFill = 0
 
@@ -157,7 +156,7 @@ local function paintBar(paint: Painter, top: number, width: number)
     if filled > 0 then
         stripe(filled, if state == "unlocked" then colors.green else colors.accent)
     end
-    if isSolid then
+    if isHighContrast then
         stripe(width, colors.muted, 1)
     end
 end
@@ -169,7 +168,7 @@ local function draw(paint: Painter, width: number, height: number)
     paint:rect({
         width = width,
         height = height,
-        color = Color.new(raised.r, raised.g, raised.b, if isSolid then 1 else SEE_THROUGH),
+        color = raised,
         corners = sizes.corner,
     })
     paintLock(paint, if state == "unlocked" then colors.green else colors.text, raised)
@@ -218,7 +217,7 @@ local card = UI.canvas({
 -- The card's top stays put just under the prompt; it grows downward.
 local function layOut()
     local choices = Accessibility.current()
-    isSolid = choices.highContrast
+    isHighContrast = choices.highContrast
     hint = if choices.hints then `Hold {use.keyText or "Use"} to pick the lock` else ""
     local height = PADDING * 2 + ICON_SIZE + if hasSecondLine() then smallLineHeight() else 0
     card.width = cardWidth()
@@ -294,7 +293,7 @@ Events.Update:connect(function()
         return
     end
     local choices = Accessibility.current()
-    if choices.highContrast ~= isSolid or choices.hints ~= (hint ~= "") then
+    if choices.highContrast ~= isHighContrast or choices.hints ~= (hint ~= "") then
         layOut()
     end
 end)

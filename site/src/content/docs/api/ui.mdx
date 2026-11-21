@@ -263,7 +263,7 @@ local width = UI.measure("WANTED", { font = stencil, size = 48 })
 
 ## Theme
 
-Every mod's UI shares one theme, so menus from different mods match the game's own windows. The standard look is `"soft"`: rounded dark panels, big readable text (body text is 26 pixels on a 1920 by 1080 screen), amber highlights, and a thick white ring around whatever a keyboard or controller is on. Your menus get it without doing anything. These options pick the parts of it you want:
+Every mod's UI shares one theme, so menus from different mods match the game's own windows. The standard look is `"soft"`: rounded solid dark panels, big readable text in Rubik (body text is 26 pixels on a 1920 by 1080 screen, titles and headings in Rubik Black), Sand highlights, and a thick Sand ring around whatever a keyboard or controller is on. Your menus get it without doing anything. These options pick the parts of it you want:
 
 | Option | Widgets | Values |
 | --- | --- | --- |
@@ -292,8 +292,9 @@ Checkboxes draw as on and off switches, sliders as a track with a round knob, an
 | `hover`, `hoverSoft` | A row or card that's pointed at; `hoverSoft` is see-through |
 | `line`, `lineStrong` | Edges and dividers |
 | `text`, `muted`, `dim` | Main text, secondary text, and switched-off text |
-| `accent`, `accentHover`, `accentSoft`, `onAccent` | The highlight, lighter when pointed at, a see-through tint, and text drawn on top of it |
+| `accent`, `accentHover`, `accentPressed`, `accentSoft`, `onAccent` | The highlight, lighter when pointed at, deeper while pressed, a see-through tint, and text drawn on top of it |
 | `red`, `green`, `blue`, `yellow` | Status colors, readable as text on the panel. Pair each with a word, not color alone |
+| `teal` | The second color: links, and notes about mods or tips |
 | `focus` | The ring around what a keyboard or controller is on |
 
 | `sizes` | Soft, at scale 1 |
@@ -476,7 +477,7 @@ A window is always on its own, so a `parent` is an error. It has the other [opti
 
 **It stays on the screen.** Players can't drag a window past the screen's edges, or resize it past them. When the screen gets smaller (a new resolution, or bigger text in the game's settings), each window moves and shrinks to stay whole on it, down to its smallest size, and goes back to where it was once there's room again. Windows sit on whole pixels.
 
-**Keys and controllers.** The title bar is a stop for the arrow keys and the d-pad, like a button, and `window:focus()` puts the keys on it. Enter there (A on a controller) picks the window up: the arrow keys, the d-pad, and the left stick move it, faster the longer they're held. Enter again resizes it from its bottom right corner instead, and once more puts it down. The back key (B) puts it down too, and does nothing else that press: the window's `backPressed` hears the next one. A window picked up shows an amber ring.
+**Keys and controllers.** The title bar is a stop for the arrow keys and the d-pad, like a button, and `window:focus()` puts the keys on it. Enter there (A on a controller) picks the window up: the arrow keys, the d-pad, and the left stick move it, faster the longer they're held. Enter again resizes it from its bottom right corner instead, and once more puts it down. The back key (B) puts it down too, and does nothing else that press: the window's `backPressed` hears the next one. A window picked up shows a ring in the accent.
 
 **Where it was left.** With `remember`, the window opens where the player last left it, at the size they gave it. The game keeps that in your mod's own [Storage](/api/storage/), as `"window:"` and the name (`"window:backpack"`), so it follows the rules of your other saves: each mod has its own, a server's mods keep theirs in that server's folder, and it counts toward your room (a few dozen bytes). `Storage.remove("window:backpack")` forgets it. It's never in the player's settings, which mods don't change. A window whose `anchor` changed since opens at its new `anchor` and `offset`, at the size it was left.
 
@@ -641,7 +642,7 @@ It says who what's on the screen comes from:
 
 | What's up | What the strip shows |
 | --- | --- |
-| One of the game's own windows: Settings, Voice and audio, Mods, Report a problem, Let others join, the console, or the loading screen | An amber tab with the game's mark (a cube), **True Sandbox**, and the window's name. The window hangs under it, never behind it. |
+| One of the game's own windows: Settings, Voice and audio, Mods, Report a problem, Let others join, the console, or the loading screen | A Sand tab with the game's mark (a cube), **True Sandbox**, and the window's name. The window hangs under it, never behind it. |
 | On someone else's server, one of its mods shows something you can click or type in | A dark tab with a server's mark (two small boxes), **From the server**, and the server's name in quotes, and a line along the whole top edge. |
 | One of that server's text fields takes your typing | **Typing to the server** and its name. |
 | One of that server's mods covers a quarter of the screen or more, with nothing to click | The same tab, fainter, with no line. |

@@ -2110,6 +2110,7 @@ client        UITheme.style: UIStyle
 client        export type UIThemeColors = {...}
 client        UIThemeColors.accent: Color
 client        UIThemeColors.accentHover: Color
+client        UIThemeColors.accentPressed: Color
 client        UIThemeColors.accentSoft: Color
 client        UIThemeColors.blue: Color
 client        UIThemeColors.dim: Color
@@ -2126,6 +2127,7 @@ client        UIThemeColors.raised: Color
 client        UIThemeColors.red: Color
 client        UIThemeColors.side: Color
 client        UIThemeColors.sunken: Color
+client        UIThemeColors.teal: Color
 client        UIThemeColors.text: Color
 client        UIThemeColors.yellow: Color
 client        export type UIThemeOptions = UIThemeSettings

@@ -45,10 +45,7 @@ local MOST_LINES = 4
 local FROM_TOP = 56 -- under the game's status icons at the top
 local SHOW_SECONDS = 3
 local FADE_SECONDS = 0.4
--- Over the game the boxes are the theme's raised color, just
--- see-through enough to hint at what's behind; solid with high
--- contrast on in the game's settings.
-local SEE_THROUGH = 0.92
+-- Over the game the boxes are the theme's raised color, solid.
 local HELD_OUTLINE = 3
 
 -- ============================================================
@@ -149,9 +146,8 @@ local function drawSlot(paint: Painter, x: number, height: number, info: Slot)
     local theme = UI.getTheme()
     local active = LocalPlayer.activeWeapon
     local isHeld = active ~= nil and info.holds(active)
-    local alpha = if Accessibility.current().highContrast then 1 else SEE_THROUGH
     local corner = theme.sizes.corner
-    local fill = faded(theme.colors.raised, alpha)
+    local fill = faded(theme.colors.raised)
     paint:rect({ x = x, width = BOX_WIDTH, height = height, color = fill, corners = corner })
     if isHeld then
         local edge = faded(theme.colors.accent)

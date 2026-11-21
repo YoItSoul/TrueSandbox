@@ -20,16 +20,13 @@
 -- Messages.post("base:hud_covered", { by = "scoreboard",
 -- covered = true }), and covered = false when it goes away.
 --
--- Two choices from the game's settings change the look: high
--- contrast makes the cards solid, and a colour-blind mode turns the
--- health bar blue and orange instead of green and red.
+-- A colour-blind mode in the game's settings turns the health bar
+-- blue and orange instead of green and red.
 -- ============================================================
 
 -- Colors and sizes come from the game's theme (UI.getTheme), so the
--- cards match every menu. Over the game, a card is the theme's raised
--- color, just see-through enough to hint at what's behind it; with
--- high contrast it's solid.
-local SEE_THROUGH = 0.92
+-- cards match every menu. A card is the theme's raised color, solid,
+-- so it reads the same over a bright sky or a dark room.
 local EDGE = 32 -- pixels from the screen's edges
 local CARD_HEIGHT = 72
 local NUMBER_LEFT = 20
@@ -40,9 +37,7 @@ local HEALTHY_COLOR_BLIND = Color.new(0.0, 0.45, 0.7)
 local HURT_COLOR_BLIND = Color.new(0.9, 0.6, 0.0)
 
 local function cardColor(): Color
-    local raised = UI.getTheme().colors.raised
-    local alpha = if Accessibility.current().highContrast then 1 else SEE_THROUGH
-    return Color.new(raised.r, raised.g, raised.b, alpha)
+    return UI.getTheme().colors.raised
 end
 
 -- Green while you're doing fine and red when you're low, or blue and

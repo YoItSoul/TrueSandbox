@@ -1,5 +1,7 @@
-"""Draws the main menu's backdrop: a dark blue evening sky over a
-building-block grid floor, with a few crates and a ramp in silhouette.
+"""Draws the main menu's backdrop: a Night sky (#14161c) with a low sand
+glow over a building-block grid floor, with a few crates and a ramp in
+silhouette. The colors are the game's Sand & Night palette (decision
+0067 in the engine repository).
 
     python tools/pictures/make_menu_backdrop.py base/main_menu/assets/backdrop.png
 """
@@ -10,12 +12,12 @@ from PIL import Image, ImageDraw, ImageFilter
 
 WIDTH, HEIGHT = 1920, 1080
 HORIZON = 640
-SKY_TOP = (14, 20, 34)
-SKY_HORIZON = (52, 74, 104)
-FLOOR_NEAR = (18, 22, 30)
-FLOOR_FAR = (36, 46, 62)
-GRID = (70, 88, 112)
-SILHOUETTE = (10, 13, 19)
+SKY_TOP = (20, 22, 28)
+SKY_HORIZON = (84, 66, 38)
+FLOOR_NEAR = (17, 18, 23)
+FLOOR_FAR = (38, 37, 40)
+GRID = (78, 72, 64)
+SILHOUETTE = (11, 12, 16)
 
 
 def blend(first, second, amount):

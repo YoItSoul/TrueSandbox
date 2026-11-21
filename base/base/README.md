@@ -5,7 +5,7 @@ What every game mode starts with. Every game mode is built on Base unless its `m
 | Part | What it does |
 | --- | --- |
 | A body | Players wear one of the soldier's outfits, from its spawn list, when that pack is installed, or the operator body. Anyone can pick another from the spawn list's Ragdolls: the spawn menu's right-click **Wear as your body** asks for it, and they keep it when they come back. (`server/bodies.luau`, `client/bodies.luau`) |
-| Health and ammo | Health in the bottom left, ammo in the bottom right for weapons that use it. Solid cards with high contrast on, and a blue and orange health bar in a colour-blind mode. (`client/hud.luau`) |
+| Health and ammo | Health in the bottom left, ammo in the bottom right for weapons that use it. Solid cards, and a blue and orange health bar in a colour-blind mode. (`client/hud.luau`) |
 | A crosshair | In the middle of the screen, hidden while you aim, sit in a vehicle, or use a menu. |
 | Coming back | A few seconds after you die you come back at one of the map's spawn points nobody else stands on, with a countdown on screen. (`server/respawn.luau`, `client/death.luau`) |
 | The pause menu | Resume, Let others join, Settings, Mods, and Back to main menu. Under Resume is the game's own hosting card (`UI.hostingCard`): in a game you play alone it's **Let others join**, which opens the game you're in to friends with everything you built still there; while others can join it shows what they type, on your network and over the internet, with Copy buttons and **Stop letting people join**. The game fills it in, so no mod sees your address. (`client/pause_menu.luau`) |

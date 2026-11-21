@@ -5,17 +5,12 @@
 -- ============================================================
 -- The round, your role, and who was who are painted cards that match
 -- the game's theme (UI.getTheme): its raised color, its corners, and
--- its text sizes. Over the game a card is just see-through enough to
--- hint at what's behind it; with high contrast on in the game's
--- settings it's solid.
+-- its text sizes. A card is solid, so it reads the same over a bright
+-- sky or a dark room.
 -- ============================================================
 
-local SEE_THROUGH = 0.92
-
 local function color(): Color
-    local raised = UI.getTheme().colors.raised
-    local alpha = if Accessibility.current().highContrast then 1 else SEE_THROUGH
-    return Color.new(raised.r, raised.g, raised.b, alpha)
+    return UI.getTheme().colors.raised
 end
 
 local function paint(painter: Painter, width: number, height: number)

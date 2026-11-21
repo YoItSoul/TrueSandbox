@@ -17903,6 +17903,15 @@
 			"experimental": false
 		}
 	],
+	"UIThemeColors.accentPressed": [
+		{
+			"declaration": "UIThemeColors.accentPressed: Color",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"UIThemeColors.accentSoft": [
 		{
 			"declaration": "UIThemeColors.accentSoft: Color",
@@ -18041,6 +18050,15 @@
 	"UIThemeColors.sunken": [
 		{
 			"declaration": "UIThemeColors.sunken: Color",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UIThemeColors.teal": [
+		{
+			"declaration": "UIThemeColors.teal: Color",
 			"realms": [
 				"client"
 			],

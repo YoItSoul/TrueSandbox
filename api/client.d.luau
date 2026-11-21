@@ -798,12 +798,14 @@ export type UIThemeColors = {
     dim: Color,
     accent: Color,
     accentHover: Color,
+    accentPressed: Color,
     accentSoft: Color,
     onAccent: Color,
     red: Color,
     green: Color,
     blue: Color,
     yellow: Color,
+    teal: Color,
     focus: Color,
 }
 

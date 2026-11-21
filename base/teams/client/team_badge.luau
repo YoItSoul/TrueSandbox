@@ -9,8 +9,7 @@
 --
 -- From the game's settings: in a colour-blind mode, Blue and Red
 -- become a blue and an orange that every kind of colour blindness
--- tells apart (the name says which either way), and with high
--- contrast the card is solid instead of a touch see-through.
+-- tells apart (the name says which either way).
 -- ============================================================
 
 local Shared = require("../shared/teams")
@@ -24,7 +23,6 @@ local EDGE = 32 -- pixels from the screen's edges
 local HEIGHT = 48
 local PADDING = 16
 local DOT_RADIUS = 7
-local SEE_THROUGH = 0.92
 
 local shownTeam: string? = nil
 
@@ -39,12 +37,9 @@ end
 
 local function draw(paint: Painter, width: number, height: number)
     local theme = UI.getTheme()
-    local raised = theme.colors.raised
-    local alpha = if Accessibility.current().highContrast then 1 else SEE_THROUGH
     local text = badgeText()
     local _, textHeight = UI.measure(text, { size = theme.sizes.smallText, bold = true })
-    local card = Color.new(raised.r, raised.g, raised.b, alpha)
-    paint:rect({ width = width, height = height, color = card, corners = height / 2 })
+    paint:rect({ width = width, height = height, color = theme.colors.raised, corners = height / 2 })
     paint:circle({ x = PADDING + DOT_RADIUS, y = height / 2, radius = DOT_RADIUS, color = colorOf(shownTeam) })
     paint:text({
         text = text,

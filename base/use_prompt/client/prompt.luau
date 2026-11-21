@@ -12,16 +12,14 @@
 -- server does when you press it; things say what using them does
 -- with entity.useText.
 --
--- It follows the player's choices in the game's settings: with
--- hints off there's no prompt at all, and with high contrast the
--- box behind it is solid instead of see-through.
+-- It follows the player's choice in the game's settings: with hints
+-- off there's no prompt at all.
 -- ============================================================
 
 -- The look comes from the game's theme (UI.getTheme): the card is its
 -- raised color, the key cap is light with dark letters, and the words
--- are body text. Over the game the card is just see-through enough to
--- hint at what's behind it; with high contrast it's solid.
-local SEE_THROUGH = 0.92
+-- are body text. The card is solid, so it reads the same over a
+-- bright sky or a dark room.
 local HEIGHT = 56
 local PADDING = 10
 local CAP_HEIGHT = 36
@@ -33,7 +31,6 @@ local use = Input.action("use")
 
 local shownKey = ""
 local shownText = ""
-local isSolid = false
 
 local function capWidth(key: string): number
     local size = UI.getTheme().sizes.smallText
@@ -48,13 +45,11 @@ end
 local function draw(paint: Painter, width: number, height: number)
     local theme = UI.getTheme()
     local colors, sizes = theme.colors, theme.sizes
-    local raised = colors.raised
-    local card = Color.new(raised.r, raised.g, raised.b, if isSolid then 1 else SEE_THROUGH)
     local keyWidth = capWidth(shownKey)
     local capTop = (height - CAP_HEIGHT) / 2
     local _, keyHeight = UI.measure(shownKey, { size = sizes.smallText, bold = true })
     local _, textHeight = UI.measure(shownText, { size = sizes.bodyText })
-    paint:rect({ width = width, height = height, color = card, corners = sizes.corner })
+    paint:rect({ width = width, height = height, color = colors.raised, corners = sizes.corner })
     paint:rect({ x = PADDING, y = capTop, width = keyWidth, height = CAP_HEIGHT, color = colors.text, corners = 8 })
     paint:text({
         text = shownKey,
@@ -93,8 +88,8 @@ Events.Update:connect(function()
     end
     local key = use.keyText or "Use"
     local text = target.useText or "Use"
-    if key ~= shownKey or text ~= shownText or choices.highContrast ~= isSolid then
-        shownKey, shownText, isSolid = key, text, choices.highContrast
+    if key ~= shownKey or text ~= shownText then
+        shownKey, shownText = key, text
         prompt.width = promptWidth(key, text)
         prompt:redraw()
     end

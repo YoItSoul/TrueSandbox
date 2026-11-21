@@ -20,7 +20,6 @@ local RoleColors = require("./role_colors")
 
 local HEIGHT = 36
 local SIDES = 12
-local SEE_THROUGH = 0.9
 
 export type WorldTag = { canvas: UICanvas, text: string, role: string, width: number }
 
@@ -33,11 +32,8 @@ end
 
 local function paintTag(tag: WorldTag, paint: Painter, width: number, height: number)
     local theme = UI.getTheme()
-    local raised = theme.colors.raised
-    local alpha = if Accessibility.current().highContrast then 1 else SEE_THROUGH
     local _, textHeight = measure(tag.text)
-    local pill = Color.new(raised.r, raised.g, raised.b, alpha)
-    paint:rect({ width = width, height = height, color = pill, corners = height / 2 })
+    paint:rect({ width = width, height = height, color = theme.colors.raised, corners = height / 2 })
     paint:text({
         text = tag.text,
         x = 0,
