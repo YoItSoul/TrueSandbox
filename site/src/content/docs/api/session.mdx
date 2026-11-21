@@ -82,7 +82,7 @@ Names come from each mod's `mod.toml`, and fall back to the id when there isn't 
 
 The game shows what the player is doing on their Discord profile, when they let it in the game's own settings: "Traitor on Foundry", the server's name when it's on the public list, how many are playing, and a Join button. A game mode adds one line under that with [`Session.setPresence`](/api/session/set-presence/), like Traitor's "Round 3 · 4 alive". Everything else on it is the game's, and no mod can turn it on or off, read it, or put an address on it.
 
-```lua
+```lua client
 Session.setPresence({ state = "Round 3 · 4 alive" })
 ```
 

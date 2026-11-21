@@ -1,0 +1,41 @@
+---
+title: Session.setPresence
+description: Sets your game mode's line on the player's Discord.
+member: Session.setPresence
+covers: [PresenceOptions]
+summary: Sets your game mode's line on the player's Discord.
+group: The game being played
+related: [Session.current, Session.leave]
+guide: /api/session/#on-the-players-discord
+---
+
+Sets the line under the game's own "Traitor on Foundry" on the player's Discord. Only mods with `kind = "game_mode"` can call it. Call it again when the line changes; the game sends it to Discord at most every 15 seconds, and only when it changed.
+
+```lua
+Session.setPresence({ state = "Round 3 · 4 alive" })
+Session.setPresence({})
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `state` | `string?` | The line, 2 to 64 letters. Leave it out to go back to the game's own line, like "Just me" or "On Friday Builds". |
+
+The player decides whether Discord shows anything at all, in the game's own settings. The details line, the pictures, the party, and the join are always the game's.
+
+## Returns
+
+Nothing.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Your mod isn't a game mode. | `Only mods with kind = "game_mode" can set the state line on the player's Discord.` |
+| `state` is shorter than 2 letters. | `The state line needs at least 2 letters.` |
+| `state` is longer than 64 letters. | `The state line can have at most 64 letters, and this one has 70.` |
+| `state` has a line break, a tab, or an invisible letter. | `The state line can't have line breaks, tabs, or invisible characters.` |
+| `state` has an address or a link in it. | `The state line can't have an address or a link in it, so nobody's address ends up on a player's Discord profile.` |
+| `state` isn't text. | `state must be text.` |
+| The options have a field they don't take. | `Session.setPresence doesn't take "details". It takes state.` |

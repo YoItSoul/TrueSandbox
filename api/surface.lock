@@ -1125,6 +1125,8 @@ all           Pose[string]: vector
 server        export type PoseOptions = {...}
 server        read PoseOptions.frozen: boolean?
 server        read PoseOptions.mirrored: boolean?
+client        export type PresenceOptions = {...}
+client        read PresenceOptions.state: string?
 client        export type ProfileReport = {...}
 client        read ProfileReport.counts: { read entities: number, read effects: number, read projectiles: number, read sounds: number, read lines: number }
 client        read ProfileReport.frames: number
@@ -1536,6 +1538,7 @@ client        Session.refreshServerList: () -> ()
 client        Session.removeFavorite: (server: ServerAddress) -> ()
 client        Session.serverList: () -> ServerList
 server        Session.setInterestReach: (meters: number?, tiers: InterestTiers?) -> ()
+client        Session.setPresence: (options: PresenceOptions) -> ()
 client        Session.start: (options: SessionStartOptions) -> ()
 all           export type SessionDescriptor = {...}
 all           read SessionDescriptor.gameMode: SessionGameMode

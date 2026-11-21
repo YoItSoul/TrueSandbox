@@ -55,9 +55,23 @@ Until you type one in **Your name** on the main menu, you get a random name like
 
 ### What the game sends
 
-The game fetches the list from `true.studioblack.dev` when you open **Find a server** or press **Refresh**, never in the background. Then it asks each server on the list, and each of your favorites, how many are playing, the same small question the list asks, a few at a time. Like joining, that shows each listed server your address. Nothing is fetched or asked while the page is closed or while you play.
+The game fetches the list from `true.studioblack.dev` when you open **Find a server** or press **Refresh**, and when you join from Discord, never in the background. Then it asks each server on the list, and each of your favorites, how many are playing, the same small question the list asks, a few at a time. Like joining, that shows each listed server your address. Apart from Discord (below), nothing is fetched or asked while the page is closed or while you play.
 
 A server's mods learn little about you while you play there: only about the mods that server plays (never your own game modes, maps, or mods), the time in UTC (never your time zone), and the settings mods may read. Your microphone opens only while you hold a talk key, and the Keys page in Settings says which keys those are.
+
+## Discord
+
+With Discord open on the same computer, your Discord friends see what you're playing: "Traitor on Foundry", how the round is going when the game mode says ("Round 3 · 4 alive"), how many are playing, and for how long. Nothing is installed for it: the game talks to the Discord app on your computer, and with no Discord it does nothing.
+
+In **Settings**, **Accessibility**, under **Discord**:
+
+| Setting | Starts | What it does |
+| --- | --- | --- |
+| **Show what I'm playing on Discord** | On | Off and your friends see nothing. |
+| **Show the server I'm on** | On | Its name shows only for servers on the public list. A private game's name never does. |
+| **Let my Discord friends join games I host** | Off | Friends can press **Join** on your profile, even when your game isn't on the public list. While others can join, your game asks the server list for a code every few minutes, and the list tells friends with the code where your game is. |
+
+On public servers, friends can press **Join** or **Ask to Join** on your profile. When someone asks, the game asks you: *Sam wants to join you. Let them in?* Joining from Discord is the normal join, with the server's password, bans, and line, and the game asks first when it would take you out of a game. No address ever goes to Discord. **Streamer mode** hides the server's name, the join, and who's asking.
 
 ## The strip at the top of the screen
 

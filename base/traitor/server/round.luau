@@ -136,12 +136,13 @@ local phase = Shared.WAITING
 local startedAt = 0
 local endsAt = 0
 local note = ""
+local roundNumber = 0
 -- The user ids playing this round. Whoever joins later waits for the
 -- next one.
 local inRound: { [string]: boolean } = {}
 
 local function tell(player: ServerPlayer?)
-    local data = { phase = phase, endsAt = endsAt, note = note }
+    local data = { phase = phase, endsAt = endsAt, note = note, round = roundNumber }
     if player then
         Net.sendTo(Shared.Round, player, data)
     else
@@ -190,6 +191,7 @@ changeLength = function(key: string)
 end
 
 local function startPreparing()
+    roundNumber += 1
     inRound = {}
     for index, player in shuffled(Players.all()) do
         inRound[player.matchId] = true

@@ -10,9 +10,15 @@
 
 -- The phase of the round, when it ends on the game's clock (Timers.now(),
 -- which players' games read too; 0 for a phase that waits on something,
--- like enough players), and a line to show.
-local Round: EventDescriptor<{ phase: string, endsAt: number, note: string }> =
-    Net.define("traitor_round", { phase = "string", endsAt = "number", note = "string" })
+-- like enough players), a line to show, and which round this is since
+-- the match started (0 before the first).
+local Round: EventDescriptor<{ phase: string, endsAt: number, note: string, round: number }> =
+    Net.define("traitor_round", {
+        phase = "string",
+        endsAt = "number",
+        note = "string",
+        round = "number",
+    })
 
 -- To each traitor: every living traitor this round, by matchId, with
 -- their names in the same order.

@@ -1015,6 +1015,12 @@ export type SessionJoinOptions = {
     read password: string?,
 }
 
+-- The game mode's line on the player's Discord, under the game's own "Traitor on Foundry".
+-- Leave state out to go back to the game's own line.
+export type PresenceOptions = {
+    read state: string?,
+}
+
 export type RecentServer = {
     read address: string,
     read title: string,
@@ -1099,6 +1105,7 @@ declare Session: {
     removeFavorite: (server: ServerAddress) -> (),
     playerName: () -> string?,
     leave: () -> (),
+    setPresence: (options: PresenceOptions) -> (),
     quit: () -> (),
     hasMapEditor: () -> boolean,
     openMapEditor: (map: string?) -> (),
