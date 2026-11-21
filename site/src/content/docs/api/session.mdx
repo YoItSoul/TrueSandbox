@@ -33,7 +33,7 @@ Session.start({ gameMode = "sandbox", map = "training_yard" })
 
 <Members area="session" group="The map editor" />
 
-Only mods with `kind = "menu"` can start, join, quit, and read the server list, recent servers, recent games, and the player's name, and only mods with `kind = "game_mode"` can leave and set their line on the player's Discord. [`Session.quit`](/api/session/quit/) also works only on the main menu, never during a game.
+Only mods with `kind = "menu"` can start, join, quit, and read the server list, recent servers, recent games, and the player's name, and only mods with `kind = "game_mode"` can leave and set their line on the player's Discord. [`Session.start`](/api/session/start/), [`Session.join`](/api/session/join/), and [`Session.quit`](/api/session/quit/) also work only on the main menu, never during a game, so a server that plays the player's own copy of a menu can't use it to start, join, or close a game.
 
 A game that's already being played opens to others from the game's own [hosting card](/api/ui/#the-hosting-card), never from a mod: a pause menu places it, and the player chooses in the game's window.
 
@@ -136,12 +136,12 @@ Session.next({ gameMode = "sandbox", map = "warehouse" })
 A game mode that can fill its empty places with bots says so with `fills_with_bots = true` in its [mod.toml](/start/mod-format/#modtoml), and its `fillsWithBots` is `true`. A menu then offers bots when the host starts it, and asks for them with `bots` in `Session.start`:
 
 ```lua client
-Session.start({ gameMode = "traitor", map = "foundry", bots = { skill = "normal" } })
+Session.start({ gameMode = "traitor", map = "foundry", bots = { skill = "normal", players = 8 } })
 ```
 
-The mode reads the host's choice on the server with [`Session.bots()`](/api/session/bots/) as it loads, and adds the [bots](/api/players/#bots) itself, as many as it needs: Traitor fills a round up to the players it needs, and sends one away as each person joins. Only the host's own menu picks bots, so a player's game never can.
+`players` is how many players the bots fill the game up to, people included. The mode reads the host's choice on the server with [`Session.bots()`](/api/session/bots/) as it loads, and adds the [bots](/api/players/#bots) itself: Traitor fills the game up to `players` (never fewer than a round needs), and sends one away as each person joins. Without `players`, the mode decides how many. Only the host's own menu picks bots, so a player's game never can.
 
-The base main menu shows **Fill the game with bots** and how well they play (Easy, Normal, or Hard) in Who can play for a mode that can use them, kept for each mode. It's on with Just me, so a mode like Traitor starts a round alone. With Let others join it's the host's choice, off to start with, under **More**.
+The base main menu shows **Fill the game with bots**, **How many** ("You and 7 bots" when you play alone, "8 players" when others can join; 8 to start with), and how well they play (Easy, Normal, or Hard) in Who can play for a mode that can use them, kept for each mode. It's on with Just me, so a mode like Traitor starts a round alone. With Let others join it's the host's choice, off to start with, under **More**.
 
 ## Reach
 

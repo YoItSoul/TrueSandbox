@@ -27,7 +27,7 @@ end
 | `hosted` | `boolean` | Whether others could join. |
 | `listed` | `boolean` | Whether it was on the public server list. |
 | `mostPlayers` | `number?` | The most players a hosted game let in, or `nil`. |
-| `bots` | `BotFill?` | The bots that filled it, like `{ skill = "normal" }`, or `nil` for none. Only for a game mode that fills with bots. |
+| `bots` | `BotFill?` | The bots that filled it, like `{ skill = "normal", players = 8 }`, or `nil` for none. Only for a game mode that fills with bots. |
 | `playedAt` | `number` | When it started, in seconds since 1970, like `os.time()`. |
 
 Passwords are never kept. Give the same choices back to [`Session.start`](/api/session/start/) to play one again.

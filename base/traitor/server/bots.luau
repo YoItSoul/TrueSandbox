@@ -7,13 +7,14 @@
 -- starts (the main menu's Who can play, read with Session.bots() in
 -- modules/settings.luau), or a server or a mod turns it on:
 --
---   Messages.post("traitor:setup", { fillWithBots = true, botSkill = "normal" })
+--   Messages.post("traitor:setup", { fillWithBots = true, fillTo = 8, botSkill = "normal" })
 --
--- Then bots fill the game up to leastPlayers while there are too few
--- people, as many as the server takes (most_bots in server.toml). When
--- someone joins and there are enough without a bot, one bot leaves to
--- make room. To the rest of the mode a bot is an ordinary player: it's
--- dealt a role, dies, and comes back like anyone (Players.addBot).
+-- Then bots fill the game up to fillTo players (the host's pick, 8 to
+-- start with, and never fewer than leastPlayers), as many as the
+-- server takes (most_bots in server.toml). When someone joins, one bot
+-- leaves to make room. To the rest of the mode a bot is an ordinary
+-- player: it's dealt a role, dies, and comes back like anyone
+-- (Players.addBot).
 --
 -- They play like a person with common sense, and they play fair: a
 -- bot knows only what a person in its place could know. What it sees
@@ -60,7 +61,7 @@ local Settings = require("./modules/settings")
 type Mind = BotMind.Mind
 type Moment = BotFight.Moment
 
--- fillWithBots and leastPlayers, changed with "traitor:setup".
+-- fillWithBots, fillTo, and leastPlayers, changed with "traitor:setup".
 local settings = Settings.values
 
 -- How often the bots that are due to think get to, in seconds.
@@ -94,12 +95,14 @@ local function sendOneAway()
     end
 end
 
--- Enough bots to reach leastPlayers, never more than the server takes.
--- Bots other mods add are left alone.
+-- Enough bots to reach fillTo players (or leastPlayers, if that's
+-- more), never more than the server takes. Bots other mods add are
+-- left alone.
 local function fill()
     local own = BotMind.count()
     local others = Players.count() - own
-    local wanted = if settings.fillWithBots then math.max(settings.leastPlayers - others, 0) else 0
+    local target = math.max(settings.fillTo, settings.leastPlayers)
+    local wanted = if settings.fillWithBots then math.max(target - others, 0) else 0
     local room = Players.mostBots() - botsOnServer()
     for _ = 1, math.min(wanted - own, room) do
         local mind = BotMind.add(Players.addBot().matchId)
@@ -116,7 +119,8 @@ local function fillSoon()
 end
 
 Settings.watch(function(names)
-    if table.find(names, "fillWithBots") or table.find(names, "leastPlayers") then
+    local isFilling = table.find(names, "fillWithBots") or table.find(names, "fillTo")
+    if isFilling or table.find(names, "leastPlayers") then
         fill()
     end
 end)

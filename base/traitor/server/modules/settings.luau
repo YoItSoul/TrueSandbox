@@ -9,7 +9,8 @@
 --
 -- Bots that fill the empty places can also be picked when the game
 -- starts, from the main menu's Who can play (Session.bots()). That's
--- where fillWithBots and botSkill start, and a setup still changes them.
+-- where fillWithBots, fillTo, and botSkill start, and a setup still
+-- changes them.
 --
 -- Any left out stay as they were. A value that doesn't fit (a name
 -- that isn't here, the wrong kind, or out of range) is left as it was,
@@ -26,10 +27,12 @@ local values = {
     warmUpRespawnSeconds = 3,
     -- Whether to warm up while there are too few players, or just wait.
     warmUp = true,
-    -- Whether to fill the game with bots up to leastPlayers, for trying
-    -- the mode alone or filling a quiet server (bots.luau), and how well
-    -- they play: "easy", "normal", or "hard".
+    -- Whether to fill the game with bots, for trying the mode alone or
+    -- filling a quiet server (bots.luau), how many players they fill it
+    -- up to (never fewer than leastPlayers; 8 makes two traitors and an
+    -- inspector), and how well they play: "easy", "normal", or "hard".
     fillWithBots = false,
+    fillTo = 8,
     botSkill = "normal",
     -- One traitor for this many players, and an inspector once a round
     -- has this many.
@@ -55,6 +58,7 @@ local chosenBots = Session.bots()
 if chosenBots then
     values.fillWithBots = true
     values.botSkill = chosenBots.skill
+    values.fillTo = chosenBots.players or values.fillTo
 end
 
 local ZERO_OR_MORE = table.freeze({ min = 0 } :: SettingRange)
@@ -62,6 +66,7 @@ local ONE_OR_MORE = table.freeze({ min = 1 } :: SettingRange)
 
 local RANGES = table.freeze({
     leastPlayers = ZERO_OR_MORE,
+    fillTo = ZERO_OR_MORE,
     preparingSeconds = ZERO_OR_MORE,
     playingSeconds = ZERO_OR_MORE,
     overSeconds = ZERO_OR_MORE,

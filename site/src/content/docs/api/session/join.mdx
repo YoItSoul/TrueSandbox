@@ -9,7 +9,7 @@ related: [Session.start, Session.serverList]
 guide: /api/session/#what-happens-when-you-join
 ---
 
-Joins someone else's game, from a menu. Only mods with `kind = "menu"` can call it.
+Joins someone else's game, from the main menu. Only mods with `kind = "menu"` can call it, and only on the main menu, never during a game.
 
 ```lua
 Session.join({ address = "203.0.113.7:27025", name = "Sam" })
@@ -30,3 +30,4 @@ Session.join({ address = "203.0.113.7:27025", name = "Sam" })
 | --- | --- |
 | There's no `address`. | `Session.join needs an address, like { address = "192.168.1.20" }.` |
 | Your mod isn't a menu. | The message says only mods with `kind = "menu"` can do it. |
+| It's called during a game. | `Session.join only works on the main menu, never during a game.` |

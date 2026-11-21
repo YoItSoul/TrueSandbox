@@ -685,9 +685,11 @@ export type GameModeDescriptor = {
 
 export type BotSkill = "easy" | "normal" | "hard"
 
--- Bots fill a game's empty places, and play this well. The game mode decides how many.
+-- Bots fill a game's empty places, and play this well. players is how many players they fill
+-- the game up to, people included; left out, the game mode decides how many.
 export type BotFill = {
     read skill: BotSkill,
+    read players: number?,
 }
 
 export type MapSky = {

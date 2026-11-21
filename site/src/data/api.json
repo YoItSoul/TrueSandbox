@@ -1321,6 +1321,17 @@
 			"experimental": false
 		}
 	],
+	"BotFill.players": [
+		{
+			"declaration": "read BotFill.players: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"BotFill.skill": [
 		{
 			"declaration": "read BotFill.skill: BotSkill",

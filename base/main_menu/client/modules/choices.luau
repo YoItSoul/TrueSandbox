@@ -11,7 +11,8 @@
 --
 -- For a mode that can fill its empty places with bots
 -- (fillsWithBots), whether it does is kept for that mode, once for
--- Just me and once for Let others join, with how well they play.
+-- Just me and once for Let others join, with how many players they
+-- fill it to and how well they play.
 --
 -- A mode and a map always fit each other here: picking a mode the
 -- map doesn't fit moves to a map it plays on, and says so.
@@ -25,6 +26,10 @@ local USUAL_MOST_PLAYERS = 8
 local LARGEST_MOST_PLAYERS = 64
 local VOICE_QUALITIES: { VoiceQuality } = { "low", "standard", "high", "studio" }
 local BOT_SKILLS: { BotSkill } = { "easy", "normal", "hard" }
+-- How many players bots can fill a game to, you included. 8 makes a
+-- lively round of Traitor: two traitors and an inspector.
+local BOT_PLAYERS: { number } = { 4, 6, 8, 12, 16 }
+local USUAL_BOT_PLAYERS = 8
 
 -- Bots for one game mode. With Just me they're on to start with,
 -- since a mode like Traitor can't start a round alone. With Let
@@ -33,6 +38,7 @@ export type BotChoice = {
     alone: boolean,
     hosted: boolean,
     skill: BotSkill,
+    players: number,
 }
 
 export type Choice = {
@@ -60,7 +66,7 @@ local function usual(): Choice
 end
 
 local function usualBots(): BotChoice
-    return { alone = true, hosted = false, skill = "normal" }
+    return { alone = true, hosted = false, skill = "normal", players = USUAL_BOT_PLAYERS }
 end
 
 -- The bots kept for a mode, or the usual ones when nothing is.
@@ -86,6 +92,9 @@ local function readBots(saved: any): { [string]: BotChoice }
                 alone = entry.alone ~= false,
                 hosted = entry.hosted == true,
                 skill = if table.find(BOT_SKILLS, entry.skill) then entry.skill else "normal",
+                players = if table.find(BOT_PLAYERS, entry.players)
+                    then entry.players
+                    else USUAL_BOT_PLAYERS,
             }
         end
     end
@@ -105,6 +114,9 @@ local function rememberPlayedBots(choice: Choice, game: RecentGame)
         bots.alone = true
     end
     bots.skill = played.skill
+    if played.players and table.find(BOT_PLAYERS, played.players) then
+        bots.players = played.players
+    end
 end
 
 -- A map the mode plays on: the one asked for if it fits, else the
@@ -203,12 +215,17 @@ local function chosenBots(choice: Choice, library: Library.Library): BotFill?
     end
     local bots = botsFor(choice, modeId)
     local isOn = if choice.hosted then bots.hosted else bots.alone
-    return if isOn then { skill = bots.skill } else nil
+    return if isOn then { skill = bots.skill, players = bots.players } else nil
 end
 
 -- The skill kept for the picked mode's bots.
 local function botSkill(choice: Choice): BotSkill
     return if choice.gameMode then botsFor(choice, choice.gameMode).skill else "normal"
+end
+
+-- How many players the picked mode's bots fill the game to.
+local function botPlayers(choice: Choice): number
+    return if choice.gameMode then botsFor(choice, choice.gameMode).players else USUAL_BOT_PLAYERS
 end
 
 -- Turns bots on or off for the picked mode and who can play.
@@ -229,6 +246,13 @@ end
 local function setBotSkill(choice: Choice, skill: BotSkill)
     if choice.gameMode then
         ownBots(choice, choice.gameMode).skill = skill
+        save(choice)
+    end
+end
+
+local function setBotPlayers(choice: Choice, players: number)
+    if choice.gameMode then
+        ownBots(choice, choice.gameMode).players = players
         save(choice)
     end
 end
@@ -269,9 +293,12 @@ return table.freeze({
     canUseBots = canUseBots,
     chosenBots = chosenBots,
     botSkill = botSkill,
+    botPlayers = botPlayers,
     setBots = setBots,
     setBotSkill = setBotSkill,
+    setBotPlayers = setBotPlayers,
     VOICE_QUALITIES = VOICE_QUALITIES,
     BOT_SKILLS = BOT_SKILLS,
+    BOT_PLAYERS = BOT_PLAYERS,
     LARGEST_MOST_PLAYERS = LARGEST_MOST_PLAYERS,
 })

@@ -50,15 +50,20 @@ local function rowHeight(): number
     return math.max(Layout.RECENT_PICTURE_HEIGHT, lines) + 2 * Layout.SMALL_GAP
 end
 
--- When and who: "Yesterday · Just you", "Just now · With bots",
+-- When and who: "Yesterday · Just you", "Just now · With 7 bots",
 -- "Last week · Public". The line has room for little more, so a
 -- hosted game's bots aren't named (they left as people joined),
 -- but pressing it brings them back too.
 local function whoPlayed(game: RecentGame): string
-    if not game.hosted then
-        return if game.bots then "With bots" else "Just you"
+    if game.hosted then
+        return if game.listed then "Public" else "Friends"
     end
-    return if game.listed then "Public" else "Friends"
+    local bots = game.bots
+    if not bots then
+        return "Just you"
+    end
+    local players = bots.players
+    return if players then `With {Words.count(players - 1, "bot", "bots")}` else "With bots"
 end
 
 local function whenLine(game: RecentGame): string

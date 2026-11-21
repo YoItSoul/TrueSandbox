@@ -11,7 +11,7 @@
 --   [                 Play                 ]       Play again
 --
 -- The sentence says what Play will do, bots too ("Traitor on
--- Foundry, just you and some bots."). The tiles are filled in
+-- Foundry, just you and 7 bots."). The tiles are filled in
 -- from last time (choices.luau), so most nights it's one press.
 -- When the text is big and the screen holds less (Layout.IS_SHORT),
 -- Play sits beside the sentence, so it's always in sight.
@@ -52,11 +52,15 @@ export type Home = {
 }
 
 local function whoWords(choice: Choices.Choice, library: Library.Library): string
-    local hasBots = Choices.chosenBots(choice, library) ~= nil
+    local bots = Choices.chosenBots(choice, library)
     if choice.hosted then
-        return if hasBots then "with bots until others join" else "and others can join"
+        return if bots then "with bots until others join" else "and others can join"
     end
-    return if hasBots then "just you and some bots" else "just you"
+    local players = if bots then bots.players else nil
+    if not players then
+        return if bots then "just you and some bots" else "just you"
+    end
+    return `just you and {Words.count(players - 1, "bot", "bots")}`
 end
 
 local function sentenceOf(choice: Choices.Choice, library: Library.Library): string

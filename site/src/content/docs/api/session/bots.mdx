@@ -9,12 +9,12 @@ related: [Session.start, Players.addBot, Players.mostBots]
 guide: /api/session/#bots-that-fill-a-game
 ---
 
-Gives back the bots the host picked when the game started: how well they play, or `nil` for none. Only a game mode with `fills_with_bots = true` in its [mod.toml](/start/mod-format/#modtoml) gets them. Read it as your mode loads, and fill the game with [`Players.addBot`](/api/players/add-bot/).
+Gives back the bots the host picked when the game started: how well they play and how many players they fill the game up to, or `nil` for none. Only a game mode with `fills_with_bots = true` in its [mod.toml](/start/mod-format/#modtoml) gets them. Read it as your mode loads, and fill the game with [`Players.addBot`](/api/players/add-bot/).
 
 ```lua
 local bots = Session.bots()
 if bots then
-    print(`Fill the empty places with bots that play {bots.skill}`)
+    print(`Fill the game up to {bots.players or 8} players with bots that play {bots.skill}`)
 end
 ```
 
@@ -25,5 +25,6 @@ end
 | Field | Type | Description |
 | --- | --- | --- |
 | `skill` | `BotSkill` | `"easy"`, `"normal"`, or `"hard"`. Your mode decides what each means. |
+| `players` | `number?` | How many players the bots fill the game up to, people included, from 2 to 1000. `nil` when the menu didn't say, and your mode decides. |
 
-It's what the host's menu gave [`Session.start`](/api/session/start/) as `bots`, and it stays for the next match. It's `nil` when the host picked none, and when the game mode playing doesn't say `fills_with_bots = true`, like after [`Session.next`](/api/session/next/) moves to one that doesn't. Your mode decides how many bots, and sends one away as each person joins. [`Players.mostBots()`](/api/players/most-bots/) still caps them.
+It's what the host's menu gave [`Session.start`](/api/session/start/) as `bots`, and it stays for the next match. It's `nil` when the host picked none, and when the game mode playing doesn't say `fills_with_bots = true`, like after [`Session.next`](/api/session/next/) moves to one that doesn't. Your mode adds the bots, and sends one away as each person joins. [`Players.mostBots()`](/api/players/most-bots/) still caps them, so a game can have fewer than `players`.

@@ -113,6 +113,7 @@ client        export type BoneDescriptor = {...}
 client        read BoneDescriptor.name: string
 client        read BoneDescriptor.parent: string?
 all           export type BotFill = {...}
+all           read BotFill.players: number?
 all           read BotFill.skill: BotSkill
 server        export type BotOptions = {...}
 server        read BotOptions.name: string?

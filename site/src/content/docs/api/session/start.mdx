@@ -9,7 +9,7 @@ related: [Session.join, Session.gameModes]
 guide: /api/session/
 ---
 
-Starts a game mode on a map, from a menu. Only mods with `kind = "menu"` can call it, and menus are only ever the player's own installed mods.
+Starts a game mode on a map, from the main menu. Only mods with `kind = "menu"` can call it, and only on the main menu, never during a game. Menus are only ever the player's own installed mods.
 
 ```lua
 Session.start({ gameMode = "sandbox", hosted = true, listed = true, title = "Sam's build server" })
@@ -29,7 +29,7 @@ Session.start({ gameMode = "sandbox", hosted = true, listed = true, title = "Sam
 | `rating` | `AgeRating?` | The age the host would like players to be, `"13+"` or `"16+"`, shown on the server list. Leave it out for none. |
 | `name` | `string?` | What the player is called in the game. The game remembers it. |
 | `mostPlayers` | `number?` | With `hosted`, how many players can be in the game at once, a whole number from 1 to 1000. Without it, `most_players` from the host's `server.toml` is used (16 unless they changed it). |
-| `bots` | `BotFill?` | Bots fill the empty places, like `{ skill = "normal" }` (`"easy"`, `"normal"`, or `"hard"`). Only for a game mode with `fills_with_bots = true`. It reads them with [`Session.bots()`](/api/session/bots/), and decides how many. Leave it out for none. |
+| `bots` | `BotFill?` | Bots fill the empty places, like `{ skill = "normal", players = 8 }`: how well they play (`"easy"`, `"normal"`, or `"hard"`), and how many players they fill the game up to, people included (a whole number from 2 to 1000; without it, the mode decides). Only for a game mode with `fills_with_bots = true`. It reads them with [`Session.bots()`](/api/session/bots/). Leave it out for none. |
 
 ## Errors
 
@@ -44,4 +44,6 @@ Session.start({ gameMode = "sandbox", hosted = true, listed = true, title = "Sam
 | `bots` is given for a game mode that doesn't fill with them. | `sandbox doesn't fill empty places with bots, so leave bots out. A game mode that can says fills_with_bots = true in its mod.toml.` |
 | `bots` isn't a table. | `bots is a table with a skill, like bots = { skill = "normal" }.` |
 | `bots` has no `skill`, or it isn't one of the three. | `bots needs a skill: easy, normal, or hard, like bots = { skill = "normal" }.` |
+| `bots.players` isn't a whole number from 2 to 1000. | `bots.players is how many players the bots fill the game up to, a whole number from 2 to 1000, like bots = { skill = "normal", players = 8 }.` |
 | Your mod isn't a menu. | The message says only mods with `kind = "menu"` can do it. |
+| It's called during a game. | `Session.start only works on the main menu, never during a game.` |

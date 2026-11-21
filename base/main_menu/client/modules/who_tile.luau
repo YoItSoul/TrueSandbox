@@ -13,6 +13,9 @@
 --   Fill the game with bots      on to start with for Just me, since
 --                                a mode like Traitor can't start a
 --                                round alone
+--   How many                     how many players they fill it to:
+--                                "You and 7 bots" for Just me, "8
+--                                players" when others can join
 --   They play on                 Easy, Normal, or Hard (how good they are)
 --
 -- The menu keeps it for each mode (choices.luau). A mode that can't
@@ -58,6 +61,8 @@ local BOTS_SWITCH = "Fill the game with bots"
 local BOTS_HELP = "Bots take any spots nobody's in, so the game can start. They only know what "
     .. "a player in their spot would."
 local BOTS_LEAVE_NOTE = "They'll leave as people join."
+local COUNT_LABEL = "How many"
+local COUNT_HELP = "How many players the bots fill the game up to, you included."
 local SKILL_LABEL = "They play on"
 local SKILL_HELP = "Pick how hard the bots are to beat."
 local MORE_TITLE = "More: voice and rating"
@@ -118,11 +123,23 @@ type Parts = {
     controlWidth: number,
 }
 
+-- How many players the bots fill the game to, the way the player
+-- counts them: "You and 7 bots" alone, "8 players" with others.
+local function countNames(isHosted: boolean): { string }
+    local names = {}
+    for _, players in Choices.BOT_PLAYERS do
+        table.insert(names, if isHosted then `{players} players` else `You and {players - 1} bots`)
+    end
+    return names
+end
+
 -- Bots, for a mode that can use them: once for Just me, and once
 -- under More for Let others join, with a line saying they leave.
 type BotParts = {
     panel: UIPanel,
     fill: UICheckbox,
+    countRow: UIPanel,
+    count: UIDropdown,
     skillRow: UIPanel,
     skill: UIDropdown,
 }
@@ -132,13 +149,23 @@ local function buildBotParts(
     choice: Choices.Choice,
     controlWidth: number,
     changed: () -> (),
-    note: string?
+    isHosted: boolean
 ): BotParts
     local panel = UI.panel({ parent = parent, gap = Layout.SMALL_GAP })
     local fill = UI.checkbox({
         parent = panel,
         text = BOTS_SWITCH,
         tooltip = BOTS_HELP,
+    })
+    local countRow = labelled(panel, COUNT_LABEL, COUNT_HELP)
+    -- "You and 11 bots" needs more room than "12 players", which lines
+    -- up with the other hosting choices.
+    local count = UI.dropdown({
+        parent = countRow,
+        options = countNames(isHosted),
+        selected = nearestIndex(Choices.BOT_PLAYERS, Choices.botPlayers(choice)),
+        width = if isHosted then controlWidth else math.floor(Layout.TILE_INSIDE * 0.62),
+        tooltip = COUNT_HELP,
     })
     local skillRow = labelled(panel, SKILL_LABEL, SKILL_HELP)
     local skill = UI.dropdown({
@@ -148,11 +175,20 @@ local function buildBotParts(
         width = math.floor(controlWidth * 0.66),
         tooltip = SKILL_HELP,
     })
-    if note then
-        UI.label({ parent = panel, text = note, role = "small", width = Layout.TILE_INSIDE })
+    if isHosted then
+        UI.label({
+            parent = panel,
+            text = BOTS_LEAVE_NOTE,
+            role = "small",
+            width = Layout.TILE_INSIDE,
+        })
     end
     fill.changed:connect(function(isOn)
         Choices.setBots(choice, isOn)
+        changed()
+    end)
+    count.changed:connect(function(index)
+        Choices.setBotPlayers(choice, Choices.BOT_PLAYERS[index])
         changed()
     end)
     skill.changed:connect(function(index)
@@ -162,6 +198,8 @@ local function buildBotParts(
     return {
         panel = panel,
         fill = fill,
+        countRow = countRow,
+        count = count,
         skillRow = skillRow,
         skill = skill,
     }
@@ -269,16 +307,19 @@ local function build(
         tooltip = PORTS_HELP,
     })
     local note = UI.label({ parent = card, text = "", role = "small", width = Layout.TILE_INSIDE })
-    local aloneBots = buildBotParts(card, choice, math.floor(Layout.TILE_INSIDE * 0.55), changed)
+    local aloneWidth = math.floor(Layout.TILE_INSIDE * 0.55)
+    local aloneBots = buildBotParts(card, choice, aloneWidth, changed, false)
     local parts = buildHostingParts(card, choice, changed)
     local more = UI.section({ parent = parts.panel, title = MORE_TITLE, expanded = false })
-    local hostedBots = buildBotParts(more, choice, parts.controlWidth, changed, BOTS_LEAVE_NOTE)
+    local hostedBots = buildBotParts(more, choice, parts.controlWidth, changed, true)
     buildVoiceAndRating(more, choice, parts.controlWidth, changed)
 
     local function showBots(bots: BotParts, isShown: boolean, isOn: boolean)
         bots.panel.visible = isShown
         bots.fill.checked = isOn
+        bots.countRow.visible = isOn
         bots.skillRow.visible = isOn
+        bots.count.selected = nearestIndex(Choices.BOT_PLAYERS, Choices.botPlayers(choice))
         bots.skill.selected = table.find(Choices.BOT_SKILLS, Choices.botSkill(choice)) or 2
     end
 
