@@ -116,13 +116,13 @@ When a game mode ends its match ([`Session.next()`](/api/session/)), players see
 
 `upload_bandwidth = 10` is your server's whole upload in Mbit/s. Set it a little under what a speed test shows. `player_bandwidth = 128` is the most the server sends each player, in KB a second (128 is about 1 Mbit/s). Each player gets the smaller of the two: `player_bandwidth`, or their share of `upload_bandwidth`. With the usual 10 Mbit/s, up to 9 players get 128 KB a second each, 16 players get 76, and 40 get 30.
 
-Everything a player is sent counts. Their own state and moves always go, and so does everything that has to arrive, like chat, mods' messages, and what changed. Other people's and props' moves share what's left, nearest first. When it's used up, things far from the player come a little less often instead of filling your line. In a busy Sandbox with 40 players, each got 29 KB a second instead of 44, just under 10 Mbit/s together. A rented server with a fast line can raise both, like `upload_bandwidth = 1000` and `player_bandwidth = 512`.
+Everything a player is sent counts. Their own state and moves always go, and so does everything that has to arrive, like chat, mods' messages, and what changed. Other people's and props' moves share what's left, nearest first. When it's used up, things far from the player come a little less often instead of filling your line. Only what changed is sent, so people and props standing still cost nothing. In a busy Sandbox with 40 players, each was sent about 21 KB a second, 7 Mbit/s together, well under the usual 10. A rented server with a fast line can raise both, like `upload_bandwidth = 1000` and `player_bandwidth = 512`.
 
 Files players download when they join have limits of their own and don't count.
 
 ## Reach
 
-`interest_reach = 500` sends each player only the people within 500 m of them. Farther people are hidden on their game, and the farther someone is, the less often they're sent: every snapshot within 40 m or in front of them, 10 times a second within 150 m, and twice a second past that. `0` (the usual) sends everyone everywhere, which suits every map where people play near each other. Set one for a big world with many players spread out. In an MMO-style test world with 300 players, a 500 m reach cut what each player was sent from 124 KB a second to 24.
+`interest_reach = 500` sends each player only the people within 500 m of them. Farther people are hidden on their game, and the farther someone is, the less often they're sent: every snapshot within 40 m or in front of them, 10 times a second within 150 m, and twice a second past that. `0` (the usual) sends everyone everywhere, which suits every map where people play near each other. Set one for a big world with many players spread out. In an MMO-style test world with 300 players, a 500 m reach cut what each player was sent from 124 KB a second to 24, and sending only what changed cut it to 14.
 
 A game mode can set a reach of its own, and then the smaller of the two is used. Choose one longer than your weapons shoot and your nearby voices carry. See [Reach](/api/session/#reach).
 
