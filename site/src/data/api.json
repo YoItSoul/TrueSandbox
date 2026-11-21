@@ -1095,6 +1095,17 @@
 			"experimental": false
 		}
 	],
+	"BeamOptions.reach": [
+		{
+			"declaration": "read BeamOptions.reach: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"BeamOptions.sag": [
 		{
 			"declaration": "read BeamOptions.sag: number?",
@@ -1185,6 +1196,15 @@
 	"BeamShotOptions.range": [
 		{
 			"declaration": "read BeamShotOptions.range: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"BeamShotOptions.reach": [
+		{
+			"declaration": "read BeamShotOptions.reach: number?",
 			"realms": [
 				"server"
 			],
@@ -4264,6 +4284,17 @@
 	"EffectOptions.normal": [
 		{
 			"declaration": "read EffectOptions.normal: vector?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"EffectOptions.reach": [
+		{
+			"declaration": "read EffectOptions.reach: number?",
 			"realms": [
 				"server",
 				"client",
@@ -13870,6 +13901,17 @@
 	"SoundOptions.position": [
 		{
 			"declaration": "read SoundOptions.position: vector?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"SoundOptions.reach": [
+		{
+			"declaration": "read SoundOptions.reach: number?",
 			"realms": [
 				"server",
 				"client",

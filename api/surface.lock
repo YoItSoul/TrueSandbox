@@ -82,6 +82,7 @@ all           export type BeamOptions = {...}
 all           read BeamOptions.brightness: number?
 all           read BeamOptions.color: Color?
 all           read BeamOptions.duration: number?
+all           read BeamOptions.reach: number?
 all           read BeamOptions.sag: number?
 all           read BeamOptions.style: BeamStyle?
 all           read BeamOptions.width: number?
@@ -93,6 +94,7 @@ server        read BeamShotOptions.direction: vector?
 server        read BeamShotOptions.duration: number?
 server        read BeamShotOptions.push: number?
 server        read BeamShotOptions.range: number?
+server        read BeamShotOptions.reach: number?
 server        read BeamShotOptions.sag: number?
 server        read BeamShotOptions.spread: number?
 server        read BeamShotOptions.style: BeamStyle?
@@ -416,6 +418,7 @@ all           function EffectHandle:stop(): ()
 all           export type EffectOptions = {...}
 all           read EffectOptions.attachTo: Entity?
 all           read EffectOptions.normal: vector?
+all           read EffectOptions.reach: number?
 all           read EffectOptions.scale: number?
 all           declare Effects: {...}
 all           Effects.beam: (from: vector, to: vector, options: BeamOptions?) -> BeamHandle
@@ -1595,6 +1598,7 @@ all           read SoundOptions.fullVolumeMeters: number?
 all           read SoundOptions.looping: boolean?
 all           read SoundOptions.pitch: number?
 all           read SoundOptions.position: vector?
+all           read SoundOptions.reach: number?
 all           read SoundOptions.travelDelay: boolean?
 all           read SoundOptions.volume: number?
 all           export type SoundPlayer = {...}

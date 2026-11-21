@@ -9,7 +9,7 @@ import Members from '../../../components/Members.astro';
 
 <Realms server client />
 
-An effect played on the server is seen by every player. One played on a player's game is seen only by that player.
+An effect played on the server goes to every player near enough to see it: a bullet hole to those within 100 m, an explosion to those within 2 km (`reach`, on [`Effects.play`](/api/effects/play/)). One played on a player's game is seen only by that player. An effect on a person, or a beam fired by one, never goes to a player that person is hidden from ([secret positions](/api/players/set-secrets/)).
 
 ```lua given="position: vector"
 Effects.play("explosion_rocket", position)

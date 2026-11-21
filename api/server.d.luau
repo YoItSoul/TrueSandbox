@@ -682,6 +682,7 @@ export type BeamShotOptions = {
     read duration: number?,
     read brightness: number?,
     read color: Color?,
+    read reach: number?,
 }
 
 export type Shot = {

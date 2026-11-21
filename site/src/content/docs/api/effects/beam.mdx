@@ -32,6 +32,7 @@ Draws a beam between two points: a crackling, branching lightning bolt, a straig
 | `brightness` | `number?` | How bright it glows. |
 | `sag` | `number?` | How far a rope hangs down in the middle, in meters. |
 | `color` | `Color?` | Its color. |
+| `reach` | `number?` | On the server, how far from the beam in meters players are sent it. The default is 150 m for each meter of its width, from 100 m to 2 km. |
 
 ## Returns
 
@@ -41,5 +42,5 @@ Draws a beam between two points: a crackling, branching lightning bolt, a straig
 
 | When | Error |
 | --- | --- |
-| You give an option it doesn't have. | `Effects.beam doesn't take "thickness". It takes style, width, duration, brightness, sag, and color.` |
+| You give an option it doesn't have. | `Effects.beam doesn't take "thickness". It takes style, width, duration, brightness, sag, color, and reach.` |
 | You change a field other than `from` or `to`. | `Only a beam's from and to can be changed.` |

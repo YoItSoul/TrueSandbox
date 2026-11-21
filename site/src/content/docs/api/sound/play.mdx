@@ -9,7 +9,7 @@ related: [SoundHandle:stop, SoundHandle:isPlaying]
 guide: /api/sound/
 ---
 
-Plays a sound and gives back a handle to stop it. Played on the server, every player hears it. Played on a player's game, only that player does.
+Plays a sound and gives back a handle to stop it. Played on the server, it goes to every player near enough to hear it. Played on a player's game, only that player hears it.
 
 ```lua
 local music = Sounds.play("ambient_wind", { volume = 0.5, looping = true })
@@ -35,6 +35,7 @@ music:stop()
 | `fullVolumeMeters` | `number?` | How far it stays at full volume before it fades with distance. The default is 2 m for a plain sound and 10 m for one with near and far layers. |
 | `channel` | `"effects" \| "interface" \| "music"` | Which of the player's volume sliders it follows. The default is `"effects"`. Use `"interface"` for menu clicks and HUD sounds. |
 | `caption` | `string?` | A few words for players with captions on, like `"Door slams"`, up to 80 letters. |
+| `reach` | `number?` | On the server, how far away in meters players are sent it. The default is where it fades to a hundredth of full volume: 100 times `fullVolumeMeters` and `volume`, so 200 m for a plain sound and 1 km for one with near and far layers. A sound without a `position` goes to everyone. |
 
 ## Returns
 
@@ -48,4 +49,4 @@ music:stop()
 | --- | --- |
 | No loaded mod has a sound by that name. | `There is no sound named "dor_open". Sounds you can use:` followed by the list. |
 | An option has the wrong kind of value. | The message names the option and says what each one takes. |
-| You give an option it doesn't have. | `Sound options have no "loop". You can use volume, pitch, position, looping, travelDelay, fullVolumeMeters, channel, and caption.` |
+| You give an option it doesn't have. | `Sound options have no "loop". You can use volume, pitch, position, looping, travelDelay, fullVolumeMeters, channel, caption, and reach.` |

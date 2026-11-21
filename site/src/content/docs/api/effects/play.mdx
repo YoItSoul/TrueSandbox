@@ -11,7 +11,7 @@ guide: /api/effects/
 
 import Example from '../../../../components/Example.astro';
 
-Plays a visual effect at a spot, like an explosion or sparks. Played on the server, every player sees it. Played on a player's game, only that player does.
+Plays a visual effect at a spot, like an explosion or sparks. Played on the server, it goes to every player near enough to see it. Played on a player's game, only that player sees it.
 
 <Example name="effects/rocket_explosion" />
 
@@ -30,6 +30,7 @@ Plays a visual effect at a spot, like an explosion or sparks. Played on the serv
 | `scale` | `number?` | Makes it bigger or smaller. The default is 1. |
 | `normal` | `vector?` | Lays it flat on a surface, and points sparks away from it. |
 | `attachTo` | `Entity?` | An entity it moves with. |
+| `reach` | `number?` | On the server, how far away in meters players are sent it. The default goes by the effect's size: 150 m for each meter of its largest part, from 100 m to 2 km. An explosion reaches 2 km, a bullet hole 100 m. |
 
 ## Returns
 
@@ -39,4 +40,5 @@ Plays a visual effect at a spot, like an explosion or sparks. Played on the serv
 
 | When | Error |
 | --- | --- |
+| `reach` isn't a number above 0. | `reach must be a number above 0.` |
 | No loaded mod has an effect by that name. | `No loaded mod has an effect named "sparkz". Effects are files named <name>.effect.json in a mod's assets/effects folder.` |

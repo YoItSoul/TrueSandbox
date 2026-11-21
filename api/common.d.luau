@@ -51,6 +51,7 @@ export type EffectOptions = {
     read scale: number?,
     read normal: vector?,
     read attachTo: Entity?,
+    read reach: number?,
 }
 
 declare Color: {
@@ -72,6 +73,7 @@ export type SoundOptions = {
     read fullVolumeMeters: number?,
     read channel: ("effects" | "interface" | "music")?,
     read caption: string?,
+    read reach: number?,
 }
 
 export type SoundPlayer = {

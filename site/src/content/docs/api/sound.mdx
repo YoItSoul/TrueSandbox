@@ -13,7 +13,7 @@ local music = Sounds.play("ambient_wind", { volume = 0.5, looping = true })
 music:stop()
 ```
 
-Played on the server, every player hears a sound. Played on a player's game, only that player does.
+Played on the server, a sound goes to every player near enough to hear it (`reach`, on [`Sounds.play`](/api/sound/play/)), and one without a `position` to everyone. Played on a player's game, only that player hears it.
 
 <Members area="sound" group="Playing sounds" />
 
