@@ -56,6 +56,9 @@ end)
 -- ============================================================
 
 local points: { Topics.SpawnPoint } = {}
+-- Where each player sent out of sight (section 4) was before, so on a
+-- map without spots they come back there, not 2 km under the map.
+local parkedFrom: { [string]: vector } = {}
 
 Messages.listen(Topics.MapSpawns, function(data: Topics.MapSpawns)
     points = data.points
@@ -106,6 +109,8 @@ end
 -- the starting weapons.
 local function bringBack(player: ServerPlayer, index: number)
     local position, rotation = spotFor(index)
+    position = position or parkedFrom[player.matchId]
+    parkedFrom[player.matchId] = nil
     if not player.isAlive then
         player:respawn(if position then { position = position, rotation = rotation } else nil)
     elseif position then
@@ -307,11 +312,13 @@ end)
 
 -- Someone joining mid-round watches until the next one. They're moved
 -- far out of sight first, so they leave no body anyone could mistake
--- for one of the round's.
+-- for one of the round's. The next round brings them back at a spot,
+-- or where they were if the map has none.
 local OUT_OF_SIGHT = vector.create(0, -2000, 0)
 
 Events.PlayerSpawned:connect(function(player)
     if (phase == Shared.PLAYING or phase == Shared.OVER) and not inRound[player.matchId] then
+        parkedFrom[player.matchId] = parkedFrom[player.matchId] or player.position
         player:teleport(OUT_OF_SIGHT)
         player:kill()
     end
@@ -330,6 +337,7 @@ end)
 
 Events.PlayerLeft:connect(function(player)
     inRound[player.matchId] = nil
+    parkedFrom[player.matchId] = nil
     if phase == Shared.WAITING or phase == Shared.WARM_UP then
         -- Counted after they're gone.
         Timers.after(0, waitForPlayers)
