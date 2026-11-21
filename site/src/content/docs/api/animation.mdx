@@ -57,6 +57,8 @@ A track's time is worked out from the server's clock, which moves on the fixed t
 
 Every player's game gets what plays when it changes: the clip, its layer, when it started, its speed, weight, fade, and bones. Each works out the pose itself, from the same clock and the same clip, so a player who joins halfway through sees the same moment as everyone else. A pause (`speed = 0`) is the same on every game. Nothing is sent while a clip simply plays on.
 
+Players' games draw people farther off in less detail: past 40 m they're posed every second frame, and past 150 m they're drawn from baked walks and stands, many at once. A person playing a clip on any layer is never baked, so what you play always shows. Nothing changes on the server.
+
 On a player's game, `Animation.playing(person)` reads what plays there: `{ clip, layer, time, speed, weight, length, isLooping }` for each layer. Only the server plays and stops clips.
 
 ```lua client
