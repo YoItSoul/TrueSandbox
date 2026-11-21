@@ -5705,6 +5705,15 @@
 			"experimental": false
 		}
 	],
+	"GrabOptions.switchesWeapons": [
+		{
+			"declaration": "read GrabOptions.switchesWeapons: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"Graphics": [
 		{
 			"declaration": "declare Graphics: {...}",
@@ -6205,6 +6214,9 @@
 			"realms": [
 				"client"
 			],
+			"experimental": false
+		}
+	],
 	"InputAction.keyWords": [
 		{
 			"declaration": "read InputAction.keyWords: string?",
@@ -10629,6 +10641,15 @@
 			"experimental": false
 		}
 	],
+	"RecentGame.bots": [
+		{
+			"declaration": "read RecentGame.bots: BotFill?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"RecentGame.gameMode": [
 		{
 			"declaration": "read RecentGame.gameMode: string",
@@ -10641,15 +10662,6 @@
 	"RecentGame.hosted": [
 		{
 			"declaration": "read RecentGame.hosted: boolean",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"RecentGame.bots": [
-		{
-			"declaration": "read RecentGame.bots: BotFill?",
 			"realms": [
 				"client"
 			],
@@ -12559,6 +12571,15 @@
 			"experimental": false
 		}
 	],
+	"ServerPlayer.holdDistance": [
+		{
+			"declaration": "ServerPlayer.holdDistance: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"ServerPlayer.inventory": [
 		{
 			"declaration": "read ServerPlayer.inventory: { ServerWeapon }",
@@ -13199,6 +13220,15 @@
 			"experimental": false
 		}
 	],
+	"Session.bots": [
+		{
+			"declaration": "Session.bots: () -> BotFill?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"Session.current": [
 		{
 			"declaration": "Session.current: () -> SessionDescriptor?",
@@ -13226,15 +13256,6 @@
 			],
 			"experimental": false
 		}
-	"Session.bots": [
-		{
-			"declaration": "Session.bots: () -> BotFill?",
-			"realms": [
-				"server"
-			],
-			"experimental": false
-		}
-	],
 	],
 	"Session.gameModes": [
 		{
@@ -13501,6 +13522,15 @@
 			"experimental": false
 		}
 	],
+	"SessionStartOptions.bots": [
+		{
+			"declaration": "read SessionStartOptions.bots: BotFill?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"SessionStartOptions.gameMode": [
 		{
 			"declaration": "read SessionStartOptions.gameMode: string",
@@ -13531,15 +13561,6 @@
 	"SessionStartOptions.map": [
 		{
 			"declaration": "read SessionStartOptions.map: string?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"SessionStartOptions.bots": [
-		{
-			"declaration": "read SessionStartOptions.bots: BotFill?",
 			"realms": [
 				"client"
 			],
@@ -21693,11 +21714,33 @@
 			"experimental": false
 		}
 	],
+	"type BotFill": [
+		{
+			"declaration": "export type BotFill = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"type BotOptions": [
 		{
 			"declaration": "export type BotOptions = {...}",
 			"realms": [
 				"server"
+			],
+			"experimental": false
+		}
+	],
+	"type BotSkill": [
+		{
+			"declaration": "export type BotSkill = \"easy\" | \"normal\" | \"hard\"",
+			"realms": [
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -21729,33 +21772,11 @@
 			"experimental": false
 		}
 	],
-	"type BotFill": [
-		{
-			"declaration": "export type BotFill = {...}",
-			"realms": [
-				"server",
-				"client",
-				"shared"
-			],
-			"experimental": false
-		}
-	],
 	"type CameraBounds": [
 		{
 			"declaration": "export type CameraBounds = {...}",
 			"realms": [
 				"client"
-			],
-			"experimental": false
-		}
-	],
-	"type BotSkill": [
-		{
-			"declaration": "export type BotSkill = \"easy\" | \"normal\" | \"hard\"",
-			"realms": [
-				"server",
-				"client",
-				"shared"
 			],
 			"experimental": false
 		}
