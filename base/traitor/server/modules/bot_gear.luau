@@ -22,8 +22,12 @@ local RANK: { [string]: number } = { primary = 3, secondary = 2 }
 -- Guns that aren't for fighting, or that only the bot's plan should
 -- take out.
 local NOT_FOR_FIGHTING = { tracker_dart = true }
--- How long it keeps trying to take something before it gives up on it.
+-- How long it keeps trying to take something before it gives up on
+-- it, how long it then leaves it be, and how long it may be busy with
+-- something else before going for it again is a new try.
 local TAKE_SECONDS = 12
+local OUT_OF_REACH_SECONDS = 15
+local NEW_TRY_SECONDS = 2
 
 local BotGear = {}
 
@@ -114,8 +118,14 @@ local function isWanted(bot: ServerPlayer, pickup: ServerEntity): boolean
     return not BotGear.hasGun(bot) or (weapon.slot == "primary" and not hasPrimary(bot))
 end
 
+local function isOutOfReach(mind: Mind, id: number): boolean
+    local leftUntil = mind.outOfReach[id]
+    return leftUntil ~= nil and leftUntil > Timers.now()
+end
+
 -- The closest thing it remembers lying around that it wants, within
--- `meters`. Things that are gone are forgotten.
+-- `meters`, leaving out the ones it gave up on a moment ago. Things
+-- that are gone are forgotten.
 function BotGear.wantedPickup(mind: Mind, bot: ServerPlayer, meters: number): ServerEntity?
     local nearest: ServerEntity? = nil
     local nearestMeters = meters
@@ -123,18 +133,34 @@ function BotGear.wantedPickup(mind: Mind, bot: ServerPlayer, meters: number): Se
         local pickup = Entities.get(id)
         if not pickup or not pickup:isValid() then
             mind.pickups[id] = nil
+            mind.outOfReach[id] = nil
             continue
         end
         local distance = vector.magnitude(position - bot.position)
-        if distance < nearestMeters and isWanted(bot, pickup) then
+        if distance < nearestMeters and not isOutOfReach(mind, id) and isWanted(bot, pickup) then
             nearest, nearestMeters = pickup, distance
         end
     end
     return nearest
 end
 
--- Walks to it looking at it, and presses use once it's in reach. One
--- it can't get to in a while is forgotten.
+-- Its try at taking this one, carried on from a moment ago or new.
+local function tryAt(mind: Mind, pickup: ServerEntity, now: number): BotMind.Try
+    local current = mind.goingFor
+    if current and current.id == pickup.id and now - current.lastAt <= NEW_TRY_SECONDS then
+        current.lastAt = now
+        return current
+    end
+    local fresh: BotMind.Try = { id = pickup.id, since = now, lastAt = now }
+    mind.goingFor = fresh
+    return fresh
+end
+
+-- Walks to it looking at it, and presses use once it's in reach. It
+-- gives up for a while on one it can't walk to, got stuck on the way
+-- to (with something else lying in the way, say), or hasn't got in a
+-- while, and goes for another. Its clock isn't the goal's, which
+-- starts again each time it walks on after getting stuck.
 function BotGear.take(mind: Mind, bot: ServerPlayer, pickup: ServerEntity, seconds: number)
     BotAim.turn(bot, pickup.position - bot.eyePosition, seconds)
     if Use.targetOf(bot) == pickup then
@@ -142,12 +168,14 @@ function BotGear.take(mind: Mind, bot: ServerPlayer, pickup: ServerEntity, secon
         bot.using = true
         return
     end
-    if mind.goalKind == "pickup" and Timers.now() - mind.goalSince > TAKE_SECONDS then
-        mind.pickups[pickup.id] = nil
+    local now = Timers.now()
+    local try = tryAt(mind, pickup, now)
+    local isHopeless = mind.stuckAt > try.since or now - try.since > TAKE_SECONDS
+    if isHopeless or not BotMoves.go(mind, bot, pickup.position, "pickup") then
+        mind.outOfReach[pickup.id] = now + OUT_OF_REACH_SECONDS
+        mind.goingFor = nil
         BotMoves.stop(mind, bot)
-        return
     end
-    BotMoves.go(mind, bot, pickup.position, "pickup")
 end
 
 function BotGear.marksOf(bot: ServerPlayer): number

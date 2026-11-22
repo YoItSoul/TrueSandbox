@@ -9,7 +9,7 @@ related: [Session.refreshServerList, Session.join, ClientEvents.ServerListChange
 guide: /api/session/#the-server-list
 ---
 
-Gives back the public server list as the game last read it. Only mods with `kind = "menu"` can call it.
+Gives back the public server list as the game last read it. Only mods with `kind = "menu"` can call it, and only on the main menu, never during a game.
 
 ```lua
 local list = Session.serverList()
@@ -46,3 +46,10 @@ Each server:
 | `tags` | `{ string }` | Up to 5 words its host picked, like `{ "build", "chill", "eu" }`. |
 | `isFavorite` | `boolean` | Whether the player starred it. |
 | `isListed` | `boolean` | `false` for a favorite that isn't on the public list right now. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| A mod that isn't a menu calls it. | `Only mods with kind = "menu" can see the server list.` |
+| It's called during a game. | `Session.serverList only works on the main menu, never during a game.` |

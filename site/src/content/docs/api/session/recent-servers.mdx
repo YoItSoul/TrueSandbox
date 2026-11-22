@@ -9,7 +9,7 @@ related: [Session.join, Session.forgetRecentServer]
 guide: /api/session/
 ---
 
-Lists the last five servers this game joined, newest first. Only mods with `kind = "menu"` can call it, so a server's mods never learn where else a player plays.
+Lists the last five servers this game joined, newest first. Only mods with `kind = "menu"` can call it, and only on the main menu, never during a game, so a server's mods never learn where else a player plays.
 
 ```lua
 for _, server in Session.recentServers() do
@@ -20,3 +20,10 @@ end
 ## Returns
 
 `{ RecentServer }`, each with the `address` as the player typed it, like `"203.0.113.7:27025"`, and the server's `title`. Passwords are never kept. With streamer mode on, show titles only.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| A mod that isn't a menu calls it. | `Only mods with kind = "menu" can see the servers this game joined.` |
+| It's called during a game. | `Session.recentServers only works on the main menu, never during a game.` |

@@ -47,8 +47,11 @@ local AMMO_MODEL = "traitor:ammo_box"
 local SCATTER_METERS = 6
 -- While warming up, how often taken guns and ammo are put back.
 local RESTOCK_SECONDS = 30
--- A spot counts as taken while anything lies this close to it.
+-- A spot counts as taken while anything lies this close to it, and
+-- nothing is put out this close to anyone, so a gun never lands
+-- inside a person standing on a spawn point and wedges them there.
 local SPOT_TAKEN_METERS = 1.5
+local CLEAR_OF_PEOPLE_METERS = 1
 
 -- pickupsPerPlayer, leastPickups, and ammoPerGun, changed with
 -- "traitor:setup" (modules/settings.luau).
@@ -122,7 +125,19 @@ local function floorUnder(spot: vector): vector?
     return if floor and floor.normal.y > 0.7 then floor.point + vector.create(0, 0.1, 0) else nil
 end
 
--- A spot on the floor near a random spawn point, or nil.
+local function isNearSomeone(spot: vector): boolean
+    for _, player in Players.all() do
+        local apart = player.position - spot
+        local isClose = vector.magnitude(vector.create(apart.x, 0, apart.z)) < CLEAR_OF_PEOPLE_METERS
+        if isClose and player.isAlive then
+            return true
+        end
+    end
+    return false
+end
+
+-- A spot on the floor near a random spawn point, clear of everyone,
+-- or nil.
 local function scatterSpot(): vector?
     if #points == 0 then
         return nil
@@ -130,7 +145,8 @@ local function scatterSpot(): vector?
     local point = points[math.random(1, #points)]
     local angle = math.random() * math.pi * 2
     local reach = math.random() * SCATTER_METERS
-    return floorUnder(vector.create(point.x + math.cos(angle) * reach, point.y + 1, point.z + math.sin(angle) * reach))
+    local floor = floorUnder(vector.create(point.x + math.cos(angle) * reach, point.y + 1, point.z + math.sin(angle) * reach))
+    return if floor and not isNearSomeone(floor) then floor else nil
 end
 
 -- Puts out up to count things at random spots near the spawn points.
@@ -212,6 +228,9 @@ local function putOut()
 end
 
 local function isSpotTaken(at: vector): boolean
+    if isNearSomeone(at) then
+        return true
+    end
     for _, pickup in Entities.withTag(TAG) do
         if vector.magnitude(pickup.position - at) < SPOT_TAKEN_METERS then
             return true

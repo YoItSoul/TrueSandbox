@@ -39,6 +39,9 @@ export type Hazard = { position: vector, radius: number, untilAt: number }
 -- (victim's body showed subject is a traitor), or "accused" (subject
 -- said in chat that the bot is a traitor).
 export type News = { kind: string, subject: string?, victim: string?, at: number }
+-- A try at taking something lying around: which, since when, and when
+-- it last went for it.
+export type Try = { id: number, since: number, lastAt: number }
 
 export type Mind = {
     matchId: string,
@@ -52,6 +55,10 @@ export type Mind = {
     checkedAt: { [string]: number },
     bodies: { [string]: KnownBody },
     pickups: { [number]: vector },
+    -- What it's trying to take, and the things it gave up on, with
+    -- when it may try them again.
+    goingFor: Try?,
+    outOfReach: { [number]: number },
     noises: { Noise },
     hazards: { Hazard },
     glanceAt: number,
@@ -96,6 +103,7 @@ export type Mind = {
     weighedNoiseAt: number,
     lastSpot: vector,
     lastSpotAt: number,
+    stuckAt: number,
     isPressingUse: boolean,
     -- Talking: when it last spoke, and when it last said each thing.
     saidAt: number,
@@ -135,6 +143,8 @@ local function fresh(matchId: string): Mind
         checkedAt = {},
         bodies = {},
         pickups = {},
+        goingFor = nil,
+        outOfReach = {},
         noises = {},
         hazards = {},
         glanceAt = 0,
@@ -168,6 +178,7 @@ local function fresh(matchId: string): Mind
         weighedNoiseAt = -math.huge,
         lastSpot = vector.zero,
         lastSpotAt = 0,
+        stuckAt = -math.huge,
         isPressingUse = false,
         saidAt = -math.huge,
         said = {},

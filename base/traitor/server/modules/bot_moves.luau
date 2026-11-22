@@ -277,6 +277,7 @@ function BotMoves.keepUp(mind: Mind, bot: ServerPlayer, now: number)
         mind.lastSpot, mind.lastSpotAt = bot.position, now
     elseif now - mind.lastSpotAt > STUCK_SECONDS then
         mind.lastSpotAt = now
+        mind.stuckAt = now
         BotMoves.stop(mind, bot)
         mind.goalKind = "stuck"
     end

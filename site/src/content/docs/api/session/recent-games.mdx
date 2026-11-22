@@ -9,7 +9,7 @@ related: [Session.forgetRecentGame, Session.start]
 guide: /api/session/
 ---
 
-Lists the last 20 games played on this computer, newest first. The game keeps them however a game started (a menu, the console, or a server's rotation), so they stay right whichever menu runs. A game mode on a map is listed once, as it was played last. Only mods with `kind = "menu"` can call it.
+Lists the last 20 games played on this computer, newest first. The game keeps them however a game started (a menu, the console, or a server's rotation), so they stay right whichever menu runs. A game mode on a map is listed once, as it was played last. Only mods with `kind = "menu"` can call it, and only on the main menu, never during a game.
 
 ```lua
 for _, game in Session.recentGames() do
@@ -37,3 +37,4 @@ Passwords are never kept. Give the same choices back to [`Session.start`](/api/s
 | When | Error |
 | --- | --- |
 | A mod that isn't a menu calls it. | `Only mods with kind = "menu" can see the games played on this computer.` |
+| It's called during a game. | `Session.recentGames only works on the main menu, never during a game.` |

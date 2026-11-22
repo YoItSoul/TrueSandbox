@@ -8,7 +8,7 @@ related: [Session.start, Session.join]
 guide: /api/session/
 ---
 
-Gives back the name the game remembers for the player, to fill your menu's name box. Only mods with `kind = "menu"` can call it.
+Gives back the name the game remembers for the player, to fill your menu's name box. Only mods with `kind = "menu"` can call it, and only on the main menu, never during a game.
 
 ```lua
 local name = Session.playerName() or ""
@@ -17,3 +17,10 @@ local name = Session.playerName() or ""
 ## Returns
 
 `string?`, or `nil` when they haven't chosen one.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| A mod that isn't a menu calls it. | `Only mods with kind = "menu" can see the player's name.` |
+| It's called during a game. | `Session.playerName only works on the main menu, never during a game.` |
