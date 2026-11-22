@@ -10051,6 +10051,15 @@
 			"experimental": false
 		}
 	],
+	"PresenceOptions.state": [
+		{
+			"declaration": "read PresenceOptions.state: string?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"ProfileReport.counts": [
 		{
 			"declaration": "read ProfileReport.counts: { read entities: number, read effects: number, read projectiles: number, read sounds: number, read lines: number }",
@@ -13429,6 +13438,15 @@
 			"declaration": "Session.setInterestReach: (meters: number?, tiers: InterestTiers?) -> ()",
 			"realms": [
 				"server"
+			],
+			"experimental": false
+		}
+	],
+	"Session.setPresence": [
+		{
+			"declaration": "Session.setPresence: (options: PresenceOptions) -> ()",
+			"realms": [
+				"client"
 			],
 			"experimental": false
 		}
@@ -23434,6 +23452,15 @@
 			"declaration": "export type PoseOptions = {...}",
 			"realms": [
 				"server"
+			],
+			"experimental": false
+		}
+	],
+	"type PresenceOptions": [
+		{
+			"declaration": "export type PresenceOptions = {...}",
+			"realms": [
+				"client"
 			],
 			"experimental": false
 		}
