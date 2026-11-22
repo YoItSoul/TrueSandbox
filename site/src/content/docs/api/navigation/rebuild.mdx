@@ -14,4 +14,4 @@ Works out the walkable ground again, for every walker size used so far. Call it 
 Navigation.rebuild()
 ```
 
-The walkable ground comes from everything frozen in the world, like the map and frozen props. Loose props don't count, since they can be pushed aside, and neither do frozen things tagged `door`, since doors open. It's first worked out the first time you ask for a route.
+The walkable ground comes from everything frozen in the world, like the map and frozen props. Loose props don't count, since they can be pushed aside, and neither do frozen things tagged `door`, since doors open. It's first worked out as the game starts, and again at the first route if anything frozen changed since.
