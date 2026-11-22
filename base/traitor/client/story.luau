@@ -202,7 +202,7 @@ local function write()
     clearLines()
     local told = story
     local colors = UI.getTheme().colors
-    headline.text = if told then HEADLINES[told.winner] or "Round over" else "Round over"
+    headline.text = if told then HEADLINES[told.winner] or "The round is over" else "The round is over"
     local hasWinner = told ~= nil and HEADLINES[told.winner] ~= nil
     headline.color = if told and hasWinner then RoleColors.forText(told.winner) else colors.text
     why.text = if told then whyLine(told) else ""

@@ -170,7 +170,7 @@ local function keySetting(parent: UIParent, tool: Tool, setting: Setting): Updat
         width = CHOICE_WIDTH,
         text = keyText(tool, setting),
         tooltip = if hintsOn()
-            then "Click, then press a key. Backspace: none. Escape: keep it."
+            then "Click, then press a key. Backspace clears it, and Escape keeps the old one."
             else nil,
     })
     button.pressed:connect(function()

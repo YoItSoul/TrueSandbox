@@ -25,7 +25,7 @@ local USUAL_PORT = 27020
 local DESCRIPTION_LINES = 2
 local HINT = "Press a server to join it. Right-click it, or press Y on it, to add it to your "
     .. "favorites."
-local NO_DESCRIPTION = "This server has no description."
+local NO_DESCRIPTION = "Its host hasn't written a description yet."
 local NOT_LISTED = "Not on the public list right now"
 local TAG_SEPARATOR = ", "
 local COPY_WIDTH = 180

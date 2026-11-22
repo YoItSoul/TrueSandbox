@@ -6,7 +6,7 @@
 -- When play starts, a card in the middle of the screen says what you
 -- are. Then a card above your health keeps saying it, with your fellow
 -- traitors (for traitors) or your marks (for traitors and the
--- inspector), and for traitors the radio key ("Hold X: radio"). When
+-- inspector), and for traitors the radio key ("Hold X for the radio"). When
 -- the round is over, everyone sees who the traitors and the inspector
 -- were.
 --
@@ -38,9 +38,9 @@ local BANNER_HEIGHT = PADDING * 3 + HudCard.linesHeight(themeSizes.titleText, th
 
 type Look = { title: string, banner: string, line: string }
 local LOOKS: { [string]: Look } = {
-    crew = { title = "Crew", banner = "You are crew", line = "Find the traitors before they find you." },
-    traitor = { title = "Traitor", banner = "You are a traitor", line = "Take out everyone who isn't on your side." },
-    inspector = { title = "Inspector", banner = "You are the inspector", line = "Everyone knows you. Search the bodies and lead the crew." },
+    crew = { title = "Crew", banner = "You're on the crew", line = "Find the traitors before they find you." },
+    traitor = { title = "Traitor", banner = "You're a traitor", line = "Take out everyone who isn't on your side." },
+    inspector = { title = "Inspector", banner = "You're the inspector", line = "Everyone knows you. Search the bodies and lead the crew." },
 }
 
 type Ally = { matchId: string, name: string }
@@ -61,7 +61,7 @@ local function alliesLine(): string
     for _, ally in allies do
         table.insert(names, Players.shownNameOf(ally.matchId, ally.name))
     end
-    return if #names > 0 then `With {table.concat(names, ", ")}` else "On your own"
+    return if #names > 0 then `With {table.concat(names, ", ")}` else "You're on your own"
 end
 
 local function marks(): number
@@ -92,7 +92,7 @@ local function radioHint(role: string): string
         return ""
     end
     local radioKey = Input.action("traitor_radio").keyText or "X"
-    return if choices.toggleTalk then `{radioKey}: radio` else `Hold {radioKey}: radio`
+    return if choices.toggleTalk then `{radioKey} for the radio` else `Hold {radioKey} for the radio`
 end
 
 -- A bar in the role's color, so the card's color matches the role's

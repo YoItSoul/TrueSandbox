@@ -43,7 +43,7 @@ local settings = {
     -- Let go sooner than this and the menu stays open (0 to 2). At 0 it
     -- only stays open while you hold the key.
     tapSeconds = 0.25,
-    emptySeconds = 1.5, -- How long "Nothing to do with this" stays after a tap (0 to 10).
+    emptySeconds = 1.5, -- How long "You can't do anything with this." stays after a tap (0 to 10).
 }
 
 local ROW_WIDTH = 340
@@ -69,8 +69,9 @@ Messages.takeSettings("interaction_menu:setup", settings, {
 
 -- What the menu says when there's nothing to list. Translations.text
 -- looks these up in lang/<language>.toml, in the language the player
--- picked in the game's settings, and gives back the English when a
--- language has no file.
+-- picked in the game's settings. English comes from lang/en.toml,
+-- which words them more warmly than the keys do, and the keys stay
+-- as they are so the other languages still find them.
 local NOTHING_HERE = "Nothing to do with this"
 local NOTHING_IN_REACH = "Nothing in reach"
 

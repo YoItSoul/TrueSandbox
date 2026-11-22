@@ -22,7 +22,7 @@ local ServerRows = require("./server_rows")
 
 local FINDING = "Finding servers…"
 local UNREACHABLE = "Couldn't reach the server list."
-local NOTHING_LISTED = "No servers are listed right now."
+local NOTHING_LISTED = "There aren't any servers on the list right now."
 local HOST_ONE = "Host one yourself: on Play, turn on Let others join and keep Show it on the "
     .. "public server list on."
 local NOTHING_MATCHES = "No servers match your search and filters."

@@ -3,18 +3,18 @@
 -- ============================================================
 -- The pause menu
 -- ============================================================
--- Escape (or Start) opens it: Resume, Let others join, Settings,
--- Mods, and Back to main menu. Every game mode built on Base has
--- it.
+-- Escape (or Start) opens it: Keep playing, Let others join,
+-- Settings, Mods, and Leave this game. Every game mode built on
+-- Base has it.
 --
--- It's a small window in the game's soft look: "Paused" as its
--- title, a line saying what's being played (Session.current()),
--- and Resume as the one highlighted button (look = "primary"),
+-- It's a small window in the game's soft look: "Taking a break?"
+-- as its title, a line saying what's being played
+-- (Session.current()), and Keep playing as the one highlighted
+-- button (look = "primary"),
 -- which the keyboard and controller start on. Escape or Start
 -- closes it again, and so does B.
 -- ============================================================
 
-local SEPARATOR = "  ·  "
 local WINDOW_WIDTH = 560
 
 -- ============================================================
@@ -34,18 +34,19 @@ local WINDOW_WIDTH = 560
 local sizes = UI.getTheme().sizes
 local inside = WINDOW_WIDTH - 2 * sizes.gapHuge
 
--- "Sandbox  ·  Training Yard", with the server's title first when
--- it has one.
+-- "You're playing Sandbox on Training Yard.", with the game's
+-- title too when it has one: "You're playing Sandbox on Training
+-- Yard, in Friday Builds."
 local function whatIsPlaying(): string
     local session = Session.current()
     if not session then
         return ""
     end
-    local parts = { session.gameMode.name, session.map.name }
+    local match = `{session.gameMode.name} on {session.map.name}`
     if session.title then
-        table.insert(parts, 1, session.title)
+        return `You're playing {match}, in {session.title}.`
     end
-    return table.concat(parts, SEPARATOR)
+    return `You're playing {match}.`
 end
 
 -- What takes you back to the game, for what you play with: "Press
@@ -74,14 +75,14 @@ local menu = UI.panel({
     visible = false,
 })
 local heading = UI.panel({ parent = menu, gap = sizes.gapTiny })
-UI.label({ parent = heading, text = "Paused", role = "title" })
+UI.label({ parent = heading, text = "Taking a break?", role = "title" })
 local playing = UI.label({ parent = heading, text = "", role = "small", width = inside })
 local buttons = UI.panel({ parent = menu, gap = sizes.gapSmall })
-local resume = UI.button({ parent = buttons, text = "Resume", look = "primary", align = "center" })
+local resume = UI.button({ parent = buttons, text = "Keep playing", look = "primary", align = "center" })
 UI.hostingCard({ parent = buttons })
 local settings = UI.button({ parent = buttons, text = "Settings", align = "center" })
 local mods = UI.button({ parent = buttons, text = "Mods", align = "center" })
-local leave = UI.button({ parent = buttons, text = "Back to main menu", align = "center" })
+local leave = UI.button({ parent = buttons, text = "Leave this game", align = "center" })
 local keys = UI.label({ parent = menu, text = keyHelp(), role = "small", width = inside })
 
 local function setOpen(isOpen: boolean)
@@ -104,7 +105,7 @@ end)
 -- ============================================================
 -- 2. Letting others join
 -- ============================================================
--- Under Resume sits UI.hostingCard, the game's own card about
+-- Under Keep playing sits UI.hostingCard, the game's own card about
 -- letting others join, which the game fills in. In a game you're
 -- playing alone it's a Let others join button: the game asks
 -- whether to list it, a password, and how good voices sound, then

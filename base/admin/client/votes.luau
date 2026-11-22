@@ -83,7 +83,7 @@ end
 
 local function show(state: Shared.VoteState)
     local secondsLeft = math.max(0, math.ceil(state.endsAt - Timers.now()))
-    question.text = `Vote: {Players.shownText(state.question)}`
+    question.text = `Time to vote: {Players.shownText(state.question)}`
     keys.text = keysText(state, secondsLeft)
     keys.color = if state.result ~= "" then colors.accent else colors.text
     counts.text = `{state.yes} yes, {state.no} no. It needs {state.needed} yes of the {state.voters} who can vote.`

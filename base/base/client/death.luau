@@ -46,7 +46,7 @@ Events.Update:connect(function()
     countdown.visible = isDead and respawning.automatic
     if isDead and respawning.automatic and diedAt then
         local left = math.max(0, math.ceil(RESPAWN_SECONDS - (Timers.now() - diedAt)))
-        countdown.text = if left > 0 then `Back in {left}` else "Coming back..."
+        countdown.text = if left > 0 then `You'll be back in {left}` else "Bringing you back..."
     end
     if LocalPlayer.isAlive then
         diedAt = nil

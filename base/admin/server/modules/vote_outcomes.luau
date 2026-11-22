@@ -45,20 +45,20 @@ local function kickOut(vote: Vote, tallyText: string)
     local target = vote.target
     if target and target:isValid() then
         local back = if isKeptOut then ` You can come back in {minutes} minutes.` else ""
-        target:kick(`Vote kick: {vote.reason}.{back}`)
+        target:kick(`Players voted you out for {string.lower(vote.reason)}.{back}`)
     end
 end
 
 local function carryOut(vote: Vote, tallyText: string): string
     if vote.kind == "kick" then
         kickOut(vote, tallyText)
-        return `Vote passed ({tallyText}): {vote.targetName} is kicked.`
+        return `The vote passed ({tallyText}), so {vote.targetName} is kicked.`
     end
     local isChanging, failure = pcall(Session.next, { gameMode = vote.gameMode, map = vote.map })
     if not isChanging then
         return `The vote passed, but the map can't change: {failure}`
     end
-    return `Vote passed ({tallyText}): changing the map.`
+    return `The vote passed ({tallyText}), so the map is changing.`
 end
 
 return table.freeze({ carryOut = carryOut })

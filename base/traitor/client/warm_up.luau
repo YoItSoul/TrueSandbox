@@ -117,7 +117,7 @@ local function write()
         return
     end
     local isWarmingUp = phase == Shared.WARM_UP
-    title.text = if isWarmingUp then "Practise while you wait" else "Waiting for players"
+    title.text = if isWarmingUp then "Practise while you wait" else "Waiting for more players"
     count.text = countLine(told)
     guns.text = if isWarmingUp then gunsLine(told) else ""
     guns.visible = isWarmingUp

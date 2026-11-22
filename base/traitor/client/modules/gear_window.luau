@@ -226,10 +226,22 @@ local function buildFooter(root: UIPanel, width: number): Footer
     return { bought = bought, keys = keys }
 end
 
+-- "the decoy and the med kit", from the titles "Decoy" and "Med kit".
+local function boughtList(titles: { string }): string
+    local named = {}
+    for _, title in titles do
+        table.insert(named, `the {string.lower(title)}`)
+    end
+    if #named == 1 then
+        return named[1]
+    end
+    return `{table.concat(named, ", ", 1, #named - 1)} and {named[#named]}`
+end
+
 local function showFooter(footer: Footer, view: View)
     footer.bought.text = if #view.bought > 0
-        then `Bought this round: {table.concat(view.bought, ", ")}`
-        else "Nothing bought yet this round"
+        then `You've bought {boughtList(view.bought)} this round.`
+        else "You haven't bought anything this round."
     footer.keys.text = keyHelp(#view.items)
 end
 

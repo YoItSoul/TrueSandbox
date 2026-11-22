@@ -44,10 +44,10 @@ local function build(parent: UIParent, isOpen: () -> boolean)
             end
             table.insert(names, entry.text)
         end
-        local text = if #names > 0
-            then `Z undoes: {table.concat(names, ", ")}`
-            else "Nothing to undo"
-        label.text = text
+        local list = table.concat(names, ", then ")
+        label.text = if #names == 0 then "There's nothing to undo yet."
+            elseif undo.keyText then `{undo.keyText} undoes {list}.`
+            else `Undo takes back {list}.`
     end
 
     Events.Update:connect(update)

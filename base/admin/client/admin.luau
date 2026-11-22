@@ -217,7 +217,7 @@ Net.listen(Shared.YouAre, function(told)
     for _, power in told.powers do
         powers[power] = true
     end
-    view.rankLine.text = if rank ~= "" then `Your rank here: {title}` else ""
+    view.rankLine.text = if rank ~= "" then `Your rank here is {title}.` else ""
     showScoreboardItems()
     if rank ~= "" then
         addKey()

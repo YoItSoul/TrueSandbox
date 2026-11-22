@@ -247,7 +247,7 @@ local function whereText(page: Pager.Page): string
     if isSearching and page.total == 0 then
         return NOTHING_FOUND
     end
-    local title = if isSearching then "Search, every tab" else `{tab} · {viewTitle()}`
+    local title = if isSearching then "Searching every tab" else `{tab} · {viewTitle()}`
     if page.count > 1 then
         return `{title} · {page.first}–{page.last} of {page.total}`
     end

@@ -146,9 +146,9 @@ local HOLDING_KEYS: { [string]: (KeyWords.Words) -> string } = {
 
 local function toolKeys(tool: Shared.Tool, words: KeyWords.Words): string
     local keys = line({
-        { key = words.reload, what = "next tool" },
-        { key = words.use, what = "tool menu" },
-    }, ": ")
+        { key = words.reload, what = "picks the next tool" },
+        { key = words.use, what = "opens the tool menu" },
+    }, " ")
     return lines({ tool.hint, keys })
 end
 

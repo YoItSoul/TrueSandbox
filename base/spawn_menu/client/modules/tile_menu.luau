@@ -64,7 +64,7 @@ local function build(actions: Actions): TileMenu
             elseif Input.lastDevice() == "controller" and more
             then ` Press {more} on it under Sources to bring it back.`
             else " Right-click it under Sources to bring it back."
-        actions.say(`Hidden: {entry.sourceName}.{tip}`)
+        actions.say(`Everything from {entry.sourceName} is hidden now.{tip}`)
         actions.changed()
     end
 

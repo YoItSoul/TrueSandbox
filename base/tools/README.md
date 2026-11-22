@@ -9,7 +9,7 @@ The tool gun changes the world around you. Every Sandbox player starts with it, 
 | Left click | Uses the tool on what you look at |
 | Right click | Lets go of a half-finished lasso |
 
-Those are the starting keys. The card at the bottom of the screen and the tool menu name the keys you picked in the game's settings, so if you move reload to G, the card says "G: next tool". In a vehicle's seat it steps aside for the vehicle's own card.
+Those are the starting keys. The card at the bottom of the screen and the tool menu name the keys you picked in the game's settings, so if you move reload to G, the card says "G picks the next tool". In a vehicle's seat it steps aside for the vehicle's own card.
 
 Tools come in two kinds:
 

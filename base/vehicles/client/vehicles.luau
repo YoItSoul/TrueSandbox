@@ -225,7 +225,7 @@ Events.Update:connect(function()
         return
     end
     local isDriving = vehicle.seats[seat] ~= nil and vehicle.seats[seat].driver
-    keysTitle.text = if isDriving then "Driving" else `Riding, seat {seat}`
+    keysTitle.text = if isDriving then "You're driving" else `You're in seat {seat}`
     keysText.text = if isDriving
         then drivingKeys() .. "\n" .. ridingKeys(vehicle)
         else ridingKeys(vehicle)

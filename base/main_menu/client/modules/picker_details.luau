@@ -127,7 +127,7 @@ local function build(parent: UIParent, onPick: () -> ()): Details
     local function showNothing(_line: string)
         shownId = nil
         picture.draw = Picture.drawing({ name = "" })
-        name.text = "Nothing to show"
+        name.text = "Nothing here matches"
         makers.text = ""
         mark.text = ""
         about.text = "Try fewer letters, another tab, or Show everything again."

@@ -29,7 +29,7 @@ local use = Input.action("use")
 -- settings, the "Hold E" line is left out; the card itself still
 -- shows, since it tells you what happened, not what to press.
 
-local SHOWN_SECONDS = 1.5 -- How long "Locked" and "Unlocked" stay up.
+local SHOWN_SECONDS = 1.5 -- How long "It's locked" and "You picked the lock" stay up.
 local PROMPT_BOTTOM = 90 + 56 / 2
 local PADDING = 10
 local ICON_SIZE = 36
@@ -40,9 +40,9 @@ type State = "hidden" | "locked" | "picking" | "unlocked"
 
 local TITLES = table.freeze({
     hidden = "",
-    locked = "Locked",
+    locked = "It's locked",
     picking = "Picking the lock",
-    unlocked = "Unlocked",
+    unlocked = "You picked the lock",
 } :: { [State]: string })
 
 local state: State = "hidden"

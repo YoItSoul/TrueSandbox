@@ -25,7 +25,7 @@ end
 
 local function needMore(cost: number, marksLeft: number): string
     local short = cost - marksLeft
-    return if short == 1 then "Need 1 more mark" else `Need {short} more marks`
+    return if short == 1 then "You need 1 more mark" else `You need {short} more marks`
 end
 
 local function windowTitle(role: string): string
@@ -36,9 +36,9 @@ local function roleName(role: string): string
     return ROLE_NAMES[role] or role
 end
 
--- The server's "Got the decoy", and the key that takes it out.
+-- The server's "You got the decoy.", and the key that takes it out.
 local function gotOnKey(answer: string, key: string): string
-    return `{answer} · it's on {key}`
+    return `{answer} It's on {key}.`
 end
 
 return table.freeze({

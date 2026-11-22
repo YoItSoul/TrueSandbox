@@ -141,7 +141,7 @@ local function finish(vote: Vote, hasPassed: boolean)
     AdminLog.record(
         `Vote "{vote.question}" started by {vote.starter} {if hasPassed then "passed" else "failed"}: {tallyText}. Yes: {namesFor(vote, "yes")}. No: {namesFor(vote, "no")}`
     )
-    local result = if hasPassed then VoteOutcomes.carryOut(vote, tallyText) else `Vote failed ({tallyText}).`
+    local result = if hasPassed then VoteOutcomes.carryOut(vote, tallyText) else `The vote didn't pass ({tallyText}).`
     if not hasPassed and vote.targetKey ~= "" then
         failedAgainst[vote.targetKey] = os.time()
     end
@@ -208,7 +208,7 @@ local function begin(starter: ServerPlayer, vote: Vote): string
     if decideEarly(vote) then
         sendState(vote, "")
     end
-    return "Vote started. You've voted yes."
+    return "You started the vote and voted yes."
 end
 
 local function newVote(kind: string, starter: ServerPlayer, question: string): Vote

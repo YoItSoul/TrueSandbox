@@ -23,7 +23,7 @@ export type PickerOptions = {
 }
 
 local WAITING_TEXT = "Press a key..."
-local HELP = "Click, then press a key. Backspace: none. Escape: keep it."
+local HELP = "Click, then press a key. Backspace clears it, and Escape keeps the old one."
 
 local waitingFor: ((key: string) -> ())? = nil
 

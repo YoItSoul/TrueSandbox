@@ -7,16 +7,18 @@
 -- says what it does and what your keys do right now, the same way
 -- the tool gun's card does:
 --
---   Nothing held       -> "Hold Left click: pick up, Right click: pull in"
---   Picked up          -> "Let go of Left click: drop, Right click:
---                          freeze, hold E: turn" and, under it,
---                          "Wheel up / Wheel down: push away / pull closer"
---   Pulled in          -> "Left click: throw, Right click: drop" and
---                          the same line for the wheel
+--   Nothing held       -> "Hold Left click to pick something up, or
+--                          Right click to pull it in."
+--   Picked up          -> "Let go of Left click to drop it, press
+--                          Right click to freeze it, or hold E to turn
+--                          it." and, under it, "Wheel up pushes it away
+--                          and Wheel down pulls it closer."
+--   Pulled in          -> "Left click throws it and Right click drops
+--                          it." and the same line for the wheel
 --
 -- The keys are the ones the player picked in the settings window,
--- so someone who moved use to F reads "hold F: turn", and on a
--- controller they're its buttons ("Hold RT: pick up"). With hints
+-- so someone who moved use to F reads "hold F to turn it", and on
+-- a controller they're its buttons ("Hold RT to pick something up"). With hints
 -- off in the game's settings there's no card at all: the slot row
 -- already says you're holding the hand, and that's all the card
 -- would have left to say.
@@ -45,18 +47,18 @@ end
 -- ============================================================
 -- One line about what the hand is doing, then the keys, like the
 -- tool gun's "Lasso two objects to lock them together" over
--- "R: next tool, E: tool menu". "reaching" means left click is
+-- "R picks the next tool, E opens the tool menu". "reaching" means left click is
 -- held but nothing is caught yet, so it reads like "empty".
 
 local function hintFor(mode: string): string
     local fire, aim, use = keyWord(FIRE), keyWord(AIM), keyWord(USE)
     local away, closer = keyWord(PUSH_AWAY), keyWord(PULL_CLOSER)
     if mode == "pickedUp" then
-        return `Holding it on the beam\nLet go of {fire}: drop, {aim}: freeze, hold {use}: turn\n{away} / {closer}: push away / pull closer`
+        return `You're holding it on the beam.\nLet go of {fire} to drop it, press {aim} to freeze it, or hold {use} to turn it.\n{away} pushes it away and {closer} pulls it closer.`
     elseif mode == "pulled" then
-        return `Holding it close\n{fire}: throw, {aim}: drop\n{away} / {closer}: push away / pull closer`
+        return `You're holding it close.\n{fire} throws it and {aim} drops it.\n{away} pushes it away and {closer} pulls it closer.`
     end
-    return `Picks things up from far away, or pulls them in\nHold {fire}: pick up, {aim}: pull in`
+    return `Picks things up from far away, or pulls them in.\nHold {fire} to pick something up, or {aim} to pull it in.`
 end
 
 -- ============================================================

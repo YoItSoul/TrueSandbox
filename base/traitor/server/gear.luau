@@ -78,9 +78,9 @@ end
 local function problemWith(player: ServerPlayer, item: Gear.Item, weapon: WeaponDescriptor): string?
     local title = string.lower(item.title)
     if player:hasWeapon(weapon) then
-        return `You already have the {title}`
+        return `You already have the {title}.`
     elseif marksOf(player) < item.cost then
-        return `Not enough marks for the {title}`
+        return `You don't have enough marks for the {title}.`
     end
     return nil
 end
@@ -93,7 +93,7 @@ local function buy(player: ServerPlayer, name: string)
     end
     local weapon = Weapons.get(item.name)
     if not weapon then
-        refuse(player, item, `There's no {string.lower(item.title)} in this game`)
+        refuse(player, item, `There's no {string.lower(item.title)} in this game.`)
         return
     end
     local problem = problemWith(player, item, weapon)
@@ -103,7 +103,7 @@ local function buy(player: ServerPlayer, name: string)
     end
     player:giveWeapon(weapon, PUT_AWAY)
     setMarks(player, marksOf(player) - item.cost)
-    local text = `Got the {string.lower(item.title)}`
+    local text = `You got the {string.lower(item.title)}.`
     Net.sendTo(Gear.Bought, player, { item = item.name, isBought = true, text = text })
     Messages.post("traitor:bought", { player = player.matchId, item = item.name })
 end

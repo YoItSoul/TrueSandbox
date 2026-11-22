@@ -88,7 +88,7 @@ local BUTTONS = table.freeze({
 -- The newest few warnings, one per line.
 local function warningsText(lines: string): string
     if lines == "" then
-        return "No warnings."
+        return "They have no warnings."
     end
     local shown = {}
     for line in string.gmatch(lines, "[^\n]+") do
@@ -96,7 +96,7 @@ local function warningsText(lines: string): string
             table.insert(shown, line)
         end
     end
-    return "Warnings:\n" .. table.concat(shown, "\n")
+    return "Their warnings:\n" .. table.concat(shown, "\n")
 end
 
 local function lengthLabels(): { string }

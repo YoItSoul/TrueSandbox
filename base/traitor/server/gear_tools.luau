@@ -57,7 +57,7 @@ local function useToPlace(tool: WeaponDescriptor, put: Put)
         elseif put(player, spot) then
             player:removeWeapon(tool)
         else
-            sayCantUse(player, "It couldn't be put there")
+            sayCantUse(player, "You can't put it there")
         end
     end)
 end

@@ -122,7 +122,7 @@ return table.freeze({
         waiting = "Waiting",
         preparing = "Getting ready",
         playing = "Playing",
-        over = "Round over",
+        over = "Next round in",
         warm_up = "Warm-up",
     } :: { [string]: string }),
     -- Each role as a word.

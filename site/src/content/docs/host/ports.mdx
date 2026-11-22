@@ -95,7 +95,7 @@ Start with the server list on (the default; a dedicated server also needs a `tit
 
 | Where | It worked | It didn't |
 | --- | --- | --- |
-| Hosting from the game (pause menu or top-left card) | **Over the internet: they type 203.0.113.7** | **Over the internet: not yet...** |
+| Hosting from the game (pause menu or top-left card) | **Over the internet: 203.0.113.7**, or **Friends over the internet type 203.0.113.7** | **Not yet: forward UDP 27020 and 27021 on your router**, or **Friends over the internet can't reach you yet...** |
 | Dedicated server's window or log | `The server list reached this server from the internet. Over the internet, friends join with: 203.0.113.7` | `WARNING: The server list couldn't add this server: The list couldn't reach this server's query port (UDP 27021)...` |
 
 The list asks your server on 27021, and the first time it also opens a connection on 27020 the way a player's game does, then drops it. If only 27021 gets through, the warning says so. A friend joining from outside is still the surest test.

@@ -52,9 +52,9 @@ local function nextStep(warned: Shared.Warned): string
     local within = if warned.forgetDays > 0 then ` in {warned.forgetDays} days` else ""
     local count = `This is your {ordinal(warned.count)} warning{within}.`
     if warned.kickAt > warned.count then
-        return `{count} At {warned.kickAt} you'll be kicked.`
+        return `{count} At {warned.kickAt} warnings, you'll be kicked.`
     elseif warned.banAt > warned.count then
-        return `{count} At {warned.banAt} you'll be banned.`
+        return `{count} At {warned.banAt} warnings, you'll be banned.`
     end
     return count
 end
@@ -67,7 +67,7 @@ end)
 Net.listen(Shared.Warned, function(warned)
     shownWhen = warned.when
     reason.text = warned.reason
-    from.text = `{Players.shownText(warned.by)} · {warned.when}`
+    from.text = `From {Players.shownText(warned.by)}, {warned.when}`
     after.text = nextStep(warned)
     card.visible = true
     understood:focus()

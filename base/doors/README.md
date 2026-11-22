@@ -4,7 +4,7 @@ Doors that swing open, lock, and break. The Drill House, Warehouse, Foundry, and
 
 ## Using doors
 
-- **Use** (E, unless you changed it) tries the handle. It opens a closed door, closes an open one, or says "Locked". Keep holding it on a locked door for 4 seconds to pick the lock: slow and quiet. A card just under the use prompt says "Locked", shows a bar filling while you pick, and says "Unlocked" when the lock gives. Let go or look away and you start over.
+- **Use** (E, unless you changed it) tries the handle. It opens a closed door, closes an open one, or says "It's locked". Keep holding it on a locked door for 4 seconds to pick the lock: slow and quiet. A card just under the use prompt says "It's locked", shows a bar filling while you pick, and says "You picked the lock" when the lock gives. Let go or look away and you start over.
 - To get through a locked door fast, shoot out its lock or blow the door in (see Breaking doors).
 
 Doors open away from you, like you pushed them. To close an open door, look at its doorway and press use.
