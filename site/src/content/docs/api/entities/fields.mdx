@@ -20,7 +20,7 @@ crate.color = Color.fromHex("#e05555")
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `id` | `number` |  |
+| `id` | `number` | The same on the server and every player's game, for as long as the entity lasts, and never given to another entity during the match. Key tables by it ([Handles](/api/entities/#handles)). |
 | `model` | `string` | The model's full id. The server can change it, which swaps the model. |
 | `position`, `rotation`, `velocity` | `vector` | Rotation is in degrees. The server can change all three. |
 | `frozen` | `boolean` | The server can change it. |

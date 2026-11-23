@@ -27,7 +27,7 @@ print(player.name, player.health, player.isAlive)
 | `matchId` | `string` | It lasts for this match only, like `guest_3`. `userId` is an old name for `matchId`. It still works, but it's deprecated. |
 | `serverId` | `string?` | It stays the same on this server, but can't be matched up across servers. It's `nil` for a player without an account. |
 | `accountId` | `string?` | Only the server has it. It's the same on every server, and it's private. Use it as the key for bans and saves. |
-| `health`, `maxHealth` | `number` |  |
+| `health`, `maxHealth` | `number` | The server can change both. `maxHealth` is at least 1 and stays through respawns. Lowering it below `health` brings `health` down to it. |
 | `healthChanged` | `Signal<number, number>` | It passes the new health, then the old. |
 | `isAlive` | `boolean` |  |
 | `isBot` | `boolean` |  |

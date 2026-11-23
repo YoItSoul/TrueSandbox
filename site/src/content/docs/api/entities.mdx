@@ -40,6 +40,18 @@ Where it is, what it looks like, who owns it, and the rest are [every entity's f
 
 The local ones follow the entity as it moves and spins. `crate:toWorldDirection(vector.create(0, 0, -1))` is always the way the crate's front faces, however it has tumbled.
 
+### Handles
+
+An entity, player, or character you get from the API is a handle to it, and each call gives a new one. Two handles to the same thing are equal with `==`, but they're different keys in a table. Key your tables by `id` instead (a character's is `character.entity.id`):
+
+```lua
+local hitsBy: { [number]: number } = {}
+
+Events.PlayerDamaged:connect(function(player)
+    hitsBy[player.id] = (hitsBy[player.id] or 0) + 1
+end)
+```
+
 ## Changing an entity
 
 <Realms server />

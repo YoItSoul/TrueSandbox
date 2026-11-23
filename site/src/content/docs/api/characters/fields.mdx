@@ -20,7 +20,7 @@ print(guard.name, guard.health, guard.isMoving)
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `name`, `health`, `maxHealth`, `isAlive` |  | They work like a player's. |
+| `name`, `health`, `maxHealth`, `isAlive` |  | They work like a player's, except that `maxHealth` is set once, by [`Characters.spawn`](/api/characters/spawn/)'s `health`. Change health with `heal` and `damage`. |
 | `position` | `vector` | Where it stands. Set it to move the character there at once. If someone stands there, it's put beside them. |
 | `lookDirection`, `eyePosition` | `vector` | Which way it's looking, and where its eyes are. |
 | `isMoving` | `boolean` | Whether it's walking somewhere. |

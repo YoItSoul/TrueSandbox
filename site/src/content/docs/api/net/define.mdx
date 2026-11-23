@@ -40,3 +40,5 @@ The types a field can have:
 | `player` |  | A player or a character. It's `nil` if they left. Clients get characters as players. |
 | `type?` |  | Makes the field optional. |
 | `{type}` |  | A list of up to 1,500 items. |
+
+Fields are flat: a field can't hold a table of fields, and a list can't hold lists. Send a list for each part instead, like `ids = "{number}"` and `scores = "{number}"`, or split it into more events.
