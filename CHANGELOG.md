@@ -4,6 +4,12 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 
 ## Unreleased
 
+### New in 0.2
+- **`Json`.** `Json.encode(value, { pretty = true })` and `Json.decode(text)`, which gives back `nil` and the problem for text that isn't JSON.
+- **Net payloads hold tables.** A field can be a table of fields, like `party = { leader = "player", floor = "number" }`, or a list of them, like `drops = { { id = "number" } }`. Each is checked like the payload.
+- **The server's profiler.** `Profiler.report()` works on the server, with `ticks` (how long ticks took and how many the server fell behind) and `network` (bytes sent in all and to each player).
+- **Characters' health.** The server can set a character's `health` and `maxHealth`.
+
 ### Fixed in 0.2
 - **Docs say what you can count on.** Handles to entities, players, and characters are new each call, so key tables by `id`, which never changes and is never reused in a match. A player's `maxHealth` can be set on the server; a character's comes from `Characters.spawn`. Net fields are flat. `most_bots` goes up to 500.
 - **Fewer stutters mid-round.** The walkable ground used to be worked out the first time a bot or script asked for a route, which held up a round's start by up to a quarter of a second. It's now worked out as the game starts, on the loading screen, and again at the first route only if anything frozen changed since; `Navigation.rebuild()` works as before. The first Med Kit and the first use of each `Materials` preset no longer stall a frame either, nor do doors and explosions near props of a new shape, and a round's start puts new bodies on screen one a frame.

@@ -2053,7 +2053,7 @@
 	],
 	"Character.health": [
 		{
-			"declaration": "read Character.health: number",
+			"declaration": "Character.health: number",
 			"realms": [
 				"server"
 			],
@@ -2098,7 +2098,7 @@
 	],
 	"Character.maxHealth": [
 		{
-			"declaration": "read Character.maxHealth: number",
+			"declaration": "Character.maxHealth: number",
 			"realms": [
 				"server"
 			],
@@ -6858,6 +6858,50 @@
 			"experimental": false
 		}
 	],
+	"Json": [
+		{
+			"declaration": "declare Json: {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"Json.decode": [
+		{
+			"declaration": "Json.decode: (text: string) -> (JsonValue?, string?)",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"Json.encode": [
+		{
+			"declaration": "Json.encode: (value: JsonValue, options: JsonEncodeOptions?) -> string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"JsonEncodeOptions.pretty": [
+		{
+			"declaration": "read JsonEncodeOptions.pretty: boolean?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"LightHandle.color": [
 		{
 			"declaration": "LightHandle.color: Color",
@@ -7990,7 +8034,9 @@
 		{
 			"declaration": "read ModProfileTiming.averageMs: number",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -7999,7 +8045,9 @@
 		{
 			"declaration": "read ModProfileTiming.averageSeconds: number",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -8008,7 +8056,9 @@
 		{
 			"declaration": "read ModProfileTiming.longestMs: number",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -8017,7 +8067,9 @@
 		{
 			"declaration": "read ModProfileTiming.longestSeconds: number",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -8026,7 +8078,9 @@
 		{
 			"declaration": "read ModProfileTiming.mod: string",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -8035,7 +8089,9 @@
 		{
 			"declaration": "read ModProfileTiming.realm: \"server\" | \"client\"",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -9054,7 +9110,7 @@
 	],
 	"PayloadSchema[string]": [
 		{
-			"declaration": "PayloadSchema[string]: PayloadFieldType",
+			"declaration": "PayloadSchema[string]: PayloadFieldType | PayloadSchema | { PayloadSchema }",
 			"realms": [
 				"server",
 				"client",
@@ -9909,6 +9965,24 @@
 			"experimental": false
 		}
 	],
+	"PlayerTraffic.player": [
+		{
+			"declaration": "read PlayerTraffic.player: ServerPlayer",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"PlayerTraffic.sentBytes": [
+		{
+			"declaration": "read PlayerTraffic.sentBytes: number",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"Players": [
 		{
 			"declaration": "declare Players: PlayerRegistry<Player>",
@@ -10064,7 +10138,9 @@
 		{
 			"declaration": "read ProfileReport.counts: { read entities: number, read effects: number, read projectiles: number, read sounds: number, read lines: number }",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -10073,7 +10149,9 @@
 		{
 			"declaration": "read ProfileReport.frames: number",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -10082,7 +10160,9 @@
 		{
 			"declaration": "read ProfileReport.framesPerSecond: number",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -10091,7 +10171,9 @@
 		{
 			"declaration": "read ProfileReport.mods: { ModProfileTiming }",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -10100,7 +10182,54 @@
 		{
 			"declaration": "read ProfileReport.sections: { ProfileTiming }",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ProfileTicks.averageSeconds": [
+		{
+			"declaration": "read ProfileTicks.averageSeconds: number",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ProfileTicks.behind": [
+		{
+			"declaration": "read ProfileTicks.behind: number",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ProfileTicks.longestSeconds": [
+		{
+			"declaration": "read ProfileTicks.longestSeconds: number",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ProfileTicks.perSecond": [
+		{
+			"declaration": "read ProfileTicks.perSecond: number",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ProfileTicks.ran": [
+		{
+			"declaration": "read ProfileTicks.ran: number",
+			"realms": [
+				"server"
 			],
 			"experimental": false
 		}
@@ -10109,7 +10238,9 @@
 		{
 			"declaration": "read ProfileTiming.averageMs: number",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -10118,7 +10249,9 @@
 		{
 			"declaration": "read ProfileTiming.averageSeconds: number",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -10127,7 +10260,9 @@
 		{
 			"declaration": "read ProfileTiming.longestMs: number",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -10136,7 +10271,9 @@
 		{
 			"declaration": "read ProfileTiming.longestSeconds: number",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -10145,7 +10282,9 @@
 		{
 			"declaration": "read ProfileTiming.name: string",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -10154,6 +10293,7 @@
 		{
 			"declaration": "declare Profiler: {...}",
 			"realms": [
+				"server",
 				"client"
 			],
 			"experimental": false
@@ -10166,12 +10306,20 @@
 				"client"
 			],
 			"experimental": false
+		},
+		{
+			"declaration": "Profiler.report: () -> ServerProfileReport",
+			"realms": [
+				"server"
+			],
+			"experimental": false
 		}
 	],
 	"Profiler.reset": [
 		{
 			"declaration": "Profiler.reset: () -> ()",
 			"realms": [
+				"server",
 				"client"
 			],
 			"experimental": false
@@ -13080,6 +13228,114 @@
 	"ServerPlayer:weaponsIn": [
 		{
 			"declaration": "function ServerPlayer:weaponsIn(slot: WeaponSlot): { ServerWeapon }",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerProfileReport.counts": [
+		{
+			"declaration": "read ServerProfileReport.counts: { read entities: number, read effects: number, read projectiles: number, read sounds: number, read lines: number }",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerProfileReport.frames": [
+		{
+			"declaration": "read ServerProfileReport.frames: number",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerProfileReport.framesPerSecond": [
+		{
+			"declaration": "read ServerProfileReport.framesPerSecond: number",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerProfileReport.mods": [
+		{
+			"declaration": "read ServerProfileReport.mods: { ModProfileTiming }",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerProfileReport.network": [
+		{
+			"declaration": "read ServerProfileReport.network: ServerTraffic",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerProfileReport.sections": [
+		{
+			"declaration": "read ServerProfileReport.sections: { ProfileTiming }",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerProfileReport.ticks": [
+		{
+			"declaration": "read ServerProfileReport.ticks: ProfileTicks",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerTraffic.players": [
+		{
+			"declaration": "read ServerTraffic.players: { PlayerTraffic }",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerTraffic.receivedBytes": [
+		{
+			"declaration": "read ServerTraffic.receivedBytes: number",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerTraffic.receivedPackets": [
+		{
+			"declaration": "read ServerTraffic.receivedPackets: number",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerTraffic.sentBytes": [
+		{
+			"declaration": "read ServerTraffic.sentBytes: number",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerTraffic.sentPackets": [
+		{
+			"declaration": "read ServerTraffic.sentPackets: number",
 			"realms": [
 				"server"
 			],
@@ -22765,6 +23021,17 @@
 			"experimental": false
 		}
 	],
+	"type JsonEncodeOptions": [
+		{
+			"declaration": "export type JsonEncodeOptions = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"type JsonValue": [
 		{
 			"declaration": "export type JsonValue = string | number | boolean | { JsonValue } | { [string]: JsonValue }",
@@ -23031,7 +23298,9 @@
 		{
 			"declaration": "export type ModProfileTiming = {...}",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -23403,6 +23672,15 @@
 			"experimental": false
 		}
 	],
+	"type PlayerTraffic": [
+		{
+			"declaration": "export type PlayerTraffic = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"type PlayerValueOptions": [
 		{
 			"declaration": "export type PlayerValueOptions = ValueOptions",
@@ -23469,7 +23747,18 @@
 		{
 			"declaration": "export type ProfileReport = {...}",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"type ProfileTicks": [
+		{
+			"declaration": "export type ProfileTicks = {...}",
+			"realms": [
+				"server"
 			],
 			"experimental": false
 		}
@@ -23478,7 +23767,9 @@
 		{
 			"declaration": "export type ProfileTiming = {...}",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -23837,9 +24128,27 @@
 			"experimental": false
 		}
 	],
+	"type ServerProfileReport": [
+		{
+			"declaration": "export type ServerProfileReport = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"type ServerRaycastHit": [
 		{
 			"declaration": "export type ServerRaycastHit = RaycastHit<ServerEntity>",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"type ServerTraffic": [
+		{
+			"declaration": "export type ServerTraffic = {...}",
 			"realms": [
 				"server"
 			],

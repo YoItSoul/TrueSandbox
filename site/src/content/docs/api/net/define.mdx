@@ -40,5 +40,14 @@ The types a field can have:
 | `player` |  | A player or a character. It's `nil` if they left. Clients get characters as players. |
 | `type?` |  | Makes the field optional. |
 | `{type}` |  | A list of up to 1,500 items. |
+| `{ field = type, ... }` |  | A table of fields of its own, like `party = { leader = "player", floor = "number" }`. Its fields can be tables too, up to 8 deep. |
+| `{ { field = type, ... } }` |  | A list of up to 1,500 tables of fields, like `drops = { { id = "number", count = "number" } }`. |
 
-Fields are flat: a field can't hold a table of fields, and a list can't hold lists. Send a list for each part instead, like `ids = "{number}"` and `scores = "{number}"`, or split it into more events.
+Each table in a payload is checked like the payload itself: a missing field, a field it doesn't declare, or a wrong type is refused, and the error names where, like `my_mod:party_entered: "drops"[2]: "count" must be a number.` Tables of fields can't be optional, and a list can't hold lists of plain values.
+
+```lua title="shared/events.luau"
+local PartyEntered = Net.define("party_entered", {
+    party = { leader = "player", floor = "number", tags = "{string}" },
+    drops = { { id = "number", count = "number" } },
+})
+```

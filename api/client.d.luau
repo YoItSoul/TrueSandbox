@@ -1419,39 +1419,6 @@ export type LineOptions = {
     read onTop: boolean?,
 }
 
--- One part of the engine's work. name is text for people to read, like "Players: movement";
--- the parts and their names change as the engine does, so show them rather than look for one.
-export type ProfileTiming = {
-    read name: string,
-    read averageSeconds: number,
-    read longestSeconds: number,
-    read averageMs: number, -- deprecated: use averageSeconds
-    read longestMs: number, -- deprecated: use longestSeconds
-}
-
-export type ModProfileTiming = {
-    read mod: string,
-    read realm: "server" | "client",
-    read averageSeconds: number,
-    read longestSeconds: number,
-    read averageMs: number, -- deprecated: use averageSeconds
-    read longestMs: number, -- deprecated: use longestSeconds
-}
-
-export type ProfileReport = {
-    read framesPerSecond: number,
-    read frames: number,
-    read sections: { ProfileTiming },
-    read mods: { ModProfileTiming },
-    read counts: {
-        read entities: number,
-        read effects: number,
-        read projectiles: number,
-        read sounds: number,
-        read lines: number,
-    },
-}
-
 declare Profiler: {
     report: () -> ProfileReport,
     reset: () -> (),

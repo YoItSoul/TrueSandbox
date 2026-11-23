@@ -2,12 +2,14 @@
 title: Profiler.report
 description: Gives back how long the engine's parts and each mod took, and how much there is.
 member: Profiler.report
-covers: [ProfileReport, ProfileTiming, ModProfileTiming, Profiler]
+covers: [ProfileReport, ProfileTiming, ModProfileTiming, Profiler, ServerProfileReport, ProfileTicks, PlayerTraffic, ServerTraffic]
 summary: Gives back how long the engine's parts and each mod took, and how much there is.
 group: Profiler
 related: [Profiler.reset]
 guide: /start/debugging/
 ---
+
+import Realms from '../../../../components/Realms.astro';
 
 Gives back how long the engine's parts and each mod took since the last reset, and how much of everything there is. The `profiler` window in the console shows the same.
 
@@ -29,3 +31,34 @@ end
 | `sections` | `{ ProfileTiming }` | The engine's parts, each with `name`, `averageSeconds`, and `longestSeconds`. A `name` is for people to read, like `"Players: movement"`, and changes as the engine does, so show it rather than look one up. |
 | `mods` | `{ ModProfileTiming }` | Each mod, with `mod`, `realm`, `averageSeconds`, and `longestSeconds`. On someone else's server, that server's mods see only its own mods here. |
 | `counts` |  | How many `entities`, `effects`, `projectiles`, `sounds`, and `lines` there are. |
+
+## On the server
+
+<Realms server />
+
+On the server it's a `ServerProfileReport`: the same, with the server's own engine parts and mods, plus `ticks` and `network`. Use it to load-test a game mode: what the server can carry, and what each player costs it.
+
+```lua
+local function perSecond(now: number, before: number, seconds: number): number
+    return (now - before) / seconds
+end
+
+local before = Profiler.report()
+Timers.every(10, function()
+    local report = Profiler.report()
+    local ticks = report.ticks
+    Log.info(`tick {ticks.averageSeconds * 1000} ms, longest {ticks.longestSeconds * 1000} ms, {ticks.behind} behind`)
+    Log.info(`sent {perSecond(report.network.sentBytes, before.network.sentBytes, 10) / 1024} KB a second in all`)
+    for _, traffic in report.network.players do
+        Log.info(`{traffic.player.name}: {traffic.sentBytes} bytes since joining`)
+    end
+    before = report
+end)
+```
+
+| Field or signal | Type | Description |
+| --- | --- | --- |
+| `ticks` | `ProfileTicks` | `perSecond`, the tick rate (60). `ran`, the ticks run since the last reset. `behind`, the ticks the clock owed that the server didn't run, because it fell behind. `averageSeconds` and `longestSeconds`, how long a tick took, the physics engine's step included. Over a tick's length (16.7 ms at 60), the server falls behind. |
+| `network` | `ServerTraffic` | `sentBytes`, `receivedBytes`, `sentPackets`, and `receivedPackets` since the server started, over the network only. `players` lists each player who joined over the network, with `player` and `sentBytes`, everything sent to them since they joined. Take two reports apart to get a rate. |
+
+The engine parts are the server's own, like `"Players: movement"`, `"Game step (physics tick)"`, and `"Network: send changes"`. `Profiler.reset()` starts the times and `ticks` again, but not the byte counts.

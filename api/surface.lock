@@ -730,6 +730,11 @@ server        read JointBreak.second: ServerEntity
 server        read JointBreak.secondBone: ServerEntityBone?
 server        export type JointBreakReason = "overload" | "explosion" | "removed"
 all           export type JointKind = "weld" | "rope" | "hinge" | "piston"
+all           declare Json: {...}
+all           Json.decode: (text: string) -> (JsonValue?, string?)
+all           Json.encode: (value: JsonValue, options: JsonEncodeOptions?) -> string
+all           export type JsonEncodeOptions = {...}
+all           read JsonEncodeOptions.pretty: boolean?
 all           export type JsonValue = string | number | boolean | { JsonValue } | { [string]: JsonValue }
 client        export type KeyChoice = DefaultKeySettings
 client        export type KeyName = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z" | "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "F1" | "F2" | "F3" | "F4" | "F5" | "F6" | "F7" | "F8" | "F9" | "F10" | "F11" | "F12" | "F13" | "F14" | "F15" | "F16" | "F17" | "F18" | "F19" | "F20" | "F21" | "F22" | "F23" | "F24" | "Space" | "Enter" | "Escape" | "Tab" | "Backspace" | "Insert" | "Delete" | "Home" | "End" | "PageUp" | "PageDown" | "Up" | "Down" | "Left" | "Right" | "Shift" | "Ctrl" | "Alt" | "Meta" | "CapsLock" | "NumLock" | "ScrollLock" | "Pause" | "PrintScreen" | "Menu" | "Minus" | "Equal" | "BracketLeft" | "BracketRight" | "Backslash" | "Semicolon" | "Apostrophe" | "Comma" | "Period" | "Slash" | "Numpad0" | "Numpad1" | "Numpad2" | "Numpad3" | "Numpad4" | "Numpad5" | "Numpad6" | "Numpad7" | "Numpad8" | "Numpad9" | "NumpadAdd" | "NumpadSubtract" | "NumpadMultiply" | "NumpadDivide" | "NumpadPeriod" | "NumpadEnter" | "MouseLeft" | "MouseRight" | "MouseMiddle" | "WheelUp" | "WheelDown" | "MouseBack" | "MouseForward"
@@ -871,13 +876,13 @@ all           read Mod.kind: ModKind
 all           Mod.nameOf: (id: string) -> string?
 all           read Mod.version: string
 all           export type ModKind = "content" | "addon" | "map" | "game_mode" | "menu"
-client        export type ModProfileTiming = {...}
-client        read ModProfileTiming.averageMs: number
-client        read ModProfileTiming.averageSeconds: number
-client        read ModProfileTiming.longestMs: number
-client        read ModProfileTiming.longestSeconds: number
-client        read ModProfileTiming.mod: string
-client        read ModProfileTiming.realm: "server" | "client"
+all           export type ModProfileTiming = {...}
+all           read ModProfileTiming.averageMs: number
+all           read ModProfileTiming.averageSeconds: number
+all           read ModProfileTiming.longestMs: number
+all           read ModProfileTiming.longestSeconds: number
+all           read ModProfileTiming.mod: string
+all           read ModProfileTiming.realm: "server" | "client"
 all           export type ModelDescriptor = {...}
 client        read ModelDescriptor.bones: { BoneDescriptor }
 client        read ModelDescriptor.clips: { ClipDescriptor }
@@ -1008,7 +1013,7 @@ client        function Painter:shape(options: PaintShapeOptions): ()
 client        function Painter:text(options: PaintTextOptions): ()
 all           export type PayloadFieldType = | "number" | "number?" | "{number}" | "{number}?" | "string" | "string?" | "{string}" | "{string}?" | "boolean" | "boolean?" | "{boolean}" | "{boolean}?" | "vector" | "vector?" | "{vector}" | "{vector}?" | "color" | "color?" | "{color}" | "{color}?" | "entity" | "entity?" | "{entity}" | "{entity}?" | "player" | "player?" | "{player}" | "{player}?"
 all           export type PayloadSchema = {...}
-all           PayloadSchema[string]: PayloadFieldType
+all           PayloadSchema[string]: PayloadFieldType | PayloadSchema | { PayloadSchema }
 server        export type PermissionCheck = {...}
 server        read PermissionCheck.permission: PermissionDescriptor
 server        read PermissionCheck.player: ServerPlayer
@@ -1105,6 +1110,9 @@ server        read PlayerSight.radius: number?
 server        export type PlayerThrowOptions = {...}
 server        read PlayerThrowOptions.speed: number?
 server        read PlayerThrowOptions.spin: number?
+server        export type PlayerTraffic = {...}
+server        read PlayerTraffic.player: ServerPlayer
+server        read PlayerTraffic.sentBytes: number
 all           export type PlayerValueOptions = ValueOptions
 all           export type PlayerView = Player
 shared        declare Players: PlayerRegistry<Player>
@@ -1128,21 +1136,28 @@ server        read PoseOptions.frozen: boolean?
 server        read PoseOptions.mirrored: boolean?
 client        export type PresenceOptions = {...}
 client        read PresenceOptions.state: string?
-client        export type ProfileReport = {...}
-client        read ProfileReport.counts: { read entities: number, read effects: number, read projectiles: number, read sounds: number, read lines: number }
-client        read ProfileReport.frames: number
-client        read ProfileReport.framesPerSecond: number
-client        read ProfileReport.mods: { ModProfileTiming }
-client        read ProfileReport.sections: { ProfileTiming }
-client        export type ProfileTiming = {...}
-client        read ProfileTiming.averageMs: number
-client        read ProfileTiming.averageSeconds: number
-client        read ProfileTiming.longestMs: number
-client        read ProfileTiming.longestSeconds: number
-client        read ProfileTiming.name: string
-client        declare Profiler: {...}
+all           export type ProfileReport = {...}
+all           read ProfileReport.counts: { read entities: number, read effects: number, read projectiles: number, read sounds: number, read lines: number }
+all           read ProfileReport.frames: number
+all           read ProfileReport.framesPerSecond: number
+all           read ProfileReport.mods: { ModProfileTiming }
+all           read ProfileReport.sections: { ProfileTiming }
+server        export type ProfileTicks = {...}
+server        read ProfileTicks.averageSeconds: number
+server        read ProfileTicks.behind: number
+server        read ProfileTicks.longestSeconds: number
+server        read ProfileTicks.perSecond: number
+server        read ProfileTicks.ran: number
+all           export type ProfileTiming = {...}
+all           read ProfileTiming.averageMs: number
+all           read ProfileTiming.averageSeconds: number
+all           read ProfileTiming.longestMs: number
+all           read ProfileTiming.longestSeconds: number
+all           read ProfileTiming.name: string
+server+client declare Profiler: {...}
 client        Profiler.report: () -> ProfileReport
-client        Profiler.reset: () -> ()
+server        Profiler.report: () -> ServerProfileReport
+server+client Profiler.reset: () -> ()
 server        declare extern type Projectile
 server        read Projectile.age: number
 server        read Projectile.owner: ServerPlayer?
@@ -1496,7 +1511,21 @@ server        function ServerPlayer:teleport(position: vector, options: Teleport
 server        function ServerPlayer:throw(options: PlayerThrowOptions?): ServerEntity?
 server        function ServerPlayer:walkTo(position: vector): boolean
 server        function ServerPlayer:weaponsIn(slot: WeaponSlot): { ServerWeapon }
+server        export type ServerProfileReport = {...}
+server        read ServerProfileReport.counts: { read entities: number, read effects: number, read projectiles: number, read sounds: number, read lines: number }
+server        read ServerProfileReport.frames: number
+server        read ServerProfileReport.framesPerSecond: number
+server        read ServerProfileReport.mods: { ModProfileTiming }
+server        read ServerProfileReport.network: ServerTraffic
+server        read ServerProfileReport.sections: { ProfileTiming }
+server        read ServerProfileReport.ticks: ProfileTicks
 server        export type ServerRaycastHit = RaycastHit<ServerEntity>
+server        export type ServerTraffic = {...}
+server        read ServerTraffic.players: { PlayerTraffic }
+server        read ServerTraffic.receivedBytes: number
+server        read ServerTraffic.receivedPackets: number
+server        read ServerTraffic.sentBytes: number
+server        read ServerTraffic.sentPackets: number
 server        declare extern type ServerWeapon extends Weapon
 server        ServerWeapon.ammo: number
 server        ServerWeapon.reserveAmmo: number

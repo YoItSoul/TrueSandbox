@@ -1,0 +1,35 @@
+---
+title: Json.encode
+description: Turns a table into JSON text.
+member: Json.encode
+covers: [JsonEncodeOptions]
+summary: Turns a table into JSON text.
+related: [Json.decode]
+guide: /api/json/
+---
+
+Turns a value into JSON text.
+
+```lua
+local text = Json.encode({ party = { "Alex", "Bea" }, floor = 3 }, { pretty = true })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `value` | `JsonValue` | Text, a number, `true` or `false`, or a table of those. |
+| `options` | `JsonEncodeOptions?` | `pretty = true` puts each value on its own line, indented, for people to read. |
+
+## Returns
+
+`string`, like `{"floor":3,"party":["Alex","Bea"]}`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| It holds something JSON can't, like a function or an entity. | `Only text, numbers, true or false, and tables of those can be stored.` |
+| A table has both list and text keys. | `Tables must be lists or use text keys.` |
+| A number is NaN or infinity. | `JSON can't hold NaN or infinity.` |
+| It's more than 32 tables deep. | `This value is nested too deeply (more than 32 tables deep).` |

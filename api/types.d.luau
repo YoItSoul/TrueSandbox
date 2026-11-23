@@ -538,7 +538,8 @@ export type PayloadFieldType =
     | "color" | "color?" | "{color}" | "{color}?"
     | "entity" | "entity?" | "{entity}" | "{entity}?"
     | "player" | "player?" | "{player}" | "{player}?"
-export type PayloadSchema = { [string]: PayloadFieldType }
+-- A payload's fields: a field word, a table of fields, or a list holding one table of fields.
+export type PayloadSchema = { [string]: PayloadFieldType | PayloadSchema | { PayloadSchema } }
 
 export type EventDescriptor<T> = {
     read name: string,

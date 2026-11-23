@@ -1,0 +1,27 @@
+---
+title: Json.decode
+description: Reads JSON text into a table.
+member: Json.decode
+summary: Reads JSON text into a table.
+related: [Json.encode]
+guide: /api/json/
+---
+
+Reads JSON text into a value. Text that isn't JSON gives back `nil` and what's wrong with it, so a bad file or answer never stops your script.
+
+```lua
+local saved, problem = Json.decode('{ "floor": 3, "party": ["Alex", "Bea"] }')
+if saved == nil then
+    Log.warn(`The save is broken: {problem}`)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `text` | `string` | JSON text, up to 4 MB. |
+
+## Returns
+
+`JsonValue?` and `string?`: the value, or `nil` and the problem, like `It isn't JSON: Expected key on line 1.`. Text longer than 4 MB, or more than 32 tables deep, is a problem too.

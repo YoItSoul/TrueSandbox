@@ -1,0 +1,30 @@
+---
+title: Json
+description: Turn tables into JSON text and back.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Members from '../../../components/Members.astro';
+
+<Realms server client />
+
+`Json` turns a table into JSON text and back, for a file you keep in `Files`, a value you send another program, or a long list of settings in one string.
+
+```lua
+local text = Json.encode({ name = "Sunken Crypt", floors = { 1, 2, 3 } })
+local floor, problem = Json.decode(text)
+if floor == nil then
+    Log.warn(`That wasn't JSON: {problem}`)
+end
+```
+
+<Members area="json" />
+
+## What JSON holds
+
+- Text, numbers, `true` and `false`, and tables of those, up to 32 tables deep. Entities, players, functions, and secrets can't go in: send an entity's `id` instead.
+- A table is a list when its keys are 1 to its length, and an object when every key is text. A table with both is an error. An empty table becomes `{}`.
+- `null` comes back as `nil`, so a list with a `null` in it has a gap.
+- Every number comes back as a number. Whole numbers up to 2^53 stay exact.
+
+[`Http`](/api/http/) reads and writes JSON the same way, with `json` in a request and `response.json` in the answer.

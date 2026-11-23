@@ -169,3 +169,48 @@ declare Messages: {
     define: <T>(topic: string, shape: MessageShape) -> MessageDescriptor<T>,
     takeSettings: <T>(topic: string, settings: T, options: TakeSettingsOptions?) -> Connection,
 }
+
+-- One part of the engine's work. name is text for people to read, like "Players: movement";
+-- the parts and their names change as the engine does, so show them rather than look for one.
+export type ProfileTiming = {
+    read name: string,
+    read averageSeconds: number,
+    read longestSeconds: number,
+    read averageMs: number, -- deprecated: use averageSeconds
+    read longestMs: number, -- deprecated: use longestSeconds
+}
+
+export type ModProfileTiming = {
+    read mod: string,
+    read realm: "server" | "client",
+    read averageSeconds: number,
+    read longestSeconds: number,
+    read averageMs: number, -- deprecated: use averageSeconds
+    read longestMs: number, -- deprecated: use longestSeconds
+}
+
+export type ProfileReport = {
+    read framesPerSecond: number,
+    read frames: number,
+    read sections: { ProfileTiming },
+    read mods: { ModProfileTiming },
+    read counts: {
+        read entities: number,
+        read effects: number,
+        read projectiles: number,
+        read sounds: number,
+        read lines: number,
+    },
+}
+
+
+export type JsonEncodeOptions = {
+    read pretty: boolean?,
+}
+
+-- encode: an error for values JSON can't hold (functions, entities, NaN, mixed tables).
+-- decode: nil and the problem when the text isn't JSON. null becomes nil, every number a number.
+declare Json: {
+    encode: (value: JsonValue, options: JsonEncodeOptions?) -> string,
+    decode: (text: string) -> (JsonValue?, string?),
+}

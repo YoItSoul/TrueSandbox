@@ -199,8 +199,8 @@ export type GiveWeaponOptions = {
 
 declare extern type Character with -- experimental
     read name: string -- experimental
-    read health: number -- experimental
-    read maxHealth: number -- experimental
+    health: number -- experimental
+    maxHealth: number -- experimental
     read isAlive: boolean -- experimental
     read isMoving: boolean -- experimental
     read destination: vector? -- experimental
@@ -1317,6 +1317,51 @@ export type SqlResult = {
 declare Sql: {
     run: (statement: string, values: SqlValues?) -> SqlResult,
     transaction: (change: () -> ()) -> (),
+}
+
+-- ran: ticks since the last reset; behind: ticks the server owed by the clock but didn't run.
+-- averageSeconds and longestSeconds: how long a tick took, the physics engine's step included.
+export type ProfileTicks = {
+    read perSecond: number,
+    read ran: number,
+    read behind: number,
+    read averageSeconds: number,
+    read longestSeconds: number,
+}
+
+-- sentBytes: everything sent to the player since they joined. Two reports apart give a rate.
+export type PlayerTraffic = {
+    read player: ServerPlayer,
+    read sentBytes: number,
+}
+
+export type ServerTraffic = {
+    read sentBytes: number,
+    read receivedBytes: number,
+    read sentPackets: number,
+    read receivedPackets: number,
+    read players: { PlayerTraffic },
+}
+
+export type ServerProfileReport = {
+    read framesPerSecond: number,
+    read frames: number,
+    read sections: { ProfileTiming },
+    read mods: { ModProfileTiming },
+    read counts: {
+        read entities: number,
+        read effects: number,
+        read projectiles: number,
+        read sounds: number,
+        read lines: number,
+    },
+    read ticks: ProfileTicks,
+    read network: ServerTraffic,
+}
+
+declare Profiler: {
+    report: () -> ServerProfileReport,
+    reset: () -> (),
 }
 
 export type SpawnOptions = EntitySpawnOptions -- deprecated: use EntitySpawnOptions

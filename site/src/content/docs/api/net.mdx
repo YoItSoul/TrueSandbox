@@ -61,7 +61,7 @@ Events that were not declared are blocked. Data with the wrong shape is thrown a
 
 Each field is `number`, `string`, `boolean`, `vector`, `color`, `entity`, or `player` (details on [`Net.define`](/api/net/define/)).
 
-Add `?` to make a field optional, like `note = "string?"`, and wrap a type in braces for a list, like `tags = "{string}"`. A list can hold up to 1,500 items, enough for one entry per player on the biggest servers.
+Add `?` to make a field optional, like `note = "string?"`, and wrap a type in braces for a list, like `tags = "{string}"`. A list can hold up to 1,500 items, enough for one entry per player on the biggest servers. A field can also be a table of fields, like `party = { leader = "player", floor = "number" }`, or a list of them, like `drops = { { id = "number" } }`.
 
 ```lua
 local Picked = Net.define("picked", {
