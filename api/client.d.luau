@@ -352,6 +352,7 @@ export type CameraRigOptions = {
     read aim: CameraAim?,
     read hearAt: CameraHearing?,
     read fadeWalls: boolean?,
+    read fadeTag: string?,
     read roofTag: string?,
     read through: Entity?,
 }

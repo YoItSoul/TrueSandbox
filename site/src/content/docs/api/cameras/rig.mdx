@@ -42,6 +42,7 @@ A rig follows something, stands still at a `position` looking at `lookAt`, or lo
 | `aim` | `CameraAim?` | `"look"` (the default), or `"cursor"` to show the pointer and face the spot under it. |
 | `hearAt` | `CameraHearing?` | With `"character"`, sounds are heard where the followed character stands instead of at the camera. Left and right still follow the screen. |
 | `fadeWalls` | `boolean?` | With `true`, things between the camera and the followed character fade so you can see through them. |
+| `fadeTag` | `string?` | Fades only things with this tag between the camera and the followed character, like `"my_mod:roof"`, and leaves everything else as it is. Use it when the map is built in big pieces: a whole piece fades, so tag the pieces that should, like roofs, and keep them separate from the ground. It works with or without `fadeWalls`. |
 | `roofTag` | `string?` | A tag on roof pieces. The roof over the character hides while they stand under it. |
 
 ## Returns

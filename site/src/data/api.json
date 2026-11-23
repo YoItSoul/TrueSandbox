@@ -1718,6 +1718,15 @@
 			"experimental": false
 		}
 	],
+	"CameraRigOptions.fadeTag": [
+		{
+			"declaration": "read CameraRigOptions.fadeTag: string?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"CameraRigOptions.fadeWalls": [
 		{
 			"declaration": "read CameraRigOptions.fadeWalls: boolean?",

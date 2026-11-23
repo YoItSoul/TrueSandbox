@@ -160,6 +160,7 @@ client        read CameraRigOptions.blendSeconds: number?
 client        read CameraRigOptions.bounds: CameraBounds?
 client        read CameraRigOptions.collide: boolean?
 client        read CameraRigOptions.distance: number?
+client        read CameraRigOptions.fadeTag: string?
 client        read CameraRigOptions.fadeWalls: boolean?
 client        read CameraRigOptions.fieldOfView: number?
 client        read CameraRigOptions.follow: CameraTarget?
