@@ -969,6 +969,8 @@ all           read NamedMod.id: string
 all           read NamedMod.name: string
 server        declare Navigation: {...}
 server        Navigation.closestPoint: (position: vector) -> vector?
+server        Navigation.keepPlayersOn: (enabled: boolean) -> ()
+server        Navigation.keepReachableFrom: (points: { vector }) -> ()
 server        Navigation.path: (from: vector, to: vector, size: WalkerSizeOptions?) -> { vector }?
 server        Navigation.rebuild: () -> ()
 client        declare Net: ClientNet

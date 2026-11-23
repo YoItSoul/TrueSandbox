@@ -5,6 +5,8 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 ## Unreleased
 
 ### New in 0.2
+- **`Navigation.keepPlayersOn(true)`.** The server keeps players on the walkable ground, so they only go where monsters and routes can follow.
+- **`Navigation.keepReachableFrom(points)`.** Keeps only the walkable ground reachable from points like towns and spawns, so flat roofs, wall tops, and cliffs nothing leads to drop out of routes.
 - **Navigation for big worlds.** The walkable ground is worked out in 128 m squares on every core and saved on the server's disk, so a map of several square kilometres is ready in about a second after its first start, and `Navigation.rebuild()` redoes only the squares that changed.
 - **`fadeTag` on camera rigs.** `Cameras.rig({ fadeTag = "my_mod:roof" })` fades only things with that tag between the camera and the player, so a map built in big pieces keeps its ground while roofs fade.
 - **Lights every player sees.** Give a model a `light` in models.toml and every copy glows for everyone with no script, like a torch. `entity.light` lights any entity, and `Lights.point` and `Lights.spot` on the server make a light that moves and attaches like an entity.

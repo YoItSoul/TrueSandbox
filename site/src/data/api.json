@@ -8839,6 +8839,24 @@
 			"experimental": false
 		}
 	],
+	"Navigation.keepPlayersOn": [
+		{
+			"declaration": "Navigation.keepPlayersOn: (enabled: boolean) -> ()",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"Navigation.keepReachableFrom": [
+		{
+			"declaration": "Navigation.keepReachableFrom: (points: { vector }) -> ()",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"Navigation.path": [
 		{
 			"declaration": "Navigation.path: (from: vector, to: vector, size: WalkerSizeOptions?) -> { vector }?",

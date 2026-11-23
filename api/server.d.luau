@@ -1105,6 +1105,8 @@ declare Navigation: {
     path: (from: vector, to: vector, size: WalkerSizeOptions?) -> { vector }?,
     closestPoint: (position: vector) -> vector?,
     rebuild: () -> (),
+    keepReachableFrom: (points: { vector }) -> (),
+    keepPlayersOn: (enabled: boolean) -> (),
 }
 
 -- Anything that can take damage or carry a status: a player, a
