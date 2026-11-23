@@ -1,0 +1,26 @@
+---
+title: Events.CharacterArrived
+description: Fires when a character gets to where moveTo sent it.
+member: ServerEvents.CharacterArrived
+summary: Fires when a character gets to where moveTo sent it.
+group: Characters
+related: [ServerEvents.CharacterDied]
+guide: /api/characters/
+---
+
+Fires when a character gets to the end of the walk [`moveTo`](/api/characters/move-to/) started, with where it stands. Use it to decide what a character does next when it gets somewhere, instead of checking `isMoving` every tick: a guard on patrol picks its next post, and a monster that reached the last place it saw you looks around.
+
+```lua
+Events.CharacterArrived:connect(function(character, position)
+    Log.info(`{character.name} got to {position}`)
+end)
+```
+
+It doesn't fire for a walk that was stopped, replaced by another `moveTo`, or ended by death.
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `character` | `Character` | Who arrived. |
+| `position` | `vector` | Where it stands. |

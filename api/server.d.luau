@@ -255,6 +255,7 @@ export type CharacterOptions = {
     read name: string?,
     read health: number?,
     read model: string?,
+    read simple: boolean?,
 }
 
 declare Characters: { -- experimental
@@ -772,6 +773,7 @@ export type ServerEvents = CommonEvents & {
     CharacterDamaged: Signal<Character, number, CharacterHit?>, -- experimental
     CharacterDied: Signal<Character, CharacterHit?>, -- experimental
     CharacterFired: Signal<Character, ServerWeapon, ServerRaycastHit?>, -- experimental
+    CharacterArrived: Signal<Character, vector>, -- experimental
     EntityHit: Signal<EntityHit>,
     WaterEntered: Signal<ServerEntity | ServerPlayer | Character, vector, number>,
     JointBroken: Signal<JointBreak>,

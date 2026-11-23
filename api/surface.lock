@@ -193,6 +193,7 @@ server        export type CharacterOptions = {...}
 server        read CharacterOptions.health: number?
 server        read CharacterOptions.model: string?
 server        read CharacterOptions.name: string?
+server        read CharacterOptions.simple: boolean?
 all           export type ChargeSettings = {...}
 all           read ChargeSettings.minimum: number?
 all           read ChargeSettings.seconds: number?

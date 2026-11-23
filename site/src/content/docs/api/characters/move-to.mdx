@@ -25,4 +25,4 @@ end
 
 ## Returns
 
-`boolean`. It's `false` when there's no way there. A character turns at its `turnSpeed`, so when it has to turn far to face the next part of its route, it turns first and then walks. If it stops making progress against something, it steps to one side for a moment, so characters get around each other and around players.
+`boolean`. It's `false` when there's no way there. When the straight line there stays on walkable ground (up to 40 m), it walks straight without searching for a route, which costs next to nothing; otherwise it searches. [`Events.CharacterArrived`](/api/events/character-arrived/) fires when it gets there. A character turns at its `turnSpeed`, so when it has to turn far to face the next part of its route, it turns first and then walks. If it stops making progress against something, it steps to one side for a moment, so characters get around each other and around players.

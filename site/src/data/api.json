@@ -2519,6 +2519,15 @@
 			"experimental": false
 		}
 	],
+	"CharacterOptions.simple": [
+		{
+			"declaration": "read CharacterOptions.simple: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"Characters": [
 		{
 			"declaration": "declare Characters: {...}",
@@ -12556,6 +12565,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"ServerEvents.CharacterArrived": [
+		{
+			"declaration": "ServerEvents.CharacterArrived: Signal<Character, vector>",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"ServerEvents.CharacterDamaged": [
