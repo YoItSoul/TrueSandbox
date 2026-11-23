@@ -23,6 +23,10 @@ end
 
 The walkable ground comes from everything frozen in the world, like the map and frozen props. Loose props don't count, since they can be pushed aside, and neither do frozen things tagged `door`, since doors open. Your script decides what to do at a closed door. It's worked out as the game starts, on the loading screen, and again at your first route if anything frozen changed since. After that, call `Navigation.rebuild()` when the map changes.
 
+## Big worlds
+
+The walkable ground is worked out in squares of 128 m, on every core at once, and each square is saved on the server's disk under what's in it. The next time the server starts the same map, every square that hasn't changed is read back instead of worked out again, so a world of several square kilometres is ready in about a second after its first start. `Navigation.rebuild()` works the same way: after a dungeon floor appears or changes, only the squares it covers are worked out again. The server's console says how long it took when it's more than a second, and how many squares came from the saved copy.
+
 Routes are for someone about 1.8 m tall and 0.8 m wide (a radius of 0.4 m), who can step up 0.4 m and walk up slopes of up to 45 degrees. Pass a `size` for something bigger or smaller, so a big creature isn't sent through a doorway it can't fit:
 
 ```lua given="golem: Character, target: vector"

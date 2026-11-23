@@ -5,6 +5,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 ## Unreleased
 
 ### New in 0.2
+- **Navigation for big worlds.** The walkable ground is worked out in 128 m squares on every core and saved on the server's disk, so a map of several square kilometres is ready in about a second after its first start, and `Navigation.rebuild()` redoes only the squares that changed.
 - **`fadeTag` on camera rigs.** `Cameras.rig({ fadeTag = "my_mod:roof" })` fades only things with that tag between the camera and the player, so a map built in big pieces keeps its ground while roofs fade.
 - **Lights every player sees.** Give a model a `light` in models.toml and every copy glows for everyone with no script, like a torch. `entity.light` lights any entity, and `Lights.point` and `Lights.spot` on the server make a light that moves and attaches like an entity.
 - **Lights by the thousand.** A game can have 16,384 lights from scripts (was 64). Each screen gives shadows to the few that matter most, lights the world with the next ones, and draws a glow for every light, so a whole street of lamps costs little. New `flicker` option.
