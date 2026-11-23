@@ -1441,6 +1441,7 @@ export type LightOptions = {
     read range: number?,
     read angle: number?,
     read shadows: boolean?,
+    read flicker: number?,
 }
 
 declare Lights: {

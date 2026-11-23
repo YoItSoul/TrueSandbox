@@ -124,6 +124,32 @@ export type CameraLens = {
 -- with bones of those names.
 export type Pose = { [string]: vector }
 
+-- A light on an entity: a lamp, a torch, a glowing crystal. offset and direction are in the
+-- entity's own space, so the light follows it.
+export type EntityLight = {
+    read kind: "point" | "spot",
+    read color: Color,
+    read strength: number,
+    read range: number,
+    read angle: number,
+    read flicker: number,
+    read shadows: boolean,
+    read offset: vector,
+    read direction: vector,
+}
+
+export type EntityLightOptions = {
+    read kind: ("point" | "spot")?,
+    read color: Color?,
+    read strength: number?,
+    read range: number?,
+    read angle: number?,
+    read flicker: number?,
+    read shadows: boolean?,
+    read offset: vector?,
+    read direction: vector?,
+}
+
 declare extern type Entity with
     read id: number
     read model: string
@@ -148,6 +174,7 @@ declare extern type Entity with
     read attachedBone: string?
     read mod: string?
     read owner: Player?
+    read light: EntityLight?
     read bounds: { center: vector, size: vector }
     read color: Color?
     read material: MaterialPreset?

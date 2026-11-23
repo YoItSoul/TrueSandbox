@@ -1,0 +1,12 @@
+{
+	"alt": "Training Yard at night, looking down a street of 800 warm lamps: the nearest light the floor and crates around them, and the rest are glowing dots in two rows that meet at the horizon",
+	"camera": "player",
+	"player": {
+		"position": [
+			0,
+			1,
+			0
+		],
+		"facing": 180
+	}
+}

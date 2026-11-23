@@ -20,14 +20,15 @@ Puts a spotlight in the world, shining along its `direction`. Lights exist only 
 | Option | Type | Description |
 | --- | --- | --- |
 | `color` | `Color?` | The light's color, like `Color.new(1, 0.9, 0.7)`. The default is white. |
-| `strength` | `number?` | How bright it is. 1, the default, is an ordinary lamp. |
-| `range` | `number?` | How far it reaches, in meters. The default is 15. |
+| `strength` | `number?` | How bright it is, up to 16. 1, the default, is an ordinary lamp. |
+| `range` | `number?` | How far it reaches, in meters, up to 60. The default is 15. |
 | `angle` | `number?` | Half the cone's width, in degrees, up to 89. The default is 25. Only spotlights use it. |
-| `shadows` | `boolean?` | Whether things in it cast shadows. It's `true` by default, and shadows cost the most. |
+| `shadows` | `boolean?` | Whether it may cast shadows. It's `true` by default. Shadows cost the most, so each screen gives them only to the few lights that matter most to it. |
+| `flicker` | `number?` | From 0, steady (the default), to 1, like a guttering flame. |
 
 ## Returns
 
-`LightHandle`. A game can have up to 64 lights from scripts at once, and a mod's lights go away when it's reloaded.
+`LightHandle`. A game can have up to 16,384 lights from scripts at once, and a mod's lights go away when it's reloaded.
 
 | Field or signal | Type | Description |
 | --- | --- | --- |

@@ -444,6 +444,7 @@ all           read Entity.getValue: ((self: Entity, key: string) -> (JsonValue |
 all           read Entity.id: number
 all           read Entity.isRagdoll: boolean
 all           read Entity.isVehicle: boolean
+all           read Entity.light: EntityLight?
 all           read Entity.mass: number
 all           read Entity.material: MaterialPreset?
 all           read Entity.mod: string?
@@ -487,6 +488,26 @@ server        read EntityHit.inflictor: ServerEntity?
 server        read EntityHit.kind: DamageKind
 server        read EntityHit.point: vector
 server        read EntityHit.weapon: ServerWeapon?
+all           export type EntityLight = {...}
+all           read EntityLight.angle: number
+all           read EntityLight.color: Color
+all           read EntityLight.direction: vector
+all           read EntityLight.flicker: number
+all           read EntityLight.kind: "point" | "spot"
+all           read EntityLight.offset: vector
+all           read EntityLight.range: number
+all           read EntityLight.shadows: boolean
+all           read EntityLight.strength: number
+all           export type EntityLightOptions = {...}
+all           read EntityLightOptions.angle: number?
+all           read EntityLightOptions.color: Color?
+all           read EntityLightOptions.direction: vector?
+all           read EntityLightOptions.flicker: number?
+all           read EntityLightOptions.kind: ("point" | "spot")?
+all           read EntityLightOptions.offset: vector?
+all           read EntityLightOptions.range: number?
+all           read EntityLightOptions.shadows: boolean?
+all           read EntityLightOptions.strength: number?
 all           export type EntityRegistry<E, T = Entity> = {...}
 all           EntityRegistry.all: () -> { E }
 all           EntityRegistry.attachedTo: (target: T) -> { E }
@@ -750,11 +771,14 @@ client        function LightHandle:remove(): ()
 client        export type LightOptions = {...}
 client        read LightOptions.angle: number?
 client        read LightOptions.color: Color?
+client        read LightOptions.flicker: number?
 client        read LightOptions.range: number?
 client        read LightOptions.shadows: boolean?
 client        read LightOptions.strength: number?
-client        declare Lights: {...}
+server+client declare Lights: {...}
+server        Lights.point: (options: EntityLightOptions?) -> ServerEntity
 client        Lights.point: (options: LightOptions?) -> LightHandle
+server        Lights.spot: (options: EntityLightOptions?) -> ServerEntity
 client        Lights.spot: (options: LightOptions?) -> LightHandle
 client        export type LineOptions = {...}
 client        read LineOptions.color: Color?
@@ -1350,6 +1374,8 @@ server        ServerEntity.buoyancy: number
 server        ServerEntity.camera: CameraLens?
 server        ServerEntity.color: Color?
 server        ServerEntity.frozen: boolean
+server        read ServerEntity.light: EntityLight?
+server        write ServerEntity.light: EntityLightOptions?
 server        ServerEntity.mass: number
 server        ServerEntity.material: MaterialPreset?
 server        ServerEntity.model: string

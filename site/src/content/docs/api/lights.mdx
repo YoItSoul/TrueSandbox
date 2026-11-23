@@ -1,15 +1,28 @@
 ---
 title: Lights
-description: Place lights from a script, and move, aim, dim, and switch them.
+description: Lights every player sees, from the server, and lights on one player's game, as many as you like.
 ---
 
 import Realms from '../../../components/Realms.astro';
 import Example from '../../../components/Example.astro';
 import Members from '../../../components/Members.astro';
 
-<Realms client />
+<Realms server client />
 
-`Lights` puts lights in the world from a client script: a flashlight, a flickering lamp, a siren. They exist only on the player's own game. To show everyone the same light, keep its state on the server (like a player value) and let each player's script draw it, as the `weapon_light` addon does.
+Lights come three ways:
+
+- **On anything the server spawns.** Give a model a `light` in its [models.toml](/start/mod-format/#models), and every copy of it glows for every player with no script, like a torch. Set `entity.light` to light any entity, or `nil` to put it out.
+- **On their own, from the server.** `Lights.point` and `Lights.spot` on the server give back an entity with no model, so you move it, attach it to a hand or a cart, and destroy it like any entity. Every player sees it.
+- **On one player's game.** `Lights.point` and `Lights.spot` in a client script light only that player's screen: a flashlight, a hint, a whole town that only they see.
+
+```lua title="server/torches.luau" given="player: ServerPlayer, crate: ServerEntity"
+-- A lantern a player carries, and a light on a crate.
+local lantern = Lights.point({ color = Color.new(1, 0.75, 0.45), range = 8, flicker = 0.3 })
+lantern:attachTo(player, { bone = "hand_r" })
+crate.light = { color = Color.new(0.4, 0.8, 1), range = 4 }
+```
+
+An entity's light has `kind` (`"point"` or `"spot"`), `color`, `strength`, `range`, `angle`, `flicker`, and `shadows` like a client light, and `offset` and `direction` in the entity's own space. Shadows are off on an entity's light unless you ask for them, and on for the server's `Lights`. Reading `entity.light` gives back an [`EntityLight`](/api/types/#entitylight), or `nil`.
 
 <Example name="lights/flashlight" />
 
@@ -19,6 +32,27 @@ The options and a light's fields are on [`Lights.spot`](/api/lights/spot/).
 
 ## Light handles
 
+<Realms client />
+
 Change a light's `position`, `direction`, `strength`, `color`, and `enabled` at any time.
 
-A game can have up to 64 lights from scripts at once. A mod's lights go away when it's reloaded.
+A mod's lights go away when it's reloaded.
+
+## As many as you like
+
+A game can have up to 16,384 lights from client scripts at once, so light a whole town if you want to. The server's lights and lit entities come on top. Each screen draws what its graphics can carry, picking again as the player moves:
+
+- **Shadows** go to the few lights that matter most: the brightest and nearest, in view, that ask for them.
+- **Real lights** light the world around them, for the next ones.
+- **Glows** are a soft halo where every other light is, drawn many at once for almost nothing, so a far street of lamps still looks lit. Every light has one, real or not.
+
+| Shadows setting | With shadows | Real lights | Glows |
+| --- | --- | --- | --- |
+| Low | 2, within 15 m | 32 | 1,000, to 150 m |
+| Medium | 4, within 25 m | 64 | 2,000, to 300 m |
+| High | 8, within 40 m | 128 | 4,000, to 500 m |
+| Ultra | 16, within 60 m | 256 | 8,000, to 800 m |
+
+On older graphics cards (the Compatibility renderer) it's 16 real lights at most, and 2 with shadows. A light near the player and in front of them wins over a far one, and a light keeps its place until another is clearly better, so lights don't swap back and forth as you walk.
+
+<Example name="lights/lamp_street" />

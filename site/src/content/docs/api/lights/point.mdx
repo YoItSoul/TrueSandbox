@@ -6,7 +6,10 @@ summary: Puts a lamp in the world, shining every way.
 group: Lights
 related: [Lights.spot]
 guide: /api/lights/
+covers: [EntityLight, EntityLightOptions]
 ---
+
+import Realms from '../../../../components/Realms.astro';
 
 Puts a lamp in the world, shining every way. It takes the same options as [`Lights.spot`](/api/lights/spot/), except `angle`.
 
@@ -18,3 +21,14 @@ lamp.position = vector.create(0, 3, 0)
 ## Returns
 
 `LightHandle`, with the fields of [`Lights.spot`](/api/lights/spot/#returns).
+
+## On the server
+
+<Realms server />
+
+On the server it gives back a `ServerEntity` with no model that every player sees. It takes an entity light's options ([Lights](/api/lights/)), with shadows on unless you say `shadows = false`.
+
+```lua
+local lamp = Lights.point({ color = Color.new(1, 0.75, 0.45), range = 10, flicker = 0.3 })
+lamp.position = vector.create(4, 3, 0)
+```

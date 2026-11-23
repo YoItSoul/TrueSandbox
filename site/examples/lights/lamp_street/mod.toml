@@ -1,0 +1,16 @@
+id = "lamp_street"
+name = "Lamp Street"
+version = "0.1.0"
+api_version = "0.2"
+kind = "map"
+description = "A long street of lamps at night, every one lit."
+authors = ["True Sandbox"]
+
+[sky]
+sun_elevation = 20
+sun_color = "#8aa0ff"
+sun_strength = 0.05
+sky_top = "#05070d"
+sky_horizon = "#0d1220"
+ground = "#05060a"
+ambient = 0.05

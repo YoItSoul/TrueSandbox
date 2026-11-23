@@ -4533,6 +4533,17 @@
 			"experimental": false
 		}
 	],
+	"Entity.light": [
+		{
+			"declaration": "read Entity.light: EntityLight?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"Entity.mass": [
 		{
 			"declaration": "read Entity.mass: number",
@@ -4964,6 +4975,204 @@
 			"declaration": "read EntityHit.weapon: ServerWeapon?",
 			"realms": [
 				"server"
+			],
+			"experimental": false
+		}
+	],
+	"EntityLight.angle": [
+		{
+			"declaration": "read EntityLight.angle: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"EntityLight.color": [
+		{
+			"declaration": "read EntityLight.color: Color",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"EntityLight.direction": [
+		{
+			"declaration": "read EntityLight.direction: vector",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"EntityLight.flicker": [
+		{
+			"declaration": "read EntityLight.flicker: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"EntityLight.kind": [
+		{
+			"declaration": "read EntityLight.kind: \"point\" | \"spot\"",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"EntityLight.offset": [
+		{
+			"declaration": "read EntityLight.offset: vector",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"EntityLight.range": [
+		{
+			"declaration": "read EntityLight.range: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"EntityLight.shadows": [
+		{
+			"declaration": "read EntityLight.shadows: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"EntityLight.strength": [
+		{
+			"declaration": "read EntityLight.strength: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"EntityLightOptions.angle": [
+		{
+			"declaration": "read EntityLightOptions.angle: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"EntityLightOptions.color": [
+		{
+			"declaration": "read EntityLightOptions.color: Color?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"EntityLightOptions.direction": [
+		{
+			"declaration": "read EntityLightOptions.direction: vector?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"EntityLightOptions.flicker": [
+		{
+			"declaration": "read EntityLightOptions.flicker: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"EntityLightOptions.kind": [
+		{
+			"declaration": "read EntityLightOptions.kind: (\"point\" | \"spot\")?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"EntityLightOptions.offset": [
+		{
+			"declaration": "read EntityLightOptions.offset: vector?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"EntityLightOptions.range": [
+		{
+			"declaration": "read EntityLightOptions.range: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"EntityLightOptions.shadows": [
+		{
+			"declaration": "read EntityLightOptions.shadows: boolean?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"EntityLightOptions.strength": [
+		{
+			"declaration": "read EntityLightOptions.strength: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -6992,6 +7201,15 @@
 			"experimental": false
 		}
 	],
+	"LightOptions.flicker": [
+		{
+			"declaration": "read LightOptions.flicker: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"LightOptions.range": [
 		{
 			"declaration": "read LightOptions.range: number?",
@@ -7023,12 +7241,20 @@
 		{
 			"declaration": "declare Lights: {...}",
 			"realms": [
+				"server",
 				"client"
 			],
 			"experimental": false
 		}
 	],
 	"Lights.point": [
+		{
+			"declaration": "Lights.point: (options: EntityLightOptions?) -> ServerEntity",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		},
 		{
 			"declaration": "Lights.point: (options: LightOptions?) -> LightHandle",
 			"realms": [
@@ -7038,6 +7264,13 @@
 		}
 	],
 	"Lights.spot": [
+		{
+			"declaration": "Lights.spot: (options: EntityLightOptions?) -> ServerEntity",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		},
 		{
 			"declaration": "Lights.spot: (options: LightOptions?) -> LightHandle",
 			"realms": [
@@ -11828,6 +12061,22 @@
 	"ServerEntity.frozen": [
 		{
 			"declaration": "ServerEntity.frozen: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerEntity.light": [
+		{
+			"declaration": "read ServerEntity.light: EntityLight?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		},
+		{
+			"declaration": "write ServerEntity.light: EntityLightOptions?",
 			"realms": [
 				"server"
 			],
@@ -22612,6 +22861,28 @@
 			"declaration": "export type EntityHit = {...}",
 			"realms": [
 				"server"
+			],
+			"experimental": false
+		}
+	],
+	"type EntityLight": [
+		{
+			"declaration": "export type EntityLight = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"type EntityLightOptions": [
+		{
+			"declaration": "export type EntityLightOptions = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}

@@ -5,6 +5,8 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 ## Unreleased
 
 ### New in 0.2
+- **Lights every player sees.** Give a model a `light` in models.toml and every copy glows for everyone with no script, like a torch. `entity.light` lights any entity, and `Lights.point` and `Lights.spot` on the server make a light that moves and attaches like an entity.
+- **Lights by the thousand.** A game can have 16,384 lights from scripts (was 64). Each screen gives shadows to the few that matter most, lights the world with the next ones, and draws a glow for every light, so a whole street of lamps costs little. New `flicker` option.
 - **`Json`.** `Json.encode(value, { pretty = true })` and `Json.decode(text)`, which gives back `nil` and the problem for text that isn't JSON.
 - **Net payloads hold tables.** A field can be a table of fields, like `party = { leader = "player", floor = "number" }`, or a list of them, like `drops = { { id = "number" } }`. Each is checked like the payload.
 - **The server's profiler.** `Profiler.report()` works on the server, with `ticks` (how long ticks took and how many the server fell behind) and `network` (bytes sent in all and to each player).

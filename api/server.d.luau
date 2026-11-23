@@ -27,6 +27,8 @@ declare extern type ServerEntity extends Entity with
     read soft: SoftSettings?
     write soft: SoftSettings | boolean | nil
     camera: CameraLens?
+    read light: EntityLight?
+    write light: EntityLightOptions?
     mass: number
     buoyancy: number
     usable: boolean
@@ -1362,6 +1364,12 @@ export type ServerProfileReport = {
 declare Profiler: {
     report: () -> ServerProfileReport,
     reset: () -> (),
+}
+
+-- A light every player sees, as an entity with no model: move it, attach it, and destroy it like one.
+declare Lights: {
+    point: (options: EntityLightOptions?) -> ServerEntity,
+    spot: (options: EntityLightOptions?) -> ServerEntity,
 }
 
 export type SpawnOptions = EntitySpawnOptions -- deprecated: use EntitySpawnOptions
