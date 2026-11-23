@@ -1105,6 +1105,7 @@ declare Navigation: {
     path: (from: vector, to: vector, size: WalkerSizeOptions?) -> { vector }?,
     closestPoint: (position: vector) -> vector?,
     rebuild: () -> (),
+    rebuildLater: () -> (),
     keepReachableFrom: (points: { vector }) -> (),
     keepPlayersOn: (enabled: boolean) -> (),
 }
@@ -1366,6 +1367,7 @@ export type ServerProfileReport = {
 declare Profiler: {
     report: () -> ServerProfileReport,
     reset: () -> (),
+    setDetailed: (enabled: boolean) -> (),
 }
 
 -- A light every player sees, as an entity with no model: move it, attach it, and destroy it like one.

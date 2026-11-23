@@ -1423,6 +1423,7 @@ export type LineOptions = {
 declare Profiler: {
     report: () -> ProfileReport,
     reset: () -> (),
+    setDetailed: (enabled: boolean) -> (),
 }
 
 declare extern type LightHandle with

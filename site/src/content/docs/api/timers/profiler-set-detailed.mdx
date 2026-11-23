@@ -1,0 +1,35 @@
+---
+title: Profiler.setDetailed
+description: Times each handler and timer of every mod, to find the slow ones.
+member: Profiler.setDetailed
+summary: Times each handler and timer of every mod, to find the slow ones.
+group: Profiler
+related: [Profiler.report, Profiler.reset]
+guide: /start/debugging/
+---
+
+With `true`, the game times every handler and timer of every mod on its own, and [`Profiler.report`](/api/timers/profiler-report/) lists each mod's 10 slowest in `sources`, each named for what it is and where it was connected. It's how to find which part of a big mod takes the time.
+
+```lua
+Profiler.setDetailed(true)
+Timers.every(10, function()
+    for _, mod in Profiler.report().mods do
+        for _, source in mod.sources do
+            Log.info(`{mod.mod}: {source.source} {source.averageSeconds * 1000} ms a frame`)
+        end
+    end
+    Profiler.reset()
+end)
+```
+
+Timing each call costs a little, so turn it off when you're done. The console's `profiler` window shows the same when its detail is on.
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `enabled` | `boolean` | `true` to time each handler and timer, `false` (as at the start) for each mod as a whole. |
+
+## Returns
+
+Nothing.

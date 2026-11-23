@@ -180,11 +180,21 @@ export type ProfileTiming = {
     read longestMs: number, -- deprecated: use longestSeconds
 }
 
+-- One place in a mod's code that runs: source says what and where, like
+-- "Timers.every at server/modules/population.luau:615". Only filled while Profiler.setDetailed(true).
+export type ScriptSourceTiming = {
+    read source: string,
+    read calls: number,
+    read averageSeconds: number,
+    read longestSeconds: number,
+}
+
 export type ModProfileTiming = {
     read mod: string,
     read realm: "server" | "client",
     read averageSeconds: number,
     read longestSeconds: number,
+    read sources: { ScriptSourceTiming },
     read averageMs: number, -- deprecated: use averageSeconds
     read longestMs: number, -- deprecated: use longestSeconds
 }

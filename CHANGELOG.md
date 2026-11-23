@@ -5,6 +5,8 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 ## Unreleased
 
 ### New in 0.2
+- **`Navigation.rebuildLater()`.** Works out only the squares that changed and joins them in the background, so a dungeon floor appearing never holds up the game. `Navigation.rebuild()` now also redoes only what changed.
+- **Find slow handlers.** `Profiler.setDetailed(true)` times each handler and timer, and `Profiler.report()` lists each mod's 10 slowest in `sources`, named by where they were connected.
 - **`Navigation.keepPlayersOn(true)`.** The server keeps players on the walkable ground, so they only go where monsters and routes can follow.
 - **`Navigation.keepReachableFrom(points)`.** Keeps only the walkable ground reachable from points like towns and spawns, so flat roofs, wall tops, and cliffs nothing leads to drop out of routes.
 - **Navigation for big worlds.** The walkable ground is worked out in 128 m squares on every core and saved on the server's disk, so a map of several square kilometres is ready in about a second after its first start, and `Navigation.rebuild()` redoes only the squares that changed.

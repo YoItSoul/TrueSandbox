@@ -908,6 +908,7 @@ all           read ModProfileTiming.longestMs: number
 all           read ModProfileTiming.longestSeconds: number
 all           read ModProfileTiming.mod: string
 all           read ModProfileTiming.realm: "server" | "client"
+all           read ModProfileTiming.sources: { ScriptSourceTiming }
 all           export type ModelDescriptor = {...}
 client        read ModelDescriptor.bones: { BoneDescriptor }
 client        read ModelDescriptor.clips: { ClipDescriptor }
@@ -973,6 +974,7 @@ server        Navigation.keepPlayersOn: (enabled: boolean) -> ()
 server        Navigation.keepReachableFrom: (points: { vector }) -> ()
 server        Navigation.path: (from: vector, to: vector, size: WalkerSizeOptions?) -> { vector }?
 server        Navigation.rebuild: () -> ()
+server        Navigation.rebuildLater: () -> ()
 client        declare Net: ClientNet
 shared        declare Net: NetDefinitions
 server        declare Net: ServerNet
@@ -1185,6 +1187,7 @@ server+client declare Profiler: {...}
 client        Profiler.report: () -> ProfileReport
 server        Profiler.report: () -> ServerProfileReport
 server+client Profiler.reset: () -> ()
+server+client Profiler.setDetailed: (enabled: boolean) -> ()
 server        declare extern type Projectile
 server        read Projectile.age: number
 server        read Projectile.owner: ServerPlayer?
@@ -1343,6 +1346,11 @@ server        read SavedSeat.use: boolean?
 server        export type SavedValue = {...}
 server        read SavedValue.value: JsonValue
 server        read SavedValue.visibleTo: ("server" | "owner" | "everyone")?
+all           export type ScriptSourceTiming = {...}
+all           read ScriptSourceTiming.averageSeconds: number
+all           read ScriptSourceTiming.calls: number
+all           read ScriptSourceTiming.longestSeconds: number
+all           read ScriptSourceTiming.source: string
 all           export type Seat<P = Player> = {...}
 all           read Seat.driver: boolean
 all           read Seat.exits: { vector }

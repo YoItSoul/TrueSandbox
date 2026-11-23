@@ -8338,6 +8338,17 @@
 			"experimental": false
 		}
 	],
+	"ModProfileTiming.sources": [
+		{
+			"declaration": "read ModProfileTiming.sources: { ScriptSourceTiming }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"ModelDescriptor.bones": [
 		{
 			"declaration": "read ModelDescriptor.bones: { BoneDescriptor }",
@@ -8869,6 +8880,15 @@
 	"Navigation.rebuild": [
 		{
 			"declaration": "Navigation.rebuild: () -> ()",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"Navigation.rebuildLater": [
+		{
+			"declaration": "Navigation.rebuildLater: () -> ()",
 			"realms": [
 				"server"
 			],
@@ -10585,6 +10605,16 @@
 			"experimental": false
 		}
 	],
+	"Profiler.setDetailed": [
+		{
+			"declaration": "Profiler.setDetailed: (enabled: boolean) -> ()",
+			"realms": [
+				"server",
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"Projectile.age": [
 		{
 			"declaration": "read Projectile.age: number",
@@ -11824,6 +11854,50 @@
 			"declaration": "read SavedValue.visibleTo: (\"server\" | \"owner\" | \"everyone\")?",
 			"realms": [
 				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ScriptSourceTiming.averageSeconds": [
+		{
+			"declaration": "read ScriptSourceTiming.averageSeconds: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ScriptSourceTiming.calls": [
+		{
+			"declaration": "read ScriptSourceTiming.calls: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ScriptSourceTiming.longestSeconds": [
+		{
+			"declaration": "read ScriptSourceTiming.longestSeconds: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ScriptSourceTiming.source": [
+		{
+			"declaration": "read ScriptSourceTiming.source: string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -24285,6 +24359,17 @@
 			"declaration": "export type SavedValue = {...}",
 			"realms": [
 				"server"
+			],
+			"experimental": false
+		}
+	],
+	"type ScriptSourceTiming": [
+		{
+			"declaration": "export type ScriptSourceTiming = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}

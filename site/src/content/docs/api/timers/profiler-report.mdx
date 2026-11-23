@@ -2,7 +2,7 @@
 title: Profiler.report
 description: Gives back how long the engine's parts and each mod took, and how much there is.
 member: Profiler.report
-covers: [ProfileReport, ProfileTiming, ModProfileTiming, Profiler, ServerProfileReport, ProfileTicks, PlayerTraffic, ServerTraffic]
+covers: [ProfileReport, ProfileTiming, ModProfileTiming, ScriptSourceTiming, Profiler, ServerProfileReport, ProfileTicks, PlayerTraffic, ServerTraffic]
 summary: Gives back how long the engine's parts and each mod took, and how much there is.
 group: Profiler
 related: [Profiler.reset]
@@ -29,7 +29,7 @@ end
 | `framesPerSecond` | `number` | The frame rate. |
 | `frames` | `number` | Frames counted since the last reset. |
 | `sections` | `{ ProfileTiming }` | The engine's parts, each with `name`, `averageSeconds`, and `longestSeconds`. A `name` is for people to read, like `"Players: movement"`, and changes as the engine does, so show it rather than look one up. |
-| `mods` | `{ ModProfileTiming }` | Each mod, with `mod`, `realm`, `averageSeconds`, and `longestSeconds`. On someone else's server, that server's mods see only its own mods here. |
+| `mods` | `{ ModProfileTiming }` | Each mod, with `mod`, `realm`, `averageSeconds`, and `longestSeconds`. On someone else's server, that server's mods see only its own mods here. While [`Profiler.setDetailed(true)`](/api/timers/profiler-set-detailed/), `sources` lists the mod's 10 slowest handlers and timers, each with `source` (what and where, like `"Timers.every at server/modules/population.luau:615"`), `calls`, `averageSeconds`, and `longestSeconds`; otherwise it's empty. |
 | `counts` |  | How many `entities`, `effects`, `projectiles`, `sounds`, and `lines` there are. |
 
 ## On the server

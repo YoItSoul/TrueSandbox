@@ -11,6 +11,7 @@ Keeps only the walkable ground that can be reached on foot from these points, li
 
 ```lua
 Navigation.keepReachableFrom({ vector.create(120, 4, 80), vector.create(900, 12, 340) })
+Navigation.rebuild()
 ```
 
 It holds until you call it again, for every rebuild, so a dungeon laid out again is trimmed the same way. A place you do want walkable, like a wall's walkway, stays as long as stairs or a ramp lead there. An empty list keeps all the walkable ground, as at the start.
@@ -23,4 +24,4 @@ It holds until you call it again, for every rebuild, so a dungeon laid out again
 
 ## Returns
 
-Nothing. The ground is worked out again at the next route, from the saved copy, so it's quick.
+Nothing. It takes effect at the next [`Navigation.rebuild`](/api/navigation/rebuild/) or [`rebuildLater`](/api/navigation/rebuild-later/), or as the game starts when you call it while your mod loads.
