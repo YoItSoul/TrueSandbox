@@ -1327,7 +1327,8 @@ declare Sql: {
 }
 
 -- ran: ticks since the last reset; behind: ticks the server owed by the clock but didn't run.
--- averageSeconds and longestSeconds: how long a tick took, the physics engine's step included.
+-- averageSeconds and longestSeconds: how long one tick took, the physics engine's step included,
+-- timed from the tick's start to its end.
 export type ProfileTicks = {
     read perSecond: number,
     read ran: number,

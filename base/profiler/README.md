@@ -4,7 +4,7 @@ Type `profiler` in the console (the key under **Escape**) to see what your game 
 
 - The top line shows frames per second and how long a frame takes, and under it how many entities, effects, projectiles, and sounds there are.
 - **Engine** lists the slowest parts of the engine. **Mods** lists the mods with the most script time, each on the server and on your own game (the client).
-- Each row shows the average time a frame and the worst single frame, in milliseconds, slowest first. The numbers cover the last half second and refresh twice a second.
+- Each row shows the average time and the worst, in milliseconds, slowest first. Engine rows count per tick, and mod rows per frame. The numbers cover the last half second and refresh twice a second.
 
 ## Learning from it
 

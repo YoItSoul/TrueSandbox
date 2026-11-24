@@ -28,8 +28,8 @@ end
 | --- | --- | --- |
 | `framesPerSecond` | `number` | The frame rate. |
 | `frames` | `number` | Frames counted since the last reset. |
-| `sections` | `{ ProfileTiming }` | The engine's parts, each with `name`, `averageSeconds`, and `longestSeconds`. A `name` is for people to read, like `"Players: movement"`, and changes as the engine does, so show it rather than look one up. |
-| `mods` | `{ ModProfileTiming }` | Each mod, with `mod`, `realm`, `averageSeconds`, and `longestSeconds`. On someone else's server, that server's mods see only its own mods here. While [`Profiler.setDetailed(true)`](/api/timers/profiler-set-detailed/), `sources` lists the mod's 10 slowest handlers and timers, each with `source` (what and where, like `"Timers.every at server/modules/population.luau:615"`), `calls`, `averageSeconds`, and `longestSeconds`; otherwise it's empty. |
+| `sections` | `{ ProfileTiming }` | The engine's parts, each with `name`, `averageSeconds` (its time per tick), and `longestSeconds` (its most in one tick). Work done once a frame, like drawing, counts toward the next tick. A `name` is for people to read, like `"Players: movement"`, and changes as the engine does, so show it rather than look one up. |
+| `mods` | `{ ModProfileTiming }` | Each mod, with `mod`, `realm`, `averageSeconds` (its time per frame), and `longestSeconds` (its longest frame). On someone else's server, that server's mods see only its own mods here. While [`Profiler.setDetailed(true)`](/api/timers/profiler-set-detailed/), `sources` lists the mod's 10 slowest handlers and timers, each with `source` (what and where, like `"Timers.every at server/modules/population.luau:615"`), `calls`, `averageSeconds`, and `longestSeconds`; otherwise it's empty. |
 | `counts` |  | How many `entities`, `effects`, `projectiles`, `sounds`, and `lines` there are. |
 
 ## On the server
@@ -58,7 +58,7 @@ end)
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `ticks` | `ProfileTicks` | `perSecond`, the tick rate (60). `ran`, the ticks run since the last reset. `behind`, the ticks the clock owed that the server didn't run, because it fell behind. `averageSeconds` and `longestSeconds`, how long a tick took, the physics engine's step included. Over a tick's length (16.7 ms at 60), the server falls behind. |
+| `ticks` | `ProfileTicks` | `perSecond`, the tick rate (60). `ran`, the ticks run since the last reset. `behind`, the ticks the clock owed that the server didn't run, because it fell behind. `averageSeconds` and `longestSeconds`, how long one tick took on average and at most, the physics engine's step included. Over a tick's length (16.7 ms at 60), the server falls behind. |
 | `network` | `ServerTraffic` | `sentBytes`, `receivedBytes`, `sentPackets`, and `receivedPackets` since the server started, over the network only. `players` lists each player who joined over the network, with `player` and `sentBytes`, everything sent to them since they joined. Take two reports apart to get a rate. |
 
 The engine parts are the server's own, like `"Players: movement"`, `"Game step (physics tick)"`, and `"Network: send changes"`. `Profiler.reset()` starts the times and `ticks` again, but not the byte counts.

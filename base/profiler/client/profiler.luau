@@ -13,8 +13,9 @@
 --   The top:    frames per second, and how many entities,
 --               effects, projectiles, and sounds there are.
 --   Engine:     the slowest parts of the engine, in milliseconds a
---               frame on average, then the worst single frame.
---   Mods:       each mod's script time, the same way.
+--               tick on average, then the worst single tick.
+--   Mods:       each mod's script time, in milliseconds a frame on
+--               average, then the worst single frame.
 --
 -- It's a small window in the game's soft look, in the top left
 -- corner. It has no buttons, so it never frees the mouse: you can
@@ -45,8 +46,8 @@ UI.label({ parent = top, text = "Profiler", role = "heading" })
 local speed = UI.label({ parent = top, text = "", verticalAlign = "center" })
 local counts = UI.label({ parent = window, text = "", role = "small" })
 local tables = UI.panel({ parent = window, layout = "row", gap = sizes.gapHuge })
-local engineTable = TimingTable.build(tables, "Engine", TABLE_WIDTH)
-local modTable = TimingTable.build(tables, "Mods", TABLE_WIDTH)
+local engineTable = TimingTable.build(tables, "Engine, per tick", TABLE_WIDTH)
+local modTable = TimingTable.build(tables, "Mods, per frame", TABLE_WIDTH)
 
 -- ============================================================
 -- 2. Showing a report

@@ -175,6 +175,7 @@ declare Messages: {
 
 -- One part of the engine's work. name is text for people to read, like "Players: movement";
 -- the parts and their names change as the engine does, so show them rather than look for one.
+-- averageSeconds: its time per tick since the last reset. longestSeconds: its most in one tick.
 export type ProfileTiming = {
     read name: string,
     read averageSeconds: number,
@@ -192,6 +193,7 @@ export type ScriptSourceTiming = {
     read longestSeconds: number,
 }
 
+-- averageSeconds: the mod's time per frame since the last reset. longestSeconds: its longest frame.
 export type ModProfileTiming = {
     read mod: string,
     read realm: "server" | "client",

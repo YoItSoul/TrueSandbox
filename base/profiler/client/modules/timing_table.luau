@@ -4,8 +4,8 @@
 -- The profiler: a table of timings
 -- ============================================================
 -- One canvas that paints a small table: a heading row, then the
--- slowest things first, each with its average time a frame, its
--- worst single frame, and its name. Painting it ourselves lines
+-- slowest things first, each with its average time, its worst
+-- single tick or frame, and its name. Painting it ourselves lines
 -- the numbers up on their right edge, which separate labels can't
 -- do, and it costs one canvas instead of dozens of labels.
 --
