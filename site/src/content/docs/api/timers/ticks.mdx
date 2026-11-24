@@ -4,11 +4,11 @@ description: Gives back how many physics ticks have passed since this match bega
 member: Timers.ticks
 summary: Gives back how many physics ticks have passed since this match began.
 group: The game's clock
-related: [Timers.now]
+related: [Timers.now, Timers.ticksPerSecond]
 guide: /api/timers/#game-time
 ---
 
-Gives back how many physics ticks have passed since this match began. There are 60 a second.
+Gives back how many physics ticks have passed since this match began. There are 60 a second, or as many as the server runs (see [Timers.ticksPerSecond](/api/timers/ticks-per-second/)).
 
 ```lua given="hitTick: number"
 if Timers.ticks() == hitTick then

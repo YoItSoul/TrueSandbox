@@ -1812,6 +1812,7 @@ all           Timers.cooldown: (seconds: number) -> Cooldown
 all           Timers.every: (seconds: number, callback: () -> ()) -> Connection
 all           Timers.now: () -> number
 all           Timers.ticks: () -> number
+all           Timers.ticksPerSecond: () -> number
 all           export type TranslationValues = {...}
 all           read TranslationValues[string]: string | number
 all           declare Translations: {...}

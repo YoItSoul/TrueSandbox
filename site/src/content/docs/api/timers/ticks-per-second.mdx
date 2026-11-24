@@ -1,0 +1,26 @@
+---
+title: Timers.ticksPerSecond
+description: Gives back how many physics ticks this match runs a second.
+member: Timers.ticksPerSecond
+summary: Gives back how many physics ticks this match runs a second.
+group: The game's clock
+related: [Timers.ticks, Timers.now]
+guide: /api/timers/#the-servers-tick-rate
+---
+
+Gives back how many physics ticks this match runs a second. It's 60 unless the server's host sets fewer with `ticks_per_second` in server.toml. Mods can only read it. Players' games run at the server's rate.
+
+```lua server
+if Timers.ticksPerSecond() < 60 then
+    Log.warn("This mode plays best at 60 ticks a second.")
+end
+```
+
+```lua
+local ticksPerSecond = Timers.ticksPerSecond()
+Log.info(`A tick here is {1000 / ticksPerSecond} ms`)
+```
+
+## Returns
+
+`number`, a whole number from 10 to 60. It doesn't change during a match.

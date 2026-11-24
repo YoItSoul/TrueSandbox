@@ -91,7 +91,7 @@ A player's game only knows the statuses its `visibleTo` lets it see. `Status.of(
 `secondsLeft` counts down on the player's game by itself, so a bar can follow it every frame without asking the server.
 
 <Aside type="note">
-Statuses tick on the server's fixed tick (60 times a second), never on frames, so how fast a player's game draws can't change how long a status lasts or how often it ticks. A player's game is told when a status starts, stacks, or ends, and when its time is reset, at most twice a second: never every frame.
+Statuses tick on the server's fixed tick (60 times a second, or the server's own rate), never on frames, so how fast a player's game draws can't change how long a status lasts or how often it ticks. A player's game is told when a status starts, stacks, or ends, and when its time is reset, at most twice a second: never every frame.
 </Aside>
 
 ## What a status can do

@@ -31,7 +31,9 @@ local MARK_LINE: LineOptions = { width = 0.025, color = MARK_COLOR }
 local CROSS_LINE: LineOptions = { width = 0.02, color = MARK_COLOR }
 local MARK_SIZE = 0.05 -- meters, for a bone with nothing below it
 local DEGREES_PER_PIXEL = 0.4
-local SEND_EVERY_TICKS = 3 -- a mouse turn goes to the server 20 times a second
+-- A mouse turn goes to the server 20 times a second, or every tick on a server that ticks slower.
+local SEND_EVERY_SECONDS = 0.05
+local ROUNDING_SECONDS = 1e-6
 local SMALLEST_SEND = 0.05 -- degrees
 local UP = vector.create(0, 1, 0)
 
@@ -128,7 +130,7 @@ end
 
 local lastPointer: Point2? = nil
 local acrossDegrees, upDegrees = 0, 0
-local ticksSinceSend = 0
+local secondsSinceSend = 0
 
 local function startDrag()
     Input.freeMouse()
@@ -242,10 +244,10 @@ local function start(isActive: () -> boolean)
         followPointer()
         drawMark(bone)
     end)
-    Events.FixedUpdate:connect(function()
-        ticksSinceSend += 1
-        if lastPointer and ticksSinceSend >= SEND_EVERY_TICKS then
-            ticksSinceSend = 0
+    Events.FixedUpdate:connect(function(deltaSeconds: number)
+        secondsSinceSend += deltaSeconds
+        if lastPointer and secondsSinceSend >= SEND_EVERY_SECONDS - ROUNDING_SECONDS then
+            secondsSinceSend = 0
             sendDrag()
         end
     end)

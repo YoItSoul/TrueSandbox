@@ -28,13 +28,13 @@ ticking:disconnect()
 
 ## When they run
 
-- **On the server**, timers keep the game's clock, the physics tick: 60 times a second on every computer. A timer runs at the end of the first tick on which `Timers.now()` has reached its time (the time it was made, plus its seconds), after `FixedUpdate`. So it's at most a tick (about 17 ms) late, the frame rate never changes when it runs, and a countdown you work out from `Timers.now()` ends on the same tick as the timer. Put anything that changes how the game plays on server timers: a fuse, a round's countdown, a respawn.
+- **On the server**, timers keep the game's clock, the physics tick: 60 times a second on every computer, unless the server [ticks slower](#the-servers-tick-rate). A timer runs at the end of the first tick on which `Timers.now()` has reached its time (the time it was made, plus its seconds), after `FixedUpdate`. So it's at most a tick (about 17 ms at 60) late, the frame rate never changes when it runs, and a countdown you work out from `Timers.now()` ends on the same tick as the timer. Put anything that changes how the game plays on server timers: a fuse, a round's countdown, a respawn.
 - **On players' games**, timers are checked every frame instead, since that side is for what the player sees and hears. A timer there runs on the first frame at or after its time, counted in the frames' own seconds, so it can run a little before or after `Timers.now()` says. To count down to a time the server sent, compare with `Timers.now()` (see [On players' games](#on-players-games)).
 - A `Timers.every` that falls behind, like one shorter than a tick, runs up to 10 times at once to catch up, then skips the runs it missed.
 
 ## Game time
 
-`Timers.now()` is how long this match has been played, in seconds. It starts at 0 when the map starts loading, and only the physics tick moves it on: each tick adds its seconds, a sixtieth of a second. Frames never move it, so it reads the same at any frame rate, and code that reads it twice in one tick, or in frames between two ticks, gets the same answer.
+`Timers.now()` is how long this match has been played, in seconds. It starts at 0 when the map starts loading, and only the physics tick moves it on: each tick adds its seconds, a sixtieth of a second at the usual rate. Frames never move it, so it reads the same at any frame rate, and code that reads it twice in one tick, or in frames between two ticks, gets the same answer.
 
 Use it for anything in play that waits or counts time: how long a lock takes to pick, how long ago someone died, when a round ends. For a wait between uses, a [cooldown](#cooldowns) keeps the times for you.
 
@@ -109,6 +109,15 @@ end)
 ```
 
 The countdown reaches 0 about when the server's word that the round is over arrives, since both come the same way.
+
+## The server's tick rate
+
+A server can run its world at fewer ticks a second, which leaves it room for more players and props. The host chooses with `ticks_per_second` in server.toml, from 10 to 60 (see [Ticks](/host/make-it-yours/#ticks)). Mods can't change it, and read it with [`Timers.ticksPerSecond()`](/api/timers/ticks-per-second/).
+
+- The whole match runs at it: physics, movement, weapons, `FixedUpdate`, and server timers. Players' games learn it as they join and run at it too.
+- Seconds stay seconds. `FixedUpdate`'s delta is a tick's length (0.05 at 20), and `Timers.after`, `Timers.every`, cooldowns, and `Timers.now()` are in seconds. A timer still runs on a tick, so at 20 a 0.12 second timer runs at 0.15 seconds.
+- Counting ticks isn't counting time. Code that does something every 30 `FixedUpdate`s runs every half second at 60 and every 1.5 seconds at 20. Use seconds, or work the count out from [`Timers.ticksPerSecond()`](/api/timers/ticks-per-second/).
+- Fewer ticks cost some feel. Turning, looking, the camera, and input stay on the player's game at its full frame rate. Only what the server does with an input waits for the tick: at 20, a step or a shot can start up to 50 ms later, and other players show 150 ms back instead of 100. Fast props can pass through thin walls more easily. A mode with casts and cooldowns won't notice. A fast shooter that needs 60 should say so in its description, and can warn when `Timers.ticksPerSecond()` is lower.
 
 ## Cooldowns
 

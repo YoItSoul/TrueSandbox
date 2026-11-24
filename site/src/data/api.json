@@ -15762,6 +15762,17 @@
 			"experimental": false
 		}
 	],
+	"Timers.ticksPerSecond": [
+		{
+			"declaration": "Timers.ticksPerSecond: () -> number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"TranslationValues[string]": [
 		{
 			"declaration": "read TranslationValues[string]: string | number",

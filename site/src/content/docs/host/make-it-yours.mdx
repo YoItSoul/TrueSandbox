@@ -25,6 +25,7 @@ player_bandwidth = 128
 upload_bandwidth = 10
 interest_reach = 0
 interest_near_limit = 0
+ticks_per_second = 60
 port = 27020
 listed = true
 join_address = ""
@@ -128,6 +129,12 @@ A game mode can set a reach of its own, and then the smaller of the two is used.
 
 `interest_near_limit = 16` says how many of the people near each player come every snapshot when there's a reach. The rest of a crowd, like a busy town, come 10 times a second, and anyone aiming at the player always comes every snapshot. `0` (the usual) leaves it to the game mode, which is 24 unless it says otherwise. A lower number saves upload in crowded places.
 
+## Ticks
+
+`ticks_per_second = 20` runs the world 20 times a second instead of 60. Each tick runs physics, players' moves, weapons, and every mod's `FixedUpdate`, so at 20 the server does about a third of the work and fits far more players and props. Players' games learn the rate when they join and follow it.
+
+Players' turning, looking, and camera stay on their own game at their full frame rate, so a lower rate never makes looking around feel slower. What changes is when the server acts on what they do. At 20, a step or a shot can start up to 50 ms later, other players are shown 150 ms back instead of 100, and small fast props pass through thin walls more easily. Keep 60 for shooters and anything with a lot of physics. 20 suits big worlds where fights take their time. A game mode may say in its description what rate it needs.
+
 ## Bots
 
 `most_bots = 4`: how many bots your server's mods may add at once, 0 (off) to 500, usually 16. Game modes add them to fill a game (Traitor's `fillWithBots`, with `botSkill` set to `"easy"`, `"normal"`, or `"hard"` for how well they play). Hosting from the main menu, turn on **Fill the game with bots** under Let others join's **More**. Bots don't count toward `most_players` or on the server list. A bot costs about what a player does, minus the upload. See [Bots](/api/players/#bots).
@@ -178,6 +185,7 @@ It runs after Sandbox's scripts, so blood stays off. Start it by id (`game_mode 
 | `upload_bandwidth` | `--upload-bandwidth <Mbit/s>` | Your server's whole upload in Mbit/s, from 1 to 100000. Usually 10. Each player gets the smaller of `player_bandwidth` and their share of it. |
 | `interest_reach` | `--interest-reach <meters>` | How far each player is sent other people, up to 100000 m. Usually `0`, which sends everyone everywhere. Less than 16 counts as 16. See [Reach](#reach). |
 | `interest_near_limit` | `--interest-near-limit <people>` | With a reach, how many near people come every snapshot, up to 1000. Usually `0`, which leaves it to the game mode (24). See [Reach](#reach). |
+| `ticks_per_second` | `--ticks-per-second <number>` | How many times a second the world moves on, from 10 to 60. Usually 60. See [Ticks](#ticks). |
 | `port` | `--port <number>` | The game port, from 1024 to 65534. Usually `27020`. The server list's query port is always the one after it. |
 | `stop_seconds` | `--stop-seconds <seconds>` | How long the server may take to stop, from 1 to 60. Usually 10. Past it, the server ends anyway. See [Stopping it](/host/keep-it-running/#stopping-it). |
 | `listed` | `--unlisted` | `false` (or the flag) keeps your server off the public server list. |

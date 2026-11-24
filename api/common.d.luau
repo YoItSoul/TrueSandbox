@@ -17,12 +17,15 @@ export type LogService = {
 
 -- now() and ticks(): the game's clock, in seconds and physics ticks since this match began. Only
 -- the physics tick moves it. On players' games it's the server's, as its latest update said.
+-- ticksPerSecond(): how many ticks the match runs a second, 60 unless the server's host sets
+-- fewer (ticks_per_second in server.toml). Mods only read it. Players' games run at the server's.
 -- cooldown(seconds): a wait between turns, for each player or name, on the game's clock.
 declare Timers: {
     after: (seconds: number, callback: () -> ()) -> Connection,
     every: (seconds: number, callback: () -> ()) -> Connection,
     now: () -> number,
     ticks: () -> number,
+    ticksPerSecond: () -> number,
     cooldown: (seconds: number) -> Cooldown,
 }
 

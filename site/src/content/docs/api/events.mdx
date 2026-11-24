@@ -22,7 +22,7 @@ end)
 
 <Members area="events" group="Frames and steps" />
 
-Physics steps come 60 times a second on every computer; frames come as fast as each can draw. Anything that changes how the game plays (movement, countdowns, damage, who wins) goes in `FixedUpdate`, and `Update` is for what you see and hear: the HUD, lines, the camera, sounds. For game time gone by, read [`Timers.now()`](/api/timers/#game-time) rather than summing the seconds.
+Physics steps come 60 times a second on every computer, or as many as the server [runs](/api/timers/#the-servers-tick-rate); frames come as fast as each can draw. Anything that changes how the game plays (movement, countdowns, damage, who wins) goes in `FixedUpdate`, and `Update` is for what you see and hear: the HUD, lines, the camera, sounds. For game time gone by, read [`Timers.now()`](/api/timers/#game-time) rather than summing the seconds.
 
 To ease toward a value, scale by the seconds you're given:
 
