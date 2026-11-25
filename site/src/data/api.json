@@ -4387,6 +4387,42 @@
 			"experimental": false
 		}
 	],
+	"EngineSystemSettings.propDamage": [
+		{
+			"declaration": "read EngineSystemSettings.propDamage: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"EngineSystemSettings.shotRewind": [
+		{
+			"declaration": "read EngineSystemSettings.shotRewind: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"EngineSystems.propDamage": [
+		{
+			"declaration": "read EngineSystems.propDamage: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"EngineSystems.shotRewind": [
+		{
+			"declaration": "read EngineSystems.shotRewind: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"Entities": [
 		{
 			"declaration": "declare Entities: EntityRegistry<Entity>",
@@ -14075,11 +14111,29 @@
 			"experimental": false
 		}
 	],
+	"Session.setSystems": [
+		{
+			"declaration": "Session.setSystems: (systems: EngineSystemSettings) -> ()",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"Session.start": [
 		{
 			"declaration": "Session.start: (options: SessionStartOptions) -> ()",
 			"realms": [
 				"client"
+			],
+			"experimental": false
+		}
+	],
+	"Session.systems": [
+		{
+			"declaration": "Session.systems: () -> EngineSystems",
+			"realms": [
+				"server"
 			],
 			"experimental": false
 		}
@@ -22960,6 +23014,24 @@
 				"server",
 				"client",
 				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"type EngineSystemSettings": [
+		{
+			"declaration": "export type EngineSystemSettings = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"type EngineSystems": [
+		{
+			"declaration": "export type EngineSystems = {...}",
+			"realms": [
+				"server"
 			],
 			"experimental": false
 		}

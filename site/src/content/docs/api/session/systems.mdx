@@ -1,0 +1,22 @@
+---
+title: Session.systems
+description: Gives back which engine systems run in this match.
+member: Session.systems
+covers: [EngineSystems]
+summary: Gives back which engine systems run in this match.
+group: Engine systems
+related: [Session.setSystems]
+guide: /api/session/#engine-systems
+---
+
+Gives back which engine systems run in this match. Any server mod can read them.
+
+```lua
+if not Session.systems().shotRewind then
+    Log.info("Shots land where people are now, so lead your targets.")
+end
+```
+
+## Returns
+
+`EngineSystems`, with `propDamage` and `shotRewind`. Each one is `true` unless the game mode switched it off.

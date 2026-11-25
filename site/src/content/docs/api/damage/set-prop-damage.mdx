@@ -5,7 +5,7 @@ member: Damage.setPropDamage
 covers: [PropDamageSettings]
 summary: Sets how hard loose objects hurt the players they hit.
 group: Settings
-related: [Damage.getPropDamage]
+related: [Damage.getPropDamage, Session.setSystems]
 guide: /api/damage/#props-that-hit-players
 ---
 
@@ -26,4 +26,4 @@ Damage.setPropDamage({ minimumEnergy = 60, energyPerDamage = 15 })
 
 ## Returns
 
-Nothing. Fields you leave out keep their value.
+Nothing. Fields you leave out keep their value. If the game mode switched prop damage off with [`Session.setSystems`](/api/session/set-systems/), props hurt nobody whatever you set here.

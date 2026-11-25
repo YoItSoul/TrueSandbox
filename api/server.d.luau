@@ -957,6 +957,18 @@ export type InterestTiers = {
     read crowdRate: number?,
 }
 
+-- Which engine systems Session.setSystems switches on or off. Each one left out stays as it is.
+export type EngineSystemSettings = {
+    read propDamage: boolean?,
+    read shotRewind: boolean?,
+}
+
+-- Which engine systems run in this match. Everything is on unless the game mode switched it off.
+export type EngineSystems = {
+    read propDamage: boolean,
+    read shotRewind: boolean,
+}
+
 -- How player:sit and character:sit take a seat: evenIfTaken sits them even where someone else sits.
 export type SitOptions = {
     read evenIfTaken: boolean?,
@@ -1059,6 +1071,8 @@ declare Session: {
     setInterestReach: (meters: number?, tiers: InterestTiers?) -> (),
     interestReach: () -> number?,
     interestTiers: () -> InterestTiers,
+    setSystems: (systems: EngineSystemSettings) -> (),
+    systems: () -> EngineSystems,
 }
 
 declare Log: LogService & {

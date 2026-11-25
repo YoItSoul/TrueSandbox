@@ -27,6 +27,8 @@ Session.start({ gameMode = "sandbox", map = "training_yard" })
 
 <Members area="session" group="Reach" />
 
+<Members area="session" group="Engine systems" />
+
 <Members area="session" group="Menus" />
 
 <Members area="session" group="The server list" />
@@ -170,6 +172,23 @@ A player's game still lists everyone in `Players.all()`. Someone out of reach is
 Props follow the same tiers, but they're never hidden. One that moves while out of reach keeps its last place on the player's game, and its new place is sent as soon as it's back in reach. Effects and sounds go only as far as they're seen or heard ([`Effects.play`](/api/effects/play/), [`Sounds.play`](/api/sound/play/)), and never past the reach.
 
 Everything still comes out of each player's [budget](/host/make-it-yours/#upload), near people first. The host can also set a reach, `interest_reach` in [server.toml](/host/make-it-yours/#reach), and the smaller of the two is used. Choose a reach longer than your weapons shoot and your nearby voices carry, since a player can't see what's out of reach. The server still knows everyone: on the server, `Players.all()`, shots, and zones are the same with or without a reach. `Session.interestReach()` tells a mod which reach is in play, and `Session.interestTiers()` gives the tiers. Pass tiers of your own as the second argument to [`setInterestReach`](/api/session/set-interest-reach/).
+
+## Engine systems
+
+A few engine systems run in every match unless the game mode says otherwise. Switch off the ones your mode doesn't want at all, and they do no work:
+
+```lua server
+Session.setSystems({ shotRewind = false })
+```
+
+| Switch | What's gone with it off |
+| --- | --- |
+| `propDamage` | Loose props never hurt the players they hit, and the server stops watching what touches whom. |
+| `shotRewind` | Shots hit where people are on the server as they fire, not where the shooter saw them, so players with lag have to aim ahead of a runner. The server also stops keeping where everyone was a moment ago. |
+
+Only a game mode can switch them, so another mod can't bring back what your mode left out. Any server mod can read them with `Session.systems()`. A switch can change in the middle of a match, and the next match starts with everything on.
+
+A system with nothing to do already costs about nothing, so a switch is only for something your mode doesn't want. Zones and water do no work until a mod makes one. Ragdolls and blood are made on each player's game and cost the server nothing: turn them off with [`Damage.setRagdolls`](/api/damage/set-ragdolls/) and [`Damage.setBlood`](/api/damage/set-blood/).
 
 ## What happens when you join
 

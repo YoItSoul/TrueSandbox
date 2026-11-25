@@ -429,6 +429,12 @@ all           read EffectOptions.scale: number?
 all           declare Effects: {...}
 all           Effects.beam: (from: vector, to: vector, options: BeamOptions?) -> BeamHandle
 all           Effects.play: (name: string, at: vector, options: EffectOptions?) -> EffectHandle
+server        export type EngineSystemSettings = {...}
+server        read EngineSystemSettings.propDamage: boolean?
+server        read EngineSystemSettings.shotRewind: boolean?
+server        export type EngineSystems = {...}
+server        read EngineSystems.propDamage: boolean
+server        read EngineSystems.shotRewind: boolean
 shared        declare Entities: EntityRegistry<Entity>
 client        declare Entities: EntityRegistry<Entity> & {...}
 server        declare Entities: ServerEntities
@@ -1607,7 +1613,9 @@ client        Session.removeFavorite: (server: ServerAddress) -> ()
 client        Session.serverList: () -> ServerList
 server        Session.setInterestReach: (meters: number?, tiers: InterestTiers?) -> ()
 client        Session.setPresence: (options: PresenceOptions) -> ()
+server        Session.setSystems: (systems: EngineSystemSettings) -> ()
 client        Session.start: (options: SessionStartOptions) -> ()
+server        Session.systems: () -> EngineSystems
 all           export type SessionDescriptor = {...}
 all           read SessionDescriptor.gameMode: SessionGameMode
 all           read SessionDescriptor.map: NamedMod

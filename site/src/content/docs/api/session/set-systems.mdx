@@ -1,0 +1,35 @@
+---
+title: Session.setSystems
+description: Switches off the engine systems your game mode doesn't want, or back on.
+member: Session.setSystems
+covers: [EngineSystemSettings]
+summary: Switches off the engine systems your game mode doesn't want, or back on.
+group: Engine systems
+related: [Session.systems, Damage.setPropDamage]
+guide: /api/session/#engine-systems
+---
+
+Switches off the engine systems your game mode doesn't want, or switches them back on. Everything is on to start with, and only a game mode can call it.
+
+```lua
+Session.setSystems({ propDamage = false, shotRewind = false })
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `propDamage` | `boolean?` | With `false`, loose props never hurt the players they hit. The server stops watching what touches whom. [`Damage.setPropDamage`](/api/damage/set-prop-damage/) keeps its numbers, but no mod can turn prop damage back on with it. |
+| `shotRewind` | `boolean?` | With `false`, a shot hits where people are on the server as it fires, not where the shooter saw them. A player with 100 ms of lag has to aim ahead of someone running. The server also stops keeping where everyone was a moment ago. |
+
+## Returns
+
+Nothing. Switches you leave out stay as they are. A change works from then on, even in the middle of a match, and the next match starts with everything on.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| A mod that isn't a game mode calls it. | `Only mods with kind = "game_mode" can switch engine systems on or off.` |
+| A switch isn't `true` or `false`. | `propDamage must be true or false.` |
+| `systems` has a field it doesn't take. | `Session.setSystems doesn't take "water". It takes propDamage, shotRewind.` |
