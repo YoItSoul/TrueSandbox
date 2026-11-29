@@ -133,6 +133,7 @@ export default defineConfig({
 						{ label: 'Bring over a Hammer map', slug: 'start/maps-from-hammer' },
 						{ label: 'Make a player model', slug: 'start/player-model' },
 						{ label: 'Make a weapon', slug: 'start/weapon' },
+						{ label: 'Make a game mode', slug: 'start/game-mode' },
 						{ label: 'Units and directions', slug: 'start/units' },
 						{ label: 'Editor setup', slug: 'start/editor-setup' },
 						{ label: 'Debugging', slug: 'start/debugging' },

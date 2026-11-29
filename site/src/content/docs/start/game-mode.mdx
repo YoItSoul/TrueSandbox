@@ -1,0 +1,173 @@
+---
+title: Make a game mode
+description: The smallest game mode, then rounds, spawns, and which freedoms players get.
+---
+
+import { Steps, FileTree } from '@astrojs/starlight/components';
+
+A last-one-standing mode: everyone starts with a pistol, the dead wait, and the last one alive wins the round. Sandbox and Traitor, both in `base/`, are the full-size versions.
+
+<FileTree>
+- last_standing/
+  - mod.toml
+  - server/
+    - loadout.luau
+    - round.luau
+    - freedoms.luau
+  - client/
+    - respawn.luau
+</FileTree>
+
+## The smallest mode
+
+<Steps>
+
+1. **Add `mod.toml`** with `kind = "game_mode"`:
+
+    ```toml title="mod.toml"
+    id = "last_standing"
+    name = "Last Standing"
+    version = "0.1.0"
+    api_version = "0.2"
+    kind = "game_mode"
+    default_map = "training_yard"
+    description = "Everyone gets a pistol. The last one alive wins the round."
+    authors = ["Your Name"]
+
+    [dependencies]
+    basic_weapons = { version = "0.1" }
+    ```
+
+    It's built on Base: a body, health and ammo on screen, chat, the scoreboard, coming back after you die, and the pause menu. `derives_from`, `includes`, `excludes`, and `maps` choose more or less ([Kinds of mods](/start/mod-format/#kinds-of-mods)).
+
+2. **Give everyone a weapon**, on the server:
+
+    ```lua title="server/loadout.luau"
+    --!strict
+
+    Events.PlayerSpawned:connect(function(player)
+        local pistol = Weapons.get("pistol_basic")
+        if pistol then
+            player:giveWeapon(pistol)
+        end
+    end)
+    ```
+
+3. **Play it.** Pick **Last Standing** on the main menu and press **Play**. That's a working mode: you spawn, shoot, die, and come back.
+
+</Steps>
+
+## Rounds
+
+Base brings the dead back a few seconds later. A round where the dead wait turns that off and brings people back itself, at the map's spawn spots. Maps post those as `map:spawns`; Traitor's `server/round.luau` listens for them the same way.
+
+```lua title="server/round.luau"
+--!strict
+
+local ROUND_SECONDS = 180
+local BREAK_SECONDS = 10
+
+type Spot = { x: number, y: number, z: number, facing: number? }
+
+local spots: { Spot } = {}
+local roundTimer: Connection? = nil
+local playing = false
+
+Messages.listen("map:spawns", function(data: any)
+    spots = data.points
+end)
+
+Messages.post("base:respawn", { automatic = false })
+
+local function bringBack(player: ServerPlayer)
+    local spot = spots[math.random(1, math.max(1, #spots))]
+    local position = if spot then vector.create(spot.x, spot.y, spot.z) else nil
+    if not player.isAlive then
+        player:respawn(if spot then { position = position, rotation = vector.create(0, spot.facing or 0, 0) } else nil)
+    elseif position then
+        player:teleport(position)
+    end
+    player.health = player.maxHealth
+end
+
+local startRound: () -> ()
+
+local function endRound(text: string)
+    if not playing then
+        return
+    end
+    playing = false
+    if roundTimer then
+        roundTimer:disconnect()
+    end
+    Messages.post("chat:say", { text = text })
+    Timers.after(BREAK_SECONDS, startRound)
+end
+
+startRound = function()
+    for _, player in Players.all() do
+        bringBack(player)
+    end
+    playing = true
+    Messages.post("chat:say", { text = "Round started. Last one standing wins." })
+    roundTimer = Timers.after(ROUND_SECONDS, function()
+        endRound("Time's up. Nobody wins.")
+    end)
+end
+
+Events.PlayerDied:connect(function()
+    local alive: { ServerPlayer } = {}
+    for _, player in Players.all() do
+        if player.isAlive then
+            table.insert(alive, player)
+        end
+    end
+    if #alive == 1 then
+        endRound(`{alive[1].name} wins!`)
+    elseif #alive == 0 then
+        endRound("Nobody's left.")
+    end
+end)
+
+Timers.after(BREAK_SECONDS, startRound)
+```
+
+Base's countdown on the client goes with it. Tell the dead what happens instead:
+
+```lua title="client/respawn.luau"
+--!strict
+
+Messages.post("base:respawn", { automatic = false, note = "You'll be back next round." })
+```
+
+`chat:say` puts a line in everyone's chat ([Chat](https://github.com/YoItSoul/TrueSandbox/tree/main/base/chat)). For a timer on screen, send the round's state to players' games with [Net](/api/net/) and draw it with [UI](/api/ui/).
+
+## Spawns
+
+Each map says where people stand with `map:spawns`, a list of `{ x, y, z, facing, team }`. Base picks one nobody else stands on; a player on a team gets their team's. Your mode reads the same list, as above. To add spots to your own map, see [Make a map in TrenchBroom](/start/maps-trenchbroom/) or [in Blender](/start/maps-blender/).
+
+## Freedoms
+
+Noclip and god are off unless someone says otherwise. A game mode sets its defaults with [`Freedoms.setDefault`](/api/freedoms/set-default/); the host's switches and `server.toml` still win ([Who may](/api/freedoms/#who-may)). Sandbox lets everyone fly:
+
+```lua title="server/freedoms.luau"
+--!strict
+
+Freedoms.setDefault("noclip", "everyone")
+```
+
+A round can turn them off for everyone, whatever the host said, with [`Freedoms.lock`](/api/freedoms/lock/), as Traitor does while a round is on:
+
+```lua fragment
+Freedoms.lock("noclip", "Not during a round.")
+Freedoms.unlock("noclip")
+```
+
+## Reference modes
+
+| Mode | Read it for |
+| --- | --- |
+| [Sandbox](https://github.com/YoItSoul/TrueSandbox/tree/main/base/sandbox) | A small mode: `includes` for the spawn menu, starting tools, noclip for everyone. |
+| [Traitor](https://github.com/YoItSoul/TrueSandbox/tree/main/base/traitor) | A full round mode: phases, spawns, roles, locked freedoms, `excludes`, and bots. `server/round.luau` is the round. |
+
+Base's README in the modding repository lists every message that changes what Base does.
