@@ -2,5 +2,5 @@ id = "emotes"
 name = "Emotes"
 version = "0.1.0"
 api_version = "0.2"
-description = "Dance, cheer, nod, shrug, and more from chat (/emotes lists them), played on your body with the Universal Animation Library."
+description = "Dance, cheer, nod, shrug, and more from the emote wheel (hold B) or chat (/emotes lists them), played on your body with the Universal Animation Library."
 authors = ["True Sandbox"]
