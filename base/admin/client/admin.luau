@@ -24,7 +24,8 @@
 --
 -- Everyone (admin or not) sees ranks on the scoreboard: each
 -- player's public "admin:title" value becomes a tag after their
--- name, so it's always clear who the admins are (rank_tags).
+-- name, so it's always clear who the admins are, and public roles
+-- (a VIP badge) get a tag of their own (rank_tags).
 --
 -- The other client files are for everyone: spectating.luau (the
 -- card while an admin watches), warnings.luau, votes.luau, and
@@ -144,6 +145,9 @@ local ranksPage = RanksPage.build(view.pages[3], view.pageWidth, view.pageHeight
         askToSetRank(accountId, rankName, false)
     end,
     editRank = askToEditRank,
+    changeRole = function(role: string, seconds: number, giving: boolean)
+        askToAct(if giving then "give_role" else "take_role", pickedId, role, "", seconds)
+    end,
     browse = browse("Ranks"),
 })
 local reportsPage = ReportsPage.build(view.pages[4], view.pageWidth, view.pageHeight, {
@@ -331,6 +335,10 @@ Net.listen(Shared.RankDefinitions, function(told: Shared.RankDefinitionsPayload)
         givable[power] = true
     end
     ranksPage.showDefinitions({ definitions = definitions, givable = givable, highest = told.highest, undo = told.undo })
+end)
+
+Net.listen(Shared.RoleFacts, function(facts)
+    ranksPage.showRoles(facts)
 end)
 
 Net.listen(Shared.ConfirmRankEdit, function(asked)

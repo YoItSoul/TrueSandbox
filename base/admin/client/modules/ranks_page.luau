@@ -23,10 +23,14 @@
 -- an "Are you sure?" from the server before it happens.
 --
 -- Ranks: what each rank is, and changing it (rank_definitions).
+--
+-- Roles: every role and who holds which, and giving or taking one
+-- from the player picked on the Players page (roles_view).
 -- ============================================================
 
 local Pager = require("./pager")
 local RankDefinitions = require("./rank_definitions")
+local RolesView = require("./roles_view")
 local Shared = require("../../shared/admin")
 
 local BUTTON_WIDTH = 200
@@ -45,6 +49,7 @@ export type RankRow = {
 export type Handlers = {
     setRank: (accountId: string, rank: string) -> (),
     editRank: RankDefinitions.Edit,
+    changeRole: RolesView.Change,
     browse: (search: string, from: number) -> (),
 }
 
@@ -52,6 +57,7 @@ export type Page = {
     show: (rows: { RankRow }, total: number, from: number) -> (),
     setRanks: (ranks: { string }) -> (),
     showDefinitions: (facts: RankDefinitions.Facts) -> (),
+    showRoles: (facts: RolesView.Facts) -> (),
 }
 
 type Card = { card: UIPanel, name: UILabel, about: UILabel, change: UIButton, takeAway: UIButton, accountId: string }
@@ -61,22 +67,21 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
     local views = UI.panel({ parent = parent, layout = "row", gap = sizes.gapSmall })
     local peopleButton = UI.button({ parent = views, text = "People", look = "quiet", selected = true, width = VIEW_WIDTH })
     local ranksButton = UI.button({ parent = views, text = "Ranks", look = "quiet", width = VIEW_WIDTH })
+    local rolesButton = UI.button({ parent = views, text = "Roles", look = "quiet", width = VIEW_WIDTH })
     local viewHeight = height - sizes.control - sizes.gapMedium
     local people = UI.panel({ parent = parent, gap = sizes.gapMedium, width = width })
     local ranks = UI.panel({ parent = parent, gap = sizes.gapMedium, width = width, visible = false })
+    local roles = UI.panel({ parent = parent, gap = sizes.gapMedium, width = width, visible = false })
+    local shown = { { button = peopleButton, panel = people }, { button = ranksButton, panel = ranks }, { button = rolesButton, panel = roles } }
 
-    local function pick(isPeople: boolean)
-        people.visible = isPeople
-        ranks.visible = not isPeople
-        peopleButton.selected = isPeople
-        ranksButton.selected = not isPeople
+    for _, each in shown do
+        each.button.pressed:connect(function()
+            for _, other in shown do
+                other.panel.visible = other == each
+                other.button.selected = other == each
+            end
+        end)
     end
-    peopleButton.pressed:connect(function()
-        pick(true)
-    end)
-    ranksButton.pressed:connect(function()
-        pick(false)
-    end)
 
     local top = UI.panel({ parent = people, layout = "row", gap = sizes.gapSmall })
     UI.label({ parent = top, text = "Change a rank to", verticalAlign = "center" })
@@ -94,6 +99,7 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
     local textWidth = inside - 2 * BUTTON_WIDTH - 4 * sizes.gapLarge
     local givable: { string } = {}
     local definitions = RankDefinitions.build(ranks, width, viewHeight, handlers.editRank)
+    local rolesView = RolesView.build(roles, width, viewHeight, handlers.changeRole)
 
     -- The cards are made once and show each new page.
     local function newCard(): Card
@@ -169,7 +175,7 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
         end
     end
 
-    return { show = show, setRanks = setRanks, showDefinitions = definitions.show }
+    return { show = show, setRanks = setRanks, showDefinitions = definitions.show, showRoles = rolesView.show }
 end
 
 return table.freeze({ build = build })

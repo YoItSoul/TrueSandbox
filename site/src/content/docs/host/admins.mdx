@@ -34,13 +34,26 @@ Or put the id in [`admin.toml`](#admintoml). A server with no window (one [start
 | Rank | Level | Powers |
 | --- | --- | --- |
 | superadmin | 100 | Everything, including ranks |
-| admin | 50 | Kick, warn, ban, unban, mute, spectate, teleport, freeze, clean up, change the map, message everyone, read the admin log |
+| admin | 50 | Kick, warn, ban, unban, mute, spectate, teleport, freeze, clean up, change the map, message everyone, give roles, read the admin log |
 | moderator | 20 | Kick, warn, bans up to one day, mute, spectate, teleport, freeze, clean up, read the admin log |
 | (everyone) | 0 | `/admins`, `/report`, votes, `/help` |
 
 Nobody can act on someone of the same or a higher level, and you can only give ranks below your own (so only the host and the server window make superadmins). Ranks show after names on the scoreboard (**Tab**).
 
 `owner`, the old name for superadmin, still works everywhere a rank is written.
+
+A rank given in the game can last a while: `rank bea moderator 30d`. It ends on the server's clock, even across restarts, and they're told when it does.
+
+## Roles
+
+A rank says who outranks whom. A role says what someone is: VIP, donator, builder, or a mod's own, like a role-play mod's police. Anyone can hold any number of roles, beside one rank. Each has a title, a color, a badge, the permissions it gives, and the permissions it takes away.
+
+- **A role never changes who outranks whom.** A VIP whose role gives `kick` can't kick anyone with a rank, and a donating moderator stays a moderator.
+- **Deny wins.** A role's `deny` takes a permission away whatever the rank or another role gives, so a "probation" role works.
+- **Public roles show to everyone**: their badge goes after the name on the scoreboard, and every player's game can see them (for doors or uniforms in a game mode). Others reach only the person who has them, and the server.
+- **They can end**: `role bea +vip 30d` ends on the server's clock, survives restarts, and tells them when it's over.
+
+Give them in `admin.toml`, with `role bea +vip 30d` in the game (`role bea -vip` takes one away, `role bea` lists hers), on the menu's **Ranks** page (**Roles**), or from a mod (a store, a job system) with [`Roles.grant`](/api/roles/grant/). Giving one needs the `roles` power, never works on someone whose rank is above yours, and only for a role whose permissions you have yourself. Roles from `admin.toml` change only in the file, as ranks do.
 
 ### Editing ranks in the game
 
@@ -69,7 +82,11 @@ decide_permissions = true
 [people]
 "key:3f9a2c71d0e5b48a19c2" = "superadmin"  # Sam
 "key:81d0c4e2b7a95f3360de" = "moderator"   # Bea
+"key:5c1e9a07b3d2f4e86a10" = { rank = "moderator", roles = ["vip"] }  # Cy
+"key:0b7d2e94c18a35f6e2d1" = { roles = ["vip"] }                      # Dee
 ```
+
+A line is a rank, or a table with a rank, roles, or both. The plain form keeps working.
 
 - `welcome`, `announce_actions`, and `decide_permissions` go **above** `[people]`: every line after a `[table]` belongs to it.
 - People listed here can only be changed here. The game keeps ranks given in the game itself and never writes this file. Ranks changed in the game go in [`ranks.toml`](#editing-ranks-in-the-game).
@@ -85,7 +102,25 @@ powers = ["kick", "mute"]
 longest_ban_hours = 24    # with the ban power: the longest ban they can give; 0 for any length
 ```
 
-Powers: `kick`, `warn`, `ban`, `unban`, `mute`, `spectate`, `teleport` (bring, goto, return), `freeze`, `cleanup`, `map` (change map, restart), `announce` (say), `ranks`, `see_log`.
+Powers: `kick`, `warn`, `ban`, `unban`, `mute`, `spectate`, `teleport` (bring, goto, return), `freeze`, `cleanup`, `map` (change map, restart), `announce` (say), `ranks`, `roles` (give and take roles), `see_log`.
+
+### Your own roles
+
+```toml
+[roles.vip]
+title = "VIP"
+color = "#ffcc00"
+badge = "VIP"                    # after their name on the scoreboard
+public = true                    # true: everyone sees it; false: only they do
+permissions = ["chat:color"]     # powers, or other mods' permissions by their full name
+deny = []                        # taken away, even from a rank: deny wins
+
+[roles.probation]
+title = "On probation"
+deny = ["kick", "props:build_big"]
+```
+
+A role's name is lowercase letters, digits, and `_`. Mods check it as `"vip"`. A mod's own roles (like `"rp:police"`) go in `[people]` by their full name.
 
 ### Other mods' permissions
 
@@ -130,7 +165,7 @@ map_after_minutes = 10       # map votes open this long into a match
 
 - **Players:** kick, [warn](#warnings), [watch](#watching-players), bring, go to, send back, freeze, mute chat or voice, clean up, ban (length, reason, private note), set rank, copy id. Warnings are listed under each name.
 - **Bans:** reason, end, who, note, the player's [appeal](#appeals), **Unban**.
-- **Ranks:** **People** lists everyone with a rank, online or not. People in `admin.toml` say "change it there". Changing a rank that can give ranks asks **Are you sure?** **Ranks** [changes the ranks themselves](#editing-ranks-in-the-game).
+- **Ranks:** **People** lists everyone with a rank, online or not. People in `admin.toml` say "change it there". Changing a rank that can give ranks asks **Are you sure?** **Ranks** [changes the ranks themselves](#editing-ranks-in-the-game). **Roles** lists every [role](#roles) and who here has which, and gives or takes one from the player picked on the Players page.
 - **Reports:** [reports to admins](#reports-to-admins) and [appeals](#appeals), newest first, with **Watch**, **Go to**, **Unban**, **Dealt with**.
 - **Server:** change map or mode, restart the match, message everyone, `admin.toml` mistakes.
 - **Log:** the newest lines of the [admin log](#the-admin-log).
@@ -148,7 +183,7 @@ In chat with a `/` (`/kick bea griefing`, unseen by others), or in the server wi
 | Command | Does |
 | --- | --- |
 | `kick <player> [reason]` | Removes them. They can rejoin. |
-| `ban <player> <length> <reason> [note]` | Lengths: `30m`, `2h`, `1d`, `1w`, `forever`. Reasons: `cheating`, `harassment`, `griefing`, `hate`, `sexual`, `childsafety`, `other`. The note is for admins only. |
+| `ban <player> <length> <reason> [note]` | Lengths: `30s`, `30m`, `2h`, `1d`, `1w`, `forever`. Reasons: `cheating`, `harassment`, `griefing`, `hate`, `sexual`, `childsafety`, `other`. The note is for admins only. |
 | `unban <name or id>` | Lifts a ban. |
 | `bans` | Lists bans. |
 | `mute <player> [length] [chat or voice]` | Mutes chat and voice, or one. Survives rejoining. |
@@ -160,7 +195,8 @@ In chat with a `/` (`/kick bea griefing`, unseen by others), or in the server wi
 | `map <map> [game mode]` | Plays that map (and mode) next. `maps` lists them. |
 | `restart` | Restarts the match. |
 | `say <message>` | Your message in everyone's chat. |
-| `rank <player> <rank> [confirm]` | Sets a rank; `player` removes it. Ranks that can give ranks need `confirm`. Works on ids of absent people. `ranks` lists them. |
+| `rank <player> <rank> [length] [confirm]` | Sets a rank, for good or a while (`30d`); `player` removes it. Ranks that can give ranks need `confirm`. Works on ids of absent people. `ranks` lists them. |
+| `role <player> +<role> [length]` / `role <player> -<role>` | Gives a [role](#roles) for good or a while, or takes it away. `role <player>` lists theirs; `roles` lists every role. |
 | `rankedit <rank> title <title>` | Also `level <number>`, `up`, `down`, `give <power>`, `take <power>`, `bans <hours>` (0 for any length), and `remove [confirm]`. `rankedit new <name> [title]` makes a rank, and `rankedit undo` takes back the last change. See [Editing ranks in the game](#editing-ranks-in-the-game). |
 | `warn <player> <reason>` | A [warning](#warnings). Works on someone who just left, or an id: shown when they next join. |
 | `warnings <player>` / `unwarn <player>` | Lists them, or removes the newest. |

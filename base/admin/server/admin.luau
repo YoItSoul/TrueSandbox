@@ -21,6 +21,10 @@
 --                               appeals from banned players
 --   modules/rank_editor.luau    changing ranks in the game, saved to
 --                               ranks.toml by modules/rank_edits.luau
+--   modules/role_file.luau      roles in admin.toml ([roles.vip])
+--   modules/held_roles.luau     keeping roles across joins and
+--                               restarts, and saying when one ends
+--   modules/role_actions.luau   giving and taking roles (/role)
 --   modules/admin_log.luau      the admin log
 --   modules/telling.luau        telling players, and showing ranks
 --   modules/targets.luau        who a typed name means
@@ -30,7 +34,9 @@
 -- ============================================================
 
 local Actions = require("./modules/actions")
+local AdminLog = require("./modules/admin_log")
 local Commands = require("./modules/commands")
+local HeldRoles = require("./modules/held_roles")
 local MenuRequests = require("./modules/menu_requests")
 local Moving = require("./modules/moving")
 local PermissionAnswers = require("./modules/permission_answers")
@@ -58,6 +64,7 @@ Warnings.listen()
 Reports.listen()
 VoteRules.listen()
 Votes.listen()
+HeldRoles.listen()
 
 -- ============================================================
 -- Joining and leaving
@@ -94,6 +101,7 @@ local function welcome(player: ServerPlayer)
     else
         Telling.showRank(player)
     end
+    HeldRoles.restore(player)
     Actions.restoreMute(player)
     local message = Ranks.welcome()
     if message ~= "" then
@@ -109,8 +117,31 @@ end
 Events.PlayerJoined:connect(welcome)
 for _, player in Players.all() do
     Telling.showRank(player)
+    HeldRoles.restore(player)
     Actions.restoreMute(player)
 end
+
+-- ============================================================
+-- Ranks given for a while
+-- ============================================================
+-- "rank bea moderator 30d" ends on the server's clock. Every few
+-- seconds, ranks whose time is up are taken away, and anyone here
+-- who had one is told and shown their rank again. Roles end the
+-- same way, in the engine (modules/held_roles.luau says so).
+
+local RANK_CHECK_SECONDS = 5
+
+Timers.every(RANK_CHECK_SECONDS, function()
+    for _, ended in Ranks.sweep() do
+        AdminLog.record(`{ended.accountId}'s rank {ended.rank} ended on time`)
+        for _, player in Players.all() do
+            if player.accountId == ended.accountId then
+                Telling.tell(player, `Your {ended.rank} rank has ended.`)
+                Telling.showRank(player)
+            end
+        end
+    end
+end)
 
 Events.PlayerLeft:connect(function(player)
     Targets.remember(player)

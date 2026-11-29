@@ -1,0 +1,27 @@
+---
+title: player:outranks()
+description: Checks whether a player's rank is above another's.
+member: ServerPlayer:outranks
+summary: Checks whether a player's rank is above another's.
+group: Roles and ranks
+related: [Player:can, Permissions.setLevel]
+guide: /api/roles/#ranks
+---
+
+Checks whether a player's rank is above another's, for mods that act on people (jail, cuffs, a fine). Roles never change it, so a VIP never outranks staff.
+
+```lua given="officer: ServerPlayer, suspect: ServerPlayer"
+if officer:can("rp:arrest") and officer:outranks(suspect) then
+    -- ...
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `target` | `ServerPlayer` | The one they'd act on. |
+
+## Returns
+
+`boolean`: `true` only for a level strictly above the target's. Levels come from the mod that decides permissions ([`Permissions.setLevel`](/api/permissions/set-level/)); Base's admin mod uses its ranks' levels. With no mod deciding, the host outranks everyone and nobody else outranks anyone.

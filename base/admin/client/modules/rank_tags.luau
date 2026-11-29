@@ -1,17 +1,49 @@
 --!strict
 
 -- ============================================================
--- Admin: rank titles on the scoreboard, for everyone
+-- Admin: rank titles and role badges on the scoreboard
 -- ============================================================
 -- Each player's public "admin:title" value becomes a tag after
 -- their name, so it's always clear who the admins are. The titles
 -- are public player values, so this needs no rank of its own.
+--
+-- Public roles reach every player's game too (player.roles), so a
+-- VIP gets a second tag, in the role's color: its badge, or its
+-- title when it has none. Private roles never reach other players'
+-- games, so they never show here.
 -- ============================================================
 
 local TAG_SET = "admin"
+local ROLE_TAG_SET = "admin_roles"
 local TITLE_VALUE = "admin:title"
 
 local shownTags = ""
+local shownRoleTags = ""
+
+local function showRoleTags()
+    local tags = {}
+    local parts = {}
+    for _, player in Players.all() do
+        local badges: { string } = {}
+        local color: Color? = nil
+        for _, grant in player.roles do
+            if grant.public then
+                table.insert(badges, grant.badge or grant.title)
+                color = color or grant.color
+            end
+        end
+        if #badges > 0 then
+            local text = table.concat(badges, " ")
+            tags[player.matchId] = { text = text, color = color or "accent" }
+            table.insert(parts, `{player.matchId}={text}`)
+        end
+    end
+    local summary = table.concat(parts, ",")
+    if summary ~= shownRoleTags then
+        shownRoleTags = summary
+        Messages.post("scoreboard:tags", { id = ROLE_TAG_SET, tags = tags })
+    end
+end
 
 local function showRankTags()
     local tags = {}
@@ -41,7 +73,12 @@ end
 
 local function start()
     Players.each(watch)
-    Events.PlayerLeft:connect(showRankTags)
+    Events.PlayerLeft:connect(function()
+        showRankTags()
+        showRoleTags()
+    end)
+    Events.RolesChanged:connect(showRoleTags)
+    showRoleTags()
 end
 
 return table.freeze({ start = start })

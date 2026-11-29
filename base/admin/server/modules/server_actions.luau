@@ -101,7 +101,7 @@ local function changeProblem(actor: ServerPlayer?, accountId: string, rank: Rank
     return nil
 end
 
-type Change = { accountId: string, name: string, rankName: string, confirmed: boolean }
+type Change = { accountId: string, name: string, rankName: string, confirmed: boolean, seconds: number? }
 
 local function askToConfirm(actor: ServerPlayer, change: Change, rank: Ranks.Rank?)
     local question = if rank
@@ -128,11 +128,12 @@ local function applyChange(actor: ServerPlayer?, change: Change, target: ServerP
         askToConfirm(actor, change, rank)
         return NEEDS_CONFIRMING
     end
-    local failure = Ranks.give(change.accountId, if rank then rank.name else "", change.name, Actions.byName(actor))
+    local failure = Ranks.give(change.accountId, if rank then rank.name else "", change.name, Actions.byName(actor), change.seconds)
     if failure then
         return failure
     end
-    local said = if rank then `gave {change.name} the rank {rank.title}` else `took away {change.name}'s rank`
+    local length = if change.seconds then ` {Actions.lengthText(change.seconds)}` else ""
+    local said = if rank then `gave {change.name} the rank {rank.title}{length}` else `took away {change.name}'s rank`
     AdminLog.record(`{AdminLog.who(actor)} {said} ({change.accountId})`)
     Telling.announce(`{Actions.byName(actor)} {said}.`)
     if target then
@@ -141,26 +142,26 @@ local function applyChange(actor: ServerPlayer?, change: Change, target: ServerP
     return `Done: {said}.`
 end
 
-local function setRank(actor: ServerPlayer?, target: ServerPlayer, rankName: string, confirmed: boolean): string
+local function setRank(actor: ServerPlayer?, target: ServerPlayer, rankName: string, confirmed: boolean, seconds: number?): string
     local account = target.accountId
     if not account then
         return `{target.name} has no account id, so their rank can't be kept.`
     end
-    return applyChange(actor, { accountId = account, name = target.name, rankName = rankName, confirmed = confirmed }, target)
+    return applyChange(actor, { accountId = account, name = target.name, rankName = rankName, confirmed = confirmed, seconds = seconds }, target)
 end
 
 -- By account id, for the menu: whoever it is, here or not.
-local function setRankOf(actor: ServerPlayer?, accountId: string, rankName: string, confirmed: boolean): string
+local function setRankOf(actor: ServerPlayer?, accountId: string, rankName: string, confirmed: boolean, seconds: number?): string
     for _, player in Players.all() do
         if player.accountId == accountId then
-            return setRank(actor, player, rankName, confirmed)
+            return setRank(actor, player, rankName, confirmed, seconds)
         end
     end
     local known = Ranks.givenTo(accountId)
     if not known then
         return "They have no rank given in the game. Ranks for people who aren't here can only be taken away or changed."
     end
-    return applyChange(actor, { accountId = accountId, name = known.name, rankName = rankName, confirmed = confirmed }, nil)
+    return applyChange(actor, { accountId = accountId, name = known.name, rankName = rankName, confirmed = confirmed, seconds = seconds }, nil)
 end
 
 return table.freeze({

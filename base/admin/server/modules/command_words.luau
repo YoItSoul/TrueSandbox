@@ -7,13 +7,15 @@
 -- the rest of the words as one text (a reason, a message), and
 -- doing something to each player a name means.
 --
--- Lengths are a number and a letter: 30m, 2h, 1d, 1w, or forever.
+-- Lengths are a number and a letter: 30s, 30m, 2h, 1d, 1w, or
+-- forever.
 -- ============================================================
 
 local Shared = require("../../shared/admin")
 local Targets = require("./targets")
 
 local UNITS = table.freeze({
+    s = 1,
     m = 60,
     h = Shared.HOUR,
     d = Shared.DAY,
@@ -30,7 +32,7 @@ local function lengthOf(word: string?): Length
     if table.find(FOREVER_WORDS, text) then
         return { seconds = nil, isLength = true }
     end
-    local count, unit = string.match(text, "^(%d+)([mhdw])$")
+    local count, unit = string.match(text, "^(%d+)([smhdw])$")
     if not count or not unit then
         return { seconds = nil, isLength = false }
     end

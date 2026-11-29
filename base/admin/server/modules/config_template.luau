@@ -42,20 +42,26 @@ decide_permissions = true
 #   "key:3f9a2c71d0e5b48a19c2" = "superadmin"  # Sam
 #   "key:81d0c4e2b7a95f3360de" = "moderator"   # Bea
 #
+# A line can give roles too (see [roles] below), with a rank or without:
+#
+#   "key:81d0c4e2b7a95f3360de" = { rank = "moderator", roles = ["vip"] }
+#   "key:5c1e9a07b3d2f4e86a10" = { roles = ["vip"] }
+#
 # The ranks, from most power to least:
 #   superadmin  everything, including giving and taking ranks
 #   admin       kick, warn, ban, unban, mute, spectate, teleport, freeze, clean
-#               up, change the map, announce, and read the admin log
+#               up, change the map, announce, give roles, and read the admin log
 #   moderator   kick, warn, bans of one day at most, mute, spectate, teleport,
 #               freeze, clean up, and read the admin log
 # Everyone else is a player. People here can only be changed here; ranks given
-# in the game (the admin menu, Ranks) are kept by the game.
+# in the game (the admin menu, Ranks, or rank bea moderator 30d) are kept by
+# the game, for good or until their time is up.
 
 [people]
 
 # Change a rank, or make your own, with a [ranks.<name>] table. Leave this out
 # to use the ranks above. The powers are: kick, warn, ban, unban, mute,
-# spectate, teleport, freeze, cleanup, map, announce, ranks, see_log.
+# spectate, teleport, freeze, cleanup, map, announce, ranks, roles, see_log.
 # Other mods' permissions go in the same list by their full name, like
 # "props:build_big". A rank also has every other mod's permission that mod
 # says is for its level or lower ("moderator", "admin", or "superadmin").
@@ -65,6 +71,24 @@ decide_permissions = true
 # level = 10                # they can only act on people with a lower level
 # powers = ["kick", "mute"]
 # longest_ban_hours = 24    # with the ban power: the longest ban they can give
+
+# Roles say what someone is (VIP, donator, builder) beside their rank. Anyone
+# can have any number of them, and a role never changes who outranks whom, so
+# a VIP can never act on staff. Give them under [people] above, or in the game
+# with role bea +vip 30d (and role bea -vip to take one away). Other mods can
+# check them, and give their own (a store, a job system).
+#
+# [roles.vip]
+# title = "VIP"
+# color = "#ffcc00"
+# badge = "VIP"                    # shown after their name on the scoreboard
+# public = true                    # true: everyone sees it; false: only they do
+# permissions = ["chat:color"]     # what it gives: powers, or other mods' permissions
+# deny = []                        # what it takes away, even from a rank: deny wins
+#
+# [roles.probation]
+# title = "On probation"
+# deny = ["kick", "props:build_big"]
 
 # Warnings (warn <player> <reason>). Players always see theirs. Kicking or
 # banning after enough of them is off until you set a number. To change one,

@@ -21,11 +21,12 @@
 
 local RankEdits = require("./rank_edits")
 local RankFile = require("./rank_file")
+local RoleFile = require("./role_file")
 local RulesFile = require("./rules_file")
 local Template = require("./config_template")
 
 export type Rank = RankFile.Rank
-export type GivenRank = { rank: string, name: string, by: string, when: string }
+export type GivenRank = { rank: string, name: string, by: string, when: string, expires: number? }
 export type Ranked = { accountId: string, name: string, rank: Rank, isInFile: boolean, by: string }
 
 local STORAGE_KEY = "ranks"
@@ -100,6 +101,7 @@ local function reload(): { string }
     end
     readRanksFile(found)
     merge(found)
+    RoleFile.define(settings.roles, found)
     hasEveryModLoaded = true
     problems = found
     local summary = table.concat(found, "\n")
@@ -146,6 +148,7 @@ local function savedRanks(): { [string]: GivenRank }
                 name = if type(entry.name) == "string" then entry.name else "",
                 by = if type(entry.by) == "string" then entry.by else "",
                 when = if type(entry.when) == "string" then entry.when else "",
+                expires = if type(entry.expires) == "number" then entry.expires else nil,
             }
         end
     end
@@ -157,14 +160,25 @@ local given = savedRanks()
 local function saveGiven()
     local saved: { [string]: JsonValue } = {}
     for account, entry in given do
-        saved[account] = { rank = entry.rank, name = entry.name, by = entry.by, when = entry.when }
+        saved[account] = { rank = entry.rank, name = entry.name, by = entry.by, when = entry.when, expires = entry.expires }
     end
     Storage.set(STORAGE_KEY, saved)
 end
 
--- Gives someone a rank in the game ("" takes it away). Returns why
--- not, or nil when it's done.
-local function give(accountId: string, rank: string, name: string, by: string): string?
+-- A rank given in the game for a while ("moderator 30d") ends on
+-- the server's clock, even across restarts.
+local function hasEnded(entry: GivenRank): boolean
+    return entry.expires ~= nil and entry.expires <= os.time()
+end
+
+local function currentGiven(accountId: string): GivenRank?
+    local entry = given[accountId]
+    return if entry and not hasEnded(entry) then entry else nil
+end
+
+-- Gives someone a rank in the game ("" takes it away), for good or
+-- for seconds. Returns why not, or nil when it's done.
+local function give(accountId: string, rank: string, name: string, by: string, seconds: number?): string?
     if settings.people[accountId] then
         return `{name}'s rank is set in admin.toml, so it can only be changed there.`
     end
@@ -172,7 +186,13 @@ local function give(accountId: string, rank: string, name: string, by: string): 
         return `There's no rank called "{rank}".`
     end
     given[accountId] = if rank == "" then nil
-        else { rank = rank, name = name, by = by, when = os.date("!%Y-%m-%d") }
+        else {
+            rank = rank,
+            name = name,
+            by = by,
+            when = os.date("!%Y-%m-%d"),
+            expires = if seconds then os.time() + seconds else nil,
+        }
     saveGiven()
     return nil
 end
@@ -191,6 +211,24 @@ local function takeFromEveryone(rankName: string): { [string]: GivenRank }
     end
     saveGiven()
     return taken
+end
+
+-- Takes away every rank whose time is up, and gives back whose
+-- they were, so they can be told.
+local function sweep(): { { accountId: string, rank: string } }
+    local ended: { { accountId: string, rank: string } } = {}
+    for account, entry in given do
+        if hasEnded(entry) then
+            table.insert(ended, { accountId = account, rank = entry.rank })
+        end
+    end
+    for _, each in ended do
+        given[each.accountId] = nil
+    end
+    if #ended > 0 then
+        saveGiven()
+    end
+    return ended
 end
 
 -- Gives ranks back exactly as they were, for undo.
@@ -213,7 +251,7 @@ local function rankOf(player: ServerPlayer): Rank?
     if not account then
         return nil
     end
-    local inGame = given[account]
+    local inGame = currentGiven(account)
     local named = settings.people[account] or (if inGame then inGame.rank else nil)
     return if named then settings.ranks[named] else nil
 end
@@ -248,8 +286,10 @@ local function sourceOf(player: ServerPlayer): string
         return "the host"
     elseif settings.people[account] then
         return "admin.toml"
-    elseif given[account] then
-        return `given in the game by {given[account].by}`
+    elseif currentGiven(account) then
+        local entry = given[account]
+        local untilWhen = if entry.expires then ` until {os.date("!%Y-%m-%d", entry.expires)}` else ""
+        return `given in the game by {entry.by}{untilWhen}`
     end
     return ""
 end
@@ -262,7 +302,7 @@ end
 -- by name while they're here and by id while they're not.
 
 local function rankOfAccount(accountId: string): Rank?
-    local inGame = given[accountId]
+    local inGame = currentGiven(accountId)
     local named = settings.people[accountId] or (if inGame then inGame.rank else nil)
     return if named then settings.ranks[named] else nil
 end
@@ -278,7 +318,7 @@ local function everyoneRanked(namesHere: { [string]: string }): { Ranked }
     end
     for account, entry in given do
         local rank = settings.ranks[entry.rank]
-        if rank and not settings.people[account] then
+        if rank and not settings.people[account] and not hasEnded(entry) then
             local name = namesHere[account] or entry.name
             table.insert(list, { accountId = account, name = name, rank = rank, isInFile = false, by = entry.by })
         end
@@ -329,6 +369,13 @@ local function fingerprint(): string
     for account, rankName in settings.people do
         table.insert(lines, `{account}={rankName}`)
     end
+    for account, roles in settings.peopleRoles do
+        table.insert(lines, `{account}+{table.concat(roles, ",")}`)
+    end
+    for name, role in settings.roles do
+        local gives = `{table.concat(role.permissions, ",")}-{table.concat(role.deny, ",")}`
+        table.insert(lines, `role {name}|{role.title}|{role.color or ""}|{role.badge or ""}|{role.public}|{gives}`)
+    end
     for name, rank in settings.ranks do
         local powers: { string } = {}
         for power, isGiven in rank.powers do
@@ -351,6 +398,7 @@ return table.freeze({
         return edited
     end,
     give = give,
+    sweep = sweep,
     takeFromEveryone = takeFromEveryone,
     giveBack = giveBack,
     rankOf = rankOf,
@@ -382,8 +430,12 @@ return table.freeze({
     end,
     rankOfAccount = rankOfAccount,
     everyoneRanked = everyoneRanked,
-    givenTo = function(accountId: string): GivenRank?
-        return given[accountId]
+    givenTo = currentGiven,
+    fileRolesOf = function(accountId: string): { string }
+        return settings.peopleRoles[accountId] or {}
+    end,
+    fileRoles = function(): { [string]: RoleFile.RoleSpec }
+        return settings.roles
     end,
     isInFile = function(accountId: string): boolean
         return settings.people[accountId] ~= nil

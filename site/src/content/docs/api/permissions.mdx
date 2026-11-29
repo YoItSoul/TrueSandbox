@@ -47,6 +47,7 @@ A host can give a permission to any rank by its full name in `admin.toml`: `powe
 - `Events.PermissionsChanged` (player) fires when what someone may do changes, for mods that keep their own lists.
 - Interactions take a permission too: `permission = BUILD_BIG` (or its name) in [`Interactions.add`](/api/interactions/#adding-one).
 - Answers can change at any moment (a rank taken away), so ask on the server each time instead of keeping them.
+- `player:can(permission, target?)` is the same call with a shorter name. With no admin mod deciding, a [role](/api/roles/) that lists a permission gives it, and one that denies it takes it away.
 
 ## On the player's game
 
@@ -78,7 +79,7 @@ Permissions.onCheck(function(check: PermissionCheck): boolean
 end)
 ```
 
-`check` has the `player`, the `permission`, and the `target` it's used on, if any. Return `true` or `false`. The hook is asked about every mod's permissions, Base's admin mod's too, like `"admin:kick"`, so its menu and commands follow you.
+`check` has the `player`, the `permission`, the `target` it's used on, if any, and `fromRoles`, what the player's [roles](/api/roles/) say: `true` when one gives the permission, `false` when one denies it, `nil` when none mentions it. Base's admin mod answers no for `false` whatever the rank, so deny wins. Return `true` or `false`. The hook is asked about every mod's permissions, Base's admin mod's too, like `"admin:kick"`, so its menu and commands follow you.
 
 <Members area="permissions" group="Deciding permissions" />
 
@@ -86,4 +87,5 @@ end)
 - Answer from what you already know, quickly: it's asked whenever any mod checks, and for everyone's menus. Asking `Permissions.has` inside the hook is an error, since it would ask itself.
 - If the hook stops with an error, the answer is no.
 - Call `Permissions.refresh(player)` when someone's answers change (a new job, a new rank), so their game's menus catch up, or `Permissions.refresh()` for everyone. Only the mod that decides can: from another mod, or with no mod deciding, it's an error. The game already catches up by itself when a permission is defined or changed, or when the mod that decides changes.
-- Disconnecting the hook, or turning your mod off, hands the answers back to each permission's `default`.
+- Disconnecting the hook, or turning your mod off, hands the answers back to each permission's `default` and the players' roles.
+- Say how high each player's rank is with `Permissions.setLevel(player, level)`, so `player:outranks` works for every mod.

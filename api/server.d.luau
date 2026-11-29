@@ -428,6 +428,8 @@ declare extern type ServerPlayer extends Player with
     function stopSharingWith(self, other: ServerPlayer): ()
     function share(self, other: ServerPlayer, isShared: boolean): () -- deprecated: use shareWith or stopSharingWith
     function isSharingWith(self, other: ServerPlayer): boolean
+    -- Whether this player's rank is above the target's. Roles never change it.
+    function outranks(self, target: ServerPlayer): boolean
 end
 
 -- A player or a character. Characters are experimental: code that takes a Person keeps working,
@@ -922,6 +924,7 @@ export type ServerEvents = CommonEvents & {
     ActiveWeaponChanged: Signal<ServerPlayer, ServerWeapon?>,
     EntityRemoved: Signal<Entity>,
     PermissionsChanged: Signal<ServerPlayer>,
+    RolesChanged: Signal<ServerPlayer, { string }, { string }>,
     SessionStarted: Signal<>,
     SessionEnding: Signal<>,
     StatusAdded: Signal<ServerEntity, AppliedStatus>,
@@ -974,6 +977,37 @@ export type PermissionCheck = {
     read player: ServerPlayer,
     read permission: PermissionDescriptor,
     read target: ServerPlayer?,
+    -- What the player's roles say: true when one gives it, false when one denies it (deny
+    -- wins), nil when none mentions it.
+    read fromRoles: boolean?,
+}
+
+export type RoleDefinition = {
+    read title: string?,
+    read color: Color?,
+    read badge: string?,
+    read permissions: { string }?,
+    read deny: { string }?,
+    read public: boolean?,
+    read shared: boolean?,
+}
+
+export type RoleDescriptor = {
+    read name: string,
+    read title: string,
+    read color: Color?,
+    read badge: string?,
+    read permissions: { string },
+    read deny: { string },
+    read public: boolean,
+    read mod: string,
+}
+
+export type RoleGrantOptions = {
+    read duration: number?,
+    read expires: number?,
+    read by: string?,
+    read source: string?,
 }
 
 -- What players are kept from knowing. Each one left out stays as it is.
@@ -1246,6 +1280,15 @@ declare Permissions: {
     all: () -> { PermissionDescriptor },
     onCheck: (hook: (check: PermissionCheck) -> boolean) -> Connection,
     refresh: (player: Player?) -> (),
+    setLevel: (player: Player, level: number) -> (),
+}
+
+declare Roles: {
+    define: (name: string, definition: RoleDefinition?) -> RoleDescriptor,
+    grant: (player: Player, role: string | RoleDescriptor, options: RoleGrantOptions?) -> RoleGrant,
+    revoke: (player: Player, role: string | RoleDescriptor) -> boolean,
+    all: () -> { RoleDescriptor },
+    get: (name: string) -> RoleDescriptor?,
 }
 
 export type WalkerSizeOptions = {

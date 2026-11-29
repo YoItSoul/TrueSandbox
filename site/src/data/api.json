@@ -3145,6 +3145,15 @@
 			"experimental": false
 		}
 	],
+	"ClientEvents.RolesChanged": [
+		{
+			"declaration": "ClientEvents.RolesChanged: Signal<Player, { string }, { string }>",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"ClientEvents.ServerListChanged": [
 		{
 			"declaration": "ClientEvents.ServerListChanged: Signal<>",
@@ -10335,6 +10344,15 @@
 			"experimental": false
 		}
 	],
+	"PermissionCheck.fromRoles": [
+		{
+			"declaration": "read PermissionCheck.fromRoles: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"PermissionCheck.permission": [
 		{
 			"declaration": "read PermissionCheck.permission: PermissionDescriptor",
@@ -10480,6 +10498,15 @@
 	"Permissions.refresh": [
 		{
 			"declaration": "Permissions.refresh: (player: Player?) -> ()",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"Permissions.setLevel": [
+		{
+			"declaration": "Permissions.setLevel: (player: Player, level: number) -> ()",
 			"realms": [
 				"server"
 			],
@@ -10890,6 +10917,17 @@
 			"experimental": false
 		}
 	],
+	"Player.roles": [
+		{
+			"declaration": "read Player.roles: { RoleGrant }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"Player.runSpeed": [
 		{
 			"declaration": "read Player.runSpeed: number",
@@ -11001,6 +11039,28 @@
 	"Player.weapons": [
 		{
 			"declaration": "read Player.weapons: WeaponSlots",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"Player:can": [
+		{
+			"declaration": "function Player:can(permission: string | PermissionDescriptor, target: Player?): boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"Player:hasRole": [
+		{
+			"declaration": "function Player:hasRole(role: string): boolean",
 			"realms": [
 				"server",
 				"client",
@@ -12353,6 +12413,319 @@
 	"RestoredEntities.skipped": [
 		{
 			"declaration": "read RestoredEntities.skipped: number",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"RoleDefinition.badge": [
+		{
+			"declaration": "read RoleDefinition.badge: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"RoleDefinition.color": [
+		{
+			"declaration": "read RoleDefinition.color: Color?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"RoleDefinition.deny": [
+		{
+			"declaration": "read RoleDefinition.deny: { string }?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"RoleDefinition.permissions": [
+		{
+			"declaration": "read RoleDefinition.permissions: { string }?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"RoleDefinition.public": [
+		{
+			"declaration": "read RoleDefinition.public: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"RoleDefinition.shared": [
+		{
+			"declaration": "read RoleDefinition.shared: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"RoleDefinition.title": [
+		{
+			"declaration": "read RoleDefinition.title: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"RoleDescriptor.badge": [
+		{
+			"declaration": "read RoleDescriptor.badge: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"RoleDescriptor.color": [
+		{
+			"declaration": "read RoleDescriptor.color: Color?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"RoleDescriptor.deny": [
+		{
+			"declaration": "read RoleDescriptor.deny: { string }",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"RoleDescriptor.mod": [
+		{
+			"declaration": "read RoleDescriptor.mod: string",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"RoleDescriptor.name": [
+		{
+			"declaration": "read RoleDescriptor.name: string",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"RoleDescriptor.permissions": [
+		{
+			"declaration": "read RoleDescriptor.permissions: { string }",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"RoleDescriptor.public": [
+		{
+			"declaration": "read RoleDescriptor.public: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"RoleDescriptor.title": [
+		{
+			"declaration": "read RoleDescriptor.title: string",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"RoleGrant.badge": [
+		{
+			"declaration": "read RoleGrant.badge: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"RoleGrant.by": [
+		{
+			"declaration": "read RoleGrant.by: string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"RoleGrant.color": [
+		{
+			"declaration": "read RoleGrant.color: Color?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"RoleGrant.expires": [
+		{
+			"declaration": "read RoleGrant.expires: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"RoleGrant.public": [
+		{
+			"declaration": "read RoleGrant.public: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"RoleGrant.role": [
+		{
+			"declaration": "read RoleGrant.role: string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"RoleGrant.source": [
+		{
+			"declaration": "read RoleGrant.source: string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"RoleGrant.title": [
+		{
+			"declaration": "read RoleGrant.title: string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"RoleGrantOptions.by": [
+		{
+			"declaration": "read RoleGrantOptions.by: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"RoleGrantOptions.duration": [
+		{
+			"declaration": "read RoleGrantOptions.duration: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"RoleGrantOptions.expires": [
+		{
+			"declaration": "read RoleGrantOptions.expires: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"RoleGrantOptions.source": [
+		{
+			"declaration": "read RoleGrantOptions.source: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"Roles": [
+		{
+			"declaration": "declare Roles: {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"Roles.all": [
+		{
+			"declaration": "Roles.all: () -> { RoleDescriptor }",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"Roles.define": [
+		{
+			"declaration": "Roles.define: (name: string, definition: RoleDefinition?) -> RoleDescriptor",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"Roles.get": [
+		{
+			"declaration": "Roles.get: (name: string) -> RoleDescriptor?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"Roles.grant": [
+		{
+			"declaration": "Roles.grant: (player: Player, role: string | RoleDescriptor, options: RoleGrantOptions?) -> RoleGrant",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"Roles.revoke": [
+		{
+			"declaration": "Roles.revoke: (player: Player, role: string | RoleDescriptor) -> boolean",
 			"realms": [
 				"server"
 			],
@@ -13914,6 +14287,15 @@
 			"experimental": false
 		}
 	],
+	"ServerEvents.RolesChanged": [
+		{
+			"declaration": "ServerEvents.RolesChanged: Signal<ServerPlayer, { string }, { string }>",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"ServerEvents.SessionEnding": [
 		{
 			"declaration": "ServerEvents.SessionEnding: Signal<>",
@@ -14592,6 +14974,15 @@
 	"ServerPlayer:kill": [
 		{
 			"declaration": "function ServerPlayer:kill(): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerPlayer:outranks": [
+		{
+			"declaration": "function ServerPlayer:outranks(target: ServerPlayer): boolean",
 			"realms": [
 				"server"
 			],
@@ -26398,6 +26789,44 @@
 	"type RestoredEntities": [
 		{
 			"declaration": "export type RestoredEntities = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"type RoleDefinition": [
+		{
+			"declaration": "export type RoleDefinition = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"type RoleDescriptor": [
+		{
+			"declaration": "export type RoleDescriptor = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"type RoleGrant": [
+		{
+			"declaration": "export type RoleGrant = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"type RoleGrantOptions": [
+		{
+			"declaration": "export type RoleGrantOptions = {...}",
 			"realms": [
 				"server"
 			],

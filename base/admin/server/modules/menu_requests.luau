@@ -27,6 +27,7 @@ local Moving = require("./moving")
 local RankEditor = require("./rank_editor")
 local Ranks = require("./ranks")
 local Reports = require("./reports")
+local RoleActions = require("./role_actions")
 local ServerActions = require("./server_actions")
 local Shared = require("../../shared/admin")
 local Spectating = require("./spectating")
@@ -108,6 +109,7 @@ local function sendEverything(asker: ServerPlayer)
     MenuLists.sendPicked(asker, seen.picked)
     MenuLists.sendRanks(asker, seen.ranks)
     RankEditor.send(asker)
+    RoleActions.send(asker, seen.picked)
     Reports.sendList(asker)
     if Ranks.has(asker, "ban") or Ranks.has(asker, "unban") then
         MenuLists.sendBans(asker, seen.bans)
@@ -179,6 +181,10 @@ local function actOn(asker: ServerPlayer, target: ServerPlayer, asked: Asked): s
         return ServerActions.setRank(asker, target, text, false)
     elseif action == "warn" then
         return Warnings.warn(asker, target, text)
+    elseif action == "give_role" then
+        return RoleActions.give(asker, target, text, lengthFrom(asked.seconds))
+    elseif action == "take_role" then
+        return RoleActions.take(asker, target, text)
     end
     local run = SIMPLE[action]
     return if run then run(asker, target) else `The admin menu doesn't know "{action}".`

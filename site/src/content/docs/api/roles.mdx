@@ -1,0 +1,55 @@
+---
+title: Roles
+description: Say what someone is (VIP, builder, police) beside their rank, and check it from any mod.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Members from '../../../components/Members.astro';
+
+<Realms server client />
+
+A rank says who outranks whom. A role says what someone is: VIP, donator, builder, a role-play mod's police. Anyone can hold any number of roles, each one with a title, a color, a badge, the permissions it gives, and the permissions it takes away. A role never changes who outranks whom, so a VIP bought in a store can never act on staff.
+
+```lua server given="player: ServerPlayer"
+Permissions.define("arrest", { description = "Arrest people", default = "admin" })
+Roles.define("police", {
+    title = "Police",
+    color = Color.fromHex("#3060ff"),
+    permissions = { "arrest" },
+    public = true,
+})
+
+Roles.grant(player, "police", { duration = 3600 })
+if player:can("arrest") then
+    -- ...
+end
+```
+
+Check permissions, not role names, wherever you can: a host can then rename a role, or give `arrest` to a second role, without your mod changing. See [Checking ranks and roles in your mod](/start/ranks-and-roles/).
+
+## Defining and giving roles
+
+<Realms server />
+
+<Members area="roles" group="On the server" />
+
+- `Roles.define("police", ...)` makes `"rp:police"` in a mod called `rp`, so no two mods clash. `shared = true` leaves the id off, for a role every mod knows by one word. Base's admin mod defines the host's roles from `admin.toml` that way, so the host's VIP is `"vip"`.
+- A short name in `grant`, `revoke`, `get`, and `player:hasRole` means a shared role of that name if there is one, and your own mod's otherwise. Another mod's role takes its full name.
+- Granting a role someone already has replaces that grant. A grant records who gave it (`by`), where it came from (`source`: `"file"`, `"game"`, or `"mod:"` and the mod's id), and when it ends (`expires`, a time from `os.time()`), if it does.
+- Grants end on the server's clock. The engine takes away the ones whose time is up and fires `Events.RolesChanged`. The engine keeps a player's roles while they're on; Base's admin mod keeps them across joins and restarts, and tells the player when one has ended.
+
+## What a role gives
+
+A role's `permissions` are added to what the player's rank gives, and its `deny` list takes permissions away, whatever the rank or another role says: deny wins, so a "probation" role works. With no mod deciding permissions, the engine answers that way itself. The mod that decides (Base's admin mod) is told what the roles say in `check.fromRoles`. See [Deciding permissions](/api/permissions/#deciding-permissions).
+
+## On players' games
+
+<Realms client />
+
+A role with `public = true` reaches every player's game, for badges, nameplates, and doors that open only for the police. Other roles reach only the holder's game and the server. `player.roles`, `player:hasRole`, and `Events.RolesChanged` work on players' games with what that game can see, and `LocalPlayer:can(permission)` reads its own permissions, for menus. The server still checks every request.
+
+## Ranks
+
+<Realms server />
+
+`player:outranks(target)` says whether one player's rank is above another's, for mods that act on people. The mod that decides permissions sets each player's level with [`Permissions.setLevel`](/api/permissions/set-level/); with none, the host outranks everyone, and nobody else outranks anyone.

@@ -1,0 +1,26 @@
+---
+title: Roles.revoke
+description: Takes a role away from a player.
+member: Roles.revoke
+summary: Takes a role away from a player.
+group: On the server
+related: [Roles.grant]
+guide: /api/roles/#defining-and-giving-roles
+---
+
+Takes a role away from a player, wherever it came from. Base's admin mod gives roles from `admin.toml` back the next time it reads the file, so take those out of the file instead.
+
+```lua given="player: ServerPlayer"
+local wasHeld = Roles.revoke(player, "police")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `Player` | Who loses it. |
+| `role` | `string \| RoleDescriptor` | The role, named as for `grant`. |
+
+## Returns
+
+`boolean`: whether they had it.

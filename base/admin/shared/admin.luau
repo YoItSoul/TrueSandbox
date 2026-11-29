@@ -28,6 +28,7 @@ local POWERS = table.freeze({
     "map",
     "announce",
     "ranks",
+    "roles",
     "see_log",
 })
 
@@ -249,6 +250,15 @@ local EditRank: EventDescriptor<EditRankPayload> = Net.define("admin_edit_rank",
 local ConfirmRankEdit: EventDescriptor<{ question: string }> =
     Net.define("admin_confirm_rank_edit", { question = "string" })
 
+-- The roles, for the Ranks page's Roles view: a line about each
+-- (what it gives), the names of those the asker may give, who here
+-- holds which ("Bea: VIP (29 days left)"), and the name of the player
+-- picked on the Players page, whom Give and Take away act on ("" for
+-- nobody). Giving and taking go through Act, as "give_role" and
+-- "take_role" with the role in text and the length in seconds.
+local RoleFacts: EventDescriptor<{ lines: { string }, names: { string }, held: { string }, picked: string }> =
+    Net.define("admin_roles", { lines = "{string}", names = "{string}", held = "{string}", picked = "string" })
+
 -- The bans, a page at a time the same way, newest first. key is the
 -- account or address to give back to unban. appeals has the banned
 -- player's appeal with when it came, or "" when there's none.
@@ -350,6 +360,7 @@ return table.freeze({
     SetRank = SetRank,
     ConfirmRank = ConfirmRank,
     RankDefinitions = RankDefinitions,
+    RoleFacts = RoleFacts,
     EditRank = EditRank,
     ConfirmRankEdit = ConfirmRankEdit,
     Unban = Unban,

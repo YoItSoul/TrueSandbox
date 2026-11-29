@@ -140,15 +140,23 @@ end
 -- rank <player> <rank> [confirm]: confirm is needed for ranks that
 -- can give ranks themselves, like superadmin. A key: id changes the rank
 -- of someone who isn't here (one given in the game).
+-- rank bea moderator [30d] [confirm]: the length and confirm can
+-- come in either order.
 local function rank(caller: ServerPlayer?, words: { string }): string
-    local confirmed = string.lower(words[3] or "") == "confirm"
+    local confirmed = false
+    local seconds: number? = nil
+    for index = 3, #words do
+        local length = CommandWords.lengthOf(words[index])
+        confirmed = confirmed or string.lower(words[index]) == "confirm"
+        seconds = if length.isLength then length.seconds else seconds
+    end
     local who = words[1] or ""
     local found = Targets.find(who, caller, false)
     if found.problem and string.sub(who, 1, #ACCOUNT_START) == ACCOUNT_START then
-        return ServerActions.setRankOf(caller, who, string.lower(words[2] or ""), confirmed)
+        return ServerActions.setRankOf(caller, who, string.lower(words[2] or ""), confirmed, seconds)
     end
     return CommandWords.onOne(caller, words, function(player)
-        return ServerActions.setRank(caller, player, string.lower(words[2] or ""), confirmed)
+        return ServerActions.setRank(caller, player, string.lower(words[2] or ""), confirmed, seconds)
     end)
 end
 

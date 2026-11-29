@@ -26,6 +26,7 @@
 
 local PlayerCommands = require("./player_commands")
 local RankEditor = require("./rank_editor")
+local RoleActions = require("./role_actions")
 local Ranks = require("./ranks")
 local ServerCommands = require("./server_commands")
 local Targets = require("./targets")
@@ -146,13 +147,23 @@ local COMMANDS: { Command } = table.freeze({
     },
     {
         name = "rank",
-        help = "rank <player> <rank or player>: gives them a rank, or takes it away",
+        help = "rank <player> <rank or player> [length]: gives them a rank, for good or a while (30d), or takes it away",
         run = PlayerCommands.rank,
     },
     {
         name = "ranks",
         help = "ranks: the ranks and what each can do",
         run = ServerCommands.listRanks,
+    },
+    {
+        name = "role",
+        help = "role <player> +<role> [length] or -<role>: gives or takes a role, like role bea +vip 30d; role <player> lists theirs",
+        run = RoleActions.typed,
+    },
+    {
+        name = "roles",
+        help = "roles: the roles and what each gives",
+        run = RoleActions.listTyped,
     },
     {
         name = "rankedit",

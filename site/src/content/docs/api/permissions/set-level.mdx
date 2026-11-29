@@ -1,0 +1,29 @@
+---
+title: Permissions.setLevel
+description: Says how high a player's rank is, for player:outranks.
+member: Permissions.setLevel
+summary: Says how high a player's rank is, for player:outranks.
+group: Deciding permissions
+related: [ServerPlayer:outranks, Permissions.onCheck]
+guide: /api/permissions/#deciding-permissions
+---
+
+Says how high a player's rank is, which is what [`player:outranks`](/api/players/outranks/) compares. Only the mod that decides permissions can call it. Base's admin mod sets each player's rank level whenever their rank may have changed.
+
+```lua given="player: ServerPlayer"
+Permissions.setLevel(player, 20)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `Player` | Whose level. |
+| `level` | `number` | From 0 (no rank) to 1000. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| A mod that doesn't decide calls it. | `Permissions.setLevel is for the mod that decides permissions (Permissions.onCheck): its ranks say who outranks whom.` |
+| The level is out of range. | `A level is a number from 0 to 1000, not 2000.` |

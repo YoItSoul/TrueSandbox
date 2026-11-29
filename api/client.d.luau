@@ -874,6 +874,7 @@ export type ClientEvents = CommonEvents & {
     ServerListChanged: Signal<>,
     InputDeviceChanged: Signal<InputDevice>,
     PermissionsChanged: Signal<Player>,
+    RolesChanged: Signal<Player, { string }, { string }>,
     StatusAdded: Signal<Entity, AppliedStatus>,
     StatusChanged: Signal<Entity, AppliedStatus>,
     StatusRemoved: Signal<Entity, AppliedStatus>,

@@ -1,0 +1,27 @@
+---
+title: player:hasRole()
+description: Checks whether a player holds a role.
+member: Player:hasRole
+summary: Checks whether a player holds a role.
+group: Roles and ranks
+related: [Player:can, Roles.grant]
+guide: /api/roles/
+---
+
+Checks whether a player holds a role. Where you can, check a permission with [`player:can`](/api/players/can/) instead, so the host can rename roles.
+
+```lua given="player: Player"
+if player:hasRole("vip") then
+    -- ...
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `role` | `string` | A shared role (`"vip"`), your own mod's by its short name, or another mod's in full (`"rp:police"`). |
+
+## Returns
+
+`boolean`. A role no mod defined is `false`, so a check for the host's `"vip"` works on servers that have none. On a player's game, it knows everyone's public roles and its own player's private ones; another player's private role is `false` there.

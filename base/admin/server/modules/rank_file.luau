@@ -30,6 +30,7 @@
 -- superadmin.
 -- ============================================================
 
+local RoleFile = require("./role_file")
 local RulesFile = require("./rules_file")
 local Shared = require("../../shared/admin")
 
@@ -55,6 +56,8 @@ export type Edited = {
 export type Settings = {
     ranks: { [string]: Rank },
     people: { [string]: string },
+    roles: { [string]: RoleFile.RoleSpec },
+    peopleRoles: { [string]: { string } },
     welcome: string,
     announceActions: boolean,
     decidesPermissions: boolean,
@@ -108,6 +111,7 @@ local BUILT_IN: { [string]: Rank } = {
             "cleanup",
             "map",
             "announce",
+            "roles",
             "see_log",
         }),
         source = "built in",
@@ -241,6 +245,12 @@ local function readRanks(values: { [string]: any }, edited: Edited, found: { str
     return read
 end
 
+-- A [people] line is a rank ("moderator"), or a table with a rank,
+-- roles, or both: { rank = "moderator", roles = ["vip"] }.
+local function rankWritten(written: any): any
+    return if type(written) == "table" then written.rank else written
+end
+
 local function readPeople(
     values: { [string]: any },
     known: { [string]: Rank },
@@ -255,25 +265,46 @@ local function readPeople(
         table.insert(names, name)
     end
     table.sort(names)
-    for account, rank in values.people do
+    for account, written in values.people do
+        local rank = rankWritten(written)
         local now = if type(rank) == "string" then currentName(rank) else nil
-        if not now or not known[now] then
+        if now and known[now] then
+            people[tostring(account)] = now
+        elseif rank ~= nil or type(written) ~= "table" then
             local given = tostring(rank)
             table.insert(found, `[people] gives {account} the rank "{given}", which isn't one. Ranks: {table.concat(names, ", ")}.`)
-        else
-            people[tostring(account)] = now
         end
     end
     return people
+end
+
+local function readPeopleRoles(
+    values: { [string]: any },
+    roles: { [string]: RoleFile.RoleSpec },
+    found: { string }
+): { [string]: { string } }
+    local given: { [string]: { string } } = {}
+    if type(values.people) ~= "table" then
+        return given
+    end
+    for account, written in values.people do
+        if type(written) == "table" and written.roles ~= nil then
+            given[tostring(account)] = RoleFile.readPersonRoles(tostring(account), written.roles, roles, found)
+        end
+    end
+    return given
 end
 
 -- Everything in admin.toml, with ranks.toml's ranks under its own,
 -- and any mistakes added to found.
 local function read(values: { [string]: any }, edited: Edited, found: { string }): Settings
     local ranks = readRanks(values, edited, found)
+    local roles = RoleFile.readRoles(values, found)
     return {
         ranks = ranks,
         people = readPeople(values, ranks, found),
+        roles = roles,
+        peopleRoles = readPeopleRoles(values, roles, found),
         welcome = if type(values.welcome) == "string" then values.welcome else "",
         announceActions = values.announce_actions ~= false,
         decidesPermissions = values.decide_permissions ~= false,
@@ -287,6 +318,8 @@ local function defaults(): Settings
     return {
         ranks = table.clone(BUILT_IN),
         people = {},
+        roles = {},
+        peopleRoles = {},
         welcome = "",
         announceActions = true,
         decidesPermissions = true,

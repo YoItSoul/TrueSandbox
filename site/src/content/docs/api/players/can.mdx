@@ -1,0 +1,28 @@
+---
+title: player:can()
+description: Checks whether a player has a permission, from their rank and roles.
+member: Player:can
+summary: Checks whether a player has a permission, from their rank and roles.
+group: Roles and ranks
+related: [Permissions.has, ServerPlayer:outranks]
+guide: /api/permissions/
+---
+
+Checks whether a player has a permission: what their rank gives, or any role's permissions, or the permission's default, less anything a role denies. It's [`Permissions.has`](/api/permissions/has/) with a shorter name, so the mod that decides permissions decides this too.
+
+```lua server given="player: ServerPlayer, target: ServerPlayer"
+if player:can("admin:kick", target) then
+    target:kick("Kicked by a moderator")
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `permission` | `string \| PermissionDescriptor` | Your own by its short name, or another mod's in full. |
+| `target` | `Player?` | Server only. Who they'd do it to: someone they don't outrank is no, whatever their roles give. |
+
+## Returns
+
+`boolean`. On a player's game it only works for `LocalPlayer` and without a target, for menus; the server checks every request again. The errors are [`Permissions.has`](/api/permissions/has/)'s.

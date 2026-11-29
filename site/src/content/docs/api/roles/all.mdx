@@ -1,0 +1,21 @@
+---
+title: Roles.all
+description: Lists every role any mod defined.
+member: Roles.all
+summary: Lists every role any mod defined.
+group: On the server
+related: [Roles.get, Roles.define]
+guide: /api/roles/#defining-and-giving-roles
+---
+
+Lists every role any mod defined, the host's from `admin.toml` too, for menus that give them out.
+
+```lua
+for _, role in Roles.all() do
+    print(role.name, role.title, role.public)
+end
+```
+
+## Returns
+
+`{ RoleDescriptor }`, sorted by name.

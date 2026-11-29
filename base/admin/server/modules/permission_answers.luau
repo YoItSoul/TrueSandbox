@@ -22,8 +22,14 @@
 --                         admins and superadmins)
 --   about someone else    only someone the rank outranks, or
 --                         yourself
+--   roles                 a role that lists a permission gives
+--                         it, beside the rank; a role that denies
+--                         one takes it away, whatever the rank or
+--                         another role says (the engine works out
+--                         what the roles say: check.fromRoles)
 -- Players without a rank get the ones whose default is
--- "everyone".
+-- "everyone". A role never changes who outranks whom, so a VIP role
+-- that lists admin:kick can't kick anyone with a rank.
 -- ============================================================
 
 local Ranks = require("./ranks")
@@ -47,6 +53,7 @@ local POWERS: { [string]: PermissionDefinition } = table.freeze({
     announce = { description = "Announce to everyone", default = "admin" },
     ranks = { description = "Give and take ranks", default = "superadmin" },
     see_log = { description = "Read the admin log", default = "moderator" },
+    roles = { description = "Give and take roles, like VIP", default = "admin" },
 } :: { [string]: PermissionDefinition })
 
 local OWN_PREFIX = `{Mod.id}:`
@@ -73,7 +80,9 @@ local function rankGrants(rank: Ranks.Rank?, permission: PermissionDescriptor): 
 end
 
 local function answer(check: PermissionCheck): boolean
-    if not rankGrants(Ranks.rankOf(check.player), check.permission) then
+    if check.fromRoles == false then
+        return false
+    elseif check.fromRoles ~= true and not rankGrants(Ranks.rankOf(check.player), check.permission) then
         return false
     end
     local target = check.target
@@ -111,6 +120,7 @@ end
 local function refresh(player: ServerPlayer)
     if deciding then
         Permissions.refresh(player)
+        Permissions.setLevel(player, Ranks.levelOf(player))
     end
 end
 

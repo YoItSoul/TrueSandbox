@@ -214,6 +214,7 @@ client        ClientEvents.PlayerDied: Signal<Player>
 client        ClientEvents.PlayerJoined: Signal<Player>
 client        ClientEvents.PlayerLeft: Signal<Player>
 client        ClientEvents.PlayerSpawned: Signal<Player>
+client        ClientEvents.RolesChanged: Signal<Player, { string }, { string }>
 client        ClientEvents.ServerListChanged: Signal<>
 client        ClientEvents.SettingsClosed: Signal<>
 client        ClientEvents.SettingsOpened: Signal<>
@@ -1063,6 +1064,7 @@ all           export type PayloadFieldType = | "number" | "number?" | "{number}"
 all           export type PayloadSchema = {...}
 all           PayloadSchema[string]: PayloadFieldType | PayloadSchema | { PayloadSchema }
 server        export type PermissionCheck = {...}
+server        read PermissionCheck.fromRoles: boolean?
 server        read PermissionCheck.permission: PermissionDescriptor
 server        read PermissionCheck.player: ServerPlayer
 server        read PermissionCheck.target: ServerPlayer?
@@ -1082,6 +1084,7 @@ client        Permissions.has: (player: Player, name: string | PermissionDescrip
 server        Permissions.has: (player: Player, name: string | PermissionDescriptor, target: Player?) -> boolean
 server        Permissions.onCheck: (hook: (check: PermissionCheck) -> boolean) -> Connection
 server        Permissions.refresh: (player: Player?) -> ()
+server        Permissions.setLevel: (player: Player, level: number) -> ()
 server        export type Person = ServerPlayer | Character
 shared        declare Physics: PhysicsQueries
 client        declare Physics: PhysicsQueries & {...}
@@ -1115,6 +1118,7 @@ all           read Player.matchId: string
 all           read Player.maxHealth: number
 all           read Player.moveInput: MoveInput
 all           read Player.name: string
+all           read Player.roles: { RoleGrant }
 all           read Player.runSpeed: number
 all           read Player.seat: Entity?
 all           read Player.seatNumber: number?
@@ -1126,6 +1130,8 @@ all           read Player.walkSpeed: number
 all           read Player.watching: Player?
 all           read Player.waterLevel: number
 all           read Player.weapons: WeaponSlots
+all           function Player:can(permission: string | PermissionDescriptor, target: Player?): boolean
+all           function Player:hasRole(role: string): boolean
 all           function Player:hasWeapon(weapon: Weapon | WeaponDescriptor | string): boolean
 all           function Player:weaponsIn(slot: WeaponSlot): { Weapon }
 all           export type PlayerBindings = {...}
@@ -1294,6 +1300,43 @@ server        export type RestoredEntities = {...}
 server        read RestoredEntities.entities: { ServerEntity }
 server        read RestoredEntities.problem: string?
 server        read RestoredEntities.skipped: number
+server        export type RoleDefinition = {...}
+server        read RoleDefinition.badge: string?
+server        read RoleDefinition.color: Color?
+server        read RoleDefinition.deny: { string }?
+server        read RoleDefinition.permissions: { string }?
+server        read RoleDefinition.public: boolean?
+server        read RoleDefinition.shared: boolean?
+server        read RoleDefinition.title: string?
+server        export type RoleDescriptor = {...}
+server        read RoleDescriptor.badge: string?
+server        read RoleDescriptor.color: Color?
+server        read RoleDescriptor.deny: { string }
+server        read RoleDescriptor.mod: string
+server        read RoleDescriptor.name: string
+server        read RoleDescriptor.permissions: { string }
+server        read RoleDescriptor.public: boolean
+server        read RoleDescriptor.title: string
+all           export type RoleGrant = {...}
+all           read RoleGrant.badge: string?
+all           read RoleGrant.by: string
+all           read RoleGrant.color: Color?
+all           read RoleGrant.expires: number?
+all           read RoleGrant.public: boolean
+all           read RoleGrant.role: string
+all           read RoleGrant.source: string
+all           read RoleGrant.title: string
+server        export type RoleGrantOptions = {...}
+server        read RoleGrantOptions.by: string?
+server        read RoleGrantOptions.duration: number?
+server        read RoleGrantOptions.expires: number?
+server        read RoleGrantOptions.source: string?
+server        declare Roles: {...}
+server        Roles.all: () -> { RoleDescriptor }
+server        Roles.define: (name: string, definition: RoleDefinition?) -> RoleDescriptor
+server        Roles.get: (name: string) -> RoleDescriptor?
+server        Roles.grant: (player: Player, role: string | RoleDescriptor, options: RoleGrantOptions?) -> RoleGrant
+server        Roles.revoke: (player: Player, role: string | RoleDescriptor) -> boolean
 server        export type RopeOptions = {...}
 server        read RopeOptions.collide: boolean?
 server        read RopeOptions.length: number?
@@ -1465,6 +1508,7 @@ server        ServerEvents.PlayerJoined: Signal<ServerPlayer>
 server        ServerEvents.PlayerLeft: Signal<ServerPlayer>
 server        ServerEvents.PlayerSpawned: Signal<ServerPlayer>
 server        ServerEvents.PlayerUsed: Signal<ServerPlayer, ServerEntity?>
+server        ServerEvents.RolesChanged: Signal<ServerPlayer, { string }, { string }>
 server        ServerEvents.SessionEnding: Signal<>
 server        ServerEvents.SessionStarted: Signal<>
 server        ServerEvents.SpawnRequested: Signal<SpawnRequest>
@@ -1544,6 +1588,7 @@ server        function ServerPlayer:heal(amount: number): ()
 server        function ServerPlayer:isSharingWith(other: ServerPlayer): boolean
 server        function ServerPlayer:kick(reason: string): ()
 server        function ServerPlayer:kill(): ()
+server        function ServerPlayer:outranks(target: ServerPlayer): boolean
 server        function ServerPlayer:quickSwitch(weapon: ServerWeapon | WeaponDescriptor | string | WeaponInSlot): ()
 server        function ServerPlayer:release(): ServerEntity?
 server        function ServerPlayer:reload(): ()

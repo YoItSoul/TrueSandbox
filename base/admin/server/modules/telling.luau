@@ -19,12 +19,16 @@
 --                             can always see who the admins are.
 --             It also tells the game their permissions may have
 --             changed (Permissions.refresh, while this mod decides
---             them), so every mod's menus on their game catch up.
+--             them), so every mod's menus on their game catch up,
+--             and their level (Permissions.setLevel), which is what
+--             player:outranks compares. And it gives them the roles
+--             admin.toml lists for them (held_roles.luau).
 --
 -- Chat lines go through Base's chat mod ("chat:tell", "chat:say").
 -- ============================================================
 
 local Shared = require("../../shared/admin")
+local HeldRoles = require("./held_roles")
 local PermissionAnswers = require("./permission_answers")
 local Ranks = require("./ranks")
 
@@ -110,6 +114,7 @@ end
 
 local function showRank(player: ServerPlayer)
     PermissionAnswers.refresh(player)
+    HeldRoles.applyFile(player)
     local rank = Ranks.rankOf(player)
     local powers = powersOf(player)
     local name = if rank then rank.name else ""

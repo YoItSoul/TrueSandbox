@@ -41,6 +41,8 @@ local function lengthText(seconds: number?): string
         return `for {seconds // 86400} day{if seconds == 86400 then "" else "s"}`
     elseif seconds % 3600 == 0 then
         return `for {seconds // 3600} hour{if seconds == 3600 then "" else "s"}`
+    elseif seconds < 60 then
+        return `for {seconds} second{if seconds == 1 then "" else "s"}`
     end
     return `for {math.ceil(seconds / 60)} minutes`
 end

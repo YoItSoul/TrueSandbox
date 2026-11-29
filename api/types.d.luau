@@ -477,7 +477,27 @@ declare extern type Player extends Entity with
     read activeWeapon: Weapon?
     function weaponsIn(self, slot: WeaponSlot): { Weapon }
     function hasWeapon(self, weapon: Weapon | WeaponDescriptor | string): boolean
+    -- Roles say what someone is (VIP, builder, a mod's "rp:police"), beside their rank. A
+    -- player's game sees everyone's public roles and its own player's private ones.
+    read roles: { RoleGrant }
+    function hasRole(self, role: string): boolean
+    -- Permissions.has with a shorter name. On a player's game, only about LocalPlayer and
+    -- with no target, for menus: the server checks every request again.
+    function can(self, permission: string | PermissionDescriptor, target: Player?): boolean
 end
+
+-- One role a player holds. expires is a time from os.time(), nil for good. source says where
+-- it came from: "file" (admin.toml), "game" (given in the game), or "mod:" and the mod's id.
+export type RoleGrant = {
+    read role: string,
+    read title: string,
+    read color: Color?,
+    read badge: string?,
+    read public: boolean,
+    read expires: number?,
+    read by: string,
+    read source: string,
+}
 
 declare extern type Joint with
     read id: number

@@ -134,6 +134,7 @@ export default defineConfig({
 						{ label: 'API stability', slug: 'start/api-stability' },
 						{ label: 'Example mods', slug: 'start/examples' },
 						{ label: 'How base mods talk', slug: 'start/base-mod-contracts' },
+						{ label: 'Checking ranks and roles', slug: 'start/ranks-and-roles' },
 					],
 				},
 				{
@@ -145,7 +146,7 @@ export default defineConfig({
 						{
 							label: 'Core',
 							collapsed: true,
-							items: areas(['api/log', 'api/timers', 'api/storage', 'api/database', 'api/files', 'api/sql', 'api/json', 'api/config', 'api/mod', 'api/events', 'api/messages', 'api/permissions', 'api/translations']),
+							items: areas(['api/log', 'api/timers', 'api/storage', 'api/database', 'api/files', 'api/sql', 'api/json', 'api/config', 'api/mod', 'api/events', 'api/messages', 'api/permissions', 'api/roles', 'api/translations']),
 						},
 						{
 							label: 'World',

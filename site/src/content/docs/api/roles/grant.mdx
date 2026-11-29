@@ -1,0 +1,57 @@
+---
+title: Roles.grant
+description: Gives a player a role, for good or for a while.
+member: Roles.grant
+covers: [RoleGrantOptions, RoleGrant]
+summary: Gives a player a role, for good or for a while.
+group: On the server
+related: [Roles.revoke, Player:hasRole, ServerEvents.RolesChanged]
+guide: /api/roles/#defining-and-giving-roles
+---
+
+Gives a player a role, for good or for a while. Granting one they already have replaces that grant, so granting again with a new `duration` extends it.
+
+```lua given="player: ServerPlayer"
+Roles.grant(player, "vip", { duration = 30 * 24 * 3600, by = "the store" })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `Player` | Who gets it. |
+| `role` | `string \| RoleDescriptor` | What `define` gave back, or a name: a shared role, your own by its short name, or another mod's in full. |
+| `options` | `RoleGrantOptions?` | For how long, and who gave it. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `duration` | `number?` | Seconds from now until it ends. Leave both this and `expires` out to keep it for good. |
+| `expires` | `number?` | When it ends, as a time from `os.time()`, for giving back a saved grant. |
+| `by` | `string?` | Who gave it, for menus and the admin log, up to 64 letters. |
+| `source` | `string?` | Where it came from: `"file"`, `"game"`, or `"mod:"` and a mod's id. Your own mod's to start with, `"mod:shop"` in a mod called `shop`. |
+
+## Returns
+
+`RoleGrant`, read-only, which is also what `player.roles` lists:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `role` | `string` | The role's full name. |
+| `title`, `color`, `badge`, `public` | | The role's, as it was defined. |
+| `expires` | `number?` | When it ends (a time from `os.time()`), or `nil` for good. |
+| `by` | `string` | Who gave it. |
+| `source` | `string` | Where it came from. |
+
+The engine keeps a player's roles while they're on. Base's admin mod saves the ones from the game and from mods by account, and gives them back when the player joins, so 30 days is 30 days of the calendar.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| No mod defined the role. | `No mod defined the role "rp:detective". Check its spelling, or define it with Roles.define first.` |
+| Both `duration` and `expires`. | `Give a grant duration (seconds from now) or expires (a time from os.time()), not both.` |
+| `expires` has passed. | `That grant's expires time has already passed, so it would end at once. Leave it out to keep the role for good.` |
+| `source` is something else. | `source is "file", "game", or "mod:" and a mod's id, like "mod:shop", not "store".` |
+| The player has 32 roles already. | `A player can hold up to 32 roles, and this one already does.` |

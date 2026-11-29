@@ -1,0 +1,29 @@
+---
+title: Events.RolesChanged
+description: Fires when a player gains or loses roles. Players' games hear about public roles, and their own.
+member: ServerEvents.RolesChanged
+covers: [ClientEvents.RolesChanged]
+summary: Fires when a player gains or loses roles. Players' games hear about public roles, and their own.
+group: Players
+guide: /api/roles/
+---
+
+Fires when a player gains or loses roles, once a tick with everything that changed: given, taken away, or ended on time. On a player's game, it fires for everyone's public roles and its own player's private ones.
+
+```lua
+Events.RolesChanged:connect(function(player, added, removed)
+    for _, role in added do
+        print(player.name, "is now", role)
+    end
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `ServerPlayer` / `Player` | Whose roles changed. |
+| `added` | `{ string }` | Full names of the roles they gained. |
+| `removed` | `{ string }` | Full names of the roles they lost. |
+
+A grant that only changed (a longer `duration`) fires nothing: read `player.roles` for the details.

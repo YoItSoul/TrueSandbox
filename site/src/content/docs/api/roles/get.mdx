@@ -1,0 +1,28 @@
+---
+title: Roles.get
+description: Finds a role by its name.
+member: Roles.get
+summary: Finds a role by its name.
+group: On the server
+related: [Roles.all]
+guide: /api/roles/#defining-and-giving-roles
+---
+
+Finds a role by its name: a shared one, your own by its short name, or another mod's in full.
+
+```lua
+local vip = Roles.get("vip")
+if vip then
+    print(vip.title)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The role's name. |
+
+## Returns
+
+`RoleDescriptor?`: `nil` when no mod defined it.
