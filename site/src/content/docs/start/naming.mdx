@@ -1,0 +1,69 @@
+---
+title: Naming
+description: How every name in the API is written, so you can guess the ones you haven't seen.
+---
+
+{/* Draft from docs/reviews/api_naming_audit_2026-11-29.md. Not in the sidebar yet. The limit, reader, and signal rows follow the audit's recommendations, which wait on the owner. */}
+
+The API follows one set of rules. Your own mods can follow them too.
+
+## Capitals
+
+| What | How | Example |
+| --- | --- | --- |
+| Luau's own libraries | lowercase | `math.round`, `string.find` |
+| The game's services | PascalCase | `Entities.spawn`, `UI.panel`, `Log.info` |
+| Functions, methods, fields, and options | camelCase | `player:isValid()`, `UI.screenSize()`, `{ textSize = 20 }` |
+| Events on `Events` | PascalCase, what happened | `Events.PlayerJoined`, `Events.EntityRemoved` |
+| Signals on things | camelCase, like any field | `button.pressed`, `zone.entered` |
+| Types | PascalCase | `ServerPlayer`, `PaintImageOptions` |
+| Names you give things (actions, sounds, statuses, ids) | lowercase snake_case | `"spawn_menu"`, `"top_left"` |
+| Files, folders, `require` paths, mod ids | lowercase snake_case | `require("./modules/score_board")`, `my_mod` |
+| Keys in `mod.toml`, `models.toml`, `server.toml` | snake_case, the same words as in Luau | `fills_with_bots` is `fillsWithBots` |
+
+Capitals in a path must match the file exactly, on every computer. Windows doesn't care about capitals and Linux servers do, so the game checks for you: `require("./Hud")` for `hud.luau` is an error everywhere.
+
+Acronyms of two letters are all capitals (`UI`, `UIAnchor`); longer ones are written like words (`Json`, `Http`, `Sql`).
+
+## Words
+
+| Rule | Example |
+| --- | --- |
+| Full words. The short forms are `id`, `ui`, `url`, `http`, `json`, `sql`, `min`, `max`, and graphics words like `fps` | `position`, not `pos` |
+| Limits start with `max` or `min` | `maxHealth`, `minWidth` |
+| A time ends in `Seconds` unless it's already a time word (`duration`, `delay`, `lifetime`, `age`) | `reloadSeconds`, `duration` |
+| A moment in time ends in `At` and is a number from `os.time()` | `playedAt` |
+| Distances are meters, so they don't say so | `radius = 5`, `range = 40` |
+| `range` is how far something acts; `reach` is how far away players still get it | `Physics.raycast(origin, direction, { range = 40 })`, `Sounds.play(name, { reach = 60 })` |
+| A question the game answers starts with `is`, `has`, or `can` | `isAlive`, `hasTag`, `canUse` |
+| A switch you set is a plain word | `frozen`, `visible`, `enabled`, `looping` |
+| No `true`/`false` as a plain argument: two functions, or an options table | `Voice.mute(player)` and `Voice.unmute(player)` |
+| A reader of a `setX` is `getX` | `UI.setTheme` and `UI.getTheme` |
+| State is a field, not a pair of methods | `entity.frozen = true` |
+| A function you give a definition, called when something happens, is `onX` | `Weapons.onFire`, a projectile's `onHit` |
+| `destroy` takes a thing out of the world; `remove` takes an entry out of a list; `stop` ends playback | `entity:destroy()`, `Spawnlist.remove(item)`, `sound:stop()` |
+| Services for a set of things are plural; services for a system are singular | `Players`, `Weapons`; `Physics`, `Damage` |
+
+## Types
+
+| Ends in | Is | Example |
+| --- | --- | --- |
+| `Options` | What one call takes | `EntitySpawnOptions` |
+| `Definition` | What registers a named thing | `WeaponDefinition` |
+| `Settings` | What a `setX` takes | `BloodSettings` |
+| `Descriptor` | What the game gives back for a named thing | `WeaponDescriptor` |
+| `Current` (at the start) | What a getter gives back | `CurrentBlood` |
+| A plain noun | Something you hold | `Player`, `Zone`, `CameraRig` |
+| `Server` (at the start) | The server's writable version | `ServerEntity` |
+
+## Names that keep their own capitals
+
+These come from somewhere else, so they don't follow the snake_case rule:
+
+- Key and button names: `"Space"`, `"PrintScreen"`, `"LeftShoulder"` (the `KeyName` and `ControllerButton` types).
+- Web methods: `"GET"`, `"POST"`.
+- Age ratings: `"13+"`, `"16+"`.
+- Material parameters, which are field names: `"windStrength"`.
+- The standard humanoid's bones: `"LeftHand"`, `"Chest"`.
+- Clip names from an animation pack: `"ual:Idle_Loop"`.
+- Payload field words: `"number"`, `"{string}?"`.
