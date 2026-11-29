@@ -67,7 +67,8 @@ That's all a mod needs ([Your first mod](/start/first-mod/) builds this one; the
 | `maps` | No | Game modes only. The map ids the mode works on. Leave it out for every map. |
 | `offers` | No | Maps only. What the map has for game modes, like `["team_spawns", "zones"]`. |
 | `made_for` | No | Maps only. The game modes the map was made for, like `["prop_hide"]`. Menus list it first for them, as long as it offers what they need. See [how a map fits a mode](/api/session/#how-a-map-fits-a-mode). |
-| `picture` | No | Maps and game modes. A picture in the mod, like `"assets/picture.webp"`: menus show it. See [a map's picture](#a-maps-picture). |
+| `picture` | No | Maps and game modes. A picture in the mod, like `"assets/picture.webp"`: menus show it, and the loading screen shows the map's behind its card. See [a map's picture](#a-maps-picture). |
+| `tips` | No | Maps and game modes. Short sentences the loading screen shows one at a time, like `["Hold {spawn_menu} to spawn props."]`. See [loading screen tips](#loading-screen-tips). |
 | `needs` | No | Game modes only. What a map must offer for this mode to run on it (and be in `maps`, if the mode has that list). |
 | `default_map` | No | Game modes only. The map when the player doesn't pick one. Must be in `maps`, if you have that list. |
 | `fills_with_bots` | No | Game modes only. `true` when the mode can fill its empty places with bots: a menu offers them when the game starts, and the mode reads the choice with [`Session.bots()`](/api/session/bots/). |
@@ -190,13 +191,26 @@ picture = "assets/picture.webp"
 
 | | |
 | --- | --- |
-| Shape | 16:9, like 1280 by 720. Menus show it at most 640 by 360, so bigger only makes the mod larger. |
+| Shape | 16:9, like 1280 by 720. Menus show it at most 640 by 360, and the loading screen faint behind its card, so bigger only makes the mod larger. |
 | File | WebP (smallest), PNG, or JPG, inside the mod. |
 | What's in it | The map as a player sees it, with no HUD, menus, or text, from a spot that shows what kind of place it is. |
 
 A game mode takes the same field. Its picture shows the mode being played, so it never looks like a map: Sandbox's is a tower of crates thrown apart, and Traitor's is someone down in a motel lot at night. A mode without one shows its name on a field of color.
 
 To take one, play the map, stand where it looks its best, open the console (the key under Escape), and type `screenshot`. Or give **Screenshot** a key on the Keys page of Settings and press that. It saves what you see, without the HUD, menus, or the arms and weapon in your hands, as a 1920 by 1080 WebP in the `screenshots` folder of the game's data folder: `%APPDATA%\TrueSandbox\screenshots` on Windows, `~/.local/share/TrueSandbox/screenshots` on Linux. Turn on Photo quality in Settings first for a sharper picture, make it 1280 by 720 in any picture editor, and put it in your map's `assets` folder.
+
+### Loading screen tips
+
+While a game loads, the loading screen shows the map's picture, faint, behind its card, and one tip from the mode's and the map's `tips` together, picked at random. A long load shows another every 8 seconds.
+
+```toml title="mod.toml"
+tips = [
+    "Hold {spawn_menu} to spawn props, weapons, and tools.",
+    "Type /noclip in chat to fly through walls.",
+]
+```
+
+Write an action's name in braces and the tip names its key on the player's keyboard or controller: `{spawn_menu}` reads "Q", or the key they moved it to. The loading screen shows before your scripts run, so it uses the key the player saved for the action, or the key it's on now: the game's own actions (like `spawn_menu` and `use`) always have one, and an action your mod makes has one once a game has made it. When there's no key yet, that tip is left out, so keep some without braces. A player who turns off **Tips and key hints** in Settings sees none. At most 32 tips, each at most 160 characters; a `{` or `}` that isn't around an action's name is an error.
 
 ### Making a map in Blender
 
