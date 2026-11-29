@@ -44,7 +44,7 @@ export type Tab = {
     name: string,
     includes: (entry: Entry) -> boolean,
     note: string?,
-    empty: string?,
+    empty: (string | () -> string)?,
 }
 
 export type Request = {
@@ -306,8 +306,10 @@ local function build(onClose: () -> ()): Picker
         table.sort(shown, sorter(header.sort.selected))
         local isEmpty = #shown == 0
         empty.visible = isEmpty
+        local said = tab.empty
         emptyLine.text = if query ~= "" then `No {open.plural} match "{header.search.text}" here.`
-            elseif tab.empty then tab.empty
+            elseif type(said) == "function" then said()
+            elseif said then said
             else `No {open.plural} here yet.`
         grid.show(shown :: any, focusId)
         if isEmpty then
@@ -319,6 +321,12 @@ local function build(onClose: () -> ()): Picker
             showDetails(shown[1])
         end
     end
+
+    Events.InputDeviceChanged:connect(function()
+        if isOpen and #shown == 0 then
+            refill(nil, true)
+        end
+    end)
 
     local function showTabs()
         local open = request

@@ -182,6 +182,13 @@ local function follow(view: View, state: State, join: Join)
     Events.ServerListChanged:connect(function()
         onListChanged(view, state)
     end)
+    Events.InputDeviceChanged:connect(function()
+        view.controls.view.tooltip = BrowseControls.viewHelp()
+        local message = BrowseText.messageFor(state.list, #state.matched, BrowseControls.isShowingFavorites(view.controls))
+        if message then
+            view.message.show(message)
+        end
+    end)
     Events.SettingsClosed:connect(function()
         view.details.show(nil)
     end)

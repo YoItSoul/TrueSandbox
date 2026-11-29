@@ -20,6 +20,7 @@
 
 local Choices = require("./choices")
 local Library = require("./library")
+local MenuKeys = require("./menu_keys")
 local Picker = require("./picker")
 local Picture = require("./picture")
 local Words = require("./words")
@@ -31,8 +32,10 @@ export type Handlers = {
 
 -- `mark` is short, for under a tile; `said` is the whole sentence,
 -- for the details beside the grid.
-local FAVORITES_EMPTY = "No favorites yet. Right-click one, or press Y on a controller, "
-    .. "to make it a favorite."
+local function favoritesEmpty(): string
+    local how = MenuKeys.markOn("one")
+    return if how then `No favorites yet. {how} to make it a favorite.` else "No favorites yet."
+end
 
 type Fit = { group: number, mark: string, said: string, groupName: string }
 
@@ -170,7 +173,7 @@ local function maps(
                 includes = function(entry)
                     return entry.isFavorite
                 end,
-                empty = FAVORITES_EMPTY,
+                empty = favoritesEmpty,
             },
             {
                 name = "Played before",
@@ -310,7 +313,7 @@ local function modes(
                 includes = function(entry)
                     return entry.isFavorite
                 end,
-                empty = FAVORITES_EMPTY,
+                empty = favoritesEmpty,
             },
         },
         pick = function(entry)

@@ -124,6 +124,14 @@ local function words(): {
     }
 end
 
+local function markOn(thing: string): string?
+    if not isController() then
+        return `Right-click {thing}`
+    end
+    local key = more.keyText
+    return if key then `Press {key} on {thing}` else nil
+end
+
 -- Adds a hint when its key has a name here.
 local function add(hints: { Hint }, key: string?, does: string)
     if key then
@@ -131,4 +139,4 @@ local function add(hints: { Hint }, key: string?, does: string)
     end
 end
 
-return table.freeze({ bind = bind, words = words, add = add, isController = isController })
+return table.freeze({ bind = bind, words = words, add = add, isController = isController, markOn = markOn })

@@ -18,6 +18,7 @@
 -- ============================================================
 
 local ListMessage = require("./list_message")
+local MenuKeys = require("./menu_keys")
 local ServerRows = require("./server_rows")
 
 local FINDING = "Finding servers…"
@@ -27,8 +28,7 @@ local HOST_ONE = "Host one yourself: on Play, turn on Let others join and keep S
     .. "public server list on."
 local NOTHING_MATCHES = "No servers match your search and filters."
 local NO_FAVORITES = "You haven't added any favorites yet."
-local HOW_TO_ADD = "On Every server, right-click a server, or press Y on it, to add it here. "
-    .. "Your favorites stay here even when they aren't on the public list."
+local STAY = "Your favorites stay here even when they aren't on the public list."
 local ONLY_FAVORITES = "Couldn't reach the server list, so only your favorites are shown."
 
 local function hasFavorites(list: ServerList): boolean
@@ -40,6 +40,11 @@ local function hasFavorites(list: ServerList): boolean
     return false
 end
 
+local function howToAdd(): string
+    local how = MenuKeys.markOn("a server")
+    return if how then `{how} on Every server to add it here. {STAY}` else STAY
+end
+
 local function messageFor(
     list: ServerList,
     matched: number,
@@ -48,7 +53,7 @@ local function messageFor(
     local isEmpty = #list.servers == 0
     local isReady = list.state == "ready" or list.state == "unreachable"
     if isShowingFavorites and isReady and not hasFavorites(list) then
-        return { text = NO_FAVORITES, note = HOW_TO_ADD, canRetry = false, canClear = false }
+        return { text = NO_FAVORITES, note = howToAdd(), canRetry = false, canClear = false }
     end
     if list.state == "unreachable" and matched > 0 then
         return nil

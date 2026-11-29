@@ -18,13 +18,13 @@
 -- ============================================================
 
 local Layout = require("./layout")
+local MenuKeys = require("./menu_keys")
 
 local sizes = UI.getTheme().sizes
 local MIDDLE_DOT = " · "
 local USUAL_PORT = 27020
 local DESCRIPTION_LINES = 2
-local HINT = "Press a server to join it. Right-click it, or press Y on it, to add it to your "
-    .. "favorites."
+local JOIN = "Press a server to join it."
 local NO_DESCRIPTION = "Its host hasn't written a description yet."
 local NOT_LISTED = "Not on the public list right now"
 local TAG_SEPARATOR = ", "
@@ -71,6 +71,11 @@ local function factsOf(server: ListedServer): string
     return table.concat(facts, MIDDLE_DOT)
 end
 
+local function hint(): string
+    local how = MenuKeys.markOn("it")
+    return if how then `{JOIN} {how} to add it to your favorites.` else JOIN
+end
+
 local function build(parent: UIParent): Details
     local strip = UI.panel({
         parent = parent,
@@ -79,7 +84,7 @@ local function build(parent: UIParent): Details
         width = Layout.PAGE_WIDTH,
     })
     local inside = Layout.DETAILS_WIDTH
-    local description = UI.label({ parent = strip, text = HINT, role = "small", width = inside })
+    local description = UI.label({ parent = strip, text = hint(), role = "small", width = inside })
     local facts = UI.label({ parent = strip, text = "", role = "small", width = inside })
     local copy = UI.button({
         parent = strip,
@@ -97,7 +102,7 @@ local function build(parent: UIParent): Details
         pointed = server
         copy.enabled = server ~= nil and not Accessibility.current().streamerMode
         if not server then
-            description.text = HINT
+            description.text = hint()
             facts.text = ""
             return
         end
@@ -105,6 +110,12 @@ local function build(parent: UIParent): Details
         description.text = UI.fit(said, inside, small)
         facts.text = UI.fit(factsOf(server), inside, { size = sizes.smallText })
     end
+
+    Events.InputDeviceChanged:connect(function()
+        if not pointed then
+            description.text = hint()
+        end
+    end)
 
     copy.pressed:connect(function()
         if pointed and not Accessibility.current().streamerMode then

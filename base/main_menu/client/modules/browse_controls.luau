@@ -19,6 +19,7 @@
 -- ============================================================
 
 local Layout = require("./layout")
+local MenuKeys = require("./menu_keys")
 local ServerChoice = require("./server_choice")
 
 local EVERY_MODE = "Every mode"
@@ -32,8 +33,7 @@ local QUICK_JOIN_HELP = "Joins the busiest server with room for you, no password
 local LOCKED_HELP = "Servers that need a password"
 local SEARCH_HELP = "Names, game modes, maps, and tags"
 local TAG_HELP = "Words each server's host picked to say what it's like"
-local VIEW_HELP = "Your favorites, even when they aren't on the list. Right-click a server, or "
-    .. "press Y on it, to add it."
+local VIEW_HELP = "Your favorites, even when they aren't on the list."
 
 export type Controls = {
     search: UITextField,
@@ -50,6 +50,11 @@ export type Controls = {
     modes: { string },
     tags: { string },
 }
+
+local function viewHelp(): string
+    local how = MenuKeys.markOn("a server")
+    return if how then `{VIEW_HELP} {how} to add it.` else VIEW_HELP
+end
 
 local function buildSortTabs(row: UIPanel): UITabs
     local group = UI.panel({ parent = row, layout = "row", gap = Layout.SMALL_GAP })
@@ -115,7 +120,7 @@ local function build(page: UIPanel): Controls
             tabs = VIEW_NAMES,
             selected = 1,
             width = Layout.VIEW_TABS_WIDTH,
-            tooltip = VIEW_HELP,
+            tooltip = viewHelp(),
         }),
         viewRow = viewRow,
         modes = {},
@@ -204,6 +209,7 @@ return table.freeze({
     filtersOf = filtersOf,
     orderOf = orderOf,
     isShowingFavorites = isShowingFavorites,
+    viewHelp = viewHelp,
     fillFilters = fillFilters,
     clear = clear,
     onChanged = onChanged,
