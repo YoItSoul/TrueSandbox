@@ -45,7 +45,7 @@ local function kickOut(vote: Vote, tallyText: string)
     local target = vote.target
     if target and target:isValid() then
         local back = if isKeptOut then ` You can come back in {minutes} minutes.` else ""
-        target:kick(`Players voted you out for {string.lower(vote.reason)}.{back}`)
+        target:kick(`players voted you out for {string.lower(vote.reason)}.{back}`)
     end
 end
 

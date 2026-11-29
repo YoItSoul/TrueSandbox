@@ -44,19 +44,26 @@ local function joinAddress(server: ListedServer): string
     return `{server.address}:{server.port}`
 end
 
+local function listed(words: { string }): string
+    if #words < 2 then
+        return words[1] or ""
+    end
+    return `{table.concat(words, TAG_SEPARATOR, 1, #words - 1)} and {words[#words]}`
+end
+
 local function factsOf(server: ListedServer): string
     local facts: { string } = {}
     if not server.isListed then
         table.insert(facts, NOT_LISTED)
     end
     if #server.tags > 0 then
-        table.insert(facts, `Tags: {table.concat(server.tags, TAG_SEPARATOR)}`)
+        table.insert(facts, `Tagged {listed(server.tags)}`)
     end
     if server.rating then
         table.insert(facts, `Rated {server.rating} by its host`)
     end
     if server.version then
-        table.insert(facts, `Version {server.version}`)
+        table.insert(facts, `Running version {server.version}`)
     end
     if not Accessibility.current().streamerMode then
         table.insert(facts, joinAddress(server))

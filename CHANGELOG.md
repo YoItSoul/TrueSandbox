@@ -5,6 +5,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 ## Unreleased
 
 ### New in 0.2
+- **`player:kick()` takes no reason**: the player then sees "You were kicked." Admin kicks with no reason say that instead of "No reason given". The server details line talks: "Tagged build and chill · Running version 0.2.0".
 - **`grip_scale` in models.toml** for rigs (0.25 to 4): how far a held weapon sits from the hand bone, for big or small hands. The Bodies robot sets 2.2.
 - **Freedoms moved to the spawn menu's Server tab** (owner: "The options should be in the spawn menu under Server"): for the host, or with Base's admin mod the map power, one switch each, **Noclip** and **God**; with the admin mod each change goes through it (`spawn_menu:choose_freedom`) and is logged. The admin Server page's freedoms section is gone (`freedom` stays). The pause menu loses Keep playing (Escape, Start, and B close it), its freedoms line, and its "Press Escape" line, and starts on its first button. Chat says less: "Noclip isn't allowed here.", "Noclip off. Not during a round." `widget:focus()` on a panel focuses the first control in it that shows.
 - **Cards step aside under the pause menu**: Base's pause menu says it covers the screen (`base:hud_covered`), and the hand's and tool gun's hint cards and Sandbox's welcome tip hide while anything covers it.

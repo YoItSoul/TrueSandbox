@@ -79,11 +79,11 @@ local function kick(actor: ServerPlayer?, target: ServerPlayer, reason: string):
     if problem then
         return problem
     end
-    local why = if reason ~= "" then reason else "No reason given"
-    AdminLog.record(`{AdminLog.who(actor)} kicked {AdminLog.who(target)}: {why}`)
-    AdminLog.publish(actor, `kicked {target.name}: {why}`)
-    Telling.announce(`{byName(actor)} kicked {target.name}: {why}.`)
-    target:kick(why)
+    local because = if reason ~= "" then `: {reason}` else ""
+    AdminLog.record(`{AdminLog.who(actor)} kicked {AdminLog.who(target)}{because}`)
+    AdminLog.publish(actor, `kicked {target.name}{because}`)
+    Telling.announce(`{byName(actor)} kicked {target.name}{because}.`)
+    target:kick(reason)
     return `Kicked {target.name}.`
 end
 

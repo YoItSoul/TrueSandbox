@@ -425,7 +425,7 @@ declare extern type ServerPlayer extends Player with
     function stopWalking(self): ()
     function sit(self, vehicle: Entity, seat: (number | vector)?, options: SitOptions?): boolean
     function stand(self): ()
-    function kick(self, reason: string): ()
+    function kick(self, reason: string?): ()
     function ban(self, reason: string, options: BanOptions?): ()
     function shareWith(self, other: ServerPlayer): ()
     function stopSharingWith(self, other: ServerPlayer): ()
