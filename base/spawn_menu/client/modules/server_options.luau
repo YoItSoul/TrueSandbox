@@ -1,16 +1,16 @@
 --!strict
 
 -- ============================================================
--- The spawn menu: the Server tab
+-- The spawn menu: Options, Server
 -- ============================================================
--- For whoever may change the server's settings (the host, or with
--- Base's admin mod, its map power): one switch per freedom, like
--- "Noclip" and "God". On lets everyone use it, off lets nobody.
+-- Under Options, for whoever may change the server's settings (the
+-- host, or with Base's admin mod, its map power): one switch per
+-- freedom, like "Noclip" and "God". On lets everyone use it, off lets nobody.
 -- server.toml can also say staff or a role, which shows after the
 -- name; a game mode that locks one for a round greys it out, and
 -- resting the pointer on it says why.
 --
--- The tab only shows once the server says you may
+-- The section only shows once the server says you may
 -- (server/server_tab.luau), and the server checks again with each
 -- switch.
 -- ============================================================
@@ -18,14 +18,10 @@
 local Layout = require("./layout")
 local Shared = require("../../shared/server_tab")
 
-export type ServerTab = {
-    -- Whether the tab shows, from the server's last answer.
-    isShown: () -> boolean,
+export type ServerOptions = {
     -- Asks the server again, as the menu opens.
     ask: () -> (),
 }
-
-local TITLE = "Server"
 
 local function capitalized(name: string): string
     return string.upper(string.sub(name, 1, 1)) .. string.sub(name, 2)
@@ -38,20 +34,16 @@ local function lineFor(name: string, who: string): string
     return `{capitalized(name)} ({who})`
 end
 
--- changed runs when the server's answer shows or hides the tab.
-local function build(panel: UIPanel, changed: () -> ()): ServerTab
-    -- In a row, so the card keeps its own width.
-    local row = UI.panel({ parent = panel, layout = "row" })
+local function build(options: UIPanel): ServerOptions
+    local section = UI.panel({ parent = options, gap = Layout.SMALL_GAP, visible = false })
+    UI.label({ parent = section, text = "Server", role = "heading" })
     local card = UI.panel({
-        parent = row,
+        parent = section,
         box = "card",
         gap = Layout.SMALL_GAP,
         width = Layout.TOOLS_ROW_WIDTH,
     })
-    local may = false
     local shownNames = ""
-    -- Moving a switch from here doesn't fire changed, so the
-    -- server's answer never asks the server again.
     local switches: { UICheckbox } = {}
 
     local function makeSwitches(names: { string })
@@ -79,10 +71,7 @@ local function build(panel: UIPanel, changed: () -> ()): ServerTab
             switch.enabled = locked == ""
             switch.tooltip = if locked ~= "" then locked else nil
         end
-        if state.may ~= may then
-            may = state.may
-            changed()
-        end
+        section.visible = state.may
     end)
 
     -- Only once you're in a game: the menu can open before that,
@@ -93,12 +82,7 @@ local function build(panel: UIPanel, changed: () -> ()): ServerTab
         end
     end
 
-    return {
-        isShown = function()
-            return may
-        end,
-        ask = ask,
-    }
+    return { ask = ask }
 end
 
-return table.freeze({ build = build, TITLE = TITLE })
+return table.freeze({ build = build })

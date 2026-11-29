@@ -47,7 +47,7 @@ It's built only from the public API, in small commented files. It uses the game'
 - `client/modules/options_panel.luau` sets the theme for every mod (`UI.setTheme`) with dropdowns, a slider, and a switch.
 - `client/modules/menu_keys.luau` names the favorite and tab actions (`Input.action`) and what to call each key for the player's keyboard or controller (`keyText`, `Input.lastDevice`); `undo_line.luau` sends Z and says what it will undo.
 - `client/modules/memory.luau` saves what you like (`Storage`).
-- `client/modules/server_tab.luau` is the Server tab's switches; `server/server_tab.luau` says who sees it (the host, or with the admin mod `admin:map`) and makes the change, through the admin mod's log when it's on (`Messages.ask("spawn_menu:choose_freedom", ...)`, which it marks `handled`).
+- `client/modules/server_options.luau` is Options → Server's switches; `server/server_tab.luau` says who sees it (the host, or with the admin mod `admin:map`) and makes the change, through the admin mod's log when it's on (`Messages.ask("spawn_menu:choose_freedom", ...)`, which it marks `handled`).
 - `server/undo.luau` hands Z to the game's undo list: `Undo.undoLast(player)` takes back the newest thing on it, whether the spawn list or another mod (the tool gun's welds, say) put it there with `Undo.add`. The client only says "undo", so it can never remove someone else's things.
 
 ### Lists that change: keep the widgets

@@ -1,6 +1,6 @@
 --!strict
 
--- The Server tab's messages (server/server_tab.luau answers them).
+-- Options → Server's messages (server/server_tab.luau answers them).
 -- The player's game only asks: the server checks who's asking every
 -- time, so a changed game can't choose for the server.
 
@@ -11,7 +11,7 @@ export type ServerState = {
     locked: { string },
 }
 
--- "What does the Server tab show me?", sent as the menu opens.
+-- "What does Options → Server show me?", sent as the menu opens.
 local AskServer: EventDescriptor<{}> = Net.define("spawn_menu_ask_server", {})
 
 -- The answer: whether you may change the server's settings, and if
