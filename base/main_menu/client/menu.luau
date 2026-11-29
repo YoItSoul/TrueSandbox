@@ -263,8 +263,14 @@ local window = UI.panel({
     width = Layout.PAGE_WIDTH,
     visible = false,
 })
+local joinWindow = UI.panel({
+    anchor = "top_center",
+    offset = { x = 0, y = top.height + Layout.COLUMN_GAP },
+    box = "window",
+    visible = false,
+})
 local browsePage = BrowsePage.build(window, playerName)
-local joinPage = JoinPage.build(window, playerName)
+local joinPage = JoinPage.build(joinWindow, playerName)
 
 local function openPage(number: number)
     currentPage = number
@@ -272,7 +278,8 @@ local function openPage(number: number)
         button.selected = index == number
     end
     homeScroll.visible = number == PLAY_PAGE
-    window.visible = number ~= PLAY_PAGE
+    window.visible = number == BROWSE_PAGE
+    joinWindow.visible = number == JOIN_PAGE
     browsePage.page.visible = number == BROWSE_PAGE
     joinPage.page.visible = number == JOIN_PAGE
     if number == BROWSE_PAGE then
