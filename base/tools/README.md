@@ -1,120 +1,108 @@
 # Tool Gun
 
-The tool gun changes the world around you. Every Sandbox player starts with it, next to the hand.
+The tool gun changes the world around you: it joins, changes, places, poses, and films things. Every Sandbox player starts with it, next to the hand.
 
-| Input | What it does |
-| --- | --- |
-| R | Switches to the next tool |
-| E | Opens the tool menu: every tool, two to a line, and a card with the picked tool's settings. E, Done, or B on a controller closes it |
-| Left click | Uses the tool on what you look at |
-| Right click | Lets go of a half-finished lasso |
+## For modders
 
-Those are the starting keys. The card at the bottom of the screen and the tool menu name the keys you picked in the game's settings, so if you move reload to G, the card says "G picks the next tool". In a vehicle's seat it steps aside for the vehicle's own card.
+**Playing it**
 
-Tools come in two kinds:
+- Starting keys: **R** switches to the next tool. **E** opens the tool menu: every tool, two to a line, and a card with the picked tool's settings; E, Done, or B on a controller closes it. **Left click** uses the tool on what you look at. **Right click** lets go of a half-finished lasso.
+- The card at the bottom of the screen and the tool menu name the keys you picked in the game's settings, so if you move reload to G, the card says "G picks the next tool". In a vehicle's seat it steps aside for the vehicle's own card.
 
-- **Lasso tools** join two objects. Lasso the first one, then lasso the one to connect it to. A line runs from your fingertips to the first object until you catch the second.
-  - **Weld** locks them together.
-  - **Pulley** takes three clicks: a load, a wheel (anything, usually frozen) to hang the rope over, then the other load. Pull one end down and the other goes up. It uses your Rope settings.
-  - **Winch** ties them with a rope you reel in and out. Pick the keys and speed in the tool menu, then hold the keys. Tie a crate to a frozen beam and winch it up.
-  - **Hydraulic** joins them with a stiff arm that slides out and back on a key. Pick the key, how far it reaches, and how fast in the tool menu. Hinge a ramp to the floor, put a hydraulic under it, and lift it.
-  - **Hinge** lets them swing around the way the second surface you caught faces. Lasso a wheel, then the side of a cart, and the wheel turns like it's on an axle.
-  - **Rope** ties them with a rope as long as the gap between them. Ropes are real: they hang, rest on the ground, and wrap around things. In the tool menu (E) you can set how tight new ropes pull (tension) and whether they bump into things.
-  - On a ragdoll, Weld, Hinge, Rope, and Pulley hold the bone you aimed at, not the whole body: weld a dummy's hand to a wall and it hangs by the hand, rope its ankle to a beam and it dangles upside down. Winch and Hydraulic hold the whole body.
-  - Everything these make can break. Each joining tool has a **Strength** in the tool menu: how many times the weight of the heavier of the two objects the joint takes before it snaps (the loose one, if the other is frozen). It starts at 10, so a crate hangs and a cart drives fine, but a crash, a hard drop, or a rocket breaks them apart. Slide it all the way up for **Unbreakable**. Pulleys use the Rope's Strength. Thrusters, balloons, and hoverballs never come off.
-- **Whip tools** change one object. Whip it and it's done.
-  - **Paint** tints it with the color picked in the tool menu (E).
-  - **Balloon** ties a balloon to it in your paint color. Each balloon lifts about 6 kg, so a few will carry a crate away.
-  - **Hoverball** welds a hoverball on where you whip, holding the object at its height. Keys move it up and down and switch it on and off; the tool menu sets speed, resistance, and strength.
-  - **Thruster** welds a thruster where you whipped, nozzle out, and pushes the object the other way, with a flame everyone can see. One off to the side spins the object, like a real one. Put one on the back of a cart and it drives forward. In the tool menu you set how hard new thrusters push and the key that works them, held or toggled. Each thruster keeps the key it was made with, so one set can fire on N and another on M. With no key, a thruster is always on.
-  - **Soft body** makes it soft: Jolt runs it as a sealed skin with air inside, so it squashes and bounces. Right click makes it solid again. The tool menu has every setting Jolt uses: air pressure, skin stiffness, damping, skin shrinking, solver passes, and mass.
-  - **Pressure** pumps air into a soft object (a solid one turns soft first). Right click lets some out. The tool menu sets how much each pump moves.
-  - **Buoyancy** sets how well it floats in water: 0 sinks like a stone, 1 is real (from its own mass and size), more floats higher. Right click makes it real again.
-  - **Unjoin** cuts every weld, rope, and hinge on it, leaving the object where it is.
-  - **Remove** makes it disappear. Thrusters, balloons, and hoverballs are objects too: whip one to take just it off. Remove a balloon to pop it.
-- **Precision** places things exactly. Left click an object to pick it up for placing; it holds still and gets a yellow box. Then:
-  - **Arrow keys** move it one grid step forward, back, left, or right, as you face. **Page Up / Page Down** move it up and down.
-  - **Shift** with those keys turns it one angle step instead: left/right, tip forward/back, roll.
-  - These are the starting keys; players can change them in the settings window (they're actions named `precision_forward`, `precision_turn`, and so on).
-  - **Home** squares it up: onto the grid, and its turn onto the angle step.
-  - **Left click a surface** to set it flush there, standing out from the surface. Click the floor to stand it on the floor, a wall to stick it to the wall, another object to stack it.
-  - **Right click** lets go. In the tool menu (E) you set the grid step (5 cm to 1 m), the angle step (5 to 90 degrees), and whether it stays frozen when you let go.
-- **Pose** poses ragdolls bone by bone. Left click a ragdoll to pick the bone you aim at; the whole body holds still (frozen) so it keeps the pose you give it, and a blue line marks the bone. Click another bone to pick that one instead. Then:
-  - **Arrow keys** turn the bone one angle step: left and right around up, forward and back around your side. **Page Up / Page Down** roll it around the way you look. The bones below it go with it, the way a hand goes with its arm.
-  - **Hold the middle mouse button** and move the mouse to turn it smoothly: across turns it around up, up and down tips it. The pointer shows while you hold it, so the view stays put.
-  - **Shift** with the arrow keys or Page Up / Page Down moves the whole body one grid step instead.
-  - **End** freezes or frees the bone, so it holds still or hangs. **Shift + End** freezes or frees the whole body.
-  - **M** mirrors the pose, left for right. **Home** puts it back the way the model stands.
-  - **P** opens your poses: put on a built-in one (Sitting, Lying, Arms crossed, Waving), or name the pose you made and save it. Saved poses stay on your computer, and go on any ragdoll whose bones have the same names.
-  - Every step goes on your undo list, so Z takes them back one at a time; a mouse turn is one step however long you hold it.
-  - **Right click** lets go, and the pose stays. In the tool menu (E) you set the angle step (5 to 90 degrees) and the move step (5 cm to 1 m). These are the starting keys; players can change them in the settings window (they're actions named `pose_forward`, `pose_drag`, `pose_freeze`, and so on).
-- **Camera** places film cameras and sets them up. Left click to place one just in front of you, looking where you look; click a camera to pick it instead (one you may not change stays as it is). While the tool is out, every camera shows lines for what it films, the picked one in yellow. Then:
-  - **Page Up / Page Down** zoom in and out, 5 degrees at a time.
-  - **Home** aims it from your view: it moves in front of you and looks where you look.
-  - **End** focuses it on whatever is in the middle of its view, so nearer and farther things blur. **Shift + End** keeps everything sharp again.
-  - **N** looks through it. Only your own view changes: your body stays where it is. N again brings your own eyes back, whatever you're holding.
-  - While you look through one, **Period** and **Comma** switch to the next camera or the one before. They cut, or glide there, as the tool menu says.
-  - Every change goes on your undo list. **Right click** lets go. In the tool menu (E) you set new cameras' field of view and how switching goes (a cut, or a glide of 1 to 5 seconds). The keys are actions named `camera_zoom_in`, `camera_look`, `camera_next`, and so on.
+**Lasso tools** join two objects. Lasso the first one, then the one to connect it to; a line runs from your fingertips to the first object until you catch the second.
 
-## Learning from it
+- **Weld** locks them together.
+- **Pulley** takes three clicks: a load, a wheel (anything, usually frozen) to hang the rope over, then the other load. Pull one end down and the other goes up. It uses your Rope settings.
+- **Winch** ties them with a rope you reel in and out. Pick the keys and speed in the tool menu, then hold the keys. Tie a crate to a frozen beam and winch it up.
+- **Hydraulic** joins them with a stiff arm that slides out and back on a key. Pick the key, how far it reaches, and how fast in the tool menu. Hinge a ramp to the floor, put a hydraulic under it, and lift it.
+- **Hinge** lets them swing around the way the second surface you caught faces. Lasso a wheel, then the side of a cart, and the wheel turns like it's on an axle.
+- **Rope** ties them with a rope as long as the gap between them. Ropes are real: they hang, rest on the ground, and wrap around things. In the tool menu (E) you set how tight new ropes pull (tension) and whether they bump into things.
+- On a ragdoll, Weld, Hinge, Rope, and Pulley hold the bone you aimed at, not the whole body: weld a dummy's hand to a wall and it hangs by the hand, rope its ankle to a beam and it dangles upside down. Winch and Hydraulic hold the whole body.
+- Everything these make can break. Each joining tool has a **Strength** in the tool menu: how many times the weight of the heavier of the two objects the joint takes before it snaps (the loose one, if the other is frozen). It starts at 10, so a crate hangs and a cart drives fine, but a crash, a hard drop, or a rocket breaks them apart. Slide it all the way up for **Unbreakable**. Pulleys use the Rope's Strength. Thrusters, balloons, and hoverballs never come off.
 
-The tool gun is built only from the public modding API. It's three short files, and every part explains why it does what it does:
+**Whip tools** change one object. Whip it and it's done.
 
-- `shared/tools.luau` describes the weapon, lists the tools, and sets up the two messages the server sends to players (`Net.define`).
-- `server/tools.luau` is what the tools do: its numbers and `tools:setup`, the message that changes them, finding the object you look at (`Physics.raycast`), joining objects (`Physics.weld`, `Physics.rope`), removing them, and painting (`entity.color`), and telling players about whips (`Net.sendTo`). Buttons come in through `Weapons.onAction`.
-- `client/tool_menu.luau` is the tool menu, sending the tool you pick to the server (`Net.send`). `client/modules/menu_window.luau` makes its window in the game's soft look: quiet buttons for the tools, with the picked one the highlight pill (`look = "quiet"`, `selected`), and a raised card (`box = "card"`) for its settings. The window is made the first time it opens, and each tool's card the first time it's shown, not as the game starts: a script's start has the same time limit as any call (250 ms), and on a slow or busy computer making all eighteen cards at once could run past it.
-- `server/modules/player_settings.luau` keeps each player's settings for a tool, from the tool menu, and forgets them when the player leaves; every tool below keeps its settings in one.
-- `server/modules/key_binds.luau` binds contraptions to keys: anything you build that needs working (thrusters, winches, hydraulics, hoverballs) gives it a key and a function to call, and it handles hold and toggle.
-- `server/modules/strengths.luau` is every joining tool's Strength: it keeps each player's, and turns "10 times the heavier one's weight" into the kilograms the engine takes (`Physics.weld(a, b, { strength = 200 })`, or `false` for unbreakable). When a joint snaps, the engine tells every mod (`Events.JointBroken`), and Base's breakables mod plays the snap.
-- `server/modules/winches.luau` is the Winch: a rope whose length changes while you hold its keys (`rope.length`).
-- `server/modules/hydraulics.luau` is the Hydraulic: a `Physics.piston` whose `length` slides toward out or back a little every physics step.
-- `server/modules/hoverballs.luau` is the Hoverball: a spring toward a height plus enough lift to cancel gravity, every physics step.
-- `client/modules/setting_lists.luau` lists each tool's settings as data (a number, switch, choice, or key, with its range and a sentence of help, and `maxText` for a word at the top of a slider, like Strength's "Unbreakable"), so any menu can draw them. `client/modules/tool_values.luau` keeps what they're set to (`Storage`, so they last between games), checks changes, and sends them to the server. `client/modules/settings_view.luau` draws them in the tool menu: sliders with a box to type in, switches, dropdowns, and key buttons, with the help as a `tooltip`.
-- `client/modules/key_picker.luau` is the "click, then press a key" button the tool menu uses for every key setting.
-- `server/modules/softness.luau` is Soft body and Pressure: setting `entity.soft` and `entity.mass` from each player's settings, with `pcall` because the engine refuses players, map pieces, and a world already full of soft objects.
-- `server/modules/contraptions.luau` is balloons and thrusters, which keep working after you whip: lifting and pushing every physics step (`Events.FixedUpdate`, `applyImpulse`), with each thruster a welded `tool_thruster` model turned to face out of the surface (`turn`) that pushes itself (`toWorldDirection`). The model comes from `tools/blender/make_thruster.py`. It's a module, so the game only runs it when `server/tools.luau` requires it.
-- `server/modules/precision.luau` is Precision: picking up, moving on a grid, turning (`entity:turn`), squaring up, and setting things flush on a surface using their box (`entity.bounds`).
-- `client/modules/precision_view.luau` draws the yellow box and turns arrow keys into moves along the world direction closest to where you look, using named actions (`Input.action`) so the keys can be changed.
-- `server/modules/posing.luau` is Pose: picking the bone you aim at (`hit.bone`), turning it and the bones below it (`bone:turn`), freezing bones (`bone.frozen`), mirroring and resetting the whole pose (`entity:getPose`, `entity:setPose` with `mirrored`, `entity:getRestPose`), and putting on a pose your game sends. `server/modules/pose_undo.luau` notes the body before each change (its place, turn, pose, and frozen bones) and puts an entry on your undo list (`Undo.add`) that puts the note back.
-- `client/modules/pose_view.luau` marks the picked bone with a line to each bone below it (`bone.parent`), and turns keys and the mouse into turns around the way you look. While you hold the middle mouse button it frees the pointer (`Input.freeMouse`) and sends how far it moved (`UI.mouse`) twenty times a second, on the game's fixed clock, so a turn is as far at any frame rate.
-- `server/modules/cameras.luau` is Camera: placing one with `camera` settings (`Entities.spawn` with `camera = { fieldOfView }`, using the `tool_camera` model from `tools/blender/make_camera.py`, its lens at its origin), aiming it (`entity.rotation` from your look), zooming and focusing (`entity.camera`, focusing at what a ray from its front hits), each on your undo list.
-- `client/modules/camera_view.luau` draws what each camera films (`Entities.cameras()`, `toWorldDirection`), and looks through them with a camera rig (`Cameras.rig({ through = camera })`), switching with `rig.through` or `rig:glideTo(camera, seconds)`, and a card that names the camera for a few seconds (`showFor`).
-- `client/modules/pose_library.luau` is the poses window: the built-in poses from `shared/pose_presets.luau`, which are plain data you can read and copy into your own mod, and the ones you save, kept in `Storage`.
-- `client/tool_menu.luau` also talks to other mods through `Messages`: it posts the tool list on `"tools:list"` (with every tool's settings and their values), and answers `"tools:ask"`, `"tools:pick"`, `"tools:set"`, and `"tools:settings"`. That's how the spawn menu shows tools without knowing this mod's code.
-- `client/tools.luau` is what you see: the tool's name, what it does, and its keys (`UI.label`; just the name when hints are off in the game's settings), with the lines of keys written by `client/modules/tool_hints.luau` and the keys read from the player's settings by `client/modules/key_words.luau` (each action's `keyText`, once per change, never every frame), the finger gun and a flick of the wrist (`Arms.pose`), the lasso and whip lines (`Effects.beam`), and paint on everyone's screen (`Materials`).
+- **Paint** tints it with the color picked in the tool menu (E).
+- **Balloon** ties a balloon to it in your paint color. Each balloon lifts about 6 kg, so a few will carry a crate away.
+- **Hoverball** welds a hoverball on where you whip, holding the object at its height. Keys move it up and down and switch it on and off; the tool menu sets speed, resistance, and strength.
+- **Thruster** welds a thruster where you whipped, nozzle out, and pushes the object the other way, with a flame everyone can see. One off to the side spins the object, like a real one. Put one on the back of a cart and it drives forward. In the tool menu you set how hard new thrusters push and the key that works them, held or toggled. Each thruster keeps the key it was made with, so one set can fire on N and another on M. With no key, a thruster is always on.
+- **Soft body** makes it soft: Jolt runs it as a sealed skin with air inside, so it squashes and bounces. Right click makes it solid again. The tool menu has every setting Jolt uses: air pressure, skin stiffness, damping, skin shrinking, solver passes, and mass.
+- **Pressure** pumps air into a soft object (a solid one turns soft first). Right click lets some out. The tool menu sets how much each pump moves.
+- **Buoyancy** sets how well it floats in water: 0 sinks like a stone, 1 is real (from its own mass and size), more floats higher. Right click makes it real again.
+- **Unjoin** cuts every weld, rope, and hinge on it, leaving the object where it is.
+- **Remove** makes it disappear. Thrusters, balloons, and hoverballs are objects too: whip one to take just it off. Remove a balloon to pop it.
 
-To add a tool, add it to the list in `shared/tools.luau`, then add what it does to `LASSOS`, `WHIPS`, or (for a tool that holds what it picks) `PICKS` in `server/tools.luau`.
+**Precision** places things exactly. Left click an object to pick it up for placing; it holds still and gets a yellow box. Then:
 
-## Tools other mods add
+- **Arrow keys** move it one grid step forward, back, left, or right, as you face. **Page Up / Page Down** move it up and down. **Shift** with those keys turns it one angle step instead: left/right, tip forward/back, roll.
+- **Home** squares it up: onto the grid, and its turn onto the angle step.
+- **Left click a surface** to set it flush there, standing out from the surface. Click the floor to stand it on the floor, a wall to stick it to the wall, another object to stack it.
+- **Right click** lets go. In the tool menu (E) you set the grid step (5 cm to 1 m), the angle step (5 to 90 degrees), and whether it stays frozen when you let go.
+- These are the starting keys; players can change them in the settings window (they're actions named `precision_forward`, `precision_turn`, and so on).
 
-Any mod can add a tool without touching this one: `Tools.define` in its `shared/` names the tool and its settings, and `Tools.onUse` (and `Tools.onRightUse`) on its server says what it does (see the Tools page on the modding site, and `examples/magnet_tool`). The tool gun lists those tools after its own eighteen, sorted by their full names (`"magnet_tool:magnet"`), so R, the tool menu, and `tools:list` reach them like any other, and a tool's place in the list is the same on the server and on every player's game.
+**Pose** poses ragdolls bone by bone. Left click a ragdoll to pick the bone you aim at; the whole body holds still (frozen) so it keeps the pose you give it, and a blue line marks the bone. Click another bone to pick that one instead. Then:
 
+- **Arrow keys** turn the bone one angle step: left and right around up, forward and back around your side. **Page Up / Page Down** roll it around the way you look. The bones below it go with it, the way a hand goes with its arm.
+- **Hold the middle mouse button** and move the mouse to turn it smoothly: across turns it around up, up and down tips it. The pointer shows while you hold it, so the view stays put.
+- **Shift** with the arrow keys or Page Up / Page Down moves the whole body one grid step instead.
+- **End** freezes or frees the bone, so it holds still or hangs. **Shift + End** freezes or frees the whole body.
+- **M** mirrors the pose, left for right. **Home** puts it back the way the model stands.
+- **P** opens your poses: put on a built-in one (Sitting, Lying, Arms crossed, Waving), or name the pose you made and save it. Saved poses stay on your computer, and go on any ragdoll whose bones have the same names.
+- Every step goes on your undo list, so Z takes them back one at a time; a mouse turn is one step however long you hold it.
+- **Right click** lets go, and the pose stays. In the tool menu (E) you set the angle step (5 to 90 degrees) and the move step (5 cm to 1 m). These are the starting keys; players can change them in the settings window (they're actions named `pose_forward`, `pose_drag`, `pose_freeze`, and so on).
+
+**Camera** places film cameras and sets them up. Left click to place one just in front of you, looking where you look; click a camera to pick it instead (one you may not change stays as it is). While the tool is out, every camera shows lines for what it films, the picked one in yellow. Then:
+
+- **Page Up / Page Down** zoom in and out, 5 degrees at a time.
+- **Home** aims it from your view: it moves in front of you and looks where you look.
+- **End** focuses it on whatever is in the middle of its view, so nearer and farther things blur. **Shift + End** keeps everything sharp again.
+- **N** looks through it. Only your own view changes: your body stays where it is. N again brings your own eyes back, whatever you're holding.
+- While you look through one, **Period** and **Comma** switch to the next camera or the one before. They cut, or glide there, as the tool menu says.
+- Every change goes on your undo list. **Right click** lets go. In the tool menu (E) you set new cameras' field of view and how switching goes (a cut, or a glide of 1 to 5 seconds). The keys are actions named `camera_zoom_in`, `camera_look`, `camera_next`, and so on.
+
+**Changing it from your mod** (see [Base mod contracts](https://truedocs.studioblack.dev/start/base-mod-contracts/))
+
+- Don't edit the files in this folder: this mod ships with the game and gets replaced when the game updates, so your changes would be lost. Don't copy it either: a copy is a second tool gun.
+- `tools:setup`, from a server script, changes reach and wait: `Messages.post("tools:setup", { reach = 15, waitSeconds = 1 })` makes a tool gun that reaches 15 m and works once a second. It takes `reach` (1 to 200 meters, 40 to start with; Precision, Pose, and Camera too) and `waitSeconds` (0 to 10, 0 to start with: after a click that does something, left or right, clicks do nothing until this many seconds have passed; letting go of a lasso and switching tools never wait). Any you leave out stay as they were. A number out of range is ignored, and one line in the log says which and why.
+- On the client, `client/tool_menu.luau` talks to other mods through `Messages`: it posts the tool list on `"tools:list"` (every tool, with its settings and their values), and answers `"tools:ask"` (asks for `"tools:list"`), `"tools:pick"` (picks a tool), `"tools:set"` (changes a setting), and `"tools:settings"` (picks a tool and opens its settings: `Messages.post("tools:settings", { tool = index })`). That's how the spawn menu shows the tools without knowing this mod's code.
+- `Messages.post("base:protection", { on = false })`, on the server, lets everyone tool and remove anyone's things.
+- Who gets it: Sandbox gives it by name, `Weapons.get("tool_gun")` in `server/starting_tools.luau`.
+
+**Tools other mods add**
+
+- Any mod can add a tool without touching this one: `Tools.define` in its `shared/` names the tool and its settings, and `Tools.onUse` (and `Tools.onRightUse`) on its server says what it does. See the [Tools](https://truedocs.studioblack.dev/api/tools/) page, [Make a tool](https://truedocs.studioblack.dev/start/tool/), and `examples/magnet_tool`.
+- The tool gun lists those tools after its own eighteen, sorted by their full names (`"magnet_tool:magnet"`), so R, the tool menu, and `tools:list` reach them like any other, and a tool's place in the list is the same on the server and on every player's game.
 - `shared/tools.luau` reads `Tools.all()` as it starts and again every second, since mods can load after this one or reload, and tells the other files when the list changed (`onToolsChanged`). The server keeps each player on the tool they had, by its name, and the tool menu makes its window again.
 - A tool that catches one thing works like a whip, one that catches more like a lasso, with the same reach, wait, crack, and lasso line. One that aims at `"anything"` also catches the world: the map, or a thing you may not change, as a catch with no object, and its lasso line then runs to the point. On the last catch the server calls `Tools.use`, which checks you may change everything caught, asks the game mode, and runs the defining mod's hook. When it won't, you hear why in the chat (`chat:tell`). With `rightClick`, a right click uses it on one catch instead of letting go.
 - Its settings card is drawn from the tool's settings list (`client/modules/setting_lists.luau` turns it into a list like the ones there). Values are kept in `Storage` with the rest, by the tool's full name, and sent to the server as `tool_defined_settings`. The server checks each one with `shared/setting_fit.luau`, the same check the tool menu uses, keeps each player's in `server/modules/player_settings.luau`, and fits them again at each use.
 
-## Changing it
+**A tool gun of your own**
 
-Don't edit the files in this folder. This mod ships with the game and gets replaced when the game updates, so your changes would be lost. Don't copy it either: a copy is a second tool gun.
+- To add a tool to this one's list, add it to `shared/tools.luau`, then add what it does to `LASSOS`, `WHIPS`, or (for a tool that holds what it picks) `PICKS` in `server/tools.luau`.
+- For a tool gun of your own next to this one: press **Make a new mod** in the game's **Mods** window (Escape, then **Mods**), and write yours, learning from these files. Give the weapon a name of its own (like `name = "my_tool_gun"`), its spawn menu item a name of its own, and its Precision keys action names of their own (this one uses `precision_forward`, `precision_turn`, and the like), since two mods that use one action name share it. This mod only acts on the weapon named `tool_gun`, so the two never fight. Save, and try it: it reloads right away. Hand your version out too.
+- If yours also posts `"tools:list"`, the spawn menu shows whichever list came last, and a tool picked there is picked in both. To have only yours, make a game mode with `content = "included"` that lists yours in `includes` and leaves `tools` out. See [Change a mod](https://truedocs.studioblack.dev/start/change-a-mod/).
 
-Without touching it, another mod can:
+## Files
 
-- Change how far it reaches, or make it wait between uses, from a server script:
+Built only from the public modding API; every part explains why it does what it does.
 
-  ```lua
-  -- A tool gun that reaches 15 m and works once a second.
-  Messages.post("tools:setup", { reach = 15, waitSeconds = 1 })
-  ```
-
-  `tools:setup` takes `reach` (1 to 200 meters, 40 to start with; Precision, Pose, and Camera too) and `waitSeconds` (0 to 10, 0 to start with: after a click that does something, left or right, clicks do nothing until this many seconds have passed; letting go of a lasso and switching tools never wait). Any you leave out stay as they were. A number out of range is ignored, and one line in the log says which and why.
-- Pick a tool and open its settings: `Messages.post("tools:settings", { tool = index })`, on the client. `"tools:pick"` picks one, `"tools:set"` changes a setting, and `"tools:ask"` asks for `"tools:list"`: every tool, with its settings and their values. That's how the spawn menu shows the tools without knowing this mod's code.
-- Let everyone tool and remove anyone's things: `Messages.post("base:protection", { on = false })`, on the server.
-- Decide who gets it. Sandbox gives it by name, `Weapons.get("tool_gun")` in `server/starting_tools.luau`.
-
-For a tool gun of your own, next to this one:
-
-1. Press **Make a new mod** in the game's **Mods** window (Escape, then **Mods**).
-2. Write yours, learning from these files. Give the weapon a name of its own (like `name = "my_tool_gun"`), its spawn menu item a name of its own, and its Precision keys action names of their own (this one uses `precision_forward`, `precision_turn`, and the like), since two mods that use one action name share it. This mod only acts on the weapon named `tool_gun`, so the two never fight.
-3. Save, and try it: it reloads right away. Hand your version out too.
-
-If yours also posts `"tools:list"`, the spawn menu shows whichever list came last, and a tool picked there is picked in both. To have only yours, make a game mode with `content = "included"` that lists yours in `includes` and leaves `tools` out.
+- `shared/tools.luau`: describes the weapon, lists the tools, and sets up the two messages the server sends to players (`Net.define`).
+- `server/tools.luau`: what the tools do: its numbers and `tools:setup`, finding the object you look at (`Physics.raycast`), joining objects (`Physics.weld`, `Physics.rope`), removing them, painting (`entity.color`), and telling players about whips (`Net.sendTo`). Buttons come in through `Weapons.onAction`.
+- `client/tool_menu.luau`: the tool menu, sending the tool you pick to the server (`Net.send`). `client/modules/menu_window.luau` makes its window in the game's soft look: quiet buttons for the tools, with the picked one the highlight pill (`look = "quiet"`, `selected`), and a raised card (`box = "card"`) for its settings. The window is made the first time it opens, and each tool's card the first time it's shown, not as the game starts: a script's start has the same time limit as any call (250 ms), and on a slow or busy computer making all eighteen cards at once could run past it.
+- `client/tools.luau`: what you see: the tool's name, what it does, and its keys (`UI.label`; just the name when hints are off in the game's settings), with the lines of keys written by `client/modules/tool_hints.luau` and the keys read from the player's settings by `client/modules/key_words.luau` (each action's `keyText`, once per change, never every frame), the finger gun and a flick of the wrist (`Arms.pose`), the lasso and whip lines (`Effects.beam`), and paint on everyone's screen (`Materials`).
+- `server/modules/player_settings.luau`: each player's settings for a tool, from the tool menu, forgotten when the player leaves; every tool below keeps its settings in one.
+- `server/modules/key_binds.luau`: binds contraptions to keys: anything you build that needs working (thrusters, winches, hydraulics, hoverballs) gives it a key and a function to call, and it handles hold and toggle.
+- `server/modules/strengths.luau`: every joining tool's Strength: keeps each player's, and turns "10 times the heavier one's weight" into the kilograms the engine takes (`Physics.weld(a, b, { strength = 200 })`, or `false` for unbreakable). When a joint snaps, the engine tells every mod (`Events.JointBroken`), and Base's breakables mod plays the snap.
+- `server/modules/winches.luau`: the Winch, a rope whose length changes while you hold its keys (`rope.length`).
+- `server/modules/hydraulics.luau`: the Hydraulic, a `Physics.piston` whose `length` slides toward out or back a little every physics step.
+- `server/modules/hoverballs.luau`: the Hoverball, a spring toward a height plus enough lift to cancel gravity, every physics step.
+- `client/modules/setting_lists.luau`: each tool's settings as data (a number, switch, choice, or key, with its range and a sentence of help, and `maxText` for a word at the top of a slider, like Strength's "Unbreakable"), so any menu can draw them. `client/modules/tool_values.luau` keeps what they're set to (`Storage`, so they last between games), checks changes, and sends them to the server. `client/modules/settings_view.luau` draws them in the tool menu: sliders with a box to type in, switches, dropdowns, and key buttons, with the help as a `tooltip`.
+- `client/modules/key_picker.luau`: the "click, then press a key" button the tool menu uses for every key setting.
+- `server/modules/softness.luau`: Soft body and Pressure, setting `entity.soft` and `entity.mass` from each player's settings, with `pcall` because the engine refuses players, map pieces, and a world already full of soft objects.
+- `server/modules/contraptions.luau`: balloons and thrusters, which keep working after you whip: lifting and pushing every physics step (`Events.FixedUpdate`, `applyImpulse`), with each thruster a welded `tool_thruster` model turned to face out of the surface (`turn`) that pushes itself (`toWorldDirection`). The model comes from `tools/blender/make_thruster.py`. It's a module, so the game only runs it when `server/tools.luau` requires it.
+- `server/modules/precision.luau`: Precision: picking up, moving on a grid, turning (`entity:turn`), squaring up, and setting things flush on a surface using their box (`entity.bounds`). `client/modules/precision_view.luau` draws the yellow box and turns arrow keys into moves along the world direction closest to where you look, using named actions (`Input.action`) so the keys can be changed.
+- `server/modules/posing.luau`: Pose: picking the bone you aim at (`hit.bone`), turning it and the bones below it (`bone:turn`), freezing bones (`bone.frozen`), mirroring and resetting the whole pose (`entity:getPose`, `entity:setPose` with `mirrored`, `entity:getRestPose`), and putting on a pose your game sends. `server/modules/pose_undo.luau` notes the body before each change (its place, turn, pose, and frozen bones) and puts an entry on your undo list (`Undo.add`) that puts the note back.
+- `client/modules/pose_view.luau`: marks the picked bone with a line to each bone below it (`bone.parent`), and turns keys and the mouse into turns around the way you look. While you hold the middle mouse button it frees the pointer (`Input.freeMouse`) and sends how far it moved (`UI.mouse`) twenty times a second, on the game's fixed clock, so a turn is as far at any frame rate.
+- `client/modules/pose_library.luau`: the poses window: the built-in poses from `shared/pose_presets.luau`, which are plain data you can read and copy into your own mod, and the ones you save, kept in `Storage`.
+- `server/modules/cameras.luau`: Camera: placing one with `camera` settings (`Entities.spawn` with `camera = { fieldOfView }`, using the `tool_camera` model from `tools/blender/make_camera.py`, its lens at its origin), aiming it (`entity.rotation` from your look), zooming and focusing (`entity.camera`, focusing at what a ray from its front hits), each on your undo list.
+- `client/modules/camera_view.luau`: draws what each camera films (`Entities.cameras()`, `toWorldDirection`), and looks through them with a camera rig (`Cameras.rig({ through = camera })`), switching with `rig.through` or `rig:glideTo(camera, seconds)`, and a card that names the camera for a few seconds (`showFor`).
