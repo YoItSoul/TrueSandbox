@@ -6,6 +6,7 @@ name = "robot"
 file = "models/robot.glb"
 kind = "rig"
 animations_from = "kinemation_weapons:role_player_body"
+grip_scale = 2.2
 ragdoll_mass = 110
 ragdoll = [
     { bone = "pelvis", radius = 0.17 },
