@@ -1,0 +1,27 @@
+---
+title: player:usesFreedom()
+description: Checks whether a player has a freedom, like noclip, switched on now.
+member: Player:usesFreedom
+summary: Checks whether a player has a freedom, like noclip, switched on now.
+group: Freedoms
+related: [Player:canUse, ServerPlayer:setFreedom]
+guide: /api/freedoms/
+---
+
+Checks whether a player has a [freedom](/api/freedoms/) on now. A freedom noclip isn't staff noclip: [`player.noclip`](/api/players/fields/) is staff's.
+
+```lua given="player: Player"
+if player:usesFreedom("god") then
+    -- ...
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `freedom` | `string` | The freedom, like `"god"`. |
+
+## Returns
+
+`boolean`. On a player's game it knows its own player's, and everyone else's while the server shows freedoms (server.toml's `freedom_marks`, on unless the host turned it off).

@@ -1,0 +1,43 @@
+---
+title: Freedoms
+description: What players may do to themselves, like noclip and god, chosen by the server.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Members from '../../../components/Members.astro';
+
+<Realms server client />
+
+A freedom is something a player switches on for themselves: flying through walls (`"noclip"`), turning off damage (`"god"`), or one your mod adds, like a jetpack or a third-person camera. It isn't a staff power. Using one isn't an admin action, so it needs no duty and isn't in the admin log, and every player's game shows a light "noclip" or "god" mark over whoever uses one (server.toml's `freedom_marks = false` turns the marks off). Staff noclip and god ([`player.noclip`](/api/players/fields/)) stay apart: logged, on duty, and marked "staff noclip".
+
+```lua server given="player: ServerPlayer"
+local switched, why = player:setFreedom("noclip", true)
+if not switched then
+    print(why) -- "This server doesn't let players fly through walls."
+end
+```
+
+Base gives every game mode built on it the keys (N for noclip; god has none until a player picks one), `/noclip` and `/god` in chat, and a line in the pause menu saying what this server lets you do. Your mod only needs `Freedoms` to add a freedom of its own, or to check one.
+
+## Who may
+
+<Realms server />
+
+<Members area="freedoms" group="On the server" />
+
+Each freedom is a permission, `freedom:<name>`, so ranks and roles widen or narrow it like any other: a VIP role that lists `freedom:noclip` flies on a server where nobody else does. Who may use it is the first of these that says:
+
+1. **A game mode's lock.** [`Freedoms.lock`](/api/freedoms/lock/) turns it off for everyone for the mode's own rules, like a round in progress, and the players using it are told the reason.
+2. **The host.** The tick boxes on the hosting card and the admin menu's Server page, server.toml's `[freedoms]` (`noclip = "everyone"`, `"staff"`, `"nobody"`, or a role's name), and [`Freedoms.set`](/api/freedoms/set/).
+3. **The game mode.** [`Freedoms.setDefault`](/api/freedoms/set-default/). Sandbox lets everyone use noclip and god; Traitor says nothing.
+4. **The freedom's own default**, from [`Freedoms.define`](/api/freedoms/define/). Noclip and god are `"nobody"`.
+
+When a player stops being allowed, the engine turns the freedom off for them and fires [`Events.FreedomChanged`](/api/events/freedom-changed/) with why; Base says it in their chat. Noclip still stops at barriers, and a god still dies to `player:kill()` and to falling out of the world.
+
+## Using them
+
+<Realms server client />
+
+<Members area="players" group="Freedoms" />
+
+On a player's game, `LocalPlayer:canUse` and `Freedoms.all()` tell the player's own game what it may use, for menus; the server checks every switch again.

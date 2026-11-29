@@ -1,0 +1,30 @@
+---
+title: Freedoms.all
+description: Lists every freedom and who may use it, or, on a player's game, what that player may.
+member: Freedoms.all
+covers: [OwnFreedom]
+summary: Lists every freedom and who may use it, or, on a player's game, what that player may.
+group: On the server
+related: [Freedoms.define, Player:canUse]
+guide: /api/freedoms/
+---
+
+On the server, every freedom in the order it was defined, noclip and god first, for menus that choose them. On a player's game, the same freedoms as they are for `LocalPlayer`: whether they may use each, why not, and whether it's on.
+
+```lua server
+for _, freedom in Freedoms.all() do
+    print(freedom.name, freedom.who, freedom.locked)
+end
+```
+
+```lua client
+for _, freedom in Freedoms.all() do
+    if freedom.allowed then
+        print("You may", freedom.title)
+    end
+end
+```
+
+## Returns
+
+On the server, `{ FreedomDescriptor }` (see [`Freedoms.define`](/api/freedoms/define/)). On a player's game, `{ OwnFreedom }`, read-only: `name`, `title`, `allowed`, `on`, and `why` (when not allowed). It's empty until the server has told the game, a moment after joining.

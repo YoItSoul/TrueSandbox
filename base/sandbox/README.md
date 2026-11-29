@@ -6,6 +6,8 @@ Hold Q (Back on a controller) for the spawn menu: search, favorites, what you sp
 
 Every player starts with the hand on 1 and the tool gun on 6 (`server/starting_tools.luau`).
 
+Everyone may fly through walls (noclip, N) and turn off damage to themselves (god, `/god`), unless the host unticks them on the hosting card or says otherwise in server.toml's `[freedoms]` (`server/freedoms.luau`, `Freedoms.setDefault`).
+
 ## The first-game card
 
 Until a player has opened the spawn menu once, a card near the top of the screen says so: "Hold Q to spawn things", what the menu holds, and the keys for the hand, the tool gun, and the player list. It never stops the game or catches the pointer, and it goes away for good the first time the spawn menu opens (it listens for `"spawn_menu:opened"` and saves that in the player's own `Storage`). With hints off in the game's settings it never shows.

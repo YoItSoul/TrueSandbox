@@ -28,6 +28,7 @@
 -- (modules/silence.luau says what silent still shows).
 -- ============================================================
 
+local FreedomChoices = require("./freedom_choices")
 local PlayerCommands = require("./player_commands")
 local RankEditor = require("./rank_editor")
 local RoleActions = require("./role_actions")
@@ -210,6 +211,11 @@ local COMMANDS: { Command } = table.freeze({
         name = "maps",
         help = "maps: the game modes and the maps each one fits",
         run = ServerCommands.listMaps,
+    },
+    {
+        name = "freedom",
+        help = "freedom [name] [everyone, staff, nobody, or a role]: who may noclip, god, and the rest",
+        run = FreedomChoices.typed,
     },
     {
         name = "restart",

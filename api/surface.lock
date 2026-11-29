@@ -593,6 +593,26 @@ client        read FlashOptions.color: Color?
 client        read FlashOptions.seconds: number
 client        export type FogDetail = "low" | "high"
 client        declare extern type Font
+server        export type FreedomDefinition = {...}
+server        read FreedomDefinition.default: FreedomWho?
+server        read FreedomDefinition.title: string
+server        read FreedomDefinition.toggle: ((player: ServerPlayer, freedom: string, on: boolean, why: string?) -> ())?
+server        export type FreedomDescriptor = {...}
+server        read FreedomDescriptor.default: FreedomWho
+server        read FreedomDescriptor.locked: string?
+server        read FreedomDescriptor.mod: string
+server        read FreedomDescriptor.name: string
+server        read FreedomDescriptor.title: string
+server        read FreedomDescriptor.who: FreedomWho
+server        export type FreedomWho = string
+server+client declare Freedoms: {...}
+server        Freedoms.all: () -> { FreedomDescriptor }
+client        Freedoms.all: () -> { OwnFreedom }
+server        Freedoms.define: (name: string, definition: FreedomDefinition) -> FreedomDescriptor
+server        Freedoms.lock: (name: string, reason: string) -> ()
+server        Freedoms.set: (name: string, who: FreedomWho?) -> ()
+server        Freedoms.setDefault: (name: string, who: FreedomWho) -> ()
+server        Freedoms.unlock: (name: string) -> ()
 all           declare Game: {...}
 all           read Game.apiVersion: string
 all           read Game.version: string
@@ -1008,6 +1028,12 @@ client        read OfferedInteraction.group: string?
 client        read OfferedInteraction.icon: string?
 client        read OfferedInteraction.name: string
 client        read OfferedInteraction.text: string
+client        export type OwnFreedom = {...}
+client        read OwnFreedom.allowed: boolean
+client        read OwnFreedom.name: string
+client        read OwnFreedom.on: boolean
+client        read OwnFreedom.title: string
+client        read OwnFreedom.why: string?
 client        export type PaintCircleOptions = {...}
 client        read PaintCircleOptions.color: Color?
 client        read PaintCircleOptions.outline: number?
@@ -1068,7 +1094,7 @@ server        read PermissionCheck.fromRoles: boolean?
 server        read PermissionCheck.permission: PermissionDescriptor
 server        read PermissionCheck.player: ServerPlayer
 server        read PermissionCheck.target: ServerPlayer?
-all           export type PermissionDefault = "everyone" | "moderator" | "admin" | "superadmin"
+all           export type PermissionDefault = "everyone" | "moderator" | "admin" | "superadmin" | "nobody"
 server        export type PermissionDefinition = {...}
 server        read PermissionDefinition.default: PermissionDefault
 server        read PermissionDefinition.description: string
@@ -1134,8 +1160,10 @@ all           read Player.watching: Player?
 all           read Player.waterLevel: number
 all           read Player.weapons: WeaponSlots
 all           function Player:can(permission: string | PermissionDescriptor, target: Player?): boolean
+all           function Player:canUse(freedom: string): (boolean, string?)
 all           function Player:hasRole(role: string): boolean
 all           function Player:hasWeapon(weapon: Weapon | WeaponDescriptor | string): boolean
+all           function Player:usesFreedom(freedom: string): boolean
 all           function Player:weaponsIn(slot: WeaponSlot): { Weapon }
 all           export type PlayerBindings = {...}
 all           read PlayerBindings.ammo: Binding<number>
@@ -1501,6 +1529,7 @@ server        ServerEvents.EntityHit: Signal<EntityHit>
 server        ServerEvents.EntityOwnerChanged: Signal<ServerEntity, ServerPlayer?>
 server        ServerEvents.EntityRemoved: Signal<Entity>
 server        ServerEvents.EntitySpawned: Signal<ServerEntity>
+server        ServerEvents.FreedomChanged: Signal<ServerPlayer, string, boolean, string?>
 server        ServerEvents.InteractionRequested: Signal<InteractionRequest>
 server        ServerEvents.JointBroken: Signal<JointBreak>
 server        ServerEvents.PermissionsChanged: Signal<ServerPlayer>
@@ -1604,6 +1633,7 @@ server        function ServerPlayer:respawn(options: RespawnOptions?): ()
 server        function ServerPlayer:revealDeath(): ()
 server        function ServerPlayer:setBodyPart(part: string, choice: string): ()
 server        function ServerPlayer:setBodyPartColor(part: string, color: Color?): ()
+server        function ServerPlayer:setFreedom(freedom: string, on: boolean): (boolean, string?)
 server        function ServerPlayer:setValue(key: string, value: (JsonValue | Entity)?, options: ValueOptions?): ()
 server        function ServerPlayer:share(other: ServerPlayer, isShared: boolean): ()
 server        function ServerPlayer:shareWith(other: ServerPlayer): ()

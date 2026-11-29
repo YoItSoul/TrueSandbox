@@ -1,0 +1,25 @@
+---
+title: Freedoms.set
+description: Chooses who may use a freedom on this server, as the host's tick boxes do.
+member: Freedoms.set
+summary: Chooses who may use a freedom on this server, as the host's tick boxes do.
+group: On the server
+related: [Freedoms.setDefault, Freedoms.lock]
+guide: /api/freedoms/#who-may
+---
+
+Chooses who may use a freedom, the way the host's tick boxes and server.toml's `[freedoms]` do: it beats the game mode's default. Players using it who no longer may are brought down and told why. It lasts until the server stops; server.toml keeps a choice for next time.
+
+```lua
+Freedoms.set("noclip", "vip")
+Freedoms.set("god", nil) -- back to what the game mode says
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The freedom, like `"noclip"`. |
+| `who` | `FreedomWho?` | `"everyone"`, `"staff"`, `"nobody"`, or a role's name. `nil` goes back to the game mode's default. |
+
+Base's admin mod checks its map power before it calls this from the Server page and the `freedom` command, and writes the change in the admin log. Your mod checks its own.

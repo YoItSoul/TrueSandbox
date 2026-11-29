@@ -1,0 +1,28 @@
+---
+title: player:canUse()
+description: Checks whether a player may use a freedom here, like noclip, and why not.
+member: Player:canUse
+summary: Checks whether a player may use a freedom here, like noclip, and why not.
+group: Freedoms
+related: [ServerPlayer:setFreedom, Player:usesFreedom, Freedoms.all]
+guide: /api/freedoms/
+---
+
+Checks whether a player may use a [freedom](/api/freedoms/) on this server, and gives the sentence to tell them when they can't.
+
+```lua given="player: Player"
+local may, why = player:canUse("noclip")
+if not may then
+    print(why) -- "This server doesn't let players fly through walls."
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `freedom` | `string` | The freedom, like `"noclip"`. |
+
+## Returns
+
+`boolean, string?`: whether they may, and why not: a game mode's lock, "Only staff may fly through walls here.", "Only players with the VIP role may ...", or "This server doesn't let players ...". On a player's game it answers for `LocalPlayer` only, from what the server last told it; for anyone else it's `false`.

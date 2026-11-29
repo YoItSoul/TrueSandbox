@@ -29,6 +29,7 @@ local Ranks = require("./ranks")
 local Reports = require("./reports")
 local RoleActions = require("./role_actions")
 local ServerActions = require("./server_actions")
+local FreedomChoices = require("./freedom_choices")
 local Shared = require("../../shared/admin")
 local Duty = require("./duty")
 local Spectating = require("./spectating")
@@ -97,6 +98,7 @@ local function sendServer(asker: ServerPlayer)
     end
     local log: { string } = if Ranks.has(asker, "see_log") then AdminLog.recent(LOG_LINES) else {}
     local problems: { string } = if Ranks.has(asker, "ranks") then Ranks.problems() else {}
+    local freedoms = FreedomChoices.facts()
     Net.sendTo(Shared.ServerFacts, asker, {
         gameModes = facts.gameModes,
         gameModeNames = facts.gameModeNames,
@@ -106,6 +108,10 @@ local function sendServer(asker: ServerPlayer)
         ranks = givable,
         log = log,
         problems = problems,
+        freedomNames = freedoms.names,
+        freedomTitles = freedoms.titles,
+        freedomWho = freedoms.who,
+        freedomLocked = freedoms.locked,
     })
 end
 
@@ -249,6 +255,10 @@ local function listen()
         elseif asked.action == "duty" then
             Telling.tell(asker, Duty.setDuty(asker, nil))
         end
+    end)
+    Net.listen(Shared.SetFreedom, function(asker, asked)
+        Telling.tell(asker, FreedomChoices.choose(asker, asked.name, asked.who))
+        answer(asker)
     end)
     Events.PlayerLeft:connect(function(player)
         views[player.matchId] = nil

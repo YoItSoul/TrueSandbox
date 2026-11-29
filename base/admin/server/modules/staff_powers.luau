@@ -21,6 +21,13 @@
 --
 -- All three need duty when duty_required is on (the default), and
 -- turning noclip or god off never does.
+--
+-- Noclip and god are also freedoms (decision 0097): on a server
+-- that lets everyone fly, like Sandbox, anyone switches noclip on
+-- for themselves, unlogged and with a lighter mark. So "noclip"
+-- with nobody named uses the freedom when you may, the same as any
+-- player's key; staff noclip is for a server that doesn't let
+-- everyone, and for turning it on for someone else.
 -- ============================================================
 
 local Actions = require("./actions")
@@ -64,6 +71,22 @@ local function switch(actor: ServerPlayer?, target: ServerPlayer, power: Power, 
     return `{if power == "noclip" then "Noclip" else "God"} {state}{whose(actor, target)}.`
 end
 
+-- Your own noclip or god as a freedom, when you may use it, or
+-- why not for someone without the staff power. nil leaves it to
+-- the staff power: on a server that doesn't let everyone, or to
+-- turn staff noclip off again.
+local function asFreedom(player: ServerPlayer, power: Power): string?
+    if isOn(player, power) then
+        return nil
+    end
+    local on = not player:usesFreedom(power)
+    local switched, why = player:setFreedom(power, on)
+    if switched then
+        return `{if power == "noclip" then "Noclip" else "God"} {if on then "on" else "off"}.`
+    end
+    return if Ranks.has(player, power) then nil else why
+end
+
 local function slay(actor: ServerPlayer?, target: ServerPlayer): string
     local problem = Actions.gate(actor, "slay", target)
         or (if not target.isAlive then `{target.name} isn't alive.` else nil)
@@ -91,6 +114,7 @@ end
 
 return table.freeze({
     switch = switch,
+    asFreedom = asFreedom,
     slay = slay,
     drop = drop,
 })

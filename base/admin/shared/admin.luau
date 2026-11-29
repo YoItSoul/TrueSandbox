@@ -322,6 +322,10 @@ local ServerFacts: EventDescriptor<{
     ranks: { string },
     log: { string },
     problems: { string },
+    freedomNames: { string },
+    freedomTitles: { string },
+    freedomWho: { string },
+    freedomLocked: { string },
 }> = Net.define("admin_server", {
     gameModes = "{string}",
     gameModeNames = "{string}",
@@ -331,6 +335,10 @@ local ServerFacts: EventDescriptor<{
     ranks = "{string}",
     log = "{string}",
     problems = "{string}",
+    freedomNames = "{string}",
+    freedomTitles = "{string}",
+    freedomWho = "{string}",
+    freedomLocked = "{string}",
 })
 
 -- Do something to one player. action is a command's name ("kick",
@@ -359,6 +367,11 @@ local ServerAct: EventDescriptor<{ action: string, gameMode: string, map: string
         map = "string",
         text = "string",
     })
+
+-- Who may use a freedom, from the Server page's tick boxes: who is
+-- "everyone" or "nobody" (modules/freedom_choices.luau).
+local SetFreedom: EventDescriptor<{ name: string, who: string }> =
+    Net.define("admin_set_freedom", { name = "string", who = "string" })
 
 -- What happened, for the one who asked: "Kicked Bea." or why not.
 local Result: EventDescriptor<{ text: string }> = Net.define("admin_result", { text = "string" })
@@ -392,5 +405,6 @@ return table.freeze({
     ConfirmRankEdit = ConfirmRankEdit,
     Unban = Unban,
     ServerAct = ServerAct,
+    SetFreedom = SetFreedom,
     Result = Result,
 })

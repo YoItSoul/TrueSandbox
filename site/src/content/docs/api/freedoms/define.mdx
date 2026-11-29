@@ -1,0 +1,49 @@
+---
+title: Freedoms.define
+description: Adds a freedom of your mod's own, like a jetpack, that the server chooses who may use.
+member: Freedoms.define
+covers: [FreedomDefinition, FreedomDescriptor, FreedomWho, Freedoms]
+summary: Adds a freedom of your mod's own, like a jetpack, that the server chooses who may use.
+group: On the server
+related: [Freedoms.all, ServerPlayer:setFreedom, ServerEvents.FreedomChanged]
+guide: /api/freedoms/
+---
+
+Adds a freedom of your mod's own. It gets a tick box on the hosting card and the admin menu's Server page, a line in server.toml's `[freedoms]`, and a permission, `freedom:<name>`, like noclip and god. Define it when your mod loads; defining it again (after a reload) updates it.
+
+```lua
+Freedoms.define("jetpack", {
+    title = "fly with a jetpack",
+    default = "everyone",
+    toggle = function(player, freedom, on, why)
+        player:setValue("jetpack", on)
+    end,
+})
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | Up to 32 lowercase letters, digits, and `_`, like `"jetpack"`. One name for every mod, so pick one of your own. |
+| `definition` | `FreedomDefinition` | What it is. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `title` | `string` | What it lets a player do, up to 80 letters, to finish "Everyone may ...": `"fly with a jetpack"`. Players read it in "This server doesn't let players fly with a jetpack." |
+| `default` | `FreedomWho?` | Who may when neither the host nor the game mode says: `"everyone"`, `"staff"`, `"nobody"` (the default), or a role's name. |
+| `toggle` | `function?` | Runs on the server when a player's freedom goes on or off: `(player, freedom, on, why)`, the same as [`Events.FreedomChanged`](/api/events/freedom-changed/). |
+
+## Returns
+
+`FreedomDescriptor`, read-only: `name`, `title`, `default`, `who` (who may now), `mod`, and `locked` (a game mode's reason, while it's locked).
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The name has capitals or spaces. | `A freedom's name is up to 32 lowercase letters, digits, and _, like "jetpack", not "Jet Pack".` |
+| Another mod, or the game, has the name. | `The freedom "noclip" is already the game's own. Give yours a name of its own.` |
+| No title, or a long one. | `Say what the freedom lets a player do, in up to 80 letters, ...` |

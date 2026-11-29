@@ -100,6 +100,10 @@ local function askToAct(action: string, matchId: string, text: string, note: str
 end
 
 local function askServer(action: string, gameMode: string, map: string, text: string)
+    if action == "freedom" then
+        Net.send(Shared.SetFreedom, { name = map, who = text })
+        return
+    end
     Net.send(Shared.ServerAct, { action = action, gameMode = gameMode, map = map, text = text })
 end
 

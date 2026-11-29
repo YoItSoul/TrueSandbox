@@ -5,6 +5,8 @@
 -- ============================================================
 --   duty [on or off]       go on duty, or off (modules/duty.luau)
 --   noclip [player]        fly through walls, seen by everyone
+--                          (on yourself, the freedom when the
+--                          server lets you: modules/staff_powers)
 --   god [player]           take no harm, seen by everyone
 --   slay <player>          kill them on the spot
 --   adminlog [page]        what staff did here, newest first, for
@@ -30,7 +32,7 @@ local function onSelfOr(power: "noclip" | "god"): (ServerPlayer?, { string }) ->
             if not caller then
                 return `Name who: {power} <player>.`
             end
-            return StaffPowers.switch(caller, caller, power)
+            return StaffPowers.asFreedom(caller, power) or StaffPowers.switch(caller, caller, power)
         end
         return CommandWords.onOne(caller, words, function(player)
             return StaffPowers.switch(caller, player, power)

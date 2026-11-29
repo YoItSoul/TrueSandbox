@@ -1,0 +1,29 @@
+---
+title: Freedoms.setDefault
+description: A game mode says who may use a freedom when the host hasn't.
+member: Freedoms.setDefault
+summary: A game mode says who may use a freedom when the host hasn't.
+group: On the server
+related: [Freedoms.set, Freedoms.lock]
+guide: /api/freedoms/#who-may
+---
+
+For game modes: who may use a freedom when the host hasn't said. Sandbox lets everyone fly and use god; a competitive mode says nothing, and nobody does.
+
+```lua
+Freedoms.setDefault("noclip", "everyone")
+Freedoms.setDefault("god", "everyone")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The freedom. |
+| `who` | `FreedomWho` | `"everyone"`, `"staff"`, `"nobody"`, or a role's name. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| A mod that isn't a game mode calls it. | `Freedoms.setDefault is for game modes. A mod's own freedom says its default in Freedoms.define.` |

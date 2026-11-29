@@ -433,6 +433,9 @@ declare extern type ServerPlayer extends Player with
     function isSharingWith(self, other: ServerPlayer): boolean
     -- Whether this player's rank is above the target's. Roles never change it.
     function outranks(self, target: ServerPlayer): boolean
+    -- Turns a freedom on or off for this player: false and why when the server doesn't let
+    -- them turn it on. Turning one off always works.
+    function setFreedom(self, freedom: string, on: boolean): (boolean, string?)
 end
 
 -- A player or a character. Characters are experimental: code that takes a Person keeps working,
@@ -928,6 +931,9 @@ export type ServerEvents = CommonEvents & {
     EntityRemoved: Signal<Entity>,
     PermissionsChanged: Signal<ServerPlayer>,
     RolesChanged: Signal<ServerPlayer, { string }, { string }>,
+    -- A player's freedom went on or off. why is set when the game turned it off, not the
+    -- player: the host stopped allowing it, or a game mode locked it.
+    FreedomChanged: Signal<ServerPlayer, string, boolean, string?>,
     SessionStarted: Signal<>,
     SessionEnding: Signal<>,
     StatusAdded: Signal<ServerEntity, AppliedStatus>,
@@ -983,6 +989,29 @@ export type PermissionCheck = {
     -- What the player's roles say: true when one gives it, false when one denies it (deny
     -- wins), nil when none mentions it.
     read fromRoles: boolean?,
+}
+
+-- Who may use a freedom: "everyone", "staff" (the moderator rank and up), "nobody", or a role's
+-- name, like "vip".
+export type FreedomWho = string
+
+-- toggle runs on the server when a player's freedom goes on or off, with the same values as
+-- Events.FreedomChanged: put your jetpack on their back there.
+export type FreedomDefinition = {
+    read title: string,
+    read default: FreedomWho?,
+    read toggle: ((player: ServerPlayer, freedom: string, on: boolean, why: string?) -> ())?,
+}
+
+-- who is who may use it now: the host's choice, else the game mode's, else default. locked is a
+-- game mode's reason while it locks the freedom off.
+export type FreedomDescriptor = {
+    read name: string,
+    read title: string,
+    read default: FreedomWho,
+    read who: FreedomWho,
+    read mod: string,
+    read locked: string?,
 }
 
 export type RoleDefinition = {
@@ -1284,6 +1313,15 @@ declare Permissions: {
     onCheck: (hook: (check: PermissionCheck) -> boolean) -> Connection,
     refresh: (player: Player?) -> (),
     setLevel: (player: Player, level: number) -> (),
+}
+
+declare Freedoms: {
+    define: (name: string, definition: FreedomDefinition) -> FreedomDescriptor,
+    all: () -> { FreedomDescriptor },
+    set: (name: string, who: FreedomWho?) -> (),
+    setDefault: (name: string, who: FreedomWho) -> (),
+    lock: (name: string, reason: string) -> (),
+    unlock: (name: string) -> (),
 }
 
 declare Roles: {

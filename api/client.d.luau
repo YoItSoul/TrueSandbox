@@ -924,6 +924,18 @@ declare Net: ClientNet
 declare Permissions: {
     has: (player: Player, name: string | PermissionDescriptor) -> boolean,
 }
+-- The freedoms this server has, as they are for LocalPlayer: whether they may use each, why not,
+-- and whether it's on.
+export type OwnFreedom = {
+    read name: string,
+    read title: string,
+    read allowed: boolean,
+    read on: boolean,
+    read why: string?,
+}
+declare Freedoms: {
+    all: () -> { OwnFreedom },
+}
 declare Undo: {
     entriesOf: (player: Player) -> { UndoEntry },
 }

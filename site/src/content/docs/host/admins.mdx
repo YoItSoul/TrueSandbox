@@ -193,7 +193,8 @@ In chat with a `/` (`/kick bea griefing`, unseen by others), or in the server wi
 | `freeze <player>` / `unfreeze <player>` | Stops them moving; their shots do no harm. |
 | `cleanup <player>` | Removes everything they spawned. |
 | `duty [on or off]` | [On duty or off](#on-duty-and-off-duty). Said in chat and logged. |
-| `noclip [player]` / `god [player]` | [Noclip or god](#noclip-god-and-slay), on yourself or someone you outrank, on or off. Everyone sees both. |
+| `noclip [player]` / `god [player]` | [Noclip or god](#noclip-god-and-slay), on yourself or someone you outrank, on or off. Everyone sees both. On yourself, where the server lets everyone, it's your own [freedom](/host/make-it-yours/#freedoms) instead. |
+| `freedom [name] [who]` | Who may use a [freedom](/host/make-it-yours/#freedoms): `freedom noclip everyone`, `staff`, `nobody`, or a role. `freedom` lists them. Needs the map power; logged. |
 | `slay <player>` | Kills them on the spot. |
 | `silent <command>` | Runs a command without the line in everyone's chat, for ranks allowed to ([`silent_ranks`](#accountability)). Still logged, marked (silent). |
 | `adminlog` | The newest lines of the [public admin log](#the-admin-log-everyone-reads), and opens its page. Anyone. |
@@ -296,6 +297,8 @@ In a round-based game mode, staff alive in the round can't use those powers on i
 ## Noclip, god, and slay
 
 `/noclip` flies you through walls, and `/god` takes away all harm. Both are on you, or someone you name and outrank, and the same command turns them off. They're the game's own staff powers, not a mod's trick: every player's game shows a noclipping body see-through with **staff noclip** over it, and **god** over a god's head, live. There's no invisibility for staff; [watching](#watching-players) covers that. [Barrier zones](/api/zones/) still stop a noclipping admin. `/slay bea` kills on the spot. Moderators get noclip; admins all three.
+
+On a server that lets everyone noclip, like Sandbox, `/noclip` on yourself is the same [freedom](/host/make-it-yours/#freedoms) anyone has: a light **noclip** mark, no duty, nothing logged. Staff noclip is for servers that don't let everyone, and for turning it on for someone else.
 
 ## Accountability
 

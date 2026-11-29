@@ -1,0 +1,21 @@
+---
+title: Freedoms.unlock
+description: Lifts your mod's lock on a freedom, so the host's choice counts again.
+member: Freedoms.unlock
+summary: Lifts your mod's lock on a freedom, so the host's choice counts again.
+group: On the server
+related: [Freedoms.lock]
+guide: /api/freedoms/#who-may
+---
+
+Lifts your mod's [lock](/api/freedoms/lock/) on a freedom. Players switch it on again themselves; nothing comes back on by itself.
+
+```lua
+Freedoms.unlock("noclip")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The freedom. |

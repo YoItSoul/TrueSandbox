@@ -9,7 +9,9 @@
 --
 -- It's a small window in the game's soft look: "Taking a break?"
 -- as its title, a line saying what's being played
--- (Session.current()), and Keep playing as the one highlighted
+-- (Session.current()), a line saying what this server lets you
+-- do to yourself, like flying through walls (Freedoms.all()), and
+-- Keep playing as the one highlighted
 -- button (look = "primary"),
 -- which the keyboard and controller start on. Escape or Start
 -- closes it again, and so does B.
@@ -77,6 +79,7 @@ local menu = UI.panel({
 local heading = UI.panel({ parent = menu, gap = sizes.gapTiny })
 UI.label({ parent = heading, text = "Taking a break?", role = "title" })
 local playing = UI.label({ parent = heading, text = "", role = "small", width = inside })
+local freedomsLine = UI.label({ parent = heading, text = "", role = "small", width = inside })
 local buttons = UI.panel({ parent = menu, gap = sizes.gapSmall })
 local resume = UI.button({ parent = buttons, text = "Keep playing", look = "primary", align = "center" })
 UI.hostingCard({ parent = buttons })
@@ -114,6 +117,34 @@ local function showConfirm(isShown: boolean)
     end
 end
 
+-- "This server lets you fly through walls (noclip: N) and turn off
+-- damage (god: /god).": the freedoms you may use here, each with its
+-- key, or the chat command for one without a key
+-- (client/freedoms.luau has the keys).
+local function howToUse(name: string): string
+    local action = Input.getAction(name)
+    local key = if action then action.keyText else nil
+    if key then
+        return `{name}: {key}`
+    end
+    return if name == "noclip" or name == "god" then `{name}: /{name}` else name
+end
+
+local function whatYouMay(): string
+    local allowed: { string } = {}
+    for _, freedom in Freedoms.all() do
+        if freedom.allowed then
+            table.insert(allowed, `{freedom.title} ({howToUse(freedom.name)})`)
+        end
+    end
+    if #allowed == 0 then
+        return ""
+    end
+    local last = table.remove(allowed)
+    local list = if #allowed > 0 then `{table.concat(allowed, ", ")} and {last}` else last
+    return `This server lets you {list}.`
+end
+
 local function setOpen(isOpen: boolean)
     menu.visible = isOpen
     shade.visible = isOpen
@@ -121,6 +152,8 @@ local function setOpen(isOpen: boolean)
     if isOpen then
         playing.text = whatIsPlaying()
         playing.visible = playing.text ~= ""
+        freedomsLine.text = whatYouMay()
+        freedomsLine.visible = freedomsLine.text ~= ""
         keys.text = keyHelp()
         keys.visible = keys.text ~= ""
         resume:focus()

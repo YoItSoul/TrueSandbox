@@ -16,8 +16,14 @@ local Wore: EventDescriptor<{ item: string, worn: boolean, reason: string }> =
 local Died: EventDescriptor<{ killer: string, weapon: string, kind: string, isSelf: boolean }> =
     Net.define("base_died", { killer = "string", weapon = "string", kind = "string", isSelf = "boolean" })
 
+-- A player pressed the key for a freedom, like noclip: the server
+-- turns it on or off for them, if this server lets them use it
+-- (server/freedoms.luau).
+local SwitchFreedom: EventDescriptor<{ name: string }> = Net.define("base_switch_freedom", { name = "string" })
+
 return table.freeze({
     RESPAWN_SECONDS = 4, -- How long you stay dead before you come back.
+    SwitchFreedom = SwitchFreedom,
     Wear = Wear,
     Wore = Wore,
     Died = Died,

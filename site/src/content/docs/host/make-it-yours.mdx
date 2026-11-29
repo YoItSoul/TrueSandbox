@@ -139,6 +139,23 @@ Players' turning, looking, and camera stay on their own game at their full frame
 
 `most_bots = 4`: how many bots your server's mods may add at once, 0 (off) to 500, usually 16. Game modes add them to fill a game (Traitor's `fillWithBots`, with `botSkill` set to `"easy"`, `"normal"`, or `"hard"` for how well they play). Hosting from the main menu, turn on **Fill the game with bots** under Let others join's **More**. Bots don't count toward `most_players` or on the server list. A bot costs about what a player does, minus the upload. See [Bots](/api/players/#bots).
 
+## Freedoms
+
+Freedoms are what players may do to themselves: fly through walls (noclip) and turn off damage (god), and any a mod adds. They aren't staff powers: using one needs no duty and isn't in the admin log, and everyone sees a light **noclip** or **god** over whoever uses one. Players press N for noclip (god has no key until they pick one on the Keys page), or type `/noclip` and `/god`.
+
+The game mode decides first: Sandbox lets everyone, and Traitor lets nobody. Your choice beats it:
+
+- **Hosting from the game:** tick or untick each line on the hosting card in the pause menu, like **Everyone may fly through walls (noclip)**. Admins with the map power have the same tick boxes on the admin menu's Server page, and the `freedom` command.
+- **A dedicated server:** `[freedoms]` in server.toml, one line per freedom: `"everyone"`, `"staff"` (moderators and up), `"nobody"`, or a [role](/host/admins/#roles)'s name.
+
+```toml title="server.toml"
+[freedoms]
+noclip = "vip"
+god = "nobody"
+```
+
+A role or rank that lists `freedom:noclip` in `admin.toml` lets its holders fly whatever this says. A game mode can still turn one off for its own rules, like Traitor during a round, and players are told why. `freedom_marks = false` stops everyone seeing who uses them.
+
 ## The server list
 
 A dedicated server with a `title`, or a game hosted with **Show it on the public server list** ticked, is on [true.studioblack.dev/servers](https://true.studioblack.dev/servers/) within a minute: title, description, tags, rating, mode, map, players, and the address to join. Players can star it in **Find a server**; their game then asks your server directly, even when the list is down. A mode built on another shows both names, like **Heist · Deathmatch**.
@@ -196,6 +213,8 @@ It runs after Sandbox's scripts, so blood stays off. Start it by id (`game_mode 
 | `content_address` | `--content-address <address>` | A website folder (https) players' games get your mods' files from. See [A website for your mods](/host/mods/#a-website-for-your-mods). |
 | `rating` | `--rating <age>` | `"13+"` or `"16+"`: the age you'd like players to be, shown on the server list. `""` (usual) for none. It never stops anyone joining. See [A rating](#a-rating). |
 | `data_folder` | `--data-folder <folder>` | Where your server keeps what its mods remember. `""` (usual): the `data` folder in the server folder. See [Your server's data](/host/your-data/#keep-it-somewhere-else). |
+| `freedom_marks` | | `true` (usual): everyone sees a light mark over a player using noclip or god as a [freedom](#freedoms). `false`: only that player knows. |
+| `[freedoms]` | | Who may use each [freedom](#freedoms), like `noclip = "everyone"`: `"everyone"`, `"staff"`, `"nobody"`, or a role. Empty (usual): the game mode decides. |
 | `[data_room]` | | More room for a mod's files and its own SQL, in MB, one line per mod, like `leaderboard = 500`. Empty (usual): 64 MB each. See [Give a mod more room](/host/your-data/#give-a-mod-more-room). |
 | `[http]` | | The websites each of your server's mods may reach, at the end of the file. Empty (usual): none. See [Web requests](/host/web-requests/). |
 

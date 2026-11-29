@@ -146,7 +146,7 @@ export default defineConfig({
 						{
 							label: 'Core',
 							collapsed: true,
-							items: areas(['api/log', 'api/timers', 'api/storage', 'api/database', 'api/files', 'api/sql', 'api/json', 'api/config', 'api/mod', 'api/events', 'api/messages', 'api/permissions', 'api/roles', 'api/translations']),
+							items: areas(['api/log', 'api/timers', 'api/storage', 'api/database', 'api/files', 'api/sql', 'api/json', 'api/config', 'api/mod', 'api/events', 'api/messages', 'api/permissions', 'api/roles', 'api/freedoms', 'api/translations']),
 						},
 						{
 							label: 'World',

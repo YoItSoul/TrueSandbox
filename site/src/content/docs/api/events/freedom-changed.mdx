@@ -1,0 +1,27 @@
+---
+title: Events.FreedomChanged
+description: Fires when a player's freedom, like noclip, goes on or off, with why when the game turned it off.
+member: ServerEvents.FreedomChanged
+summary: Fires when a player's freedom, like noclip, goes on or off, with why when the game turned it off.
+group: Players
+guide: /api/freedoms/
+---
+
+Fires on the server when a player's [freedom](/api/freedoms/) goes on or off, once a tick for each.
+
+```lua
+Events.FreedomChanged:connect(function(player, freedom, on, why)
+    if not on and why then
+        print(player.name, "lost", freedom, "because", why)
+    end
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `ServerPlayer` | Whose freedom. |
+| `freedom` | `string` | Its name, like `"noclip"`. |
+| `on` | `boolean` | On now, or off. |
+| `why` | `string?` | Set when the game turned it off, not the player: the host stopped allowing it, or a game mode [locked](/api/freedoms/lock/) it. |

@@ -6456,6 +6456,158 @@
 			"experimental": false
 		}
 	],
+	"FreedomDefinition.default": [
+		{
+			"declaration": "read FreedomDefinition.default: FreedomWho?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"FreedomDefinition.title": [
+		{
+			"declaration": "read FreedomDefinition.title: string",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"FreedomDefinition.toggle": [
+		{
+			"declaration": "read FreedomDefinition.toggle: ((player: ServerPlayer, freedom: string, on: boolean, why: string?) -> ())?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"FreedomDescriptor.default": [
+		{
+			"declaration": "read FreedomDescriptor.default: FreedomWho",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"FreedomDescriptor.locked": [
+		{
+			"declaration": "read FreedomDescriptor.locked: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"FreedomDescriptor.mod": [
+		{
+			"declaration": "read FreedomDescriptor.mod: string",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"FreedomDescriptor.name": [
+		{
+			"declaration": "read FreedomDescriptor.name: string",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"FreedomDescriptor.title": [
+		{
+			"declaration": "read FreedomDescriptor.title: string",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"FreedomDescriptor.who": [
+		{
+			"declaration": "read FreedomDescriptor.who: FreedomWho",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"Freedoms": [
+		{
+			"declaration": "declare Freedoms: {...}",
+			"realms": [
+				"server",
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"Freedoms.all": [
+		{
+			"declaration": "Freedoms.all: () -> { FreedomDescriptor }",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		},
+		{
+			"declaration": "Freedoms.all: () -> { OwnFreedom }",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"Freedoms.define": [
+		{
+			"declaration": "Freedoms.define: (name: string, definition: FreedomDefinition) -> FreedomDescriptor",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"Freedoms.lock": [
+		{
+			"declaration": "Freedoms.lock: (name: string, reason: string) -> ()",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"Freedoms.set": [
+		{
+			"declaration": "Freedoms.set: (name: string, who: FreedomWho?) -> ()",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"Freedoms.setDefault": [
+		{
+			"declaration": "Freedoms.setDefault: (name: string, who: FreedomWho) -> ()",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"Freedoms.unlock": [
+		{
+			"declaration": "Freedoms.unlock: (name: string) -> ()",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"Game": [
 		{
 			"declaration": "declare Game: {...}",
@@ -9928,6 +10080,51 @@
 			"experimental": false
 		}
 	],
+	"OwnFreedom.allowed": [
+		{
+			"declaration": "read OwnFreedom.allowed: boolean",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"OwnFreedom.name": [
+		{
+			"declaration": "read OwnFreedom.name: string",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"OwnFreedom.on": [
+		{
+			"declaration": "read OwnFreedom.on: boolean",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"OwnFreedom.title": [
+		{
+			"declaration": "read OwnFreedom.title: string",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"OwnFreedom.why": [
+		{
+			"declaration": "read OwnFreedom.why: string?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"PaintCircleOptions.color": [
 		{
 			"declaration": "read PaintCircleOptions.color: Color?",
@@ -11091,6 +11288,17 @@
 			"experimental": false
 		}
 	],
+	"Player:canUse": [
+		{
+			"declaration": "function Player:canUse(freedom: string): (boolean, string?)",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"Player:hasRole": [
 		{
 			"declaration": "function Player:hasRole(role: string): boolean",
@@ -11105,6 +11313,17 @@
 	"Player:hasWeapon": [
 		{
 			"declaration": "function Player:hasWeapon(weapon: Weapon | WeaponDescriptor | string): boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"Player:usesFreedom": [
+		{
+			"declaration": "function Player:usesFreedom(freedom: string): boolean",
 			"realms": [
 				"server",
 				"client",
@@ -14230,6 +14449,15 @@
 			"experimental": false
 		}
 	],
+	"ServerEvents.FreedomChanged": [
+		{
+			"declaration": "ServerEvents.FreedomChanged: Signal<ServerPlayer, string, boolean, string?>",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"ServerEvents.InteractionRequested": [
 		{
 			"declaration": "ServerEvents.InteractionRequested: Signal<InteractionRequest>",
@@ -15124,6 +15352,15 @@
 	"ServerPlayer:setBodyPartColor": [
 		{
 			"declaration": "function ServerPlayer:setBodyPartColor(part: string, color: Color?): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerPlayer:setFreedom": [
+		{
+			"declaration": "function ServerPlayer:setFreedom(freedom: string, on: boolean): (boolean, string?)",
 			"realms": [
 				"server"
 			],
@@ -25615,6 +25852,33 @@
 			"experimental": false
 		}
 	],
+	"type FreedomDefinition": [
+		{
+			"declaration": "export type FreedomDefinition = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"type FreedomDescriptor": [
+		{
+			"declaration": "export type FreedomDescriptor = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"type FreedomWho": [
+		{
+			"declaration": "export type FreedomWho = string",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"type GameModeDescriptor": [
 		{
 			"declaration": "export type GameModeDescriptor = {...}",
@@ -26372,6 +26636,15 @@
 			"experimental": false
 		}
 	],
+	"type OwnFreedom": [
+		{
+			"declaration": "export type OwnFreedom = {...}",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"type PaintCircleOptions": [
 		{
 			"declaration": "export type PaintCircleOptions = {...}",
@@ -26468,7 +26741,7 @@
 	],
 	"type PermissionDefault": [
 		{
-			"declaration": "export type PermissionDefault = \"everyone\" | \"moderator\" | \"admin\" | \"superadmin\"",
+			"declaration": "export type PermissionDefault = \"everyone\" | \"moderator\" | \"admin\" | \"superadmin\" | \"nobody\"",
 			"realms": [
 				"server",
 				"client",

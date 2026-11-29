@@ -28,7 +28,9 @@
 --                         another role says (the engine works out
 --                         what the roles say: check.fromRoles)
 -- Players without a rank get the ones whose default is
--- "everyone". A role never changes who outranks whom, so a VIP role
+-- "everyone". A default of "nobody" is only for ranks and roles
+-- that name it, like a freedom the host turned off
+-- ("freedom:noclip") that a VIP role still lists. A role never changes who outranks whom, so a VIP role
 -- that lists admin:kick can't kick anyone with a rank.
 -- ============================================================
 
@@ -79,6 +81,8 @@ local function rankGrants(rank: Ranks.Rank?, permission: PermissionDescriptor): 
     end
     if permission.default == "everyone" then
         return true
+    elseif permission.default == "nobody" then
+        return rank ~= nil and rank.powers[name] == true
     end
     return rank ~= nil and (rank.powers[name] == true or rank.level >= levelFor(permission.default))
 end

@@ -1,0 +1,30 @@
+---
+title: Freedoms.lock
+description: Turns a freedom off for everyone for your game's own rules, like a round in progress, and says why.
+member: Freedoms.lock
+summary: Turns a freedom off for everyone for your game's own rules, like a round in progress, and says why.
+group: On the server
+related: [Freedoms.unlock, ServerEvents.FreedomChanged]
+guide: /api/freedoms/#who-may
+---
+
+Turns a freedom off for everyone, whatever the host ticked, while your game's own rules need it: a round in progress, a race, a hide-and-seek. Players using it are brought down and told your reason; trying to switch it on tells them too. Lock it only for as long as the rule lasts, and [unlock](/api/freedoms/unlock/) it after, so the host's choice counts again.
+
+```lua
+Messages.listen("traitor:phase", function(data: any)
+    if data.phase == "playing" then
+        Freedoms.lock("noclip", "Nobody may use it during a round.")
+    else
+        Freedoms.unlock("noclip")
+    end
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The freedom. |
+| `reason` | `string` | Why, in a sentence players read, up to 200 letters. |
+
+Each mod's lock is its own: one mod's unlock leaves another's lock in place.
