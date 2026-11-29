@@ -7,20 +7,26 @@
 --
 --   Hit                      -> a flinch where it hit: head, chest,
 --                               stomach, or the shoulder on that side
+--   A big hit (25 or more)   -> knocked back
 --   Using something (E)      -> a hand reaches out
+--   Opening a door (doors)   -> a push
 --   Throwing a weapon        -> an overhand throw (any weapon tagged
 --                               "thrown", like the stun grenade)
---   Carrying (the carry mod) -> both arms held out in front
+--   Picking up (carry)       -> a reach down, then both arms held out
+--                               in front while carrying
+--   Drinking or eating       -> when a mod asks (below), for health
+--                               items and the like
 --
 -- The clips come from the Universal Animation Library (base mod
 -- "ual"), so they fit every humanoid body. A body with a clip of its
--- own by the moment's name (flinch, interact, throw, carry) plays
--- that instead. A body that isn't humanoid, or a game without the
+-- own by the moment's name (flinch, knockback, interact, push, throw,
+-- pickUp, carry, drink, consume) plays that instead. A body that isn't humanoid, or a game without the
 -- ual mod, just doesn't move for these.
 --
--- Landing, swimming, sitting, and driving aren't here: every body
--- gets those from the game itself (Animation.setMoveClips, on the
--- client, changes them).
+-- Standing, walking, running, crouching, jumping, landing, swimming,
+-- sitting, driving, and talking aren't here: every body gets those
+-- from the game itself (Animation.setMoveClips, on the client,
+-- changes them).
 --
 -- A game mode changes the clips, or turns them all off, on the
 -- server:
@@ -30,9 +36,12 @@
 --
 -- "" turns one off. Any you leave out stay as they were.
 --
--- Other mods ask for a throw, or for carrying, by message:
+-- Other mods ask for a throw, a drink, a bite, or carrying, by
+-- message:
 --
 --   Messages.post("base:body_clip", { player = player, moment = "throw" })
+--   Messages.post("base:body_clip", { player = player, moment = "drink" })
+--   Messages.post("base:body_clip", { player = player, moment = "consume" })
 --   Messages.post("base:body_clip", { player = player, moment = "carry", on = false })
 -- ============================================================
 
@@ -43,9 +52,14 @@ local settings = {
     hitStomach = "ual:Hit_Stomach",
     hitLeftArm = "ual:Hit_Shoulder_L",
     hitRightArm = "ual:Hit_Shoulder_R",
+    knockback = "ual:Hit_Knockback",
     interact = "ual:Interact",
+    push = "ual:Push_Enter",
     throw = "ual:OverhandThrow",
+    pickUp = "ual:PickUp_Table",
     carry = "ual:Walk_Carry_Loop",
+    drink = "ual:Drink",
+    consume = "ual:Consume",
 }
 
 Messages.takeSettings("base:body_clips", settings)
@@ -71,6 +85,8 @@ local CARRYING: AnimationPlayOptions =
 
 -- A shotgun lands many hits at once; one flinch is enough.
 local FLINCH_EVERY = 0.15
+-- Health points in one hit that knock a body back instead of a flinch.
+local BIG_HIT = 25
 
 -- ============================================================
 -- 1. Playing a clip
@@ -174,7 +190,11 @@ local function flinch(person: Person, amount: number, part: BodyPart, point: vec
         return
     end
     flinchedAt[key] = now
-    playOnce(person, "flinch", flinchClipFor(person, part, point), FLINCHING)
+    if amount >= BIG_HIT then
+        playOnce(person, "knockback", settings.knockback, FLINCHING)
+    else
+        playOnce(person, "flinch", flinchClipFor(person, part, point), FLINCHING)
+    end
 end
 
 Events.PlayerDamaged:connect(function(player, amount, hit)
@@ -202,6 +222,7 @@ local carrying: { [string]: boolean } = {}
 local function carry(player: ServerPlayer, isCarrying: boolean)
     local isShown = carrying[player.matchId] == true
     if isCarrying and not isShown then
+        playOnce(player, "pickUp", settings.pickUp, REACHING)
         carrying[player.matchId] = play(player, "carry", settings.carry, CARRYING) ~= nil or nil
     elseif not isCarrying and isShown then
         carrying[player.matchId] = nil
@@ -209,11 +230,31 @@ local function carry(player: ServerPlayer, isCarrying: boolean)
     end
 end
 
--- Pressing use on something: a door, a button. Getting into a seat
--- this way isn't a reach.
+-- Pressing use on something: a button, a crate. Getting into a seat
+-- this way isn't a reach. A door the doors mod opens is a push
+-- instead: its "doors:opened" may come before or after this, in the
+-- same tick, so whichever is second knows from pushedAt.
+local pushedAt: { [string]: number } = {}
+
 Events.PlayerUsed:connect(function(player, entity)
-    if entity and player.isAlive and player.seat == nil then
+    local isPushing = pushedAt[player.matchId] == Timers.now()
+    if entity and player.isAlive and player.seat == nil and not isPushing then
         playOnce(player, "interact", settings.interact, REACHING)
+    end
+end)
+
+type DoorOpened = { door: ServerEntity?, player: ServerPlayer? }
+
+local DoorOpened: MessageDescriptor<DoorOpened> = Messages.define("doors:opened", {
+    door = "entity",
+    player = "player?",
+})
+
+Messages.listen(DoorOpened, function(data: DoorOpened)
+    local player = data.player
+    if player and player.isAlive and player.seat == nil then
+        pushedAt[player.matchId] = Timers.now()
+        playOnce(player, "push", settings.push, REACHING)
     end
 end)
 
@@ -248,6 +289,8 @@ Messages.listen(BodyClip, function(data: BodyClip)
     end
     if data.moment == "throw" then
         throw(player)
+    elseif data.moment == "drink" or data.moment == "consume" then
+        playOnce(player, data.moment, (settings :: any)[data.moment], REACHING)
     elseif data.moment == "carry" then
         carry(player, data.on ~= false)
     end
@@ -264,6 +307,7 @@ end)
 Events.PlayerLeft:connect(function(player)
     carrying[player.matchId] = nil
     flinchedAt[player.matchId] = nil
+    pushedAt[player.matchId] = nil
 end)
 
 Events.CharacterDied:connect(function(character)

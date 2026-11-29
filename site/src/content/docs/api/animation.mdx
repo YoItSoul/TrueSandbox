@@ -51,19 +51,34 @@ end)
 swing.speed = 1.5
 ```
 
-## Landing, swimming, and sitting
+## Moving with no clips of your own
 
-Every humanoid body lands, swims, sits, and drives with clips of the Universal Animation Library (the `ual` base mod) when its own clips have none for it: `Jump_Land` for a moment after a fall, `Swim_Fwd_Loop` and `Swim_Idle_Loop` in deep water, `Sitting_Idle_Loop` in a seat, and `Driving_Loop` in a driver's. Each player's game plays them under every layer, as it plays a body's walking, so nothing is sent and your own body lands the moment you do. A seat's clip moves only the back, arms, and head, over the legs the game bends onto the seat.
+<span id="landing-swimming-and-sitting"></span>
+
+Make a humanoid model and it moves. Any humanoid body (its rig is [known or yours](#clips-from-other-skeletons)) with no clip of its own for a move plays one from the Universal Animation Library (the `ual` base mod), fitted onto its skeleton:
+
+| Move | Clip |
+| --- | --- |
+| Standing | `Idle_Loop` |
+| Walking, running | `Walk_Fwd_Loop`, `Jog_Fwd_Loop`, and their sides and backs |
+| Crouching, still and moving | `Crouch_Idle_Loop`, `Crouch_Fwd_Loop` and its sides and back |
+| Jumping and falling | `Jump_Loop` |
+| Landing | `Jump_Land`, for a moment after a fall |
+| Swimming, treading water | `Swim_Fwd_Loop`, `Swim_Idle_Loop` |
+| Sitting, driving | `Sitting_Idle_Loop`, `Driving_Loop` (back, arms, and head only, over the legs the game bends onto the seat) |
+| Talking on voice, standing still | `Idle_Talking_Loop` |
+
+A body with a clip of its own by the move's name (`idle`, `walk_fwd`, `jog_fwd`, `crouch_idle`, `jump`, `fall`, `land`, `swim`, `talk`, ...) plays that instead. Each player's game plays these under every layer, so nothing is sent and your own body moves the moment you do. Walks and runs are sped up to the player's speed.
 
 [`Animation.setMoveClips`](/api/animation/set-move-clips/), on the client, changes them or turns them off:
 
 ```lua client
-Animation.setMoveClips({ swim = "my_moves:Crawl_Stroke", land = false })
+Animation.setMoveClips({ idle = "my_moves:Idle_Proud", walk = "my_moves:Strut", land = false })
 ```
 
 <Members area="animation" group="Moving" />
 
-Base plays a few more for what happens in a game: a flinch where someone is hit, a reach when they use something, an overhand throw, and arms held out while carrying. Its README says how a game mode changes those (`base:body_clips`).
+Base plays a few more for what happens in a game: a flinch where someone is hit (knocked back by a big hit), a reach when they use something, a push when they open a door, an overhand throw, a reach down and arms held out while carrying, and a drink or a bite when a mod asks. Its README says how a game mode changes those (`base:body_clips`).
 
 ## Time and every player's game
 

@@ -9,6 +9,8 @@ Animation.play(guard, "ual:Idle_Talking_Loop", { layer = 1, bones = { "Chest" } 
 
 The clips were made on Quaternius's rig, which `shared/rig.luau` names for the standard humanoid (`server/ual.luau` and `client/ual.luau` require it, so both sides know it) with `Animation.defineRig`, the same way any mod brings its own skeleton. `animations.toml` says each pack was made on it (`rig = "quaternius"`, which is `ual:quaternius`), so the clips play on every humanoid body: True's own, Mixamo's, Unreal's, and any rig another mod defines (decision 0087). `Animation.clips(person)` lists them.
 
+Any humanoid body with no clips of its own stands, walks, runs, crouches, jumps, lands, swims, sits, drives, and talks with these by itself; `Animation.setMoveClips` on the client changes them.
+
 ## Mixing them
 
 Every option of `Animation.play` works on them. Layers draw over each other, `bones` keeps a clip to part of the body by the humanoid's names, and `weight`, `speed`, and `fade` blend and time them:
