@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="site/src/assets/logo.svg" alt="" width="120">
+
 # True Sandbox
 
 **A physics sandbox built around modding.**<br>
