@@ -61,6 +61,9 @@ end
 
 -- "Sandbox · Deathmatch · Foundry · build, chill", leaving out
 -- what a server didn't say.
+-- A row shows a server's first few tags; its details show them all.
+local ROW_TAGS = 3
+
 local function lineOf(server: ListedServer): string
     local parts: { string } = {}
     for _, part in { server.gameMode, server.subName, server.map } do
@@ -69,7 +72,9 @@ local function lineOf(server: ListedServer): string
         end
     end
     if #server.tags > 0 then
-        table.insert(parts, table.concat(server.tags, TAG_SEPARATOR))
+        local shown = table.concat(server.tags, TAG_SEPARATOR, 1, math.min(#server.tags, ROW_TAGS))
+        local more = #server.tags - ROW_TAGS
+        table.insert(parts, if more > 0 then `{shown} +{more}` else shown)
     end
     if #parts == 0 and not server.isListed then
         return NOT_LISTED
