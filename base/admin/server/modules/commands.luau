@@ -251,7 +251,7 @@ local VOTE_COMMANDS: { Command } = table.freeze({
     },
     {
         name = "vote",
-        help = "vote yes or vote no: your vote (F1 and F2 work too)",
+        help = "vote yes or vote no: your vote (the vote card's keys work too)",
         run = VoteCommands.vote,
     },
 } :: { Command })

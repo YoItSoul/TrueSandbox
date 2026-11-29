@@ -28,6 +28,7 @@
 
 local Shared = require("../shared/tools")
 local KeyPicker = require("./modules/key_picker")
+local KeyWords = require("./modules/key_words")
 local Lists = require("./modules/setting_lists")
 local MenuWindow = require("./modules/menu_window")
 local Values = require("./modules/tool_values")
@@ -267,11 +268,11 @@ local function postToolList()
             index = index,
             name = Shared.titleOf(tool),
             defined = if tool.defined then tool.name else nil,
-            hint = tool.hint,
+            hint = KeyWords.said(tool.hint),
             category = tool.category,
             hasSettings = list ~= nil,
             settings = settingsFor(tool.name),
-            note = if list then list.note else nil,
+            note = if list and list.note then KeyWords.said(list.note) else nil,
         }
         table.insert(tools, entry)
     end

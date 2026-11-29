@@ -166,7 +166,7 @@ local LISTS: { [string]: ToolSettings } = {
             { id = "angle", label = "Angle step", kind = "choice", default = 2, options = { "5 degrees", "15 degrees", "45 degrees", "90 degrees" }, help = "How far one turn goes." },
             { id = "leaveFrozen", label = "Stays frozen when you let go", kind = "switch", default = true, help = "Off: it falls when you let go." },
         },
-        note = "Hold an object, then: arrows and Page Up/Down move it, Shift turns it, Home squares it up.",
+        note = "Hold an object, then: {precision_moves} and {precision_heights} move it, {precision_turn} turns it, {precision_square} squares it up.",
         send = function(values)
             Net.send(Shared.PrecisionSettings, { grid = GRIDS[values.grid], angle = ANGLES[values.angle], leaveFrozen = values.leaveFrozen })
         end,
@@ -176,7 +176,7 @@ local LISTS: { [string]: ToolSettings } = {
             { id = "angle", label = "Angle step", kind = "choice", default = 2, options = { "5 degrees", "15 degrees", "45 degrees", "90 degrees" }, help = "How far one press of an arrow key turns the bone." },
             { id = "grid", label = "Move step", kind = "choice", default = 3, options = { "5 cm", "10 cm", "25 cm", "50 cm", "1 m" }, help = "How far Shift and an arrow key move the whole body." },
         },
-        note = "Pick a bone, then: arrows and Page Up/Down turn it, the middle mouse button turns it with the mouse, Shift moves the body, End freezes it, M mirrors, Home resets, and P opens your poses.",
+        note = "Pick a bone, then: {pose_turns} and {pose_rolls} turn it, {pose_drag} turns it with the mouse, {pose_move} moves the body, {pose_freeze} freezes it, {pose_mirror} mirrors, {pose_reset} resets, and {pose_library} opens your poses.",
         send = function(values)
             Net.send(Shared.PoseSettings, { angle = ANGLES[values.angle], grid = GRIDS[values.grid] })
         end,
@@ -186,7 +186,7 @@ local LISTS: { [string]: ToolSettings } = {
             { id = "fieldOfView", label = "Field of view", kind = "number", default = 70, min = 10, max = 150, step = 5, unit = "degrees", help = "How wide new cameras see. Page Up and Page Down change a camera you hold." },
             { id = "glide", label = "Switching", kind = "choice", default = 1, options = { "Cut", "Glide 1 second", "Glide 2 seconds", "Glide 3 seconds", "Glide 5 seconds" }, help = "What the next and previous camera keys do while you look through a camera: cut straight there, or glide there." },
         },
-        note = "Click to place a camera looking where you look. Hold one, then: Page Up/Down zoom, Home aims it from your view, End focuses on what it sees, and N looks through it. Looking through, Period and Comma switch cameras.",
+        note = "Click to place a camera looking where you look. Hold one, then: {camera_zooms} zoom, {camera_aim} aims it from your view, {camera_focus} focuses on what it sees, and {camera_look} looks through it. Looking through, {camera_next} and {camera_previous} switch cameras.",
         send = function(values)
             Net.send(Shared.CameraSettings, { fieldOfView = values.fieldOfView })
         end,
@@ -206,14 +206,14 @@ local LISTS: { [string]: ToolSettings } = {
         settings = {
             { id = "pump", label = "Each pump", kind = "number", default = 5, min = 1, max = 50, step = 1, unit = "kPa", help = "How much air one click adds or lets out." },
         },
-        note = "Left click pumps air in, right click lets it out.",
+        note = "{fire} pumps air in, {aim} lets it out.",
         send = sendAs(Shared.PressureSettings),
     },
     Buoyancy = {
         settings = {
             { id = "buoyancy", label = "Floats", kind = "number", default = 1, min = 0, max = 10, step = 0.25, unit = "x", help = "0 sinks like a stone, 1 is what the object's own mass and size give it." },
         },
-        note = "Right click puts an object back to real.",
+        note = "{aim} puts an object back to real.",
         send = sendAs(Shared.BuoyancySettings),
     },
 }

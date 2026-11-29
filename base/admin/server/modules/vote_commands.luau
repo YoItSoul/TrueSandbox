@@ -56,7 +56,7 @@ local function vote(caller: ServerPlayer?, words: { string }): string
         return "Votes are for players."
     elseif choice == "" then
         Votes.showRunning()
-        return "Type vote yes or vote no, or press F1 or F2."
+        return "Type vote yes or vote no, or press the keys on the vote card."
     end
     return Votes.cast(caller, choice)
 end

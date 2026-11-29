@@ -40,4 +40,30 @@ local function joined(words: Words, actionNames: { string }): string?
     return table.concat(keys, "/")
 end
 
-return table.freeze({ current = current, joined = joined })
+local GROUPS: { [string]: { string } } = {
+    precision_moves = { "precision_forward", "precision_left", "precision_back", "precision_right" },
+    precision_heights = { "precision_up", "precision_down" },
+    pose_turns = { "pose_forward", "pose_left", "pose_back", "pose_right" },
+    pose_rolls = { "pose_up", "pose_down" },
+    camera_zooms = { "camera_zoom_in", "camera_zoom_out" },
+}
+local GROUP_WORDS = {
+    ["Up/Left/Down/Right"] = "the arrow keys",
+    ["PageUp/PageDown"] = "Page Up/Down",
+}
+local NO_KEY = "(no key)"
+
+local function said(text: string): string
+    local filled = string.gsub(text, "{([%w_]+)}", function(name: string): string
+        local group = GROUPS[name]
+        if not group then
+            local action = Input.getAction(name)
+            return if action and action.keyText then action.keyText else NO_KEY
+        end
+        local keys = joined(current(group), group)
+        return if keys then GROUP_WORDS[keys] or keys else NO_KEY
+    end)
+    return filled
+end
+
+return table.freeze({ current = current, joined = joined, said = said })

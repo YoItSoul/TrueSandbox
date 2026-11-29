@@ -149,7 +149,7 @@ local function toolKeys(tool: Shared.Tool, words: KeyWords.Words): string
         { key = words.reload, what = "picks the next tool" },
         { key = words.use, what = "opens the tool menu" },
     }, " ")
-    return lines({ tool.hint, keys })
+    return lines({ KeyWords.said(tool.hint), keys })
 end
 
 -- What the card says under a pick tool while it holds something.

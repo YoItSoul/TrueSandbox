@@ -5,7 +5,7 @@
 -- ============================================================
 --   votekick <player> <reason>   kick them, if enough agree
 --   votemap <map> [game mode]    play that next, if enough agree
---   vote yes / vote no           (or F1 and F2 on the vote card)
+--   vote yes / vote no           (or the vote card's keys)
 --   vote cancel                  for admins with the kick power
 --
 -- One vote runs at a time, for vote_seconds. It passes the moment

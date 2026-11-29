@@ -75,13 +75,13 @@ local TOOLS: { Tool } = {
     { name = "Balloon", category = "Building", kind = "whip", hint = "Click an object to tie a balloon to it" },
     { name = "Hoverball", category = "Building", kind = "whip", hint = "Click an object to hold it up at its height" },
     { name = "Thruster", category = "Building", kind = "whip", hint = "Click a side of an object to push it the other way" },
-    { name = "Soft body", category = "Physics", kind = "whip", hint = "Click an object to make it soft; right click makes it solid again", rightClick = true },
-    { name = "Pressure", category = "Physics", kind = "whip", hint = "Click a soft object to pump air in; right click lets air out", rightClick = true },
-    { name = "Buoyancy", category = "Physics", kind = "whip", hint = "Click an object to set how well it floats; right click puts it back to normal", rightClick = true },
+    { name = "Soft body", category = "Physics", kind = "whip", hint = "Click an object to make it soft. {aim} makes it solid again", rightClick = true },
+    { name = "Pressure", category = "Physics", kind = "whip", hint = "Click a soft object to pump air in. {aim} lets air out", rightClick = true },
+    { name = "Buoyancy", category = "Physics", kind = "whip", hint = "Click an object to set how well it floats. {aim} puts it back to normal", rightClick = true },
     { name = "Unjoin", category = "Joining", kind = "whip", hint = "Click an object to cut its welds, ropes, and hinges" },
     { name = "Remove", category = "Building", kind = "whip", hint = "Click an object to make it disappear" },
-    { name = "Precision", category = "Building", kind = "pick", hint = "Pick an object, then place it exactly with the arrow keys" },
-    { name = "Pose", category = "Filmmaking", kind = "pick", hint = "Pick a ragdoll's bone, then turn it with the arrow keys or the middle mouse button" },
+    { name = "Precision", category = "Building", kind = "pick", hint = "Pick an object, then place it exactly with {precision_moves}" },
+    { name = "Pose", category = "Filmmaking", kind = "pick", hint = "Pick a ragdoll's bone, then turn it with {pose_turns}, or hold {pose_drag} and move the mouse" },
     { name = "Camera", category = "Filmmaking", kind = "pick", hint = "Click to place a camera looking where you look, or click a camera to set it up" },
 }
 
