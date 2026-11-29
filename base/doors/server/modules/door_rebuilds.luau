@@ -4,11 +4,13 @@
 -- Rebuilding doors
 -- ============================================================
 -- Broken map doors come back once door_repairs.luau says it's time,
--- and "doors:reset" shuts and rebuilds them all for a new round.
+-- and "doors:reset" rebuilds them all and shuts the open ones for a
+-- new round.
 -- Whether doors break, and how long they stay broken, come through
 -- "doors:setup" in doors.luau.
 
 local DoorList = require("./door_list")
+local Fragments = require("./door_fragments")
 local Repairs = require("./door_repairs")
 
 local doors = DoorList.doors
@@ -39,8 +41,15 @@ Timers.every(1, function()
     end
 end)
 
--- "doors:reset" shuts every door and rebuilds the broken ones at once,
--- for a fresh start.
+-- "doors:reset" rebuilds the broken doors at once and shuts the open
+-- ones, for a fresh start. Moving a door moves its ninety fragments
+-- too, so a door already shut stays put, and the open ones shut a few
+-- each physics step: shutting every door in one step held up a
+-- round's start (decision 0073).
+local SHUT_A_STEP = 4
+
+local toShut: { DoorList.Door } = {}
+
 Messages.listen("doors:reset", function()
     for oldId, plan in Repairs.due(true) do
         rebuild(oldId, plan)
@@ -48,8 +57,20 @@ Messages.listen("doors:reset", function()
     -- A door another mod destroyed in this same moment is still listed
     -- until the game says it's gone, so it's left alone.
     for _, door in doors do
-        if door.entity:isValid() then
+        local isOpen = door.angle ~= 0 or door.target ~= 0
+        if door.entity:isValid() and isOpen and not table.find(toShut, door) then
             door.angle, door.target = 0, 0
+            table.insert(toShut, door)
+        end
+    end
+end)
+
+Events.FixedUpdate:connect(function()
+    for _ = 1, math.min(SHUT_A_STEP, #toShut) do
+        local door = table.remove(toShut, 1) :: DoorList.Door
+        if door.entity:isValid() and door.angle == 0 and door.target == 0 then
+            door.entity.useText = "Open"
+            Fragments.setUseText(door.fragments, "Open")
             DoorList.place(door)
         end
     end
