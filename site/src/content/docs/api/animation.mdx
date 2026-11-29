@@ -103,7 +103,7 @@ file = "animations/mixamo_walks.glb"
 rig = "mixamo"
 ```
 
-The game knows these rigs: `standard` (True's bodies, and Unreal's UE4 mannequin, also called `unreal`), `unreal5`, `mixamo` (with or without the `mixamorig:` prefix), `rigify`, and `vroid`. The Universal Animation Library base mod (`ual`) defines its own rig in Luau, the way any mod can. Each maps a skeleton's bones onto Godot's standard humanoid, 56 bones from `Hips` and `Spine` to each finger. A body's rig is found from its bone names, or set with `rig` in [`models.toml`](/start/mod-format/#modelstoml).
+The game knows these rigs: `standard` (True's bodies, and Unreal's UE4 mannequin, also called `unreal`), `unreal5`, `mixamo` (with or without the `mixamorig:` prefix), `meshy` (Meshy's 24-bone auto-rig), `rigify`, and `vroid`. The Universal Animation Library base mod (`ual`) defines its own rig in Luau, the way any mod can. Each maps a skeleton's bones onto Godot's standard humanoid, 56 bones from `Hips` and `Spine` to each finger. A body's rig is found from its bone names, or set with `rig` in [`models.toml`](/start/mod-format/#modelstoml).
 
 Each clip is fitted to each body on the loading screen: each bone's turn is moved from the clip's rest pose to the body's, and the hips' travel is scaled to the body's hip height, so a short body's feet stay on the floor. Fitted clips are kept in the game's cache, so the next game only reads them, and a clip made or a rig defined while playing is fitted the first time it plays.
 

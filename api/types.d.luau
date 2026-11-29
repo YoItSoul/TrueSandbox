@@ -640,7 +640,7 @@ export type SpawnItem = {
 }
 
 --- A body's rig (Animation.rigOf): the name of the skeleton it's on ("standard", "mixamo",
---- "unreal5", "rigify", "vroid", or one a mod defined), and which of its bones is each bone of the
+--- "unreal5", "meshy", "rigify", "vroid", or one a mod defined), and which of its bones is each bone of the
 --- standard humanoid, like bones.LeftHand == "hand_l".
 export type AnimationRig = { -- experimental
     read name: string, -- experimental
