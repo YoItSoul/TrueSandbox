@@ -8,7 +8,7 @@ default_map = "training_yard"
 # Built on Base (the pause menu, HUD, coming back after you die, and
 # the rest every mode has); Sandbox adds the spawn menu and the
 # interaction menu (hold G on something).
-includes = ["spawn_menu", "interaction_menu"]
+includes = ["spawn_menu", "interaction_menu", "emotes"]
 optional_includes = ["kinemation_weapons"]
 description = "Build, push things around, and try out every mod you have."
 authors = ["True Sandbox"]
