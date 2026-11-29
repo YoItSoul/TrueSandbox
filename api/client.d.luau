@@ -1472,6 +1472,33 @@ declare Lights: {
     point: (options: LightOptions?) -> LightHandle,
 }
 
+-- How a jiggle chain springs (entity:jiggle): stiffness pulls it back to its pose (0 to 4, 1 to
+-- start), damping loosens it toward its tip (0 to 1, 0 to start), gravity pulls it down in metres
+-- a second squared (-10 to 10, 0 to start; below 0 pulls up), drag slows its swing (0 to 1, 0.4
+-- to start), radius is each bone's size for colliding (0 to 1 m, 0.02 to start), and tip is the
+-- last bone (the end of its first children to start).
+export type JiggleOptions = {
+    read stiffness: number?,
+    read damping: number?,
+    read gravity: number?,
+    read drag: number?,
+    read radius: number?,
+    read tip: string?,
+}
+
+-- What a jiggle chain bumps into (entity:jiggleCollider): a sphere of a radius around the bone,
+-- or a capsule of a radius running height metres along the bone, rounded ends included.
+export type JiggleCollider = { read sphere: number } | { read capsule: number, read height: number }
+
+-- How a part sways (entity:wobble): amount is how far (0 to 1, 0.3 to start), speed how many
+-- sways a second (0.1 to 10, 2 to start), and axis the part's own up (vector.create(0, 1, 0) to
+-- start).
+export type WobbleOptions = {
+    read amount: number?,
+    read speed: number?,
+    read axis: vector?,
+}
+
 declare Lines: {
     draw: (from: vector, to: vector, options: LineOptions?) -> (),
 }

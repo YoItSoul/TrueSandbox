@@ -476,10 +476,13 @@ all           function Entity:getPose(): Pose?
 all           function Entity:getRestPose(): Pose?
 all           function Entity:hasTag(tag: string): boolean
 all           function Entity:isValid(): boolean
+client        function Entity:jiggle(bone: string, options: JiggleOptions?): ()
+client        function Entity:jiggleCollider(bone: string, shape: JiggleCollider?): ()
 all           function Entity:toLocal(worldPoint: vector): vector
 all           function Entity:toLocalDirection(worldDirection: vector): vector
 all           function Entity:toWorld(localPoint: vector): vector
 all           function Entity:toWorldDirection(localDirection: vector): vector
+client        function Entity:wobble(part: string, options: WobbleOptions?): ()
 all           declare extern type EntityBone
 all           read EntityBone.entity: Entity
 all           read EntityBone.frozen: boolean
@@ -740,6 +743,14 @@ server        read InterestTiers.middle: number?
 server        read InterestTiers.middleRate: number?
 server        read InterestTiers.near: number?
 server        read InterestTiers.nearLimit: number?
+client        export type JiggleCollider = { read sphere: number } | { read capsule: number, read height: number }
+client        export type JiggleOptions = {...}
+client        read JiggleOptions.damping: number?
+client        read JiggleOptions.drag: number?
+client        read JiggleOptions.gravity: number?
+client        read JiggleOptions.radius: number?
+client        read JiggleOptions.stiffness: number?
+client        read JiggleOptions.tip: string?
 all           declare extern type Joint
 all           read Joint.first: Entity
 all           read Joint.firstBone: EntityBone?
@@ -2559,6 +2570,10 @@ all           WeaponsService.slotStyle: () -> WeaponSlotStyle
 all           WeaponsService.slots: () -> { WeaponSlotRule }
 server        export type WeldOptions = {...}
 server        read WeldOptions.strength: (number | false)?
+client        export type WobbleOptions = {...}
+client        read WobbleOptions.amount: number?
+client        read WobbleOptions.axis: vector?
+client        read WobbleOptions.speed: number?
 all           declare extern type Zone
 all           read Zone.entered: Signal<Entity | Player>
 all           read Zone.entity: Entity?
