@@ -3,7 +3,7 @@
 # True Sandbox
 
 **A physics sandbox built around modding.**<br>
-Hop in. Break everything. Host it. Make it yours.
+Build anything.
 
 [Docs](https://truedocs.studioblack.dev) · [First mod](https://truedocs.studioblack.dev/start/first-mod/) · [API](https://truedocs.studioblack.dev/api/) · [Host a server](https://truedocs.studioblack.dev/host/) · [Changelog](CHANGELOG.md)
 
