@@ -65,7 +65,7 @@ def points():
     for y in (96, 224, 352):
         found.append(entity("info_team_spawn", origin=f"64 {y} 40", angle="0", team="Blue"))
         found.append(entity("info_team_spawn", origin=f"{WIDTH - 64} {y} 40", angle="180", team="Red"))
-    for x, y in ((192, 320), (448, 128), (320, 64), (320, 384)):
+    for x, y in ((192, 320), (448, 128), (368, 64), (272, 384)):
         found.append(entity("info_player_start", origin=f"{x} {y} 40", angle="90"))
     for x, y in ((140, 300), (156, 300), (500, 140), (500, 156)):
         found.append(entity("prop", origin=f"{x} {y} 16", model="crates:crate_small"))

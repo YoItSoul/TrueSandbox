@@ -145,12 +145,12 @@
 }
 {
 "classname" "info_player_start"
-"origin" "320 64 40"
+"origin" "368 64 40"
 "angle" "90"
 }
 {
 "classname" "info_player_start"
-"origin" "320 384 40"
+"origin" "272 384 40"
 "angle" "90"
 }
 {

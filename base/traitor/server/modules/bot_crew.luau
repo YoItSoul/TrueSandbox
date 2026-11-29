@@ -41,6 +41,7 @@ local COVER_SECONDS = 3
 local SEARCH_REACH = 2
 local SEARCH_METERS = 45
 local SEARCH_GIVE_UP_SECONDS = 20
+local SEARCH_NEW_TRY_SECONDS = 2
 local PICKUP_METERS = 40
 local SUSPECT_METERS = 9
 local COMPANY_METERS = 30
@@ -175,6 +176,16 @@ local function nearestBody(mind: Mind, bot: ServerPlayer): BotMind.KnownBody?
     return nearest
 end
 
+local function searchingSince(mind: Mind, body: BotMind.KnownBody, now: number): number
+    local current = mind.searching
+    if current and current.matchId == body.matchId and now - current.lastAt <= SEARCH_NEW_TRY_SECONDS then
+        current.lastAt = now
+        return current.since
+    end
+    mind.searching = { matchId = body.matchId, since = now, lastAt = now }
+    return now
+end
+
 -- Walks up to the body, looks at it, and searches it, the way a
 -- player presses use ("traitor:search").
 local function searchBody(mind: Mind, bot: ServerPlayer, moment: Moment): boolean
@@ -182,8 +193,10 @@ local function searchBody(mind: Mind, bot: ServerPlayer, moment: Moment): boolea
     if not body then
         return false
     end
-    if mind.goalKind == "search" and moment.now - mind.goalSince > SEARCH_GIVE_UP_SECONDS then
+    if moment.now - searchingSince(mind, body, moment.now) > SEARCH_GIVE_UP_SECONDS then
         body.isFound = true
+        mind.searching = nil
+        BotMoves.stop(mind, bot)
         return false
     end
     if BotMoves.near(mind, bot, body.position, SEARCH_REACH, "search") then

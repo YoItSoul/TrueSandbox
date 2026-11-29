@@ -42,6 +42,7 @@ export type News = { kind: string, subject: string?, victim: string?, at: number
 -- A try at taking something lying around: which, since when, and when
 -- it last went for it.
 export type Try = { id: number, since: number, lastAt: number }
+export type Search = { matchId: string, since: number, lastAt: number }
 
 export type Mind = {
     matchId: string,
@@ -55,10 +56,11 @@ export type Mind = {
     checkedAt: { [string]: number },
     bodies: { [string]: KnownBody },
     pickups: { [number]: vector },
-    -- What it's trying to take, and the things it gave up on, with
-    -- when it may try them again.
+    -- What it's trying to take or search, and the things it gave up
+    -- on, with when it may try them again.
     goingFor: Try?,
     outOfReach: { [number]: number },
+    searching: Search?,
     noises: { Noise },
     hazards: { Hazard },
     glanceAt: number,
@@ -145,6 +147,7 @@ local function fresh(matchId: string): Mind
         pickups = {},
         goingFor = nil,
         outOfReach = {},
+        searching = nil,
         noises = {},
         hazards = {},
         glanceAt = 0,
