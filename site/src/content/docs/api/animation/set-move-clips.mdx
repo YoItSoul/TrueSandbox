@@ -1,0 +1,36 @@
+---
+title: Animation.setMoveClips
+description: Changes what bodies play on this player's game while they land, swim, sit, or drive.
+member: Animation.setMoveClips
+covers: [AnimationMoveClips]
+summary: Changes what bodies play while they land, swim, sit, or drive.
+group: Moving
+related: [Animation.play, Animation.clips]
+guide: /api/animation/#landing-swimming-and-sitting
+---
+
+Changes what bodies play on this player's game while they land, swim, sit, or drive, when a body has no clip of its own for it. Each is a clip from an [animation pack](/api/animation/#animation-packs), by its full name, or `false` for none. Any you leave out stay as they were, and `Animation.setMoveClips(false)` turns them all off.
+
+```lua client
+Animation.setMoveClips({ land = "my_moves:Land_Soft", drive = false })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `clips` | `AnimationMoveClips` or `false` | The clips to change, or `false` for none at all. |
+
+## AnimationMoveClips
+
+| Field | Played | Starts as |
+| --- | --- | --- |
+| `land` | For a moment after landing from a fall or a jump, while standing or walking | `ual:Jump_Land` |
+| `swim` | Swimming along | `ual:Swim_Fwd_Loop` |
+| `swimIdle` | Treading water | `ual:Swim_Idle_Loop` |
+| `sit` | In a seat that isn't a driver's | `ual:Sitting_Idle_Loop` |
+| `drive` | In a driver's seat | `ual:Driving_Loop` |
+
+A body with a clip of its own named `land`, `swim`, `swim_idle`, or `drive` plays that instead, and one with its own sitting clip (the seat's `pose`, or `sit`, `sit_idle`, `sitting`, or `seated`) plays that. `sit` and `drive` move only the back, arms, and head: the game still bends the legs onto the seat and puts a driver's hands on the wheel. A body that isn't humanoid, or a game without the clip's mod, plays nothing for these.
+
+Only this player's game changes, so call it in a client script. It isn't sent anywhere: each game shows its own.

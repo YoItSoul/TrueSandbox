@@ -51,6 +51,20 @@ end)
 swing.speed = 1.5
 ```
 
+## Landing, swimming, and sitting
+
+Every humanoid body lands, swims, sits, and drives with clips of the Universal Animation Library (the `ual` base mod) when its own clips have none for it: `Jump_Land` for a moment after a fall, `Swim_Fwd_Loop` and `Swim_Idle_Loop` in deep water, `Sitting_Idle_Loop` in a seat, and `Driving_Loop` in a driver's. Each player's game plays them under every layer, as it plays a body's walking, so nothing is sent and your own body lands the moment you do. A seat's clip moves only the back, arms, and head, over the legs the game bends onto the seat.
+
+[`Animation.setMoveClips`](/api/animation/set-move-clips/), on the client, changes them or turns them off:
+
+```lua client
+Animation.setMoveClips({ swim = "my_moves:Crawl_Stroke", land = false })
+```
+
+<Members area="animation" group="Moving" />
+
+Base plays a few more for what happens in a game: a flinch where someone is hit, a reach when they use something, an overhand throw, and arms held out while carrying. Its README says how a game mode changes those (`base:body_clips`).
+
 ## Time and every player's game
 
 A track's time is worked out from the server's clock, which moves on the fixed tick (60 a second), never with the frame rate. Markers and ends fire on the server on the tick the clip reaches them, once each time round, so a fast loop that passes a marker twice in a tick fires it twice.

@@ -20,6 +20,8 @@ local StunGrenade = Weapons.define({
     reloadSeconds = 0.6,
     emptyReloadSeconds = 0.6,
     damage = 0,
+    -- Thrown: Base plays an overhand throw on the body.
+    tags = { "thrown" },
 })
 
 -- How hard the flash hit you, from 0 to 1, and how many seconds the

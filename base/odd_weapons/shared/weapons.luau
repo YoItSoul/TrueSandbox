@@ -210,6 +210,8 @@ local HandGrenade = Weapons.define({
     reserveAmmo = 4,
     reloadSeconds = 0.6,
     emptyReloadSeconds = 0.6,
+    -- Thrown: Base plays an overhand throw on the body.
+    tags = { "thrown" },
 })
 
 Spawnlist.add({ id = "odd_shotgun", category = CATEGORY, name = "Shotgun", gives = Shotgun })
