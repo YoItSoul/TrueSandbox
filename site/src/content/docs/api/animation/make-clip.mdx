@@ -1,0 +1,68 @@
+---
+title: Animation.makeClip
+description: Builds a new clip from pack clips and keys of your own, to play on any humanoid body.
+member: SharedAnimation.makeClip
+covers: [AnimationClipRecipe, AnimationClipPart, AnimationBoneKey]
+summary: Builds a new clip from pack clips and keys of your own.
+group: Rigs
+related: [Animation.play, SharedAnimation.defineRig]
+guide: /api/animation/#making-clips
+---
+
+Builds a new clip from clips that packs bring, and from keys of your own. It plays like a pack's clip, by its name, on any humanoid body. Make it in `shared/`, so both sides have it. Making it again replaces it.
+
+```lua shared
+local wave = Animation.makeClip("short_wave", {
+    clips = { { clip = "ual:Celebration", start = 0.5, finish = 1.5, speed = 0.8 } },
+    keys = { RightHand = { { time = 0, turn = vector.create(0, 0, 0) }, { time = 1, turn = vector.create(0, 0, 40) } } },
+    loop = true,
+})
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The clip's name. A short name is put under your mod's id. |
+| `recipe` | `AnimationClipRecipe` | What to build it from. |
+
+### AnimationClipRecipe
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `clips` | `{ string \| AnimationClipPart }?` | Clips played one after the other, each a clip's name or a part of one. They come from the same skeleton, like one pack's. |
+| `body` | `string?` | A rigged model whose skeleton keys are made on, when there are no `clips`. |
+| `keys` | `{ [string]: { AnimationBoneKey } }?` | Keys for bones, by the skeleton's own names or the humanoid's. Over `clips`, a keyed bone's keys take the place of what the clips do with it. |
+| `length` | `number?` | How long it lasts, in seconds, without `clips`. The last key's time by default. |
+| `loop` | `boolean?` | Whether it goes round. The first clip's setting by default. |
+| `markers` | `{ [string]: number }?` | Moments to hear about, in seconds. The clips' own markers come along too, at their new times. |
+
+### AnimationClipPart
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `clip` | `string` | The clip, like `"ual:Walk_Loop"`. |
+| `start`, `finish` | `number?` | The seconds of it to play. All of it by default. |
+| `speed` | `number?` | How fast, above 0. 1 by default. |
+
+### AnimationBoneKey
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `time` | `number` | Seconds into the clip. |
+| `turn` | `vector?` | Degrees about x, y, and z from the way the bone rests. |
+| `move` | `vector?` | Meters from where the bone rests. |
+
+## Returns
+
+`string`: the clip's full name, like `"my_mod:short_wave"`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| A clip isn't from a pack or a made clip. | `No animation pack has a clip named "ual:Wavee". makeClip builds on clips from packs and other made clips.` |
+| Stitched clips come from different skeletons. | `Clips stitched together come from the same skeleton, like one pack's.` |
+| Neither `clips` nor `body`. | `Animation.makeClip builds on clips, or keys bones of a body: give it clips or body.` |
+| A keyed bone isn't on the skeleton. | `The skeleton has no bone named "Tail", by its own name or the humanoid's.` |
+| The name is under another mod's id. | `A mod makes clips under its own id, like "my_mod:wave", not "other:wave".` |

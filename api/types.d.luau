@@ -647,12 +647,43 @@ export type AnimationRig = { -- experimental
     read bones: { read [string]: string }, -- experimental
 }
 
+--- One clip in Animation.makeClip's clips: from start to finish seconds of it (all of it by
+--- default), at speed.
+export type AnimationClipPart = { -- experimental
+    read clip: string, -- experimental
+    read start: number?, -- experimental
+    read finish: number?, -- experimental
+    read speed: number?, -- experimental
+}
+
+--- One key of a bone in Animation.makeClip: at time seconds, turned by turn degrees (x, y, z) from
+--- the way the bone sits at rest, and moved by move meters from its rest.
+export type AnimationBoneKey = { -- experimental
+    read time: number, -- experimental
+    read turn: vector?, -- experimental
+    read move: vector?, -- experimental
+}
+
+--- What Animation.makeClip builds: clips played one after the other (each a name or a part), and
+--- keys for bones by their own names or the humanoid's, over those clips or on body's skeleton
+--- alone, for length seconds. loop and markers as in a pack.
+export type AnimationClipRecipe = { -- experimental
+    read clips: { string | AnimationClipPart }?, -- experimental
+    read body: string?, -- experimental
+    read keys: { read [string]: { AnimationBoneKey } }?, -- experimental
+    read length: number?, -- experimental
+    read loop: boolean?, -- experimental
+    read markers: { read [string]: number }?, -- experimental
+}
+
 --- Animation on both sides. defineRig names a skeleton's bones for the standard humanoid, so clips
 --- made on it play on every humanoid body and clips from other rigs play on it; it gives back the
---- rig's name, under the mod's id. Run it in shared/ so both sides know the rig. rigs lists the
---- rigs this game knows.
+--- rig's name, under the mod's id. makeClip builds a new clip from pack clips and keys, which plays
+--- like a pack's, retargeted onto any humanoid body; it gives back the clip's name, under the mod's
+--- id. Run both in shared/ so both sides know them. rigs lists the rigs this game knows.
 export type SharedAnimation = { -- experimental
     defineRig: (name: string, bones: { read [string]: string }) -> string, -- experimental
+    makeClip: (name: string, recipe: AnimationClipRecipe) -> string, -- experimental
     rigs: () -> { string }, -- experimental
 }
 

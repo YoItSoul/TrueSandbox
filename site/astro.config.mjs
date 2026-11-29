@@ -63,6 +63,11 @@ function area(slug) {
 	return { label: titleOf(page), collapsed: true, items: [{ label: 'Overview', slug }, ...members.sort(byFunctionsThenMethods)] };
 }
 
+function areas(slugs) {
+	const labelOf = (item) => (typeof item === 'string' ? titleOf(new URL(`${item}.mdx`, docsFolder)) : item.label);
+	return slugs.map(area).sort((a, b) => labelOf(a).localeCompare(labelOf(b)));
+}
+
 export default defineConfig({
 	site: siteAddress,
 	base: siteBase,
@@ -140,22 +145,22 @@ export default defineConfig({
 						{
 							label: 'Core',
 							collapsed: true,
-							items: ['api/log', 'api/timers', 'api/storage', 'api/database', 'api/files', 'api/sql', 'api/json', 'api/config', 'api/mod', 'api/events', 'api/messages', 'api/permissions', 'api/translations'].map(area),
+							items: areas(['api/log', 'api/timers', 'api/storage', 'api/database', 'api/files', 'api/sql', 'api/json', 'api/config', 'api/mod', 'api/events', 'api/messages', 'api/permissions', 'api/translations']),
 						},
 						{
 							label: 'World',
 							collapsed: true,
-							items: ['api/entities', 'api/saving', 'api/players', 'api/characters', 'api/animation', 'api/physics', 'api/use', 'api/interactions', 'api/zones', 'api/seats', 'api/vehicles', 'api/navigation', 'api/weapons', 'api/damage', 'api/status', 'api/effects', 'api/spawnlist', 'api/undo', 'api/maps'].map(area),
+							items: areas(['api/entities', 'api/saving', 'api/players', 'api/characters', 'api/animation', 'api/physics', 'api/use', 'api/interactions', 'api/zones', 'api/seats', 'api/vehicles', 'api/navigation', 'api/weapons', 'api/damage', 'api/status', 'api/effects', 'api/spawnlist', 'api/undo', 'api/maps']),
 						},
 						{
 							label: 'Networking',
 							collapsed: true,
-							items: ['api/net', 'api/http', 'api/voice'].map(area),
+							items: areas(['api/net', 'api/http', 'api/voice']),
 						},
 						{
 							label: 'Client',
 							collapsed: true,
-							items: ['api/ui', 'api/session', 'api/text', 'api/input', 'api/sound', 'api/materials', 'api/lights', 'api/looks', 'api/arms', 'api/models', 'api/lines', 'api/cameras', 'api/console'].map(area),
+							items: areas(['api/ui', 'api/session', 'api/text', 'api/input', 'api/sound', 'api/materials', 'api/lights', 'api/looks', 'api/arms', 'api/models', 'api/lines', 'api/cameras', 'api/console']),
 						},
 						{ label: 'Types', slug: 'api/types' },
 					],

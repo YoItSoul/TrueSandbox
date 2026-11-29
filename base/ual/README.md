@@ -7,7 +7,7 @@ Animation.play(guard, "ual:Sword_Attack")
 Animation.play(guard, "ual:Idle_Talking_Loop", { layer = 1, bones = { "Chest" } })
 ```
 
-The clips were made on Quaternius's rig, which `shared/rig.luau` names for the standard humanoid with `Animation.defineRig`, the same way any mod brings its own skeleton. `animations.toml` says each pack was made on it (`rig = "quaternius"`, which is `ual:quaternius`), so the clips play on every humanoid body: True's own, Mixamo's, Unreal's, and any rig another mod defines (decision 0087). `Animation.clips(person)` lists them.
+The clips were made on Quaternius's rig, which `shared/rig.luau` names for the standard humanoid (`server/ual.luau` and `client/ual.luau` require it, so both sides know it) with `Animation.defineRig`, the same way any mod brings its own skeleton. `animations.toml` says each pack was made on it (`rig = "quaternius"`, which is `ual:quaternius`), so the clips play on every humanoid body: True's own, Mixamo's, Unreal's, and any rig another mod defines (decision 0087). `Animation.clips(person)` lists them.
 
 ## Mixing them
 

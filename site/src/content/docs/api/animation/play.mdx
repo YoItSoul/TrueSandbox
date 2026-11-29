@@ -36,6 +36,8 @@ Animation.play(guard, "look_around", { layer = 1, bones = { "spine_01" }, loop =
 | `bones` | `{ string }?` | Only these bones and every bone under them, like `{ "spine_01" }` for the upper body, by the body's own names or the humanoid's (`{ "Chest" }`), so one mask fits [every humanoid body](/api/animation/#one-mask-for-every-body). You can name up to 32. Without it, the clip moves every bone it has a track for and leaves the rest to the layers under it. |
 | `rootMotion` | `boolean?` | With `true`, a character or bot travels with the clip's own movement, through its walking, so it still stops at walls. Without it, a clip that travels plays in place. |
 | `markers` | `{ [string]: number }?` | Extra moments to hear about, in seconds into the clip, like `{ hit = 0.4 }`. The clip's own markers from its file are there too. A clip can have up to 32. |
+| `additive` | `boolean?` | Adds the clip's change from its first frame onto what the layers under it play, instead of replacing it: breathing, recoil, a flinch, or leaning over a walk. `weight` sets how much. Off by default. |
+| `mirror` | `boolean?` | Plays the clip left for right: each bone takes its partner's moves, mirrored, and root motion turns the other way. Partners are found by the humanoid's names, or by names like `hand_l` and `hand_r`, `.L` and `.R`, or `Left` and `Right`. Off by default. |
 
 `character:playAnimation(clip, options)` is the old form for characters. It still works, playing on layer 0, but it's deprecated.
 

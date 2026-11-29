@@ -9,7 +9,7 @@ local bones: { [string]: string } = {
     Head = "Head",
 }
 
-local LIMBS = {
+local LIMBS: { [string]: string } = {
     Shoulder = "clavicle",
     UpperArm = "upperarm",
     LowerArm = "lowerarm",
@@ -35,10 +35,12 @@ local LIMBS = {
     Toes = "ball",
 }
 
-for side, suffix in { Left = "_l", Right = "_r" } do
+local SIDES: { [string]: string } = { Left = "_l", Right = "_r" }
+
+for side, suffix in SIDES do
     for humanoid, bone in LIMBS do
         bones[side .. humanoid] = bone .. suffix
     end
 end
 
-Animation.defineRig("quaternius", bones)
+return Animation.defineRig("quaternius", bones)

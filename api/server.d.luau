@@ -270,7 +270,9 @@ declare Characters: { -- experimental
 --- bones and every bone under them, each by the body's own name or the humanoid's (Chest,
 --- LeftUpperArm), so one mask means the same on every humanoid body. rootMotion carries a character or bot along with the clip's own
 --- travel; without it the clip plays in place. markers are names and seconds into the clip that
---- markerReached fires at, besides the clip's own. A clip named "mod_id:clip" comes from that mod's
+--- markerReached fires at, besides the clip's own. additive adds the clip's change from its first
+--- frame onto what the layers under it play, for breathing, recoil, and leaning, instead of
+--- replacing it. mirror plays it left for right. A clip named "mod_id:clip" comes from that mod's
 --- animation packs (assets/animations.toml) and plays on any body with the same bone names, or,
 --- when its pack names the rig it was made on, on any humanoid body (decision 0087).
 export type AnimationPlayOptions = { -- experimental
@@ -283,6 +285,8 @@ export type AnimationPlayOptions = { -- experimental
     read bones: { string }?, -- experimental
     read rootMotion: boolean?, -- experimental
     read markers: { read [string]: number }?, -- experimental
+    read additive: boolean?, -- experimental
+    read mirror: boolean?, -- experimental
 }
 
 --- Which layer Animation.stop stops (every layer without one), and how many seconds it fades out.

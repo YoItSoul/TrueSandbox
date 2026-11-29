@@ -105,7 +105,7 @@ rig = "mixamo"
 
 The game knows these rigs: `standard` (True's bodies, and Unreal's UE4 mannequin, also called `unreal`), `unreal5`, `mixamo` (with or without the `mixamorig:` prefix), `rigify`, and `vroid`. The Universal Animation Library base mod (`ual`) defines its own rig in Luau, the way any mod can. Each maps a skeleton's bones onto Godot's standard humanoid, 56 bones from `Hips` and `Spine` to each finger. A body's rig is found from its bone names, or set with `rig` in [`models.toml`](/start/mod-format/#modelstoml).
 
-The first time a clip plays on a body of a new shape, it's baked for that body: each bone's turn is moved from the clip's rest pose to the body's, and the hips' travel is scaled to the body's hip height, so a short body's feet stay on the floor. Each clip is baked once per body shape and kept.
+Each clip is fitted to each body on the loading screen: each bone's turn is moved from the clip's rest pose to the body's, and the hips' travel is scaled to the body's hip height, so a short body's feet stay on the floor. Fitted clips are kept in the game's cache, so the next game only reads them, and a clip made or a rig defined while playing is fitted the first time it plays.
 
 Bones one rig has and the other lacks (fingers, a second spine bone, a tail) keep the body's own pose. A clip made for very different proportions (a dwarf's walk on a giant) can still slide its feet.
 
@@ -135,6 +135,47 @@ Animation.play(guard, "my_dances:wave", { layer = 1, bones = { "Chest" } })
 
 <Members area="animation" group="Rigs" />
 
+## Mixing
+
+Every clip plays on a layer, and layers draw in order, so a few options mix them however you like:
+
+- `bones` keeps a clip to part of the body, by the body's own names or the humanoid's.
+- `weight` sets how much of it shows over what's under it, and can change while it plays.
+- `additive = true` adds a clip's change from its first frame on top of the layers under it, so a breath, a recoil, or a lean goes over any walk instead of replacing it.
+- `mirror = true` plays it left for right, so one right-handed swing gives a left-handed one too.
+- `fade`, `speed`, `startAt`, and `loop` time it.
+
+```lua server given="guard: Character"
+Animation.play(guard, "ual:Walk_Loop")
+Animation.play(guard, "ual:Idle_Tired_Loop", { layer = 1, bones = { "Chest" }, additive = true, weight = 0.5 })
+Animation.play(guard, "ual:Sword_Attack", { layer = 2, bones = { "Chest" }, mirror = true })
+```
+
+## Making clips
+
+[`Animation.makeClip`](/api/animation/make-clip/) builds new clips from the ones packs bring: a part of one, slowed or sped up, several played one after the other, and keys of your own for any bone, turned in degrees from the way it rests. A made clip plays like a pack's, on any humanoid body. Make it in `shared/`, so both sides have it.
+
+```lua shared
+local combo = Animation.makeClip("combo", {
+    clips = {
+        { clip = "ual:Sword_Light_A", finish = 0.6 },
+        { clip = "ual:Sword_Light_B", speed = 1.2 },
+    },
+    markers = { hit = 0.4 },
+})
+
+local nod = Animation.makeClip("nod", {
+    body = "bodies:open_mannequin",
+    keys = {
+        Head = {
+            { time = 0, turn = vector.create(0, 0, 0) },
+            { time = 0.3, turn = vector.create(25, 0, 0) },
+            { time = 0.6, turn = vector.create(0, 0, 0) },
+        },
+    },
+})
+```
+
 ## Limits
 
 - 8 layers, 32 bones in `bones`, and 32 markers a clip.
@@ -142,6 +183,7 @@ Animation.play(guard, "my_dances:wave", { layer = 1, bones = { "Chest" } })
 - What plays has its own 32 KB a second for each player, besides moves. A change waits for the next tick if it doesn't fit.
 - A mod's packs hold at most 1,000 clips, each with a name of up to 64 bytes and at most 1,024 bone tracks.
 - A player's game reaches at most 256 markers a tick. Any more in the same tick are skipped.
+- 1,024 made clips a game, each up to 600 seconds, from up to 32 clips, with up to 256 keyed bones of up to 4,096 keys each.
 - 64 rigs a game, each a map of up to 256 bones, with names of up to 64 bytes and bone names of up to 128.
 
 Animation is experimental: its names can still change before the rest of custom rigs (IK and animated props) come. See decisions 0062 and 0087 in the engine. `character:playAnimation`, `stopAnimation`, and `character.animation` are the old way to play a character's clips. They still work, on layer 0, but they're deprecated.

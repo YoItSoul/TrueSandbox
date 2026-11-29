@@ -136,6 +136,39 @@
 			"experimental": true
 		}
 	],
+	"AnimationBoneKey.move": [
+		{
+			"declaration": "read AnimationBoneKey.move: vector?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationBoneKey.time": [
+		{
+			"declaration": "read AnimationBoneKey.time: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationBoneKey.turn": [
+		{
+			"declaration": "read AnimationBoneKey.turn: vector?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"AnimationClip.length": [
 		{
 			"declaration": "read AnimationClip.length: number",
@@ -172,6 +205,125 @@
 			"realms": [
 				"server",
 				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationClipPart.clip": [
+		{
+			"declaration": "read AnimationClipPart.clip: string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationClipPart.finish": [
+		{
+			"declaration": "read AnimationClipPart.finish: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationClipPart.speed": [
+		{
+			"declaration": "read AnimationClipPart.speed: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationClipPart.start": [
+		{
+			"declaration": "read AnimationClipPart.start: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationClipRecipe.body": [
+		{
+			"declaration": "read AnimationClipRecipe.body: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationClipRecipe.clips": [
+		{
+			"declaration": "read AnimationClipRecipe.clips: { string | AnimationClipPart }?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationClipRecipe.keys": [
+		{
+			"declaration": "read AnimationClipRecipe.keys: { read [string]: { AnimationBoneKey } }?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationClipRecipe.length": [
+		{
+			"declaration": "read AnimationClipRecipe.length: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationClipRecipe.loop": [
+		{
+			"declaration": "read AnimationClipRecipe.loop: boolean?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationClipRecipe.markers": [
+		{
+			"declaration": "read AnimationClipRecipe.markers: { read [string]: number }?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationPlayOptions.additive": [
+		{
+			"declaration": "read AnimationPlayOptions.additive: boolean?",
+			"realms": [
+				"server"
 			],
 			"experimental": true
 		}
@@ -215,6 +367,15 @@
 	"AnimationPlayOptions.markers": [
 		{
 			"declaration": "read AnimationPlayOptions.markers: { read [string]: number }?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationPlayOptions.mirror": [
+		{
+			"declaration": "read AnimationPlayOptions.mirror: boolean?",
 			"realms": [
 				"server"
 			],
@@ -14406,6 +14567,17 @@
 			"experimental": true
 		}
 	],
+	"SharedAnimation.makeClip": [
+		{
+			"declaration": "SharedAnimation.makeClip: (name: string, recipe: AnimationClipRecipe) -> string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"SharedAnimation.rigs": [
 		{
 			"declaration": "SharedAnimation.rigs: () -> { string }",
@@ -22296,12 +22468,45 @@
 			"experimental": false
 		}
 	],
+	"type AnimationBoneKey": [
+		{
+			"declaration": "export type AnimationBoneKey = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"type AnimationClip": [
 		{
 			"declaration": "export type AnimationClip = {...}",
 			"realms": [
 				"server",
 				"client"
+			],
+			"experimental": true
+		}
+	],
+	"type AnimationClipPart": [
+		{
+			"declaration": "export type AnimationClipPart = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"type AnimationClipRecipe": [
+		{
+			"declaration": "export type AnimationClipRecipe = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
