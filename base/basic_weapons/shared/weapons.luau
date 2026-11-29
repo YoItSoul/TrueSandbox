@@ -71,7 +71,7 @@ local RedDot = Weapons.defineAttachment({
     spreadMultiplier = 0.85,
 })
 
-Spawnlist.add({ id = "pistol_basic", category = "Weapons", name = "Basic pistol", gives = Pistol })
-Spawnlist.add({ id = "rifle_basic", category = "Weapons", name = "Basic rifle", gives = Rifle })
+Spawnlist.add({ id = "pistol_basic", category = "Weapons", name = "Basic pistol", gives = Pistol, picture = "pistol_basic_picture" })
+Spawnlist.add({ id = "rifle_basic", category = "Weapons", name = "Basic rifle", gives = Rifle, picture = "rifle_basic_picture" })
 
 return table.freeze({ Pistol = Pistol, Rifle = Rifle, RedDot = RedDot })

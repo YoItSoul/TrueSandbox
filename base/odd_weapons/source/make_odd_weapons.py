@@ -27,6 +27,11 @@ LOOKS = {
     "blue_glow": ((0.3, 0.7, 1.0), 0.3, 0.0, 4.0),
     "orange_glow": ((1.0, 0.65, 0.25), 0.3, 0.0, 4.0),
     "red_glow": ((1.0, 0.12, 0.08), 0.3, 0.0, 6.0),
+    "red_paint": ((0.62, 0.08, 0.06), 0.55, 0.0, 0.0),
+}
+PICTURE_COLORS = {
+    "gun_metal": (0.3, 0.3, 0.32),
+    "worn_metal": (0.5, 0.51, 0.53),
 }
 
 SHOTGUN = [
@@ -120,6 +125,32 @@ WEAPONS = {
 }
 
 
+CROWBAR_PICTURE = [
+    box((0.022, 0.62, 0.022), (0, 0.08, 0), "red_paint"),
+    box((0.022, 0.03, 0.09), (0, 0.4, 0.034), "worn_metal"),
+    box((0.03, 0.06, 0.008), (0, -0.25, -0.006), "worn_metal"),
+]
+
+HAND_GRENADE_PICTURE = [
+    tube(0.032, 0.08, (0, 0, 0), "olive", along="z"),
+    tube(0.016, 0.022, (0, 0, 0.05), "worn_metal", along="z"),
+    box((0.012, 0.01, 0.075), (0.033, 0, 0.012), "worn_metal"),
+    tube(0.012, 0.004, (-0.022, 0, 0.066), "worn_metal"),
+]
+
+PICTURES = {f"{name}_picture": parts for name, (parts, _) in WEAPONS.items()} | {
+    "odd_crowbar_picture": CROWBAR_PICTURE,
+    "odd_hand_grenade_picture": HAND_GRENADE_PICTURE,
+}
+
+
+def picture_looks():
+    return {
+        name: model_kit.make_look(f"picture_{name}", PICTURE_COLORS.get(name, color), roughness, metal, glow)
+        for name, (color, roughness, metal, glow) in LOOKS.items()
+    }
+
+
 def main():
     model_kit.clear_scene()
     looks = {name: model_kit.make_look(name, *look) for name, look in LOOKS.items()}
@@ -128,8 +159,12 @@ def main():
     for name, (parts, mass) in WEAPONS.items():
         made.append(model_kit.parts_model(name, parts, looks))
         entries.append(model_kit.manifest_entry(name, "box", mass, "metal"))
+    lighter = picture_looks()
+    for name, parts in PICTURES.items():
+        made.append(model_kit.parts_model(name, parts, lighter))
+        entries.append(model_kit.manifest_entry(name, "box", 0.5, "metal"))
     model_kit.save_mod_assets(made, entries, MOD_FOLDER, "odd_weapons.blend")
-    print(f"Made {len(made)} odd weapon models in {MOD_FOLDER / 'assets'}")
+    print(f"Made {len(made)} odd weapon models and pictures in {MOD_FOLDER / 'assets'}")
 
 
 main()

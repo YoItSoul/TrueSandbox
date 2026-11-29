@@ -25,3 +25,17 @@ file = "models/grenade_basic.glb"
 collision = "box"
 mass = 0.4
 surface = "metal"
+
+[[model]]
+name = "pistol_basic_picture"
+file = "models/pistol_basic_picture.glb"
+collision = "box"
+mass = 0.5
+surface = "metal"
+
+[[model]]
+name = "rifle_basic_picture"
+file = "models/rifle_basic_picture.glb"
+collision = "box"
+mass = 0.5
+surface = "metal"

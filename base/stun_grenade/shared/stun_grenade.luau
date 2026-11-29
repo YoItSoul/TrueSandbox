@@ -31,6 +31,6 @@ local StunGrenade = Weapons.define({
 local Blinded: EventDescriptor<{ strength: number, seconds: number }> =
     Net.define("stun_grenade_blinded", { strength = "number", seconds = "number" })
 
-Spawnlist.add({ id = "stun_grenade", category = "Equipment", name = "Stun grenade", gives = StunGrenade })
+Spawnlist.add({ id = "stun_grenade", category = "Equipment", name = "Stun grenade", gives = StunGrenade, picture = "stun_grenade_picture" })
 
 return table.freeze({ StunGrenade = StunGrenade, Blinded = Blinded })

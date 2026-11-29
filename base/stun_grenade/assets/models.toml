@@ -1,0 +1,6 @@
+[[model]]
+name = "stun_grenade_picture"
+file = "models/stun_grenade_picture.glb"
+collision = "box"
+mass = 0.4
+surface = "metal"

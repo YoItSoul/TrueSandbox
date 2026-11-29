@@ -1,0 +1,6 @@
+[[model]]
+name = "beanbag_shotgun_picture"
+file = "models/beanbag_shotgun_picture.glb"
+collision = "box"
+mass = 3.2
+surface = "metal"

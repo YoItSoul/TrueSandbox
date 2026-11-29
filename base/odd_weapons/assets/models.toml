@@ -53,3 +53,73 @@ file = "models/odd_railgun.glb"
 collision = "box"
 mass = 6.5
 surface = "metal"
+
+[[model]]
+name = "odd_shotgun_picture"
+file = "models/odd_shotgun_picture.glb"
+collision = "box"
+mass = 0.5
+surface = "metal"
+
+[[model]]
+name = "odd_grenade_launcher_picture"
+file = "models/odd_grenade_launcher_picture.glb"
+collision = "box"
+mass = 0.5
+surface = "metal"
+
+[[model]]
+name = "odd_rocket_launcher_picture"
+file = "models/odd_rocket_launcher_picture.glb"
+collision = "box"
+mass = 0.5
+surface = "metal"
+
+[[model]]
+name = "odd_bomb_marker_picture"
+file = "models/odd_bomb_marker_picture.glb"
+collision = "box"
+mass = 0.5
+surface = "metal"
+
+[[model]]
+name = "odd_gravity_gun_picture"
+file = "models/odd_gravity_gun_picture.glb"
+collision = "box"
+mass = 0.5
+surface = "metal"
+
+[[model]]
+name = "odd_lightning_gun_picture"
+file = "models/odd_lightning_gun_picture.glb"
+collision = "box"
+mass = 0.5
+surface = "metal"
+
+[[model]]
+name = "odd_crossbow_picture"
+file = "models/odd_crossbow_picture.glb"
+collision = "box"
+mass = 0.5
+surface = "metal"
+
+[[model]]
+name = "odd_railgun_picture"
+file = "models/odd_railgun_picture.glb"
+collision = "box"
+mass = 0.5
+surface = "metal"
+
+[[model]]
+name = "odd_crowbar_picture"
+file = "models/odd_crowbar_picture.glb"
+collision = "box"
+mass = 0.5
+surface = "metal"
+
+[[model]]
+name = "odd_hand_grenade_picture"
+file = "models/odd_hand_grenade_picture.glb"
+collision = "box"
+mass = 0.5
+surface = "metal"
