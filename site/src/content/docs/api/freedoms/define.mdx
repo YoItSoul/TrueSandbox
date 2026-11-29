@@ -9,7 +9,7 @@ related: [Freedoms.all, ServerPlayer:setFreedom, ServerEvents.FreedomChanged]
 guide: /api/freedoms/
 ---
 
-Adds a freedom of your mod's own. It gets a tick box on the hosting card and the admin menu's Server page, a line in server.toml's `[freedoms]`, and a permission, `freedom:<name>`, like noclip and god. Define it when your mod loads; defining it again (after a reload) updates it.
+Adds a freedom of your mod's own. It gets a switch on the spawn menu's Server tab, a line in server.toml's `[freedoms]`, and a permission, `freedom:<name>`, like noclip and god. Define it when your mod loads; defining it again (after a reload) updates it.
 
 ```lua
 Freedoms.define("jetpack", {
@@ -32,7 +32,7 @@ Freedoms.define("jetpack", {
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `title` | `string` | What it lets a player do, up to 80 letters, to finish "Everyone may ...": `"fly with a jetpack"`. Players read it in "This server doesn't let players fly with a jetpack." |
+| `title` | `string` | What it lets a player do, up to 80 letters, to finish "Everyone may ...": `"fly with a jetpack"`. The `freedom` command shows it. |
 | `default` | `FreedomWho?` | Who may when neither the host nor the game mode says: `"everyone"`, `"staff"`, `"nobody"` (the default), or a role's name. |
 | `toggle` | `function?` | Runs on the server when a player's freedom goes on or off: `(player, freedom, on, why)`, the same as [`Events.FreedomChanged`](/api/events/freedom-changed/). |
 

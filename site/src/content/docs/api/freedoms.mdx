@@ -13,11 +13,11 @@ A freedom is something a player switches on for themselves: flying through walls
 ```lua server given="player: ServerPlayer"
 local switched, why = player:setFreedom("noclip", true)
 if not switched then
-    print(why) -- "This server doesn't let players fly through walls."
+    print(why) -- "Noclip isn't allowed here."
 end
 ```
 
-Base gives every game mode built on it the keys (N for noclip; god has none until a player picks one), `/noclip` and `/god` in chat, and a line in the pause menu saying what this server lets you do. Your mod only needs `Freedoms` to add a freedom of its own, or to check one.
+Base gives every game mode built on it the keys (N for noclip; god has none until a player picks one), `/noclip` and `/god` in chat; the spawn menu has a Server tab where the host switches each one. Your mod only needs `Freedoms` to add a freedom of its own, or to check one.
 
 ## Who may
 
@@ -28,7 +28,7 @@ Base gives every game mode built on it the keys (N for noclip; god has none unti
 Each freedom is a permission, `freedom:<name>`, so ranks and roles widen or narrow it like any other: a VIP role that lists `freedom:noclip` flies on a server where nobody else does. Who may use it is the first of these that says:
 
 1. **A game mode's lock.** [`Freedoms.lock`](/api/freedoms/lock/) turns it off for everyone for the mode's own rules, like a round in progress, and the players using it are told the reason.
-2. **The host.** The tick boxes on the hosting card and the admin menu's Server page, server.toml's `[freedoms]` (`noclip = "everyone"`, `"staff"`, `"nobody"`, or a role's name), and [`Freedoms.set`](/api/freedoms/set/).
+2. **The host.** The switches on the spawn menu's Server tab (for the host, or with Base's admin mod whoever has the map power), server.toml's `[freedoms]` (`noclip = "everyone"`, `"staff"`, `"nobody"`, or a role's name), and [`Freedoms.set`](/api/freedoms/set/).
 3. **The game mode.** [`Freedoms.setDefault`](/api/freedoms/set-default/). Sandbox lets everyone use noclip and god; Traitor says nothing.
 4. **The freedom's own default**, from [`Freedoms.define`](/api/freedoms/define/). Noclip and god are `"nobody"`.
 

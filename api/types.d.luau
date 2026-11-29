@@ -493,7 +493,7 @@ declare extern type Player extends Entity with
     read staffPowersShown: boolean
     -- Freedoms are what a player may do to themselves, like flying through walls ("noclip") or
     -- turning off damage ("god"): the server chooses who may (Freedoms). canUse gives whether
-    -- this player may, and why not ("This server doesn't let players fly through walls.").
+    -- this player may, and why not ("Noclip isn't allowed here.").
     -- usesFreedom gives whether they are now. A player's game knows canUse for LocalPlayer
     -- only, and usesFreedom for everyone the server shows it (server.toml's freedom_marks).
     function canUse(self, freedom: string): (boolean, string?)

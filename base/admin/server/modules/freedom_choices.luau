@@ -9,9 +9,9 @@
 --   freedom noclip vip             only the vip role
 --
 -- Freedoms are the engine's (Freedoms.set): noclip, god, and any a
--- mod adds. They're what the host ticks on the hosting card, here
--- on the Server page too, for whoever has the map power, since
--- it's the same kind of choice about the server. Players' own use
+-- mod adds. The spawn menu's Server tab switches them too, for
+-- whoever has the map power, through this file (the
+-- "spawn_menu:choose_freedom" ask below). Players' own use
 -- of them is never logged; changing who may is, like any staff
 -- choice about the server. A game mode's lock (a round in
 -- progress) still wins until it lifts.
@@ -73,20 +73,28 @@ local function typed(caller: ServerPlayer?, words: { string }): string
     return choose(caller, words[1], words[2] or "everyone")
 end
 
--- For the Server page: one line each, in the same order.
-local function facts(): { names: { string }, titles: { string }, who: { string }, locked: { string } }
-    local shown = { names = {}, titles = {}, who = {}, locked = {} }
-    for _, freedom in Freedoms.all() do
-        table.insert(shown.names, freedom.name)
-        table.insert(shown.titles, freedom.title)
-        table.insert(shown.who, freedom.who)
-        table.insert(shown.locked, freedom.locked or "")
+-- The spawn menu's Server tab asks us to choose, so its switches
+-- go through the same check and log as the command. We say it's
+-- handled even when the rank lacks the power, so the spawn menu
+-- doesn't choose on its own.
+type Choosing = { player: string, name: string, who: string, handled: boolean }
+
+local Choosing: MessageDescriptor<Choosing> = Messages.define("spawn_menu:choose_freedom", {
+    player = "string",
+    name = "string",
+    who = "string",
+    handled = "boolean",
+})
+
+Messages.listen(Choosing, function(asked: Choosing)
+    local chooser = Players.get(asked.player)
+    if chooser then
+        choose(chooser, asked.name, asked.who)
     end
-    return shown
-end
+    asked.handled = true
+end)
 
 return table.freeze({
     choose = choose,
     typed = typed,
-    facts = facts,
 })

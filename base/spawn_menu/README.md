@@ -1,6 +1,6 @@
 # Spawn Menu
 
-Hold **Q**. Tabs along the top (Spawn, Weapons, Vehicles, NPCs, and any a mod adds), things to spawn in the middle, and tools always on the right.
+Hold **Q**. Tabs along the top (Spawn, Weapons, Vehicles, NPCs, any a mod adds, and Server), things to spawn in the middle, and tools always on the right.
 
 | Do this | And |
 | --- | --- |
@@ -14,6 +14,7 @@ Hold **Q**. Tabs along the top (Spawn, Weapons, Vehicles, NPCs, and any a mod ad
 | Home, Categories, Sources | What you spawned lately, your favorites, and new things; one category on this tab; or everything from one mod. Each row says how many things it holds. Click a title to fold it away. Right-click a source to hide it; right-click again to bring it back. |
 | Tools on the right | Grouped by what they do. Click a tool to pick it, and its settings open right under it: drag a slider or type a number, flip a switch, pick from a list, or click a key box and press a key. Rest the pointer on a setting to see what it does. Right-click a tool to pin it to the top. |
 | **Z** | Undoes the last thing you spawned or made, like a weld. The menu shows what Z will take back next. You can only undo your own things. |
+| Server | For the host, or with Base's admin mod anyone with the map power. A switch for each freedom (**Noclip**, **God**, and any a mod adds): on lets everyone, off lets nobody. A game mode's lock greys one out. With the admin mod, each change is logged. (`client/modules/server_tab.luau`, `server/server_tab.luau`) |
 | Options | Soft (the standard look), Dark, Light, or Glass; the highlight color; text size; and whether Q is held or tapped. Every mod's menus follow the same look. |
 
 A controller or the arrow keys start on the tabs; down moves into the tiles, and from there to the side list and the tools. On a controller, **LB** and **RB** go to the previous and next tab, **Y** opens a tile's menu, and the tips and the card over a tile name the controller's buttons instead of the mouse's. Every key is one the player can change in the settings window, and the tips name it where it is.
@@ -46,6 +47,7 @@ It's built only from the public API, in small commented files. It uses the game'
 - `client/modules/options_panel.luau` sets the theme for every mod (`UI.setTheme`) with dropdowns, a slider, and a switch.
 - `client/modules/menu_keys.luau` names the favorite and tab actions (`Input.action`) and what to call each key for the player's keyboard or controller (`keyText`, `Input.lastDevice`); `undo_line.luau` sends Z and says what it will undo.
 - `client/modules/memory.luau` saves what you like (`Storage`).
+- `client/modules/server_tab.luau` is the Server tab's switches; `server/server_tab.luau` says who sees it (the host, or with the admin mod `admin:map`) and makes the change, through the admin mod's log when it's on (`Messages.ask("spawn_menu:choose_freedom", ...)`, which it marks `handled`).
 - `server/undo.luau` hands Z to the game's undo list: `Undo.undoLast(player)` takes back the newest thing on it, whether the spawn list or another mod (the tool gun's welds, say) put it there with `Undo.add`. The client only says "undo", so it can never remove someone else's things.
 
 ### Lists that change: keep the widgets

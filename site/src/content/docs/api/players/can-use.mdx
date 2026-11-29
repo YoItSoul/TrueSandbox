@@ -13,7 +13,7 @@ Checks whether a player may use a [freedom](/api/freedoms/) on this server, and 
 ```lua given="player: Player"
 local may, why = player:canUse("noclip")
 if not may then
-    print(why) -- "This server doesn't let players fly through walls."
+    print(why) -- "Noclip isn't allowed here."
 end
 ```
 
@@ -25,4 +25,4 @@ end
 
 ## Returns
 
-`boolean, string?`: whether they may, and why not: a game mode's lock, "Only staff may fly through walls here.", "Only players with the VIP role may ...", or "This server doesn't let players ...". On a player's game it answers for `LocalPlayer` only, from what the server last told it; for anyone else it's `false`.
+`boolean, string?`: whether they may, and why not: a game mode's lock, "Noclip is for staff here.", "Noclip is for the VIP role here.", or "Noclip isn't allowed here.". On a player's game it answers for `LocalPlayer` only, from what the server last told it; for anyone else it's `false`.

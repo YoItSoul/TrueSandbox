@@ -9,6 +9,8 @@
 --
 --   top     the round search box, the pill tabs, Options
 --   body    side list | caption and tiles | tools (or options)
+--           (the Server tab shows its switches in place of the
+--           side list and tiles)
 --   bottom  what Z undoes | tips, on one line
 --
 -- This file only makes the empty parts. The other modules fill
@@ -28,6 +30,8 @@ export type Window = {
     tabsGap: UIPanel,
     optionsButton: UIButton,
     left: UIPanel,
+    middle: UIPanel,
+    server: UIPanel,
     where: UILabel,
     gridScroll: UIScroll,
     right: UIPanel,
@@ -79,6 +83,13 @@ local function build(tabNames: { string }): Window
 
     local body = UI.panel({ parent = window, layout = "row", gap = Layout.COLUMN_GAP })
     local left = UI.panel({ parent = body })
+    local server = UI.panel({
+        parent = body,
+        gap = Layout.SMALL_GAP,
+        width = Layout.SIDE_WIDTH + Layout.COLUMN_GAP + Layout.MIDDLE_WIDTH,
+        height = Layout.BODY_HEIGHT,
+        visible = false,
+    })
     local middle = UI.panel({ parent = body, gap = Layout.SMALL_GAP, width = Layout.MIDDLE_WIDTH })
     local where =
         UI.label({ parent = middle, text = "", role = "small", width = Layout.MIDDLE_WIDTH })
@@ -97,6 +108,8 @@ local function build(tabNames: { string }): Window
         tabsGap = tabsGap,
         optionsButton = optionsButton,
         left = left,
+        middle = middle,
+        server = server,
         where = where,
         gridScroll = gridScroll,
         right = right,
