@@ -888,6 +888,7 @@ declare Players: PlayerRegistry<Player> & {
     shownNameOf: (matchId: string, name: string) -> string,
     shownText: (text: string) -> string,
 }
+declare Movement: SharedMovement -- experimental
 declare Tools: SharedTools -- experimental
 
 --- A kind of entity on a player's game (Entities.define, by the same name as on the server): its

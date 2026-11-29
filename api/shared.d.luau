@@ -7,6 +7,7 @@ declare Sounds: SoundPlayer
 declare Net: NetDefinitions
 declare Spawnlist: SharedSpawnlist
 declare Animation: SharedAnimation -- experimental
+declare Movement: SharedMovement -- experimental
 declare Tools: SharedTools -- experimental
 declare Models: ModelLookup<ModelDescriptor>
 

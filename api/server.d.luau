@@ -231,6 +231,7 @@ declare extern type Character with -- experimental
     sightRange: number -- experimental
     scale: number -- experimental
     crouching: boolean -- experimental
+    moveMode: string? -- experimental
     body: string? -- experimental
     read bodyParts: { read [string]: string } -- experimental
     read bodyPartColors: { read [string]: Color } -- experimental
@@ -383,6 +384,7 @@ declare extern type ServerPlayer extends Player with
     crouchSpeed: number
     jumpHeight: number
     swimSpeed: number
+    moveMode: string? -- experimental
     body: string?
     read bodyParts: { read [string]: string }
     read bodyPartColors: { read [string]: Color }
@@ -650,6 +652,7 @@ export type ToolCheck = { -- experimental
 --- caught thing; onRightUse does the same for a right click, with one catch. use runs a tool for a
 --- player, as the tool gun does, and gives back whether it ran and why not. onCheck lets a game
 --- mode refuse a use.
+declare Movement: SharedMovement -- experimental
 declare Tools: SharedTools & { -- experimental
     onUse: (tool: string, hook: (player: ServerPlayer, catches: { ToolCatch }, settings: { read [string]: number | boolean | string }) -> ()) -> Connection, -- experimental
     onRightUse: (tool: string, hook: (player: ServerPlayer, catch: ToolCatch, settings: { read [string]: number | boolean | string }) -> ()) -> Connection, -- experimental

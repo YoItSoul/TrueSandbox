@@ -1,0 +1,50 @@
+---
+title: Movement
+description: Name ways of moving, like low gravity, double jumps, flying, and noclip, and switch players to them. Players' games predict them exactly.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Experimental from '../../../components/Experimental.astro';
+import Members from '../../../components/Members.astro';
+
+<Realms server client />
+<Experimental />
+
+Movement lets a mod change how players move: lower gravity, more jumps in the air, slippery ground, flying along the look, or passing through walls. A mode is only numbers, so the engine runs it in its own movement code on the server and in the player's own game alike. The player's game predicts every step of it, so a moon jump or a flight feels as quick as walking, at any player count.
+
+```lua shared
+-- shared/modes.luau: run on both sides, so players' games predict the mode.
+Movement.defineMode("moon", {
+    gravityScale = 0.16,
+    airJumps = 1,
+    airControl = 0.6,
+    jumpHeight = 2,
+})
+Movement.defineMode("ghost", { fly = true, collide = false, flySpeed = 12 })
+```
+
+```lua server given="player: ServerPlayer"
+player.moveMode = "my_mod:moon" -- or "moon" from your own mod
+player.moveMode = nil -- back to walking
+```
+
+## Defining modes
+
+<Members area="movement" group="Defining modes" />
+
+A mode is named for your mod, like `"my_mod:moon"`. Define it in `shared/`, and require that file from both a server and a client script, so the server and every player's game have it. Defining it again, as a mod does when it reloads, replaces it; players already in it keep the old numbers until they're switched again.
+
+## Switching players
+
+The server sets `player.moveMode` (see [every player's fields](/api/players/fields/)) and `character.moveMode` (see [every character's fields](/api/characters/fields/)). Each player's game takes the switch at the very input the server did, so both sides move the same way and the player's view doesn't jump. `player.walkSpeed` and the other speeds work the same way. A mode's `jumpHeight` and `swimSpeed`, when it sets them, take the place of the player's own.
+
+Characters made with `Characters.spawn` take modes too. Simple characters, the ones that walk on the ground without a body of their own, keep walking.
+
+Barriers (`Zones.addBarrier`) stop players in every mode, flying and noclip included, as they stop players who walk.
+
+## Limits
+
+- 64 modes a game.
+- `gravityScale` from -10 to 10, `airControl` from 0 to 1, `airJumps` from 0 to 10, and speeds, accelerations, friction, and `jumpHeight` from 0 to 100.
+
+Movement is experimental: its names can still change. A mode's own move, written in Luau for dashes, wall runs, and grapples, is planned for later. See decision 0094 in the engine.

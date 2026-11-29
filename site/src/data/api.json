@@ -2464,6 +2464,15 @@
 			"experimental": true
 		}
 	],
+	"Character.moveMode": [
+		{
+			"declaration": "Character.moveMode: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"Character.name": [
 		{
 			"declaration": "read Character.name: string",
@@ -9517,6 +9526,138 @@
 			"experimental": false
 		}
 	],
+	"MoveModeDefinition.airAcceleration": [
+		{
+			"declaration": "read MoveModeDefinition.airAcceleration: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"MoveModeDefinition.airControl": [
+		{
+			"declaration": "read MoveModeDefinition.airControl: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"MoveModeDefinition.airJumps": [
+		{
+			"declaration": "read MoveModeDefinition.airJumps: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"MoveModeDefinition.collide": [
+		{
+			"declaration": "read MoveModeDefinition.collide: boolean?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"MoveModeDefinition.fly": [
+		{
+			"declaration": "read MoveModeDefinition.fly: boolean?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"MoveModeDefinition.flySpeed": [
+		{
+			"declaration": "read MoveModeDefinition.flySpeed: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"MoveModeDefinition.friction": [
+		{
+			"declaration": "read MoveModeDefinition.friction: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"MoveModeDefinition.gravityScale": [
+		{
+			"declaration": "read MoveModeDefinition.gravityScale: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"MoveModeDefinition.groundAcceleration": [
+		{
+			"declaration": "read MoveModeDefinition.groundAcceleration: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"MoveModeDefinition.jumpHeight": [
+		{
+			"declaration": "read MoveModeDefinition.jumpHeight: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"MoveModeDefinition.mostFallSpeed": [
+		{
+			"declaration": "read MoveModeDefinition.mostFallSpeed: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"MoveModeDefinition.swimSpeed": [
+		{
+			"declaration": "read MoveModeDefinition.swimSpeed: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"MoveSoundSettings.crouchVolume": [
 		{
 			"declaration": "read MoveSoundSettings.crouchVolume: number?",
@@ -9592,6 +9733,17 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"Movement": [
+		{
+			"declaration": "declare Movement: SharedMovement",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"NamedMod.id": [
@@ -10714,6 +10866,17 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"Player.moveMode": [
+		{
+			"declaration": "read Player.moveMode: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"Player.name": [
@@ -14237,6 +14400,15 @@
 			"experimental": false
 		}
 	],
+	"ServerPlayer.moveMode": [
+		{
+			"declaration": "ServerPlayer.moveMode: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"ServerPlayer.ping": [
 		{
 			"declaration": "read ServerPlayer.ping: number",
@@ -15443,6 +15615,17 @@
 	"SharedAnimation.rigs": [
 		{
 			"declaration": "SharedAnimation.rigs: () -> { string }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"SharedMovement.defineMode": [
+		{
+			"declaration": "SharedMovement.defineMode: (name: string, definition: MoveModeDefinition) -> string",
 			"realms": [
 				"server",
 				"client",
@@ -25665,6 +25848,17 @@
 			"experimental": false
 		}
 	],
+	"type MoveModeDefinition": [
+		{
+			"declaration": "export type MoveModeDefinition = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"type MoveSoundSettings": [
 		{
 			"declaration": "export type MoveSoundSettings = {...}",
@@ -26567,6 +26761,17 @@
 	"type SharedAnimation": [
 		{
 			"declaration": "export type SharedAnimation = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"type SharedMovement": [
+		{
+			"declaration": "export type SharedMovement = {...}",
 			"realms": [
 				"server",
 				"client",

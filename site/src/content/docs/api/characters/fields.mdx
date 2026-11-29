@@ -27,6 +27,7 @@ print(guard.name, guard.health, guard.isMoving)
 | `destination` | `vector?` | Where it's walking to, or `nil` when it isn't. |
 | `turnSpeed` | `number` | How fast it can turn, in degrees a second. It starts at 240. Lower is slower and fairer. |
 | `crouching` | `boolean` | Set it to `true` to crouch, which is slower and lower. It reads back at once, the body goes down on the next tick, and its eyes ease down over 0.2 seconds, the same as a player's. |
+| `moveMode` | `string?` | The [movement mode](/api/movement/) it moves in, or `nil` for walking. Simple characters keep walking whatever it says. |
 | `body` | `string?` | The model it wears. Change it to dress the character differently, or set it to `nil` for the game's body. |
 | `bodyParts`, `bodyPartColors` |  | What its body wears of its model's [parts](/api/entities/#parts). Change them with `setBodyPart` and `setBodyPartColor`. A new body starts in its model's defaults. |
 | `viewAngle` | `number` | How wide it sees, in degrees. It starts at 120 and goes up to 360. |
@@ -44,7 +45,7 @@ A character shoots where it looks, from its eyes, with the same spread and recoi
 
 | When | Error |
 | --- | --- |
-| You change a field that can't change. | `Characters can't change "name". You can change position, health, maxHealth, turnSpeed, viewAngle, sightRange, scale, crouching, triggerDown, aiming, and body.` |
+| You change a field that can't change. | `Characters can't change "name". You can change position, health, maxHealth, turnSpeed, viewAngle, sightRange, scale, crouching, triggerDown, aiming, body, and moveMode.` |
 | You read a field after the character was removed. | `This character was removed, so it has no "health".` |
 | `viewAngle` is more than 360. | The message says `viewAngle` is at most 360. |
 | `scale` is outside 0.1 to 10. | `A character's scale is a number from 0.1 to 10.` |

@@ -1,0 +1,67 @@
+---
+title: Movement.defineMode
+description: Names a way of moving under your mod's id, with its gravity, accelerations, jumps, and whether it flies or passes through walls.
+member: SharedMovement.defineMode
+covers: [SharedMovement, Movement, MoveModeDefinition]
+summary: Names a way of moving under your mod's id.
+group: Defining modes
+related: [ServerPlayer, Character]
+guide: /api/movement/#defining-modes
+---
+
+Names a way of moving under your mod's id, and gives back its full name, like `"my_mod:moon"`. Run it in `shared/`, from a file both a server and a client script require, so players' games predict the mode. Defining a mode again replaces it.
+
+```lua shared
+local MOON = Movement.defineMode("moon", {
+    gravityScale = 0.16,
+    airJumps = 1,
+    airControl = 0.6,
+    jumpHeight = 2,
+})
+local ICE = Movement.defineMode("ice", { friction = 0.5, groundAcceleration = 2 })
+local GHOST = Movement.defineMode("ghost", { fly = true, collide = false, flySpeed = 12 })
+print(MOON, ICE, GHOST) -- "my_mod:moon" "my_mod:ice" "my_mod:ghost"
+```
+
+Then, on the server, `player.moveMode = MOON` switches a player, and `nil` puts them back to walking.
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | Lowercase letters, digits, and `_`, up to 64 bytes. Named for your mod: `"moon"` becomes `"my_mod:moon"`. A full name must be your own mod's. |
+| `definition` | `MoveModeDefinition` | What the mode changes, below. Anything left out moves as walking does. |
+
+`MoveModeDefinition`:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `gravityScale` | `number?` | How much of the world's gravity pulls, -10 to 10. 1 by default; 0.16 is the moon. |
+| `groundAcceleration` | `number?` | How many times their speed a player gains each second on the ground, 0 to 100. 12 by default. |
+| `friction` | `number?` | The same, for slowing down on the ground when they let go, 0 to 100. 12 by default; ice is below 1. |
+| `airAcceleration` | `number?` | How many times their speed a player gains each second in the air, 0 to 100. 2 by default. |
+| `airControl` | `number?` | The share of `airAcceleration` they get, 0 to 1. 1 by default; 0 keeps their path once they leave the ground. |
+| `mostFallSpeed` | `number?` | The fastest they fall, in meters a second, 0 to 100. No limit by default. |
+| `jumpHeight` | `number?` | How high a jump goes, in meters, 0 to 100. The player's own `jumpHeight` by default. |
+| `airJumps` | `number?` | How many more jumps they get in the air before landing, each a fresh press of jump, 0 to 10. 0 by default. |
+| `swimSpeed` | `number?` | Their speed in water, in meters a second, 0 to 100. The player's own `swimSpeed` by default. |
+| `fly` | `boolean?` | Whether they fly along their look: jump rises, crouch sinks, run goes 2.5 times as fast. Off by default. |
+| `flySpeed` | `number?` | How fast they fly, in meters a second, 0 to 100. 8 by default. |
+| `collide` | `boolean?` | Whether they bump into things. On by default; off (noclip) passes through walls, and needs `fly`. Barriers still stop them. |
+
+## Returns
+
+`string`: the mode's full name.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The name isn't a plain name. | `A movement mode's name is lowercase letters, digits, and _, up to 64 bytes, like "moon", not "Moon!". The game adds your mod's id in front.` |
+| The name is another mod's. | `A mod defines movement modes under its own id, like "my_mod:moon", not "other_mod:moon".` |
+| A field isn't one of the above. | `Movement.defineMode doesn't take "gravity". It takes gravityScale, ...` |
+| A number is out of its range. | `gravityScale is 50, but it goes from -10 to 10.` |
+| `airJumps` isn't whole. | `airJumps is 1.5, but it's a whole number of jumps.` |
+| `collide = false` without `fly`. | `The mode "my_mod:ghost" has collide = false but doesn't fly, so it would fall through the floor. Add fly = true.` |
+| There would be more than 64 modes. | `A game can have at most 64 movement modes, and "my_mod:moon" would be one more.` |
+| `player.moveMode` names no mode. | `No mod defines a movement mode named "moon". Make it with Movement.defineMode in shared/.` |

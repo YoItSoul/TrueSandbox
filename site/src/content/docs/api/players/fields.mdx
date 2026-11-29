@@ -34,6 +34,7 @@ print(player.name, player.health, player.isAlive)
 | `bind` | `PlayerBindings` | `bind.health` and `bind.maxHealth` are [bindings](/api/types/#binding) for UI. |
 | `walkSpeed`, `runSpeed`, `crouchSpeed`, `swimSpeed` | `number` | In meters a second. The defaults are 3.5, 6.5, 1.6, and 2.2. The server can change them. |
 | `jumpHeight` | `number` | In meters. The default is 1. The server can change it. |
+| `moveMode` | `string?` | The [movement mode](/api/movement/) they move in, like `"my_mod:moon"`, or `nil` for walking. The server can change it; a player's game knows only its own. Experimental. |
 | `lean` | `number` | From -1 to 1. The server can change it. |
 | `isCrouching`, `isOnGround`, `isSwimming`, `waterLevel` |  | `waterLevel` goes from 0 to 3. |
 | `lookDirection`, `eyePosition` | `vector` | You can set `lookDirection` on a bot. |

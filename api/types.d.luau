@@ -457,6 +457,7 @@ declare extern type Player extends Entity with
     read crouchSpeed: number
     read jumpHeight: number
     read swimSpeed: number
+    read moveMode: string? -- experimental
     read isCrouching: boolean
     read lean: number
     read isOnGround: boolean
@@ -729,6 +730,31 @@ export type ToolDefinition = { -- experimental
 export type SharedTools = { -- experimental
     define: (name: string, definition: ToolDefinition) -> string, -- experimental
     all: () -> { ToolInfo }, -- experimental
+}
+
+--- A way of moving (Movement.defineMode). Every field is optional; one left out moves as walking
+--- does. gravityScale goes from -10 to 10, airControl from 0 to 1, airJumps from 0 to 10, and the
+--- speeds, accelerations, friction, and jumpHeight from 0 to 100. fly moves along the look at
+--- flySpeed; collide = false (noclip) passes through walls and needs fly.
+export type MoveModeDefinition = { -- experimental
+    read gravityScale: number?, -- experimental
+    read groundAcceleration: number?, -- experimental
+    read airAcceleration: number?, -- experimental
+    read airControl: number?, -- experimental
+    read friction: number?, -- experimental
+    read mostFallSpeed: number?, -- experimental
+    read jumpHeight: number?, -- experimental
+    read airJumps: number?, -- experimental
+    read swimSpeed: number?, -- experimental
+    read fly: boolean?, -- experimental
+    read flySpeed: number?, -- experimental
+    read collide: boolean?, -- experimental
+}
+
+--- Ways of moving, on both sides. defineMode names one under the mod's id; run it in shared/ so
+--- players' games predict it. player.moveMode switches a player to it on the server.
+export type SharedMovement = { -- experimental
+    defineMode: (name: string, definition: MoveModeDefinition) -> string, -- experimental
 }
 
 --- One clip in Animation.makeClip's clips: from start to finish seconds of it (all of it by
