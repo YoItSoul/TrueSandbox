@@ -10,8 +10,15 @@ local Wear: EventDescriptor<{ item: string }> = Net.define("base_wear", { item =
 local Wore: EventDescriptor<{ item: string, worn: boolean, reason: string }> =
     Net.define("base_wore", { item = "string", worn = "boolean", reason = "string" })
 
+-- The server tells a player who died what got them: who, with
+-- what, and the kind of damage ("fall", "drown", ...), each "" when
+-- there's nothing to say. client/death.luau puts it on the card.
+local Died: EventDescriptor<{ killer: string, weapon: string, kind: string, isSelf: boolean }> =
+    Net.define("base_died", { killer = "string", weapon = "string", kind = "string", isSelf = "boolean" })
+
 return table.freeze({
     RESPAWN_SECONDS = 4, -- How long you stay dead before you come back.
     Wear = Wear,
     Wore = Wore,
+    Died = Died,
 })

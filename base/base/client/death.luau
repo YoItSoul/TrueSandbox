@@ -26,6 +26,7 @@ local card = UI.panel({
     visible = false,
 })
 UI.label({ parent = card, text = "You died", role = "title", align = "center" })
+local cause = UI.label({ parent = card, text = "", align = "center", width = 288, visible = false })
 local countdown = UI.label({ parent = card, text = "", role = "small", align = "center", visible = false })
 
 -- "base:respawn" { automatic = false } leaves out the countdown.
@@ -40,6 +41,35 @@ Events.LocalPlayerDied:connect(function()
     diedAt = Timers.now()
 end)
 
+-- What got you, in a few words. The server sends it as you die
+-- (server/deaths.luau); a kind nobody named here says nothing more.
+local NO_ONE: { [string]: string } = {
+    fall = "You fell too far.",
+    drown = "You ran out of air.",
+    explosion = "An explosion got you.",
+    fire = "You burned.",
+    crush = "Something crushed you.",
+    prop = "Something hit you hard.",
+    poison = "You were poisoned.",
+    void = "You fell out of the world.",
+}
+
+local function causeText(death: { killer: string, weapon: string, kind: string, isSelf: boolean }): string
+    if death.killer ~= "" then
+        local name = Players.shownText(death.killer)
+        return if death.weapon ~= "" then `{name} got you with the {death.weapon}.` else `{name} got you.`
+    end
+    if death.isSelf then
+        return if death.weapon ~= "" then `Your own {death.weapon} got you.` else "You got yourself."
+    end
+    return NO_ONE[death.kind] or ""
+end
+
+Net.listen(Shared.Died, function(death)
+    cause.text = causeText(death)
+    cause.visible = cause.text ~= ""
+end)
+
 Events.Update:connect(function()
     local isDead = LocalPlayer:isValid() and not LocalPlayer.isAlive and diedAt ~= nil
     card.visible = isDead
@@ -50,5 +80,6 @@ Events.Update:connect(function()
     end
     if LocalPlayer.isAlive then
         diedAt = nil
+        cause.visible = false
     end
 end)
