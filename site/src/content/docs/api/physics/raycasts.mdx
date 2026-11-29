@@ -1,0 +1,36 @@
+---
+title: Physics.raycasts
+description: Casts many rays in one call.
+member: PhysicsQueries.raycasts
+covers: [RayRequest]
+summary: Casts many rays in one call.
+group: Looking into the world
+related: [PhysicsQueries.raycast]
+guide: /api/physics/#looking-into-the-world
+---
+
+Casts up to 256 rays in one call, for sensors, sight cones, and lasers that bounce. Each answer is a hit like `Physics.raycast`'s, or `false` when that ray hit nothing, so the list keeps every ray's place.
+
+```lua server
+local hits = Physics.raycasts({
+    { origin = vector.create(0, 1, 0), direction = vector.create(1, 0, 0) },
+    { origin = vector.create(0, 1, 0), direction = vector.create(-1, 0, 0), range = 5 },
+})
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `rays` | `{ RayRequest }` | Each `{ origin, direction, range? }`, `range` 1,000 meters if left out. |
+| `ignore` | `{ Entity }?` | Things every ray passes through. |
+
+## Returns
+
+`{ RaycastHit | false }`, one for each ray, in order.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| More than 256 rays. | `Physics.raycasts casts at most 256 rays a call.` |

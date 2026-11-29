@@ -1,0 +1,21 @@
+---
+title: entity:applyTorque()
+description: Turns an entity with a torque for one tick.
+member: ServerEntity:applyTorque
+summary: Turns an entity with a torque for one tick.
+group: Changing an entity
+related: [ServerEntity:applyForce]
+guide: /api/entities/#changing-an-entity
+---
+
+Turns an entity with a torque for one tick, in newton-metres, about the axis it points along.
+
+```lua server given="crate: ServerEntity"
+crate:applyTorque(vector.create(0, 50, 0))
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `torque` | `vector` | In newton-metres, about its direction. |

@@ -27,6 +27,13 @@ crate.color = Color.fromHex("#e05555")
 | `mass` | `number` | In kilograms, from 0.01 to 100,000. It's 0 for things that aren't loose. The server can change it. |
 | `soft` | `SoftSettings?` | [Soft body](/api/entities/#soft-objects) settings. The server can set it to `true`, `false`, or your own settings. |
 | `buoyancy` | `number` | From 0 to 10, where 1 is realistic. The server can change it. |
+| `spin` | `vector` | How fast it turns, in degrees a second about x, y, and z. The server can change it. |
+| `damping`, `spinDamping` | `number` | How fast it loses speed and spin on its own, from 0 (never) to 100. The server can change them. |
+| `gravityScale` | `number` | How much gravity pulls it, from -10 to 10: 0 floats, -1 falls up. The server can change it. |
+| `friction` | `number` | How it grips what it rests on, from 0 (ice) to 10. The server can change it. |
+| `bounce` | `number` | How much it bounces, from 0 to 1. The server can change it. |
+| `sleeping` | `boolean` | Whether physics has let it rest. The server can wake it (`false`) or let it rest (`true`). |
+| `centerOfMass` | `vector` | Where its weight sits, in the world. |
 | `color` | `Color?` | The server can change it. |
 | `light` | `EntityLight?` | Its [light](/api/lights/), or `nil`. The server can set it, or set it to `nil` to put it out. |
 | `material` | `string?` | A [Look preset](/api/materials/). The server can change it. |

@@ -20,7 +20,7 @@ end
 
 <Members area="physics" group="Looking into the world" />
 
-A ray's hit says what it hit, where, the way the surface faces, and how far away it is. Its `entity` is `nil` when the line hit the map itself. On the server, `hit.entity` is a server entity you can move or destroy straight away.
+A ray asks along a line; [`Physics.cast`](/api/physics/cast/) sweeps a box, sphere, or capsule, [`Physics.overlap`](/api/physics/overlap/) asks what a shape at a place touches, and [`Physics.raycasts`](/api/physics/raycasts/) casts many rays at once. A ray's hit says what it hit, where, the way the surface faces, and how far away it is. Its `entity` is `nil` when the line hit the map itself. On the server, `hit.entity` is a server entity you can move or destroy straight away.
 
 ## Water
 
@@ -48,6 +48,8 @@ To change how well one object floats, set its `buoyancy` (1 is real, 0 sinks, 2 
 ## Pushing things around
 
 <Realms server />
+
+Each loose entity can be pushed and tuned on its own: `applyImpulse` and `applyForce` (at a point, so it turns too), `applyTorque`, `spin`, `damping` and `spinDamping`, `gravityScale` (0 floats), `friction`, `bounce`, and `sleeping`. See [the entity's fields](/api/entities/fields/).
 
 `Physics.push({ position, radius, strength, ... })` shoves everything within `radius` meters of `position` straight away from it, and gives back a list of everything it pushed. Players get pushed too.
 

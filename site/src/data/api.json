@@ -1039,6 +1039,42 @@
 			"experimental": false
 		}
 	],
+	"BallOptions.pivot": [
+		{
+			"declaration": "read BallOptions.pivot: vector?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"BallOptions.strength": [
+		{
+			"declaration": "read BallOptions.strength: (number | false)?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"BallOptions.swing": [
+		{
+			"declaration": "read BallOptions.swing: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"BallOptions.twist": [
+		{
+			"declaration": "read BallOptions.twist: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"Ban.accountId": [
 		{
 			"declaration": "read Ban.accountId: string?",
@@ -6570,6 +6606,24 @@
 			"experimental": false
 		}
 	],
+	"HingeMotor.speed": [
+		{
+			"declaration": "read HingeMotor.speed: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"HingeMotor.torque": [
+		{
+			"declaration": "read HingeMotor.torque: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"HingeOptions.axis": [
 		{
 			"declaration": "read HingeOptions.axis: vector",
@@ -6577,6 +6631,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"HingeOptions.motor": [
+		{
+			"declaration": "read HingeOptions.motor: HingeMotor?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"HingeOptions.pivot": [
@@ -10114,6 +10177,28 @@
 			"experimental": false
 		}
 	],
+	"PhysicsQueries.cast": [
+		{
+			"declaration": "PhysicsQueries.cast: (shape: PhysicsShape, from: vector, to: vector, options: { read ignore: { E }? }?) -> ShapeHit<E>?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"PhysicsQueries.overlap": [
+		{
+			"declaration": "PhysicsQueries.overlap: (shape: PhysicsShape, position: vector, options: { read ignore: { E }? }?) -> { E }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"PhysicsQueries.overlapSphere": [
 		{
 			"declaration": "PhysicsQueries.overlapSphere: (center: vector, radius: number) -> { E }",
@@ -10134,6 +10219,72 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"PhysicsQueries.raycasts": [
+		{
+			"declaration": "PhysicsQueries.raycasts: (rays: { RayRequest }, ignore: { E }?) -> { RaycastHit<E> | false }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"PhysicsShape.box": [
+		{
+			"declaration": "read PhysicsShape.box: vector?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"PhysicsShape.capsule": [
+		{
+			"declaration": "read PhysicsShape.capsule: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"PhysicsShape.height": [
+		{
+			"declaration": "read PhysicsShape.height: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"PhysicsShape.rotation": [
+		{
+			"declaration": "read PhysicsShape.rotation: vector?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"PhysicsShape.sphere": [
+		{
+			"declaration": "read PhysicsShape.sphere: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"PistonOptions.strength": [
@@ -11543,6 +11694,39 @@
 			"experimental": false
 		}
 	],
+	"RayRequest.direction": [
+		{
+			"declaration": "read RayRequest.direction: vector",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"RayRequest.origin": [
+		{
+			"declaration": "read RayRequest.origin: vector",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"RayRequest.range": [
+		{
+			"declaration": "read RayRequest.range: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"RaycastHit.bone": [
 		{
 			"declaration": "read RaycastHit.bone: string?",
@@ -12673,6 +12857,15 @@
 			"experimental": false
 		}
 	],
+	"ServerEntity.bounce": [
+		{
+			"declaration": "ServerEntity.bounce: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"ServerEntity.buoyancy": [
 		{
 			"declaration": "ServerEntity.buoyancy: number",
@@ -12691,6 +12884,15 @@
 			"experimental": false
 		}
 	],
+	"ServerEntity.centerOfMass": [
+		{
+			"declaration": "read ServerEntity.centerOfMass: vector",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"ServerEntity.color": [
 		{
 			"declaration": "ServerEntity.color: Color?",
@@ -12700,6 +12902,24 @@
 			"experimental": false
 		}
 	],
+	"ServerEntity.damping": [
+		{
+			"declaration": "ServerEntity.damping: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"ServerEntity.friction": [
+		{
+			"declaration": "ServerEntity.friction: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"ServerEntity.frozen": [
 		{
 			"declaration": "ServerEntity.frozen: boolean",
@@ -12707,6 +12927,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"ServerEntity.gravityScale": [
+		{
+			"declaration": "ServerEntity.gravityScale: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"ServerEntity.light": [
@@ -12813,6 +13042,15 @@
 			"experimental": false
 		}
 	],
+	"ServerEntity.sleeping": [
+		{
+			"declaration": "ServerEntity.sleeping: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"ServerEntity.soft": [
 		{
 			"declaration": "read ServerEntity.soft: SoftSettings?",
@@ -12827,6 +13065,24 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"ServerEntity.spin": [
+		{
+			"declaration": "ServerEntity.spin: vector",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"ServerEntity.spinDamping": [
+		{
+			"declaration": "ServerEntity.spinDamping: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"ServerEntity.usable": [
@@ -12883,13 +13139,31 @@
 			"experimental": false
 		}
 	],
+	"ServerEntity:applyForce": [
+		{
+			"declaration": "function ServerEntity:applyForce(force: vector, at: vector?): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"ServerEntity:applyImpulse": [
 		{
-			"declaration": "function ServerEntity:applyImpulse(impulse: vector): ()",
+			"declaration": "function ServerEntity:applyImpulse(impulse: vector, at: vector?): ()",
 			"realms": [
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"ServerEntity:applyTorque": [
+		{
+			"declaration": "function ServerEntity:applyTorque(torque: vector): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"ServerEntity:attachTo": [
@@ -13495,6 +13769,15 @@
 			"experimental": false
 		}
 	],
+	"ServerPhysics.ball": [
+		{
+			"declaration": "ServerPhysics.ball: (first: Entity | EntityBone, second: Entity | EntityBone, options: BallOptions?) -> ServerJoint",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"ServerPhysics.hinge": [
 		{
 			"declaration": "ServerPhysics.hinge: (first: Entity | EntityBone, second: Entity | EntityBone, options: HingeOptions) -> ServerJoint",
@@ -13538,6 +13821,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"ServerPhysics.slider": [
+		{
+			"declaration": "ServerPhysics.slider: (first: Entity | EntityBone, second: Entity | EntityBone, options: SliderOptions) -> ServerJoint",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"ServerPhysics.weld": [
@@ -14846,6 +15138,61 @@
 			"experimental": false
 		}
 	],
+	"ShapeHit.entity": [
+		{
+			"declaration": "read ShapeHit.entity: E?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ShapeHit.fraction": [
+		{
+			"declaration": "read ShapeHit.fraction: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ShapeHit.normal": [
+		{
+			"declaration": "read ShapeHit.normal: vector",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ShapeHit.point": [
+		{
+			"declaration": "read ShapeHit.point: vector",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ShapeHit.position": [
+		{
+			"declaration": "read ShapeHit.position: vector",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"SharedAnimation.defineRig": [
 		{
 			"declaration": "SharedAnimation.defineRig: (name: string, bones: { read [string]: string }) -> string",
@@ -15096,6 +15443,42 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"SliderOptions.axis": [
+		{
+			"declaration": "read SliderOptions.axis: vector",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"SliderOptions.max": [
+		{
+			"declaration": "read SliderOptions.max: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"SliderOptions.min": [
+		{
+			"declaration": "read SliderOptions.min: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"SliderOptions.strength": [
+		{
+			"declaration": "read SliderOptions.strength: (number | false)?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"SoftSettings.damping": [
@@ -23311,6 +23694,15 @@
 			"experimental": false
 		}
 	],
+	"type BallOptions": [
+		{
+			"declaration": "export type BallOptions = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"type Ban": [
 		{
 			"declaration": "export type Ban = {...}",
@@ -24292,6 +24684,15 @@
 			"experimental": false
 		}
 	],
+	"type HingeMotor": [
+		{
+			"declaration": "export type HingeMotor = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"type HingeOptions": [
 		{
 			"declaration": "export type HingeOptions = {...}",
@@ -24516,7 +24917,7 @@
 	],
 	"type JointKind": [
 		{
-			"declaration": "export type JointKind = \"weld\" | \"rope\" | \"hinge\" | \"piston\"",
+			"declaration": "export type JointKind = \"weld\" | \"rope\" | \"hinge\" | \"piston\" | \"ball\" | \"slider\"",
 			"realms": [
 				"server",
 				"client",
@@ -25107,6 +25508,17 @@
 			"experimental": false
 		}
 	],
+	"type PhysicsShape": [
+		{
+			"declaration": "export type PhysicsShape = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"type PistonOptions": [
 		{
 			"declaration": "export type PistonOptions = {...}",
@@ -25321,6 +25733,17 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"type RayRequest": [
+		{
+			"declaration": "export type RayRequest = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"type RaycastHit": [
@@ -25766,6 +26189,17 @@
 			"experimental": false
 		}
 	],
+	"type ShapeHit": [
+		{
+			"declaration": "export type ShapeHit<E = Entity> = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"type SharedAnimation": [
 		{
 			"declaration": "export type SharedAnimation = {...}",
@@ -25826,6 +26260,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"type SliderOptions": [
+		{
+			"declaration": "export type SliderOptions = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"type SoftSettings": [

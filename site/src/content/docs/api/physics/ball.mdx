@@ -1,0 +1,27 @@
+---
+title: Physics.ball
+description: Joins two objects with a ball joint that turns any way.
+member: ServerPhysics.ball
+covers: [BallOptions]
+summary: Joins two objects with a ball joint.
+group: Joints
+related: [ServerPhysics.hinge, ServerPhysics.slider]
+guide: /api/physics/#joining-objects
+---
+
+Joins two objects with a ball joint, like a shoulder or a trailer hitch: they stay together at the pivot and turn any way about it, up to the limits you give. It breaks, saves, and comes off with Unjoin like the other joints.
+
+```lua server given="arm: ServerEntity, body: ServerEntity"
+Physics.ball(body, arm, { swing = 60, twist = 20 })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `first`, `second` | `Entity \| EntityBone` | The two things to join. |
+| `options` | `BallOptions?` | `pivot` (where they join, their middle by default), `swing` (degrees it may lean off its rest, 0 to 180, 0 free), `twist` (degrees it may turn about itself, 0 to 180, 0 free), and `strength`. |
+
+## Returns
+
+`ServerJoint`.

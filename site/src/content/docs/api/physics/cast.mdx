@@ -1,0 +1,31 @@
+---
+title: Physics.cast
+description: Sweeps a shape from one place to another and gives back the first thing it hits.
+member: PhysicsQueries.cast
+covers: [PhysicsShape, ShapeHit]
+summary: Sweeps a shape and gives back the first thing it hits.
+group: Looking into the world
+related: [PhysicsQueries.overlap, PhysicsQueries.raycast]
+guide: /api/physics/#looking-into-the-world
+---
+
+Sweeps a box, a sphere, or a capsule from one place to another and gives back the first thing it hits, or `nil`. Use it to ask whether something of a size would fit through, or where a thrown crate would land.
+
+```lua server
+local hit = Physics.cast({ box = vector.create(1, 1, 1) }, vector.create(0, 5, 0), vector.create(0, 0, 0))
+if hit then
+    print(hit.entity, hit.fraction, hit.position)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `shape` | `PhysicsShape` | `{ box = size }`, `{ sphere = radius }`, or `{ capsule = radius, height = meters }`, with `rotation` in degrees if you like. Sizes go from 0.001 to 1,000 meters. |
+| `from`, `to` | `vector` | Where the sweep starts and ends. |
+| `options` | `{ ignore: { Entity }? }?` | Things to sweep through. |
+
+## Returns
+
+`ShapeHit?`: `entity` (`nil` for the map), `point` and `normal` where it touched, `fraction` (how far along the sweep, 0 to 1), and `position`, where the shape stopped.

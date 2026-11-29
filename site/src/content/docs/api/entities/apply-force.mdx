@@ -1,0 +1,24 @@
+---
+title: entity:applyForce()
+description: Pushes an entity with a force for one tick.
+member: ServerEntity:applyForce
+summary: Pushes an entity with a force for one tick.
+group: Changing an entity
+related: [ServerEntity:applyImpulse, ServerEntity:applyTorque]
+guide: /api/entities/#changing-an-entity
+---
+
+Pushes an entity with a force for one tick, in newtons, so calling it each tick (in a kind's `step` or `Events.FixedUpdate`) pushes it steadily, whatever the tick rate. Push it at a point to turn it too.
+
+```lua server given="crate: ServerEntity"
+Events.FixedUpdate:connect(function()
+    crate:applyForce(vector.create(0, crate.mass * 9.8, 0))
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `force` | `vector` | In newtons. |
+| `at` | `vector?` | A point in the world to push it at. Its middle if left out. |

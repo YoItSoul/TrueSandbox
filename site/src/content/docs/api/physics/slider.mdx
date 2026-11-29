@@ -1,0 +1,33 @@
+---
+title: Physics.slider
+description: Joins two objects so one slides along a line on the other.
+member: ServerPhysics.slider
+covers: [SliderOptions]
+summary: Joins two objects so one slides along a line.
+group: Joints
+related: [ServerPhysics.ball, ServerPhysics.piston]
+guide: /api/physics/#joining-objects
+---
+
+Joins two objects so the second slides along a line, between two stops, and does nothing else: drawers, lift cars, train carriages on a rail.
+
+```lua server given="frame: ServerEntity, drawer: ServerEntity"
+Physics.slider(frame, drawer, { axis = vector.create(0, 0, 1), min = 0, max = 0.5 })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `first`, `second` | `Entity \| EntityBone` | The two things to join. |
+| `options` | `SliderOptions` | `axis` (the line it slides along), `min` and `max` (meters from where it starts, -1 and 1 by default), and `strength`. |
+
+## Returns
+
+`ServerJoint`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| No axis, or max below min. | `Physics.slider needs an axis, like { axis = vector.create(1, 0, 0) }, and its max is at least its min.` |

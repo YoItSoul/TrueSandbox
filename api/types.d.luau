@@ -35,7 +35,7 @@ export type ValueOptions = {
 
 export type PlayerValueOptions = ValueOptions
 
-export type JointKind = "weld" | "rope" | "hinge" | "piston"
+export type JointKind = "weld" | "rope" | "hinge" | "piston" | "ball" | "slider"
 
 -- What a player's movement keys say: forward and right from -1 to 1.
 -- One place to sit on an entity, in its own space. occupant is who sits in it now: on the
@@ -547,9 +547,39 @@ export type RaycastHit<E = Entity> = {
     read bone: string?,
 }
 
+--- A shape for Physics.cast and Physics.overlap: a box of that size, a sphere of that radius, or a
+--- capsule of that radius and height, turned by rotation (degrees).
+export type PhysicsShape = { -- experimental
+    read box: vector?, -- experimental
+    read sphere: number?, -- experimental
+    read capsule: number?, -- experimental
+    read height: number?, -- experimental
+    read rotation: vector?, -- experimental
+}
+
+--- What a shape swept by Physics.cast hit first: the entity (nil for the map), the point and the
+--- normal of the touch, how far along the sweep it got (0 to 1), and where the shape stopped.
+export type ShapeHit<E = Entity> = { -- experimental
+    read entity: E?, -- experimental
+    read point: vector, -- experimental
+    read normal: vector, -- experimental
+    read fraction: number, -- experimental
+    read position: vector, -- experimental
+}
+
+--- One ray for Physics.raycasts.
+export type RayRequest = { -- experimental
+    read origin: vector, -- experimental
+    read direction: vector, -- experimental
+    read range: number?, -- experimental
+}
+
 export type PhysicsQueries<E = Entity> = {
     raycast: (origin: vector, direction: vector, options: RaycastOptions?) -> RaycastHit<E>?,
     overlapSphere: (center: vector, radius: number) -> { E },
+    raycasts: (rays: { RayRequest }, ignore: { E }?) -> { RaycastHit<E> | false }, -- experimental
+    cast: (shape: PhysicsShape, from: vector, to: vector, options: { read ignore: { E }? }?) -> ShapeHit<E>?, -- experimental
+    overlap: (shape: PhysicsShape, position: vector, options: { read ignore: { E }? }?) -> { E }, -- experimental
 }
 
 export type CommonEvents = {

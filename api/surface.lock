@@ -759,7 +759,7 @@ server        read JointBreak.reason: JointBreakReason
 server        read JointBreak.second: ServerEntity
 server        read JointBreak.secondBone: ServerEntityBone?
 server        export type JointBreakReason = "overload" | "explosion" | "removed"
-all           export type JointKind = "weld" | "rope" | "hinge" | "piston"
+all           export type JointKind = "weld" | "rope" | "hinge" | "piston" | "ball" | "slider"
 all           declare Json: {...}
 all           Json.decode: (text: string) -> (JsonValue?, string?)
 all           Json.encode: (value: JsonValue, options: JsonEncodeOptions?) -> string
@@ -1413,7 +1413,7 @@ server        read ServerEntity.used: Signal<ServerPlayer>
 server        ServerEntity.velocity: vector
 server        function ServerEntity:addTag(tag: string): ()
 server        function ServerEntity:allows(player: ServerPlayer): boolean
-server        function ServerEntity:applyImpulse(impulse: vector): ()
+server        function ServerEntity:applyImpulse(impulse: vector, at: vector?): ()
 server        function ServerEntity:attachTo(target: Entity | Character, options: AttachOptions?): ()
 server        function ServerEntity:destroy(): ()
 server        function ServerEntity:detach(): ()

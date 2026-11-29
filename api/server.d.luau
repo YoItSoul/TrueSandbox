@@ -31,6 +31,14 @@ declare extern type ServerEntity extends Entity with
     write light: EntityLightOptions?
     mass: number
     buoyancy: number
+    spin: vector -- experimental
+    damping: number -- experimental
+    spinDamping: number -- experimental
+    gravityScale: number -- experimental
+    friction: number -- experimental
+    bounce: number -- experimental
+    sleeping: boolean -- experimental
+    read centerOfMass: vector -- experimental
     usable: boolean
     useText: string?
     read used: Signal<ServerPlayer>
@@ -38,7 +46,9 @@ declare extern type ServerEntity extends Entity with
     function destroy(self): ()
     function addTag(self, tag: string): ()
     function removeTag(self, tag: string): ()
-    function applyImpulse(self, impulse: vector): ()
+    function applyImpulse(self, impulse: vector, at: vector?): ()
+    function applyForce(self, force: vector, at: vector?): () -- experimental
+    function applyTorque(self, torque: vector): () -- experimental
     function fadeOut(self, seconds: number): ()
     function drive(self, controls: DriveControls): ()
     function turn(self, axis: vector, degrees: number): ()
@@ -692,10 +702,36 @@ export type RopeOptions = {
     read strength: (number | false)?,
 }
 
+--- A hinge's motor: it turns the hinge at speed degrees a second, pushing with up to torque
+--- newton-metres.
+export type HingeMotor = { -- experimental
+    read speed: number?, -- experimental
+    read torque: number?, -- experimental
+}
+
 export type HingeOptions = {
     read axis: vector,
     read pivot: vector?,
     read strength: (number | false)?,
+    read motor: HingeMotor?, -- experimental
+}
+
+--- A ball joint (Physics.ball): it turns any way about pivot (the middle by default), up to swing
+--- degrees off its rest and twist degrees about it (0, the default, is free).
+export type BallOptions = { -- experimental
+    read pivot: vector?, -- experimental
+    read swing: number?, -- experimental
+    read twist: number?, -- experimental
+    read strength: (number | false)?, -- experimental
+}
+
+--- A slider (Physics.slider): the second slides along axis from min to max meters of where it
+--- started (-1 to 1 by default), and nothing else.
+export type SliderOptions = { -- experimental
+    read axis: vector, -- experimental
+    read min: number?, -- experimental
+    read max: number?, -- experimental
+    read strength: (number | false)?, -- experimental
 }
 
 export type PushOptions = {
@@ -840,6 +876,8 @@ export type ServerPhysics = PhysicsQueries<ServerEntity> & {
     rope: (first: Entity | EntityBone, second: Entity | EntityBone, options: RopeOptions?) -> ServerJoint,
     hinge: (first: Entity | EntityBone, second: Entity | EntityBone, options: HingeOptions) -> ServerJoint,
     piston: (first: Entity | EntityBone, second: Entity | EntityBone, options: PistonOptions?) -> ServerJoint,
+    ball: (first: Entity | EntityBone, second: Entity | EntityBone, options: BallOptions?) -> ServerJoint, -- experimental
+    slider: (first: Entity | EntityBone, second: Entity | EntityBone, options: SliderOptions) -> ServerJoint, -- experimental
     jointsOf: (entity: Entity) -> { ServerJoint },
 }
 

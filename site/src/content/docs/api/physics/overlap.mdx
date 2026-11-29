@@ -1,0 +1,29 @@
+---
+title: Physics.overlap
+description: Lists every entity a shape at a place touches.
+member: PhysicsQueries.overlap
+summary: Lists every entity a shape at a place touches.
+group: Looking into the world
+related: [PhysicsQueries.cast, PhysicsQueries.overlapSphere]
+guide: /api/physics/#looking-into-the-world
+---
+
+Lists every entity a box, sphere, or capsule at a place touches, each once, up to 256.
+
+```lua server
+for _, thing in Physics.overlap({ box = vector.create(4, 2, 4) }, vector.create(0, 1, 0)) do
+    print(thing.model)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `shape` | `PhysicsShape` | As in [`Physics.cast`](/api/physics/cast/). |
+| `position` | `vector` | Where the shape's middle is. |
+| `options` | `{ ignore: { Entity }? }?` | Things to leave out. |
+
+## Returns
+
+`{ Entity }`.

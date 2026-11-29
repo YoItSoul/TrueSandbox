@@ -2,7 +2,7 @@
 title: Physics.hinge
 description: Lets two objects swing around an axis, like a door.
 member: ServerPhysics.hinge
-covers: [HingeOptions]
+covers: [HingeOptions, HingeMotor]
 summary: Lets two objects swing around an axis, like a door.
 group: Joints
 related: [ServerPhysics.weld, Joint]
@@ -23,7 +23,7 @@ Physics.hinge(door, frame, {
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `first`, `second` | `Entity \| EntityBone` | The two objects, or bones of ragdolls. |
-| `options` | `HingeOptions` | The axis it turns around. You have to give one. |
+| `options` | `HingeOptions` | The axis it turns around. You have to give one. `motor = { speed, torque }` drives it round at `speed` degrees a second with up to `torque` newton-metres, like a wheel's motor. |
 
 ## Options
 
