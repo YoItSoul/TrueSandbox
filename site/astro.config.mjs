@@ -149,7 +149,7 @@ export default defineConfig({
 						{
 							label: 'Core',
 							collapsed: true,
-							items: areas(['api/log', 'api/timers', 'api/storage', 'api/database', 'api/files', 'api/sql', 'api/json', 'api/config', 'api/mod', 'api/events', 'api/messages', 'api/permissions', 'api/roles', 'api/freedoms', 'api/translations']),
+							items: areas(['api/log', 'api/timers', 'api/storage', 'api/database', 'api/files', 'api/sql', 'api/json', 'api/config', 'api/mod', 'api/events', 'api/messages', 'api/permissions', 'api/roles', 'api/freedoms', 'api/translations', 'api/globals', 'api/math', 'api/string', 'api/table', 'api/vector', 'api/buffer', 'api/bit32', 'api/utf8', 'api/coroutine', 'api/os', 'api/debug']),
 						},
 						{
 							label: 'World',
@@ -167,14 +167,6 @@ export default defineConfig({
 							items: areas(['api/ui', 'api/session', 'api/text', 'api/input', 'api/sound', 'api/materials', 'api/lights', 'api/looks', 'api/arms', 'api/models', 'api/lines', 'api/cameras', 'api/console']),
 						},
 						{ label: 'Types', slug: 'api/types' },
-						{
-							label: 'Luau built-ins',
-							collapsed: true,
-							items: [
-								{ label: 'Overview', slug: 'api/luau' },
-								...['globals', 'math', 'string', 'table', 'vector', 'buffer', 'bit32', 'utf8', 'coroutine', 'os', 'debug'].map((name) => area(`api/luau/${name}`)),
-							],
-						},
 					],
 				},
 			],

@@ -3,11 +3,11 @@ title: Globals
 description: Luau's built-in global functions, like typeof, pairs, and pcall.
 ---
 
-import Realms from '../../../../components/Realms.astro';
+import Realms from '../../../components/Realms.astro';
 
 <Realms server client shared />
 
-Luau's global functions, in every realm. Full reference: [luau.org/library](https://luau.org/library). What the sandbox changes is on [Luau built-ins](/api/luau/#what-the-sandbox-changes).
+Luau's global functions, in every realm. Full reference: [luau.org/library](https://luau.org/library). What the sandbox changes is [below](#what-the-sandbox-changes).
 
 ## Values and types
 
@@ -73,7 +73,7 @@ end
 | Function | What it does |
 | --- | --- |
 | `require(path)` | The value another file of your mod gives back. The game's own: see [Using your own files](/start/mod-format/#using-your-own-files) |
-| `print(...)` | Writes to the game's standard output, not the console. Use [`Log.info`](/api/log/) |
+| `print(...)` | Writes its values, joined with tabs, to the console and log as an info line, like [`Log.info`](/api/log/) |
 | `gcinfo()` | How much memory your mod's scripts use, in KB |
 | `getfenv(f?)` | A function's environment. Slows down the code it touches; avoid |
 | `setfenv(f, env)` | Changes a function's environment. Slows down the code it touches; avoid |
@@ -84,3 +84,16 @@ end
 | `_VERSION` | `"Luau"` |
 
 Not there: `loadstring`, `load`, `dofile`, `collectgarbage`, `unpack` (use `table.unpack`), `wait`, `spawn`, `delay`, and `task` (use [`Timers`](/api/timers/)).
+
+## What the sandbox changes
+
+
+- **Built-in tables are read-only.** `math`, `string`, `table`, the services, and `_G` itself can't be changed: `math.double = ...` is an error.
+- **Each script file has its own globals.** A global you set in one file is only seen by that file. Share values with `require` and `return` instead (see [Using your own files](/start/mod-format/#using-your-own-files)).
+- **`require` is the game's own.** It takes a path relative to your file, like `require("../shared/constants")`, and only reaches your own mod's files.
+- **`print` goes to the console.** It writes an info line like [`Log.info`](/api/log/), joining its values with tabs.
+- **`os` has only `clock`, `date`, `difftime`, and `time`.** No files, no programs, no environment. In mods a joined server plays, `os.date` always gives UTC (see [Dates and times](/api/#dates-and-times)).
+- **`debug` has only `info` and `traceback`.**
+- **Not there:** `loadstring`, `load`, `dofile`, `collectgarbage`, `io`, `package`, `task`, `wait`, `spawn`, `delay`, and the `integer` library. Use [`Timers`](/api/timers/) to wait, and `gcinfo()` to read memory.
+- **No yielding out of your code.** `coroutine.yield` works inside a coroutine you resume yourself. Yielding from a script or a handler the game called is an error.
+- **Every call has a time limit** (250 ms each, plus a shared store), and a mod has a memory limit. A loop that never ends is stopped with an error. See [How much time scripts get](/api/timers/#how-much-time-scripts-get).

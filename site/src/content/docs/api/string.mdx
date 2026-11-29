@@ -3,7 +3,7 @@ title: string
 description: Luau's string library, for finding, cutting, and formatting text.
 ---
 
-import Realms from '../../../../components/Realms.astro';
+import Realms from '../../../components/Realms.astro';
 
 <Realms server client shared />
 
@@ -61,4 +61,4 @@ end
 | `string.unpack(format, s, start?)` | Values read back out of binary text |
 | `string.packsize(format)` | How long `string.pack` makes text with `format` |
 
-For binary data, a [buffer](/api/luau/buffer/) is usually easier. For letters outside English, see [utf8](/api/luau/utf8/): `string.len` and `string.upper` work on bytes.
+For binary data, a [buffer](/api/buffer/) is usually easier. For letters outside English, see [utf8](/api/utf8/): `string.len` and `string.upper` work on bytes.
