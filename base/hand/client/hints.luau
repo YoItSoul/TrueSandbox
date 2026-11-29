@@ -99,13 +99,23 @@ Events.InputDeviceChanged:connect(function()
     shownMode = ""
 end)
 
+-- Whatever covers the middle of the screen (the pause menu, the
+-- scoreboard, a menu) says so with "base:hud_covered"; the card
+-- steps aside until it's gone.
+local coveredBy: { [string]: boolean } = {}
+Messages.listen("base:hud_covered", function(data: any)
+    if type(data) == "table" and type(data.by) == "string" then
+        coveredBy[data.by] = if data.covered == true then true else nil
+    end
+end)
+
 Events.Update:connect(function()
     if not LocalPlayer:isValid() then
         return -- Not in the game yet.
     end
     -- In a vehicle's seat the vehicle's card takes this spot. While
     -- you're dead, or a menu has the mouse, the card steps aside.
-    local isInTheWay = LocalPlayer.seat ~= nil or not LocalPlayer.isAlive or Input.isMouseFree()
+    local isInTheWay = LocalPlayer.seat ~= nil or not LocalPlayer.isAlive or Input.isMouseFree() or next(coveredBy) ~= nil
     local mode = if showsHints and not isInTheWay then HandState.currentMode() else "away"
     if mode == shownMode then
         return

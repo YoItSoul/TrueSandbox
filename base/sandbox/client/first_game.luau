@@ -159,9 +159,19 @@ local function writeWords()
     shortcuts.visible = line ~= ""
 end
 
+-- Whatever covers the middle of the screen (the pause menu, the
+-- scoreboard) says so with "base:hud_covered"; the card steps aside
+-- until it's gone.
+local coveredBy: { [string]: boolean } = {}
+Messages.listen("base:hud_covered", function(data: any)
+    if type(data) == "table" and type(data.by) == "string" then
+        coveredBy[data.by] = if data.covered == true then true else nil
+    end
+end)
+
 -- Runs every frame, so the card only changes when something did.
 Events.Update:connect(function()
-    local isPlaying = LocalPlayer.isAlive
+    local isPlaying = LocalPlayer.isAlive and next(coveredBy) == nil
     local shouldShow = isPlaying and showsHints and not hasLearned
     if shouldShow and wordsFor ~= isOnController then
         writeWords()

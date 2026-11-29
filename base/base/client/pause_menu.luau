@@ -146,6 +146,7 @@ local function whatYouMay(): string
 end
 
 local function setOpen(isOpen: boolean)
+    Messages.post("base:hud_covered", { by = "pause_menu", covered = isOpen })
     menu.visible = isOpen
     shade.visible = isOpen
     showConfirm(false)
