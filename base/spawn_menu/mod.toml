@@ -3,5 +3,5 @@ name = "Spawn Menu"
 version = "0.1.0"
 api_version = "0.2"
 kind = "addon"
-description = "Hold Q to spawn props, weapons, and tools, search everything, and keep favorites. Game modes include it; copy it to make your own."
+description = "Hold Q to spawn props, weapons, and tools, search everything, and keep favorites."
 authors = ["True Sandbox"]

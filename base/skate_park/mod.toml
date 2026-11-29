@@ -4,6 +4,6 @@ version = "0.1.0"
 api_version = "0.2"
 kind = "map"
 picture = "assets/picture.webp"
-description = "A concrete lot with a half-pipe, a raised bowl, a fun box with ramps, and a rail. Built in Blender as one model."
+description = "A concrete lot with a half-pipe, a raised bowl, a fun box with ramps, and a rail."
 authors = ["True Sandbox"]
 offers = ["spawns", "team_spawns", "zones"]

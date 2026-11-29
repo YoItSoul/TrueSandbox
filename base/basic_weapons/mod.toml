@@ -2,6 +2,6 @@ id = "basic_weapons"
 name = "Basic Weapons"
 version = "0.1.0"
 api_version = "0.2"
-description = "A pistol and a rifle to try weapons out with. Mod makers: its files are a short example to copy."
+description = "A plain pistol and rifle for trying weapons out."
 authors = ["True Sandbox"]
 rating = "16+"

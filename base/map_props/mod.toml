@@ -3,5 +3,5 @@ name = "Map Props"
 version = "0.1.0"
 api_version = "0.2"
 kind = "addon"
-description = "Puts in the props a mapper placed with prop markers, on every map, so map scripts don't have to."
+description = "Puts the props a map's maker placed into the map when it loads."
 authors = ["True Sandbox"]

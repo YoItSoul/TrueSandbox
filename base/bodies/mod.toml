@@ -2,7 +2,7 @@ id = "bodies"
 name = "Bodies"
 version = "0.1.0"
 api_version = "0.2"
-description = "Two bodies anyone can wear or spawn as ragdolls: a robot and a mannequin. They walk, run, crouch, and hold guns like everyone else. Both are free to share (CC-BY); CREDITS.md names who made them."
+description = "Two bodies to wear or spawn as ragdolls: a robot and a mannequin. They walk, run, crouch, and hold guns like everyone else."
 authors = ["True Sandbox"]
 # The bodies play the role-player body's animations (models.toml's animations_from), so load
 # after the licensed weapons pack when it's there.

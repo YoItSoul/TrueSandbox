@@ -2,5 +2,5 @@ id = "carry"
 name = "Carry"
 version = "0.1.0"
 api_version = "0.2"
-description = "Carry: pick up loose things and drag bodies, nothing more. For modes where the hand would be too much."
+description = "Pick up loose things and carry them, or drag bodies. A simpler hand, for modes like Traitor."
 authors = ["True Sandbox"]

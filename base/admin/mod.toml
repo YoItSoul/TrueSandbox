@@ -3,5 +3,5 @@ name = "Admin"
 version = "0.5.0"
 api_version = "0.2"
 kind = "addon"
-description = "Ranks from admin.toml or the game, an admin menu (F3, or admin in the console), /commands in chat and the server window, kick, timed bans, mutes, warnings, watching players unseen, teleports, freezing, clean-up, map changes, votes for when no admin is on, reports to admins, and a log of everything staff do that every player can read, with noclip and god everyone sees and powers only on duty."
+description = "Tools for a server's staff: kick, ban, mute, warn, watch, and move players, change the map, and let players vote when no admin is on. Press F3 to open it. Everything staff do goes in a log every player can read."
 authors = ["True Sandbox"]
