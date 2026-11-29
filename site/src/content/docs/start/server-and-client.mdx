@@ -1,0 +1,134 @@
+---
+title: Talk between server and client
+description: Send your own data both ways with Net, talk to other mods with Messages, and check everything a player sends.
+---
+
+import { Steps, FileTree, Aside } from '@astrojs/starlight/components';
+
+The game sends health, positions, and weapons for you. For your own data between the server and players' games, use [Net](/api/net/). Between mods on the same side, use [Messages](/api/messages/).
+
+| | Net | Messages |
+| --- | --- | --- |
+| Goes | Server to players' games, and back | Server to server, or client to client |
+| Shape | Fixed, declared in `shared/` | Optional, checked when given |
+| From | Your mod to your mod | Any mod to any mod |
+
+## Both ways with Net
+
+A wave: a player presses a button, the server checks it, and every player's game shows who waved.
+
+<FileTree>
+- waves/
+  - mod.toml
+  - shared/
+    - wave_events.luau
+  - server/
+    - waves.luau
+  - client/
+    - waves.luau
+</FileTree>
+
+<Steps>
+
+1. **Declare both events in `shared/`**, so the two sides agree on their shape:
+
+    ```lua title="shared/wave_events.luau"
+    --!strict
+
+    local WaveRequest: EventDescriptor<{}> = Net.define("wave_request", {})
+    local Waved: EventDescriptor<{ who: Player }> = Net.define("waved", { who = "player" })
+
+    return table.freeze({ WaveRequest = WaveRequest, Waved = Waved })
+    ```
+
+2. **Check it on the server**, then tell everyone:
+
+    ```lua title="server/waves.luau"
+    --!strict
+
+    local WaveEvents = require("../shared/wave_events")
+
+    local waves = Timers.cooldown(2)
+
+    Net.listen(WaveEvents.WaveRequest, function(sender, _)
+        if not sender.isAlive or sender.isSpectating then
+            return
+        end
+        if not waves:take(sender) then
+            return
+        end
+        Net.broadcast(WaveEvents.Waved, { who = sender })
+    end)
+    ```
+
+3. **Send and listen on the client:**
+
+    ```lua title="client/waves.luau"
+    --!strict
+
+    local WaveEvents = require("../shared/wave_events")
+
+    local note = UI.label({ anchor = "top_center", offset = { x = 0, y = 80 }, text = "", visible = false })
+
+    Net.listen(WaveEvents.Waved, function(payload)
+        note.text = `{payload.who.name} waves`
+        note.visible = true
+        Timers.after(2, function()
+            note.visible = false
+        end)
+    end)
+
+    Input.action("wave", { keys = { "H" }, label = "Wave" }).pressed:connect(function()
+        Net.send(WaveEvents.WaveRequest, {})
+    end)
+    ```
+
+</Steps>
+
+[`Net.sendTo`](/api/net/send-to/) sends to one player instead of everyone. Fields can be `number`, `string`, `boolean`, `vector`, `color`, `entity`, `player`, optional with `?`, lists in braces, or tables of fields ([Field types](/api/net/#field-types)). You can only send after you've joined: wait for `Events.LocalPlayerSpawned` to send at startup.
+
+For a value that belongs to a player or an entity, like their money, set it on the server instead, and it reaches their game by itself: `player:setValue("money", 250, { visibleTo = "owner" })`.
+
+## Never trust a player's game
+
+The server decides everything. A player's game only asks, and a cheat can send anything any time. The engine does the first checks before your code sees a message:
+
+- Events that were never declared are blocked.
+- Fields of the wrong type or size, and numbers that are `nan` or infinite, are thrown away, and the server log says why.
+- Each player can send each event up to **30 times a second**. More is dropped.
+- `sender` comes from the connection, never the message, so nobody can send as someone else.
+
+Your handler checks what the engine can't know:
+
+- **Can they act?** Messages come from dead players and spectators too.
+- **Is it sensible?** Clamp numbers, check text against a list, and refuse what's out of range. A thruster force of 10,000 is a valid number.
+- **Is it theirs?** Look up the thing they name on the server and check it with `entity:allows(sender)`.
+- **How often?** 30 a second is the engine's limit, not yours. Add a wait with `Timers.cooldown`, as the wave does.
+- **Refuse by default.** When a check fails, return.
+
+The other way, a player's game only gets what you send it, and what a cheat can read it could show. Keep server-only values out of `shown` and `visibleTo`, and send each player only what they need to draw.
+
+<Aside type="caution">
+Never run code a player sends. The engine runs none, and a mod that builds a way, like a Luau interpreter over Net, gives every player the server.
+</Aside>
+
+## Between mods with Messages
+
+Messages stay on the side they're posted on. Name the topic for your mod, like `"waves:waved"`, and any mod there can listen without needing your code:
+
+```lua fragment
+Messages.post("waves:waved", { name = sender.name })
+```
+
+```lua title="server/wave_log.luau"
+Messages.listen("waves:waved", function(data: any, fromMod)
+    Log.info(`{data.name} waved ({fromMod})`)
+end)
+```
+
+Give a topic a shape with [`Messages.define`](/api/messages/#shapes) to have its data checked. Base and its mods use Messages for their settings, like `base:respawn`: see [How base mods talk](/start/base-mod-contracts/).
+
+## Next
+
+- [Net](/api/net/), [Messages](/api/messages/), [Realms](/start/realms/).
+- [Players](/api/players/) for values, and who sees each one.
