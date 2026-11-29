@@ -34,8 +34,8 @@ Or put the id in [`admin.toml`](#admintoml). A server with no window (one [start
 | Rank | Level | Powers |
 | --- | --- | --- |
 | superadmin | 100 | Everything, including ranks |
-| admin | 50 | Kick, warn, ban, unban, mute, spectate, teleport, freeze, clean up, change the map, message everyone, give roles, read the admin log |
-| moderator | 20 | Kick, warn, bans up to one day, mute, spectate, teleport, freeze, clean up, read the admin log |
+| admin | 50 | Kick, warn, ban, unban, mute, spectate, teleport, noclip, god, slay, freeze, clean up, change the map, message everyone, give roles, read the admin log |
+| moderator | 20 | Kick, warn, bans up to one day, mute, spectate, teleport, noclip, freeze, clean up, read the admin log |
 | (everyone) | 0 | `/admins`, `/report`, votes, `/help` |
 
 Nobody can act on someone of the same or a higher level, and you can only give ranks below your own (so only the host and the server window make superadmins). Ranks show after names on the scoreboard (**Tab**).
@@ -102,7 +102,7 @@ powers = ["kick", "mute"]
 longest_ban_hours = 24    # with the ban power: the longest ban they can give; 0 for any length
 ```
 
-Powers: `kick`, `warn`, `ban`, `unban`, `mute`, `spectate`, `teleport` (bring, goto, return), `freeze`, `cleanup`, `map` (change map, restart), `announce` (say), `ranks`, `roles` (give and take roles), `see_log`.
+Powers: `kick`, `warn`, `ban`, `unban`, `mute`, `spectate`, `teleport` (bring, goto, return), `noclip`, `god`, `slay`, `freeze`, `cleanup`, `map` (change map, restart), `announce` (say), `ranks`, `roles` (give and take roles), `see_log`, and `silent` (acting without a word in chat).
 
 ### Your own roles
 
@@ -161,7 +161,7 @@ map_after_minutes = 10       # map votes open this long into a match
 
 ## The admin menu
 
-`admin` in the console (the key under **Escape**), or a key bound to **Admin menu** in Settings, Keys. Pages:
+**F3**, or `admin` in the console (the key under **Escape**). Players can move it in Settings, Keys. Pages:
 
 - **Players:** kick, [warn](#warnings), [watch](#watching-players), bring, go to, send back, freeze, mute chat or voice, clean up, [noclip, god, slay](#noclip-god-and-slay), ban (length, reason, private note), set rank, copy id. Warnings are listed under each name. **Go on duty** at the top [goes on duty or off](#on-duty-and-off-duty).
 - **Bans:** reason, end, who, note, the player's [appeal](#appeals), **Unban**.
