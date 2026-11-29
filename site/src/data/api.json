@@ -14687,6 +14687,24 @@
 			"experimental": false
 		}
 	],
+	"ServerZone:isOpenFor": [
+		{
+			"declaration": "function ServerZone:isOpenFor(person: ServerPlayer | Character): boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"ServerZone:setOpenFor": [
+		{
+			"declaration": "function ServerZone:setOpenFor(person: ServerPlayer | Character, isOpen: boolean): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"Session": [
 		{
 			"declaration": "declare Session: {...}",
@@ -23206,6 +23224,17 @@
 			"experimental": false
 		}
 	],
+	"Zone.barrier": [
+		{
+			"declaration": "read Zone.barrier: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"Zone.entered": [
 		{
 			"declaration": "read Zone.entered: Signal<Entity | Player>",
@@ -23393,6 +23422,17 @@
 			"experimental": false
 		}
 	],
+	"Zone:isOpenFor": [
+		{
+			"declaration": "function Zone:isOpenFor(player: Player): boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"Zone:isValid": [
 		{
 			"declaration": "function Zone:isValid(): boolean",
@@ -23402,6 +23442,15 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"ZoneOptions.barrier": [
+		{
+			"declaration": "read ZoneOptions.barrier: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"ZoneOptions.entity": [

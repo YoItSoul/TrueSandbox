@@ -1,0 +1,33 @@
+---
+title: zone:setOpenFor()
+description: Opens or shuts a barrier for one player or character.
+member: ServerZone:setOpenFor
+summary: Opens or shuts a barrier for one player or character.
+group: Barriers
+related: [ServerZone:isOpenFor, Zones.add]
+guide: /api/zones/#barriers
+---
+
+Opens or shuts a barrier for one player or character. A barrier made with `barrier = true` in [`Zones.add`](/api/zones/add/) starts shut for everyone. Only the server can open one, and only the mod that made it.
+
+```lua server given="gate: ServerZone, player: ServerPlayer"
+gate:setOpenFor(player, true)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `person` | `ServerPlayer \| Character` | Who it opens or shuts for. |
+| `isOpen` | `boolean` | `true` lets them through, `false` keeps them out again. |
+
+## Returns
+
+Nothing. That player's game is told straight away, and only theirs.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The zone isn't a barrier. | `This zone isn't a barrier, so it's open for everyone already. Make one with barrier = true in Zones.add.` |
+| You open another mod's barrier. | The message names the mod it belongs to. |

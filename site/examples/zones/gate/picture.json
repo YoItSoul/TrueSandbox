@@ -1,0 +1,13 @@
+{
+	"alt": "A gate 6 m wide and 3 m tall drawn with red lines across the floor of Training Yard in front of the pile of crates, shut for the player looking at it",
+	"camera": "player",
+	"player": {
+		"position": [
+			0,
+			1,
+			1
+		],
+		"facing": 0,
+		"pitch": -8
+	}
+}

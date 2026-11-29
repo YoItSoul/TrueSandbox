@@ -69,12 +69,14 @@ declare extern type Zone with
     read kinds: { ZoneMemberKind }
     read withTag: string?
     read visibleTo: ZoneVisibility
+    read barrier: boolean -- experimental
     read mod: string?
     read entered: Signal<Entity | Player>
     read left: Signal<Entity | Player>
     function isValid(self): boolean
     function contains(self, point: vector): boolean
     function hasTag(self, tag: string): boolean
+    function isOpenFor(self, player: Player): boolean -- experimental
 end
 
 export type MoveInput = {

@@ -1,0 +1,6 @@
+id = "gate"
+name = "Gate"
+version = "0.1.0"
+api_version = "0.2"
+description = "A gate in front of the pile of crates that keeps each player out until they've been in the game for a minute, drawn red on their screen while it's shut for them."
+authors = ["True Sandbox"]

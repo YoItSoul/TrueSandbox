@@ -1,0 +1,34 @@
+---
+title: zone:isOpenFor()
+description: Tells you whether a barrier lets a player or character through.
+member: ServerZone:isOpenFor
+covers: [Zone:isOpenFor]
+summary: Tells you whether a barrier lets a player or character through.
+group: Barriers
+related: [ServerZone:setOpenFor, Zones.add]
+guide: /api/zones/#barriers
+---
+
+Tells you whether a barrier lets a player or character through. A zone that isn't a barrier keeps nobody out, so it's open for everyone. On a player's game it only knows about that player: pass `LocalPlayer`.
+
+```lua client given="gate: Zone"
+if not gate:isOpenFor(LocalPlayer) then
+    print("The gate is shut for you")
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `person` | `ServerPlayer \| Character` | Who to ask about. On a player's game, `LocalPlayer`. |
+
+## Returns
+
+`boolean`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| A player's game asks about someone else. | `isOpenFor on a player's game only knows about that player: pass LocalPlayer. The server knows about everyone.` |

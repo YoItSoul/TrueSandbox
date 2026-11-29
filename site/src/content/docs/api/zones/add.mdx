@@ -30,10 +30,11 @@ end)
 | `height` | `number?` | A capsule's height from end to end, along its own up. It has to be at least twice its `radius`. |
 | `entity` | `Entity?` | An entity to carry the zone, like a zone around a car. `position` and `rotation` are then in that entity's own space, and the zone goes away with it. |
 | `tags` | `{ string }?` | Tags of its own, for `Zones.withTag` and `zone:hasTag`. |
-| `kinds` | `{ ZoneMemberKind }?` | What it notices: `"player"`, `"character"`, and `"entity"`. The default is all three. |
+| `kinds` | `{ ZoneMemberKind }?` | What it notices: `"player"`, `"character"`, and `"entity"`. The default is all three, or only `"player"` for a barrier. |
 | `withTag` | `string?` | Only notice what has this tag. Players and characters have tags too. |
 | `visibleTo` | `ZoneVisibility?` | `"server"` (the default) keeps it to the server. `"everyone"` shares it with every player's game, so a HUD can show it. |
 | `mapPoint` | `MapPoint?` | A marker from [`Maps.points`](/api/maps/), like a `zone` brush from TrenchBroom. The zone is a box of the marker's size, turned its way. |
+| `barrier` | `boolean?` | Experimental. `true` makes it a [barrier](/api/zones/#barriers): it keeps out the players (and characters, if `kinds` has them) it isn't open for. It starts shut for everyone, and every player's game knows its shape. |
 
 ## Returns
 
@@ -50,6 +51,9 @@ end)
 | A capsule is shorter than twice its radius. | `A capsule's height is from end to end, so it's at least twice its radius.` |
 | `kinds` has another word. | `kinds lists "player", "character", and "entity", not "props".` |
 | `visibleTo` is something else. | `A zone's visibleTo is "server" (the default) or "everyone".` |
+| A barrier is thinner than 0.05 m. | `A barrier is at least 0.05 meters thick, so nobody slips through it.` |
+| A barrier's `kinds` has `"entity"`. | `A barrier keeps out players and characters, but it can't stop props yet. Take "entity" out of its kinds.` |
+| A barrier is `visibleTo = "server"`. | `A barrier's shape goes to every player's game so it can stop them at the line, so it can't be visibleTo "server". Leave visibleTo out.` |
 | The map marker has no size. | `That map marker has no box. Zones come from brush entities in TrenchBroom or Cube empties in Blender, which have a size.` |
 | Your mod already has 1,024 zones. | `Your mod already has 1024 zones, the most one mod can have. Destroy the ones you no longer need, or make bigger ones.` |
 | The world already has 4,096 zones. | `The world already has 4096 zones, the most it can hold.` |
