@@ -27,6 +27,13 @@ guard:moveTo(vector.create(-4, 0, 0), { run = true })
 
 <Members area="characters" group="Making and finding characters" />
 
+A character's `scale` makes it bigger or smaller than its model: a titan at 3, a tick at 0.3. Its body, capsule, eyes, hip travel, and ragdoll go together, so a clip borrowed from another skeleton still keeps its feet on the floor. A rig's own `scale` in [models.toml](/start/mod-format/#models) multiplies it.
+
+```lua
+local titan = Characters.spawn(vector.create(0, 1, 0), { name = "Titan", scale = 3 })
+titan.scale = 3.48 -- a starred titan grows by 16%
+```
+
 Characters aren't players, so `Players.all()` doesn't list them. For a stand-in player that is on the scoreboard and plays the mode like anyone else, add a [bot](/api/players/#bots).
 
 ## What a character has
