@@ -7,8 +7,6 @@
 --   Change the map      [Sandbox]  [Training Yard]   Change map
 --                       Restart this match
 --   Message everyone    ................................  Send
---   Freedoms            [x] Everyone may fly through walls (noclip)
---                       [ ] Everyone may turn off damage (god)
 --   admin.toml          any mistakes in it, in red
 --
 -- Log: the newest lines of the admin log, newest first. The full
@@ -29,10 +27,6 @@ export type Facts = {
     mapNames: { string },
     log: { string },
     problems: { string },
-    freedomNames: { string },
-    freedomTitles: { string },
-    freedomWho: { string },
-    freedomLocked: { string },
 }
 
 export type ServerAsk = (action: string, gameMode: string, map: string, text: string) -> ()
@@ -52,36 +46,6 @@ local function mapsFor(facts: Facts, modeIndex: number): ({ string }, { string }
 end
 
 local NO_LOG = "Nothing yet, or your rank can't read the log."
-
--- One tick box per freedom, the same line as the host's hosting
--- card: ticked lets everyone, unticked lets nobody. A server.toml
--- that says "staff" or a role shows that after the line. A game
--- mode's lock (a round in progress) greys it out and says why.
-local function freedomLine(facts: Facts, index: number): string
-    local name, who = facts.freedomNames[index], facts.freedomWho[index]
-    local now = if who == "everyone" or who == "nobody"
-        then ""
-        elseif who == "staff" then ", now staff only"
-        else `, now the {who} role only`
-    local locked = facts.freedomLocked[index]
-    local lockedText = if locked ~= "" then `. Off for now: {locked}` else ""
-    return `Everyone may {facts.freedomTitles[index]} ({name}){now}{lockedText}`
-end
-
-local function showFreedoms(parent: UIPanel, facts: Facts, ask: ServerAsk)
-    parent:destroyChildren()
-    for index, name in facts.freedomNames do
-        local tick = UI.checkbox({
-            parent = parent,
-            text = freedomLine(facts, index),
-            checked = facts.freedomWho[index] == "everyone",
-            enabled = facts.freedomLocked[index] == "",
-        })
-        tick.changed:connect(function(on: boolean)
-            ask("freedom", "", name, if on then "everyone" else "nobody")
-        end)
-    end
-end
 
 local function build(
     serverPage: UIPanel,
@@ -129,20 +93,6 @@ local function build(
         width = 2 * PICK_WIDTH + sizes.gapSmall,
     })
     local send = UI.button({ parent = sayRow, text = "Send", width = BUTTON_WIDTH })
-
-    local freedomCard = UI.panel({
-        parent = serverPage,
-        box = "card",
-        gap = sizes.gapSmall,
-        width = width,
-    })
-    UI.label({ parent = freedomCard, text = "What everyone may do to themselves", role = "caption" })
-    local freedomTicks = UI.panel({ parent = freedomCard, gap = sizes.gapSmall })
-    UI.label({
-        parent = freedomCard,
-        text = "Using these isn't logged and needs no duty. Everyone sees a light mark over whoever does, unless server.toml says freedom_marks = false.",
-        role = "small",
-    })
 
     local problemCard = UI.panel({
         parent = serverPage,
@@ -213,8 +163,6 @@ local function build(
         shown = facts
         mapCard.visible = powers.map == true
         sayCard.visible = powers.announce == true
-        freedomCard.visible = powers.map == true
-        showFreedoms(freedomTicks, facts, ask)
         if isNew then
             local names = facts.gameModeNames
             modePick.options = if #names > 0 then names else { "(none)" }

@@ -13,7 +13,7 @@ Turns a freedom off for everyone, whatever the host ticked, while your game's ow
 ```lua
 Messages.listen("traitor:phase", function(data: any)
     if data.phase == "playing" then
-        Freedoms.lock("noclip", "Nobody may use it during a round.")
+        Freedoms.lock("noclip", "Not during a round.")
     else
         Freedoms.unlock("noclip")
     end

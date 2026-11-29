@@ -6,8 +6,8 @@
 -- A freedom is something a player switches on for themselves,
 -- like flying through walls (noclip) or turning off damage (god).
 -- The engine keeps them: who may use each is a permission
--- ("freedom:noclip"), the host ticks them on the hosting card or
--- writes them in server.toml's [freedoms], and a game mode says
+-- ("freedom:noclip"), the host switches them on the spawn menu's
+-- Server tab or writes them in server.toml's [freedoms], and a game mode says
 -- what it wants when the host hasn't (Sandbox lets everyone; most
 -- round modes let nobody). Using one is a player's own choice, so
 -- it isn't an admin action: nothing goes in the admin log, and
@@ -20,8 +20,8 @@
 --   * /noclip and /god in chat do the same. With the admin mod
 --     on, its own noclip and god commands take these, because
 --     staff also use them on other people (admin.toml decides).
---   * when the host unticks one, or a game mode locks it for a
---     round, the engine turns it off; we tell the player why.
+--   * when the host switches one off, or a game mode locks it for
+--     a round, the engine turns it off; we say so, and why.
 --
 -- A mod adds a freedom of its own with Freedoms.define and turns
 -- it on with player:setFreedom: this file switches any of them.
@@ -33,16 +33,18 @@ local function tell(player: ServerPlayer, text: string)
     Messages.post("chat:tell", { matchId = player.matchId, text = text })
 end
 
--- "Noclip on." or why not, like "This server doesn't let players
--- fly through walls."
+-- "Noclip on." or why not, like "Noclip isn't allowed here."
+local function titleOf(name: string): string
+    return string.upper(string.sub(name, 1, 1)) .. string.sub(name, 2)
+end
+
 local function switch(player: ServerPlayer, name: string): string
     local on = not player:usesFreedom(name)
     local switched, why = player:setFreedom(name, on)
     if not switched then
-        return why or "You can't use that here."
+        return why or `{titleOf(name)} isn't allowed here.`
     end
-    local title = string.upper(string.sub(name, 1, 1)) .. string.sub(name, 2)
-    return `{title} {if on then "on" else "off"}.`
+    return `{titleOf(name)} {if on then "on" else "off"}.`
 end
 
 local function isFreedom(name: string): boolean
@@ -60,10 +62,11 @@ Net.listen(Shared.SwitchFreedom, function(player, payload)
     end
 end)
 
--- The engine turned one off for a reason the player didn't choose.
+-- The engine turned one off for a reason the player didn't choose:
+-- "Noclip off. Not during a round."
 Events.FreedomChanged:connect(function(player, name, on, why)
     if not on and why then
-        tell(player, `{why} Your {name} is off.`)
+        tell(player, `{titleOf(name)} off. {why}`)
     end
 end)
 
@@ -81,7 +84,7 @@ end
 local function addCommand(name: string)
     Console.command(
         name,
-        { help = `{name}: switch {name} on or off, if this server lets you` },
+        { help = `{name}: switch {name} on or off` },
         function(caller)
             if caller then
                 tell(caller, switch(caller, name))

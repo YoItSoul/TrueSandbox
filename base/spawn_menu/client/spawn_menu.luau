@@ -5,6 +5,7 @@
 -- ============================================================
 -- Hold Q. Tabs along the top for kinds of things (Spawn, Weapons,
 -- Vehicles, NPCs, and any tab a mod adds with an item's `tab`),
+-- and Server last for whoever may change the server's settings;
 -- things to spawn in the middle, and tools always on the right,
 -- with the picked tool's settings open right under it. The things
 -- players install addons to get are built in:
@@ -55,6 +56,7 @@ local Note = require("./modules/note")
 local OptionsPanel = require("./modules/options_panel")
 local Pacing = require("./modules/pacing")
 local Pager = require("./modules/pager")
+local ServerTab = require("./modules/server_tab")
 local Sidebar = require("./modules/sidebar")
 local TileMenu = require("./modules/tile_menu")
 local Tiles = require("./modules/tiles")
@@ -293,12 +295,58 @@ sidebar = Sidebar.build(parts.left, {
 -- 3. Tabs, buttons, and typing
 -- ============================================================
 
+-- The Server tab comes after the catalog's tabs, and shows its
+-- switches in place of the side list and tiles
+-- (modules/server_tab.luau). It's found by where it sits, so a
+-- mod's own tab called Server is still a tab of things.
+local isServerOpen = false
+local serverTab: ServerTab.ServerTab
+
+local function shownTabs(): { string }
+    local names = table.clone(tabNames)
+    if serverTab.isShown() then
+        table.insert(names, ServerTab.TITLE)
+    end
+    return names
+end
+
+local function showServer(isOn: boolean)
+    isServerOpen = isOn
+    parts.server.visible = isOn
+    parts.left.visible = not isOn
+    parts.middle.visible = not isOn
+    hint.visible = not isOn
+    if isOn then
+        pointedAt = nil
+        hoverCard.hide()
+    end
+end
+
 local function pickTab(picked: number)
+    if picked > #tabNames then
+        showServer(true)
+        return
+    end
+    showServer(false)
     tab = tabNames[picked]
     view = { section = "all" }
     refreshGrid()
 end
 
+-- The tabs again, when the catalog's change or the server says the
+-- Server tab comes or goes. Losing it while it's open goes back to
+-- the tab of things you were on.
+local function showTabs()
+    Window.showTabs(parts, shownTabs())
+    if isServerOpen and serverTab.isShown() then
+        tabs.selected = #tabNames + 1
+        return
+    end
+    showServer(false)
+    tabs.selected = table.find(tabNames, tab) or 1
+end
+
+serverTab = ServerTab.build(parts.server, showTabs)
 tabs.changed:connect(pickTab)
 
 -- Typing fills the grid at once, then at most every SEARCH_WAIT
@@ -309,6 +357,10 @@ local refillWhileTyping = Pacing.atMostEvery(SEARCH_WAIT, refreshGrid, isStale)
 search.changed:connect(function(text)
     searchText = text
     typedThisTime = true
+    if isServerOpen then
+        showServer(false)
+        tabs.selected = table.find(tabNames, tab) or 1
+    end
     refillWhileTyping()
 end)
 
@@ -351,10 +403,11 @@ end
 
 -- LB and RB go round the tabs, from the last back to the first.
 local function stepTab(step: number)
-    if not isListening() or #tabNames < 2 then
+    local count = #shownTabs()
+    if not isListening() or count < 2 then
         return
     end
-    local picked = (tabs.selected - 1 + step) % #tabNames + 1
+    local picked = (tabs.selected - 1 + step) % count + 1
     tabs.selected = picked
     pickTab(picked)
 end
@@ -406,6 +459,7 @@ local function opened()
     search.placeholder = Window.SEARCH_HELP
     search.tooltip = if isHinting then Window.SEARCH_TIP else ""
     tools.refresh()
+    serverTab.ask()
     checkListIfChanged()
     if isStale() then
         refreshGrid()
@@ -514,13 +568,11 @@ local function checkList()
     local names = Catalog.tabsOf(entries)
     if table.concat(names, "|") ~= table.concat(tabNames, "|") then
         tabNames = names
-        Window.showTabs(parts, names)
-        local at = table.find(names, tab)
-        if not at then
+        if not table.find(names, tab) then
             tab = names[1]
             view = { section = "all" }
         end
-        tabs.selected = at or 1
+        showTabs()
     end
     refreshGrid()
 end
@@ -554,6 +606,7 @@ end)
 
 OptionsPanel.applyTheme()
 Events.LocalPlayerSpawned:once(function()
+    serverTab.ask()
     checkListIfChanged()
     if isStale() then
         refreshGrid()
