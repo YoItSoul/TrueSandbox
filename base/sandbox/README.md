@@ -6,7 +6,7 @@ Hold Q (Back on a controller) for the spawn menu: search, favorites, what you sp
 
 Every player starts with the hand on 1 and the tool gun on 6 (`server/starting_tools.luau`).
 
-Everyone may fly through walls (noclip, N) and turn off damage to themselves (god, `/god`), unless the host unticks them on the hosting card or says otherwise in server.toml's `[freedoms]` (`server/freedoms.luau`, `Freedoms.setDefault`).
+Everyone may fly through walls (noclip, N), unless the host unticks it on the hosting card or says otherwise in server.toml's `[freedoms]`. God (turning off damage to yourself, `/god`) is off until the host ticks it (`server/freedoms.luau`, `Freedoms.setDefault`).
 
 ## The first-game card
 

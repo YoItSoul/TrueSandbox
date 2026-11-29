@@ -4,14 +4,15 @@
 -- Freedoms
 -- ============================================================
 -- Sandbox is for building, so everyone may fly through walls
--- (noclip) and turn off damage to themselves (god), as in other
--- sandbox games. Players switch them with a key or /noclip and
--- /god (Base does that part).
+-- (noclip, N or /noclip), as in other sandbox games. Turning off
+-- damage to yourself (god) is there too, but off until the host
+-- ticks it: a server where nobody can be hurt is the host's call,
+-- not ours.
 --
 -- These are only Sandbox's defaults. The host's tick boxes on the
 -- hosting card, and [freedoms] in server.toml, beat them: a
--- server can say noclip = "nobody", or "vip" for a role.
+-- server can say noclip = "nobody", god = "everyone", or "vip"
+-- for a role.
 -- ============================================================
 
 Freedoms.setDefault("noclip", "everyone")
-Freedoms.setDefault("god", "everyone")
