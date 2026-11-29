@@ -11,5 +11,14 @@ default_map = "training_yard"
 includes = ["spawn_menu", "interaction_menu", "emotes"]
 optional_includes = ["kinemation_weapons"]
 description = "Build, push things around, and try out every mod you have."
+tips = [
+    "Hold {spawn_menu} to spawn props, weapons, and tools.",
+    "{undo} takes back the last thing you made.",
+    "With the tool gun out, press {use} to pick a tool.",
+    "Hold {interaction_menu} while looking at something to freeze it, and more.",
+    "Type /noclip in chat to fly through walls.",
+    "Hold {emote_wheel} to dance, cheer, or sit.",
+    "Voices carry only so far: walk over to talk.",
+]
 authors = ["True Sandbox"]
 rating = "16+"

@@ -5,6 +5,9 @@ api_version = "0.2"
 kind = "map"
 picture = "assets/picture.webp"
 description = "A one-floor house of small rooms with doors between them, built from building blocks."
+tips = [
+    "Small rooms and doors everywhere: listen before you open one.",
+]
 authors = ["True Sandbox"]
 [dependencies]
 building_blocks = "0.1"

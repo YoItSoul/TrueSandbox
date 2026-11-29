@@ -5,5 +5,9 @@ api_version = "0.2"
 kind = "map"
 picture = "assets/picture.webp"
 description = "Two halls joined by a door, with lamps, crates, team spawns, and spots for guns and ammo."
+tips = [
+    "One door joins the two halls.",
+    "Guns and ammo turn up at the same spots each round.",
+]
 authors = ["True Sandbox"]
 offers = ["spawns", "team_spawns", "zones"]

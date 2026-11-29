@@ -5,6 +5,10 @@ api_version = "0.2"
 kind = "map"
 picture = "assets/picture.webp"
 description = "A roadside motel, diner, and fuel stop at night. Rooms off a covered walkway, a parking lot in the open, and a lit canopy over the pumps."
+tips = [
+    "Every motel room opens onto the same walkway.",
+    "The lights over the pumps make you easy to see at night.",
+]
 authors = ["True Sandbox"]
 offers = ["spawns", "team_spawns", "zones"]
 

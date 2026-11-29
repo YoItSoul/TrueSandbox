@@ -5,6 +5,10 @@ api_version = "0.2"
 kind = "map"
 picture = "assets/picture.webp"
 description = "A flat 32 by 32 meter grid floor with ramps, steps, walls, and crates, for trying things out."
+tips = [
+    "The steps go from 25 cm to 1 m, so you can see how high you can climb and jump.",
+    "Push the crates and props around to try out physics.",
+]
 authors = ["True Sandbox"]
 offers = ["spawns", "team_spawns", "zones"]
 
