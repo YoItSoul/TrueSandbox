@@ -1,10 +1,10 @@
 # People
 
-Civilians and suspects for anyone who wants people in their game. They're built on Characters (see the Characters page), so they move and get hit like players do. They wear a plain mannequin body from the licensed pack, so a role-player never looks like an officer; without that pack they wear the default body.
+Civilians and suspects who notice you, react like people, give up when talked down, run, or fight back fairly. They're built on [Characters](https://truedocs.studioblack.dev/api/characters/), so they move and get hit like players do, and they wear a plain mannequin body from the licensed pack, so a role-player never looks like an officer; without that pack they wear the default body.
 
-## How they behave
+## For modders
 
-Each person has a role (civilian or suspect), a personality, and morale, which is how hard they are to talk down. All of that stays on the server. You only see what they do.
+How they behave: each person has a role (civilian or suspect), a personality, and morale, which is how hard they are to talk down. All of that stays on the server. You only see what they do.
 
 - Officers (any character a mod tags `officer`) count like players: people see them, shoot at them, and react to them.
 - **Unaware** people go about their business until they see you, hear a shot, or hear a door open right next to them.
@@ -18,11 +18,7 @@ Each person has a role (civilian or suspect), a personality, and morale, which i
 - People open unlocked doors on their way, and stop at locked ones.
 - A stun grenade close by with a clear line stuns them for 3 seconds: they flinch, can't act, lose morale, and give up more easily if you yell.
 
-Every number for this is in `server/modules/settings.luau`, with a note on what it does.
-
-## For mod makers
-
-Ask for a person with a message, so your mod never needs this one's code:
+Ask for a person with a [message](https://truedocs.studioblack.dev/api/messages/), so your mod never needs this one's code:
 
 ```lua
 Messages.post("people:spawn", {
@@ -41,6 +37,7 @@ Messages.post("people:spawn", {
 - Each person's entity has the value `people:state`, which everyone can read: `unaware`, `alerted`, `fighting`, `fleeing`, `complying`, `cuffed`, `down`, or `held` (a hostage). To cuff someone who is complying, set it to `cuffed`: they drop what they carry and put their hands behind their back.
 - `people:tune { reaction, aim }` makes people quicker or slower while the game runs. Both multiply the settings file: 2 is twice as slow to react or twice as loose a first aim, 0.5 twice as sharp.
 - A yell is the message `compliance:yell` with `{ player, x, y, z }`. Send it from a key, a voice command, or anything else.
+- Every number is in `server/modules/settings.luau`, with a note on what it does.
 
 ## Files
 
