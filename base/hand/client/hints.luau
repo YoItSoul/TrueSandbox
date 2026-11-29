@@ -46,7 +46,7 @@ end
 -- 2. What to say in each mode
 -- ============================================================
 -- One line about what the hand is doing, then the keys, like the
--- tool gun's "Lasso two objects to lock them together" over
+-- tool gun's "Click two objects to lock them together" over
 -- "R picks the next tool, E opens the tool menu". "reaching" means left click is
 -- held but nothing is caught yet, so it reads like "empty".
 
@@ -103,8 +103,10 @@ Events.Update:connect(function()
     if not LocalPlayer:isValid() then
         return -- Not in the game yet.
     end
-    -- In a vehicle's seat the vehicle's card takes this spot.
-    local mode = if showsHints and not LocalPlayer.seat then HandState.currentMode() else "away"
+    -- In a vehicle's seat the vehicle's card takes this spot. While
+    -- you're dead, or a menu has the mouse, the card steps aside.
+    local isInTheWay = LocalPlayer.seat ~= nil or not LocalPlayer.isAlive or Input.isMouseFree()
+    local mode = if showsHints and not isInTheWay then HandState.currentMode() else "away"
     if mode == shownMode then
         return
     end

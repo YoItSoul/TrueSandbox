@@ -134,8 +134,9 @@ local function hintFor(tool: Shared.Tool, isHolding: boolean): string
 end
 
 local function showTool()
-    -- In a vehicle's seat the vehicle's card takes this spot.
-    card.visible = isHoldingToolGun() and not LocalPlayer.seat
+    -- In a vehicle's seat the vehicle's card takes this spot. While
+    -- you're dead, or a menu has the mouse, the card steps aside.
+    card.visible = isHoldingToolGun() and not LocalPlayer.seat and LocalPlayer.isAlive and not Input.isMouseFree()
     local tool = currentTool()
     local isHolding = tool.kind == "pick" and LocalPlayer:getValue("toolPicked") ~= nil
     if tool == shownTool and isHolding == shownHolding then

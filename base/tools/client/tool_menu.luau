@@ -61,8 +61,8 @@ local function window(): MenuWindow.Window
         setOpen(false)
     end)
     -- B, the menus' back key, closes the menu (backPressed). Escape
-    -- is the back key too, but it's also the pause key, which the
-    -- pause menu answers, so backPressed leaves Escape to that.
+    -- is the back key too, but backPressed leaves it to the pause
+    -- key, which section 3 answers while the menu is open.
     made.panel.backPressed:connect(function()
         if not KeyPicker.isWaiting() then
             setOpen(false)
@@ -156,8 +156,27 @@ Input.action("use").pressed:connect(function()
     end
 end)
 
+-- Escape is the pause key too. While the menu is open it closes the
+-- menu instead (or, while a key setting waits for a key, keeps the
+-- old key), and "base:escape_taken" tells Base's pause menu not to
+-- open with the same press.
+Input.action("pause").pressed:connect(function()
+    if not isOpen() then
+        return
+    end
+    Messages.post("base:escape_taken", { by = "tools" })
+    if not KeyPicker.isWaiting() then
+        setOpen(false)
+    end
+end)
+
+-- The menu goes away when you put the tool gun away or die.
+local function isAlive(): boolean
+    return LocalPlayer:isValid() and LocalPlayer.isAlive
+end
+
 Events.Update:connect(function()
-    if isOpen() and not isHoldingToolGun() then
+    if isOpen() and (not isHoldingToolGun() or not isAlive()) then
         setOpen(false)
         KeyPicker.stopWaiting()
     end

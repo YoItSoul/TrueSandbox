@@ -10,7 +10,7 @@
 local NAME = Tools.define("magnet", {
     title = "Magnet",
     category = "Physics",
-    hint = "Whip an object to pull the things near it in; right click pushes them away",
+    hint = "Click an object to pull the things near it in; right click pushes them away",
     catches = 1,
     aims = "entities",
     rightClick = true,

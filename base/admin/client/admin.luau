@@ -44,7 +44,14 @@ local ServerPage = require("./modules/server_page")
 local Shared = require("../shared/admin")
 
 local MENU_ACTION = "admin_menu"
-local KEY_HELP = "B closes this  ·  Type /help in chat for the commands"
+local backAction = Input.action("ui_cancel")
+
+-- What closes the menu, named for what the player is using: Escape
+-- on a keyboard, B on a controller, or wherever they moved the key.
+local function keyHelp(): string
+    local fallback = if Input.lastDevice() == "controller" then "B" else "Escape"
+    return `{backAction.keyText or fallback} closes this  ·  Type /help in chat for the commands`
+end
 
 local rank = ""
 local title = ""
@@ -169,7 +176,7 @@ local function setOpen(isOpen: boolean)
     view.window.visible = isOpen and rank ~= ""
     Messages.post("base:hud_covered", { by = "admin", covered = view.window.visible })
     if view.window.visible then
-        view.keys.text = if Accessibility.current().hints then KEY_HELP else ""
+        view.keys.text = if Accessibility.current().hints then keyHelp() else ""
         view.pageButtons[1]:focus()
         ask("Players")
     end
@@ -188,6 +195,15 @@ local function addKey()
     Console.command("admin", { help = "admin: opens or closes the admin menu" }, toggle)
     view.window.backPressed:connect(function()
         setOpen(false)
+    end)
+    -- Escape is the pause key too. While the menu is open, it closes
+    -- the menu instead, and "base:escape_taken" tells Base's pause
+    -- menu not to open with the same press.
+    Input.action("pause").pressed:connect(function()
+        if view.window.visible then
+            Messages.post("base:escape_taken", { by = "admin" })
+            setOpen(false)
+        end
     end)
 end
 
