@@ -2338,6 +2338,15 @@
 			"experimental": true
 		}
 	],
+	"Character.scale": [
+		{
+			"declaration": "Character.scale: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"Character.sightRange": [
 		{
 			"declaration": "Character.sightRange: number",
@@ -2719,6 +2728,15 @@
 	"CharacterOptions.name": [
 		{
 			"declaration": "read CharacterOptions.name: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"CharacterOptions.scale": [
+		{
+			"declaration": "read CharacterOptions.scale: number?",
 			"realms": [
 				"server"
 			],

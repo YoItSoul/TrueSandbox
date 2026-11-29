@@ -218,6 +218,7 @@ declare extern type Character with -- experimental
     turnSpeed: number -- experimental
     viewAngle: number -- experimental
     sightRange: number -- experimental
+    scale: number -- experimental
     crouching: boolean -- experimental
     body: string? -- experimental
     read bodyParts: { read [string]: string } -- experimental
@@ -256,6 +257,7 @@ export type CharacterOptions = {
     read health: number?,
     read model: string?,
     read simple: boolean?,
+    read scale: number?,
 }
 
 declare Characters: { -- experimental
