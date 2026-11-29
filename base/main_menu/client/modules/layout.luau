@@ -108,13 +108,14 @@ local GRID_HEIGHT = SCREEN_HEIGHT
     - HINT_BAR_HEIGHT
     - sizes.gapLarge
 local NAME_LINES = 2
+local PICKER_PICTURE_SHAPE = 3 / 4
 local NAME_LINE_HEIGHT = math.ceil(sizes.bodyText * 1.36)
 
 -- How many tiles go across and down in a grid this wide.
 local function gridShape(width: number): (number, number, number)
     local columns = math.max(1, math.floor((width + GRID_GAP) / (LEAST_GRID_TILE + GRID_GAP)))
     local tileWidth = math.floor((width - (columns - 1) * GRID_GAP) / columns)
-    local pictureHeight = math.floor((tileWidth - 2 * TILE_EDGE) * 9 / 16)
+    local pictureHeight = math.floor((tileWidth - 2 * TILE_EDGE) * PICKER_PICTURE_SHAPE)
     local tileHeight = pictureHeight + NAME_LINES * NAME_LINE_HEIGHT + 2 * TILE_EDGE + sizes.gapTiny
     local rows = math.max(1, math.floor((GRID_HEIGHT + GRID_GAP) / (tileHeight + GRID_GAP)))
     return columns, rows, tileWidth
@@ -196,6 +197,7 @@ return table.freeze({
     PICKER_SEARCH_WIDTH = math.min(scaled(420), math.floor(INSIDE_WIDTH * 0.22)),
     PICKER_SORT_WIDTH = math.min(scaled(300), math.floor(INSIDE_WIDTH * 0.17)),
     gridShape = gridShape,
+    PICKER_PICTURE_SHAPE = PICKER_PICTURE_SHAPE,
 
     -- Find a server and Join a game fill a window under the top bar.
     PAGE_WIDTH = PAGE_WIDTH,

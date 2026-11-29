@@ -75,7 +75,7 @@ local function newSlot(
         picture = UI.canvas({
             parent = card,
             width = inside,
-            height = math.floor(inside * 9 / 16),
+            height = math.floor(inside * Layout.PICKER_PICTURE_SHAPE),
             draw = function() end,
         }),
         name = UI.label({
