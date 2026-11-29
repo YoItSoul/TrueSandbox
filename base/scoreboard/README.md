@@ -1,18 +1,21 @@
 # Scoreboard
 
-Hold **Tab** to see everyone in the game. A window opens in the middle of the screen with the game mode's name, the map, how many are playing, and what the round is doing. Under it, everyone is listed in groups with a count for each: the game mode's own groups (Traitor shows Alive, Missing, Confirmed dead, and Watching), or one per team, or just "Players". Each row has a name, any tags (like a role), the game mode's columns, and ping as bars plus the number ("BOT" for a bot, a player a mod added with nobody behind it). Your own row is tinted, with a bar down its left edge and a "You" tag.
+Hold **Tab** to see everyone in the game, in the groups the game mode picks, with its columns and ping. Right-click a name to mute their chat, copy their name, or report them.
 
-Right-click a name to mute or unmute their chat, copy their name, or report them to True Sandbox (the game's own report window, also `report` in the console); other addons add their own items (kick, share, mute voice, and the admin mod's Report to admins and Vote to kick, which reach the server's own admins and players). With streamer mode on in the game's settings, everyone shows as "Player 1", "Player 2", and so on by when they joined, and you as "You". High contrast outlines the text, and with tips off the line about right-clicking goes away. Every color and size comes from the game's theme.
+## For modders
+
+What players see:
+
+- A window opens in the middle of the screen with the game mode's name, the map, how many are playing, and what the round is doing. Under it, everyone is listed in groups with a count for each: the game mode's own groups (Traitor shows Alive, Missing, Confirmed dead, and Watching), or one per team, or just "Players".
+- Each row has a name, any tags (like a role), the game mode's columns, and ping as bars plus the number ("BOT" for a bot, a player a mod added with nobody behind it). Your own row is tinted, with a bar down its left edge and a "You" tag.
+- Right-click a name to mute or unmute their chat, copy their name, or report them to True Sandbox (the game's own report window, also `report` in the console); other addons add their own items (kick, share, mute voice, and the admin mod's Report to admins and Vote to kick, which reach the server's own admins and players).
+- With streamer mode on in the game's settings, everyone shows as "Player 1", "Player 2", and so on by when they joined, and you as "You". High contrast outlines the text, and with tips off the line about right-clicking goes away. Every color and size comes from the game's theme.
+- It fits a 1920 x 1080 screen with rows 60 pixels tall; past about a dozen players the list scrolls. However many play, it only makes the rows in view and changes what they show as you scroll, so 500 players open as quickly as 5.
+- The search box at the top finds people by the name shown (so in streamer mode, "Player 3", never their real name). Holding Tab never types into it: click it and type, and the scoreboard stays open when you let go. Escape then clears the search, a second Escape closes it, and so does Tab.
 
 Chat keeps who you muted (on your computer, by each player's `serverId`). The scoreboard asks it with `Messages.ask("chat:mutes", { matchIds = {} })` to say Unmute chat and show a Muted tag, and asks it to change with `chat:mute`.
 
-It fits a 1920 x 1080 screen with rows 60 pixels tall; past about a dozen players the list scrolls. However many play, it only makes the rows in view and changes what they show as you scroll, so 500 players open as quickly as 5.
-
-The search box at the top finds people by the name shown (so in streamer mode, "Player 3", never their real name). Holding Tab never types into it: click it and type, and the scoreboard stays open when you let go. Escape then clears the search, a second Escape closes it, and so does Tab.
-
-## For game modes and addons
-
-Everything below is a message on the client (`Messages.post`), except where it says the server too. Anything that doesn't fit is ignored.
+Messages for game modes and addons. Everything below is a message on the client (`Messages.post`, see [Messages](https://truedocs.studioblack.dev/api/messages/)), except where it says the server too. Anything that doesn't fit is ignored.
 
 | Message | What it does |
 | --- | --- |
@@ -27,11 +30,9 @@ Everything below is a message on the client (`Messages.post`), except where it s
 | `scoreboard:remove_button` `{ id }` | Takes your button away again. |
 | `scoreboard:button` `{ id }` | Posted by the scoreboard when someone presses your button. It closes first. |
 
-With no groups from the game mode, players with a `team` value are listed by team ("Blue team", then "No team"). Inside every group, the most kills come first, then the fewest deaths, then names A to Z as shown (so streamer mode's order doesn't give away real names).
-
-Only what this game was allowed to see is shown: player values the server shared, and deaths it was told about. Nothing greys a name just because your game knows that player died, so the scoreboard can't give away a body nobody has found.
-
-The server keeps these player values, which everyone can read: `scoreboard:kills` and `scoreboard:deaths` (from `Events.PlayerDied`; killing yourself is a death, not a kill), and `scoreboard:ping` (in milliseconds). Ping is looked at once a second, and only sent once it moved by at least 5 ms and 10% of what's shown, so a big server's games aren't sent everyone's wobble every second. A game mode can set them itself to count its own way.
+- With no groups from the game mode, players with a `team` value are listed by team ("Blue team", then "No team"). Inside every group, the most kills come first, then the fewest deaths, then names A to Z as shown (so streamer mode's order doesn't give away real names).
+- Only what this game was allowed to see is shown: player values the server shared, and deaths it was told about. Nothing greys a name just because your game knows that player died, so the scoreboard can't give away a body nobody has found.
+- The server keeps these player values, which everyone can read: `scoreboard:kills` and `scoreboard:deaths` (from `Events.PlayerDied`; killing yourself is a death, not a kill), and `scoreboard:ping` (in milliseconds). Ping is looked at once a second, and only sent once it moved by at least 5 ms and 10% of what's shown, so a big server's games aren't sent everyone's wobble every second. A game mode can set them itself to count its own way.
 
 ## Files
 
