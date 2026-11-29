@@ -6,11 +6,12 @@
 -- Other mods shape the scoreboard by posting messages on the client.
 -- Anything that doesn't fit is ignored, so a typo can't break it.
 --
---   "scoreboard:columns" { columns = { { label, value, width?, max? } } }
+--   "scoreboard:columns" { columns = { { label, value, width?, max?, help? } } }
 --       The columns after the name. Each shows a player value (a
 --       number or a short text). width is in pixels (170 if left out).
 --       max draws a small bar beside a number, like Standing out of
---       100. Post it on the server too (see server/scoreboard.luau).
+--       100. help is the heading's tooltip, saying what it means.
+--       Post it on the server too (see server/scoreboard.luau).
 --
 --   "scoreboard:groups" { value, groups = { { id, title, from? } } }
 --       Lists players under headings, with how many are in each.
@@ -75,7 +76,8 @@ local function readColumns(data: any): { Layout.Column }?
         if type(column) == "table" and type(column.label) == "string" and type(column.value) == "string" then
             local width = optionalNumber(column.width)
             local max = optionalNumber(column.max)
-            table.insert(picked, { label = column.label, value = column.value, width = width, max = max })
+            local help = if type(column.help) == "string" then column.help else nil
+            table.insert(picked, { label = column.label, value = column.value, width = width, max = max, help = help })
         end
     end
     return picked

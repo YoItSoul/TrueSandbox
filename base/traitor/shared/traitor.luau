@@ -131,7 +131,12 @@ return table.freeze({
     -- round, groups say who's alive (client/scoreboard.luau), so
     -- there's no Status column; Standing gets a bar out of 100.
     ROUND_COLUMNS = {
-        { label = "Standing", value = "traitor:standing", max = 100 },
+        {
+            label = "Standing",
+            value = "traitor:standing",
+            max = 100,
+            help = "How much the crew trusts them, out of 100. Hurting your own side lowers it, and every round gives 5 back. Below 90 your shots hit softer.",
+        },
         { label = "Ping", value = "scoreboard:ping" },
     },
     WARM_UP_COLUMNS = {

@@ -30,6 +30,7 @@ export type Column = {
     value: string,
     width: number?,
     max: number?,
+    help: string?,
 }
 
 export type Cell = { x: number, width: number }

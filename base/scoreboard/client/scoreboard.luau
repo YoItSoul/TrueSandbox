@@ -69,18 +69,26 @@ local isPinned = false
 local scoreboard =
     Input.action(ACTION, { keys = { "Tab" }, label = "Scoreboard", category = "Communication" })
 
+local KNOWN_HELP: { [string]: string } = {
+    ["scoreboard:kills"] = "How many players they've taken down",
+    ["scoreboard:deaths"] = "How many times they've died",
+    ["scoreboard:ping"] = "How long their game takes to hear back from the server, in milliseconds. Lower is better.",
+}
+local NAME_HELP = "What each player is called here"
+
 local function makeHeadings(board: Rows.Board)
     headings:destroyChildren()
     local geometry = board.geometry
     headings.gap = geometry.gap
     local lead = geometry.listInset + geometry.edge - geometry.gap
     UI.panel({ parent = headings, width = lead })
-    UI.label({ parent = headings, role = "caption", text = "Name", width = geometry.nameWidth })
+    UI.label({ parent = headings, role = "caption", text = "Name", width = geometry.nameWidth, tooltip = NAME_HELP })
     for index, column in board.columns do
         UI.label({
             parent = headings,
             role = "caption",
             text = column.label,
+            tooltip = column.help or KNOWN_HELP[column.value],
             width = geometry.cells[index].width,
             align = if board.textColumns[index] then "start" else "end",
         })
