@@ -1092,6 +1092,7 @@ export type ZoneOptions = {
     read withTag: string?,
     read visibleTo: ZoneVisibility?,
     read mapPoint: MapPoint?,
+    read barrier: boolean?, -- experimental
 }
 
 declare extern type ServerZone extends Zone with
@@ -1105,6 +1106,8 @@ declare extern type ServerZone extends Zone with
     read left: Signal<ZoneMember>
     function inside(self): { ZoneMember }
     function destroy(self): ()
+    function setOpenFor(self, person: ServerPlayer | Character, isOpen: boolean): () -- experimental
+    function isOpenFor(self, person: ServerPlayer | Character): boolean -- experimental
 end
 
 declare Zones: {
