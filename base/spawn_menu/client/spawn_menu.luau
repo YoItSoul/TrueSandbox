@@ -71,8 +71,12 @@ local SECTION_TITLES =
 -- Seconds between refills while you type in the search box.
 local SEARCH_WAIT = 0.1
 
+local SERVER_TAB = "Server"
+
 local entries = Catalog.all()
-local tabNames = Catalog.tabsOf(entries)
+local catalogTabs = Catalog.tabsOf(entries)
+local tabNames = catalogTabs
+local mayChangeServer = false
 local tab = tabNames[1]
 local view: Catalog.View = { section = "all" }
 local pointedAt: Catalog.Entry? = nil
@@ -99,7 +103,11 @@ local optionsButton = parts.optionsButton
 local where = parts.where
 local toolsPanel = parts.toolsPanel
 local optionsPanel = OptionsPanel.build(parts.right)
-local serverOptions = ServerOptions.build(optionsPanel)
+local showTabNames: () -> ()
+local serverOptions = ServerOptions.build(parts.serverPage, function(may: boolean)
+    mayChangeServer = may
+    showTabNames()
+end)
 
 local function isOpen(): boolean
     return window.visible
@@ -296,12 +304,48 @@ sidebar = Sidebar.build(parts.left, {
 -- ============================================================
 
 local function pickTab(picked: number)
-    tab = tabNames[picked]
+    local name = tabNames[picked]
+    local isServer = name == SERVER_TAB
+    parts.body.visible = not isServer
+    parts.serverPage.visible = isServer
+    if isServer then
+        return
+    end
+    tab = name
     view = { section = "all" }
     refreshGrid()
 end
 
 tabs.changed:connect(pickTab)
+
+local function leaveServerTab()
+    if parts.serverPage.visible then
+        local back = table.find(tabNames, tab) or 1
+        tabs.selected = back
+        pickTab(back)
+    end
+end
+
+showTabNames = function()
+    local selectedName = tabNames[tabs.selected]
+    local names = table.clone(catalogTabs)
+    if mayChangeServer then
+        table.insert(names, SERVER_TAB)
+    end
+    if table.concat(names, "|") == table.concat(tabNames, "|") then
+        return
+    end
+    tabNames = names
+    Window.showTabs(parts, names)
+    local at = table.find(names, selectedName)
+    if at then
+        tabs.selected = at
+        return
+    end
+    local back = table.find(names, tab) or 1
+    tabs.selected = back
+    pickTab(back)
+end
 
 -- Typing fills the grid at once, then at most every SEARCH_WAIT
 -- seconds while you keep typing (modules/pacing.luau), so a fast
@@ -309,6 +353,7 @@ tabs.changed:connect(pickTab)
 local refillWhileTyping = Pacing.atMostEvery(SEARCH_WAIT, refreshGrid, isStale)
 
 search.changed:connect(function(text)
+    leaveServerTab()
     searchText = text
     typedThisTime = true
     refillWhileTyping()
@@ -327,6 +372,7 @@ end
 local tools = ToolsColumn.build(toolsPanel, showTip)
 
 optionsButton.pressed:connect(function()
+    leaveServerTab()
     optionsPanel.visible = not optionsPanel.visible
     toolsPanel.visible = not optionsPanel.visible
     optionsButton.text = if optionsPanel.visible then "Tools" else "Options"
@@ -515,15 +561,13 @@ local function checkList()
     entries = fresh
     listVersion += 1
     local names = Catalog.tabsOf(entries)
-    if table.concat(names, "|") ~= table.concat(tabNames, "|") then
-        tabNames = names
-        Window.showTabs(parts, names)
-        local at = table.find(names, tab)
-        if not at then
+    if table.concat(names, "|") ~= table.concat(catalogTabs, "|") then
+        catalogTabs = names
+        if not table.find(names, tab) then
             tab = names[1]
             view = { section = "all" }
         end
-        tabs.selected = at or 1
+        showTabNames()
     end
     refreshGrid()
 end

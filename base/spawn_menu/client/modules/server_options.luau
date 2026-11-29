@@ -1,18 +1,18 @@
 --!strict
 
 -- ============================================================
--- The spawn menu: Options, Server
+-- The spawn menu: the Server tab
 -- ============================================================
--- Under Options, for whoever may change the server's settings (the
+-- A tab of its own, for whoever may change the server's settings (the
 -- host, or with Base's admin mod, its map power): one switch per
 -- freedom, like "Noclip" and "God". On lets everyone use it, off lets nobody.
 -- server.toml can also say staff or a role, which shows after the
 -- name; a game mode that locks one for a round greys it out, and
 -- resting the pointer on it says why.
 --
--- The section only shows once the server says you may
--- (server/server_tab.luau), and the server checks again with each
--- switch.
+-- The tab only shows once the server says you may
+-- (server/server_tab.luau, which tells `onMay`), and the server
+-- checks again with each switch.
 -- ============================================================
 
 local Layout = require("./layout")
@@ -35,11 +35,15 @@ local function lineFor(name: string, who: string): string
     return `{capitalized(name)} ({who})`
 end
 
-local function build(options: UIPanel): ServerOptions
-    local section = UI.panel({ parent = options, gap = Layout.SMALL_GAP, visible = false })
-    UI.label({ parent = section, text = "Server", role = "heading" })
+local function build(page: UIPanel, onMay: (may: boolean) -> ()): ServerOptions
+    UI.label({ parent = page, text = "Freedoms", role = "heading" })
+    UI.label({
+        parent = page,
+        text = "What players may do to themselves. On lets everyone, off lets nobody.",
+        role = "small",
+    })
     local card = UI.panel({
-        parent = section,
+        parent = page,
         box = "card",
         gap = Layout.SMALL_GAP,
         width = Layout.TOOLS_ROW_WIDTH,
@@ -72,7 +76,7 @@ local function build(options: UIPanel): ServerOptions
             switch.enabled = locked == ""
             switch.tooltip = if locked ~= "" then locked else nil
         end
-        section.visible = state.may
+        onMay(state.may)
     end)
 
     -- Only once you're in a game: the menu can open before that,

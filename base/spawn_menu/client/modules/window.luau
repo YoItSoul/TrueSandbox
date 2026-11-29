@@ -8,7 +8,8 @@
 -- only arrange what's in them:
 --
 --   top     the round search box, the pill tabs, Options
---   body    side list | caption and tiles | tools (or options)
+--   body    side list | caption and tiles | tools (or options),
+--           or the Server tab's page in its place
 --   bottom  what Z undoes | tips, on one line
 --
 -- This file only makes the empty parts. The other modules fill
@@ -32,6 +33,8 @@ export type Window = {
     gridScroll: UIScroll,
     right: UIPanel,
     toolsPanel: UIPanel,
+    body: UIPanel,
+    serverPage: UIPanel,
     status: UIPanel,
 }
 
@@ -88,6 +91,12 @@ local function build(tabNames: { string }): Window
         height = Layout.GRID_HEIGHT,
     })
     local right = UI.panel({ parent = body, gap = Layout.SMALL_GAP, width = Layout.TOOLS_WIDTH })
+    local serverPage = UI.panel({
+        parent = window,
+        gap = Layout.SMALL_GAP,
+        height = Layout.BODY_HEIGHT,
+        visible = false,
+    })
 
     local status = UI.panel({ parent = window, layout = "row", gap = Layout.BOTTOM_GAP })
     return {
@@ -101,6 +110,8 @@ local function build(tabNames: { string }): Window
         gridScroll = gridScroll,
         right = right,
         toolsPanel = UI.panel({ parent = right, gap = Layout.SMALL_GAP }),
+        body = body,
+        serverPage = serverPage,
         status = status,
     }
 end

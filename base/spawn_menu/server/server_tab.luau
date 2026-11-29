@@ -1,9 +1,9 @@
 --!strict
 
 -- ============================================================
--- Options → Server: who may choose, and choosing
+-- The Server tab: who may choose, and choosing
 -- ============================================================
--- The spawn menu's Options → Server holds the server's freedoms (noclip,
+-- The spawn menu's Server tab holds the server's freedoms (noclip,
 -- god, and any a mod adds with Freedoms.define), one switch each:
 -- on lets everyone, off lets nobody.
 --
