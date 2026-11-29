@@ -158,6 +158,14 @@ end
 -- second each, until 100 has been given out. The health left lives
 -- on the kit as "traitor:health_left".
 
+type BodyClip = { player: ServerPlayer?, moment: string, on: boolean? }
+
+local BodyClip: MessageDescriptor<BodyClip> = Messages.define("base:body_clip", {
+    player = "player?",
+    moment = "string",
+    on = "boolean?",
+})
+
 local function heal(kit: ServerEntity, player: ServerPlayer, resting: { [string]: boolean })
     local left = kit:getValue("traitor:health_left")
     if type(left) ~= "number" or player.health >= player.maxHealth or resting[player.matchId] then
@@ -170,6 +178,8 @@ local function heal(kit: ServerEntity, player: ServerPlayer, resting: { [string]
     local amount = math.min(MED_KIT_STEP, left, player.maxHealth - player.health)
     player.health += amount
     Sounds.play("med_kit_heal", { position = kit.position, caption = "Healing" })
+    local drinking: BodyClip = { player = player, moment = "drink" }
+    Messages.post(BodyClip, drinking)
     if left - amount <= 0 then
         kit:destroy()
     else
