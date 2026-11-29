@@ -1,0 +1,36 @@
+---
+title: Physics.spring
+description: Joins two objects with a spring that pulls them back to a length.
+member: ServerPhysics.spring
+covers: [SpringOptions]
+summary: Joins two objects with a spring.
+group: Joints
+related: [ServerPhysics.rope, ServerPhysics.piston]
+guide: /api/physics/#joining-objects
+---
+
+Joins two objects with a spring that pulls the second back toward a length from the first, and lets it swing and bounce: car suspension, bungee cords, wobbly signs, trampolines.
+
+```lua server given="anchor: ServerEntity, weight: ServerEntity"
+local bungee = Physics.spring(anchor, weight, { stiffness = 800, damping = 40, length = 2 })
+bungee.length = 4
+```
+
+The joint's `length` reads and sets where it rests, so a spring can be wound in and out.
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `first`, `second` | `Entity \| EntityBone` | The two things to join. |
+| `options` | `SpringOptions?` | `stiffness` (newtons a meter, 500 by default), `damping` (50 by default), `length` (meters it rests at, the gap when joined by default), and `strength`. |
+
+## Returns
+
+`ServerJoint`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| A number below 0 or above 100000. | `A spring's stiffness goes from 0 to 100000.` |

@@ -759,7 +759,7 @@ server        read JointBreak.reason: JointBreakReason
 server        read JointBreak.second: ServerEntity
 server        read JointBreak.secondBone: ServerEntityBone?
 server        export type JointBreakReason = "overload" | "explosion" | "removed"
-all           export type JointKind = "weld" | "rope" | "hinge" | "piston" | "ball" | "slider"
+all           export type JointKind = "weld" | "rope" | "hinge" | "piston" | "ball" | "slider" | "spring"
 all           declare Json: {...}
 all           Json.decode: (text: string) -> (JsonValue?, string?)
 all           Json.encode: (value: JsonValue, options: JsonEncodeOptions?) -> string

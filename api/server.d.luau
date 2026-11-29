@@ -39,6 +39,7 @@ declare extern type ServerEntity extends Entity with
     bounce: number -- experimental
     sleeping: boolean -- experimental
     read centerOfMass: vector -- experimental
+    upright: number -- experimental
     usable: boolean
     useText: string?
     read used: Signal<ServerPlayer>
@@ -734,6 +735,15 @@ export type SliderOptions = { -- experimental
     read strength: (number | false)?, -- experimental
 }
 
+--- A spring (Physics.spring): pulls the second back toward length meters from the first (the gap
+--- when joined, by default) with stiffness (newtons a meter, 500 by default) and damping (50).
+export type SpringOptions = { -- experimental
+    read stiffness: number?, -- experimental
+    read damping: number?, -- experimental
+    read length: number?, -- experimental
+    read strength: (number | false)?, -- experimental
+}
+
 export type PushOptions = {
     read position: vector,
     read radius: number,
@@ -878,6 +888,7 @@ export type ServerPhysics = PhysicsQueries<ServerEntity> & {
     piston: (first: Entity | EntityBone, second: Entity | EntityBone, options: PistonOptions?) -> ServerJoint,
     ball: (first: Entity | EntityBone, second: Entity | EntityBone, options: BallOptions?) -> ServerJoint, -- experimental
     slider: (first: Entity | EntityBone, second: Entity | EntityBone, options: SliderOptions) -> ServerJoint, -- experimental
+    spring: (first: Entity | EntityBone, second: Entity | EntityBone, options: SpringOptions?) -> ServerJoint, -- experimental
     jointsOf: (entity: Entity) -> { ServerJoint },
 }
 

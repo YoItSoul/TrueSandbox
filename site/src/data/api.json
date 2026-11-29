@@ -13085,6 +13085,15 @@
 			"experimental": true
 		}
 	],
+	"ServerEntity.upright": [
+		{
+			"declaration": "ServerEntity.upright: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"ServerEntity.usable": [
 		{
 			"declaration": "ServerEntity.usable: boolean",
@@ -13826,6 +13835,15 @@
 	"ServerPhysics.slider": [
 		{
 			"declaration": "ServerPhysics.slider: (first: Entity | EntityBone, second: Entity | EntityBone, options: SliderOptions) -> ServerJoint",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"ServerPhysics.spring": [
+		{
+			"declaration": "ServerPhysics.spring: (first: Entity | EntityBone, second: Entity | EntityBone, options: SpringOptions?) -> ServerJoint",
 			"realms": [
 				"server"
 			],
@@ -16125,6 +16143,42 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"SpringOptions.damping": [
+		{
+			"declaration": "read SpringOptions.damping: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"SpringOptions.length": [
+		{
+			"declaration": "read SpringOptions.length: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"SpringOptions.stiffness": [
+		{
+			"declaration": "read SpringOptions.stiffness: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"SpringOptions.strength": [
+		{
+			"declaration": "read SpringOptions.strength: (number | false)?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"Sql": [
@@ -24917,7 +24971,7 @@
 	],
 	"type JointKind": [
 		{
-			"declaration": "export type JointKind = \"weld\" | \"rope\" | \"hinge\" | \"piston\" | \"ball\" | \"slider\"",
+			"declaration": "export type JointKind = \"weld\" | \"rope\" | \"hinge\" | \"piston\" | \"ball\" | \"slider\" | \"spring\"",
 			"realms": [
 				"server",
 				"client",
@@ -26375,6 +26429,15 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"type SpringOptions": [
+		{
+			"declaration": "export type SpringOptions = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"type SqlResult": [
