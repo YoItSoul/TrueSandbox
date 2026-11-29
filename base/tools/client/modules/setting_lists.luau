@@ -20,11 +20,13 @@
 -- only change things you make afterwards, so a thruster or winch
 -- keeps what it was made with.
 --
--- To give your own tool settings, add a list here (in your own
--- copy of this mod) under the tool's name.
+-- A tool another mod defined (Tools.define) brings its own list,
+-- its `settings`, and listOf makes one from it the first time it's
+-- asked for. Its `send` sends the values by the tool's full name.
 -- ============================================================
 
 local Shared = require("../../shared/tools")
+local SettingFit = require("../../shared/setting_fit")
 
 export type SettingKind = "number" | "switch" | "choice" | "key"
 export type Setting = {
@@ -216,4 +218,74 @@ local LISTS: { [string]: ToolSettings } = {
     },
 }
 
-return table.freeze({ LISTS = LISTS })
+-- ============================================================
+-- Tools other mods define
+-- ============================================================
+
+local function settingFrom(setting: ToolSetting): Setting
+    return {
+        id = setting.id,
+        label = setting.label,
+        kind = setting.kind or "number",
+        default = SettingFit.defaultOf(setting),
+        min = setting.min,
+        max = setting.max,
+        step = setting.step,
+        unit = setting.unit,
+        options = setting.options,
+        help = setting.help,
+    }
+end
+
+-- Each value goes as a number, text, or on and off, by its kind.
+local function definedValue(setting: Setting, value: any): Shared.DefinedValue
+    if setting.kind == "switch" then
+        return { id = setting.id, isOn = value == true }
+    elseif setting.kind == "key" then
+        return { id = setting.id, text = if type(value) == "string" then value else "" }
+    end
+    return { id = setting.id, number = if type(value) == "number" then value else 0 }
+end
+
+local function definedList(tool: Shared.Tool, toolSettings: { ToolSetting }): ToolSettings
+    local settings = {}
+    for _, setting in toolSettings do
+        table.insert(settings, settingFrom(setting))
+    end
+    return {
+        settings = settings,
+        send = function(values)
+            local sent = {}
+            for _, setting in settings do
+                table.insert(sent, definedValue(setting, values[setting.id]))
+            end
+            Net.send(Shared.DefinedSettings, { tool = tool.name, values = sent })
+        end,
+    }
+end
+
+-- A mod that reloads can change its tools, so the lists made from
+-- them are made again.
+local definedLists: { [string]: ToolSettings } = {}
+Shared.onToolsChanged(function()
+    table.clear(definedLists)
+end)
+
+-- A tool's list, by its name: one of the lists above, or one made
+-- from a defined tool's settings. Nil for a tool with none.
+local function listOf(name: string): ToolSettings?
+    local list = LISTS[name] or definedLists[name]
+    if list then
+        return list
+    end
+    local tool = Shared.toolNamed(name)
+    local toolSettings = if tool and tool.defined then tool.settings else nil
+    if not (tool and toolSettings and #toolSettings > 0) then
+        return nil
+    end
+    local made = definedList(tool, toolSettings)
+    definedLists[name] = made
+    return made
+end
+
+return table.freeze({ LISTS = LISTS, listOf = listOf })

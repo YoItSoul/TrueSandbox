@@ -575,9 +575,79 @@ export type AllowsCheck = {
     read isAllowedByDefault: boolean,
 }
 
+--- Where one entity touched another (an EntityDefinition's touched): the point and the normal of
+--- the touch, in the world, and how fast they met, in meters a second.
+export type EntityContact = { -- experimental
+    read point: vector, -- experimental
+    read normal: vector, -- experimental
+    read speed: number, -- experimental
+}
+
+--- A kind of entity on the server (Entities.define): its model, the values each new one starts with
+--- (shown lists those everyone sees and ownerSees those only its owner sees; the rest only the
+--- server sees), the tags, frozen, usable, and useText each spawns with, and what it does. Each hook
+--- takes the entity first: spawned after it's spawned or restored, or when the mod defines the
+--- kind again after reloading; step each tick, or every thinkEvery seconds (0 to 60); touched when
+--- it starts touching another entity or a person; hit when it's damaged; used when a player uses
+--- it; and removed once it's gone.
+export type EntityDefinition = { -- experimental
+    read model: string, -- experimental
+    read values: { read [string]: JsonValue }?, -- experimental
+    read shown: { string }?, -- experimental
+    read ownerSees: { string }?, -- experimental
+    read tags: { string }?, -- experimental
+    read frozen: boolean?, -- experimental
+    read usable: boolean?, -- experimental
+    read useText: string?, -- experimental
+    read thinkEvery: number?, -- experimental
+    read spawned: ((entity: ServerEntity) -> ())?, -- experimental
+    read step: ((entity: ServerEntity, seconds: number) -> ())?, -- experimental
+    read touched: ((entity: ServerEntity, other: ServerEntity | Person, contact: EntityContact) -> ())?, -- experimental
+    read hit: ((entity: ServerEntity, hit: EntityHit) -> ())?, -- experimental
+    read used: ((entity: ServerEntity, player: ServerPlayer) -> ())?, -- experimental
+    read removed: ((entity: Entity) -> ())?, -- experimental
+}
+
+--- A kind of entity Entities.define made: its full name, like "my_mod:balloon", spawn to make one
+--- (taking the same options as Entities.spawn), and all to list those in the world.
+export type EntityKind = { -- experimental
+    read name: string, -- experimental
+    spawn: (self: EntityKind, position: vector, options: EntitySpawnOptions?) -> ServerEntity, -- experimental
+    all: (self: EntityKind) -> { ServerEntity }, -- experimental
+}
+
+--- One thing a tool caught (Tools.use): the entity, or nil for the world, and the point and the
+--- surface's normal where it was caught.
+export type ToolCatch = { -- experimental
+    read entity: ServerEntity?, -- experimental
+    read point: vector, -- experimental
+    read normal: vector, -- experimental
+}
+
+--- A use of a tool a game mode may refuse (Tools.onCheck).
+export type ToolCheck = { -- experimental
+    read player: ServerPlayer, -- experimental
+    read tool: string, -- experimental
+    read catches: { ToolCatch }, -- experimental
+    read right: boolean, -- experimental
+}
+
+--- Tools for the tool gun, on the server. onUse says what one of your tools does, with the
+--- player, what they caught, and their settings, after the game checked they may change each
+--- caught thing; onRightUse does the same for a right click, with one catch. use runs a tool for a
+--- player, as the tool gun does, and gives back whether it ran and why not. onCheck lets a game
+--- mode refuse a use.
+declare Tools: SharedTools & { -- experimental
+    onUse: (tool: string, hook: (player: ServerPlayer, catches: { ToolCatch }, settings: { read [string]: number | boolean | string }) -> ()) -> Connection, -- experimental
+    onRightUse: (tool: string, hook: (player: ServerPlayer, catch: ToolCatch, settings: { read [string]: number | boolean | string }) -> ()) -> Connection, -- experimental
+    use: (player: ServerPlayer, tool: string, catches: { ToolCatch }, settings: { read [string]: number | boolean | string }?, options: { read right: boolean? }?) -> (boolean, string?), -- experimental
+    onCheck: (hook: (check: ToolCheck) -> boolean) -> Connection, -- experimental
+} -- experimental
+
 export type ServerEntities = EntityRegistry<ServerEntity, Entity | Character> & {
     personOf: (entity: Entity) -> Person?,
     spawn: (model: string, position: vector, options: EntitySpawnOptions?) -> ServerEntity,
+    define: (name: string, definition: EntityDefinition) -> EntityKind, -- experimental
     save: (entities: { ServerEntity }, options: EntitySaveOptions?) -> SavedEntities,
     restore: (saved: (SavedEntities | JsonValue)?, options: EntityRestoreOptions?) -> RestoredEntities,
     onAllows: (hook: (check: AllowsCheck) -> boolean) -> Connection,

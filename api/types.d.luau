@@ -173,6 +173,7 @@ declare extern type Entity with
     read attachedTo: Entity?
     read attachedBone: string?
     read mod: string?
+    read kind: string? -- experimental
     read owner: Player?
     read light: EntityLight?
     read bounds: { center: vector, size: vector }
@@ -645,6 +646,54 @@ export type SpawnItem = {
 export type AnimationRig = { -- experimental
     read name: string, -- experimental
     read bones: { read [string]: string }, -- experimental
+}
+
+--- One setting on a tool's card in the tool menu (Tools.define): a number from min to max in steps
+--- of step, with a unit; a switch; a choice from options (its value counts from 1); or a key.
+export type ToolSetting = { -- experimental
+    read id: string, -- experimental
+    read label: string, -- experimental
+    read kind: ("number" | "switch" | "choice" | "key")?, -- experimental
+    read min: number?, -- experimental
+    read max: number?, -- experimental
+    read step: number?, -- experimental
+    read unit: string?, -- experimental
+    read default: (number | boolean | string)?, -- experimental
+    read options: { string }?, -- experimental
+    read help: string?, -- experimental
+}
+
+--- A tool for the tool gun, as Tools.all lists it: its full name, what the tool menu shows, how
+--- many things a use catches, what it aims at, whether it has a right click, and its settings.
+export type ToolInfo = { -- experimental
+    read name: string, -- experimental
+    read title: string, -- experimental
+    read category: string, -- experimental
+    read hint: string, -- experimental
+    read catches: number, -- experimental
+    read aims: "entities" | "anything", -- experimental
+    read rightClick: boolean, -- experimental
+    read settings: { ToolSetting }, -- experimental
+}
+
+--- A tool for the tool gun (Tools.define): what the tool menu shows, and how it catches. catches
+--- is how many things a use takes, 1 (a whip) to 8 (a lasso); aims "entities" catches only things,
+--- "anything" (the default) the world too; rightClick says it does something on a right click.
+export type ToolDefinition = { -- experimental
+    read title: string, -- experimental
+    read category: string?, -- experimental
+    read hint: string?, -- experimental
+    read catches: number?, -- experimental
+    read aims: ("entities" | "anything")?, -- experimental
+    read rightClick: boolean?, -- experimental
+    read settings: { ToolSetting }?, -- experimental
+}
+
+--- Tools for the tool gun, on both sides. define adds one under the mod's id; run it in shared/ so
+--- players' games list it in the tool menu. all lists them.
+export type SharedTools = { -- experimental
+    define: (name: string, definition: ToolDefinition) -> string, -- experimental
+    all: () -> { ToolInfo }, -- experimental
 }
 
 --- One clip in Animation.makeClip's clips: from start to finish seconds of it (all of it by

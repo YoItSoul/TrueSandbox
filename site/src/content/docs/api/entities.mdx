@@ -279,6 +279,32 @@ Calling `attachTo` again moves it. While attached it's held in place (`frozen` r
 
 Players' games read `attachedTo` and `attachedBone` too, and `Entities.attachedTo(target)`.
 
-## Coming later: scripted entities
+## Scripted entities
 
-Thrusters, hoverballs, and balloons are made of a model plus code that keeps them working. A later version adds `Entities.define(definition)` for that, so a mod can describe a kind of entity once (its model, its values, what it does each step, how it cleans up) and spawn it like any other. The names `Entities.define` and `EntityDefinition` are kept for it.
+A kind of entity is a model plus what it does, defined once with [`Entities.define`](/api/entities/define/) and spawned like any other. The game keeps track of which entities are of each kind and calls your code for them: no table of your own, no checking whether each is still there, nothing to clean up.
+
+```lua server
+local Balloon = Entities.define("balloon", {
+    model = "tools:tool_balloon",
+    values = { lift = 60 },
+    step = function(balloon, seconds)
+        local lift = balloon:getValue("lift", 60) :: number
+        balloon:applyImpulse(vector.create(0, (balloon.mass * 9.8 + lift) * seconds, 0))
+    end,
+    touched = function(balloon, other, contact)
+        if contact.speed > 8 then
+            balloon:destroy()
+        end
+    end,
+})
+
+Balloon:spawn(vector.create(0, 3, 0), { values = { lift = 120 } })
+```
+
+- **Its state is in values.** A kind's `values` are each new one's starting values, and a spawn's `values` go over them. They're saved with the entity, so one that comes back from [`Entities.restore`](/api/entities/restore/) carries on where it was. `shown` lists the values every player's game sees and `ownerSees` the ones only its owner sees.
+- **It keeps its kind.** `entity.kind` names it, players' games know it, and saves keep it.
+- **What it does.** `spawned` runs after it's spawned or restored, and again for each one in the world when your mod reloads and defines the kind again. `step` runs each tick, or every `thinkEvery` seconds, spread over the ticks so a thousand don't all think at once. `touched` runs when it starts touching another entity or a person, with the point, the normal, and how fast they met. `hit` runs when it's damaged, `used` when a player uses it, and `removed` once it's gone.
+- **On players' games**, define it again by the same name in `client/` for `appeared`, `frame` (each frame it's in reach), and `gone`: flames, sounds, and lights that follow it.
+- **Spawning one**: `kind:spawn(position, options)`, `Entities.spawn("my_mod:balloon", position)`, or a spawn list item with `spawns = "balloon"`. `kind:all()` lists those in the world.
+
+Base's balloons are a kind (base/tools). A game holds at most 256 kinds.

@@ -888,8 +888,27 @@ declare Players: PlayerRegistry<Player> & {
     shownNameOf: (matchId: string, name: string) -> string,
     shownText: (text: string) -> string,
 }
+declare Tools: SharedTools -- experimental
+
+--- A kind of entity on a player's game (Entities.define, by the same name as on the server): its
+--- model, and what players' games do with it. appeared runs when one comes into reach or the kind
+--- is defined, frame each frame it's in reach, and gone when it leaves reach or is removed.
+export type ClientEntityDefinition = { -- experimental
+    read model: string, -- experimental
+    read appeared: ((entity: Entity) -> ())?, -- experimental
+    read frame: ((entity: Entity, seconds: number) -> ())?, -- experimental
+    read gone: ((entity: Entity) -> ())?, -- experimental
+}
+
+--- A kind of entity on a player's game: its full name, and all to list those in reach.
+export type ClientEntityKind = { -- experimental
+    read name: string, -- experimental
+    all: (self: ClientEntityKind) -> { Entity }, -- experimental
+}
+
 declare Entities: EntityRegistry<Entity> & {
     personOf: (entity: Entity) -> Player?,
+    define: (name: string, definition: ClientEntityDefinition) -> ClientEntityKind, -- experimental
 }
 declare Physics: PhysicsQueries & {
     jointsOf: (entity: Entity) -> { Joint },

@@ -27,7 +27,8 @@
 -- tools in menus.
 --
 -- To add a tool, add it to TOOLS and teach server/tools.luau what
--- it does.
+-- it does. Other mods add theirs with Tools.define, and the tool
+-- gun lists them after these (see "Tools other mods define" below).
 -- ============================================================
 
 -- Like the hand, the tool gun never fires on its own
@@ -45,6 +46,9 @@ local Weapon = Weapons.define({
     effects = { impact = "" },
 })
 
+-- A tool another mod defined also has `defined = true`, its full
+-- name ("magnet_tool:magnet") as `name` and what the menu shows as
+-- `title`, what it aims at, and its settings.
 export type ToolKind = "lasso" | "whip" | "pick"
 export type Tool = {
     name: string,
@@ -53,6 +57,10 @@ export type Tool = {
     category: string,
     catches: number?,
     rightClick: boolean?,
+    title: string?,
+    defined: boolean?,
+    aims: ("entities" | "anything")?,
+    settings: { ToolSetting }?,
 }
 
 local TOOLS: { Tool } = {
@@ -76,6 +84,92 @@ local TOOLS: { Tool } = {
     { name = "Camera", category = "Filmmaking", kind = "pick", hint = "Click to place a camera looking where you look, or click a camera to set it up" },
 }
 
+-- ============================================================
+-- Tools other mods define
+-- ============================================================
+-- Any mod can add a tool with Tools.define, in its shared/ files.
+-- The tool gun lists them after its own, sorted by their full
+-- names, so the server and every player's game number the tools
+-- the same way (a tool is picked by its place in the list). One
+-- that catches one thing works like a whip, one that catches more
+-- like a lasso. One with no category goes under "Other".
+--
+-- Mods can load after this one, or reload, so the list is read
+-- again every second. onToolsChanged hears when the names in it
+-- changed, with the list as it was before.
+
+local READ_EVERY_SECONDS = 1
+
+local function fromInfo(info: ToolInfo): Tool
+    return {
+        name = info.name,
+        title = info.title,
+        kind = if info.catches > 1 then "lasso" else "whip",
+        hint = info.hint,
+        category = if info.category ~= "" then info.category else "Other",
+        catches = info.catches,
+        rightClick = info.rightClick,
+        aims = info.aims,
+        settings = info.settings,
+        defined = true,
+    }
+end
+
+local allTools: { Tool } = TOOLS
+local definedNames = ""
+local changeHooks: { (before: { Tool }) -> () } = {}
+
+local function readDefinedTools()
+    local infos = table.clone(Tools.all())
+    table.sort(infos, function(a: ToolInfo, b: ToolInfo): boolean
+        return a.name < b.name
+    end)
+    local names = {}
+    for _, info in infos do
+        table.insert(names, info.name)
+    end
+    local joined = table.concat(names, "\n")
+    if joined == definedNames then
+        return
+    end
+    definedNames = joined
+    local before = allTools
+    local tools = table.clone(TOOLS)
+    for _, info in infos do
+        table.insert(tools, fromInfo(info))
+    end
+    allTools = tools
+    for _, hook in changeHooks do
+        hook(before)
+    end
+end
+
+readDefinedTools()
+Timers.every(READ_EVERY_SECONDS, readDefinedTools)
+
+-- Every tool: the tool gun's own, then the ones mods defined.
+local function getAllTools(): { Tool }
+    return allTools
+end
+
+local function toolNamed(name: string): Tool?
+    for _, tool in allTools do
+        if tool.name == name then
+            return tool
+        end
+    end
+    return nil
+end
+
+-- What the menus call a tool.
+local function titleOf(tool: Tool): string
+    return tool.title or tool.name
+end
+
+local function onToolsChanged(hook: (before: { Tool }) -> ())
+    table.insert(changeHooks, hook)
+end
+
 -- The colors Paint can use, picked in the tool menu. Both sides
 -- need the list: your game shows the names, the server paints.
 export type PaintColor = { name: string, color: vector }
@@ -96,6 +190,12 @@ local PAINT_COLORS: { PaintColor } = {
 
 local Whipped: EventDescriptor<{ entity: Entity? }> = Net.define("tool_whipped", {
     entity = "entity",
+})
+
+-- A defined tool can catch the world too: then the crack goes to
+-- the point it caught.
+local WhippedAt: EventDescriptor<{ point: vector }> = Net.define("tool_whipped_at", {
+    point = "vector",
 })
 
 -- A thruster is drawn by every client, so everyone hears where it
@@ -278,13 +378,28 @@ local StrengthSettings: EventDescriptor<{ tool: string, strength: number }> = Ne
     strength = "number",
 })
 
+-- The settings of a tool another mod defined, by its full name:
+-- each setting's id, and its value as a number (numbers and
+-- choices), text (keys), or on and off (switches).
+export type DefinedValue = { id: string, number: number?, text: string?, isOn: boolean? }
+local DefinedSettings: EventDescriptor<{ tool: string, values: { DefinedValue } }> =
+    Net.define("tool_defined_settings", {
+        tool = "string",
+        values = { { id = "string", number = "number?", text = "string?", isOn = "boolean?" } },
+    })
+
 Spawnlist.add({ id = "tool_gun", category = "Tools", name = "Tool gun", gives = Weapon, picture = "tool_gun_picture" })
 
 return table.freeze({
     Weapon = Weapon,
     TOOLS = TOOLS,
+    allTools = getAllTools,
+    toolNamed = toolNamed,
+    titleOf = titleOf,
+    onToolsChanged = onToolsChanged,
     PAINT_COLORS = PAINT_COLORS,
     Whipped = Whipped,
+    WhippedAt = WhippedAt,
     Thrusted = Thrusted,
     ThrusterSwitched = ThrusterSwitched,
     ThrusterSettings = ThrusterSettings,
@@ -307,4 +422,5 @@ return table.freeze({
     CameraSettings = CameraSettings,
     ToolPicked = ToolPicked,
     PaintPicked = PaintPicked,
+    DefinedSettings = DefinedSettings,
 })

@@ -1,0 +1,45 @@
+---
+title: Tools.onCheck
+description: Lets a game mode refuse a use of any mod's tool.
+member: Tools.onCheck
+covers: [ToolCheck]
+summary: Lets a game mode refuse a use of any mod's tool.
+group: Refusing tools
+related: [Tools.use]
+guide: /api/tools/#refusing-tools
+---
+
+Lets a game mode refuse a use of any mod's tool. [`Tools.use`](/api/tools/use/) asks every mod's hook, after it checks that the player may change what they caught, and a hook that gives back `false` refuses the use: the player is told `This game doesn't let you use that tool here.`
+
+```lua server
+-- In this mode, tools only work on things, never the world.
+Tools.onCheck(function(check)
+    for _, catch in check.catches do
+        if not catch.entity then
+            return false
+        end
+    end
+    return true
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `hook` | `(check: ToolCheck) -> boolean` | Gives back `true` to let the use go ahead. |
+
+`ToolCheck`:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `player` | `ServerPlayer` | Who uses it. |
+| `tool` | `string` | The tool's full name. |
+| `catches` | `{ ToolCatch }` | What they caught. See [`ToolCatch`](/api/tools/use/#parameters). |
+| `right` | `boolean` | Whether it's a right click. |
+
+## Returns
+
+`Connection`. Disconnect it to stop. Each mod has one check, so setting it again replaces the old one.
+
+This covers tools mods define with [`Tools.define`](/api/tools/define/). The tool gun's own tools follow [`entity:allows`](/api/entities/#deciding-who-may-change-what) and `base:protection`.

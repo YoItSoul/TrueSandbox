@@ -18,6 +18,9 @@
 -- keeps it while you pose it (server/modules/posing.luau), and
 -- Camera places a film camera or picks one to set it up
 -- (server/modules/cameras.luau).
+-- Tools other mods define (Tools.define) come after these. The tool
+-- gun catches for them, as a whip or a lasso, and Tools.use runs
+-- them (section 5b).
 --
 -- Everything here uses the public modding API. Please don't edit
 -- it here; see README.md for how to make your own version.
@@ -34,6 +37,8 @@ local Cameras = require("./modules/cameras")
 local Softness = require("./modules/softness")
 local Floating = require("./modules/floating")
 local Strengths = require("./modules/strengths")
+local PlayerSettings = require("./modules/player_settings")
+local SettingFit = require("../shared/setting_fit")
 
 -- ============================================================
 -- 1. Numbers you can tune
@@ -84,11 +89,13 @@ Messages.takeSettings("tools:setup", settings, {
 -- settings. (Thruster
 -- and winch settings live with them, in server/modules.) The tool and
 -- the lasso also go into player values only they can see, so their
--- own game can show them.
+-- own game can show them. A defined tool's lasso keeps its catches
+-- in `marks`, since they can be the world, not an object.
 
 type ToolState = {
     tool: number,
     caught: { Catch },
+    marks: { ToolCatch },
     paintColor: number,
     ropeTension: number,
     ropeCollides: boolean,
@@ -104,6 +111,7 @@ local function stateOf(player: ServerPlayer): ToolState
     local fresh: ToolState = {
         tool = 1,
         caught = {},
+        marks = {},
         paintColor = 1,
         ropeTension = 1,
         ropeCollides = true,
@@ -112,10 +120,27 @@ local function stateOf(player: ServerPlayer): ToolState
     return fresh
 end
 
+-- A lasso caught on the world has no object to draw the line to,
+-- so its point goes in "toolLassoedPoint".
 local function share(player: ServerPlayer, state: ToolState)
     player:setValue("tool", state.tool, { visibleTo = "owner" })
     local last = state.caught[#state.caught]
-    player:setValue("toolLassoed", if last then last.object else nil, { visibleTo = "owner" })
+    local mark = state.marks[#state.marks]
+    local object = if last then last.object elseif mark then mark.entity else nil
+    local point = if mark and not mark.entity then { x = mark.point.x, y = mark.point.y, z = mark.point.z } else nil
+    player:setValue("toolLassoed", object, { visibleTo = "owner" })
+    player:setValue("toolLassoedPoint", point, { visibleTo = "owner" })
+end
+
+local function dropCaught(state: ToolState)
+    state.caught = {}
+    state.marks = {}
+end
+
+-- The tool by its place in the list. The list only changes when
+-- mods define tools, and section 9 keeps every place up to date.
+local function toolOf(state: ToolState): Shared.Tool
+    return Shared.allTools()[state.tool] or Shared.TOOLS[1]
 end
 
 -- ============================================================
@@ -152,6 +177,25 @@ end
 -- or else the whole object.
 local function endOf(catch: Catch): ServerEntity | ServerEntityBone
     return catch.bone or catch.object
+end
+
+-- A tool another mod defined catches the same way, and one that
+-- aims at "anything" also catches the world: the map, or a thing
+-- the player may not change, which it treats as the world, with no
+-- object.
+local function markInSight(player: ServerPlayer, tool: Shared.Tool): ToolCatch?
+    local hit = Physics.raycast(player.eyePosition, player.lookDirection, {
+        range = settings.reach,
+        ignore = { player },
+    })
+    if not hit then
+        return nil
+    end
+    local object = hit.entity
+    if object and object:allows(player) then
+        return { entity = object, point = hit.point, normal = hit.normal }
+    end
+    return if tool.aims == "anything" then { point = hit.point, normal = hit.normal } else nil
 end
 
 -- ============================================================
@@ -368,12 +412,127 @@ local function letGoOfPicks(player: ServerPlayer)
     end
 end
 
+-- ============================================================
+-- 5b. Tools other mods define
+-- ============================================================
+-- Each player's settings for each defined tool, by its full name,
+-- as their game sent them (section 7), filled in with the defaults.
+-- They're fitted again at each use, since a mod that reloads can
+-- change its settings, and Tools.use refuses a value that doesn't fit.
+
+type SettingValue = number | boolean | string
+
+local definedSettings = PlayerSettings.new(function(): { [string]: { [string]: SettingValue } }
+    return {}
+end)
+
+local function settingsFor(player: ServerPlayer, tool: Shared.Tool): { [string]: SettingValue }
+    local chosen = definedSettings.of(player)[tool.name] or {}
+    local values: { [string]: SettingValue } = {}
+    for _, setting in tool.settings or {} do
+        local value = SettingFit.fitted(setting, chosen[setting.id])
+        values[setting.id] = if value == nil then SettingFit.defaultOf(setting) else value
+    end
+    return values
+end
+
+-- Tools.use checks the player may change everything caught, asks
+-- the game mode (Tools.onCheck), and runs the defining mod's hook.
+-- When it won't, the player hears why, in the chat.
+local function runDefined(player: ServerPlayer, tool: Shared.Tool, marks: { ToolCatch }, isRight: boolean)
+    local options = if isRight then { right = true } else nil
+    local ok, reason = Tools.use(player, tool.name, marks, settingsFor(player, tool), options)
+    if not ok and reason then
+        Messages.post("chat:tell", { matchId = player.matchId, text = reason })
+    end
+end
+
+-- The whip's crack, to the object or to the point on the world.
+local function crack(player: ServerPlayer, mark: ToolCatch)
+    if mark.entity then
+        Net.sendTo(Shared.Whipped, player, { entity = mark.entity })
+    else
+        Net.sendTo(Shared.WhippedAt, player, { point = mark.point })
+    end
+end
+
+-- Like a lasso (section 5): an object caught twice does nothing,
+-- and if one caught earlier is gone we start over. The world can be
+-- caught as often as you like.
+local function isCaughtAgain(state: ToolState, mark: ToolCatch): boolean
+    local object = mark.entity
+    for _, earlier in state.marks do
+        local caught = earlier.entity
+        if caught and not caught:isValid() then
+            table.clear(state.marks)
+            return false
+        end
+        if caught and object and caught.id == object.id then
+            return true
+        end
+    end
+    return false
+end
+
+local function lassoDefined(player: ServerPlayer, tool: Shared.Tool, mark: ToolCatch)
+    local state = stateOf(player)
+    if isCaughtAgain(state, mark) then
+        return
+    end
+    table.insert(state.marks, mark)
+    if #state.marks >= (tool.catches or 2) then
+        local marks = state.marks
+        state.marks = {}
+        share(player, state)
+        runDefined(player, tool, marks, false)
+        return
+    end
+    share(player, state)
+end
+
+local function useDefined(player: ServerPlayer, tool: Shared.Tool)
+    local mark = markInSight(player, tool)
+    if not mark then
+        return
+    end
+    waits:take(player)
+    if (tool.catches or 1) > 1 then
+        lassoDefined(player, tool, mark)
+    else
+        crack(player, mark)
+        runDefined(player, tool, { mark }, false)
+    end
+end
+
+-- A right click on a defined tool with rightClick: one catch.
+local function useDefinedRight(player: ServerPlayer, tool: Shared.Tool)
+    if isWaiting(player) then
+        return
+    end
+    local mark = markInSight(player, tool)
+    if mark then
+        waits:take(player)
+        crack(player, mark)
+        runDefined(player, tool, { mark }, true)
+    end
+end
+
+-- ============================================================
+-- 5c. Clicks
+-- ============================================================
+-- A left click uses the tool, R picks the next one, and a right
+-- click lets go or does the tool's opposite.
+
 local function use(player: ServerPlayer)
     local state = stateOf(player)
     if isWaiting(player) then
         return
     end
-    local tool = Shared.TOOLS[state.tool]
+    local tool = toolOf(state)
+    if tool.defined then
+        useDefined(player, tool)
+        return
+    end
     if tool.kind == "pick" then
         if PICKS[tool.name].use(player, settings.reach) then
             waits:take(player)
@@ -396,25 +555,30 @@ end
 -- any half-finished lasso.
 local function nextTool(player: ServerPlayer)
     local state = stateOf(player)
-    state.tool = state.tool % #Shared.TOOLS + 1
-    state.caught = {}
+    state.tool = state.tool % #Shared.allTools() + 1
+    dropCaught(state)
     letGoOfPicks(player)
     share(player, state)
 end
 
 local function letGoOfLasso(player: ServerPlayer)
     local state = stateOf(player)
-    state.caught = {}
+    dropCaught(state)
     letGoOfPicks(player)
     share(player, state)
 end
 
 -- A right click: a whip's opposite if it has one, otherwise letting
 -- go of a half-finished lasso. Letting go never waits; an opposite
--- is a use like any other.
+-- is a use like any other. A defined tool with rightClick uses it
+-- (section 5b), lasso or not.
 local function useOpposite(player: ServerPlayer)
     local state = stateOf(player)
-    local tool = Shared.TOOLS[state.tool]
+    local tool = toolOf(state)
+    if tool.defined and tool.rightClick then
+        useDefinedRight(player, tool)
+        return
+    end
     local opposite = RIGHT_WHIPS[tool.name]
     if not opposite then
         letGoOfLasso(player)
@@ -461,7 +625,7 @@ end)
 local LOOSEST = 0.1
 
 Net.listen(Shared.ToolPicked, function(player, picked)
-    if Shared.TOOLS[picked.tool] == nil then
+    if Shared.allTools()[picked.tool] == nil then
         return
     end
     if picked.equip and player:hasWeapon(Shared.Weapon) then
@@ -469,7 +633,7 @@ Net.listen(Shared.ToolPicked, function(player, picked)
     end
     local state = stateOf(player)
     state.tool = picked.tool
-    state.caught = {}
+    dropCaught(state)
     letGoOfPicks(player)
     share(player, state)
 end)
@@ -484,6 +648,39 @@ Net.listen(Shared.RopeSettings, function(player, settings)
     local state = stateOf(player)
     state.ropeTension = math.clamp(settings.tension, LOOSEST, 1)
     state.ropeCollides = settings.collide
+end)
+
+-- A defined tool's settings: the tool must be on the list, each id
+-- one of its settings, and each value must fit that setting
+-- (shared/setting_fit.luau, the check your game makes). Anything
+-- else is left out, so the tool uses its default there.
+local function sentValue(sent: Shared.DefinedValue): any
+    if sent.number ~= nil then
+        return sent.number
+    elseif sent.text ~= nil then
+        return sent.text
+    end
+    return sent.isOn
+end
+
+local function fittedSettings(tool: Shared.Tool, sent: { Shared.DefinedValue }): { [string]: SettingValue }
+    local kept: { [string]: SettingValue } = {}
+    for _, setting in tool.settings or {} do
+        for _, value in sent do
+            local fits = if value.id == setting.id then SettingFit.fitted(setting, sentValue(value)) else nil
+            if fits ~= nil then
+                kept[setting.id] = fits
+            end
+        end
+    end
+    return kept
+end
+
+Net.listen(Shared.DefinedSettings, function(player, sent)
+    local tool = Shared.toolNamed(sent.tool)
+    if tool and tool.defined then
+        definedSettings.of(player)[tool.name] = fittedSettings(tool, sent.values)
+    end
 end)
 
 -- ============================================================
@@ -501,4 +698,25 @@ end)
 
 Events.PlayerLeft:connect(function(player)
     states[player.matchId] = nil
+end)
+
+-- ============================================================
+-- 9. When mods define tools
+-- ============================================================
+-- A mod that loads or reloads can add tools to the list or take
+-- them off, which moves the defined tools' places. Each player keeps
+-- the tool they had, by its name (the first tool if it's gone),
+-- and lets go of what they'd caught.
+
+Shared.onToolsChanged(function(before)
+    local tools = Shared.allTools()
+    for _, player in Players.all() do
+        local state = stateOf(player)
+        local had = before[state.tool]
+        local now = if had then Shared.toolNamed(had.name) else nil
+        state.tool = if now then table.find(tools, now) or 1 else 1
+        dropCaught(state)
+        letGoOfPicks(player)
+        share(player, state)
+    end
 end)

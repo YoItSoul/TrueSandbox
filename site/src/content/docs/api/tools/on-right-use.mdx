@@ -1,0 +1,39 @@
+---
+title: Tools.onRightUse
+description: Says what one of your mod's tools does on a right click, with the player, the one thing they caught, and their settings.
+member: Tools.onRightUse
+summary: Says what one of your mod's tools does on a right click.
+group: Using tools
+related: [Tools.onUse, Tools.use, SharedTools.define]
+guide: /api/tools/#using-tools
+---
+
+Says what one of your mod's tools does on a right click. The tool gun only right clicks tools defined with `rightClick = true`, and catches one thing for it, whatever the tool's `catches`. The hook runs on the server after [`Tools.use`](/api/tools/use/) has checked that the player may change what they caught.
+
+```lua server
+Tools.onRightUse("spring", function(player, catch, settings)
+    local object = catch.entity
+    if object then
+        for _, joint in Physics.jointsOf(object) do
+            joint:destroy()
+        end
+    end
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `tool` | `string` | One of your mod's tools, by its short or full name. Define it first. |
+| `hook` | `(player: ServerPlayer, catch: ToolCatch, settings: { [string]: number \| boolean \| string }) -> ()` | Gets the player, the one [`ToolCatch`](/api/tools/use/#parameters), and every setting by its id. |
+
+## Returns
+
+`Connection`. Disconnect it to stop. Each tool has one right-click hook, so setting it again replaces the old one.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Your mod defines no tool by that name. | `Your mod defines no tool named "spring". Define it with Tools.define first.` |

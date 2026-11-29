@@ -16,7 +16,8 @@
 -- buttons never move under the pointer. A scroll keeps room for
 -- the focus ring inside each edge, and its bar takes gapMedium, so
 -- a card in it is LIST_ROOM narrower than the scroll. Each tool's
--- card comes from settings_view.luau.
+-- card comes from settings_view.luau. Tools other mods define come
+-- after the tool gun's own (Shared.allTools).
 --
 -- Each card is made the first time its tool is shown (cardFor),
 -- not with the window: the cards' sliders, fields, and dropdowns
@@ -88,9 +89,9 @@ local function buildToolButtons(body: UIPanel): { UIButton }
         gap = sizes.gapTiny,
     })
     local buttons: { UIButton } = {}
-    for _, tool in Shared.TOOLS do
+    for _, tool in Shared.allTools() do
         local button =
-            UI.button({ parent = grid, text = tool.name, look = "quiet", width = TOOL_WIDTH })
+            UI.button({ parent = grid, text = Shared.titleOf(tool), look = "quiet", width = TOOL_WIDTH })
         table.insert(buttons, button)
     end
     return buttons

@@ -1,0 +1,86 @@
+---
+title: Tools
+description: Add tools to Base's tool gun, with a card of settings in the tool menu, and run them on the server.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Experimental from '../../../components/Experimental.astro';
+import Members from '../../../components/Members.astro';
+
+<Realms server client />
+<Experimental />
+
+Tools lets any mod add a tool to Base's [tool gun](/start/base-mod-contracts/#tools-and-settings). You say what the tool is called, how many things it catches, and its settings. The tool gun lists it after its own tools, draws a settings card for it in the tool menu, keeps each player's settings, and catches what they aim at with its own reach, lasso line, and wait. Your mod says what the tool does, on the server.
+
+```lua shared
+-- shared/magnet.luau: run on both sides, so players' games list it.
+Tools.define("magnet", {
+    title = "Magnet",
+    category = "Physics",
+    hint = "Whip an object to pull the things near it in",
+    catches = 1,
+    aims = "entities",
+    rightClick = true,
+    settings = {
+        { id = "pull", label = "Pull", kind = "number", min = 1, max = 20, step = 1, default = 5, unit = "m/s" },
+    },
+})
+```
+
+```lua server
+-- server/magnet.luau: what it does.
+Tools.onUse("magnet", function(player, catches, settings)
+    local center = catches[1].entity
+    if center then
+        Log.info(`{player.name} pulls things toward {center.id} at {settings.pull} m/s`)
+    end
+end)
+```
+
+The whole Magnet, which pulls things in and pushes them away on a right click, is the `magnet_tool` example in the modding repository's `examples` folder.
+
+## Defining tools
+
+<Members area="tools" group="Defining tools" />
+
+A tool is named for your mod, like `"magnet_tool:magnet"`. Define it in `shared/`, and require that file from both a server and a client script, so the server and every player's game have it. Defining it again, as a mod does when it reloads, replaces it.
+
+`catches` is how many things one use takes. A tool that catches 1 works like one of the tool gun's whips: a click on something uses it. One that catches 2 to 8 works like a lasso: each click catches one more, a line runs from the player's hand to the last catch, and the last click uses it. A right click lets go of a half-finished lasso, unless the tool has `rightClick`.
+
+`aims = "entities"` only catches things. `"anything"`, the default, catches the world too: the map, or a thing the player may not change, as a catch with no `entity`.
+
+Each setting is a number (a slider, from `min` to `max` in steps of `step`), a switch, a choice from `options` (its value counts from 1), or a key (a key's name, `""` for none). Players change them on the tool's card in the tool menu, the spawn menu shows them too, and the tool gun keeps each player's values between games.
+
+## Using tools
+
+<Members area="tools" group="Using tools" />
+
+When a player uses your tool, the tool gun calls [`Tools.use`](/api/tools/use/) on the server with what they caught and their settings. It checks that the player may change everything they caught (with [`entity:allows`](/api/entities/#deciding-who-may-change-what)), fits the settings to your list, asks the game mode, and then runs your mod's hook. A catch is `{ entity, point, normal }`: the thing, or `nil` for the world, and where it was caught and which way the surface there faces.
+
+Only your mod can say what its tools do, with one hook each for the left click and the right. A hook that makes something puts it on the player's undo list with [`Undo.add`](/api/undo/), as the tool gun's own tools do.
+
+When a use is refused, the tool gun tells the player why, in the chat.
+
+## Refusing tools
+
+<Members area="tools" group="Refusing tools" />
+
+A game mode can refuse a use with [`Tools.onCheck`](/api/tools/on-check/), the way [`Entities.onAllows`](/api/entities/#deciding-who-may-change-what) decides what players may change.
+
+```lua server
+-- No tools inside the arena.
+local ARENA_CENTER = vector.create(0, 0, 0)
+local ARENA_REACH = 30
+
+Tools.onCheck(function(check)
+    return vector.magnitude(check.player.position - ARENA_CENTER) > ARENA_REACH
+end)
+```
+
+## Limits
+
+- 256 tools a game, each with up to 32 settings.
+- A tool's name is up to 64 bytes.
+- A tool catches 1 to 8 things a use.
+
+Tools is experimental: its names can still change. A tool's ghost, drawn before you click to show what it will place, is planned for later. See decision 0092 in the engine.

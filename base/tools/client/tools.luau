@@ -32,7 +32,9 @@ local ToolHints = require("./modules/tool_hints")
 -- 1. Knowing what the tool gun is doing
 -- ============================================================
 -- The server writes your tool (`tool`) and the object you've
--- lassoed (`toolLassoed`) into player values only you can see.
+-- lassoed (`toolLassoed`) into player values only you can see. A
+-- tool another mod defined can lasso the world, and then it writes
+-- the point instead (`toolLassoedPoint`).
 
 -- Before you've spawned there's no local player to ask.
 local function isHoldingToolGun(): boolean
@@ -44,11 +46,19 @@ local function isHoldingToolGun(): boolean
 end
 
 local function currentTool(): Shared.Tool
-    return Shared.TOOLS[LocalPlayer:getValue("tool", 1)]
+    return Shared.allTools()[LocalPlayer:getValue("tool", 1)] or Shared.TOOLS[1]
 end
 
-local function lassoedObject(): Entity?
-    return LocalPlayer:getEntity("toolLassoed")
+local function lassoedPoint(): vector?
+    local object = LocalPlayer:getEntity("toolLassoed")
+    if object then
+        return object.position
+    end
+    local point = LocalPlayer:getValue("toolLassoedPoint") :: any
+    if type(point) ~= "table" then
+        return nil
+    end
+    return vector.create(point.x, point.y, point.z)
 end
 
 -- A finger's last bone starts at its last knuckle, so the tip is
@@ -133,7 +143,7 @@ local function showTool()
     end
     shownTool, shownHolding = tool, isHolding
     local hint = hintFor(tool, isHolding)
-    nameLabel.text = tool.name
+    nameLabel.text = Shared.titleOf(tool)
     hintLabel.text = hint
     hintLabel.visible = hint ~= ""
 end
@@ -233,22 +243,22 @@ end
 
 local function drawLasso()
     local start = fingertips()
-    local caught = lassoedObject()
+    local caught = lassoedPoint()
     if not (start and caught and isHoldingToolGun()) then
         stopLasso()
         return
     end
-    local length = vector.magnitude(caught.position - start)
+    local length = vector.magnitude(caught - start)
     local hasRope = lasso ~= nil and lasso.rope:isValid()
     if lasso and hasRope and math.abs(length - lasso.length) <= lasso.length * RESAG_CHANGE then
         lasso.rope.from = start
-        lasso.rope.to = caught.position
+        lasso.rope.to = caught
         return
     end
     stopLasso()
     lasso = {
         length = length,
-        rope = Effects.beam(start, caught.position, {
+        rope = Effects.beam(start, caught, {
             style = "rope",
             width = 0.02,
             duration = 3600,
@@ -263,6 +273,16 @@ Net.listen(Shared.Whipped, function(payload)
     local start = fingertips()
     if target and start then
         Effects.beam(start, target.position, WHIP)
+    end
+    flick()
+end)
+
+-- A tool another mod defined can whip the world: the crack goes to
+-- the point.
+Net.listen(Shared.WhippedAt, function(payload)
+    local start = fingertips()
+    if start then
+        Effects.beam(start, payload.point, WHIP)
     end
     flick()
 end)

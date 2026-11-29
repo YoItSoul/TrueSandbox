@@ -159,10 +159,10 @@ local ROWS: { [Lists.SettingKind]: Row } = {
 
 local function build(parent: UIParent, tool: Shared.Tool, look: Look): View
     local panel = UI.panel({ parent = parent, box = "card", gap = sizes.gapSmall, visible = false })
-    UI.label({ parent = panel, text = tool.name, role = "heading" })
+    UI.label({ parent = panel, text = Shared.titleOf(tool), role = "heading" })
     UI.label({ parent = panel, text = tool.hint, role = "small", width = look.width })
     local card: Card = { panel = panel, tool = tool.name, look = look }
-    local list = Lists.LISTS[tool.name]
+    local list = Lists.listOf(tool.name)
     local refreshes: { () -> () } = {}
     for _, setting in if list then list.settings else {} do
         table.insert(refreshes, ROWS[setting.kind](card, setting))

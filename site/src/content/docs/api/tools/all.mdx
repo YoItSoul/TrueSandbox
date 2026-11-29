@@ -1,0 +1,33 @@
+---
+title: Tools.all
+description: Lists every tool mods defined, with what the tool menu shows and their settings.
+member: SharedTools.all
+covers: [ToolInfo]
+summary: Lists every tool mods defined.
+group: Defining tools
+related: [SharedTools.define]
+guide: /api/tools/#defining-tools
+---
+
+Lists every tool mods defined with [`Tools.define`](/api/tools/define/), in the order they were defined. Base's tool gun sorts them by name and lists them after its own, so the server and every player's game number them the same way.
+
+```lua shared
+for _, tool in Tools.all() do
+    print(tool.name, tool.title, tool.catches, #tool.settings)
+end
+```
+
+## Returns
+
+`{ ToolInfo }`, each filled in with the defaults:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | Its full name, like `"magnet_tool:magnet"`. |
+| `title` | `string` | What the tool menu calls it. |
+| `category` | `string` | Its group, `""` for none. |
+| `hint` | `string` | What it does, `""` for nothing. |
+| `catches` | `number` | How many things a use takes, 1 to 8. |
+| `aims` | `"entities" \| "anything"` | Whether it only catches things. |
+| `rightClick` | `boolean` | Whether a right click uses it. |
+| `settings` | `{ ToolSetting }` | Its settings, each with its `kind`, `min`, `max`, `step`, `default`, and `options` filled in. See [`ToolSetting`](/api/tools/define/#parameters). |

@@ -1,0 +1,78 @@
+---
+title: Tools.define
+description: Adds a tool to the tool gun under your mod's id, with what the tool menu shows, how it catches, and its settings.
+member: SharedTools.define
+covers: [SharedTools, Tools, ToolDefinition, ToolSetting]
+summary: Adds a tool to the tool gun under your mod's id.
+group: Defining tools
+related: [SharedTools.all, Tools.onUse, Tools.onRightUse]
+guide: /api/tools/#defining-tools
+---
+
+Adds a tool to Base's tool gun under your mod's id, and gives back its full name, like `"magnet_tool:magnet"`. Run it in `shared/`, from a file both a server and a client script require, so players' games list the tool in the tool menu. Defining a tool again replaces it, so a mod that reloads keeps its tools.
+
+```lua shared
+local SPRING = Tools.define("spring", {
+    title = "Spring",
+    category = "Joining",
+    hint = "Lasso two objects to join them with a spring",
+    catches = 2,
+    settings = {
+        { id = "stiffness", label = "Stiffness", kind = "number", min = 10, max = 500, step = 10, default = 100, help = "How hard it pulls back." },
+        { id = "visible", label = "Shows a coil", kind = "switch", default = true },
+        { id = "size", label = "Size", kind = "choice", options = { "Small", "Big" }, default = 1 },
+        { id = "key", label = "Key", kind = "key", default = "", help = "A key that lets it go." },
+    },
+})
+print(SPRING) -- "my_mod:spring"
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | 1 to 64 bytes. Named for your mod: `"spring"` becomes `"my_mod:spring"`. A full name must be your own mod's. |
+| `definition` | `ToolDefinition` | What the tool is, below. |
+
+`ToolDefinition`:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `title` | `string` | What the tool menu calls it. |
+| `category` | `string?` | The group it's listed in, like `"Joining"` or `"Physics"`. The tool gun lists tools with none under `"Other"`. |
+| `hint` | `string?` | A sentence on what it does, shown under its name. |
+| `catches` | `number?` | How many things a use takes, 1 to 8. 1, the default, works like a whip, more like a lasso. |
+| `aims` | `("entities" \| "anything")?` | `"entities"` only catches things; `"anything"`, the default, catches the world too. |
+| `rightClick` | `boolean?` | Whether a right click uses it, with [`Tools.onRightUse`](/api/tools/on-right-use/). Without it, a right click lets go of a half-finished lasso. |
+| `settings` | `{ ToolSetting }?` | Up to 32 settings, shown on the tool's card in the tool menu, in this order. |
+
+`ToolSetting`:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Its name in the settings your hooks get. |
+| `label` | `string` | What the card calls it. |
+| `kind` | `("number" \| "switch" \| "choice" \| "key")?` | A number (the default), on and off, one of `options`, or a key (a key's name, `""` for none). |
+| `min`, `max` | `number?` | A number's range, 0 to 1 unless you say. |
+| `step` | `number?` | A number moves in steps of this from `min`. 0, the default, takes any number. |
+| `unit` | `string?` | Shown after a number, like `"m/s"`. |
+| `default` | `(number \| boolean \| string)?` | What it starts at: `min`, the first option, off, or no key unless you say. It must fit the setting. |
+| `options` | `{ string }?` | A choice's options. Its value counts from 1. |
+| `help` | `string?` | A sentence on what it does, shown when the pointer rests on it. |
+
+## Returns
+
+`string`: the tool's full name.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The name is empty or too long. | `A tool's name is 1 to 64 bytes of text.` |
+| The name is another mod's. | `A mod defines tools under its own id, like "my_mod:spring", not "other_mod:spring".` |
+| There's no title, or `catches` is out of range. | `A tool has a title, and catches from 1 to 8 things a use.` |
+| `aims` is another word. | `aims is "entities" or "anything".` |
+| A setting has no id or label, or its max is below its min. | `Each tool setting has an id and a label, and its max is at least its min.` |
+| A choice has no options. | `A choice setting lists its options, like options = { "Small", "Big" }.` |
+| A default doesn't fit its setting. | `The setting "size" has a default that doesn't fit its kind.` |
+| There are too many settings or tools. | `A tool has at most 32 settings.`, `A game can have at most 256 tools.` |

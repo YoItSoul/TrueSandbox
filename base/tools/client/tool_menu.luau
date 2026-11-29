@@ -12,6 +12,9 @@
 --   - a raised card for the picked tool: what it does, and its
 --     settings if it has any. Each tool's settings are a list in
 --     client/modules/setting_lists.luau.
+--   - after the tool gun's own, the tools other mods define
+--     (Tools.define), with their settings. When mods change them,
+--     the window is made again (section 6).
 --
 -- E, Done, or B on a controller closes it, and the window's key
 -- line names the keys the player picked. The arrow keys and the
@@ -80,11 +83,19 @@ end
 -- so the window reads it every frame: the picked tool is the
 -- highlight pill, and only its card shows.
 
+-- The server and this game list the same tools, but for a moment
+-- after a mod defines one they may not, so a place past the end
+-- counts as the first tool.
 local function pickedTool(): number
     if not LocalPlayer:isValid() then
         return 1
     end
-    return LocalPlayer:getValue("tool", 1)
+    local picked = LocalPlayer:getValue("tool", 1)
+    return if Shared.allTools()[picked] then picked else 1
+end
+
+local function toolAt(index: number): Shared.Tool
+    return Shared.allTools()[index]
 end
 
 local shownTool = 0
@@ -92,13 +103,13 @@ local shownTool = 0
 local function showPicked(picked: number)
     local shown = window()
     if shownTool ~= 0 then
-        shown.cardFor(Shared.TOOLS[shownTool]).panel.visible = false
+        shown.cardFor(toolAt(shownTool)).panel.visible = false
     end
     shownTool = picked
     for index, button in shown.toolButtons do
         button.selected = index == picked
     end
-    shown.cardFor(Shared.TOOLS[picked]).panel.visible = true
+    shown.cardFor(toolAt(picked)).panel.visible = true
 end
 
 local function showWindow()
@@ -106,7 +117,7 @@ local function showWindow()
     if picked ~= shownTool then
         showPicked(picked)
     end
-    window().cardFor(Shared.TOOLS[picked]).refresh()
+    window().cardFor(toolAt(picked)).refresh()
 end
 
 -- ============================================================
@@ -189,7 +200,9 @@ end)
 --
 --   "tools:list"      we post every tool: its name, hint, category,
 --                     and settings (each one's list entry from
---                     setting_lists.luau plus its `value`), and
+--                     setting_lists.luau plus its `value`), with
+--                     `defined`, the full name, for a tool a mod
+--                     defined, and
 --                     which tool you have. At the start, whenever
 --                     you change tools, and whenever a setting
 --                     changes.
@@ -203,7 +216,7 @@ end)
 --                     here in the tool menu
 
 local function settingsFor(name: string): { any }?
-    local list = Lists.LISTS[name]
+    local list = Lists.listOf(name)
     if not list then
         return nil
     end
@@ -218,11 +231,12 @@ end
 
 local function postToolList()
     local tools: { JsonValue } = {}
-    for index, tool in Shared.TOOLS do
-        local list = Lists.LISTS[tool.name]
+    for index, tool in Shared.allTools() do
+        local list = Lists.listOf(tool.name)
         local entry: JsonValue = {
             index = index,
-            name = tool.name,
+            name = Shared.titleOf(tool),
+            defined = if tool.defined then tool.name else nil,
             hint = tool.hint,
             category = tool.category,
             hasSettings = list ~= nil,
@@ -237,7 +251,7 @@ end
 
 local function toolIndexIn(data: JsonValue?): number?
     local index = if type(data) == "table" then (data :: any).tool else nil
-    return if type(index) == "number" and Shared.TOOLS[index] then index else nil
+    return if type(index) == "number" and Shared.allTools()[index] then index else nil
 end
 
 Messages.listen("tools:ask", postToolList)
@@ -255,7 +269,7 @@ Messages.listen("tools:set", function(data)
     if not index or type(change.id) ~= "string" then
         return
     end
-    if Values.set(Shared.TOOLS[index].name, change.id, change.value) then
+    if Values.set(toolAt(index).name, change.id, change.value) then
         postToolList()
     end
 end)
@@ -280,4 +294,28 @@ end)
 -- hears the settings you saved last time.
 Events.LocalPlayerSpawned:connect(function()
     Values.sendAll()
+end)
+
+-- ============================================================
+-- 6. When mods define tools
+-- ============================================================
+-- A mod that loads or reloads can add tools or take them off. The
+-- window is made again with the new list (open again if it was),
+-- other mods hear the new list, and the server hears the settings
+-- you saved for the new tools.
+
+Shared.onToolsChanged(function()
+    if view then
+        local wasOpen = isOpen()
+        view.panel:destroy()
+        view = nil
+        shownTool = 0
+        if wasOpen then
+            setOpen(true)
+        end
+    end
+    postToolList()
+    if LocalPlayer:isValid() then
+        Values.sendAll()
+    end
 end)

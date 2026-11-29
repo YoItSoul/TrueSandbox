@@ -1,0 +1,87 @@
+---
+title: Entities.define
+description: Defines a kind of entity, a model plus what it does, to spawn like any other.
+member: ServerEntities.define
+covers: [EntityDefinition, EntityKind, EntityContact, ClientEntityDefinition, ClientEntityKind, Entities.define]
+summary: Defines a kind of entity, a model plus what it does.
+group: Making and saving
+related: [ServerEntities.spawn, ServerEntities.restore]
+guide: /api/entities/#scripted-entities
+---
+
+Defines a kind of entity: a model, the values each new one starts with, and what it does. The game keeps track of each one and calls its hooks. Defining it again replaces it, and when your mod reloads, its `spawned` runs for each one already in the world.
+
+```lua server
+local Lamp = Entities.define("lamp", {
+    model = "crates:crate_small",
+    values = { lit = false },
+    shown = { "lit" },
+    usable = true,
+    useText = "Switch",
+    used = function(lamp, player)
+        lamp:setValue("lit", not lamp:getValue("lit", false), { visibleTo = "everyone" })
+    end,
+})
+Lamp:spawn(vector.create(0, 1, 0))
+```
+
+On players' games, define it again by the same name for what they show:
+
+```lua client
+Entities.define("lamp", {
+    model = "crates:crate_small",
+    frame = function(lamp)
+        if lamp:getValue("lit", false) then
+            Lines.draw(lamp.position, lamp.position + vector.create(0, 1, 0))
+        end
+    end,
+})
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The kind's name. A short name is put under your mod's id. |
+| `definition` | `EntityDefinition` | Its model, values, and hooks. On players' games, a `ClientEntityDefinition`. |
+
+### EntityDefinition
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `model` | `string` | The model each one is. |
+| `values` | `{ [string]: JsonValue }?` | The values each new one starts with. A spawn's `values` go over them. |
+| `shown` | `{ string }?` | Which of `values` every player's game sees. |
+| `ownerSees` | `{ string }?` | Which of `values` only its owner's game sees. The rest only the server sees. |
+| `tags`, `frozen`, `usable`, `useText` | | What each one spawns with. |
+| `thinkEvery` | `number?` | Seconds between `step`s, from 0 (each tick, the default) to 60. |
+| `spawned` | `(entity) -> ()` | After it's spawned or restored, or the kind is defined again. |
+| `step` | `(entity, seconds) -> ()` | Each tick or `thinkEvery`, with the seconds since the last. |
+| `touched` | `(entity, other, contact) -> ()` | When it starts touching another entity or a person. `contact` has `point`, `normal`, and `speed` (how fast they met, in meters a second). |
+| `hit` | `(entity, hit) -> ()` | When it's damaged, after damage rules, with the same `EntityHit` as `Events.EntityHit`. |
+| `used` | `(entity, player) -> ()` | When a player uses it. |
+| `removed` | `(entity) -> ()` | Once it's gone. Its `id`, `model`, `kind`, `tags`, and `position` can still be read. |
+
+### ClientEntityDefinition
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `model` | `string` | The same model as on the server. |
+| `appeared` | `(entity) -> ()` | When one comes into reach, or the kind is defined. |
+| `frame` | `(entity, seconds) -> ()` | Each frame it's in reach. |
+| `gone` | `(entity) -> ()` | When it leaves reach or is removed. |
+
+## Returns
+
+`EntityKind`: its full `name`, `spawn(position, options)` (on the server, taking `Entities.spawn`'s options), and `all()`, which lists those in the world, or in reach on players' games.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| No model, or one no mod has. | `Entities.define needs a model a mod has, like model = "crates:crate_small".` |
+| The name is under another mod's id. | `A mod defines kinds under its own id, like "my_mod:lamp", not "other:lamp".` |
+| `shown` names a value that isn't in `values`. | `shown names "lit", which isn't in values. Give it a starting value there.` |
+| `thinkEvery` is out of range. | `thinkEvery goes from 0 (every tick) to 60 seconds.` |
+| A hook isn't a function. | `step is a function.` |
+| The game knows 256 kinds. | `A game can know at most 256 kinds of entity.` |

@@ -1,0 +1,49 @@
+---
+title: Tools.onUse
+description: Says what one of your mod's tools does, with the player, what they caught, and their settings.
+member: Tools.onUse
+summary: Says what one of your mod's tools does.
+group: Using tools
+related: [Tools.onRightUse, Tools.use, SharedTools.define]
+guide: /api/tools/#using-tools
+---
+
+Says what one of your mod's tools does. The hook runs on the server when a player uses the tool, after [`Tools.use`](/api/tools/use/) has checked that they may change everything they caught, with their settings filled in and fitted to the tool's list.
+
+```lua server
+Tools.onUse("spring", function(player, catches, settings)
+    local first, second = catches[1].entity, catches[2].entity
+    if first and second then
+        local stiffness = settings.stiffness :: number
+        local spring = Physics.rope(first, second, { tension = stiffness / 500 })
+        Undo.add(player, {
+            text = "Spring",
+            joints = { spring },
+            undo = function()
+                if spring:isValid() then
+                    spring:destroy()
+                end
+            end,
+        })
+    end
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `tool` | `string` | One of your mod's tools, by its short or full name. Define it first. |
+| `hook` | `(player: ServerPlayer, catches: { ToolCatch }, settings: { [string]: number \| boolean \| string }) -> ()` | Gets the player, what they caught (as many as the tool catches, in order), and every setting by its id. |
+
+Each catch is a [`ToolCatch`](/api/tools/use/#parameters). Things the hook changes that weren't caught, like those near a caught one, aren't checked for you: check each with `entity:allows(player)`.
+
+## Returns
+
+`Connection`. Disconnect it to stop. Each tool has one hook, so setting it again replaces the old one.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Your mod defines no tool by that name. | `Your mod defines no tool named "spring". Define it with Tools.define first.` |

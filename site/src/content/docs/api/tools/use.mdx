@@ -1,0 +1,59 @@
+---
+title: Tools.use
+description: Uses a tool for a player, as the tool gun does, checking first that they may change what they caught.
+member: Tools.use
+covers: [ToolCatch]
+summary: Uses a tool for a player, as the tool gun does.
+group: Using tools
+related: [Tools.onUse, Tools.onRightUse, Tools.onCheck]
+guide: /api/tools/#using-tools
+---
+
+Uses a tool for a player, as Base's tool gun does on their last catch, and gives back whether it ran and, if not, why, in a sentence you can show them. First it checks that the player may change every caught thing ([`entity:allows`](/api/entities/#deciding-who-may-change-what)), and that a tool with `aims = "entities"` caught only things. Then it fits the settings to the tool's list, asks every [`Tools.onCheck`](/api/tools/on-check/), and runs the defining mod's [`Tools.onUse`](/api/tools/on-use/) hook, or [`Tools.onRightUse`](/api/tools/on-right-use/) with `right`.
+
+```lua server given="player: ServerPlayer, crate: ServerEntity"
+local ok, reason = Tools.use(player, "magnet_tool:magnet", {
+    { entity = crate, point = crate.position, normal = vector.create(0, 1, 0) },
+}, { pull = 10 })
+if not ok then
+    Log.info(`The magnet didn't run: {reason}`)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `ServerPlayer` | Who uses it. |
+| `tool` | `string` | The tool's full name. A short name is taken as your own mod's. |
+| `catches` | `{ ToolCatch }` | Exactly as many as the tool catches, or one with `right`. |
+| `settings` | `{ [string]: number \| boolean \| string }?` | Values by setting id. A setting left out gets its default, and a number is pulled into its range and step. |
+| `options` | `{ right: boolean? }?` | `right = true` for a right click. |
+
+`ToolCatch`, one thing caught:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `entity` | `ServerEntity?` | The thing caught, or `nil` for the world. |
+| `point` | `vector` | Where it was caught. |
+| `normal` | `vector` | Which way the surface faces there. |
+
+## Returns
+
+`(boolean, string?)`: `true` when the tool ran, or `false` and why not:
+
+| Why | Reason |
+| --- | --- |
+| The player may not change a caught thing. | `That isn't yours to change.` |
+| A tool that aims at things caught the world. | `This tool works on things, not the world.` |
+| A game mode's `Tools.onCheck` said no. | `This game doesn't let you use that tool here.` |
+| The defining mod has no hook for it. | `This tool does nothing on the server.`, or `This tool does nothing on a right click.` |
+| The hook raised an error. | `The tool hit a script error.` |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| No mod defines the tool. | `No mod defines a tool named "magnet".` |
+| The catches don't match the tool. | `This use of the tool takes 2 catches, not 1.` |
+| A setting's value is the wrong kind. | `The setting "pull" got a value that doesn't fit its kind.` |

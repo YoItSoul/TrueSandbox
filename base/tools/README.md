@@ -85,6 +85,14 @@ The tool gun is built only from the public modding API. It's three short files, 
 
 To add a tool, add it to the list in `shared/tools.luau`, then add what it does to `LASSOS`, `WHIPS`, or (for a tool that holds what it picks) `PICKS` in `server/tools.luau`.
 
+## Tools other mods add
+
+Any mod can add a tool without touching this one: `Tools.define` in its `shared/` names the tool and its settings, and `Tools.onUse` (and `Tools.onRightUse`) on its server says what it does (see the Tools page on the modding site, and `examples/magnet_tool`). The tool gun lists those tools after its own eighteen, sorted by their full names (`"magnet_tool:magnet"`), so R, the tool menu, and `tools:list` reach them like any other, and a tool's place in the list is the same on the server and on every player's game.
+
+- `shared/tools.luau` reads `Tools.all()` as it starts and again every second, since mods can load after this one or reload, and tells the other files when the list changed (`onToolsChanged`). The server keeps each player on the tool they had, by its name, and the tool menu makes its window again.
+- A tool that catches one thing works like a whip, one that catches more like a lasso, with the same reach, wait, crack, and lasso line. One that aims at `"anything"` also catches the world: the map, or a thing you may not change, as a catch with no object, and its lasso line then runs to the point. On the last catch the server calls `Tools.use`, which checks you may change everything caught, asks the game mode, and runs the defining mod's hook. When it won't, you hear why in the chat (`chat:tell`). With `rightClick`, a right click uses it on one catch instead of letting go.
+- Its settings card is drawn from the tool's settings list (`client/modules/setting_lists.luau` turns it into a list like the ones there). Values are kept in `Storage` with the rest, by the tool's full name, and sent to the server as `tool_defined_settings`. The server checks each one with `shared/setting_fit.luau`, the same check the tool menu uses, keeps each player's in `server/modules/player_settings.luau`, and fits them again at each use.
+
 ## Changing it
 
 Don't edit the files in this folder. This mod ships with the game and gets replaced when the game updates, so your changes would be lost. Don't copy it either: a copy is a second tool gun.

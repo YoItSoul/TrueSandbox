@@ -32,15 +32,23 @@ local STRONGEST_THRUSTER = 500
 -- ============================================================
 -- 2. Balloons
 -- ============================================================
--- A balloon floats just above the object, tied on with a rope.
--- Section 4 makes it float.
-
-local balloons: { [number]: ServerEntity } = {}
+-- A balloon floats just above the object, tied on with a rope, which
+-- passes its pull on to whatever it's tied to. It's a kind of entity
+-- (Entities.define): each step lifts its own weight plus its lift, a
+-- saved value, so a balloon that comes back from a save floats again.
+local Balloon = Entities.define("balloon", {
+    model = "tool_balloon",
+    values = { lift = BALLOON_LIFT },
+    step = function(floating, deltaSeconds)
+        local lift = floating:getValue("lift", BALLOON_LIFT) :: number
+        local upward = floating.mass * GRAVITY + lift
+        floating:applyImpulse(vector.create(0, upward * deltaSeconds, 0))
+    end,
+})
 
 local function tieBalloon(owner: ServerPlayer, object: ServerEntity): ServerEntity
-    local floating = Entities.spawn("tool_balloon", object.position + vector.create(0, BALLOON_STRING, 0), { owner = owner })
+    local floating = Balloon:spawn(object.position + vector.create(0, BALLOON_STRING, 0), { owner = owner })
     Physics.rope(object, floating, { length = BALLOON_STRING })
-    balloons[floating.id] = floating
     return floating
 end
 
@@ -172,21 +180,8 @@ end
 -- ============================================================
 -- 4. Every physics step
 -- ============================================================
--- Each balloon gets a small push up: enough to hold up its own
--- weight, plus BALLOON_LIFT. The rope passes the pull on to
--- whatever it's tied to. Each running thruster pushes its object
+-- Each running thruster pushes its object
 -- the way it points right now. Removed things are forgotten.
-
-local function liftBalloons(deltaSeconds: number)
-    for id, floating in balloons do
-        if floating:isValid() then
-            local upward = floating.mass * GRAVITY + BALLOON_LIFT
-            floating:applyImpulse(vector.create(0, upward * deltaSeconds, 0))
-        else
-            balloons[id] = nil
-        end
-    end
-end
 
 local function pushThrusters(deltaSeconds: number)
     for index = #thrusters, 1, -1 do
@@ -200,10 +195,7 @@ local function pushThrusters(deltaSeconds: number)
     end
 end
 
-Events.FixedUpdate:connect(function(deltaSeconds)
-    liftBalloons(deltaSeconds)
-    pushThrusters(deltaSeconds)
-end)
+Events.FixedUpdate:connect(pushThrusters)
 
 return table.freeze({
     tieBalloon = tieBalloon,

@@ -2794,6 +2794,60 @@
 			"experimental": false
 		}
 	],
+	"ClientEntityDefinition.appeared": [
+		{
+			"declaration": "read ClientEntityDefinition.appeared: ((entity: Entity) -> ())?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"ClientEntityDefinition.frame": [
+		{
+			"declaration": "read ClientEntityDefinition.frame: ((entity: Entity, seconds: number) -> ())?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"ClientEntityDefinition.gone": [
+		{
+			"declaration": "read ClientEntityDefinition.gone: ((entity: Entity) -> ())?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"ClientEntityDefinition.model": [
+		{
+			"declaration": "read ClientEntityDefinition.model: string",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"ClientEntityKind.all": [
+		{
+			"declaration": "ClientEntityKind.all: (self: ClientEntityKind) -> { Entity }",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"ClientEntityKind.name": [
+		{
+			"declaration": "read ClientEntityKind.name: string",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"ClientEvents.ActiveWeaponChanged": [
 		{
 			"declaration": "ClientEvents.ActiveWeaponChanged: Signal<Player, Weapon?>",
@@ -4652,6 +4706,15 @@
 			"experimental": false
 		}
 	],
+	"Entities.define": [
+		{
+			"declaration": "Entities.define: (name: string, definition: ClientEntityDefinition) -> ClientEntityKind",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"Entities.personOf": [
 		{
 			"declaration": "Entities.personOf: (entity: Entity) -> Player?",
@@ -4791,6 +4854,17 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"Entity.kind": [
+		{
+			"declaration": "read Entity.kind: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"Entity.light": [
@@ -5167,6 +5241,168 @@
 			"experimental": false
 		}
 	],
+	"EntityContact.normal": [
+		{
+			"declaration": "read EntityContact.normal: vector",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityContact.point": [
+		{
+			"declaration": "read EntityContact.point: vector",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityContact.speed": [
+		{
+			"declaration": "read EntityContact.speed: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityDefinition.frozen": [
+		{
+			"declaration": "read EntityDefinition.frozen: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityDefinition.hit": [
+		{
+			"declaration": "read EntityDefinition.hit: ((entity: ServerEntity, hit: EntityHit) -> ())?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityDefinition.model": [
+		{
+			"declaration": "read EntityDefinition.model: string",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityDefinition.ownerSees": [
+		{
+			"declaration": "read EntityDefinition.ownerSees: { string }?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityDefinition.removed": [
+		{
+			"declaration": "read EntityDefinition.removed: ((entity: Entity) -> ())?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityDefinition.shown": [
+		{
+			"declaration": "read EntityDefinition.shown: { string }?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityDefinition.spawned": [
+		{
+			"declaration": "read EntityDefinition.spawned: ((entity: ServerEntity) -> ())?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityDefinition.step": [
+		{
+			"declaration": "read EntityDefinition.step: ((entity: ServerEntity, seconds: number) -> ())?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityDefinition.tags": [
+		{
+			"declaration": "read EntityDefinition.tags: { string }?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityDefinition.thinkEvery": [
+		{
+			"declaration": "read EntityDefinition.thinkEvery: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityDefinition.touched": [
+		{
+			"declaration": "read EntityDefinition.touched: ((entity: ServerEntity, other: ServerEntity | Person, contact: EntityContact) -> ())?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityDefinition.usable": [
+		{
+			"declaration": "read EntityDefinition.usable: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityDefinition.useText": [
+		{
+			"declaration": "read EntityDefinition.useText: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityDefinition.used": [
+		{
+			"declaration": "read EntityDefinition.used: ((entity: ServerEntity, player: ServerPlayer) -> ())?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityDefinition.values": [
+		{
+			"declaration": "read EntityDefinition.values: { read [string]: JsonValue }?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"EntityHit.attacker": [
 		{
 			"declaration": "read EntityHit.attacker: Person?",
@@ -5237,6 +5473,33 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"EntityKind.all": [
+		{
+			"declaration": "EntityKind.all: (self: EntityKind) -> { ServerEntity }",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityKind.name": [
+		{
+			"declaration": "read EntityKind.name: string",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityKind.spawn": [
+		{
+			"declaration": "EntityKind.spawn: (self: EntityKind, position: vector, options: EntitySpawnOptions?) -> ServerEntity",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"EntityLight.angle": [
@@ -12320,6 +12583,15 @@
 			"experimental": false
 		}
 	],
+	"ServerEntities.define": [
+		{
+			"declaration": "ServerEntities.define: (name: string, definition: EntityDefinition) -> EntityKind",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"ServerEntities.onAllows": [
 		{
 			"declaration": "ServerEntities.onAllows: (hook: (check: AllowsCheck) -> boolean) -> Connection",
@@ -14611,6 +14883,28 @@
 			"experimental": false
 		}
 	],
+	"SharedTools.all": [
+		{
+			"declaration": "SharedTools.all: () -> { ToolInfo }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"SharedTools.define": [
+		{
+			"declaration": "SharedTools.define: (name: string, definition: ToolDefinition) -> string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"Shot.beam": [
 		{
 			"declaration": "Shot.beam: (self: Shot, options: BeamShotOptions?) -> ServerRaycastHit?",
@@ -16064,6 +16358,397 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"ToolCatch.entity": [
+		{
+			"declaration": "read ToolCatch.entity: ServerEntity?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"ToolCatch.normal": [
+		{
+			"declaration": "read ToolCatch.normal: vector",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"ToolCatch.point": [
+		{
+			"declaration": "read ToolCatch.point: vector",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"ToolCheck.catches": [
+		{
+			"declaration": "read ToolCheck.catches: { ToolCatch }",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"ToolCheck.player": [
+		{
+			"declaration": "read ToolCheck.player: ServerPlayer",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"ToolCheck.right": [
+		{
+			"declaration": "read ToolCheck.right: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"ToolCheck.tool": [
+		{
+			"declaration": "read ToolCheck.tool: string",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"ToolDefinition.aims": [
+		{
+			"declaration": "read ToolDefinition.aims: (\"entities\" | \"anything\")?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolDefinition.catches": [
+		{
+			"declaration": "read ToolDefinition.catches: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolDefinition.category": [
+		{
+			"declaration": "read ToolDefinition.category: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolDefinition.hint": [
+		{
+			"declaration": "read ToolDefinition.hint: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolDefinition.rightClick": [
+		{
+			"declaration": "read ToolDefinition.rightClick: boolean?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolDefinition.settings": [
+		{
+			"declaration": "read ToolDefinition.settings: { ToolSetting }?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolDefinition.title": [
+		{
+			"declaration": "read ToolDefinition.title: string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolInfo.aims": [
+		{
+			"declaration": "read ToolInfo.aims: \"entities\" | \"anything\"",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolInfo.catches": [
+		{
+			"declaration": "read ToolInfo.catches: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolInfo.category": [
+		{
+			"declaration": "read ToolInfo.category: string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolInfo.hint": [
+		{
+			"declaration": "read ToolInfo.hint: string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolInfo.name": [
+		{
+			"declaration": "read ToolInfo.name: string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolInfo.rightClick": [
+		{
+			"declaration": "read ToolInfo.rightClick: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolInfo.settings": [
+		{
+			"declaration": "read ToolInfo.settings: { ToolSetting }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolInfo.title": [
+		{
+			"declaration": "read ToolInfo.title: string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolSetting.default": [
+		{
+			"declaration": "read ToolSetting.default: (number | boolean | string)?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolSetting.help": [
+		{
+			"declaration": "read ToolSetting.help: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolSetting.id": [
+		{
+			"declaration": "read ToolSetting.id: string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolSetting.kind": [
+		{
+			"declaration": "read ToolSetting.kind: (\"number\" | \"switch\" | \"choice\" | \"key\")?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolSetting.label": [
+		{
+			"declaration": "read ToolSetting.label: string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolSetting.max": [
+		{
+			"declaration": "read ToolSetting.max: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolSetting.min": [
+		{
+			"declaration": "read ToolSetting.min: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolSetting.options": [
+		{
+			"declaration": "read ToolSetting.options: { string }?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolSetting.step": [
+		{
+			"declaration": "read ToolSetting.step: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolSetting.unit": [
+		{
+			"declaration": "read ToolSetting.unit: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"Tools": [
+		{
+			"declaration": "declare Tools: SharedTools",
+			"realms": [
+				"client",
+				"shared"
+			],
+			"experimental": true
+		},
+		{
+			"declaration": "declare Tools: SharedTools & {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Tools.onCheck": [
+		{
+			"declaration": "Tools.onCheck: (hook: (check: ToolCheck) -> boolean) -> Connection",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Tools.onRightUse": [
+		{
+			"declaration": "Tools.onRightUse: (tool: string, hook: (player: ServerPlayer, catch: ToolCatch, settings: { read [string]: number | boolean | string }) -> ()) -> Connection",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Tools.onUse": [
+		{
+			"declaration": "Tools.onUse: (tool: string, hook: (player: ServerPlayer, catches: { ToolCatch }, settings: { read [string]: number | boolean | string }) -> ()) -> Connection",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Tools.use": [
+		{
+			"declaration": "Tools.use: (player: ServerPlayer, tool: string, catches: { ToolCatch }, settings: { read [string]: number | boolean | string }?, options: { read right: boolean? }?) -> (boolean, string?)",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"TranslationValues[string]": [
@@ -22930,6 +23615,24 @@
 			"experimental": false
 		}
 	],
+	"type ClientEntityDefinition": [
+		{
+			"declaration": "export type ClientEntityDefinition = {...}",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"type ClientEntityKind": [
+		{
+			"declaration": "export type ClientEntityKind = {...}",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"type ClientEvents": [
 		{
 			"declaration": "export type ClientEvents = CommonEvents & {...}",
@@ -23341,6 +24044,24 @@
 			"experimental": false
 		}
 	],
+	"type EntityContact": [
+		{
+			"declaration": "export type EntityContact = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"type EntityDefinition": [
+		{
+			"declaration": "export type EntityDefinition = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"type EntityHit": [
 		{
 			"declaration": "export type EntityHit = {...}",
@@ -23348,6 +24069,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"type EntityKind": [
+		{
+			"declaration": "export type EntityKind = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"type EntityLight": [
@@ -25040,6 +25770,17 @@
 			"experimental": false
 		}
 	],
+	"type SharedTools": [
+		{
+			"declaration": "export type SharedTools = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"type Shot": [
 		{
 			"declaration": "export type Shot = {...}",
@@ -25305,6 +26046,57 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"type ToolCatch": [
+		{
+			"declaration": "export type ToolCatch = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"type ToolCheck": [
+		{
+			"declaration": "export type ToolCheck = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"type ToolDefinition": [
+		{
+			"declaration": "export type ToolDefinition = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"type ToolInfo": [
+		{
+			"declaration": "export type ToolInfo = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"type ToolSetting": [
+		{
+			"declaration": "export type ToolSetting = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"type TranslationValues": [

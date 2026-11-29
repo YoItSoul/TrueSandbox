@@ -8,17 +8,23 @@
 -- new value against its setting (numbers stay in range and snap to
 -- their step, choices stay in their list), keeps it, and sends the
 -- tool's settings to the server. Every menu changes settings
--- through here, so they can never disagree.
+-- through here, so they can never disagree. The checks are in
+-- shared/setting_fit.luau, which the server uses for tools other mods
+-- define. Those tools' values are kept by their full names, made the
+-- first time they're asked for, since mods can define tools later.
 -- ============================================================
 
+local Shared = require("../../shared/tools")
+local SettingFit = require("../../shared/setting_fit")
 local Lists = require("./setting_lists")
 
 local STORAGE_KEY = "toolSettings"
 
 local values: { [string]: { [string]: any } } = {}
+local saved: { [string]: any } = {}
 
 local function settingOf(tool: string, id: string): Lists.Setting?
-    local list = Lists.LISTS[tool]
+    local list = Lists.listOf(tool)
     if not list then
         return nil
     end
@@ -30,52 +36,70 @@ local function settingOf(tool: string, id: string): Lists.Setting?
     return nil
 end
 
--- A value the setting can take, or nil if it can't take this one.
-local function fitted(setting: Lists.Setting, value: any): any
-    if setting.kind == "number" and type(value) == "number" and value == value then
-        local step = setting.step or 0
-        local snapped = if step > 0 then math.round(value / step) * step else value
-        snapped = math.clamp(snapped, setting.min or -math.huge, setting.max or math.huge)
-        -- Snapping can leave 0.30000000000000004; keep it to the step's digits.
-        return tonumber(string.format("%.4f", snapped))
-    elseif setting.kind == "switch" and type(value) == "boolean" then
-        return value
-    elseif setting.kind == "choice" and type(value) == "number" and setting.options then
-        local index = math.floor(value)
-        return if index >= 1 and index <= #setting.options then index else nil
-    elseif setting.kind == "key" and type(value) == "string" and #value <= 32 then
-        return value
-    end
-    return nil
-end
+local fitted = SettingFit.fitted
 
+-- What was saved for tools no mod defines this game stays saved.
 local function save()
-    Storage.set(STORAGE_KEY, values :: any)
-end
-
-local function send(tool: string)
-    local list = Lists.LISTS[tool]
-    if list then
-        list.send(values[tool])
+    local kept = table.clone(saved)
+    for tool, toolValues in values do
+        kept[tool] = toolValues
     end
+    saved = kept
+    Storage.set(STORAGE_KEY, kept :: any)
 end
 
 -- Everything starts at its default, then takes what was saved.
-local function load()
-    local saved = Storage.get(STORAGE_KEY, {} :: { [string]: any })
-    for tool, list in Lists.LISTS do
-        local toolValues = {}
-        local savedValues = saved[tool]
-        for _, setting in list.settings do
-            local kept = if type(savedValues) == "table" then fitted(setting, savedValues[setting.id]) else nil
-            toolValues[setting.id] = if kept ~= nil then kept else setting.default
+local function loaded(tool: string, list: Lists.ToolSettings): { [string]: any }
+    local toolValues = {}
+    local savedValues = saved[tool]
+    for _, setting in list.settings do
+        local kept = if type(savedValues) == "table" then fitted(setting, savedValues[setting.id]) else nil
+        toolValues[setting.id] = if kept ~= nil then kept else setting.default
+    end
+    return toolValues
+end
+
+local function valuesOf(tool: string): { [string]: any }?
+    local toolValues = values[tool]
+    if toolValues then
+        return toolValues
+    end
+    local list = Lists.listOf(tool)
+    if not list then
+        return nil
+    end
+    local made = loaded(tool, list)
+    values[tool] = made
+    return made
+end
+
+local function send(tool: string)
+    local list = Lists.listOf(tool)
+    local toolValues = valuesOf(tool)
+    if list and toolValues then
+        list.send(toolValues)
+    end
+end
+
+-- A mod that reloads can change its tools' settings, so their
+-- values are made again from what was saved.
+Shared.onToolsChanged(function()
+    for tool in values do
+        if not Lists.LISTS[tool] then
+            values[tool] = nil
         end
-        values[tool] = toolValues
+    end
+end)
+
+local function load()
+    saved = Storage.get(STORAGE_KEY, {} :: { [string]: any })
+    for tool in Lists.LISTS do
+        valuesOf(tool)
     end
 end
 
 local function get(tool: string, id: string): any
-    local toolValues = values[tool]
+    local toolValues = valuesOf(tool)
     return if toolValues then toolValues[id] else nil
 end
 
@@ -86,7 +110,7 @@ local function set(tool: string, id: string, value: any): boolean
     if kept == nil then
         return false
     end
-    values[tool][id] = kept
+    (valuesOf(tool) :: { [string]: any })[id] = kept
     save()
     send(tool)
     return true
@@ -95,8 +119,8 @@ end
 -- The server starts with the defaults, so it hears every saved
 -- setting once you're in a game.
 local function sendAll()
-    for tool in Lists.LISTS do
-        send(tool)
+    for _, tool in Shared.allTools() do
+        send(tool.name)
     end
 end
 

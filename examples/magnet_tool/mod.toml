@@ -1,0 +1,9 @@
+id = "magnet_tool"
+name = "Magnet Tool"
+version = "0.1.0"
+api_version = "0.2"
+description = "A Magnet for the tool gun: whip an object to pull the things near it in, right click to push them away."
+authors = ["True Sandbox"]
+
+[dependencies]
+tools = { version = "0.1" }
