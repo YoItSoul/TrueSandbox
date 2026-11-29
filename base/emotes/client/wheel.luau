@@ -108,3 +108,9 @@ pause.pressed:connect(function()
 end)
 
 Events.LocalPlayerDied:connect(close)
+
+Events.Update:connect(function()
+    if #parts > 0 and (not LocalPlayer.isAlive or LocalPlayer.isSpectating) then
+        close()
+    end
+end)

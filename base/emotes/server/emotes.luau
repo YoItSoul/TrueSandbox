@@ -38,6 +38,10 @@ local function stop(player: ServerPlayer)
     end
 end
 
+local function isInPlay(player: ServerPlayer): boolean
+    return player.isAlive and not player.isSpectating
+end
+
 local function play(player: ServerPlayer, emote: Shared.Emote)
     if not Animation.rigOf(player) then
         tell(player, "Your body can't play emotes.")
@@ -59,7 +63,7 @@ end
 
 for _, emote in Shared.EMOTES do
     Console.command(emote.name, { help = emote.help }, function(caller)
-        if caller and caller.isAlive then
+        if caller and isInPlay(caller) then
             play(caller, emote)
         end
     end)
@@ -67,7 +71,7 @@ end
 
 Net.listen(Shared.Play, function(player, asked)
     local emote = Shared.find(asked.name)
-    if emote and player.isAlive then
+    if emote and isInPlay(player) then
         play(player, emote)
     end
 end)
@@ -92,7 +96,7 @@ end)
 Events.FixedUpdate:connect(function()
     for matchId in emoting do
         local player = Players.get(matchId)
-        if not player or not player.isAlive or vector.magnitude(player.velocity) > STOPS_ABOVE_SPEED then
+        if not player or not isInPlay(player :: ServerPlayer) or vector.magnitude(player.velocity) > STOPS_ABOVE_SPEED then
             if player then
                 stop(player :: ServerPlayer)
             else

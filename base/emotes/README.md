@@ -4,7 +4,7 @@ Type an emote in chat and your body plays it, for everyone to see: `/dance`, `/c
 
 Or hold B (the d-pad's down on a controller) for the emote wheel, point at one, and let go. Tap it instead and the wheel stays open: click one, or move with the d-pad and press A. Players can move the key in the settings window.
 
-Some play once and end by themselves; the rest loop until you move, jump, die, or type `/stopemote`. The clips come from the Universal Animation Library (the `ual` base mod), so they fit every humanoid body.
+Some play once and end by themselves; the rest loop until you move, jump, die, or type `/stopemote`. Only living players who aren't spectating can emote, so the dead can't signal the living in a mode like Traitor (which doesn't include this mod; a host who adds it gets the same rule). The clips come from the Universal Animation Library (the `ual` base mod), so they fit every humanoid body.
 
 Sandbox turns it on with `includes = ["emotes"]`.
 
