@@ -38,30 +38,38 @@ local LOOK_FOR_MODE: { [string]: Look? } = {
 -- still works either way; only the body doesn't move.
 local hasWarned = false
 
-local function tryPlay(player: ServerPlayer, clip: string, options: AnimationPlayOptions)
+local function tryPlay(player: ServerPlayer, clip: string, options: AnimationPlayOptions): boolean
     if not Animation.rigOf(player) then
-        return
+        return false
     end
     local ok, problem = pcall(Animation.play, player, clip, options)
     if not ok and not hasWarned then
         hasWarned = true
         Log.warn(`The hand's body animation didn't play (it needs the ual base mod): {problem}`)
     end
+    return ok
 end
 
 local shown: { [string]: string } = {}
+local shoving: { [string]: boolean } = {}
 
+-- Called on every change of mode and again each tick, so a body that
+-- wasn't ready (still loading, say) gets its clip once it is. A clip
+-- already showing is left alone, and a shove plays to its end.
 local function show(player: ServerPlayer, mode: string)
+    if shoving[player.matchId] then
+        return
+    end
     local look = LOOK_FOR_MODE[mode]
     local clip = if look then look.clip else ""
     if shown[player.matchId] == clip then
         return
     end
-    shown[player.matchId] = clip
-    if look then
-        tryPlay(player, look.clip, { layer = LAYER, loop = true, fade = FADE, bones = look.bones })
-    else
+    if not look then
+        shown[player.matchId] = clip
         Animation.stop(player, { layer = LAYER, fade = FADE })
+    elseif tryPlay(player, look.clip, { layer = LAYER, loop = true, fade = FADE, bones = look.bones }) then
+        shown[player.matchId] = clip
     end
 end
 
@@ -70,10 +78,14 @@ end
 local SHOVE_SECONDS = 0.6
 
 local function shove(player: ServerPlayer, modeAfter: () -> string)
+    if not tryPlay(player, "ual:Spell_Simple_Shoot", { layer = LAYER, fade = 0.05, bones = ONE_HAND }) then
+        return
+    end
     shown[player.matchId] = "ual:Spell_Simple_Shoot"
-    tryPlay(player, "ual:Spell_Simple_Shoot", { layer = LAYER, fade = 0.05, bones = ONE_HAND })
+    shoving[player.matchId] = true
     Timers.after(SHOVE_SECONDS, function()
-        if player:isValid() and shown[player.matchId] == "ual:Spell_Simple_Shoot" then
+        shoving[player.matchId] = nil
+        if player:isValid() then
             show(player, modeAfter())
         end
     end)
@@ -81,6 +93,7 @@ end
 
 local function forget(player: ServerPlayer)
     shown[player.matchId] = nil
+    shoving[player.matchId] = nil
 end
 
 return table.freeze({

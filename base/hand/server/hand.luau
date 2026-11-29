@@ -115,18 +115,12 @@ local waitingNotches: { [string]: number } = {}
 -- Changing the mode also tells the player's own game, through
 -- player values only they can see, so client/arms.luau can pose
 -- their arms and draw the beam to whatever they hold.
--- While a shove plays on the body, a mode change waits for it to
--- end (modules/body.luau).
-local shoving = false
-
 local function setMode(player: ServerPlayer, mode: Mode)
     modes[player.matchId] = mode
     waitingNotches[player.matchId] = nil
     player:setValue("handMode", mode, { visibleTo = "owner" })
     player:setValue("handHeld", player.held, { visibleTo = "owner" })
-    if not shoving then
-        Body.show(player, mode)
-    end
+    Body.show(player, mode)
 end
 
 -- If the object got away some other way (it was destroyed, or
@@ -260,9 +254,7 @@ end
 local function shove(player: ServerPlayer)
     player:throw({ speed = settings.shoveSpeed })
     player:setValue("handShoves", player:getValue("handShoves", 0) + 1, { visibleTo = "owner" })
-    shoving = true
     setMode(player, "empty")
-    shoving = false
     Body.shove(player, function()
         return modes[player.matchId] or "empty"
     end)
@@ -421,6 +413,9 @@ Events.FixedUpdate:connect(function()
         local player = Players.get(matchId)
         if mode == "reaching" and player then
             pickUp(player :: ServerPlayer)
+        end
+        if player then
+            Body.show(player :: ServerPlayer, modes[matchId] or "empty")
         end
     end
 end)
