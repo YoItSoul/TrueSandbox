@@ -24,6 +24,9 @@ local function build(parent: UIParent, isOpen: () -> boolean)
         height = Layout.STATUS_HEIGHT,
         verticalAlign = "center",
     })
+    Layout.onRefresh(function()
+        label.height = Layout.STATUS_HEIGHT
+    end)
 
     local undo = Input.action("undo", {
         keys = { "Z" },

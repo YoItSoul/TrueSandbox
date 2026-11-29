@@ -236,6 +236,9 @@ local function build(parent: UIParent, callbacks: Callbacks): Sidebar
         height = Layout.BODY_HEIGHT,
         gap = Layout.SMALL_GAP,
     })
+    Layout.onRefresh(function()
+        column.height = Layout.BODY_HEIGHT
+    end)
     local home = addGroup(column, callbacks, "Home", true)
     for _, line in HOME_ROWS do
         addSlot(home, line.help)

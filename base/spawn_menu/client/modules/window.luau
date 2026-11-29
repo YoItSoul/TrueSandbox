@@ -99,6 +99,18 @@ local function build(tabNames: { string }): Window
     })
 
     local status = UI.panel({ parent = window, layout = "row", gap = Layout.BOTTOM_GAP })
+    Layout.onRefresh(function()
+        window.width = Layout.WINDOW_WIDTH
+        search.width = Layout.SEARCH_WIDTH
+        left.width = Layout.SIDE_WIDTH
+        right.width = Layout.TOOLS_WIDTH
+        middle.width = Layout.MIDDLE_WIDTH
+        where.width = Layout.MIDDLE_WIDTH
+        gridScroll.width = Layout.MIDDLE_WIDTH
+        gridScroll.height = Layout.GRID_HEIGHT
+        serverPage.height = Layout.BODY_HEIGHT
+        tabsGap.width = math.max(0, Layout.TABS_WIDTH - tabs.width - Layout.GAP)
+    end)
     return {
         window = window,
         search = search,

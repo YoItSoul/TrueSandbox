@@ -10,27 +10,15 @@
 
 local Layout = require("./layout")
 local Memory = require("./memory")
+local Theme = require("./theme")
 
-local STYLES: { UIStyle } = { "soft", "dark", "light", "glass" }
-local STYLE_NAMES = { "Soft", "Dark", "Light", "Glass" }
-local ACCENTS = {
-    { name = "Amber", color = { r = 1, g = 0.765, b = 0.361, a = 1 } },
-    { name = "Teal", color = { r = 0.18, g = 0.72, b = 0.62, a = 1 } },
-    { name = "Blue", color = { r = 0.3, g = 0.55, b = 0.95, a = 1 } },
-    { name = "Pink", color = { r = 0.92, g = 0.4, b = 0.62, a = 1 } },
-    { name = "Green", color = { r = 0.4, g = 0.8, b = 0.35, a = 1 } },
-}
-
-local function applyTheme()
-    local options = Memory.current().options
-    local accent = ACCENTS[options.accent] or ACCENTS[1]
-    UI.setTheme({ style = options.style, accent = accent.color, scale = options.scale })
-end
+local STYLES, STYLE_NAMES, ACCENTS = Theme.STYLES, Theme.STYLE_NAMES, Theme.ACCENTS
 
 local function change(update: (Memory.Options) -> ())
     update(Memory.current().options)
     Memory.save()
-    applyTheme()
+    Theme.apply()
+    Layout.refresh()
 end
 
 local NAME_WIDTH = 180
@@ -112,5 +100,4 @@ end
 
 return table.freeze({
     build = build,
-    applyTheme = applyTheme,
 })

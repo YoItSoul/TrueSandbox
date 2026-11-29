@@ -123,6 +123,10 @@ local hint = UI.label({
     align = "end",
     verticalAlign = "center",
 })
+Layout.onRefresh(function()
+    hint.width = Layout.HINT_WIDTH
+    hint.height = Layout.STATUS_HEIGHT
+end)
 local hoverCard = HoverCard.build(isOpen)
 local note = Note.build()
 
@@ -417,6 +421,10 @@ MenuKeys.bind({
     end,
 })
 
+Layout.onRefresh(function()
+    refreshGrid()
+end)
+
 -- Picking up a controller, or going back to the keyboard and mouse,
 -- names the other keys at once.
 Events.InputDeviceChanged:connect(function()
@@ -599,7 +607,6 @@ end)
 -- load after this one add their things after it first looked, and
 -- by the time you spawn every mod has loaded.
 
-OptionsPanel.applyTheme()
 Events.LocalPlayerSpawned:once(function()
     serverOptions.ask()
     checkListIfChanged()

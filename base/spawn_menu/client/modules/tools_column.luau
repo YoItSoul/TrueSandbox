@@ -99,6 +99,9 @@ local function build(parent: UIParent, onHint: (string) -> ()): ToolsColumn
         height = Layout.TOOLS_LIST_HEIGHT,
         gap = Layout.SMALL_GAP,
     })
+    Layout.onRefresh(function()
+        list.height = Layout.TOOLS_LIST_HEIGHT
+    end)
     local expanded: { [string]: boolean } = {}
     local updates: ToolSettings.Updates = {}
     local builtFor = ""

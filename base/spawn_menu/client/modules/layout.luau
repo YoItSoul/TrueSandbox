@@ -9,99 +9,144 @@
 -- every other menu. The window fills the screen with a margin:
 --
 --   search ........... tabs ........................ Options
---   side list | tiles, 5 across          | tools and settings
+--   side list | tiles, 5 across (fewer with big text) | tools and settings
 --   what Z undoes ........................................ tips
 --
 -- A scroll keeps room for the focus ring inside each edge
 -- (RING_ROOM), and its scroll bar takes gapMedium, so what fills
 -- a scroll is LIST_ROOM narrower than the scroll.
+--
+-- The saved look goes on first, so the sizes fit the player's text
+-- size and the game's own (Accessibility textScale, which makes the
+-- screen 1920 / textScale wide): the window, its columns, and how many
+-- tiles go across fit that screen. `refresh` works it out again when
+-- either changes, and whatever `onRefresh` was given resizes to match.
 -- ============================================================
 
-local sizes = UI.getTheme().sizes
+local Theme = require("./theme")
 
-local WINDOW_WIDTH = 1840
-local RING_ROOM = sizes.focusRing + sizes.focusGap
-local SCROLL_BAR_ROOM = sizes.gapMedium
-local LIST_ROOM = SCROLL_BAR_ROOM + 2 * RING_ROOM
-local INSIDE_WIDTH = WINDOW_WIDTH - 2 * sizes.gapHuge
-
-local SIDE_WIDTH = 320
-local TOOLS_WIDTH = 520
-local MIDDLE_WIDTH = INSIDE_WIDTH - SIDE_WIDTH - TOOLS_WIDTH - 2 * sizes.gapLarge
-
-local GRID_COLUMNS = 5
-local GRID_GAP = sizes.gapMedium
-local TILE_WIDTH =
-    math.floor((MIDDLE_WIDTH - LIST_ROOM - (GRID_COLUMNS - 1) * GRID_GAP) / GRID_COLUMNS)
-
-local BODY_HEIGHT = 820
-local CAPTION_HEIGHT = 40
-local SEARCH_WIDTH = 620
+local MOST_WINDOW_WIDTH = 1840
+local MOST_SIDE_WIDTH = 320
+local MOST_TOOLS_WIDTH = 520
+local MOST_SEARCH_WIDTH = 620
+local SIDE_SHARE = 0.18
+local TOOLS_SHARE = 0.29
+local SEARCH_SHARE = 0.34
+local MOST_BODY_HEIGHT = 820
 local OPTIONS_BUTTON_WIDTH = 160
-local STATUS_HEIGHT = 36
 local UNDO_WIDTH = 720
-
+local HOVER_CARD_WIDTH = 400
+local NOTE_WIDTH = 720
 local SCREEN_WIDTH = 1920
 local SCREEN_HEIGHT = 1080
-local WINDOW_HEIGHT = 2 * sizes.gapHuge
-    + sizes.control
-    + BODY_HEIGHT
-    + STATUS_HEIGHT
-    + 2 * sizes.gapMedium
-local MIDDLE_LEFT = (SCREEN_WIDTH - WINDOW_WIDTH) / 2 + sizes.gapHuge + SIDE_WIDTH + sizes.gapLarge
-local BODY_TOP = (SCREEN_HEIGHT - WINDOW_HEIGHT) / 2
-    + sizes.gapHuge
-    + sizes.control
-    + sizes.gapMedium
-local BODY_BOTTOM = BODY_TOP + BODY_HEIGHT
+local SCREEN_MARGIN = 12
+local MOST_COLUMNS = 5
+local LEAST_COLUMNS = 2
+local TILE_PER_TEXT = 5.5
+local STATUS_PER_TEXT = 1.6
+local CAPTION_PER_TEXT = 1.8
 
-return table.freeze({
-    WINDOW_WIDTH = WINDOW_WIDTH,
-    GAP = sizes.gapMedium,
-    SMALL_GAP = sizes.gapSmall,
-    TINY_GAP = sizes.gapTiny,
-    COLUMN_GAP = sizes.gapLarge,
-    BOTTOM_GAP = sizes.gapHuge,
-    ROW_HEIGHT = sizes.control,
+local function screenSize(): (number, number)
+    local textScale = Accessibility.current().textScale
+    return SCREEN_WIDTH / textScale, SCREEN_HEIGHT / textScale
+end
 
-    SEARCH_WIDTH = SEARCH_WIDTH,
-    OPTIONS_BUTTON_WIDTH = OPTIONS_BUTTON_WIDTH,
-    TABS_WIDTH = INSIDE_WIDTH - SEARCH_WIDTH - OPTIONS_BUTTON_WIDTH - 2 * sizes.gapMedium,
+local function compute()
+    local theme = UI.getTheme()
+    local sizes = theme.sizes
+    local screenWidth, screenHeight = screenSize()
+    local windowWidth = math.floor(math.min(MOST_WINDOW_WIDTH, screenWidth - 2 * SCREEN_MARGIN))
+    local sideWidth = math.min(MOST_SIDE_WIDTH, math.floor(windowWidth * SIDE_SHARE))
+    local toolsWidth = math.min(MOST_TOOLS_WIDTH, math.floor(windowWidth * TOOLS_SHARE))
+    local searchWidth = math.min(MOST_SEARCH_WIDTH, math.floor(windowWidth * SEARCH_SHARE))
+    local ringRoom = sizes.focusRing + sizes.focusGap
+    local listRoom = sizes.gapMedium + 2 * ringRoom
+    local insideWidth = windowWidth - 2 * sizes.gapHuge
+    local middleWidth = insideWidth - sideWidth - toolsWidth - 2 * sizes.gapLarge
+    local leastTile = sizes.smallText * TILE_PER_TEXT
+    local fits = math.floor((middleWidth - listRoom + sizes.gapMedium) / (leastTile + sizes.gapMedium))
+    local columns = math.clamp(fits, LEAST_COLUMNS, MOST_COLUMNS)
+    local tileWidth = math.floor((middleWidth - listRoom - (columns - 1) * sizes.gapMedium) / columns)
+    local statusHeight = math.ceil(sizes.smallText * STATUS_PER_TEXT)
+    local captionHeight = math.ceil(sizes.smallText * CAPTION_PER_TEXT)
+    local chrome = 2 * sizes.gapHuge + sizes.control + statusHeight + 2 * sizes.gapMedium
+    local bodyHeight = math.floor(math.min(MOST_BODY_HEIGHT, screenHeight - 2 * SCREEN_MARGIN - chrome))
+    local windowHeight = chrome + bodyHeight
+    local middleLeft = (screenWidth - windowWidth) / 2 + sizes.gapHuge + sideWidth + sizes.gapLarge
+    local bodyTop = (screenHeight - windowHeight) / 2 + sizes.gapHuge + sizes.control + sizes.gapMedium
+    local bodyBottom = bodyTop + bodyHeight
+    return {
+        WINDOW_WIDTH = windowWidth,
+        GAP = sizes.gapMedium,
+        SMALL_GAP = sizes.gapSmall,
+        TINY_GAP = sizes.gapTiny,
+        COLUMN_GAP = sizes.gapLarge,
+        BOTTOM_GAP = sizes.gapHuge,
+        ROW_HEIGHT = sizes.control,
 
-    SIDE_WIDTH = SIDE_WIDTH,
-    SIDE_ROW_WIDTH = SIDE_WIDTH - LIST_ROOM,
-    TOOLS_WIDTH = TOOLS_WIDTH,
-    TOOLS_ROW_WIDTH = TOOLS_WIDTH - LIST_ROOM,
-    MIDDLE_WIDTH = MIDDLE_WIDTH,
-    BODY_HEIGHT = BODY_HEIGHT,
-    GRID_HEIGHT = BODY_HEIGHT - CAPTION_HEIGHT - sizes.gapSmall,
-    TOOLS_LIST_HEIGHT = BODY_HEIGHT - sizes.control - sizes.gapSmall,
+        SEARCH_WIDTH = searchWidth,
+        OPTIONS_BUTTON_WIDTH = OPTIONS_BUTTON_WIDTH,
+        TABS_WIDTH = insideWidth - searchWidth - OPTIONS_BUTTON_WIDTH - 2 * sizes.gapMedium,
 
-    GRID_COLUMNS = GRID_COLUMNS,
-    GRID_GAP = GRID_GAP,
-    GRID_WIDTH = GRID_COLUMNS * TILE_WIDTH + (GRID_COLUMNS - 1) * GRID_GAP,
-    TILE_WIDTH = TILE_WIDTH,
-    TILE_EDGE = sizes.gapTiny,
-    RING_ROOM = RING_ROOM,
-    PICTURE_SIZE = TILE_WIDTH - 2 * sizes.gapTiny,
+        SIDE_WIDTH = sideWidth,
+        SIDE_ROW_WIDTH = sideWidth - listRoom,
+        TOOLS_WIDTH = toolsWidth,
+        TOOLS_ROW_WIDTH = toolsWidth - listRoom,
+        MIDDLE_WIDTH = middleWidth,
+        BODY_HEIGHT = bodyHeight,
+        GRID_HEIGHT = bodyHeight - captionHeight - sizes.gapSmall,
+        TOOLS_LIST_HEIGHT = bodyHeight - sizes.control - sizes.gapSmall,
 
-    STATUS_HEIGHT = STATUS_HEIGHT,
-    UNDO_WIDTH = UNDO_WIDTH,
-    HINT_WIDTH = INSIDE_WIDTH - UNDO_WIDTH - sizes.gapHuge,
+        GRID_COLUMNS = columns,
+        GRID_GAP = sizes.gapMedium,
+        GRID_WIDTH = columns * tileWidth + (columns - 1) * sizes.gapMedium,
+        TILE_WIDTH = tileWidth,
+        TILE_EDGE = sizes.gapTiny,
+        RING_ROOM = ringRoom,
+        PICTURE_SIZE = tileWidth - 2 * sizes.gapTiny,
 
-    HOVER_CARD_WIDTH = 400,
-    MIDDLE_LEFT = MIDDLE_LEFT,
-    MIDDLE_RIGHT = MIDDLE_LEFT + MIDDLE_WIDTH,
-    BODY_TOP = BODY_TOP,
-    BODY_BOTTOM = BODY_BOTTOM,
+        STATUS_HEIGHT = statusHeight,
+        UNDO_WIDTH = math.min(UNDO_WIDTH, math.floor(insideWidth / 2)),
+        HINT_WIDTH = insideWidth - math.min(UNDO_WIDTH, math.floor(insideWidth / 2)) - sizes.gapHuge,
 
-    -- The note that says why something didn't spawn: over the
-    -- middle of the tiles, near their bottom. It's measured from
-    -- the bottom middle of the screen, so with the menu shut it
-    -- sits low in the middle, out of the way.
-    NOTE_WIDTH = 720,
-    NOTE_OFFSET = {
-        x = MIDDLE_LEFT + MIDDLE_WIDTH / 2 - SCREEN_WIDTH / 2,
-        y = BODY_BOTTOM - sizes.gapMedium - SCREEN_HEIGHT,
-    },
-})
+        HOVER_CARD_WIDTH = HOVER_CARD_WIDTH,
+        MIDDLE_LEFT = middleLeft,
+        MIDDLE_RIGHT = middleLeft + middleWidth,
+        BODY_TOP = bodyTop,
+        BODY_BOTTOM = bodyBottom,
+
+        -- The note that says why something didn't spawn: over the
+        -- middle of the tiles, near their bottom, measured from the
+        -- middle of the screen so it stays there on taller screens.
+        NOTE_WIDTH = NOTE_WIDTH,
+        NOTE_OFFSET = {
+            x = middleLeft + middleWidth / 2 - screenWidth / 2,
+            y = bodyBottom - sizes.gapMedium - sizes.control - screenHeight / 2,
+        },
+    }
+end
+
+Theme.apply()
+
+local Layout = compute()
+local refreshed: { () -> () } = {}
+
+local function refresh()
+    for key, value in compute() :: any do
+        (Layout :: any)[key] = value
+    end
+    for _, resize in refreshed do
+        resize()
+    end
+end
+
+local function onRefresh(resize: () -> ())
+    table.insert(refreshed, resize)
+end
+
+Events.SettingsClosed:connect(refresh)
+
+return setmetatable({ refresh = refresh, onRefresh = onRefresh }, { __index = Layout }) :: typeof(Layout) & {
+    refresh: () -> (),
+    onRefresh: (resize: () -> ()) -> (),
+}

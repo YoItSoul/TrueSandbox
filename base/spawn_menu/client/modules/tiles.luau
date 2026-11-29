@@ -67,6 +67,10 @@ local function build(parent: UIParent, handlers: Handlers, isShown: () -> boolea
         columns = Layout.GRID_COLUMNS,
         gap = Layout.GRID_GAP,
     })
+    Layout.onRefresh(function()
+        grid.columns = Layout.GRID_COLUMNS
+        grid.gap = Layout.GRID_GAP
+    end)
     local pool: { Tile.Tile } = {}
     local poolLook = lookOf()
     -- What the grid shows now, and the frame-by-frame maker while

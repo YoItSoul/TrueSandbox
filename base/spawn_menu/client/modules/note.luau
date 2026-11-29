@@ -29,7 +29,7 @@ export type Note = {
 
 local function build(): Note
     local card = UI.panel({
-        anchor = "bottom_center",
+        anchor = "center",
         offset = Layout.NOTE_OFFSET,
         box = "card",
         width = Layout.NOTE_WIDTH,
@@ -37,6 +37,9 @@ local function build(): Note
         visible = false,
         clickThrough = true,
     })
+    Layout.onRefresh(function()
+        card.offset = Layout.NOTE_OFFSET
+    end)
     local text = UI.label({
         parent = card,
         text = "",

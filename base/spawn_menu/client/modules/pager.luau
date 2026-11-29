@@ -60,6 +60,10 @@ local function build(parent: UIParent, turned: (Page) -> ()): Pager
         height = Layout.ROW_HEIGHT,
     })
     local nextButton = UI.button({ parent = row, text = "Next", width = BUTTON_WIDTH })
+    Layout.onRefresh(function()
+        where.width = Layout.GRID_WIDTH - 2 * (BUTTON_WIDTH + Layout.GAP)
+        where.height = Layout.ROW_HEIGHT
+    end)
     local pageNumber = 1
     local total = 0
 
