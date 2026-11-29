@@ -1,0 +1,170 @@
+---
+title: Make a weapon
+description: Define a gun once, give it a model, a hold, sounds, and a spawn menu tile, and change how it fires.
+---
+
+import { Steps, FileTree, Aside } from '@astrojs/starlight/components';
+
+A pistol in the spawn menu, held by the player's arms, with its own sounds and tile picture. The `basic_weapons` base mod is this guide finished: copy from it.
+
+<FileTree>
+- my_guns/
+  - mod.toml
+  - assets/
+    - models.toml
+    - models/
+      - my_pistol.glb
+      - my_pistol_picture.glb
+    - sounds/
+      - my_pistol_fire.wav
+      - my_pistol_reload.wav
+  - shared/
+    - weapons.luau
+  - server/
+    - weapons.luau
+  - client/
+    - weapons.luau
+</FileTree>
+
+## Define it
+
+<Steps>
+
+1. **Describe it once in `shared/`**, so the server and every player's game know the same gun:
+
+    ```lua title="shared/weapons.luau"
+    --!strict
+
+    local Pistol = Weapons.define({
+        name = "my_pistol",
+        title = "My pistol",
+        slot = "secondary",
+        magazineSize = 12,
+        reserveAmmo = 36,
+        fireMode = "semi",
+        roundsPerMinute = 400,
+        damage = 22,
+    })
+
+    Spawnlist.add({ id = "my_pistol", category = "Weapons", name = "My pistol", gives = Pistol })
+
+    return table.freeze({ Pistol = Pistol })
+    ```
+
+    Only `name` and `slot` are needed. Every other field is on [`Weapons.define`](/api/weapons/define/).
+
+2. **Require it from both sides.** A player's game leaves out a weapon it doesn't know:
+
+    ```lua title="server/weapons.luau"
+    --!strict
+
+    require("../shared/weapons")
+    ```
+
+    `client/weapons.luau` is the same line.
+
+3. **Play Sandbox.** Hold Q, open Weapons, and click **My pistol**. It's in your hands.
+
+</Steps>
+
+## Give it a model
+
+Make the gun with the pistol grip at the model's origin and the barrel along -Z, export it from Blender as **glTF Binary (.glb)**, and list it:
+
+```toml title="assets/models.toml"
+[[model]]
+name = "my_pistol"
+file = "models/my_pistol.glb"
+collision = "box"
+mass = 0.9
+surface = "metal"
+```
+
+Then name it in the definition: `model` is the gun lying in the world, `viewModel` the one in your hands.
+
+```lua fragment
+model = "my_pistol",
+viewModel = "my_pistol",
+```
+
+## Hold it
+
+Guns don't need arms of their own. A `hold` makes the player's arms hold it with that hold's animations and handling, like `"pistol"` or `"rifle"`. A mod with an arms rig defines the holds with [`Weapons.defineHold`](/api/weapons/define-hold/); with none loaded, the gun shows on its own.
+
+`positions` places it, in the model's own space:
+
+```lua fragment
+hold = "pistol",
+positions = {
+    holdOffset = { position = vector.create(0, -0.01, 0), rotation = vector.create(0, 180, 0) },
+    aimPoint = vector.create(0, 0.068, 0.2),
+    muzzlePoint = vector.create(0, 0.03, -0.16),
+    ejectPoint = vector.create(0.02, 0.04, -0.02),
+},
+```
+
+Don't guess these: type `weapon_lab` in the [console](/api/console/#the-games-console) with the gun out, nudge each point while aiming, and copy the code it gives you ([Lining up a gun live](/api/weapons/#lining-up-a-gun-live)).
+
+## Sounds
+
+Put WAVs in `assets/sounds/` and name one for each moment, without `.wav`:
+
+```lua fragment
+sounds = { fire = "my_pistol_fire", reload = "my_pistol_reload", draw = "my_pistol_draw", holster = "my_pistol_holster" },
+```
+
+For a shot that sounds different near and far, with a tail indoors and out, add `my_pistol_fire.sound.json` beside the WAVs. `basic_weapons` has one for each gun, and [Sound](/api/sound/#near-and-far-layers) lists what it takes.
+
+## A tile picture
+
+The spawn menu draws an item's tile from its model. For a better angle, or a gun with no model, give the item a `picture`: another model in `models.toml`, posed for the tile.
+
+```lua fragment
+Spawnlist.add({ id = "my_pistol", category = "Weapons", name = "My pistol", gives = Pistol, picture = "my_pistol_picture" })
+```
+
+## Change how it fires
+
+A shot is one straight ray. [`Weapons.onFire`](/api/weapons/on-fire/), on the server, runs your code for each shot instead. The engine still counts ammo and follows the fire mode. From the `odd_weapons` base mod:
+
+```lua title="server/shots.luau"
+--!strict
+
+local OddWeapons = require("../shared/weapons")
+
+local PELLETS = 8
+
+Weapons.onFire(OddWeapons.Shotgun, function(shot)
+    for _ = 1, PELLETS do
+        shot:hitscan({ spread = if shot.isAiming then 3 else 5 })
+    end
+end)
+
+Weapons.onFire(OddWeapons.Crossbow, function(shot)
+    shot:projectile({ model = "beam_1m", speed = 70, gravity = 0.3, damage = shot.damage, push = 4, stick = true, lifetime = 20 })
+end)
+```
+
+[Custom firing](/api/weapons/#custom-firing), [Projectiles](/api/weapons/#projectiles), and [Melee weapons](/api/weapons/#melee-weapons) cover the rest.
+
+## Hand it out
+
+A game mode gives it on the server:
+
+```lua title="server/loadout.luau"
+--!strict
+
+local MyGuns = require("../shared/weapons")
+
+Events.PlayerSpawned:connect(function(player)
+    player:giveWeapon(MyGuns.Pistol)
+end)
+```
+
+Other mods find it with `Weapons.get("my_guns:my_pistol")`.
+
+## Next
+
+- [`basic_weapons`](https://github.com/YoItSoul/TrueSandbox/tree/main/base/basic_weapons): a pistol and a rifle, with sounds, holds, pictures, and an attachment.
+- [`odd_weapons`](https://github.com/YoItSoul/TrueSandbox/tree/main/base/odd_weapons): shotgun, launchers, a gravity gun, a crowbar, and a grenade, each firing its own way.
+- [Weapons](/api/weapons/), [Spawnlist](/api/spawnlist/).
