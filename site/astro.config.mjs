@@ -56,7 +56,7 @@ function area(slug) {
 		? readdirSync(folder)
 				.filter((file) => /\.mdx?$/.test(file))
 				.map((file) => ({ label: titleOf(new URL(file, folder)), slug: `${slug}/${file.replace(/\.mdx?$/, '')}` }))
-		: memberRowsOf(readFileSync(page, 'utf-8')).map((member) => ({ label: member.label, link: withBase(`/${slug}/#${anchorOf(member.name)}`) }));
+		: memberRowsOf(readFileSync(page, 'utf-8')).map((member) => ({ label: member.label, link: `/${slug}/#${anchorOf(member.name)}` }));
 	if (members.length === 0) {
 		return slug;
 	}
@@ -72,7 +72,8 @@ export default defineConfig({
 	site: siteAddress,
 	base: siteBase,
 	markdown: { rehypePlugins: [prefixInternalLinks, anchorMemberRows] },
-	redirects: { '/start/servers': '/host/', '/next/v0-2': '/api/changes-0-2/' },
+	// Astro doesn't add the base to a redirect's target.
+	redirects: { '/start/servers': withBase('/host/'), '/next/v0-2': withBase('/api/changes-0-2/') },
 	integrations: [
 		starlight({
 			title: 'True Sandbox Docs',
