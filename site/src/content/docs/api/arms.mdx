@@ -10,7 +10,7 @@ import Members from '../../../components/Members.astro';
 <Realms client />
 <Experimental />
 
-`Arms` changes how your own arms look in first person, on top of whatever they are already doing. It needs an arms pack, like the KINEMATION one; without arms, these calls do nothing. The [hand](/api/weapons/#the-hand) uses it for its finger gun, open hands, and shove: see `base/hand/client/arms.luau`.
+`Arms` changes how your own arms look in first person, on top of whatever they are already doing. It needs an arms pack, like the KINEMATION one; without arms, these calls do nothing. The [hand](/api/weapons/#the-hand) uses it to cast the Universal Animation Library's spells, or, without them, to make a finger gun: see `base/hand/client/arms.luau`.
 
 ```luau
 Arms.pose("point", {
@@ -21,7 +21,12 @@ Arms.pose("point", {
 Arms.clear("point")
 
 Arms.play("hand_push", { speed = 2 })
+
+Arms.pose("cast", "ual:Spell_Simple_Idle_Loop", { bones = { "RightUpperArm" } })
+Arms.play("ual:Spell_Simple_Shoot", { bones = { "RightUpperArm" } })
 ```
+
+Besides the arms model's own clips, `Arms.pose` and `Arms.play` take any animation pack's clip by its full name. It's fitted onto the arms like onto a body (see [Animation.play](/api/animation/play/)): it needs arms whose bones a rig knows, both arms with their upper arms, forearms, and hands, though not hips or legs.
 
 <Members area="arms" />
 

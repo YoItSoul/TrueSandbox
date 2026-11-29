@@ -2,7 +2,7 @@
 title: Arms.pose
 description: Turns bones of your first-person arms, on top of what they're doing.
 member: Arms.pose
-covers: [Arms]
+covers: [Arms, ArmsPoseOptions]
 summary: Turns bones of your first-person arms, on top of what they're doing.
 group: Arms
 related: [Arms.clear, Arms.play, Arms.bonePosition]
@@ -18,12 +18,29 @@ Arms.pose("point", {
 }, { blendSeconds = 0.15 })
 ```
 
+It also takes a clip from any animation pack by its full name, fitted onto the arms the way [Animation.play](/api/animation/play/) fits one onto a body. A pack's clip plays over and over while the pose is on, and `bones` keeps it to part of the arms:
+
+```lua
+Arms.pose("cast", "ual:Spell_Simple_Idle_Loop", { bones = { "RightUpperArm" } })
+```
+
 ## Parameters
 
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `name` | `string` | The pose's name. Poses with different names stack, and setting a name again replaces it. Names are your mod's own, so another mod's `"point"` never replaces yours. |
-| `bones` | `{ [string]: vector } \| string` | Bone names and the degrees to turn each around its own x, y, and z axes, like `upperarm_l` or `index_02_l`. Or the name of a clip from the arms model, like `"hand_finger_gun"`, to use as a still shape. |
-| `options` | `{ blendSeconds: number? }?` | How long it takes to ease in. The default is 0.15 the first time, and instant after that. |
+| `bones` | `{ [string]: vector } \| string` | Bone names and the degrees to turn each around its own x, y, and z axes, like `upperarm_l` or `index_02_l`. Or the name of a clip from the arms model, like `"hand_finger_gun"`, to use as a still shape. Or an animation pack's clip, like `"ual:Spell_Simple_Idle_Loop"`, to play on the arms. |
+| `options` | `ArmsPoseOptions?` | See below. |
+
+### ArmsPoseOptions
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `blendSeconds` | `number?` | How long it takes to ease in. The default is 0.15 the first time, and instant after that. |
+| `loop` | `boolean?` | For a pack's clip: whether it goes round. The default is `true`; with `false`, it holds its last frame. |
+| `speed` | `number?` | For a pack's clip: how fast it plays. The default is 1. |
+| `bones` | `{ string }?` | For a pack's clip: the bones it moves, each with every bone under it, by the arms' own names or the humanoid's, like `"RightUpperArm"`. The default is all of them. |
+
+A pack's clip that no pack has, one that can't be fitted onto the arms that are out, or a bone they don't have is an error that says why. Before any arms are out, a pack's clip is taken as it is, and shows once arms that it fits come out. The other options are for a pack's clip only.
 
 Each bone's axes point their own way, so expect to tune the numbers by eye.
