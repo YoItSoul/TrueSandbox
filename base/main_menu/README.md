@@ -1,6 +1,10 @@
 # Main Menu
 
-The menu you see when the game starts. It opens on the game you'll play next: the game mode, the map, and who can play, as three big tiles filled in from last time, with Play under them. Most nights that's one press. The map you picked fills the screen behind it.
+The menu you see when the game starts. It opens on the game you'll play next (the game mode, the map, and who can play, as three big tiles filled in from last time, with Play under them), so most nights it's one press; the map you picked fills the screen behind it.
+
+## For modders
+
+- What each part does:
 
 | Part | What it does |
 | --- | --- |
@@ -14,14 +18,17 @@ The menu you see when the game starts. It opens on the game you'll play next: th
 | Playing as | Your name, bottom right: what other players see when you join or host, and the title of a game you host ("Alex's game"). It starts with the name the game remembers (`Session.playerName()`), and goes to `Session.join` and `Session.start` as `name`. |
 | Quit | At the right end of the top bar. It asks first, "Done for now?", with **Quit** and **Keep playing**, and B or Escape on Play asks the same. Quit closes the game (`Session.quit`, which only menus can call, and never during a game). |
 
-The same keys work on every screen, and a line along the bottom always says what they do there, for the keyboard and mouse or the controller, whichever you last used: A or Enter chooses, B or Escape goes back one step (on Play, the top, it asks if you're done for now), LB and RB change the page (or a picker's tab), Start plays, and the d-pad or arrow keys move. The menu starts on Play, so Enter right away starts your last game.
+- The same keys work on every screen, and a line along the bottom always says what they do there, for the keyboard and mouse or the controller, whichever you last used: A or Enter chooses, B or Escape goes back one step (on Play, the top, it asks if you're done for now), LB and RB change the page (or a picker's tab), Start plays, and the d-pad or arrow keys move. The menu starts on Play, so Enter right away starts your last game.
+- Like everything in the base game, it only uses the public API, so a menu mod of your own (`kind = "menu"`) can do everything it does. See [Session](https://truedocs.studioblack.dev/api/session/).
+- It uses the game's soft look through `role`, `box`, `look`, and `selected`, and the theme's colors, instead of picking its own. See [UI](https://truedocs.studioblack.dev/api/ui/).
+- It listens for no messages. Don't edit this folder (it's replaced when the game updates), and don't copy it.
+- To make a menu of your own, press **Mods** on the main menu, then **Make a new mod**, add `kind = "menu"` to its `mod.toml`, and take what you need from these files.
+- Every menu mod you have installed runs on the menu screen at the same time, so yours shows together with this one, not in its place; there's no setting yet to pick one menu over another. Only mods you install can be menus: a server can't send you one.
 
-## Learning from it
+## Files
 
-Like everything in the base game, it only uses the public API, so a menu mod of your own (`kind = "menu"`) can do everything it does. It's split into small commented files in `client/modules`: `menu.luau` names them all, Find a server is `browse_page.luau` and the files it names, and `picker_grid.luau` shows how a list of hundreds only makes the tiles in view. It uses the game's soft look through `role`, `box`, `look`, and `selected`, and the theme's colors, instead of picking its own.
+It's split into small commented files in `client/modules`:
 
-## Changing it
-
-Don't edit this folder (it's replaced when the game updates), and don't copy it. It listens for no messages.
-
-To make a menu of your own, press **Mods** on the main menu, then **Make a new mod**, add `kind = "menu"` to its `mod.toml`, and take what you need from these files. Every menu mod you have installed runs on the menu screen at the same time, so yours shows together with this one, not in its place; there's no setting yet to pick one menu over another. Only mods you install can be menus: a server can't send you one.
+- `client/menu.luau`: names them all.
+- `client/modules/browse_page.luau`: Find a server, and the files it names.
+- `client/modules/picker_grid.luau`: how a list of hundreds only makes the tiles in view.
