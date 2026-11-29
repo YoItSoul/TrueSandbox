@@ -1,0 +1,97 @@
+---
+title: Keep data between games
+description: Storage, Database, Sql, and Files, when to use each, with a short example of each.
+---
+
+Four ways to keep data after the game closes. Pick by who reads it and how much there is.
+
+| Use | For | Where | Side |
+| --- | --- | --- | --- |
+| [Storage](/api/storage/) | Small settings and counters: a player's favorites, a best time. | Each computer's own, 1 MB a mod. | Server and client |
+| [Database](/api/database/) | A server's records: money, saved builds, a leaderboard. Searching, sorting, and changes made together. | The server's data folder. | Server |
+| [Sql](/api/sql/) | Your own SQL: joins, sums, your own schema. | `data/<mod id>-sql.sqlite` on the server. | Server |
+| [Files](/api/files/) | Files the host opens or writes too: imports, exports, your own logs. | `data/<mod id>/` on the server. | Server |
+
+Start with Storage for a few values, and the Database for anything about players on a server. Use Sql only when the Database can't say it, and Files only when a person reads the file.
+
+Save things about a player by their `accountId`, the same on every visit to every server. Their `matchId` is new each match, so a value saved by it can land on someone else ([Knowing someone again](/api/players/#knowing-someone-again)).
+
+## Storage
+
+```lua title="server/visits.luau"
+--!strict
+
+local visits = Storage.get("visits", 0) :: number
+Storage.set("visits", visits + 1)
+```
+
+Text, numbers, true or false, and tables of those. Saved to disk within 5 seconds. A client's storage stays on that player's computer, and on someone else's server, a mod downloaded from it saves in a folder of that server's own ([On someone else's server](/api/storage/#on-someone-elses-server)).
+
+## Database
+
+```lua title="server/wallets.luau"
+--!strict
+
+local wallets = Database.table("wallets", { indexes = { "money" } })
+
+Events.PlayerJoined:connect(function(player)
+    local accountId = player.accountId
+    if accountId and wallets:get(accountId) == nil then
+        wallets:set(accountId, { money = 250, name = player.name })
+    end
+end)
+
+local richest = wallets:find({ orderBy = "money", descending = true, limit = 10 })
+```
+
+Records are a text key and a value. `indexes` are the fields kept in order, for [finding](/api/database/#finding-records). Changes are saved on the next tick, and [`Database.transaction`](/api/database/transaction/) makes several happen together or not at all.
+
+## Sql
+
+```lua title="server/wallets.luau"
+--!strict
+
+Sql.run([[
+    CREATE TABLE IF NOT EXISTS wallets (
+        account TEXT PRIMARY KEY,
+        money INTEGER NOT NULL DEFAULT 0
+    )
+]])
+
+Events.PlayerJoined:connect(function(player)
+    local accountId = player.accountId
+    if accountId then
+        Sql.run("INSERT OR IGNORE INTO wallets (account, money) VALUES (?, ?)", { accountId, 250 })
+    end
+end)
+```
+
+Always pass values with `?` or `:name`, never joined into the SQL text ([why](/api/sql/#values-never-build-sql-out-of-text)).
+
+## Files
+
+```lua title="server/sales.luau"
+--!strict
+
+local prices = Files.read("prices.csv")
+if prices.problem then
+    Log.warn(prices.problem)
+end
+
+Files.append("sales.csv", `{os.date("!%Y-%m-%d %H:%M")},crate\n`)
+```
+
+Paths stay inside your mod's folder. A failed read or write gives back a `problem` sentence instead of stopping your code.
+
+## When saving fails
+
+Storage, Database, Sql, and Files give back a `problem` when something outside your code stopped them, like a full disk. Check it where losing the value matters:
+
+```lua fragment
+local saved = Storage.set("best_time", seconds)
+if saved.problem then
+    Log.warn(`Couldn't keep the best time: {saved.problem}`)
+end
+```
+
+The host finds all of a server's data in its [data folder](/host/your-data/).
