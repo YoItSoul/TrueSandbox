@@ -1,0 +1,127 @@
+---
+title: Make a player model
+description: Bring a humanoid body from Blender, make it walk with no clips of its own, add jiggle bones, and let players wear it.
+---
+
+import { Steps, FileTree, Aside } from '@astrojs/starlight/components';
+
+A body players can wear: a humanoid glTF from Blender, one `models.toml` entry, and one spawn list item. It stands, walks, runs, and jumps with no animations of your own.
+
+<FileTree>
+- my_bodies/
+  - mod.toml
+  - assets/
+    - models.toml
+    - models/
+      - lizard_person.glb
+  - shared/
+    - bodies.luau
+  - server/
+    - bodies.luau
+  - client/
+    - bodies.luau
+  - source/
+    - lizard_person.blend
+</FileTree>
+
+## Export from Blender
+
+<Steps>
+
+1. **Rig it as a humanoid.** One armature, with the mesh skinned to it. A skeleton the game knows needs nothing more: `standard` (True's bodies, Unreal's UE4 mannequin), `unreal5`, `mixamo`, `meshy`, `rigify`, or `vroid`. It's found from the bone names. For any other skeleton, [define your own rig](/api/animation/#your-own-rig).
+
+2. **Apply scale and rotation** (**Object > Apply > All Transforms**), with the body standing on the origin.
+
+3. **Export** with **File > Export > glTF 2.0**, **Format** set to **glTF Binary (.glb)**, and **Custom Properties** ticked under **Include** if you use [jiggle bones](#jiggle-bones). Save it as `assets/models/lizard_person.glb`.
+
+</Steps>
+
+The game only reads `.glb` files with everything packed inside, and refuses ones that break [its limits](/start/mod-format/#assets). Don't add levels of detail: the game makes its own.
+
+## List it in models.toml
+
+```toml title="assets/models.toml"
+[[model]]
+name = "lizard_person"
+file = "models/lizard_person.glb"
+kind = "rig"
+rig = "mixamo"
+scale = 1.0
+grip_scale = 1.2
+ragdoll = [
+    { bone = "mixamorig:Hips", radius = 0.13 },
+    { bone = "mixamorig:Spine", radius = 0.11 },
+    { bone = "mixamorig:Head", radius = 0.1 },
+    { bone = "mixamorig:LeftUpLeg", radius = 0.07, bend = [-20, 100], spread = [-15, 45], twist = [-35, 40] },
+    { bone = "mixamorig:LeftLeg", radius = 0.055, joint = "hinge", bend = [0, 140] },
+    { bone = "mixamorig:RightUpLeg", radius = 0.07, bend = [-20, 100], spread = [-15, 45], twist = [-35, 40] },
+    { bone = "mixamorig:RightLeg", radius = 0.055, joint = "hinge", bend = [0, 140] },
+]
+```
+
+| Field | Why |
+| --- | --- |
+| `kind = "rig"` | Needed. Rigs can be worn and held, not spawned as props. |
+| `rig` | The skeleton, when its bone names don't say. Leave it out when they do. |
+| `scale` | The model's own size, 0.1 to 10, for a body that comes out too big or small. Its capsule, eyes, and ragdoll follow. |
+| `grip_scale` | How far a held weapon sits from the hand bone, 0.25 to 4. Raise it for big hands. |
+| `ragdoll` | Which bones go limp when the wearer dies, and how thick each is. Name them: the game's guess picks helper bones badly. |
+
+Every field, joint limits included, is in [models.toml](/start/mod-format/#modelstoml).
+
+## How it moves
+
+A humanoid body with no clips of its own plays the Universal Animation Library's (the `ual` base mod), fitted onto its skeleton: standing, walking and running in every direction, crouching, jumping, landing, swimming, sitting, driving, and talking ([the list](/api/animation/#moving-with-no-clips-of-your-own)). A clip of the body's own by a move's name, like `idle` or `walk_fwd`, plays instead.
+
+To change what bodies play for a move, call [`Animation.setMoveClips`](/api/animation/set-move-clips/) in a client script, with clips from an [animation pack](/api/animation/#animation-packs):
+
+```lua title="client/moves.luau"
+--!strict
+
+Animation.setMoveClips({ idle = "my_bodies:Idle_Lizard", land = false })
+```
+
+It changes this player's game only, and every body there without its own clip for the move.
+
+## Jiggle bones
+
+A tail, ears, or hair can spring as the body moves. In Blender, give the chain's first bone a custom property `jiggle`: a number is its stiffness, and JSON text takes the [options](/api/entities/jiggle/), like `{"stiffness": 0.3, "gravity": 1, "tip": "Tail_06"}`. Export with **Custom Properties** ticked, and the chain starts when the model loads, with no code.
+
+From a client script, [`entity:jiggle`](/api/entities/jiggle/) on a player or entity sets a chain or replaces the model's, and [`entity:jiggleCollider`](/api/entities/jiggle-collider/) keeps it out of the head and shoulders. Chains run on each player's own screen, on bodies near enough to be drawn in full. Nothing is sent.
+
+## Let players wear it
+
+Base lets anyone wear a body from the spawn list's **Ragdolls**: an item that spawns a rig as a ragdoll. Add yours in a `shared/` file, the way the `bodies` base mod does:
+
+```lua title="shared/bodies.luau"
+--!strict
+
+Spawnlist.add({
+    id = "lizard_person",
+    category = "Ragdolls",
+    name = "Lizard person",
+    spawns = "lizard_person",
+    ragdoll = true,
+})
+
+return true
+```
+
+```lua title="server/bodies.luau"
+--!strict
+
+require("../shared/bodies")
+```
+
+Require it from `client/bodies.luau` too, so both sides know the item. In Sandbox, right-click it in Ragdolls and pick **Wear as your body**. Players keep it when they die and come back.
+
+Scripts can dress a player on the server with `player.body = "my_bodies:lizard_person"`. A game mode that dresses everyone itself turns picking off with `Messages.post("base:bodies", { choosing = false })`. Base's README in the modding repository lists the rest.
+
+<Aside type="tip">
+Spawn it from Ragdolls first: it falls as a ragdoll you can pick up and pose, which shows bad `ragdoll` bones and limits before anyone wears it.
+</Aside>
+
+## Next
+
+- The [`bodies` base mod](https://github.com/YoItSoul/TrueSandbox/tree/main/base/bodies): two bodies built on the standard skeleton that borrow another body's animations with `animations_from`.
+- [Animation](/api/animation/), [Spawnlist](/api/spawnlist/), [Players](/api/players/).

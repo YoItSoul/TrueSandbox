@@ -131,6 +131,7 @@ export default defineConfig({
 						{ label: 'Make a map in TrenchBroom', slug: 'start/maps-trenchbroom' },
 						{ label: 'Make a map in Blender', slug: 'start/maps-blender' },
 						{ label: 'Bring over a Hammer map', slug: 'start/maps-from-hammer' },
+						{ label: 'Make a player model', slug: 'start/player-model' },
 						{ label: 'Units and directions', slug: 'start/units' },
 						{ label: 'Editor setup', slug: 'start/editor-setup' },
 						{ label: 'Debugging', slug: 'start/debugging' },
