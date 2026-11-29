@@ -5174,6 +5174,24 @@
 			"experimental": false
 		}
 	],
+	"Entity:jiggle": [
+		{
+			"declaration": "function Entity:jiggle(bone: string, options: JiggleOptions?): ()",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"Entity:jiggleCollider": [
+		{
+			"declaration": "function Entity:jiggleCollider(bone: string, shape: JiggleCollider?): ()",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"Entity:toLocal": [
 		{
 			"declaration": "function Entity:toLocal(worldPoint: vector): vector",
@@ -5214,6 +5232,15 @@
 				"server",
 				"client",
 				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"Entity:wobble": [
+		{
+			"declaration": "function Entity:wobble(part: string, options: WobbleOptions?): ()",
+			"realms": [
+				"client"
 			],
 			"experimental": false
 		}
@@ -7507,6 +7534,60 @@
 			"declaration": "read InterestTiers.nearLimit: number?",
 			"realms": [
 				"server"
+			],
+			"experimental": false
+		}
+	],
+	"JiggleOptions.damping": [
+		{
+			"declaration": "read JiggleOptions.damping: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"JiggleOptions.drag": [
+		{
+			"declaration": "read JiggleOptions.drag: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"JiggleOptions.gravity": [
+		{
+			"declaration": "read JiggleOptions.gravity: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"JiggleOptions.radius": [
+		{
+			"declaration": "read JiggleOptions.radius: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"JiggleOptions.stiffness": [
+		{
+			"declaration": "read JiggleOptions.stiffness: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"JiggleOptions.tip": [
+		{
+			"declaration": "read JiggleOptions.tip: string?",
+			"realms": [
+				"client"
 			],
 			"experimental": false
 		}
@@ -23152,6 +23233,33 @@
 			"experimental": false
 		}
 	],
+	"WobbleOptions.amount": [
+		{
+			"declaration": "read WobbleOptions.amount: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"WobbleOptions.axis": [
+		{
+			"declaration": "read WobbleOptions.axis: vector?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"WobbleOptions.speed": [
+		{
+			"declaration": "read WobbleOptions.speed: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"Zone.entered": [
 		{
 			"declaration": "read Zone.entered: Signal<Entity | Player>",
@@ -24882,6 +24990,24 @@
 			"declaration": "export type InterestTiers = {...}",
 			"realms": [
 				"server"
+			],
+			"experimental": false
+		}
+	],
+	"type JiggleCollider": [
+		{
+			"declaration": "export type JiggleCollider = { read sphere: number } | { read capsule: number, read height: number }",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"type JiggleOptions": [
+		{
+			"declaration": "export type JiggleOptions = {...}",
+			"realms": [
+				"client"
 			],
 			"experimental": false
 		}
@@ -27514,6 +27640,15 @@
 			"declaration": "export type WeldOptions = {...}",
 			"realms": [
 				"server"
+			],
+			"experimental": false
+		}
+	],
+	"type WobbleOptions": [
+		{
+			"declaration": "export type WobbleOptions = {...}",
+			"realms": [
+				"client"
 			],
 			"experimental": false
 		}

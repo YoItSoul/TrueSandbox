@@ -1,0 +1,29 @@
+---
+title: entity:jiggleCollider()
+description: Puts a sphere or capsule on a bone that the body's jiggle chains bump into.
+member: Entity:jiggleCollider
+covers: [JiggleCollider]
+summary: Puts a sphere or capsule on a bone for jiggle chains to bump into.
+group: Jiggle and wobble
+related: [Entity:jiggle]
+guide: /api/entities/#jiggle-and-wobble
+---
+
+Puts a sphere or capsule on a bone that the body's jiggle chains bump into, so hair stays out of the head and shoulders and a tail out of the legs. It moves with the bone. `nil` removes it.
+
+```lua client given="person: Player"
+person:jiggle("hair_01", { stiffness = 0.5, radius = 0.03 })
+person:jiggleCollider("Head", { sphere = 0.12 })
+person:jiggleCollider("Spine2", { capsule = 0.15, height = 0.5 })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `bone` | `string` | Any bone of the same body, by the model's own name or the humanoid's. |
+| `shape` | `JiggleCollider?` | `{ sphere = radius }`, a ball around the bone, or `{ capsule = radius, height = length }`, a rod from the bone along its length, rounded ends included, so `height` is at least twice the radius. Radii go from 0 to 1 m and heights from 0 to 4 m. `nil` removes it. |
+
+## Returns
+
+Nothing. A body has up to 16 colliders; every chain on it bumps into all of them. A bone with a `jiggleCollider` custom property in the model (a table, or JSON text of one, like `{ "sphere": 0.1 }`) gets one with no code, and so do VRM's spring bone colliders.

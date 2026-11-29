@@ -193,6 +193,9 @@ declare extern type Entity with
     function toLocal(self, worldPoint: vector): vector
     function toWorldDirection(self, localDirection: vector): vector
     function toLocalDirection(self, worldDirection: vector): vector
+    function jiggle(self, bone: string, options: JiggleOptions?): () -- client
+    function jiggleCollider(self, bone: string, shape: JiggleCollider?): () -- client
+    function wobble(self, part: string, options: WobbleOptions?): () -- client
 end
 
 export type WeaponSlot = "primary" | "secondary" | "melee" | "tool" | "utility" | string

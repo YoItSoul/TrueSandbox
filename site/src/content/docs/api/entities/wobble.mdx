@@ -1,0 +1,31 @@
+---
+title: entity:wobble()
+description: Sways a part of a model from the body's own movement and turning, without bones.
+member: Entity:wobble
+covers: [WobbleOptions]
+summary: Sways a part of a model from the body's movement, without bones.
+group: Jiggle and wobble
+related: [Entity:jiggle]
+guide: /api/entities/#jiggle-and-wobble
+---
+
+Sways a part of a model from the body's own movement and turning, in the part's shader: no bones and no collisions, so it costs almost nothing. For flags, antennas, plants on props, crowds, and models nobody rigged. The part bends more toward its top, along `axis`, and springs back when the body stops. `nil` stops it.
+
+```lua client given="cart: Entity, person: Player"
+cart:wobble("Flag", { amount = 0.6, speed = 1.5 })
+person:wobble("Backpack", { amount = 0.2 })
+cart:wobble("Flag", nil)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `part` | `string` | The mesh's name in the model, as it was in the file (Blender's object name). |
+| `options` | `WobbleOptions?` | `amount` (how far it sways, 0 to 1, 0.3 to start), `speed` (how many sways a second, 0.1 to 10, 2 to start), and `axis` (the part's own up, `vector.create(0, 1, 0)` to start; its bottom stays put). `nil` stops it. |
+
+## Returns
+
+Nothing. A part the model doesn't have is an error that lists the ones it has. A body has up to 16 wobbling parts, at any distance. Like `jiggle`, it's only on this player's screen.
+
+The part keeps its colors, pictures, roughness, and glow: its materials are copied into a swaying shader of the same look while it wobbles, and put back when it stops. Props drawn on the game's fast path (most plain props) have no part nodes of their own and don't wobble yet; models with parts or bones do.

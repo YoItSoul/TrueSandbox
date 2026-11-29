@@ -279,6 +279,22 @@ Calling `attachTo` again moves it. While attached it's held in place (`frozen` r
 
 Players' games read `attachedTo` and `attachedBone` too, and `Entities.attachedTo(target)`.
 
+## Jiggle and wobble
+
+<Realms client />
+
+Hair, tails, ears, capes, and antennae can spring with the body on each player's screen, on players, characters, and entities alike. A chain of bones jiggles after the body's animations, so it reacts to every move without being sent over the network; colliders on other bones keep it out of the head and shoulders. Wobble sways a part from the body's movement in its shader, with no bones at all.
+
+```lua client given="person: Player, cart: Entity"
+person:jiggle("ponytail_01", { stiffness = 0.6, gravity = 2, damping = 0.3 })
+person:jiggleCollider("Head", { sphere = 0.12 })
+cart:wobble("Flag", { amount = 0.5 })
+```
+
+<Members area="entities" group="Jiggle and wobble" />
+
+A model can carry its own: a bone with a `jiggle` custom property in Blender (exported as glTF extras) starts a chain on load, and VRM's spring bones are read too. Server mods that want every player to see the same jiggle send the settings, not the motion.
+
 ## Scripted entities
 
 A kind of entity is a model plus what it does, defined once with [`Entities.define`](/api/entities/define/) and spawned like any other. The game keeps track of which entities are of each kind and calls your code for them: no table of your own, no checking whether each is still there, nothing to clean up.
