@@ -65,7 +65,7 @@ end
 
 -- The picture on the left and the price on the right, in one strip.
 local function topStrip(card: UICard, item: Gear.Item, strip: Strip): UICanvas
-    local pictureSize = PICTURE_SIZE * UI.getTheme().scale
+    local pictureSize = math.min(PICTURE_SIZE * UI.getTheme().scale, strip.width / 2)
     return UI.canvas({
         parent = card,
         width = strip.width,

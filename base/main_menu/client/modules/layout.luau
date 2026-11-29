@@ -19,6 +19,8 @@
 -- bar, and keeps the hint bar.
 -- ============================================================
 
+local Screen = require("./screen")
+
 local theme = UI.getTheme()
 local sizes = theme.sizes
 local scale = theme.scale
@@ -27,9 +29,7 @@ local function scaled(pixels: number): number
     return math.floor(pixels * scale + 0.5)
 end
 
-local textScale = Accessibility.current().textScale
-local SCREEN_WIDTH = math.floor(1920 / textScale)
-local SCREEN_HEIGHT = math.floor(1080 / textScale)
+local SCREEN_WIDTH, SCREEN_HEIGHT = Screen.size()
 local EDGE = sizes.gapGiant
 local INSIDE_WIDTH = SCREEN_WIDTH - 2 * EDGE
 local RING_ROOM = sizes.focusRing + sizes.focusGap

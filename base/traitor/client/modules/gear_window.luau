@@ -19,16 +19,19 @@
 -- grows with the player's chosen UI scale. A bigger text size in the
 -- game's settings leaves less room on screen, so the cards get
 -- narrower (and their words wrap onto more lines) to keep the
--- window on a 1920 x 1080 screen.
+-- window on the screen (client/modules/screen.luau), wrapping the
+-- cards onto more rows when they would get too narrow.
 -- ============================================================
 
 local Gear = require("../../shared/gear")
 local GearCard = require("./gear_card")
 local GearPaint = require("./gear_paint")
 local GearWords = require("./gear_words")
+local Screen = require("./screen")
 
 -- In pixels at the usual UI scale.
 local CARD_WIDTH = 420
+local LEAST_CARD_WIDTH = 280
 local LEAST_WIDTH = 1000
 local MARKS_WIDTH = 420
 local BUY_WIDTH = 320
@@ -36,7 +39,6 @@ local CLOSE_WIDTH = 160
 local KEYS_WIDTH = 440
 -- The screen the game's UI is laid out on, and the room kept round
 -- the window: its own edges and a margin.
-local SCREEN_WIDTH = 1920
 local ROOM_AROUND = 160
 
 -- What the window shows. client/gear.luau keeps it up to date.
@@ -75,7 +77,7 @@ type Footer = {
 
 -- The widest the inside can be at the player's text size.
 local function widestInside(): number
-    return SCREEN_WIDTH / Accessibility.current().textScale - ROOM_AROUND
+    return Screen.fitWidth(math.huge, ROOM_AROUND / 2)
 end
 
 -- How wide the inside of the window is: room for every card, never
@@ -115,8 +117,11 @@ end
 local function buildCards(root: UIPanel, view: View, presses: Presses): { GearCard.Card }
     local sizes = UI.getTheme().sizes
     local count = #view.items
-    local cardWidth = (innerWidth(count) - (count - 1) * sizes.gapLarge) / count
-    local row = UI.panel({ parent = root, layout = "row", gap = sizes.gapLarge })
+    local inner = innerWidth(count)
+    local least = LEAST_CARD_WIDTH * UI.getTheme().scale
+    local columns = Screen.columns(inner, least, sizes.gapLarge, 1, math.max(1, count))
+    local cardWidth = (inner - (columns - 1) * sizes.gapLarge) / columns
+    local row = UI.panel({ parent = root, layout = "grid", columns = columns, gap = sizes.gapLarge })
     local cards: { GearCard.Card } = {}
     for index, item in view.items do
         local card = GearCard.create(row, item, cardWidth)

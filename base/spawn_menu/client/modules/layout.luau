@@ -23,6 +23,7 @@
 -- either changes, and whatever `onRefresh` was given resizes to match.
 -- ============================================================
 
+local Screen = require("./screen")
 local Theme = require("./theme")
 
 local MOST_WINDOW_WIDTH = 1840
@@ -37,8 +38,6 @@ local OPTIONS_BUTTON_WIDTH = 160
 local UNDO_WIDTH = 720
 local HOVER_CARD_WIDTH = 400
 local NOTE_WIDTH = 720
-local SCREEN_WIDTH = 1920
-local SCREEN_HEIGHT = 1080
 local SCREEN_MARGIN = 12
 local MOST_COLUMNS = 5
 local LEAST_COLUMNS = 2
@@ -46,16 +45,11 @@ local TILE_PER_TEXT = 5.5
 local STATUS_PER_TEXT = 1.6
 local CAPTION_PER_TEXT = 1.8
 
-local function screenSize(): (number, number)
-    local textScale = Accessibility.current().textScale
-    return SCREEN_WIDTH / textScale, SCREEN_HEIGHT / textScale
-end
-
 local function compute()
     local theme = UI.getTheme()
     local sizes = theme.sizes
-    local screenWidth, screenHeight = screenSize()
-    local windowWidth = math.floor(math.min(MOST_WINDOW_WIDTH, screenWidth - 2 * SCREEN_MARGIN))
+    local screenWidth, screenHeight = Screen.size()
+    local windowWidth = Screen.fitWidth(MOST_WINDOW_WIDTH, SCREEN_MARGIN)
     local sideWidth = math.min(MOST_SIDE_WIDTH, math.floor(windowWidth * SIDE_SHARE))
     local toolsWidth = math.min(MOST_TOOLS_WIDTH, math.floor(windowWidth * TOOLS_SHARE))
     local searchWidth = math.min(MOST_SEARCH_WIDTH, math.floor(windowWidth * SEARCH_SHARE))
@@ -64,13 +58,12 @@ local function compute()
     local insideWidth = windowWidth - 2 * sizes.gapHuge
     local middleWidth = insideWidth - sideWidth - toolsWidth - 2 * sizes.gapLarge
     local leastTile = sizes.smallText * TILE_PER_TEXT
-    local fits = math.floor((middleWidth - listRoom + sizes.gapMedium) / (leastTile + sizes.gapMedium))
-    local columns = math.clamp(fits, LEAST_COLUMNS, MOST_COLUMNS)
+    local columns = Screen.columns(middleWidth - listRoom, leastTile, sizes.gapMedium, LEAST_COLUMNS, MOST_COLUMNS)
     local tileWidth = math.floor((middleWidth - listRoom - (columns - 1) * sizes.gapMedium) / columns)
     local statusHeight = math.ceil(sizes.smallText * STATUS_PER_TEXT)
     local captionHeight = math.ceil(sizes.smallText * CAPTION_PER_TEXT)
     local chrome = 2 * sizes.gapHuge + sizes.control + statusHeight + 2 * sizes.gapMedium
-    local bodyHeight = math.floor(math.min(MOST_BODY_HEIGHT, screenHeight - 2 * SCREEN_MARGIN - chrome))
+    local bodyHeight = Screen.fitHeight(MOST_BODY_HEIGHT + chrome, SCREEN_MARGIN) - chrome
     local windowHeight = chrome + bodyHeight
     local middleLeft = (screenWidth - windowWidth) / 2 + sizes.gapHuge + sideWidth + sizes.gapLarge
     local bodyTop = (screenHeight - windowHeight) / 2 + sizes.gapHuge + sizes.control + sizes.gapMedium
@@ -144,7 +137,7 @@ local function onRefresh(resize: () -> ())
     table.insert(refreshed, resize)
 end
 
-Events.SettingsClosed:connect(refresh)
+Screen.onChanged(refresh)
 
 return setmetatable({ refresh = refresh, onRefresh = onRefresh }, { __index = Layout }) :: typeof(Layout) & {
     refresh: () -> (),
