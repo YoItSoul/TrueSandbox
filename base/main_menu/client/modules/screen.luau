@@ -1,11 +1,8 @@
 --!strict
 
-local DESIGN_WIDTH = 1920
-local DESIGN_HEIGHT = 1080
-
 local function size(): (number, number)
-    local textScale = Accessibility.current().textScale
-    return math.floor(DESIGN_WIDTH / textScale), math.floor(DESIGN_HEIGHT / textScale)
+    local width, height = UI.screenSize()
+    return math.floor(width), math.floor(height)
 end
 
 local function fitWidth(most: number, margin: number): number
@@ -23,7 +20,9 @@ local function columns(room: number, least: number, gap: number, fewest: number,
 end
 
 local function onChanged(changed: () -> ())
-    Events.SettingsClosed:connect(changed)
+    Events.ScreenResized:connect(function()
+        changed()
+    end)
 end
 
 return table.freeze({

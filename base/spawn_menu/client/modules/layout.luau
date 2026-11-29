@@ -3,7 +3,7 @@
 -- ============================================================
 -- The spawn menu: where things sit
 -- ============================================================
--- Every size in the menu, in pixels on a 1920 x 1080 screen. The
+-- Every size in the menu, in UI pixels (UI.screenSize). The
 -- spaces between things come from the game's theme
 -- (UI.getTheme().sizes), so the menu keeps the same rhythm as
 -- every other menu. The window fills the screen with a margin:
@@ -17,10 +17,10 @@
 -- a scroll is LIST_ROOM narrower than the scroll.
 --
 -- The saved look goes on first, so the sizes fit the player's text
--- size and the game's own (Accessibility textScale, which makes the
--- screen 1920 / textScale wide): the window, its columns, and how many
--- tiles go across fit that screen. `refresh` works it out again when
--- either changes, and whatever `onRefresh` was given resizes to match.
+-- size and the screen: the window, its columns, and how many tiles go
+-- across fit it. `refresh` works it out again when either changes
+-- (Events.ScreenResized), and whatever `onRefresh` was given resizes
+-- to match.
 -- ============================================================
 
 local Screen = require("./screen")

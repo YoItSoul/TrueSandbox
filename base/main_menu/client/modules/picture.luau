@@ -173,17 +173,6 @@ local function paintNote(paint: Painter, note: string, width: number, height: nu
     })
 end
 
-local PICTURE_WIDTH = 1280
-local PICTURE_HEIGHT = 720
-
-local function regionFor(width: number, height: number): { x: number, y: number, width: number, height: number }?
-    local shown = math.floor(PICTURE_HEIGHT * width / height)
-    if shown >= PICTURE_WIDTH then
-        return nil
-    end
-    return { x = math.floor((PICTURE_WIDTH - shown) / 2), y = 0, width = shown, height = PICTURE_HEIGHT }
-end
-
 local function paintLook(paint: Painter, look: Look, width: number, height: number)
     if look.isMode then
         paintModeCard(paint, look.name, width, height)
@@ -192,7 +181,7 @@ local function paintLook(paint: Painter, look: Look, width: number, height: numb
     end
     local picture = look.picture
     if picture then
-        paint:image({ file = picture, width = width, height = height, region = regionFor(width, height) })
+        paint:image({ file = picture, width = width, height = height, fit = "cover" })
     end
     if look.isDimmed then
         paint:rect({
