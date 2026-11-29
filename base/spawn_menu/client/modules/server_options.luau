@@ -24,7 +24,8 @@ export type ServerOptions = {
 }
 
 local function capitalized(name: string): string
-    return string.upper(string.sub(name, 1, 1)) .. string.sub(name, 2)
+    local words = string.gsub(name, "_", " ")
+    return string.upper(string.sub(words, 1, 1)) .. string.sub(words, 2)
 end
 
 local function lineFor(name: string, who: string): string
