@@ -98,11 +98,24 @@ type Carried = { body: ServerPlayer?, handle: ServerEntity? }
 
 local carrying: { [string]: Carried } = {}
 
+-- Base shows what you carry on your body (its server/body_clips.luau):
+-- both arms held out in front, and an overhand throw for a toss.
+type BodyClip = { player: ServerPlayer?, moment: string, on: boolean? }
+
+local BodyClip: MessageDescriptor<BodyClip> = Messages.define("base:body_clip", {
+    player = "player?",
+    moment = "string",
+    on = "boolean?",
+})
+
 -- Tells the player's own game whether their hands are full, so it can
--- say what a click does.
+-- say what a click does, and Base whether a thing (not a body) is in
+-- your arms.
 local function setCarried(player: ServerPlayer, carried: Carried?)
     carrying[player.matchId] = carried
     player:setValue("carry:holding", carried ~= nil, { visibleTo = "owner" })
+    local shown: BodyClip = { player = player, moment = "carry", on = carried ~= nil and carried.body == nil }
+    Messages.post(BodyClip, shown)
 end
 
 -- ============================================================
@@ -206,11 +219,13 @@ local function putDown(player: ServerPlayer)
     setCarried(player, nil)
 end
 
--- Things fly a little way; bodies are only let go of.
+-- Things fly a little way, thrown overhand; bodies are only let go of.
 local function toss(player: ServerPlayer)
     local carried = carrying[player.matchId]
     if carried and not carried.body then
         player:throw({ speed = settings.tossSpeed })
+        local thrown: BodyClip = { player = player, moment = "throw" }
+        Messages.post(BodyClip, thrown)
     end
     putDown(player)
 end

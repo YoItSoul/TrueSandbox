@@ -1439,14 +1439,29 @@ export type AnimationPlaying = { -- experimental
     read isLooping: boolean, -- experimental
 }
 
+--- What a body plays while it lands, swims, sits, or drives, when its own clips have none for it
+--- (land, swim, swim_idle, sit, drive): each an animation pack's clip, or false for none. Each
+--- starts as the ual base mod's (Jump_Land, Swim_Fwd_Loop, Swim_Idle_Loop, Sitting_Idle_Loop,
+--- Driving_Loop). sit and drive move only the back, arms, and head, over the seated legs.
+export type AnimationMoveClips = { -- experimental
+    read land: (string | false)?, -- experimental
+    read swim: (string | false)?, -- experimental
+    read swimIdle: (string | false)?, -- experimental
+    read sit: (string | false)?, -- experimental
+    read drive: (string | false)?, -- experimental
+}
+
 --- Animation on a player's game: what the server plays, read here. rigOf works as on the
---- server. markerReached fires with the
+--- server. setMoveClips changes what bodies on this game play while they land, swim, sit, or
+--- drive, any you leave out staying as they were, and false turns them all off. markerReached
+--- fires with the
 --- person, the marker, and the clip each time a clip this game shows passes a marker, on the tick
 --- the server's clock reaches it, for footsteps and dust in step.
 declare Animation: SharedAnimation & { -- experimental
     clips: (personOrModel: Player | string) -> { AnimationClip }, -- experimental
     playing: (person: Player) -> { AnimationPlaying }, -- experimental
     rigOf: (personOrModel: Player | string) -> AnimationRig?, -- experimental
+    setMoveClips: (clips: AnimationMoveClips | false) -> (), -- experimental
     markerReached: Signal<Player, string, string>, -- experimental
 } -- experimental
 

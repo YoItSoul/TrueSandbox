@@ -127,6 +127,15 @@
 			"experimental": true
 		}
 	],
+	"Animation.setMoveClips": [
+		{
+			"declaration": "Animation.setMoveClips: (clips: AnimationMoveClips | false) -> ()",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"Animation.stop": [
 		{
 			"declaration": "Animation.stop: (person: Person, options: AnimationStopOptions?) -> ()",
@@ -315,6 +324,51 @@
 				"server",
 				"client",
 				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationMoveClips.drive": [
+		{
+			"declaration": "read AnimationMoveClips.drive: (string | false)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationMoveClips.land": [
+		{
+			"declaration": "read AnimationMoveClips.land: (string | false)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationMoveClips.sit": [
+		{
+			"declaration": "read AnimationMoveClips.sit: (string | false)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationMoveClips.swim": [
+		{
+			"declaration": "read AnimationMoveClips.swim: (string | false)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationMoveClips.swimIdle": [
+		{
+			"declaration": "read AnimationMoveClips.swimIdle: (string | false)?",
+			"realms": [
+				"client"
 			],
 			"experimental": true
 		}
@@ -23858,6 +23912,15 @@
 				"server",
 				"client",
 				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"type AnimationMoveClips": [
+		{
+			"declaration": "export type AnimationMoveClips = {...}",
+			"realms": [
+				"client"
 			],
 			"experimental": true
 		}

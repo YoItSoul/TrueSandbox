@@ -33,6 +33,7 @@ Messages.post("carry:setup", { heaviest = 120, dragBodies = false })
 
 - `carry:setup` takes `reach` (0.5 to 10 meters, 2.5 to start with), `bodyReach` (0.5 to 10 meters, 3: bodies lie on the floor, so a little further), `heaviest` (1 to 10000 kilograms, 60: anything heavier stays put), `tossSpeed` (0 to 50 meters a second, 5: how hard right click tosses), and `dragBodies` (`true` to start with; `false` leaves bodies where they fell). Any you leave out stay as they were. A value that doesn't fit is ignored, and one line in the log says which and why. The line under the middle of the screen follows them too.
 - `Messages.post("base:protection", { on = false })`, on the server, lets everyone carry anyone's things.
+- Others see what you carry: your arms held out in front while you hold a thing, and an overhand throw when you toss it. Base plays them (`base:body_clip`), and `base:body_clips` changes or turns them off (Base's README).
 - Game modes decide who gets it. Traitor gives it by name (`Weapons.get("carry")` in `server/round.luau`), and anyone can take it from the spawn menu.
 
 For hands that work differently, make a tool of your own, next to this one:
