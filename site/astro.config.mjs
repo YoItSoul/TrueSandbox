@@ -68,8 +68,6 @@ function areas(slugs) {
 	return slugs.map(area).sort((a, b) => labelOf(a).localeCompare(labelOf(b)));
 }
 
-const shareImage = `${(siteAddress ?? '').replace(/\/$/, '')}${siteBase.replace(/\/$/, '')}/og.png`;
-
 export default defineConfig({
 	site: siteAddress,
 	base: siteBase,
@@ -82,16 +80,10 @@ export default defineConfig({
 			description: 'Make mods in Luau and host your own True Sandbox server.',
 			logo: { dark: './src/assets/logo.svg', light: './src/assets/logo-light.svg', alt: 'True Sandbox' },
 			favicon: '/favicon.svg',
-			head: [
-				{ tag: 'meta', attrs: { property: 'og:image', content: shareImage } },
-				{ tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
-				{ tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
-				{ tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
-				{ tag: 'meta', attrs: { name: 'twitter:image', content: shareImage } },
-				{ tag: 'meta', attrs: { name: 'theme-color', content: '#ffc24b' } },
-			],
+			head: [{ tag: 'meta', attrs: { name: 'theme-color', content: '#ffc24b' } }],
 			customCss: ['./src/styles/theme.css'],
 			components: {
+				Head: './src/components/Head.astro',
 				PageTitle: './src/components/MemberTitle.astro',
 				MarkdownContent: './src/components/MemberContent.astro',
 			},
