@@ -1,0 +1,123 @@
+---
+title: Make a tool
+description: Add a tool to the tool gun, with settings on its card, left and right clicks, and the checks done for you.
+---
+
+import { Steps, FileTree, Aside } from '@astrojs/starlight/components';
+
+A Magnet for Base's tool gun: click an object to pull the things near it in, right click to push them away. It's the [`magnet_tool` example](https://github.com/YoItSoul/TrueSandbox/tree/main/examples/magnet_tool), cut short. The tool gun does the aiming, the reach, the settings card, and the checks. Your mod says what the tool does.
+
+<FileTree>
+- magnet_tool/
+  - mod.toml
+  - shared/
+    - magnet.luau
+  - server/
+    - magnet.luau
+  - client/
+    - magnet.luau
+</FileTree>
+
+<Steps>
+
+1. **Depend on the tool gun** in `mod.toml`:
+
+    ```toml title="mod.toml"
+    id = "magnet_tool"
+    name = "Magnet Tool"
+    version = "0.1.0"
+    api_version = "0.2"
+
+    [dependencies]
+    tools = { version = "0.1" }
+    ```
+
+2. **Define it in `shared/`**, so players' games list it in the tool menu:
+
+    ```lua title="shared/magnet.luau"
+    --!strict
+
+    local NAME = Tools.define("magnet", {
+        title = "Magnet",
+        category = "Physics",
+        hint = "Click an object to pull the things near it in; right click pushes them away",
+        catches = 1,
+        aims = "entities",
+        rightClick = true,
+        settings = {
+            { id = "pull", label = "Pull", kind = "number", min = 1, max = 20, step = 1, default = 5, unit = "m/s" },
+            { id = "reach", label = "Reach", kind = "number", min = 1, max = 10, step = 0.5, default = 4, unit = "m" },
+        },
+    })
+
+    return table.freeze({ NAME = NAME })
+    ```
+
+    Its full name is `magnet_tool:magnet`. `client/magnet.luau` only needs `require("../shared/magnet")`.
+
+3. **Say what it does**, on the server:
+
+    ```lua title="server/magnet.luau"
+    --!strict
+
+    require("../shared/magnet")
+
+    type Settings = { read [string]: number | boolean | string }
+
+    local function fling(player: ServerPlayer, catch: ToolCatch, settings: Settings, way: number)
+        local center = catch.entity
+        if not center then
+            return
+        end
+        local pull = settings.pull :: number
+        for _, thing in Physics.overlapSphere(center.position, settings.reach :: number) do
+            if thing.id ~= center.id and not thing.frozen and thing:allows(player) then
+                local toward = center.position - thing.position
+                if vector.magnitude(toward) > 0 then
+                    thing:applyImpulse(vector.normalize(toward) * pull * thing.mass * way)
+                end
+            end
+        end
+    end
+
+    Tools.onUse("magnet", function(player, catches, settings)
+        fling(player, catches[1], settings, 1)
+    end)
+
+    Tools.onRightUse("magnet", function(player, catch, settings)
+        fling(player, catch, settings, -1)
+    end)
+    ```
+
+4. **Try it in Sandbox.** Take out the tool gun, press **E** for the tool menu, and pick **Magnet** under Physics. Change Pull on its card, then click a crate in a pile.
+
+</Steps>
+
+## Clicks
+
+| Input | What happens |
+| --- | --- |
+| Left click | [`Tools.onUse`](/api/tools/on-use/) gets the player, what they caught, and their settings. |
+| Right click | [`Tools.onRightUse`](/api/tools/on-right-use/), only for a tool with `rightClick = true`. It catches one thing. Without it, a right click lets go of a half-finished lasso. |
+| R | The tool gun's own: switches to the next tool. |
+
+`catches` sets how many things one use takes. 1 works like a whip: a click uses it. 2 to 8 works like a lasso: each click catches one more, and the last click uses it. `aims = "entities"` only catches things; `"anything"`, the default, catches the map too, as a catch with no `entity`.
+
+## Settings
+
+Each setting is a number (a slider), a switch, a `choice` from `options` (its value counts from 1), or a key. Players change them on the tool's card in the tool menu, and the tool gun keeps each player's values between games. Your hooks get every setting by its `id`, already fitted to the list. All the fields are on [`Tools.define`](/api/tools/define/).
+
+## What's checked for you
+
+Before your hook runs, [`Tools.use`](/api/tools/use/) checks the player may change everything they caught, fits the settings, and asks the game mode ([`Tools.onCheck`](/api/tools/on-check/)). When a use is refused, the player is told why in chat.
+
+Things your hook changes that weren't caught, like the Magnet's neighbors, aren't checked: check each with `thing:allows(player)`. A tool that makes something puts it on the player's undo list with [`Undo.add`](/api/undo/).
+
+<Aside type="note">
+Tools is experimental. A ghost that shows what a tool will place before you click is planned, not yet in the API.
+</Aside>
+
+## Next
+
+- [Tools](/api/tools/), and the [tool gun's README](https://github.com/YoItSoul/TrueSandbox/tree/main/base/tools) for how it lists and draws tools.
+- [Undo](/api/undo/), [Physics](/api/physics/).
