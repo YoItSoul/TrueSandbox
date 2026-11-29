@@ -77,6 +77,18 @@ def points():
         box(middle - 64, door_y - 64, 0, middle + 64, door_y + 64, 96, "trigger"),
         "}",
     ]))
+    for x, y, z, weapon in (
+        (96, 176, 1, "primary"), (224, 400, 1, "secondary"), (256, 48, 1, "any"),
+        (400, 400, 1, "primary"), (544, 176, 1, "secondary"), (416, 48, 1, "any"),
+        (192, 128, 49, "primary"), (448, 320, 49, "primary"), (64, 416, 1, "any"),
+        (576, 32, 1, "any"), (272, 304, 1, "secondary"), (368, 144, 1, "secondary"),
+    ):
+        found.append(entity("weapon_spot", origin=f"{x} {y} {z}", weapon=weapon, chance="100"))
+    for x, y in (
+        (128, 48), (64, 288), (240, 224), (400, 224), (576, 288), (512, 400),
+        (40, 40), (600, 408), (160, 416), (480, 32), (280, 120), (360, 336),
+    ):
+        found.append(entity("ammo_spot", origin=f"{x} {y} 1", chance="100"))
     return found
 
 
