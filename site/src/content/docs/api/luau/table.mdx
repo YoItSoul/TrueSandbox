@@ -1,0 +1,56 @@
+---
+title: table
+description: Luau's table library, for adding to, sorting, searching, and freezing lists.
+---
+
+import Realms from '../../../../components/Realms.astro';
+
+<Realms server client shared />
+
+Luau's `table` library, unchanged by the sandbox. Most of it works on lists: tables with keys 1, 2, 3, and so on. Full reference: [luau.org/library](https://luau.org/library).
+
+```lua
+local queue = { "Ann", "Bo" }
+table.insert(queue, "Cy") -- { "Ann", "Bo", "Cy" }
+table.insert(queue, 1, "Di") -- { "Di", "Ann", "Bo", "Cy" }
+local first = table.remove(queue, 1) -- "Di"
+table.sort(queue, function(a: string, b: string)
+    return a > b
+end) -- { "Cy", "Bo", "Ann" }
+Log.info(table.concat(queue, ", ")) -- Cy, Bo, Ann
+```
+
+## Lists
+
+| Function | What it does |
+| --- | --- |
+| `table.insert(t, value)` | Adds `value` at the end |
+| `table.insert(t, position, value)` | Adds `value` at `position`, moving the rest up |
+| `table.remove(t, position?)` | Takes out the value at `position` (the last if left out) and gives it back |
+| `table.find(t, value, start?)` | The first index holding `value`, or `nil` |
+| `table.sort(t, comesFirst?)` | Sorts in place, smallest first, or by `comesFirst(a, b)` |
+| `table.concat(t, separator?, i?, j?)` | The values joined into one text |
+| `table.move(from, i, j, at, to?)` | Copies `from[i..j]` to `to[at...]` (`from` itself if left out) |
+| `table.create(count, value?)` | A list of `count` copies of `value`, with room made up front |
+| `table.pack(...)` | A list of its arguments, with `n` set to how many |
+| `table.unpack(t, i?, j?)` | The values of a list, as separate results |
+| `table.maxn(t)` | The largest number key |
+
+## Whole tables
+
+| Function | What it does |
+| --- | --- |
+| `table.clone(t)` | A shallow copy: tables inside are shared, not copied |
+| `table.clear(t)` | Removes every key, keeping the room it had |
+| `table.freeze(t)` | Makes `t` read-only and gives it back. Changing it after is an error |
+| `table.isfrozen(t)` | Whether `t` is read-only |
+
+Freeze tables you share between files or hand to other mods, so nobody changes them by mistake:
+
+```lua
+local LIMITS = table.freeze({ players = 16, props = 400 })
+```
+
+`table.freeze` isn't deep: tables inside stay changeable unless you freeze them too.
+
+`table.getn`, `table.foreach`, and `table.foreachi` are there too, from older Lua. Use `#t` and `for` loops instead.

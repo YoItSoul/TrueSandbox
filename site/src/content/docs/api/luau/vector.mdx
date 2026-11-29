@@ -1,0 +1,44 @@
+---
+title: vector
+description: Luau's vector library for 3D positions and directions.
+---
+
+import Realms from '../../../../components/Realms.astro';
+
+<Realms server client shared />
+
+A `vector` is three numbers, `x`, `y`, and `z`: the game uses it for every position, direction, and size. It's a value like a number, so changing one never changes another. Which way each axis points is on [Units and directions](/start/units/). Full reference: [luau.org/library](https://luau.org/library).
+
+```lua
+local from = vector.create(0, 0, 0)
+local to = vector.create(3, 0, 4)
+Log.info(tostring(vector.magnitude(to - from))) -- 5
+local halfway = (from + to) / 2
+Log.info(tostring(halfway.x)) -- 1.5
+```
+
+- `+` and `-` work on two vectors. `*` and `/` work on two vectors (each axis on its own) or a vector and a number.
+- `v.x`, `v.y`, and `v.z` read each axis. You can't set them: make a new vector.
+- `==` compares each axis exactly. To ask whether two points are close, compare `vector.magnitude(a - b)` with a small distance.
+
+| Function | What it does |
+| --- | --- |
+| `vector.create(x, y, z)` | A new vector |
+| `vector.magnitude(v)` | Its length |
+| `vector.normalize(v)` | The same direction, with length 1 |
+| `vector.dot(a, b)` | The dot product: 0 when they're at right angles, positive when they point the same way |
+| `vector.cross(a, b)` | A vector at right angles to both |
+| `vector.angle(a, b, axis?)` | The angle between two directions, in radians. With an `axis` it has a sign: around `vector.create(0, 1, 0)`, a turn to the left is positive |
+| `vector.lerp(a, b, t)` | The point `t` of the way from `a` to `b` |
+| `vector.clamp(v, min, max)` | Each axis kept between those of `min` and `max` |
+| `vector.min(a, ...)` | The smallest of each axis |
+| `vector.max(a, ...)` | The largest of each axis |
+| `vector.floor(v)` | Each axis rounded down |
+| `vector.ceil(v)` | Each axis rounded up |
+| `vector.abs(v)` | Each axis without its sign |
+| `vector.sign(v)` | Each axis as `1`, `-1`, or `0` |
+
+| Constant | Value |
+| --- | --- |
+| `vector.zero` | `vector.create(0, 0, 0)` |
+| `vector.one` | `vector.create(1, 1, 1)` |

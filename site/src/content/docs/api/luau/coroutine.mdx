@@ -1,0 +1,35 @@
+---
+title: coroutine
+description: Luau's coroutine library for functions you can pause and resume.
+---
+
+import Realms from '../../../../components/Realms.astro';
+
+<Realms server client shared />
+
+A coroutine is a function that can stop partway with `coroutine.yield` and carry on later from where it stopped. Full reference: [luau.org/library](https://luau.org/library).
+
+```lua
+local countdown = coroutine.wrap(function()
+    for n = 3, 1, -1 do
+        coroutine.yield(n)
+    end
+    return 0
+end)
+
+Log.info(tostring(countdown())) -- 3
+Log.info(tostring(countdown())) -- 2
+```
+
+**You resume them yourself.** The game never waits for a coroutine, and yielding out of a script or a handler the game called is an error. To wait for time to pass, use [`Timers`](/api/timers/), for example resuming a coroutine from `Timers.after`.
+
+| Function | What it does |
+| --- | --- |
+| `coroutine.create(f)` | A new coroutine that runs `f`, not started yet |
+| `coroutine.resume(co, ...)` | Runs `co` until it yields or ends. Gives back `true` and what it yielded or returned, or `false` and its error |
+| `coroutine.yield(...)` | Pauses the running coroutine, handing `...` back to whoever resumed it |
+| `coroutine.wrap(f)` | A function that resumes a new coroutine each time you call it, and errors when the coroutine does |
+| `coroutine.status(co)` | `"suspended"`, `"running"`, `"normal"`, or `"dead"` |
+| `coroutine.running()` | The coroutine running now |
+| `coroutine.isyieldable()` | Whether `coroutine.yield` would work here |
+| `coroutine.close(co)` | Ends a paused coroutine. Gives back `true`, or `false` and the error it ended with |

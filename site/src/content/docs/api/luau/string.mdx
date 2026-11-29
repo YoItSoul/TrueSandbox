@@ -1,0 +1,64 @@
+---
+title: string
+description: Luau's string library, for finding, cutting, and formatting text.
+---
+
+import Realms from '../../../../components/Realms.astro';
+
+<Realms server client shared />
+
+Luau's `string` library, unchanged by the sandbox. Every function also works as a method: `name:upper()` is `string.upper(name)`. Positions count from 1, and negative ones from the end. Full reference: [luau.org/library](https://luau.org/library).
+
+```lua
+local line = "give rifle 3"
+local parts = line:split(" ") -- { "give", "rifle", "3" }
+Log.info(string.format("%s x%d", parts[2], tonumber(parts[3]) or 1)) -- rifle x3
+Log.info(line:sub(1, 4):upper()) -- GIVE
+```
+
+For text with values in it, an interpolated string is often simpler: `` `{name} has {health} health` ``.
+
+## Cutting and changing
+
+| Function | What it does |
+| --- | --- |
+| `string.len(s)` | How many bytes `s` has, the same as `#s` |
+| `string.sub(s, i, j?)` | The part from `i` to `j` (the end if left out) |
+| `string.upper(s)` | `s` in capitals |
+| `string.lower(s)` | `s` in small letters |
+| `string.rep(s, n)` | `s` repeated `n` times |
+| `string.reverse(s)` | `s` backwards |
+| `string.split(s, separator?)` | A list of the parts between each `separator` (`","` if left out) |
+| `string.format(format, ...)` | Text made from a pattern like `"%s has %d (%.1f%%)"` |
+
+## Finding
+
+These take patterns, Lua's simple form of regular expressions: `%d` a digit, `%a` a letter, `%s` a space, `.` anything, `+` one or more. Put `%` before a symbol to mean it literally.
+
+| Function | What it does |
+| --- | --- |
+| `string.find(s, pattern, start?, plain?)` | Where `pattern` first is, as start and end, or `nil`. `plain = true` looks for the text as-is |
+| `string.match(s, pattern, start?)` | What the first match captured, or `nil` |
+| `string.gmatch(s, pattern)` | Each match, for a `for` loop |
+| `string.gsub(s, pattern, replacement, max?)` | `s` with matches replaced, and how many there were. `replacement` can be text, a table, or a function |
+
+```lua
+local x, y = string.match("at 12, 40", "(%d+), (%d+)")
+Log.info(`{x} and {y}`) -- 12 and 40
+
+for word in string.gmatch("red green blue", "%a+") do
+    Log.info(word)
+end
+```
+
+## Bytes
+
+| Function | What it does |
+| --- | --- |
+| `string.byte(s, i?, j?)` | The byte codes from `i` to `j` |
+| `string.char(...)` | Text made from byte codes |
+| `string.pack(format, ...)` | Values packed into binary text |
+| `string.unpack(format, s, start?)` | Values read back out of binary text |
+| `string.packsize(format)` | How long `string.pack` makes text with `format` |
+
+For binary data, a [buffer](/api/luau/buffer/) is usually easier. For letters outside English, see [utf8](/api/luau/utf8/): `string.len` and `string.upper` work on bytes.

@@ -1,0 +1,32 @@
+---
+title: debug
+description: Luau's debug library, which only has info and traceback.
+---
+
+import Realms from '../../../../components/Realms.astro';
+
+<Realms server client shared />
+
+Luau's `debug` has two functions, both for finding where code is. To step through code, see [Debugging](/start/debugging/). Full reference: [luau.org/library](https://luau.org/library).
+
+```lua
+local ok, problem = xpcall(function()
+    error("no such crate")
+end, function(message)
+    return debug.traceback(tostring(message))
+end)
+if not ok then
+    Log.error(tostring(problem))
+end
+```
+
+| Function | What it does |
+| --- | --- |
+| `debug.traceback(message?, level?)` | `message` with the list of calls that led here |
+| `debug.info(level, options)` | Facts about the function `level` calls up (1 is the one calling). `options` picks them: `"s"` the file, `"l"` the line, `"n"` the name, `"a"` its arguments, `"f"` the function |
+| `debug.info(f, options)` | The same facts about the function `f` |
+
+```lua
+local file, line = debug.info(1, "sl")
+Log.info(`{file}:{line}`)
+```

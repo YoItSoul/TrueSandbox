@@ -1,0 +1,35 @@
+---
+title: bit32
+description: Luau's bit32 library for bitwise operations on 32-bit numbers.
+---
+
+import Realms from '../../../../components/Realms.astro';
+
+<Realms server client shared />
+
+Luau's `bit32` library works on numbers as 32 unsigned bits. Use it for flags packed into one number. Full reference: [luau.org/library](https://luau.org/library).
+
+```lua
+local CAN_FLY = 1
+local CAN_SWIM = 2
+local flags = bit32.bor(CAN_FLY, CAN_SWIM) -- 3
+Log.info(tostring(bit32.btest(flags, CAN_SWIM))) -- true
+```
+
+| Function | What it does |
+| --- | --- |
+| `bit32.band(...)` | Bitwise AND of all its arguments |
+| `bit32.bor(...)` | Bitwise OR |
+| `bit32.bxor(...)` | Bitwise exclusive OR |
+| `bit32.bnot(x)` | Every bit flipped |
+| `bit32.btest(...)` | Whether the AND of its arguments isn't 0 |
+| `bit32.lshift(x, n)` | Bits moved left by `n`, filling with 0 |
+| `bit32.rshift(x, n)` | Bits moved right by `n`, filling with 0 |
+| `bit32.arshift(x, n)` | Bits moved right by `n`, keeping the top bit |
+| `bit32.lrotate(x, n)` | Bits rotated left by `n` |
+| `bit32.rrotate(x, n)` | Bits rotated right by `n` |
+| `bit32.extract(x, field, width?)` | The `width` bits (1 if left out) starting at bit `field` |
+| `bit32.replace(x, value, field, width?)` | `x` with those bits set to `value` |
+| `bit32.countlz(x)` | How many 0 bits come before the first 1, from the top |
+| `bit32.countrz(x)` | How many 0 bits come before the first 1, from the bottom |
+| `bit32.byteswap(x)` | The four bytes in reverse order |

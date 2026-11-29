@@ -1,0 +1,94 @@
+---
+title: math
+description: Luau's math library, for rounding, clamping, trigonometry, and random numbers.
+---
+
+import Realms from '../../../../components/Realms.astro';
+
+<Realms server client shared />
+
+Luau's `math` library, unchanged by the sandbox. Angles are in radians. Full reference: [luau.org/library](https://luau.org/library).
+
+```lua
+Log.info(tostring(math.round(2.5))) -- 3
+Log.info(tostring(math.clamp(150, 0, 100))) -- 100
+Log.info(tostring(math.floor(math.random() * 6) + 1)) -- a dice roll
+```
+
+## Rounding and ranges
+
+| Function | What it does |
+| --- | --- |
+| `math.round(x)` | The nearest whole number, halves away from 0: `math.round(-2.5)` is `-3` |
+| `math.floor(x)` | The whole number at or below `x` |
+| `math.ceil(x)` | The whole number at or above `x` |
+| `math.abs(x)` | `x` without its sign |
+| `math.sign(x)` | `1`, `-1`, or `0` |
+| `math.clamp(x, min, max)` | `x`, kept between `min` and `max` |
+| `math.min(x, ...)` | The smallest of its arguments |
+| `math.max(x, ...)` | The largest of its arguments |
+| `math.lerp(a, b, t)` | The number `t` of the way from `a` to `b`: `math.lerp(0, 10, 0.25)` is `2.5` |
+| `math.map(x, inMin, inMax, outMin, outMax)` | `x` moved from one range to another: `math.map(5, 0, 10, 0, 100)` is `50` |
+| `math.fmod(x, y)` | The remainder of `x / y`, with the sign of `x` (`%` has the sign of `y`) |
+| `math.modf(x)` | The whole part and the fraction: `math.modf(3.7)` is `3, 0.7` |
+
+## Checking numbers
+
+| Function | What it does |
+| --- | --- |
+| `math.isnan(x)` | Whether `x` is NaN |
+| `math.isinf(x)` | Whether `x` is infinite |
+| `math.isfinite(x)` | `false` for infinity and NaN |
+
+## Powers and logs
+
+| Function | What it does |
+| --- | --- |
+| `math.sqrt(x)` | The square root |
+| `math.pow(x, y)` | `x` to the power `y`, the same as `x ^ y` |
+| `math.exp(x)` | e to the power `x` |
+| `math.log(x, base?)` | The logarithm, natural unless you give a `base` |
+| `math.log10(x)` | The base-10 logarithm |
+| `math.frexp(x)` | `m` and `e` such that `x` is `m * 2 ^ e` |
+| `math.ldexp(m, e)` | `m * 2 ^ e` |
+
+## Angles
+
+| Function | What it does |
+| --- | --- |
+| `math.rad(degrees)` | Degrees to radians |
+| `math.deg(radians)` | Radians to degrees |
+| `math.sin(x)` | Sine |
+| `math.cos(x)` | Cosine |
+| `math.tan(x)` | Tangent |
+| `math.asin(x)` | Arcsine |
+| `math.acos(x)` | Arccosine |
+| `math.atan(x)` | Arctangent |
+| `math.atan2(y, x)` | The angle of the point (`x`, `y`), with the right sign in every quarter |
+| `math.sinh(x)` | Hyperbolic sine |
+| `math.cosh(x)` | Hyperbolic cosine |
+| `math.tanh(x)` | Hyperbolic tangent |
+
+## Random and noise
+
+| Function | What it does |
+| --- | --- |
+| `math.random()` | A number from 0 up to (not including) 1 |
+| `math.random(n)` | A whole number from 1 to `n` |
+| `math.random(min, max)` | A whole number from `min` to `max` |
+| `math.randomseed(seed)` | Starts the random numbers over from `seed`, so they repeat |
+| `math.noise(x, y?, z?)` | Perlin noise, from about -1 to 1: smooth for nearby inputs, 0 at whole numbers |
+
+Each mod and each realm has its own random numbers, started differently every time, so the server and players' games never roll the same. To agree on a roll, make it on the server and send it.
+
+## Constants
+
+| Constant | Value |
+| --- | --- |
+| `math.pi` | 3.14159... |
+| `math.tau` | 2π, a full turn |
+| `math.e` | 2.71828... |
+| `math.phi` | The golden ratio, 1.61803... |
+| `math.sqrt2` | √2 |
+| `math.huge` | Infinity |
+| `math.nan` | NaN |

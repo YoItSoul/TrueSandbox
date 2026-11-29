@@ -1,0 +1,58 @@
+---
+title: buffer
+description: Luau's buffer library for raw bytes.
+---
+
+import Realms from '../../../../components/Realms.astro';
+
+<Realms server client shared />
+
+A `buffer` is a fixed number of bytes you read and write by offset, counted from 0. Use it for compact binary data. Full reference: [luau.org/library](https://luau.org/library).
+
+```lua
+local packet = buffer.create(6)
+buffer.writeu16(packet, 0, 513)
+buffer.writef32(packet, 2, 1.5)
+Log.info(tostring(buffer.readu16(packet, 0))) -- 513
+Log.info(tostring(buffer.len(packet))) -- 6
+```
+
+Numbers are little-endian. Reading or writing past the end is an error.
+
+## Making and copying
+
+| Function | What it does |
+| --- | --- |
+| `buffer.create(size)` | A new buffer of `size` bytes, all 0 |
+| `buffer.fromstring(s)` | A new buffer holding the bytes of `s` |
+| `buffer.tostring(b)` | The whole buffer as text |
+| `buffer.len(b)` | Its size in bytes |
+| `buffer.copy(target, targetOffset, source, sourceOffset?, count?)` | Copies bytes from `source` into `target` |
+| `buffer.fill(b, offset, value, count?)` | Sets bytes to `value` |
+
+## Reading and writing
+
+| Function | What it does |
+| --- | --- |
+| `buffer.readi8(b, offset)` | Reads a signed 8-bit number |
+| `buffer.readu8(b, offset)` | Reads an unsigned 8-bit number |
+| `buffer.readi16(b, offset)` | Reads a signed 16-bit number |
+| `buffer.readu16(b, offset)` | Reads an unsigned 16-bit number |
+| `buffer.readi32(b, offset)` | Reads a signed 32-bit number |
+| `buffer.readu32(b, offset)` | Reads an unsigned 32-bit number |
+| `buffer.readf32(b, offset)` | Reads a 32-bit decimal number |
+| `buffer.readf64(b, offset)` | Reads a 64-bit decimal number |
+| `buffer.writei8(b, offset, value)` | Writes a signed 8-bit number |
+| `buffer.writeu8(b, offset, value)` | Writes an unsigned 8-bit number |
+| `buffer.writei16(b, offset, value)` | Writes a signed 16-bit number |
+| `buffer.writeu16(b, offset, value)` | Writes an unsigned 16-bit number |
+| `buffer.writei32(b, offset, value)` | Writes a signed 32-bit number |
+| `buffer.writeu32(b, offset, value)` | Writes an unsigned 32-bit number |
+| `buffer.writef32(b, offset, value)` | Writes a 32-bit decimal number |
+| `buffer.writef64(b, offset, value)` | Writes a 64-bit decimal number |
+| `buffer.readstring(b, offset, count)` | `count` bytes as text |
+| `buffer.writestring(b, offset, s, count?)` | Writes the bytes of `s` |
+| `buffer.readbits(b, bitOffset, bitCount)` | Up to 32 bits as a number, counted in bits |
+| `buffer.writebits(b, bitOffset, bitCount, value)` | Writes up to 32 bits |
+
+`buffer.readinteger` and `buffer.writeinteger` aren't there: they come with Luau's `integer` library, which the game doesn't turn on.

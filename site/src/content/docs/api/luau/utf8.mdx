@@ -1,0 +1,32 @@
+---
+title: utf8
+description: Luau's utf8 library for text as Unicode characters.
+---
+
+import Realms from '../../../../components/Realms.astro';
+
+<Realms server client shared />
+
+Text in Luau is bytes, and a letter like `é` or `ж` takes more than one. `utf8` counts and reads characters instead. Full reference: [luau.org/library](https://luau.org/library).
+
+```lua
+local name = "Zoë"
+Log.info(tostring(#name)) -- 4, in bytes
+local characters = utf8.len(name)
+Log.info(tostring(characters)) -- 3
+for _, code in utf8.codes(name) do
+    Log.info(utf8.char(code))
+end
+```
+
+| Function | What it does |
+| --- | --- |
+| `utf8.len(s, i?, j?)` | How many characters `s` has, or `nil` and the position of the first bad byte |
+| `utf8.char(...)` | Text made from character codes |
+| `utf8.codepoint(s, i?, j?)` | The character codes from byte `i` to `j` |
+| `utf8.codes(s)` | Each byte position and character code, for a `for` loop |
+| `utf8.offset(s, n, i?)` | The byte position where the `n`th character starts |
+
+| Constant | Value |
+| --- | --- |
+| `utf8.charpattern` | A pattern matching one character, for `string.gmatch` |

@@ -1,0 +1,86 @@
+---
+title: Globals
+description: Luau's built-in global functions, like typeof, pairs, and pcall.
+---
+
+import Realms from '../../../../components/Realms.astro';
+
+<Realms server client shared />
+
+Luau's global functions, in every realm. Full reference: [luau.org/library](https://luau.org/library). What the sandbox changes is on [Luau built-ins](/api/luau/#what-the-sandbox-changes).
+
+## Values and types
+
+| Function | What it does |
+| --- | --- |
+| `typeof(value)` | The type's name: `"number"`, `"string"`, `"table"`, `"vector"`, `"buffer"`, ... Game objects give their own, like `"ServerPlayer"` or `"Zone"` |
+| `type(value)` | Like `typeof`, but a game object is just `"userdata"` |
+| `tostring(value)` | The value as text |
+| `tonumber(text, base?)` | The number in `text`, or `nil`. `base` is 2 to 36: `tonumber("ff", 16)` is `255` |
+| `rawequal(a, b)` | Whether `a` and `b` are the same, skipping `__eq` |
+| `rawget(t, key)` | `t[key]`, skipping `__index` |
+| `rawset(t, key, value)` | Sets `t[key]`, skipping `__newindex` |
+| `rawlen(t)` | The length of a table or string, skipping `__len` |
+| `getmetatable(value)` | Its metatable, or its `__metatable` field if it has one |
+| `setmetatable(t, mt)` | Gives table `t` the metatable `mt` and gives back `t` |
+| `newproxy(withMetatable?)` | An empty userdata, with an empty metatable if `withMetatable` is `true` |
+
+```lua
+local spot = vector.create(1, 2, 3)
+Log.info(typeof(spot)) -- vector
+Log.info(tostring(tonumber("42") == 42)) -- true
+```
+
+## Looping
+
+| Function | What it does |
+| --- | --- |
+| `pairs(t)` | Each key and value of a table, in no set order |
+| `ipairs(t)` | Each index and value of a list, from 1 until the first `nil` |
+| `next(t, key?)` | The key and value after `key`, or `nil` at the end |
+| `select(n, ...)` | The arguments from the `n`th on; `select("#", ...)` is how many there are |
+
+You can also loop over a table directly: `for key, value in t do`.
+
+```lua
+local names = { "Ann", "Bo" }
+for index, name in ipairs(names) do
+    Log.info(`{index}: {name}`)
+end
+Log.info(tostring(select("#", "a", "b", "c"))) -- 3
+```
+
+## Errors
+
+| Function | What it does |
+| --- | --- |
+| `error(message, level?)` | Stops with an error. `level` 2 blames the caller |
+| `assert(value, message?)` | Gives back `value`, or errors with `message` when it's `false` or `nil` |
+| `pcall(f, ...)` | Calls `f`, and gives back `true` and its results, or `false` and the error |
+| `xpcall(f, handler, ...)` | Like `pcall`, but the error goes through `handler` first, so it can add a traceback |
+
+```lua
+local ok, problem = pcall(function()
+    error("out of ammo")
+end)
+if not ok then
+    Log.warn(`Failed: {problem}`)
+end
+```
+
+## Everything else
+
+| Function | What it does |
+| --- | --- |
+| `require(path)` | The value another file of your mod gives back. The game's own: see [Using your own files](/start/mod-format/#using-your-own-files) |
+| `print(...)` | Writes to the game's standard output, not the console. Use [`Log.info`](/api/log/) |
+| `gcinfo()` | How much memory your mod's scripts use, in KB |
+| `getfenv(f?)` | A function's environment. Slows down the code it touches; avoid |
+| `setfenv(f, env)` | Changes a function's environment. Slows down the code it touches; avoid |
+
+| Global | What it is |
+| --- | --- |
+| `_G` | The shared global table. It's read-only |
+| `_VERSION` | `"Luau"` |
+
+Not there: `loadstring`, `load`, `dofile`, `collectgarbage`, `unpack` (use `table.unpack`), `wait`, `spawn`, `delay`, and `task` (use [`Timers`](/api/timers/)).
