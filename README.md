@@ -1,22 +1,32 @@
+<div align="center">
+
 # True Sandbox
 
-A physics sandbox built around modding. Hop in, break everything, host it, make it yours.
+**A physics sandbox built around modding.**<br>
+Hop in. Break everything. Host it. Make it yours.
 
-This repository is everything modders build on:
+[Docs](https://truedocs.studioblack.dev) · [First mod](https://truedocs.studioblack.dev/start/first-mod/) · [API](https://truedocs.studioblack.dev/api/) · [Host a server](https://truedocs.studioblack.dev/host/) · [Changelog](CHANGELOG.md)
 
-| Folder | What's in it |
+</div>
+
+---
+
+### What's here
+
+| | |
 | --- | --- |
-| `api/` | The mod API, as typed Luau |
-| `base/` | The game itself, built as mods with the same API you use |
-| `examples/` | Small working mods to learn from |
-| `site/` | The modding website |
+| [`api/`](api) | The mod API, as typed Luau |
+| [`base/`](base) | The game itself, built as mods: Sandbox, Traitor, the hand, the tool gun, the admin menu |
+| [`examples/`](examples) | Small mods to learn from |
+| [`site/`](site) | The docs website |
 
-## Making a mod
+### Start modding
 
-Start with the guides and the full API reference at [truedocs.studioblack.dev](https://truedocs.studioblack.dev).
+1. [Make your first mod](https://truedocs.studioblack.dev/start/first-mod/)
+2. [Set up your editor](https://truedocs.studioblack.dev/start/editor-setup/)
+3. [Change a base mod from your own](https://truedocs.studioblack.dev/start/change-a-mod/)
+4. [Browse the examples](https://truedocs.studioblack.dev/start/examples/)
 
-The base game is the best example there is: Sandbox, Traitor, the hand, the tool gun, and the admin menu are all mods in `base/`. Read them, borrow from them, and change them from your own mods.
+### Contributing
 
-## Suggesting changes
-
-Open an issue or a pull request against `dev`. Every API change is listed in `CHANGELOG.md`.
+Issues and pull requests are welcome against `dev`.
