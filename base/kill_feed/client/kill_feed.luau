@@ -6,7 +6,8 @@
 -- The newest few deaths, each for a few seconds: "Alex  AR-15  Sam",
 -- with "· headshot" after it when it was one, "Alex  took out  Sam"
 -- when there was no weapon, or "Sam  died" when nobody did it.
--- Your own name is lit up in the theme's highlight color.
+-- You show as "You" ("You  died", "Alex  AR-15  You"), lit up in
+-- the theme's highlight color.
 --
 -- It sits on one of the theme's light "card" boxes, solid so the
 -- names read over the game, and only as big as the lines on it. It
@@ -49,8 +50,9 @@ local function nameLabel(parent: UIParent, person: Person)
     local colors = UI.getTheme().colors
     UI.label({
         parent = parent,
-        text = if person.matchId ~= ""
-            then Players.shownNameOf(person.matchId, person.name)
+        text = if isYou(person)
+            then "You"
+            elseif person.matchId ~= "" then Players.shownNameOf(person.matchId, person.name)
             else person.name,
         role = "small",
         color = if isYou(person) then colors.accent else colors.text,

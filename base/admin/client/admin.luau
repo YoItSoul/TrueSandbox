@@ -190,7 +190,10 @@ local function addKey()
     local function toggle()
         setOpen(not view.window.visible)
     end
-    local menuKey = Input.action(MENU_ACTION, { label = "Admin menu", category = "Communication" })
+    local menuKey = Input.action(
+        MENU_ACTION,
+        { keys = { "F3" }, label = "Admin menu", category = "Communication" }
+    )
     menuKey.pressed:connect(toggle)
     Console.command("admin", { help = "admin: opens or closes the admin menu" }, toggle)
     view.window.backPressed:connect(function()

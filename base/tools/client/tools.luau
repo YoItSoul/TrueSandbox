@@ -97,7 +97,7 @@ local card = UI.panel({
     clickThrough = true,
     visible = false,
 })
-local nameLabel = UI.label({ parent = card, text = "" })
+local nameLabel = UI.label({ parent = card, text = "", role = "heading" })
 local hintLabel = UI.label({ parent = card, text = "", role = "small" })
 
 

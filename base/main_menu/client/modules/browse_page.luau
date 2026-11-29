@@ -94,6 +94,8 @@ local function showInOrder(view: View, state: State)
         view.details.setVisible(message == nil)
     end
     controls.quickJoin.enabled = ServerChoice.bestToJoin(state.matched) ~= nil
+    -- With no list, there's nothing to join quickly: the message says why.
+    controls.quickJoin.visible = list.state ~= "unreachable" or controls.quickJoin.enabled
     controls.refresh.enabled = list.state ~= "finding"
     view.status.text = BrowseText.statusFor(list, shownOf(view, state))
 end

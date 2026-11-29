@@ -233,7 +233,7 @@ end
 local function waitForPlayers()
     local missing = settings.leastPlayers - Players.count()
     local players = if missing == 1 then "player" else "players"
-    local why = if settings.warmUp then `Warm-up until {missing} more {players} join` else `Waiting for {missing} more {players}`
+    local why = `{missing} more {players} to start`
     local wanted = if settings.warmUp then Shared.WARM_UP else Shared.WAITING
     if phase == wanted then
         note = why

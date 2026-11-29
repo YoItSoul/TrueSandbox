@@ -6,7 +6,7 @@
 
 local StunGrenade = Weapons.define({
     name = "stun_grenade",
-    title = "Stun Grenade",
+    title = "Stun grenade",
     slot = "utility",
     viewModel = "basic_weapons:grenade_basic",
     model = "basic_weapons:grenade_basic",

@@ -6,7 +6,7 @@ local RIFLE_HOLD = table.freeze({ position = vector.create(0, -0.03, 0), rotatio
 
 local Pistol = Weapons.define({
     name = "pistol_basic",
-    title = "Basic Pistol",
+    title = "Basic pistol",
     slot = "secondary",
     model = "pistol_basic",
     viewModel = "pistol_basic",
@@ -36,7 +36,7 @@ local Pistol = Weapons.define({
 
 local Rifle = Weapons.define({
     name = "rifle_basic",
-    title = "Basic Rifle",
+    title = "Basic rifle",
     slot = "primary",
     model = "rifle_basic",
     viewModel = "rifle_basic",

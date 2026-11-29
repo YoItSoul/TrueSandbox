@@ -5,7 +5,8 @@
 -- ============================================================
 -- Z asks the server to undo. The game tells your own game what's
 -- on your undo list (Undo.entriesOf), so the menu can say what Z
--- will take away before you press it. The client only ever says
+-- will take away before you press it, and nothing while there's
+-- nothing to undo. The client only ever says
 -- "undo": it can never pick what goes, so it can never remove
 -- someone else's things.
 -- ============================================================
@@ -45,7 +46,7 @@ local function build(parent: UIParent, isOpen: () -> boolean)
             table.insert(names, entry.text)
         end
         local list = table.concat(names, ", then ")
-        label.text = if #names == 0 then "There's nothing to undo yet."
+        label.text = if #names == 0 then ""
             elseif undo.keyText then `{undo.keyText} undoes {list}.`
             else `Undo takes back {list}.`
     end

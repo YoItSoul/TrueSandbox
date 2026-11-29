@@ -18,7 +18,7 @@ You get all of the above without doing anything. To change it:
 
 - Drop an addon: `excludes = ["weapon_slots"]` in your `mod.toml`.
 - Hide parts of the HUD to draw your own: `Messages.post("base:hud", { health = false, ammo = false, crosshair = false })` on the client.
-- Handle coming back yourself (rounds where the fallen wait, say): `Messages.post("base:respawn", { automatic = false })`, on the server, and on the client too if you don't want the countdown.
+- Handle coming back yourself (rounds where the fallen wait, say): `Messages.post("base:respawn", { automatic = false })`, on the server, and on the client too if you don't want the countdown. On the client, a `note` says when they're back instead: `{ automatic = false, note = "You'll watch until the next round." }`.
 - Dress everyone yourself (teams in uniforms, say): `Messages.post("base:bodies", { choosing = false })` on the server, and players can't pick their own body. Any client mod can ask for a body the way the spawn menu does: `Messages.post("base:wear", { item = "bodies:robot" })`, with the answer on `base:wore`.
 - Let everyone grab, carry, tool, and remove anyone's things: `Messages.post("base:protection", { on = false })` on the server, and `{ on = true }` to stop. People and the map stay off limits either way. (`server/protection.luau`)
 - Use Escape in a window of your own (to close it, or to step back inside it): post `Messages.post("base:escape_taken", { by = "my_window" })` on the client in the same press, and the pause menu stays shut for that press. The spawn menu does this.

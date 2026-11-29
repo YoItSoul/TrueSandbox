@@ -6,7 +6,7 @@
 -- Turns a player into what their row shows: the name (shownName, so
 -- streamer mode shows "Player 3", and "You" for you instead of a
 -- "You" tag), cut short with "…" when it won't fit, its tags, and
--- each column's text. A bot's ping says "BOT", since nobody's there to
+-- each column's text. A bot's ping says "Bot", since nobody's there to
 -- have one (Players.addBot).
 --
 -- Text widths come from the game (UI.measure) and are kept, so the
@@ -24,7 +24,7 @@ local CONTRAST_OUTLINE = 5
 local MOST_KEPT_WIDTHS = 1024
 local MOST_TAG_WIDTH = 220
 local SHORTEST_NAME = 40
-local BOT_PING = "BOT"
+local BOT_PING = "Bot"
 
 export type Board = {
     geometry: Layout.Geometry,

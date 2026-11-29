@@ -10,7 +10,7 @@ local TURN_AROUND = vector.create(0, 180, 0)
 
 local Beanbag = Weapons.define({
     name = "beanbag_shotgun",
-    title = "Beanbag Shotgun",
+    title = "Beanbag shotgun",
     slot = "utility",
     -- Other mods can look for the "less_lethal" tag to tell less-lethal
     -- force apart, so a copy of this mod should keep it.

@@ -7,7 +7,8 @@
 -- titles, and stay how you left them:
 --
 --   Home        Recent, Favorites, and New (things you haven't
---               seen in this menu before)
+--               seen in this menu before), each only once it has
+--               something in it, and the section only then too
 --   Categories  everything on this tab, or one category
 --   Sources     the base game and each mod. Right-click a source
 --               to hide everything from it; right-click again to
@@ -256,9 +257,14 @@ local function build(parent: UIParent, callbacks: Callbacks): Sidebar
         local counts = Catalog.countAll(entries, tab, Memory.current())
         local context: Context = { onTab = onTab, counts = counts, current = current }
         local homeCounts = { counts.recent, counts.favorites, counts.new }
+        local isHomeEmpty = true
         for index, line in HOME_ROWS do
             showRow(context, home, index, line.text, line.view, homeCounts[index])
+            local isShown = homeCounts[index] > 0 or sameView(line.view, current)
+            home.slots[index].row.card.visible = isShown
+            isHomeEmpty = isHomeEmpty and not isShown
         end
+        home.section.visible = not isHomeEmpty
         showCategories(context, categories)
         showSources(context, sources)
     end

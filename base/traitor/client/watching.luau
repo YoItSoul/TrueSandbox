@@ -3,9 +3,10 @@
 -- ============================================================
 -- Traitor: watching while you're dead
 -- ============================================================
--- Once you die in a round, the camera follows a living player from
--- behind: a camera rig on the "scene" layer, which the engine moves
--- every frame, so nothing here runs per frame to move it. Space
+-- Once you die in a round (or while it gets ready), the camera
+-- follows a living player from behind: a camera rig on the "scene"
+-- layer, which the engine moves every frame, so nothing here runs
+-- per frame to move it. Space
 -- (change it in the settings window) moves on to the next one. When
 -- you come back, the rig is destroyed and the camera is yours again. The line
 -- saying who you watch drops the key help with hints off, and shows
@@ -128,7 +129,8 @@ end)
 
 Events.Update:connect(function()
     local isDead = LocalPlayer:isValid() and not LocalPlayer.isAlive
-    if not isDead or (phase ~= Shared.PLAYING and phase ~= Shared.OVER) then
+    local isRound = phase == Shared.PREPARING or phase == Shared.PLAYING or phase == Shared.OVER
+    if not isDead or not isRound then
         stopWatching()
         return
     end

@@ -403,7 +403,7 @@ local BACKDROP = table.freeze({ blur = 1, shade = 0.3 })
 local function opened()
     local isHinting = hintsOn()
     showTip("")
-    search.placeholder = if isHinting then Window.SEARCH_HELP else "Search everything"
+    search.placeholder = Window.SEARCH_HELP
     search.tooltip = if isHinting then Window.SEARCH_TIP else ""
     tools.refresh()
     checkListIfChanged()

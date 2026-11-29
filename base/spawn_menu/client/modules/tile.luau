@@ -6,7 +6,8 @@
 -- Every spawnable thing is a card: a picture of its model (drawn
 -- by the game, see UI.image) and its name underneath. A card with
 -- no `box` is a "tile": rounded, raised, with small edges, and
--- lighter when pointed at. Names get two lines at most
+-- lighter when pointed at. Names are the theme's small text, so
+-- even "Air conditioner" fits, and get two lines at most
 -- (short_text.luau), so every tile is the same height. A short
 -- line can take the second line's place: whether it's locked or a
 -- favorite, in words rather than just a color.
@@ -95,7 +96,7 @@ end
 -- is the same height.
 local function new(grid: UIPanel, index: number, handlers: Handlers): Tile
     local size = Layout.PICTURE_SIZE
-    local textSize = UI.getTheme().sizes.bodyText
+    local textSize = UI.getTheme().sizes.smallText
     local card = UI.card({ parent = grid, gap = Layout.TINY_GAP, width = Layout.TILE_WIDTH })
     local square = UI.panel({ parent = card, width = size, height = size })
     local textHeight = math.ceil(NAME_LINES * textSize * LINE_HEIGHT_PER_PIXEL)
@@ -106,7 +107,7 @@ local function new(grid: UIPanel, index: number, handlers: Handlers): Tile
         picture = nil,
         initials = nil,
         text = text,
-        name = UI.label({ parent = text, text = "", width = size }),
+        name = UI.label({ parent = text, text = "", role = "small", width = size }),
         marks = nil,
         middle = middleOfTile(index),
         entry = nil,
@@ -199,7 +200,7 @@ local function showText(tile: Tile, entry: Catalog.Entry, memory: Memory.Memory)
     local marks = marksOf(entry, memory)
     local nameLines = if marks == "" then NAME_LINES else 1
     local size = Layout.PICTURE_SIZE
-    local name = ShortText.fit(entry.name, size, nameLines, theme.sizes.bodyText)
+    local name = ShortText.fit(entry.name, size, nameLines, theme.sizes.smallText)
     tile.name.text = name
     tile.name.color = if entry.isLocked then theme.colors.dim else theme.colors.text
     if marks ~= "" or tile.marks then

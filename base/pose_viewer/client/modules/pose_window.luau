@@ -183,7 +183,7 @@ local function build(choices: Choices): Window
         gap = sizes.gapMedium,
         visible = false,
     })
-    UI.label({ parent = window, text = "Pose Viewer", role = "heading" })
+    UI.label({ parent = window, text = "Pose viewer", role = "heading" })
     local left = UI.panel({ parent = window, gap = sizes.gapMedium, width = LEFT_WIDTH })
     local model = picker(card(left, "Model"))
     local clip = buildClipCard(left)

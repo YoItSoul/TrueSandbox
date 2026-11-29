@@ -6,9 +6,9 @@
 -- A raised card with the picture, what the tile is ("Game mode"),
 -- the name, a line about it, and how to change it. Pressing the
 -- card opens the full-screen picker (picker.luau) for every
--- choice. With five choices or fewer, arrows under the card step
--- through them in place, and say where you are ("2 of 3"), so
--- nothing is hidden behind a gesture.
+-- choice. With nine choices or fewer, arrows under the card step
+-- through them in place, and say what they step through and where
+-- you are ("Map 2 of 6"), so nothing is hidden behind a gesture.
 --
 -- The arrows sit under the card, not inside it: the arrow keys and
 -- the d-pad move from the card down to them.
@@ -17,8 +17,8 @@
 local Layout = require("./layout")
 local Picture = require("./picture")
 
-local MOST_STEPPED = 5
-local ABOUT_LINES = 2
+local MOST_STEPPED = 9
+local ABOUT_LINES = 3
 
 export type Shown = {
     name: string,
@@ -80,13 +80,12 @@ local function build(parent: UIParent, caption: string, handlers: Handlers): Til
         color = UI.getTheme().colors.accent,
         width = Layout.TILE_INSIDE,
     })
-    local stepper =
-        UI.panel({
-            parent = column,
-            layout = "row",
-            gap = Layout.SMALL_GAP,
-            width = Layout.TILE_WIDTH,
-        })
+    local stepper = UI.panel({
+        parent = column,
+        layout = "row",
+        gap = Layout.SMALL_GAP,
+        width = Layout.TILE_WIDTH,
+    })
     local previous = arrow(stepper, "◀", `Previous {string.lower(caption)}`)
     local where = UI.label({
         parent = stepper,
@@ -113,7 +112,7 @@ local function build(parent: UIParent, caption: string, handlers: Handlers): Til
         change.text = shown.change
         local isStepped = shown.count > 1 and shown.count <= MOST_STEPPED
         stepper.visible = isStepped
-        where.text = `{shown.position} of {shown.count}`
+        where.text = `{caption} {shown.position} of {shown.count}`
     end
 
     return { card = card, previous = previous, following = following, show = show }

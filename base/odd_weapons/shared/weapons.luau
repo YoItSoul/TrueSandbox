@@ -43,7 +43,7 @@ local Shotgun = Weapons.define({
 
 local GrenadeLauncher = Weapons.define({
     name = "odd_grenade_launcher",
-    title = "Grenade Launcher",
+    title = "Grenade launcher",
     slot = "primary",
     viewModel = RIFLE.viewModel,
     model = "odd_grenade_launcher",
@@ -58,7 +58,7 @@ local GrenadeLauncher = Weapons.define({
 
 local RocketLauncher = Weapons.define({
     name = "odd_rocket_launcher",
-    title = "Rocket Launcher",
+    title = "Rocket launcher",
     slot = "primary",
     viewModel = RIFLE.viewModel,
     model = "odd_rocket_launcher",
@@ -73,7 +73,7 @@ local RocketLauncher = Weapons.define({
 
 local BombMarker = Weapons.define({
     name = "odd_bomb_marker",
-    title = "Bomb Marker",
+    title = "Bomb marker",
     slot = "secondary",
     viewModel = PISTOL.viewModel,
     model = "odd_bomb_marker",
@@ -89,7 +89,7 @@ local BombMarker = Weapons.define({
 
 local GravityGun = Weapons.define({
     name = "odd_gravity_gun",
-    title = "Gravity Gun",
+    title = "Gravity gun",
     slot = "secondary",
     viewModel = PISTOL.viewModel,
     model = "odd_gravity_gun",
@@ -105,7 +105,7 @@ local GravityGun = Weapons.define({
 
 local LightningGun = Weapons.define({
     name = "odd_lightning_gun",
-    title = "Lightning Gun",
+    title = "Lightning gun",
     slot = "primary",
     viewModel = RIFLE.viewModel,
     model = "odd_lightning_gun",
@@ -197,7 +197,7 @@ local Crowbar = Weapons.define({
 
 local HandGrenade = Weapons.define({
     name = "odd_hand_grenade",
-    title = "Hand Grenade",
+    title = "Hand grenade",
     slot = "secondary",
     viewModel = "grenade_basic",
     model = "grenade_basic",

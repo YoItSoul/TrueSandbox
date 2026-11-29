@@ -7,7 +7,8 @@
 -- down to coming back (server/respawn.luau brings you back). A game
 -- mode that turns automatic respawning off can post
 -- Messages.post("base:respawn", { automatic = false }) here too,
--- and only "You died" shows.
+-- and only "You died" shows. It can add a `note` to say when you're
+-- back instead, like "You'll watch until the next round."
 -- ============================================================
 
 local Shared = require("../shared/base")
@@ -27,10 +28,18 @@ local card = UI.panel({
 })
 UI.label({ parent = card, text = "You died", role = "title", align = "center" })
 local cause = UI.label({ parent = card, text = "", align = "center", width = 288, visible = false })
-local countdown = UI.label({ parent = card, text = "", role = "small", align = "center", visible = false })
+local countdown = UI.label({
+    parent = card,
+    text = "",
+    role = "small",
+    align = "center",
+    width = 288,
+    visible = false,
+})
 
--- "base:respawn" { automatic = false } leaves out the countdown.
-local respawning = { automatic = true }
+-- "base:respawn" { automatic = false } leaves out the countdown, and
+-- shows the mode's `note` in its place.
+local respawning = { automatic = true, note = "" }
 local diedAt: number? = nil
 
 Messages.takeSettings("base:respawn", respawning)
@@ -73,10 +82,12 @@ end)
 Events.Update:connect(function()
     local isDead = LocalPlayer:isValid() and not LocalPlayer.isAlive and diedAt ~= nil
     card.visible = isDead
-    countdown.visible = isDead and respawning.automatic
+    countdown.visible = isDead and (respawning.automatic or respawning.note ~= "")
     if isDead and respawning.automatic and diedAt then
         local left = math.max(0, math.ceil(RESPAWN_SECONDS - (Timers.now() - diedAt)))
         countdown.text = if left > 0 then `You'll be back in {left}` else "Bringing you back..."
+    elseif isDead then
+        countdown.text = respawning.note
     end
     if LocalPlayer.isAlive then
         diedAt = nil

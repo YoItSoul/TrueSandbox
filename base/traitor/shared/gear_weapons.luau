@@ -39,7 +39,7 @@ local QuietPistol: WeaponDescriptor? = nil
 if Weapons.get("pistol_basic") then
     QuietPistol = Weapons.define({
         name = "quiet_pistol",
-        title = "Quiet Pistol",
+        title = "Quiet pistol",
         slot = "secondary",
         model = "pistol_basic",
         viewModel = "pistol_basic",
@@ -86,7 +86,7 @@ local function tool(name: string, title: string, holdOffset: vector): WeaponDesc
     })
 end
 
-local WallCharge = tool("wall_charge", "Wall Charge", vector.create(0, -0.02, -0.05))
+local WallCharge = tool("wall_charge", "Wall charge", vector.create(0, -0.02, -0.05))
 local Decoy = tool("decoy", "Decoy", vector.create(0.18, -0.24, -0.3))
 local MedKit = tool("med_kit", "Med Kit", vector.create(0.2, -0.28, -0.35))
 
@@ -99,7 +99,7 @@ local MedKit = tool("med_kit", "Med Kit", vector.create(0.2, -0.28, -0.35))
 
 local TrackerDart = Weapons.define({
     name = "tracker_dart",
-    title = "Tracker Dart",
+    title = "Tracker dart",
     slot = GEAR_SLOT,
     model = "basic_weapons:pistol_basic",
     viewModel = "basic_weapons:pistol_basic",

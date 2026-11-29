@@ -7,3 +7,8 @@ picture = "assets/picture.webp"
 description = "A flat 32 by 32 meter grid floor with ramps, steps, walls, and crates, for trying things out."
 authors = ["True Sandbox"]
 offers = ["spawns", "team_spawns", "zones"]
+
+# The floor stops at its edge: a ground in the floor's own pale grey
+# carries it to the horizon, instead of a dark band under the sky.
+[sky]
+ground = "#aeb9c4"

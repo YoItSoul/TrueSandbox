@@ -7,14 +7,14 @@
 -- a dark corner with a crowbar, and nothing says what's going on. This
 -- card says it, in the top left under the round's own card:
 --
---   Practise while you wait
+--   Practice while you wait
 --   A round starts at 3 players: 2 more to go.
---   Guns and ammo lie around the map: look at one and press E to
---   take it. You're back 3 seconds after dying, and nothing here
---   counts.
---   In a round, a few players are secretly traitors, and the rest
---   have to find them. If you die, you watch until the next round.
+--   Look at a gun and press E to take it. Nothing counts yet.
 --   Bring friends in: press Escape, then Let others join.
+--
+-- It's short on purpose: the round's card above it already says
+-- it's a warm-up, and the role card says what a round is once one
+-- starts.
 --
 -- It's never in the way: it stays clear of the middle of the screen,
 -- it doesn't stop the game or catch the pointer, it hides while you're
@@ -45,28 +45,20 @@ local ROUND_CARD_PADDING = 16
 -- 1. The words
 -- ============================================================
 
-type Facts = { leastPlayers: number, missing: number, backAfter: number, canInvite: boolean }
+type Facts = { leastPlayers: number, missing: number, canInvite: boolean }
 
-local function plural(count: number, one: string, many: string): string
-    return if count == 1 then `{count} {one}` else `{count} {many}`
-end
-
+-- The server can count more players than a round needs for a moment
+-- (they're joining as the round starts), so "-5 more" never shows.
 local function countLine(facts: Facts): string
-    return `A round starts at {facts.leastPlayers} players: {facts.missing} more to go.`
+    return `A round starts at {facts.leastPlayers} players: {math.max(0, facts.missing)} more to go.`
 end
 
-local function gunsLine(facts: Facts): string
-    local hints = Accessibility.current().hints
-    local take = if hints
-        then `look at one and press {Input.action("use").keyText or "E"} to take it.`
-        else "look at one and use it to take it."
-    local back = plural(facts.backAfter, "second", "seconds")
-    return `Guns and ammo lie around the map: {take} You're back {back} after dying, `
-        .. "and nothing here counts."
+local function gunsLine(): string
+    if not Accessibility.current().hints then
+        return "Take a gun from the map to practice. Nothing counts yet."
+    end
+    return `Look at a gun and press {Input.action("use").keyText or "E"} to take it. Nothing counts yet.`
 end
-
-local RULES_LINE = "In a round, a few players are secretly traitors, and the rest have to find "
-    .. "them. If you die, you watch until the next round."
 
 local function inviteLine(): string
     if not Accessibility.current().hints then
@@ -103,7 +95,6 @@ local card = UI.panel({
 local title = UI.label({ parent = card, text = "", role = "heading", width = inside })
 local count = UI.label({ parent = card, text = "", width = inside })
 local guns = UI.label({ parent = card, text = "", role = "small", width = inside })
-UI.label({ parent = card, text = RULES_LINE, role = "small", width = inside })
 local invite = UI.label({ parent = card, text = "", role = "small", width = inside })
 
 local phase: string = Shared.WAITING
@@ -117,9 +108,10 @@ local function write()
         return
     end
     local isWarmingUp = phase == Shared.WARM_UP
-    title.text = if isWarmingUp then "Practise while you wait" else "Waiting for more players"
+    title.text = if isWarmingUp then "Practice while you wait" else "Waiting for more players"
     count.text = countLine(told)
-    guns.text = if isWarmingUp then gunsLine(told) else ""
+    count.visible = told.missing > 0
+    guns.text = if isWarmingUp then gunsLine() else ""
     guns.visible = isWarmingUp
     invite.text = if told.canInvite then inviteLine() else ""
     invite.visible = told.canInvite
@@ -141,7 +133,6 @@ Net.listen(Shared.WarmUp, function(data)
     facts = {
         leastPlayers = data.leastPlayers,
         missing = data.missing,
-        backAfter = data.backAfter,
         canInvite = data.canInvite,
     }
     write()

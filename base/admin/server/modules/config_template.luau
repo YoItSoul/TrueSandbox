@@ -36,7 +36,8 @@ decide_permissions = true
 
 # Give someone a rank: one line each under [people], their id and the rank.
 # To find an id, type `players` in the server window, or open the admin
-# menu in the game (type admin in the console). Ids look like "key:3f9a2c71d0e5b48a19c2".
+# menu in the game (F3, or type admin in the console). Ids look like
+# "key:3f9a2c71d0e5b48a19c2".
 #
 #   "key:3f9a2c71d0e5b48a19c2" = "superadmin"  # Sam
 #   "key:81d0c4e2b7a95f3360de" = "moderator"   # Bea

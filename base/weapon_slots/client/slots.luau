@@ -4,7 +4,8 @@
 -- Weapon slots
 -- ============================================================
 -- A row along the top of the screen: one box per slot, with the
--- key that picks it and the weapons in it. The slot in your hands
+-- key that picks it and the weapons in it. An empty slot is only its
+-- key, in a small box, so a row of mostly empty slots stays short. The slot in your hands
 -- gets an outline and the weapon you're holding is lit up. The row
 -- shows whenever what you carry or hold changes, then fades away.
 --
@@ -76,8 +77,27 @@ local function slotsNow(): { Slot }
     return if Weapons.slotStyle() == "numbers" then NUMBERS else categories()
 end
 
-local function rowWidth(count: number): number
-    return count * BOX_WIDTH + (count - 1) * GAP
+local EMPTY_WIDTH = KEY_SIZE + PADDING * 2
+
+local function isEmpty(info: Slot): boolean
+    for _, weapon in LocalPlayer.inventory do
+        if info.holds(weapon) then
+            return false
+        end
+    end
+    return true
+end
+
+local function slotWidth(info: Slot): number
+    return if isEmpty(info) then EMPTY_WIDTH else BOX_WIDTH
+end
+
+local function rowWidth(slots: { Slot }): number
+    local width = (#slots - 1) * GAP
+    for _, info in slots do
+        width += slotWidth(info)
+    end
+    return width
 end
 
 local function heightFor(lines: number): number
@@ -148,10 +168,14 @@ local function drawSlot(paint: Painter, x: number, height: number, info: Slot)
     local isHeld = active ~= nil and info.holds(active)
     local corner = theme.sizes.corner
     local fill = faded(theme.colors.raised)
-    paint:rect({ x = x, width = BOX_WIDTH, height = height, color = fill, corners = corner })
+    local width = slotWidth(info)
+    if isEmpty(info) then
+        height = PADDING * 2 + KEY_SIZE
+    end
+    paint:rect({ x = x, width = width, height = height, color = fill, corners = corner })
     if isHeld then
         local edge = faded(theme.colors.accent)
-        paint:rect({ x = x, width = BOX_WIDTH, height = height, color = edge, corners = corner, outline = HELD_OUTLINE })
+        paint:rect({ x = x, width = width, height = height, color = edge, corners = corner, outline = HELD_OUTLINE })
     end
     drawKey(paint, x, info.key, isHeld)
     drawWeapons(paint, x, info)
@@ -160,12 +184,14 @@ end
 local canvas = UI.canvas({
     anchor = "top_center",
     offset = { x = 0, y = FROM_TOP },
-    width = rowWidth(#BUILT_IN),
+    width = BOX_WIDTH,
     height = heightFor(1),
     visible = false,
     draw = function(paint, _width, height)
-        for index, info in slotsNow() do
-            drawSlot(paint, (index - 1) * (BOX_WIDTH + GAP), height, info)
+        local x = 0
+        for _, info in slotsNow() do
+            drawSlot(paint, x, height, info)
+            x += slotWidth(info) + GAP
         end
     end,
 })
@@ -209,7 +235,7 @@ Events.Update:connect(function(dt)
     local wanted = if shownFor < SHOW_SECONDS then 1 else math.max(0, 1 - (shownFor - SHOW_SECONDS) / FADE_SECONDS)
     if wanted ~= fade or hasChanged then
         fade = wanted
-        canvas.width = rowWidth(#slotsNow())
+        canvas.width = rowWidth(slotsNow())
         canvas.height = boxHeight()
         canvas:redraw()
     end

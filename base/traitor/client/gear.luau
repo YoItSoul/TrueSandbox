@@ -154,12 +154,18 @@ local function open(buyer: string)
     opened.focusPicked()
 end
 
+-- Pressed with no shop to open, the key says why instead of doing
+-- nothing, in the same note the server's answers use.
 menuAction.pressed:connect(function()
     local buyer = role()
     if window then
         close()
     elseif buyer and BUYING_ROLES[buyer] then
         open(buyer)
+    elseif buyer then
+        GearToast.show("Only traitors and the inspector have gear.", false)
+    else
+        GearToast.show("Gear opens once the round starts.", false)
     end
 end)
 

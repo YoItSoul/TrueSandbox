@@ -124,7 +124,8 @@ end
 -- 3. Opening and closing
 -- ============================================================
 -- E opens the window while the tool gun is out. E, Done, or B
--- closes it, and so does putting the tool gun away.
+-- closes it, and so does putting the tool gun away, dying, or
+-- another window opening over it.
 
 local function isHoldingToolGun(): boolean
     local weapon = LocalPlayer.activeWeapon
@@ -167,6 +168,16 @@ Input.action("pause").pressed:connect(function()
     Messages.post("base:escape_taken", { by = "tools" })
     if not KeyPicker.isWaiting() then
         setOpen(false)
+    end
+end)
+
+-- Another window over the screen (the scoreboard, the admin menu,
+-- chat while you type: "base:hud_covered") takes its place, so two
+-- windows never stack.
+Messages.listen("base:hud_covered", function(data: any)
+    if type(data) == "table" and data.covered == true and isOpen() then
+        setOpen(false)
+        KeyPicker.stopWaiting()
     end
 end)
 

@@ -313,7 +313,7 @@ showHints = function()
         MenuKeys.add(shown, said.play, "Play")
         MenuKeys.add(shown, said.pages, "Pages")
         MenuKeys.add(shown, if pointedGame then said.more else nil, "Forget this game")
-        MenuKeys.add(shown, said.back, "Quit")
+        MenuKeys.add(shown, said.back, "Quit...")
     else
         MenuKeys.add(shown, said.choose, "Choose")
         MenuKeys.add(shown, said.back, "Back to Play")

@@ -36,6 +36,7 @@
 -- you see your own hand instead of a gun.
 local Weapon = Weapons.define({
     name = "tool_gun",
+    title = "Tool gun",
     slot = "tool",
     kind = "tool",
     hold = "hand",

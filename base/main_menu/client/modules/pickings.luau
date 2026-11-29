@@ -70,7 +70,7 @@ local function mapFit(
     elseif kind == "works" then
         return {
             group = 2,
-            mark = "✓ Works",
+            mark = `✓ Fits {modeName}`,
             said = `✓ Works with {modeName}`,
             groupName = "Also works",
         }

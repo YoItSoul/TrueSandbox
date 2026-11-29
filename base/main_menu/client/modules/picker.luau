@@ -173,9 +173,15 @@ local function build(onClose: () -> ()): Picker
         table.insert(tabButtons, UI.button({ parent = tabsRow, text = "", look = "quiet" }))
     end
     local after = chip(tabsRow, "RB")
-    local centered = UI.panel({ parent = screen, layout = "row", width = Layout.INSIDE_WIDTH })
-    UI.panel({ parent = centered, grow = true })
-    local body = UI.panel({ parent = centered, layout = "row", gap = Layout.COLUMN_GAP })
+    -- The grid starts under the tabs and the details card ends at
+    -- the right edge, whether or not the makers column shows: the
+    -- room it leaves goes between them.
+    local body = UI.panel({
+        parent = screen,
+        layout = "row",
+        gap = Layout.COLUMN_GAP,
+        width = Layout.INSIDE_WIDTH,
+    })
     local filters = UI.panel({
         parent = body,
         box = "card",
@@ -199,7 +205,8 @@ local function build(onClose: () -> ()): Picker
     if Layout.HAS_ROOM_FOR_FILTERS then
         gridWidth -= Layout.FILTERS_WIDTH + Layout.COLUMN_GAP
     end
-    local middle = UI.panel({ parent = body, gap = Layout.SMALL_GAP, width = gridWidth })
+    local middle =
+        UI.panel({ parent = body, gap = Layout.SMALL_GAP, width = gridWidth, grow = true })
     local groupLine = UI.label({
         parent = middle,
         text = "",
@@ -267,7 +274,6 @@ local function build(onClose: () -> ()): Picker
         role = "small",
         color = UI.getTheme().colors.muted,
     })
-    UI.panel({ parent = centered, grow = true })
     details = PickerDetails.build(body, function()
         local entry = pointedEntry
         if entry and entry.canPick and request then

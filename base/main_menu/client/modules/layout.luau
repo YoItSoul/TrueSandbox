@@ -69,12 +69,15 @@ local TILE_COLUMNS = tilesAcross(TILES_WIDTH)
 local TILE_WIDTH = math.floor((TILES_WIDTH - (TILE_COLUMNS - 1) * TILES_GAP) / TILE_COLUMNS)
 local TILE_INSIDE = TILE_WIDTH - 2 * CARD_EDGE
 local TILE_PICTURE_HEIGHT = math.floor(TILE_INSIDE * 9 / 16)
-local SMALL_LINE = math.ceil(sizes.smallText * 1.36)
+-- A line of small text with the room a label keeps between lines, so
+-- a tile whose description takes all three lines is no taller than
+-- the other: the caption, three lines about it, and how to change it.
+local SMALL_LINE = math.ceil(sizes.smallText * 1.6)
 local TILE_CARD_HEIGHT = 2 * CARD_EDGE
     + TILE_PICTURE_HEIGHT
     + 4 * sizes.gapTiny
     + math.ceil(sizes.headingText * 1.36)
-    + 4 * SMALL_LINE
+    + 5 * SMALL_LINE
 
 -- ============================================================
 -- A picker: filters, a grid of tiles, and the picked one's details

@@ -30,12 +30,21 @@ local function dotColor(phase: string): Color
         [Shared.PREPARING] = colors.yellow,
         [Shared.PLAYING] = colors.green,
         [Shared.OVER] = colors.blue,
-        [Shared.WARM_UP] = colors.red,
+        [Shared.WARM_UP] = colors.teal,
     }
     return dots[phase] or colors.muted
 end
 
 Messages.post("base:respawn", { automatic = false })
+
+-- What Base's "You died" card says in place of its countdown, since
+-- the round brings people back, not Base.
+local BACK_NOTES: { [string]: string } = {
+    [Shared.WARM_UP] = "You'll be back in a few seconds.",
+    [Shared.PREPARING] = "You'll watch the others until the next round.",
+    [Shared.PLAYING] = "You'll watch the others until the next round.",
+    [Shared.OVER] = "You'll be back when the next round starts.",
+}
 
 local phase = Shared.WAITING
 local endsAt = 0
@@ -108,6 +117,7 @@ end
 
 Net.listen(Shared.Round, function(data)
     phase = data.phase
+    Messages.post("base:respawn", { automatic = false, note = BACK_NOTES[phase] or "" })
     endsAt = data.endsAt
     note = data.note
     shownLeft = secondsLeft()

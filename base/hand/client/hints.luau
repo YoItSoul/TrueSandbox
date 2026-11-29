@@ -76,7 +76,7 @@ local card = UI.panel({
     clickThrough = true,
     visible = false,
 })
-UI.label({ parent = card, text = Hand.title })
+UI.label({ parent = card, text = Hand.title, role = "heading" })
 local hintLabel = UI.label({ parent = card, text = "", role = "small" })
 
 -- ============================================================

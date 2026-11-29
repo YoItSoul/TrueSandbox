@@ -17,9 +17,9 @@
 
 local Layout = require("./layout")
 
-local SEARCH_HELP = "Search everything   (@mod, #category)"
+local SEARCH_HELP = "Search props, weapons, tools"
 local SEARCH_TIP = 'Searches every tab. Letters only need to come in order: "smll crt" finds '
-    .. "Small crate."
+    .. 'Small crate. Start with @ for one mod or # for one category, like "#props".'
 
 export type Window = {
     window: UIPanel,

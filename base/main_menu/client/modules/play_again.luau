@@ -43,10 +43,15 @@ type Row = {
     game: RecentGame?,
 }
 
--- A row is as tall as its picture or its three lines, whichever is taller.
+-- A row is as tall as its picture or its three lines, whichever is
+-- taller. A line takes about 1.6 times its text size, with the room a
+-- label keeps between lines.
+local LINE_SHARE = 1.6
+
 local function rowHeight(): number
     local sizes = UI.getTheme().sizes
-    local lines = math.ceil(sizes.bodyText * 1.36) + 2 * math.ceil(sizes.smallText * 1.36)
+    local lines = math.ceil(sizes.bodyText * LINE_SHARE)
+        + 2 * math.ceil(sizes.smallText * LINE_SHARE)
     return math.max(Layout.RECENT_PICTURE_HEIGHT, lines) + 2 * Layout.SMALL_GAP
 end
 
@@ -146,7 +151,10 @@ local function build(parent: UIParent, library: Library.Library, handlers: Handl
         color = UI.getTheme().colors.muted,
         width = inside,
     })
-    local room = Layout.BODY_HEIGHT - Layout.ROW_HEIGHT - 2 * Layout.CARD_EDGE
+    -- Only whole rows: the room under the heading and the note's two
+    -- lines.
+    local noteHeight = 2 * math.ceil(UI.getTheme().sizes.smallText * LINE_SHARE) + Layout.SMALL_GAP
+    local room = Layout.BODY_HEIGHT - Layout.ROW_HEIGHT - noteHeight - 2 * Layout.CARD_EDGE
     local count = math.max(1, math.floor(room / (rowHeight() + Layout.SMALL_GAP)))
     local rows: { Row } = {}
     local cards: { UICard } = {}

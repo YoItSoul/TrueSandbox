@@ -70,7 +70,6 @@ local function toolRow(group: UISection, tool: Tool, onHint: (string) -> ()): UI
     local row = ListRow.build({
         parent = group,
         text = tool.name,
-        note = if #tool.settings > 0 and not isPicked then "has settings" else nil,
         width = Layout.TOOLS_ROW_WIDTH,
         isPicked = isPicked,
         tooltip = if hintsOn() then tool.hint else nil,

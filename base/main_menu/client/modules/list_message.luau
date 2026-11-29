@@ -9,8 +9,8 @@
 --   nothing listed       how to put your own game on the list
 --   nothing matches      a button that clears the search and
 --                        filters
---   list unreachable     the game's reason, its help page, Try
---                        again and Open the help page
+--   list unreachable     the game's reason, Try again, and Open
+--                        the help page (the button, not its address)
 --
 -- The reasons come from the game (Session.serverList), so they
 -- read the same as the game's own messages.
@@ -78,9 +78,8 @@ local function build(parent: UIParent, actions: Actions): ListMessage
         end
         helpPage = message.helpPage
         text.text = message.text
-        local noteText = message.note or (if helpPage then `Help: {helpPage}` else nil)
-        note.text = noteText or ""
-        note.visible = noteText ~= nil
+        note.text = message.note or ""
+        note.visible = message.note ~= nil
         retry.visible = message.canRetry
         openHelp.visible = helpPage ~= nil
         clear.visible = message.canClear

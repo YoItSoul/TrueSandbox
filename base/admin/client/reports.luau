@@ -112,7 +112,11 @@ local toast = UI.panel({
 })
 UI.label({ parent = toast, text = "Report to admins", role = "caption" })
 local toastText = UI.label({ parent = toast, text = "", width = 640 })
-UI.label({ parent = toast, text = "Open the admin menu (type admin in the console), then Reports.", role = "small" })
+UI.label({
+    parent = toast,
+    text = "Open the admin menu (F3, or type admin in the console), then Reports.",
+    role = "small",
+})
 local shownCount = 0
 local isMenuOpen = false
 

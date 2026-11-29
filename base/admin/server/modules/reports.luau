@@ -254,7 +254,7 @@ local function remind(player: ServerPlayer)
     local count = waiting()
     if count > 0 and Telling.isStaff(player) then
         local plural = if count == 1 then " is" else "s are"
-        local text = `{count} report{plural} waiting. Open the admin menu (type admin in the console), then Reports.`
+        local text = `{count} report{plural} waiting. Open the admin menu (F3, or type admin in the console), then Reports.`
         Messages.post("chat:tell", { matchId = player.matchId, text = text })
     end
 end

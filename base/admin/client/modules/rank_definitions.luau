@@ -23,6 +23,22 @@ local BUTTON_WIDTH = 150
 local FIELD_WIDTH = 260
 local NAME_WIDTH = 420
 local POWER_COLUMNS = 4
+-- Each power in words. Pointing at one shows its name in admin.toml.
+local POWER_LABELS: { [string]: string } = {
+    kick = "Kick",
+    warn = "Warn",
+    ban = "Ban",
+    unban = "Unban",
+    mute = "Mute",
+    spectate = "Watch players",
+    teleport = "Teleport",
+    freeze = "Freeze",
+    cleanup = "Clean up",
+    map = "Change the map",
+    announce = "Announce",
+    ranks = "Give ranks",
+    see_log = "See the log",
+}
 
 export type Definition = {
     name: string,
@@ -88,7 +104,10 @@ local function build(parent: UIPanel, width: number, height: number, edit: Edit)
     local grid = UI.panel({ parent = editor, layout = "grid", columns = POWER_COLUMNS, gap = sizes.gapSmall })
     local boxes: { [string]: UICheckbox } = {}
     for _, power in Shared.POWERS do
-        boxes[power] = UI.checkbox({ parent = grid, text = power, width = FIELD_WIDTH })
+        local box =
+            UI.checkbox({ parent = grid, text = POWER_LABELS[power] or power, width = FIELD_WIDTH })
+        box.tooltip = `{power} in admin.toml`
+        boxes[power] = box
     end
     local buttons = UI.panel({ parent = editor, layout = "row", gap = sizes.gapSmall })
     local save = UI.button({ parent = buttons, text = "Save", look = "primary", width = BUTTON_WIDTH })
