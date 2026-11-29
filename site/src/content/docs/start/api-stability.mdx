@@ -91,7 +91,7 @@ A limit of your mod's own (1 MB of `Storage`, 64 MB of `Database`) is an error, 
 
 ## Experimental parts
 
-Pages marked **Experimental** are first drafts that can change in any version without a deprecation period: `Arms`, `Characters` (and the character events), `Cameras.create`, `Console.run`, `Models.preview`, `Weapons.tune`, `Weapons.positionsOf`, `Weapons.viewModelPoint`, `UI.card`, `UI.image`, and `UI.setTheme`. When one settles, its label goes and the normal rules apply.
+Pages marked **Experimental** are first drafts that can change in any version without a deprecation period: `Animation`, `Arms`, `Characters` (and the character events), `Cameras.create`, `Console.run`, `Models.preview`, `Movement`, `Physics.ball`, `Physics.slider`, `Physics.spring`, `Tools`, `Weapons.tune`, `Weapons.positionsOf`, `Weapons.viewModelPoint`, `UI.card`, `UI.image`, and `UI.setTheme`. When one settles, its label goes and the normal rules apply.
 
 Stable parts that can hold a character stay stable: a `Person` is a player or a character, like a hit's `attacker`, a seat's `occupant`, or who `Weapons.onAction` calls about. Only a character's own fields can change, so check `typeof(person) == "Character"` before using them.
 
