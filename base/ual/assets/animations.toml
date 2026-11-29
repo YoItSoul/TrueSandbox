@@ -1,0 +1,7 @@
+[[pack]]
+file = "animations/ual1.glb"
+rig = "quaternius"
+
+[[pack]]
+file = "animations/ual2.glb"
+rig = "quaternius"

@@ -267,10 +267,12 @@ declare Characters: { -- experimental
 --- body's own moves, 0 first. fade is the seconds it takes over from what the layer played before
 --- (0.2). speed goes from 0 (held) to 10. loop says whether it goes round (the clip's own setting
 --- by default). weight goes from 0 to 1. startAt is seconds into the clip. bones limits it to those
---- bones and every bone under them. rootMotion carries a character or bot along with the clip's own
+--- bones and every bone under them, each by the body's own name or the humanoid's (Chest,
+--- LeftUpperArm), so one mask means the same on every humanoid body. rootMotion carries a character or bot along with the clip's own
 --- travel; without it the clip plays in place. markers are names and seconds into the clip that
 --- markerReached fires at, besides the clip's own. A clip named "mod_id:clip" comes from that mod's
---- animation packs (assets/animations.toml) and plays on any body with the same bone names.
+--- animation packs (assets/animations.toml) and plays on any body with the same bone names, or,
+--- when its pack names the rig it was made on, on any humanoid body (decision 0087).
 export type AnimationPlayOptions = { -- experimental
     read layer: number?, -- experimental
     read fade: number?, -- experimental
@@ -317,11 +319,14 @@ declare extern type AnimationTrack with -- experimental
     function stop(self, fade: number?): () -- experimental
 end
 
-declare Animation: { -- experimental
+--- Animation on the server: what people play. rigOf says which rig a body or model is on (nil when
+--- it isn't humanoid).
+declare Animation: SharedAnimation & { -- experimental
     play: (person: Person, clip: string, options: AnimationPlayOptions?) -> AnimationTrack, -- experimental
     stop: (person: Person, options: AnimationStopOptions?) -> (), -- experimental
     clips: (personOrModel: Person | string) -> { AnimationClip }, -- experimental
     playing: (person: Person) -> { AnimationTrack }, -- experimental
+    rigOf: (personOrModel: Person | string) -> AnimationRig?, -- experimental
 } -- experimental
 
 -- How a game mode says a player sees, while positions are kept secret: everyone within radius

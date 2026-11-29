@@ -639,6 +639,23 @@ export type SpawnItem = {
     read picture: string?,
 }
 
+--- A body's rig (Animation.rigOf): the name of the skeleton it's on ("standard", "mixamo",
+--- "unreal5", "rigify", "vroid", or one a mod defined), and which of its bones is each bone of the
+--- standard humanoid, like bones.LeftHand == "hand_l".
+export type AnimationRig = { -- experimental
+    read name: string, -- experimental
+    read bones: { read [string]: string }, -- experimental
+}
+
+--- Animation on both sides. defineRig names a skeleton's bones for the standard humanoid, so clips
+--- made on it play on every humanoid body and clips from other rigs play on it; it gives back the
+--- rig's name, under the mod's id. Run it in shared/ so both sides know the rig. rigs lists the
+--- rigs this game knows.
+export type SharedAnimation = { -- experimental
+    defineRig: (name: string, bones: { read [string]: string }) -> string, -- experimental
+    rigs: () -> { string }, -- experimental
+}
+
 export type SharedSpawnlist = {
     add: (item: SpawnItemDefinition) -> SpawnItem,
     all: () -> { SpawnItem },

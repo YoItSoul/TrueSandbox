@@ -1,0 +1,21 @@
+---
+title: Animation.rigs
+description: Lists the rigs this game knows.
+member: SharedAnimation.rigs
+summary: Lists the rigs this game knows.
+group: Rigs
+related: [SharedAnimation.defineRig, Animation.rigOf]
+guide: /api/animation/#clips-from-other-skeletons
+---
+
+Lists the rigs this game knows: the shipped ones (`standard`, `unreal`, `unreal5`, `mixamo`, `rigify`, `vroid`), then those mods defined, in the order they came.
+
+```lua shared
+for _, rig in Animation.rigs() do
+    print(rig)
+end
+```
+
+## Returns
+
+`{ string }`.

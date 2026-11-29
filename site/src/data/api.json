@@ -46,7 +46,14 @@
 	],
 	"Animation": [
 		{
-			"declaration": "declare Animation: {...}",
+			"declaration": "declare Animation: SharedAnimation",
+			"realms": [
+				"shared"
+			],
+			"experimental": true
+		},
+		{
+			"declaration": "declare Animation: SharedAnimation & {...}",
 			"realms": [
 				"server",
 				"client"
@@ -98,6 +105,22 @@
 		},
 		{
 			"declaration": "Animation.playing: (person: Player) -> { AnimationPlaying }",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"Animation.rigOf": [
+		{
+			"declaration": "Animation.rigOf: (personOrModel: Person | string) -> AnimationRig?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		},
+		{
+			"declaration": "Animation.rigOf: (personOrModel: Player | string) -> AnimationRig?",
 			"realms": [
 				"client"
 			],
@@ -293,6 +316,28 @@
 			"declaration": "read AnimationPlaying.weight: number",
 			"realms": [
 				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationRig.bones": [
+		{
+			"declaration": "read AnimationRig.bones: { read [string]: string }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationRig.name": [
+		{
+			"declaration": "read AnimationRig.name: string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -14350,6 +14395,28 @@
 			"experimental": false
 		}
 	],
+	"SharedAnimation.defineRig": [
+		{
+			"declaration": "SharedAnimation.defineRig: (name: string, bones: { read [string]: string }) -> string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"SharedAnimation.rigs": [
+		{
+			"declaration": "SharedAnimation.rigs: () -> { string }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"SharedSpawnlist.add": [
 		{
 			"declaration": "SharedSpawnlist.add: (item: SpawnItemDefinition) -> SpawnItem",
@@ -22257,6 +22324,17 @@
 			"experimental": true
 		}
 	],
+	"type AnimationRig": [
+		{
+			"declaration": "export type AnimationRig = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"type AnimationStopOptions": [
 		{
 			"declaration": "export type AnimationStopOptions = {...}",
@@ -24733,6 +24811,17 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"type SharedAnimation": [
+		{
+			"declaration": "export type SharedAnimation = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"type SharedSpawnlist": [

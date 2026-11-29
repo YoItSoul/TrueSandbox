@@ -1,0 +1,34 @@
+---
+title: Animation.rigOf
+description: Says which rig a body or a rigged model is on, and which of its bones is each humanoid bone.
+member: Animation.rigOf
+covers: [AnimationRig]
+summary: Says which rig a body or a rigged model is on.
+group: Rigs
+related: [SharedAnimation.defineRig, SharedAnimation.rigs]
+guide: /api/animation/#clips-from-other-skeletons
+---
+
+Says which rig a body or a rigged model is on: the one its model names with `rig` in `models.toml`, or else the known rig that matches most of its bones. A body that isn't humanoid has none.
+
+```lua server given="guard: Character"
+local rig = Animation.rigOf(guard)
+if rig then
+    print(rig.name, rig.bones.LeftHand)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `personOrModel` | `Person \| string` | A person, or the name of a rigged model. On players' games, the person is a player. |
+
+## Returns
+
+`AnimationRig?`, or `nil` when the body isn't humanoid.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The rig's name, like `"standard"` or `"mixamo"`. |
+| `bones` | `{ [string]: string }` | The body's own bone for each humanoid bone it has, like `bones.LeftHand == "hand_l"`. |

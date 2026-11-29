@@ -91,7 +91,49 @@ A mod can add clips that any body can play, without a model of their own. List `
 Animation.play(guard, "my_dances:wave", { layer = 1, bones = { "spine_01" } })
 ```
 
-A pack's clip plays on any body that has at least half the bones it moves, matched by name. Bones the body doesn't have are skipped. Turning a clip made for one skeleton to fit another isn't supported yet.
+A pack's clip plays on any body that has at least half the bones it moves, matched by name. Bones the body doesn't have are skipped.
+
+## Clips from other skeletons
+
+Clips from Mixamo, a store, or another artist come on their own skeleton. Say which one in the pack, with `rig`, and its clips play on every humanoid body, True's own included, with no Blender step:
+
+```toml title="assets/animations.toml"
+[[pack]]
+file = "animations/mixamo_walks.glb"
+rig = "mixamo"
+```
+
+The game knows these rigs: `standard` (True's bodies, and Unreal's UE4 mannequin, also called `unreal`), `unreal5`, `mixamo` (with or without the `mixamorig:` prefix), `rigify`, and `vroid`. The Universal Animation Library base mod (`ual`) defines its own rig in Luau, the way any mod can. Each maps a skeleton's bones onto Godot's standard humanoid, 56 bones from `Hips` and `Spine` to each finger. A body's rig is found from its bone names, or set with `rig` in [`models.toml`](/start/mod-format/#modelstoml).
+
+The first time a clip plays on a body of a new shape, it's baked for that body: each bone's turn is moved from the clip's rest pose to the body's, and the hips' travel is scaled to the body's hip height, so a short body's feet stay on the floor. Each clip is baked once per body shape and kept.
+
+Bones one rig has and the other lacks (fingers, a second spine bone, a tail) keep the body's own pose. A clip made for very different proportions (a dwarf's walk on a giant) can still slide its feet.
+
+### Your own rig
+
+A skeleton the game doesn't know needs a map: each humanoid bone it has, and its own bone's name. Define it on both sides, where both the server and players' games run it (`shared/`), before you play its clips:
+
+```lua shared
+local lizard = Animation.defineRig("lizard", {
+    Hips = "pelvis", Spine = "spine_01", Chest = "spine_02", Neck = "neck", Head = "head",
+    LeftUpperArm = "arm_upper_l", LeftLowerArm = "arm_lower_l", LeftHand = "hand_l",
+    RightUpperArm = "arm_upper_r", RightLowerArm = "arm_lower_r", RightHand = "hand_r",
+    LeftUpperLeg = "thigh_l", LeftLowerLeg = "calf_l", LeftFoot = "foot_l",
+    RightUpperLeg = "thigh_r", RightLowerLeg = "calf_r", RightFoot = "foot_r",
+})
+```
+
+The rig is named for your mod (`"my_mod:lizard"`), and a pack or model of yours can say `rig = "lizard"`. A body is humanoid when its rig has at least `Hips`, `Spine`, `Head`, and both arms' and legs' upper, lower, and end bones. [`Animation.rigOf`](/api/animation/rig-of/) says which rig a body is on.
+
+### One mask for every body
+
+`bones` in [`Animation.play`](/api/animation/play/) takes the humanoid's names as well as the body's own, so a wave from the chest up is the same line on every humanoid body:
+
+```lua server given="guard: Character"
+Animation.play(guard, "my_dances:wave", { layer = 1, bones = { "Chest" } })
+```
+
+<Members area="animation" group="Rigs" />
 
 ## Limits
 
@@ -100,5 +142,6 @@ A pack's clip plays on any body that has at least half the bones it moves, match
 - What plays has its own 32 KB a second for each player, besides moves. A change waits for the next tick if it doesn't fit.
 - A mod's packs hold at most 1,000 clips, each with a name of up to 64 bytes and at most 1,024 bone tracks.
 - A player's game reaches at most 256 markers a tick. Any more in the same tick are skipped.
+- 64 rigs a game, each a map of up to 256 bones, with names of up to 64 bytes and bone names of up to 128.
 
-Animation is experimental: its names can still change before custom rigs (bone maps, retargeting between skeletons, IK, and animated props) come. See decision 0062 in the engine. `character:playAnimation`, `stopAnimation`, and `character.animation` are the old way to play a character's clips. They still work, on layer 0, but they're deprecated.
+Animation is experimental: its names can still change before the rest of custom rigs (IK and animated props) come. See decisions 0062 and 0087 in the engine. `character:playAnimation`, `stopAnimation`, and `character.animation` are the old way to play a character's clips. They still work, on layer 0, but they're deprecated.

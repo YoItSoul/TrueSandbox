@@ -1,0 +1,6 @@
+id = "ual"
+name = "Universal Animation Library"
+version = "0.1.0"
+api_version = "0.2"
+description = "253 animations any humanoid body can play: walks, runs, crouches, jumps, climbing, swimming, sitting, sword, shield, bow, pistol, and spell attacks, farming, fishing, mining, dances, deaths, and more. Quaternius's Universal Animation Library 1 and 2 (CC0); CREDITS.md says more."
+authors = ["True Sandbox"]

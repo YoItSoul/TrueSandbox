@@ -6,6 +6,7 @@ declare Physics: PhysicsQueries
 declare Sounds: SoundPlayer
 declare Net: NetDefinitions
 declare Spawnlist: SharedSpawnlist
+declare Animation: SharedAnimation -- experimental
 declare Models: ModelLookup<ModelDescriptor>
 
 export type ModelDescriptor = {

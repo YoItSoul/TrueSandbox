@@ -1,0 +1,44 @@
+---
+title: Animation.defineRig
+description: Names a skeleton's bones for the standard humanoid, so clips move between it and every other humanoid body.
+member: SharedAnimation.defineRig
+covers: [SharedAnimation]
+summary: Names a skeleton's bones for the standard humanoid.
+group: Rigs
+related: [Animation.rigOf, SharedAnimation.rigs, Animation.play]
+guide: /api/animation/#your-own-rig
+---
+
+Names a skeleton's bones for Godot's standard humanoid. Clips made on it then play on every humanoid body, and clips from other rigs play on bodies built on it. Run it on both sides, in `shared/`, before playing its clips.
+
+```lua shared
+local lizard = Animation.defineRig("lizard", {
+    Hips = "pelvis", Spine = "spine_01", Chest = "spine_02", Neck = "neck", Head = "head",
+    LeftUpperArm = "arm_upper_l", LeftLowerArm = "arm_lower_l", LeftHand = "hand_l",
+    RightUpperArm = "arm_upper_r", RightLowerArm = "arm_lower_r", RightHand = "hand_r",
+    LeftUpperLeg = "thigh_l", LeftLowerLeg = "calf_l", LeftFoot = "foot_l",
+    RightUpperLeg = "thigh_r", RightLowerLeg = "calf_r", RightFoot = "foot_r",
+})
+print(lizard) -- "my_mod:lizard"
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The rig's name. A short name is put under your mod's id. |
+| `bones` | `{ [string]: string }` | Each humanoid bone the skeleton has (`Hips`, `Spine`, `Chest`, `UpperChest`, `Neck`, `Head`, `LeftShoulder`, `LeftUpperArm`, `LeftLowerArm`, `LeftHand`, each finger's `LeftIndexProximal` to `LeftIndexDistal`, `LeftUpperLeg`, `LeftLowerLeg`, `LeftFoot`, `LeftToes`, and the same on the right), and its own bone's name. Leave out what it lacks. |
+
+## Returns
+
+`string`: the rig's full name, like `"my_mod:lizard"`. Defining it again replaces it. It goes when your mod stops or reloads.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The name is under another mod's id. | `A mod defines rigs under its own id, like "my_mod:lizard", not "other:lizard".` |
+| A key isn't a humanoid bone. | `The rig "my_mod:lizard": "Tail" isn't a bone of the standard humanoid. Use names like Hips, Spine, Chest, Head, LeftUpperArm, LeftHand, LeftUpperLeg, and LeftFoot.` |
+| It has no `Hips`. | `The rig "my_mod:lizard" needs a Hips bone.` |
+| One bone is given twice. | `The rig "my_mod:lizard" gives "head" to two humanoid bones.` |
+| The game knows 64 rigs. | `A game can know at most 64 rigs.` |

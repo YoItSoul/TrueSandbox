@@ -5,6 +5,10 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 ## Unreleased
 
 ### New in 0.2
+- **Animations for any skeleton** (decision 0087). A pack in `animations.toml` can say which skeleton its clips were made on, `rig = "mixamo"`, and its clips play on every humanoid body: each bone's turn is moved from the clip's rest pose to the body's, bones pointing differently at rest (a T-pose clip on an A-pose body) are lined up, and the hips' travel is scaled to the body's hip height. Each clip is baked once per body shape, the first time it plays there, and kept. Shipped rigs: `standard` (True's bodies and Unreal's UE4 mannequin, also `unreal`), `unreal5`, `mixamo` (with or without its `mixamorig:` prefix), `rigify`, and `vroid`, each a map onto Godot's 56-bone humanoid. A body's rig is found from its bone names, or set with `rig` in models.toml.
+  - **`Animation.defineRig(name, bones)`** names a skeleton's bones for the humanoid, under the mod's id; **`Animation.rigOf(personOrModel)`** says which rig a body is on and which of its bones is each humanoid bone; **`Animation.rigs()`** lists them. New type `AnimationRig`. Limits: 64 rigs a game, 256 bones a map.
+  - **`bones` in `Animation.play` takes the humanoid's names** as well as the body's own, so `bones = { "Chest" }` is the same mask on every humanoid body.
+  - Unit tests `tests/unit/rig_maps_tests.cpp`; host tests `tests/host/retarget_tests.gd` (a Mixamo clip on a standard body half as tall, in an A-pose).
 - **`Navigation.rebuildLater()`.** Works out only the squares that changed and joins them in the background, so a dungeon floor appearing never holds up the game. `Navigation.rebuild()` now also redoes only what changed.
 - **Find slow handlers.** `Profiler.setDetailed(true)` times each handler and timer, and `Profiler.report()` lists each mod's 10 slowest in `sources`, named by where they were connected.
 - **`Navigation.keepPlayersOn(true)`.** The server keeps players on the walkable ground, so they only go where monsters and routes can follow.

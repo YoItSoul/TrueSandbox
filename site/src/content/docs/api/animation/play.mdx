@@ -33,7 +33,7 @@ Animation.play(guard, "look_around", { layer = 1, bones = { "spine_01" }, loop =
 | `loop` | `boolean?` | Whether it goes round. Without it, the clip's own setting is used, and most clips in model files don't loop. |
 | `weight` | `number?` | How much it covers what's under it, from 0 to 1. The default is 1. |
 | `startAt` | `number?` | How many seconds into the clip to start. |
-| `bones` | `{ string }?` | Only these bones and every bone under them, like `{ "spine_01" }` for the upper body. You can name up to 32. Without it, the clip moves every bone it has a track for and leaves the rest to the layers under it. |
+| `bones` | `{ string }?` | Only these bones and every bone under them, like `{ "spine_01" }` for the upper body, by the body's own names or the humanoid's (`{ "Chest" }`), so one mask fits [every humanoid body](/api/animation/#one-mask-for-every-body). You can name up to 32. Without it, the clip moves every bone it has a track for and leaves the rest to the layers under it. |
 | `rootMotion` | `boolean?` | With `true`, a character or bot travels with the clip's own movement, through its walking, so it still stops at walls. Without it, a clip that travels plays in place. |
 | `markers` | `{ [string]: number }?` | Extra moments to hear about, in seconds into the clip, like `{ hit = 0.4 }`. The clip's own markers from its file are there too. A clip can have up to 32. |
 
@@ -50,9 +50,11 @@ Animation.play(guard, "look_around", { layer = 1, bones = { "spine_01" }, loop =
 | `person` isn't a player, bot, or character. | `Animation plays on people: a player, a bot, or a character. A ragdoll moves by physics; pose one with entity:setPose.` |
 | The body has no clip by that name. | `The body has no animation named "wave". It has: idle, walk, kneel_down.` The message lists up to 12 of them. |
 | No mod's pack has the clip. | `No animation pack has a clip named "my_dances:wave".` |
-| The body has fewer than half the bones a pack's clip moves. | `The body has 3 of the 40 bones "my_dances:wave" moves, too few to play it. A clip from a pack plays on bodies whose bones have the same names.` |
+| The body has fewer than half the bones a pack's clip moves, and the pack names no rig. | `The body has 3 of the 40 bones "my_dances:wave" moves, too few to play it. Give its pack rig = "..." in animations.toml so it can be retargeted onto any humanoid body.` |
+| The pack names a rig, but the body's bones match no known rig. | `"my_dances:wave" can't be retargeted onto this body: its bones match no known rig. Give its model rig = "..." in models.toml, or define its rig with Animation.defineRig.` |
+| The pack names a rig nobody defined. | `"my_dances:wave" was made on the rig "my_dances:lizard", which no mod has defined. Define it with Animation.defineRig.` |
 | You give `rootMotion` for a player. | `rootMotion moves characters and bots. A player moves with their own keys, so their clip plays in place.` |
-| `bones` names a bone the body doesn't have. | `The body has no bone named "tail".` |
+| `bones` names a bone the body doesn't have. | `The body has no bone named "tail", by its own name or the humanoid's.` |
 | `bones` has more than 32 names. | `bones takes at most 32 bones; each brings every bone under it.` |
 | `layer` isn't a whole number from 0 to 7. | `layer is a whole number, from 0 (drawn first) to 7.` |
 | A number is out of its range. | The message gives the range, like `speed goes from 0 to 10.` |
