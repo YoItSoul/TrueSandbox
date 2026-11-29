@@ -215,6 +215,7 @@ client        ClientEvents.PlayerJoined: Signal<Player>
 client        ClientEvents.PlayerLeft: Signal<Player>
 client        ClientEvents.PlayerSpawned: Signal<Player>
 client        ClientEvents.RolesChanged: Signal<Player, { string }, { string }>
+client        ClientEvents.ScreenResized: Signal<number, number>
 client        ClientEvents.ServerListChanged: Signal<>
 client        ClientEvents.SettingsClosed: Signal<>
 client        ClientEvents.SettingsOpened: Signal<>
@@ -1042,6 +1043,7 @@ client        read PaintCircleOptions.x: number?
 client        read PaintCircleOptions.y: number?
 client        export type PaintImageOptions = {...}
 client        read PaintImageOptions.file: string
+client        read PaintImageOptions.fit: ("stretch" | "cover")?
 client        read PaintImageOptions.height: number?
 client        read PaintImageOptions.region: { read x: number?, read y: number?, read width: number?, read height: number? }?
 client        read PaintImageOptions.rotation: number?
@@ -1621,7 +1623,7 @@ server        function ServerPlayer:giveWeapon(weapon: WeaponDescriptor | string
 server        function ServerPlayer:grab(entity: Entity, options: GrabOptions?): boolean
 server        function ServerPlayer:heal(amount: number): ()
 server        function ServerPlayer:isSharingWith(other: ServerPlayer): boolean
-server        function ServerPlayer:kick(reason: string): ()
+server        function ServerPlayer:kick(reason: string?): ()
 server        function ServerPlayer:kill(): ()
 server        function ServerPlayer:outranks(target: ServerPlayer): boolean
 server        function ServerPlayer:quickSwitch(weapon: ServerWeapon | WeaponDescriptor | string | WeaponInSlot): ()
@@ -1945,6 +1947,7 @@ client        UI.openVoiceSettings: () -> ()
 client        UI.panel: (options: UIPanelOptions) -> UIPanel
 client        UI.report: (player: Player?) -> ()
 client        UI.screen: (options: UIScreenOptions) -> UIScreen
+client        UI.screenSize: () -> (number, number)
 client        UI.scroll: (options: UIScrollOptions) -> UIScroll
 client        UI.section: (options: UISectionOptions) -> UISection
 client        UI.slider: (options: UISliderOptions) -> UISlider

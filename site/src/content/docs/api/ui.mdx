@@ -668,6 +668,22 @@ UI.label({ anchor = "top_left", text = "REC ●", layer = "under_look" })
 UI.bar({ anchor = "bottom_left", value = LocalPlayer.bind.health, max = 100 })
 ```
 
+## The screen
+
+[`UI.screenSize()`](/api/ui/screen-size/) gives back the width and height widgets are laid out in: the window's size divided by the player's text scale, so a widget with `anchor = "fill"` is exactly that size. It isn't always 1920 by 1080. [`Events.ScreenResized`](/api/events/screen-resized/) fires when it changes, so you can lay out again.
+
+```lua
+local menu = UI.panel({ anchor = "center", box = "window" })
+local function layOut(width: number, height: number)
+    menu.width = math.min(width - 48, 900)
+    menu.height = math.min(height - 96, 600)
+end
+layOut(UI.screenSize())
+Events.ScreenResized:connect(layOut)
+```
+
+To fill the screen with a picture without squashing it, paint it with [`fit = "cover"`](/api/ui/paint-image/#options).
+
 ## Anchors
 
 | | Left | Center | Right |

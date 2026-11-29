@@ -262,6 +262,7 @@ export type PaintImageOptions = {
     read region: { read x: number?, read y: number?, read width: number?, read height: number? }?,
     read tint: Color?,
     read tiles: boolean?,
+    read fit: ("stretch" | "cover")?,
 }
 
 export type PaintTextOptions = {
@@ -873,6 +874,7 @@ export type ClientEvents = CommonEvents & {
     SettingsClosed: Signal<>,
     ServerListChanged: Signal<>,
     InputDeviceChanged: Signal<InputDevice>,
+    ScreenResized: Signal<number, number>,
     PermissionsChanged: Signal<Player>,
     RolesChanged: Signal<Player, { string }, { string }>,
     StatusAdded: Signal<Entity, AppliedStatus>,
@@ -1011,6 +1013,7 @@ declare UI: {
     section: (options: UISectionOptions) -> UISection,
     menu: (options: UIMenuOptions) -> UIMenu,
     mouse: () -> Point2,
+    screenSize: () -> (number, number),
     toScreen: (position: vector) -> Point2?, -- deprecated: use Cameras.toScreen
     font: (options: { read file: string }) -> Font,
     measure: (

@@ -1,0 +1,20 @@
+---
+title: UI.screenSize
+description: Gives back the width and height widgets are laid out in.
+member: UI.screenSize
+summary: Gives back the width and height widgets are laid out in.
+group: Where things are
+related: [ClientEvents.ScreenResized, UI.mouse]
+guide: /api/ui/#the-screen
+---
+
+Gives back the width and height widgets are laid out in, in UI pixels: the window's size divided by the game's text scale. A widget with `anchor = "fill"` is exactly this size.
+
+```lua
+local width, height = UI.screenSize()
+local panel = UI.panel({ anchor = "center", width = width / 2, height = height / 2 })
+```
+
+## Returns
+
+`number, number`. The width, then the height, in the same pixels as `offset` and `width`. [`Events.ScreenResized`](/api/events/screen-resized/) fires when they change.

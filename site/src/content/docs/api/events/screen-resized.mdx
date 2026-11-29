@@ -1,0 +1,24 @@
+---
+title: Events.ScreenResized
+description: Fires with the new size when the screen widgets are laid out in changes.
+member: ClientEvents.ScreenResized
+summary: Fires with the new size when the screen widgets are laid out in changes.
+group: Input and menus
+related: [UI.screenSize]
+guide: /api/ui/#the-screen
+---
+
+Fires with the new size when the window is resized, goes fullscreen, or the player changes the text scale. It fires at most once a frame, with the size [`UI.screenSize`](/api/ui/screen-size/) now gives back.
+
+```lua client
+Events.ScreenResized:connect(function(width, height)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `width` | `number` | The new width, in UI pixels. |
+| `height` | `number` | The new height, in UI pixels. |

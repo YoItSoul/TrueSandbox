@@ -328,6 +328,24 @@
 			"experimental": true
 		}
 	],
+	"AnimationMoveClips.crouch": [
+		{
+			"declaration": "read AnimationMoveClips.crouch: (string | false)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationMoveClips.crouchWalk": [
+		{
+			"declaration": "read AnimationMoveClips.crouchWalk: (string | false | AnimationMoveDirections)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"AnimationMoveClips.drive": [
 		{
 			"declaration": "read AnimationMoveClips.drive: (string | false)?",
@@ -337,9 +355,45 @@
 			"experimental": true
 		}
 	],
+	"AnimationMoveClips.fall": [
+		{
+			"declaration": "read AnimationMoveClips.fall: (string | false)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationMoveClips.idle": [
+		{
+			"declaration": "read AnimationMoveClips.idle: (string | false)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationMoveClips.jump": [
+		{
+			"declaration": "read AnimationMoveClips.jump: (string | false)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"AnimationMoveClips.land": [
 		{
 			"declaration": "read AnimationMoveClips.land: (string | false)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationMoveClips.run": [
+		{
+			"declaration": "read AnimationMoveClips.run: (string | false | AnimationMoveDirections)?",
 			"realms": [
 				"client"
 			],
@@ -367,6 +421,96 @@
 	"AnimationMoveClips.swimIdle": [
 		{
 			"declaration": "read AnimationMoveClips.swimIdle: (string | false)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationMoveClips.talk": [
+		{
+			"declaration": "read AnimationMoveClips.talk: (string | false)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationMoveClips.walk": [
+		{
+			"declaration": "read AnimationMoveClips.walk: (string | false | AnimationMoveDirections)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationMoveDirections.bwd": [
+		{
+			"declaration": "read AnimationMoveDirections.bwd: (string | false)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationMoveDirections.bwdLeft": [
+		{
+			"declaration": "read AnimationMoveDirections.bwdLeft: (string | false)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationMoveDirections.bwdRight": [
+		{
+			"declaration": "read AnimationMoveDirections.bwdRight: (string | false)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationMoveDirections.fwd": [
+		{
+			"declaration": "read AnimationMoveDirections.fwd: (string | false)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationMoveDirections.fwdLeft": [
+		{
+			"declaration": "read AnimationMoveDirections.fwdLeft: (string | false)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationMoveDirections.fwdRight": [
+		{
+			"declaration": "read AnimationMoveDirections.fwdRight: (string | false)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationMoveDirections.left": [
+		{
+			"declaration": "read AnimationMoveDirections.left: (string | false)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationMoveDirections.right": [
+		{
+			"declaration": "read AnimationMoveDirections.right: (string | false)?",
 			"realms": [
 				"client"
 			],
@@ -3148,6 +3292,15 @@
 	"ClientEvents.RolesChanged": [
 		{
 			"declaration": "ClientEvents.RolesChanged: Signal<Player, { string }, { string }>",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"ClientEvents.ScreenResized": [
+		{
+			"declaration": "ClientEvents.ScreenResized: Signal<number, number>",
 			"realms": [
 				"client"
 			],
@@ -10179,6 +10332,15 @@
 			"experimental": false
 		}
 	],
+	"PaintImageOptions.fit": [
+		{
+			"declaration": "read PaintImageOptions.fit: (\"stretch\" | \"cover\")?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"PaintImageOptions.height": [
 		{
 			"declaration": "read PaintImageOptions.height: number?",
@@ -15252,7 +15414,7 @@
 	],
 	"ServerPlayer:kick": [
 		{
-			"declaration": "function ServerPlayer:kick(reason: string): ()",
+			"declaration": "function ServerPlayer:kick(reason: string?): ()",
 			"realms": [
 				"server"
 			],
@@ -18576,6 +18738,15 @@
 	"UI.screen": [
 		{
 			"declaration": "UI.screen: (options: UIScreenOptions) -> UIScreen",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UI.screenSize": [
+		{
+			"declaration": "UI.screenSize: () -> (number, number)",
 			"realms": [
 				"client"
 			],
@@ -24790,6 +24961,15 @@
 	"type AnimationMoveClips": [
 		{
 			"declaration": "export type AnimationMoveClips = {...}",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"type AnimationMoveDirections": [
+		{
+			"declaration": "export type AnimationMoveDirections = {...}",
 			"realms": [
 				"client"
 			],

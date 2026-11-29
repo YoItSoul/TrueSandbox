@@ -26,6 +26,7 @@ Draws a picture file from your mod.
 | `region` | `{ x, y, width, height }` | The part of the picture to draw, in its own pixels. |
 | `tint` | `Color` | Its colors are multiplied by this. |
 | `tiles` | `boolean` | Set it to `true` to repeat the picture instead of stretching it. |
+| `fit` | `"stretch" \| "cover"` | `"stretch"`, the default, squeezes the whole picture into `width` by `height`. `"cover"` keeps its shape and fills the box, cropping what falls outside and keeping the middle, like a background behind a menu. With `region`, it covers with that part. |
 
 ## Errors
 
@@ -33,3 +34,5 @@ Draws a picture file from your mod.
 | --- | --- |
 | You call it outside the canvas's `draw`. | `A painter only works inside its canvas's draw function.` |
 | You give an option it doesn't have. | The message names the option and lists the ones it has. |
+| `fit` isn't one of its choices. | `fit must be "stretch" or "cover", not "contain".` |
+| You give `tiles = true` and `fit = "cover"`. | `paint:image can't tile a picture and cover with it. Leave out tiles or fit.` |
