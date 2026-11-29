@@ -12,6 +12,15 @@
 -- who aren't. Only admins and the reporter ever see it: telling
 -- everyone would warn a cheater to stop.
 --
+-- A report about a staff member goes up, never sideways: only to
+-- staff who outrank them, never to the one reported. Nobody outranks
+-- the top rank (the owner), so a report about them goes to the other
+-- top-rank staff, as "Someone reported...", without the reporter's
+-- name: only staff above someone see who reported them. Players never
+-- see who reported whom. And the public admin log counts reports
+-- about each staff member this week, the owner too, with no reporter
+-- named, so a pattern shows to everyone (modules/public_log.luau).
+--
 -- This is not the game's own report window (UI.report). That one goes to
 -- the True Sandbox safety team, for things that are unsafe anywhere,
 -- and no mod can change it. Every answer here points to it.
@@ -29,6 +38,7 @@
 -- ============================================================
 
 local AdminLog = require("./admin_log")
+local PublicLog = require("./public_log")
 local Ranks = require("./ranks")
 local Telling = require("./telling")
 local Shared = require("../../shared/reports")
@@ -36,7 +46,13 @@ local Shared = require("../../shared/reports")
 -- For an appeal, what the ban was.
 type BanFacts = { key: string, reason: string, by: string, when: string, ends: string, note: string }
 
-type Report = { id: number, line: string, targetMatchId: string, dealtBy: string, ban: BanFacts? }
+-- line is how it reads to staff above the one reported. A report
+-- about someone keeps who reported, who it's about, and what they
+-- said apart too, so the reporter can be left out for staff who
+-- aren't above them (reports kept before that have only line).
+type About = { reporter: string, account: string, name: string, said: string, when: string, level: number }
+
+type Report = { id: number, line: string, targetMatchId: string, dealtBy: string, ban: BanFacts?, about: About? }
 
 local STORAGE_KEY = "reports"
 local MOST_KEPT = 50
@@ -68,6 +84,20 @@ local function readBan(saved: any): BanFacts?
     }
 end
 
+local function readAbout(saved: any): About?
+    if type(saved) ~= "table" or type(saved.account) ~= "string" then
+        return nil
+    end
+    return {
+        reporter = text(saved.reporter),
+        account = saved.account,
+        name = text(saved.name),
+        said = text(saved.said),
+        when = text(saved.when),
+        level = if type(saved.level) == "number" then saved.level else 0,
+    }
+end
+
 local function readReports(): { Report }
     local list: { Report } = {}
     for _, entry in Storage.get(STORAGE_KEY, {} :: { any }) do
@@ -78,6 +108,7 @@ local function readReports(): { Report }
                 targetMatchId = "",
                 dealtBy = text(entry.dealtBy),
                 ban = readBan(entry.ban),
+                about = readAbout(entry.about),
             })
         end
     end
@@ -90,21 +121,59 @@ local function save()
     local saved: { JsonValue } = {}
     for _, report in reports do
         local ban: JsonValue? = if report.ban then table.clone(report.ban) :: any else nil
-        saved[#saved + 1] = { id = report.id, line = report.line, dealtBy = report.dealtBy, ban = ban }
+        local about: JsonValue? = if report.about then table.clone(report.about) :: any else nil
+        saved[#saved + 1] = { id = report.id, line = report.line, dealtBy = report.dealtBy, ban = ban, about = about }
     end
     Storage.set(STORAGE_KEY, saved)
 end
 
-local function waiting(): number
+-- ============================================================
+-- 1. Who may read a report about whom
+-- ============================================================
+
+local function topLevel(): number
+    local top = Ranks.sorted()[1]
+    return if top then top.level else 0
+end
+
+-- Staff above the one reported, or, for the top rank, the other
+-- top-rank staff. Never the one reported.
+local function mayRead(reader: ServerPlayer, about: About?): boolean
+    if not Telling.isStaff(reader) then
+        return false
+    elseif not about then
+        return true
+    elseif about.account == reader.accountId then
+        return false
+    end
+    local aboutLevel = about.level
+    local readerLevel = Ranks.levelOf(reader)
+    return readerLevel > aboutLevel or (aboutLevel >= topLevel() and readerLevel >= aboutLevel)
+end
+
+-- How a report reads to this reader: with the reporter's name only
+-- for staff above the one reported.
+local function lineFor(reader: ServerPlayer, report: Report): string
+    local about = report.about
+    if not about then
+        return report.line
+    end
+    local isAbove = Ranks.levelOf(reader) > about.level
+    local reporter = if isAbove then about.reporter else "Someone"
+    return `{about.when}, {reporter} about {about.name}: {about.said}`
+end
+
+local function waiting(reader: ServerPlayer?): number
     local count = 0
     for _, report in reports do
-        count += if report.dealtBy == "" then 1 else 0
+        local isReadable = reader == nil or mayRead(reader, report.about)
+        count += if report.dealtBy == "" and isReadable then 1 else 0
     end
     return count
 end
 
 -- ============================================================
--- 1. Sending one
+-- 2. Sending one
 -- ============================================================
 
 local function floodProblem(reporter: ServerPlayer, target: ServerPlayer?): string?
@@ -119,7 +188,7 @@ local function floodProblem(reporter: ServerPlayer, target: ServerPlayer?): stri
     return nil
 end
 
-local function keep(line: string, target: ServerPlayer?, ban: BanFacts?): Report
+local function keep(line: string, target: ServerPlayer?, ban: BanFacts?, about: About?): Report
     local newest = reports[1]
     local report = {
         id = if newest then newest.id + 1 else 1,
@@ -127,6 +196,7 @@ local function keep(line: string, target: ServerPlayer?, ban: BanFacts?): Report
         targetMatchId = if target then target.matchId else "",
         dealtBy = "",
         ban = ban,
+        about = about,
     }
     table.insert(reports, 1, report)
     while #reports > MOST_KEPT do
@@ -149,15 +219,29 @@ local function report(reporter: ServerPlayer?, target: ServerPlayer?, typed: str
     if problem then
         return problem
     end
-    local about = if target then ` about {target.name}` else ""
-    local line = `{os.date("!%Y-%m-%d %H:%M")} UTC, {reporter.name}{about}: {text}`
-    keep(line, target)
+    local when = `{os.date("!%Y-%m-%d %H:%M")} UTC`
+    local about: About? = if target
+        then {
+            reporter = reporter.name,
+            account = target.accountId or target.matchId,
+            name = target.name,
+            said = text,
+            when = when,
+            level = Ranks.levelOf(target),
+        }
+        else nil
+    local line = `{when}, {reporter.name}{if target then ` about {target.name}` else ""}: {text}`
+    local kept = keep(line, target, nil, about)
     AdminLog.record(`{AdminLog.who(reporter)} reported{if target then " " .. AdminLog.who(target) else ""}: {text}`)
+    if target and Telling.isStaff(target) then
+        PublicLog.countReport(target)
+    end
     local reached = 0
     for _, player in Players.all() do
-        if Telling.isStaff(player) and player ~= target then
-            Messages.post("chat:tell", { matchId = player.matchId, text = `Report from {reporter.name}{about}: {text}` })
-            Net.sendTo(Shared.Arrived, player, { text = `{reporter.name}{about}: {text}` })
+        if mayRead(player, about) then
+            local shown = string.match(lineFor(player, kept), "^.-UTC, (.*)$") or kept.line
+            Messages.post("chat:tell", { matchId = player.matchId, text = `Report from {shown}` })
+            Net.sendTo(Shared.Arrived, player, { text = shown })
             reached += 1
         end
     end
@@ -168,7 +252,7 @@ local function report(reporter: ServerPlayer?, target: ServerPlayer?, typed: str
 end
 
 -- ============================================================
--- 2. Appeals
+-- 3. Appeals
 -- ============================================================
 
 local function appeal(ban: Ban)
@@ -194,7 +278,7 @@ local function appeal(ban: Ban)
 end
 
 -- ============================================================
--- 3. For admins
+-- 4. For admins
 -- ============================================================
 
 -- What an appealed ban was. The note is private, so only admins who
@@ -209,10 +293,13 @@ end
 local function sendList(asker: ServerPlayer)
     local lists = { ids = {}, lines = {}, targetIds = {}, isDealtWith = {}, details = {}, banKeys = {} }
     for _, entry in reports do
+        if not mayRead(asker, entry.about) then
+            continue
+        end
         local isHere = entry.targetMatchId ~= "" and Players.get(entry.targetMatchId) ~= nil
         table.insert(lists.ids, entry.id)
         local dealt = if entry.dealtBy ~= "" then `  (dealt with by {entry.dealtBy})` else ""
-        table.insert(lists.lines, entry.line .. dealt)
+        table.insert(lists.lines, lineFor(asker, entry) .. dealt)
         table.insert(lists.targetIds, if isHere then entry.targetMatchId else "")
         table.insert(lists.isDealtWith, entry.dealtBy ~= "")
         table.insert(lists.details, if entry.ban then detailsOf(entry.ban, asker) else "")
@@ -223,10 +310,12 @@ end
 
 local function dealWith(actor: ServerPlayer, id: number): string
     for _, entry in reports do
-        if entry.id == id and entry.dealtBy == "" then
+        if entry.id == id and entry.dealtBy == "" and mayRead(actor, entry.about) then
             entry.dealtBy = actor.name
             save()
             AdminLog.record(`{AdminLog.who(actor)} dealt with the report: {entry.line}`)
+            local whose = if entry.about then ` about {entry.about.name}` else ""
+            AdminLog.publish(actor, `marked a report{whose} as dealt with`)
             return "Marked as dealt with."
         end
     end
@@ -239,19 +328,20 @@ local function listWaiting(caller: ServerPlayer?): string
     end
     local lines = {}
     for _, entry in reports do
-        if entry.dealtBy == "" and #lines < 5 then
-            table.insert(lines, entry.line)
+        local isReadable = caller == nil or mayRead(caller, entry.about)
+        if entry.dealtBy == "" and isReadable and #lines < 5 then
+            table.insert(lines, if caller then lineFor(caller, entry) else entry.line)
         end
     end
     if #lines == 0 then
         return "No reports are waiting."
     end
-    return `{waiting()} waiting. Newest: {table.concat(lines, if caller then "; " else "\n")}`
+    return `{waiting(caller)} waiting. Newest: {table.concat(lines, if caller then "; " else "\n")}`
 end
 
 -- An admin joining hears how many are waiting.
 local function remind(player: ServerPlayer)
-    local count = waiting()
+    local count = waiting(player)
     if count > 0 and Telling.isStaff(player) then
         local plural = if count == 1 then " is" else "s are"
         local text = `{count} report{plural} waiting. Open the admin menu (F3, or type admin in the console), then Reports.`

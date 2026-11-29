@@ -191,6 +191,7 @@ local function commit(actor: ServerPlayer?, label: string, after: Edited, takenR
     end
     tellEveryone()
     AdminLog.record(`{AdminLog.who(actor)} {label}`)
+    AdminLog.publish(actor, label)
     Telling.tellOtherStaff(`{Actions.byName(actor)} {label}.`, { actor })
     return `Done: {label}.`
 end
@@ -436,6 +437,7 @@ local function undo(actor: ServerPlayer?): string
     Ranks.giveBack(last.given)
     tellEveryone()
     AdminLog.record(`{AdminLog.who(actor)} undid: {last.label}`)
+    AdminLog.publish(actor, `undid: {last.label}`)
     Telling.tellOtherStaff(`{Actions.byName(actor)} undid: {last.label}.`, { actor })
     return `Undone: {last.label}.`
 end

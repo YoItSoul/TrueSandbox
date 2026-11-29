@@ -6,7 +6,7 @@
 -- One window in the middle of the screen, in the game's soft look,
 -- laid out like the game's own Settings window:
 --
---   Admin                          Your rank here: Superadmin
+--   Admin           Your rank here: Superadmin      [Go on duty]
 --   side list  | the page
 --   Players    |
 --   Bans       |
@@ -26,12 +26,14 @@ local WINDOW_WIDTH = 1500
 local SIDE_WIDTH = 280
 local BODY_HEIGHT = 780
 local KEYS_WIDTH = 640
+local DUTY_WIDTH = 300
 
 local PAGE_NAMES = table.freeze({ "Players", "Bans", "Ranks", "Reports", "Server", "Log" })
 
 export type Window = {
     window: UIPanel,
     rankLine: UILabel,
+    dutyButton: UIButton,
     pageButtons: { UIButton },
     pages: { UIPanel },
     status: UILabel,
@@ -80,8 +82,12 @@ local function build(): Window
         text = "",
         role = "small",
         verticalAlign = "center",
-        width = pageWidth,
+        width = pageWidth - DUTY_WIDTH - sizes.gapLarge,
     })
+    -- Going on duty unlocks noclip, god, teleports, and the rest;
+    -- off duty you play like anyone. Hidden when this server doesn't
+    -- use duty.
+    local dutyButton = UI.button({ parent = top, text = "Go on duty", width = DUTY_WIDTH, visible = false })
 
     local body = UI.panel({ parent = window, layout = "row", gap = sizes.gapLarge })
     local pageButtons = buildSide(body, sizes)
@@ -112,6 +118,7 @@ local function build(): Window
     return {
         window = window,
         rankLine = rankLine,
+        dutyButton = dutyButton,
         pageButtons = pageButtons,
         pages = pages,
         status = status,

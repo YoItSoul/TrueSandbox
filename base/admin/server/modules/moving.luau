@@ -78,6 +78,7 @@ local function bring(actor: ServerPlayer?, targets: { ServerPlayer }): string
     end
     local names = table.concat(brought, ", ")
     AdminLog.record(`{AdminLog.who(actor)} brought {names}`)
+    AdminLog.publish(actor, `brought {names}`)
     Telling.tellStaff(`{actor.name} brought {names}.`)
     return `Brought {names}.`
 end
@@ -92,6 +93,7 @@ local function goTo(actor: ServerPlayer?, target: ServerPlayer): string
     end
     move(actor, spotInFront(target, 0))
     AdminLog.record(`{AdminLog.who(actor)} went to {AdminLog.who(target)}`)
+    AdminLog.publish(actor, `went to {target.name}`)
     return `Went to {target.name}.`
 end
 
@@ -104,6 +106,7 @@ local function sendBack(actor: ServerPlayer?, target: ServerPlayer): string
     sentFrom[target.matchId] = nil
     target:teleport(from)
     AdminLog.record(`{AdminLog.who(actor)} sent {AdminLog.who(target)} back`)
+    AdminLog.publish(actor, `sent {target.name} back`)
     return `Sent {target.name} back.`
 end
 
@@ -137,12 +140,13 @@ local function freeze(actor: ServerPlayer?, target: ServerPlayer): string
     frozenSpeeds[target.matchId] = speedsOf(target)
     setSpeeds(target, STILL)
     AdminLog.record(`{AdminLog.who(actor)} froze {AdminLog.who(target)}`)
+    AdminLog.publish(actor, `froze {target.name}`)
     Telling.announce(`{Actions.byName(actor)} froze {target.name}.`)
     return `Froze {target.name}.`
 end
 
 local function unfreeze(actor: ServerPlayer?, target: ServerPlayer): string
-    local problem = Actions.gate(actor, "freeze", target)
+    local problem = Actions.gate(actor, "freeze", target, true)
     local speeds = frozenSpeeds[target.matchId]
     if problem or not speeds then
         return problem or `{target.name} isn't frozen.`
@@ -150,6 +154,7 @@ local function unfreeze(actor: ServerPlayer?, target: ServerPlayer): string
     frozenSpeeds[target.matchId] = nil
     setSpeeds(target, speeds)
     AdminLog.record(`{AdminLog.who(actor)} unfroze {AdminLog.who(target)}`)
+    AdminLog.publish(actor, `unfroze {target.name}`)
     Telling.announce(`{Actions.byName(actor)} unfroze {target.name}.`)
     return `Unfroze {target.name}.`
 end
@@ -210,6 +215,7 @@ local function cleanup(actor: ServerPlayer?, target: ServerPlayer): string
     end
     owned[target.matchId] = nil
     AdminLog.record(`{AdminLog.who(actor)} cleaned up {removed} things of {AdminLog.who(target)}`)
+    AdminLog.publish(actor, `cleaned up {removed} of {target.name}'s things`)
     Telling.announce(`{Actions.byName(actor)} cleaned up {target.name}'s things.`)
     return `Removed {removed} of {target.name}'s things.`
 end

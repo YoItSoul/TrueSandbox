@@ -18,6 +18,8 @@
 --
 -- Right-click a name for the menu: mute their chat, copy their name,
 -- report them, and whatever other addons add (modules/player_menu.luau).
+-- Addons can add a button by the search box too, for a page for
+-- everyone, like the admin log (modules/buttons.luau).
 --
 -- With hundreds playing, the list only makes the rows that fit and
 -- changes what they show as it scrolls (modules/player_list.luau).
@@ -36,6 +38,7 @@
 -- It uses the game's theme for every color and size.
 -- ============================================================
 
+local Buttons = require("./modules/buttons")
 local GameLine = require("./modules/game_line")
 local Layout = require("./modules/layout")
 local PlayerGroups = require("./modules/player_groups")
@@ -53,6 +56,7 @@ local title = UI.label({ parent = window, role = "title", text = "Players" })
 local top = UI.panel({ parent = window, layout = "row" })
 local line = UI.label({ parent = top, role = "small", text = "", grow = true, verticalAlign = "center" })
 local search = UI.textField({ parent = top, placeholder = "Search names", width = SEARCH_WIDTH })
+local adminLine = UI.label({ parent = window, role = "small", text = "", visible = false })
 local headings = UI.panel({ parent = window, layout = "row" })
 PlayerList.create(window)
 local nobody = UI.label({ parent = window, role = "small", text = "", visible = false })
@@ -139,6 +143,8 @@ local function showWindow(board: Rows.Board, playerCount: number)
     top.gap = sizes.gapLarge
     title.text = GameLine.title()
     line.text = GameLine.line(playerCount)
+    adminLine.text = Buttons.adminLine()
+    adminLine.visible = adminLine.text ~= ""
     footer.visible = Accessibility.current().hints
     footer.text = footerText()
 end
@@ -186,6 +192,10 @@ local function setOpen(isOpen: boolean)
     window.visible = isOpen
     Messages.post("base:hud_covered", { by = "scoreboard", covered = isOpen })
 end
+
+Buttons.build(top, function()
+    setOpen(false)
+end)
 
 -- Tab opens it. Pressed again while it's kept open, Tab closes it.
 scoreboard.pressed:connect(function()

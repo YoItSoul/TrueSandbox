@@ -26,6 +26,7 @@ welcome = ""
 
 # true: everyone sees who kicked, banned, muted, or froze whom.
 # false: only admins see it. Everything goes in the admin log either way.
+# (The same setting is in [accountability] below, with the others like it.)
 announce_actions = true
 
 # true: these ranks decide every mod's permissions on this server, like a
@@ -49,10 +50,11 @@ decide_permissions = true
 #
 # The ranks, from most power to least:
 #   superadmin  everything, including giving and taking ranks
-#   admin       kick, warn, ban, unban, mute, spectate, teleport, freeze, clean
-#               up, change the map, announce, give roles, and read the admin log
+#   admin       kick, warn, ban, unban, mute, spectate, teleport, noclip, god,
+#               slay, freeze, clean up, change the map, announce, give roles,
+#               and read the admin log
 #   moderator   kick, warn, bans of one day at most, mute, spectate, teleport,
-#               freeze, clean up, and read the admin log
+#               noclip, freeze, clean up, and read the admin log
 # Everyone else is a player. People here can only be changed here; ranks given
 # in the game (the admin menu, Ranks, or rank bea moderator 30d) are kept by
 # the game, for good or until their time is up.
@@ -61,7 +63,9 @@ decide_permissions = true
 
 # Change a rank, or make your own, with a [ranks.<name>] table. Leave this out
 # to use the ranks above. The powers are: kick, warn, ban, unban, mute,
-# spectate, teleport, freeze, cleanup, map, announce, ranks, roles, see_log.
+# spectate, teleport, noclip, god, slay, freeze, cleanup, map, announce, ranks,
+# roles, see_log, and silent (acting without a line in chat; see
+# [accountability] below).
 # Other mods' permissions go in the same list by their full name, like
 # "props:build_big". A rank also has every other mod's permission that mod
 # says is for its level or lower ("moderator", "admin", or "superadmin").
@@ -89,6 +93,20 @@ decide_permissions = true
 # [roles.probation]
 # title = "On probation"
 # deny = ["kick", "props:build_big"]
+
+# How open this server is about its staff. Everything starts open: every
+# player can read the whole admin log (on the scoreboard, or /adminlog), sees
+# staff noclip and god, and hears about kicks and bans. Players read on the
+# admin log's page which of these you've turned off. To change one, take the #
+# off [accountability] and off that line.
+#
+# [accountability]
+# public_log = "everyone"       # who reads the admin log: "everyone", "staff", or "owner"
+# show_staff_powers = true      # false: players don't see staff noclip and god
+# announce_actions = true       # false: kicks, bans, and mutes aren't said in chat
+# duty_required = true          # false: noclip, god, teleports, and slay work without duty
+# powers_while_playing = false  # true: staff alive in a round can use those powers on it
+# silent_ranks = []             # ranks that may act silently, like ["admin"]; still logged
 
 # Warnings (warn <player> <reason>). Players always see theirs. Kicking or
 # banning after enough of them is off until you set a number. To change one,

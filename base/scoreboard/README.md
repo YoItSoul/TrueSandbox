@@ -23,6 +23,9 @@ Everything below is a message on the client (`Messages.post`), except where it s
 | `scoreboard:add_action` `{ id, label, labels? }` | Adds an item to the right-click menu. `labels` is `{ [matchId] = label }` for players it should read differently for. The same `id` again replaces it. |
 | `scoreboard:remove_action` `{ id }` | Takes your item away again. |
 | `scoreboard:action` `{ id, matchId }` | Posted by the scoreboard when someone picks your item for that player. |
+| `scoreboard:add_button` `{ id, label }` | A button by the search box, for a page that's for everyone (the admin mod's Admin log). Up to 4; the same `id` again changes its label. |
+| `scoreboard:remove_button` `{ id }` | Takes your button away again. |
+| `scoreboard:button` `{ id }` | Posted by the scoreboard when someone presses your button. It closes first. |
 
 With no groups from the game mode, players with a `team` value are listed by team ("Blue team", then "No team"). Inside every group, the most kills come first, then the fewest deaths, then names A to Z as shown (so streamer mode's order doesn't give away real names).
 
@@ -43,3 +46,4 @@ The server keeps these player values, which everyone can read: `scoreboard:kills
 - `client/modules/layout.luau`: sizes, and where each column goes, so headings and rows line up.
 - `client/modules/game_line.luau`: the title and the line under it.
 - `client/modules/player_menu.luau`: the right-click menu.
+- `client/modules/buttons.luau`: other mods' buttons by the search box, and the line saying a server runs its own admin system or none, when Base's admin mod isn't part of the game.

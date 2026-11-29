@@ -428,6 +428,9 @@ return table.freeze({
     voteRules = function(): RulesFile.VoteRules
         return settings.votes
     end,
+    accountability = function(): RankFile.Accountability
+        return settings.accountability
+    end,
     rankOfAccount = rankOfAccount,
     everyoneRanked = everyoneRanked,
     givenTo = currentGiven,

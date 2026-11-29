@@ -25,7 +25,15 @@
 --   modules/held_roles.luau     keeping roles across joins and
 --                               restarts, and saying when one ends
 --   modules/role_actions.luau   giving and taking roles (/role)
---   modules/admin_log.luau      the admin log
+--   modules/admin_log.luau      the admin log, and through
+--                               modules/public_log.luau the one
+--                               every player can read
+--   modules/duty.luau           on duty and off duty
+--   modules/staff_powers.luau   noclip, god, and slay, which
+--                               everyone sees
+--   modules/silence.luau        silent actions, still logged
+--   modules/accountability_file.luau
+--                               [accountability] in admin.toml
 --   modules/telling.luau        telling players, and showing ranks
 --   modules/targets.luau        who a typed name means
 --
@@ -36,10 +44,14 @@
 local Actions = require("./modules/actions")
 local AdminLog = require("./modules/admin_log")
 local Commands = require("./modules/commands")
+local Duty = require("./modules/duty")
+local DutyState = require("./modules/duty_state")
+local LogRequests = require("./modules/log_requests")
 local HeldRoles = require("./modules/held_roles")
 local MenuRequests = require("./modules/menu_requests")
 local Moving = require("./modules/moving")
 local PermissionAnswers = require("./modules/permission_answers")
+local PublicLog = require("./modules/public_log")
 local Ranks = require("./modules/ranks")
 local Reports = require("./modules/reports")
 local Spectating = require("./modules/spectating")
@@ -65,6 +77,8 @@ Reports.listen()
 VoteRules.listen()
 Votes.listen()
 HeldRoles.listen()
+LogRequests.listen()
+DutyState.listenToRounds()
 
 -- ============================================================
 -- Joining and leaving
@@ -112,6 +126,11 @@ local function welcome(player: ServerPlayer)
     Warnings.showUnseen(player)
     Reports.remind(player)
     Votes.showRunning()
+    -- The owner hears how much staff did while they were away.
+    local away = PublicLog.whileAway(player)
+    if away then
+        Messages.post("chat:tell", { matchId = player.matchId, text = away })
+    end
 end
 
 Events.PlayerJoined:connect(welcome)
@@ -147,6 +166,8 @@ Events.PlayerLeft:connect(function(player)
     Targets.remember(player)
     Moving.forget(player)
     Spectating.forget(player)
+    Duty.forget(player)
+    PublicLog.noteSeen(player)
 end)
 
 -- ============================================================

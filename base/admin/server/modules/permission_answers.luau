@@ -47,6 +47,10 @@ local POWERS: { [string]: PermissionDefinition } = table.freeze({
     mute = { description = "Mute players' chat and voice", default = "moderator" },
     spectate = { description = "Watch players unseen", default = "moderator" },
     teleport = { description = "Bring and go to players", default = "moderator" },
+    noclip = { description = "Fly through walls, seen by everyone", default = "moderator" },
+    god = { description = "Take no harm, seen by everyone", default = "admin" },
+    slay = { description = "Kill a player on the spot", default = "admin" },
+    silent = { description = "Act without saying so in chat (still logged)", default = "superadmin" },
     freeze = { description = "Freeze players", default = "moderator" },
     cleanup = { description = "Remove what a player spawned", default = "moderator" },
     map = { description = "Change the map and restart", default = "admin" },
@@ -93,6 +97,7 @@ local function defineOwnPowers()
     for _, power in Shared.POWERS do
         Permissions.define(power, POWERS[power])
     end
+    Permissions.define(Shared.SILENT, POWERS[Shared.SILENT])
 end
 
 -- Starts or stops deciding, as admin.toml says. If another mod

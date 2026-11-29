@@ -30,6 +30,7 @@
 -- superadmin.
 -- ============================================================
 
+local AccountabilityFile = require("./accountability_file")
 local RoleFile = require("./role_file")
 local RulesFile = require("./rules_file")
 local Shared = require("../../shared/admin")
@@ -53,6 +54,8 @@ export type Edited = {
     removed: { [string]: boolean },
 }
 
+export type Accountability = AccountabilityFile.Accountability
+
 export type Settings = {
     ranks: { [string]: Rank },
     people: { [string]: string },
@@ -63,6 +66,7 @@ export type Settings = {
     decidesPermissions: boolean,
     warnings: RulesFile.WarningRules,
     votes: RulesFile.VoteRules,
+    accountability: AccountabilityFile.Accountability,
 }
 
 -- Higher than any rank: the server window's level.
@@ -107,6 +111,9 @@ local BUILT_IN: { [string]: Rank } = {
             "mute",
             "spectate",
             "teleport",
+            "noclip",
+            "god",
+            "slay",
             "freeze",
             "cleanup",
             "map",
@@ -127,6 +134,7 @@ local BUILT_IN: { [string]: Rank } = {
             "mute",
             "spectate",
             "teleport",
+            "noclip",
             "freeze",
             "cleanup",
             "see_log",
@@ -144,11 +152,12 @@ end
 local function readPowers(name: string, written: any, found: { string }): { [string]: boolean }
     local powers = {}
     for _, power in written do
-        if type(power) == "string" and (table.find(Shared.POWERS, power) or isOtherModsPermission(power)) then
+        local isOwn = type(power) == "string" and (table.find(Shared.POWERS, power) or power == Shared.SILENT)
+        if isOwn or (type(power) == "string" and isOtherModsPermission(power)) then
             powers[power] = true
         else
             local known = table.concat(Shared.POWERS, ", ")
-            table.insert(found, `[ranks.{name}] has a power "{power}", which isn't one. Powers: {known}, or another mod's permission by its full name, like "props:build_big".`)
+            table.insert(found, `[ranks.{name}] has a power "{power}", which isn't one. Powers: {known}, {Shared.SILENT}, or another mod's permission by its full name, like "props:build_big".`)
         end
     end
     return powers
@@ -295,21 +304,41 @@ local function readPeopleRoles(
     return given
 end
 
+-- silent_ranks in [accountability] gives those ranks the silent
+-- power. Each rank is copied first: the built-in ones are shared.
+local function giveSilence(ranks: { [string]: Rank }, names: { string }, found: { string })
+    for _, writtenName in names do
+        local name = currentName(writtenName)
+        local rank = ranks[name]
+        if not rank then
+            table.insert(found, `[accountability] silent_ranks names "{writtenName}", which isn't a rank.`)
+            continue
+        end
+        local silent = table.clone(rank)
+        silent.powers = table.clone(rank.powers)
+        silent.powers[Shared.SILENT] = true
+        ranks[name] = silent
+    end
+end
+
 -- Everything in admin.toml, with ranks.toml's ranks under its own,
 -- and any mistakes added to found.
 local function read(values: { [string]: any }, edited: Edited, found: { string }): Settings
     local ranks = readRanks(values, edited, found)
     local roles = RoleFile.readRoles(values, found)
+    local accountability = AccountabilityFile.read(values, found)
+    giveSilence(ranks, accountability.silentRanks, found)
     return {
         ranks = ranks,
         people = readPeople(values, ranks, found),
         roles = roles,
         peopleRoles = readPeopleRoles(values, roles, found),
         welcome = if type(values.welcome) == "string" then values.welcome else "",
-        announceActions = values.announce_actions ~= false,
+        announceActions = accountability.announceActions,
         decidesPermissions = values.decide_permissions ~= false,
         warnings = RulesFile.readWarnings(values, found),
         votes = RulesFile.readVotes(values, found),
+        accountability = accountability,
     }
 end
 
@@ -325,6 +354,7 @@ local function defaults(): Settings
         decidesPermissions = true,
         warnings = RulesFile.WARNING_DEFAULTS,
         votes = RulesFile.VOTE_DEFAULTS,
+        accountability = AccountabilityFile.DEFAULTS,
     }
 end
 

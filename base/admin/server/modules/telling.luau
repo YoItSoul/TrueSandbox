@@ -25,12 +25,17 @@
 --             admin.toml lists for them (held_roles.luau).
 --
 -- Chat lines go through Base's chat mod ("chat:tell", "chat:say").
+--
+-- A silent action (modules/silence.luau) is never announced to
+-- players: other staff are told instead, with "(silent)" on the end.
 -- ============================================================
 
 local Shared = require("../../shared/admin")
+local DutyState = require("./duty_state")
 local HeldRoles = require("./held_roles")
 local PermissionAnswers = require("./permission_answers")
 local Ranks = require("./ranks")
+local Silence = require("./silence")
 
 local EVERYONE: ValueOptions = { visibleTo = "everyone" }
 
@@ -47,9 +52,11 @@ local function isStaff(player: ServerPlayer): boolean
     return Ranks.rankOf(player) ~= nil
 end
 
-local function announce(text: string)
+local function announce(said: string)
+    local isSilent = Silence.isOn()
+    local text = if isSilent then `{said} (silent)` else said
     Log.info(text)
-    if Ranks.announcesActions() then
+    if Ranks.announcesActions() and not isSilent then
         Messages.post("chat:say", { text = text })
         return
     end
@@ -62,7 +69,8 @@ end
 
 -- Admins only, for things players don't need to hear about, like
 -- an admin teleporting to someone.
-local function tellStaff(text: string)
+local function tellStaff(said: string)
+    local text = if Silence.isOn() then `{said} (silent)` else said
     Log.info(text)
     for _, player in Players.all() do
         if isStaff(player) then
@@ -73,7 +81,8 @@ end
 
 -- The same, leaving some admins out: the one who did it, and
 -- someone being watched who happens to be a moderator.
-local function tellOtherStaff(text: string, leftOut: { ServerPlayer? })
+local function tellOtherStaff(said: string, leftOut: { ServerPlayer? })
+    local text = if Silence.isOn() then `{said} (silent)` else said
     Log.info(text)
     local skipped: { [string]: boolean } = {}
     for _, player in leftOut do
@@ -126,6 +135,7 @@ local function showRank(player: ServerPlayer)
     end
     player:setValue("admin:powers", stored)
     player:setValue("admin:title", if title ~= "" then title else nil, EVERYONE)
+    DutyState.show(player, rank ~= nil, Ranks.accountability().dutyRequired)
     Net.sendTo(Shared.YouAre, player, { rank = name, title = title, powers = powers })
 end
 

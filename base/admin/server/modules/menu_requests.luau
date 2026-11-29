@@ -30,7 +30,9 @@ local Reports = require("./reports")
 local RoleActions = require("./role_actions")
 local ServerActions = require("./server_actions")
 local Shared = require("../../shared/admin")
+local Duty = require("./duty")
 local Spectating = require("./spectating")
+local StaffPowers = require("./staff_powers")
 local Telling = require("./telling")
 local Warnings = require("./warnings")
 
@@ -55,6 +57,13 @@ local SIMPLE: { [string]: OnePlayer } = table.freeze({
     unfreeze = Moving.unfreeze,
     cleanup = Moving.cleanup,
     spectate = Spectating.watch,
+    slay = StaffPowers.slay,
+    noclip = function(actor: ServerPlayer?, target: ServerPlayer): string
+        return StaffPowers.switch(actor, target, "noclip")
+    end,
+    god = function(actor: ServerPlayer?, target: ServerPlayer): string
+        return StaffPowers.switch(actor, target, "god")
+    end,
 } :: { [string]: OnePlayer })
 
 -- ============================================================
@@ -237,6 +246,8 @@ local function listen()
             Telling.tell(asker, ServerActions.restart(asker))
         elseif asked.action == "say" then
             Telling.tell(asker, ServerActions.say(asker, asked.text))
+        elseif asked.action == "duty" then
+            Telling.tell(asker, Duty.setDuty(asker, nil))
         end
     end)
     Events.PlayerLeft:connect(function(player)

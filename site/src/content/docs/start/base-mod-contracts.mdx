@@ -165,22 +165,32 @@ Each player may say a line every half second, and 5 in 10 seconds. Each room has
 | `scoreboard:add_action` | admin, sharing, voice, your mod | scoreboard | `id`, `label`, and `labels` (optional, `{ [matchId]: label }` for players it reads differently for): adds an item to the menu you get by right-clicking a player on the scoreboard. Sending the same `id` again replaces it. Client. |
 | `scoreboard:remove_action` | your mod | scoreboard | `id`: takes your item away again. Client. |
 | `scoreboard:action` | scoreboard | admin, your mod | `id`, `matchId`: someone picked your item for that player. Client. |
+| `scoreboard:add_button` | admin, your mod | scoreboard | `id`, `label` (up to 24 letters): a button by the scoreboard's search box, for a page that's for everyone, like the admin mod's Admin log. Up to 4. Sending the same `id` again changes its label. Client. |
+| `scoreboard:remove_button` | your mod | scoreboard | `id`: takes your button away again. Client. |
+| `scoreboard:button` | scoreboard | admin, your mod | `id`: someone pressed your button; the scoreboard has closed. Client. |
 | `chat:mute` | scoreboard | chat | `matchId`, `muted` (boolean): hides or shows that player's chat on your screen only. Chat saves it on your computer by the player's [`serverId`](/api/players/#knowing-someone-again), so it stays on them on that server. Client. |
 | `chat:mutes` | scoreboard, your mod | chat | Asked with [`Messages.ask`](/api/messages/#asking-every-mod), `{ matchIds = {} }`: chat fills in `matchIds` with everyone here whose chat you've hidden. Client. |
 | `chat:opened`, `chat:closed` | chat | base | Nothing. While you type, Escape closes the chat, so the pause menu leaves it alone. Client. |
 
 ## Admin
 
-The admin mod keeps three player values up to date for every player, so other mods can ask about ranks without asking the admin mod:
+The admin mod keeps these player values up to date for every player, so other mods can ask about ranks without asking the admin mod:
 
 | Value | Who can read it | What it is |
 | --- | --- | --- |
 | `admin:rank` | Server | The rank's name, like `"moderator"`, or `nil` for an ordinary player. |
 | `admin:powers` | Server | The rank's powers, like `{ "kick", "mute" }` (see [Ranks](/host/admins/#ranks)). To ask whether someone may do something, ask [`Permissions.has(player, "admin:kick")`](/api/permissions/) instead: it works with any admin mod, and with your mod's own permissions too. |
 | `admin:title` | Everyone | The title shown after their name on the scoreboard, like `"Moderator"`, or `nil`. The admin mod posts it as `scoreboard:tags` with the id `admin`. |
+| `admin:on_duty` | Everyone | `true` or `false` for staff while the server uses [duty](/host/admins/#on-duty-and-off-duty) (the scoreboard then says "off duty" after their title), `nil` for everyone else and on servers that don't. A mod that lifts limits for staff, like a building mod's prop limit, should check it's `true`. |
 | `admin:spectating` | Only that player | `true` while the admin mod has them [watching unseen](/host/admins/#watching-players), so their own game shows the spectating card. A game mode spectating someone itself leaves it unset. |
 
-It also uses `chat:tell`, `chat:say`, and `chat:muted` above, and adds `admin_kick`, `admin_ban`, and `admin_menu` to the scoreboard's menu for admins, and `admin_report` (Report to admins...) and `admin_vote_kick` (Vote to kick...) for everyone. It listens to its own `base:hud_covered` to keep the report card under its menu. Its commands come through [`Console.command`](/api/console/#server-commands), so another mod can't take their names while it runs, and an admin mod of your own, in a game mode that leaves `admin` out, can add its own.
+A round-based game mode tells it who's playing, so staff alive in the round can't use powers that change the world on it ([`powers_while_playing`](/host/admins/#accountability)):
+
+| Topic | Sent by | Heard by | Data |
+| --- | --- | --- | --- |
+| `round:playing` | traitor, your game mode | admin, your mod | `players`: the matchIds of those in the round now, or `{}` between rounds. Server. |
+
+It also uses `chat:tell`, `chat:say`, and `chat:muted` above, and adds `admin_kick`, `admin_ban`, and `admin_menu` to the scoreboard's menu for admins, and `admin_report` (Report to admins...) and `admin_vote_kick` (Vote to kick...) for everyone, and the `admin_log` button (Admin log) to the scoreboard for everyone. It listens to its own `base:hud_covered` to keep the report card under its menu. Its commands come through [`Console.command`](/api/console/#server-commands), so another mod can't take their names while it runs, and an admin mod of your own, in a game mode that leaves `admin` out, can add its own.
 
 ## Tools and settings
 

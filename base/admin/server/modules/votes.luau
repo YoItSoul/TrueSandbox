@@ -301,6 +301,7 @@ local function cancel(actor: ServerPlayer?): string
     end
     running = nil
     AdminLog.record(`{AdminLog.who(actor)} cancelled the vote "{vote.question}"`)
+    AdminLog.publish(actor, `cancelled the vote "{vote.question}"`)
     local result = `{if actor then actor.name else "The server"} cancelled the vote.`
     Messages.post("chat:say", { text = result })
     sendState(vote, result)

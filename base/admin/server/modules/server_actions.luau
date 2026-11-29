@@ -43,6 +43,7 @@ local function changeMap(actor: ServerPlayer?, gameMode: string, map: string): s
     end
     local where = if map ~= "" then `{gameMode} on {map}` else gameMode
     AdminLog.record(`{AdminLog.who(actor)} changed the map to {where}`)
+    AdminLog.publish(actor, `changed the map to {where}`)
     Telling.announce(`{Actions.byName(actor)} is changing the map to {where}.`)
     return `Changing to {where}.`
 end
@@ -135,6 +136,7 @@ local function applyChange(actor: ServerPlayer?, change: Change, target: ServerP
     local length = if change.seconds then ` {Actions.lengthText(change.seconds)}` else ""
     local said = if rank then `gave {change.name} the rank {rank.title}{length}` else `took away {change.name}'s rank`
     AdminLog.record(`{AdminLog.who(actor)} {said} ({change.accountId})`)
+    AdminLog.publish(actor, said)
     Telling.announce(`{Actions.byName(actor)} {said}.`)
     if target then
         Telling.showRank(target)

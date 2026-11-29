@@ -28,6 +28,8 @@
 --   * unspectate puts them back exactly where they were.
 -- Players can always see who the admins are (the scoreboard and
 -- /admins): only what an admin is doing at the moment is private.
+-- Once they stop, the public admin log says whom they watched and
+-- for how long, so it's private only while it lasts.
 -- ============================================================
 
 local Actions = require("./actions")
@@ -42,8 +44,10 @@ local CHECK_SECONDS = 2
 local CARD_VALUE = "admin:spectating"
 local OWN_GAME_ONLY: ValueOptions = { visibleTo = "owner" }
 
--- When each admin started, for the log ("for 3 minutes").
+-- When each admin started, for the log ("for 3 minutes"), and whom
+-- they watched, for the public log once they stop.
 local startedAt: { [string]: number } = {}
+local watchedNames: { [string]: { string } } = {}
 
 local function lasted(player: ServerPlayer): string
     local seconds = os.time() - (startedAt[player.matchId] or os.time())
@@ -51,6 +55,14 @@ local function lasted(player: ServerPlayer): string
         return `{seconds} seconds`
     end
     return `{seconds // 60} minutes`
+end
+
+-- "watched Bea and Cy unseen for 3 minutes", once it's over.
+local function publishWatch(player: ServerPlayer)
+    local names = watchedNames[player.matchId] or {}
+    watchedNames[player.matchId] = nil
+    local whom = if #names > 0 then `watched {table.concat(names, ", ")} unseen` else "flew as a free camera"
+    AdminLog.publish(player, `{whom} for {lasted(player)}`)
 end
 
 -- Everyone this admin may watch, by name: not themselves, nobody
@@ -91,6 +103,11 @@ local function watch(actor: ServerPlayer?, target: ServerPlayer): string
         return problem
     end
     begin(actor, target)
+    local names = watchedNames[actor.matchId] or {}
+    watchedNames[actor.matchId] = names
+    if not table.find(names, target.name) then
+        table.insert(names, target.name)
+    end
     AdminLog.record(`{AdminLog.who(actor)} started watching {AdminLog.who(target)}`)
     Telling.tellOtherStaff(`{actor.name} is watching {target.name}.`, { actor, target })
     return `Watching {target.name}. Only admins hear you while you watch.`
@@ -114,6 +131,7 @@ local function stop(actor: ServerPlayer?): string
         return "You aren't spectating."
     end
     local howLong = lasted(actor)
+    publishWatch(actor)
     actor:stopSpectating()
     actor:removeValue(CARD_VALUE)
     startedAt[actor.matchId] = nil
@@ -151,7 +169,7 @@ local function recheck()
             continue
         end
         local watched = player.watching
-        if not Ranks.has(player, "spectate") then
+        if not Ranks.has(player, "spectate") or Actions.gate(player, "spectate", nil) then
             Telling.tell(player, stop(player))
         elseif watched and not Ranks.outranks(player, watched) then
             begin(player, nil)
@@ -193,6 +211,7 @@ end
 local function forget(player: ServerPlayer)
     if startedAt[player.matchId] then
         AdminLog.record(`{AdminLog.who(player)} left while spectating, after {lasted(player)}`)
+        publishWatch(player)
         startedAt[player.matchId] = nil
     end
 end

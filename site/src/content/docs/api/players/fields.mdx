@@ -46,6 +46,9 @@ print(player.name, player.health, player.isAlive)
 | `roles` | `{ RoleGrant }` | The roles they hold ([`Roles.grant`](/api/roles/grant/)). On a player's game: everyone's public roles, and its own player's private ones too. |
 | `isHost` | `boolean` | Only on the server. `isAdmin` is an old name for `isHost`. It still works, but it's deprecated. |
 | `voiceMuted` | `boolean` | The server can change it. |
+| `noclip` | `boolean` | Staff noclip: they fly through walls, and [barrier zones](/api/zones/) still stop them. Every player's game shows it: a see-through body with "staff noclip" over it. The server can change it; `moveMode` keeps the mode they'll have again after. |
+| `god` | `boolean` | Staff god: they take no harm (`kill` still works). Every player's game shows "god" over their head. The server can change it. |
+| `staffPowersShown` | `boolean` | `true` to start. With `false`, only the server and their own game know about `noclip` and `god`, for a server that chose to hide its staff's powers. The server can change it. |
 | `pingSeconds` | `number` | Only on the server. `ping` is an old name for `pingSeconds`. It still works, but it's deprecated. |
 | `sight` | `PlayerSight?` | The server sets it to `{ radius?, from? }` for [secret positions](/api/players/#how-a-player-sees) when the camera doesn't look from the player's eyes. |
 | `isOutOfSight` | `boolean` | On a client, it's `true` while secret positions or the server's [reach](/api/session/#reach) hide this player. |

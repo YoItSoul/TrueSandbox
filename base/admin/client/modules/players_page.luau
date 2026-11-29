@@ -15,12 +15,16 @@
 --   Warnings: 2026-11-17 18:02 UTC, by Sam: spawn killing
 --   Kick   Warn   Watch   Bring   Go to   Send back  Freeze
 --   Unfreeze   Mute chat   Mute voice   Unmute   Clean up
+--   Noclip   God   Slay
 --   Reason or note ........................................
 --   How long [1 day]   Why [Griefing]   Ban
 --   Rank [moderator]   Set rank         Copy id
 --
 -- Warn uses what's typed in the reason box. Watch spectates them:
--- nobody sees you, and only admins hear you, until you stop.
+-- nobody sees you, and only admins hear you, until you stop. Noclip
+-- and God switch them for whoever's picked (pick yourself for your
+-- own); everyone sees both. Those, Watch, the teleports, Freeze,
+-- Clean up, and Slay need you on duty (Go on duty, at the top).
 --
 -- Only the buttons your rank's powers allow are shown, and they're
 -- greyed out for someone who outranks you. The server checks all
@@ -83,6 +87,9 @@ local BUTTONS = table.freeze({
     { label = "Mute voice", power = "mute", action = "mute_voice" },
     { label = "Unmute", power = "mute", action = "unmute" },
     { label = "Clean up", power = "cleanup", action = "cleanup" },
+    { label = "Noclip", power = "noclip", action = "noclip" },
+    { label = "God", power = "god", action = "god" },
+    { label = "Slay", power = "slay", action = "slay" },
 })
 
 -- The newest few warnings, one per line.

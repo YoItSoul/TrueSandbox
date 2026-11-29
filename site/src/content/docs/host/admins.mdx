@@ -163,7 +163,7 @@ map_after_minutes = 10       # map votes open this long into a match
 
 `admin` in the console (the key under **Escape**), or a key bound to **Admin menu** in Settings, Keys. Pages:
 
-- **Players:** kick, [warn](#warnings), [watch](#watching-players), bring, go to, send back, freeze, mute chat or voice, clean up, ban (length, reason, private note), set rank, copy id. Warnings are listed under each name.
+- **Players:** kick, [warn](#warnings), [watch](#watching-players), bring, go to, send back, freeze, mute chat or voice, clean up, [noclip, god, slay](#noclip-god-and-slay), ban (length, reason, private note), set rank, copy id. Warnings are listed under each name. **Go on duty** at the top [goes on duty or off](#on-duty-and-off-duty).
 - **Bans:** reason, end, who, note, the player's [appeal](#appeals), **Unban**.
 - **Ranks:** **People** lists everyone with a rank, online or not. People in `admin.toml` say "change it there". Changing a rank that can give ranks asks **Are you sure?** **Ranks** [changes the ranks themselves](#editing-ranks-in-the-game). **Roles** lists every [role](#roles) and who here has which, and gives or takes one from the player picked on the Players page.
 - **Reports:** [reports to admins](#reports-to-admins) and [appeals](#appeals), newest first, with **Watch**, **Go to**, **Unban**, **Dealt with**.
@@ -192,6 +192,11 @@ In chat with a `/` (`/kick bea griefing`, unseen by others), or in the server wi
 | `return <player>` | Back to where they were. |
 | `freeze <player>` / `unfreeze <player>` | Stops them moving; their shots do no harm. |
 | `cleanup <player>` | Removes everything they spawned. |
+| `duty [on or off]` | [On duty or off](#on-duty-and-off-duty). Said in chat and logged. |
+| `noclip [player]` / `god [player]` | [Noclip or god](#noclip-god-and-slay), on yourself or someone you outrank, on or off. Everyone sees both. |
+| `slay <player>` | Kills them on the spot. |
+| `silent <command>` | Runs a command without the line in everyone's chat, for ranks allowed to ([`silent_ranks`](#accountability)). Still logged, marked (silent). |
+| `adminlog` | The newest lines of the [public admin log](#the-admin-log-everyone-reads), and opens its page. Anyone. |
 | `map <map> [game mode]` | Plays that map (and mode) next. `maps` lists them. |
 | `restart` | Restarts the match. |
 | `say <message>` | Your message in everyone's chat. |
@@ -272,6 +277,46 @@ Each copy of the game makes an identity on first start (`identity.key` in the [g
 
 The server also checks each player's game reached one of its own addresses (this computer's, its adapters', and the one the server list reached). If a router or Docker forwards players from another port, add that address to [`addresses`](/host/make-it-yours/#all-settings), or they're told [the server doesn't know that address](/host/fix/#the-server-doesnt-know-that-address).
 
+## The admin log everyone reads
+
+Every player can read what staff did on your server: **Admin log** on the scoreboard (hold **Tab**), or `/adminlog`. Kicks, bans, mutes, warnings, teleports, freezes, clean-ups, slays, map changes, rank and role changes, going on and off duty, and noclip and god turned on and off are there the moment they happen, newest first, with who did it, their rank, to whom, and why. While the page is open, new lines arrive at the top.
+
+- **Nobody can change it,** you and your staff included: no command, button, or message removes or edits a line. It's kept in the admin mod's [database](/api/database/) in `data/`, page by page, for as long as the server runs, next to [the file](#the-admin-log) with the details.
+- **Names only.** Account ids, a ban's private note, and who reported whom never reach it. Watching someone unseen shows up once it ends ("watched Bea unseen for 3 minutes").
+- **Reports about staff are counted,** the owner too: "Bea: 3 reports this week", with no reporter named, so a pattern shows to everyone.
+- **What you've turned off is said at the top,** one line for each of [`[accountability]`](#accountability) you changed, so a server that hides its staff says so.
+- **You, the owner** (superadmin, or the host), can pick one staff member under **Whose** to read their lines alone, and joining, hear "While you were away, staff did 5 things here (1 silent)".
+
+## On duty and off duty
+
+Staff join off duty, and off duty they play like anyone else: the scoreboard shows "Moderator, off duty". `/duty` (or **Go on duty** in the admin menu) goes on duty, and everyone is told. Powers that change the world work only on duty: noclip, god, slay, bring, go to, send back, freeze, clean up, watching, and map changes. Kick, ban, mute, and warn work either way, and are always logged. Going off duty ends noclip, god, and watching.
+
+In a round-based game mode, staff alive in the round can't use those powers on it either, until they're out of it. Traitor says who's in its round; your own game mode can with `Messages.post("round:playing", { players = { matchId, ... } })` (see [How base mods talk](/start/base-mod-contracts/#admin)).
+
+## Noclip, god, and slay
+
+`/noclip` flies you through walls, and `/god` takes away all harm. Both are on you, or someone you name and outrank, and the same command turns them off. They're the game's own staff powers, not a mod's trick: every player's game shows a noclipping body see-through with **staff noclip** over it, and **god** over a god's head, live. There's no invisibility for staff; [watching](#watching-players) covers that. [Barrier zones](/api/zones/) still stop a noclipping admin. `/slay bea` kills on the spot. Moderators get noclip; admins all three.
+
+## Accountability
+
+How open your server is about its staff, in `admin.toml`. Everything starts open, and nothing needs setting first:
+
+```toml title="admin.toml"
+[accountability]
+public_log = "everyone"       # who reads the admin log: "everyone", "staff", or "owner"
+show_staff_powers = true      # false: players don't see staff noclip and god
+announce_actions = true       # false: kicks, bans, and mutes aren't said in chat
+duty_required = true          # false: noclip, god, teleports, and slay work without duty
+powers_while_playing = false  # true: staff alive in a round can use those powers on it
+silent_ranks = []             # ranks that may act silently, like ["admin"]; still logged
+```
+
+A rank in `silent_ranks` (or with `"silent"` in its `powers`) can type `/silent kick bea griefing`: no line in everyone's chat, but other staff on are told, and both logs mark it (silent). Nobody has it to start with, the top rank included. An `admin.toml` from before keeps working: its top-level `announce_actions` still counts, and the rest starts open.
+
+## Turning it off
+
+`admin = false` in [`server.toml`](/host/make-it-yours/#all-settings) leaves the admin mod out of your server entirely: no scripts, menu, messages, or cost. So does a game mode whose `mod.toml` says `own_admin = true`, for one with an admin system of its own. Other mods' permission checks and roles keep working, answered by their defaults (see [Permissions](/api/permissions/)) or by whichever mod you run instead, and the scoreboard tells players "This server doesn't use True's admin system: it runs its own, or none."
+
 ## The admin log
 
 Every admin action, with who (and id), what, to whom, and why, in `logs/admin-2026-11.txt` in the server folder, one file a month:
@@ -280,7 +325,7 @@ Every admin action, with who (and id), what, to whom, and why, in `logs/admin-20
 2026-11-16 21:04:51  Bea (key:81d0c4e2b7a95f3360de) banned Dan (key:2c71d0e5b48a19c23f9a) for 1 day: Griefing. Note: walls round the spawn
 ```
 
-Only the server writes it; nothing in the game can change it. With `announce_actions = false`, actions aren't shown in chat but are still logged.
+Only the server writes it; nothing in the game can change it. With `announce_actions = false`, actions aren't shown in chat but are still logged. Silent actions end with (silent). Players read the same actions, with names only, in [the public admin log](#the-admin-log-everyone-reads).
 
 ## The server folder
 
@@ -342,7 +387,7 @@ To replace the admin mod, give yours its own id (it reads `<its id>.toml` in the
 
 ## Reports to admins
 
-Right-click someone on the scoreboard, **Report to admins...**, or `/report bea walls round the spawn`. Admins on get it in chat and as a card; others find it on the **Reports** page (newest 50 kept), and joining admins hear how many are waiting. Only admins and the reporter see it. One report every 30 seconds per player, and not the same person twice in five minutes.
+Right-click someone on the scoreboard, **Report to admins...**, or `/report bea walls round the spawn`. Admins on get it in chat and as a card; others find it on the **Reports** page (newest 50 kept), and joining admins hear how many are waiting. Only admins and the reporter see it. A report about staff goes only to staff above them, never to the one reported; a report about the top rank (the owner) goes to the other top-rank staff as "Someone reported...", since only staff above someone see who reported them. Each one about staff is counted in the [public admin log](#the-admin-log-everyone-reads), naming nobody, and the report card offers [Report to True Sandbox](#reports-to-true-sandbox) for what breaks True Sandbox's rules on any server. One report every 30 seconds per player, and not the same person twice in five minutes.
 
 ## Reports to True Sandbox
 

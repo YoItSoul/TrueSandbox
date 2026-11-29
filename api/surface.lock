@@ -1100,6 +1100,7 @@ all           read Player.activeWeapon: Weapon?
 all           read Player.bind: PlayerBindings
 all           read Player.crouchSpeed: number
 all           read Player.eyePosition: vector
+all           read Player.god: boolean
 all           read Player.health: number
 all           read Player.healthChanged: Signal<number, number>
 all           read Player.inventory: { Weapon }
@@ -1118,12 +1119,14 @@ all           read Player.matchId: string
 all           read Player.maxHealth: number
 all           read Player.moveInput: MoveInput
 all           read Player.name: string
+all           read Player.noclip: boolean
 all           read Player.roles: { RoleGrant }
 all           read Player.runSpeed: number
 all           read Player.seat: Entity?
 all           read Player.seatNumber: number?
 all           read Player.serverId: string?
 client        read Player.shownName: string
+all           read Player.staffPowersShown: boolean
 all           read Player.swimSpeed: number
 all           read Player.userId: string
 all           read Player.walkSpeed: number
@@ -1554,6 +1557,7 @@ server        ServerPlayer.bodyAnchor: ServerEntity?
 server        read ServerPlayer.bodyPartColors: { read [string]: Color }
 server        read ServerPlayer.bodyParts: { read [string]: string }
 server        ServerPlayer.crouchSpeed: number
+server        ServerPlayer.god: boolean
 server        ServerPlayer.health: number
 server        read ServerPlayer.held: ServerEntity?
 server        ServerPlayer.holdDistance: number?
@@ -1567,10 +1571,12 @@ server        ServerPlayer.lean: number
 server        ServerPlayer.lookDirection: vector
 server        ServerPlayer.maxHealth: number
 server        ServerPlayer.moveInput: MoveInput
+server        ServerPlayer.noclip: boolean
 server        read ServerPlayer.ping: number
 server        read ServerPlayer.pingSeconds: number
 server        ServerPlayer.runSpeed: number
 server        ServerPlayer.sight: PlayerSight?
+server        ServerPlayer.staffPowersShown: boolean
 server        ServerPlayer.swimSpeed: number
 server        ServerPlayer.triggerDown: boolean
 server        ServerPlayer.using: boolean

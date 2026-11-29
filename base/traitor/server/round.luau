@@ -164,6 +164,10 @@ local function enter(next: string, seconds: number, why: string?)
         table.insert(players, matchId)
     end
     Messages.post("traitor:phase", { phase = phase, seconds = seconds, players = players })
+    -- Who's playing a round, for any mod that cares, like the admin
+    -- mod keeping staff in the round from using powers on it.
+    local isRound = phase == Shared.PREPARING or phase == Shared.PLAYING
+    Messages.post("round:playing", { players = if isRound then players else {} })
 end
 
 -- A new length counts at once for the phase under way, so a setup

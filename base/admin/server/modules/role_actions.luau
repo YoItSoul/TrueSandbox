@@ -105,6 +105,7 @@ local function give(
     AdminLog.record(
         `{AdminLog.who(actor)} gave {AdminLog.who(target)} the role {role.title} {length}`
     )
+    AdminLog.publish(actor, `gave {target.name} the role {role.title} {length}`)
     if target ~= actor then
         Telling.tell(target, `{Actions.byName(actor)} gave you the role {role.title} {length}.`)
     end
@@ -124,6 +125,7 @@ local function take(actor: ServerPlayer?, target: ServerPlayer, name: string): s
     end
     Roles.revoke(target, role.name)
     AdminLog.record(`{AdminLog.who(actor)} took the role {role.title} from {AdminLog.who(target)}`)
+    AdminLog.publish(actor, `took the role {role.title} from {target.name}`)
     if target ~= actor then
         Telling.tell(target, `{Actions.byName(actor)} took away your role {role.title}.`)
     end

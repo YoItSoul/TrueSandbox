@@ -17,7 +17,14 @@
 -- Names and ids go in as written; Log.record turns any line breaks
 -- into spaces, so nobody can fake a line by naming themselves
 -- "Bea\nSam banned everyone".
+--
+-- What's done to a person or the world also goes in the log every
+-- player can read (publish, in modules/public_log.luau), with names
+-- only. A silent action is marked (silent) in both.
 -- ============================================================
+
+local PublicLog = require("./public_log")
+local Silence = require("./silence")
 
 local STORAGE_KEY = "log"
 local MOST_KEPT = 100
@@ -41,7 +48,8 @@ local function who(player: ServerPlayer?): string
     return `{player.name} ({player.accountId or "no id"})`
 end
 
-local function record(text: string)
+local function record(written: string)
+    local text = if Silence.isOn() then `{written} (silent)` else written
     Log.record(text)
     local lines = kept()
     table.insert(lines, `{os.date("!%Y-%m-%d %H:%M")} UTC  {text}`)
@@ -62,8 +70,14 @@ local function recent(count: number): { string }
     return newest
 end
 
+-- did is what players read after the name: "kicked Sam: griefing".
+local function publish(actor: ServerPlayer?, did: string)
+    PublicLog.add(actor, did)
+end
+
 return table.freeze({
     who = who,
     record = record,
     recent = recent,
+    publish = publish,
 })

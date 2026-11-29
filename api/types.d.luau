@@ -484,6 +484,13 @@ declare extern type Player extends Entity with
     -- Permissions.has with a shorter name. On a player's game, only about LocalPlayer and
     -- with no target, for menus: the server checks every request again.
     function can(self, permission: string | PermissionDescriptor, target: Player?): boolean
+    -- Staff powers every game shows: noclip flies through walls (barriers still stop it), and
+    -- god takes no harm. Every player's game sees a noclipping body see-through with "staff
+    -- noclip" over it, and "god" over a god's head, unless staffPowersShown is false; then only
+    -- their own game knows. The server sets them.
+    read noclip: boolean
+    read god: boolean
+    read staffPowersShown: boolean
 end
 
 -- One role a player holds. expires is a time from os.time(), nil for good. source says where

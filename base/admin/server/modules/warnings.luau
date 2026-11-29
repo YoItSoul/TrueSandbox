@@ -196,6 +196,7 @@ local function warn(actor: ServerPlayer?, target: ServerPlayer, typed: string): 
     local warning = addWarning(actor, account, target.name, reason)
     local count = activeCount(account)
     AdminLog.record(`{AdminLog.who(actor)} warned {AdminLog.who(target)} (warning {count}): {reason}`)
+    AdminLog.publish(actor, `warned {target.name}: {reason}`)
     Telling.tellOtherStaff(`{Actions.byName(actor)} warned {target.name}: {reason}`, { actor, target })
     showCard(target, warning)
     actOnCount(target, count, warning)
@@ -215,6 +216,7 @@ local function warnAccount(actor: ServerPlayer?, accountId: string, name: string
     end
     addWarning(actor, accountId, name, reason)
     AdminLog.record(`{AdminLog.who(actor)} warned {name} ({accountId}), who isn't here: {reason}`)
+    AdminLog.publish(actor, `warned {name}: {reason}`)
     return `Warned {name}. They'll see it when they next join.`
 end
 
@@ -227,6 +229,7 @@ local function unwarn(actor: ServerPlayer?, accountId: string, name: string): st
     local removed = table.remove(record.list) :: Warning
     save()
     AdminLog.record(`{AdminLog.who(actor)} took back {name}'s warning ({accountId}): {removed.reason}`)
+    AdminLog.publish(actor, `took back {name}'s warning: {removed.reason}`)
     return `Took back {name}'s newest warning: {removed.reason}`
 end
 

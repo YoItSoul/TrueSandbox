@@ -7,8 +7,9 @@
 --
 --   Report Bea to this server's admins
 --   [What happened? .................................]
---   Something unsafe, like a threat or a child at risk? That goes
---   to the True Sandbox safety team instead.
+--   Reporting staff? It goes only to staff above them. Something
+--   unsafe, or a server breaking True Sandbox's rules? That goes to
+--   the True Sandbox safety team instead.
 --   [Send to admins]   [Report to True Sandbox]   Cancel
 --
 -- Two kinds of report, kept apart: this one reaches the admins of
@@ -41,7 +42,9 @@ local title = UI.label({ parent = card, text = "", role = "heading", width = ins
 local field = UI.textField({ parent = card, placeholder = "What happened?", width = inside })
 UI.label({
     parent = card,
-    text = "Something unsafe, like a threat or a child at risk? "
+    text = "Reporting staff, even the owner? It goes only to staff above them, never to them, "
+        .. "and the admin log counts reports about each staff member for everyone, never naming you. "
+        .. "Something unsafe, like a threat or a child at risk, or a server breaking True Sandbox's rules? "
         .. "That goes to the True Sandbox safety team instead.",
     role = "small",
     width = inside,

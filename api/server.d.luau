@@ -373,6 +373,9 @@ declare extern type ServerPlayer extends Player with
     read isAdmin: boolean -- deprecated: use isHost
     read accountId: string?
     voiceMuted: boolean
+    noclip: boolean
+    god: boolean
+    staffPowersShown: boolean
     read watching: ServerPlayer?
     read pingSeconds: number
     read ping: number -- deprecated: use pingSeconds

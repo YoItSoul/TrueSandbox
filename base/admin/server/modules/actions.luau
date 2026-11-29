@@ -13,16 +13,38 @@
 -- ============================================================
 
 local AdminLog = require("./admin_log")
+local DutyState = require("./duty_state")
 local Ranks = require("./ranks")
+local Shared = require("../../shared/admin")
 local Telling = require("./telling")
 
 export type MuteKind = "chat" | "voice" | "both"
 
 local MUTES_KEY = "mutes"
 
-local function gate(actor: ServerPlayer?, power: string, target: ServerPlayer?): string?
+-- Powers that change the world wait for duty, and for the end of a
+-- round the actor is playing in (admin.toml's [accountability]).
+-- Undoing, like turning noclip off, never waits.
+local function dutyProblem(actor: ServerPlayer?, power: string): string?
+    if not actor or not table.find(Shared.DUTY_POWERS, power) then
+        return nil
+    end
+    local rules = Ranks.accountability()
+    if rules.dutyRequired and not DutyState.isOnDuty(actor) then
+        return "You're off duty. Type duty to go on duty first (everyone is told)."
+    elseif not rules.powersWhilePlaying and DutyState.isPlaying(actor) then
+        return "You're playing in this round, so that waits until you're out of it. Kick, ban, and mute still work."
+    end
+    return nil
+end
+
+local function gate(actor: ServerPlayer?, power: string, target: ServerPlayer?, isUndoing: boolean?): string?
     if not Ranks.has(actor, power) then
         return `Your rank doesn't have the {power} power.`
+    end
+    local problem = if isUndoing then nil else dutyProblem(actor, power)
+    if problem then
+        return problem
     end
     if target and actor and target ~= actor and not Ranks.outranks(actor, target) then
         return `{target.name}'s rank is the same as yours or higher, so you can't do that to them.`
@@ -59,6 +81,7 @@ local function kick(actor: ServerPlayer?, target: ServerPlayer, reason: string):
     end
     local why = if reason ~= "" then reason else "No reason given"
     AdminLog.record(`{AdminLog.who(actor)} kicked {AdminLog.who(target)}: {why}`)
+    AdminLog.publish(actor, `kicked {target.name}: {why}`)
     Telling.announce(`{byName(actor)} kicked {target.name}: {why}.`)
     target:kick(why)
     return `Kicked {target.name}.`
@@ -88,6 +111,7 @@ local function ban(
         return problem
     end
     AdminLog.record(`{AdminLog.who(actor)} banned {AdminLog.who(target)} {lengthText(seconds)}: {reason}. Note: {note}`)
+    AdminLog.publish(actor, `banned {target.name} {lengthText(seconds)}: {reason}`)
     Telling.announce(`{byName(actor)} banned {target.name} {lengthText(seconds)}: {reason}.`)
     target:ban(reason, { duration = seconds, by = byName(actor), note = note })
     return `Banned {target.name} {lengthText(seconds)}.`
@@ -107,6 +131,7 @@ local function banAccount(
         return problem
     end
     AdminLog.record(`{AdminLog.who(actor)} banned {name} ({accountId}) {lengthText(seconds)}: {reason}. Note: {note}`)
+    AdminLog.publish(actor, `banned {name} {lengthText(seconds)}: {reason}`)
     Telling.announce(`{byName(actor)} banned {name} {lengthText(seconds)}: {reason}.`)
     Bans.add({
         accountId = accountId,
@@ -130,6 +155,7 @@ local function unban(actor: ServerPlayer?, entry: Ban): string
         return `{name} isn't banned any more.`
     end
     AdminLog.record(`{AdminLog.who(actor)} lifted the ban on {name} ({key}), banned for {entry.reason}`)
+    AdminLog.publish(actor, `lifted {name}'s ban for {entry.reason}`)
     Telling.tellStaff(`{byName(actor)} lifted {name}'s ban.`)
     return `Lifted {name}'s ban.`
 end
@@ -199,6 +225,7 @@ local function mute(
     setMute(target, record)
     local what = if kind == "both" then "chat and voice" else kind
     AdminLog.record(`{AdminLog.who(actor)} muted {AdminLog.who(target)} ({what}) {lengthText(seconds)}`)
+    AdminLog.publish(actor, `muted {target.name} ({what}) {lengthText(seconds)}`)
     Telling.announce(`{byName(actor)} muted {target.name} ({what}) {lengthText(seconds)}.`)
     if seconds then
         Timers.after(seconds, function()
@@ -217,6 +244,7 @@ local function unmute(actor: ServerPlayer?, target: ServerPlayer): string
     end
     setMute(target, nil)
     AdminLog.record(`{AdminLog.who(actor)} unmuted {AdminLog.who(target)}`)
+    AdminLog.publish(actor, `unmuted {target.name}`)
     Telling.announce(`{byName(actor)} unmuted {target.name}.`)
     return `Unmuted {target.name}.`
 end

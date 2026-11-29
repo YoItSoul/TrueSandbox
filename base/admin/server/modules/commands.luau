@@ -22,6 +22,10 @@
 -- The vote commands are only registered while [votes] in admin.toml
 -- has a kind of vote on. With both off, the names votekick, votemap,
 -- and vote are free for another mod's votes.
+--
+-- "silent" in front of any of these runs it without the line in
+-- everyone's chat, for ranks with the silent power
+-- (modules/silence.luau says what silent still shows).
 -- ============================================================
 
 local PlayerCommands = require("./player_commands")
@@ -29,6 +33,8 @@ local RankEditor = require("./rank_editor")
 local RoleActions = require("./role_actions")
 local Ranks = require("./ranks")
 local ServerCommands = require("./server_commands")
+local Silence = require("./silence")
+local StaffCommands = require("./staff_commands")
 local Targets = require("./targets")
 local Telling = require("./telling")
 local VoteCommands = require("./vote_commands")
@@ -146,6 +152,31 @@ local COMMANDS: { Command } = table.freeze({
         run = PlayerCommands.cleanup,
     },
     {
+        name = "duty",
+        help = "duty [on or off]: go on duty for noclip, god, teleports, and the rest, or off to play like anyone",
+        run = StaffCommands.duty,
+    },
+    {
+        name = "noclip",
+        help = "noclip [player]: fly through walls, or stop; everyone sees it",
+        run = StaffCommands.noclip,
+    },
+    {
+        name = "god",
+        help = "god [player]: take no harm, or stop; everyone sees it",
+        run = StaffCommands.god,
+    },
+    {
+        name = "slay",
+        help = "slay <player>: kills them on the spot",
+        run = StaffCommands.slay,
+    },
+    {
+        name = "adminlog",
+        help = "adminlog: what staff did here, newest first; everyone can read it",
+        run = StaffCommands.adminLog,
+    },
+    {
         name = "rank",
         help = "rank <player> <rank or player> [length]: gives them a rank, for good or a while (30d), or takes it away",
         run = PlayerCommands.rank,
@@ -221,9 +252,41 @@ local VOTE_COMMANDS: { Command } = table.freeze({
 
 local voteConnections: { Connection } = {}
 
+local function told(caller: ServerPlayer?, said: string)
+    if said ~= "" then
+        Telling.tell(caller, said)
+    end
+end
+
 local function add(command: Command): Connection
     return Console.command(command.name, { help = command.help }, function(caller, text)
-        Telling.tell(caller, command.run(caller, Targets.words(text)))
+        told(caller, command.run(caller, Targets.words(text)))
+    end)
+end
+
+local function named(name: string): Command?
+    for _, list in { COMMANDS, VOTE_COMMANDS } do
+        for _, command in list do
+            if command.name == name then
+                return command
+            end
+        end
+    end
+    return nil
+end
+
+-- silent <command>: runs one of this mod's commands, silently.
+local function silent(caller: ServerPlayer?, words: { string }): string
+    local problem = StaffCommands.mayBeSilent(caller)
+    local command = named(string.lower(words[1] or ""))
+    if problem then
+        return problem
+    elseif not command or command.name == "adminlog" then
+        return "Type silent and one of this mod's commands, like silent kick bea griefing."
+    end
+    local rest = table.move(words, 2, #words, 1, {})
+    return Silence.during(function(): string
+        return command.run(caller, rest)
     end)
 end
 
@@ -248,6 +311,11 @@ local function register()
     for _, command in COMMANDS do
         add(command)
     end
+    add({
+        name = "silent",
+        help = "silent <command>: a command without the line in everyone's chat, for ranks with the silent power; still logged",
+        run = silent,
+    })
     matchVoteCommands()
 end
 

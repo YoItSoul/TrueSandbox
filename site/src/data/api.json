@@ -10708,6 +10708,17 @@
 			"experimental": false
 		}
 	],
+	"Player.god": [
+		{
+			"declaration": "read Player.god: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"Player.health": [
 		{
 			"declaration": "read Player.health: number",
@@ -10917,6 +10928,17 @@
 			"experimental": false
 		}
 	],
+	"Player.noclip": [
+		{
+			"declaration": "read Player.noclip: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"Player.roles": [
 		{
 			"declaration": "read Player.roles: { RoleGrant }",
@@ -10977,6 +10999,17 @@
 			"declaration": "read Player.shownName: string",
 			"realms": [
 				"client"
+			],
+			"experimental": false
+		}
+	],
+	"Player.staffPowersShown": [
+		{
+			"declaration": "read Player.staffPowersShown: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -14665,6 +14698,15 @@
 			"experimental": false
 		}
 	],
+	"ServerPlayer.god": [
+		{
+			"declaration": "ServerPlayer.god: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"ServerPlayer.health": [
 		{
 			"declaration": "ServerPlayer.health: number",
@@ -14791,6 +14833,15 @@
 			"experimental": true
 		}
 	],
+	"ServerPlayer.noclip": [
+		{
+			"declaration": "ServerPlayer.noclip: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"ServerPlayer.ping": [
 		{
 			"declaration": "read ServerPlayer.ping: number",
@@ -14821,6 +14872,15 @@
 	"ServerPlayer.sight": [
 		{
 			"declaration": "ServerPlayer.sight: PlayerSight?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerPlayer.staffPowersShown": [
+		{
+			"declaration": "ServerPlayer.staffPowersShown: boolean",
 			"realms": [
 				"server"
 			],

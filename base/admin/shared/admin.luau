@@ -23,6 +23,9 @@ local POWERS = table.freeze({
     "mute",
     "spectate",
     "teleport",
+    "noclip",
+    "god",
+    "slay",
     "freeze",
     "cleanup",
     "map",
@@ -30,6 +33,28 @@ local POWERS = table.freeze({
     "ranks",
     "roles",
     "see_log",
+})
+
+-- One more, given only by name: acting without a word in chat
+-- ("silent kick bea"). Superadmin doesn't get it just for being the
+-- top rank: a host gives it with silent_ranks in [accountability],
+-- or by listing it in a rank's powers. Silent actions are still in
+-- the admin log, marked (silent), and other staff on are told.
+local SILENT = "silent"
+
+-- The powers that change the world. With duty_required (the
+-- default), they only work on duty, and staff playing in a round
+-- can't use them unless powers_while_playing says so. Kick, ban,
+-- mute, and warn always work, and are always logged.
+local DUTY_POWERS = table.freeze({
+    "noclip",
+    "god",
+    "slay",
+    "teleport",
+    "freeze",
+    "cleanup",
+    "spectate",
+    "map",
 })
 
 -- ============================================================
@@ -340,6 +365,8 @@ local Result: EventDescriptor<{ text: string }> = Net.define("admin_result", { t
 
 return table.freeze({
     POWERS = POWERS,
+    SILENT = SILENT,
+    DUTY_POWERS = DUTY_POWERS,
     BAN_REASONS = BAN_REASONS,
     REASON_WORDS = REASON_WORDS,
     BAN_LENGTHS = BAN_LENGTHS,

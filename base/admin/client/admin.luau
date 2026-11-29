@@ -29,7 +29,8 @@
 --
 -- The other client files are for everyone: spectating.luau (the
 -- card while an admin watches), warnings.luau, votes.luau, and
--- reports.luau ("Report to admins" on the scoreboard).
+-- reports.luau ("Report to admins" on the scoreboard), and admin_log.luau
+-- (the admin log every player reads, from the scoreboard or /adminlog).
 -- ============================================================
 
 local AdminWindow = require("./modules/admin_window")
@@ -165,6 +166,31 @@ local serverPages =
     ServerPage.build(view.pages[5], view.pages[6], view.pageWidth, view.pageHeight, askServer)
 local confirmCard = ConfirmCard.build()
 
+-- On duty or off, as everyone's game sees it ("admin:on_duty":
+-- true or false for staff while this server uses duty, nil when it
+-- doesn't).
+local ON_DUTY_VALUE = "admin:on_duty"
+
+local function showDuty()
+    local onDuty = if LocalPlayer:isValid() then LocalPlayer:getValue(ON_DUTY_VALUE) else nil
+    view.dutyButton.visible = onDuty ~= nil
+    view.dutyButton.text = if onDuty == true then "Go off duty" else "Go on duty"
+end
+
+view.dutyButton.pressed:connect(function()
+    askServer("duty", "", "", "")
+end)
+Players.each(function(player: Player)
+    if LocalPlayer:isValid() and player.matchId == LocalPlayer.matchId then
+        player.valueChanged:connect(function(key)
+            if key == ON_DUTY_VALUE then
+                showDuty()
+            end
+        end)
+        showDuty()
+    end
+end)
+
 for index, button in view.pageButtons do
     button.pressed:connect(function()
         AdminWindow.showPage(view, index)
@@ -180,6 +206,7 @@ local function setOpen(isOpen: boolean)
     view.window.visible = isOpen and rank ~= ""
     Messages.post("base:hud_covered", { by = "admin", covered = view.window.visible })
     if view.window.visible then
+        showDuty()
         view.keys.text = if Accessibility.current().hints then keyHelp() else ""
         view.pageButtons[1]:focus()
         ask("Players")
