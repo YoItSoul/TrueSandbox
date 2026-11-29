@@ -85,9 +85,39 @@ local mods = UI.button({ parent = buttons, text = "Mods", align = "center" })
 local leave = UI.button({ parent = buttons, text = "Leave this game", align = "center" })
 local keys = UI.label({ parent = menu, text = keyHelp(), role = "small", width = inside })
 
+-- Leaving asks first, in the same window: one more click, or Stay to
+-- go back to the buttons. With others playing, it says a host's
+-- leaving ends the game for them too.
+local confirm = UI.panel({ parent = menu, gap = sizes.gapSmall, visible = false })
+local confirmText = UI.label({ parent = confirm, text = "", width = inside })
+local confirmButtons = UI.panel({ parent = confirm, layout = "row", gap = sizes.gapSmall })
+local stay = UI.button({ parent = confirmButtons, text = "Stay", look = "primary", align = "center" })
+local leaveNow = UI.button({ parent = confirmButtons, text = "Leave", align = "center" })
+
+local function leavingText(): string
+    local others = #Players.all() - 1
+    if others <= 0 then
+        return "Leave this game?"
+    end
+    local people = if others == 1 then "the other player" else `the {others} other players`
+    return `Leave this game? If you're hosting it, it ends for {people} too.`
+end
+
+local function showConfirm(isShown: boolean)
+    confirm.visible = isShown
+    buttons.visible = not isShown
+    if isShown then
+        confirmText.text = leavingText()
+        stay:focus()
+    else
+        resume:focus()
+    end
+end
+
 local function setOpen(isOpen: boolean)
     menu.visible = isOpen
     shade.visible = isOpen
+    showConfirm(false)
     if isOpen then
         playing.text = whatIsPlaying()
         playing.visible = playing.text ~= ""
@@ -196,7 +226,11 @@ Events.Update:connect(function()
 end)
 
 menu.backPressed:connect(function()
-    setOpen(false)
+    if confirm.visible then
+        showConfirm(false)
+    else
+        setOpen(false)
+    end
 end)
 
 resume.pressed:connect(function()
@@ -204,5 +238,13 @@ resume.pressed:connect(function()
 end)
 
 leave.pressed:connect(function()
+    showConfirm(true)
+end)
+
+stay.pressed:connect(function()
+    showConfirm(false)
+end)
+
+leaveNow.pressed:connect(function()
     Session.leave()
 end)
