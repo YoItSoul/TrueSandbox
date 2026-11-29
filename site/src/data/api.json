@@ -707,7 +707,7 @@
 	],
 	"Arms.play": [
 		{
-			"declaration": "Arms.play: (clip: string, options: { read speed: number? }?) -> ()",
+			"declaration": "Arms.play: (clip: string, options: ArmsPlayOptions?) -> ()",
 			"realms": [
 				"client"
 			],
@@ -716,7 +716,61 @@
 	],
 	"Arms.pose": [
 		{
-			"declaration": "Arms.pose: (name: string, bones: { [string]: vector } | string, options: { read blendSeconds: number? }?) -> ()",
+			"declaration": "Arms.pose: (name: string, bones: { [string]: vector } | string, options: ArmsPoseOptions?) -> ()",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"ArmsPlayOptions.bones": [
+		{
+			"declaration": "read ArmsPlayOptions.bones: { string }?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"ArmsPlayOptions.speed": [
+		{
+			"declaration": "read ArmsPlayOptions.speed: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"ArmsPoseOptions.blendSeconds": [
+		{
+			"declaration": "read ArmsPoseOptions.blendSeconds: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"ArmsPoseOptions.bones": [
+		{
+			"declaration": "read ArmsPoseOptions.bones: { string }?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"ArmsPoseOptions.loop": [
+		{
+			"declaration": "read ArmsPoseOptions.loop: boolean?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"ArmsPoseOptions.speed": [
+		{
+			"declaration": "read ArmsPoseOptions.speed: number?",
 			"realms": [
 				"client"
 			],
@@ -23863,6 +23917,24 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"type ArmsPlayOptions": [
+		{
+			"declaration": "export type ArmsPlayOptions = {...}",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"type ArmsPoseOptions": [
+		{
+			"declaration": "export type ArmsPoseOptions = {...}",
+			"realms": [
+				"client"
+			],
+			"experimental": true
 		}
 	],
 	"type AttachOptions": [

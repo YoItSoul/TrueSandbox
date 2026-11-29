@@ -1,8 +1,9 @@
 ---
 title: Arms.play
-description: Plays a clip from the arms model once, then goes back to idle.
+description: Plays a clip from the arms model or an animation pack once, then goes back to idle.
 member: Arms.play
-summary: Plays a clip from the arms model once, then goes back to idle.
+covers: [ArmsPlayOptions]
+summary: Plays a clip from the arms model or an animation pack once, then goes back to idle.
 group: Arms
 related: [Arms.pose]
 guide: /api/arms/
@@ -14,9 +15,24 @@ Plays a clip from the arms model once, then goes back to idle. A name the arms d
 Arms.play("hand_push", { speed = 2 })
 ```
 
+It also takes a clip from any animation pack by its full name, fitted onto the arms the way [Animation.play](/api/animation/play/) fits one onto a body. It plays on top of the arms' poses, eases in, and fades out as it ends:
+
+```lua
+Arms.play("ual:Spell_Simple_Shoot", { bones = { "RightUpperArm" } })
+```
+
 ## Parameters
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `clip` | `string` | The clip's name in the arms model. |
-| `options` | `{ speed: number? }?` | How fast it plays. The default is 1. |
+| `clip` | `string` | The clip's name in the arms model, or an animation pack's clip, like `"ual:Spell_Simple_Shoot"`. |
+| `options` | `ArmsPlayOptions?` | See below. |
+
+### ArmsPlayOptions
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `speed` | `number?` | How fast it plays. The default is 1. |
+| `bones` | `{ string }?` | For a pack's clip: the bones it moves, each with every bone under it, by the arms' own names or the humanoid's, like `"RightUpperArm"`. The default is all of them. |
+
+A pack's clip that no pack has, one that can't be fitted onto the arms that are out, or a bone they don't have is an error that says why.

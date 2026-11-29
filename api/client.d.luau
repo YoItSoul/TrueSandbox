@@ -1341,12 +1341,27 @@ declare Weapons: WeaponsService & {
     viewModelPoint: (point: vector) -> vector?, -- experimental
 }
 
+--- How Arms.pose eases in, and, for an animation pack's clip, whether it goes round, how fast, and
+--- which bones it moves (each with every bone under it, by the arms' names or the humanoid's).
+export type ArmsPoseOptions = { -- experimental
+    read blendSeconds: number?, -- experimental
+    read loop: boolean?, -- experimental
+    read speed: number?, -- experimental
+    read bones: { string }?, -- experimental
+}
+
+--- How fast Arms.play plays, and, for an animation pack's clip, which bones it moves.
+export type ArmsPlayOptions = { -- experimental
+    read speed: number?, -- experimental
+    read bones: { string }?, -- experimental
+}
+
 -- Arms poses are named layers that stack. Each mod's names are its own, so two mods' "aim"
 -- poses never replace each other.
 declare Arms: {
-    pose: (name: string, bones: { [string]: vector } | string, options: { read blendSeconds: number? }?) -> (), -- experimental
+    pose: (name: string, bones: { [string]: vector } | string, options: ArmsPoseOptions?) -> (), -- experimental
     clear: (name: string, options: { read blendSeconds: number? }?) -> (), -- experimental
-    play: (clip: string, options: { read speed: number? }?) -> (), -- experimental
+    play: (clip: string, options: ArmsPlayOptions?) -> (), -- experimental
     bonePosition: (bone: string) -> vector?, -- experimental
 }
 

@@ -8,13 +8,19 @@
 -- the hand feels like it's doing the work:
 --
 --   Nothing held               -> a relaxed open hand
---   Picked up with left click  -> a finger gun: index and middle
---                                 finger out, thumb up, with a beam
---                                 from the fingertips to the object
+--   Picked up with left click  -> the right hand casts a spell,
+--                                 with a beam from the palm to
+--                                 the object
 --   Turning it with E          -> the left hand comes up and twists
 --                                 along with the object
---   Pulled in with right click -> both hands open and apart
---   Shoving something away     -> the arm pushes forward
+--   Pulled in with right click -> both hands cast, holding it
+--   Shoving something away     -> the right hand casts forward
+--
+-- The spells are clips from the Universal Animation Library (the
+-- base mod "ual"), the same ones other players see your body play
+-- (server/modules/body.luau). Without them, the hand makes a
+-- finger gun instead, with the beam from two fingertips, and
+-- opens both hands to pull.
 --
 -- Arms come from an arms pack (like KINEMATION's). Without one,
 -- there are no arms to pose and this file quietly does nothing.
@@ -102,9 +108,10 @@ openFingers("r", openTurns)
 openFingers("l", openTurns)
 local OPEN_HANDS: Pose = { turns = openTurns }
 
--- The pose to show for each of the hand's modes. "away" means the
--- hand isn't out at all (you're holding a gun, say), so no pose:
--- the gun's own arms take over.
+-- The pose to show for each of the hand's modes, when there are
+-- no spells to cast. "away" means the hand isn't out at all
+-- (you're holding a gun, say), so no pose: the gun's own arms
+-- take over.
 local POSE_FOR_MODE: { [string]: Pose? } = {
     away = nil,
     empty = RELAXED,
@@ -114,7 +121,65 @@ local POSE_FOR_MODE: { [string]: Pose? } = {
 }
 
 -- ============================================================
--- 2. Knowing what the hand is doing
+-- 2. Spells
+-- ============================================================
+-- Arms.pose and Arms.play also take a clip from an animation pack
+-- by its full name, like "ual:Spell_Simple_Idle_Loop". Those clips
+-- were made on a whole body, not on arms, so the game fits them
+-- onto your arms first, the way it fits them onto any body.
+--
+-- `bones` keeps a clip to part of the arms: "RightUpperArm" is
+-- the right arm and everything under it, down to the fingertips.
+-- These are the humanoid's names, so they fit any arms pack.
+--
+-- Each spell has three clips: one that raises the hands, one that
+-- goes round while they're up, and one that lowers them. Posed, a
+-- pack's clip goes round by itself. Arms.play plays one once, on
+-- top of the poses, then fades out. So we pose the clip that goes
+-- round, and play the one that raises the hands over it.
+
+type Spell = { enter: string, idle: string, exit: string, bones: { string } }
+
+local ONE_HAND: Spell = {
+    enter = "ual:Spell_Simple_Enter",
+    idle = "ual:Spell_Simple_Idle_Loop",
+    exit = "ual:Spell_Simple_Exit",
+    bones = { "RightUpperArm" },
+}
+
+local BOTH_HANDS: Spell = {
+    enter = "ual:Spell_Double_Enter",
+    idle = "ual:Spell_Double_Idle_Loop",
+    exit = "ual:Spell_Double_Exit",
+    bones = { "RightUpperArm", "LeftUpperArm" },
+}
+
+local SHOVE = "ual:Spell_Simple_Shoot"
+
+local SPELL_FOR_MODE: { [string]: Spell? } = {
+    reaching = ONE_HAND,
+    pickedUp = ONE_HAND,
+    pulled = BOTH_HANDS,
+}
+
+-- Without the ual mod, or on arms its clips can't be fitted onto,
+-- Arms.pose raises an error that says why. pcall catches it, and
+-- the hand keeps its finger gun. The arms can only be asked once
+-- they're out, which Arms.bonePosition tells us, so we ask then,
+-- once, with a pose we clear straight away.
+local canCast: boolean? = nil
+
+local function spellsFit(): boolean
+    if canCast == nil and Arms.bonePosition("hand_r") then
+        local check: ArmsPoseOptions = { bones = ONE_HAND.bones }
+        canCast = pcall(Arms.pose, "spellCheck", ONE_HAND.idle, check)
+        Arms.clear("spellCheck", { blendSeconds = 0 })
+    end
+    return canCast == true
+end
+
+-- ============================================================
+-- 3. Knowing what the hand is doing
 -- ============================================================
 -- The server writes the hand's mode (`handMode`), what it holds
 -- (`handHeld`, a value that holds the object itself, read with
@@ -130,7 +195,7 @@ local function heldObject(): Entity?
 end
 
 -- ============================================================
--- 3. Showing a pose
+-- 4. Showing a pose
 -- ============================================================
 -- Arms.pose blends a named pose in over `blendSeconds`, and
 -- Arms.clear blends it back out. Posing a name that's already
@@ -145,8 +210,8 @@ end
 local BLEND_SECONDS = 0.15
 local SHAPES = { "hand_relaxed", "hand_finger_gun" }
 
-local function show(pose: Pose?)
-    local blend = { blendSeconds = BLEND_SECONDS }
+local function showPose(pose: Pose?)
+    local blend: ArmsPoseOptions = { blendSeconds = BLEND_SECONDS }
     if pose and pose.placed then
         Arms.pose("handPlace", HAND_PLACE, blend)
     else
@@ -166,8 +231,37 @@ local function show(pose: Pose?)
     end
 end
 
+-- A spell is posed under its idle clip's name. Changing spells
+-- raises the new one's hands; putting them down plays the old
+-- one's exit. When the hand goes away there's no exit to play:
+-- the arms you see next are another weapon's.
+local shownSpell: Spell? = nil
+
+local function showSpell(spell: Spell?, isLowering: boolean)
+    if spell == shownSpell then
+        return
+    end
+    if shownSpell then
+        Arms.clear(shownSpell.idle, { blendSeconds = BLEND_SECONDS })
+    end
+    if shownSpell and not spell and isLowering then
+        Arms.play(shownSpell.exit, { bones = shownSpell.bones })
+    end
+    if spell then
+        Arms.play(spell.enter, { bones = spell.bones })
+        Arms.pose(spell.idle, spell.idle, { bones = spell.bones, blendSeconds = BLEND_SECONDS })
+    end
+    shownSpell = spell
+end
+
+local function show(mode: string)
+    local spell = if spellsFit() then SPELL_FOR_MODE[mode] else nil
+    showPose(if spell then nil else POSE_FOR_MODE[mode])
+    showSpell(spell, mode ~= "away")
+end
+
 -- ============================================================
--- 4. The left hand
+-- 5. The left hand
 -- ============================================================
 -- Most of the time the left arm hangs down out of view. While you
 -- turn a held object with E, it comes up and twists along with
@@ -178,6 +272,7 @@ end
 -- when one fades out and the other fades in, the arm moves
 -- smoothly between them. While turning, the left hand also takes
 -- the pack's relaxed left-hand shape, so it's open, not clenched.
+-- While both hands cast, the spell holds the left arm instead.
 
 local LEFT_DOWN = { upperarm_l = vector.create(60, 0, 0) }
 local MOST_TWIST = 60 -- Don't twist the wrist further than this.
@@ -200,7 +295,7 @@ end
 
 local turnStartRotation: vector? = nil
 
-local function showLeftHand(pose: Pose?)
+local function showLeftHand(isDown: boolean)
     local isTurning = LocalPlayer:getValue("handTurning") == true
     local held = heldObject()
     if isTurning and held then
@@ -214,7 +309,7 @@ local function showLeftHand(pose: Pose?)
     turnStartRotation = nil
     Arms.clear("leftShape", { blendSeconds = BLEND_SECONDS })
     Arms.clear("leftTurning", { blendSeconds = BLEND_SECONDS })
-    if pose and pose.leftDown then
+    if isDown then
         Arms.pose("leftDown", LEFT_DOWN, { blendSeconds = BLEND_SECONDS })
     else
         Arms.clear("leftDown", { blendSeconds = BLEND_SECONDS })
@@ -222,11 +317,12 @@ local function showLeftHand(pose: Pose?)
 end
 
 -- ============================================================
--- 5. The beam
+-- 6. The beam
 -- ============================================================
--- While you hold left click, a beam runs from between your index
--- and middle fingertips: to the object once it has one, and until
--- then out to whatever you're pointing at.
+-- While you hold left click, a beam runs from your palm (or, with
+-- the finger gun, from between your index and middle fingertips):
+-- to the object once it has one, and until then out to whatever
+-- you're pointing at.
 -- Arms.bonePosition tells us where a bone of your arms is in the
 -- world, after every pose has been applied. We start one long
 -- beam when you pick something up, move its ends every frame, and
@@ -252,6 +348,28 @@ local function fingertip(finger: string): vector?
         return nil
     end
     return lastKnuckle + vector.normalize(lastKnuckle - middleKnuckle) * FINGERTIP_LENGTH
+end
+
+-- The palm is a little past the wrist (hand_r), carrying on the
+-- way the forearm points.
+local PALM_REACH = 0.08
+
+local function palm(): vector?
+    local elbow = Arms.bonePosition("lowerarm_r")
+    local wrist = Arms.bonePosition("hand_r")
+    if not (elbow and wrist) then
+        return nil
+    end
+    return wrist + vector.normalize(wrist - elbow) * PALM_REACH
+end
+
+local function beamStart(): vector?
+    if shownSpell then
+        return palm()
+    end
+    local index = fingertip("index")
+    local middle = fingertip("middle")
+    return if index and middle then (index + middle) / 2 else nil
 end
 
 local beam: BeamHandle? = nil
@@ -280,18 +398,16 @@ local function beamEnd(): vector?
 end
 
 local function drawBeam()
-    local index = fingertip("index")
-    local middle = fingertip("middle")
+    local start = beamStart()
     local target = beamEnd()
-    if not (index and middle and target) then
+    if not (start and target) then
         return
     end
-    local betweenFingertips = (index + middle) / 2
     if beam and beam:isValid() then
-        beam.from = betweenFingertips
+        beam.from = start
         beam.to = target
     else
-        beam = Effects.beam(betweenFingertips, target, BEAM)
+        beam = Effects.beam(start, target, BEAM)
     end
 end
 
@@ -303,11 +419,11 @@ local function stopBeam()
 end
 
 -- ============================================================
--- 6. Every frame
+-- 7. Every frame
 -- ============================================================
--- Arms.play plays a whole clip from the arms pack once. The
--- KINEMATION arms have "hand_push", a hand pushing a door open,
--- which makes a good shove.
+-- A shove casts forward with the right hand. Without spells, it
+-- plays "hand_push", a clip of the KINEMATION arms' own: a hand
+-- pushing a door open.
 
 local shownMode = "away"
 
@@ -316,12 +432,12 @@ Events.Update:connect(function()
         return -- Not in the game yet.
     end
     local mode = HandState.currentMode()
-    local pose = POSE_FOR_MODE[mode]
     if mode ~= shownMode then
         shownMode = mode
-        show(pose)
+        show(mode)
     end
-    showLeftHand(pose)
+    local pose = if shownSpell then nil else POSE_FOR_MODE[mode]
+    showLeftHand(shownSpell == ONE_HAND or (pose ~= nil and pose.leftDown == true))
     if mode == "pickedUp" or mode == "reaching" then
         drawBeam()
     else
@@ -333,7 +449,9 @@ end)
 -- frame we wait for the server to change the shove count. Your
 -- player only exists once you spawn, so we start listening then.
 local function onValueChanged(key: string)
-    if key == "handShoves" then
+    if key == "handShoves" and canCast then
+        Arms.play(SHOVE, { bones = ONE_HAND.bones })
+    elseif key == "handShoves" then
         Arms.play("hand_push", { speed = 2 })
     end
 end
