@@ -6,6 +6,7 @@
 
 export type ServerState = {
     may: boolean,
+    isHost: boolean,
     names: { string },
     who: { string },
     locked: { string },
@@ -14,11 +15,13 @@ export type ServerState = {
 -- "What does the Server tab show me?", sent as the menu opens.
 local AskServer: NetDescriptor<{}> = Net.define("spawn_menu_ask_server", {})
 
--- The answer: whether you may change the server's settings, and if
--- you may, each freedom, who may use it now, and a game mode's
+-- The answer: whether you may change the server's settings, whether
+-- you're the host (whose choices your game keeps for the next game),
+-- and if you may, each freedom, who may use it now, and a game mode's
 -- reason while it locks one ("" when it doesn't).
 local ServerState: NetDescriptor<ServerState> = Net.define("spawn_menu_server", {
     may = "boolean",
+    isHost = "boolean",
     names = "{string}",
     who = "{string}",
     locked = "{string}",

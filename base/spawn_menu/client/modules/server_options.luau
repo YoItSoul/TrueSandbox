@@ -13,10 +13,35 @@
 -- The tab only shows once the server says you may
 -- (server/server_tab.luau, which tells `onMay`), and the server
 -- checks again with each switch.
+--
+-- The host's switches are kept on their computer (Storage), and set
+-- again the first time the tab hears from the next game they host,
+-- so noclip stays off if they turned it off. A switch a game mode
+-- locks is left as the mode has it. Staff on someone else's server
+-- don't carry theirs over: that server's own settings decide.
 -- ============================================================
 
 local Layout = require("./layout")
 local Shared = require("../../shared/server_tab")
+
+local STORAGE_KEY = "hostFreedoms"
+
+-- What the host chose, by freedom name: "everyone" or "nobody".
+local function remembered(): { [string]: string }
+    local kept: { [string]: string } = {}
+    for name, who in Storage.get(STORAGE_KEY, {} :: { [string]: any }) do
+        if type(name) == "string" and (who == "everyone" or who == "nobody") then
+            kept[name] = who
+        end
+    end
+    return kept
+end
+
+local function remember(name: string, who: string)
+    local kept = remembered()
+    kept[name] = who
+    Storage.set(STORAGE_KEY, kept :: any)
+end
 
 export type ServerOptions = {
     -- Asks the server again, as the menu opens.
@@ -50,6 +75,20 @@ local function build(page: UIPanel, onMay: (may: boolean) -> ()): ServerOptions
     })
     local shownNames = ""
     local switches: { UICheckbox } = {}
+    local isHost = false
+    -- The choices from the host's last game are set once a game.
+    local hasRestored = false
+
+    local function restore(state: Shared.ServerState)
+        hasRestored = true
+        for name, who in remembered() do
+            local index = table.find(state.names, name)
+            local isFree = index ~= nil and (state.locked[index] or "") == ""
+            if isFree and state.who[index :: number] ~= who then
+                Net.send(Shared.SetFreedom, { name = name, who = who })
+            end
+        end
+    end
 
     local function makeSwitches(names: { string })
         card:destroyChildren()
@@ -57,13 +96,21 @@ local function build(page: UIPanel, onMay: (may: boolean) -> ()): ServerOptions
         for _, name in names do
             local switch = UI.checkbox({ parent = card, text = capitalized(name) })
             switch.changed:connect(function(on: boolean)
-                Net.send(Shared.SetFreedom, { name = name, who = if on then "everyone" else "nobody" })
+                local who = if on then "everyone" else "nobody"
+                if isHost then
+                    remember(name, who)
+                end
+                Net.send(Shared.SetFreedom, { name = name, who = who })
             end)
             table.insert(switches, switch)
         end
     end
 
     Net.listen(Shared.ServerState, function(state: Shared.ServerState)
+        isHost = state.isHost
+        if state.may and state.isHost and not hasRestored then
+            restore(state)
+        end
         local names = table.concat(state.names, "|")
         if names ~= shownNames then
             shownNames = names
@@ -86,6 +133,14 @@ local function build(page: UIPanel, onMay: (may: boolean) -> ()): ServerOptions
             Net.send(Shared.AskServer, {})
         end
     end
+
+    -- The host's kept choices go back once they're in the game, without
+    -- waiting for them to open the menu.
+    Events.LocalPlayerSpawned:connect(function()
+        if not hasRestored then
+            ask()
+        end
+    end)
 
     return { ask = ask }
 end

@@ -40,7 +40,7 @@ end
 local lastMay: { [string]: boolean } = {}
 
 local function send(player: ServerPlayer)
-    local state: Shared.ServerState = { may = mayChange(player), names = {}, who = {}, locked = {} }
+    local state: Shared.ServerState = { may = mayChange(player), isHost = player.isHost, names = {}, who = {}, locked = {} }
     if state.may then
         for _, freedom in Freedoms.all() do
             table.insert(state.names, freedom.name)

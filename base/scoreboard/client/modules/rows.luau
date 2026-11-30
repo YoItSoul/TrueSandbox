@@ -115,6 +115,18 @@ local function tag(text: string, color: Requests.TagColor, look: RowPainting.Loo
     return { text = shown, color = colorOf(color, look.colors), width = widthOf(shown, size) + size }
 end
 
+-- A freedom someone is using now, like Noclip, shows as a tag by their
+-- name. Your game hears it only for the players the server shows it
+-- (server.toml's freedom_marks), so on a server that keeps it quiet
+-- there's nothing to show.
+local function freedomTags(player: Player, look: RowPainting.Look, tags: { RowPainting.Tag })
+    for _, freedom in Freedoms.all() do
+        if player:usesFreedom(freedom.name) then
+            table.insert(tags, tag(freedom.title, "muted", look))
+        end
+    end
+end
+
 local function tagsFor(player: Player, isYou: boolean, board: Board): { RowPainting.Tag }
     local look = board.look
     local tags: { RowPainting.Tag } = {}
@@ -127,6 +139,7 @@ local function tagsFor(player: Player, isYou: boolean, board: Board): { RowPaint
     for _, given in Requests.tagsOf(player.matchId) do
         table.insert(tags, tag(given.text, given.color, look))
     end
+    freedomTags(player, look, tags)
     return tags
 end
 
