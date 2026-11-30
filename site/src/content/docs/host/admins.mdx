@@ -224,6 +224,10 @@ Targets:
 | `^` | You |
 | `@` | Whoever you're looking at |
 | `*` | Everyone, for `bring`, `return`, `freeze`, `unfreeze`, `mute`, `unmute` |
+| `#moderator` | Everyone here with that rank, for the same commands as `*` |
+| `+builder` | Everyone here holding that role (or another mod's, like `+mod:role`), for the same commands as `*` |
+
+A group (`*`, `#rank`, or `+role`) is checked person by person, like a single name: anyone of your rank or above is left alone.
 
 A name that fits several people does nothing and lists them (the first 8, and how many more). Two people with the very same name are told apart by id, or by right-clicking the one you mean on the scoreboard. Someone who just left can still be banned by name (by their id).
 

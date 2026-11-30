@@ -12,6 +12,8 @@
 --   ^            yourself
 --   @            whoever you're looking at
 --   *            everyone (only for commands that allow it)
+--   #moderator   everyone with that rank (where * is allowed)
+--   +builder     everyone holding that role (where * is allowed)
 --
 -- When a name fits more than one person, nothing happens and the
 -- admin is told who it fits (the first few, on a big server), so a
@@ -27,6 +29,8 @@
 -- of who's here, with their names already in lowercase, as people
 -- join and leave. Looking a name up then never asks the game.
 -- ============================================================
+
+local Ranks = require("./ranks")
 
 export type Leaver = { name: string, accountId: string }
 export type Found = { players: { ServerPlayer }, problem: string? }
@@ -101,8 +105,57 @@ local function lookedAt(caller: ServerPlayer?): Found
     return { players = { player } }
 end
 
--- Everyone a piece of typed text means. allowsEveryone lets "*"
--- through, for commands where that's safe (bring, freeze, mute).
+-- Everyone with a rank, by its name ("#moderator"), or holding a role
+-- ("+builder", or another mod's "+mod:role"). Each command still
+-- checks every one of them against the caller's rank, as it does for
+-- "*", so a moderator's "#admin" does nothing to the admins.
+local function withRank(name: string): Found
+    local wanted = lowered(name)
+    local isRank = false
+    for _, rank in Ranks.sorted() do
+        isRank = isRank or rank.name == wanted
+    end
+    if not isRank then
+        return { players = {}, problem = `There's no rank called "{name}".` }
+    end
+    local players: { ServerPlayer } = {}
+    for _, each in here do
+        local rank = Ranks.rankOf(each.player)
+        if rank and rank.name == wanted then
+            table.insert(players, each.player)
+        end
+    end
+    if #players == 0 then
+        return { players = {}, problem = `Nobody here has the rank {name}.` }
+    end
+    return { players = players }
+end
+
+local function withRole(name: string): Found
+    local known, role = pcall(Roles.get, name)
+    if not known or not role then
+        return { players = {}, problem = `There's no role called "{name}".` }
+    end
+    local players: { ServerPlayer } = {}
+    for _, each in here do
+        if each.player:hasRole(role.name) then
+            table.insert(players, each.player)
+        end
+    end
+    if #players == 0 then
+        return { players = {}, problem = `Nobody here holds the role {name}.` }
+    end
+    return { players = players }
+end
+
+local GROUPS: { [string]: (name: string) -> Found } = {
+    ["#"] = withRank,
+    ["+"] = withRole,
+}
+
+-- Everyone a piece of typed text means. allowsEveryone lets "*",
+-- "#rank", and "+role" through, for commands where that's safe
+-- (bring, freeze, mute).
 local function find(text: string, caller: ServerPlayer?, allowsEveryone: boolean): Found
     if text == "" then
         return { players = {}, problem = "Say who: a name, ^ for yourself, or @ for who you're looking at." }
@@ -118,6 +171,11 @@ local function find(text: string, caller: ServerPlayer?, allowsEveryone: boolean
             return { players = {}, problem = "* (everyone) isn't allowed for this command." }
         end
         return { players = Players.all() }
+    elseif GROUPS[string.sub(text, 1, 1)] and #text > 1 then
+        if not allowsEveryone then
+            return { players = {}, problem = `{text} means a group of people, which isn't allowed for this command.` }
+        end
+        return GROUPS[string.sub(text, 1, 1)](string.sub(text, 2))
     elseif string.sub(text, 1, 4) == "key:" then
         for _, each in here do
             if each.accountId == text then
