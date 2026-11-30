@@ -112,6 +112,7 @@ decide_permissions = true
 # duty_required = true          # false: noclip, god, teleports, and slay work without duty
 # powers_while_playing = false  # true: staff alive in a round can use those powers on it
 # silent_ranks = []             # ranks that may act silently, like ["admin"]; still logged
+# webhook = false               # true: post the log to [admin] webhook in mod-secrets.toml
 
 # Warnings (warn <player> <reason>). Players always see theirs. Kicking or
 # banning after enough of them is off until you set a number. To change one,

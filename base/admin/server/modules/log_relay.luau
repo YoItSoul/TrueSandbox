@@ -8,6 +8,11 @@
 -- the game too. It's the same text players read: names, ranks, what
 -- was done, never account ids or who reported whom.
 --
+-- It's off until admin.toml turns it on:
+--
+--   [accountability]
+--   webhook = true
+--
 -- The address is a secret, in mod-secrets.toml in the server folder,
 -- never in admin.toml, since a webhook's address is its key:
 --
@@ -16,21 +21,33 @@
 --
 -- and its website is allowed for this mod, in server.toml's [http]
 -- (admin = ["discord.com"]) or the game's Mods that use the internet.
--- Without a webhook, nothing is sent.
+-- Until it's turned on, this file never touches the internet, so a
+-- server without a webhook never asks for one.
 --
 -- Lines are gathered and sent together, at most one post every 2
 -- seconds, each up to 1900 letters (Discord takes 2000); a burst
 -- goes over the next few posts.
 -- ============================================================
 
+local Ranks = require("./ranks")
+
 local SEND_EVERY_SECONDS = 2
 local MOST_LETTERS = 1900
 local MOST_WAITING = 500
 
-local webhook = Http.secret("webhook")
+-- The secret is looked up the first time a line goes out with the
+-- webhook on, not when the mod loads.
+local webhook: HttpSecret? = nil
+local hasLooked = false
 local waiting: { string } = {}
 
 local function queue(line: string)
+    if not Ranks.accountability().webhook then
+        return
+    elseif not hasLooked then
+        hasLooked = true
+        webhook = Http.secret("webhook")
+    end
     if webhook and #waiting < MOST_WAITING then
         table.insert(waiting, line)
     end

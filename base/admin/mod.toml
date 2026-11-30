@@ -5,4 +5,6 @@ api_version = "0.2"
 kind = "addon"
 description = "Tools for a server's staff: kick, ban, mute, warn, watch, and move players, change the map, and let players vote when no admin is on. Press F3 to open it. Everything staff do goes in a log every player can read."
 authors = ["True Sandbox"]
-permissions = ["network"]
+
+[permissions]
+network = true

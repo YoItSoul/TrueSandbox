@@ -32,6 +32,7 @@ export type Accountability = {
     read dutyRequired: boolean,
     read powersWhilePlaying: boolean,
     read silentRanks: { string },
+    read webhook: boolean,
 }
 
 local DEFAULTS: Accountability = table.freeze({
@@ -41,6 +42,7 @@ local DEFAULTS: Accountability = table.freeze({
     dutyRequired = true,
     powersWhilePlaying = false,
     silentRanks = {},
+    webhook = false,
 } :: Accountability)
 
 local READERS: { LogReaders } = table.freeze({ "everyone", "staff", "owner" } :: { LogReaders })
@@ -50,6 +52,7 @@ local SWITCHES = table.freeze({
     announce_actions = "announceActions",
     duty_required = "dutyRequired",
     powers_while_playing = "powersWhilePlaying",
+    webhook = "webhook",
 } :: { [string]: string })
 
 local function readSwitches(written: any, read: any, found: { string })
