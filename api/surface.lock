@@ -732,7 +732,7 @@ server        read InteractionDefinition.icon: string?
 server        read InteractionDefinition.on: InteractionTargets?
 server        read InteractionDefinition.order: number?
 server        read InteractionDefinition.permission: (string | PermissionDescriptor)?
-server        read InteractionDefinition.reach: number?
+server        read InteractionDefinition.range: number?
 server        read InteractionDefinition.run: (player: ServerPlayer, target: ServerEntity) -> ()
 server        read InteractionDefinition.text: string
 server        export type InteractionDescriptor = {...}
@@ -740,7 +740,7 @@ server        read InteractionDescriptor.group: string?
 server        read InteractionDescriptor.mod: string
 server        read InteractionDescriptor.name: string
 server        read InteractionDescriptor.order: number
-server        read InteractionDescriptor.reach: number
+server        read InteractionDescriptor.range: number
 server        read InteractionDescriptor.text: string
 client        export type InteractionOffer = {...}
 client        read InteractionOffer.interactions: { OfferedInteraction }
@@ -756,7 +756,7 @@ server+client declare Interactions: {...}
 server        Interactions.add: (name: string, definition: InteractionDefinition) -> Connection
 server        Interactions.all: () -> { InteractionDescriptor }
 client        Interactions.ask: (answer: (offer: InteractionOffer) -> ()) -> ()
-server+client read Interactions.reach: number
+server+client read Interactions.range: number
 client        Interactions.run: (name: string, answer: ((answer: RequestAnswer) -> ())?) -> ()
 server        export type InterestTiers = {...}
 server        read InterestTiers.crowdRate: number?
@@ -836,8 +836,8 @@ client        read ListedServer.hasPassword: boolean
 client        read ListedServer.isFavorite: boolean
 client        read ListedServer.isListed: boolean
 client        read ListedServer.map: string?
+client        read ListedServer.maxPlayers: number
 client        read ListedServer.mode: string?
-client        read ListedServer.mostPlayers: number
 client        read ListedServer.pingSeconds: number?
 client        read ListedServer.players: number
 client        read ListedServer.port: number
@@ -1076,8 +1076,8 @@ client        read PaintTextOptions.font: Font?
 client        read PaintTextOptions.outline: number?
 client        read PaintTextOptions.outlineColor: Color?
 client        read PaintTextOptions.shadow: boolean?
-client        read PaintTextOptions.size: number?
 client        read PaintTextOptions.text: string
+client        read PaintTextOptions.textSize: number?
 client        read PaintTextOptions.width: number?
 client        read PaintTextOptions.x: number?
 client        read PaintTextOptions.y: number?
@@ -1211,7 +1211,7 @@ server        Players.arePositionsSecret: () -> boolean
 server        Players.getSecrets: () -> CurrentSecrets
 server        Players.keepDeathsSecret: (secret: boolean) -> ()
 server        Players.keepPositionsSecret: (secret: boolean) -> ()
-server        Players.mostBots: () -> number
+server        Players.maxBots: () -> number
 server        Players.setSecrets: (secrets: SecretSettings) -> ()
 client        Players.shownNameOf: (matchId: string, name: string) -> string
 client        Players.shownText: (text: string) -> string
@@ -1312,7 +1312,7 @@ client        read RecentGame.gameMode: string
 client        read RecentGame.hosted: boolean
 client        read RecentGame.listed: boolean
 client        read RecentGame.map: string
-client        read RecentGame.mostPlayers: number?
+client        read RecentGame.maxPlayers: number?
 client        read RecentGame.playedAt: number
 client        export type RecentServer = {...}
 client        read RecentServer.address: string
@@ -1729,7 +1729,7 @@ client        read SessionStartOptions.gameMode: string
 client        read SessionStartOptions.hosted: boolean?
 client        read SessionStartOptions.listed: boolean?
 client        read SessionStartOptions.map: string?
-client        read SessionStartOptions.mostPlayers: number?
+client        read SessionStartOptions.maxPlayers: number?
 client        read SessionStartOptions.name: string?
 client        read SessionStartOptions.password: string?
 client        read SessionStartOptions.rating: AgeRating?
@@ -1937,7 +1937,7 @@ client        UI.getTheme: () -> UITheme
 client        UI.hostingCard: (options: UIHostingCardOptions) -> UIHostingCard
 client        UI.keyBinder: (options: UIKeyBinderOptions) -> UIKeyBinder
 client        UI.label: (options: UILabelOptions) -> UILabel
-client        UI.measure: (text: string, options: { read font: Font?, read size: number?, read bold: boolean? }?) -> (number, number)
+client        UI.measure: (text: string, options: { read font: Font?, read textSize: number?, read bold: boolean? }?) -> (number, number)
 client        UI.menu: (options: UIMenuOptions) -> UIMenu
 client        UI.mouse: () -> Point2
 client        UI.openHelp: (address: string) -> ()
@@ -1975,22 +1975,22 @@ client        declare extern type UIButton extends UIWidget
 client        UIButton.align: UIAlign
 client        UIButton.enabled: boolean
 client        UIButton.font: Font?
-client        UIButton.look: UIButtonLook
 client        read UIButton.pressed: Signal<>
 client        UIButton.role: UITextRole
 client        UIButton.selected: boolean
+client        UIButton.style: UIButtonStyle
 client        UIButton.text: string
 client        UIButton.textSize: number
-client        export type UIButtonLook = "normal" | "primary" | "quiet"
 client        export type UIButtonOptions = UIPlacement & {...}
 client        read UIButtonOptions.align: UIAlign?
 client        read UIButtonOptions.enabled: boolean?
 client        read UIButtonOptions.font: Font?
-client        read UIButtonOptions.look: UIButtonLook?
 client        read UIButtonOptions.role: UITextRole?
 client        read UIButtonOptions.selected: boolean?
+client        read UIButtonOptions.style: UIButtonStyle?
 client        read UIButtonOptions.text: string
 client        read UIButtonOptions.textSize: number?
+client        export type UIButtonStyle = "normal" | "primary" | "quiet"
 client        declare extern type UICanvas extends UIWidget
 client        write UICanvas.draw: (paint: Painter, width: number, height: number) -> ()
 client        UICanvas.everyFrame: boolean
@@ -2010,12 +2010,11 @@ client        read UICard.dropped: Signal<UIDrop>
 client        UICard.gap: number
 client        read UICard.hoverChanged: Signal<boolean>
 client        UICard.layout: UILayout
-client        UICard.look: UICardLook
 client        read UICard.pressed: Signal<>
 client        read UICard.secondaryPressed: Signal<>
 client        UICard.selected: boolean
+client        UICard.style: UICardStyle
 client        function UICard:destroyChildren(): ()
-client        export type UICardLook = "normal" | "quiet"
 client        export type UICardOptions = UIPlacement & {...}
 client        read UICardOptions.box: UIBox?
 client        read UICardOptions.columns: number?
@@ -2023,8 +2022,9 @@ client        read UICardOptions.dragKind: string?
 client        read UICardOptions.dropKinds: { string }?
 client        read UICardOptions.gap: number?
 client        read UICardOptions.layout: UILayout?
-client        read UICardOptions.look: UICardLook?
 client        read UICardOptions.selected: boolean?
+client        read UICardOptions.style: UICardStyle?
+client        export type UICardStyle = "normal" | "quiet"
 client        declare extern type UICheckbox extends UIWidget
 client        read UICheckbox.changed: Signal<boolean>
 client        UICheckbox.checked: boolean
@@ -2070,7 +2070,7 @@ client        export type UIFitOptions = {...}
 client        read UIFitOptions.bold: boolean?
 client        read UIFitOptions.font: Font?
 client        read UIFitOptions.lines: number?
-client        read UIFitOptions.size: number?
+client        read UIFitOptions.textSize: number?
 client        declare extern type UIHostingCard
 client        UIHostingCard.width: number
 client        function UIHostingCard:destroy(): ()
@@ -2122,7 +2122,6 @@ client        UILabel.font: Font?
 client        read UILabel.linkPressed: Signal<string>
 client        read UILabel.rich: boolean
 client        UILabel.role: UITextRole
-client        UILabel.size: number
 client        UILabel.text: string
 client        UILabel.textSize: number
 client        UILabel.verticalAlign: UIAlign
@@ -2132,7 +2131,6 @@ client        read UILabelOptions.color: Color?
 client        read UILabelOptions.font: Font?
 client        read UILabelOptions.rich: boolean?
 client        read UILabelOptions.role: UITextRole?
-client        read UILabelOptions.size: number?
 client        read UILabelOptions.text: string
 client        read UILabelOptions.textSize: number?
 client        read UILabelOptions.verticalAlign: UIAlign?
@@ -2465,7 +2463,7 @@ all           export type UndoEntry = {...}
 all           read UndoEntry.text: string
 client        export type Upscaler = "fsr1" | "fsr2"
 server+client declare Use: {...}
-server+client read Use.reach: number
+server+client read Use.range: number
 client        Use.target: () -> Entity?
 client        Use.targetOf: (player: Player) -> Entity?
 server        Use.targetOf: (player: ServerPlayer) -> ServerEntity?

@@ -133,7 +133,7 @@ local function buildHeader(screen: UIPanel): Header
     local back = UI.button({
         parent = row,
         text = "Back",
-        look = "quiet",
+        style = "quiet",
         tooltip = "Close without changing anything",
     })
     local title = UI.label({
@@ -170,7 +170,7 @@ local function build(onClose: () -> ()): Picker
     local before = chip(tabsRow, "LB")
     local tabButtons: { UIButton } = {}
     for _ = 1, MOST_TABS do
-        table.insert(tabButtons, UI.button({ parent = tabsRow, text = "", look = "quiet" }))
+        table.insert(tabButtons, UI.button({ parent = tabsRow, text = "", style = "quiet" }))
     end
     local after = chip(tabsRow, "RB")
     -- The grid starts under the tabs and the details card ends at
@@ -375,7 +375,7 @@ local function build(onClose: () -> ()): Picker
         end
         local rowWidth = Layout.FILTERS_WIDTH - 2 * Layout.CARD_EDGE
         while #makerCards < #rows do
-            local card = UI.card({ parent = filters, look = "quiet", width = rowWidth })
+            local card = UI.card({ parent = filters, style = "quiet", width = rowWidth })
             local position = #makerCards + 1
             card.pressed:connect(function()
                 pickMaker(position)

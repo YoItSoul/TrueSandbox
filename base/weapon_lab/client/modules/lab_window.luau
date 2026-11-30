@@ -62,7 +62,7 @@ local function buildTargets(parent: UIParent, names: { string }): { UIButton }
     local width = columnWidth(TARGET_COLUMNS, sizes.gapTiny)
     local buttons: { UIButton } = {}
     for _, name in names do
-        local button = UI.button({ parent = grid, text = name, look = "quiet", width = width })
+        local button = UI.button({ parent = grid, text = name, style = "quiet", width = width })
         table.insert(buttons, button)
     end
     return buttons
@@ -118,7 +118,7 @@ local function build(targetNames: { string }, stepNames: { string }): Window
     local step = buildStep(window, stepNames)
     local code = UI.textField({ parent = window, text = "", placeholder = "Press Copy as code" })
     local copy =
-        UI.button({ parent = window, text = "Copy as code", look = "primary", align = "center" })
+        UI.button({ parent = window, text = "Copy as code", style = "primary", align = "center" })
     local keys = UI.label({ parent = window, text = KEY_HELP, role = "small", width = INSIDE })
     local stop = UI.button({ parent = window, text = "Stop the Lab", align = "center" })
     return {

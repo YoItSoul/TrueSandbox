@@ -105,7 +105,7 @@ local function play()
         password = home.who.password(),
         voiceQuality = choice.voiceQuality,
         rating = if choice.hosted then choice.rating else nil,
-        mostPlayers = if choice.hosted then choice.mostPlayers else nil,
+        maxPlayers = if choice.hosted then choice.maxPlayers else nil,
         bots = Choices.chosenBots(choice, library),
         title = gameTitle(name),
         name = name,

@@ -52,7 +52,7 @@ Animation.play(door, "door_open", { speed = 1.5 })
 
 | New | Where | What it does |
 | --- | --- | --- |
-| `Animation.play(entity, clip, options?)` | Server and client | Plays a clip. On the server, every player sees it. On the client, only you do. Options: `speed`, `loop`, `blendSeconds` |
+| `Animation.play(entity, clip, options?)` | Server and client | Plays a clip. On the server, every player sees it. On the client, only you do. Options: `speed`, `looping`, `blendSeconds` |
 | `Animation.stop(entity, clip?)` | Server and client | Stops one clip, or all of them |
 
 Clips are listed in your mod's `assets/animations.toml`, like models are in `models.toml`. Each clip says which skeleton it's for: `humanoid` for people, or `first_person` for arms and weapons.

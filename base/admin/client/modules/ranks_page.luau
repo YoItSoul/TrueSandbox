@@ -65,9 +65,9 @@ type Card = { card: UIPanel, name: UILabel, about: UILabel, change: UIButton, ta
 local function build(parent: UIPanel, width: number, height: number, handlers: Handlers): Page
     local sizes = UI.getTheme().sizes
     local views = UI.panel({ parent = parent, layout = "row", gap = sizes.gapSmall })
-    local peopleButton = UI.button({ parent = views, text = "People", look = "quiet", selected = true, width = VIEW_WIDTH })
-    local ranksButton = UI.button({ parent = views, text = "Ranks", look = "quiet", width = VIEW_WIDTH })
-    local rolesButton = UI.button({ parent = views, text = "Roles", look = "quiet", width = VIEW_WIDTH })
+    local peopleButton = UI.button({ parent = views, text = "People", style = "quiet", selected = true, width = VIEW_WIDTH })
+    local ranksButton = UI.button({ parent = views, text = "Ranks", style = "quiet", width = VIEW_WIDTH })
+    local rolesButton = UI.button({ parent = views, text = "Roles", style = "quiet", width = VIEW_WIDTH })
     local viewHeight = height - sizes.control - sizes.gapMedium
     local people = UI.panel({ parent = parent, gap = sizes.gapMedium, width = width })
     local ranks = UI.panel({ parent = parent, gap = sizes.gapMedium, width = width, visible = false })

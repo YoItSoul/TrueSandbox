@@ -28,7 +28,7 @@ Session.start({ gameMode = "sandbox", hosted = true, listed = true, title = "Sam
 | `password` | `string?` | Lets in only players who type it. Ask for it in a secret text field. It never leaves this computer. |
 | `rating` | `AgeRating?` | The age the host would like players to be, `"13+"` or `"16+"`, shown on the server list. Leave it out for none. |
 | `name` | `string?` | What the player is called in the game. The game remembers it. |
-| `mostPlayers` | `number?` | With `hosted`, how many players can be in the game at once, a whole number from 1 to 1000. Without it, `most_players` from the host's `server.toml` is used (16 unless they changed it). |
+| `maxPlayers` | `number?` | With `hosted`, how many players can be in the game at once, a whole number from 1 to 1000. Without it, `max_players` from the host's `server.toml` is used (16 unless they changed it). |
 | `bots` | `BotFill?` | Bots fill the empty places, like `{ skill = "normal", players = 8 }`: how well they play (`"easy"`, `"normal"`, or `"hard"`), and how many players they fill the game up to, people included (a whole number from 2 to 1000; without it, the mode decides). Only for a game mode with `fills_with_bots = true`. It reads them with [`Session.bots()`](/api/session/bots/). Leave it out for none. |
 
 ## Errors
@@ -40,7 +40,7 @@ Session.start({ gameMode = "sandbox", hosted = true, listed = true, title = "Sam
 | The game mode has no maps. | `sandbox has no maps to play on.` |
 | `voiceQuality` isn't one of the four. | `voiceQuality must be low, standard, high, or studio.` |
 | `rating` isn't one of the two. | `rating must be "13+" or "16+". It's optional: leave it out to say nothing.` |
-| `mostPlayers` isn't a whole number from 1 to 1000. | `mostPlayers is a whole number from 1 to 1000, like mostPlayers = 8.` |
+| `maxPlayers` isn't a whole number from 1 to 1000. | `maxPlayers is a whole number from 1 to 1000, like maxPlayers = 8.` |
 | `bots` is given for a game mode that doesn't fill with them. | `sandbox doesn't fill empty places with bots, so leave bots out. A game mode that can says fills_with_bots = true in its mod.toml.` |
 | `bots` isn't a table. | `bots is a table with a skill, like bots = { skill = "normal" }.` |
 | `bots` has no `skill`, or it isn't one of the three. | `bots needs a skill: easy, normal, or hard, like bots = { skill = "normal" }.` |

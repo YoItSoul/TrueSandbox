@@ -178,9 +178,9 @@
 			"experimental": true
 		}
 	],
-	"AnimationClip.length": [
+	"AnimationClip.isLooping": [
 		{
-			"declaration": "read AnimationClip.length: number",
+			"declaration": "read AnimationClip.isLooping: boolean",
 			"realms": [
 				"server",
 				"client"
@@ -188,9 +188,9 @@
 			"experimental": true
 		}
 	],
-	"AnimationClip.loops": [
+	"AnimationClip.length": [
 		{
-			"declaration": "read AnimationClip.loops: boolean",
+			"declaration": "read AnimationClip.length: number",
 			"realms": [
 				"server",
 				"client"
@@ -306,9 +306,9 @@
 			"experimental": true
 		}
 	],
-	"AnimationClipRecipe.loop": [
+	"AnimationClipRecipe.looping": [
 		{
-			"declaration": "read AnimationClipRecipe.loop: boolean?",
+			"declaration": "read AnimationClipRecipe.looping: boolean?",
 			"realms": [
 				"server",
 				"client",
@@ -553,9 +553,9 @@
 			"experimental": true
 		}
 	],
-	"AnimationPlayOptions.loop": [
+	"AnimationPlayOptions.looping": [
 		{
-			"declaration": "read AnimationPlayOptions.loop: boolean?",
+			"declaration": "read AnimationPlayOptions.looping: boolean?",
 			"realms": [
 				"server"
 			],
@@ -957,9 +957,9 @@
 			"experimental": true
 		}
 	],
-	"ArmsPoseOptions.loop": [
+	"ArmsPoseOptions.looping": [
 		{
-			"declaration": "read ArmsPoseOptions.loop: boolean?",
+			"declaration": "read ArmsPoseOptions.looping: boolean?",
 			"realms": [
 				"client"
 			],
@@ -7715,9 +7715,9 @@
 			"experimental": false
 		}
 	],
-	"InteractionDefinition.reach": [
+	"InteractionDefinition.range": [
 		{
-			"declaration": "read InteractionDefinition.reach: number?",
+			"declaration": "read InteractionDefinition.range: number?",
 			"realms": [
 				"server"
 			],
@@ -7778,9 +7778,9 @@
 			"experimental": false
 		}
 	],
-	"InteractionDescriptor.reach": [
+	"InteractionDescriptor.range": [
 		{
-			"declaration": "read InteractionDescriptor.reach: number",
+			"declaration": "read InteractionDescriptor.range: number",
 			"realms": [
 				"server"
 			],
@@ -7896,9 +7896,9 @@
 			"experimental": false
 		}
 	],
-	"Interactions.reach": [
+	"Interactions.range": [
 		{
-			"declaration": "read Interactions.reach: number",
+			"declaration": "read Interactions.range: number",
 			"realms": [
 				"server",
 				"client"
@@ -8503,18 +8503,18 @@
 			"experimental": false
 		}
 	],
-	"ListedServer.mode": [
+	"ListedServer.maxPlayers": [
 		{
-			"declaration": "read ListedServer.mode: string?",
+			"declaration": "read ListedServer.maxPlayers: number",
 			"realms": [
 				"client"
 			],
 			"experimental": false
 		}
 	],
-	"ListedServer.mostPlayers": [
+	"ListedServer.mode": [
 		{
-			"declaration": "read ListedServer.mostPlayers: number",
+			"declaration": "read ListedServer.mode: string?",
 			"realms": [
 				"client"
 			],
@@ -10593,18 +10593,18 @@
 			"experimental": false
 		}
 	],
-	"PaintTextOptions.size": [
+	"PaintTextOptions.text": [
 		{
-			"declaration": "read PaintTextOptions.size: number?",
+			"declaration": "read PaintTextOptions.text: string",
 			"realms": [
 				"client"
 			],
 			"experimental": false
 		}
 	],
-	"PaintTextOptions.text": [
+	"PaintTextOptions.textSize": [
 		{
-			"declaration": "read PaintTextOptions.text: string",
+			"declaration": "read PaintTextOptions.textSize: number?",
 			"realms": [
 				"client"
 			],
@@ -11849,9 +11849,9 @@
 			"experimental": false
 		}
 	],
-	"Players.mostBots": [
+	"Players.maxBots": [
 		{
-			"declaration": "Players.mostBots: () -> number",
+			"declaration": "Players.maxBots: () -> number",
 			"realms": [
 				"server"
 			],
@@ -12686,9 +12686,9 @@
 			"experimental": false
 		}
 	],
-	"RecentGame.mostPlayers": [
+	"RecentGame.maxPlayers": [
 		{
-			"declaration": "read RecentGame.mostPlayers: number?",
+			"declaration": "read RecentGame.maxPlayers: number?",
 			"realms": [
 				"client"
 			],
@@ -16309,9 +16309,9 @@
 			"experimental": false
 		}
 	],
-	"SessionStartOptions.mostPlayers": [
+	"SessionStartOptions.maxPlayers": [
 		{
-			"declaration": "read SessionStartOptions.mostPlayers: number?",
+			"declaration": "read SessionStartOptions.maxPlayers: number?",
 			"realms": [
 				"client"
 			],
@@ -18656,7 +18656,7 @@
 	],
 	"UI.measure": [
 		{
-			"declaration": "UI.measure: (text: string, options: { read font: Font?, read size: number?, read bold: boolean? }?) -> (number, number)",
+			"declaration": "UI.measure: (text: string, options: { read font: Font?, read textSize: number?, read bold: boolean? }?) -> (number, number)",
 			"realms": [
 				"client"
 			],
@@ -18938,15 +18938,6 @@
 			"experimental": false
 		}
 	],
-	"UIButton.look": [
-		{
-			"declaration": "UIButton.look: UIButtonLook",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"UIButton.pressed": [
 		{
 			"declaration": "read UIButton.pressed: Signal<>",
@@ -18968,6 +18959,15 @@
 	"UIButton.selected": [
 		{
 			"declaration": "UIButton.selected: boolean",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UIButton.style": [
+		{
+			"declaration": "UIButton.style: UIButtonStyle",
 			"realms": [
 				"client"
 			],
@@ -19019,15 +19019,6 @@
 			"experimental": false
 		}
 	],
-	"UIButtonOptions.look": [
-		{
-			"declaration": "read UIButtonOptions.look: UIButtonLook?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"UIButtonOptions.role": [
 		{
 			"declaration": "read UIButtonOptions.role: UITextRole?",
@@ -19040,6 +19031,15 @@
 	"UIButtonOptions.selected": [
 		{
 			"declaration": "read UIButtonOptions.selected: boolean?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UIButtonOptions.style": [
+		{
+			"declaration": "read UIButtonOptions.style: UIButtonStyle?",
 			"realms": [
 				"client"
 			],
@@ -19206,15 +19206,6 @@
 			"experimental": false
 		}
 	],
-	"UICard.look": [
-		{
-			"declaration": "UICard.look: UICardLook",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"UICard.pressed": [
 		{
 			"declaration": "read UICard.pressed: Signal<>",
@@ -19236,6 +19227,15 @@
 	"UICard.selected": [
 		{
 			"declaration": "UICard.selected: boolean",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"UICard.style": [
+		{
+			"declaration": "UICard.style: UICardStyle",
 			"realms": [
 				"client"
 			],
@@ -19305,18 +19305,18 @@
 			"experimental": false
 		}
 	],
-	"UICardOptions.look": [
+	"UICardOptions.selected": [
 		{
-			"declaration": "read UICardOptions.look: UICardLook?",
+			"declaration": "read UICardOptions.selected: boolean?",
 			"realms": [
 				"client"
 			],
 			"experimental": false
 		}
 	],
-	"UICardOptions.selected": [
+	"UICardOptions.style": [
 		{
-			"declaration": "read UICardOptions.selected: boolean?",
+			"declaration": "read UICardOptions.style: UICardStyle?",
 			"realms": [
 				"client"
 			],
@@ -19656,9 +19656,9 @@
 			"experimental": false
 		}
 	],
-	"UIFitOptions.size": [
+	"UIFitOptions.textSize": [
 		{
-			"declaration": "read UIFitOptions.size: number?",
+			"declaration": "read UIFitOptions.textSize: number?",
 			"realms": [
 				"client"
 			],
@@ -20046,15 +20046,6 @@
 			"experimental": false
 		}
 	],
-	"UILabel.size": [
-		{
-			"declaration": "UILabel.size: number",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"UILabel.text": [
 		{
 			"declaration": "UILabel.text: string",
@@ -20121,15 +20112,6 @@
 	"UILabelOptions.role": [
 		{
 			"declaration": "read UILabelOptions.role: UITextRole?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"UILabelOptions.size": [
-		{
-			"declaration": "read UILabelOptions.size: number?",
 			"realms": [
 				"client"
 			],
@@ -22731,9 +22713,9 @@
 			"experimental": false
 		}
 	],
-	"Use.reach": [
+	"Use.range": [
 		{
-			"declaration": "read Use.reach: number",
+			"declaration": "read Use.range: number",
 			"realms": [
 				"server",
 				"client"
@@ -28154,18 +28136,18 @@
 			"experimental": false
 		}
 	],
-	"type UIButtonLook": [
+	"type UIButtonOptions": [
 		{
-			"declaration": "export type UIButtonLook = \"normal\" | \"primary\" | \"quiet\"",
+			"declaration": "export type UIButtonOptions = UIPlacement & {...}",
 			"realms": [
 				"client"
 			],
 			"experimental": false
 		}
 	],
-	"type UIButtonOptions": [
+	"type UIButtonStyle": [
 		{
-			"declaration": "export type UIButtonOptions = UIPlacement & {...}",
+			"declaration": "export type UIButtonStyle = \"normal\" | \"primary\" | \"quiet\"",
 			"realms": [
 				"client"
 			],
@@ -28199,18 +28181,18 @@
 			"experimental": false
 		}
 	],
-	"type UICardLook": [
+	"type UICardOptions": [
 		{
-			"declaration": "export type UICardLook = \"normal\" | \"quiet\"",
+			"declaration": "export type UICardOptions = UIPlacement & {...}",
 			"realms": [
 				"client"
 			],
 			"experimental": false
 		}
 	],
-	"type UICardOptions": [
+	"type UICardStyle": [
 		{
-			"declaration": "export type UICardOptions = UIPlacement & {...}",
+			"declaration": "export type UICardStyle = \"normal\" | \"quiet\"",
 			"realms": [
 				"client"
 			],

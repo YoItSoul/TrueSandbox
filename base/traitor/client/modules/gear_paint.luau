@@ -50,7 +50,7 @@ end
 
 local function tagWidth(text: string): number
     local sizes = UI.getTheme().sizes
-    local textWidth = UI.measure(text, { size = sizes.smallText })
+    local textWidth = UI.measure(text, { textSize = sizes.smallText })
     return textWidth + sizes.gapSmall * 2
 end
 
@@ -68,12 +68,12 @@ local function tag(paint: Painter, look: Tag)
         corners = height / 2,
         outline = if look.isFilled then nil else TAG_LINE,
     })
-    local _, textHeight = UI.measure(look.text, { size = theme.sizes.smallText })
+    local _, textHeight = UI.measure(look.text, { textSize = theme.sizes.smallText })
     paint:text({
         text = look.text,
         x = look.x + theme.sizes.gapSmall,
         y = look.y + (height - textHeight) / 2,
-        size = theme.sizes.smallText,
+        textSize = theme.sizes.smallText,
         color = if look.isFilled then theme.colors.onAccent else look.color,
         outline = if look.isFilled then 0 else outline(),
     })
@@ -123,14 +123,14 @@ local function drawDots(paint: Painter, spot: Spot, count: number): number
 end
 
 -- Paints words that end at the spot; gives back where they start.
-local function drawWords(paint: Painter, spot: Spot, words: { text: string, size: number }): number
-    local width, height = UI.measure(words.text, { size = words.size })
+local function drawWords(paint: Painter, spot: Spot, words: { text: string, textSize: number }): number
+    local width, height = UI.measure(words.text, { textSize = words.textSize })
     local left = spot.right - width
     paint:text({
         text = words.text,
         x = left,
         y = spot.middle - height / 2,
-        size = words.size,
+        textSize = words.textSize,
         color = UI.getTheme().colors.text,
         outline = outline(),
     })
@@ -152,11 +152,11 @@ local function marksLeft(parent: UIPanel, width: number, marks: () -> number): U
             local words = if count == 1 then "mark to spend" else "marks to spend"
             right = drawWords(paint, { right = right - sizes.gapMedium, middle = middle }, {
                 text = words,
-                size = sizes.bodyText,
+                textSize = sizes.bodyText,
             })
             drawWords(paint, { right = right - sizes.gapSmall, middle = middle }, {
                 text = tostring(count),
-                size = sizes.titleText,
+                textSize = sizes.titleText,
             })
         end,
     })

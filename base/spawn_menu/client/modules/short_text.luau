@@ -15,7 +15,7 @@
 local fitted: { [string]: string } = {}
 
 local function widthOf(text: string, textSize: number): number
-    local width = UI.measure(text, { size = textSize })
+    local width = UI.measure(text, { textSize = textSize })
     return width
 end
 
@@ -26,7 +26,7 @@ local function fit(text: string, room: number, lines: number, textSize: number):
     if known then
         return known
     end
-    local result = UI.fit(text, room, { size = textSize, lines = lines })
+    local result = UI.fit(text, room, { textSize = textSize, lines = lines })
     fitted[key] = result
     return result
 end

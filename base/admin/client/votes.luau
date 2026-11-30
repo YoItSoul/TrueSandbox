@@ -138,7 +138,7 @@ local starterRow = UI.panel({ parent = starter, layout = "row", gap = sizes.gapS
 local startButton = UI.button({
     parent = starterRow,
     text = "Start the vote",
-    look = "primary",
+    style = "primary",
     width = BUTTON_WIDTH,
 })
 local cancelButton = UI.button({ parent = starterRow, text = "Cancel", width = BUTTON_WIDTH })

@@ -45,7 +45,7 @@ local function tabsWidth(tabNames: { string }): number
     local sizes = UI.getTheme().sizes
     local total = 0
     for _, name in tabNames do
-        local textWidth = UI.measure(name, { size = sizes.bodyText })
+        local textWidth = UI.measure(name, { textSize = sizes.bodyText })
         total += textWidth + 2 * sizes.gapLarge + sizes.gapTiny
     end
     return total

@@ -47,14 +47,14 @@ local function play(player: ServerPlayer, emote: Shared.Emote)
         tell(player, "Your body can't play emotes.")
         return
     end
-    local options: AnimationPlayOptions = { layer = LAYER, loop = emote.loops, fade = FADE }
+    local options: AnimationPlayOptions = { layer = LAYER, looping = emote.looping, fade = FADE }
     local ok, track = pcall(Animation.play, player, emote.clip, options)
     if not ok then
         tell(player, "Emotes need the ual base mod.")
         return
     end
     emoting[player.matchId] = true
-    if not emote.loops then
+    if not emote.looping then
         track.ended:connect(function()
             stop(player)
         end)

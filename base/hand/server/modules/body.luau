@@ -68,7 +68,7 @@ local function show(player: ServerPlayer, mode: string)
     if not look then
         shown[player.matchId] = clip
         Animation.stop(player, { layer = LAYER, fade = FADE })
-    elseif tryPlay(player, look.clip, { layer = LAYER, loop = true, fade = FADE, bones = look.bones }) then
+    elseif tryPlay(player, look.clip, { layer = LAYER, looping = true, fade = FADE, bones = look.bones }) then
         shown[player.matchId] = clip
     end
 end

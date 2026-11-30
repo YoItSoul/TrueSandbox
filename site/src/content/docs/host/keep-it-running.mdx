@@ -164,9 +164,9 @@ Several servers can run on one computer from one game folder. Give each its own 
 
 ## Hundreds of players
 
-A server can take up to 1,000 players (`most_players`) and 500 bots (`most_bots`). The usual 16 suits a home host; past about 64, change three settings in [server.toml](/host/make-it-yours/):
+A server can take up to 1,000 players (`max_players`) and 500 bots (`max_bots`). The usual 16 suits a home host; past about 64, change three settings in [server.toml](/host/make-it-yours/):
 
-1. **`most_players`**, how many can join.
+1. **`max_players`**, how many can join.
 2. **`upload_bandwidth`**, set to what your line really carries. Players share it, and a busy game needs about 20 to 30 KB a second for each.
 3. **`interest_reach`**, like `500`, so each player is sent only the people around them. Without it, each player is sent every other player.
 

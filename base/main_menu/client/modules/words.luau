@@ -66,7 +66,7 @@ local function wrap(text: string, width: number, size: number, lines: number): s
     local line = ""
     for word in string.gmatch(text, "%S+") do
         local longer = if line == "" then word else `{line} {word}`
-        if line ~= "" and UI.measure(longer, { size = size }) > width then
+        if line ~= "" and UI.measure(longer, { textSize = size }) > width then
             table.insert(done, line)
             line = word
         else
@@ -77,10 +77,10 @@ local function wrap(text: string, width: number, size: number, lines: number): s
     if #done > lines then
         local kept = table.move(done, 1, lines - 1, 1, {})
         local rest = table.concat(done, " ", lines)
-        table.insert(kept, UI.fit(rest, width, { size = size }))
+        table.insert(kept, UI.fit(rest, width, { textSize = size }))
         done = kept
     else
-        done[#done] = UI.fit(done[#done], width, { size = size })
+        done[#done] = UI.fit(done[#done], width, { textSize = size })
     end
     return table.concat(done, "\n")
 end

@@ -9,4 +9,4 @@ for _, name in { "Wood", "Metal", "Glass", "Rubber", "Concrete", "Ice" } do
 end
 local row = UI.panel({ parent = window, layout = "row", gap = 8 })
 UI.button({ parent = row, text = "Cancel" })
-UI.button({ parent = row, text = "Apply", look = "primary" })
+UI.button({ parent = row, text = "Apply", style = "primary" })

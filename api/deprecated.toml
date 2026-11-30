@@ -11,12 +11,6 @@
 # removed_in = "2.0"                 # the first API version without it
 
 [[deprecated]]
-name = "UI label option size"
-replacement = "textSize"
-since = "0.2"
-removed_in = "1.0"
-
-[[deprecated]]
 name = "player:respawn(position)"
 replacement = "player:respawn({ position = ... })"
 since = "0.2"

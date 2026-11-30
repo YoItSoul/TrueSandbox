@@ -14,7 +14,7 @@
 -- up to the server.
 --
 -- It uses the game's soft theme: `role` sets how big and bold words
--- are, `box` what a group sits on, and `look = "primary"` makes Buy
+-- are, `box` what a group sits on, and `style = "primary"` makes Buy
 -- the one main button. Sizes come from UI.getTheme(), so the window
 -- grows with the player's chosen UI scale. A bigger text size in the
 -- game's settings leaves less room on screen, so the cards get
@@ -146,7 +146,7 @@ local function buildButtons(details: UIPanel, presses: Presses): UIButton
     local buy = UI.button({
         parent = row,
         text = "",
-        look = "primary",
+        style = "primary",
         align = "center",
         width = BUY_WIDTH * theme.scale,
     })

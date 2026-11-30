@@ -51,7 +51,7 @@ UI.label({
 })
 local row = UI.panel({ parent = card, layout = "row", gap = sizes.gapSmall })
 local send =
-    UI.button({ parent = row, text = "Send to admins", look = "primary", width = BUTTON_WIDTH })
+    UI.button({ parent = row, text = "Send to admins", style = "primary", width = BUTTON_WIDTH })
 local safety = UI.button({ parent = row, text = "Report to True Sandbox", width = BUTTON_WIDTH })
 local cancel = UI.button({ parent = row, text = "Cancel", width = sizes.control * 3 })
 

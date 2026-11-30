@@ -20,7 +20,17 @@ A beacon: a crate players switch on and off with **E**, which shows a line above
 
 <Steps>
 
-1. **Define it on the server**: its model, the values each one starts with, and what it does.
+1. **Put it in the spawn menu**, in a file both sides require. `spawns` takes the kind's name, like a model's:
+
+    ```lua title="shared/spawnlist.luau"
+    --!strict
+
+    Spawnlist.add({ id = "beacon", category = "Props", name = "Beacon", spawns = "beacon" })
+
+    return true
+    ```
+
+2. **Define it on the server**: its model, the values each one starts with, and what it does.
 
     ```lua title="server/beacon.luau"
     --!strict
@@ -39,7 +49,7 @@ A beacon: a crate players switch on and off with **E**, which shows a line above
     })
     ```
 
-2. **Define it again on the client**, by the same name, for what players see:
+3. **Define it again on the client**, by the same name, for what players see:
 
     ```lua title="client/beacon.luau"
     --!strict
@@ -54,16 +64,6 @@ A beacon: a crate players switch on and off with **E**, which shows a line above
             end
         end,
     })
-    ```
-
-3. **Put it in the spawn menu**, in a file both sides require. `spawns` takes the kind's name, like a model's:
-
-    ```lua title="shared/spawnlist.luau"
-    --!strict
-
-    Spawnlist.add({ id = "beacon", category = "Props", name = "Beacon", spawns = "beacon" })
-
-    return true
     ```
 
 4. **Try it in Sandbox.** Hold **Q**, open Props, click **Beacon**, then look at it and press **E**.

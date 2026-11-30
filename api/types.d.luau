@@ -810,13 +810,13 @@ export type AnimationBoneKey = { -- experimental
 
 --- What Animation.makeClip builds: clips played one after the other (each a name or a part), and
 --- keys for bones by their own names or the humanoid's, over those clips or on body's skeleton
---- alone, for length seconds. loop and markers as in a pack.
+--- alone, for length seconds. looping and markers as in a pack.
 export type AnimationClipRecipe = { -- experimental
     read clips: { string | AnimationClipPart }?, -- experimental
     read body: string?, -- experimental
     read keys: { read [string]: { AnimationBoneKey } }?, -- experimental
     read length: number?, -- experimental
-    read loop: boolean?, -- experimental
+    read looping: boolean?, -- experimental
     read markers: { read [string]: number }?, -- experimental
 }
 

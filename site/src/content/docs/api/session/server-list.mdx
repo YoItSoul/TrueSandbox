@@ -14,7 +14,7 @@ Gives back the public server list as the game last read it. Only mods with `kind
 ```lua
 local list = Session.serverList()
 for _, server in list.servers do
-    print(server.title, server.players, server.mostPlayers)
+    print(server.title, server.players, server.maxPlayers)
 end
 ```
 
@@ -38,7 +38,7 @@ Each server:
 | `title` | `string` | The server's name. It's never empty. |
 | `description` | `string?` | The server's own description. |
 | `gameMode`, `subName`, `map` | `string?` | What it plays, as names to show. `mode` and `subMode` are their old names, and they work until API 1.0, with a warning. |
-| `players`, `mostPlayers` | `number` | How many are playing, and how many fit. |
+| `players`, `maxPlayers` | `number` | How many are playing, and how many fit. |
 | `rating` | `AgeRating?` | The age its host would like players to be. It's only a label, so show it, but never use it to hide a server or stop a join. |
 | `hasPassword` | `boolean` | Whether it needs a password. |
 | `version` | `string?` | The True Sandbox version it runs. |

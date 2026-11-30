@@ -31,7 +31,7 @@ Interactions.add("freeze", {
     text = "Freeze",
     group = "Physics",
     order = 10,
-    reach = REACH,
+    range = REACH,
     canRun = function(_player: ServerPlayer, target: ServerEntity)
         return not target.frozen
     end,
@@ -44,7 +44,7 @@ Interactions.add("unfreeze", {
     text = "Unfreeze",
     group = "Physics",
     order = 10,
-    reach = REACH,
+    range = REACH,
     canRun = function(_player: ServerPlayer, target: ServerEntity)
         return target.frozen
     end,

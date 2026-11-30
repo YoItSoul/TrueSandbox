@@ -94,7 +94,7 @@ local function pillWidthOf(text: string): number
         table.clear(widths)
         widthCount = 0
     end
-    local width = UI.measure(text, { size = UI.getTheme().sizes.smallText }) + PILL_SIDES * 2
+    local width = UI.measure(text, { textSize = UI.getTheme().sizes.smallText }) + PILL_SIDES * 2
     widths[text] = width
     widthCount += 1
     return width

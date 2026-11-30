@@ -98,7 +98,7 @@ local function show()
     if list.state == "ready" then
         for _, server in list.servers do
             local ping = if server.pingSeconds then `{math.floor(server.pingSeconds * 1000)} ms` else "…"
-            Log.info(`{server.title}: {server.players}/{server.mostPlayers}, {ping}`)
+            Log.info(`{server.title}: {server.players}/{server.maxPlayers}, {ping}`)
         end
     elseif list.problem then
         Log.info(list.problem)

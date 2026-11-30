@@ -5,7 +5,7 @@ member: Session.bots
 covers: [BotFill, BotSkill]
 summary: Gives back the bots the host picked to fill empty places when the game started, or nil.
 group: The game being played
-related: [Session.start, Players.addBot, Players.mostBots]
+related: [Session.start, Players.addBot, Players.maxBots]
 guide: /api/session/#bots-that-fill-a-game
 ---
 
@@ -27,4 +27,4 @@ end
 | `skill` | `BotSkill` | `"easy"`, `"normal"`, or `"hard"`. Your mode decides what each means. |
 | `players` | `number?` | How many players the bots fill the game up to, people included, from 2 to 1000. `nil` when the menu didn't say, and your mode decides. |
 
-It's what the host's menu gave [`Session.start`](/api/session/start/) as `bots`, and it stays for the next match. It's `nil` when the host picked none, and when the game mode playing doesn't say `fills_with_bots = true`, like after [`Session.next`](/api/session/next/) moves to one that doesn't. Your mode adds the bots, and sends one away as each person joins. [`Players.mostBots()`](/api/players/most-bots/) still caps them, so a game can have fewer than `players`.
+It's what the host's menu gave [`Session.start`](/api/session/start/) as `bots`, and it stays for the next match. It's `nil` when the host picked none, and when the game mode playing doesn't say `fills_with_bots = true`, like after [`Session.next`](/api/session/next/) moves to one that doesn't. Your mode adds the bots, and sends one away as each person joins. [`Players.maxBots()`](/api/players/max-bots/) still caps them, so a game can have fewer than `players`.

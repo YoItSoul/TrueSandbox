@@ -81,7 +81,7 @@ local FLINCHING: AnimationPlayOptions =
 local REACHING: AnimationPlayOptions = { layer = ACTION_LAYER, fade = FADE, bones = UPPER_BODY }
 local THROWING: AnimationPlayOptions = { layer = ACTION_LAYER, fade = 0.05, bones = UPPER_BODY }
 local CARRYING: AnimationPlayOptions =
-    { layer = CARRY_LAYER, loop = true, fade = FADE, bones = ARMS }
+    { layer = CARRY_LAYER, looping = true, fade = FADE, bones = ARMS }
 
 -- A shotgun lands many hits at once; one flinch is enough.
 local FLINCH_EVERY = 0.15

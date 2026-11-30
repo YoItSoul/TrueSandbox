@@ -17,7 +17,7 @@ local counter = UI.canvas({
     width = 160,
     height = 48,
     draw = function(paint)
-        paint:text({ text = `{ammo} / 30`, x = 16, y = 8, size = 28, bold = true })
+        paint:text({ text = `{ammo} / 30`, x = 16, y = 8, textSize = 28, bold = true })
     end,
 })
 ammo -= 1

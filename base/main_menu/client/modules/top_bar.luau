@@ -7,7 +7,7 @@
 --
 --   * the game's name
 --   * the pages: Play, Find a server, and Join a game. They're
---     quiet buttons (look = "quiet"), and the open one is the
+--     quiet buttons (style = "quiet"), and the open one is the
 --     highlight pill (selected = true). With a controller, LB and
 --     RB sit at each end, since they change the page.
 --   * Mods, the map editor, Settings, and Voice and audio, which
@@ -51,11 +51,11 @@ local function chip(parent: UIParent, text: string): UIPanel
 end
 
 local function quiet(parent: UIParent, text: string): UIButton
-    return UI.button({ parent = parent, text = text, look = "quiet" })
+    return UI.button({ parent = parent, text = text, style = "quiet" })
 end
 
 local function tool(parent: UIParent, text: string): UIButton
-    return UI.button({ parent = parent, text = text, look = "quiet", role = "small" })
+    return UI.button({ parent = parent, text = text, style = "quiet", role = "small" })
 end
 
 -- How wide a row of quiet buttons is, with the room inside each.
@@ -63,7 +63,7 @@ local function buttonsWidth(names: { string }, size: number): number
     local sizes = UI.getTheme().sizes
     local width = 0
     for _, name in names do
-        width += UI.measure(name, { size = size }) + 2 * sizes.gapLarge + sizes.gapTiny
+        width += UI.measure(name, { textSize = size }) + 2 * sizes.gapLarge + sizes.gapTiny
     end
     return width
 end
@@ -71,7 +71,7 @@ end
 -- Whether the game's name, the pages and the tools fit on one line.
 local function fitsOneRow(pageNames: { string }): boolean
     local sizes = UI.getTheme().sizes
-    local title = UI.measure("True Sandbox", { size = sizes.titleText, bold = true })
+    local title = UI.measure("True Sandbox", { textSize = sizes.titleText, bold = true })
     local total = title
         + buttonsWidth(pageNames, sizes.bodyText)
         + 2 * CHIP_ROOM

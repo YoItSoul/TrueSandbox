@@ -76,7 +76,7 @@ Interactions.add("talk", {
     text = "Talk",
     on = "people",
     anyone = true,
-    reach = 4,
+    range = 4,
     canRun = function(_, target)
         return target == pip.entity
     end,

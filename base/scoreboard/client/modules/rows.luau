@@ -37,10 +37,10 @@ export type Board = {
 local keptWidths: { [string]: number } = {}
 local keptCount = 0
 
-type TextLook = { size: number, bold: boolean }
+type TextLook = { textSize: number, bold: boolean }
 
 local function keptWidthOf(text: string, textLook: TextLook): number
-    local key = `{textLook.size} {textLook.bold} {text}`
+    local key = `{textLook.textSize} {textLook.bold} {text}`
     local kept = keptWidths[key]
     if kept then
         return kept
@@ -49,14 +49,14 @@ local function keptWidthOf(text: string, textLook: TextLook): number
         table.clear(keptWidths)
         keptCount = 0
     end
-    local width = UI.measure(text, { size = textLook.size, bold = textLook.bold })
+    local width = UI.measure(text, { textSize = textLook.textSize, bold = textLook.bold })
     keptWidths[key] = width
     keptCount += 1
     return width
 end
 
 local function widthOf(text: string, size: number): number
-    return keptWidthOf(text, { size = size, bold = false })
+    return keptWidthOf(text, { textSize = size, bold = false })
 end
 
 -- The text cut short with "…" so it fits the width (UI.fit). Most
@@ -66,7 +66,7 @@ local function fitted(text: string, textLook: TextLook, width: number): string
     if keptWidthOf(text, textLook) <= width then
         return text
     end
-    return UI.fit(text, width, { size = textLook.size, bold = textLook.bold })
+    return UI.fit(text, width, { textSize = textLook.textSize, bold = textLook.bold })
 end
 
 local function firstLetter(name: string): string
@@ -75,7 +75,7 @@ local function firstLetter(name: string): string
 end
 
 local function textHeight(size: number): number
-    local _, height = UI.measure("Hg", { size = size })
+    local _, height = UI.measure("Hg", { textSize = size })
     return height
 end
 
@@ -111,7 +111,7 @@ end
 
 local function tag(text: string, color: Requests.TagColor, look: RowPainting.Look): RowPainting.Tag
     local size = look.sizes.smallText
-    local shown = fitted(text, { size = size, bold = false }, MOST_TAG_WIDTH * look.scale)
+    local shown = fitted(text, { textSize = size, bold = false }, MOST_TAG_WIDTH * look.scale)
     return { text = shown, color = colorOf(color, look.colors), width = widthOf(shown, size) + size }
 end
 
@@ -137,7 +137,7 @@ local function cellFor(player: Player, index: number, board: Board): RowPainting
     local text = if type(value) == "number" or type(value) == "string" then tostring(value) else ""
     local place = board.geometry.cells[index]
     local size = board.look.sizes.bodyText
-    text = fitted(text, { size = size, bold = false }, place.width)
+    text = fitted(text, { textSize = size, bold = false }, place.width)
     local number = if type(value) == "number" then value else nil
     return {
         text = text,
@@ -163,7 +163,7 @@ local function rowOf(player: Player, isFaded: boolean, board: Board): RowPaintin
     local tags = tagsFor(player, isYou, board)
     local nameRoom = board.geometry.nameWidth - look.avatar - 2 * look.sizes.gapSmall - tagsWidth(tags, look)
     local shownName = player.shownName
-    local nameLook = { size = look.sizes.bodyText, bold = isYou }
+    local nameLook = { textSize = look.sizes.bodyText, bold = isYou }
     local name = fitted(shownName, nameLook, math.max(SHORTEST_NAME, nameRoom))
     local cells: { RowPainting.Cell } = {}
     for index in board.columns do

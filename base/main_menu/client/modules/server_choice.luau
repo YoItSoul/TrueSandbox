@@ -43,7 +43,7 @@ end
 -- A favorite that hasn't answered yet holds 0, so it's never
 -- picked to join as if it had room.
 local function isFull(server: ListedServer): boolean
-    return server.players >= server.mostPlayers
+    return server.players >= server.maxPlayers
 end
 
 local function mentions(server: ListedServer, words: string): boolean

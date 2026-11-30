@@ -32,7 +32,7 @@ local function build(
     local box = UI.panel({ parent = parent, gap = sizes.gapSmall, width = width })
     local search = UI.textField({ parent = box, placeholder = "Search names", width = width })
     local turns = UI.panel({ parent = box, layout = "row", gap = sizes.gapSmall, width = width })
-    local before = UI.button({ parent = turns, text = "Previous", look = "quiet", width = BUTTON_WIDTH })
+    local before = UI.button({ parent = turns, text = "Previous", style = "quiet", width = BUTTON_WIDTH })
     local place = UI.label({
         parent = turns,
         text = "",
@@ -41,7 +41,7 @@ local function build(
         verticalAlign = "center",
         grow = true,
     })
-    local after = UI.button({ parent = turns, text = "Next", look = "quiet", width = BUTTON_WIDTH })
+    local after = UI.button({ parent = turns, text = "Next", style = "quiet", width = BUTTON_WIDTH })
     local typed = ""
     local first = 1
 

@@ -69,7 +69,7 @@ local leave = UI.button({ parent = buttons, text = "Leave this game", align = "c
 local confirm = UI.panel({ parent = menu, gap = sizes.gapSmall, visible = false })
 local confirmText = UI.label({ parent = confirm, text = "", width = inside })
 local confirmButtons = UI.panel({ parent = confirm, layout = "row", gap = sizes.gapSmall })
-local stay = UI.button({ parent = confirmButtons, text = "Stay", look = "primary", align = "center" })
+local stay = UI.button({ parent = confirmButtons, text = "Stay", style = "primary", align = "center" })
 local leaveNow = UI.button({ parent = confirmButtons, text = "Leave", align = "center" })
 
 local function leavingText(): string

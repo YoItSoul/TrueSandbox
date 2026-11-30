@@ -21,7 +21,7 @@ button.used:connect(function(player)
 end)
 ```
 
-The server decides what was used: it looks from the player's eyes the way they face, up to `Use.reach` (2 meters), and takes the first thing it hits if that thing is usable. Your game never says what it used, so nobody can use things through walls or from across the map.
+The server decides what was used: it looks from the player's eyes the way they face, up to `Use.range` (2 meters), and takes the first thing it hits if that thing is usable. Your game never says what it used, so nobody can use things through walls or from across the map.
 
 Things can also be usable from the start, with `usable = true` and `use_text = "Open"` on the model in [models.toml](/start/mod-format/).
 

@@ -23,7 +23,7 @@ require("./modules/door_rebuilds")
 -- log names it, so whoever made the game mode can see why nothing
 -- changed. The rest are how a door is built to behave.
 
-local REACH = Use.reach -- How close you have to be to use a door, in meters.
+local REACH = Use.range -- How close you have to be to use a door, in meters.
 local BURST_SPEED = 900 -- Degrees per second when its lock is shot out and it bursts open.
 local TOPPLE_SPEED = 1.2 -- How hard a door blown off its hinges is tipped over, in meters a second.
 

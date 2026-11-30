@@ -53,7 +53,7 @@ local function build(changed: () -> ()): QuitCard
     local quit = UI.button({
         parent = row,
         text = "Quit",
-        look = "primary",
+        style = "primary",
         align = "center",
         width = BUTTON_WIDTH,
     })

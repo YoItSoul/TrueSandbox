@@ -34,7 +34,7 @@ export type RecentServers = {
 local function addRow(parent: UIParent, server: RecentServer): (UICard, UILabel, UIButton)
     local row = UI.card({
         parent = parent,
-        look = "quiet",
+        style = "quiet",
         layout = "row",
         gap = Layout.GAP,
         width = Layout.JOIN_WIDTH,
@@ -43,13 +43,13 @@ local function addRow(parent: UIParent, server: RecentServer): (UICard, UILabel,
     })
     UI.label({
         parent = row,
-        text = UI.fit(server.title, TITLE_WIDTH, { size = sizes.bodyText }),
+        text = UI.fit(server.title, TITLE_WIDTH, { textSize = sizes.bodyText }),
         width = TITLE_WIDTH,
         verticalAlign = "center",
     })
     local address = UI.label({
         parent = row,
-        text = UI.fit(server.address, ADDRESS_WIDTH, { size = sizes.smallText }),
+        text = UI.fit(server.address, ADDRESS_WIDTH, { textSize = sizes.smallText }),
         role = "small",
         align = "end",
         verticalAlign = "center",
@@ -58,7 +58,7 @@ local function addRow(parent: UIParent, server: RecentServer): (UICard, UILabel,
     local forget = UI.button({
         parent = row,
         text = "Forget",
-        look = "quiet",
+        style = "quiet",
         align = "center",
         width = FORGET_WIDTH,
         tooltip = FORGET_HELP,

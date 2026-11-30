@@ -47,7 +47,7 @@ What your mod can do with it:
 
   Pick your mode in the main menu; Sandbox stays as it is. This one doesn't load in your mode, so yours can open on the same `spawn_menu` key. It keeps its own saves: players' favorites and recent things start empty in it.
 
-How it's built: only from the public API, in small commented files. It uses the game's shared look ("soft") and asks for parts of it with `role`, `box`, and `look` instead of picking its own colors, so it follows whatever look the player picks.
+How it's built: only from the public API, in small commented files. It uses the game's shared look ("soft") and asks for parts of it with `role`, `box`, and `style` instead of picking its own colors, so it follows whatever look the player picks.
 
 Lists that change, keep the widgets. The grid fills again on every tab, search, side-list pick, and page. Making widgets is the slow part (see [Big interfaces](https://truedocs.studioblack.dev/api/ui/#big-interfaces)), so the menu keeps them and changes what they say:
 

@@ -48,7 +48,7 @@ local function build(
     local joinButton = UI.button({
         parent = row,
         text = "Join",
-        look = "primary",
+        style = "primary",
         align = "center",
         width = BUTTON_WIDTH,
     })
@@ -73,7 +73,7 @@ local function build(
 
     local function open(server: ListedServer)
         picked = server
-        local name = UI.fit(server.title, Layout.DETAILS_WIDTH / 2, { size = sizes.bodyText })
+        local name = UI.fit(server.title, Layout.DETAILS_WIDTH / 2, { textSize = sizes.bodyText })
         asking.text = `{name} needs a password.`
         field.text = ""
         card.visible = true

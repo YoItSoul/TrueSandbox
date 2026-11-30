@@ -76,7 +76,7 @@ local function whenLine(game: RecentGame): string
 end
 
 local function newRow(parent: UIParent, textWidth: number, handlers: Handlers): Row
-    local card = UI.card({ parent = parent, look = "quiet", layout = "row", gap = Layout.GAP })
+    local card = UI.card({ parent = parent, style = "quiet", layout = "row", gap = Layout.GAP })
     local picture = UI.canvas({
         parent = card,
         width = Layout.RECENT_PICTURE_WIDTH,
@@ -125,8 +125,8 @@ local function showGame(row: Row, game: RecentGame?, library: Library.Library, t
     local map = library.map(game.map)
     local small = UI.getTheme().sizes.smallText
     row.mode.text = UI.fit(if mode then library.modeName(mode) else game.gameMode, textWidth)
-    row.map.text = UI.fit(if map then map.name else game.map, textWidth, { size = small })
-    row.when.text = UI.fit(whenLine(game), textWidth, { size = small })
+    row.map.text = UI.fit(if map then map.name else game.map, textWidth, { textSize = small })
+    row.when.text = UI.fit(whenLine(game), textWidth, { textSize = small })
     row.picture.draw = Picture.drawing({
         picture = if map then map.picture else nil,
         sky = if map then map.sky else nil,

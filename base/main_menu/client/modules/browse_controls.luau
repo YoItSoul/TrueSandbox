@@ -93,7 +93,7 @@ local function build(page: UIPanel): Controls
     local quickJoin = UI.button({
         parent = bar,
         text = "Quick join",
-        look = "primary",
+        style = "primary",
         align = "center",
         enabled = false,
         width = Layout.QUICK_JOIN_WIDTH,

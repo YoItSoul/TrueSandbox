@@ -69,14 +69,14 @@ local function build(parent: UIParent, onPick: () -> ()): Details
     local pick = UI.button({
         parent = panel,
         text = "",
-        look = "primary",
+        style = "primary",
         align = "center",
         width = inside,
     })
     local mods = UI.button({
         parent = panel,
         text = "Open in Mods",
-        look = "quiet",
+        style = "quiet",
         align = "center",
         width = inside,
     })
@@ -114,10 +114,10 @@ local function build(parent: UIParent, onPick: () -> ()): Details
         shownId = shown.id
         picture.draw = Picture.drawing(shown.look)
         local sizes = UI.getTheme().sizes
-        name.text = UI.fit(shown.name, inside, { size = sizes.headingText, bold = true, lines = 2 })
+        name.text = UI.fit(shown.name, inside, { textSize = sizes.headingText, bold = true, lines = 2 })
         makers.text = shown.makers
         mark.text = shown.mark
-        about.text = UI.fit(shown.about, inside, { size = sizes.smallText, lines = ABOUT_LINES })
+        about.text = UI.fit(shown.about, inside, { textSize = sizes.smallText, lines = ABOUT_LINES })
         played.text = shown.played
         pick.text = UI.fit(shown.pickText, inside - 2 * Layout.COLUMN_GAP)
         pick.enabled = shown.canPick

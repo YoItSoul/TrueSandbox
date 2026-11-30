@@ -115,7 +115,7 @@ local function paintCentred(paint: Painter, width: number, line: PaintTextOption
         y = line.y,
         width = width,
         align = "center",
-        size = line.size,
+        textSize = line.textSize,
         bold = line.bold,
         color = line.color,
     })
@@ -150,7 +150,7 @@ local roleCard = UI.canvas({
             text = mine.title,
             x = textLeft,
             y = PADDING,
-            size = sizes.bodyText,
+            textSize = sizes.bodyText,
             bold = true,
             color = RoleColors.forText(role),
         })
@@ -163,11 +163,11 @@ local roleCard = UI.canvas({
                 y = PADDING + (titleHeight - HudCard.lineHeight(sizes.smallText)) / 2,
                 width = width - textLeft - PADDING,
                 align = "end",
-                size = sizes.smallText,
+                textSize = sizes.smallText,
                 color = theme.colors.muted,
             })
         end
-        paint:text({ text = roleLine(role), x = textLeft, y = lineY, size = sizes.smallText, color = theme.colors.muted })
+        paint:text({ text = roleLine(role), x = textLeft, y = lineY, textSize = sizes.smallText, color = theme.colors.muted })
     end,
 })
 
@@ -194,11 +194,11 @@ local banner = UI.canvas({
         paintCentred(paint, width, {
             text = mine.banner,
             y = PADDING,
-            size = sizes.titleText,
+            textSize = sizes.titleText,
             bold = true,
             color = RoleColors.forText(role),
         })
-        paintCentred(paint, width, { text = mine.line, y = lineY, size = sizes.bodyText, color = theme.colors.text })
+        paintCentred(paint, width, { text = mine.line, y = lineY, textSize = sizes.bodyText, color = theme.colors.text })
         paintBar(paint, { x = PADDING, y = barY, width = width - PADDING * 2, height = EDGE_BAR }, role)
     end,
 })

@@ -17,7 +17,7 @@ Animation plays a body's clips on players, bots, and characters. Other rigged mo
 local kneeling = Animation.play(guard, "kneel_down")
 
 -- Layer 1, from the waist up: look around over whatever the legs do.
-Animation.play(guard, "look_around", { layer = 1, bones = { "spine_01" }, loop = true })
+Animation.play(guard, "look_around", { layer = 1, bones = { "spine_01" }, looping = true })
 
 -- Stand up again when the kneel is done, fading over half a second.
 kneeling.ended:connect(function()
@@ -172,7 +172,7 @@ Every clip plays on a layer, and layers draw in order, so a few options mix them
 - `weight` sets how much of it shows over what's under it, and can change while it plays.
 - `additive = true` adds a clip's change from its first frame on top of the layers under it, so a breath, a recoil, or a lean goes over any walk instead of replacing it.
 - `mirror = true` plays it left for right, so one right-handed swing gives a left-handed one too.
-- `fade`, `speed`, `startAt`, and `loop` time it.
+- `fade`, `speed`, `startAt`, and `looping` time it.
 
 ```lua server given="guard: Character"
 Animation.play(guard, "ual:Walk_Loop")

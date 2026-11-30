@@ -107,8 +107,8 @@ local function build(parent: UIParent, caption: string, handlers: Handlers): Til
         picture.draw = Picture.drawing(shown.look)
         local sizes = UI.getTheme().sizes
         local inside = Layout.TILE_INSIDE
-        name.text = UI.fit(shown.name, inside, { size = sizes.headingText, bold = true })
-        about.text = UI.fit(shown.about, inside, { size = sizes.smallText, lines = ABOUT_LINES })
+        name.text = UI.fit(shown.name, inside, { textSize = sizes.headingText, bold = true })
+        about.text = UI.fit(shown.about, inside, { textSize = sizes.smallText, lines = ABOUT_LINES })
         change.text = shown.change
         local isStepped = shown.count > 1 and shown.count <= MOST_STEPPED
         stepper.visible = isStepped

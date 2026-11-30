@@ -117,7 +117,7 @@ local function build(parent: UIScroll, actions: Actions): Rows
     local function addRow(): Row
         local card = UI.card({
             parent = parent,
-            look = "quiet",
+            style = "quiet",
             layout = "row",
             gap = Layout.GAP,
             width = Layout.SERVER_ROW_WIDTH,
@@ -163,8 +163,8 @@ local function build(parent: UIScroll, actions: Actions): Rows
 
     local function fill(row: Row, server: ListedServer)
         row.shown.server = server
-        row.title.text = UI.fit(server.title, Layout.SERVER_TITLE_WIDTH, { size = sizes.bodyText })
-        row.line.text = UI.fit(lineOf(server), Layout.SERVER_LINE_WIDTH, { size = sizes.smallText })
+        row.title.text = UI.fit(server.title, Layout.SERVER_TITLE_WIDTH, { textSize = sizes.bodyText })
+        row.line.text = UI.fit(lineOf(server), Layout.SERVER_LINE_WIDTH, { textSize = sizes.smallText })
         row.card.tooltip = server.title
         row.card.visible = true
         row.star:redraw()

@@ -37,7 +37,7 @@ local function build(row: UIPanel, close: () -> ())
             return
         end
         local id = data.id
-        local button = UI.button({ parent = row, text = label, look = "quiet" })
+        local button = UI.button({ parent = row, text = label, style = "quiet" })
         button.pressed:connect(function()
             close()
             Messages.post("scoreboard:button", { id = id })

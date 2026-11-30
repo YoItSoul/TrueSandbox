@@ -89,14 +89,14 @@ local function build(parent: UIParent): Details
     local copy = UI.button({
         parent = strip,
         text = "Copy address",
-        look = "quiet",
+        style = "quiet",
         align = "center",
         enabled = false,
         width = COPY_WIDTH,
         tooltip = COPY_HELP,
     })
     local pointed: ListedServer? = nil
-    local small: UIFitOptions = { size = sizes.smallText, lines = DESCRIPTION_LINES }
+    local small: UIFitOptions = { textSize = sizes.smallText, lines = DESCRIPTION_LINES }
 
     local function show(server: ListedServer?)
         pointed = server
@@ -108,7 +108,7 @@ local function build(parent: UIParent): Details
         end
         local said = server.description or NO_DESCRIPTION
         description.text = UI.fit(said, inside, small)
-        facts.text = UI.fit(factsOf(server), inside, { size = sizes.smallText })
+        facts.text = UI.fit(factsOf(server), inside, { textSize = sizes.smallText })
     end
 
     Events.InputDeviceChanged:connect(function()

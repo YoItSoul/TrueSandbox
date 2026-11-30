@@ -110,7 +110,7 @@ local function build(parent: UIParent, playerName: () -> string): JoinPage
     local join = UI.button({
         parent = column,
         text = "Join",
-        look = "primary",
+        style = "primary",
         align = "center",
         width = Layout.JOIN_WIDTH,
     })

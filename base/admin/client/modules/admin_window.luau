@@ -55,7 +55,7 @@ local function buildSide(parent: UIPanel, sizes: UIThemeSizes): { UIButton }
         local button = UI.button({
             parent = side,
             text = name,
-            look = "quiet",
+            style = "quiet",
             selected = index == 1,
             width = SIDE_WIDTH - 2 * sizes.gapLarge,
         })

@@ -11,7 +11,7 @@
 --
 -- Then bots fill the game up to fillTo players (the host's pick, 8 to
 -- start with, and never fewer than leastPlayers), as many as the
--- server takes (most_bots in server.toml). When someone joins, one bot
+-- server takes (max_bots in server.toml). When someone joins, one bot
 -- leaves to make room. To the rest of the mode a bot is an ordinary
 -- player: it's dealt a role, dies, and comes back like anyone
 -- (Players.addBot).
@@ -103,7 +103,7 @@ local function fill()
     local others = Players.count() - own
     local target = math.max(settings.fillTo, settings.leastPlayers)
     local wanted = if settings.fillWithBots then math.max(target - others, 0) else 0
-    local room = Players.mostBots() - botsOnServer()
+    local room = Players.maxBots() - botsOnServer()
     for _ = 1, math.min(wanted - own, room) do
         local mind = BotMind.add(Players.addBot().matchId)
         mind.nextThinkAt = Timers.now() + math.random() * 0.3

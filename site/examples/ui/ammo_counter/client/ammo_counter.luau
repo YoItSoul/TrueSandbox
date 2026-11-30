@@ -11,8 +11,8 @@ local counter = UI.canvas({
     height = 64,
     draw = function(paint, width, height)
         paint:rect({ width = width, height = height, color = SHADE, corners = 12 })
-        paint:text({ text = tostring(ammo), x = 16, y = 10, size = 36, outline = 2 })
-        paint:text({ text = "rounds", x = 90, y = 24, size = 16, color = GREY })
+        paint:text({ text = tostring(ammo), x = 16, y = 10, textSize = 36, outline = 2 })
+        paint:text({ text = "rounds", x = 90, y = 24, textSize = 16, color = GREY })
     end,
 })
 

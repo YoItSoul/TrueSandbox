@@ -47,7 +47,7 @@ local function headingHeight(board: Rows.Board): number
 end
 
 local function textWidth(text: string, size: number): number
-    return UI.measure(text, { size = size }) * BOLD_ALLOWANCE
+    return UI.measure(text, { textSize = size }) * BOLD_ALLOWANCE
 end
 
 local function makeHeading(slot: Slot, board: Rows.Board): Heading

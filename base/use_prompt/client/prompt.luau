@@ -37,12 +37,12 @@ local isShownOnController = false
 
 local function capWidth(key: string): number
     local size = UI.getTheme().sizes.smallText
-    return math.max(CAP_HEIGHT, UI.measure(key, { size = size, bold = true }) + CAP_SIDES * 2)
+    return math.max(CAP_HEIGHT, UI.measure(key, { textSize = size, bold = true }) + CAP_SIDES * 2)
 end
 
 local function promptWidth(key: string, text: string): number
     local sizes = UI.getTheme().sizes
-    return PADDING + capWidth(key) + sizes.gapSmall + UI.measure(text, { size = sizes.bodyText }) + sizes.gapLarge
+    return PADDING + capWidth(key) + sizes.gapSmall + UI.measure(text, { textSize = sizes.bodyText }) + sizes.gapLarge
 end
 
 local function draw(paint: Painter, width: number, height: number)
@@ -50,8 +50,8 @@ local function draw(paint: Painter, width: number, height: number)
     local colors, sizes = theme.colors, theme.sizes
     local keyWidth = capWidth(shownKey)
     local capTop = (height - CAP_HEIGHT) / 2
-    local _, keyHeight = UI.measure(shownKey, { size = sizes.smallText, bold = true })
-    local _, textHeight = UI.measure(shownText, { size = sizes.bodyText })
+    local _, keyHeight = UI.measure(shownKey, { textSize = sizes.smallText, bold = true })
+    local _, textHeight = UI.measure(shownText, { textSize = sizes.bodyText })
     paint:rect({ width = width, height = height, color = colors.raised, corners = sizes.corner })
     local corners = if isShownOnController then CAP_HEIGHT / 2 else 8
     paint:rect({ x = PADDING, y = capTop, width = keyWidth, height = CAP_HEIGHT, color = colors.text, corners = corners })
@@ -61,7 +61,7 @@ local function draw(paint: Painter, width: number, height: number)
         y = (height - keyHeight) / 2,
         width = keyWidth,
         align = "center",
-        size = sizes.smallText,
+        textSize = sizes.smallText,
         bold = true,
         color = colors.onAccent,
     })
@@ -69,7 +69,7 @@ local function draw(paint: Painter, width: number, height: number)
         text = shownText,
         x = PADDING + keyWidth + sizes.gapSmall,
         y = (height - textHeight) / 2,
-        size = sizes.bodyText,
+        textSize = sizes.bodyText,
         color = colors.text,
     })
 end

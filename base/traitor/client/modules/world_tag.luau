@@ -27,7 +27,7 @@ local everyTag: { WorldTag } = {}
 
 -- The words are bold small text.
 local function measure(text: string): (number, number)
-    return UI.measure(text, { size = UI.getTheme().sizes.smallText, bold = true })
+    return UI.measure(text, { textSize = UI.getTheme().sizes.smallText, bold = true })
 end
 
 local function paintTag(tag: WorldTag, paint: Painter, width: number, height: number)
@@ -40,7 +40,7 @@ local function paintTag(tag: WorldTag, paint: Painter, width: number, height: nu
         y = (height - textHeight) / 2,
         width = width,
         align = "center",
-        size = theme.sizes.smallText,
+        textSize = theme.sizes.smallText,
         bold = true,
         color = RoleColors.forText(tag.role),
     })

@@ -19,9 +19,9 @@ export type UITextRole = "title" | "heading" | "body" | "small" | "caption"
 export type UIBox = "window" | "card" | "inset" | "side" | "none"
     | "shade"
 
-export type UIButtonLook = "normal" | "primary" | "quiet"
+export type UIButtonStyle = "normal" | "primary" | "quiet"
 
-export type UICardLook = "normal" | "quiet"
+export type UICardStyle = "normal" | "quiet"
 
 -- What a card, image, or table's dropped signal gives: the widget that was dragged (the same
 -- handle you made it with), its dragKind, the row dragged when it's a table, and the row it was
@@ -75,7 +75,6 @@ declare extern type UILabel extends UIWidget with
     verticalAlign: UIAlign
     role: UITextRole
     textSize: number
-    size: number -- deprecated: use textSize
     font: Font?
     color: Color
     read rich: boolean
@@ -108,7 +107,7 @@ declare extern type UIButton extends UIWidget with
     font: Font?
     align: UIAlign
     role: UITextRole
-    look: UIButtonLook
+    style: UIButtonStyle
     selected: boolean
     enabled: boolean
     read pressed: Signal<>
@@ -148,7 +147,7 @@ declare extern type UICard extends UIWidget with
     columns: number
     gap: number
     box: UIBox
-    look: UICardLook
+    style: UICardStyle
     selected: boolean
     dragKind: string?
     read dropKinds: { string }
@@ -270,7 +269,7 @@ export type PaintTextOptions = {
     read x: number?,
     read y: number?,
     read font: Font?,
-    read size: number?,
+    read textSize: number?,
     read color: Color?,
     read width: number?,
     read align: UIAlign?,
@@ -670,7 +669,6 @@ export type UILabelOptions = UIPlacement & {
     read text: string,
     read role: UITextRole?,
     read textSize: number?,
-    read size: number?, -- deprecated: use textSize
     read font: Font?,
     read color: Color?,
     read align: UIAlign?,
@@ -698,7 +696,7 @@ export type UIScrollOptions = UIPosition & {
 export type UIButtonOptions = UIPlacement & {
     read text: string,
     read role: UITextRole?,
-    read look: UIButtonLook?,
+    read style: UIButtonStyle?,
     read selected: boolean?,
     read textSize: number?,
     read font: Font?,
@@ -737,7 +735,7 @@ export type UICardOptions = UIPlacement & {
     read columns: number?,
     read gap: number?,
     read box: UIBox?,
-    read look: UICardLook?,
+    read style: UICardStyle?,
     read selected: boolean?,
     read dragKind: string?,
     read dropKinds: { string }?,
@@ -784,7 +782,7 @@ export type UIImageOptions = UIPlacement & {
 -- What UI.fit measures with, like UI.measure, and how many lines the text may take (1 to start).
 export type UIFitOptions = {
     read font: Font?,
-    read size: number?,
+    read textSize: number?,
     read bold: boolean?,
     read lines: number?,
 }
@@ -942,7 +940,7 @@ declare Undo: {
     entriesOf: (player: Player) -> { UndoEntry },
 }
 declare Use: {
-    read reach: number,
+    read range: number,
     targetOf: (player: Player) -> Entity?,
     target: () -> Entity?, -- deprecated: use targetOf(LocalPlayer)
 }
@@ -976,7 +974,7 @@ export type InteractionOffer = {
 }
 
 declare Interactions: {
-    read reach: number,
+    read range: number,
     ask: (answer: (offer: InteractionOffer) -> ()) -> (),
     run: (name: string, answer: ((answer: RequestAnswer) -> ())?) -> (),
 }
@@ -1018,7 +1016,7 @@ declare UI: {
     font: (options: { read file: string }) -> Font,
     measure: (
         text: string,
-        options: { read font: Font?, read size: number?, read bold: boolean? }?
+        options: { read font: Font?, read textSize: number?, read bold: boolean? }?
     ) -> (number, number),
     fit: (text: string, width: number, options: UIFitOptions?) -> string,
     escape: (text: string) -> string,
@@ -1041,7 +1039,7 @@ export type SessionStartOptions = {
     read password: string?,
     read rating: AgeRating?,
     read name: string?,
-    read mostPlayers: number?,
+    read maxPlayers: number?,
     read bots: BotFill?,
 }
 
@@ -1068,7 +1066,7 @@ export type RecentGame = {
     read map: string,
     read hosted: boolean,
     read listed: boolean,
-    read mostPlayers: number?,
+    read maxPlayers: number?,
     read playedAt: number,
     read bots: BotFill?,
 }
@@ -1082,7 +1080,7 @@ export type ListedServer = {
     read subName: string?,
     read map: string?,
     read players: number,
-    read mostPlayers: number,
+    read maxPlayers: number,
     read rating: AgeRating?,
     read hasPassword: boolean,
     read version: string?,
@@ -1362,7 +1360,7 @@ declare Weapons: WeaponsService & {
 --- which bones it moves (each with every bone under it, by the arms' names or the humanoid's).
 export type ArmsPoseOptions = { -- experimental
     read blendSeconds: number?, -- experimental
-    read loop: boolean?, -- experimental
+    read looping: boolean?, -- experimental
     read speed: number?, -- experimental
     read bones: { string }?, -- experimental
 }
@@ -1440,7 +1438,7 @@ declare Models: {
 export type AnimationClip = { -- experimental
     read name: string, -- experimental
     read length: number, -- experimental
-    read loops: boolean, -- experimental
+    read isLooping: boolean, -- experimental
     read markers: { read [string]: number }, -- experimental
 }
 

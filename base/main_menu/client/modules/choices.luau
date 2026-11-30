@@ -22,8 +22,8 @@ local Library = require("./library")
 
 local SAVED = "nextGame"
 local FIRST_MODE = "sandbox"
-local USUAL_MOST_PLAYERS = 8
-local LARGEST_MOST_PLAYERS = 64
+local USUAL_MAX_PLAYERS = 8
+local LARGEST_MAX_PLAYERS = 64
 local VOICE_QUALITIES: { VoiceQuality } = { "low", "standard", "high", "studio" }
 local BOT_SKILLS: { BotSkill } = { "easy", "normal", "hard" }
 -- How many players bots can fill a game to, you included. 8 makes a
@@ -46,7 +46,7 @@ export type Choice = {
     map: string?,
     hosted: boolean,
     listed: boolean,
-    mostPlayers: number,
+    maxPlayers: number,
     voiceQuality: VoiceQuality,
     rating: AgeRating?,
     bots: { [string]: BotChoice },
@@ -58,7 +58,7 @@ local function usual(): Choice
         map = nil,
         hosted = false,
         listed = true,
-        mostPlayers = USUAL_MOST_PLAYERS,
+        maxPlayers = USUAL_MAX_PLAYERS,
         voiceQuality = "standard",
         rating = nil,
         bots = {},
@@ -143,8 +143,8 @@ local function readSaved(choice: Choice)
     choice.map = if type(saved.map) == "string" then saved.map else nil
     choice.hosted = saved.hosted == true
     choice.listed = saved.listed ~= false
-    if type(saved.mostPlayers) == "number" then
-        choice.mostPlayers = math.clamp(math.floor(saved.mostPlayers), 2, LARGEST_MOST_PLAYERS)
+    if type(saved.maxPlayers) == "number" then
+        choice.maxPlayers = math.clamp(math.floor(saved.maxPlayers), 2, LARGEST_MAX_PLAYERS)
     end
     if table.find(VOICE_QUALITIES, saved.voiceQuality) then
         choice.voiceQuality = saved.voiceQuality
@@ -162,7 +162,7 @@ local function readLastGame(choice: Choice, library: Library.Library)
     choice.map = last.map
     choice.hosted = last.hosted
     choice.listed = last.listed or not last.hosted
-    choice.mostPlayers = last.mostPlayers or USUAL_MOST_PLAYERS
+    choice.maxPlayers = last.maxPlayers or USUAL_MAX_PLAYERS
     rememberPlayedBots(choice, last)
 end
 
@@ -194,7 +194,7 @@ local function save(choice: Choice)
         map = choice.map,
         hosted = choice.hosted,
         listed = choice.listed,
-        mostPlayers = choice.mostPlayers,
+        maxPlayers = choice.maxPlayers,
         voiceQuality = choice.voiceQuality,
         rating = choice.rating,
         bots = choice.bots,
@@ -278,7 +278,7 @@ local function pickGame(choice: Choice, library: Library.Library, game: RecentGa
     choice.map = game.map
     choice.hosted = game.hosted
     choice.listed = game.listed or not game.hosted
-    choice.mostPlayers = game.mostPlayers or choice.mostPlayers
+    choice.maxPlayers = game.maxPlayers or choice.maxPlayers
     rememberPlayedBots(choice, game)
     settle(choice, library)
     save(choice)
@@ -300,5 +300,5 @@ return table.freeze({
     VOICE_QUALITIES = VOICE_QUALITIES,
     BOT_SKILLS = BOT_SKILLS,
     BOT_PLAYERS = BOT_PLAYERS,
-    LARGEST_MOST_PLAYERS = LARGEST_MOST_PLAYERS,
+    LARGEST_MAX_PLAYERS = LARGEST_MAX_PLAYERS,
 })

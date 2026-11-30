@@ -69,7 +69,7 @@ local function fill(list: UIScroll, width: number, bones: { BoneDescriptor }): B
         buttons[bone.name] = UI.button({
             parent = list,
             text = string.rep(DEPTH_MARK, depthOf(bone, byName)) .. bone.name,
-            look = "quiet",
+            style = "quiet",
             role = "small",
             width = width,
         })

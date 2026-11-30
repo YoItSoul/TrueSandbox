@@ -178,7 +178,7 @@ local function build(
     local play = UI.button({
         parent = heading,
         text = "Play",
-        look = "primary",
+        style = "primary",
         align = "center",
         width = if Layout.IS_SHORT then Layout.SIDE_PLAY_WIDTH else Layout.TILES_WIDTH,
     })

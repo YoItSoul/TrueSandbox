@@ -9,7 +9,7 @@
 --   Tools: two to a line  |  the picked tool's card, in a scroll
 --   the keys .................................... Done
 --
--- Every tool is a quiet button (look = "quiet"), and
+-- Every tool is a quiet button (style = "quiet"), and
 -- client/tool_menu.luau makes the picked one the highlight pill.
 -- The settings sit in a scroll of a fixed height, so the window
 -- stays the same size whichever tool is picked and the tool
@@ -91,7 +91,7 @@ local function buildToolButtons(body: UIPanel): { UIButton }
     local buttons: { UIButton } = {}
     for _, tool in Shared.allTools() do
         local button =
-            UI.button({ parent = grid, text = Shared.titleOf(tool), look = "quiet", width = TOOL_WIDTH })
+            UI.button({ parent = grid, text = Shared.titleOf(tool), style = "quiet", width = TOOL_WIDTH })
         table.insert(buttons, button)
     end
     return buttons
@@ -133,7 +133,7 @@ local function build(): Window
     local done = UI.button({
         parent = bottom,
         text = "Done",
-        look = "primary",
+        style = "primary",
         align = "center",
         width = DONE_WIDTH,
     })

@@ -277,7 +277,7 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
 
     local cardWidth = LIST_WIDTH - 2 * (sizes.focusRing + sizes.focusGap) - sizes.gapMedium
     for _ = 1, Shared.PLAYERS_PER_PAGE do
-        local card = UI.card({ parent = list, look = "quiet", width = cardWidth, gap = 2, visible = false })
+        local card = UI.card({ parent = list, style = "quiet", width = cardWidth, gap = 2, visible = false })
         local each: Card = {
             card = card,
             name = UI.label({ parent = card, text = "" }),

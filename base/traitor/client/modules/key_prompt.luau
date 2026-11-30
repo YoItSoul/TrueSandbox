@@ -21,7 +21,7 @@ local shownKey, shownText = "", ""
 
 -- The key's name is bold small text.
 local function measureKey(): (number, number)
-    return UI.measure(shownKey, { size = UI.getTheme().sizes.smallText, bold = true })
+    return UI.measure(shownKey, { textSize = UI.getTheme().sizes.smallText, bold = true })
 end
 
 local function capWidth(): number
@@ -33,7 +33,7 @@ local function draw(paint: Painter, width: number, height: number)
     local colors, sizes = theme.colors, theme.sizes
     local keyWidth = capWidth()
     local _, keyHeight = measureKey()
-    local _, textHeight = UI.measure(shownText, { size = sizes.bodyText })
+    local _, textHeight = UI.measure(shownText, { textSize = sizes.bodyText })
     HudCard.paint(paint, width, height)
     local capTop = (height - CAP_HEIGHT) / 2
     paint:rect({ x = PADDING, y = capTop, width = keyWidth, height = CAP_HEIGHT, color = colors.text, corners = 8 })
@@ -43,7 +43,7 @@ local function draw(paint: Painter, width: number, height: number)
         y = (height - keyHeight) / 2,
         width = keyWidth,
         align = "center",
-        size = sizes.smallText,
+        textSize = sizes.smallText,
         bold = true,
         color = colors.onAccent,
     })
@@ -51,7 +51,7 @@ local function draw(paint: Painter, width: number, height: number)
         text = shownText,
         x = PADDING + keyWidth + sizes.gapSmall,
         y = (height - textHeight) / 2,
-        size = sizes.bodyText,
+        textSize = sizes.bodyText,
         color = colors.text,
     })
 end
@@ -81,7 +81,7 @@ local function show(key: string, text: string)
     end
     shownKey, shownText = key, text
     local sizes = UI.getTheme().sizes
-    shown.width = PADDING + capWidth() + sizes.gapSmall + UI.measure(text, { size = sizes.bodyText }) + sizes.gapLarge
+    shown.width = PADDING + capWidth() + sizes.gapSmall + UI.measure(text, { textSize = sizes.bodyText }) + sizes.gapLarge
     shown:redraw()
 end
 

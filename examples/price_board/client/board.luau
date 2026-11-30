@@ -15,7 +15,7 @@ local board = UI.screen({
 })
 UI.label({ parent = board, text = "Crates", role = "title" })
 UI.label({ parent = board, text = "Free today, one every two seconds.", role = "small" })
-local take = UI.button({ parent = board, text = "Take a crate", look = "primary" })
+local take = UI.button({ parent = board, text = "Take a crate", style = "primary" })
 
 take.pressed:connect(function()
     Net.send(Board.TakeCrate, {})

@@ -110,7 +110,7 @@ local function build(parent: UIPanel, width: number, height: number, edit: Edit)
         boxes[power] = box
     end
     local buttons = UI.panel({ parent = editor, layout = "row", gap = sizes.gapSmall })
-    local save = UI.button({ parent = buttons, text = "Save", look = "primary", width = BUTTON_WIDTH })
+    local save = UI.button({ parent = buttons, text = "Save", style = "primary", width = BUTTON_WIDTH })
     local cancel = UI.button({ parent = buttons, text = "Cancel", width = BUTTON_WIDTH })
 
     local editing: Definition? = nil

@@ -6,7 +6,7 @@
 -- The side list on the left and the tools on the right are made
 -- of the same rows: a name, and a short note at the end (how many
 -- things it shows, or "has settings"). Each row is a quiet card
--- (look = "quiet"), so it can be clicked, right-clicked, and
+-- (style = "quiet"), so it can be clicked, right-clicked, and
 -- pointed at, and it looks like the game's own page lists: no
 -- box until you point at it, and the highlight pill for the one
 -- you're on. Text on the pill turns dark by itself. Like a
@@ -54,7 +54,7 @@ local function build(options: RowOptions): Row
         parent = options.parent,
         layout = "row",
         gap = Layout.TINY_GAP,
-        look = "quiet",
+        style = "quiet",
         width = options.width,
         height = Layout.ROW_HEIGHT,
         selected = options.isPicked,

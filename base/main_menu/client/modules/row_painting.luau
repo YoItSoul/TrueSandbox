@@ -36,7 +36,7 @@ local TAG_WIDTH = 64
 local TAG_TALL = 1.5
 local TAG_EDGE = 2
 -- Wide enough for the biggest servers, "1000 / 1000".
-local PLAYERS_WIDTH = math.max(100, math.ceil((UI.measure("1000 / 1000", { size = sizes.bodyText }))))
+local PLAYERS_WIDTH = math.max(100, math.ceil((UI.measure("1000 / 1000", { textSize = sizes.bodyText }))))
 local PING_TEXT_WIDTH = 116
 local PING_BAR_WIDTH = 5
 local PING_BAR_GAP = 3
@@ -58,7 +58,7 @@ local TAG_X = PLAYERS_X - sizes.gapLarge - TAG_WIDTH
 local LOCK_X = TAG_X - sizes.gapMedium - LOCK_WIDTH
 
 local function textHeight(size: number): number
-    local _, height = UI.measure("Hg", { size = size })
+    local _, height = UI.measure("Hg", { textSize = size })
     return height
 end
 
@@ -103,7 +103,7 @@ local function paintTag(paint: Painter, rating: AgeRating?)
         text = rating,
         x = TAG_X,
         y = MIDDLE - SMALL_HEIGHT / 2,
-        size = sizes.smallText,
+        textSize = sizes.smallText,
         color = colors.accent,
         width = TAG_WIDTH,
         align = "center",
@@ -112,13 +112,13 @@ end
 
 -- A favorite that hasn't answered yet has no numbers to show.
 local function paintPlayers(paint: Painter, server: ListedServer)
-    local isFull = server.players >= server.mostPlayers
-    local isKnown = server.mostPlayers > 0
+    local isFull = server.players >= server.maxPlayers
+    local isKnown = server.maxPlayers > 0
     paint:text({
-        text = if isKnown then `{server.players} / {server.mostPlayers}` else UNKNOWN_PLAYERS,
+        text = if isKnown then `{server.players} / {server.maxPlayers}` else UNKNOWN_PLAYERS,
         x = PLAYERS_X,
         y = MIDDLE - BODY_HEIGHT / 2,
-        size = sizes.bodyText,
+        textSize = sizes.bodyText,
         color = if isFull then colors.muted else colors.text,
         width = PLAYERS_WIDTH,
         align = "end",
@@ -177,7 +177,7 @@ local function paintPing(paint: Painter, server: ListedServer, isAsking: boolean
         text = text,
         x = PING_TEXT_X,
         y = MIDDLE - (if size == sizes.bodyText then BODY_HEIGHT else SMALL_HEIGHT) / 2,
-        size = size,
+        textSize = size,
         color = if ping then colors.text else colors.dim,
         width = PING_TEXT_WIDTH,
         align = "end",

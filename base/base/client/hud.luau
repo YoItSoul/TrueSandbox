@@ -54,8 +54,8 @@ end
 -- A big bold number, centred up and down in a card.
 local function paintNumber(paint: Painter, text: string, color: Color): number
     local size = UI.getTheme().sizes.titleText
-    local width, height = UI.measure(text, { size = size, bold = true })
-    paint:text({ text = text, x = NUMBER_LEFT, y = (CARD_HEIGHT - height) / 2, size = size, bold = true, color = color })
+    local width, height = UI.measure(text, { textSize = size, bold = true })
+    paint:text({ text = text, x = NUMBER_LEFT, y = (CARD_HEIGHT - height) / 2, textSize = size, bold = true, color = color })
     return width
 end
 
@@ -87,7 +87,7 @@ local healthCanvas = UI.canvas({
         local barWidth = width - BAR_LEFT - theme.sizes.gapLarge
         paint:rect({ width = width, height = height, color = cardColor(), corners = theme.sizes.corner })
         paintNumber(paint, tostring(math.ceil(health.now)), theme.colors.text)
-        paint:text({ text = "Health", x = BAR_LEFT, y = 8, size = theme.sizes.smallText, color = theme.colors.muted })
+        paint:text({ text = "Health", x = BAR_LEFT, y = 8, textSize = theme.sizes.smallText, color = theme.colors.muted })
         paintBar(paint, barWidth, theme.colors.sunken)
         paintBar(paint, barWidth * share, healthFill(share))
     end,
@@ -107,8 +107,8 @@ end
 
 local function ammoWidth(): number
     local sizes = UI.getTheme().sizes
-    local magazineWidth = UI.measure(tostring(ammo.inMagazine), { size = sizes.titleText, bold = true })
-    local reserveWidth = UI.measure(reserveText(), { size = sizes.bodyText })
+    local magazineWidth = UI.measure(tostring(ammo.inMagazine), { textSize = sizes.titleText, bold = true })
+    local reserveWidth = UI.measure(reserveText(), { textSize = sizes.bodyText })
     return NUMBER_LEFT + magazineWidth + sizes.gapSmall + reserveWidth + sizes.gapLarge
 end
 
@@ -124,7 +124,7 @@ local ammoCanvas = UI.canvas({
         local magazineColor = if ammo.inMagazine == 0 then colors.red else colors.text
         local magazineWidth = paintNumber(paint, tostring(ammo.inMagazine), magazineColor)
         local reserveX = NUMBER_LEFT + magazineWidth + sizes.gapSmall
-        paint:text({ text = reserveText(), x = reserveX, y = 26, size = sizes.bodyText, color = colors.muted })
+        paint:text({ text = reserveText(), x = reserveX, y = 26, textSize = sizes.bodyText, color = colors.muted })
     end,
 })
 

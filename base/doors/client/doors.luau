@@ -131,7 +131,7 @@ local function hasSecondLine(): boolean
 end
 
 local function smallLineHeight(): number
-    local _, height = UI.measure(TITLES.locked, { size = UI.getTheme().sizes.smallText })
+    local _, height = UI.measure(TITLES.locked, { textSize = UI.getTheme().sizes.smallText })
     return height
 end
 
@@ -173,12 +173,12 @@ local function draw(paint: Painter, width: number, height: number)
     })
     paintLock(paint, if state == "unlocked" then colors.green else colors.text, raised)
     local title = TITLES[state]
-    local _, titleHeight = UI.measure(title, { size = sizes.bodyText })
+    local _, titleHeight = UI.measure(title, { textSize = sizes.bodyText })
     paint:text({
         text = title,
         x = textLeft(),
         y = PADDING + (ICON_SIZE - titleHeight) / 2,
-        size = sizes.bodyText,
+        textSize = sizes.bodyText,
         color = colors.text,
     })
     local secondTop = PADDING + ICON_SIZE
@@ -187,7 +187,7 @@ local function draw(paint: Painter, width: number, height: number)
             text = hint,
             x = textLeft(),
             y = secondTop,
-            size = sizes.smallText,
+            textSize = sizes.smallText,
             color = colors.muted,
         })
     elseif state ~= "locked" then
@@ -198,9 +198,9 @@ end
 -- One width for every state, so the card doesn't jump as it changes.
 local function cardWidth(): number
     local sizes = UI.getTheme().sizes
-    local widest = math.max(BAR_WIDTH, UI.measure(hint, { size = sizes.smallText }))
+    local widest = math.max(BAR_WIDTH, UI.measure(hint, { textSize = sizes.smallText }))
     for _, title in TITLES do
-        widest = math.max(widest, UI.measure(title, { size = sizes.bodyText }))
+        widest = math.max(widest, UI.measure(title, { textSize = sizes.bodyText }))
     end
     return textLeft() + widest + sizes.gapLarge
 end

@@ -9,7 +9,7 @@ local board = UI.screen({
 })
 UI.label({ parent = board, text = "Crates", role = "title" })
 UI.label({ parent = board, text = "Look at the button and press use.", role = "small" })
-local buy = UI.button({ parent = board, text = "Buy one", look = "primary" })
+local buy = UI.button({ parent = board, text = "Buy one", style = "primary" })
 buy.pressed:connect(function()
     Log.info("Bought a crate")
 end)

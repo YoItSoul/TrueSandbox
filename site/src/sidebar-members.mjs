@@ -1,6 +1,6 @@
 // The members an API page documents, read from its own tables, for the sidebar and for anchors
 // to link them by. A member is a row whose first cell starts with a call like `Players.all()` or
-// `player:kick(reason)`, or a global's field like `Players.mostBots`; in a table whose first
+// `player:kick(reason)`, or a global's field like `Players.maxBots`; in a table whose first
 // column is "Event", a bare event name like `PlayerJoined`; or in a table of methods or
 // functions, a bare call like `kick(reason)`, which the sidebar names after how the page calls it
 // (`player:kick()`). The

@@ -12,7 +12,7 @@ guide: /api/animation/#playing-and-stopping
 Plays one of a body's clips on a player, a bot, or a character. Every player's game shows it at the same moment.
 
 ```lua given="guard: Character"
-Animation.play(guard, "look_around", { layer = 1, bones = { "spine_01" }, loop = true })
+Animation.play(guard, "look_around", { layer = 1, bones = { "spine_01" }, looping = true })
 ```
 
 ## Parameters
@@ -30,7 +30,7 @@ Animation.play(guard, "look_around", { layer = 1, bones = { "spine_01" }, loop =
 | `layer` | `number?` | A whole number from 0 to 7. Layers draw in order over the body's own walking, running, crouching, and sitting, 0 first. Each layer plays one clip, so a new one takes over from the old. The default is 0. |
 | `fade` | `number?` | How many seconds it blends from what the layer played before, bone by bone, up to 10. The default is 0.2, and 0 cuts straight to the new clip. |
 | `speed` | `number?` | From 0 to 10. The default is 1, and 0 holds the clip still. |
-| `loop` | `boolean?` | Whether it goes round. Without it, the clip's own setting is used, and most clips in model files don't loop. |
+| `looping` | `boolean?` | Whether it goes round. Without it, the clip's own setting is used, and most clips in model files don't loop. |
 | `weight` | `number?` | How much it covers what's under it, from 0 to 1. The default is 1. |
 | `startAt` | `number?` | How many seconds into the clip to start. |
 | `bones` | `{ string }?` | Only these bones and every bone under them, like `{ "spine_01" }` for the upper body, by the body's own names or the humanoid's (`{ "Chest" }`), so one mask fits [every humanoid body](/api/animation/#one-mask-for-every-body). You can name up to 32. Without it, the clip moves every bone it has a track for and leaves the rest to the layers under it. |

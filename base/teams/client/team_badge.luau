@@ -38,14 +38,14 @@ end
 local function draw(paint: Painter, width: number, height: number)
     local theme = UI.getTheme()
     local text = badgeText()
-    local _, textHeight = UI.measure(text, { size = theme.sizes.smallText, bold = true })
+    local _, textHeight = UI.measure(text, { textSize = theme.sizes.smallText, bold = true })
     paint:rect({ width = width, height = height, color = theme.colors.raised, corners = height / 2 })
     paint:circle({ x = PADDING + DOT_RADIUS, y = height / 2, radius = DOT_RADIUS, color = colorOf(shownTeam) })
     paint:text({
         text = text,
         x = PADDING + DOT_RADIUS * 2 + theme.sizes.gapSmall,
         y = (height - textHeight) / 2,
-        size = theme.sizes.smallText,
+        textSize = theme.sizes.smallText,
         bold = true,
         color = theme.colors.text,
     })
@@ -63,7 +63,7 @@ local badge = UI.canvas({
 local function show(team: any)
     shownTeam = if type(team) == "string" then team else nil
     local sizes = UI.getTheme().sizes
-    local textWidth = UI.measure(badgeText(), { size = sizes.smallText, bold = true })
+    local textWidth = UI.measure(badgeText(), { textSize = sizes.smallText, bold = true })
     badge.width = PADDING * 2 + DOT_RADIUS * 2 + sizes.gapSmall + textWidth
     badge.visible = shownTeam ~= nil
     badge:redraw()

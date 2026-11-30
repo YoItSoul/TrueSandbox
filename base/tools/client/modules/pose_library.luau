@@ -164,7 +164,7 @@ local nameField = UI.textField({
 })
 local saveButton = UI.button({ parent = saveRow, text = "Save", width = BUTTON_WIDTH })
 local note = UI.label({ parent = panel, text = "", role = "small", width = WIDTH, visible = false })
-local done = UI.button({ parent = panel, text = "Done", look = "primary", align = "center" })
+local done = UI.button({ parent = panel, text = "Done", style = "primary", align = "center" })
 
 local function say(text: string?)
     note.text = text or ""
@@ -179,7 +179,7 @@ local function row(name: string, onPutOn: () -> (), onRemove: (() -> ())?)
     UI.button({ parent = line, text = "Put on", width = BUTTON_WIDTH }).pressed:connect(onPutOn)
     if onRemove then
         local remove =
-            UI.button({ parent = line, text = "Remove", look = "quiet", width = BUTTON_WIDTH })
+            UI.button({ parent = line, text = "Remove", style = "quiet", width = BUTTON_WIDTH })
         remove.pressed:connect(onRemove)
     end
 end

@@ -79,7 +79,7 @@ local function paintCard(paint: Painter, look: Look, width: number, height: numb
         y = (height - letters * 1.3) / 2,
         width = width,
         align = "center",
-        size = math.max(8, math.floor(letters)),
+        textSize = math.max(8, math.floor(letters)),
         bold = true,
         color = withAlpha(UI.getTheme().colors.text, 0.85),
     })
@@ -120,7 +120,7 @@ local function paintModeCard(paint: Painter, name: string, width: number, height
             y = top + (index - 1) * lineHeight,
             width = width,
             align = "center",
-            size = size,
+            textSize = size,
             bold = true,
             shadow = true,
             color = colors.text,
@@ -133,7 +133,7 @@ end
 local function paintBadge(paint: Painter, badge: string, width: number)
     local colors = UI.getTheme().colors
     local size = UI.getTheme().sizes.smallText
-    local textWidth = UI.measure(badge, { size = size, bold = true })
+    local textWidth = UI.measure(badge, { textSize = size, bold = true })
     local room = math.floor(size * 0.5)
     paint:rect({
         x = room,
@@ -147,7 +147,7 @@ local function paintBadge(paint: Painter, badge: string, width: number)
         text = badge,
         x = 2 * room,
         y = room * 1.4,
-        size = size,
+        textSize = size,
         bold = true,
         color = colors.onAccent,
     })
@@ -168,7 +168,7 @@ local function paintNote(paint: Painter, note: string, width: number, height: nu
         x = math.floor(size * 0.4),
         y = height - bandHeight + (bandHeight - size * 1.3) / 2,
         width = width - math.floor(size * 0.8),
-        size = size,
+        textSize = size,
         color = UI.getTheme().colors.text,
     })
 end

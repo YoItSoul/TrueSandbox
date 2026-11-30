@@ -48,7 +48,7 @@ local function build(parent: UIParent, title: string, width: number): Table
         local isHeading = line == 0
         local look = {
             y = line * lineHeight,
-            size = textSize,
+            textSize = textSize,
             bold = isHeading,
             color = if isHeading then colors.muted else colors.text,
         }
@@ -59,7 +59,7 @@ local function build(parent: UIParent, title: string, width: number): Table
                 y = look.y,
                 width = NUMBER_WIDTH,
                 align = "end",
-                size = look.size,
+                textSize = look.textSize,
                 bold = look.bold,
                 color = look.color,
             })
@@ -69,7 +69,7 @@ local function build(parent: UIParent, title: string, width: number): Table
             x = nameLeft,
             y = look.y,
             width = width - nameLeft,
-            size = look.size,
+            textSize = look.textSize,
             bold = look.bold,
             color = look.color,
         })

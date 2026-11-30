@@ -64,7 +64,7 @@ end
 
 -- Wide enough for the note, and never narrower than WIDTH.
 local function cardWidth(): number
-    local noteWidth = UI.measure(note, { size = UI.getTheme().sizes.smallText })
+    local noteWidth = UI.measure(note, { textSize = UI.getTheme().sizes.smallText })
     return math.max(WIDTH, textLeft() + noteWidth + PADDING)
 end
 
@@ -83,7 +83,7 @@ local function draw(paint: Painter, width: number, height: number)
     local dotY = PADDING + titleHeight / 2
     paint:circle({ x = PADDING + DOT_RADIUS, y = dotY, radius = DOT_RADIUS, color = dotColor(phase) })
     local name = Shared.PHASE_NAMES[phase] or phase
-    paint:text({ text = name, x = left, y = PADDING, size = sizes.bodyText, bold = true, color = colors.text })
+    paint:text({ text = name, x = left, y = PADDING, textSize = sizes.bodyText, bold = true, color = colors.text })
     if endsAt > 0 then
         local clockWidth = width - left - PADDING
         paint:text({
@@ -92,12 +92,12 @@ local function draw(paint: Painter, width: number, height: number)
             y = PADDING,
             width = clockWidth,
             align = "end",
-            size = sizes.bodyText,
+            textSize = sizes.bodyText,
             color = colors.text,
         })
     end
     if note ~= "" then
-        paint:text({ text = note, x = left, y = PADDING + titleHeight, size = sizes.smallText, color = colors.muted })
+        paint:text({ text = note, x = left, y = PADDING + titleHeight, textSize = sizes.smallText, color = colors.muted })
     end
 end
 

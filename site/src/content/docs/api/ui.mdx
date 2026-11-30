@@ -216,12 +216,12 @@ Cards are for grids of things to pick. They have `pressed` (left click, or the c
 
 <Example name="ui/model_cards" />
 
-A card with `look = "quiet"` is a row of a side list, drawn like a quiet button, with the same edges (`gapLarge` at each end): no fill until it's pointed at, and the highlighted pill when it's `selected`. Labels on the pill turn dark (the theme's `onAccent` color) by themselves, unless you gave them a `color`. Use cards instead of buttons for a list when you need right-click. A quiet card ignores `box`.
+A card with `style = "quiet"` is a row of a side list, drawn like a quiet button, with the same edges (`gapLarge` at each end): no fill until it's pointed at, and the highlighted pill when it's `selected`. Labels on the pill turn dark (the theme's `onAccent` color) by themselves, unless you gave them a `color`. Use cards instead of buttons for a list when you need right-click. A quiet card ignores `box`.
 
 ```lua
 local side = UI.panel({ anchor = "center_left", box = "side", gap = 4 })
 for index, name in { "Props", "Weapons", "Vehicles" } do
-    local row = UI.card({ parent = side, look = "quiet", selected = index == 1, width = 280 })
+    local row = UI.card({ parent = side, style = "quiet", selected = index == 1, width = 280 })
     UI.label({ parent = row, text = name })
     row.secondaryPressed:connect(function()
         Log.info(`more options for {name}`)
@@ -248,13 +248,13 @@ A canvas paints once, then again each time you call `redraw()` and each time its
 | `paint:circle(options)` | `x`, `y` (the middle), `radius`, `color`, `outline` |
 | `paint:shape(options)` | `points` (three or more), `color`: any filled shape, like an arrow |
 | `paint:image(options)` | `file` (a picture in your mod), `x`, `y`, `width`, `height` (its own size if left out), `rotation` (degrees, around its middle), `region` (part of the picture: `x`, `y`, `width`, `height` in its pixels), `tint`, `tiles` (repeat instead of stretch) |
-| `paint:text(options)` | `text`, `x`, `y` (the top left), `font`, `size`, `color`, `bold`, `width` with `align` (`start`, `center`, `end`), `outline` with `outlineColor`, `shadow` |
+| `paint:text(options)` | `text`, `x`, `y` (the top left), `font`, `textSize`, `color`, `bold`, `width` with `align` (`start`, `center`, `end`), `outline` with `outlineColor`, `shadow` |
 
 Colors default to white. `x` and `y` count from the canvas's top left, in pixels. The `paint` you're given only works inside `draw`; keep the numbers you need in your own variables instead.
 
 ```lua
 local stencil = UI.font({ file = "assets/fonts/stencil.ttf" })
-local width = UI.measure("WANTED", { font = stencil, size = 48 })
+local width = UI.measure("WANTED", { font = stencil, textSize = 48 })
 ```
 
 `bold = true` draws text heavier, like the theme's headings. Measure it with `bold = true` too, since bold text is wider.
@@ -269,7 +269,7 @@ Every mod's UI shares one theme, so menus from different mods match the game's o
 | --- | --- | --- |
 | `role` | label, button | What the text is. `"title"` (40, bold) names a window. `"heading"` (30, bold) starts a part of it. `"body"` (26) is the default. `"small"` (22, grey) is for notes and descriptions. `"caption"` (22, bold, grey) labels a group of rows, like "Quality". |
 | `box` | panel, scroll, card | What it sits on. `"window"` (the panel color, round corners, a soft shadow, roomy edges) is the default for a panel on its own. `"card"` is a raised group inside a window. `"inset"` is sunken, for search results or a preview. `"side"` is the darker side column. `"shade"` dims what's behind it, the way the game's own windows do; with `anchor = "fill"` and `level = "menu"`, made just before your menu, it's the shade behind a pause menu. `"none"` is no box, the default for a panel inside another. |
-| `look` | button, card | `"normal"`, `"primary"` (the highlight color with dark text: the one main thing to press, like Play or Close), or `"quiet"` (no fill until it's pointed at: for lists of pages). `selected = true` turns any button into the highlighted pill. Cards take `"normal"` (a tile) or `"quiet"` (a row of a list, which `selected` fills like a button). |
+| `style` | button, card | `"normal"`, `"primary"` (the highlight color with dark text: the one main thing to press, like Play or Close), or `"quiet"` (no fill until it's pointed at: for lists of pages). `selected = true` turns any button into the highlighted pill. Cards take `"normal"` (a tile) or `"quiet"` (a row of a list, which `selected` fills like a button). |
 
 `textSize` and `color` still win over a role. Every option can be changed later, like `page.selected = true`.
 
@@ -314,7 +314,7 @@ UI.canvas({
     height = theme.sizes.control,
     draw = function(paint, width, height)
         paint:rect({ width = width, height = height, color = theme.colors.raised, corners = theme.sizes.smallCorner })
-        paint:text({ text = "Ready", x = theme.sizes.gapLarge, y = 12, size = theme.sizes.bodyText, color = theme.colors.green })
+        paint:text({ text = "Ready", x = theme.sizes.gapLarge, y = 12, textSize = theme.sizes.bodyText, color = theme.colors.green })
     end,
 })
 ```
@@ -398,7 +398,7 @@ Your mod only places it: `parent` is a panel, scroll, card, or section of yours,
 
 ```lua given="menu: UIPanel, sizes: UIThemeSizes"
 local buttons = UI.panel({ parent = menu, gap = sizes.gapSmall })
-UI.button({ parent = buttons, text = "Resume", look = "primary", align = "center" })
+UI.button({ parent = buttons, text = "Resume", style = "primary", align = "center" })
 UI.hostingCard({ parent = buttons })
 UI.button({ parent = buttons, text = "Settings", align = "center" })
 ```
@@ -550,7 +550,7 @@ Cards, images, and table rows can be dragged onto each other, inside your own mo
 ```lua given="kiosk: Entity, buyCrate: EventDescriptor<{}>"
 local board = UI.screen({ entity = kiosk, position = vector.create(0, 1.4, -0.31), size = { x = 1.2, y = 0.7 }, interactive = true, gap = 16 })
 UI.label({ parent = board, text = "Crates", role = "title" })
-local buy = UI.button({ parent = board, text = "Buy one", look = "primary" })
+local buy = UI.button({ parent = board, text = "Buy one", style = "primary" })
 buy.pressed:connect(function()
     Net.send(buyCrate, {})
 end)

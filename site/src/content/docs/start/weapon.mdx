@@ -125,25 +125,23 @@ Spawnlist.add({ id = "my_pistol", category = "Weapons", name = "My pistol", give
 
 ## Change how it fires
 
-A shot is one straight ray. [`Weapons.onFire`](/api/weapons/on-fire/), on the server, runs your code for each shot instead. The engine still counts ammo and follows the fire mode. From the `odd_weapons` base mod:
+A shot is one straight ray. [`Weapons.onFire`](/api/weapons/on-fire/), on the server, runs your code for each shot instead. The engine still counts ammo and follows the fire mode. This turns the pistol into a shotgun:
 
 ```lua title="server/shots.luau"
 --!strict
 
-local OddWeapons = require("../shared/weapons")
+local MyGuns = require("../shared/weapons")
 
 local PELLETS = 8
 
-Weapons.onFire(OddWeapons.Shotgun, function(shot)
+Weapons.onFire(MyGuns.Pistol, function(shot)
     for _ = 1, PELLETS do
         shot:hitscan({ spread = if shot.isAiming then 3 else 5 })
     end
 end)
-
-Weapons.onFire(OddWeapons.Crossbow, function(shot)
-    shot:projectile({ model = "beam_1m", speed = 70, gravity = 0.3, damage = shot.damage, push = 4, stick = true, lifetime = 20 })
-end)
 ```
+
+For a bolt that flies and drops, call `shot:projectile({ model = "beam_1m", speed = 70, gravity = 0.3, damage = shot.damage, stick = true })` instead. The `odd_weapons` base mod does both, for its shotgun and crossbow.
 
 [Custom firing](/api/weapons/#custom-firing), [Projectiles](/api/weapons/#projectiles), and [Melee weapons](/api/weapons/#melee-weapons) cover the rest.
 

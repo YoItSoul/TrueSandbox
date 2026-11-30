@@ -117,7 +117,7 @@ end
 -- When some lines have a picture, the others keep the same room
 -- empty, so all the words line up.
 local function addRow(list: UIParent, interaction: OfferedInteraction, hasIcons: boolean): UICard
-    local row = UI.card({ parent = list, look = "quiet", layout = "row", gap = 12, width = ROW_WIDTH })
+    local row = UI.card({ parent = list, style = "quiet", layout = "row", gap = 12, width = ROW_WIDTH })
     if interaction.icon then
         UI.image({ parent = row, file = interaction.icon, width = ICON_SIZE, height = ICON_SIZE })
     elseif hasIcons then

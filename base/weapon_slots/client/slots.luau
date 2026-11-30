@@ -125,14 +125,14 @@ local function drawKey(paint: Painter, x: number, key: number, isHeld: boolean)
     local theme = UI.getTheme()
     local text = tostring(key)
     local size = theme.sizes.smallText
-    local textWidth, textHeight = UI.measure(text, { size = size, bold = true })
+    local textWidth, textHeight = UI.measure(text, { textSize = size, bold = true })
     local cap = if isHeld then theme.colors.accent else theme.colors.sunken
     paint:rect({ x = x + PADDING, y = PADDING, width = KEY_SIZE, height = KEY_SIZE, color = faded(cap), corners = 8 })
     paint:text({
         text = text,
         x = x + PADDING + (KEY_SIZE - textWidth) / 2,
         y = PADDING + (KEY_SIZE - textHeight) / 2,
-        size = size,
+        textSize = size,
         bold = true,
         color = faded(if isHeld then theme.colors.onAccent else theme.colors.text),
     })
@@ -152,7 +152,7 @@ local function drawWeapons(paint: Painter, x: number, info: Slot)
             text = weapon.title,
             x = x + PADDING,
             y = y,
-            size = theme.sizes.smallText,
+            textSize = theme.sizes.smallText,
             bold = isThisOne,
             color = faded(if isThisOne then theme.colors.accent else theme.colors.text),
             width = BOX_WIDTH - PADDING * 2,

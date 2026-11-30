@@ -34,7 +34,7 @@ UI.label({ parent = card, text = "You've been warned", role = "title" })
 local reason = UI.label({ parent = card, text = "", role = "heading", width = inside })
 local from = UI.label({ parent = card, text = "", role = "small", width = inside })
 local after = UI.label({ parent = card, text = "", width = inside, color = UI.getTheme().colors.yellow })
-local understood = UI.button({ parent = card, text = "I understand", look = "primary", width = BUTTON_WIDTH })
+local understood = UI.button({ parent = card, text = "I understand", style = "primary", width = BUTTON_WIDTH })
 local shownWhen = ""
 
 local function ordinal(count: number): string

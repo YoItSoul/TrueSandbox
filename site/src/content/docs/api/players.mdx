@@ -312,7 +312,7 @@ Only server code adds and drives bots; nothing a player's game sends can. A mod 
 - **A bot belongs to the mod that added it.** When that mod reloads or stops, its bots leave first, so a mod that adds bots when it starts has the same number after a reload.
 - **It has no account,** so `accountId` and `serverId` are `nil`, it can't be banned (`ban` is an error; `kick` it), and `pingSeconds` is 0.
 - **It has no game of its own,** so anything sent only to a player's game (UI, `Net.sendTo`, values only their owner sees) goes nowhere. What a bot needs to know, your server code reads.
-- **It never takes a person's place.** People can join up to `most_players` however many bots there are, and the server list counts people only. When someone joins, a mode that fills empty places with bots sends one away itself.
+- **It never takes a person's place.** People can join up to `max_players` however many bots there are, and the server list counts people only. When someone joins, a mode that fills empty places with bots sends one away itself.
 
 A game mode that fills its empty places with bots says `fills_with_bots = true` in its `mod.toml`, so the host's menu offers them when the game starts, and reads the host's choice with [`Session.bots()`](/api/session/bots/). See [bots that fill a game](/api/session/#bots-that-fill-a-game).
 

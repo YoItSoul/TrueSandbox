@@ -15,7 +15,7 @@ Builds a new clip from clips that packs bring, and from keys of your own. It pla
 local wave = Animation.makeClip("short_wave", {
     clips = { { clip = "ual:Celebration", start = 0.5, finish = 1.5, speed = 0.8 } },
     keys = { RightHand = { { time = 0, turn = vector.create(0, 0, 0) }, { time = 1, turn = vector.create(0, 0, 40) } } },
-    loop = true,
+    looping = true,
 })
 ```
 
@@ -34,7 +34,7 @@ local wave = Animation.makeClip("short_wave", {
 | `body` | `string?` | A rigged model whose skeleton keys are made on, when there are no `clips`. |
 | `keys` | `{ [string]: { AnimationBoneKey } }?` | Keys for bones, by the skeleton's own names or the humanoid's. Over `clips`, a keyed bone's keys take the place of what the clips do with it. |
 | `length` | `number?` | How long it lasts, in seconds, without `clips`. The last key's time by default. |
-| `loop` | `boolean?` | Whether it goes round. The first clip's setting by default. |
+| `looping` | `boolean?` | Whether it goes round. The first clip's setting by default. |
 | `markers` | `{ [string]: number }?` | Moments to hear about, in seconds. The clips' own markers come along too, at their new times. |
 
 ### AnimationClipPart

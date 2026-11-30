@@ -45,7 +45,7 @@ local Choices = require("./choices")
 local Layout = require("./layout")
 local Library = require("./library")
 
-local MOST_PLAYERS: { number } = { 2, 4, 6, 8, 10, 12, 16, 24, 32, 48, 64 }
+local MAX_PLAYERS: { number } = { 2, 4, 6, 8, 10, 12, 16, 24, 32, 48, 64 }
 local VOICE_NAMES = {
     "Low (24 kbps)",
     "Standard (64 kbps)",
@@ -108,7 +108,7 @@ end
 
 local function optionNames(): { string }
     local names = {}
-    for _, count in MOST_PLAYERS do
+    for _, count in MAX_PLAYERS do
         table.insert(names, `{count} players`)
     end
     return names
@@ -220,11 +220,11 @@ local function buildHostingParts(parent: UIParent, choice: Choices.Choice, chang
     local most = UI.dropdown({
         parent = labelled(parts, "Most players", "How many people can be in your game at once."),
         options = optionNames(),
-        selected = nearestIndex(MOST_PLAYERS, choice.mostPlayers),
+        selected = nearestIndex(MAX_PLAYERS, choice.maxPlayers),
         width = controlWidth,
     })
     most.changed:connect(function(index)
-        choice.mostPlayers = MOST_PLAYERS[index]
+        choice.maxPlayers = MAX_PLAYERS[index]
         changed()
     end)
     local password = UI.textField({
@@ -296,13 +296,13 @@ local function build(
     local alone = UI.button({
         parent = card,
         text = "Just me",
-        look = "quiet",
+        style = "quiet",
         width = Layout.TILE_INSIDE,
     })
     local hosted = UI.button({
         parent = card,
         text = "Let others join",
-        look = "quiet",
+        style = "quiet",
         width = Layout.TILE_INSIDE,
         tooltip = PORTS_HELP,
     })
@@ -331,7 +331,7 @@ local function build(
         hosted.selected = choice.hosted
         parts.panel.visible = choice.hosted
         parts.listed.checked = choice.listed
-        parts.most.selected = nearestIndex(MOST_PLAYERS, choice.mostPlayers)
+        parts.most.selected = nearestIndex(MAX_PLAYERS, choice.maxPlayers)
         note.text = if choice.hosted
             then HOSTING_NOTE
             elseif hasBots then BOTS_ALONE_NOTE

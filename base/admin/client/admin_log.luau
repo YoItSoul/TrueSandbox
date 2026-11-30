@@ -54,9 +54,9 @@ for _ = 1, Shared.LINES_PER_PAGE do
     table.insert(lines, UI.label({ parent = list, text = "", width = inside }))
 end
 local turns = UI.panel({ parent = window, layout = "row", gap = sizes.gapSmall, width = inside })
-local newer = UI.button({ parent = turns, text = "Newer", look = "quiet", width = BUTTON_WIDTH })
+local newer = UI.button({ parent = turns, text = "Newer", style = "quiet", width = BUTTON_WIDTH })
 local place = UI.label({ parent = turns, text = "", role = "small", align = "center", verticalAlign = "center", grow = true })
-local older = UI.button({ parent = turns, text = "Older", look = "quiet", width = BUTTON_WIDTH })
+local older = UI.button({ parent = turns, text = "Older", style = "quiet", width = BUTTON_WIDTH })
 
 local from = 1
 local total = 0

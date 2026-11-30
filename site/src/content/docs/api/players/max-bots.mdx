@@ -1,7 +1,7 @@
 ---
-title: Players.mostBots
+title: Players.maxBots
 description: Gives back how many bots the server allows at once.
-member: Players.mostBots
+member: Players.maxBots
 summary: Gives back how many bots the server allows at once.
 group: Bots
 related: [Players.addBot]
@@ -11,10 +11,10 @@ guide: /api/players/#bots
 Gives back how many bots the server allows at once.
 
 ```lua
-local room = Players.mostBots() - #Players.all()
+local room = Players.maxBots() - #Players.all()
 ```
 
 ## Returns
 
-`number`. It's `most_bots` in [server.toml](/host/make-it-yours/#bots), and the default is 16.
+`number`. It's `max_bots` in [server.toml](/host/make-it-yours/#bots), and the default is 16.
 

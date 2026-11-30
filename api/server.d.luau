@@ -279,7 +279,7 @@ declare Characters: { -- experimental
 
 --- How Animation.play plays a clip (decision 0062). layer goes from 0 to 7, drawn in order over the
 --- body's own moves, 0 first. fade is the seconds it takes over from what the layer played before
---- (0.2). speed goes from 0 (held) to 10. loop says whether it goes round (the clip's own setting
+--- (0.2). speed goes from 0 (held) to 10. looping says whether it goes round (the clip's own setting
 --- by default). weight goes from 0 to 1. startAt is seconds into the clip. bones limits it to those
 --- bones and every bone under them, each by the body's own name or the humanoid's (Chest,
 --- LeftUpperArm), so one mask means the same on every humanoid body. rootMotion carries a character or bot along with the clip's own
@@ -293,7 +293,7 @@ export type AnimationPlayOptions = { -- experimental
     read layer: number?, -- experimental
     read fade: number?, -- experimental
     read speed: number?, -- experimental
-    read loop: boolean?, -- experimental
+    read looping: boolean?, -- experimental
     read weight: number?, -- experimental
     read startAt: number?, -- experimental
     read bones: { string }?, -- experimental
@@ -314,7 +314,7 @@ export type AnimationStopOptions = { -- experimental
 export type AnimationClip = { -- experimental
     read name: string, -- experimental
     read length: number, -- experimental
-    read loops: boolean, -- experimental
+    read isLooping: boolean, -- experimental
     read markers: { read [string]: number }, -- experimental
 }
 
@@ -1055,7 +1055,7 @@ export type CurrentSecrets = {
 
 declare Players: PlayerRegistry<ServerPlayer> & {
     addBot: (options: BotOptions?) -> ServerPlayer,
-    mostBots: () -> number,
+    maxBots: () -> number,
     setSecrets: (secrets: SecretSettings) -> (),
     getSecrets: () -> CurrentSecrets,
     keepDeathsSecret: (secret: boolean) -> (), -- deprecated: use setSecrets({ deaths = ... })
@@ -1102,7 +1102,7 @@ declare Spawnlist: SharedSpawnlist & {
 }
 declare Net: ServerNet
 declare Use: {
-    read reach: number,
+    read range: number,
     targetOf: (player: ServerPlayer) -> ServerEntity?,
 }
 
@@ -1435,7 +1435,7 @@ export type InteractionDefinition = {
     read group: string?,
     read icon: string?,
     read order: number?,
-    read reach: number?,
+    read range: number?,
     read on: InteractionTargets?,
     read anyone: boolean?,
     read permission: (string | PermissionDescriptor)?,
@@ -1446,7 +1446,7 @@ export type InteractionDescriptor = {
     read text: string,
     read group: string?,
     read order: number,
-    read reach: number,
+    read range: number,
     read mod: string,
 }
 
@@ -1461,7 +1461,7 @@ export type InteractionRequest = {
 }
 
 declare Interactions: {
-    read reach: number,
+    read range: number,
     add: (name: string, definition: InteractionDefinition) -> Connection,
     all: () -> { InteractionDescriptor },
 }
