@@ -7121,6 +7121,15 @@
 			"experimental": false
 		}
 	],
+	"HingeMotor.angle": [
+		{
+			"declaration": "read HingeMotor.angle: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"HingeMotor.speed": [
 		{
 			"declaration": "read HingeMotor.speed: number?",
@@ -13451,6 +13460,15 @@
 			"experimental": false
 		}
 	],
+	"SavedEntity.bounce": [
+		{
+			"declaration": "read SavedEntity.bounce: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"SavedEntity.buoyancy": [
 		{
 			"declaration": "read SavedEntity.buoyancy: number?",
@@ -13478,6 +13496,24 @@
 			"experimental": false
 		}
 	],
+	"SavedEntity.damping": [
+		{
+			"declaration": "read SavedEntity.damping: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"SavedEntity.friction": [
+		{
+			"declaration": "read SavedEntity.friction: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"SavedEntity.frozen": [
 		{
 			"declaration": "read SavedEntity.frozen: boolean?",
@@ -13485,6 +13521,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"SavedEntity.gravityScale": [
+		{
+			"declaration": "read SavedEntity.gravityScale: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"SavedEntity.mass": [
@@ -13595,6 +13640,15 @@
 			"experimental": false
 		}
 	],
+	"SavedEntity.spinDamping": [
+		{
+			"declaration": "read SavedEntity.spinDamping: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"SavedEntity.tags": [
 		{
 			"declaration": "read SavedEntity.tags: { string }?",
@@ -13602,6 +13656,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"SavedEntity.upright": [
+		{
+			"declaration": "read SavedEntity.upright: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"SavedEntity.usable": [

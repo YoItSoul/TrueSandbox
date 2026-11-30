@@ -504,6 +504,12 @@ export type SavedEntity = {
     read parts: { read [string]: string }?,
     read partColors: { read [string]: Color }?,
     read camera: CameraLens?,
+    read damping: number?, -- experimental
+    read spinDamping: number?, -- experimental
+    read gravityScale: number?, -- experimental
+    read friction: number?, -- experimental
+    read bounce: number?, -- experimental
+    read upright: number?, -- experimental
 }
 
 -- A ragdoll's bone in a save: where it is and how it's turned, from the ragdoll's own position
@@ -718,10 +724,12 @@ export type RopeOptions = {
 }
 
 --- A hinge's motor: it turns the hinge at speed degrees a second, pushing with up to torque
---- newton-metres.
+--- newton-metres. With angle, degrees from where the hinge was made, it turns the hinge to that
+--- angle at up to speed and holds it there, instead of spinning.
 export type HingeMotor = { -- experimental
     read speed: number?, -- experimental
     read torque: number?, -- experimental
+    read angle: number?, -- experimental
 }
 
 export type HingeOptions = {

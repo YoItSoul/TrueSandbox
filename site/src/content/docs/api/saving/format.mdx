@@ -49,6 +49,7 @@ Each entity:
 | `parts`, `partColors` |  | What it [wears](/api/entities/#parts), by part name. A restore leaves out names the model no longer has. |
 | `soft` | `SoftSettings?` | Its soft settings, when it's soft. |
 | `camera` | `CameraLens?` | Its [camera settings](/api/cameras/lens/), when it's a camera. |
+| `damping`, `spinDamping`, `gravityScale`, `friction`, `bounce`, `upright` | `number?` | Its [physics tuning](/api/entities/fields/), each only when a mod set it, with the same limits as the entity's fields. |
 | `ragdoll`, `bones` |  | Whether it's a ragdoll, and each bone's `name`, `position`, `rotation`, and `frozen`. |
 | `tags`, `useText` |  | As on the entity. |
 | `values` | `{ [string]: SavedValue }?` | Each value, as `{ value = ..., visibleTo = "server" \| "owner" \| "everyone" }`. |
