@@ -9,7 +9,7 @@ related: [SharedMovement.defineMode]
 guide: /api/movement/#write-your-own-move
 ---
 
-Runs only a mode's own move, once for each input, and gives back the state after each step. Nothing else moves: no walking, no gravity, and no world, so its raycasts find nothing. Use it to test a move on its own, on either side.
+Runs only a mode's own move, once for each input, and gives back the state after each step. After each step the position moves by the velocity for `seconds`. Nothing else moves: no walking, no gravity, and no world, so the move's raycasts give back `nil`. Use it to test a move on its own, on either side.
 
 ```lua shared
 local DASH = Movement.defineMode("dash", { move = "moves/dash", keys = { "dash" }, numbers = { cooldown = 0, dashLeft = 0 } })
@@ -29,8 +29,18 @@ print(steps[1].velocity, steps[3].numbers.cooldown)
 | `mode` | `string` | A mode with a `move`, by its short or full name. |
 | `state` | `SimulatedMoveState` | Where it starts: any part of a `MoveState`. What's left out is zero or false, and the mode's starting `numbers`. |
 | `inputs` | `{ SimulatedMoveInput }` | One input a step: any part of a `MoveStepInput`. What's left out is 0, false, or empty, and `look` is straight ahead, `(0, 0, -1)`. |
-| `seconds` | `number` | How long each step is. The game's own step is 1/60 of a second. |
+| `seconds` | `number` | How long each step is, from 0 to 1. The game's own step is 1/60 of a second. |
 
 ## Returns
 
-`{ MoveState }`: the state after each step, one for each input.
+`{ MoveState }`: the state after each step, one for each input. Up to 3600 steps a call.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The mode has no move. | `Movement.simulate runs a mode with its own move, and "my_mod:moon" has no move.` |
+| No mode by that name. | `Movement.simulate runs a mode with its own move, and "my_mod:moon" isn't a defined mode.` |
+| `seconds` is out of range. | `seconds goes from 0 to 1` |
+| More than 3600 inputs. | `Movement.simulate runs up to 3600 steps at a time` |
+| The move errors. | Its error is logged, then `The mode's move ran into a problem; the line above says what.` |

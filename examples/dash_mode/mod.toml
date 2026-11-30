@@ -2,5 +2,5 @@ id = "dash_mode"
 name = "Dash Mode"
 version = "0.1.0"
 api_version = "0.2"
-description = "A movement mode with its own move: tap V to dash along your look, once a second."
+description = "A movement mode with its own move: tap G to dash along your look, once a second."
 authors = ["True Sandbox"]

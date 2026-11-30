@@ -90,3 +90,11 @@ The move is `function(state: MoveState, input: MoveStepInput, seconds: number)`.
 | `collide = false` without `fly`. | `The mode "my_mod:ghost" has collide = false but doesn't fly, so it would fall through the floor. Add fly = true.` |
 | There would be more than 64 modes. | `A game can have at most 64 movement modes, and "my_mod:moon" would be one more.` |
 | `player.moveMode` names no mode. | `No mod defines a movement mode named "moon". Make it with Movement.defineMode in shared/.` |
+| `move` isn't a module path. | `move is the path of a module in shared/, like "moves/dash" for shared/moves/dash.luau, not "Moves/Dash".` |
+| `move` names a file your mod doesn't have. | `move names shared/moves/dash.luau, which isn't in your mod.` |
+| The module doesn't give back a function. | `shared/moves/dash.luau gives back a function(state, input, seconds).` |
+| `keys` lists more than 4, or a name is too long. | `keys lists up to 4 Input action names, each up to 64 bytes.` |
+| A number's name or value isn't right. | `numbers names each number in lowercase letters, digits, and _, with its starting value, like { dashTime = 0 }.` |
+| More than 8 numbers. | `A mode keeps up to 8 numbers for each player.` |
+
+While the move runs, setting `state` to the wrong type stops it with `state.velocity is a vector.`, `state.airJumpsLeft is a number.`, or `state.numbers is a table.`
