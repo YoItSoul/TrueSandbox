@@ -377,7 +377,7 @@ kind = "vehicle"
 file = "models/buggy.glb"
 mass = 900
 seats = [
-    { position = [0.3, 0.95, -0.4], driver = true },
+    { position = [0.3, 0.95, -0.4], drives = true },
     { position = [-0.3, 0.95, -0.4] },
 ]
 engine_force = 1000
@@ -398,7 +398,7 @@ wheels = [
 | Field | What it does |
 | --- | --- |
 | `wheels` | Needed, 1 to 16. Each has a `model` and a `position` (where it is with the vehicle resting on the ground; the springs are made just long enough for that), and can set `radius` (0.4 m), `steers` (`false`), `drives` (`true`: the engine turns it), `suspension_travel` (0.3 m), `suspension_stiffness` (40), and `grip` (3). |
-| `seats` | Up to 16, each a `position` and whether it's the `driver`'s. With none marked, the first seat drives. For a driver only, `seat = [x, y, z]` does the same. |
+| `seats` | Up to 16, each a `position` and whether it `drives`. With none marked, the first seat drives. For a driver only, `seat = [x, y, z]` does the same. |
 | `engine_force` | How hard the engine pushes each wheel that `drives`, in newtons, so four driven wheels push four times as hard. Default 4000. |
 | `brake_force` | How hard the brakes hold. Default 60. |
 | `steering_degrees` | How far the steering wheels turn at full lock. Default 30, at most 80. |
