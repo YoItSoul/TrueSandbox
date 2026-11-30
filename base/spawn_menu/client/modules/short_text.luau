@@ -19,8 +19,13 @@ local function widthOf(text: string, textSize: number): number
     return width
 end
 
--- The name as it fits in `lines` lines of `room` pixels.
+-- The name as it fits in `lines` lines of `room` pixels. Before the
+-- screen has a size there's no room yet, so the name stays whole
+-- until the menu is laid out again.
 local function fit(text: string, room: number, lines: number, textSize: number): string
+    if room <= 0 then
+        return text
+    end
     local key = `{text}|{room}|{lines}|{textSize}`
     local known = fitted[key]
     if known then
