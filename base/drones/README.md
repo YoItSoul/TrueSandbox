@@ -17,6 +17,7 @@ Hostile military drones for Sandbox. Spawn one from the spawn menu under **NPCs*
   - Raptor: Drone 03: fast and lightly built, dives like the Diver. Its "fans" are its two wing engines. It also fires missiles.
 - **The Raptor's missiles**: six at once, three from under each wing engine, then it waits seven to nine seconds. They kick out sideways and drop, burning bright, so the salvo opens like a pair of angel wings, then each one lights its motor and flies at up to 60 m/s to where the drone last saw its target. They don't follow anyone, so keep moving. Each bursts like a grenade where it lands.
 - **Add a kind** in `shared/drones.luau`.
+- **Each kind is a kind of entity**: `drones:circler`, `drones:stalker`, `drones:diver`, `drones:warden`, and `drones:raptor`. Spawn one from code with `Entities.spawn("drones:circler", position)`. The body's and each fan's health are values, so a drone saved and restored comes back as hurt as it was, with its fans and gun.
 - **The models** come from the licensed `scifi_drones` pack, an optional dependency, which ships with the game but isn't part of the open repository. `shared/drones.luau` checks each body with `Models.get` first, so a game without the pack leaves the drones out of the spawn menu instead of failing.
 - **Tag**: drones carry the `drone_body` tag.
 - **Spinning parts**: the fan blades and minigun barrels spin on players' screens on their own: the models mark them with the `spin` custom property, and the server sets the `fan_spin` and `gun_spin` values (see Parts that spin in [Mod format](https://truedocs.studioblack.dev/start/mod-format/)).
@@ -24,9 +25,10 @@ Hostile military drones for Sandbox. Spawn one from the spawn menu under **NPCs*
 
 ## Files
 
-- `shared/drones.luau`: lists the kinds: models, where the fans sit, health, armor, speed, and hunting style.
-- `server/drones.luau`: keeps track of every drone, runs them every physics step, and sends hits on any part to the right drone through `Events.EntityHit`.
-- `server/modules/drone.luau`: builds a drone around its body and carries the fans along with it.
+- `shared/drones.luau`: lists the kinds: models, where the fans sit, health, armor, speed, and hunting style, and puts them in the spawn menu once each side has defined them.
+- `client/spawnlist.luau`: defines each kind on players' games too, so their spawn menu lists it.
+- `server/drones.luau`: defines each kind with `Entities.define`, flies each drone in its `onStep`, and sends hits on any part to the right drone (`onHit` for the body, `Events.EntityHit` for the fans and gun).
+- `server/modules/drone.luau`: builds a new drone around its body, finds the parts of one back from a save, and carries the fans along with it.
 - `server/modules/hunting.luau`: picks targets and checks line of sight.
 - `server/modules/flight.luau`: decides where each style wants to be and steers there.
 - `server/modules/turret.luau`: aims the gun on its mount.

@@ -14,7 +14,7 @@
 --   strength    how much weight it can hold (1 is about 100 kg)
 --
 -- Keys are bound with key_binds.luau, so each hoverball keeps the
--- keys it was made with.
+-- keys it was made with, even after a save.
 -- ============================================================
 
 local Shared = require("../../shared/tools")
@@ -63,12 +63,18 @@ Net.listen(Shared.HoverballSettings, function(player, wanted)
 end)
 
 -- ============================================================
--- 3. Fitting a hoverball
+-- 3. A hoverball is a kind of entity
 -- ============================================================
+-- Its settings, its height, and whether it's on are values, so a
+-- hoverball that comes back from a save holds its height again. The
+-- game hands us each hoverball (onSpawned): a new one, one back from
+-- a save, or every one in the world when this mod reloads. We keep a
+-- working copy of it here, find the object it's welded to, and bind
+-- its keys for its owner.
 
 type Hoverball = {
     ball: ServerEntity,
-    object: ServerEntity,
+    object: Entity?,
     height: number,
     settings: HoverballSettings,
     goingUp: boolean,
@@ -76,7 +82,28 @@ type Hoverball = {
     isOn: boolean,
 }
 
-local hoverballs: { Hoverball } = {}
+local hoverballs: { [number]: Hoverball } = {}
+
+local function weldedTo(ball: ServerEntity): Entity?
+    for _, joint in Physics.jointsOf(ball) do
+        local other = if joint.first.id == ball.id then joint.second else joint.first
+        if other.id ~= ball.id then
+            return other
+        end
+    end
+    return nil
+end
+
+local function settingsOf(ball: ServerEntity): HoverballSettings
+    return {
+        up = ball:getValue("up", DEFAULTS.up),
+        down = ball:getValue("down", DEFAULTS.down),
+        toggle = ball:getValue("toggle", DEFAULTS.toggle),
+        speed = ball:getValue("speed", DEFAULTS.speed),
+        resistance = ball:getValue("resistance", DEFAULTS.resistance),
+        strength = ball:getValue("strength", DEFAULTS.strength),
+    }
+end
 
 local function bindKeys(owner: ServerPlayer, hover: Hoverball)
     local function isAlive(): boolean
@@ -98,26 +125,27 @@ local function bindKeys(owner: ServerPlayer, hover: Hoverball)
             if active then
                 hover.isOn = not hover.isOn
                 hover.height = hover.ball.position.y
+                hover.ball:setValue("isOn", hover.isOn)
+                hover.ball:setValue("height", hover.height)
             end
         end)
     end
 end
 
-local function fitHoverball(owner: ServerPlayer, object: ServerEntity, spot: vector, facing: vector): ServerEntity
-    local ball = Entities.spawn("tool_hoverball", spot + facing * SURFACE_GAP, { owner = owner })
-    Physics.weld(object, ball)
+local function takeOver(ball: ServerEntity)
     local hover: Hoverball = {
         ball = ball,
-        object = object,
-        height = ball.position.y,
-        settings = hoverballSettings.of(owner),
+        object = weldedTo(ball),
+        height = ball:getValue("height", ball.position.y),
+        settings = settingsOf(ball),
         goingUp = false,
         goingDown = false,
-        isOn = true,
+        isOn = ball:getValue("isOn", true),
     }
-    table.insert(hoverballs, hover)
-    bindKeys(owner, hover)
-    return ball
+    hoverballs[ball.id] = hover
+    if ball.owner then
+        bindKeys(ball.owner, hover)
+    end
 end
 
 -- ============================================================
@@ -130,8 +158,12 @@ end
 local function hold(hover: Hoverball, deltaSeconds: number)
     local settings = hover.settings
     local climb = (if hover.goingUp then 1 else 0) - (if hover.goingDown then 1 else 0)
-    hover.height += climb * settings.speed * deltaSeconds
-    local carried = hover.ball.mass + (if hover.object:isValid() then hover.object.mass else 0)
+    if climb ~= 0 then
+        hover.height += climb * settings.speed * deltaSeconds
+        hover.ball:setValue("height", hover.height)
+    end
+    local object = hover.object
+    local carried = hover.ball.mass + (if object and object:isValid() then object.mass else 0)
     local mass = math.min(carried, HOLDS_KG * settings.strength)
     local velocity = hover.ball.velocity
     local miss = hover.height - hover.ball.position.y
@@ -141,15 +173,43 @@ local function hold(hover: Hoverball, deltaSeconds: number)
     hover.ball:push(push * deltaSeconds)
 end
 
-Events.FixedUpdate:connect(function(deltaSeconds)
-    for index = #hoverballs, 1, -1 do
-        local hover = hoverballs[index]
-        if not hover.ball:isValid() then
-            table.remove(hoverballs, index)
-        elseif hover.isOn then
+local Hoverball = Entities.define("hoverball", {
+    model = "tool_hoverball",
+    onSpawned = takeOver,
+    onStep = function(ball, deltaSeconds)
+        local hover = hoverballs[ball.id]
+        if hover and hover.isOn then
             hold(hover, deltaSeconds)
         end
-    end
-end)
+    end,
+    onRemoved = function(ball)
+        hoverballs[ball.id] = nil
+    end,
+})
+
+-- ============================================================
+-- 5. Fitting a hoverball
+-- ============================================================
+-- It takes your settings from the tool menu as values, and starts
+-- at the height it's fitted at.
+
+local function fitHoverball(owner: ServerPlayer, object: ServerEntity, spot: vector, facing: vector): ServerEntity
+    local settings = hoverballSettings.of(owner)
+    local at = spot + facing * SURFACE_GAP
+    local ball = Hoverball:spawn(at, {
+        owner = owner,
+        values = {
+            up = settings.up,
+            down = settings.down,
+            toggle = settings.toggle,
+            speed = settings.speed,
+            resistance = settings.resistance,
+            strength = settings.strength,
+            height = at.y,
+        },
+    })
+    Physics.weld(object, ball)
+    return ball
+end
 
 return table.freeze({ fitHoverball = fitHoverball })

@@ -68,20 +68,47 @@ local fragmentDoor = DoorList.fragmentDoor
 -- Swings a door whose lock was shot out (below, once swing is).
 local openWhereHit: (door: Door, from: vector) -> ()
 
-Events.EntitySpawned:connect(function(entity)
+-- A new door from the spawn menu stands on the floor. A map's doors
+-- stand where the map put them, and a door set up before (back from a
+-- save) where it was.
+local function setUp(entity: ServerEntity)
     -- Another mod can destroy something the moment it spawns, so it may
     -- be gone by the time this runs.
-    if not entity:isValid() or not DoorList.isDoor(entity) then
+    if not entity:isValid() or doors[entity.id] then
         return
     end
-    if entity.model == Shared.MODEL and not entity:hasTag("map") then
+    local isNew = not DoorList.wasSetUp(entity)
+    if isNew and entity.model == Shared.MODEL and not entity:hasTag("map") then
         DoorList.standOnFloor(entity)
     end
     DoorList.remember(entity, settings.swingSpeed)
+end
+
+-- The game's door is a kind of entity (Entities.define), named like
+-- its model, "doors:door", so maps and other mods spawn it the same
+-- way. The game hands us each one: a new one, one back from a save, or
+-- every one in the world when this mod reloads.
+Entities.define("door", {
+    model = Shared.MODEL,
+    tags = { "door" },
+    frozen = true,
+    usable = true,
+    useText = "Open",
+    onSpawned = setUp,
+})
+require("../shared/spawnlist")
+
+-- Any other model tagged "door" is a door too, without the kind.
+Events.EntitySpawned:connect(function(entity)
+    if entity.kind == nil and DoorList.isDoor(entity) then
+        setUp(entity)
+    end
 end)
 
 for _, entity in Entities.withTag("door") do
-    DoorList.remember(entity, settings.swingSpeed)
+    if entity.kind == nil then
+        setUp(entity)
+    end
 end
 
 -- Off its hinges, a door stood on its edge would just stand there: a

@@ -91,16 +91,22 @@ local KINDS: { DroneKind } = {
 -- ============================================================
 -- Spawn menu
 -- ============================================================
--- Every kind is in the spawn menu under NPCs. They all spawn the same
--- body model, so the server remembers which one a player picked. The
--- models come from the scifi_drones pack, which is optional: a game
--- without it leaves the drones out of the menu.
+-- Each kind of drone is a kind of entity too (Entities.define), named
+-- by its id: "drones:circler", "drones:raptor", and so on. Both sides
+-- define them first, then list them in the spawn menu under NPCs, so
+-- the menu spawns the kind. The models come from the scifi_drones
+-- pack, which is optional: a game without it defines none and leaves
+-- the drones out of the menu.
 
-local spawnItems: { [string]: DroneKind } = {}
-for _, kind in KINDS do
-    if Models.get(kind.body) then
-        local item = Spawnlist.add({ id = kind.id, category = "NPCs", name = kind.name, spawns = kind.body })
-        spawnItems[item.id] = kind
+local function isBuildable(kind: DroneKind): boolean
+    return Models.get(kind.body) ~= nil
+end
+
+local function listInSpawnMenu()
+    for _, kind in KINDS do
+        if isBuildable(kind) then
+            Spawnlist.add({ id = kind.id, category = "NPCs", name = kind.name, spawns = kind.id })
+        end
     end
 end
 
@@ -111,7 +117,8 @@ local GUN_SPIN = "gun_spin"
 
 return table.freeze({
     KINDS = KINDS,
-    spawnItems = spawnItems,
+    isBuildable = isBuildable,
+    listInSpawnMenu = listInSpawnMenu,
     FAN_SPIN = FAN_SPIN,
     GUN_SPIN = GUN_SPIN,
 })

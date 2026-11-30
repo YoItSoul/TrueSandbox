@@ -6,6 +6,11 @@
 -- Each door remembers where it stood closed, where its hinge is,
 -- how far it's open, and its fragments still hanging. server/doors.luau swings them,
 -- opens them, and rebuilds broken ones; this keeps the list.
+--
+-- Where its hinge is, how it stood closed, and how far it's open are
+-- values on the door too, so a door back from a save, or still in
+-- the world when this mod reloads, swings from the same hinge and
+-- finds its own fragments, even one saved half open.
 
 local Shared = require("../../shared/doors")
 local Fragments = require("./door_fragments")
@@ -54,6 +59,44 @@ function DoorList.standOnFloor(entity: ServerEntity)
     end
 end
 
+local function storedPoint(entity: ServerEntity, key: string): vector?
+    local stored = entity:getValue(key, {} :: { [string]: JsonValue })
+    local x, y, z = stored.x, stored.y, stored.z
+    if type(x) == "number" and type(y) == "number" and type(z) == "number" then
+        return vector.create(x, y, z)
+    end
+    return nil
+end
+
+local function storePoint(entity: ServerEntity, key: string, point: vector)
+    entity:setValue(key, { x = point.x, y = point.y, z = point.z })
+end
+
+-- Whether this door was set up before: it's back from a save, or
+-- this mod reloaded.
+function DoorList.wasSetUp(entity: ServerEntity): boolean
+    return storedPoint(entity, "hinge") ~= nil
+end
+
+-- Measures a new door: its hinge, and how it stands shut. The game's
+-- door is only its hinges until its fragments hang on it, so its size
+-- comes from the layout; other doors measure themselves.
+local function measure(entity: ServerEntity)
+    local bounds = entity.bounds
+    local hingeSide = if entity.model == Shared.MODEL
+        then vector.create(-Layout.WIDTH / 2, 0, 0)
+        else vector.create(bounds.center.x - bounds.size.x / 2, 0, bounds.center.z)
+    local hinge = entity:toWorld(hingeSide)
+    local offset = entity.position - hinge
+    storePoint(entity, "hinge", hinge)
+    storePoint(entity, "hingeOffset", vector.create(offset.x, 0, offset.z))
+    storePoint(entity, "closedRotation", entity.rotation)
+end
+
+local function isFree(fragment: Entity): boolean
+    return fragmentDoor[fragment.id] == nil
+end
+
 -- Starts looking after a door, opening at `speed` degrees a second.
 function DoorList.remember(entity: ServerEntity, speed: number)
     if doors[entity.id] then
@@ -63,25 +106,22 @@ function DoorList.remember(entity: ServerEntity, speed: number)
     if not entity:hasTag("door") then
         entity:addTag("door")
     end
-    -- The game's door is only its hinges until its fragments hang on it,
-    -- so its size comes from the layout; other doors measure themselves.
-    local bounds = entity.bounds
-    local hingeSide = if entity.model == Shared.MODEL
-        then vector.create(-Layout.WIDTH / 2, 0, 0)
-        else vector.create(bounds.center.x - bounds.size.x / 2, 0, bounds.center.z)
-    local hinge = entity:toWorld(hingeSide)
-    local offset = entity.position - hinge
+    local isNew = not DoorList.wasSetUp(entity)
+    if isNew then
+        measure(entity)
+    end
+    local target = entity:getValue("target", 0)
     entity.usable = true
-    entity.useText = "Open"
+    entity.useText = if target == 0 then "Open" else "Close"
     local door: Door = {
         entity = entity,
-        hinge = hinge,
-        offset = vector.create(offset.x, 0, offset.z),
-        closedRotation = entity.rotation,
-        angle = 0,
-        target = 0,
+        hinge = storedPoint(entity, "hinge") :: vector,
+        offset = storedPoint(entity, "hingeOffset") :: vector,
+        closedRotation = storedPoint(entity, "closedRotation") :: vector,
+        angle = entity:getValue("angle", 0),
+        target = target,
         speed = speed,
-        fragments = Fragments.attach(entity),
+        fragments = if isNew then Fragments.attach(entity) else Fragments.adopt(entity, isFree),
         valueListener = entity.valueChanged:connect(function(key)
             local listed = doors[entity.id]
             if key == "unbreakable" and listed then
@@ -98,7 +138,8 @@ function DoorList.remember(entity: ServerEntity, speed: number)
     -- EntitySpawned on a moment later. So this notes how it was meant
     -- to be at once.
     DoorList.keepWhole(door)
-    Repairs.remember(entity)
+    local closed = door.hinge + door.offset
+    Repairs.remember(entity, vector.create(closed.x, entity.position.y, closed.z), door.closedRotation)
 end
 
 function DoorList.isDoor(entity: ServerEntity): boolean
@@ -131,8 +172,11 @@ function DoorList.destroy(door: Door)
     end
 end
 
--- Turns the door (and its fragments) to how far open it is.
+-- Turns the door (and its fragments) to how far open it is, and notes
+-- that on the door.
 function DoorList.place(door: Door)
+    door.entity:setValue("angle", door.angle)
+    door.entity:setValue("target", door.target)
     local rotation = door.closedRotation
     door.entity.rotation = vector.create(rotation.x, rotation.y + door.angle, rotation.z)
     local center = door.hinge + turnedAroundUp(door.offset, door.angle)

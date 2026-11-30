@@ -308,12 +308,14 @@ end)
 -- ============================================================
 -- 6. Thruster flames
 -- ============================================================
--- Every client remembers each thruster and keeps a flame on it
--- while it runs, pointing opposite to the way it pushes. Each
--- flame is one long beam whose ends we move every frame.
--- The spot and the push are in the object's own space, so
--- `toWorld` keeps the flame stuck on as the object tumbles.
+-- A thruster is a kind of entity (server/modules/contraptions.luau).
+-- Defining it here too, by the same name, lets this game run code
+-- for each one in reach: a flame from its nozzle while its "running"
+-- value says so. Each flame is one long beam whose ends we move every
+-- frame. The nozzle is in the thruster's own space, so `toWorld`
+-- keeps the flame stuck on as it tumbles.
 
+local NOZZLE_TIP = vector.create(0, 0.2, 0)
 local FLAME_LENGTH = 0.5
 
 local FLAME: BeamOptions = {
@@ -324,72 +326,37 @@ local FLAME: BeamOptions = {
     color = { r = 1, g = 0.55, b = 0.15, a = 1 },
 }
 
-type Flame = { entity: number, point: vector, push: vector, running: boolean, beam: BeamHandle? }
+local flames: { [number]: BeamHandle } = {}
 
-local flames: { [number]: Flame } = {}
-
-local function putOut(flame: Flame?)
-    if flame and flame.beam then
-        flame.beam:stop()
-        flame.beam = nil
-    end
-end
-
-local function remember(id: number, flame: Flame)
-    putOut(flames[id])
-    flames[id] = flame
-end
-
--- Thrusters fitted before we joined, or on objects that come into
--- range, are listed in the object's "thrusters" value.
-local function readStoredThrusters(object: Entity)
-    for id, thruster in object:getValue("thrusters", {} :: { [string]: any }) do
-        remember(tonumber(id) :: number, {
-            entity = object.id,
-            point = vector.create(thruster.point.x, thruster.point.y, thruster.point.z),
-            push = vector.create(thruster.push.x, thruster.push.y, thruster.push.z),
-            running = thruster.running,
-        })
-    end
-end
-
-for _, object in Entities.withTag("thrusted") do
-    readStoredThrusters(object)
-end
-Events.EntityStreamedIn:connect(readStoredThrusters)
-
-Net.listen(Shared.Thrusted, function(payload)
-    local flame: Flame = { entity = payload.entity, point = payload.point, push = payload.push, running = payload.running }
-    remember(payload.id, flame)
-end)
-
-Net.listen(Shared.ThrusterSwitched, function(payload)
-    local flame = flames[payload.id]
+local function putOut(thruster: Entity)
+    local flame = flames[thruster.id]
     if flame then
-        flame.running = payload.running
-    end
-end)
-
-local function drawFlames()
-    for id, flame in flames do
-        local object = Entities.get(flame.entity)
-        if not object then
-            putOut(flame)
-            flames[id] = nil
-        elseif not flame.running then
-            putOut(flame)
-        else
-            local start = object:toWorld(flame.point)
-            local tip = start + object:toWorldDirection(-flame.push) * FLAME_LENGTH
-            if flame.beam and flame.beam:isValid() then
-                flame.beam.from = start
-                flame.beam.to = tip
-            else
-                flame.beam = Effects.beam(start, tip, FLAME)
-            end
-        end
+        flame:stop()
+        flames[thruster.id] = nil
     end
 end
+
+local function drawFlame(thruster: Entity)
+    if not thruster:getValue("running", false) then
+        putOut(thruster)
+        return
+    end
+    local start = thruster:toWorld(NOZZLE_TIP)
+    local tip = start + thruster:toWorldDirection(vector.create(0, 1, 0)) * FLAME_LENGTH
+    local flame = flames[thruster.id]
+    if flame and flame:isValid() then
+        flame.from = start
+        flame.to = tip
+    else
+        flames[thruster.id] = Effects.beam(start, tip, FLAME)
+    end
+end
+
+Entities.define("thruster", {
+    model = "tool_thruster",
+    onStep = drawFlame,
+    onRemoved = putOut,
+})
 
 -- ============================================================
 -- 7. Every frame
@@ -402,5 +369,4 @@ Events.Update:connect(function()
     showTool()
     poseHand()
     drawLasso()
-    drawFlames()
 end)

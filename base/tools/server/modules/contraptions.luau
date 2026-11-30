@@ -3,7 +3,8 @@
 -- ============================================================
 -- The tool gun: balloons and thrusters
 -- ============================================================
--- Two whip tools leave something behind that keeps working:
+-- Two whip tools leave something behind that keeps working, each a
+-- kind of entity (Entities.define), so it comes back from a save:
 --
 --   - a balloon, tied on with a rope, that keeps pulling up
 --   - a thruster, welded on a side, that keeps pushing
@@ -24,7 +25,6 @@ local PlayerSettings = require("./player_settings")
 local BALLOON_LIFT = 60 -- How hard each balloon pulls up, in newtons. About 6 kg.
 local BALLOON_STRING = 1.5 -- How long a balloon's string is, in meters.
 local GRAVITY = 9.8
-local NOZZLE_TIP = vector.create(0, 0.2, 0) -- Where the flame starts, in the thruster model's own space.
 local UP = vector.create(0, 1, 0)
 local WEAKEST_THRUSTER = 50 -- Thruster strength limits, in newtons.
 local STRONGEST_THRUSTER = 500
@@ -59,10 +59,13 @@ end
 -- pointing out of the surface. It pushes itself the other way, and
 -- the weld passes that on, so a thruster off to one side spins the
 -- object like a real one would. Remove it like any other object.
--- The flame's spot and the push are stored in the thruster's own
--- space so they turn with it. A thruster with a key only runs when
--- that key says so (see key_binds.luau); one without a key is
--- always on.
+-- A thruster with a key only runs when that key says so (see
+-- key_binds.luau); one without a key is always on.
+--
+-- It's a kind of entity too. Its force, key, and whether it's
+-- running are values, so a thruster that comes back from a save
+-- pushes again. "running" is one every player's game sees, to light
+-- its flame (client/tools.luau, section 6).
 
 export type ThrusterSettings = { force: number, key: string, toggles: boolean }
 
@@ -81,60 +84,44 @@ Net.listen(Shared.ThrusterSettings, function(player, wanted)
     })
 end)
 
-type Thruster = {
-    id: number,
-    owner: string,
-    object: ServerEntity,
-    point: vector,
-    push: vector,
-    force: number,
-    running: boolean,
-}
-
-local thrusters: { Thruster } = {}
-local nextThrusterId = 1
-
-local function messageOf(fitted: Thruster)
-    return {
-        id = fitted.id,
-        entity = fitted.object.id,
-        point = fitted.point,
-        push = fitted.push,
-        running = fitted.running,
-    }
-end
-
-local function coordinates(point: vector): JsonValue
-    return { x = point.x, y = point.y, z = point.z }
-end
-
--- Every object with thrusters keeps a list of them in a value that
--- everyone can see. Messages tell players who are here now; the
--- value is there for players who join later.
-local function storeThrustersOf(object: ServerEntity)
-    if not object:isValid() then
+-- Binds the thruster's key for its owner. This runs whenever the
+-- game hands us a thruster: a new one, one back from a save, or each
+-- one in the world when this mod reloads. A thruster whose key you
+-- hold (not toggle) starts off, since nobody is holding it yet.
+local function bindThruster(thruster: ServerEntity)
+    local key = thruster:getValue("key", "")
+    local toggles = thruster:getValue("toggles", false)
+    if key == "" then
         return
     end
-    local stored: { [string]: JsonValue } = {}
-    for _, fitted in thrusters do
-        if fitted.object == object then
-            stored[tostring(fitted.id)] = {
-                point = coordinates(fitted.point),
-                push = coordinates(fitted.push),
-                running = fitted.running,
-            }
-        end
+    if not toggles then
+        thruster:setValue("running", false, { visibleTo = "everyone" })
     end
-    object:setValue("thrusters", if next(stored) then stored else nil, { visibleTo = "everyone" })
+    local owner = thruster.owner
+    if not owner then
+        return
+    end
+    KeyBinds.bind(owner, key, toggles, function()
+        return thruster:isValid()
+    end, function(active)
+        thruster:setValue("running", active, { visibleTo = "everyone" })
+    end)
 end
 
--- Starts or stops a thruster, and tells everyone so its flame
--- lights up or goes out.
-local function setRunning(fitted: Thruster, running: boolean)
-    fitted.running = running
-    Net.broadcast(Shared.ThrusterSwitched, { id = fitted.id, running = running })
-    storeThrustersOf(fitted.object)
-end
+-- Each step a running thruster pushes the way its nozzle doesn't
+-- point, right now.
+local Thruster = Entities.define("thruster", {
+    model = "tool_thruster",
+    values = { force = 150, key = "", toggles = false, running = true },
+    shown = { "running" },
+    onSpawned = bindThruster,
+    onStep = function(thruster, deltaSeconds)
+        if thruster:getValue("running", false) then
+            local force = thruster:getValue("force", 150)
+            thruster:push(thruster:toWorldDirection(-UP) * force * deltaSeconds)
+        end
+    end,
+})
 
 -- The model's nozzle points up (+Y), so we turn up to face away
 -- from the surface. Straight down needs a half turn around any
@@ -150,52 +137,14 @@ end
 
 local function fitThruster(owner: ServerPlayer, object: ServerEntity, spot: vector, facing: vector): ServerEntity
     local settings = thrusterSettings.of(owner)
-    local thruster = Entities.spawn("tool_thruster", spot, { owner = owner })
+    local thruster = Thruster:spawn(spot, {
+        owner = owner,
+        values = { force = settings.force, key = settings.key, toggles = settings.toggles, running = settings.key == "" },
+    })
     standOut(thruster, facing)
     Physics.weld(object, thruster)
-    local fitted: Thruster = {
-        id = nextThrusterId,
-        owner = owner.matchId,
-        object = thruster,
-        point = NOZZLE_TIP,
-        push = -UP,
-        force = settings.force,
-        running = settings.key == "",
-    }
-    nextThrusterId += 1
-    table.insert(thrusters, fitted)
-    Net.broadcast(Shared.Thrusted, messageOf(fitted))
-    thruster:addTag("thrusted")
-    storeThrustersOf(thruster)
-    if settings.key ~= "" then
-        KeyBinds.bind(owner, settings.key, settings.toggles, function()
-            return table.find(thrusters, fitted) ~= nil and fitted.object:isValid()
-        end, function(active)
-            setRunning(fitted, active)
-        end)
-    end
     return thruster
 end
-
--- ============================================================
--- 4. Every physics step
--- ============================================================
--- Each running thruster pushes its object
--- the way it points right now. Removed things are forgotten.
-
-local function pushThrusters(deltaSeconds: number)
-    for index = #thrusters, 1, -1 do
-        local fitted = thrusters[index]
-        if not fitted.object:isValid() then
-            table.remove(thrusters, index)
-        elseif fitted.running then
-            local push = fitted.object:toWorldDirection(fitted.push)
-            fitted.object:push(push * fitted.force * deltaSeconds)
-        end
-    end
-end
-
-Events.FixedUpdate:connect(pushThrusters)
 
 return table.freeze({
     tieBalloon = tieBalloon,

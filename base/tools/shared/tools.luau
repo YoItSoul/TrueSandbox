@@ -199,25 +199,6 @@ local WhippedAt: NetDescriptor<{ point: vector }> = Net.define("tool_whipped_at"
     point = "vector",
 })
 
--- A thruster is drawn by every client, so everyone hears where it
--- sits and which way it pushes, both in the object's own space
--- (see `entity:toLocal`), so the flame follows the object around.
--- Each thruster has an id, so a later message can switch it on or
--- off.
-local Thrusted: NetDescriptor<{ id: number, entity: number, point: vector, push: vector, running: boolean }> =
-    Net.define("tool_thrusted", {
-        id = "number",
-        entity = "number",
-        point = "vector",
-        push = "vector",
-        running = "boolean",
-    })
-
-local ThrusterSwitched: NetDescriptor<{ id: number, running: boolean }> = Net.define("tool_thruster_switched", {
-    id = "number",
-    running = "boolean",
-})
-
 -- These two travel the other way, from the tool menu on your game
 -- to the server: which tool you picked (its place in TOOLS, and
 -- whether to take the tool gun out, for picks from the spawn menu), and
@@ -401,8 +382,6 @@ return table.freeze({
     PAINT_COLORS = PAINT_COLORS,
     Whipped = Whipped,
     WhippedAt = WhippedAt,
-    Thrusted = Thrusted,
-    ThrusterSwitched = ThrusterSwitched,
     ThrusterSettings = ThrusterSettings,
     KeyChanged = KeyChanged,
     WinchSettings = WinchSettings,

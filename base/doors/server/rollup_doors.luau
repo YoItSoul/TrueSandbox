@@ -7,6 +7,11 @@
 -- rolls up out of the way, or back down. It never locks. Maps place
 -- them; anything spawned as doors:rollup_door, or tagged
 -- "rollup_door", works.
+--
+-- doors:rollup_door is a kind of entity (Entities.define), named like
+-- its model. Where it stands shut and how far up it is are values on
+-- it, so one back from a save, or still in the world when this mod
+-- reloads, rolls from the same place.
 
 local sounds = require("./modules/door_sounds")
 
@@ -27,22 +32,45 @@ type Shutter = {
 
 local shutters: { [number]: Shutter } = {}
 
+local function closedAt(entity: ServerEntity): vector
+    local stored = entity:getValue("closed", {} :: { [string]: JsonValue })
+    local x, y, z = stored.x, stored.y, stored.z
+    if type(x) == "number" and type(y) == "number" and type(z) == "number" then
+        return vector.create(x, y, z)
+    end
+    local closed = entity.position
+    entity:setValue("closed", { x = closed.x, y = closed.y, z = closed.z })
+    return closed
+end
+
 local function remember(entity: ServerEntity)
-    if shutters[entity.id] then
+    -- Another mod may have destroyed it the moment it spawned.
+    if not entity:isValid() or shutters[entity.id] then
         return
     end
     entity.frozen = true
     if not entity:hasTag(TAG) then
         entity:addTag(TAG)
     end
-    shutters[entity.id] = { entity = entity, closed = entity.position, lift = 0, target = 0 }
+    local lift = entity:getValue("lift", 0)
+    local target = entity:getValue("target", 0)
+    shutters[entity.id] = { entity = entity, closed = closedAt(entity), lift = lift, target = target }
     entity.usable = true
-    entity.useText = "Raise"
+    entity.useText = if target > 0 then "Lower" else "Raise"
 end
 
+Entities.define("rollup_door", {
+    model = MODEL,
+    tags = { TAG },
+    frozen = true,
+    usable = true,
+    useText = "Raise",
+    onSpawned = remember,
+})
+
+-- Any other model tagged "rollup_door" works too, without the kind.
 Events.EntitySpawned:connect(function(entity)
-    -- Another mod may have destroyed it the moment it spawned.
-    if entity:isValid() and (entity.model == MODEL or entity:hasTag(TAG)) then
+    if entity.kind == nil and (entity.model == MODEL or entity:hasTag(TAG)) then
         remember(entity)
     end
 end)
@@ -69,6 +97,7 @@ Events.FixedUpdate:connect(function(deltaSeconds)
             local step = SPEED * deltaSeconds
             shutter.lift += math.clamp(shutter.target - shutter.lift, -step, step)
             shutter.entity.position = shutter.closed + vector.create(0, shutter.lift, 0)
+            shutter.entity:setValue("lift", shutter.lift)
             if shutter.lift == shutter.target and shutter.rolling then
                 shutter.rolling:stop()
                 shutter.rolling = nil
@@ -114,6 +143,7 @@ Events.PlayerUsed:connect(function(player, used)
         return
     end
     shutter.target = if shutter.target > 0 then 0 else RISE
+    shutter.entity:setValue("target", shutter.target)
     shutter.entity.useText = if shutter.target > 0 then "Lower" else "Raise"
     if not shutter.rolling then
         shutter.rolling = Sounds.play(sounds.shutterRoll, { position = shutter.entity.position, looping = true })

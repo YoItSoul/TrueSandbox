@@ -19,6 +19,13 @@ local UNBREAKABLE = "breakables:unbreakable"
 -- How long a fragment that fell off lies around before it fades.
 local LOOSE_SECONDS = 12
 local FADE_SECONDS = 2
+-- How close a fragment must be to its spot on a door to be that door's.
+local SAME_SPOT = 0.05
+-- How far the farthest fragment sits from the door's middle.
+local FARTHEST = 0
+for _, part in Layout.PARTS do
+    FARTHEST = math.max(FARTHEST, vector.magnitude(part.offset))
+end
 
 -- The fragments still hanging, by their number in the layout.
 export type Hanging = { [number]: ServerEntity }
@@ -38,6 +45,31 @@ function Fragments.attach(frame: ServerEntity): Hanging
         fragment.usable = true
         fragment.useText = frame.useText
         hanging[index] = fragment
+    end
+    return hanging
+end
+
+-- A door back from a save, or still in the world when this mod
+-- reloads, finds its fragments still hanging where they were. One
+-- broken off before stays off. isFree says a fragment isn't another
+-- door's.
+function Fragments.adopt(frame: ServerEntity, isFree: (fragment: Entity) -> boolean): Hanging
+    local nearby: { ServerEntity } = {}
+    for _, entity in Entities.inRadius(frame.position, FARTHEST + SAME_SPOT) do
+        if entity:hasTag("door_part") and entity.frozen and isFree(entity) then
+            table.insert(nearby, entity)
+        end
+    end
+    local hanging: Hanging = {}
+    for index, part in Layout.PARTS do
+        local spot = frame:toWorld(part.offset)
+        for at, fragment in nearby do
+            if fragment.model == part.model and vector.magnitude(fragment.position - spot) < SAME_SPOT then
+                hanging[index] = fragment
+                table.remove(nearby, at)
+                break
+            end
+        end
     end
     return hanging
 end

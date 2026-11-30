@@ -4,7 +4,7 @@ Doors that swing open, lock, and break, plus a roll-up door. The Drill House, Wa
 
 ## For modders
 
-- **What's a door**: any frozen entity tagged `door`, or any `doors:door` model. It turns around its left edge.
+- **What's a door**: a `doors:door`, which is a kind of entity (`Entities.define`), or any frozen entity tagged `door`. It turns around its left edge. Its hinge, how it stands shut, and how far it's open are values on it, so a door saved half open comes back half open, with its own fragments. `doors:rollup_door` is a kind too.
 - **Locking**: `door:setValue("locked", true)` from your server code, or spawn it locked with `Entities.spawn("doors:door", spot, { values = { locked = true } })`. Only the server knows, so players find out by trying the handle.
 - **`doors:setup`**: keep a door whole with `door:setValue("unbreakable", true)`, or every door with `Messages.post("doors:setup", { breakable = false })`. `doors:setup` also takes `repairSeconds`, how long a broken map door waits to come back, and how doors swing: `openAngle` (how far, 10 to 180 degrees, 95 to start with) and `swingSpeed` (how fast by hand, 10 to 1000 degrees a second, 160 to start with), like `{ openAngle = 70, swingSpeed = 60 }` for slow, creaky doors. A value that doesn't fit is ignored, and one line in the log says which and why. A door already open stays where it is until it next moves.
 - **Breaking messages**: `doors:broken` { door } says a door came off its hinges, `doors:lock_broken` { door } that its lock was shot out, and `doors:restored` { door, previous } that a map's door was rebuilt, under a new id. `doors:reset` rebuilds every broken door at once and shuts the open ones, a few each physics step, for a new round.
@@ -21,7 +21,8 @@ Doors that swing open, lock, and break, plus a roll-up door. The Drill House, Wa
 
 ## Files
 
-- `server/doors.luau`: swings doors, handles use and lock picking, and rebuilds broken ones.
+- `server/doors.luau`: defines the door kind, swings doors, and handles use and lock picking.
+- `shared/spawnlist.luau`: the Door in the spawn list, required once the kind is defined.
 - `server/modules/door_list.luau`: the doors in the world. `door_fragments.luau`: the fragments each door hangs as, and what falls when one goes. `door_locks.luau`: doors whose lock is shot out swing open. `door_repairs.luau` and `door_rebuilds.luau`: which broken map doors come back, and when.
 - `shared/door_layout.luau`: where each fragment sits, what it touches, and which hold the hinges and the lock. Written by `tools/blender/make_doors.py`.
 - `shared/doors.luau`: the two messages the server sends your game: the handle you tried is locked, and picking ended.

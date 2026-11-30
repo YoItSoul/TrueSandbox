@@ -12,13 +12,16 @@ local Wrecking = require("./modules/wrecking")
 -- ============================================================
 -- Keeping track of drones
 -- ============================================================
--- Spawning a drone from the spawn menu puts its body in the world;
--- this turns that body into a whole drone. Every part (body and fans)
--- points back to its drone, so a hit on any part finds it.
+-- Each kind of drone is a kind of entity (Entities.define), and the
+-- game hands us each body (onSpawned). A new one, from the spawn menu
+-- or Entities.spawn("drones:circler", position), is built into a
+-- whole drone. One back from a save, or still in the world when this
+-- mod reloads, takes back the fans and gun it was carrying. Every
+-- part (body, fans, and gun) points back to its drone, so a hit on any
+-- part finds it.
 
 local drones: { [number]: Drone.Drone } = {}
 local partOf: { [number]: Drone.Drone } = {}
-local picked: { [string]: Kinds.DroneKind } = {}
 
 local function remember(drone: Drone.Drone)
     drones[drone.body.id] = drone
@@ -36,111 +39,120 @@ local function forget(drone: Drone.Drone)
     end
 end
 
-local function kindForBody(entity: ServerEntity): Kinds.DroneKind?
-    local owner = entity.owner
-    local choice = if owner then picked[owner.matchId] else nil
-    if choice and choice.body == entity.model then
-        picked[(owner :: ServerPlayer).matchId] = nil
-        return choice
-    end
-    for _, kind in Kinds.KINDS do
-        if kind.body == entity.model then
-            return kind
-        end
-    end
-    return nil
+local function isFree(part: Entity): boolean
+    return partOf[part.id] == nil
 end
 
--- The spawn menu spawns the body; remember which kind the player picked.
-Events.SpawnRequested:connect(function(request)
-    local kind = Kinds.spawnItems[request.item.id]
-    if kind then
-        picked[request.player.matchId] = kind
-    end
-end)
-
--- Whatever spawned the body has had its say by now (its owner, tags,
--- and values), since the game passes EntitySpawned on a moment later.
--- Another mod may have destroyed it already, though.
-Events.EntitySpawned:connect(function(entity)
-    if not entity:isValid() or drones[entity.id] or entity:hasTag("drone") then
+-- A body with health has been built before.
+local function takeOver(kind: Kinds.DroneKind, body: ServerEntity)
+    if drones[body.id] then
         return
     end
-    local kind = kindForBody(entity)
-    if kind then
-        remember(Drone.build(kind, entity))
-    end
-end)
+    local isNew = body:getValue("health") == nil
+    remember(if isNew then Drone.build(kind, body) else Drone.adopt(kind, body, isFree))
+end
 
 -- ============================================================
 -- Every physics step
 -- ============================================================
 -- Drones go by the game's clock, Timers.now(), so they fly, aim, and
--- fire the same at any frame rate.
+-- fire the same at any frame rate. Each one thinks about whom to hunt
+-- four times a second, and flies every step.
 
 local THINK_EVERY = 0.25
-local nextThink = 0
 
-Events.FixedUpdate:connect(function(dt)
+local function step(body: ServerEntity, deltaSeconds: number)
+    local drone = drones[body.id]
+    if not drone then
+        return
+    end
     local now = Timers.now()
-    local think = now >= nextThink
-    if think then
-        nextThink = now + THINK_EVERY
-    end
-    for _, drone in drones do
-        if not drone.body:isValid() then
+    if drone.fallingSince then
+        Turret.place(drone)
+        if Wrecking.hasLanded(drone, now) then
+            Wrecking.explode(drone)
             forget(drone)
-        elseif drone.fallingSince then
-            Turret.place(drone)
-            if Wrecking.hasLanded(drone, now) then
-                Wrecking.explode(drone)
-                forget(drone)
-            end
-        else
-            if think then
-                Hunting.update(drone, now)
-            end
-            Flight.step(drone, now, dt)
-            Turret.step(drone, now, dt)
-            Minigun.step(drone, now, dt)
-            Missiles.step(drone, now)
         end
+        return
     end
-end)
+    if now >= drone.nextThink then
+        drone.nextThink = now + THINK_EVERY
+        Hunting.update(drone, now)
+    end
+    Flight.step(drone, now, deltaSeconds)
+    Turret.step(drone, now, deltaSeconds)
+    Minigun.step(drone, now, deltaSeconds)
+    Missiles.step(drone, now)
+end
 
 -- ============================================================
 -- Getting hit
 -- ============================================================
 
-Events.EntityHit:connect(function(hit)
-    local drone = partOf[hit.entity.id]
-    if not drone then
-        return
-    end
+local function takeHit(drone: Drone.Drone, part: ServerEntity, hit: EntityHit)
     local now = Timers.now()
     Hunting.provoke(drone, hit.attacker, now)
     drone.plan.shot = true
-    if Wrecking.hit(drone, hit.entity, hit.damage, now) then
+    if Wrecking.hit(drone, part, hit.damage, now) then
         forget(drone)
     end
-end)
+end
 
--- A part removed some other way (undo, cleanup) takes the drone apart.
-Events.EntityRemoved:connect(function(entity)
-    local drone = partOf[entity.id]
+-- A body removed some other way (undo, cleanup) takes its parts with it.
+local function takeApart(body: Entity)
+    local drone = drones[body.id]
     if not drone then
         return
     end
-    partOf[entity.id] = nil
-    if entity.id == drone.body.id then
-        for _, fan in drone.fans do
-            if fan.entity:isValid() then
-                fan.entity:destroy()
-            end
+    for _, fan in drone.fans do
+        if fan.entity:isValid() then
+            fan.entity:destroy()
         end
-        if drone.gun.entity:isValid() then
-            drone.gun.entity:destroy()
-        end
-        forget(drone)
+    end
+    if drone.gun.entity:isValid() then
+        drone.gun.entity:destroy()
+    end
+    forget(drone)
+end
+
+-- ============================================================
+-- The kinds
+-- ============================================================
+
+for _, kind in Kinds.KINDS do
+    if Kinds.isBuildable(kind) then
+        Entities.define(kind.id, {
+            model = kind.body,
+            frozen = true,
+            tags = Drone.TAGS,
+            onSpawned = function(body)
+                takeOver(kind, body)
+            end,
+            onStep = step,
+            onHit = function(body, hit)
+                local drone = drones[body.id]
+                if drone then
+                    takeHit(drone, body, hit)
+                end
+            end,
+            onRemoved = takeApart,
+        })
+    end
+end
+Kinds.listInSpawnMenu()
+
+-- The fans and the gun aren't kinds of their own: a hit on one goes to
+-- its drone, and one removed some other way is let go of.
+Events.EntityHit:connect(function(hit)
+    local drone = partOf[hit.entity.id]
+    if drone and hit.entity.id ~= drone.body.id then
+        takeHit(drone, hit.entity, hit)
+    end
+end)
+
+Events.EntityRemoved:connect(function(entity)
+    local drone = partOf[entity.id]
+    if drone and entity.id ~= drone.body.id then
+        partOf[entity.id] = nil
     end
 end)

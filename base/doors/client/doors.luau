@@ -1,6 +1,7 @@
 --!strict
 
 local Shared = require("../shared/doors")
+require("../shared/spawnlist")
 
 -- ============================================================
 -- 1. The use key

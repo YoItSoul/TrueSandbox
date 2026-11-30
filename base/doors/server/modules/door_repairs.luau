@@ -31,15 +31,15 @@ Repairs.seconds = 600
 local CLEAR_METERS = 1.2
 
 -- Called right after a door is set up, so the map has had its say
--- (locking it, making it unbreakable).
-function Repairs.remember(frame: ServerEntity)
+-- (locking it, making it unbreakable), with where it stands shut.
+function Repairs.remember(frame: ServerEntity, position: vector, rotation: vector)
     if frame.owner or plans[frame.id] then
         return
     end
     plans[frame.id] = {
         model = frame.model,
-        position = frame.position,
-        rotation = frame.rotation,
+        position = position,
+        rotation = rotation,
         tags = frame.tags,
         locked = frame:getValue("locked") == true,
         unbreakable = frame:getValue("unbreakable") == true,

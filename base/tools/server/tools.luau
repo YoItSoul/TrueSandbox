@@ -686,11 +686,10 @@ end)
 -- ============================================================
 -- 8. Catching up players who join later
 -- ============================================================
--- Someone joining now missed every thruster message so far. Nothing
--- needs resending: paint is the object's own color (section 4), and
--- thrusters live in values on their objects
--- (server/modules/contraptions.luau), which the client reads when it
--- starts.
+-- Nothing needs resending to someone joining now: paint is the
+-- object's own color (section 4), and a thruster's flame follows its
+-- "running" value (server/modules/contraptions.luau), which every
+-- player's game gets with the thruster.
 
 Events.PlayerJoined:connect(function(player)
     share(player, stateOf(player))

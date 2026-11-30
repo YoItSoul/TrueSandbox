@@ -62,6 +62,7 @@ end
 -- Both fans are gone: the body falls, tumbling.
 local function startFalling(drone: Drone.Drone, now: number)
     drone.fallingSince = now
+    drone.body:setValue("falling", true)
     if drone.gun.entity:isValid() then
         drone.gun.entity:setValue(Kinds.GUN_SPIN, 0, { visibleTo = "everyone" })
     end
@@ -95,6 +96,7 @@ local function hitFan(drone: Drone.Drone, entity: ServerEntity, damage: number, 
     end
     local fan = drone.fans[index]
     fan.health -= damage
+    fan.entity:setValue("health", fan.health)
     if fan.health > 0 then
         return
     end
@@ -116,6 +118,7 @@ function Wrecking.hit(drone: Drone.Drone, entity: ServerEntity, damage: number, 
     end
     local taken = if Drone.isArmored(drone) then damage * (1 - drone.kind.armor) else damage
     drone.health -= taken
+    drone.body:setValue("health", drone.health)
     if drone.health <= 0 then
         Wrecking.explode(drone)
         return true
