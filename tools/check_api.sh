@@ -168,6 +168,14 @@ check_surface() {
     run_python "$ROOT/tools/api_surface.py" check "$DIST_DIR" "$SURFACE_LOCK"
 }
 
+# Every name follows the rules on the Naming page (start/naming.mdx): camelCase members, PascalCase
+# events and types, Seconds on times, getX only beside setX, max and min on limits, and no
+# true/false as a plain argument. Names marked deprecated pass.
+check_naming() {
+    echo "Checking the API's names"
+    run_python "$ROOT/tools/api_naming.py" "$ROOT/api" "$SURFACE_LOCK"
+}
+
 # Every part of the API gets its own docs page (decision 0060 in the engine repository): the site
 # reads each part's realms and signature from site/src/data/api.json, written here from the
 # definitions, and every part must be on a page.
@@ -226,6 +234,7 @@ main() {
     check_game_time || status=1
     check_realm_violations || status=1
     check_surface || status=1
+    check_naming || status=1
     write_members || status=1
     check_docs_members || status=1
     check_docs_code || status=1
