@@ -9,7 +9,7 @@ related: [Session.setSystems]
 guide: /api/session/#gravity
 ---
 
-Changes the world's gravity, in meters a second squared. Everything loose follows it at once: props, ragdolls, ropes, vehicles, water, and anything thrown. Players' games get it with the game's rules, so their own movement predicts it. `Session.getGravity()` gives it back, on the server and on players' games.
+Changes the world's gravity, in meters a second squared. Any server mod can change it, like the reach, and the last call wins. Everything loose follows it at once: props, ragdolls, ropes, vehicles, water, and anything thrown. Players' games get it with the game's rules, so their own movement predicts it. `Session.getGravity()` gives it back, on the server and on players' games.
 
 ```lua server
 -- The moon: everything falls about a sixth as fast.
@@ -26,5 +26,11 @@ print(Session.getGravity()) -- 0, -1.6, 0
 
 ## Notes
 
-- People only feel gravity that points down: they fall as fast as its length. Gravity pointing sideways or up moves things, not people, so a level where props slide toward a wall doesn't drag the players along. To move people another way, use a [movement mode](/api/movement/).
-- A [movement mode](/api/movement/)'s `gravityScale` scales whatever gravity people feel.
+- People only feel the downward part: with `vector.create(3, -4, 0)` they fall as if gravity were 4. Gravity with a `y` of 0 or more doesn't make them fall at all, so a level where props slide toward a wall doesn't drag the players along. To move people another way, use a [movement mode](/api/movement/), whose `gravityScale` scales whatever gravity they feel.
+- Thrown things and water's lift follow the whole vector. Vehicles' suspension and the sag of ropes are still tuned for Earth's 9.8, so they ride a little stiff or loose under other gravity.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| It's longer than 100. | `Gravity is at most 100 meters a second each second, like vector.create(0, -9.8, 0).` |
