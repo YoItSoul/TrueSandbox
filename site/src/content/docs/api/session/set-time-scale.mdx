@@ -33,3 +33,12 @@ At 0.3, those 2 seconds of game time take about 6.7 real seconds.
 
 - `Timers.after` and `Timers.every` count game time, so they slow down with everything else. Script time limits, web request timeouts, and the like stay on real time.
 - The network keeps its usual rate: players get as many updates a second as ever, each covering less game time.
+- `Timers.now()` never jumps: it keeps counting from where it was, at the new rate.
+- On players' games the whole sound slows or speeds with it, pitch and all.
+- A new game starts back at 1.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `scale` is out of range. | `The time scale goes from 0.05 (very slow) to 4 (four times as fast); 1 is normal.` |
