@@ -10,7 +10,9 @@
 --                                 Watch   Go to   Dealt with
 --
 -- Watch and Go to only show while the reported player is still
--- here. Dealt with puts your name on it, so other admins know.
+-- here. Claim puts your name on it while you look into it ("Bea is
+-- handling this"), and Let go takes it off. Dealt with puts your name
+-- on it for good, so other admins know.
 --
 -- Appeals from banned players are here too, with what the ban was
 -- under them, and Unban for admins who can lift bans:
@@ -29,6 +31,8 @@ export type ReportRow = {
     line: string,
     targetId: string,
     isDealtWith: boolean,
+    -- "" for nobody, "you", or "other".
+    claim: string,
     details: string,
     banKey: string,
 }
@@ -36,6 +40,7 @@ export type ReportRow = {
 export type Handlers = {
     act: (action: string, matchId: string) -> (),
     dealtWith: (id: number) -> (),
+    claim: (id: number, wanted: boolean) -> (),
     unban: (key: string) -> (),
 }
 
@@ -77,6 +82,15 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
         if report.banKey ~= "" and powers.unban then
             addButton(buttons, "Unban", function()
                 handlers.unban(report.banKey)
+            end)
+        end
+        if not report.isDealtWith and report.claim == "" then
+            addButton(buttons, "Claim", function()
+                handlers.claim(report.id, true)
+            end)
+        elseif not report.isDealtWith and report.claim == "you" then
+            addButton(buttons, "Let go", function()
+                handlers.claim(report.id, false)
             end)
         end
         if not report.isDealtWith then

@@ -166,7 +166,7 @@ map_after_minutes = 10       # map votes open this long into a match
 - **Players:** kick, [warn](#warnings), [watch](#watching-players), bring, go to, send back, freeze, mute chat or voice, clean up, [noclip, god, slay](#noclip-god-and-slay), ban (length, reason, private note), set rank, copy id. Warnings are listed under each name. **Go on duty** at the top [goes on duty or off](#on-duty-and-off-duty).
 - **Bans:** reason, end, who, note, the player's [appeal](#appeals), **Unban**.
 - **Ranks:** **People** lists everyone with a rank, online or not. People in `admin.toml` say "change it there". Changing a rank that can give ranks asks **Are you sure?** **Ranks** [changes the ranks themselves](#editing-ranks-in-the-game). **Roles** lists every [role](#roles) and who here has which, and gives or takes one from the player picked on the Players page.
-- **Reports:** [reports to admins](#reports-to-admins) and [appeals](#appeals), newest first, with **Watch**, **Go to**, **Unban**, **Dealt with**.
+- **Reports:** [reports to admins](#reports-to-admins) and [appeals](#appeals), newest first, with **Watch**, **Go to**, **Unban**, **Claim**, **Dealt with**.
 - **Server:** change map or mode, restart the match, message everyone, `admin.toml` mistakes.
 - **Log:** the newest lines of the [admin log](#the-admin-log).
 
@@ -395,6 +395,8 @@ To replace the admin mod, give yours its own id (it reads `<its id>.toml` in the
 ## Reports to admins
 
 Right-click someone on the scoreboard, **Report to admins...**, or `/report bea walls round the spawn`. Admins on get it in chat and as a card; others find it on the **Reports** page (newest 50 kept), and joining admins hear how many are waiting. Only admins and the reporter see it. A report about staff goes only to staff above them, never to the one reported; a report about the top rank (the owner) goes to the other top-rank staff as "Someone reported...", since only staff above someone see who reported them. Each one about staff is counted in the [public admin log](#the-admin-log-everyone-reads), naming nobody, and the report card offers [Report to True Sandbox](#reports-to-true-sandbox) for what breaks True Sandbox's rules on any server. One report every 30 seconds per player, and not the same person twice in five minutes.
+
+**Claim** on a report tells the other staff you're looking into it: they see "(Bea is handling this)", so two admins don't chase the same griefer, and the admin file notes it. **Let go** takes your name off again, and the claim ends by itself when the report is dealt with or you leave.
 
 ## Reports to True Sandbox
 

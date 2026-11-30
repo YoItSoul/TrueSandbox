@@ -158,6 +158,9 @@ local reportsPage = ReportsPage.build(view.pages[4], view.pageWidth, view.pageHe
     dealtWith = function(id: number)
         Net.send(Reports.DealtWith, { id = id })
     end,
+    claim = function(id: number, wanted: boolean)
+        Net.send(Reports.Claim, { id = id, claim = wanted })
+    end,
     unban = function(key: string)
         Net.send(Shared.Unban, { key = key })
     end,
@@ -330,6 +333,7 @@ Net.listen(Reports.List, function(list)
             line = list.lines[index] or "",
             targetId = list.targetIds[index] or "",
             isDealtWith = list.isDealtWith[index] == true,
+            claim = list.claims[index] or "",
             details = list.details[index] or "",
             banKey = list.banKeys[index] or "",
         })

@@ -167,6 +167,7 @@ Events.PlayerLeft:connect(function(player)
     Moving.forget(player)
     Spectating.forget(player)
     Duty.forget(player)
+    Reports.forget(player)
     PublicLog.noteSeen(player)
 end)
 

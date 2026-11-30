@@ -22,7 +22,8 @@ local Arrived: NetDescriptor<{ text: string }> = Net.define("admin_report_arrive
 
 -- The recent reports, newest first, as lists that line up. ids
 -- give back to mark one dealt with; targetIds are matchIds of those
--- still here ("" when they've left), for Watch and Go to.
+-- still here ("" when they've left), for Watch and Go to. claims
+-- says who's handling each: "" for nobody, "you", or "other".
 -- An appeal from a banned player is on the list too: details says
 -- what the ban was, and banKeys the account to give back to unban
 -- them ("" for reports, and for bans by address).
@@ -31,6 +32,7 @@ local List: NetDescriptor<{
     lines: { string },
     targetIds: { string },
     isDealtWith: { boolean },
+    claims: { string },
     details: { string },
     banKeys: { string },
 }> = Net.define("admin_reports", {
@@ -38,10 +40,16 @@ local List: NetDescriptor<{
     lines = "{string}",
     targetIds = "{string}",
     isDealtWith = "{boolean}",
+    claims = "{string}",
     details = "{string}",
     banKeys = "{string}",
 })
 
 local DealtWith: NetDescriptor<{ id: number }> = Net.define("admin_report_dealt", { id = "number" })
 
-return table.freeze({ Send = Send, Arrived = Arrived, List = List, DealtWith = DealtWith })
+-- Taking a report on (claim = true), so other staff see you're on it,
+-- or letting it go again.
+local Claim: NetDescriptor<{ id: number, claim: boolean }> =
+    Net.define("admin_report_claim", { id = "number", claim = "boolean" })
+
+return table.freeze({ Send = Send, Arrived = Arrived, List = List, DealtWith = DealtWith, Claim = Claim })

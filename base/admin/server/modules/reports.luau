@@ -29,6 +29,12 @@
 -- the same person can't be reported by the same player twice in
 -- five minutes. The newest 50 are kept.
 --
+-- Staff take a report on with Claim on the Reports page: the others
+-- then see "(Bea is handling this)" on it, so two admins don't chase
+-- the same griefer. The admin file notes it. A claim ends when the
+-- report is dealt with, when the claimer lets it go, or when they
+-- leave; claims aren't kept when the server restarts.
+--
 -- Appeals from banned players come here too. A banned player can
 -- send one from their ban screen (when server.toml has
 -- appeal_form = true); the engine keeps it with the ban in bans.txt
@@ -53,6 +59,11 @@ type BanFacts = { key: string, reason: string, by: string, when: string, ends: s
 type About = { reporter: string, account: string, name: string, said: string, when: string, level: number }
 
 type Report = { id: number, line: string, targetMatchId: string, dealtBy: string, ban: BanFacts?, about: About? }
+
+-- Who's handling a report, by its id. Not kept between restarts.
+type Claim = { name: string, matchId: string }
+
+local claims: { [number]: Claim } = {}
 
 local STORAGE_KEY = "reports"
 local MOST_KEPT = 50
@@ -290,18 +301,30 @@ local function detailsOf(ban: BanFacts, asker: ServerPlayer): string
     return `Banned on {ban.when}{by} for {ban.reason}, ends {ban.ends}{note}`
 end
 
+-- After the line: who dealt with it, or who's handling it.
+local function stateOf(entry: Report): string
+    local claim = claims[entry.id]
+    if entry.dealtBy ~= "" then
+        return `  (dealt with by {entry.dealtBy})`
+    elseif claim then
+        return `  ({claim.name} is handling this)`
+    end
+    return ""
+end
+
 local function sendList(asker: ServerPlayer)
-    local lists = { ids = {}, lines = {}, targetIds = {}, isDealtWith = {}, details = {}, banKeys = {} }
+    local lists = { ids = {}, lines = {}, targetIds = {}, isDealtWith = {}, claims = {}, details = {}, banKeys = {} }
     for _, entry in reports do
         if not mayRead(asker, entry.about) then
             continue
         end
         local isHere = entry.targetMatchId ~= "" and Players.get(entry.targetMatchId) ~= nil
         table.insert(lists.ids, entry.id)
-        local dealt = if entry.dealtBy ~= "" then `  (dealt with by {entry.dealtBy})` else ""
-        table.insert(lists.lines, lineFor(asker, entry) .. dealt)
+        local claim = claims[entry.id]
+        table.insert(lists.lines, lineFor(asker, entry) .. stateOf(entry))
         table.insert(lists.targetIds, if isHere then entry.targetMatchId else "")
         table.insert(lists.isDealtWith, entry.dealtBy ~= "")
+        table.insert(lists.claims, if not claim then "" elseif claim.matchId == asker.matchId then "you" else "other")
         table.insert(lists.details, if entry.ban then detailsOf(entry.ban, asker) else "")
         table.insert(lists.banKeys, if entry.ban then entry.ban.key else "")
     end
@@ -312,6 +335,7 @@ local function dealWith(actor: ServerPlayer, id: number): string
     for _, entry in reports do
         if entry.id == id and entry.dealtBy == "" and mayRead(actor, entry.about) then
             entry.dealtBy = actor.name
+            claims[id] = nil
             save()
             AdminLog.record(`{AdminLog.who(actor)} dealt with the report: {entry.line}`)
             local whose = if entry.about then ` about {entry.about.name}` else ""
@@ -322,6 +346,53 @@ local function dealWith(actor: ServerPlayer, id: number): string
     return "That report is gone, or already dealt with."
 end
 
+-- Every staff member here who has the Reports page sees a claim
+-- change at once.
+local function sendToStaff()
+    for _, player in Players.all() do
+        if Telling.isStaff(player) then
+            sendList(player)
+        end
+    end
+end
+
+local function claim(actor: ServerPlayer, id: number, wanted: boolean): string
+    for _, entry in reports do
+        if entry.id == id and entry.dealtBy == "" and mayRead(actor, entry.about) then
+            local held = claims[id]
+            if not wanted then
+                if not held or held.matchId ~= actor.matchId then
+                    return "You aren't handling that report."
+                end
+                claims[id] = nil
+                AdminLog.record(`{AdminLog.who(actor)} let go of the report: {entry.line}`)
+                return "You let it go. Someone else can take it on."
+            end
+            if held and held.matchId ~= actor.matchId then
+                return `{held.name} is already handling that report.`
+            end
+            claims[id] = { name = actor.name, matchId = actor.matchId }
+            AdminLog.record(`{AdminLog.who(actor)} is handling the report: {entry.line}`)
+            return "You're handling it. Other staff see your name on it."
+        end
+    end
+    return "That report is gone, or already dealt with."
+end
+
+-- Someone leaving lets go of what they were handling.
+local function forget(player: ServerPlayer)
+    local hadAny = false
+    for id, held in claims do
+        if held.matchId == player.matchId then
+            claims[id] = nil
+            hadAny = true
+        end
+    end
+    if hadAny then
+        sendToStaff()
+    end
+end
+
 local function listWaiting(caller: ServerPlayer?): string
     if caller and not Telling.isStaff(caller) then
         return "Only admins see reports. Type /report <player> <what happened> to send one."
@@ -330,7 +401,7 @@ local function listWaiting(caller: ServerPlayer?): string
     for _, entry in reports do
         local isReadable = caller == nil or mayRead(caller, entry.about)
         if entry.dealtBy == "" and isReadable and #lines < 5 then
-            table.insert(lines, if caller then lineFor(caller, entry) else entry.line)
+            table.insert(lines, (if caller then lineFor(caller, entry) else entry.line) .. stateOf(entry))
         end
     end
     if #lines == 0 then
@@ -357,7 +428,13 @@ local function listen()
     Net.listen(Shared.DealtWith, function(actor, asked)
         if Telling.isStaff(actor) then
             Telling.tell(actor, dealWith(actor, asked.id))
-            sendList(actor)
+            sendToStaff()
+        end
+    end)
+    Net.listen(Shared.Claim, function(actor, asked)
+        if Telling.isStaff(actor) then
+            Telling.tell(actor, claim(actor, asked.id, asked.claim))
+            sendToStaff()
         end
     end)
 end
@@ -369,4 +446,5 @@ return table.freeze({
     listWaiting = listWaiting,
     remind = remind,
     listen = listen,
+    forget = forget,
 })
