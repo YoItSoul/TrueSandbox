@@ -101,7 +101,7 @@ local TOOLS: { Tool } = {
 
 local READ_EVERY_SECONDS = 1
 
-local function fromInfo(info: ToolInfo): Tool
+local function fromInfo(info: ToolDescriptor): Tool
     return {
         name = info.name,
         title = info.title,
@@ -122,7 +122,7 @@ local changeHooks: { (before: { Tool }) -> () } = {}
 
 local function readDefinedTools()
     local infos = table.clone(Tools.all())
-    table.sort(infos, function(a: ToolInfo, b: ToolInfo): boolean
+    table.sort(infos, function(a: ToolDescriptor, b: ToolDescriptor): boolean
         return a.name < b.name
     end)
     local names = {}

@@ -2,7 +2,7 @@
 title: Graphics.current
 description: Gives back the player's graphics and screen settings.
 member: Graphics.current
-covers: [CurrentGraphics, GraphicsPreset, ShadowQuality, FogDetail, CornerShading, BounceLight, Reflections, ModelDetail, Upscaler, EdgeSmoothing, VSyncMode, DisplayMode, Graphics]
+covers: [CurrentGraphics, GraphicsPreset, ShadowQuality, FogDetail, CornerShading, BounceLight, Reflections, ModelDetail, Upscaler, EdgeSmoothing, VsyncMode, DisplayMode, Graphics]
 summary: Gives back the player's graphics and screen settings.
 group: The player's settings
 related: [Accessibility.current]
@@ -38,7 +38,7 @@ print(graphics.preset, graphics.vsync)
 | `taa` | `boolean` | Smoothing over time. |
 | `textureFiltering` | `number` | 0, 2, 4, 8, or 16. |
 | `hdTextures` | `boolean` | Sharper pictures from the optional HD textures pack. Only the `ultra` preset turns it on, and it only shows when the player installed the pack. |
-| `vsync` | `VSyncMode` | `"off"`, `"on"`, `"adaptive"`, or `"mailbox"`. |
+| `vsync` | `VsyncMode` | `"off"`, `"on"`, `"adaptive"`, or `"mailbox"`. |
 | `displayMode` | `DisplayMode` | `"windowed"`, `"borderless"`, or `"fullscreen"`. |
 | `frameLimit` | `number` | The most frames a second, or 0 for no limit. |
 | `variableRefresh` | `boolean` | FreeSync or G-Sync: fullscreen with vsync, held a few frames under the screen's refresh rate. |

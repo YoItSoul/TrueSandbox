@@ -33,8 +33,6 @@ export type ValueOptions = {
     read visibleTo: ValueVisibility?,
 }
 
-export type PlayerValueOptions = ValueOptions
-
 export type JointKind = "weld" | "rope" | "hinge" | "piston" | "ball" | "slider" | "spring"
 
 -- What a player's movement keys say: forward and right from -1 to 1.
@@ -607,17 +605,18 @@ export type ShapeHit<E = Entity> = { -- experimental
     read position: vector, -- experimental
 }
 
---- One ray for Physics.raycasts.
-export type RayRequest = { -- experimental
-    read origin: vector, -- experimental
-    read direction: vector, -- experimental
-    read range: number?, -- experimental
+-- A ray: where it starts, which way it goes, and how far (Physics.raycasts), or the ray under a
+-- point on the screen (Cameras.toWorld).
+export type Ray = {
+    read origin: vector,
+    read direction: vector,
+    read range: number?,
 }
 
 export type PhysicsQueries<E = Entity> = {
     raycast: (origin: vector, direction: vector, options: RaycastOptions?) -> RaycastHit<E>?,
     overlapSphere: (center: vector, radius: number) -> { E },
-    raycasts: (rays: { RayRequest }, ignore: { E }?) -> { RaycastHit<E> | false }, -- experimental
+    raycasts: (rays: { Ray }, ignore: { E }?) -> { RaycastHit<E> | false }, -- experimental
     cast: (shape: PhysicsShape, from: vector, to: vector, options: { read ignore: { E }? }?) -> ShapeHit<E>?, -- experimental
     overlap: (shape: PhysicsShape, position: vector, options: { read ignore: { E }? }?) -> { E }, -- experimental
 }
@@ -735,7 +734,7 @@ export type ToolSetting = { -- experimental
 
 --- A tool for the tool gun, as Tools.all lists it: its full name, what the tool menu shows, how
 --- many things a use catches, what it aims at, whether it has a right click, and its settings.
-export type ToolInfo = { -- experimental
+export type ToolDescriptor = { -- experimental
     read name: string, -- experimental
     read title: string, -- experimental
     read category: string, -- experimental
@@ -763,7 +762,7 @@ export type ToolDefinition = { -- experimental
 --- players' games list it in the tool menu. all lists them.
 export type SharedTools = { -- experimental
     define: (name: string, definition: ToolDefinition) -> string, -- experimental
-    all: () -> { ToolInfo }, -- experimental
+    all: () -> { ToolDescriptor }, -- experimental
 }
 
 --- A way of moving (Movement.defineMode). Every field is optional; one left out moves as walking
@@ -811,7 +810,7 @@ export type AnimationBoneKey = { -- experimental
 --- What Animation.makeClip builds: clips played one after the other (each a name or a part), and
 --- keys for bones by their own names or the humanoid's, over those clips or on body's skeleton
 --- alone, for length seconds. looping and markers as in a pack.
-export type AnimationClipRecipe = { -- experimental
+export type AnimationClipDefinition = { -- experimental
     read clips: { string | AnimationClipPart }?, -- experimental
     read body: string?, -- experimental
     read keys: { read [string]: { AnimationBoneKey } }?, -- experimental
@@ -827,7 +826,7 @@ export type AnimationClipRecipe = { -- experimental
 --- id. Run both in shared/ so both sides know them. rigs lists the rigs this game knows.
 export type SharedAnimation = { -- experimental
     defineRig: (name: string, bones: { read [string]: string }) -> string, -- experimental
-    makeClip: (name: string, recipe: AnimationClipRecipe) -> string, -- experimental
+    makeClip: (name: string, recipe: AnimationClipDefinition) -> string, -- experimental
     rigs: () -> { string }, -- experimental
 }
 

@@ -2,7 +2,7 @@
 title: Physics.raycasts
 description: Casts many rays in one call.
 member: PhysicsQueries.raycasts
-covers: [RayRequest]
+covers: [Ray]
 summary: Casts many rays in one call.
 group: Looking into the world
 related: [PhysicsQueries.raycast]
@@ -22,7 +22,7 @@ local hits = Physics.raycasts({
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `rays` | `{ RayRequest }` | Each `{ origin, direction, range? }`, `range` 1,000 meters if left out. |
+| `rays` | `{ Ray }` | Each `{ origin, direction, range? }`, `range` 1,000 meters if left out. |
 | `ignore` | `{ Entity }?` | Things every ray passes through. |
 
 ## Returns

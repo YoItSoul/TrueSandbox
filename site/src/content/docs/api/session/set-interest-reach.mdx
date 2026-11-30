@@ -2,7 +2,7 @@
 title: Session.setInterestReach
 description: Sets how far each player is sent the people around them, and how often by distance.
 member: Session.setInterestReach
-covers: [InterestTiers]
+covers: [InterestTierSettings]
 summary: Sets how far each player is sent the people around them, and how often by distance.
 group: Reach
 related: [Session.getInterestReach, Session.getInterestTiers, Players.setSecrets]
@@ -21,7 +21,7 @@ Session.setInterestReach(800, { near = 60, middle = 200 })
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `meters` | `number?` | The reach, from 16 to 100,000 m. `0` or `nil` turns your mode's reach off. If the host set one in [server.toml](/host/make-it-yours/#reach), the smaller of the two is used. |
-| `tiers` | `InterestTiers?` | How far each tier goes, and how often each is sent. Leave it out for the usual tiers. |
+| `tiers` | `InterestTierSettings?` | How far each tier goes, and how often each is sent. Leave it out for the usual tiers. |
 
 ## Options
 

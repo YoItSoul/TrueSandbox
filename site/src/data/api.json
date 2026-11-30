@@ -218,6 +218,72 @@
 			"experimental": true
 		}
 	],
+	"AnimationClipDefinition.body": [
+		{
+			"declaration": "read AnimationClipDefinition.body: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationClipDefinition.clips": [
+		{
+			"declaration": "read AnimationClipDefinition.clips: { string | AnimationClipPart }?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationClipDefinition.keys": [
+		{
+			"declaration": "read AnimationClipDefinition.keys: { read [string]: { AnimationBoneKey } }?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationClipDefinition.length": [
+		{
+			"declaration": "read AnimationClipDefinition.length: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationClipDefinition.looping": [
+		{
+			"declaration": "read AnimationClipDefinition.looping: boolean?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationClipDefinition.markers": [
+		{
+			"declaration": "read AnimationClipDefinition.markers: { read [string]: number }?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"AnimationClipPart.clip": [
 		{
 			"declaration": "read AnimationClipPart.clip: string",
@@ -254,72 +320,6 @@
 	"AnimationClipPart.start": [
 		{
 			"declaration": "read AnimationClipPart.start: number?",
-			"realms": [
-				"server",
-				"client",
-				"shared"
-			],
-			"experimental": true
-		}
-	],
-	"AnimationClipRecipe.body": [
-		{
-			"declaration": "read AnimationClipRecipe.body: string?",
-			"realms": [
-				"server",
-				"client",
-				"shared"
-			],
-			"experimental": true
-		}
-	],
-	"AnimationClipRecipe.clips": [
-		{
-			"declaration": "read AnimationClipRecipe.clips: { string | AnimationClipPart }?",
-			"realms": [
-				"server",
-				"client",
-				"shared"
-			],
-			"experimental": true
-		}
-	],
-	"AnimationClipRecipe.keys": [
-		{
-			"declaration": "read AnimationClipRecipe.keys: { read [string]: { AnimationBoneKey } }?",
-			"realms": [
-				"server",
-				"client",
-				"shared"
-			],
-			"experimental": true
-		}
-	],
-	"AnimationClipRecipe.length": [
-		{
-			"declaration": "read AnimationClipRecipe.length: number?",
-			"realms": [
-				"server",
-				"client",
-				"shared"
-			],
-			"experimental": true
-		}
-	],
-	"AnimationClipRecipe.looping": [
-		{
-			"declaration": "read AnimationClipRecipe.looping: boolean?",
-			"realms": [
-				"server",
-				"client",
-				"shared"
-			],
-			"experimental": true
-		}
-	],
-	"AnimationClipRecipe.markers": [
-		{
-			"declaration": "read AnimationClipRecipe.markers: { read [string]: number }?",
 			"realms": [
 				"server",
 				"client",
@@ -2032,24 +2032,6 @@
 			"experimental": false
 		}
 	],
-	"CameraRay.direction": [
-		{
-			"declaration": "read CameraRay.direction: vector",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CameraRay.origin": [
-		{
-			"declaration": "read CameraRay.origin: vector",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"CameraRig.follow": [
 		{
 			"declaration": "CameraRig.follow: CameraTarget",
@@ -2457,7 +2439,7 @@
 	],
 	"Cameras.toWorld": [
 		{
-			"declaration": "Cameras.toWorld: (point: Point2) -> CameraRay?",
+			"declaration": "Cameras.toWorld: (point: Point2) -> Ray?",
 			"realms": [
 				"client"
 			],
@@ -3917,6 +3899,24 @@
 			"experimental": false
 		}
 	],
+	"CurrentEngineSystems.propDamage": [
+		{
+			"declaration": "read CurrentEngineSystems.propDamage: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"CurrentEngineSystems.shotRewind": [
+		{
+			"declaration": "read CurrentEngineSystems.shotRewind: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"CurrentGraphics.bounceLight": [
 		{
 			"declaration": "read CurrentGraphics.bounceLight: BounceLight",
@@ -4126,9 +4126,63 @@
 	],
 	"CurrentGraphics.vsync": [
 		{
-			"declaration": "read CurrentGraphics.vsync: VSyncMode",
+			"declaration": "read CurrentGraphics.vsync: VsyncMode",
 			"realms": [
 				"client"
+			],
+			"experimental": false
+		}
+	],
+	"CurrentInterestTiers.crowdRate": [
+		{
+			"declaration": "read CurrentInterestTiers.crowdRate: number",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"CurrentInterestTiers.farRate": [
+		{
+			"declaration": "read CurrentInterestTiers.farRate: number",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"CurrentInterestTiers.middle": [
+		{
+			"declaration": "read CurrentInterestTiers.middle: number",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"CurrentInterestTiers.middleRate": [
+		{
+			"declaration": "read CurrentInterestTiers.middleRate: number",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"CurrentInterestTiers.near": [
+		{
+			"declaration": "read CurrentInterestTiers.near: number",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"CurrentInterestTiers.nearLimit": [
+		{
+			"declaration": "read CurrentInterestTiers.nearLimit: number",
+			"realms": [
+				"server"
 			],
 			"experimental": false
 		}
@@ -5001,24 +5055,6 @@
 	"EngineSystemSettings.shotRewind": [
 		{
 			"declaration": "read EngineSystemSettings.shotRewind: boolean?",
-			"realms": [
-				"server"
-			],
-			"experimental": false
-		}
-	],
-	"EngineSystems.propDamage": [
-		{
-			"declaration": "read EngineSystems.propDamage: boolean",
-			"realms": [
-				"server"
-			],
-			"experimental": false
-		}
-	],
-	"EngineSystems.shotRewind": [
-		{
-			"declaration": "read EngineSystems.shotRewind: boolean",
 			"realms": [
 				"server"
 			],
@@ -7960,54 +7996,54 @@
 			"experimental": false
 		}
 	],
-	"InterestTiers.crowdRate": [
+	"InterestTierSettings.crowdRate": [
 		{
-			"declaration": "read InterestTiers.crowdRate: number?",
+			"declaration": "read InterestTierSettings.crowdRate: number?",
 			"realms": [
 				"server"
 			],
 			"experimental": false
 		}
 	],
-	"InterestTiers.farRate": [
+	"InterestTierSettings.farRate": [
 		{
-			"declaration": "read InterestTiers.farRate: number?",
+			"declaration": "read InterestTierSettings.farRate: number?",
 			"realms": [
 				"server"
 			],
 			"experimental": false
 		}
 	],
-	"InterestTiers.middle": [
+	"InterestTierSettings.middle": [
 		{
-			"declaration": "read InterestTiers.middle: number?",
+			"declaration": "read InterestTierSettings.middle: number?",
 			"realms": [
 				"server"
 			],
 			"experimental": false
 		}
 	],
-	"InterestTiers.middleRate": [
+	"InterestTierSettings.middleRate": [
 		{
-			"declaration": "read InterestTiers.middleRate: number?",
+			"declaration": "read InterestTierSettings.middleRate: number?",
 			"realms": [
 				"server"
 			],
 			"experimental": false
 		}
 	],
-	"InterestTiers.near": [
+	"InterestTierSettings.near": [
 		{
-			"declaration": "read InterestTiers.near: number?",
+			"declaration": "read InterestTierSettings.near: number?",
 			"realms": [
 				"server"
 			],
 			"experimental": false
 		}
 	],
-	"InterestTiers.nearLimit": [
+	"InterestTierSettings.nearLimit": [
 		{
-			"declaration": "read InterestTiers.nearLimit: number?",
+			"declaration": "read InterestTierSettings.nearLimit: number?",
 			"realms": [
 				"server"
 			],
@@ -11013,7 +11049,7 @@
 	],
 	"PhysicsQueries.raycasts": [
 		{
-			"declaration": "PhysicsQueries.raycasts: (rays: { RayRequest }, ignore: { E }?) -> { RaycastHit<E> | false }",
+			"declaration": "PhysicsQueries.raycasts: (rays: { Ray }, ignore: { E }?) -> { RaycastHit<E> | false }",
 			"realms": [
 				"server",
 				"client",
@@ -12593,37 +12629,37 @@
 			"experimental": false
 		}
 	],
-	"RayRequest.direction": [
+	"Ray.direction": [
 		{
-			"declaration": "read RayRequest.direction: vector",
+			"declaration": "read Ray.direction: vector",
 			"realms": [
 				"server",
 				"client",
 				"shared"
 			],
-			"experimental": true
+			"experimental": false
 		}
 	],
-	"RayRequest.origin": [
+	"Ray.origin": [
 		{
-			"declaration": "read RayRequest.origin: vector",
+			"declaration": "read Ray.origin: vector",
 			"realms": [
 				"server",
 				"client",
 				"shared"
 			],
-			"experimental": true
+			"experimental": false
 		}
 	],
-	"RayRequest.range": [
+	"Ray.range": [
 		{
-			"declaration": "read RayRequest.range: number?",
+			"declaration": "read Ray.range: number?",
 			"realms": [
 				"server",
 				"client",
 				"shared"
 			],
-			"experimental": true
+			"experimental": false
 		}
 	],
 	"RaycastHit.bone": [
@@ -16084,7 +16120,7 @@
 	],
 	"Session.getInterestTiers": [
 		{
-			"declaration": "Session.getInterestTiers: () -> InterestTiers",
+			"declaration": "Session.getInterestTiers: () -> CurrentInterestTiers",
 			"realms": [
 				"server"
 			],
@@ -16093,7 +16129,7 @@
 	],
 	"Session.getSystems": [
 		{
-			"declaration": "Session.getSystems: () -> EngineSystems",
+			"declaration": "Session.getSystems: () -> CurrentEngineSystems",
 			"realms": [
 				"server"
 			],
@@ -16230,7 +16266,7 @@
 	],
 	"Session.setInterestReach": [
 		{
-			"declaration": "Session.setInterestReach: (meters: number?, tiers: InterestTiers?) -> ()",
+			"declaration": "Session.setInterestReach: (meters: number?, tiers: InterestTierSettings?) -> ()",
 			"realms": [
 				"server"
 			],
@@ -16544,7 +16580,7 @@
 	],
 	"SharedAnimation.makeClip": [
 		{
-			"declaration": "SharedAnimation.makeClip: (name: string, recipe: AnimationClipRecipe) -> string",
+			"declaration": "SharedAnimation.makeClip: (name: string, recipe: AnimationClipDefinition) -> string",
 			"realms": [
 				"server",
 				"client",
@@ -16599,7 +16635,7 @@
 	],
 	"SharedTools.all": [
 		{
-			"declaration": "SharedTools.all: () -> { ToolInfo }",
+			"declaration": "SharedTools.all: () -> { ToolDescriptor }",
 			"realms": [
 				"server",
 				"client",
@@ -18286,9 +18322,9 @@
 			"experimental": true
 		}
 	],
-	"ToolInfo.aims": [
+	"ToolDescriptor.aims": [
 		{
-			"declaration": "read ToolInfo.aims: \"entities\" | \"anything\"",
+			"declaration": "read ToolDescriptor.aims: \"entities\" | \"anything\"",
 			"realms": [
 				"server",
 				"client",
@@ -18297,9 +18333,9 @@
 			"experimental": true
 		}
 	],
-	"ToolInfo.catches": [
+	"ToolDescriptor.catches": [
 		{
-			"declaration": "read ToolInfo.catches: number",
+			"declaration": "read ToolDescriptor.catches: number",
 			"realms": [
 				"server",
 				"client",
@@ -18308,9 +18344,9 @@
 			"experimental": true
 		}
 	],
-	"ToolInfo.category": [
+	"ToolDescriptor.category": [
 		{
-			"declaration": "read ToolInfo.category: string",
+			"declaration": "read ToolDescriptor.category: string",
 			"realms": [
 				"server",
 				"client",
@@ -18319,9 +18355,9 @@
 			"experimental": true
 		}
 	],
-	"ToolInfo.hasRightClick": [
+	"ToolDescriptor.hasRightClick": [
 		{
-			"declaration": "read ToolInfo.hasRightClick: boolean",
+			"declaration": "read ToolDescriptor.hasRightClick: boolean",
 			"realms": [
 				"server",
 				"client",
@@ -18330,9 +18366,9 @@
 			"experimental": true
 		}
 	],
-	"ToolInfo.hint": [
+	"ToolDescriptor.hint": [
 		{
-			"declaration": "read ToolInfo.hint: string",
+			"declaration": "read ToolDescriptor.hint: string",
 			"realms": [
 				"server",
 				"client",
@@ -18341,9 +18377,9 @@
 			"experimental": true
 		}
 	],
-	"ToolInfo.name": [
+	"ToolDescriptor.name": [
 		{
-			"declaration": "read ToolInfo.name: string",
+			"declaration": "read ToolDescriptor.name: string",
 			"realms": [
 				"server",
 				"client",
@@ -18352,9 +18388,9 @@
 			"experimental": true
 		}
 	],
-	"ToolInfo.settings": [
+	"ToolDescriptor.settings": [
 		{
-			"declaration": "read ToolInfo.settings: { ToolSetting }",
+			"declaration": "read ToolDescriptor.settings: { ToolSetting }",
 			"realms": [
 				"server",
 				"client",
@@ -18363,9 +18399,9 @@
 			"experimental": true
 		}
 	],
-	"ToolInfo.title": [
+	"ToolDescriptor.title": [
 		{
-			"declaration": "read ToolInfo.title: string",
+			"declaration": "read ToolDescriptor.title: string",
 			"realms": [
 				"server",
 				"client",
@@ -25009,9 +25045,9 @@
 			"experimental": true
 		}
 	],
-	"type AnimationClipPart": [
+	"type AnimationClipDefinition": [
 		{
-			"declaration": "export type AnimationClipPart = {...}",
+			"declaration": "export type AnimationClipDefinition = {...}",
 			"realms": [
 				"server",
 				"client",
@@ -25020,9 +25056,9 @@
 			"experimental": true
 		}
 	],
-	"type AnimationClipRecipe": [
+	"type AnimationClipPart": [
 		{
-			"declaration": "export type AnimationClipRecipe = {...}",
+			"declaration": "export type AnimationClipPart = {...}",
 			"realms": [
 				"server",
 				"client",
@@ -25412,15 +25448,6 @@
 			"experimental": false
 		}
 	],
-	"type CameraRay": [
-		{
-			"declaration": "export type CameraRay = {...}",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type CameraRig": [
 		{
 			"declaration": "declare extern type CameraRig",
@@ -25660,11 +25687,29 @@
 			"experimental": false
 		}
 	],
+	"type CurrentEngineSystems": [
+		{
+			"declaration": "export type CurrentEngineSystems = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"type CurrentGraphics": [
 		{
 			"declaration": "export type CurrentGraphics = {...}",
 			"realms": [
 				"client"
+			],
+			"experimental": false
+		}
+	],
+	"type CurrentInterestTiers": [
+		{
+			"declaration": "export type CurrentInterestTiers = {...}",
+			"realms": [
+				"server"
 			],
 			"experimental": false
 		}
@@ -25896,15 +25941,6 @@
 	"type EngineSystemSettings": [
 		{
 			"declaration": "export type EngineSystemSettings = {...}",
-			"realms": [
-				"server"
-			],
-			"experimental": false
-		}
-	],
-	"type EngineSystems": [
-		{
-			"declaration": "export type EngineSystems = {...}",
 			"realms": [
 				"server"
 			],
@@ -26392,9 +26428,9 @@
 			"experimental": false
 		}
 	],
-	"type InterestTiers": [
+	"type InterestTierSettings": [
 		{
-			"declaration": "export type InterestTiers = {...}",
+			"declaration": "export type InterestTierSettings = {...}",
 			"realms": [
 				"server"
 			],
@@ -27159,17 +27195,6 @@
 			"experimental": false
 		}
 	],
-	"type PlayerValueOptions": [
-		{
-			"declaration": "export type PlayerValueOptions = ValueOptions",
-			"realms": [
-				"server",
-				"client",
-				"shared"
-			],
-			"experimental": false
-		}
-	],
 	"type PlayerView": [
 		{
 			"declaration": "export type PlayerView = Player",
@@ -27297,15 +27322,15 @@
 			"experimental": false
 		}
 	],
-	"type RayRequest": [
+	"type Ray": [
 		{
-			"declaration": "export type RayRequest = {...}",
+			"declaration": "export type Ray = {...}",
 			"realms": [
 				"server",
 				"client",
 				"shared"
 			],
-			"experimental": true
+			"experimental": false
 		}
 	],
 	"type RaycastHit": [
@@ -28158,9 +28183,9 @@
 			"experimental": true
 		}
 	],
-	"type ToolInfo": [
+	"type ToolDescriptor": [
 		{
-			"declaration": "export type ToolInfo = {...}",
+			"declaration": "export type ToolDescriptor = {...}",
 			"realms": [
 				"server",
 				"client",
@@ -28868,15 +28893,6 @@
 			"experimental": false
 		}
 	],
-	"type VSyncMode": [
-		{
-			"declaration": "export type VSyncMode = \"off\" | \"on\" | \"adaptive\" | \"mailbox\"",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
 	"type ValueOptions": [
 		{
 			"declaration": "export type ValueOptions = {...}",
@@ -28957,6 +28973,15 @@
 				"server",
 				"client",
 				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"type VsyncMode": [
+		{
+			"declaration": "export type VsyncMode = \"off\" | \"on\" | \"adaptive\" | \"mailbox\"",
+			"realms": [
+				"client"
 			],
 			"experimental": false
 		}

@@ -3,6 +3,7 @@ title: Session.getInterestTiers
 description: Gives back how far each tier of the reach goes, and how often each is sent.
 member: Session.getInterestTiers
 summary: Gives back how far each tier of the reach goes, and how often each is sent.
+covers: [CurrentInterestTiers]
 group: Reach
 related: [Session.setInterestReach, Session.getInterestReach]
 guide: /api/session/#reach
@@ -17,4 +18,4 @@ print(`near is within {tiers.near} m, middle within {tiers.middle} m`)
 
 ## Returns
 
-`InterestTiers`, with every field set: `near` and `middle` in meters, `middleRate`, `farRate`, and `crowdRate` in times a second, and `nearLimit` in people. They're what your mode asked for with [`setInterestReach`](/api/session/set-interest-reach/), or the usual 40 m, 150 m, 10, 2, 10, and 24. `nearLimit` is the smaller of the mode's and the host's.
+`CurrentInterestTiers`, with every field set: `near` and `middle` in meters, `middleRate`, `farRate`, and `crowdRate` in times a second, and `nearLimit` in people. They're what your mode asked for with [`setInterestReach`](/api/session/set-interest-reach/), or the usual 40 m, 150 m, 10, 2, 10, and 24. `nearLimit` is the smaller of the mode's and the host's.

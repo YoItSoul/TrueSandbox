@@ -2,7 +2,7 @@
 title: Animation.makeClip
 description: Builds a new clip from pack clips and keys of your own, to play on any humanoid body.
 member: SharedAnimation.makeClip
-covers: [AnimationClipRecipe, AnimationClipPart, AnimationBoneKey]
+covers: [AnimationClipDefinition, AnimationClipPart, AnimationBoneKey]
 summary: Builds a new clip from pack clips and keys of your own.
 group: Rigs
 related: [Animation.play, SharedAnimation.defineRig]
@@ -24,9 +24,9 @@ local wave = Animation.makeClip("short_wave", {
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `name` | `string` | The clip's name. A short name is put under your mod's id. |
-| `recipe` | `AnimationClipRecipe` | What to build it from. |
+| `recipe` | `AnimationClipDefinition` | What to build it from. |
 
-### AnimationClipRecipe
+### AnimationClipDefinition
 
 | Field | Type | Description |
 | --- | --- | --- |

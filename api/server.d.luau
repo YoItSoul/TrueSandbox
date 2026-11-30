@@ -1155,13 +1155,23 @@ export type NextMatchOptions = {
 -- How far each tier of Session.setInterestReach goes, in meters, how many times a second its
 -- people and things are sent, and how many near people come every snapshot before the rest
 -- count as a crowd.
-export type InterestTiers = {
+export type InterestTierSettings = {
     read near: number?,
     read middle: number?,
     read middleRate: number?,
     read farRate: number?,
     read nearLimit: number?,
     read crowdRate: number?,
+}
+
+-- The tiers in use now (Session.getInterestTiers), every one set.
+export type CurrentInterestTiers = {
+    read near: number,
+    read middle: number,
+    read middleRate: number,
+    read farRate: number,
+    read nearLimit: number,
+    read crowdRate: number,
 }
 
 -- Which engine systems Session.setSystems switches on or off. Each one left out stays as it is.
@@ -1171,7 +1181,7 @@ export type EngineSystemSettings = {
 }
 
 -- Which engine systems run in this match. Everything is on unless the game mode switched it off.
-export type EngineSystems = {
+export type CurrentEngineSystems = {
     read propDamage: boolean,
     read shotRewind: boolean,
 }
@@ -1279,11 +1289,11 @@ declare Session: {
     gameModes: () -> { GameModeDescriptor },
     maps: (gameMode: string?) -> { MapDescriptor },
     mapFit: (gameMode: string, map: string) -> MapFit,
-    setInterestReach: (meters: number?, tiers: InterestTiers?) -> (),
+    setInterestReach: (meters: number?, tiers: InterestTierSettings?) -> (),
     getInterestReach: () -> number?,
-    getInterestTiers: () -> InterestTiers,
+    getInterestTiers: () -> CurrentInterestTiers,
     setSystems: (systems: EngineSystemSettings) -> (),
-    getSystems: () -> EngineSystems,
+    getSystems: () -> CurrentEngineSystems,
 }
 
 declare Log: LogService & {

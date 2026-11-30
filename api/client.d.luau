@@ -375,11 +375,6 @@ declare extern type CameraRig with
     function isValid(self): boolean
 end
 
-export type CameraRay = {
-    read origin: vector,
-    read direction: vector,
-}
-
 export type CameraPickOptions = {
     read at: Point2?,
     read range: number?,
@@ -391,7 +386,7 @@ export type CameraPickOptions = {
 declare Cameras: {
     rig: (options: CameraRigOptions) -> CameraRig,
     toScreen: (position: vector) -> Point2?,
-    toWorld: (point: Point2) -> CameraRay?,
+    toWorld: (point: Point2) -> Ray?,
     pick: (options: CameraPickOptions?) -> RaycastHit?,
     create: (options: CameraOptions) -> Camera, -- experimental
     setView: (options: ViewOptions) -> (), -- deprecated: use Cameras.rig({ position, lookAt })
@@ -1251,7 +1246,7 @@ export type Reflections = "off" | "half" | "full"
 export type ModelDetail = "low" | "high"
 export type EdgeSmoothing = "off" | "fxaa" | "smaa"
 export type Upscaler = "fsr1" | "fsr2"
-export type VSyncMode = "off" | "on" | "adaptive" | "mailbox"
+export type VsyncMode = "off" | "on" | "adaptive" | "mailbox"
 export type DisplayMode = "windowed" | "borderless" | "fullscreen"
 
 export type CurrentGraphics = {
@@ -1272,7 +1267,7 @@ export type CurrentGraphics = {
     read upscaler: Upscaler,
     read textureFiltering: number,
     read hdTextures: boolean,
-    read vsync: VSyncMode,
+    read vsync: VsyncMode,
     read displayMode: DisplayMode,
     read frameLimit: number,
     read variableRefresh: boolean,

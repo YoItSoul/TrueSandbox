@@ -137,9 +137,6 @@ client        read CameraPickOptions.includeSelf: boolean?
 client        read CameraPickOptions.range: number?
 client        read CameraPickOptions.withTag: string?
 client        export type CameraProjection = "perspective" | "orthographic"
-client        export type CameraRay = {...}
-client        read CameraRay.direction: vector
-client        read CameraRay.origin: vector
 client        declare extern type CameraRig
 client        CameraRig.follow: CameraTarget
 client        read CameraRig.isShown: boolean
@@ -188,7 +185,7 @@ client        Cameras.pick: (options: CameraPickOptions?) -> RaycastHit?
 client        Cameras.rig: (options: CameraRigOptions) -> CameraRig
 client        Cameras.setView: (options: ViewOptions) -> ()
 client        Cameras.toScreen: (position: vector) -> Point2?
-client        Cameras.toWorld: (point: Point2) -> CameraRay?
+client        Cameras.toWorld: (point: Point2) -> Ray?
 server        export type CharacterOptions = {...}
 server        read CharacterOptions.health: number?
 server        read CharacterOptions.model: string?
@@ -293,6 +290,9 @@ server        read CurrentBlood.enabled: boolean
 server        read CurrentBlood.reach: number
 server        read CurrentBlood.splatter: string
 server        read CurrentBlood.style: "blood" | "paint"
+server        export type CurrentEngineSystems = {...}
+server        read CurrentEngineSystems.propDamage: boolean
+server        read CurrentEngineSystems.shotRewind: boolean
 client        export type CurrentGraphics = {...}
 client        read CurrentGraphics.bounceLight: BounceLight
 client        read CurrentGraphics.displayMode: DisplayMode
@@ -317,7 +317,14 @@ client        read CurrentGraphics.taa: boolean
 client        read CurrentGraphics.textureFiltering: number
 client        read CurrentGraphics.upscaler: Upscaler
 client        read CurrentGraphics.variableRefresh: boolean
-client        read CurrentGraphics.vsync: VSyncMode
+client        read CurrentGraphics.vsync: VsyncMode
+server        export type CurrentInterestTiers = {...}
+server        read CurrentInterestTiers.crowdRate: number
+server        read CurrentInterestTiers.farRate: number
+server        read CurrentInterestTiers.middle: number
+server        read CurrentInterestTiers.middleRate: number
+server        read CurrentInterestTiers.near: number
+server        read CurrentInterestTiers.nearLimit: number
 server        export type CurrentNavigationSettings = {...}
 server        read CurrentNavigationSettings.keepPlayersOn: boolean
 server        export type CurrentPropDamage = {...}
@@ -437,9 +444,6 @@ all           Effects.play: (name: string, at: vector, options: EffectOptions?) 
 server        export type EngineSystemSettings = {...}
 server        read EngineSystemSettings.propDamage: boolean?
 server        read EngineSystemSettings.shotRewind: boolean?
-server        export type EngineSystems = {...}
-server        read EngineSystems.propDamage: boolean
-server        read EngineSystems.shotRewind: boolean
 shared        declare Entities: EntityRegistry<Entity>
 client        declare Entities: EntityRegistry<Entity> & {...}
 server        declare Entities: ServerEntities
@@ -765,13 +769,13 @@ server        Interactions.all: () -> { InteractionDescriptor }
 client        Interactions.ask: (answer: (offer: InteractionOffer) -> ()) -> ()
 server+client read Interactions.range: number
 client        Interactions.run: (name: string, answer: ((answer: RequestAnswer) -> ())?) -> ()
-server        export type InterestTiers = {...}
-server        read InterestTiers.crowdRate: number?
-server        read InterestTiers.farRate: number?
-server        read InterestTiers.middle: number?
-server        read InterestTiers.middleRate: number?
-server        read InterestTiers.near: number?
-server        read InterestTiers.nearLimit: number?
+server        export type InterestTierSettings = {...}
+server        read InterestTierSettings.crowdRate: number?
+server        read InterestTierSettings.farRate: number?
+server        read InterestTierSettings.middle: number?
+server        read InterestTierSettings.middleRate: number?
+server        read InterestTierSettings.near: number?
+server        read InterestTierSettings.nearLimit: number?
 client        export type JiggleCollider = { read sphere: number } | { read capsule: number, read height: number }
 client        export type JiggleOptions = {...}
 client        read JiggleOptions.damping: number?
@@ -1210,7 +1214,6 @@ server        read PlayerThrowOptions.spin: number?
 server        export type PlayerTraffic = {...}
 server        read PlayerTraffic.player: ServerPlayer
 server        read PlayerTraffic.sentBytes: number
-all           export type PlayerValueOptions = ValueOptions
 all           export type PlayerView = Player
 shared        declare Players: PlayerRegistry<Player>
 client        declare Players: PlayerRegistry<Player> & {...}
@@ -1306,6 +1309,10 @@ server        export type RagdollSettings = {...}
 server        read RagdollSettings.enabled: boolean?
 server        read RagdollSettings.maxCount: number?
 server        read RagdollSettings.push: number?
+all           export type Ray = {...}
+all           read Ray.direction: vector
+all           read Ray.origin: vector
+all           read Ray.range: number?
 all           export type RaycastHit<E = Entity> = {...}
 all           read RaycastHit.bone: string?
 all           read RaycastHit.distance: number
@@ -1703,8 +1710,8 @@ client        Session.forgetRecentGame: (gameMode: string, map: string) -> ()
 client        Session.forgetRecentServer: (address: string) -> ()
 server+client Session.gameModes: () -> { GameModeDescriptor }
 server        Session.getInterestReach: () -> number?
-server        Session.getInterestTiers: () -> InterestTiers
-server        Session.getSystems: () -> EngineSystems
+server        Session.getInterestTiers: () -> CurrentInterestTiers
+server        Session.getSystems: () -> CurrentEngineSystems
 client        Session.hasMapEditor: () -> boolean
 client        Session.join: (options: SessionJoinOptions) -> ()
 client        Session.leave: () -> ()
@@ -1719,7 +1726,7 @@ client        Session.recentServers: () -> { RecentServer }
 client        Session.refreshServerList: () -> ()
 client        Session.removeFavorite: (server: ServerAddress) -> ()
 client        Session.serverList: () -> ServerList
-server        Session.setInterestReach: (meters: number?, tiers: InterestTiers?) -> ()
+server        Session.setInterestReach: (meters: number?, tiers: InterestTierSettings?) -> ()
 client        Session.setPresence: (options: PresenceOptions) -> ()
 server        Session.setSystems: (systems: EngineSystemSettings) -> ()
 client        Session.start: (options: SessionStartOptions) -> ()
@@ -2479,7 +2486,6 @@ server+client read Use.range: number
 client        Use.target: () -> Entity?
 client        Use.targetOf: (player: Player) -> Entity?
 server        Use.targetOf: (player: ServerPlayer) -> ServerEntity?
-client        export type VSyncMode = "off" | "on" | "adaptive" | "mailbox"
 all           export type ValueOptions = {...}
 all           read ValueOptions.visibleTo: ValueVisibility?
 all           export type ValueVisibility = "server" | "owner" | "everyone"
@@ -2517,6 +2523,7 @@ server        VoiceHearing.meters: number
 server        read VoiceHearing.speaker: ServerPlayer
 all           export type VoiceQuality = "low" | "standard" | "high" | "studio"
 all           export type VoiceReach = "everyone" | "team" | "nearby"
+client        export type VsyncMode = "off" | "on" | "adaptive" | "mailbox"
 server        export type WalkerSizeOptions = {...}
 server        read WalkerSizeOptions.height: number?
 server        read WalkerSizeOptions.radius: number?
