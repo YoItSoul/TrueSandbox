@@ -6,7 +6,7 @@
 local POSITION = vector.create(0, 1.6, -6)
 local REACH = 3
 
-local TakeCrate: EventDescriptor<{}> = Net.define("take_crate", {})
+local TakeCrate: NetDescriptor<{}> = Net.define("take_crate", {})
 
 return table.freeze({
     POSITION = POSITION,

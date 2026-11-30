@@ -51,7 +51,7 @@ export type ToolSettings = {
 local GRIDS = { 0.05, 0.1, 0.25, 0.5, 1 } -- meters
 local ANGLES = { 5, 15, 45, 90 } -- degrees
 
-local function sendAs<T>(descriptor: EventDescriptor<T>): (values: { [string]: any }) -> ()
+local function sendAs<T>(descriptor: NetDescriptor<T>): (values: { [string]: any }) -> ()
     return function(values)
         Net.send(descriptor, values :: any)
     end

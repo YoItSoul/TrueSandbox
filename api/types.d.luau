@@ -635,20 +635,18 @@ export type PayloadFieldType =
     | "color" | "color?" | "{color}" | "{color}?"
     | "entity" | "entity?" | "{entity}" | "{entity}?"
     | "player" | "player?" | "{player}" | "{player}?"
--- A payload's fields: a field word, a table of fields, or a list holding one table of fields.
-export type PayloadSchema = { [string]: PayloadFieldType | PayloadSchema | { PayloadSchema } }
-
-export type EventDescriptor<T> = {
+export type NetDescriptor<T> = {
     read name: string,
-    read schema: PayloadSchema,
+    read shape: MessageShape,
     read validate: (payload: T) -> boolean,
 }
 
 export type NetDefinitions = {
-    define: <T>(name: string, schema: PayloadSchema) -> EventDescriptor<T>,
+    define: <T>(name: string, shape: MessageShape) -> NetDescriptor<T>,
 }
 
--- A message's fields: a field word, a table of fields, or a list holding one table of fields.
+-- A Net payload's or a message's fields: a field word, a table of fields, or a list holding one
+-- table of fields.
 export type MessageShape = { read [string]: PayloadFieldType | MessageShape | { MessageShape } }
 
 export type MessageHandler<T> = (data: T, fromMod: string) -> ()
@@ -691,7 +689,7 @@ export type SpawnItemDefinition = {
     read gives: (WeaponDescriptor | string)?,
     read attachments: { read [string]: AttachmentDescriptor | string }?,
     read restrictTo: SpawnRestriction?,
-    read picture: string?,
+    read previewModel: string?,
 }
 
 export type SpawnItem = {
@@ -706,7 +704,7 @@ export type SpawnItem = {
     read gives: string?,
     read attachments: { [string]: string }?,
     read isRestricted: boolean,
-    read picture: string?,
+    read previewModel: string?,
 }
 
 --- A body's rig (Animation.rigOf): the name of the skeleton it's on ("standard", "mixamo",
@@ -790,12 +788,12 @@ export type SharedMovement = { -- experimental
     defineMode: (name: string, definition: MoveModeDefinition) -> string, -- experimental
 }
 
---- One clip in Animation.makeClip's clips: from start to finish seconds of it (all of it by
+--- One clip in Animation.makeClip's clips: from startSeconds to endSeconds of it (all of it by
 --- default), at speed.
 export type AnimationClipPart = { -- experimental
     read clip: string, -- experimental
-    read start: number?, -- experimental
-    read finish: number?, -- experimental
+    read startSeconds: number?, -- experimental
+    read endSeconds: number?, -- experimental
     read speed: number?, -- experimental
 }
 
@@ -809,12 +807,12 @@ export type AnimationBoneKey = { -- experimental
 
 --- What Animation.makeClip builds: clips played one after the other (each a name or a part), and
 --- keys for bones by their own names or the humanoid's, over those clips or on body's skeleton
---- alone, for length seconds. looping and markers as in a pack.
+--- alone, for duration seconds. looping and markers as in a pack.
 export type AnimationClipDefinition = { -- experimental
     read clips: { string | AnimationClipPart }?, -- experimental
     read body: string?, -- experimental
     read keys: { read [string]: { AnimationBoneKey } }?, -- experimental
-    read length: number?, -- experimental
+    read duration: number?, -- experimental
     read looping: boolean?, -- experimental
     read markers: { read [string]: number }?, -- experimental
 }

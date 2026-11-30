@@ -17,7 +17,7 @@ local EMOTES: { Emote } = {
     { name = "scissors", title = "Scissors", clip = "ual:Idle_Scissors", looping = false, help = "Throw scissors" },
 }
 
-local Play: EventDescriptor<{ name: string }> = Net.define("emotes_play", { name = "string" })
+local Play: NetDescriptor<{ name: string }> = Net.define("emotes_play", { name = "string" })
 
 local function find(name: string): Emote?
     for _, emote in EMOTES do

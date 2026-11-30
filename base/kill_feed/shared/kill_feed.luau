@@ -10,7 +10,7 @@
 -- player (a character a mod runs) or there's none.
 -- ============================================================
 
-local Killed: EventDescriptor<{
+local Killed: NetDescriptor<{
     victimId: string,
     victim: string,
     killerId: string,

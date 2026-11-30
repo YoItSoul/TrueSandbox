@@ -22,7 +22,7 @@ export type Warned = {
     forgetDays: number,
 }
 
-local Warned: EventDescriptor<Warned> = Net.define("admin_warned", {
+local Warned: NetDescriptor<Warned> = Net.define("admin_warned", {
     reason = "string",
     by = "string",
     when = "string",
@@ -34,6 +34,6 @@ local Warned: EventDescriptor<Warned> = Net.define("admin_warned", {
 
 -- The player closed the card: the warning is marked as seen, so
 -- admins know it reached them.
-local Seen: EventDescriptor<{ when: string }> = Net.define("admin_warning_seen", { when = "string" })
+local Seen: NetDescriptor<{ when: string }> = Net.define("admin_warning_seen", { when = "string" })
 
 return table.freeze({ Warned = Warned, Seen = Seen })

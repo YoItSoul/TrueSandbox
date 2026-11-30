@@ -214,16 +214,16 @@ local HandGrenade = Weapons.define({
     tags = { "thrown" },
 })
 
-Spawnlist.add({ id = "odd_shotgun", category = CATEGORY, name = "Shotgun", gives = Shotgun, picture = "odd_shotgun_picture" })
-Spawnlist.add({ id = "odd_grenade_launcher", category = CATEGORY, name = "Grenade launcher", gives = GrenadeLauncher, picture = "odd_grenade_launcher_picture" })
-Spawnlist.add({ id = "odd_rocket_launcher", category = CATEGORY, name = "Rocket launcher", gives = RocketLauncher, picture = "odd_rocket_launcher_picture" })
-Spawnlist.add({ id = "odd_bomb_marker", category = CATEGORY, name = "Bomb marker", gives = BombMarker, picture = "odd_bomb_marker_picture" })
-Spawnlist.add({ id = "odd_gravity_gun", category = CATEGORY, name = "Gravity gun", gives = GravityGun, picture = "odd_gravity_gun_picture" })
-Spawnlist.add({ id = "odd_lightning_gun", category = CATEGORY, name = "Lightning gun", gives = LightningGun, picture = "odd_lightning_gun_picture" })
-Spawnlist.add({ id = "odd_crossbow", category = CATEGORY, name = "Crossbow", gives = Crossbow, picture = "odd_crossbow_picture" })
-Spawnlist.add({ id = "odd_railgun", category = CATEGORY, name = "Railgun", gives = Railgun, picture = "odd_railgun_picture" })
-Spawnlist.add({ id = "odd_crowbar", category = CATEGORY, name = "Crowbar", gives = Crowbar, picture = if HAS_MELEE_PACK then nil else "odd_crowbar_picture" })
-Spawnlist.add({ id = "odd_hand_grenade", category = CATEGORY, name = "Hand grenade", gives = HandGrenade, picture = "odd_hand_grenade_picture" })
+Spawnlist.add({ id = "odd_shotgun", category = CATEGORY, name = "Shotgun", gives = Shotgun, previewModel = "odd_shotgun_picture" })
+Spawnlist.add({ id = "odd_grenade_launcher", category = CATEGORY, name = "Grenade launcher", gives = GrenadeLauncher, previewModel = "odd_grenade_launcher_picture" })
+Spawnlist.add({ id = "odd_rocket_launcher", category = CATEGORY, name = "Rocket launcher", gives = RocketLauncher, previewModel = "odd_rocket_launcher_picture" })
+Spawnlist.add({ id = "odd_bomb_marker", category = CATEGORY, name = "Bomb marker", gives = BombMarker, previewModel = "odd_bomb_marker_picture" })
+Spawnlist.add({ id = "odd_gravity_gun", category = CATEGORY, name = "Gravity gun", gives = GravityGun, previewModel = "odd_gravity_gun_picture" })
+Spawnlist.add({ id = "odd_lightning_gun", category = CATEGORY, name = "Lightning gun", gives = LightningGun, previewModel = "odd_lightning_gun_picture" })
+Spawnlist.add({ id = "odd_crossbow", category = CATEGORY, name = "Crossbow", gives = Crossbow, previewModel = "odd_crossbow_picture" })
+Spawnlist.add({ id = "odd_railgun", category = CATEGORY, name = "Railgun", gives = Railgun, previewModel = "odd_railgun_picture" })
+Spawnlist.add({ id = "odd_crowbar", category = CATEGORY, name = "Crowbar", gives = Crowbar, previewModel = if HAS_MELEE_PACK then nil else "odd_crowbar_picture" })
+Spawnlist.add({ id = "odd_hand_grenade", category = CATEGORY, name = "Hand grenade", gives = HandGrenade, previewModel = "odd_hand_grenade_picture" })
 
 return table.freeze({
     Shotgun = Shotgun,

@@ -233,16 +233,16 @@ declare extern type Character with -- experimental
     crouching: boolean -- experimental
     moveMode: string? -- experimental
     body: string? -- experimental
-    read bodyParts: { read [string]: string } -- experimental
-    read bodyPartColors: { read [string]: Color } -- experimental
-    function setBodyPart(self, part: string, choice: string): () -- experimental
-    function setBodyPartColor(self, part: string, color: Color?): () -- experimental
+    read parts: { read [string]: string } -- experimental
+    read partColors: { read [string]: Color } -- experimental
+    function setPart(self, part: string, choice: string): () -- experimental
+    function setPartColor(self, part: string, color: Color?): () -- experimental
     function moveTo(self, destination: vector, options: { read run: boolean? }?): boolean -- experimental
     function stopMoving(self): () -- experimental
     function canSee(self, target: ServerPlayer | Character | ServerEntity | vector): boolean -- experimental
     function playAnimation(self, clip: string, options: { read speed: number? }?): () -- experimental, deprecated: use Animation.play(character, clip, options)
     function stopAnimation(self): () -- experimental, deprecated: use Animation.stop(character, { layer = 0 })
-    function pose(self, turns: { [string]: vector }?): () -- experimental
+    function setPose(self, turns: Pose?): () -- experimental
     function lookAt(self, point: vector?): () -- experimental
     function sit(self, vehicle: Entity, seat: (number | vector)?, options: SitOptions?): boolean -- experimental
     function stand(self): () -- experimental
@@ -278,42 +278,42 @@ declare Characters: { -- experimental
 } -- experimental
 
 --- How Animation.play plays a clip (decision 0062). layer goes from 0 to 7, drawn in order over the
---- body's own moves, 0 first. fade is the seconds it takes over from what the layer played before
+--- body's own moves, 0 first. blendSeconds is the seconds it takes over from what the layer played before
 --- (0.2). speed goes from 0 (held) to 10. looping says whether it goes round (the clip's own setting
---- by default). weight goes from 0 to 1. startAt is seconds into the clip. bones limits it to those
+--- by default). weight goes from 0 to 1. startSeconds is how far into the clip it starts. bones limits it to those
 --- bones and every bone under them, each by the body's own name or the humanoid's (Chest,
 --- LeftUpperArm), so one mask means the same on every humanoid body. rootMotion carries a character or bot along with the clip's own
 --- travel; without it the clip plays in place. markers are names and seconds into the clip that
 --- markerReached fires at, besides the clip's own. additive adds the clip's change from its first
 --- frame onto what the layers under it play, for breathing, recoil, and leaning, instead of
---- replacing it. mirror plays it left for right. A clip named "mod_id:clip" comes from that mod's
+--- replacing it. mirrored plays it left for right. A clip named "mod_id:clip" comes from that mod's
 --- animation packs (assets/animations.toml) and plays on any body with the same bone names, or,
 --- when its pack names the rig it was made on, on any humanoid body (decision 0087).
 export type AnimationPlayOptions = { -- experimental
     read layer: number?, -- experimental
-    read fade: number?, -- experimental
+    read blendSeconds: number?, -- experimental
     read speed: number?, -- experimental
     read looping: boolean?, -- experimental
     read weight: number?, -- experimental
-    read startAt: number?, -- experimental
+    read startSeconds: number?, -- experimental
     read bones: { string }?, -- experimental
     read rootMotion: boolean?, -- experimental
     read markers: { read [string]: number }?, -- experimental
     read additive: boolean?, -- experimental
-    read mirror: boolean?, -- experimental
+    read mirrored: boolean?, -- experimental
 }
 
---- Which layer Animation.stop stops (every layer without one), and how many seconds it fades out.
+--- Which layer Animation.stop stops (every layer without one), and how many seconds it blends out.
 export type AnimationStopOptions = { -- experimental
     read layer: number?, -- experimental
-    read fade: number?, -- experimental
+    read blendSeconds: number?, -- experimental
 }
 
---- A clip a body can play (Animation.clips): its name, its length in seconds, whether it goes round
+--- A clip a body can play (Animation.clips): its name, its duration in seconds, whether it goes round
 --- by itself, and its markers, by name, in seconds into the clip.
 export type AnimationClip = { -- experimental
     read name: string, -- experimental
-    read length: number, -- experimental
+    read duration: number, -- experimental
     read isLooping: boolean, -- experimental
     read markers: { read [string]: number }, -- experimental
 }
@@ -325,7 +325,7 @@ export type AnimationClip = { -- experimental
 declare extern type AnimationTrack with -- experimental
     read clip: string -- experimental
     read layer: number -- experimental
-    read length: number -- experimental
+    read duration: number -- experimental
     read isLooping: boolean -- experimental
     read isPlaying: boolean -- experimental
     read hasEnded: boolean -- experimental
@@ -334,7 +334,7 @@ declare extern type AnimationTrack with -- experimental
     weight: number -- experimental
     read markerReached: Signal<string> -- experimental
     read ended: Signal<> -- experimental
-    function stop(self, fade: number?): () -- experimental
+    function stop(self, blendSeconds: number?): () -- experimental
 end
 
 --- Animation on the server: what people play. rigOf says which rig a body or model is on (nil when
@@ -389,10 +389,6 @@ declare extern type ServerPlayer extends Player with
     swimSpeed: number
     moveMode: string? -- experimental
     body: string?
-    read bodyParts: { read [string]: string }
-    read bodyPartColors: { read [string]: Color }
-    function setBodyPart(self, part: string, choice: string): ()
-    function setBodyPartColor(self, part: string, color: Color?): ()
     bodyAnchor: ServerEntity?
     read weapons: ServerWeaponSlots -- deprecated: use inventory or weaponsIn(slot)
     read inventory: { ServerWeapon }
@@ -611,7 +607,7 @@ export type EntityContact = { -- experimental
 --- (shown lists those everyone sees and ownerSees those only its owner sees; the rest only the
 --- server sees), the tags, frozen, usable, and useText each spawns with, and what it does. Each hook
 --- takes the entity first: onSpawned after it's spawned or restored, or when the mod defines the
---- kind again after reloading; onStep each tick, or every thinkEvery seconds (0 to 60); onTouched
+--- kind again after reloading; onStep each tick, or every stepSeconds (0 to 60); onTouched
 --- when it starts touching another entity or a person; onHit when it's damaged; onUsed when a
 --- player uses it; and onRemoved once it's gone.
 export type EntityDefinition = { -- experimental
@@ -623,7 +619,7 @@ export type EntityDefinition = { -- experimental
     read frozen: boolean?, -- experimental
     read usable: boolean?, -- experimental
     read useText: string?, -- experimental
-    read thinkEvery: number?, -- experimental
+    read stepSeconds: number?, -- experimental
     read onSpawned: ((entity: ServerEntity) -> ())?, -- experimental
     read onStep: ((entity: ServerEntity, seconds: number) -> ())?, -- experimental
     read onTouched: ((entity: ServerEntity, other: ServerEntity | Person, contact: EntityContact) -> ())?, -- experimental
@@ -943,9 +939,9 @@ export type ServerEvents = CommonEvents & {
 }
 
 export type ServerNet = NetDefinitions & {
-    listen: <T>(descriptor: EventDescriptor<T>, handler: (sender: ServerPlayer, payload: T) -> ()) -> Connection,
-    sendTo: <T>(descriptor: EventDescriptor<T>, recipient: Player, payload: T) -> (),
-    broadcast: <T>(descriptor: EventDescriptor<T>, payload: T) -> (),
+    listen: <T>(descriptor: NetDescriptor<T>, handler: (sender: ServerPlayer, payload: T) -> ()) -> Connection,
+    sendTo: <T>(descriptor: NetDescriptor<T>, recipient: Player, payload: T) -> (),
+    broadcast: <T>(descriptor: NetDescriptor<T>, payload: T) -> (),
 }
 
 export type HttpResponse = {
@@ -1455,7 +1451,7 @@ declare Status: {
     all: () -> { StatusDescriptor },
 }
 
-export type InteractionTargets = "things" | "people" | "everything"
+export type InteractionTargets = "entities" | "people" | "everything"
 
 export type InteractionDefinition = {
     read text: string,

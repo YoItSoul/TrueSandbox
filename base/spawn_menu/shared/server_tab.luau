@@ -12,12 +12,12 @@ export type ServerState = {
 }
 
 -- "What does the Server tab show me?", sent as the menu opens.
-local AskServer: EventDescriptor<{}> = Net.define("spawn_menu_ask_server", {})
+local AskServer: NetDescriptor<{}> = Net.define("spawn_menu_ask_server", {})
 
 -- The answer: whether you may change the server's settings, and if
 -- you may, each freedom, who may use it now, and a game mode's
 -- reason while it locks one ("" when it doesn't).
-local ServerState: EventDescriptor<ServerState> = Net.define("spawn_menu_server", {
+local ServerState: NetDescriptor<ServerState> = Net.define("spawn_menu_server", {
     may = "boolean",
     names = "{string}",
     who = "{string}",
@@ -25,7 +25,7 @@ local ServerState: EventDescriptor<ServerState> = Net.define("spawn_menu_server"
 })
 
 -- A switch was flipped: who is "everyone" or "nobody".
-local SetFreedom: EventDescriptor<{ name: string, who: string }> =
+local SetFreedom: NetDescriptor<{ name: string, who: string }> =
     Net.define("spawn_menu_set_freedom", { name = "string", who = "string" })
 
 return table.freeze({

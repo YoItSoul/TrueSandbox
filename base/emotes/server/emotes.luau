@@ -34,7 +34,7 @@ local emoting: { [string]: boolean } = {}
 local function stop(player: ServerPlayer)
     if emoting[player.matchId] then
         emoting[player.matchId] = nil
-        Animation.stop(player, { layer = LAYER, fade = FADE })
+        Animation.stop(player, { layer = LAYER, blendSeconds = FADE })
     end
 end
 
@@ -47,7 +47,7 @@ local function play(player: ServerPlayer, emote: Shared.Emote)
         tell(player, "Your body can't play emotes.")
         return
     end
-    local options: AnimationPlayOptions = { layer = LAYER, looping = emote.looping, fade = FADE }
+    local options: AnimationPlayOptions = { layer = LAYER, looping = emote.looping, blendSeconds = FADE }
     local ok, track = pcall(Animation.play, player, emote.clip, options)
     if not ok then
         tell(player, "Emotes need the ual base mod.")

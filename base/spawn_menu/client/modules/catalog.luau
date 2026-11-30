@@ -57,8 +57,8 @@ export type View = {
 }
 
 local function modelFor(item: SpawnItem): string?
-    if item.picture then
-        return item.picture
+    if item.previewModel then
+        return item.previewModel
     end
     if item.spawns then
         return item.spawns

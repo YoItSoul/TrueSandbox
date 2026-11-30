@@ -67,8 +67,8 @@ local function show(player: ServerPlayer, mode: string)
     end
     if not look then
         shown[player.matchId] = clip
-        Animation.stop(player, { layer = LAYER, fade = FADE })
-    elseif tryPlay(player, look.clip, { layer = LAYER, looping = true, fade = FADE, bones = look.bones }) then
+        Animation.stop(player, { layer = LAYER, blendSeconds = FADE })
+    elseif tryPlay(player, look.clip, { layer = LAYER, looping = true, blendSeconds = FADE, bones = look.bones }) then
         shown[player.matchId] = clip
     end
 end
@@ -78,7 +78,7 @@ end
 local SHOVE_SECONDS = 0.6
 
 local function shove(player: ServerPlayer, modeAfter: () -> string)
-    if not tryPlay(player, "ual:Spell_Simple_Shoot", { layer = LAYER, fade = 0.05, bones = ONE_HAND }) then
+    if not tryPlay(player, "ual:Spell_Simple_Shoot", { layer = LAYER, blendSeconds = 0.05, bones = ONE_HAND }) then
         return
     end
     shown[player.matchId] = "ual:Spell_Simple_Shoot"

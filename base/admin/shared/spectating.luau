@@ -16,7 +16,7 @@
 --   "next" / "previous"   the next or previous player you may watch
 --   "free"                fly from where you are
 --   "stop"                back where you started
-local Request: EventDescriptor<{ action: string, matchId: string }> =
+local Request: NetDescriptor<{ action: string, matchId: string }> =
     Net.define("admin_spectate", { action = "string", matchId = "string" })
 
 return table.freeze({ Request = Request })

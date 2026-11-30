@@ -39,10 +39,10 @@ Messages.takeSettings("base:bodies", bodies)
 local function wear(player: ServerPlayer, item: SpawnItem)
     player.body = item.spawns
     for part, choice in item.parts or {} do
-        player:setBodyPart(part, choice)
+        player:setPart(part, choice)
     end
     for part, color in item.partColors or {} do
-        player:setBodyPartColor(part, color)
+        player:setPartColor(part, color)
     end
 end
 

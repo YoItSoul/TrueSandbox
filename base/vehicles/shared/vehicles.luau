@@ -12,11 +12,11 @@
 -- why, and your game shows it.
 -- ============================================================
 
-local ChangeSeat: EventDescriptor<{ seat: number }> = Net.define("vehicles_change_seat", {
+local ChangeSeat: NetDescriptor<{ seat: number }> = Net.define("vehicles_change_seat", {
     seat = "number",
 })
 
-local SeatRefused: EventDescriptor<{ reason: string }> = Net.define("vehicles_seat_refused", {
+local SeatRefused: NetDescriptor<{ reason: string }> = Net.define("vehicles_seat_refused", {
     reason = "string",
 })
 

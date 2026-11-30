@@ -20,12 +20,12 @@ local LINES_PER_PAGE = 12
 -- From any player: the page from this line on (1, 13, 25, ...),
 -- and whose actions only ("" for everyone's). Only the owner's
 -- asks for one person are followed; everyone else gets the lot.
-local Ask: EventDescriptor<{ from: number, staff: string }> =
+local Ask: NetDescriptor<{ from: number, staff: string }> =
     Net.define("admin_log_ask", { from = "number", staff = "string" })
 
 -- From any player: the log's page is closed, so stop sending new
 -- lines as they happen.
-local Closed: EventDescriptor<{}> = Net.define("admin_log_closed", {})
+local Closed: NetDescriptor<{}> = Net.define("admin_log_closed", {})
 
 -- One page, newest first. total is how many lines fit, from the
 -- place of the first here. rules says, one line each, what this
@@ -35,7 +35,7 @@ local Closed: EventDescriptor<{}> = Net.define("admin_log_closed", {})
 -- alone (empty for everyone else), and picked whose lines these
 -- are ("" for everyone's). why says why there's nothing to read,
 -- when the server keeps the log from this player.
-local Page: EventDescriptor<{
+local Page: NetDescriptor<{
     lines: { string },
     total: number,
     from: number,
@@ -56,10 +56,10 @@ local Page: EventDescriptor<{
 })
 
 -- A line the moment it's written, to everyone reading the log.
-local Line: EventDescriptor<{ line: string }> = Net.define("admin_log_line", { line = "string" })
+local Line: NetDescriptor<{ line: string }> = Net.define("admin_log_line", { line = "string" })
 
 -- From the server: open the log's page (after /adminlog).
-local Open: EventDescriptor<{}> = Net.define("admin_log_open", {})
+local Open: NetDescriptor<{}> = Net.define("admin_log_open", {})
 
 return table.freeze({
     LINES_PER_PAGE = LINES_PER_PAGE,

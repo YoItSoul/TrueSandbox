@@ -108,7 +108,7 @@ local BAN_LENGTHS: { BanLength } = table.freeze({
 
 -- The server tells each player their rank when they join and
 -- whenever it changes. rank is "" for an ordinary player.
-local YouAre: EventDescriptor<{ rank: string, title: string, powers: { string } }> =
+local YouAre: NetDescriptor<{ rank: string, title: string, powers: { string } }> =
     Net.define("admin_you_are", { rank = "string", title = "string", powers = "{string}" })
 
 -- The lists on the Players, Bans, and Ranks pages come a page at a
@@ -126,14 +126,14 @@ local LONGEST_SEARCH = 40
 -- (1, 11, 21, ...), and picked the matchId of the player picked on
 -- the Players page ("" for nobody). The server answers each admin
 -- at most twice a second, however often they ask.
-local Ask: EventDescriptor<{ page: string, search: string, from: number, picked: string }> =
+local Ask: NetDescriptor<{ page: string, search: string, from: number, picked: string }> =
     Net.define("admin_ask", { page = "string", search = "string", from = "number", picked = "string" })
 
 -- One page of the players whose names have the search in them, A to
 -- Z, as lists that line up: the first name goes with the first
 -- matchId, and so on. total is how many fit the search, and from the
 -- place of the first one here.
-local PlayerList: EventDescriptor<{
+local PlayerList: NetDescriptor<{
     matchIds: { string },
     names: { string },
     titles: { string },
@@ -154,7 +154,7 @@ local PlayerList: EventDescriptor<{
 -- ("" for nobody), and isHere false once they've left. canAct says
 -- whether the one asking outranks them. warnings are theirs, newest
 -- first, one per line; like accountId, they only reach admins.
-local Picked: EventDescriptor<{
+local Picked: NetDescriptor<{
     matchId: string,
     isHere: boolean,
     name: string,
@@ -178,7 +178,7 @@ local Picked: EventDescriptor<{
 -- a time like the players, highest rank first. source
 -- says where the rank comes from; canChange whether the asker may
 -- change it (never for people in admin.toml: only the file can).
-local RankList: EventDescriptor<{
+local RankList: NetDescriptor<{
     accountIds: { string },
     names: { string },
     titles: { string },
@@ -201,12 +201,12 @@ local RankList: EventDescriptor<{
 -- Give someone a rank, or take it away with "". Changes that touch
 -- a rank able to give ranks itself (a superadmin, say) need confirmed:
 -- the menu asks "Are you sure?" first, and the server checks.
-local SetRank: EventDescriptor<{ accountId: string, rank: string, confirmed: boolean }> =
+local SetRank: NetDescriptor<{ accountId: string, rank: string, confirmed: boolean }> =
     Net.define("admin_set_rank", { accountId = "string", rank = "string", confirmed = "boolean" })
 
 -- The server's "Are you sure?": the change it needs confirmed, and
 -- the question to ask. The menu sends SetRank again with confirmed.
-local ConfirmRank: EventDescriptor<{ accountId: string, rank: string, question: string }> =
+local ConfirmRank: NetDescriptor<{ accountId: string, rank: string, question: string }> =
     Net.define("admin_confirm_rank", { accountId = "string", rank = "string", question = "string" })
 
 -- What each rank is, highest first, for the Ranks page's editor.
@@ -231,7 +231,7 @@ export type RankDefinitionsPayload = {
     undo: string,
 }
 
-local RankDefinitions: EventDescriptor<RankDefinitionsPayload> = Net.define("admin_rank_definitions", {
+local RankDefinitions: NetDescriptor<RankDefinitionsPayload> = Net.define("admin_rank_definitions", {
     names = "{string}",
     titles = "{string}",
     levels = "{number}",
@@ -261,7 +261,7 @@ export type EditRankPayload = {
     confirmed: boolean,
 }
 
-local EditRank: EventDescriptor<EditRankPayload> = Net.define("admin_edit_rank", {
+local EditRank: NetDescriptor<EditRankPayload> = Net.define("admin_edit_rank", {
     action = "string",
     rank = "string",
     title = "string",
@@ -272,7 +272,7 @@ local EditRank: EventDescriptor<EditRankPayload> = Net.define("admin_edit_rank",
 })
 
 -- The server's "Are you sure?" about a change to a rank.
-local ConfirmRankEdit: EventDescriptor<{ question: string }> =
+local ConfirmRankEdit: NetDescriptor<{ question: string }> =
     Net.define("admin_confirm_rank_edit", { question = "string" })
 
 -- The roles, for the Ranks page's Roles view: a line about each
@@ -281,13 +281,13 @@ local ConfirmRankEdit: EventDescriptor<{ question: string }> =
 -- picked on the Players page, whom Give and Take away act on ("" for
 -- nobody). Giving and taking go through Act, as "give_role" and
 -- "take_role" with the role in text and the length in seconds.
-local RoleFacts: EventDescriptor<{ lines: { string }, names: { string }, held: { string }, picked: string }> =
+local RoleFacts: NetDescriptor<{ lines: { string }, names: { string }, held: { string }, picked: string }> =
     Net.define("admin_roles", { lines = "{string}", names = "{string}", held = "{string}", picked = "string" })
 
 -- The bans, a page at a time the same way, newest first. key is the
 -- account or address to give back to unban. appeals has the banned
 -- player's appeal with when it came, or "" when there's none.
-local BanList: EventDescriptor<{
+local BanList: NetDescriptor<{
     keys: { string },
     names: { string },
     reasons: { string },
@@ -313,7 +313,7 @@ local BanList: EventDescriptor<{
 -- give, the recent admin log, and any mistakes in admin.toml. mapsOf
 -- lines up with gameModes: the maps each one fits, separated by
 -- commas.
-local ServerFacts: EventDescriptor<{
+local ServerFacts: NetDescriptor<{
     gameModes: { string },
     gameModeNames: { string },
     mapsOf: { string },
@@ -338,7 +338,7 @@ local ServerFacts: EventDescriptor<{
 -- long (0 for no end).
 type ActPayload = { action: string, matchId: string, text: string, note: string, seconds: number }
 
-local Act: EventDescriptor<ActPayload> =
+local Act: NetDescriptor<ActPayload> =
     Net.define("admin_act", {
         action = "string",
         matchId = "string",
@@ -348,11 +348,11 @@ local Act: EventDescriptor<ActPayload> =
     })
 
 -- Lift a ban: key is the account or address from BanList.
-local Unban: EventDescriptor<{ key: string }> = Net.define("admin_unban", { key = "string" })
+local Unban: NetDescriptor<{ key: string }> = Net.define("admin_unban", { key = "string" })
 
 -- Server-wide actions: "map" (with gameMode and map), "restart",
 -- and "say" (with text).
-local ServerAct: EventDescriptor<{ action: string, gameMode: string, map: string, text: string }> =
+local ServerAct: NetDescriptor<{ action: string, gameMode: string, map: string, text: string }> =
     Net.define("admin_server_act", {
         action = "string",
         gameMode = "string",
@@ -361,7 +361,7 @@ local ServerAct: EventDescriptor<{ action: string, gameMode: string, map: string
     })
 
 -- What happened, for the one who asked: "Kicked Bea." or why not.
-local Result: EventDescriptor<{ text: string }> = Net.define("admin_result", { text = "string" })
+local Result: NetDescriptor<{ text: string }> = Net.define("admin_result", { text = "string" })
 
 return table.freeze({
     POWERS = POWERS,

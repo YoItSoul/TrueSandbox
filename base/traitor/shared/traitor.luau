@@ -12,7 +12,7 @@
 -- which players' games read too; 0 for a phase that waits on something,
 -- like enough players), a line to show, and which round this is since
 -- the match started (0 before the first).
-local Round: EventDescriptor<{ phase: string, endsAt: number, note: string, round: number }> =
+local Round: NetDescriptor<{ phase: string, endsAt: number, note: string, round: number }> =
     Net.define("traitor_round", {
         phase = "string",
         endsAt = "number",
@@ -22,11 +22,11 @@ local Round: EventDescriptor<{ phase: string, endsAt: number, note: string, roun
 
 -- To each traitor: every living traitor this round, by matchId, with
 -- their names in the same order.
-local Allies: EventDescriptor<{ matchIds: { string }, names: { string } }> =
+local Allies: NetDescriptor<{ matchIds: { string }, names: { string } }> =
     Net.define("traitor_allies", { matchIds = "{string}", names = "{string}" })
 -- To everyone once the round is over: who the traitors and the
 -- inspector were, by matchId and name ("" for no inspector).
-local Reveal: EventDescriptor<{
+local Reveal: NetDescriptor<{
     traitorIds: { string },
     traitors: { string },
     inspectorId: string,
@@ -42,7 +42,7 @@ local Reveal: EventDescriptor<{
 -- a round needs, how many more it's waiting for, how many seconds
 -- someone killed in the warm-up stays out (0 with the warm-up off), and
 -- whether they can let others join (only whoever hosts the game can).
-local WarmUp: EventDescriptor<{
+local WarmUp: NetDescriptor<{
     leastPlayers: number,
     missing: number,
     backAfter: number,
@@ -62,7 +62,7 @@ local WarmUp: EventDescriptor<{
 -- words: {1} is names[1], whose matchId is matchIds[1], so each
 -- player's game can show a name its own way ("Player 3" in streamer
 -- mode).
-local Story: EventDescriptor<{
+local Story: NetDescriptor<{
     winner: string,
     why: string,
     seconds: number,
@@ -85,13 +85,13 @@ local Story: EventDescriptor<{
 })
 
 -- The bodies that have been found: whose, where, and what they were.
-local Bodies: EventDescriptor<{ matchIds: { string }, positions: { vector }, names: { string }, roles: { string } }> =
+local Bodies: NetDescriptor<{ matchIds: { string }, positions: { vector }, names: { string }, roles: { string } }> =
     Net.define("traitor_bodies", { matchIds = "{string}", positions = "{vector}", names = "{string}", roles = "{string}" })
 -- To the inspector, from a search: what else the body tells them.
-local Clue: EventDescriptor<{ text: string }> = Net.define("traitor_clue", { text = "string" })
+local Clue: NetDescriptor<{ text: string }> = Net.define("traitor_clue", { text = "string" })
 
 -- From a traitor: holding the radio key, or not.
-local Radio: EventDescriptor<{ on: boolean }> = Net.define("traitor_radio", { on = "boolean" })
+local Radio: NetDescriptor<{ on: boolean }> = Net.define("traitor_radio", { on = "boolean" })
 
 -- Seconds as a clock, like "4:07", for the round's time and the story.
 local function clock(seconds: number): string

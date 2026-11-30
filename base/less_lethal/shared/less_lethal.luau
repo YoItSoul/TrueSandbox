@@ -38,6 +38,6 @@ local Beanbag = Weapons.define({
     range = 25,
 })
 
-Spawnlist.add({ id = "beanbag_shotgun", category = "Equipment", name = "Beanbag shotgun", gives = Beanbag, picture = "beanbag_shotgun_picture" })
+Spawnlist.add({ id = "beanbag_shotgun", category = "Equipment", name = "Beanbag shotgun", gives = Beanbag, previewModel = "beanbag_shotgun_picture" })
 
 return table.freeze({ Beanbag = Beanbag })

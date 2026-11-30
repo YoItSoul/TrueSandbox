@@ -12,7 +12,7 @@
 -- The matchIds you share with, as a player value only you can see.
 local SHARING_WITH = "sharing:with"
 
-local Share: EventDescriptor<{ matchId: string, isShared: boolean }> = Net.define("sharing_share", {
+local Share: NetDescriptor<{ matchId: string, isShared: boolean }> = Net.define("sharing_share", {
     matchId = "string",
     isShared = "boolean",
 })

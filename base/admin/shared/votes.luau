@@ -28,7 +28,7 @@ export type VoteState = {
     result: string,
 }
 
-local State: EventDescriptor<VoteState> = Net.define("admin_vote", {
+local State: NetDescriptor<VoteState> = Net.define("admin_vote", {
     question = "string",
     yes = "number",
     no = "number",
@@ -41,11 +41,11 @@ local State: EventDescriptor<VoteState> = Net.define("admin_vote", {
 })
 
 -- A vote from a player: "yes" or "no".
-local Cast: EventDescriptor<{ choice: string }> = Net.define("admin_vote_cast", { choice = "string" })
+local Cast: NetDescriptor<{ choice: string }> = Net.define("admin_vote_cast", { choice = "string" })
 
 -- Start a vote from the scoreboard: kind is "kick", with the
 -- player's matchId and a reason word.
-local Start: EventDescriptor<{ kind: string, matchId: string, reason: string }> =
+local Start: NetDescriptor<{ kind: string, matchId: string, reason: string }> =
     Net.define("admin_vote_start", { kind = "string", matchId = "string", reason = "string" })
 
 -- The reasons a vote kick can give. They're ban reasons, since a

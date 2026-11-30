@@ -189,13 +189,13 @@ local PAINT_COLORS: { PaintColor } = {
 -- The server tells clients about things only clients can show.
 -- A whip crack is only drawn for the player who cracked it.
 
-local Whipped: EventDescriptor<{ entity: Entity? }> = Net.define("tool_whipped", {
+local Whipped: NetDescriptor<{ entity: Entity? }> = Net.define("tool_whipped", {
     entity = "entity",
 })
 
 -- A defined tool can catch the world too: then the crack goes to
 -- the point it caught.
-local WhippedAt: EventDescriptor<{ point: vector }> = Net.define("tool_whipped_at", {
+local WhippedAt: NetDescriptor<{ point: vector }> = Net.define("tool_whipped_at", {
     point = "vector",
 })
 
@@ -204,7 +204,7 @@ local WhippedAt: EventDescriptor<{ point: vector }> = Net.define("tool_whipped_a
 -- (see `entity:toLocal`), so the flame follows the object around.
 -- Each thruster has an id, so a later message can switch it on or
 -- off.
-local Thrusted: EventDescriptor<{ id: number, entity: number, point: vector, push: vector, running: boolean }> =
+local Thrusted: NetDescriptor<{ id: number, entity: number, point: vector, push: vector, running: boolean }> =
     Net.define("tool_thrusted", {
         id = "number",
         entity = "number",
@@ -213,7 +213,7 @@ local Thrusted: EventDescriptor<{ id: number, entity: number, point: vector, pus
         running = "boolean",
     })
 
-local ThrusterSwitched: EventDescriptor<{ id: number, running: boolean }> = Net.define("tool_thruster_switched", {
+local ThrusterSwitched: NetDescriptor<{ id: number, running: boolean }> = Net.define("tool_thruster_switched", {
     id = "number",
     running = "boolean",
 })
@@ -223,19 +223,19 @@ local ThrusterSwitched: EventDescriptor<{ id: number, running: boolean }> = Net.
 -- whether to take the tool gun out, for picks from the spawn menu), and
 -- how tight new ropes should be and whether they bump into things.
 -- Tension goes from 0.1 (stretchy) to 1 (stiff).
-local ToolPicked: EventDescriptor<{ tool: number, equip: boolean }> = Net.define("tool_picked", {
+local ToolPicked: NetDescriptor<{ tool: number, equip: boolean }> = Net.define("tool_picked", {
     tool = "number",
     equip = "boolean",
 })
 
-local PaintPicked: EventDescriptor<{ color: number }> = Net.define("tool_paint_picked", {
+local PaintPicked: NetDescriptor<{ color: number }> = Net.define("tool_paint_picked", {
     color = "number",
 })
 
 -- Thruster settings: how hard it pushes, the key that works it
 -- ("" for none, so it's always on), and whether that key holds or
 -- toggles.
-local ThrusterSettings: EventDescriptor<{ force: number, key: string, toggles: boolean }> =
+local ThrusterSettings: NetDescriptor<{ force: number, key: string, toggles: boolean }> =
     Net.define("tool_thruster_settings", {
         force = "number",
         key = "string",
@@ -244,7 +244,7 @@ local ThrusterSettings: EventDescriptor<{ force: number, key: string, toggles: b
 
 -- Winch settings: the keys that reel in and out ("" for none) and
 -- how fast, in meters per second.
-local WinchSettings: EventDescriptor<{ reelIn: string, reelOut: string, speed: number }> =
+local WinchSettings: NetDescriptor<{ reelIn: string, reelOut: string, speed: number }> =
     Net.define("tool_winch_settings", {
         reelIn = "string",
         reelOut = "string",
@@ -253,7 +253,7 @@ local WinchSettings: EventDescriptor<{ reelIn: string, reelOut: string, speed: n
 
 -- Hydraulic settings: the key ("" for none), whether it holds or
 -- toggles, how far the arm reaches out, and how fast it slides.
-local HydraulicSettings: EventDescriptor<{ key: string, toggles: boolean, reach: number, speed: number }> =
+local HydraulicSettings: NetDescriptor<{ key: string, toggles: boolean, reach: number, speed: number }> =
     Net.define("tool_hydraulic_settings", {
         key = "string",
         toggles = "boolean",
@@ -263,7 +263,7 @@ local HydraulicSettings: EventDescriptor<{ key: string, toggles: boolean, reach:
 
 -- Hoverball settings: up, down, and on/off keys ("" for none),
 -- and how fast, how slowed, and how strong.
-local HoverballSettings: EventDescriptor<{ up: string, down: string, toggle: string, speed: number, resistance: number, strength: number }> =
+local HoverballSettings: NetDescriptor<{ up: string, down: string, toggle: string, speed: number, resistance: number, strength: number }> =
     Net.define("tool_hoverball_settings", {
         up = "string",
         down = "string",
@@ -274,7 +274,7 @@ local HoverballSettings: EventDescriptor<{ up: string, down: string, toggle: str
     })
 
 -- A key you've bound to something went down or came up.
-local KeyChanged: EventDescriptor<{ key: string, isDown: boolean }> = Net.define("tool_key_changed", {
+local KeyChanged: NetDescriptor<{ key: string, isDown: boolean }> = Net.define("tool_key_changed", {
     key = "string",
     isDown = "boolean",
 })
@@ -282,12 +282,12 @@ local KeyChanged: EventDescriptor<{ key: string, isDown: boolean }> = Net.define
 -- Precision: your game turns key presses into "move", "turn", or
 -- "square" along one world axis, and sends your grid and angle
 -- steps when you change them in the tool menu.
-local PrecisionAct: EventDescriptor<{ action: string, direction: vector }> = Net.define("tool_precision_act", {
+local PrecisionAct: NetDescriptor<{ action: string, direction: vector }> = Net.define("tool_precision_act", {
     action = "string",
     direction = "vector",
 })
 
-local PrecisionSettings: EventDescriptor<{ grid: number, angle: number, leaveFrozen: boolean }> =
+local PrecisionSettings: NetDescriptor<{ grid: number, angle: number, leaveFrozen: boolean }> =
     Net.define("tool_precision_settings", {
         grid = "number",
         angle = "number",
@@ -301,13 +301,13 @@ local PrecisionSettings: EventDescriptor<{ grid: number, angle: number, leaveFro
 -- whole poses too, a built-in one or one you saved, as the bones'
 -- names and their turns (see shared/pose_presets.luau), and your
 -- angle and grid steps when you change them in the tool menu.
-local PoseAct: EventDescriptor<{ action: string, axis: vector, degrees: number }> = Net.define("tool_pose_act", {
+local PoseAct: NetDescriptor<{ action: string, axis: vector, degrees: number }> = Net.define("tool_pose_act", {
     action = "string",
     axis = "vector",
     degrees = "number",
 })
 
-local PoseApply: EventDescriptor<{ name: string, bones: { string }, turns: { vector }, tipsBack: number }> =
+local PoseApply: NetDescriptor<{ name: string, bones: { string }, turns: { vector }, tipsBack: number }> =
     Net.define("tool_pose_apply", {
         name = "string",
         bones = "{string}",
@@ -315,7 +315,7 @@ local PoseApply: EventDescriptor<{ name: string, bones: { string }, turns: { vec
         tipsBack = "number",
     })
 
-local PoseSettings: EventDescriptor<{ angle: number, grid: number }> = Net.define("tool_pose_settings", {
+local PoseSettings: NetDescriptor<{ angle: number, grid: number }> = Net.define("tool_pose_settings", {
     angle = "number",
     grid = "number",
 })
@@ -323,12 +323,12 @@ local PoseSettings: EventDescriptor<{ angle: number, grid: number }> = Net.defin
 -- Camera: your game turns keys into "aim", "zoom" (steps of 1 or
 -- -1: narrower or wider), "focus", and "unfocus" for the camera
 -- you picked, and sends the field of view new cameras start with.
-local CameraAct: EventDescriptor<{ action: string, steps: number }> = Net.define("tool_camera_act", {
+local CameraAct: NetDescriptor<{ action: string, steps: number }> = Net.define("tool_camera_act", {
     action = "string",
     steps = "number",
 })
 
-local CameraSettings: EventDescriptor<{ fieldOfView: number }> = Net.define("tool_camera_settings", {
+local CameraSettings: NetDescriptor<{ fieldOfView: number }> = Net.define("tool_camera_settings", {
     fieldOfView = "number",
 })
 
@@ -336,7 +336,7 @@ local CameraSettings: EventDescriptor<{ fieldOfView: number }> = Net.define("too
 -- (see entity.soft in the docs), and a mass in kilograms (0 keeps
 -- the object's own). Pressure settings: how much each pump adds or
 -- lets out, in kilopascals.
-local SoftSettings: EventDescriptor<{
+local SoftSettings: NetDescriptor<{
     pressure: number,
     stiffness: number,
     damping: number,
@@ -352,16 +352,16 @@ local SoftSettings: EventDescriptor<{
     mass = "number",
 })
 
-local PressureSettings: EventDescriptor<{ pump: number }> = Net.define("tool_pressure_settings", {
+local PressureSettings: NetDescriptor<{ pump: number }> = Net.define("tool_pressure_settings", {
     pump = "number",
 })
 
 -- Buoyancy settings: how well whipped objects float (1 is real).
-local BuoyancySettings: EventDescriptor<{ buoyancy: number }> = Net.define("tool_buoyancy_settings", {
+local BuoyancySettings: NetDescriptor<{ buoyancy: number }> = Net.define("tool_buoyancy_settings", {
     buoyancy = "number",
 })
 
-local RopeSettings: EventDescriptor<{ tension: number, collide: boolean }> = Net.define("tool_rope_settings", {
+local RopeSettings: NetDescriptor<{ tension: number, collide: boolean }> = Net.define("tool_rope_settings", {
     tension = "number",
     collide = "boolean",
 })
@@ -374,7 +374,7 @@ local RopeSettings: EventDescriptor<{ tension: number, collide: boolean }> = Net
 local STRENGTH = table.freeze({ least = 1, default = 10, unbreakable = 50 })
 
 -- Strength settings: which tool, and its strength.
-local StrengthSettings: EventDescriptor<{ tool: string, strength: number }> = Net.define("tool_strength_settings", {
+local StrengthSettings: NetDescriptor<{ tool: string, strength: number }> = Net.define("tool_strength_settings", {
     tool = "string",
     strength = "number",
 })
@@ -383,13 +383,13 @@ local StrengthSettings: EventDescriptor<{ tool: string, strength: number }> = Ne
 -- each setting's id, and its value as a number (numbers and
 -- choices), text (keys), or on and off (switches).
 export type DefinedValue = { id: string, number: number?, text: string?, isOn: boolean? }
-local DefinedSettings: EventDescriptor<{ tool: string, values: { DefinedValue } }> =
+local DefinedSettings: NetDescriptor<{ tool: string, values: { DefinedValue } }> =
     Net.define("tool_defined_settings", {
         tool = "string",
         values = { { id = "string", number = "number?", text = "string?", isOn = "boolean?" } },
     })
 
-Spawnlist.add({ id = "tool_gun", category = "Tools", name = "Tool gun", gives = Weapon, picture = "tool_gun_picture" })
+Spawnlist.add({ id = "tool_gun", category = "Tools", name = "Tool gun", gives = Weapon, previewModel = "tool_gun_picture" })
 
 return table.freeze({
     Weapon = Weapon,

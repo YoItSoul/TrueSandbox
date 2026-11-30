@@ -1,6 +1,6 @@
 --!strict
 
-local SpawnCrateRequest: EventDescriptor<{ model: string }> = Net.define("spawn_crate", {
+local SpawnCrateRequest: NetDescriptor<{ model: string }> = Net.define("spawn_crate", {
     model = "string",
 })
 

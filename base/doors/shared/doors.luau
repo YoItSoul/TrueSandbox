@@ -10,10 +10,10 @@
 -- The server tells only you: the handle you tried is locked, and
 -- picking it has started for as long as you keep holding use. endsAt
 -- is when it opens if you do, on the game's clock (Timers.now()).
-local Locked: EventDescriptor<{ endsAt: number }> = Net.define("doors_locked", { endsAt = "number" })
+local Locked: NetDescriptor<{ endsAt: number }> = Net.define("doors_locked", { endsAt = "number" })
 -- Picking stopped: `picked` is true when the lock is open, false when
 -- you let go or looked away.
-local PickEnded: EventDescriptor<{ picked: boolean }> =
+local PickEnded: NetDescriptor<{ picked: boolean }> =
     Net.define("doors_pick_ended", { picked = "boolean" })
 
 return table.freeze({

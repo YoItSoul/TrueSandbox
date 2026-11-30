@@ -77,11 +77,11 @@ local UPPER_BODY = { "Spine" }
 local ARMS = { "LeftShoulder", "RightShoulder" }
 
 local FLINCHING: AnimationPlayOptions =
-    { layer = FLINCH_LAYER, fade = 0.05, bones = UPPER_BODY, additive = true }
-local REACHING: AnimationPlayOptions = { layer = ACTION_LAYER, fade = FADE, bones = UPPER_BODY }
-local THROWING: AnimationPlayOptions = { layer = ACTION_LAYER, fade = 0.05, bones = UPPER_BODY }
+    { layer = FLINCH_LAYER, blendSeconds = 0.05, bones = UPPER_BODY, additive = true }
+local REACHING: AnimationPlayOptions = { layer = ACTION_LAYER, blendSeconds = FADE, bones = UPPER_BODY }
+local THROWING: AnimationPlayOptions = { layer = ACTION_LAYER, blendSeconds = 0.05, bones = UPPER_BODY }
 local CARRYING: AnimationPlayOptions =
-    { layer = CARRY_LAYER, looping = true, fade = FADE, bones = ARMS }
+    { layer = CARRY_LAYER, looping = true, blendSeconds = FADE, bones = ARMS }
 
 -- A shotgun lands many hits at once; one flinch is enough.
 local FLINCH_EVERY = 0.15
@@ -140,7 +140,7 @@ local function playOnce(person: Person, moment: string, clip: string, options: O
     local track = play(person, moment, clip, options)
     if track then
         local playing: AnimationTrack = track
-        Timers.after(math.max(0, playing.length - FADE), function()
+        Timers.after(math.max(0, playing.duration - FADE), function()
             if playing.isPlaying then
                 playing:stop(FADE)
             end
@@ -226,7 +226,7 @@ local function carry(player: ServerPlayer, isCarrying: boolean)
         carrying[player.matchId] = play(player, "carry", settings.carry, CARRYING) ~= nil or nil
     elseif not isCarrying and isShown then
         carrying[player.matchId] = nil
-        Animation.stop(player, { layer = CARRY_LAYER, fade = FADE })
+        Animation.stop(player, { layer = CARRY_LAYER, blendSeconds = FADE })
     end
 end
 

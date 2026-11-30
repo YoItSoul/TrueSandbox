@@ -10,7 +10,7 @@
 
 export type TargetState = { target: Entity, name: string, health: number, maxHealth: number }
 
-local TargetChanged: EventDescriptor<TargetState> = Net.define("target_changed", {
+local TargetChanged: NetDescriptor<TargetState> = Net.define("target_changed", {
     target = "entity",
     name = "string",
     health = "number",

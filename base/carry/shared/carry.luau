@@ -25,6 +25,6 @@ local Carry = Weapons.define({
     effects = { impact = "" },
 })
 
-Spawnlist.add({ id = "carry", category = "Tools", name = "Carry", gives = Carry, picture = "carry_picture" })
+Spawnlist.add({ id = "carry", category = "Tools", name = "Carry", gives = Carry, previewModel = "carry_picture" })
 
 return Carry

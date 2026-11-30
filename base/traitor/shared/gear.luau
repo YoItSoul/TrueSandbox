@@ -62,20 +62,20 @@ local ITEMS: { Item } = {
 }
 
 -- From a player: buy one item by name.
-local Buy: EventDescriptor<{ item: string }> = Net.define("traitor_buy", { item = "string" })
+local Buy: NetDescriptor<{ item: string }> = Net.define("traitor_buy", { item = "string" })
 -- To the inspector: where the player their dart marked is now.
-local Tracked: EventDescriptor<{ matchId: string, name: string, position: vector, seconds: number }> =
+local Tracked: NetDescriptor<{ matchId: string, name: string, position: vector, seconds: number }> =
     Net.define(
         "traitor_tracked",
         { matchId = "string", name = "string", position = "vector", seconds = "number" }
     )
 -- To a buyer: which item they asked for, whether they got it, and how
 -- it went, in a few words.
-local Bought: EventDescriptor<{ item: string, isBought: boolean, text: string }> =
+local Bought: NetDescriptor<{ item: string, isBought: boolean, text: string }> =
     Net.define("traitor_bought", { item = "string", isBought = "boolean", text = "string" })
 -- To a player using gear: why it didn't work, in a few words. The gear
 -- is kept.
-local CantUse: EventDescriptor<{ text: string }> = Net.define("traitor_cant_use", { text = "string" })
+local CantUse: NetDescriptor<{ text: string }> = Net.define("traitor_cant_use", { text = "string" })
 
 local function find(name: string): Item?
     for _, item in ITEMS do

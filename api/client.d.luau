@@ -386,7 +386,7 @@ export type CameraPickOptions = {
 declare Cameras: {
     rig: (options: CameraRigOptions) -> CameraRig,
     toScreen: (position: vector) -> Point2?,
-    toWorld: (point: Point2) -> Ray?,
+    rayAt: (point: Point2) -> Ray?,
     pick: (options: CameraPickOptions?) -> RaycastHit?,
     create: (options: CameraOptions) -> Camera, -- experimental
     setView: (options: ViewOptions) -> (), -- deprecated: use Cameras.rig({ position, lookAt })
@@ -489,7 +489,7 @@ export type UIColorPickerOptions = UIPlacement & {
     read recent: { Color }?,
 }
 
-export type UIKeyBinderDevice = "keyboard" | "controller"
+export type UIKeyBinderDevice = "keyboard_mouse" | "controller"
 
 -- The game's key binder for one of the mod's own actions (UI.keyBinder). The player clicks it and
 -- presses a key (keyboard) or a button, trigger, or stick direction (controller), which goes on the
@@ -851,6 +851,7 @@ export type MaterialValue = number | Color | vector
 export type LookProfile = "default" | "bodycam" | "cinematic"
 
 export type ClientEvents = CommonEvents & {
+    AnimationMarkerReached: Signal<Player, string, string>, -- experimental
     LocalPlayerSpawned: Signal<Player>,
     LocalPlayerDied: Signal<Player>,
     EntityStreamedIn: Signal<Entity>,
@@ -876,8 +877,8 @@ export type ClientEvents = CommonEvents & {
 }
 
 export type ClientNet = NetDefinitions & {
-    send: <T>(descriptor: EventDescriptor<T>, payload: T) -> (),
-    listen: <T>(descriptor: EventDescriptor<T>, handler: (payload: T) -> ()) -> Connection,
+    send: <T>(descriptor: NetDescriptor<T>, payload: T) -> (),
+    listen: <T>(descriptor: NetDescriptor<T>, handler: (payload: T) -> ()) -> Connection,
 }
 
 declare Players: PlayerRegistry<Player> & {
@@ -1309,7 +1310,7 @@ declare Graphics: {
 
 export type UnderwaterSettings = {
     read murk: Color?,
-    read reach: number?,
+    read sightRange: number?,
     read muffle: boolean?,
 }
 
@@ -1416,7 +1417,7 @@ declare extern type ModelPreview with
     function isValid(self): boolean
     function play(self, clip: string, options: ModelPreviewPlayOptions?): ()
     function stop(self): ()
-    function pose(self, bones: { [string]: vector }): ()
+    function setPose(self, bones: Pose): ()
     function bonePosition(self, bone: string): vector?
     function bonePositions(self): { [string]: vector }
     function destroy(self): ()
@@ -1428,11 +1429,11 @@ declare Models: {
     preview: (name: string, position: vector, options: ModelPreviewOptions?) -> ModelPreview, -- experimental
 }
 
---- A clip a body can play (Animation.clips): its name, its length in seconds, whether it goes round
+--- A clip a body can play (Animation.clips): its name, its duration in seconds, whether it goes round
 --- by itself, and its markers, by name, in seconds into the clip.
 export type AnimationClip = { -- experimental
     read name: string, -- experimental
-    read length: number, -- experimental
+    read duration: number, -- experimental
     read isLooping: boolean, -- experimental
     read markers: { read [string]: number }, -- experimental
 }
@@ -1445,7 +1446,7 @@ export type AnimationPlaying = { -- experimental
     read time: number, -- experimental
     read speed: number, -- experimental
     read weight: number, -- experimental
-    read length: number, -- experimental
+    read duration: number, -- experimental
     read isLooping: boolean, -- experimental
 }
 
@@ -1461,7 +1462,7 @@ export type AnimationMoveClips = { -- experimental
     read idle: (string | false)?, -- experimental
     read walk: (string | false | AnimationMoveDirections)?, -- experimental
     read run: (string | false | AnimationMoveDirections)?, -- experimental
-    read crouch: (string | false)?, -- experimental
+    read crouchIdle: (string | false)?, -- experimental
     read crouchWalk: (string | false | AnimationMoveDirections)?, -- experimental
     read jump: (string | false)?, -- experimental
     read fall: (string | false)?, -- experimental
@@ -1476,27 +1477,27 @@ export type AnimationMoveClips = { -- experimental
 --- A walk, run, or crouched walk's clip for each way a body moves, from where it faces. Any left
 --- out stay as they were.
 export type AnimationMoveDirections = { -- experimental
-    read fwd: (string | false)?, -- experimental
-    read fwdLeft: (string | false)?, -- experimental
+    read forward: (string | false)?, -- experimental
+    read forwardLeft: (string | false)?, -- experimental
     read left: (string | false)?, -- experimental
-    read bwdLeft: (string | false)?, -- experimental
-    read bwd: (string | false)?, -- experimental
-    read bwdRight: (string | false)?, -- experimental
+    read backLeft: (string | false)?, -- experimental
+    read back: (string | false)?, -- experimental
+    read backRight: (string | false)?, -- experimental
     read right: (string | false)?, -- experimental
-    read fwdRight: (string | false)?, -- experimental
+    read forwardRight: (string | false)?, -- experimental
 }
 
 --- Animation on a player's game: what the server plays, read here. rigOf works as on the
 --- server. setMoveClips changes what bodies on this game play while they move, land, swim, sit,
 --- drive, or talk, any you leave out staying as they were, and false turns them all off.
---- markerReached fires with the person, the marker, and the clip each time a clip this game shows
---- passes a marker, on the tick the server's clock reaches it, for footsteps and dust in step.
+--- Events.AnimationMarkerReached fires with the person, the marker, and the clip each time a clip
+--- this game shows passes a marker, on the tick the server's clock reaches it, for footsteps and
+--- dust in step.
 declare Animation: SharedAnimation & { -- experimental
     clips: (personOrModel: Player | string) -> { AnimationClip }, -- experimental
     playing: (person: Player) -> { AnimationPlaying }, -- experimental
     rigOf: (personOrModel: Player | string) -> AnimationRig?, -- experimental
     setMoveClips: (clips: AnimationMoveClips | false) -> (), -- experimental
-    markerReached: Signal<Player, string, string>, -- experimental
 } -- experimental
 
 export type LineOptions = {

@@ -62,7 +62,7 @@ function Person.readOutsideState(person: Person)
 end
 
 function Person.pose(person: Person, turns: { [string]: vector })
-    person.character:pose(turns)
+    person.character:setPose(turns)
 end
 
 -- Whatever they carried is taken away. "people:disarmed" says what

@@ -31,6 +31,6 @@ local Hand = Weapons.define({
 -- Put it in the spawn menu, so anyone can get it back. The hand has no
 -- model of its own (the arms pack draws it), so its tile shows a picture
 -- made for it: source/make_hand_picture.py builds it in Blender.
-Spawnlist.add({ id = "hand", category = "Tools", name = "Hand", gives = Hand, picture = "hand_picture" })
+Spawnlist.add({ id = "hand", category = "Tools", name = "Hand", gives = Hand, previewModel = "hand_picture" })
 
 return Hand

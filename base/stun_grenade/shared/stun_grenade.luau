@@ -28,9 +28,9 @@ local StunGrenade = Weapons.define({
 -- white-out takes to fade. The server works both out from how far
 -- you were, whether a wall was in the way, and whether you were
 -- looking at it.
-local Blinded: EventDescriptor<{ strength: number, seconds: number }> =
+local Blinded: NetDescriptor<{ strength: number, seconds: number }> =
     Net.define("stun_grenade_blinded", { strength = "number", seconds = "number" })
 
-Spawnlist.add({ id = "stun_grenade", category = "Equipment", name = "Stun grenade", gives = StunGrenade, picture = "stun_grenade_picture" })
+Spawnlist.add({ id = "stun_grenade", category = "Equipment", name = "Stun grenade", gives = StunGrenade, previewModel = "stun_grenade_picture" })
 
 return table.freeze({ StunGrenade = StunGrenade, Blinded = Blinded })

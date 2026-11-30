@@ -12,7 +12,7 @@
 -- pulls it closer.
 -- ============================================================
 
-local WheelTurned: EventDescriptor<{ notches: number }> =
+local WheelTurned: NetDescriptor<{ notches: number }> =
     Net.define("hand_wheel_turned", { notches = "number" })
 
 return WheelTurned

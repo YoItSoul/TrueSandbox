@@ -163,7 +163,7 @@ local function turnPicked(axis: vector)
         return
     end
     turns[bone] = (turns[bone] or vector.zero) + axis * STEPS[stepIndex]
-    shown:pose(turns)
+    shown:setPose(turns)
     refreshText()
 end
 
@@ -239,7 +239,7 @@ end)
 view.bone.resetBone.pressed:connect(function()
     if pickedBone and preview then
         turns[pickedBone] = nil
-        preview:pose(turns)
+        preview:setPose(turns)
         refreshText()
     end
 end)
@@ -247,7 +247,7 @@ end)
 view.bone.resetAll.pressed:connect(function()
     table.clear(turns)
     if preview then
-        preview:pose(turns)
+        preview:setPose(turns)
     end
     refreshText()
 end)
