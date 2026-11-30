@@ -50,7 +50,7 @@ Then, on the server, `player.moveMode = MOON` switches a player, and `nil` puts 
 | `collide` | `boolean?` | Whether they bump into things. On by default; off (noclip) passes through walls, and needs `fly`. Barriers still stop them. |
 | `move` | `string?` | A module in your mod's `shared/`, like `"moves/dash"`, that gives back the mode's own move: a function run each step after the numbers above have moved the player. See [Write your own move](/api/movement/#write-your-own-move). |
 | `keys` | `{ string }?` | Up to 4 [input actions](/api/input/action/) the move reads, by name. Whether each is held rides with the player's input. |
-| `numbers` | `{ [string]: number }?` | Up to 8 numbers each player in the mode keeps, with their starting values, for the move to read and change. |
+| `numbers` | `{ [string]: number }?` | Up to 8 numbers each player in the mode keeps, with their starting values, for the move to read and change. Name each like a field, `dashTime`: a small letter first, then letters, digits, and `_`. |
 
 The move is `function(state: MoveState, input: MoveStepInput, seconds: number)`.
 
@@ -94,7 +94,7 @@ The move is `function(state: MoveState, input: MoveStepInput, seconds: number)`.
 | `move` names a file your mod doesn't have. | `move names shared/moves/dash.luau, which isn't in your mod.` |
 | The module doesn't give back a function. | `shared/moves/dash.luau gives back a function(state, input, seconds).` |
 | `keys` lists more than 4, or a name is too long. | `keys lists up to 4 Input action names, each up to 64 bytes.` |
-| A number's name or value isn't right. | `numbers names each number in lowercase letters, digits, and _, with its starting value, like { dashTime = 0 }.` |
+| A number's name or value isn't right. | `numbers names each number in letters, digits, and _, starting with a small letter, with its starting value, like { dashTime = 0 }.` |
 | More than 8 numbers. | `A mode keeps up to 8 numbers for each player.` |
 
-While the move runs, setting `state` to the wrong type stops it with `state.velocity is a vector.`, `state.airJumpsLeft is a number.`, or `state.numbers is a table.`
+While the move runs, setting `state` to the wrong type is that step's error: `state.velocity is a vector.`, `state.airJumpsLeft is a number.`, or `state.numbers is a table.` So is a raycast with another option than `range` (`A move's raycast doesn't take "ignore".`) or a `range` out of bounds (`range goes from 0 to 1000 meters`).

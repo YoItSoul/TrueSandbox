@@ -75,8 +75,8 @@ end
 
 - **`keys`** names up to 4 [input actions](/api/input/action/) the move reads. Make each on players' games with `Input.action`, so players can pick its key. Whether each is held travels with the player's input, so the server sees the same press, and `input.held` and `input.pressed` give them by name.
 - **`numbers`** are up to 8 numbers each player in the mode keeps, like a cooldown or a charge, with their starting values. They're kept with the rest of the player's movement, so they rewind and replay with it, and the server sends them along with the player's own position (only those that aren't 0).
-- **What the move can use.** It runs in a small state of its own, apart from your mod's scripts: `math`, `string`, `table`, `vector`, `buffer`, `bit32`, `utf8`, `require` of your mod's `shared/` modules, and `Physics.raycast(origin, direction, maxDistance)`, which sees only the world, not people. Its `maxDistance` goes from 0 to 1000 meters (1000 if you leave it out), and it gives back `{ point, normal, distance }`, or `nil` when it hits nothing. Keep everything it needs in `state.numbers`: a table of your own would differ between the server and the player's game.
-- **It has 1 ms a step.** A move that errors or runs over is turned off for that mode until your mod reloads, and the log says so after the error: `The movement mode "my_mod:dash" stopped running its own move after the problem above. It moves with its plain settings until the mod reloads.`
+- **What the move can use.** It runs in a small state of its own, apart from your mod's scripts: `math`, `string`, `table`, `vector`, `buffer`, `bit32`, `utf8`, `require` of your mod's `shared/` modules, and [`Physics.raycast`](/api/physics/raycast/), the same as anywhere else but only the world: it never hits people or things, so its hit has no `entity`. Its only option is `range`, from 0 to 1000 meters (1000 if you leave it out). Keep everything it needs in `state.numbers`: a table of your own would differ between the server and the player's game.
+- **It has 4 ms a step.** A step where the move errors or runs over moves the player with the mode's plain settings instead, and the error is logged. After 3 such steps the move is turned off for that mode until your mod reloads, and the log says so: `The movement mode "my_mod:dash" stopped running its own move after the problem above. It moves with its plain settings until the mod reloads.`
 - **Test it** with [`Movement.simulate`](/api/movement/simulate/), which runs only the move over a list of inputs and gives back each step's state.
 
 The `dash_mode` example in the modding repository's `examples` folder is this dash, with its key and a game mode that switches every player to it.
@@ -94,6 +94,6 @@ Characters made with `Characters.spawn` take modes too. Simple characters, the o
 - 64 modes a game.
 - `gravityScale` from -10 to 10, `airControl` from 0 to 1, `airJumps` from 0 to 10, and speeds, accelerations, friction, and `jumpHeight` from 0 to 100.
 
-- A move: 4 `keys`, 8 `numbers`, and 1 ms a step.
+- A move: 4 `keys`, 8 `numbers`, and 4 ms a step.
 
 Movement is experimental: its names can still change. See decision 0094 in the engine.
