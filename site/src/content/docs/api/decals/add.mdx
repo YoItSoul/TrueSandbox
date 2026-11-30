@@ -22,17 +22,31 @@ mark:destroy()
 | Option | Type | Description |
 | --- | --- | --- |
 | `shape` | `("circle" \| "ring" \| "cone" \| "box" \| "line")?` | `"circle"` by default. |
-| `position` | `vector` | Where it lies: its middle, or where a cone, box, or line starts. You have to give it. |
-| `radius` | `number?` | A circle's, ring's, or cone's size, in meters, up to 100. 2 by default. |
-| `width` | `number?` | A ring's band (a fifth of `radius` by default), or a box's or line's width (1 by default). |
-| `length` | `number?` | A box's or line's length. 4 by default. |
-| `spread` | `number?` | How wide a cone is, in degrees. 60 by default. |
-| `facing` | `number?` | Which way a cone, box, or line points: degrees about up, 0 toward -z. |
+| `position` | `vector` | Where it lies: the middle of a circle, ring, or box, or where a cone or line starts. It lies on anything within 3 m above or below. You have to give it. |
+| `radius` | `number?` | A circle's, ring's, or cone's size, from 0 to 100 meters. 2 by default. |
+| `width` | `number?` | A ring's band (a fifth of `radius` by default), or a box's or line's width (1 by default), from 0 to 100 meters. |
+| `length` | `number?` | A box's or line's length, from 0 to 100 meters. 4 by default. |
+| `spread` | `number?` | How wide a cone is, from 0 to 360 degrees. 60 by default. |
+| `facing` | `number?` | Which way a cone, box, or line points: degrees about up, from -360 to 360, with 0 toward -z. |
 | `color` | `Color?` | White by default. |
-| `fillSeconds` | `number?` | A brighter fill grows across it over these seconds, at the same moment on every screen. None by default. |
-| `duration` | `number?` | It removes itself after these seconds. It stays until `destroy` by default. |
+| `fillSeconds` | `number?` | A brighter fill grows across it over these seconds, at the same moment on every screen, up to 3600. None by default. |
+| `duration` | `number?` | It removes itself after these seconds, up to 3600. It stays until `destroy` by default. |
 | `viewers` | `{ ServerPlayer }?` | On the server only: the players who see it. Everyone when it's left out, nobody with `{}`. |
 
 ## Returns
 
-`Decal`: its `id`, `destroy()` to take it away, and `isValid()`, false once it's gone.
+`Decal`: its `id`, `destroy()` to take it away, and `isValid()`, false once it's gone. A mark stays as it was made: to change one, destroy it and add another.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `options` isn't a table. | `Decals.add takes a table like { shape = "circle", position = where, radius = 3, color = Color.new(1, 0.2, 0.1), fillSeconds = 1.5 }.` |
+| No `position`. | `A mark needs a position, where it lies on the ground.` |
+| An unknown `shape`. | `A mark's shape is "circle", "ring", "cone", "box", or "line", not "square".` |
+| A number out of its range. | `radius goes from 0 to 100.` |
+| An option it doesn't have. | `Decals.add doesn't take "size".` |
+| `viewers` on a player's game. | `viewers is for the server, which decides who sees a mark. A player's game's marks are only ever seen there.` |
+| 512 marks already. | `A game can have at most 512 marks at once. Destroy some, or give them a duration.` |
+| Reading a field a decal doesn't have. | `Decals have no "position". They have id, destroy, and isValid.` |
+| Setting a field. | `A decal can't be changed. Destroy it and add another.` |

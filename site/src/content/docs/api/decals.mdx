@@ -10,7 +10,7 @@ import Members from '../../../components/Members.astro';
 <Realms server client />
 <Experimental />
 
-A decal is a mark lying on whatever is under it: the ground, a slope, the top of a crate, within a few meters up or down. It's a circle, a ring, a cone, a box, or a line, in a color, and it can fill up from the middle over a few seconds, so players see when it's coming. That makes it a telegraph: the mark of where an attack will land, and how long they have to get out.
+A decal is a mark lying on whatever is under it: the ground, a slope, the top of a crate, anything within 3 meters above or below its position. It's a circle, a ring, a cone, a box, or a line, in a color, and it can fill up from the middle over a few seconds, so players see when it's coming. That makes it a telegraph: the mark of where an attack will land, and how long they have to get out.
 
 ```lua server given="boss: Character"
 -- A slam: a red circle under the boss fills for 1.5 seconds, then hits everyone still in it.
@@ -58,8 +58,8 @@ Decals.add({
 | `"circle"` | `radius` | |
 | `"ring"` | `radius`, and `width` for the band (a fifth of the radius by default) | |
 | `"cone"` | `radius`, and `spread` in degrees | yes |
-| `"box"` | `width` across and `length` along | yes |
-| `"line"` | `width` across and `length` along, from `position` | yes |
+| `"box"` | `width` across and `length` along, centered on `position` | yes |
+| `"line"` | `width` across, running `length` from `position` | yes |
 
 `facing` is in degrees about up, with 0 toward -z, the way a player faces at the start.
 
@@ -73,5 +73,6 @@ A decal the server adds is for every player, or only for the `viewers` you give 
 
 ## Limits
 
-- 512 decals a game.
-- `radius` up to 100 meters.
+- 512 decals a game at once. Give marks a `duration`, or destroy them, so they don't pile up.
+- `radius`, `width`, and `length` up to 100 meters; `spread` up to 360 degrees; `fillSeconds` and `duration` up to an hour.
+- A mark stays as it was made. To move or recolor one, destroy it and add another.
