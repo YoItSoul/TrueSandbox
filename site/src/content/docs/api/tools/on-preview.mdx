@@ -31,7 +31,7 @@ Work out the ghost from the same numbers your [`Tools.onUse`](/api/tools/on-use/
 | `tool` | `string` | One of your mod's tools, by its short or full name. Define it first. |
 | `hook` | `(catch: ToolCatch, settings: { [string]: number \| boolean \| string }) -> ToolGhost?` | Gets what the player aims at and their settings, and gives back the ghost, or `nil`. |
 
-`catch` is `{ entity, point, normal }`: the thing they aim at, or `nil` for the world, and the point and the way the surface faces there. A tool with `aims = "entities"` is only asked about things.
+`catch` is `{ entity, point, normal, bone }`: the thing they aim at, or `nil` for the world, the point and the way the surface faces there, and the ragdoll's bone it's on, if any. A tool with `aims = "entities"` is only asked about things.
 
 ### ToolGhost
 

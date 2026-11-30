@@ -20264,6 +20264,16 @@
 			"experimental": false
 		}
 	],
+	"ToolCatch.bone": [
+		{
+			"declaration": "read ToolCatch.bone: string?",
+			"realms": [
+				"server",
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"ToolCatch.entity": [
 		{
 			"declaration": "read ToolCatch.entity: Entity?",

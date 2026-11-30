@@ -204,7 +204,7 @@ local function markInSight(player: ServerPlayer, tool: Shared.Tool): ToolCatch?
     end
     local object = hit.entity
     if object and object:allows(player) then
-        return { entity = object, point = hit.point, normal = hit.normal }
+        return { entity = object, point = hit.point, normal = hit.normal, bone = hit.bone }
     end
     return if tool.aims == "anything" then { point = hit.point, normal = hit.normal } else nil
 end

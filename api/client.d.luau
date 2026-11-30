@@ -892,11 +892,12 @@ declare Decals: { -- experimental
 } -- experimental
 
 --- What the tool gun aims at on a player's game (Tools.preview): the entity, or nil for the world,
---- and the point and the surface's normal there.
+--- the point and the surface's normal there, and the ragdoll's bone it's on, if any.
 export type ToolCatch = { -- experimental
     read entity: Entity?, -- experimental
     read point: vector, -- experimental
     read normal: vector, -- experimental
+    read bone: string?, -- experimental
 }
 
 --- What a tool will place, drawn see-through before the click (Tools.onPreview): a model, where it

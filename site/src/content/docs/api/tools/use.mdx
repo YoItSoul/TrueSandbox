@@ -37,6 +37,7 @@ end
 | `entity` | `ServerEntity?` | The thing caught, or `nil` for the world. |
 | `point` | `vector` | Where it was caught. |
 | `normal` | `vector` | Which way the surface faces there. |
+| `bone` | `string?` | The bone of a ragdoll it was caught by, like `"hand_r"`, or `nil`. Get it with `entity:getBone(bone)` to join that bone rather than the whole body. |
 
 ## Returns
 
@@ -56,4 +57,5 @@ end
 | --- | --- |
 | No mod defines the tool. | `No mod defines a tool named "magnet".` |
 | The catches don't match the tool. | `This use of the tool takes 2 catches, not 1.` |
+| A catch's `bone` isn't one of its entity's bones. | `"hand_x" isn't a bone of that entity.` |
 | A setting's value is the wrong kind. | `The setting "pull" got a value that doesn't fit its kind.` |

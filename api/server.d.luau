@@ -738,12 +738,13 @@ export type EntityKind = { -- experimental
     all: (self: EntityKind) -> { ServerEntity }, -- experimental
 }
 
---- One thing a tool caught (Tools.use): the entity, or nil for the world, and the point and the
---- surface's normal where it was caught.
+--- One thing a tool caught (Tools.use): the entity, or nil for the world, the point and the
+--- surface's normal where it was caught, and the ragdoll's bone it hit, if any.
 export type ToolCatch = { -- experimental
     read entity: ServerEntity?, -- experimental
     read point: vector, -- experimental
     read normal: vector, -- experimental
+    read bone: string?, -- experimental
 }
 
 --- A use of a tool a game mode may refuse (Tools.onCheck).

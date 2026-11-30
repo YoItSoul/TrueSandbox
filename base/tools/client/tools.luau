@@ -409,7 +409,7 @@ local function aimedCatch(tool: Shared.Tool): ToolCatch?
     if not hit or (not hit.entity and tool.aims == "entities") then
         return nil
     end
-    return { entity = hit.entity, point = hit.point, normal = hit.normal }
+    return { entity = hit.entity, point = hit.point, normal = hit.normal, bone = if hit.entity then hit.bone else nil }
 end
 
 local function ghostFor(tool: Shared.Tool): ToolGhost?

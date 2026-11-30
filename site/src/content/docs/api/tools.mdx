@@ -55,7 +55,7 @@ Each setting is a number (a slider, from `min` to `max` in steps of `step`), a s
 
 <Members area="tools" group="Using tools" />
 
-When a player uses your tool, the tool gun calls [`Tools.use`](/api/tools/use/) on the server with what they caught and their settings. It checks that the player may change everything they caught (with [`entity:allows`](/api/entities/#deciding-who-may-change-what)), fits the settings to your list, asks the game mode, and then runs your mod's hook. A catch is `{ entity, point, normal }`: the thing, or `nil` for the world, and where it was caught and which way the surface there faces.
+When a player uses your tool, the tool gun calls [`Tools.use`](/api/tools/use/) on the server with what they caught and their settings. It checks that the player may change everything they caught (with [`entity:allows`](/api/entities/#deciding-who-may-change-what)), fits the settings to your list, asks the game mode, and then runs your mod's hook. A catch is `{ entity, point, normal, bone }`: the thing, or `nil` for the world, where it was caught and which way the surface there faces, and on a ragdoll the bone it was caught by, so a joining tool can hold a ragdoll by the hand.
 
 Only your mod can say what its tools do, with one hook each for the left click and the right. A hook that makes something puts it on the player's undo list with [`Undo.add`](/api/undo/), as the tool gun's own tools do.
 
