@@ -27,3 +27,10 @@ print(wolf:relationTo(player))
 ## Returns
 
 Nothing. `getRelation` and `relationTo` give back a `CharacterRelation`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `relation` isn't one of the three. | `A relation is "enemy", "neutral", or "friend", not "ally".` |
+| A side is too long. | `A side is a name of up to 64 bytes.` |

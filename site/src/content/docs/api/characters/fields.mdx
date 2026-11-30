@@ -32,11 +32,11 @@ print(guard.name, guard.health, guard.isMoving)
 | `parts`, `partColors` |  | What its body wears of its model's [parts](/api/entities/#parts). Change them with `setPart` and `setPartColor`. A new body starts in its model's defaults. |
 | `viewAngle` | `number` | How wide it sees, in degrees. It starts at 120 and goes up to 360. |
 | `sightRange` | `number` | How far it sees, in meters. It starts at 50. |
-| `side` | `string` | Which side it's on, for [who it treats as an enemy](/api/characters/#senses). It starts as `""`. |
-| `squad` | `string?` | Characters in the same squad tell each other whom they notice. `nil`, the default, is on its own. |
-| `hearingRange` | `number` | How far it hears, in meters: it hears a noise within both this and the noise's own range. It starts at 20. |
+| `side` | `string` | Which side it's on, for [who it treats as an enemy](/api/characters/#senses), up to 64 bytes. It starts as `""`. |
+| `squad` | `string?` | Characters in the same squad tell each other whom they notice. Up to 64 bytes. `nil`, the default, is on its own, and setting it to `nil` leaves the squad. |
+| `hearingRange` | `number` | How far it hears, in meters, from 0 to 1000: it hears a noise within both this and the noise's own range. It starts at 20. |
 | `notices` | `string` | Whom it notices: `"enemies"` (the default), `"everyone"`, or `"nobody"`. |
-| `memorySeconds` | `number` | How long it remembers someone it can no longer see or hear. It starts at 30. |
+| `memorySeconds` | `number` | How long it remembers someone it can no longer see or hear, from 0 to 3600. It starts at 30. |
 | `scale` | `number` | How many times its model's size it is, from 0.1 to 10, as [`Characters.spawn`](/api/characters/spawn/)'s `scale` set it. Change it to grow or shrink the character where it stands: its feet stay on the floor, and every player sees the new size. `sightRange` and walking speeds don't change with it. |
 | `entity` | `ServerEntity` | Its body as an entity, for raycasts and tags. [`Entities.personOf`](/api/entities/person-of/) goes the other way. |
 | `inventory`, `activeWeapon` |  | The weapons it carries, and the one in its hands. |
@@ -50,7 +50,12 @@ A character shoots where it looks, from its eyes, with the same spread and recoi
 
 | When | Error |
 | --- | --- |
-| You change a field that can't change. | `Characters can't change "name". You can change position, health, maxHealth, turnSpeed, viewAngle, sightRange, scale, crouching, triggerDown, aiming, body, and moveMode.` |
+| You change a field that can't change. | `Characters can't change "name". You can change position, health, maxHealth, turnSpeed, viewAngle, sightRange, scale, crouching, triggerDown, aiming, body, moveMode, side, hearingRange, notices, memorySeconds, and squad.` |
 | You read a field after the character was removed. | `This character was removed, so it has no "health".` |
 | `viewAngle` is more than 360. | The message says `viewAngle` is at most 360. |
 | `scale` is outside 0.1 to 10. | `A character's scale is a number from 0.1 to 10.` |
+| `notices` isn't one of the three. | `notices is "enemies", "everyone", or "nobody", not "allies".` |
+| `hearingRange` is out of range. | `hearingRange goes from 0 to 1000.` |
+| `memorySeconds` is out of range. | `memorySeconds goes from 0 to 3600.` |
+| `side` is too long. | `side is a name of up to 64 bytes.` |
+| `squad` is too long. | `squad is a name of up to 64 bytes.` |

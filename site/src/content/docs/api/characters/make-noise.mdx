@@ -20,5 +20,11 @@ Characters.makeNoise(bottle.position, 25, player)
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `position` | `vector` | Where the noise is. |
-| `range` | `number` | How far it's heard on open ground, in meters. |
+| `range` | `number` | How far it's heard on open ground, in meters, from 0 to 1000. |
 | `source` | `(ServerPlayer \| Character)?` | Who made it. Without one, nobody is noticed, but nothing else changes. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `range` is out of range. | `range goes from 0 to 1000.` |
