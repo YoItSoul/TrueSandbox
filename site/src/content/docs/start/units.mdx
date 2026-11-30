@@ -20,7 +20,7 @@ Every number in the API uses these units.
 
 ## Directions
 
-- **Up is +Y.** Gravity pulls toward -Y at 9.8 m/s².
+- **Up is +Y.** Gravity pulls toward -Y at 9.8 m/s², unless a mode changes it with [`Session.setGravity`](/api/session/set-gravity/).
 - **Forward is -Z.** A player who hasn't turned looks toward -Z.
 - **Right is +X.**
 - A `rotation` of `(x, y, z)` degrees turns around Y first (left and right), then X (up and down), then Z (roll).
