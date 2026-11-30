@@ -1,0 +1,77 @@
+---
+title: Decals
+description: Marks on the ground, like where a boss's attack will land, filling up until it hits.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Experimental from '../../../components/Experimental.astro';
+import Members from '../../../components/Members.astro';
+
+<Realms server client />
+<Experimental />
+
+A decal is a mark lying on whatever is under it: the ground, a slope, the top of a crate, within a few meters up or down. It's a circle, a ring, a cone, a box, or a line, in a color, and it can fill up from the middle over a few seconds, so players see when it's coming. That makes it a telegraph: the mark of where an attack will land, and how long they have to get out.
+
+```lua server given="boss: Character"
+-- A slam: a red circle under the boss fills for 1.5 seconds, then hits everyone still in it.
+local SLAM_RADIUS = 6
+local SLAM_SECONDS = 1.5
+
+local spot = boss.position
+Decals.add({
+    shape = "circle",
+    position = spot,
+    radius = SLAM_RADIUS,
+    color = Color.new(1, 0.15, 0.1),
+    fillSeconds = SLAM_SECONDS,
+    duration = SLAM_SECONDS,
+})
+
+Timers.after(SLAM_SECONDS, function()
+    for _, player in Players.inRadius(spot, SLAM_RADIUS) do
+        Damage.deal(player, 40)
+    end
+end)
+```
+
+A cone in front of something, for a breath or a sweep:
+
+```lua server given="boss: Character"
+Decals.add({
+    shape = "cone",
+    position = boss.position,
+    radius = 10,
+    spread = 70,
+    facing = math.deg(math.atan2(-boss.lookDirection.x, -boss.lookDirection.z)),
+    color = Color.new(1, 0.5, 0.1),
+    fillSeconds = 2,
+    duration = 2,
+})
+```
+
+<Members area="decals" />
+
+## Shapes
+
+| Shape | Size | Points with `facing` |
+| --- | --- | --- |
+| `"circle"` | `radius` | |
+| `"ring"` | `radius`, and `width` for the band (a fifth of the radius by default) | |
+| `"cone"` | `radius`, and `spread` in degrees | yes |
+| `"box"` | `width` across and `length` along | yes |
+| `"line"` | `width` across and `length` along, from `position` | yes |
+
+`facing` is in degrees about up, with 0 toward -z, the way a player faces at the start.
+
+## Filling up
+
+With `fillSeconds`, a second, brighter mark grows across the first: from the middle out for a circle, ring, or cone, and from the back to the front for a box or a line. Every screen shows it at the same moment, timed by the server's clock, so it's full when the attack lands for everyone.
+
+## Who sees it
+
+A decal the server adds is for every player, or only for the `viewers` you give (`{}` is nobody), like a mark only one team should see. It's sent only to them. One a player's game adds is for that screen alone.
+
+## Limits
+
+- 512 decals a game.
+- `radius` up to 100 meters.

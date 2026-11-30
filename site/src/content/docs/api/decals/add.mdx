@@ -1,0 +1,38 @@
+---
+title: Decals.add
+description: Lays a mark on the ground, a circle, ring, cone, box, or line, that can fill up over time and remove itself.
+member: Decals.add
+covers: [DecalOptions, ServerDecalOptions, Decal, Decal:destroy, Decal:isValid]
+summary: Lays a mark on the ground.
+group: Decals
+related: [Effects.beam]
+guide: /api/decals/
+---
+
+Lays a mark on whatever is under `position`, and gives it back. On the server every player sees it, or only the `viewers` you give. On a player's game it's on that screen alone.
+
+```lua server given="spot: vector"
+local mark = Decals.add({ shape = "ring", position = spot, radius = 3, color = Color.new(0.3, 0.8, 1) })
+-- Later:
+mark:destroy()
+```
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `shape` | `("circle" \| "ring" \| "cone" \| "box" \| "line")?` | `"circle"` by default. |
+| `position` | `vector` | Where it lies: its middle, or where a cone, box, or line starts. You have to give it. |
+| `radius` | `number?` | A circle's, ring's, or cone's size, in meters, up to 100. 2 by default. |
+| `width` | `number?` | A ring's band (a fifth of `radius` by default), or a box's or line's width (1 by default). |
+| `length` | `number?` | A box's or line's length. 4 by default. |
+| `spread` | `number?` | How wide a cone is, in degrees. 60 by default. |
+| `facing` | `number?` | Which way a cone, box, or line points: degrees about up, 0 toward -z. |
+| `color` | `Color?` | White by default. |
+| `fillSeconds` | `number?` | A brighter fill grows across it over these seconds, at the same moment on every screen. None by default. |
+| `duration` | `number?` | It removes itself after these seconds. It stays until `destroy` by default. |
+| `viewers` | `{ ServerPlayer }?` | On the server only: the players who see it. Everyone when it's left out, nobody with `{}`. |
+
+## Returns
+
+`Decal`: its `id`, `destroy()` to take it away, and `isValid()`, false once it's gone.

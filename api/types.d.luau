@@ -217,6 +217,30 @@ export type FadeOptions = { -- experimental
     read color: Color?, -- experimental
 }
 
+--- A mark on the ground (Decals.add): its shape, where it is, its size (radius for a circle, ring,
+--- or cone; width for a ring's band, a box, or a line; length for a box or a line), a cone's spread
+--- in degrees, which way it faces (degrees about up, 0 toward -z), its color, how long a brighter
+--- fill takes to grow across it, and how long it lasts.
+export type DecalOptions = { -- experimental
+    read shape: ("circle" | "ring" | "cone" | "box" | "line")?, -- experimental
+    read position: vector, -- experimental
+    read radius: number?, -- experimental
+    read width: number?, -- experimental
+    read length: number?, -- experimental
+    read spread: number?, -- experimental
+    read facing: number?, -- experimental
+    read color: Color?, -- experimental
+    read fillSeconds: number?, -- experimental
+    read duration: number?, -- experimental
+}
+
+--- A mark Decals.add made.
+declare extern type Decal with -- experimental
+    read id: number -- experimental
+    function destroy(self): () -- experimental
+    function isValid(self): boolean -- experimental
+end
+
 export type WeaponSlot = "primary" | "secondary" | "melee" | "tool" | "utility" | string
 
 export type WeaponInSlot = {

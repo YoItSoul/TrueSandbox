@@ -4917,6 +4917,175 @@
 			"experimental": false
 		}
 	],
+	"Decal.id": [
+		{
+			"declaration": "read Decal.id: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"Decal:destroy": [
+		{
+			"declaration": "function Decal:destroy(): ()",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"Decal:isValid": [
+		{
+			"declaration": "function Decal:isValid(): boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"DecalOptions.color": [
+		{
+			"declaration": "read DecalOptions.color: Color?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"DecalOptions.duration": [
+		{
+			"declaration": "read DecalOptions.duration: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"DecalOptions.facing": [
+		{
+			"declaration": "read DecalOptions.facing: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"DecalOptions.fillSeconds": [
+		{
+			"declaration": "read DecalOptions.fillSeconds: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"DecalOptions.length": [
+		{
+			"declaration": "read DecalOptions.length: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"DecalOptions.position": [
+		{
+			"declaration": "read DecalOptions.position: vector",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"DecalOptions.radius": [
+		{
+			"declaration": "read DecalOptions.radius: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"DecalOptions.shape": [
+		{
+			"declaration": "read DecalOptions.shape: (\"circle\" | \"ring\" | \"cone\" | \"box\" | \"line\")?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"DecalOptions.spread": [
+		{
+			"declaration": "read DecalOptions.spread: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"DecalOptions.width": [
+		{
+			"declaration": "read DecalOptions.width: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"Decals": [
+		{
+			"declaration": "declare Decals: {...}",
+			"realms": [
+				"server",
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"Decals.add": [
+		{
+			"declaration": "Decals.add: (options: DecalOptions) -> Decal",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		},
+		{
+			"declaration": "Decals.add: (options: ServerDecalOptions) -> Decal",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"DefaultKeySettings.buttons": [
 		{
 			"declaration": "read DefaultKeySettings.buttons: { ControllerButton }?",
@@ -14436,6 +14605,15 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"ServerDecalOptions.viewers": [
+		{
+			"declaration": "read ServerDecalOptions.viewers: { ServerPlayer }?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"ServerEntities.define": [
@@ -26560,6 +26738,28 @@
 			"experimental": false
 		}
 	],
+	"type Decal": [
+		{
+			"declaration": "declare extern type Decal",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"type DecalOptions": [
+		{
+			"declaration": "export type DecalOptions = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"type DefaultKeySettings": [
 		{
 			"declaration": "export type DefaultKeySettings = {...}",
@@ -28303,6 +28503,15 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"type ServerDecalOptions": [
+		{
+			"declaration": "export type ServerDecalOptions = DecalOptions & {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"type ServerEntities": [

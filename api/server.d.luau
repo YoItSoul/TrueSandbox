@@ -452,6 +452,17 @@ export type ServerHighlightOptions = HighlightOptions & { -- experimental
     read viewers: { ServerPlayer }?, -- experimental
 }
 
+--- A mark on the ground from the server (Decals.add): DecalOptions, and viewers, the players who see
+--- it (everyone when it's left out, nobody with {}).
+export type ServerDecalOptions = DecalOptions & { -- experimental
+    read viewers: { ServerPlayer }?, -- experimental
+}
+
+--- Marks on the ground, like where an attack will land.
+declare Decals: { -- experimental
+    add: (options: ServerDecalOptions) -> Decal, -- experimental
+} -- experimental
+
 -- A player or a character. Characters are experimental: code that takes a Person keeps working,
 -- but what a Character has may still change.
 export type Person = ServerPlayer | Character

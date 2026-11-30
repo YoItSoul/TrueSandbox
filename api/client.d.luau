@@ -886,6 +886,11 @@ declare Players: PlayerRegistry<Player> & {
     shownText: (text: string) -> string,
 }
 declare Movement: SharedMovement -- experimental
+--- Marks on the ground, on this screen only.
+declare Decals: { -- experimental
+    add: (options: DecalOptions) -> Decal, -- experimental
+} -- experimental
+
 --- What the tool gun aims at on a player's game (Tools.preview): the entity, or nil for the world,
 --- and the point and the surface's normal there.
 export type ToolCatch = { -- experimental
