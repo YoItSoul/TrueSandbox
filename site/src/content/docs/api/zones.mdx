@@ -83,11 +83,11 @@ end
 - **Routes go round a shut barrier.** [`player:moveTo`](/api/players/move-to/) and [`character:moveTo`](/api/characters/) find a way round it when there's room, and stop at its edge when there isn't.
 - **Characters and props pass unless `kinds` has them.** A barrier's `kinds` says what it keeps out, and it's only players unless you say so: `kinds = { "player", "character" }` keeps monsters out of a town too, and `"entity"` stops loose props at their middle (`withTag` narrows that to props with a tag). Ragdolls aren't stopped.
 - A barrier is at least 0.05 m thick, so nobody slips through it in one step.
-- **The game draws it.** Each player's game shows a barrier that's shut for them as a faint amber wall, stronger up close, and nothing once it's open for them. Set `drawn = false`, when you make it or later, to draw your own instead, like this gate's edges, red while it's shut:
+- **The game draws it.** Each player's game shows a barrier that keeps them out as a faint amber wall with diagonal stripes, stronger within about 5 m and gone past 60 m, and nothing once it's open for them. Set `drawn = false`, when you make it or later, to draw your own instead, like this gate's edges, red while it's shut:
 
 <Example name="zones/gate" />
 
-Barriers have a grid of their own, so a move only looks at the barriers near it. Where there are none, a move costs one check that the grid is empty.
+Barriers have a grid of their own, so a move only looks at the barriers near it. Where there are none, a move costs one check that the grid is empty. 300 walking characters and 300 flying blocks among 80 barriers cost the server about 0.2 ms a tick.
 
 ## When it's told
 
