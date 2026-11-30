@@ -356,27 +356,41 @@ local function sendToStaff()
     end
 end
 
-local function claim(actor: ServerPlayer, id: number, wanted: boolean): string
+-- The report with that id, if it's still waiting and the actor may
+-- read it.
+local function waitingReport(actor: ServerPlayer, id: number): Report?
     for _, entry in reports do
         if entry.id == id and entry.dealtBy == "" and mayRead(actor, entry.about) then
-            local held = claims[id]
-            if not wanted then
-                if not held or held.matchId ~= actor.matchId then
-                    return "You aren't handling that report."
-                end
-                claims[id] = nil
-                AdminLog.record(`{AdminLog.who(actor)} let go of the report: {entry.line}`)
-                return "You let it go. Someone else can take it on."
-            end
-            if held and held.matchId ~= actor.matchId then
-                return `{held.name} is already handling that report.`
-            end
-            claims[id] = { name = actor.name, matchId = actor.matchId }
-            AdminLog.record(`{AdminLog.who(actor)} is handling the report: {entry.line}`)
-            return "You're handling it. Other staff see your name on it."
+            return entry
         end
     end
-    return "That report is gone, or already dealt with."
+    return nil
+end
+
+local function letGo(actor: ServerPlayer, entry: Report): string
+    local held = claims[entry.id]
+    if not held or held.matchId ~= actor.matchId then
+        return "You aren't handling that report."
+    end
+    claims[entry.id] = nil
+    AdminLog.record(`{AdminLog.who(actor)} let go of the report: {entry.line}`)
+    return "You let it go. Someone else can take it on."
+end
+
+local function claim(actor: ServerPlayer, id: number, wanted: boolean): string
+    local entry = waitingReport(actor, id)
+    if not entry then
+        return "That report is gone, or already dealt with."
+    elseif not wanted then
+        return letGo(actor, entry)
+    end
+    local held = claims[id]
+    if held and held.matchId ~= actor.matchId then
+        return `{held.name} is already handling that report.`
+    end
+    claims[id] = { name = actor.name, matchId = actor.matchId }
+    AdminLog.record(`{AdminLog.who(actor)} is handling the report: {entry.line}`)
+    return "You're handling it. Other staff see your name on it."
 end
 
 -- Someone leaving lets go of what they were handling.
