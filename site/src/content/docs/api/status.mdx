@@ -20,7 +20,7 @@ local BURNING = Status.define("burning", {
     duration = 4,
     tickSeconds = 0.5,
     stacking = "stack",
-    mostStacks = 3,
+    maxStacks = 3,
     visibleTo = "everyone",
     tick = function(target, status)
         Damage.deal(target, 2 * status.stacks, { kind = "fire", attacker = status.owner })
@@ -47,7 +47,7 @@ Every field is on [`Status.define`](/api/status/define/).
 | `stacking` | Applying it again while it's on |
 | --- | --- |
 | `"refresh"` | Starts its time again |
-| `"stack"` | Adds `stacks` (1 to start with), up to `mostStacks`, and starts its time again |
+| `"stack"` | Adds `stacks` (1 to start with), up to `maxStacks`, and starts its time again |
 | `"extend"` | Adds the new time to what's left |
 | `"keep"` | Does nothing: it runs out first. Good for stuns, so nobody can be stunned forever |
 

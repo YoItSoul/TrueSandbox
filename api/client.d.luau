@@ -342,8 +342,8 @@ export type CameraRigOptions = {
     read projection: CameraProjection?,
     read fieldOfView: number?,
     read size: number?,
-    read zoomMin: number?,
-    read zoomMax: number?,
+    read minZoom: number?,
+    read maxZoom: number?,
     read smoothSeconds: number?,
     read blendSeconds: number?,
     read collide: boolean?,
@@ -924,14 +924,14 @@ declare Net: ClientNet
 declare Permissions: {
     has: (player: Player, name: string | PermissionDescriptor) -> boolean,
 }
--- The freedoms this server has, as they are for LocalPlayer: whether they may use each, why not,
+-- The freedoms this server has, as they are for LocalPlayer: whether they may use each, why not (reason),
 -- and whether it's on.
 export type OwnFreedom = {
     read name: string,
     read title: string,
     read allowed: boolean,
     read on: boolean,
-    read why: string?,
+    read reason: string?,
 }
 declare Freedoms: {
     all: () -> { OwnFreedom },
@@ -1118,8 +1118,8 @@ declare Voice: {
     isMuted: (player: Player) -> boolean,
     isAllowed: () -> boolean,
     hearers: () -> { Player },
-    reach: () -> VoiceReach,
-    reachMeters: () -> number,
+    getReach: () -> VoiceReach,
+    getReachMeters: () -> number,
     quality: () -> VoiceQuality,
 }
 
@@ -1179,14 +1179,14 @@ export type KeyName =
 export type InputActionOptions = {
     read keys: { KeyName }?,
     read buttons: { ControllerButton }?,
-    read label: string?,
+    read title: string?,
     read category: string?,
     read pushToTalk: boolean?,
 }
 
 export type InputActionDescriptor = {
     read name: string,
-    read label: string,
+    read title: string,
     read category: string,
     read keys: { KeyName },
     read buttons: { ControllerButton },
@@ -1239,7 +1239,7 @@ declare Materials: {
 
 export type FlashOptions = {
     read color: Color?,
-    read seconds: number,
+    read duration: number,
 }
 
 export type GraphicsPreset = "low" | "medium" | "high" | "ultra"
@@ -1513,14 +1513,15 @@ export type LineOptions = {
 declare Profiler: {
     report: () -> ProfileReport,
     reset: () -> (),
-    setDetailed: (enabled: boolean) -> (),
+    startDetail: () -> (),
+    stopDetail: () -> (),
 }
 
 declare extern type LightHandle with
     position: vector
     direction: vector
     enabled: boolean
-    strength: number
+    brightness: number
     color: Color
     function isValid(self): boolean
     function destroy(self): ()
@@ -1529,7 +1530,7 @@ end
 
 export type LightOptions = {
     read color: Color?,
-    read strength: number?,
+    read brightness: number?,
     read range: number?,
     read angle: number?,
     read shadows: boolean?,

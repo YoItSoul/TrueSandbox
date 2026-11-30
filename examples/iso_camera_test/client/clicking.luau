@@ -48,7 +48,7 @@ local function walkTo(position: vector)
     markSpot(position)
 end
 
-Input.action("iso_walk", { keys = { "MouseLeft" }, label = "Walk or talk", category = "Iso Camera Test" }).pressed:connect(function()
+Input.action("iso_walk", { keys = { "MouseLeft" }, title = "Walk or talk", category = "Iso Camera Test" }).pressed:connect(function()
     local hit = Cameras.pick()
     if not hit or not LocalPlayer:isValid() then
         return
@@ -65,10 +65,10 @@ end)
 
 -- On a controller there's no pointer: aim at Pip with the right
 -- stick and press Y. The server finds Pip from where you face.
-Input.action("iso_talk", { buttons = { "Y" }, label = "Talk to who you face", category = "Iso Camera Test" }).pressed:connect(talk)
+Input.action("iso_talk", { buttons = { "Y" }, title = "Talk to who you face", category = "Iso Camera Test" }).pressed:connect(talk)
 
 Events.Update:connect(function()
-    if marker and not LocalPlayer.isWalking then
+    if marker and not LocalPlayer.isMoving then
         marker:destroy()
         marker = nil
     end

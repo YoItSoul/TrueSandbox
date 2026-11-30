@@ -263,8 +263,8 @@ local function appeal(ban: Ban)
         key = ban.accountId or "",
         reason = ban.reason,
         by = ban.by or "",
-        when = ban.when,
-        ends = if ban.expires then Telling.readableTime(ban.expires) else "never",
+        when = Telling.readableTime(ban.bannedAt),
+        ends = if ban.expiresAt then Telling.readableTime(ban.expiresAt) else "never",
         note = ban.note or "",
     })
     AdminLog.record(`{name} ({ban.accountId or "banned by address"}) appealed their ban for {ban.reason}: {said}`)

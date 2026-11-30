@@ -9,10 +9,10 @@
 -- gets an outline and the weapon you're holding is lit up. The row
 -- shows whenever what you carry or hold changes, then fades away.
 --
--- Game modes sort weapons one of two ways (Weapons.slotStyle()):
+-- Game modes sort weapons one of two ways (Weapons.getSlotStyle()):
 --   "categories": keys pick the slots in order: Primary, Secondary,
 --                 Melee, Tool, Utility, or the game mode's own list
---                 (Weapons.slots(), which the server's
+--                 (Weapons.getSlots(), which the server's
 --                 Weapons.setSlots sends to every player's game).
 --   "numbers":    each weapon picks its own key with slotNumber, like
 --                 the hand on 1 in Sandbox.
@@ -61,7 +61,7 @@ end
 
 local function categories(): { Slot }
     local slots: { Slot } = {}
-    local listed = Weapons.slots()
+    local listed = Weapons.getSlots()
     for index, rule in listed do
         table.insert(slots, category(rule.name, index))
     end
@@ -74,7 +74,7 @@ local function categories(): { Slot }
 end
 
 local function slotsNow(): { Slot }
-    return if Weapons.slotStyle() == "numbers" then NUMBERS else categories()
+    return if Weapons.getSlotStyle() == "numbers" then NUMBERS else categories()
 end
 
 local EMPTY_WIDTH = KEY_SIZE + PADDING * 2

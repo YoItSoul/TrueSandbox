@@ -85,7 +85,7 @@ local NOTHING_IN_REACH = "Nothing in reach"
 local menuKey = Input.action("interaction_menu", {
     keys = { "G" },
     buttons = { "LeftShoulder" },
-    label = "Interaction menu (hold, or tap to keep it open)",
+    title = "Interaction menu (hold, or tap to keep it open)",
     category = "Menus",
 })
 local pause = Input.action("pause")

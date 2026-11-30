@@ -1,0 +1,21 @@
+---
+title: Navigation.getSettings
+description: Gives back the navigation settings in use now.
+member: Navigation.getSettings
+covers: [CurrentNavigationSettings]
+summary: Gives back the navigation settings in use now.
+related: [Navigation.setSettings]
+guide: /api/navigation/
+---
+
+Gives back the navigation settings in use now.
+
+```lua
+if Navigation.getSettings().keepPlayersOn then
+    print("Players stay on the walkable ground")
+end
+```
+
+## Returns
+
+`CurrentNavigationSettings`, with every field of [`Navigation.setSettings`](/api/navigation/set-settings/) filled in.

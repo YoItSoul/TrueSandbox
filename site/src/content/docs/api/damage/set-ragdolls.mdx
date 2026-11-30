@@ -12,7 +12,7 @@ guide: /api/damage/#ragdolls
 Sets how the bodies of dead players and characters fall.
 
 ```lua
-Damage.setRagdolls({ most = 8, push = 0.5 })
+Damage.setRagdolls({ maxCount = 8, push = 0.5 })
 ```
 
 ## Options
@@ -20,7 +20,7 @@ Damage.setRagdolls({ most = 8, push = 0.5 })
 | Option | Type | Description |
 | --- | --- | --- |
 | `enabled` | `boolean` | Turns ragdolls on or off. It's on by default. When it's off, the dead stay standing in their last pose, so your mode can play its own death animation. |
-| `most` | `number` | How many bodies can lie around at once, from 0 to 256. The default is 32. Past that, the oldest one goes. |
+| `maxCount` | `number` | How many bodies can lie around at once, from 0 to 256. The default is 32. Past that, the oldest one goes. |
 | `push` | `number` | How hard the killing hit throws the body, from 0 to 10. The default is 1, which is 25 newton-seconds. |
 
 ## Returns

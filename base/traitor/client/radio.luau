@@ -17,7 +17,7 @@ local RoleColors = require("./modules/role_colors")
 
 local radio = Input.action("traitor_radio", {
     keys = { "X" },
-    label = "Traitor radio",
+    title = "Traitor radio",
     category = "Traitor",
     pushToTalk = true,
 })

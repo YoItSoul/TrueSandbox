@@ -66,7 +66,7 @@ local function hurt(hit: ServerRaycastHit, direction: vector)
         end
     end
     if not entity.frozen then
-        entity:applyImpulse(direction * 3)
+        entity:push(direction * 3)
     end
 end
 

@@ -11,7 +11,7 @@ local PROMPT = "Pick an emote"
 local wheelKey = Input.action("emote_wheel", {
     keys = { "B" },
     buttons = { "DpadDown" },
-    label = "Emote wheel (hold, or tap to keep it open)",
+    title = "Emote wheel (hold, or tap to keep it open)",
     category = "Menus",
 })
 local pause = Input.action("pause")

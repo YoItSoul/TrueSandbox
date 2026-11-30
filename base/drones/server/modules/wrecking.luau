@@ -37,7 +37,7 @@ local function blowFan(drone: Drone.Drone, index: number, falls: boolean)
     entity:removeTag("drone_fan")
     entity:addTag("debris")
     entity.frozen = false
-    entity:applyImpulse(vector.create(math.random() * 4 - 2, 3, math.random() * 4 - 2))
+    entity:push(vector.create(math.random() * 4 - 2, 3, math.random() * 4 - 2))
     Timers.after(DEBRIS_SECONDS, function()
         if entity:isValid() then
             entity:destroy()

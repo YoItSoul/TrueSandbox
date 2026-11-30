@@ -185,7 +185,7 @@ export type ProfileTiming = {
 }
 
 -- One place in a mod's code that runs: source says what and where, like
--- "Timers.every at server/modules/population.luau:615". Only filled while Profiler.setDetailed(true).
+-- "Timers.every at server/modules/population.luau:615". Only filled between Profiler.startDetail() and stopDetail().
 export type ScriptSourceTiming = {
     read source: string,
     read calls: number,

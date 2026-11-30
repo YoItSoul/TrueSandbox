@@ -151,7 +151,7 @@ local Railgun = Weapons.define({
         muzzlePoint = RIFLE.positions.muzzlePoint,
     },
     sounds = { draw = "rifle_basic_draw", holster = "rifle_basic_holster", reload = "rifle_basic_reload" },
-    charge = { seconds = 1.2, minimum = 0.25 },
+    charge = { seconds = 1.2, minCharge = 0.25 },
     roundsPerMinute = 60,
     magazineSize = 4,
     reserveAmmo = 16,

@@ -33,7 +33,7 @@ A rig follows something, stands still at a `position` looking at `lookAt`, or lo
 | `projection` | `CameraProjection?` | `"perspective"` by default. With `"orthographic"`, things don't get smaller with distance, like in an isometric game. |
 | `fieldOfView` | `number?` | How wide a perspective view is, from 10 to 150 degrees. The default is the player's own setting. |
 | `size` | `number?` | How many meters of world an orthographic view shows from the bottom of the screen to the top. The default is 20. |
-| `zoomMin`, `zoomMax` | `number?` | The limits of `rig.zoom`, from 0.5 to 2000. The defaults are 0.5 and no limit. |
+| `minZoom`, `maxZoom` | `number?` | The limits of `rig.zoom`, from 0.5 to 2000. The defaults are 0.5 and no limit. |
 | `smoothSeconds` | `number?` | About how long the camera takes to catch up when what it follows moves, or when you change it. It goes up to 10. The default, 0, keeps it locked on. |
 | `blendSeconds` | `number?` | How long the camera glides from the view before when it starts showing, up to 10 seconds. The default is 0. |
 | `collide` | `boolean?` | With `true`, the camera stops in front of walls instead of going through them. |
@@ -57,7 +57,7 @@ A rig follows something, stands still at a `position` looking at `lookAt`, or lo
 | `position` and `lookAt` are the same point. | `A rig that stands still needs a position and a different lookAt, like { position = above, lookAt = player.position }.` |
 | You mix standing still with following. | `A camera rig either stands still (position and lookAt) or follows something (follow, offset, yaw, pitch, distance, turnWith), not both.` |
 | You give `through` with options for following or standing still. | `A rig that looks through an entity (through) goes where it is and turns the way it does, so it takes no position, lookAt, follow, offset, yaw, pitch, distance, or turnWith.` |
-| The starting zoom is outside `zoomMin` and `zoomMax`. | `zoomMin and zoomMax must hold the rig's starting zoom (its distance, or its size when it's orthographic), with zoomMin the smaller.` |
+| The starting zoom is outside `minZoom` and `maxZoom`. | `minZoom and maxZoom must hold the rig's starting zoom (its distance, or its size when it's orthographic), with minZoom the smaller.` |
 | A number is out of its range. | The message names the option and its range, like `fieldOfView goes from 10 to 150.` |
 | A choice isn't one of its words. | The message lists them, like `layer is one of "mode", "tool", "scene", not "top".` |
 | `bounds` is missing a corner. | `bounds needs two corners: { min = vector, max = vector }.` |

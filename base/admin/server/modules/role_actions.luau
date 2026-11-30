@@ -137,8 +137,8 @@ end
 local function describe(target: ServerPlayer): string
     local lines: { string } = {}
     for _, grant in target.roles do
-        local left = if grant.expires
-            then `, {math.max(1, math.ceil((grant.expires - os.time()) / 86400))} days left`
+        local left = if grant.expiresAt
+            then `, {math.max(1, math.ceil((grant.expiresAt - os.time()) / 86400))} days left`
             else ""
         local by = if grant.by ~= "" then `, given by {grant.by}` else ""
         table.insert(lines, `{grant.title} ({grant.role}{left}{by})`)

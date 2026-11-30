@@ -174,12 +174,12 @@ local function startTyping(toTeam: boolean)
     end
 end
 
-Input.action("chat", { keys = { "T" }, label = "Chat", category = "Communication" }).pressed:connect(function()
+Input.action("chat", { keys = { "T" }, title = "Chat", category = "Communication" }).pressed:connect(function()
     startTyping(false)
 end)
 
 -- Without teams, Y is just chat.
-Input.action("team_chat", { keys = { "Y" }, label = "Team chat", category = "Communication" }).pressed:connect(function()
+Input.action("team_chat", { keys = { "Y" }, title = "Team chat", category = "Communication" }).pressed:connect(function()
     startTyping(LocalPlayer:isValid() and type(LocalPlayer:getValue("team")) == "string")
 end)
 

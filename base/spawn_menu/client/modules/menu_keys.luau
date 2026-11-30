@@ -22,17 +22,17 @@ local CATEGORY = "Spawn menu"
 local favorite = Input.action("spawn_favorite", {
     keys = { "F" },
     buttons = { "X" },
-    label = "Favorite what you point at",
+    title = "Favorite what you point at",
     category = CATEGORY,
 })
 local previousTab = Input.action("spawn_previous_tab", {
     buttons = { "LeftShoulder" },
-    label = "Previous tab",
+    title = "Previous tab",
     category = CATEGORY,
 })
 local nextTab = Input.action("spawn_next_tab", {
     buttons = { "RightShoulder" },
-    label = "Next tab",
+    title = "Next tab",
     category = CATEGORY,
 })
 -- The menus' own keys: A picks what has the focus, Y is the second

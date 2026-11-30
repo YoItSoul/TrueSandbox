@@ -21,8 +21,8 @@ local rig = Cameras.rig({
     pitch = -72,
     distance = 20,
     fieldOfView = 50,
-    zoomMin = 12,
-    zoomMax = 34,
+    minZoom = 12,
+    maxZoom = 34,
     offset = vector.create(0, 0.5, 0),
     smoothSeconds = 0.15,
     movement = "camera",
@@ -30,10 +30,10 @@ local rig = Cameras.rig({
     hearAt = "character",
 })
 
-Input.action("top_down_zoom_in", { keys = { "WheelUp" }, label = "Zoom in", category = "Top-Down Test" }).pressed:connect(function()
+Input.action("top_down_zoom_in", { keys = { "WheelUp" }, title = "Zoom in", category = "Top-Down Test" }).pressed:connect(function()
     rig.zoom -= ZOOM_STEP
 end)
-Input.action("top_down_zoom_out", { keys = { "WheelDown" }, label = "Zoom out", category = "Top-Down Test" }).pressed:connect(function()
+Input.action("top_down_zoom_out", { keys = { "WheelDown" }, title = "Zoom out", category = "Top-Down Test" }).pressed:connect(function()
     rig.zoom += ZOOM_STEP
 end)
 

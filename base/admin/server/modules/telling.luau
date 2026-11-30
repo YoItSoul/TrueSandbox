@@ -97,10 +97,9 @@ local function tellOtherStaff(said: string, leftOut: { ServerPlayer? })
     end
 end
 
--- "2026-11-18T06:37:02" (how bans keep times) as "2026-11-18 06:37 UTC".
-local function readableTime(utcTime: string): string
-    local day, time = string.match(utcTime, "^(%d+%-%d+%-%d+)T(%d+:%d+)")
-    return if day and time then `{day} {time} UTC` else utcTime
+-- A time from os.time() (how bans keep times) as "2026-11-18 06:37 UTC".
+local function readableTime(time: number): string
+    return `{os.date("!%Y-%m-%d %H:%M", time)} UTC`
 end
 
 -- Who a ban is on: the name it was made with, or for a ban made by

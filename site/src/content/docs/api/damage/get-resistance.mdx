@@ -1,7 +1,7 @@
 ---
-title: Damage.resistanceOf
+title: Damage.getResistance
 description: Gives back how much of a damage kind a target shrugs off.
-member: Damage.resistanceOf
+member: Damage.getResistance
 summary: Gives back how much of a damage kind a target shrugs off.
 group: Kinds and resistances
 related: [Damage.setResistance]
@@ -11,7 +11,7 @@ guide: /api/damage/#resistances
 Gives back how much of a damage kind a target shrugs off.
 
 ```lua given="player: ServerPlayer"
-local fire = Damage.resistanceOf(player, "fire")
+local fire = Damage.getResistance(player, "fire")
 ```
 
 ## Parameters

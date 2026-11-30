@@ -116,7 +116,7 @@ local function addKeys()
     hasKeys = true
     for _, key in KEYS do
         local action =
-            Input.action(key.name, { keys = { key.key }, label = key.label, category = CATEGORY })
+            Input.action(key.name, { keys = { key.key }, title = key.label, category = CATEGORY })
         action.pressed:connect(function()
             if isAdminSpectating() then
                 Net.send(Shared.Request, { action = key.action, matchId = "" })
@@ -125,7 +125,7 @@ local function addKeys()
     end
     local view = Input.action(VIEW_KEY.name, {
         keys = { VIEW_KEY.key },
-        label = VIEW_KEY.label,
+        title = VIEW_KEY.label,
         category = CATEGORY,
     })
     view.pressed:connect(function()

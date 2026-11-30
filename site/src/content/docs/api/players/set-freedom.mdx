@@ -11,9 +11,9 @@ guide: /api/freedoms/
 Turns a [freedom](/api/freedoms/) on or off for a player. Turning one on works only when [`player:canUse`](/api/players/can-use/) says so; turning one off always works. It isn't an admin action, so it's never logged: Base's keys and `/noclip` call it for the player who asked.
 
 ```lua given="player: ServerPlayer"
-local switched, why = player:setFreedom("noclip", not player:usesFreedom("noclip"))
+local switched, reason = player:setFreedom("noclip", not player:usesFreedom("noclip"))
 if not switched then
-    print(why)
+    print(reason)
 end
 ```
 

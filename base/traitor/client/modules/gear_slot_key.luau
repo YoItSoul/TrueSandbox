@@ -22,7 +22,7 @@ local SLOT_ACTIONS = table.freeze({
 })
 
 local function slotIndex(weapon: WeaponDescriptor): number?
-    if Weapons.slotStyle() == "numbers" then
+    if Weapons.getSlotStyle() == "numbers" then
         return weapon.slotNumber
     end
     return table.find(SLOT_ACTIONS, `slot_{weapon.slot}`)

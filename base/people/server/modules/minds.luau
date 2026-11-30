@@ -57,7 +57,7 @@ end
 local function giveUp(person: Person, now: number)
     local character = person.character
     Combat.stop(person)
-    character:stop()
+    character:stopMoving()
     character:lookAt(nil)
     local isArmed = #character.inventory > 0
     local mightFake = person.role == "suspect" and isArmed and (person.personality ~= "complier" or person.fakeChance >= 1)
@@ -165,7 +165,7 @@ local function openDoorAhead(person: Person)
         return
     end
     if hit.entity:getValue("locked") == true then
-        character:stop()
+        character:stopMoving()
         return
     end
     local at = character.position
@@ -180,7 +180,7 @@ function Minds.stun(person: Person, now: number)
     person.morale = math.max(0, person.morale - Settings.STUN_WEAR)
     person.stunnedUntil = now + Settings.STUN_SECONDS
     Combat.stop(person)
-    person.character:stop()
+    person.character:stopMoving()
     Animation.play(person.character, "flinch")
     Minds.notice(person, nil, now)
 end
@@ -261,7 +261,7 @@ end
 
 function Minds.down(person: Person)
     Combat.stop(person)
-    person.character:stop()
+    person.character:stopMoving()
     Person.pose(person, {})
     Person.setState(person, "down")
 end

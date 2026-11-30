@@ -131,7 +131,7 @@ export type Pose = { [string]: vector }
 export type EntityLight = {
     read kind: "point" | "spot",
     read color: Color,
-    read strength: number,
+    read brightness: number,
     read range: number,
     read angle: number,
     read flicker: number,
@@ -143,7 +143,7 @@ export type EntityLight = {
 export type EntityLightOptions = {
     read kind: ("point" | "spot")?,
     read color: Color?,
-    read strength: number?,
+    read brightness: number?,
     read range: number?,
     read angle: number?,
     read flicker: number?,
@@ -325,7 +325,7 @@ export type BeamOptions = {
 
 export type ChargeSettings = {
     read seconds: number?,
-    read minimum: number?,
+    read minCharge: number?,
     read whenFull: boolean?,
 }
 
@@ -345,7 +345,7 @@ export type WeaponDescriptor = {
     read fireMode: FireMode,
     read fireModes: { FireMode },
     read burstRounds: number,
-    read charge: { read seconds: number, read minimum: number, read whenFull: boolean }?,
+    read charge: { read seconds: number, read minCharge: number, read whenFull: boolean }?,
     read roundsPerMinute: number,
     read damage: number,
     read range: number,
@@ -465,7 +465,7 @@ declare extern type Player extends Entity with
     read isSwimming: boolean
     read isOutOfSight: boolean
     read isSpectating: boolean
-    read isWalking: boolean
+    read isMoving: boolean
     read watching: Player?
     read lookDirection: vector
     read eyePosition: vector
@@ -500,7 +500,7 @@ declare extern type Player extends Entity with
     function usesFreedom(self, freedom: string): boolean
 end
 
--- One role a player holds. expires is a time from os.time(), nil for good. source says where
+-- One role a player holds. expiresAt is a time from os.time(), nil for good. source says where
 -- it came from: "file" (admin.toml), "game" (given in the game), or "mod:" and the mod's id.
 export type RoleGrant = {
     read role: string,
@@ -508,7 +508,7 @@ export type RoleGrant = {
     read color: Color?,
     read badge: string?,
     read public: boolean,
-    read expires: number?,
+    read expiresAt: number?,
     read by: string,
     read source: string,
 }
@@ -722,7 +722,7 @@ export type AnimationRig = { -- experimental
 --- of step, with a unit; a switch; a choice from options (its value counts from 1); or a key.
 export type ToolSetting = { -- experimental
     read id: string, -- experimental
-    read label: string, -- experimental
+    read title: string, -- experimental
     read kind: ("number" | "switch" | "choice" | "key")?, -- experimental
     read min: number?, -- experimental
     read max: number?, -- experimental
@@ -776,7 +776,7 @@ export type MoveModeDefinition = { -- experimental
     read airAcceleration: number?, -- experimental
     read airControl: number?, -- experimental
     read friction: number?, -- experimental
-    read mostFallSpeed: number?, -- experimental
+    read maxFallSpeed: number?, -- experimental
     read jumpHeight: number?, -- experimental
     read airJumps: number?, -- experimental
     read swimSpeed: number?, -- experimental
@@ -853,7 +853,7 @@ export type StatusDescriptor = {
     read mod: string,
     read duration: number,
     read stacking: StatusStacking,
-    read mostStacks: number,
+    read maxStacks: number,
     read tickSeconds: number?,
     read visibleTo: ValueVisibility,
 }
@@ -874,8 +874,8 @@ export type WeaponsService = {
     getAttachment: (name: string) -> AttachmentDescriptor?,
     defineHold: (definition: HoldDefinition) -> HoldDescriptor,
     setSlotStyle: (style: WeaponSlotStyle) -> (),
-    slotStyle: () -> WeaponSlotStyle,
-    slots: () -> { WeaponSlotRule },
+    getSlotStyle: () -> WeaponSlotStyle,
+    getSlots: () -> { WeaponSlotRule },
 }
 
 export type WeaponSlotRule = {

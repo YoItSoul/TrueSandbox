@@ -20,7 +20,7 @@ Puts a spotlight in the world, shining along its `direction`. Lights exist only 
 | Option | Type | Description |
 | --- | --- | --- |
 | `color` | `Color?` | The light's color, like `Color.new(1, 0.9, 0.7)`. The default is white. |
-| `strength` | `number?` | How bright it is, up to 16. 1, the default, is an ordinary lamp. |
+| `brightness` | `number?` | How bright it is, up to 16. 1, the default, is an ordinary lamp. |
 | `range` | `number?` | How far it reaches, in meters, up to 60. The default is 15. |
 | `angle` | `number?` | Half the cone's width, in degrees, up to 89. The default is 25. Only spotlights use it. |
 | `shadows` | `boolean?` | Whether it may cast shadows. It's `true` by default. Shadows cost the most, so each screen gives them only to the few lights that matter most to it. |
@@ -34,5 +34,5 @@ Puts a spotlight in the world, shining along its `direction`. Lights exist only 
 | --- | --- | --- |
 | `position` | `vector` | Where it is. Change it to move the light. |
 | `direction` | `vector` | Which way a spotlight points. |
-| `strength`, `color` |  | How bright it is, and its color. You can change them. |
+| `brightness`, `color` |  | How bright it is, and its color. You can change them. |
 | `enabled` | `boolean` | Set it to `false` to switch it off without destroying it. |

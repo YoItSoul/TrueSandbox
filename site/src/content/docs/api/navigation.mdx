@@ -35,4 +35,4 @@ local route = Navigation.path(golem.position, target, { radius = 1.2, height = 3
 
 The game works out the map for each size the first time it's asked, and again with `Navigation.rebuild()`, so each size costs a little. A game can use up to 4 sizes, the people-sized one included; asking for a fifth is an error. `closestPoint` is for people-sized walkers.
 
-To walk a player somewhere, like a click to walk, use [`player:walkTo(position)`](/api/players/#walking-to-a-point): the server walks them along the same routes.
+To walk a player somewhere, like a click to walk, use [`player:moveTo(position)`](/api/players/#moving-to-a-point): the server walks them along the same routes.

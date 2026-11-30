@@ -22,7 +22,7 @@ lantern:attachTo(player, { bone = "hand_r" })
 crate.light = { color = Color.new(0.4, 0.8, 1), range = 4 }
 ```
 
-An entity's light has `kind` (`"point"` or `"spot"`), `color`, `strength`, `range`, `angle`, `flicker`, and `shadows` like a client light, and `offset` and `direction` in the entity's own space. Shadows are off on an entity's light unless you ask for them, and on for the server's `Lights`. Reading `entity.light` gives back an [`EntityLight`](/api/types/#entitylight), or `nil`.
+An entity's light has `kind` (`"point"` or `"spot"`), `color`, `brightness`, `range`, `angle`, `flicker`, and `shadows` like a client light, and `offset` and `direction` in the entity's own space. Shadows are off on an entity's light unless you ask for them, and on for the server's `Lights`. Reading `entity.light` gives back an [`EntityLight`](/api/types/#entitylight), or `nil`.
 
 <Example name="lights/flashlight" />
 
@@ -34,7 +34,7 @@ The options and a light's fields are on [`Lights.spot`](/api/lights/spot/).
 
 <Realms client />
 
-Change a light's `position`, `direction`, `strength`, `color`, and `enabled` at any time.
+Change a light's `position`, `direction`, `brightness`, `color`, and `enabled` at any time.
 
 A mod's lights go away when it's reloaded.
 

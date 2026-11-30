@@ -275,7 +275,7 @@ local function nearBody(mind: Mind, bot: ServerPlayer): vector?
 end
 
 local function blendIn(mind: Mind, bot: ServerPlayer, moment: Moment)
-    if mind.goalKind == "leave" and bot.isWalking then
+    if mind.goalKind == "leave" and bot.isMoving then
         return
     end
     local body = nearBody(mind, bot)

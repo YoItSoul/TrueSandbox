@@ -42,7 +42,7 @@ local Balloon = Entities.define("balloon", {
     step = function(floating, deltaSeconds)
         local lift = floating:getValue("lift", BALLOON_LIFT) :: number
         local upward = floating.mass * GRAVITY + lift
-        floating:applyImpulse(vector.create(0, upward * deltaSeconds, 0))
+        floating:push(vector.create(0, upward * deltaSeconds, 0))
     end,
 })
 
@@ -190,7 +190,7 @@ local function pushThrusters(deltaSeconds: number)
             table.remove(thrusters, index)
         elseif fitted.running then
             local push = fitted.object:toWorldDirection(fitted.push)
-            fitted.object:applyImpulse(push * fitted.force * deltaSeconds)
+            fitted.object:push(push * fitted.force * deltaSeconds)
         end
     end
 end

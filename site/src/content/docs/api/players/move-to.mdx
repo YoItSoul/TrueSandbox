@@ -1,17 +1,17 @@
 ---
-title: player:walkTo()
+title: player:moveTo()
 description: Walks the player to a point along the navmesh.
-member: ServerPlayer:walkTo
+member: ServerPlayer:moveTo
 summary: Walks the player to a point along the navmesh.
 group: Movement
-related: [ServerPlayer:stopWalking]
-guide: /api/players/#walking-to-a-point
+related: [ServerPlayer:stopMoving]
+guide: /api/players/#moving-to-a-point
 ---
 
 Walks the player to a point along the navmesh.
 
 ```lua given="player: ServerPlayer"
-player:walkTo(vector.create(0, 0, -6))
+player:moveTo(vector.create(0, 0, -6))
 ```
 
 ## Parameters
@@ -23,4 +23,3 @@ player:walkTo(vector.create(0, 0, -6))
 ## Returns
 
 `boolean`. It's `false` if there's no way there. The walk stops when they arrive, press a movement key, die, sit, or spectate. It also stops after 2 s without getting any closer.
-

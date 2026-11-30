@@ -92,7 +92,7 @@ local function tipOver(door: Door, fell: { number })
     for _, id in fell do
         local fragment = Entities.get(id)
         if fragment and fragment.position.y > door.entity.position.y + 0.3 then
-            fragment:applyImpulse(facing * (side * fragment.mass * TOPPLE_SPEED))
+            fragment:push(facing * (side * fragment.mass * TOPPLE_SPEED))
         end
     end
 end

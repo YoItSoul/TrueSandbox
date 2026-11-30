@@ -70,7 +70,7 @@ local function listBans(caller: ServerPlayer?, _words: { string }): string
     end
     local lines = {}
     for _, entry in Bans.all() do
-        local ends = if entry.expires then `until {Telling.readableTime(entry.expires)}` else "for good"
+        local ends = if entry.expiresAt then `until {Telling.readableTime(entry.expiresAt)}` else "for good"
         table.insert(lines, `{Telling.bannedName(entry)}: {entry.reason}, {ends}, by {entry.by or "the server"}`)
     end
     return if #lines == 0 then "Nobody is banned." else table.concat(lines, "; ")

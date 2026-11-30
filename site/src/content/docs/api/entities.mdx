@@ -13,7 +13,7 @@ An **entity** is any object in the world, like a crate, a car, or a plant. Every
 
 ```lua server
 local crate = Entities.spawn("crate_small", vector.create(0, 2, 0), { tags = { "crate" } })
-crate:applyImpulse(vector.create(0, 10, 0))
+crate:push(vector.create(0, 10, 0))
 ```
 
 Each function and method has its own page, with its options, what it gives back, and an example. They're in the tables below and in the list beside this page. This page shows how they fit together.
@@ -146,7 +146,7 @@ A ragdoll's bones, from [`entity:getBone`](/api/entities/get-bone/) or `entity.b
 
 <Members area="entities" group="Ragdolls and bones" />
 
-The ragdoll itself is its first bone, usually the hips: its `position`, `rotation`, and `velocity` are that bone's, and setting them moves the whole body with it. `frozen = true` freezes every bone, and `frozen` reads `true` while every bone is frozen. `applyImpulse` pushes the whole body; a shot pushes the bone it hits.
+The ragdoll itself is its first bone, usually the hips: its `position`, `rotation`, and `velocity` are that bone's, and setting them moves the whole body with it. `frozen = true` freezes every bone, and `frozen` reads `true` while every bone is frozen. `entity:push` pushes the whole body, and a shot pushes the bone it hits.
 
 - **Hits name the bone.** A [raycast](/api/physics/) that hits a ragdoll gives `hit.bone`, the bone's name.
 - **Hands hold a bone.** [`player:grab`](/api/players/) holds a ragdoll by the bone nearest where the player looks, so the hand, carry, and the tool gun pick it up by the bone you aim at. A weld, rope, hinge, or piston holds the bone you give it instead of the ragdoll ([Joining a ragdoll's bones](/api/physics/#joining-a-ragdolls-bones)), and otherwise its first bone.
@@ -305,7 +305,7 @@ local Balloon = Entities.define("balloon", {
     values = { lift = 60 },
     step = function(balloon, seconds)
         local lift = balloon:getValue("lift", 60) :: number
-        balloon:applyImpulse(vector.create(0, (balloon.mass * 9.8 + lift) * seconds, 0))
+        balloon:push(vector.create(0, (balloon.mass * 9.8 + lift) * seconds, 0))
     end,
     touched = function(balloon, other, contact)
         if contact.speed > 8 then

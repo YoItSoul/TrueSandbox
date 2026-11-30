@@ -13,7 +13,7 @@ Lists every action, the game's own and every mod's, for a settings menu of your 
 
 ```lua
 for _, action in Input.actions() do
-    print(action.label, action.category, #action.keys)
+    print(action.title, action.category, #action.keys)
 end
 ```
 
@@ -23,7 +23,7 @@ end
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `name`, `label`, `category` | `string` | The action's name, and how the Keys page names and groups it. |
+| `name`, `title`, `category` | `string` | The action's name, and how the Keys page names and groups it. |
 | `keys` | `{ KeyName }` | The keys and mouse buttons it's on right now. |
 | `buttons` | `{ ControllerButton }` | The controller buttons it's on right now. |
 | `isChanged` | `boolean` | `true` when the player picked its keys. |

@@ -13,7 +13,7 @@ Lists what's in your mod's folder, or in a folder inside it, sorted by name. Nam
 
 ```lua
 for _, entry in Files.all("imports") do
-    print(entry.path, entry.size, entry.modified)
+    print(entry.path, entry.size, entry.modifiedAt)
 end
 ```
 
@@ -25,7 +25,7 @@ end
 
 ## Returns
 
-`{ FileEntry }`, at most 10,000 of them. To notice the host changing a file, check `modified` on a timer every few seconds.
+`{ FileEntry }`, at most 10,000 of them. To notice the host changing a file, check `modifiedAt` on a timer every few seconds.
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
@@ -33,4 +33,4 @@ end
 | `path` | `string` | The path to pass back to the other functions. |
 | `isFolder` | `boolean` | `true` for a folder. |
 | `size` | `number` | Its size in bytes. Folders are 0. |
-| `modified` | `string` | When it last changed, in UTC, like `"2026-11-17T21:04:51"`. |
+| `modifiedAt` | `number` | When it last changed, as a time from `os.time()`. |

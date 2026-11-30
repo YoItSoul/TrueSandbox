@@ -251,7 +251,7 @@ end
 local function start(canOpen: () -> boolean)
     local opener = Input.action("pose_library", {
         keys = { "P" },
-        label = "Pose: your poses",
+        title = "Pose: your poses",
         category = "Tool gun",
     })
     opener.pressed:connect(function()

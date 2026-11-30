@@ -59,7 +59,7 @@ On the server, the mod that made a zone can change its `position`, `rotation`, `
 
 <Realms server />
 
-A zone made with `barrier = true` keeps out the players it isn't open for, like a wall only they bump into. Use one for a level gate, a locked room, a team's spawn room, or a waiting area before a round starts. It starts shut for everyone; [`zone:setOpenFor`](/api/zones/set-open-for/) opens it for one player at a time.
+A zone made with `barrier = true` keeps out the players it isn't open for, like a wall only they bump into. Use one for a level gate, a locked room, a team's spawn room, or a waiting area before a round starts. It starts shut for everyone. [`zone:openFor`](/api/zones/open-for/) opens it for one player at a time, and [`zone:closeFor`](/api/zones/close-for/) shuts it again.
 
 <Members area="zones" group="Barriers" />
 
@@ -73,14 +73,14 @@ local gate = Zones.add({
 
 -- Call this once a player has beaten the boss the gate's warden asked for.
 local function letThrough(player: ServerPlayer)
-    gate:setOpenFor(player, true)
+    gate:openFor(player)
 end
 ```
 
 - **The server decides.** It checks every move a player makes, so a player's game can't walk through by saying it's somewhere else. A player who's kept out stops at the edge (their feet, middle, and eyes stay out), and slides along it when walking at a slant.
 - **Leaving is always allowed.** Someone already inside, after a teleport, a spawn, or the barrier being made around them, can walk out. A barrier only stops people going in, so the worst a mistake can do is keep someone from getting back in.
 - **Each player's game knows only its own state.** A barrier's shape goes to every player's game, as if it were `visibleTo = "everyone"`, and each one is told whether it's open for that player alone. So the game stops its own player at the line without waiting for the server, and nobody snaps back. `zone:isOpenFor(LocalPlayer)` reads it there.
-- **Routes stop at a shut barrier.** [`player:walkTo`](/api/players/) and [`character:moveTo`](/api/characters/) walk up to it and stop at its edge. They don't find a way round it yet.
+- **Routes stop at a shut barrier.** [`player:moveTo`](/api/players/move-to/) and [`character:moveTo`](/api/characters/) walk up to it and stop at its edge. They don't find a way round it yet.
 - **Characters pass unless `kinds` has them.** A barrier's `kinds` says who it keeps out, and it's only players unless you say `kinds = { "player", "character" }`, which keeps monsters out of a town too. It can't stop props yet, so `"entity"` is an error.
 - A barrier is at least 0.05 m thick, so nobody slips through it in one step.
 - Barriers can't be seen. This draws a gate's edges on each player's game, red while it's shut for them:

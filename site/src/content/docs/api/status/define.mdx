@@ -16,7 +16,7 @@ local BURNING = Status.define("burning", {
     duration = 4,
     tickSeconds = 0.5,
     stacking = "stack",
-    mostStacks = 3,
+    maxStacks = 3,
     visibleTo = "everyone",
     tick = function(target, status)
         Damage.deal(target, 2 * status.stacks, { kind = "fire", attacker = status.owner })
@@ -36,8 +36,8 @@ local BURNING = Status.define("burning", {
 | Option | Type | Description |
 | --- | --- | --- |
 | `duration` | `number?` | How long it lasts, in seconds, when `apply` doesn't say. The default is 5. |
-| `stacking` | `StatusStacking?` | What applying it again while it's on does. `"refresh"`, the default, starts its time again. `"stack"` adds stacks up to `mostStacks` and starts its time again. `"extend"` adds the new time to what's left. `"keep"` does nothing, which is good for stuns. |
-| `mostStacks` | `number?` | The most stacks it can have, up to 1000. The default is 1. |
+| `stacking` | `StatusStacking?` | What applying it again while it's on does. `"refresh"`, the default, starts its time again. `"stack"` adds stacks up to `maxStacks` and starts its time again. `"extend"` adds the new time to what's left. `"keep"` does nothing, which is good for stuns. |
+| `maxStacks` | `number?` | The most stacks it can have, up to 1000. The default is 1. |
 | `tickSeconds` | `number?` | How often `tick` runs, at least 0.05. You need it when you give `tick`. |
 | `tick` | `((target, status) -> ())?` | Runs every `tickSeconds` on the server, with the thing's entity and the status. The first tick is `tickSeconds` after it starts. Applying it again never changes when it ticks. |
 | `visibleTo` | `ValueVisibility?` | Who's told it's on: `"server"` (nobody), `"owner"` (the default, the player it's on or the thing's owner), or `"everyone"`. |
@@ -55,4 +55,4 @@ local BURNING = Status.define("burning", {
 | `tickSeconds` without `tick`. | `A status with tickSeconds needs a tick function to run.` |
 | `tickSeconds` is below 0.05. | `tickSeconds must be at least 0.05: twenty ticks a second at most.` |
 | `stacking` or `visibleTo` isn't one of its words. | The message lists them. |
-| `mostStacks` isn't a whole number from 1 to 1000. | `mostStacks must be a whole number from 1 to 1000.` |
+| `maxStacks` isn't a whole number from 1 to 1000. | `maxStacks must be a whole number from 1 to 1000.` |

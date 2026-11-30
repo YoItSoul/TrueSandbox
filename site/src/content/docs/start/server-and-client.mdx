@@ -78,7 +78,7 @@ A wave: a player presses a button, the server checks it, and every player's game
         end)
     end)
 
-    Input.action("wave", { keys = { "H" }, label = "Wave" }).pressed:connect(function()
+    Input.action("wave", { keys = { "H" }, title = "Wave" }).pressed:connect(function()
         Net.send(WaveEvents.WaveRequest, {})
     end)
     ```

@@ -226,21 +226,21 @@ end)
 
 Your own messages can still give a death away, so send them with care: a mod that tells everyone where a body is gives away the same thing.
 
-### Walking to a point
+### Moving to a point
 
 <Realms server />
 
-`player:walkTo(position)` walks the player there by the same way around walls and up ramps that [characters](/api/characters/) take ([Navigation](/api/navigation/)). It's how click to walk works: the player's game sends where they clicked, and the server decides.
+`player:moveTo(position)` walks the player there by the same way around walls and up ramps that [characters](/api/characters/) take ([Navigation](/api/navigation/)). It's how click to walk works: the player's game sends where they clicked, and the server decides.
 
 ```lua given="WalkTo: EventDescriptor<{ position: vector }>"
 Net.listen(WalkTo, function(sender, data)
     if sender.isAlive and vector.magnitude(data.position - sender.position) < 40 then
-        sender:walkTo(data.position)
+        sender:moveTo(data.position)
     end
 end)
 ```
 
-The walk stops when they get there, when they press a movement key, die, sit, or spectate, or when they stop getting any closer (stuck on something) for two seconds. `player.isWalking` says whether they're walking (on a player's game, only `LocalPlayer.isWalking`). The walk moves them as their keys would, at walking speed, and their game walks the same way with them, so it looks smooth.
+The walk stops when they get there, when they press a movement key, die, sit, or spectate, or when they stop getting any closer (stuck on something) for two seconds. `player.isMoving` says whether they're walking (on a player's game, only `LocalPlayer.isMoving`). The walk moves them as their keys would, at walking speed, and their game walks the same way with them, so it looks smooth.
 
 ### Spectating
 
@@ -305,7 +305,7 @@ A bot moves, fires, and uses things with what a player's game would send, so wal
 
 Drive it by setting `moveInput`, `lookDirection`, `triggerDown`, `aiming`, and `using` ([fields](/api/players/fields/)).
 
-`walkTo`, `sit`, `giveWeapon`, `equip`, `reload`, `grab`, and everything else in [Changing a player](#changing-a-player) work on a bot too. Setting these four on someone who isn't a bot is an error, since their own game sends them. On the server, `triggerDown`, `aiming`, and `using` read what any player holds right now.
+`moveTo`, `sit`, `giveWeapon`, `equip`, `reload`, `grab`, and everything else in [Changing a player](#changing-a-player) work on a bot too. Setting these four on someone who isn't a bot is an error, since their own game sends them. On the server, `triggerDown`, `aiming`, and `using` read what any player holds right now.
 
 Only server code adds and drives bots; nothing a player's game sends can. A mod that lets players add them, with a chat command say, checks [`Permissions.has`](/api/permissions/) first.
 

@@ -38,7 +38,7 @@ local BUYING_ROLES = table.freeze({ traitor = true, inspector = true } :: { [str
 
 local menuAction = Input.action("traitor_gear", {
     keys = { "C" },
-    label = "Gear menu",
+    title = "Gear menu",
     category = "Traitor",
 })
 
@@ -179,7 +179,7 @@ Input.action("ui_cancel").pressed:connect(close)
 for number, key in NUMBER_KEYS do
     local buyKey = Input.action(`traitor_gear_{number}`, {
         keys = { key },
-        label = `Buy gear {number}`,
+        title = `Buy gear {number}`,
         category = "Traitor",
     })
     buyKey.pressed:connect(function()

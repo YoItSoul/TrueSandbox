@@ -181,7 +181,7 @@ local COPY = "inspector_copy"
 local SHOW_MOD = "inspector_mod"
 
 local inspectKey = Input.action(INSPECT, {
-    label = "Inspect what you look at",
+    title = "Inspect what you look at",
     category = CATEGORY,
 })
 

@@ -56,7 +56,7 @@ local function launch(drone: Drone.Drone, pod: vector, side: number, aimAt: vect
         steerAfterSeconds = between(BURN_AFTER),
         turnSpeed = TURN_RATE,
         acceleration = ACCELERATION,
-        topSpeed = SPEED,
+        maxSpeed = SPEED,
         lifetime = LIFETIME,
         onHit = function(missile, _hit)
             burst(missile.position)

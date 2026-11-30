@@ -40,7 +40,7 @@ return table.freeze({ Rifle = Rifle })
 | `reloadSeconds`, `emptyReloadSeconds` | `number?` | They default to 2 and 2.5. |
 | `drawSeconds`, `holsterSeconds`, `quickSwitchSeconds` | `number?` | They default to 0.5, 0.4, and 0.25. |
 | `kind` | `"weapon" \| "tool"` | A tool never fires. Use [`onAction`](/api/weapons/on-action/) to handle its buttons. |
-| `charge` | `ChargeSettings?` | Makes the weapon charge, as `{ seconds, minimum, whenFull }`. It fires when you let go, or when it's full. |
+| `charge` | `ChargeSettings?` | Makes the weapon charge, as `{ seconds, minCharge, whenFull }`. It fires when you let go, or when it's full. |
 | `recoil` | `RecoilSettings?` | The aim kick, as `{ kick, sideways, recovery, recoveryDelay }`. It changes where shots go. |
 | `gunRecoil` | `GunRecoilSettings?` | How the gun moves in your hands, as `{ pitch, yaw, roll, kickback, rise, whileAiming, speed }`. It's only for show. |
 | `melee` | `MeleeSettings?` | Makes the weapon swing by itself, as `{ range, arc, damage, push, blowSeconds, missSeconds, animation }`. |

@@ -37,7 +37,7 @@ local function fling(player: ServerPlayer, catch: ToolCatch, settings: Settings,
     for _, thing in thingsNear(player, center, numberIn(settings, "reach", 4)) do
         local toward = center.position - thing.position
         if vector.magnitude(toward) > 0 then
-            thing:applyImpulse(vector.normalize(toward) * pull * thing.mass * way)
+            thing:push(vector.normalize(toward) * pull * thing.mass * way)
         end
     end
 end

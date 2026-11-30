@@ -14,7 +14,7 @@ local gate = Zones.add({
 Events.PlayerJoined:connect(function(player)
     Timers.after(OPENS_AFTER_SECONDS, function()
         if player:isValid() and gate:isValid() then
-            gate:setOpenFor(player, true)
+            gate:openFor(player)
         end
     end)
 end)

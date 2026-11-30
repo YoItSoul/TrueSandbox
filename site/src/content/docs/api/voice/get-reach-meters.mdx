@@ -1,17 +1,17 @@
 ---
-title: Voice.reachMeters
+title: Voice.getReachMeters
 description: Gives back how far nearby voices reach, in meters.
-member: Voice.reachMeters
+member: Voice.getReachMeters
 summary: Gives back how far nearby voices reach, in meters.
 group: On the server
-related: [Voice.setReach, Voice.reach]
+related: [Voice.setReach, Voice.getReach]
 guide: /api/voice/#who-hears-whom
 ---
 
 Gives back how far `"nearby"` voices reach, in meters. It's what `setReach` was given, or the starting distance.
 
 ```lua
-print(Voice.reachMeters())
+print(Voice.getReachMeters())
 ```
 
 ## Returns

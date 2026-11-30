@@ -205,7 +205,7 @@ Weapons.projectile({
     steerAfterSeconds = 0.5,
     turnSpeed = 260,
     acceleration = 150,
-    topSpeed = 60,
+    maxSpeed = 60,
     onHit = function(missile) Damage.explode({ preset = "frag", position = missile.position }); missile:destroy() end,
     onExpire = function(missile) Damage.explode({ preset = "frag", position = missile.position }) end,
 })
@@ -258,7 +258,7 @@ if rifle then
 end
 ```
 
-`Weapons.get` gives back `nil` if no loaded mod defines that name. What it gives back is the weapon's descriptor, read-only: every number of the definition as the game keeps it, `model`, `viewModel`, `arms`, and `feel` (`nil` for none), and `charge` (`seconds`, `minimum`, `whenFull`) for a weapon that charges, `nil` for one that doesn't.
+`Weapons.get` gives back `nil` if no loaded mod defines that name. What it gives back is the weapon's descriptor, read-only: every number of the definition as the game keeps it, `model`, `viewModel`, `arms`, and `feel` (`nil` for none), and `charge` (`seconds`, `minCharge`, `whenFull`) for a weapon that charges, `nil` for one that doesn't.
 
 Every weapon belongs to the mod that defined it, so two mods can both have a `rifle`. Its full id is the mod's id and its name, like `my_guns:rifle`, and `weapon.id` gives it to you. A plain name finds your own mod's weapon first. If your mod has none and more than one other mod does, you get an error that lists the full ids to choose from. Attachments work the same way.
 
@@ -352,7 +352,7 @@ A weapon that doesn't give a `slotNumber` gets one from its slot: melee 1, secon
 
 <Members area="weapons" group="Slots" />
 
-`Weapons.slotStyle()` says which style is on, and `Weapons.slots()` gives back the slots in order, each `{ name, holds }`. Both read the same on the server and in every player's game: the server sends its slots and style to each player's game when they change and when someone joins, so a mode sets them on the server alone. Base's weapon slots row shows the mode's own slots.
+`Weapons.getSlotStyle()` says which style is on, and `Weapons.getSlots()` gives back the slots in order, each `{ name, holds }`. Both read the same on the server and in every player's game: the server sends its slots and style to each player's game when they change and when someone joins, so a mode sets them on the server alone. Base's weapon slots row shows the mode's own slots.
 
 ## Reading weapons
 

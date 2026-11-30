@@ -11,9 +11,9 @@ import Members from '../../../components/Members.astro';
 A freedom is something a player switches on for themselves: flying through walls (`"noclip"`), turning off damage (`"god"`), or one your mod adds, like a jetpack or a third-person camera. It isn't a staff power. Using one isn't an admin action, so it needs no duty and isn't in the admin log, and every player's game shows a light "noclip" or "god" mark over whoever uses one (server.toml's `freedom_marks = false` turns the marks off). Staff noclip and god ([`player.noclip`](/api/players/fields/)) stay apart: logged, on duty, and marked "staff noclip".
 
 ```lua server given="player: ServerPlayer"
-local switched, why = player:setFreedom("noclip", true)
+local switched, reason = player:setFreedom("noclip", true)
 if not switched then
-    print(why) -- "Noclip isn't allowed here."
+    print(reason) -- "Noclip isn't allowed here."
 end
 ```
 
@@ -32,7 +32,7 @@ Each freedom is a permission, `freedom:<name>`, so ranks and roles widen or narr
 3. **The game mode.** [`Freedoms.setDefault`](/api/freedoms/set-default/). Sandbox lets everyone use noclip; Traitor says nothing.
 4. **The freedom's own default**, from [`Freedoms.define`](/api/freedoms/define/). Noclip and god are `"nobody"`.
 
-When a player stops being allowed, the engine turns the freedom off for them and fires [`Events.FreedomChanged`](/api/events/freedom-changed/) with why; Base says it in their chat. Noclip still stops at barriers, and a god still dies to `player:kill()` and to falling out of the world.
+When a player stops being allowed, the engine turns the freedom off for them and fires [`Events.FreedomChanged`](/api/events/freedom-changed/) with the reason. Base says it in their chat. Noclip still stops at barriers, and a god still dies to `player:kill()` and to falling out of the world.
 
 ## Using them
 

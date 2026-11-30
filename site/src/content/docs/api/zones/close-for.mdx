@@ -1,0 +1,32 @@
+---
+title: zone:closeFor()
+description: Shuts a barrier again for one player or character.
+member: ServerZone:closeFor
+summary: Shuts a barrier again for one player or character.
+group: Barriers
+related: [ServerZone:openFor, ServerZone:isOpenFor]
+guide: /api/zones/#barriers
+---
+
+Shuts a barrier again for one player or character, so it keeps them out like everyone else. Someone already inside can still walk out. Only the server can shut one, and only the mod that made it.
+
+```lua server given="gate: ServerZone, player: ServerPlayer"
+gate:closeFor(player)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `person` | `ServerPlayer \| Character` | Who it shuts for. |
+
+## Returns
+
+Nothing. That player's game is told straight away, and only theirs.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The zone isn't a barrier. | `This zone isn't a barrier, so it's open for everyone already. Make one with barrier = true in Zones.add.` |
+| You shut another mod's barrier. | The message names the mod it belongs to. |

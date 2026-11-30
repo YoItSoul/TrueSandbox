@@ -13,11 +13,11 @@ Gives back every active ban.
 
 ```lua
 for _, ban in Bans.all() do
-    print(ban.name, ban.reason, ban.expires)
+    print(ban.name, ban.reason, ban.expiresAt)
 end
 ```
 
 ## Returns
 
-`{ Ban }`. Each ban is `{ address?, accountId?, name?, reason, note?, by?, when, expires?, secondsLeft?, appealed?, appeal? }`. `when` is the date it was made. `expires` is in UTC, or `nil` if the ban never ends. `appeal` is what the banned player wrote to appeal it, from their ban screen, and `appealed` is when it came, in UTC. Both are `nil` until then. `Bans.list` is an old name for `Bans.all`. It still works, but it's deprecated.
+`{ Ban }`. Each ban is `{ address?, accountId?, name?, reason, note?, by?, bannedAt, expiresAt?, secondsLeft?, appealedAt?, appeal? }`. The times are numbers from `os.time()`. `bannedAt` is when it was made. `expiresAt` is when it ends, or `nil` if it never does. `appeal` is what the banned player wrote to appeal it, from their ban screen, and `appealedAt` is when it came. Both are `nil` until then. `Bans.list` is an old name for `Bans.all`. It still works, but it's deprecated.
 

@@ -7,5 +7,5 @@ local Shared = require("../shared/stun_grenade")
 -- can change it ("stun_grenade:setup").
 Net.listen(Shared.Blinded, function(data)
     local strength = math.clamp(data.strength, 0, 1)
-    Looks.flash({ color = Color.new(1, 1, 1, math.min(1, 0.5 + strength)), seconds = data.seconds })
+    Looks.flash({ color = Color.new(1, 1, 1, math.min(1, 0.5 + strength)), duration = data.seconds })
 end)

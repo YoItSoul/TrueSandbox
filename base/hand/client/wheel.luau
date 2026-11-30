@@ -29,13 +29,13 @@ local WheelTurned = require("../shared/wheel")
 local PUSH_AWAY = Input.action("hand_push_away", {
     keys = { "WheelUp" },
     buttons = { "DpadUp" },
-    label = "Hand: push away",
+    title = "Hand: push away",
     category = "Weapons",
 })
 local PULL_CLOSER = Input.action("hand_pull_closer", {
     keys = { "WheelDown" },
     buttons = { "DpadLeft" },
-    label = "Hand: pull closer",
+    title = "Hand: pull closer",
     category = "Weapons",
 })
 

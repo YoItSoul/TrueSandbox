@@ -15,7 +15,7 @@ Gives back a named action, and makes it if no one has yet. Players choose its ke
 local boost = Input.action("rocket_boost", {
     keys = { "Shift" },
     buttons = { "LeftShoulder" },
-    label = "Rocket boost",
+    title = "Rocket boost",
     category = "Rocket Pack",
 })
 boost.pressed:connect(function()
@@ -36,7 +36,7 @@ end)
 | --- | --- | --- |
 | `keys` | `{ KeyName }?` | The keyboard keys and mouse buttons you suggest. A new action has no key until someone gives it one. |
 | `buttons` | `{ ControllerButton }?` | The controller buttons you suggest. |
-| `label` | `string?` | What the Keys page calls it. The default is its name. |
+| `title` | `string?` | What the Keys page calls it. The default is its name. |
 | `category` | `string?` | Which group the Keys page lists it under. |
 | `pushToTalk` | `boolean?` | With `true`, it's a [talk key](/api/input/#talk-keys), and `Voice.startTalking()` only opens the microphone while the player holds it. A talk key can't share a key with any other action. |
 

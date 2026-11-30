@@ -79,7 +79,7 @@ end
 -- ------------------------------------------------------------
 
 local function playBreakSound(surface: string?, at: vector)
-    local sounds = Sounds.surfaceSounds(surface or "default")
+    local sounds = Sounds.getSurfaceSounds(surface or "default")
     local sound = sounds.breaking or sounds.impactHeavy or sounds.impact
     if sound then
         Sounds.play(sound, { position = at, caption = "Something breaks" })

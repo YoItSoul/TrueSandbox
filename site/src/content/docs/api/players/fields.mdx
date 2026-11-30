@@ -53,7 +53,7 @@ print(player.name, player.health, player.isAlive)
 | `sight` | `PlayerSight?` | The server sets it to `{ radius?, from? }` for [secret positions](/api/players/#how-a-player-sees) when the camera doesn't look from the player's eyes. |
 | `isOutOfSight` | `boolean` | On a client, it's `true` while secret positions or the server's [reach](/api/session/#reach) hide this player. |
 | `isSpectating`, `watching` |  | Only the server and the player's own game have these. |
-| `isWalking` | `boolean` | It's `true` during a `walkTo`. |
+| `isMoving` | `boolean` | It's `true` during a `moveTo`. |
 | `held`, `holdDistance`, `isTurningHeld` |  | Only on the server. See [`grab`](/api/players/grab/). |
 | `seat`, `seatNumber` |  | See [Seats](/api/seats/). |
 | `activeWeapon`, `inventory` |  | See [Weapons](/api/weapons/). The old `weapons` field still works, but it's deprecated. |

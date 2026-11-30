@@ -12,7 +12,7 @@ guide: /api/voice/#functions
 Opens the microphone. It only works while the player holds a [talk key](/api/input/#talk-keys), or once right after a click on one of your mod's own buttons, so no mod can open the microphone on its own.
 
 ```lua
-local talk = Input.action("radio", { keys = { "X" }, label = "Radio", pushToTalk = true })
+local talk = Input.action("radio", { keys = { "X" }, title = "Radio", pushToTalk = true })
 talk.pressed:connect(function()
     Voice.startTalking()
 end)

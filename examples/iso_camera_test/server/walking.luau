@@ -26,6 +26,6 @@ end)
 Net.listen(Iso.WalkTo, function(sender, data)
     local isNear = vector.magnitude(data.position - sender.position) <= Iso.FARTHEST_CLICK_METERS
     if sender.isAlive and not sender.isSpectating and isNear then
-        sender:walkTo(data.position)
+        sender:moveTo(data.position)
     end
 end)

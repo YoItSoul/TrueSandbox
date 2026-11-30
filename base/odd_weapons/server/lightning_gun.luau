@@ -27,7 +27,7 @@ local function zap(target: ServerEntity, damage: number, shooter: Person?)
     if player then
         player:damage(damage, { attacker = shooter })
     else
-        target:applyImpulse(vector.create(0, PROP_JOLT, 0))
+        target:push(vector.create(0, PROP_JOLT, 0))
     end
 end
 

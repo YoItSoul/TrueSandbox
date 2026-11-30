@@ -109,10 +109,10 @@ Anything that can be hit can resist a kind of damage: a player, a character, or 
 Damage.setResistance(player, "fire", 0.5)       -- half of fire gets through
 Damage.setResistance(tank, "bullet", 1)          -- bullets do nothing
 Damage.setResistance(iceGolem, "fire", -1)       -- fire does double
-local fire = Damage.resistanceOf(player, "fire") -- 0.5
+local fire = Damage.getResistance(player, "fire") -- 0.5
 ```
 
-`Damage.setResistance(target, kind, resistance)` and `Damage.resistanceOf(target, kind)` take a kind's name or its descriptor. Resistances stay until you change them, through dying and coming back. A thing that's destroyed loses its own. Hits that are resisted completely never reach `Events.EntityHit`.
+`Damage.setResistance(target, kind, resistance)` and `Damage.getResistance(target, kind)` take a kind's name or its descriptor. Resistances stay until you change them, through dying and coming back. A thing that's destroyed loses its own. Hits that are resisted completely never reach `Events.EntityHit`.
 
 ## Damage rules
 
@@ -231,7 +231,7 @@ The same hit with `style = "paint"`, for paintball:
 When a player or character dies, their body falls over as a [ragdoll](/start/mod-format/#modelstoml), pushed by what killed them: the server sends where the killing hit struck and which way it went with the death, and every player's game throws the body that way, 25 newton-seconds times `push`. Without a direction (`player:kill()`, damage with no `direction`) the body just slumps. A body someone first sees already down, like one lying there when they join, lies where it fell.
 
 ```luau
-Damage.setRagdolls({ most = 8, push = 0.5 })
+Damage.setRagdolls({ maxCount = 8, push = 0.5 })
 ```
 
 `Damage.getRagdolls()` gives back what's set now, every field filled in.
@@ -245,7 +245,7 @@ Loose objects hurt players they hit hard, by the hit's energy (½mv², with the 
 Models marked `sharp = true` in `models.toml` do more damage, like a saw blade.
 
 ```luau
-Damage.setPropDamage({ minimumEnergy = 60, energyPerDamage = 15 })
+Damage.setPropDamage({ minEnergy = 60, energyPerDamage = 15 })
 ```
 
 <Members area="damage" group="Settings" />

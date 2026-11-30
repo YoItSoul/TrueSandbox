@@ -21,7 +21,7 @@ Shoves everything near a point away from it, or pulls it in. Players are pushed 
 | --- | --- | --- |
 | `position` | `vector` | Where the push comes from. You have to give one. |
 | `radius` | `number` | How far it reaches, in meters. You have to give one. |
-| `strength` | `number` | The kick at the very middle, in kilograms times meters a second. 60 sends a 5 kg crate off at 12 m/s. A negative strength pulls things in. You have to give one. |
+| `push` | `number` | The kick at the very middle, in kilograms times meters a second. 60 sends a 5 kg crate off at 12 m/s. A negative push pulls things in. You have to give one. |
 | `ignore` | `{ Entity \| Player }?` | Entities and players to leave alone. |
 | `falloff` | `boolean?` | With `true`, the default, the kick fades to nothing at the edge. With `false`, everything in reach gets the full kick. |
 
@@ -33,5 +33,5 @@ Shoves everything near a point away from it, or pulls it in. Players are pushed 
 
 | When | Error |
 | --- | --- |
-| `position`, `radius`, or `strength` is missing. | `Physics.push needs radius, like { position = here, radius = 5, strength = 300 }.` |
-| You give an option it doesn't have, or a wrong value. | `Physics.push takes position (a vector), radius (meters, more than 0), strength, ignore (a list of entities and players), and falloff (true or false). "force" isn't one of them or has the wrong value.` |
+| `position`, `radius`, or `push` is missing. | `Physics.push needs radius, like { position = here, radius = 5, push = 300 }.` |
+| You give an option it doesn't have, or a wrong value. | `Physics.push takes position (a vector), radius (meters, more than 0), push, ignore (a list of entities and players), and falloff (true or false). "force" isn't one of them or has the wrong value.` |

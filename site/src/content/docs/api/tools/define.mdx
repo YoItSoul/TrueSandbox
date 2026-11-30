@@ -18,10 +18,10 @@ local SPRING = Tools.define("spring", {
     hint = "Click two objects to join them with a spring",
     catches = 2,
     settings = {
-        { id = "stiffness", label = "Stiffness", kind = "number", min = 10, max = 500, step = 10, default = 100, help = "How hard it pulls back." },
-        { id = "visible", label = "Shows a coil", kind = "switch", default = true },
-        { id = "size", label = "Size", kind = "choice", options = { "Small", "Big" }, default = 1 },
-        { id = "key", label = "Key", kind = "key", default = "", help = "A key that lets it go." },
+        { id = "stiffness", title = "Stiffness", kind = "number", min = 10, max = 500, step = 10, default = 100, help = "How hard it pulls back." },
+        { id = "visible", title = "Shows a coil", kind = "switch", default = true },
+        { id = "size", title = "Size", kind = "choice", options = { "Small", "Big" }, default = 1 },
+        { id = "key", title = "Key", kind = "key", default = "", help = "A key that lets it go." },
     },
 })
 print(SPRING) -- "my_mod:spring"
@@ -51,7 +51,7 @@ print(SPRING) -- "my_mod:spring"
 | Field | Type | Description |
 | --- | --- | --- |
 | `id` | `string` | Its name in the settings your hooks get. |
-| `label` | `string` | What the card calls it. |
+| `title` | `string` | What the card calls it. |
 | `kind` | `("number" \| "switch" \| "choice" \| "key")?` | A number (the default), on and off, one of `options`, or a key (a key's name, `""` for none). |
 | `min`, `max` | `number?` | A number's range, 0 to 1 unless you say. |
 | `step` | `number?` | A number moves in steps of this from `min`. 0, the default, takes any number. |
@@ -72,7 +72,7 @@ print(SPRING) -- "my_mod:spring"
 | The name is another mod's. | `A mod defines tools under its own id, like "my_mod:spring", not "other_mod:spring".` |
 | There's no title, or `catches` is out of range. | `A tool has a title, and catches from 1 to 8 things a use.` |
 | `aims` is another word. | `aims is "entities" or "anything".` |
-| A setting has no id or label, or its max is below its min. | `Each tool setting has an id and a label, and its max is at least its min.` |
+| A setting has no id or title, or its max is below its min. | `Each tool setting has an id and a title, and its max is at least its min.` |
 | A choice has no options. | `A choice setting lists its options, like options = { "Small", "Big" }.` |
 | A default doesn't fit its setting. | `The setting "size" has a default that doesn't fit its kind.` |
 | There are too many settings or tools. | `A tool has at most 32 settings.`, `A game can have at most 256 tools.` |

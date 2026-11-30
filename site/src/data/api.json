@@ -1354,9 +1354,18 @@
 			"experimental": false
 		}
 	],
-	"Ban.appealed": [
+	"Ban.appealedAt": [
 		{
-			"declaration": "read Ban.appealed: string?",
+			"declaration": "read Ban.appealedAt: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"Ban.bannedAt": [
+		{
+			"declaration": "read Ban.bannedAt: number",
 			"realms": [
 				"server"
 			],
@@ -1372,9 +1381,9 @@
 			"experimental": false
 		}
 	],
-	"Ban.expires": [
+	"Ban.expiresAt": [
 		{
-			"declaration": "read Ban.expires: string?",
+			"declaration": "read Ban.expiresAt: number?",
 			"realms": [
 				"server"
 			],
@@ -1411,15 +1420,6 @@
 	"Ban.secondsLeft": [
 		{
 			"declaration": "read Ban.secondsLeft: number?",
-			"realms": [
-				"server"
-			],
-			"experimental": false
-		}
-	],
-	"Ban.when": [
-		{
-			"declaration": "read Ban.when: string",
 			"realms": [
 				"server"
 			],
@@ -2275,6 +2275,24 @@
 			"experimental": false
 		}
 	],
+	"CameraRigOptions.maxZoom": [
+		{
+			"declaration": "read CameraRigOptions.maxZoom: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"CameraRigOptions.minZoom": [
+		{
+			"declaration": "read CameraRigOptions.minZoom: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"CameraRigOptions.movement": [
 		{
 			"declaration": "read CameraRigOptions.movement: CameraMovement?",
@@ -2368,24 +2386,6 @@
 	"CameraRigOptions.yaw": [
 		{
 			"declaration": "read CameraRigOptions.yaw: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CameraRigOptions.zoomMax": [
-		{
-			"declaration": "read CameraRigOptions.zoomMax: number?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"CameraRigOptions.zoomMin": [
-		{
-			"declaration": "read CameraRigOptions.zoomMin: number?",
 			"realms": [
 				"client"
 			],
@@ -2860,18 +2860,18 @@
 			"experimental": true
 		}
 	],
-	"Character:stop": [
+	"Character:stopAnimation": [
 		{
-			"declaration": "function Character:stop(): ()",
+			"declaration": "function Character:stopAnimation(): ()",
 			"realms": [
 				"server"
 			],
 			"experimental": true
 		}
 	],
-	"Character:stopAnimation": [
+	"Character:stopMoving": [
 		{
-			"declaration": "function Character:stopAnimation(): ()",
+			"declaration": "function Character:stopMoving(): ()",
 			"realms": [
 				"server"
 			],
@@ -3076,9 +3076,9 @@
 			"experimental": true
 		}
 	],
-	"ChargeSettings.minimum": [
+	"ChargeSettings.minCharge": [
 		{
-			"declaration": "read ChargeSettings.minimum: number?",
+			"declaration": "read ChargeSettings.minCharge: number?",
 			"realms": [
 				"server",
 				"client",
@@ -4133,6 +4133,15 @@
 			"experimental": false
 		}
 	],
+	"CurrentNavigationSettings.keepPlayersOn": [
+		{
+			"declaration": "read CurrentNavigationSettings.keepPlayersOn: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"CurrentPropDamage.enabled": [
 		{
 			"declaration": "read CurrentPropDamage.enabled: boolean",
@@ -4151,9 +4160,9 @@
 			"experimental": false
 		}
 	],
-	"CurrentPropDamage.minimumEnergy": [
+	"CurrentPropDamage.minEnergy": [
 		{
-			"declaration": "read CurrentPropDamage.minimumEnergy: number",
+			"declaration": "read CurrentPropDamage.minEnergy: number",
 			"realms": [
 				"server"
 			],
@@ -4178,9 +4187,9 @@
 			"experimental": false
 		}
 	],
-	"CurrentRagdolls.most": [
+	"CurrentRagdolls.maxCount": [
 		{
-			"declaration": "read CurrentRagdolls.most: number",
+			"declaration": "read CurrentRagdolls.maxCount: number",
 			"realms": [
 				"server"
 			],
@@ -4375,18 +4384,18 @@
 			"experimental": false
 		}
 	],
-	"Damage.kinds": [
+	"Damage.getResistance": [
 		{
-			"declaration": "Damage.kinds: () -> { DamageKindDescriptor }",
+			"declaration": "Damage.getResistance: (target: DamageTarget, kind: DamageKind | DamageKindDescriptor) -> number",
 			"realms": [
 				"server"
 			],
 			"experimental": false
 		}
 	],
-	"Damage.resistanceOf": [
+	"Damage.kinds": [
 		{
-			"declaration": "Damage.resistanceOf: (target: DamageTarget, kind: DamageKind | DamageKindDescriptor) -> number",
+			"declaration": "Damage.kinds: () -> { DamageKindDescriptor }",
 			"realms": [
 				"server"
 			],
@@ -5873,6 +5882,17 @@
 			"experimental": false
 		}
 	],
+	"EntityLight.brightness": [
+		{
+			"declaration": "read EntityLight.brightness: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"EntityLight.color": [
 		{
 			"declaration": "read EntityLight.color: Color",
@@ -5950,9 +5970,9 @@
 			"experimental": false
 		}
 	],
-	"EntityLight.strength": [
+	"EntityLightOptions.angle": [
 		{
-			"declaration": "read EntityLight.strength: number",
+			"declaration": "read EntityLightOptions.angle: number?",
 			"realms": [
 				"server",
 				"client",
@@ -5961,9 +5981,9 @@
 			"experimental": false
 		}
 	],
-	"EntityLightOptions.angle": [
+	"EntityLightOptions.brightness": [
 		{
-			"declaration": "read EntityLightOptions.angle: number?",
+			"declaration": "read EntityLightOptions.brightness: number?",
 			"realms": [
 				"server",
 				"client",
@@ -6041,17 +6061,6 @@
 	"EntityLightOptions.shadows": [
 		{
 			"declaration": "read EntityLightOptions.shadows: boolean?",
-			"realms": [
-				"server",
-				"client",
-				"shared"
-			],
-			"experimental": false
-		}
-	],
-	"EntityLightOptions.strength": [
-		{
-			"declaration": "read EntityLightOptions.strength: number?",
 			"realms": [
 				"server",
 				"client",
@@ -6492,9 +6501,9 @@
 			"experimental": false
 		}
 	],
-	"FileEntry.modified": [
+	"FileEntry.modifiedAt": [
 		{
-			"declaration": "read FileEntry.modified: string",
+			"declaration": "read FileEntry.modifiedAt: number",
 			"realms": [
 				"server"
 			],
@@ -6600,9 +6609,9 @@
 			"experimental": false
 		}
 	],
-	"FlashOptions.seconds": [
+	"FlashOptions.duration": [
 		{
-			"declaration": "read FlashOptions.seconds: number",
+			"declaration": "read FlashOptions.duration: number",
 			"realms": [
 				"client"
 			],
@@ -6629,7 +6638,7 @@
 	],
 	"FreedomDefinition.toggle": [
 		{
-			"declaration": "read FreedomDefinition.toggle: ((player: ServerPlayer, freedom: string, on: boolean, why: string?) -> ())?",
+			"declaration": "read FreedomDefinition.toggle: ((player: ServerPlayer, freedom: string, on: boolean, reason: string?) -> ())?",
 			"realms": [
 				"server"
 			],
@@ -7589,18 +7598,18 @@
 			"experimental": false
 		}
 	],
-	"InputActionDescriptor.label": [
+	"InputActionDescriptor.name": [
 		{
-			"declaration": "read InputActionDescriptor.label: string",
+			"declaration": "read InputActionDescriptor.name: string",
 			"realms": [
 				"client"
 			],
 			"experimental": false
 		}
 	],
-	"InputActionDescriptor.name": [
+	"InputActionDescriptor.title": [
 		{
-			"declaration": "read InputActionDescriptor.name: string",
+			"declaration": "read InputActionDescriptor.title: string",
 			"realms": [
 				"client"
 			],
@@ -7634,18 +7643,18 @@
 			"experimental": false
 		}
 	],
-	"InputActionOptions.label": [
+	"InputActionOptions.pushToTalk": [
 		{
-			"declaration": "read InputActionOptions.label: string?",
+			"declaration": "read InputActionOptions.pushToTalk: boolean?",
 			"realms": [
 				"client"
 			],
 			"experimental": false
 		}
 	],
-	"InputActionOptions.pushToTalk": [
+	"InputActionOptions.title": [
 		{
-			"declaration": "read InputActionOptions.pushToTalk: boolean?",
+			"declaration": "read InputActionOptions.title: string?",
 			"realms": [
 				"client"
 			],
@@ -8227,6 +8236,15 @@
 			"experimental": false
 		}
 	],
+	"LightHandle.brightness": [
+		{
+			"declaration": "LightHandle.brightness: number",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"LightHandle.color": [
 		{
 			"declaration": "LightHandle.color: Color",
@@ -8257,15 +8275,6 @@
 	"LightHandle.position": [
 		{
 			"declaration": "LightHandle.position: vector",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"LightHandle.strength": [
-		{
-			"declaration": "LightHandle.strength: number",
 			"realms": [
 				"client"
 			],
@@ -8308,6 +8317,15 @@
 			"experimental": false
 		}
 	],
+	"LightOptions.brightness": [
+		{
+			"declaration": "read LightOptions.brightness: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"LightOptions.color": [
 		{
 			"declaration": "read LightOptions.color: Color?",
@@ -8338,15 +8356,6 @@
 	"LightOptions.shadows": [
 		{
 			"declaration": "read LightOptions.shadows: boolean?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"LightOptions.strength": [
-		{
-			"declaration": "read LightOptions.strength: number?",
 			"realms": [
 				"client"
 			],
@@ -9950,9 +9959,9 @@
 			"experimental": true
 		}
 	],
-	"MoveModeDefinition.mostFallSpeed": [
+	"MoveModeDefinition.maxFallSpeed": [
 		{
-			"declaration": "read MoveModeDefinition.mostFallSpeed: number?",
+			"declaration": "read MoveModeDefinition.maxFallSpeed: number?",
 			"realms": [
 				"server",
 				"client",
@@ -10100,9 +10109,9 @@
 			"experimental": false
 		}
 	],
-	"Navigation.keepPlayersOn": [
+	"Navigation.getSettings": [
 		{
-			"declaration": "Navigation.keepPlayersOn: (enabled: boolean) -> ()",
+			"declaration": "Navigation.getSettings: () -> CurrentNavigationSettings",
 			"realms": [
 				"server"
 			],
@@ -10139,6 +10148,24 @@
 	"Navigation.rebuildLater": [
 		{
 			"declaration": "Navigation.rebuildLater: () -> ()",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"Navigation.setSettings": [
+		{
+			"declaration": "Navigation.setSettings: (settings: NavigationSettings) -> ()",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"NavigationSettings.keepPlayersOn": [
+		{
+			"declaration": "read NavigationSettings.keepPlayersOn: boolean?",
 			"realms": [
 				"server"
 			],
@@ -10260,18 +10287,18 @@
 			"experimental": false
 		}
 	],
-	"OwnFreedom.title": [
+	"OwnFreedom.reason": [
 		{
-			"declaration": "read OwnFreedom.title: string",
+			"declaration": "read OwnFreedom.reason: string?",
 			"realms": [
 				"client"
 			],
 			"experimental": false
 		}
 	],
-	"OwnFreedom.why": [
+	"OwnFreedom.title": [
 		{
-			"declaration": "read OwnFreedom.why: string?",
+			"declaration": "read OwnFreedom.title: string",
 			"realms": [
 				"client"
 			],
@@ -11144,6 +11171,17 @@
 			"experimental": false
 		}
 	],
+	"Player.isMoving": [
+		{
+			"declaration": "read Player.isMoving: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"Player.isOnGround": [
 		{
 			"declaration": "read Player.isOnGround: boolean",
@@ -11180,17 +11218,6 @@
 	"Player.isSwimming": [
 		{
 			"declaration": "read Player.isSwimming: boolean",
-			"realms": [
-				"server",
-				"client",
-				"shared"
-			],
-			"experimental": false
-		}
-	],
-	"Player.isWalking": [
-		{
-			"declaration": "read Player.isWalking: boolean",
 			"realms": [
 				"server",
 				"client",
@@ -12114,9 +12141,19 @@
 			"experimental": false
 		}
 	],
-	"Profiler.setDetailed": [
+	"Profiler.startDetail": [
 		{
-			"declaration": "Profiler.setDetailed: (enabled: boolean) -> ()",
+			"declaration": "Profiler.startDetail: () -> ()",
+			"realms": [
+				"server",
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"Profiler.stopDetail": [
+		{
+			"declaration": "Profiler.stopDetail: () -> ()",
 			"realms": [
 				"server",
 				"client"
@@ -12259,6 +12296,15 @@
 			"experimental": false
 		}
 	],
+	"ProjectileOptions.maxSpeed": [
+		{
+			"declaration": "read ProjectileOptions.maxSpeed: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"ProjectileOptions.model": [
 		{
 			"declaration": "read ProjectileOptions.model: string?",
@@ -12367,15 +12413,6 @@
 			"experimental": false
 		}
 	],
-	"ProjectileOptions.topSpeed": [
-		{
-			"declaration": "read ProjectileOptions.topSpeed: number?",
-			"realms": [
-				"server"
-			],
-			"experimental": false
-		}
-	],
 	"ProjectileOptions.trail": [
 		{
 			"declaration": "read ProjectileOptions.trail: string?",
@@ -12430,9 +12467,9 @@
 			"experimental": false
 		}
 	],
-	"PropDamageSettings.minimumEnergy": [
+	"PropDamageSettings.minEnergy": [
 		{
-			"declaration": "read PropDamageSettings.minimumEnergy: number?",
+			"declaration": "read PropDamageSettings.minEnergy: number?",
 			"realms": [
 				"server"
 			],
@@ -12475,18 +12512,18 @@
 			"experimental": false
 		}
 	],
-	"PushOptions.radius": [
+	"PushOptions.push": [
 		{
-			"declaration": "read PushOptions.radius: number",
+			"declaration": "read PushOptions.push: number",
 			"realms": [
 				"server"
 			],
 			"experimental": false
 		}
 	],
-	"PushOptions.strength": [
+	"PushOptions.radius": [
 		{
-			"declaration": "read PushOptions.strength: number",
+			"declaration": "read PushOptions.radius: number",
 			"realms": [
 				"server"
 			],
@@ -12502,9 +12539,9 @@
 			"experimental": false
 		}
 	],
-	"RagdollSettings.most": [
+	"RagdollSettings.maxCount": [
 		{
-			"declaration": "read RagdollSettings.most: number?",
+			"declaration": "read RagdollSettings.maxCount: number?",
 			"realms": [
 				"server"
 			],
@@ -13001,9 +13038,9 @@
 			"experimental": false
 		}
 	],
-	"RoleGrant.expires": [
+	"RoleGrant.expiresAt": [
 		{
-			"declaration": "read RoleGrant.expires: number?",
+			"declaration": "read RoleGrant.expiresAt: number?",
 			"realms": [
 				"server",
 				"client",
@@ -13074,9 +13111,9 @@
 			"experimental": false
 		}
 	],
-	"RoleGrantOptions.expires": [
+	"RoleGrantOptions.expiresAt": [
 		{
-			"declaration": "read RoleGrantOptions.expires: number?",
+			"declaration": "read RoleGrantOptions.expiresAt: number?",
 			"realms": [
 				"server"
 			],
@@ -14296,15 +14333,6 @@
 			"experimental": true
 		}
 	],
-	"ServerEntity:applyImpulse": [
-		{
-			"declaration": "function ServerEntity:applyImpulse(impulse: vector, at: vector?): ()",
-			"realms": [
-				"server"
-			],
-			"experimental": false
-		}
-	],
 	"ServerEntity:applyTorque": [
 		{
 			"declaration": "function ServerEntity:applyTorque(torque: vector): ()",
@@ -14371,6 +14399,15 @@
 	"ServerEntity:getEntity": [
 		{
 			"declaration": "function ServerEntity:getEntity(key: string): ServerEntity?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerEntity:push": [
+		{
+			"declaration": "function ServerEntity:push(impulse: vector, at: vector?): ()",
 			"realms": [
 				"server"
 			],
@@ -15430,6 +15467,15 @@
 			"experimental": false
 		}
 	],
+	"ServerPlayer:moveTo": [
+		{
+			"declaration": "function ServerPlayer:moveTo(position: vector): boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"ServerPlayer:outranks": [
 		{
 			"declaration": "function ServerPlayer:outranks(target: ServerPlayer): boolean",
@@ -15592,6 +15638,15 @@
 			"experimental": false
 		}
 	],
+	"ServerPlayer:stopMoving": [
+		{
+			"declaration": "function ServerPlayer:stopMoving(): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"ServerPlayer:stopSharingWith": [
 		{
 			"declaration": "function ServerPlayer:stopSharingWith(other: ServerPlayer): ()",
@@ -15610,15 +15665,6 @@
 			"experimental": false
 		}
 	],
-	"ServerPlayer:stopWalking": [
-		{
-			"declaration": "function ServerPlayer:stopWalking(): ()",
-			"realms": [
-				"server"
-			],
-			"experimental": false
-		}
-	],
 	"ServerPlayer:teleport": [
 		{
 			"declaration": "function ServerPlayer:teleport(position: vector, options: TeleportOptions?): ()",
@@ -15631,15 +15677,6 @@
 	"ServerPlayer:throw": [
 		{
 			"declaration": "function ServerPlayer:throw(options: PlayerThrowOptions?): ServerEntity?",
-			"realms": [
-				"server"
-			],
-			"experimental": false
-		}
-	],
-	"ServerPlayer:walkTo": [
-		{
-			"declaration": "function ServerPlayer:walkTo(position: vector): boolean",
 			"realms": [
 				"server"
 			],
@@ -15880,6 +15917,15 @@
 			"experimental": false
 		}
 	],
+	"ServerZone:closeFor": [
+		{
+			"declaration": "function ServerZone:closeFor(person: ServerPlayer | Character): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"ServerZone:destroy": [
 		{
 			"declaration": "function ServerZone:destroy(): ()",
@@ -15907,9 +15953,9 @@
 			"experimental": true
 		}
 	],
-	"ServerZone:setOpenFor": [
+	"ServerZone:openFor": [
 		{
-			"declaration": "function ServerZone:setOpenFor(person: ServerPlayer | Character, isOpen: boolean): ()",
+			"declaration": "function ServerZone:openFor(person: ServerPlayer | Character): ()",
 			"realms": [
 				"server"
 			],
@@ -15982,29 +16028,38 @@
 			"experimental": false
 		}
 	],
+	"Session.getInterestReach": [
+		{
+			"declaration": "Session.getInterestReach: () -> number?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"Session.getInterestTiers": [
+		{
+			"declaration": "Session.getInterestTiers: () -> InterestTiers",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"Session.getSystems": [
+		{
+			"declaration": "Session.getSystems: () -> EngineSystems",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"Session.hasMapEditor": [
 		{
 			"declaration": "Session.hasMapEditor: () -> boolean",
 			"realms": [
 				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Session.interestReach": [
-		{
-			"declaration": "Session.interestReach: () -> number?",
-			"realms": [
-				"server"
-			],
-			"experimental": false
-		}
-	],
-	"Session.interestTiers": [
-		{
-			"declaration": "Session.interestTiers: () -> InterestTiers",
-			"realms": [
-				"server"
 			],
 			"experimental": false
 		}
@@ -16160,15 +16215,6 @@
 			"declaration": "Session.start: (options: SessionStartOptions) -> ()",
 			"realms": [
 				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Session.systems": [
-		{
-			"declaration": "Session.systems: () -> EngineSystems",
-			"realms": [
-				"server"
 			],
 			"experimental": false
 		}
@@ -16954,6 +17000,15 @@
 			"experimental": false
 		}
 	],
+	"Sounds.getSurfaceSounds": [
+		{
+			"declaration": "Sounds.getSurfaceSounds: (surface: string) -> SurfaceSoundSettings",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"Sounds.mix": [
 		{
 			"declaration": "Sounds.mix: () -> CurrentSoundMix",
@@ -16975,15 +17030,6 @@
 	"Sounds.setSurfaceSounds": [
 		{
 			"declaration": "Sounds.setSurfaceSounds: (surface: string, sounds: SurfaceSoundSettings) -> ()",
-			"realms": [
-				"server"
-			],
-			"experimental": false
-		}
-	],
-	"Sounds.surfaceSounds": [
-		{
-			"declaration": "Sounds.surfaceSounds: (surface: string) -> SurfaceSoundSettings",
 			"realms": [
 				"server"
 			],
@@ -17589,9 +17635,9 @@
 			"experimental": false
 		}
 	],
-	"StatusDefinition.mostStacks": [
+	"StatusDefinition.maxStacks": [
 		{
-			"declaration": "read StatusDefinition.mostStacks: number?",
+			"declaration": "read StatusDefinition.maxStacks: number?",
 			"realms": [
 				"server"
 			],
@@ -17645,9 +17691,9 @@
 			"experimental": false
 		}
 	],
-	"StatusDescriptor.mod": [
+	"StatusDescriptor.maxStacks": [
 		{
-			"declaration": "read StatusDescriptor.mod: string",
+			"declaration": "read StatusDescriptor.maxStacks: number",
 			"realms": [
 				"server",
 				"client",
@@ -17656,9 +17702,9 @@
 			"experimental": false
 		}
 	],
-	"StatusDescriptor.mostStacks": [
+	"StatusDescriptor.mod": [
 		{
-			"declaration": "read StatusDescriptor.mostStacks: number",
+			"declaration": "read StatusDescriptor.mod: string",
 			"realms": [
 				"server",
 				"client",
@@ -18327,17 +18373,6 @@
 			"experimental": true
 		}
 	],
-	"ToolSetting.label": [
-		{
-			"declaration": "read ToolSetting.label: string",
-			"realms": [
-				"server",
-				"client",
-				"shared"
-			],
-			"experimental": true
-		}
-	],
 	"ToolSetting.max": [
 		{
 			"declaration": "read ToolSetting.max: number?",
@@ -18374,6 +18409,17 @@
 	"ToolSetting.step": [
 		{
 			"declaration": "read ToolSetting.step: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolSetting.title": [
+		{
+			"declaration": "read ToolSetting.title: string",
 			"realms": [
 				"server",
 				"client",
@@ -22862,6 +22908,26 @@
 			"experimental": false
 		}
 	],
+	"Voice.getReach": [
+		{
+			"declaration": "Voice.getReach: () -> VoiceReach",
+			"realms": [
+				"server",
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"Voice.getReachMeters": [
+		{
+			"declaration": "Voice.getReachMeters: () -> number",
+			"realms": [
+				"server",
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"Voice.hearers": [
 		{
 			"declaration": "Voice.hearers: () -> { Player }",
@@ -22910,26 +22976,6 @@
 	"Voice.quality": [
 		{
 			"declaration": "Voice.quality: () -> VoiceQuality",
-			"realms": [
-				"server",
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Voice.reach": [
-		{
-			"declaration": "Voice.reach: () -> VoiceReach",
-			"realms": [
-				"server",
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Voice.reachMeters": [
-		{
-			"declaration": "Voice.reachMeters: () -> number",
 			"realms": [
 				"server",
 				"client"
@@ -23775,7 +23821,7 @@
 	],
 	"WeaponDescriptor.charge": [
 		{
-			"declaration": "read WeaponDescriptor.charge: { read seconds: number, read minimum: number, read whenFull: boolean }?",
+			"declaration": "read WeaponDescriptor.charge: { read seconds: number, read minCharge: number, read whenFull: boolean }?",
 			"realms": [
 				"server",
 				"client",
@@ -24395,31 +24441,31 @@
 			"experimental": false
 		}
 	],
+	"WeaponsService.getSlotStyle": [
+		{
+			"declaration": "WeaponsService.getSlotStyle: () -> WeaponSlotStyle",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"WeaponsService.getSlots": [
+		{
+			"declaration": "WeaponsService.getSlots: () -> { WeaponSlotRule }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"WeaponsService.setSlotStyle": [
 		{
 			"declaration": "WeaponsService.setSlotStyle: (style: WeaponSlotStyle) -> ()",
-			"realms": [
-				"server",
-				"client",
-				"shared"
-			],
-			"experimental": false
-		}
-	],
-	"WeaponsService.slotStyle": [
-		{
-			"declaration": "WeaponsService.slotStyle: () -> WeaponSlotStyle",
-			"realms": [
-				"server",
-				"client",
-				"shared"
-			],
-			"experimental": false
-		}
-	],
-	"WeaponsService.slots": [
-		{
-			"declaration": "WeaponsService.slots: () -> { WeaponSlotRule }",
 			"realms": [
 				"server",
 				"client",
@@ -25574,6 +25620,15 @@
 			"declaration": "export type CurrentGraphics = {...}",
 			"realms": [
 				"client"
+			],
+			"experimental": false
+		}
+	],
+	"type CurrentNavigationSettings": [
+		{
+			"declaration": "export type CurrentNavigationSettings = {...}",
+			"realms": [
+				"server"
 			],
 			"experimental": false
 		}
@@ -26765,6 +26820,15 @@
 				"server",
 				"client",
 				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"type NavigationSettings": [
+		{
+			"declaration": "export type NavigationSettings = {...}",
+			"realms": [
+				"server"
 			],
 			"experimental": false
 		}

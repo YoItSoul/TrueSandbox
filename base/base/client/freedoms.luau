@@ -23,7 +23,7 @@ local KEYS: { { name: string, label: string, keys: { KeyName } } } = {
 
 for _, key in KEYS do
     local action =
-        Input.action(key.name, { keys = key.keys, label = key.label, category = CATEGORY })
+        Input.action(key.name, { keys = key.keys, title = key.label, category = CATEGORY })
     action.pressed:connect(function()
         Net.send(Shared.SwitchFreedom, { name = key.name })
     end)

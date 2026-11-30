@@ -1,7 +1,7 @@
 ---
-title: Session.systems
+title: Session.getSystems
 description: Gives back which engine systems run in this match.
-member: Session.systems
+member: Session.getSystems
 covers: [EngineSystems]
 summary: Gives back which engine systems run in this match.
 group: Engine systems
@@ -12,7 +12,7 @@ guide: /api/session/#engine-systems
 Gives back which engine systems run in this match. Any server mod can read them.
 
 ```lua
-if not Session.systems().shotRewind then
+if not Session.getSystems().shotRewind then
     Log.info("Shots land where people are now, so lead your targets.")
 end
 ```

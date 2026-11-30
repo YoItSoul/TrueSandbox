@@ -26,7 +26,7 @@ local BOX_COLOR = { r = 1, g = 0.75, b = 0.2, a = 1 }
 local BOX_PADDING = 0.04 -- meters, so the box shows outside the object
 local UP = vector.create(0, 1, 0)
 
-local turning = Input.action("precision_turn", { keys = { "Shift" }, label = "Precision: hold to turn instead of move", category = "Tool gun" })
+local turning = Input.action("precision_turn", { keys = { "Shift" }, title = "Precision: hold to turn instead of move", category = "Tool gun" })
 
 local function pickedObject(): Entity?
     if not LocalPlayer:isValid() then
@@ -138,12 +138,12 @@ local function start(isActive: () -> boolean)
         end
     end
     for _, nudge in NUDGES do
-        local action = Input.action(`precision_{nudge.name}`, { keys = { nudge.key }, label = `Precision: move {nudge.label}`, category = "Tool gun" })
+        local action = Input.action(`precision_{nudge.name}`, { keys = { nudge.key }, title = `Precision: move {nudge.label}`, category = "Tool gun" })
         action.pressed:connect(whenHolding(function()
             onNudge(nudge.name)
         end))
     end
-    local square = Input.action("precision_square", { keys = { "Home" }, label = "Precision: square it up", category = "Tool gun" })
+    local square = Input.action("precision_square", { keys = { "Home" }, title = "Precision: square it up", category = "Tool gun" })
     square.pressed:connect(whenHolding(function()
         Net.send(Shared.PrecisionAct, { action = "square", direction = UP })
     end))

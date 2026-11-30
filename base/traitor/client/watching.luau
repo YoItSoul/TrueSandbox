@@ -25,7 +25,7 @@ local BEHIND = table.freeze({
     collide = true,
 } :: CameraRigOptions)
 
-local nextAction = Input.action("traitor_watch_next", { keys = { "Space" }, label = "Watch the next player", category = "Traitor" })
+local nextAction = Input.action("traitor_watch_next", { keys = { "Space" }, title = "Watch the next player", category = "Traitor" })
 -- A light card at the bottom: who you watch, and under it in smaller
 -- grey text the key that moves on (the one set in the settings).
 local card = UI.panel({

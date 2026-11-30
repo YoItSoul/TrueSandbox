@@ -67,7 +67,7 @@ local searchText = ""
 local isPinned = false
 
 local scoreboard =
-    Input.action(ACTION, { keys = { "Tab" }, label = "Scoreboard", category = "Communication" })
+    Input.action(ACTION, { keys = { "Tab" }, title = "Scoreboard", category = "Communication" })
 
 local KNOWN_HELP: { [string]: string } = {
     ["scoreboard:kills"] = "How many players they've taken down",

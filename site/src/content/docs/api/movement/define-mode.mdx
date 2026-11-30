@@ -41,7 +41,7 @@ Then, on the server, `player.moveMode = MOON` switches a player, and `nil` puts 
 | `friction` | `number?` | The same, for slowing down on the ground when they let go, 0 to 100. 12 by default; ice is below 1. |
 | `airAcceleration` | `number?` | How many times their speed a player gains each second in the air, 0 to 100. 2 by default. |
 | `airControl` | `number?` | The share of `airAcceleration` they get, 0 to 1. 1 by default; 0 keeps their path once they leave the ground. |
-| `mostFallSpeed` | `number?` | The fastest they fall, in meters a second, 0 to 100. No limit by default. |
+| `maxFallSpeed` | `number?` | The fastest they fall, in meters a second, 0 to 100. No limit by default. |
 | `jumpHeight` | `number?` | How high a jump goes, in meters, 0 to 100. The player's own `jumpHeight` by default. |
 | `airJumps` | `number?` | How many more jumps they get in the air before landing, each a fresh press of jump, 0 to 10. 0 by default. |
 | `swimSpeed` | `number?` | Their speed in water, in meters a second, 0 to 100. The player's own `swimSpeed` by default. |

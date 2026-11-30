@@ -225,7 +225,7 @@ local LISTS: { [string]: ToolSettings } = {
 local function settingFrom(setting: ToolSetting): Setting
     return {
         id = setting.id,
-        label = setting.label,
+        label = setting.title,
         kind = setting.kind or "number",
         default = SettingFit.defaultOf(setting),
         min = setting.min,

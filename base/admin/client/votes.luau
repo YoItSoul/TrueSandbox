@@ -46,8 +46,8 @@ local counts = UI.label({ parent = card, text = "", role = "small", width = text
 
 local shown: Shared.VoteState? = nil
 
-local yes = Input.action(YES_ACTION, { keys = { "F1" }, label = "Vote yes", category = CATEGORY })
-local no = Input.action(NO_ACTION, { keys = { "F2" }, label = "Vote no", category = CATEGORY })
+local yes = Input.action(YES_ACTION, { keys = { "F1" }, title = "Vote yes", category = CATEGORY })
+local no = Input.action(NO_ACTION, { keys = { "F2" }, title = "Vote no", category = CATEGORY })
 yes.pressed:connect(function()
     if shown and shown.canVote then
         Net.send(Shared.Cast, { choice = "yes" })

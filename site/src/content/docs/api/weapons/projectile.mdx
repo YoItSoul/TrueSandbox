@@ -41,7 +41,7 @@ local bolt = Weapons.projectile({
 | `onExpire` | `(projectile) -> ()` | Runs when its lifetime ends or it reaches `target`. |
 | `target` | `vector?` | It steers to this point, then expires. |
 | `turnSpeed` | `number` | In degrees a second. The default is 180. `turnRate` is an old name for `turnSpeed`. It still works, but it's deprecated. |
-| `acceleration`, `topSpeed` | `number` | They apply while it steers. |
+| `acceleration`, `maxSpeed` | `number` | They apply while it steers. |
 | `steerAfterSeconds` | `number` | How long it waits before it starts to steer. The default is 0. |
 | `trail` | `string?` | An [effect](/api/effects/) that follows it. It needs a `model`. |
 

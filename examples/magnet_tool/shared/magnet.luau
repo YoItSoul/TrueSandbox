@@ -15,8 +15,8 @@ local NAME = Tools.define("magnet", {
     aims = "entities",
     rightClick = true,
     settings = {
-        { id = "pull", label = "Pull", kind = "number", min = 1, max = 20, step = 1, default = 5, unit = "m/s", help = "How fast each thing is flung toward the object, or away from it." },
-        { id = "reach", label = "Reach", kind = "number", min = 1, max = 10, step = 0.5, default = 4, unit = "m", help = "How far from the object things are pulled." },
+        { id = "pull", title = "Pull", kind = "number", min = 1, max = 20, step = 1, default = 5, unit = "m/s", help = "How fast each thing is flung toward the object, or away from it." },
+        { id = "reach", title = "Reach", kind = "number", min = 1, max = 10, step = 0.5, default = 4, unit = "m", help = "How far from the object things are pulled." },
     },
 })
 

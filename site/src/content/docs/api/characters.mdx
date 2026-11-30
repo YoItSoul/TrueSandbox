@@ -66,7 +66,7 @@ A character turns at its `turnSpeed`. When it has to turn far to face the next p
 A character plays its body's clips with [Animation](/api/animation/), like any person. A clip that doesn't loop holds its last frame, so a character that kneels stays kneeling until you stop it.
 
 ```lua given="suspect: Character"
-suspect:stop()
+suspect:stopMoving()
 Animation.play(suspect, "kneel_down")
 Timers.after(1.2, function()
     Animation.play(suspect, "kneel_idle")

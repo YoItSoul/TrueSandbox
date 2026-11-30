@@ -105,7 +105,7 @@ function BotMoves.go(mind: Mind, bot: ServerPlayer, point: vector, kind: string)
         mind.goalKind = ""
     end
     BotMoves.doing(mind, kind)
-    if isSameGoal and bot.isWalking then
+    if isSameGoal and bot.isMoving then
         return true
     end
     local spot = Navigation.closestPoint(point)
@@ -116,7 +116,7 @@ function BotMoves.go(mind: Mind, bot: ServerPlayer, point: vector, kind: string)
         mind.goal = spot
         return true
     end
-    if bot:walkTo(spot) then
+    if bot:moveTo(spot) then
         mind.goal = spot
         return true
     end
@@ -124,8 +124,8 @@ function BotMoves.go(mind: Mind, bot: ServerPlayer, point: vector, kind: string)
 end
 
 function BotMoves.stop(mind: Mind, bot: ServerPlayer)
-    if bot.isWalking then
-        bot:stopWalking()
+    if bot.isMoving then
+        bot:stopMoving()
     end
     mind.goal = nil
 end
@@ -162,7 +162,7 @@ end
 
 -- Somewhere new to walk to, when it has nothing better to do.
 function BotMoves.roam(mind: Mind, bot: ServerPlayer)
-    if mind.goalKind == "roam" and bot.isWalking then
+    if mind.goalKind == "roam" and bot.isMoving then
         return
     end
     for _ = 1, 3 do
@@ -204,7 +204,7 @@ end
 
 -- Somewhere close that the threat can't see, or else away from it.
 function BotMoves.takeCover(mind: Mind, bot: ServerPlayer, threat: vector)
-    if mind.goalKind == "cover" and bot.isWalking then
+    if mind.goalKind == "cover" and bot.isMoving then
         return
     end
     for _ = 1, COVER_TRIES do
@@ -265,7 +265,7 @@ end
 
 -- Opens a closed door in its way, and goes another way when stuck.
 function BotMoves.keepUp(mind: Mind, bot: ServerPlayer, now: number)
-    if not bot.isWalking then
+    if not bot.isMoving then
         mind.lastSpot, mind.lastSpotAt = bot.position, now
         return
     end

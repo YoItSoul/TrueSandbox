@@ -19,7 +19,7 @@ Interactions.add("launch", {
         return not target.frozen
     end,
     run = function(player, target)
-        target:applyImpulse(vector.create(0, 6 * target.mass, 0))
+        target:push(vector.create(0, 6 * target.mass, 0))
     end,
 })
 

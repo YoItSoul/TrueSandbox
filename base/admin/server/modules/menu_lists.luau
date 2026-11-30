@@ -170,10 +170,10 @@ local function sendBans(asker: ServerPlayer, view: View)
         table.insert(lists.keys, keyOf(entry, index))
         table.insert(lists.names, Telling.bannedName(entry))
         table.insert(lists.reasons, entry.reason)
-        table.insert(lists.ends, if entry.expires then Telling.readableTime(entry.expires) else "never")
+        table.insert(lists.ends, if entry.expiresAt then Telling.readableTime(entry.expiresAt) else "never")
         table.insert(lists.bannedBy, entry.by or "")
         table.insert(lists.notes, entry.note or "")
-        local appealed = if entry.appealed then Telling.readableTime(entry.appealed) else ""
+        local appealed = if entry.appealedAt then Telling.readableTime(entry.appealedAt) else ""
         table.insert(lists.appeals, if entry.appeal then `{appealed}: {entry.appeal}` else "")
     end
     Net.sendTo(Shared.BanList, asker, {

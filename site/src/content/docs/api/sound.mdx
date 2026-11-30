@@ -111,10 +111,10 @@ Walking on a face drawn with `old_boards` plays wood's footsteps, on `checker_fl
 
 <Members area="sound" group="Surface sounds" />
 
-`Sounds.surfaceSounds(surface)` gives back a surface's sounds as they are now, each falling back to `default`'s, so your mod can play them too. One can still be `nil`, when neither the surface nor `default` has it:
+`Sounds.getSurfaceSounds(surface)` gives back a surface's sounds as they are now, each falling back to `default`'s, so your mod can play them too. One can still be `nil`, when neither the surface nor `default` has it:
 
 ```lua server given="at: vector"
-local breaking = Sounds.surfaceSounds("glass").breaking
+local breaking = Sounds.getSurfaceSounds("glass").breaking
 if breaking then
     Sounds.play(breaking, { position = at })
 end

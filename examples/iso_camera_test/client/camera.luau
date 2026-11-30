@@ -31,8 +31,8 @@ local ZOOM_STEP = 2
 local rig = Cameras.rig({
     projection = "orthographic",
     size = 14,
-    zoomMin = 8,
-    zoomMax = 26,
+    minZoom = 8,
+    maxZoom = 26,
     yaw = 45,
     pitch = ISOMETRIC_PITCH,
     distance = 40,
@@ -54,16 +54,16 @@ local rig = Cameras.rig({
 
 Input.setDefaultKeys("use", { keys = { "F" } })
 
-Input.action("iso_turn_left", { keys = { "Q" }, buttons = { "LeftShoulder" }, label = "Turn the view left", category = "Iso Camera Test" }).pressed:connect(function()
+Input.action("iso_turn_left", { keys = { "Q" }, buttons = { "LeftShoulder" }, title = "Turn the view left", category = "Iso Camera Test" }).pressed:connect(function()
     rig.yaw -= TURN_STEP
 end)
-Input.action("iso_turn_right", { keys = { "E" }, buttons = { "RightShoulder" }, label = "Turn the view right", category = "Iso Camera Test" }).pressed:connect(function()
+Input.action("iso_turn_right", { keys = { "E" }, buttons = { "RightShoulder" }, title = "Turn the view right", category = "Iso Camera Test" }).pressed:connect(function()
     rig.yaw += TURN_STEP
 end)
-Input.action("iso_zoom_in", { keys = { "WheelUp" }, label = "Zoom in", category = "Iso Camera Test" }).pressed:connect(function()
+Input.action("iso_zoom_in", { keys = { "WheelUp" }, title = "Zoom in", category = "Iso Camera Test" }).pressed:connect(function()
     rig.zoom -= ZOOM_STEP
 end)
-Input.action("iso_zoom_out", { keys = { "WheelDown" }, label = "Zoom out", category = "Iso Camera Test" }).pressed:connect(function()
+Input.action("iso_zoom_out", { keys = { "WheelDown" }, title = "Zoom out", category = "Iso Camera Test" }).pressed:connect(function()
     rig.zoom += ZOOM_STEP
 end)
 

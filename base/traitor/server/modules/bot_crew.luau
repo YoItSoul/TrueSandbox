@@ -235,7 +235,7 @@ end
 -- and brave enough this time. It decides once for each burst.
 local function investigate(mind: Mind, bot: ServerPlayer, moment: Moment): boolean
     local goal = mind.goal
-    if mind.goalKind == "investigate" and goal and moment.now - mind.goalSince < INVESTIGATE_SECONDS and bot.isWalking then
+    if mind.goalKind == "investigate" and goal and moment.now - mind.goalSince < INVESTIGATE_SECONDS and bot.isMoving then
         return BotMoves.go(mind, bot, goal, "investigate")
     end
     local noise = mind.noises[#mind.noises]

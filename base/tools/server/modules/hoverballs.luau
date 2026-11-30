@@ -138,7 +138,7 @@ local function hold(hover: Hoverball, deltaSeconds: number)
     local pull = math.clamp(miss * SPRING - velocity.y * DAMPING, -MOST_PULL, MOST_PULL)
     local slowing = -velocity * settings.resistance
     local push = vector.create(slowing.x, GRAVITY + pull + slowing.y, slowing.z) * mass
-    hover.ball:applyImpulse(push * deltaSeconds)
+    hover.ball:push(push * deltaSeconds)
 end
 
 Events.FixedUpdate:connect(function(deltaSeconds)

@@ -1,17 +1,17 @@
 ---
-title: Session.interestTiers
+title: Session.getInterestTiers
 description: Gives back how far each tier of the reach goes, and how often each is sent.
-member: Session.interestTiers
+member: Session.getInterestTiers
 summary: Gives back how far each tier of the reach goes, and how often each is sent.
 group: Reach
-related: [Session.setInterestReach, Session.interestReach]
+related: [Session.setInterestReach, Session.getInterestReach]
 guide: /api/session/#reach
 ---
 
 Gives back the tiers in play, fitted within the reach.
 
 ```lua
-local tiers = Session.interestTiers()
+local tiers = Session.getInterestTiers()
 print(`near is within {tiers.near} m, middle within {tiers.middle} m`)
 ```
 

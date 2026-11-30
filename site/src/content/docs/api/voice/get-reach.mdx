@@ -1,18 +1,18 @@
 ---
-title: Voice.reach
+title: Voice.getReach
 description: Gives back who hears whom, to start with.
-member: Voice.reach
+member: Voice.getReach
 summary: Gives back who hears whom, to start with.
 group: On the server
-related: [Voice.setReach, Voice.reachMeters]
+related: [Voice.setReach, Voice.getReachMeters]
 guide: /api/voice/#who-hears-whom
 ---
 
 Gives back who hears whom, to start with. On a player's game, it's the server's setting as that game was told.
 
 ```lua
-if Voice.reach() == "nearby" then
-    print(`Voices carry {Voice.reachMeters()} m`)
+if Voice.getReach() == "nearby" then
+    print(`Voices carry {Voice.getReachMeters()} m`)
 end
 ```
 

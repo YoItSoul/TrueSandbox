@@ -223,7 +223,7 @@ local function addKey()
     end
     local menuKey = Input.action(
         MENU_ACTION,
-        { keys = { "F3" }, label = "Admin menu", category = "Communication" }
+        { keys = { "F3" }, title = "Admin menu", category = "Communication" }
     )
     menuKey.pressed:connect(toggle)
     Console.command("admin", { help = "admin: opens or closes the admin menu" }, toggle)

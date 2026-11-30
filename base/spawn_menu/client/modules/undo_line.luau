@@ -30,7 +30,7 @@ local function build(parent: UIParent, isOpen: () -> boolean)
 
     local undo = Input.action("undo", {
         keys = { "Z" },
-        label = "Undo what you made",
+        title = "Undo what you made",
         category = "Building",
     })
     undo.pressed:connect(function()

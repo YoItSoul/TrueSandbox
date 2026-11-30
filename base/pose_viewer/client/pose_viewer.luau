@@ -294,7 +294,7 @@ local function toggle()
 end
 
 local poseKey = Input.action("pose_viewer", {
-    label = "Open the Pose Viewer",
+    title = "Open the Pose Viewer",
     category = "Mod tools",
 })
 poseKey.pressed:connect(toggle)

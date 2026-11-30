@@ -27,34 +27,34 @@ local CATEGORY = "Main menu"
 
 local previous = Input.action("main_menu_previous", {
     buttons = { "LeftShoulder" },
-    label = "Previous page or tab",
+    title = "Previous page or tab",
     category = CATEGORY,
 })
 local following = Input.action("main_menu_next", {
     buttons = { "RightShoulder" },
-    label = "Next page or tab",
+    title = "Next page or tab",
     category = CATEGORY,
 })
 local play = Input.action("main_menu_play", {
     buttons = { "Start" },
-    label = "Play",
+    title = "Play",
     category = CATEGORY,
 })
 local search = Input.action("main_menu_search", {
     buttons = { "X" },
-    label = "Search a list",
+    title = "Search a list",
     category = CATEGORY,
 })
 local pageUp = Input.action("main_menu_page_up", {
     keys = { "PageUp" },
     buttons = { "LeftTrigger" },
-    label = "A screen up in a list",
+    title = "A screen up in a list",
     category = CATEGORY,
 })
 local pageDown = Input.action("main_menu_page_down", {
     keys = { "PageDown" },
     buttons = { "RightTrigger" },
-    label = "A screen down in a list",
+    title = "A screen down in a list",
     category = CATEGORY,
 })
 local choose = Input.action("ui_accept")

@@ -20,7 +20,7 @@ rig.zoom -= 2
 | Field or signal | Type | Description |
 | --- | --- | --- |
 | `yaw`, `pitch` | `number` | Its angles, in degrees. You can change them. |
-| `zoom` | `number` | Its `distance`, or its `size` when it's orthographic. You can change it, and it stays between `zoomMin` and `zoomMax`, so `rig.zoom -= 2` on the mouse wheel just stops at the limit. |
+| `zoom` | `number` | Its `distance`, or its `size` when it's orthographic. You can change it, and it stays between `minZoom` and `maxZoom`, so `rig.zoom -= 2` on the mouse wheel just stops at the limit. |
 | `follow`, `offset` |  | What it follows, and where on it. You can change them. |
 | `position`, `lookAt` | `vector?` | Where a rig that stands still is, and what it looks at. You can change them on a rig made with them. |
 | `through` | `Entity?` | The entity a rig made with `through` looks out of. Set it to another entity to cut there. |

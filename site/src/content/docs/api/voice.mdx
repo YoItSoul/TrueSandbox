@@ -123,7 +123,7 @@ Everything is saved on the player's computer.
 Base's `voice` addon is one commented file, `base/voice/client/voice.luau`: hold V to talk, a list of who's talking on the right, and **Mute voice** on the scoreboard. Read it to see how it works. To play with controls of your own instead, write a new addon with its own id, and a game mode that leaves `voice` out and includes yours (see [Change a mod](/start/change-a-mod/#a-different-version-of-a-feature)). A push-to-talk key is three lines. Make it with `pushToTalk = true`: the microphone opens only while a key made that way is held. It has to be a key nothing else is on, or the microphone would open whenever the player pressed it for that: B is fire mode, so talking on B is refused, saying so ([Built-in actions](/api/input/#built-in-actions) lists the rest). The game's own actions (`reload`, `use`, and the rest) can't be made talk keys either.
 
 ```lua title="client/radio.luau"
-local talk = Input.action("radio", { keys = { "X" }, label = "Radio", category = "Communication", pushToTalk = true })
+local talk = Input.action("radio", { keys = { "X" }, title = "Radio", category = "Communication", pushToTalk = true })
 talk.pressed:connect(function() Voice.startTalking() end)
 talk.released:connect(function() Voice.stopTalking() end)
 ```

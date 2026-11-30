@@ -266,7 +266,7 @@ local function toggle()
     end
 end
 
-local labKey = Input.action("weapon_lab", { label = "Open Weapon Lab", category = CATEGORY })
+local labKey = Input.action("weapon_lab", { title = "Open Weapon Lab", category = CATEGORY })
 labKey.pressed:connect(toggle)
 Console.command(
     "weapon_lab",
@@ -296,7 +296,7 @@ local NUDGES: { { name: string, key: KeyName, axis: vector } } = {
 for _, step in NUDGES do
     local action = Input.action(`weapon_lab_{step.name}`, {
         keys = { step.key },
-        label = `Weapon Lab: nudge {step.name}`,
+        title = `Weapon Lab: nudge {step.name}`,
         category = CATEGORY,
     })
     action.pressed:connect(function()

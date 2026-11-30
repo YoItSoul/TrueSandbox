@@ -47,7 +47,7 @@ declare extern type ServerEntity extends Entity with
     function destroy(self): ()
     function addTag(self, tag: string): ()
     function removeTag(self, tag: string): ()
-    function applyImpulse(self, impulse: vector, at: vector?): ()
+    function push(self, impulse: vector, at: vector?): ()
     function applyForce(self, force: vector, at: vector?): () -- experimental
     function applyTorque(self, torque: vector): () -- experimental
     function fadeOut(self, seconds: number): ()
@@ -145,14 +145,14 @@ export type DamageOptions = {
 
 export type PropDamageSettings = {
     read enabled: boolean?,
-    read minimumEnergy: number?,
+    read minEnergy: number?,
     read energyPerDamage: number?,
     read sharpMultiplier: number?,
 }
 
 export type RagdollSettings = {
     read enabled: boolean?,
-    read most: number?,
+    read maxCount: number?,
     read push: number?,
 }
 
@@ -174,13 +174,13 @@ export type CurrentBlood = {
 
 export type CurrentRagdolls = {
     read enabled: boolean,
-    read most: number,
+    read maxCount: number,
     read push: number,
 }
 
 export type CurrentPropDamage = {
     read enabled: boolean,
-    read minimumEnergy: number,
+    read minEnergy: number,
     read energyPerDamage: number,
     read sharpMultiplier: number,
 }
@@ -238,7 +238,7 @@ declare extern type Character with -- experimental
     function setBodyPart(self, part: string, choice: string): () -- experimental
     function setBodyPartColor(self, part: string, color: Color?): () -- experimental
     function moveTo(self, destination: vector, options: { read run: boolean? }?): boolean -- experimental
-    function stop(self): () -- experimental
+    function stopMoving(self): () -- experimental
     function canSee(self, target: ServerPlayer | Character | ServerEntity | vector): boolean -- experimental
     function playAnimation(self, clip: string, options: { read speed: number? }?): () -- experimental, deprecated: use Animation.play(character, clip, options)
     function stopAnimation(self): () -- experimental, deprecated: use Animation.stop(character, { layer = 0 })
@@ -421,8 +421,8 @@ declare extern type ServerPlayer extends Player with
     function showPositionTo(self, viewers: { ServerPlayer }): ()
     function spectate(self, target: ServerPlayer?): ()
     function stopSpectating(self): ()
-    function walkTo(self, position: vector): boolean
-    function stopWalking(self): ()
+    function moveTo(self, position: vector): boolean
+    function stopMoving(self): ()
     function sit(self, vehicle: Entity, seat: (number | vector)?, options: SitOptions?): boolean
     function stand(self): ()
     function kick(self, reason: string?): ()
@@ -758,7 +758,7 @@ export type SpringOptions = { -- experimental
 export type PushOptions = {
     read position: vector,
     read radius: number,
-    read strength: number,
+    read push: number,
     read ignore: { read Entity | Player }?,
     read falloff: boolean?,
 }
@@ -796,7 +796,7 @@ export type ProjectileOptions = {
     read target: vector?,
     read turnSpeed: number?,
     read acceleration: number?,
-    read topSpeed: number?,
+    read maxSpeed: number?,
     read steerAfterSeconds: number?,
     read trail: string?,
     read onHit: ((projectile: Projectile, hit: ServerRaycastHit) -> ())?,
@@ -931,7 +931,7 @@ export type ServerEvents = CommonEvents & {
     EntityRemoved: Signal<Entity>,
     PermissionsChanged: Signal<ServerPlayer>,
     RolesChanged: Signal<ServerPlayer, { string }, { string }>,
-    -- A player's freedom went on or off. why is set when the game turned it off, not the
+    -- A player's freedom went on or off. reason is set when the game turned it off, not the
     -- player: the host stopped allowing it, or a game mode locked it.
     FreedomChanged: Signal<ServerPlayer, string, boolean, string?>,
     SessionStarted: Signal<>,
@@ -1000,7 +1000,7 @@ export type FreedomWho = string
 export type FreedomDefinition = {
     read title: string,
     read default: FreedomWho?,
-    read toggle: ((player: ServerPlayer, freedom: string, on: boolean, why: string?) -> ())?,
+    read toggle: ((player: ServerPlayer, freedom: string, on: boolean, reason: string?) -> ())?,
 }
 
 -- who is who may use it now: the host's choice, else the game mode's, else default. locked is a
@@ -1037,7 +1037,7 @@ export type RoleDescriptor = {
 
 export type RoleGrantOptions = {
     read duration: number?,
-    read expires: number?,
+    read expiresAt: number?,
     read by: string?,
     read source: string?,
 }
@@ -1079,7 +1079,7 @@ export type SurfaceSoundSet = SurfaceSoundSettings -- deprecated: use SurfaceSou
 
 declare Sounds: SoundPlayer & {
     setSurfaceSounds: (surface: string, sounds: SurfaceSoundSettings) -> (),
-    surfaceSounds: (surface: string) -> SurfaceSoundSettings,
+    getSurfaceSounds: (surface: string) -> SurfaceSoundSettings,
 }
 
 export type ModelDescriptor = {
@@ -1113,10 +1113,10 @@ export type Ban = {
     read reason: string,
     read note: string?,
     read by: string?,
-    read when: string,
-    read expires: string?,
+    read bannedAt: number,
+    read expiresAt: number?,
     read secondsLeft: number?,
-    read appealed: string?,
+    read appealedAt: number?,
     read appeal: string?,
 }
 
@@ -1224,7 +1224,8 @@ declare extern type ServerZone extends Zone with
     read left: Signal<ZoneMember>
     function inside(self): { ZoneMember }
     function destroy(self): ()
-    function setOpenFor(self, person: ServerPlayer | Character, isOpen: boolean): () -- experimental
+    function openFor(self, person: ServerPlayer | Character): () -- experimental
+    function closeFor(self, person: ServerPlayer | Character): () -- experimental
     function isOpenFor(self, person: ServerPlayer | Character): boolean -- experimental
 end
 
@@ -1258,8 +1259,8 @@ export type VoiceHearing = {
 
 declare Voice: {
     setReach: (reach: VoiceReach, meters: number?) -> (),
-    reach: () -> VoiceReach,
-    reachMeters: () -> number,
+    getReach: () -> VoiceReach,
+    getReachMeters: () -> number,
     quality: () -> VoiceQuality,
 }
 
@@ -1271,10 +1272,10 @@ declare Session: {
     maps: (gameMode: string?) -> { MapDescriptor },
     mapFit: (gameMode: string, map: string) -> MapFit,
     setInterestReach: (meters: number?, tiers: InterestTiers?) -> (),
-    interestReach: () -> number?,
-    interestTiers: () -> InterestTiers,
+    getInterestReach: () -> number?,
+    getInterestTiers: () -> InterestTiers,
     setSystems: (systems: EngineSystemSettings) -> (),
-    systems: () -> EngineSystems,
+    getSystems: () -> EngineSystems,
 }
 
 declare Log: LogService & {
@@ -1337,13 +1338,23 @@ export type WalkerSizeOptions = {
     read height: number?,
 }
 
+-- keepPlayersOn keeps players on reachable ground (as keepReachableFrom left it).
+export type NavigationSettings = {
+    read keepPlayersOn: boolean?,
+}
+
+export type CurrentNavigationSettings = {
+    read keepPlayersOn: boolean,
+}
+
 declare Navigation: {
     path: (from: vector, to: vector, size: WalkerSizeOptions?) -> { vector }?,
     closestPoint: (position: vector) -> vector?,
     rebuild: () -> (),
     rebuildLater: () -> (),
     keepReachableFrom: (points: { vector }) -> (),
-    keepPlayersOn: (enabled: boolean) -> (),
+    setSettings: (settings: NavigationSettings) -> (),
+    getSettings: () -> CurrentNavigationSettings,
 }
 
 -- Anything that can take damage or carry a status: a player, a
@@ -1386,7 +1397,7 @@ declare Damage: {
     defineKind: (name: string) -> DamageKindDescriptor,
     kinds: () -> { DamageKindDescriptor },
     setResistance: (target: DamageTarget, kind: DamageKind | DamageKindDescriptor, resistance: number) -> (),
-    resistanceOf: (target: DamageTarget, kind: DamageKind | DamageKindDescriptor) -> number,
+    getResistance: (target: DamageTarget, kind: DamageKind | DamageKindDescriptor) -> number,
     addRule: (rule: (hit: DamageHit) -> (), options: DamageRuleOptions?) -> Connection,
     deal: (target: DamageTarget, amount: number, options: DamageOptions?) -> number,
 }
@@ -1405,7 +1416,7 @@ export type AppliedStatus = {
 export type StatusDefinition = {
     read duration: number?,
     read stacking: StatusStacking?,
-    read mostStacks: number?,
+    read maxStacks: number?,
     read tickSeconds: number?,
     read visibleTo: ValueVisibility?,
     read tick: ((target: ServerEntity, status: AppliedStatus) -> ())?,
@@ -1527,7 +1538,7 @@ export type FileEntry = {
     read path: string,
     read isFolder: boolean,
     read size: number,
-    read modified: string,
+    read modifiedAt: number,
 }
 
 declare Files: {
@@ -1604,7 +1615,8 @@ export type ServerProfileReport = {
 declare Profiler: {
     report: () -> ServerProfileReport,
     reset: () -> (),
-    setDetailed: (enabled: boolean) -> (),
+    startDetail: () -> (),
+    stopDetail: () -> (),
 }
 
 -- A light every player sees, as an entity with no model: move it, attach it, and destroy it like one.

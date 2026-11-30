@@ -47,7 +47,7 @@ end
 -- mod's own buttons), and its Keys page says V opens your microphone.
 local talkKey = Input.action("voice", {
     keys = { "V" },
-    label = "Talk",
+    title = "Talk",
     category = "Communication",
     pushToTalk = true,
 })

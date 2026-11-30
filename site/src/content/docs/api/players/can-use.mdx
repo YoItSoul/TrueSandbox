@@ -11,9 +11,9 @@ guide: /api/freedoms/
 Checks whether a player may use a [freedom](/api/freedoms/) on this server, and gives the sentence to tell them when they can't.
 
 ```lua given="player: Player"
-local may, why = player:canUse("noclip")
+local may, reason = player:canUse("noclip")
 if not may then
-    print(why) -- "Noclip isn't allowed here."
+    print(reason) -- "Noclip isn't allowed here."
 end
 ```
 

@@ -49,12 +49,12 @@ To change how well one object floats, set its `buoyancy` (1 is real, 0 sinks, 2 
 
 <Realms server />
 
-Each loose entity can be pushed and tuned on its own: `applyImpulse` and `applyForce` (at a point, so it turns too), `applyTorque`, `spin`, `damping` and `spinDamping`, `gravityScale` (0 floats), `friction`, `bounce`, and `sleeping`. See [the entity's fields](/api/entities/fields/).
+Each loose entity can be pushed and tuned on its own: `push` and `applyForce` (at a point, so it turns too), `applyTorque`, `spin`, `damping` and `spinDamping`, `gravityScale` (0 floats), `friction`, `bounce`, and `sleeping`. See [the entity's fields](/api/entities/fields/).
 
-`Physics.push({ position, radius, strength, ... })` shoves everything within `radius` meters of `position` straight away from it, and gives back a list of everything it pushed. Players get pushed too.
+`Physics.push({ position, radius, push, ... })` shoves everything within `radius` meters of `position` straight away from it, and gives back a list of everything it pushed. Players get pushed too.
 
-- `strength` is the kick at the very center. It fades to nothing at the edge. It's a push in kilograms times meters a second, so the same kick sends light things faster: 60 sends a 5 kg crate off at 12 m/s, and a 50 kg block at 1.2 m/s.
-- A negative `strength` pulls things in instead, like a gravity well.
+- `push` is the kick at the very center. It fades to nothing at the edge. It's a push in kilograms times meters a second, so the same kick sends light things faster: 60 sends a 5 kg crate off at 12 m/s, and a 50 kg block at 1.2 m/s.
+- A negative `push` pulls things in instead, like a gravity well.
 
 <Members area="physics" group="Pushing things" />
 

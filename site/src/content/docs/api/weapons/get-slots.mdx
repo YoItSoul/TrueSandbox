@@ -1,7 +1,7 @@
 ---
-title: Weapons.slots
+title: Weapons.getSlots
 description: Gives back the slots, in order.
-member: WeaponsService.slots
+member: WeaponsService.getSlots
 summary: Gives back the slots, in order.
 group: Slots
 related: [Weapons.setSlots]
@@ -11,7 +11,7 @@ guide: /api/weapons/#slots
 Gives back the slots, in order.
 
 ```lua
-for _, slot in Weapons.slots() do
+for _, slot in Weapons.getSlots() do
     print(slot.name, slot.holds)
 end
 ```

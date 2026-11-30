@@ -123,7 +123,7 @@ local function restore(player: ServerPlayer)
             Roles.grant(
                 player,
                 entry.role,
-                { expires = entry.expires, by = entry.by, source = entry.source }
+                { expiresAt = entry.expires, by = entry.by, source = entry.source }
             )
         end
     end
@@ -153,7 +153,7 @@ local function noteChange(player: ServerPlayer, _added: { string }, removed: { s
         if grant.source ~= FROM_FILE then
             table.insert(
                 now,
-                { role = grant.role, expires = grant.expires, by = grant.by, source = grant.source }
+                { role = grant.role, expires = grant.expiresAt, by = grant.by, source = grant.source }
             )
         end
     end

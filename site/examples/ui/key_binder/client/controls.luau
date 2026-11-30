@@ -1,7 +1,7 @@
 --!strict
 
-Input.action("lean_left", { keys = { "Z" }, buttons = { "DpadLeft" }, label = "Lean left" })
-Input.action("lean_right", { keys = { "C" }, buttons = { "DpadRight" }, label = "Lean right" })
+Input.action("lean_left", { keys = { "Z" }, buttons = { "DpadLeft" }, title = "Lean left" })
+Input.action("lean_right", { keys = { "C" }, buttons = { "DpadRight" }, title = "Lean right" })
 
 local controls = UI.window({ title = "Controls", width = 640, gap = 12, resizable = false })
 

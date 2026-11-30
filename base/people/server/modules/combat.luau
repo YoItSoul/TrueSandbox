@@ -74,7 +74,7 @@ function Combat.think(person: Person, now: number)
     person.lastSeenPosition = target.position
     person.lastSeenAt = now
     if character.isMoving then
-        character:stop()
+        character:stopMoving()
     end
     if not person.seenSince then
         person.seenSince = now

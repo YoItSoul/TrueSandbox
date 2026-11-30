@@ -10,12 +10,12 @@ local Shared = require("../shared/light")
 -- the expensive part, and yours are the ones you notice.
 
 local LIGHT_COLOR = Color.new(1, 0.96, 0.9)
-local STRENGTH = 3.5
+local BRIGHTNESS = 3.5
 local REACH = 45
 local CONE = 24
 local FORWARD = 0.35
 
-local switch = Input.action("weapon_light", { keys = { "L" }, label = "Weapon light", category = "Weapons" })
+local switch = Input.action("weapon_light", { keys = { "L" }, title = "Weapon light", category = "Weapons" })
 switch.pressed:connect(function()
     Net.send(Shared.Switch, {})
 end)
@@ -30,7 +30,7 @@ local function beamFor(player: Player): LightHandle
     if beam == nil or not beam:isValid() then
         beam = Lights.spot({
             color = LIGHT_COLOR,
-            strength = STRENGTH,
+            brightness = BRIGHTNESS,
             range = REACH,
             angle = CONE,
             shadows = player == LocalPlayer,
@@ -57,7 +57,7 @@ local function aimBotBeams()
             seen[entity.id] = true
             local beam = botBeams[entity.id]
             if beam == nil or not beam:isValid() then
-                beam = Lights.spot({ color = LIGHT_COLOR, strength = STRENGTH, range = REACH, angle = CONE, shadows = false })
+                beam = Lights.spot({ color = LIGHT_COLOR, brightness = BRIGHTNESS, range = REACH, angle = CONE, shadows = false })
                 botBeams[entity.id] = beam
             end
             local yaw = math.rad(entity.rotation.y)

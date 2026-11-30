@@ -45,13 +45,13 @@ Set them every time your game mode starts, at the top of a client script: they l
 
 Mouse buttons work as keys too: `"MouseLeft"`, `"MouseRight"`, `"MouseMiddle"`, `"WheelUp"`, `"WheelDown"`, `"MouseBack"`, and `"MouseForward"`. The game's own actions keep their sticks and triggers when you change their keys.
 
-`label` and `category` name it on the game's Keys page:
+`title` and `category` name it on the game's Keys page:
 
 ```lua
 local boost = Input.action("rocket_boost", {
     keys = { "Shift" },
     buttons = { "LeftShoulder" },
-    label = "Rocket boost",
+    title = "Rocket boost",
     category = "Rocket Pack",
 })
 ```
@@ -89,7 +89,7 @@ end
 `pushToTalk = true` makes an action a talk key: only while the player holds one can [`Voice.startTalking()`](/api/voice/#functions) open the microphone.
 
 ```lua
-local talk = Input.action("radio", { keys = { "X" }, label = "Radio", pushToTalk = true })
+local talk = Input.action("radio", { keys = { "X" }, title = "Radio", pushToTalk = true })
 ```
 
 - **A key of its own.** A talk key can't share a key or button with any other action, the game's menus included: `{ keys = { "W" }, pushToTalk = true }` is refused, saying W is the key for Move forward. If the player later puts another action on the same key, the talk key stops opening the microphone until they move one.

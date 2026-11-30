@@ -19,7 +19,7 @@ Fills the screen with a color that fades out, like the white-out of a stun grena
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `seconds` | `number` | How long it takes to fade out. You have to give one. |
+| `duration` | `number` | How long it takes to fade out, in seconds. You have to give one. |
 | `color` | `Color?` | The flash's color. The default is white, and its alpha sets how strong the flash starts. |
 
 ## Returns
@@ -30,4 +30,4 @@ Nothing. At most 3 flashes start in any second, for photosensitive players (WCAG
 
 | When | Error |
 | --- | --- |
-| `seconds` is missing. | `Looks.flash needs seconds, like { seconds = 2 }.` |
+| `duration` is missing. | `Looks.flash needs duration, like { duration = 2 }.` |

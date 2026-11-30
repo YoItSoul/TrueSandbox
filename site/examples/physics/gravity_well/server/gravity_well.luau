@@ -5,5 +5,5 @@
 local WELL = vector.create(0, 2.5, -6)
 
 Events.FixedUpdate:connect(function()
-    Physics.push({ position = WELL, radius = 6, strength = -2, falloff = false })
+    Physics.push({ position = WELL, radius = 6, push = -2, falloff = false })
 end)

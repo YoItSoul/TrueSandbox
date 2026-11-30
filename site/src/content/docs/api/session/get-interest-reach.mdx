@@ -1,17 +1,17 @@
 ---
-title: Session.interestReach
+title: Session.getInterestReach
 description: Gives back how far each player is sent the people around them, or nil when there's no reach.
-member: Session.interestReach
+member: Session.getInterestReach
 summary: Gives back how far each player is sent the people around them, or nil when there's no reach.
 group: Reach
-related: [Session.setInterestReach, Session.interestTiers]
+related: [Session.setInterestReach, Session.getInterestTiers]
 guide: /api/session/#reach
 ---
 
 Gives back the reach in play, in meters: the smaller of the host's and the mode's, or `nil` when neither set one.
 
 ```lua
-local reach = Session.interestReach()
+local reach = Session.getInterestReach()
 print(if reach then `players see {reach} m around them` else "players see everyone")
 ```
 
