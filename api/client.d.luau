@@ -1257,7 +1257,9 @@ export type MaterialParameter =
 
 declare Materials: {
     usePreset: (entity: Entity, preset: MaterialPreset) -> (),
-    setParameter: (entity: Entity, name: MaterialParameter, value: MaterialValue) -> (),
+    setParameter: (entity: Entity, name: MaterialParameter | string, value: MaterialValue | boolean) -> (),
+    useShader: (entity: Entity, shader: string?, parameters: ShaderParameters?) -> (), -- experimental
+    shaders: () -> { string }, -- experimental
 }
 
 export type FlashOptions = {

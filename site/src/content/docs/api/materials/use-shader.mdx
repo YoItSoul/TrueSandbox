@@ -1,0 +1,34 @@
+---
+title: Materials.useShader
+description: Draws an entity with a shader a mod shipped, for every player from the server, or on this screen from a player's game.
+member: Materials.useShader
+covers: [ShaderParameters]
+summary: Draws an entity with a shader a mod shipped.
+group: Materials
+related: [Materials.shaders, Materials.usePreset]
+guide: /start/shaders/
+---
+
+Draws an entity with a [shader a mod shipped](/start/shaders/), like `"my_mod:glow"`, with values for its uniforms. From the server every player sees it. From a player's game it's on that screen only. `nil` for `shader` goes back to the model's own look.
+
+```lua server given="crate: ServerEntity"
+Materials.useShader(crate, "my_mod:glow", { glow_color = Color.new(1, 0.5, 0.1), strength = 2 })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `entity` | `ServerEntity` | The thing to draw. On a player's game, any `Entity`. |
+| `shader` | `string?` | The shader's full name, or `nil` for the model's own look. |
+| `parameters` | `ShaderParameters?` | Values for its uniforms, by name: a number for a `float` or `int`, a boolean for a `bool` (sent as 1 or 0), a vector for a `vec3`, and a `Color` for a `vec4`. |
+
+## Returns
+
+Nothing. A shader the check refused draws the plain look, and the reason is in the log of the mod that shipped it. Change a uniform later with [`Materials.setParameter`](/api/materials/set-parameter/). While the shader is in use, the entity's `material` reads `"shader:"` and the shader's name, and setting `material` or using a preset replaces it.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| A parameter is another kind of value, like a string. | `A shader's parameters are numbers, booleans, vectors, and Colors.` |

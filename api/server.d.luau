@@ -505,6 +505,15 @@ export type ServerDecalOptions = DecalOptions & { -- experimental
     read viewers: { ServerPlayer }?, -- experimental
 }
 
+--- Mod shaders on the server: useShader draws an entity with one, for every player, setParameter
+--- changes one of its uniforms (or a preset's parameter) for every player, and shaders lists the
+--- ones mods shipped.
+declare Materials: { -- experimental
+    useShader: (entity: ServerEntity, shader: string?, parameters: ShaderParameters?) -> (), -- experimental
+    setParameter: (entity: ServerEntity, name: string, value: number | boolean | vector | Color) -> (), -- experimental
+    shaders: () -> { string }, -- experimental
+} -- experimental
+
 --- Marks on the ground, like where an attack will land.
 declare Decals: { -- experimental
     add: (options: ServerDecalOptions) -> Decal, -- experimental

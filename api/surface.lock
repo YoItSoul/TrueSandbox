@@ -913,7 +913,7 @@ client        export type MaterialParameter = "color" | "windStrength" | "windSp
 all           export type MaterialPreset = "paint" | "wind_foliage" | "water" | "glass" | "emissive"
 client        export type MaterialValue = number | Color | vector
 client        declare Materials: {...}
-client        Materials.setParameter: (entity: Entity, name: MaterialParameter, value: MaterialValue) -> ()
+client        Materials.setParameter: (entity: Entity, name: MaterialParameter | string, value: MaterialValue | boolean) -> ()
 client        Materials.usePreset: (entity: Entity, preset: MaterialPreset) -> ()
 server        export type MeleeOptions = {...}
 server        read MeleeOptions.arc: number?

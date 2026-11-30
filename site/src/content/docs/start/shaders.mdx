@@ -1,0 +1,87 @@
+---
+title: Write a shader
+description: Ship your own surface shader with a mod, in Godot's shading language, and draw things with it.
+---
+
+import { FileTree } from '@astrojs/starlight/components';
+
+A mod can bring its own look for a surface: a glow that pulses, a force field's shimmer, a hologram's scan lines. Write it in Godot's shading language, put it in `assets/shaders/`, and draw any entity with it. Every shader is checked before it's used, so a mod's shader can't read the screen, hang a player's game, or draw through walls.
+
+<FileTree>
+- my_mod/
+  - mod.toml
+  - assets/
+    - shaders/
+      - glow.gdshader
+  - server/
+    - glow.luau
+</FileTree>
+
+## A glowing shader
+
+```glsl title="assets/shaders/glow.gdshader"
+shader_type spatial;
+
+uniform vec4 glow_color : source_color = vec4(1.0, 0.5, 0.1, 1.0);
+uniform float strength = 2.0;
+uniform float pulse_speed = 1.5;
+
+void fragment() {
+    float pulse = 0.5 + 0.5 * sin(TIME * pulse_speed);
+    ALBEDO = glow_color.rgb * 0.2;
+    EMISSION = glow_color.rgb * strength * pulse;
+}
+```
+
+Its name is your mod's id and the file's name, like `"my_mod:glow"`, the way models are named. Draw a thing with it on the server, and every player sees it:
+
+```lua title="server/glow.luau" given="crate: ServerEntity"
+Materials.useShader(crate, "my_mod:glow", {
+    glow_color = Color.new(0.2, 0.8, 1),
+    strength = 3,
+})
+
+-- Back to the model's own look:
+Materials.useShader(crate, nil)
+```
+
+On a player's game, [`Materials.useShader`](/api/materials/use-shader/) draws it on that screen only, the way [`Materials.usePreset`](/api/materials/use-preset/) does.
+
+To change a uniform afterwards, like turning the glow up when something is charged, call [`Materials.setParameter`](/api/materials/set-parameter/) with the uniform's name. From the server it reaches every player.
+
+```lua server given="crate: ServerEntity"
+Materials.setParameter(crate, "strength", 6)
+```
+
+While a shader is in use, the thing's `material` reads `"shader:my_mod:glow"`. Setting `material`, or `Materials.usePreset`, replaces the shader.
+
+## Parameters and uniforms
+
+Each key in `parameters` sets the uniform of the same name, exactly as it's spelled in the shader. Uniforms you leave out keep the value the shader gives them.
+
+| Luau value | Uniform |
+| --- | --- |
+| `number` | `float` or `int` |
+| `boolean` | `bool`, sent as 1 or 0 |
+| `vector` | `vec3` |
+| `Color` | `vec4`, like a `source_color` |
+
+Textures aren't parameters yet: a shader can't take one of your mod's pictures.
+
+## What the check refuses
+
+A shader is checked when your mod loads. One that breaks a rule isn't used: the thing keeps its plain look, and your mod's log says which rule and where.
+
+- `shader_type` is `spatial`, for surfaces. No other kind.
+- No reading the screen, the depth, or the normals behind it (`hint_screen_texture`, `hint_depth_texture`, `hint_normal_roughness_texture`).
+- No `global` uniforms.
+- No `while` loops, and every `for` loop counts to a fixed number, at most 64.
+- No render modes that skip the depth test, so nothing draws through walls.
+- At most 32 KB of code.
+
+On the Low graphics preset, everything is drawn with its plain look instead.
+
+## Next
+
+- [`Materials.useShader`](/api/materials/use-shader/) and [`Materials.shaders`](/api/materials/shaders/).
+- Godot's own guide to its shading language is the reference for what goes inside.

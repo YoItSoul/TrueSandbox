@@ -9717,18 +9717,36 @@
 		{
 			"declaration": "declare Materials: {...}",
 			"realms": [
+				"server",
 				"client"
 			],
-			"experimental": false
+			"experimental": true
 		}
 	],
 	"Materials.setParameter": [
 		{
-			"declaration": "Materials.setParameter: (entity: Entity, name: MaterialParameter, value: MaterialValue) -> ()",
+			"declaration": "Materials.setParameter: (entity: Entity, name: MaterialParameter | string, value: MaterialValue | boolean) -> ()",
 			"realms": [
 				"client"
 			],
 			"experimental": false
+		},
+		{
+			"declaration": "Materials.setParameter: (entity: ServerEntity, name: string, value: number | boolean | vector | Color) -> ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Materials.shaders": [
+		{
+			"declaration": "Materials.shaders: () -> { string }",
+			"realms": [
+				"server",
+				"client"
+			],
+			"experimental": true
 		}
 	],
 	"Materials.usePreset": [
@@ -9738,6 +9756,22 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"Materials.useShader": [
+		{
+			"declaration": "Materials.useShader: (entity: Entity, shader: string?, parameters: ShaderParameters?) -> ()",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		},
+		{
+			"declaration": "Materials.useShader: (entity: ServerEntity, shader: string?, parameters: ShaderParameters?) -> ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"MeleeOptions.arc": [
@@ -17664,6 +17698,17 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"ShaderParameters[string]": [
+		{
+			"declaration": "ShaderParameters[string]: number | boolean | vector | Color",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"ShapeHit.entity": [
@@ -29354,6 +29399,17 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"type ShaderParameters": [
+		{
+			"declaration": "export type ShaderParameters = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"type ShaderPreset": [

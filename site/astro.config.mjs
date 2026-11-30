@@ -136,6 +136,7 @@ export default defineConfig({
 						{ label: 'Make a game mode', slug: 'start/game-mode' },
 						{ label: 'Make a tool', slug: 'start/tool' },
 						{ label: 'Make a scripted entity', slug: 'start/scripted-entity' },
+						{ label: 'Write a shader', slug: 'start/shaders' },
 						{ label: 'Keep data between games', slug: 'start/saving-data' },
 						{ label: 'Talk between server and client', slug: 'start/server-and-client' },
 						{ label: 'Units and directions', slug: 'start/units' },

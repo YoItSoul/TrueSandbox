@@ -1,0 +1,21 @@
+---
+title: Materials.shaders
+description: Lists the shaders the loaded mods shipped, by full name.
+member: Materials.shaders
+summary: Lists the shaders the loaded mods shipped.
+group: Materials
+related: [Materials.useShader]
+guide: /start/shaders/
+---
+
+Lists the shaders the loaded mods shipped in their `assets/shaders/`, by full name, like `"my_mod:glow"`. Those the check refused aren't listed.
+
+```lua
+for _, shader in Materials.shaders() do
+    print(shader)
+end
+```
+
+## Returns
+
+`{ string }`.

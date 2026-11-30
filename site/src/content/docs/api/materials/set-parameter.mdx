@@ -1,17 +1,17 @@
 ---
 title: Materials.setParameter
-description: Adjusts the effect a preset gave an object.
+description: Adjusts the effect a preset gave an object, or a uniform of its mod shader.
 member: Materials.setParameter
 covers: [MaterialParameter, MaterialValue]
-summary: Adjusts the effect a preset gave an object.
+summary: Adjusts the effect a preset gave an object, or its shader's uniform.
 group: Materials
-related: [Materials.usePreset]
+related: [Materials.usePreset, Materials.useShader]
 guide: /api/materials/#parameters
 ---
 
 import Example from '../../../../components/Example.astro';
 
-Adjusts the effect a preset gave an object. Call `Materials.usePreset` first.
+Adjusts the effect a preset gave an object, or a uniform of the [mod shader](/start/shaders/) it's drawn with. Call `Materials.usePreset` or `Materials.useShader` first. On a player's game it changes that screen only. On the server it changes a shader's uniform for every player.
 
 <Example name="materials/painted_pile" />
 
@@ -20,8 +20,8 @@ Adjusts the effect a preset gave an object. Call `Materials.usePreset` first.
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `entity` | `Entity` | The object, after `usePreset`. |
-| `name` | `MaterialParameter` | One of its preset's parameters. `paint` has `color`. `wind_foliage` has `windStrength`, `windSpeed`, and `color`. `water` has `color`, `waveHeight`, and `waveSpeed`. `glass` has `color` and `roughness`, and `emissive` has `color` and `brightness`. |
-| `value` | `MaterialValue` | A number, a [Color](/api/types/#color), or a vector. |
+| `name` | `MaterialParameter \| string` | A shader's uniform, by its name in the shader, or one of its preset's parameters. `paint` has `color`. `wind_foliage` has `windStrength`, `windSpeed`, and `color`. `water` has `color`, `waveHeight`, and `waveSpeed`. `glass` has `color` and `roughness`, and `emissive` has `color` and `brightness`. |
+| `value` | `MaterialValue \| boolean` | A number, a [Color](/api/types/#color), or a vector. A shader's `bool` uniform takes a boolean too. |
 
 ## Errors
 

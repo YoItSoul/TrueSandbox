@@ -7,13 +7,13 @@ import Realms from '../../../components/Realms.astro';
 import Example from '../../../components/Example.astro';
 import Members from '../../../components/Members.astro';
 
-<Realms client />
+<Realms client server />
 
 <Example name="materials/swaying_plant" />
 
 <Members area="materials" />
 
-`Materials` only works in players' games, and changes only that player's screen. Each entity gets its own copy, so changing one never changes another. The server has no `Materials`. To change how something looks for everyone, set its [`material` or `color`](/api/entities/#changing-an-entity) on the server instead. `material` takes the same presets.
+On a player's game, `Materials` changes only that player's screen. Each entity gets its own copy, so changing one never changes another. To change how something looks for everyone, set its [`material` or `color`](/api/entities/#changing-an-entity) on the server instead. `material` takes the same presets. The server's `Materials` is for [mod shaders](/start/shaders/): `useShader`, `setParameter`, and `shaders` there reach every player.
 
 ## Presets
 
