@@ -20,7 +20,7 @@ A beacon: a crate players switch on and off with **E**, which shows a line above
 
 <Steps>
 
-1. **Put it in the spawn menu**, in a file both sides require. `spawns` takes the kind's name, like a model's:
+1. **Put it in the spawn menu**, in a file both sides require once they've defined the kind. `spawns` takes the kind's name, like a model's:
 
     ```lua title="shared/spawnlist.luau"
     --!strict
@@ -35,8 +35,6 @@ A beacon: a crate players switch on and off with **E**, which shows a line above
     ```lua title="server/beacon.luau"
     --!strict
 
-    require("../shared/spawnlist")
-
     Entities.define("beacon", {
         model = "crates:crate_small",
         values = { lit = false },
@@ -47,14 +45,16 @@ A beacon: a crate players switch on and off with **E**, which shows a line above
             beacon:setValue("lit", not beacon:getValue("lit", false), { visibleTo = "everyone" })
         end,
     })
+
+    require("../shared/spawnlist")
     ```
+
+    The spawn list finds the kind by its name only once it's defined, so the `require` comes after.
 
 3. **Define it again on the client**, by the same name, for what players see:
 
     ```lua title="client/beacon.luau"
     --!strict
-
-    require("../shared/spawnlist")
 
     Entities.define("beacon", {
         model = "crates:crate_small",
@@ -64,6 +64,8 @@ A beacon: a crate players switch on and off with **E**, which shows a line above
             end
         end,
     })
+
+    require("../shared/spawnlist")
     ```
 
 4. **Try it in Sandbox.** Hold **Q**, open Props, click **Beacon**, then look at it and press **E**.
@@ -77,6 +79,7 @@ A beacon: a crate players switch on and off with **E**, which shows a line above
 | `onSpawned` | After it's spawned or restored, and for each one in the world when your mod reloads. |
 | `onStep` | Each tick, or every `stepSeconds` seconds. |
 | `onTouched` | It starts touching another entity or a person, with the point, normal, and speed. |
+| `onParted` | It stops touching one, or that one is removed. |
 | `onHit` | It's damaged. |
 | `onUsed` | A player uses it (`usable = true`). |
 | `onRemoved` | Once it's gone. |
@@ -110,5 +113,5 @@ Beacon:spawn(vector.create(0, 1, 0), { values = { lit = true } })
 ## Next
 
 - [Scripted entities](/api/entities/#scripted-entities) and [`Entities.define`](/api/entities/define/).
-- Base's balloons are a kind: `base/tools/server/modules/contraptions.luau`.
+- Base's kinds: balloons and thrusters in `base/tools/server/modules/contraptions.luau` (with the thruster's flame in `base/tools/client/tools.luau`), hoverballs in `hoverballs.luau` beside it, doors in `base/doors/server/doors.luau`, and drones in `base/drones/server/drones.luau`.
 - [Spawnlist](/api/spawnlist/), [Use](/api/use/).

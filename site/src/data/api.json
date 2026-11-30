@@ -5700,6 +5700,15 @@
 			"experimental": true
 		}
 	],
+	"EntityDefinition.onParted": [
+		{
+			"declaration": "read EntityDefinition.onParted: ((entity: ServerEntity, other: Entity | Person) -> ())?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"EntityDefinition.onRemoved": [
 		{
 			"declaration": "read EntityDefinition.onRemoved: ((entity: Entity) -> ())?",

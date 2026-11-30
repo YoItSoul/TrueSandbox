@@ -58,6 +58,7 @@ Entities.define("lamp", {
 | `onSpawned` | `(entity) -> ()` | After it's spawned or restored, or the kind is defined again. |
 | `onStep` | `(entity, seconds) -> ()` | Each tick or each `stepSeconds`, with the seconds since the last. |
 | `onTouched` | `(entity, other, contact) -> ()` | When it starts touching another entity or a person. `contact` has `point`, `normal`, and `speed` (how fast they met, in meters a second). |
+| `onParted` | `(entity, other) -> ()` | Once, when it stops touching an entity or a person it was touching, or that one is removed. |
 | `onHit` | `(entity, hit) -> ()` | When it's damaged, after damage rules, with the same `EntityHit` as `Events.EntityHit`. |
 | `onUsed` | `(entity, player) -> ()` | When a player uses it. |
 | `onRemoved` | `(entity) -> ()` | Once it's gone. Its `id`, `model`, `kind`, `tags`, and `position` can still be read. |
@@ -74,6 +75,8 @@ Entities.define("lamp", {
 ## Returns
 
 `EntityKind`: its full `name`, `spawn(position, options)` (on the server, taking `Entities.spawn`'s options), and `all()`, which lists those in the world, or in reach on players' games.
+
+A spawn list item with `spawns = "lamp"` finds the kind only once it's defined, so define it first on each side, then add the item.
 
 ## Errors
 

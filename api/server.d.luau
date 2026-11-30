@@ -612,8 +612,9 @@ export type EntityContact = { -- experimental
 --- server sees), the tags, frozen, usable, and useText each spawns with, and what it does. Each hook
 --- takes the entity first: onSpawned after it's spawned or restored, or when the mod defines the
 --- kind again after reloading; onStep each tick, or every stepSeconds (0 to 60); onTouched
---- when it starts touching another entity or a person; onHit when it's damaged; onUsed when a
---- player uses it; and onRemoved once it's gone.
+--- when it starts touching another entity or a person, and onParted when it stops (or the other
+--- is removed); onHit when it's damaged; onUsed when a player uses it; and onRemoved once it's
+--- gone.
 export type EntityDefinition = { -- experimental
     read model: string, -- experimental
     read values: { read [string]: JsonValue }?, -- experimental
@@ -627,6 +628,7 @@ export type EntityDefinition = { -- experimental
     read onSpawned: ((entity: ServerEntity) -> ())?, -- experimental
     read onStep: ((entity: ServerEntity, seconds: number) -> ())?, -- experimental
     read onTouched: ((entity: ServerEntity, other: ServerEntity | Person, contact: EntityContact) -> ())?, -- experimental
+    read onParted: ((entity: ServerEntity, other: Entity | Person) -> ())?, -- experimental
     read onHit: ((entity: ServerEntity, hit: EntityHit) -> ())?, -- experimental
     read onUsed: ((entity: ServerEntity, player: ServerPlayer) -> ())?, -- experimental
     read onRemoved: ((entity: Entity) -> ())?, -- experimental
