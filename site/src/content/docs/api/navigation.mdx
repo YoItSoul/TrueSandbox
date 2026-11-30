@@ -21,7 +21,7 @@ end
 
 <Members area="navigation" />
 
-The walkable ground comes from everything frozen in the world, like the map and frozen props. Loose props don't count, since they can be pushed aside, and neither do frozen things tagged `door`, since doors open. Your script decides what to do at a closed door. It's worked out as the game starts, on the loading screen, and again at your first route if anything frozen changed since. After that, call `Navigation.rebuild()` when the map changes.
+The walkable ground comes from everything frozen in the world, like the map and frozen props. Loose props don't count, since they can be pushed aside, and neither do frozen things tagged `door`, since doors open. A character walking with `character:moveTo` opens a closed Base door it reaches by itself; at a locked one, or another mod's door, your script decides what to do. It's worked out as the game starts, on the loading screen, and again at your first route if anything frozen changed since. After that, call `Navigation.rebuild()` when the map changes.
 
 ## Big worlds
 

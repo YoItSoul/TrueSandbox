@@ -91,7 +91,7 @@ Effects belong to their mod, like weapons and sounds. A plain name plays your ow
 | `brightness`, `color` | all but shake | How bright, and a color as `[red, green, blue]` from 0 to 1 |
 | `delay` | all but shake | Seconds to wait before this layer starts |
 | `count`, `speed`, `lifetime`, `particleSize` | sparks, debris, dust, trail | How many, how fast (meters per second), how long, and how big. A pair like `[2, 5]` picks a random value between them |
-| `gravity`, `spreadRadius` | sparks, debris, dust | How much they fall (negative rises), and how wide they start |
+| `gravity`, `spreadRadius` | sparks, debris, dust | How much they fall (negative rises), as a share of the world's gravity, so they follow [`Session.setGravity`](/api/session/set-gravity/), and how wide they start |
 | `direction`, `spread` | sparks, debris, dust | Which way they fly, as `[x, y, z]` (`[0, 0, 1]` is along the `normal` the effect was played with), and how wide the cone is in degrees |
 | `shape` | debris | `casing` makes brass casings instead of chunks |
 | `style` | decal | `splatter` draws a liquid splatter with flung drops instead of a bullet hole. `count` sets how many drops |

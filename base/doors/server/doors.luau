@@ -342,3 +342,47 @@ end)
 Events.PlayerLeft:connect(function(player)
     picking[player.matchId] = nil
 end)
+
+-- ============================================================
+-- 5. Characters open doors
+-- ============================================================
+-- Routes go through doors (they don't block navigation), so a
+-- character a mod sends somewhere with character:moveTo opens a
+-- closed door it walks up to, away from itself, the way a player's
+-- use does. It can't open a locked one: it stops there, and your
+-- script decides what to do (pick the lock, shoot it out, go round).
+-- A character whose body has the tag "doors:stays_out" never opens
+-- doors, for a monster that should be kept out.
+--
+-- Checked four times a second, not every tick, and only for
+-- characters that are walking.
+
+local CHARACTER_REACH = 1.4 -- How close a character's feet come before it opens a door, in meters.
+local CHARACTER_CHECK_SECONDS = 0.25
+local STAYS_OUT = "doors:stays_out"
+
+local function opensDoors(character: Character): boolean
+    return character.isAlive and character.isMoving and not character.entity:hasTag(STAYS_OUT)
+end
+
+-- A closed, unlocked door near the character and in front of it.
+local function doorInFront(character: Character): Door?
+    for _, entity in Entities.inRadius(character.position, CHARACTER_REACH) do
+        local door = liveDoor(doors[entity.id] or doors[fragmentDoor[entity.id] or 0])
+        local toward = if door then door.hinge + door.offset - character.position else vector.zero
+        local isAhead = vector.dot(toward, character.lookDirection) > 0
+        if door and door.target == 0 and isAhead and door.entity:getValue("locked") ~= true then
+            return door
+        end
+    end
+    return nil
+end
+
+Timers.every(CHARACTER_CHECK_SECONDS, function()
+    for _, character in Characters.all() do
+        local door = if opensDoors(character) then doorInFront(character) else nil
+        if door then
+            swing(door, awayFrom(door, character.position), settings.swingSpeed, sounds.open, "")
+        end
+    end
+end)
