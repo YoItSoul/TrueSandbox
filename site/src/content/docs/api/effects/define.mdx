@@ -52,6 +52,13 @@ Each layer takes the fields of a [layer in an effect file](/api/effects/#making-
 
 `string`: the effect's full name.
 
+The file shapes work too: `color = { 1, 0.7, 0.4 }` and `direction = { 0, 0, 1 }` are read like a `Color` and a vector.
+
 ## Errors
 
-A definition with a mistake raises the same errors an effect file's check gives, naming the layer and what's wrong.
+| When | Error |
+| --- | --- |
+| The name isn't a plain name. | `An effect's name is lowercase letters, digits, and _, under your mod's id, like "sparks", not "Sparks!".` |
+| The arguments aren't a name and a table. | `Effects.define takes a name and a table with the fields of an .effect.json file, like { duration = 1, layers = { ... } }.` |
+| A layer has a mistake. | `The effect "my_mod:sparks" has a problem:` and what an effect file's check says, like `Layer 1 must be an object.` |
+| A value isn't text, a number, a boolean, a `Color`, a vector, or a table of those. | `Only text, numbers, true or false, and tables of those can be stored.` |
