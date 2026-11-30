@@ -108,7 +108,7 @@ local function build(
 
     local logTop = UI.panel({ parent = logPage, layout = "row", gap = sizes.gapSmall })
     UI.label({ parent = logTop, text = "The admin log, newest first", role = "caption" })
-    UI.button({ parent = logTop, text = "Public log", look = "quiet" }).pressed:connect(function()
+    UI.button({ parent = logTop, text = "Public log", style = "quiet" }).pressed:connect(function()
         Messages.post("admin:open_log", {})
     end)
     local logList = UI.scroll({
