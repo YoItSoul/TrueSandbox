@@ -5465,17 +5465,6 @@
 			"experimental": false
 		}
 	],
-	"Entity:getRestPose": [
-		{
-			"declaration": "function Entity:getRestPose(): Pose?",
-			"realms": [
-				"server",
-				"client",
-				"shared"
-			],
-			"experimental": false
-		}
-	],
 	"Entity:hasTag": [
 		{
 			"declaration": "function Entity:hasTag(tag: string): boolean",
@@ -5512,6 +5501,17 @@
 			"declaration": "function Entity:jiggleCollider(bone: string, shape: JiggleCollider?): ()",
 			"realms": [
 				"client"
+			],
+			"experimental": false
+		}
+	],
+	"Entity:restPose": [
+		{
+			"declaration": "function Entity:restPose(): Pose?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}

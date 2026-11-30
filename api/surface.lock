@@ -481,11 +481,11 @@ all           read Entity.velocity: vector
 all           function Entity:getBone(name: string): EntityBone?
 all           function Entity:getEntity(key: string): Entity?
 all           function Entity:getPose(): Pose?
-all           function Entity:getRestPose(): Pose?
 all           function Entity:hasTag(tag: string): boolean
 all           function Entity:isValid(): boolean
 client        function Entity:jiggle(bone: string, options: JiggleOptions?): ()
 client        function Entity:jiggleCollider(bone: string, shape: JiggleCollider?): ()
+all           function Entity:restPose(): Pose?
 all           function Entity:toLocal(worldPoint: vector): vector
 all           function Entity:toLocalDirection(worldDirection: vector): vector
 all           function Entity:toWorld(localPoint: vector): vector

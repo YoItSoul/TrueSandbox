@@ -192,7 +192,7 @@ local ACTIONS: { [string]: (ServerPlayer, Held, Request) -> () } = {
     reset = function(player, held)
         local ragdoll = held.ragdoll
         undoable(player, ragdoll, "reset", function()
-            ragdoll:setPose(ragdoll:getRestPose() or {})
+            ragdoll:setPose(ragdoll:restPose() or {})
         end)
     end,
 }

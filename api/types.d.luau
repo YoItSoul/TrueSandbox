@@ -187,7 +187,7 @@ declare extern type Entity with
     function getEntity(self, key: string): Entity?
     function getBone(self, name: string): EntityBone?
     function getPose(self): Pose?
-    function getRestPose(self): Pose?
+    function restPose(self): Pose?
     function hasTag(self, tag: string): boolean
     function toWorld(self, localPoint: vector): vector
     function toLocal(self, worldPoint: vector): vector

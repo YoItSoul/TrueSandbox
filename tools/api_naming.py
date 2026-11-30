@@ -29,7 +29,6 @@ LUAU_GLOBALS = {"print", "require", "vector"}
 SET_ELSEWHERE = {
     "getInterestTiers": "Session.setInterestReach(meters, tiers) sets them",
     "getReachMeters": "Voice.setReach(reach, meters) sets it",
-    "getRestPose": "the model gives it; it reads beside getPose and setPose",
 }
 
 

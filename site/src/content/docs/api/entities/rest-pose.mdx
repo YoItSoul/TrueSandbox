@@ -1,7 +1,7 @@
 ---
-title: entity:getRestPose()
+title: entity:restPose()
 description: Gives back a ragdoll's rest pose, which names every bone you can pose.
-member: Entity:getRestPose
+member: Entity:restPose
 summary: Gives back a ragdoll's rest pose, which names every bone you can pose.
 group: Parts and poses
 related: [Entity:getPose]
@@ -11,7 +11,7 @@ guide: /api/entities/#poses
 Gives back a ragdoll's rest pose, which names every bone you can pose.
 
 ```lua server given="dummy: ServerEntity"
-dummy:setPose(dummy:getRestPose() or {})
+dummy:setPose(dummy:restPose() or {})
 ```
 
 ## Returns

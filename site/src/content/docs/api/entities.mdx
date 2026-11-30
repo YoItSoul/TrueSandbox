@@ -177,7 +177,7 @@ local waving: Pose = {
 }
 dummy:setPose(waving, { frozen = true }) -- frozen, so it holds the pose
 dummy:setPose(waving, { mirrored = true }) -- the same wave, with the other hand
-dummy:setPose(dummy:getRestPose() or {}) -- back to the way the model stands
+dummy:setPose(dummy:restPose() or {}) -- back to the way the model stands
 ```
 
 A whole small mod: four dummies, each given a pose: waving, waving with the other hand, arms crossed, and sitting on the floor.
