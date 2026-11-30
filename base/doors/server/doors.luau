@@ -349,40 +349,56 @@ end)
 -- Routes go through doors (they don't block navigation), so a
 -- character a mod sends somewhere with character:moveTo opens a
 -- closed door it walks up to, away from itself, the way a player's
--- use does. It can't open a locked one: it stops there, and your
--- script decides what to do (pick the lock, shoot it out, go round).
--- A character whose body has the tag "doors:stays_out" never opens
--- doors, for a monster that should be kept out.
+-- use does. A door it may not open, a locked one, or any door for a
+-- character whose body has the tag "doors:stays_out" (a monster that
+-- should be kept out), stops it on its own side, and "doors:blocked"
+-- { door, character } (both entity ids) says so, for your script to
+-- decide: pick the lock, shoot it out, or go round. Simple characters
+-- pass through anything solid, so without that they'd walk on.
 --
--- Checked four times a second, not every tick, and only for
--- characters that are walking.
+-- Checked ten times a second, only for characters that are walking,
+-- and far enough ahead that a running one never gets past a door
+-- between checks.
 
-local CHARACTER_REACH = 1.4 -- How close a character's feet come before it opens a door, in meters.
-local CHARACTER_CHECK_SECONDS = 0.25
+local CHARACTER_CHECK_SECONDS = 0.1
+local CHARACTER_REACH = 1 -- How close a standing character's feet are to a door it reaches, in meters.
 local STAYS_OUT = "doors:stays_out"
 
-local function opensDoors(character: Character): boolean
-    return character.isAlive and character.isMoving and not character.entity:hasTag(STAYS_OUT)
+-- How far ahead to look: the reach, plus two checks of running.
+local function reachOf(character: Character): number
+    return CHARACTER_REACH + character.runSpeed * CHARACTER_CHECK_SECONDS * 2
 end
 
--- A closed, unlocked door near the character and in front of it.
+-- A closed door near the character and in front of it.
 local function doorInFront(character: Character): Door?
-    for _, entity in Entities.inRadius(character.position, CHARACTER_REACH) do
+    for _, entity in Entities.inRadius(character.position, reachOf(character)) do
         local door = liveDoor(doors[entity.id] or doors[fragmentDoor[entity.id] or 0])
         local toward = if door then door.hinge + door.offset - character.position else vector.zero
-        local isAhead = vector.dot(toward, character.lookDirection) > 0
-        if door and door.target == 0 and isAhead and door.entity:getValue("locked") ~= true then
+        if door and door.target == 0 and vector.dot(toward, character.lookDirection) > 0 then
             return door
         end
     end
     return nil
 end
 
+local function mayOpen(character: Character, door: Door): boolean
+    return door.entity:getValue("locked") ~= true and not character.entity:hasTag(STAYS_OUT)
+end
+
+local function reach(character: Character, door: Door)
+    if mayOpen(character, door) then
+        swing(door, awayFrom(door, character.position), settings.swingSpeed, sounds.open, "")
+        return
+    end
+    character:stopMoving()
+    Messages.post("doors:blocked", { door = door.entity.id, character = character.entity.id })
+end
+
 Timers.every(CHARACTER_CHECK_SECONDS, function()
     for _, character in Characters.all() do
-        local door = if opensDoors(character) then doorInFront(character) else nil
+        local door = if character.isAlive and character.isMoving then doorInFront(character) else nil
         if door then
-            swing(door, awayFrom(door, character.position), settings.swingSpeed, sounds.open, "")
+            reach(character, door)
         end
     end
 end)
