@@ -1611,6 +1611,7 @@ export type WobbleOptions = {
     read amount: number?,
     read speed: number?,
     read axis: vector?,
+    read mask: ("red" | "green" | "blue" | "alpha")?, -- experimental
 }
 
 declare Lines: {

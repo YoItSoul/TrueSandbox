@@ -26801,6 +26801,15 @@
 			"experimental": false
 		}
 	],
+	"WobbleOptions.mask": [
+		{
+			"declaration": "read WobbleOptions.mask: (\"red\" | \"green\" | \"blue\" | \"alpha\")?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"WobbleOptions.speed": [
 		{
 			"declaration": "read WobbleOptions.speed: number?",

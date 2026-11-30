@@ -26,4 +26,4 @@ person:jiggleCollider("Spine2", { capsule = 0.15, height = 0.5 })
 
 ## Returns
 
-Nothing. A body has up to 16 colliders; every chain on it bumps into all of them. A bone with a `jiggleCollider` custom property in the model (a table, or JSON text of one, like `{ "sphere": 0.1 }`) gets one with no code, and so do VRM's spring bone colliders, VRM 1.0's and VRM 0.x's collider groups alike.
+Nothing. A body has up to 16 colliders. One set from Luau, or from a bone's `jiggleCollider` custom property in the model (a table, or JSON text of one, like `{ "sphere": 0.1 }`), belongs to no group, and every chain on the body bumps into it. VRM's spring bone colliders, VRM 1.0's and VRM 0.x's alike, keep their collider groups: each VRM chain bumps only into the colliders of the groups it names. A bone can carry several VRM colliders, and a `jiggleCollider` on that bone replaces them all.
