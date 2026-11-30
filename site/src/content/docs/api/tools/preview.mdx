@@ -30,4 +30,10 @@ end
 
 ## Returns
 
-`ToolGhost?`: the `model`, `position`, and `rotation` to draw, or `nil` when the tool places nothing there, has no `onPreview`, or no mod defines it.
+`ToolGhost?`: the `model`, `position`, and `rotation` to draw, or `nil` when the tool places nothing there, has no `onPreview`, or its hook gave back something that isn't a ghost (logged as the hook's error).
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| No mod defines a tool by that name. | `No mod defines a tool named "tools:thrustr".` |

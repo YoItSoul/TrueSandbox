@@ -46,3 +46,17 @@ Work out the ghost from the same numbers your [`Tools.onUse`](/api/tools/on-use/
 `Connection`. Disconnect it to stop. Each tool has one hook, so setting it again replaces the old one.
 
 The ghost is only on the player's own screen and only drawn: it doesn't collide, and the server never hears of it.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Your mod defines no tool by that name. | `Your mod defines no tool named "lamp_post". Define it with Tools.define first.` |
+
+A hook that gives back something else is logged as its script error, and the tool shows no ghost:
+
+| When | Error |
+| --- | --- |
+| Neither a table nor `nil`. | `Tools.onPreview gives back a ghost, { model, position, rotation }, or nil.` |
+| No `model` or no `position`. | `A tool's ghost needs a model and a position.` |
+| `position` or `rotation` isn't a vector. | `A tool's ghost's position is a vector.` |
