@@ -41,7 +41,7 @@ local UP = vector.create(0, 1, 0)
 local function poseAction(name: string, key: KeyName, label: string): InputAction
     local options: InputActionOptions = {
         keys = { key },
-        label = `Pose: {label}`,
+        title = `Pose: {label}`,
         category = "Tool gun",
     }
     return Input.action(`pose_{name}`, options)

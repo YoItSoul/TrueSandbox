@@ -41,7 +41,7 @@ local FORWARD, UP, RIGHT = vector.create(0, 0, -1), vector.create(0, 1, 0), vect
 local function cameraAction(name: string, key: KeyName, label: string): InputAction
     local options: InputActionOptions = {
         keys = { key },
-        label = `Camera: {label}`,
+        title = `Camera: {label}`,
         category = "Tool gun",
     }
     return Input.action(`camera_{name}`, options)
