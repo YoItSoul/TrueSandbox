@@ -17297,6 +17297,16 @@
 			"experimental": false
 		}
 	],
+	"Session.getGravity": [
+		{
+			"declaration": "Session.getGravity: () -> vector",
+			"realms": [
+				"server",
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"Session.getInterestReach": [
 		{
 			"declaration": "Session.getInterestReach: () -> number?",
@@ -17450,6 +17460,15 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"Session.setGravity": [
+		{
+			"declaration": "Session.setGravity: (gravity: vector) -> ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"Session.setInterestReach": [

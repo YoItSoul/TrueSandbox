@@ -1148,6 +1148,7 @@ declare Voice: {
 
 declare Session: {
     current: () -> SessionDescriptor?,
+    getGravity: () -> vector, -- experimental
     gameModes: () -> { GameModeDescriptor },
     maps: (gameMode: string?) -> { MapDescriptor },
     mapFit: (gameMode: string, map: string) -> MapFit,

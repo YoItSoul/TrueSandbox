@@ -1396,6 +1396,8 @@ declare Session: {
     getInterestTiers: () -> CurrentInterestTiers,
     setSystems: (systems: EngineSystemSettings) -> (),
     getSystems: () -> CurrentEngineSystems,
+    setGravity: (gravity: vector) -> (), -- experimental
+    getGravity: () -> vector, -- experimental
 }
 
 declare Log: LogService & {

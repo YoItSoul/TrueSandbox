@@ -1,0 +1,30 @@
+---
+title: Session.setGravity
+description: Changes the world's gravity, for props, ragdolls, ropes, vehicles, and players, like the moon.
+member: Session.setGravity
+covers: [Session.getGravity]
+summary: Changes the world's gravity.
+group: Gravity
+related: [Session.setSystems]
+guide: /api/session/#gravity
+---
+
+Changes the world's gravity, in meters a second squared. Everything loose follows it at once: props, ragdolls, ropes, vehicles, water, and anything thrown. Players' games get it with the game's rules, so their own movement predicts it. `Session.getGravity()` gives it back, on the server and on players' games.
+
+```lua server
+-- The moon: everything falls about a sixth as fast.
+Session.setGravity(vector.create(0, -1.6, 0))
+
+print(Session.getGravity()) -- 0, -1.6, 0
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `gravity` | `vector` | Which way things fall and how fast they speed up, up to 100 long. The world starts at `(0, -9.8, 0)`. |
+
+## Notes
+
+- People only feel gravity that points down: they fall as fast as its length. Gravity pointing sideways or up moves things, not people, so a level where props slide toward a wall doesn't drag the players along. To move people another way, use a [movement mode](/api/movement/).
+- A [movement mode](/api/movement/)'s `gravityScale` scales whatever gravity people feel.

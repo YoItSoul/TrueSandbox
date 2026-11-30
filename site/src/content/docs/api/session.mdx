@@ -29,6 +29,8 @@ Session.start({ gameMode = "sandbox", map = "training_yard" })
 
 <Members area="session" group="Engine systems" />
 
+<Members area="session" group="Gravity" />
+
 <Members area="session" group="Menus" />
 
 <Members area="session" group="The server list" />
@@ -189,6 +191,16 @@ Session.setSystems({ shotRewind = false })
 Only a game mode can switch them, so another mod can't bring back what your mode left out. Any server mod can read them with `Session.getSystems()`. A switch can change in the middle of a match, and the next match starts with everything on.
 
 A system with nothing to do already costs about nothing, so a switch is only for something your mode doesn't want. Zones and water do no work until a mod makes one. Ragdolls and blood are made on each player's game and cost the server nothing: turn them off with [`Damage.setRagdolls`](/api/damage/set-ragdolls/) and [`Damage.setBlood`](/api/damage/set-blood/).
+
+## Gravity
+
+[`Session.setGravity`](/api/session/set-gravity/) changes the world's gravity on the server, and every player's game gets it, so a low-gravity round or a level on the moon feels right for everyone.
+
+```lua server
+Session.setGravity(vector.create(0, -1.6, 0)) -- the moon
+```
+
+People only feel the part that points down. Sideways or upward gravity moves props, not people.
 
 ## What happens when you join
 
