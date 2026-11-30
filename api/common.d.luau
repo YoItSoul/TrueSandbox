@@ -63,8 +63,13 @@ declare Color: {
 }
 
 declare extern type SoundHandle with
+    volume: number -- experimental
+    pitch: number -- experimental
+    position: vector -- experimental
+    read loudness: number -- experimental -- client
     function stop(self): ()
     function isPlaying(self): boolean
+    function follow(self, entity: Entity?): () -- experimental
 end
 
 export type SoundOptions = {
@@ -77,6 +82,7 @@ export type SoundOptions = {
     read channel: ("effects" | "interface" | "music")?,
     read caption: string?,
     read reach: number?,
+    read follow: Entity?, -- experimental
 }
 
 export type SoundPlayer = {

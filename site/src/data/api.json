@@ -18326,6 +18326,59 @@
 			"experimental": false
 		}
 	],
+	"SoundHandle.loudness": [
+		{
+			"declaration": "read SoundHandle.loudness: number",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"SoundHandle.pitch": [
+		{
+			"declaration": "SoundHandle.pitch: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"SoundHandle.position": [
+		{
+			"declaration": "SoundHandle.position: vector",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"SoundHandle.volume": [
+		{
+			"declaration": "SoundHandle.volume: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"SoundHandle:follow": [
+		{
+			"declaration": "function SoundHandle:follow(entity: Entity?): ()",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"SoundHandle:isPlaying": [
 		{
 			"declaration": "function SoundHandle:isPlaying(): boolean",
@@ -18368,6 +18421,17 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"SoundOptions.follow": [
+		{
+			"declaration": "read SoundOptions.follow: Entity?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"SoundOptions.fullVolumeMeters": [

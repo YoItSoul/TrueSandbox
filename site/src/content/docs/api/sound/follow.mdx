@@ -1,0 +1,27 @@
+---
+title: sound:follow()
+description: Makes a playing sound move with an entity, or lets it go where it is.
+member: SoundHandle:follow
+summary: Makes a playing sound move with an entity.
+group: Playing sounds
+related: [SoundPlayer.play, SoundHandle:stop]
+guide: /api/sound/#change-a-playing-sound
+---
+
+Makes a playing sound move with an entity, like an engine with its car or a radio someone carries. `nil` lets it go, and it stays where it is. `Sounds.play`'s `follow` option starts it following.
+
+```lua server given="siren: SoundHandle, car: ServerEntity"
+siren:follow(car)
+-- The car is wrecked: the siren stays where it stopped.
+siren:follow(nil)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `entity` | `Entity?` | What it moves with, or `nil` to let it go. |
+
+## Returns
+
+Nothing. A sound that has ended ignores it.

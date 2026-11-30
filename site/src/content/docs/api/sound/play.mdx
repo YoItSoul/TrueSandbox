@@ -35,11 +35,23 @@ music:stop()
 | `fullVolumeMeters` | `number?` | How far it stays at full volume before it fades with distance. The default is 2 m for a plain sound and 10 m for one with near and far layers. |
 | `channel` | `"effects" \| "interface" \| "music"` | Which of the player's volume sliders it follows. The default is `"effects"`. Use `"interface"` for menu clicks and HUD sounds. |
 | `caption` | `string?` | A few words for players with captions on, like `"Door slams"`, up to 80 letters. |
+| `follow` | `Entity?` | An entity it moves with, like a car's engine. See [`sound:follow`](/api/sound/follow/). |
 | `reach` | `number?` | On the server, how far away in meters players are sent it. The default is where it fades to a hundredth of full volume: 100 times `fullVolumeMeters` and `volume`, so 200 m for a plain sound and 1 km for one with near and far layers. A sound without a `position` goes to everyone. |
 
 ## Returns
 
-`SoundHandle`. A sound that isn't looping stops by itself when it ends. No sound plays louder than twice full volume, and the game turns down anything that stays near full volume for more than a second or so.
+`SoundHandle`. A sound that isn't looping stops by itself when it ends. Change it while it plays:
+
+| Field or method | Type | Description |
+| --- | --- | --- |
+| `volume` | `number` | How loud it is, from 0 to 4. |
+| `pitch` | `number` | How high, from 0.1 to 4. |
+| `position` | `vector` | Where it plays. |
+| `follow(entity)` | | Moves it with an entity, or lets it go with `nil`. See [`sound:follow`](/api/sound/follow/). |
+| `loudness` | `number` | On players' games only: how loud it is right now, from 0 to 1, for lights and bars that move with the music. |
+| `stop()`, `isPlaying()` | | Stops it, and tells you whether it's still playing. |
+
+Changes made on the server reach every player who hears the sound, and changes made on a player's game change it only there. A sound that has ended ignores changes. No sound plays louder than twice full volume, and the game turns down anything that stays near full volume for more than a second or so.
 
 `Sound.play` is an old name for `Sounds.play`. It still works until API 1.0, with a warning.
 

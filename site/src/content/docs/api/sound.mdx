@@ -19,6 +19,26 @@ Played on the server, a sound goes to every player near enough to hear it (`reac
 
 The options are on [`Sounds.play`](/api/sound/play/).
 
+## Change a playing sound
+
+`Sounds.play` gives back a handle. Set its `volume`, `pitch`, or `position` while it plays, or make it [`follow`](/api/sound/follow/) an entity. From the server, every player who hears it hears the change.
+
+```lua server given="car: ServerEntity"
+-- An engine that rises in pitch as the car speeds up.
+local engine = Sounds.play("vehicles:engine", { looping = true, follow = car })
+
+Events.FixedUpdate:connect(function()
+    if not engine:isPlaying() then
+        return
+    end
+    local speed = vector.magnitude(car.velocity)
+    engine.pitch = math.clamp(0.8 + speed / 20, 0.8, 2.5)
+    engine.volume = math.clamp(0.6 + speed / 40, 0.6, 1.5)
+end)
+```
+
+On a player's game, `loudness` says how loud a sound is right now, from 0 to 1, so lights and bars can move with the music.
+
 No sound plays louder than twice full volume, however its definition's volumes and `Sounds.play`'s multiply. The game also keeps everything heard from being loud for long: a short bang passes, but if what's playing stays near full volume for more than a second or so, the game turns it down until it's about 10 dB quieter, then brings it back once it calms down. That's what stops a server from blasting players, and it never touches a normal mix.
 
 `channel` picks which of the player's volume sliders it follows: `"effects"` (the default), `"interface"` for menu clicks and HUD sounds (the built-in `ui_` sounds are already), or `"music"`. Players set each slider, and Voice chat's, in the game's settings window.
