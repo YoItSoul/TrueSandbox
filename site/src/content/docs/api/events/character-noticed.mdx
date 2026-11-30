@@ -1,0 +1,28 @@
+---
+title: Events.CharacterNoticed
+description: Fires the first time a character notices someone, by sight, by sound, or from its squad.
+member: ServerEvents.CharacterNoticed
+covers: [CharacterNotice, NoticeSense]
+summary: Fires the first time a character notices someone.
+group: Characters
+related: [ServerEvents.CharacterLostTrack, Character:memoryOf]
+guide: /api/characters/#senses
+---
+
+Fires the first time a character notices a player or another character: it saw them, heard them, or another character in its squad noticed them. It doesn't fire again for the same one until the character has lost track of them.
+
+```lua server
+Events.CharacterNoticed:connect(function(notice)
+    print(`{notice.character.name} noticed someone by {notice.sense}`)
+    notice.character:lookAt(notice.position)
+end)
+```
+
+## Parameters
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `character` | `Character` | Who noticed. |
+| `target` | `ServerPlayer \| Character` | Whom it noticed. |
+| `sense` | `NoticeSense` | `"sight"`, `"sound"`, or `"squad"`. |
+| `position` | `vector` | Where it saw or heard them, or where its squad said they were. |

@@ -97,6 +97,42 @@ end)
 
 Everything solid blocks the view, including loose props, so a crate is real cover.
 
+## Senses
+
+<Members area="characters" group="Senses" />
+
+Characters notice people on their own. Each has a `side`, and every player is on `"players"`. [`Characters.setRelation`](/api/characters/set-relation/) makes two sides enemies, neutral, or friends. A few times a second the server checks what each character sees (its `sightRange`, its `viewAngle`, and whether anything is in the way) and hears (noises within its `hearingRange`), and the first time it notices someone, [`Events.CharacterNoticed`](/api/events/character-noticed/) fires. Characters in the same `squad` tell each other. Each remembers whom it noticed for `memorySeconds` after it last saw or heard them ([`character:memoryOf`](/api/characters/memory-of/)), and then [`Events.CharacterLostTrack`](/api/events/character-lost-track/) fires.
+
+Gunshots, explosions, and running players' footsteps make noise by themselves, and [`Characters.makeNoise`](/api/characters/make-noise/) makes your own. `notices` says whom a character notices: `"enemies"` (the default), `"everyone"`, or `"nobody"`.
+
+A pack of wolves that hunts together: one hears a shot or spots a player, and the whole pack runs at them.
+
+```lua server
+Characters.setRelation("wolves", "players", "enemy")
+
+for index = 1, 4 do
+    local wolf = Characters.spawn(vector.create(index * 2, 0, 30))
+    wolf.side = "wolves"
+    wolf.squad = "pack"
+    wolf.hearingRange = 40
+    wolf.memorySeconds = 15
+end
+
+Events.CharacterNoticed:connect(function(notice)
+    if notice.character.side == "wolves" then
+        notice.character:moveTo(notice.position, { run = true })
+    end
+end)
+
+Events.CharacterLostTrack:connect(function(lost)
+    if lost.character.side == "wolves" then
+        lost.character:stopMoving()
+    end
+end)
+```
+
+All of it runs on the server. Players' games never hear who a character noticed or remembers.
+
 ## Events
 
 <Members area="events" group="Characters" />

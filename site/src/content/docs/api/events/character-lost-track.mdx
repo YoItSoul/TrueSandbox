@@ -1,0 +1,26 @@
+---
+title: Events.CharacterLostTrack
+description: Fires when a character forgets someone it noticed, memorySeconds after it last saw or heard them.
+member: ServerEvents.CharacterLostTrack
+covers: [CharacterLostTrack]
+summary: Fires when a character forgets someone it noticed.
+group: Characters
+related: [ServerEvents.CharacterNoticed, Character:memoryOf]
+guide: /api/characters/#senses
+---
+
+Fires when a character forgets a player or another character it noticed: `memorySeconds` after it last saw or heard them, or its squad last told it.
+
+```lua server
+Events.CharacterLostTrack:connect(function(lost)
+    lost.character:moveTo(lost.position) -- go and look where they were last
+end)
+```
+
+## Parameters
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `character` | `Character` | Who forgot. |
+| `target` | `ServerPlayer \| Character` | Whom it forgot. |
+| `position` | `vector` | Where it last knew them to be. |

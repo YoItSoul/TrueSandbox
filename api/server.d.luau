@@ -212,8 +212,45 @@ export type GiveWeaponOptions = {
     read draw: boolean?,
 }
 
+--- How two sides get on (Characters.setRelation).
+export type CharacterRelation = "enemy" | "neutral" | "friend" -- experimental
+
+--- How a character noticed someone: it saw them, heard them, or its squad told it.
+export type NoticeSense = "sight" | "sound" | "squad" -- experimental
+
+--- Events.CharacterNoticed: the character, who it noticed, how, and where they were.
+export type CharacterNotice = { -- experimental
+    read character: Character, -- experimental
+    read target: ServerPlayer | Character, -- experimental
+    read sense: NoticeSense, -- experimental
+    read position: vector, -- experimental
+}
+
+--- Events.CharacterLostTrack: the character, who it forgot, and where it last knew them to be.
+export type CharacterLostTrack = { -- experimental
+    read character: Character, -- experimental
+    read target: ServerPlayer | Character, -- experimental
+    read position: vector, -- experimental
+}
+
+--- What a character remembers of someone (character:memoryOf): where it last knew them to be, how
+--- many seconds ago that was, and whether it sees them now.
+export type CharacterMemory = { -- experimental
+    read position: vector, -- experimental
+    read secondsSinceSeen: number, -- experimental
+    read isInSight: boolean, -- experimental
+}
+
 declare extern type Character with -- experimental
     read name: string -- experimental
+    side: string -- experimental
+    squad: string? -- experimental
+    hearingRange: number -- experimental
+    notices: "enemies" | "everyone" | "nobody" -- experimental
+    memorySeconds: number -- experimental
+    function relationTo(self, target: ServerPlayer | Character): CharacterRelation -- experimental
+    function memoryOf(self, target: ServerPlayer | Character): CharacterMemory? -- experimental
+    function knownTargets(self): { ServerPlayer | Character } -- experimental
     function setHighlight(self, options: ServerHighlightOptions?): () -- experimental
     function getHighlight(self): ServerHighlightOptions? -- experimental
     function fadeOut(self, seconds: number, options: FadeOptions?): () -- experimental
@@ -280,6 +317,9 @@ export type CharacterOptions = {
 declare Characters: { -- experimental
     spawn: (position: vector, options: CharacterOptions?) -> Character, -- experimental
     all: () -> { Character }, -- experimental
+    setRelation: (sideA: string, sideB: string, relation: CharacterRelation) -> (), -- experimental
+    getRelation: (sideA: string, sideB: string) -> CharacterRelation, -- experimental
+    makeNoise: (position: vector, range: number, source: (ServerPlayer | Character)?) -> (), -- experimental
 } -- experimental
 
 --- How Animation.play plays a clip (decision 0062). layer goes from 0 to 7, drawn in order over the
@@ -366,6 +406,7 @@ export type BotOptions = {
 
 declare extern type ServerPlayer extends Player with
     read isUsing: boolean
+    side: string -- experimental
     -- A bot (Players.addBot) is driven by setting these. A player's own game sends theirs, so
     -- setting them on a player who isn't a bot is an error.
     moveInput: MoveInput
@@ -960,6 +1001,8 @@ export type ServerEvents = CommonEvents & {
     CharacterDied: Signal<Character, CharacterHit?>, -- experimental
     CharacterFired: Signal<Character, ServerWeapon, ServerRaycastHit?>, -- experimental
     CharacterArrived: Signal<Character, vector>, -- experimental
+    CharacterNoticed: Signal<CharacterNotice>, -- experimental
+    CharacterLostTrack: Signal<CharacterLostTrack>, -- experimental
     EntityHit: Signal<EntityHit>,
     WaterEntered: Signal<ServerEntity | ServerPlayer | Character, vector, number>,
     JointBroken: Signal<JointBreak>,

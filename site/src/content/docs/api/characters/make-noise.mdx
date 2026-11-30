@@ -1,0 +1,24 @@
+---
+title: Characters.makeNoise
+description: Makes a noise characters can hear, like a thrown bottle or an alarm.
+member: Characters.makeNoise
+summary: Makes a noise characters can hear.
+group: Senses
+related: [ServerEvents.CharacterNoticed]
+guide: /api/characters/#senses
+---
+
+Makes a noise at `position` that characters within `range` meters can hear, as long as it's within their own `hearingRange` too. A character that hears it notices `source`, if it would notice them, with the sense `"sound"`. Gunshots, explosions, and the footsteps of running players make noise by themselves.
+
+```lua server given="bottle: ServerEntity, player: ServerPlayer"
+-- A thrown bottle breaks: guards nearby come to look, and know who threw it.
+Characters.makeNoise(bottle.position, 25, player)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `position` | `vector` | Where the noise is. |
+| `range` | `number` | How far it's heard on open ground, in meters. |
+| `source` | `(ServerPlayer \| Character)?` | Who made it. Without one, nobody is noticed, but nothing else changes. |

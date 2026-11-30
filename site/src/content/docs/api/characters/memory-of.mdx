@@ -1,0 +1,39 @@
+---
+title: character:memoryOf()
+description: What a character remembers of someone it noticed, where they were, and whether it sees them now.
+member: Character:memoryOf
+covers: [Character:knownTargets, CharacterMemory]
+summary: What a character remembers of someone it noticed.
+group: Senses
+related: [ServerEvents.CharacterNoticed, ServerEvents.CharacterLostTrack]
+guide: /api/characters/#senses
+---
+
+Gives back what the character remembers of a player or another character it noticed: where it last knew them to be, how many seconds ago, and whether it sees them now. `nil` when it doesn't know them, or has forgotten. `character:knownTargets()` lists everyone it remembers.
+
+```lua server given="guard: Character"
+for _, target in guard:knownTargets() do
+    local memory = guard:memoryOf(target)
+    if memory and not memory.isInSight and memory.secondsSinceSeen < 5 then
+        guard:moveTo(memory.position)
+    end
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `target` | `ServerPlayer \| Character` | Someone the character may have noticed. |
+
+## Returns
+
+`CharacterMemory?`:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `position` | `vector` | Where it last saw or heard them, or where its squad said they were. |
+| `secondsSinceSeen` | `number` | How long ago that was, in seconds of the game's clock. |
+| `isInSight` | `boolean` | Whether it sees them right now. |
+
+It remembers someone for `memorySeconds` after it last saw or heard them, and then [`Events.CharacterLostTrack`](/api/events/character-lost-track/) fires.

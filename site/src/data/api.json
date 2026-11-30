@@ -2518,6 +2518,15 @@
 			"experimental": true
 		}
 	],
+	"Character.hearingRange": [
+		{
+			"declaration": "Character.hearingRange: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"Character.inventory": [
 		{
 			"declaration": "read Character.inventory: { ServerWeapon }",
@@ -2563,6 +2572,15 @@
 			"experimental": true
 		}
 	],
+	"Character.memorySeconds": [
+		{
+			"declaration": "Character.memorySeconds: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"Character.moveMode": [
 		{
 			"declaration": "Character.moveMode: string?",
@@ -2575,6 +2593,15 @@
 	"Character.name": [
 		{
 			"declaration": "read Character.name: string",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Character.notices": [
+		{
+			"declaration": "Character.notices: \"enemies\" | \"everyone\" | \"nobody\"",
 			"realms": [
 				"server"
 			],
@@ -2617,9 +2644,27 @@
 			"experimental": true
 		}
 	],
+	"Character.side": [
+		{
+			"declaration": "Character.side: string",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"Character.sightRange": [
 		{
 			"declaration": "Character.sightRange: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Character.squad": [
+		{
+			"declaration": "Character.squad: string?",
 			"realms": [
 				"server"
 			],
@@ -2752,9 +2797,27 @@
 			"experimental": true
 		}
 	],
+	"Character:knownTargets": [
+		{
+			"declaration": "function Character:knownTargets(): { ServerPlayer | Character }",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"Character:lookAt": [
 		{
 			"declaration": "function Character:lookAt(point: vector?): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Character:memoryOf": [
+		{
+			"declaration": "function Character:memoryOf(target: ServerPlayer | Character): CharacterMemory?",
 			"realms": [
 				"server"
 			],
@@ -2782,6 +2845,15 @@
 	"Character:quickSwitch": [
 		{
 			"declaration": "function Character:quickSwitch(weapon: ServerWeapon | WeaponDescriptor | string | WeaponInSlot): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Character:relationTo": [
+		{
+			"declaration": "function Character:relationTo(target: ServerPlayer | Character): CharacterRelation",
 			"realms": [
 				"server"
 			],
@@ -3004,6 +3076,96 @@
 			"experimental": true
 		}
 	],
+	"CharacterLostTrack.character": [
+		{
+			"declaration": "read CharacterLostTrack.character: Character",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"CharacterLostTrack.position": [
+		{
+			"declaration": "read CharacterLostTrack.position: vector",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"CharacterLostTrack.target": [
+		{
+			"declaration": "read CharacterLostTrack.target: ServerPlayer | Character",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"CharacterMemory.isInSight": [
+		{
+			"declaration": "read CharacterMemory.isInSight: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"CharacterMemory.position": [
+		{
+			"declaration": "read CharacterMemory.position: vector",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"CharacterMemory.secondsSinceSeen": [
+		{
+			"declaration": "read CharacterMemory.secondsSinceSeen: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"CharacterNotice.character": [
+		{
+			"declaration": "read CharacterNotice.character: Character",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"CharacterNotice.position": [
+		{
+			"declaration": "read CharacterNotice.position: vector",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"CharacterNotice.sense": [
+		{
+			"declaration": "read CharacterNotice.sense: NoticeSense",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"CharacterNotice.target": [
+		{
+			"declaration": "read CharacterNotice.target: ServerPlayer | Character",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"CharacterOptions.health": [
 		{
 			"declaration": "read CharacterOptions.health: number?",
@@ -3061,6 +3223,33 @@
 	"Characters.all": [
 		{
 			"declaration": "Characters.all: () -> { Character }",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Characters.getRelation": [
+		{
+			"declaration": "Characters.getRelation: (sideA: string, sideB: string) -> CharacterRelation",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Characters.makeNoise": [
+		{
+			"declaration": "Characters.makeNoise: (position: vector, range: number, source: (ServerPlayer | Character)?) -> ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Characters.setRelation": [
+		{
+			"declaration": "Characters.setRelation: (sideA: string, sideB: string, relation: CharacterRelation) -> ()",
 			"realms": [
 				"server"
 			],
@@ -15478,6 +15667,24 @@
 			"experimental": true
 		}
 	],
+	"ServerEvents.CharacterLostTrack": [
+		{
+			"declaration": "ServerEvents.CharacterLostTrack: Signal<CharacterLostTrack>",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"ServerEvents.CharacterNoticed": [
+		{
+			"declaration": "ServerEvents.CharacterNoticed: Signal<CharacterNotice>",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"ServerEvents.EntityDestroyed": [
 		{
 			"declaration": "ServerEvents.EntityDestroyed: Signal<number>",
@@ -16169,6 +16376,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"ServerPlayer.side": [
+		{
+			"declaration": "ServerPlayer.side: string",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"ServerPlayer.sight": [
@@ -26562,6 +26778,33 @@
 			"experimental": true
 		}
 	],
+	"type CharacterLostTrack": [
+		{
+			"declaration": "export type CharacterLostTrack = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"type CharacterMemory": [
+		{
+			"declaration": "export type CharacterMemory = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"type CharacterNotice": [
+		{
+			"declaration": "export type CharacterNotice = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"type CharacterOptions": [
 		{
 			"declaration": "export type CharacterOptions = {...}",
@@ -26569,6 +26812,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"type CharacterRelation": [
+		{
+			"declaration": "export type CharacterRelation = \"enemy\" | \"neutral\" | \"friend\"",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"type ChargeSettings": [
@@ -28098,6 +28350,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"type NoticeSense": [
+		{
+			"declaration": "export type NoticeSense = \"sight\" | \"sound\" | \"squad\"",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"type OfferedInteraction": [

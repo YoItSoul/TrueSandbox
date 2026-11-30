@@ -1,0 +1,29 @@
+---
+title: Characters.setRelation
+description: Says whether two sides are enemies, neutral, or friends, both ways.
+member: Characters.setRelation
+covers: [Characters.getRelation, Character:relationTo, CharacterRelation]
+summary: Says whether two sides are enemies, neutral, or friends.
+group: Senses
+related: [Character:memoryOf, ServerEvents.CharacterNoticed]
+guide: /api/characters/#senses
+---
+
+Says how two sides get on, both ways: `"enemy"`, `"neutral"`, or `"friend"`. A side is any name you give `character.side` or `player.side`. Characters on the same side are friends, and different sides are neutral, until you say otherwise. `Characters.getRelation(sideA, sideB)` reads it, and `character:relationTo(target)` gives how the character gets on with a player or another character.
+
+```lua server given="wolf: Character, player: ServerPlayer"
+Characters.setRelation("wolves", "players", "enemy")
+print(Characters.getRelation("players", "wolves")) -- "enemy"
+print(wolf:relationTo(player))
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `sideA`, `sideB` | `string` | The two sides. Every player is on `"players"` unless you change `player.side`. |
+| `relation` | `CharacterRelation` | `"enemy"`, `"neutral"`, or `"friend"`. |
+
+## Returns
+
+Nothing. `getRelation` and `relationTo` give back a `CharacterRelation`.
