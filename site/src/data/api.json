@@ -2473,6 +2473,15 @@
 			"experimental": true
 		}
 	],
+	"Character.crouchSpeed": [
+		{
+			"declaration": "Character.crouchSpeed: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"Character.crouching": [
 		{
 			"declaration": "Character.crouching: boolean",
@@ -2548,6 +2557,24 @@
 	"Character.isMoving": [
 		{
 			"declaration": "read Character.isMoving: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Character.jumpHeight": [
+		{
+			"declaration": "Character.jumpHeight: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Character.jumps": [
+		{
+			"declaration": "Character.jumps: boolean",
 			"realms": [
 				"server"
 			],
@@ -2635,6 +2662,15 @@
 			"experimental": true
 		}
 	],
+	"Character.runSpeed": [
+		{
+			"declaration": "Character.runSpeed: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"Character.scale": [
 		{
 			"declaration": "Character.scale: number",
@@ -2671,6 +2707,15 @@
 			"experimental": true
 		}
 	],
+	"Character.swimSpeed": [
+		{
+			"declaration": "Character.swimSpeed: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"Character.triggerDown": [
 		{
 			"declaration": "Character.triggerDown: boolean",
@@ -2692,6 +2737,15 @@
 	"Character.viewAngle": [
 		{
 			"declaration": "Character.viewAngle: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Character.walkSpeed": [
+		{
+			"declaration": "Character.walkSpeed: number",
 			"realms": [
 				"server"
 			],
@@ -10971,6 +11025,15 @@
 			"experimental": false
 		}
 	],
+	"Navigation.addLink": [
+		{
+			"declaration": "Navigation.addLink: (from: vector, to: vector, options: NavigationLinkOptions?) -> NavigationLink",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"Navigation.closestPoint": [
 		{
 			"declaration": "Navigation.closestPoint: (position: vector) -> vector?",
@@ -11032,6 +11095,51 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"NavigationLink.id": [
+		{
+			"declaration": "read NavigationLink.id: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"NavigationLink:destroy": [
+		{
+			"declaration": "function NavigationLink:destroy(): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"NavigationLink:isValid": [
+		{
+			"declaration": "function NavigationLink:isValid(): boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"NavigationLinkOptions.bothWays": [
+		{
+			"declaration": "read NavigationLinkOptions.bothWays: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"NavigationLinkOptions.jump": [
+		{
+			"declaration": "read NavigationLinkOptions.jump: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"NavigationSettings.keepPlayersOn": [
@@ -24439,6 +24547,15 @@
 			"experimental": false
 		}
 	],
+	"WalkerSizeOptions.jumps": [
+		{
+			"declaration": "read WalkerSizeOptions.jumps: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"WalkerSizeOptions.radius": [
 		{
 			"declaration": "read WalkerSizeOptions.radius: number?",
@@ -28310,6 +28427,24 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"type NavigationLink": [
+		{
+			"declaration": "declare extern type NavigationLink",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"type NavigationLinkOptions": [
+		{
+			"declaration": "export type NavigationLinkOptions = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"type NavigationSettings": [

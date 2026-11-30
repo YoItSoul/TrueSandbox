@@ -32,6 +32,8 @@ print(guard.name, guard.health, guard.isMoving)
 | `parts`, `partColors` |  | What its body wears of its model's [parts](/api/entities/#parts). Change them with `setPart` and `setPartColor`. A new body starts in its model's defaults. |
 | `viewAngle` | `number` | How wide it sees, in degrees. It starts at 120 and goes up to 360. |
 | `sightRange` | `number` | How far it sees, in meters. It starts at 50. |
+| `walkSpeed`, `runSpeed`, `crouchSpeed`, `swimSpeed`, `jumpHeight` |  `number` | How fast it moves, in meters a second, and how high it jumps, in meters, the same as [a player's](/api/players/fields/), with the same defaults and ranges. |
+| `jumps` | `boolean` | Whether it can jump. On to start with; off leaves [jump links](/api/navigation/#links) out of its routes. |
 | `side` | `string` | Which side it's on, for [who it treats as an enemy](/api/characters/#senses), up to 64 bytes. It starts as `""`. |
 | `squad` | `string?` | Characters in the same squad tell each other whom they notice. Up to 64 bytes. `nil`, the default, is on its own, and setting it to `nil` leaves the squad. |
 | `hearingRange` | `number` | How far it hears, in meters, from 0 to 1000: it hears a noise within both this and the noise's own range. It starts at 20. |
@@ -50,7 +52,7 @@ A character shoots where it looks, from its eyes, with the same spread and recoi
 
 | When | Error |
 | --- | --- |
-| You change a field that can't change. | `Characters can't change "name". You can change position, health, maxHealth, turnSpeed, viewAngle, sightRange, scale, crouching, triggerDown, aiming, body, moveMode, side, hearingRange, notices, memorySeconds, and squad.` |
+| You change a field that can't change. | `Characters can't change "name". You can change position, health, maxHealth, turnSpeed, viewAngle, sightRange, scale, crouching, triggerDown, aiming, body, moveMode, side, hearingRange, notices, memorySeconds, squad, walkSpeed, runSpeed, crouchSpeed, jumpHeight, swimSpeed, and jumps.` |
 | You read a field after the character was removed. | `This character was removed, so it has no "health".` |
 | `viewAngle` is more than 360. | The message says `viewAngle` is at most 360. |
 | `scale` is outside 0.1 to 10. | `A character's scale is a number from 0.1 to 10.` |

@@ -35,4 +35,19 @@ local route = Navigation.path(golem.position, target, { radius = 1.2, height = 3
 
 The game works out the map for each size the first time it's asked, and again with `Navigation.rebuild()`, so each size costs a little. A game can use up to 4 sizes, the people-sized one included; asking for a fifth is an error. `closestPoint` is for people-sized walkers.
 
+## Links
+
+Routes only walk: they never cross a gap, drop off a ledge, or climb onto a roof. [`Navigation.addLink`](/api/navigation/add-link/) joins two places they can't walk between, and routes use it like any other path. A link with `jump` is jumped: characters jump at its start. Characters with `jumps = false`, like a heavy golem, leave jump links out, and so does `Navigation.path` with `{ jumps = false }`.
+
+```lua server given="thief: Character"
+-- Two rooftops 4 m apart: the thief jumps across, and can drop to the street from the far one.
+Navigation.addLink(vector.create(20, 9, 5), vector.create(24, 9, 5), { jump = true })
+Navigation.addLink(vector.create(30, 9, 5), vector.create(31, 0, 5), { bothWays = false })
+
+thief.runSpeed = 7
+thief:moveTo(vector.create(31, 0, 8), { run = true })
+```
+
+Up to 1024 links a game. Ladders and doors aren't links yet.
+
 To walk a player somewhere, like a click to walk, use [`player:moveTo(position)`](/api/players/#moving-to-a-point): the server walks them along the same routes.

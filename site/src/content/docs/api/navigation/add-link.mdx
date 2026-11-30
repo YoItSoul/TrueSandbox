@@ -1,0 +1,45 @@
+---
+title: Navigation.addLink
+description: Joins two places a route can't walk between, like a gap to jump or a ledge to drop off.
+member: Navigation.addLink
+covers: [NavigationLinkOptions, NavigationLink, NavigationLink:destroy, NavigationLink:isValid]
+summary: Joins two places a route can't walk between.
+group: Navigation
+related: [Navigation.path, Character:moveTo]
+guide: /api/navigation/#links
+---
+
+Joins two places that routes can't walk between: a gap between rooftops, a ledge to drop off, a hole in a fence. Routes can then use it, and characters walking them cross it, jumping at its start when it's a jump.
+
+```lua server
+-- A gap between two rooftops, jumped either way.
+local gap = Navigation.addLink(vector.create(10, 8, 0), vector.create(14, 8, 0), { jump = true })
+
+-- A ledge you can drop off but not climb back up.
+Navigation.addLink(vector.create(0, 4, 20), vector.create(0, 0, 22), { bothWays = false })
+
+-- Later, when the plank across falls:
+gap:destroy()
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `from`, `to` | `vector` | The two ends, each on ground routes can reach. |
+| `options` | `NavigationLinkOptions?` | Below. |
+
+### NavigationLinkOptions
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `bothWays` | `boolean?` | Whether it can be crossed from `to` back to `from` too. On by default. |
+| `jump` | `boolean?` | Whether a walker jumps at its start instead of walking straight across. A character with `jumps = false`, or a route asked for with `{ jumps = false }`, leaves jump links out. |
+
+## Returns
+
+`NavigationLink`: its `id`, `destroy()` to take it away, and `isValid()`, false once it's gone.
+
+## Limits
+
+- 1024 links a game.

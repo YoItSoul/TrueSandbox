@@ -271,6 +271,12 @@ declare extern type Character with -- experimental
     turnSpeed: number -- experimental
     viewAngle: number -- experimental
     sightRange: number -- experimental
+    walkSpeed: number -- experimental
+    runSpeed: number -- experimental
+    crouchSpeed: number -- experimental
+    jumpHeight: number -- experimental
+    swimSpeed: number -- experimental
+    jumps: boolean -- experimental
     scale: number -- experimental
     crouching: boolean -- experimental
     moveMode: string? -- experimental
@@ -1441,7 +1447,22 @@ declare Roles: {
 export type WalkerSizeOptions = {
     read radius: number?,
     read height: number?,
+    read jumps: boolean?, -- experimental
 }
+
+--- A link between two places paths can't walk between (Navigation.addLink): whether it goes both
+--- ways (true by default), and whether a walker jumps at its start rather than walking across.
+export type NavigationLinkOptions = { -- experimental
+    read bothWays: boolean?, -- experimental
+    read jump: boolean?, -- experimental
+}
+
+--- A link Navigation.addLink made.
+declare extern type NavigationLink with -- experimental
+    read id: number -- experimental
+    function destroy(self): () -- experimental
+    function isValid(self): boolean -- experimental
+end
 
 -- keepPlayersOn keeps players on reachable ground (as keepReachableFrom left it).
 export type NavigationSettings = {
@@ -1460,6 +1481,7 @@ declare Navigation: {
     keepReachableFrom: (points: { vector }) -> (),
     setSettings: (settings: NavigationSettings) -> (),
     getSettings: () -> CurrentNavigationSettings,
+    addLink: (from: vector, to: vector, options: NavigationLinkOptions?) -> NavigationLink, -- experimental
 }
 
 -- Anything that can take damage or carry a status: a player, a
