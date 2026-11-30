@@ -15,7 +15,7 @@
 -- live, by everyone. Barriers a game mode puts up still stop a
 -- noclipping admin, like everyone else.
 --
--- A host can hide the marks with show_staff_powers = false in
+-- A host can hide the marks with staff_powers_shown = false in
 -- admin.toml's [accountability] (player.staffPowersShown); the
 -- admin log still has every turn on and off.
 --
@@ -42,7 +42,7 @@ local function isOn(player: ServerPlayer, power: Power): boolean
 end
 
 local function setOn(player: ServerPlayer, power: Power, on: boolean)
-    player.staffPowersShown = Ranks.accountability().showStaffPowers
+    player.staffPowersShown = Ranks.accountability().staffPowersShown
     if power == "noclip" then
         player.noclip = on
     else
@@ -79,12 +79,16 @@ local function asFreedom(player: ServerPlayer, power: Power): string?
     if isOn(player, power) then
         return nil
     end
-    local on = not player:usesFreedom(power)
-    local switched, why = player:setFreedom(power, on)
-    if switched then
-        return `{if power == "noclip" then "Noclip" else "God"} {if on then "on" else "off"}.`
+    local title = if power == "noclip" then "Noclip" else "God"
+    if player:usesFreedom(power) then
+        player:stopUsingFreedom(power)
+        return `{title} off.`
     end
-    return if Ranks.has(player, power) then nil else why
+    local switched, reason = player:useFreedom(power)
+    if switched then
+        return `{title} on.`
+    end
+    return if Ranks.has(player, power) then nil else reason
 end
 
 local function slay(actor: ServerPlayer?, target: ServerPlayer): string

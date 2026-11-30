@@ -229,11 +229,11 @@ local function pullIn(player: ServerPlayer)
     end
 end
 
--- Turning on or off. While player.isTurningHeld is true, the game
+-- Turning on or off. While player.turningHeld is true, the game
 -- turns the held object with the mouse instead of your view. We
 -- also tell the player's own game, so their left hand can show it.
 local function setTurning(player: ServerPlayer, isTurning: boolean)
-    player.isTurningHeld = isTurning
+    player.turningHeld = isTurning
     player:setValue("handTurning", isTurning, { visibleTo = "owner" })
 end
 

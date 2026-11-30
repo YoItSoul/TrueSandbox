@@ -39,12 +39,15 @@ local function titleOf(name: string): string
 end
 
 local function switch(player: ServerPlayer, name: string): string
-    local on = not player:usesFreedom(name)
-    local switched, why = player:setFreedom(name, on)
-    if not switched then
-        return why or `{titleOf(name)} isn't allowed here.`
+    if player:usesFreedom(name) then
+        player:stopUsingFreedom(name)
+        return `{titleOf(name)} off.`
     end
-    return `{titleOf(name)} {if on then "on" else "off"}.`
+    local switched, reason = player:useFreedom(name)
+    if not switched then
+        return reason or `{titleOf(name)} isn't allowed here.`
+    end
+    return `{titleOf(name)} on.`
 end
 
 local function isFreedom(name: string): boolean
@@ -64,9 +67,9 @@ end)
 
 -- The engine turned one off for a reason the player didn't choose:
 -- "Noclip off. Not during a round."
-Events.FreedomChanged:connect(function(player, name, on, why)
-    if not on and why then
-        tell(player, `{titleOf(name)} off. {why}`)
+Events.FreedomChanged:connect(function(change)
+    if not change.isOn and change.reason then
+        tell(change.player, `{titleOf(change.freedom)} off. {change.reason}`)
     end
 end)
 

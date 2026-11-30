@@ -492,7 +492,7 @@ def add_photo_sky(world, settings, map_id):
     image = bpy.data.images.load(str(BASE / map_id / "assets" / settings["hdri"]))
     coordinates = tree.nodes.new("ShaderNodeTexCoord")
     turn = tree.nodes.new("ShaderNodeMapping")
-    turn.inputs["Rotation"].default_value = (0.0, 0.0, math.radians(GAME_TO_BLENDER_TURN - settings.get("hdri_turn", 0.0)))
+    turn.inputs["Rotation"].default_value = (0.0, 0.0, math.radians(GAME_TO_BLENDER_TURN - settings.get("hdri_rotation", 0.0)))
     picture = tree.nodes.new("ShaderNodeTexEnvironment")
     picture.image = image
     cap = tree.nodes.new("ShaderNodeVectorMath")
@@ -503,7 +503,7 @@ def add_photo_sky(world, settings, map_id):
     tree.links.new(picture.outputs["Color"], cap.inputs[0])
     background = tree.nodes["Background"]
     tree.links.new(cap.outputs["Vector"], background.inputs["Color"])
-    background.inputs["Strength"].default_value = settings.get("hdri_strength", 1.0)
+    background.inputs["Strength"].default_value = settings.get("hdri_brightness", 1.0)
 
 
 def add_sky(sky, map_id):

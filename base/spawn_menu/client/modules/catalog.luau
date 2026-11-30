@@ -109,7 +109,7 @@ end
 -- who's here, while it's on the list (and `refreshed`, below,
 -- keeps the list current). So only restricted items are asked.
 local function isLockedFor(item: SpawnItem, isHere: boolean): boolean
-    if item.restricted then
+    if item.isRestricted then
         return not Spawnlist.canUse(item)
     end
     return not isHere
@@ -170,7 +170,7 @@ local function isSameItem(kept: SpawnItem, item: SpawnItem): boolean
         and kept.tab == item.tab
         and kept.spawns == item.spawns
         and kept.gives == item.gives
-        and kept.restricted == item.restricted
+        and kept.isRestricted == item.isRestricted
 end
 
 local function refreshed(entries: { Entry }): { Entry }?

@@ -154,7 +154,7 @@ end
 local function listAll(): { string }
     local lines: { string } = {}
     for _, role in Roles.all() do
-        local seen = if role.public then "public" else "private"
+        local seen = if role.isPublic then "public" else "private"
         local gives = if #role.permissions > 0
             then `gives {table.concat(role.permissions, ", ")}`
             else "gives nothing"

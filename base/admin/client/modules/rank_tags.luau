@@ -32,7 +32,7 @@ local function showRoleTags()
         local badges: { string } = {}
         local color: Color? = nil
         for _, grant in player.roles do
-            if grant.public then
+            if grant.isPublic then
                 table.insert(badges, grant.badge or grant.title)
                 color = color or grant.color
             end

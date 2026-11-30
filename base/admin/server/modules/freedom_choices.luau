@@ -41,7 +41,7 @@ end
 local function list(): string
     local lines: { string } = {}
     for _, freedom in Freedoms.all() do
-        local locked = if freedom.locked then ` (off for now: {freedom.locked})` else ""
+        local locked = if freedom.lockReason then ` (off for now: {freedom.lockReason})` else ""
         table.insert(lines, `{freedom.name}: {whoText(freedom.who)} may {freedom.title}{locked}`)
     end
     return table.concat(lines, "; ")

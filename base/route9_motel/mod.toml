@@ -18,12 +18,12 @@ doors = { version = "0.1", optional = true }
 # Night: a cold moon from the north-east and a near-black sky. The lamps do the rest.
 [sky]
 hdri = "skies/kloppenheim_02_puresky_4k.hdr"
-hdri_turn = 6
-hdri_strength = 0.12
+hdri_rotation = 6
+hdri_brightness = 0.12
 sun_bearing = 225
 sun_elevation = 17
 sun_color = "#a9c6ff"
-sun_strength = 0.15
+sun_brightness = 0.15
 sky_top = "#03050b"
 sky_horizon = "#0b1222"
 ground = "#050506"

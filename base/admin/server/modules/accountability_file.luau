@@ -6,7 +6,7 @@
 -- How open this server is about its staff. Everything starts
 -- open, so a host who never touches it gets a server where:
 --   * every player can read the whole admin log (public_log),
---   * everyone sees staff noclip and god (show_staff_powers),
+--   * everyone sees staff noclip and god (staff_powers_shown),
 --   * kicks, bans, and mutes are said in chat (announce_actions),
 --   * noclip, god, teleports, slay, freeze, clean-up, watching,
 --     and map changes need staff to go on duty first, which is
@@ -27,7 +27,7 @@ export type LogReaders = "everyone" | "staff" | "owner"
 
 export type Accountability = {
     read publicLog: LogReaders,
-    read showStaffPowers: boolean,
+    read staffPowersShown: boolean,
     read announceActions: boolean,
     read dutyRequired: boolean,
     read powersWhilePlaying: boolean,
@@ -36,7 +36,7 @@ export type Accountability = {
 
 local DEFAULTS: Accountability = table.freeze({
     publicLog = "everyone",
-    showStaffPowers = true,
+    staffPowersShown = true,
     announceActions = true,
     dutyRequired = true,
     powersWhilePlaying = false,
@@ -46,13 +46,16 @@ local DEFAULTS: Accountability = table.freeze({
 local READERS: { LogReaders } = table.freeze({ "everyone", "staff", "owner" } :: { LogReaders })
 
 local SWITCHES = table.freeze({
-    show_staff_powers = "showStaffPowers",
+    staff_powers_shown = "staffPowersShown",
     announce_actions = "announceActions",
     duty_required = "dutyRequired",
     powers_while_playing = "powersWhilePlaying",
 } :: { [string]: string })
 
 local function readSwitches(written: any, read: any, found: { string })
+    if written.show_staff_powers ~= nil then
+        table.insert(found, "[accountability] show_staff_powers is now staff_powers_shown.")
+    end
     for key, field in SWITCHES do
         local value = written[key]
         if type(value) == "boolean" then
@@ -119,7 +122,7 @@ local function rulesOff(rules: Accountability, silentTitles: { string }): { stri
     elseif rules.publicLog == "owner" then
         table.insert(lines, "Only the owner can read this log here.")
     end
-    if not rules.showStaffPowers then
+    if not rules.staffPowersShown then
         table.insert(lines, "Staff noclip and god aren't shown to players.")
     end
     if not rules.announceActions then

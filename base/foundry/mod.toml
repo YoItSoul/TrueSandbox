@@ -18,12 +18,12 @@ doors = { version = "0.1", optional = true }
 # Dusk: a low, warm sun from the west-south-west.
 [sky]
 hdri = "skies/belfast_sunset_puresky_4k.hdr"
-hdri_turn = 163
-hdri_strength = 0.6
+hdri_rotation = 163
+hdri_brightness = 0.6
 sun_bearing = 70
 sun_elevation = 3
 sun_color = "#ffc27a"
-sun_strength = 1.6
+sun_brightness = 1.6
 sky_top = "#3a4f78"
 sky_horizon = "#e8a46a"
 ground = "#2a2622"

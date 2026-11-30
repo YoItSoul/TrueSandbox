@@ -102,7 +102,7 @@ decide_permissions = true
 #
 # [accountability]
 # public_log = "everyone"       # who reads the admin log: "everyone", "staff", or "owner"
-# show_staff_powers = true      # false: players don't see staff noclip and god
+# staff_powers_shown = true      # false: players don't see staff noclip and god
 # announce_actions = true       # false: kicks, bans, and mutes aren't said in chat
 # duty_required = true          # false: noclip, god, teleports, and slay work without duty
 # powers_while_playing = false  # true: staff alive in a round can use those powers on it

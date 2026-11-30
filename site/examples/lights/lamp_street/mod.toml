@@ -9,7 +9,7 @@ authors = ["True Sandbox"]
 [sky]
 sun_elevation = 20
 sun_color = "#8aa0ff"
-sun_strength = 0.05
+sun_brightness = 0.05
 sky_top = "#05070d"
 sky_horizon = "#0d1220"
 ground = "#05060a"

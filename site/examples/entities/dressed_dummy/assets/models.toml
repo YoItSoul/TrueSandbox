@@ -17,7 +17,7 @@ ragdoll = [
     { bone = "thigh_r", radius = 0.07 },
     { bone = "calf_r", radius = 0.055, joint = "hinge", bend = [0, 140] },
 ]
-mesh_parts = [
+parts = [
     { name = "hat", default = "cap", choices = { cap = ["cap"], helmet = ["helmet"], none = [] } },
     { name = "vest", default = "none", choices = { vest = ["vest"], none = [] } },
     { name = "pack", default = "none", choices = { backpack = ["backpack"], none = [] } },

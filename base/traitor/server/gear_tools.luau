@@ -84,7 +84,7 @@ Weapons.onFire(GearWeapons.TrackerDart, function(shot)
     end
 end)
 
-Events.WeaponEmpty:connect(function(player, weapon)
+Events.WeaponDryFired:connect(function(player, weapon)
     if weapon.name ~= GearWeapons.TrackerDart.name or weapon.reserveAmmo > 0 then
         return
     end

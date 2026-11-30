@@ -39,7 +39,7 @@ local STRONGEST_THRUSTER = 500
 local Balloon = Entities.define("balloon", {
     model = "tool_balloon",
     values = { lift = BALLOON_LIFT },
-    step = function(floating, deltaSeconds)
+    onStep = function(floating, deltaSeconds)
         local lift = floating:getValue("lift", BALLOON_LIFT) :: number
         local upward = floating.mass * GRAVITY + lift
         floating:push(vector.create(0, upward * deltaSeconds, 0))

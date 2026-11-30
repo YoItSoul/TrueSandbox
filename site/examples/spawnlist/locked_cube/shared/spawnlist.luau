@@ -6,7 +6,7 @@ Spawnlist.add({
     category = "Building",
     name = "Admin block",
     spawns = "cube_3m",
-    restricted = {
+    restrictTo = {
         values = { rank = { "admin", "moderator" } },
     },
 })

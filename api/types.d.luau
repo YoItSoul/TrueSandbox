@@ -44,8 +44,8 @@ export type Seat<P = Player> = {
     read position: vector,
     read facing: number,
     read exits: { vector },
-    read driver: boolean,
-    read use: boolean,
+    read drives: boolean,
+    read usable: boolean,
     read pose: string?,
     read occupant: P?,
 }
@@ -507,7 +507,7 @@ export type RoleGrant = {
     read title: string,
     read color: Color?,
     read badge: string?,
-    read public: boolean,
+    read isPublic: boolean,
     read expiresAt: number?,
     read by: string,
     read source: string,
@@ -691,7 +691,7 @@ export type SpawnItemDefinition = {
     read partColors: { read [string]: Color }?,
     read gives: (WeaponDescriptor | string)?,
     read attachments: { read [string]: AttachmentDescriptor | string }?,
-    read restricted: SpawnRestriction?,
+    read restrictTo: SpawnRestriction?,
     read picture: string?,
 }
 
@@ -706,7 +706,7 @@ export type SpawnItem = {
     read partColors: { read [string]: Color }?,
     read gives: string?,
     read attachments: { [string]: string }?,
-    read restricted: boolean,
+    read isRestricted: boolean,
     read picture: string?,
 }
 
@@ -742,7 +742,7 @@ export type ToolInfo = { -- experimental
     read hint: string, -- experimental
     read catches: number, -- experimental
     read aims: "entities" | "anything", -- experimental
-    read rightClick: boolean, -- experimental
+    read hasRightClick: boolean, -- experimental
     read settings: { ToolSetting }, -- experimental
 }
 

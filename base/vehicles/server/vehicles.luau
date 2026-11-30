@@ -100,7 +100,7 @@ end
 -- A driver who's gone leaves the car braking, not rolling on.
 local function endRide(matchId: string, ride: Ride)
     rides[matchId] = nil
-    if ride.vehicle:isValid() and ride.vehicle.seats[ride.seat].driver then
+    if ride.vehicle:isValid() and ride.vehicle.seats[ride.seat].drives then
         ride.vehicle:drive({ brake = 1 })
     end
 end
@@ -129,7 +129,7 @@ local function noteRidesFromElsewhere()
         if ride == nil or ride.vehicle.id ~= vehicle.id then
             rides[player.matchId] = { vehicle = vehicle :: ServerEntity, seat = seat, steer = 0 }
         elseif ride.seat ~= seat then
-            if vehicle.seats[ride.seat].driver then
+            if vehicle.seats[ride.seat].drives then
                 ride.vehicle:drive({ brake = 1 })
             end
             ride.seat, ride.steer = seat, 0
@@ -179,7 +179,7 @@ local function askToTake(
         player = player.matchId,
         vehicle = vehicle.id,
         seat = seat,
-        driver = vehicle.seats[seat].driver == true,
+        driver = vehicle.seats[seat].drives == true,
         allowed = true,
     }
     if from then
@@ -265,7 +265,7 @@ Net.listen(Shared.ChangeSeat, function(player, request)
     if rides[player.matchId] ~= ride or not vehicle:isValid() or isTaken(vehicle, seat) then
         return
     end
-    if vehicle.seats[ride.seat].driver then
+    if vehicle.seats[ride.seat].drives then
         vehicle:drive({ brake = 1 })
     end
     seatIn(player, vehicle, seat)
@@ -280,7 +280,7 @@ local function getOut(player: ServerPlayer)
         return
     end
     local seat = ride.vehicle.seats[ride.seat]
-    if seat.driver then
+    if seat.drives then
         ride.vehicle:drive({ brake = 1 })
     end
     local side = if seat.position.x >= 0 then 1 else -1
@@ -327,7 +327,7 @@ Events.FixedUpdate:connect(function(deltaSeconds: number)
             endRide(matchId, ride)
             continue
         end
-        if not ride.vehicle.seats[ride.seat].driver then
+        if not ride.vehicle.seats[ride.seat].drives then
             continue
         end
         local input = player.moveInput

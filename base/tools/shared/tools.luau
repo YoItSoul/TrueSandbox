@@ -109,7 +109,7 @@ local function fromInfo(info: ToolInfo): Tool
         hint = info.hint,
         category = if info.category ~= "" then info.category else "Other",
         catches = info.catches,
-        rightClick = info.rightClick,
+        rightClick = info.hasRightClick,
         aims = info.aims,
         settings = info.settings,
         defined = true,

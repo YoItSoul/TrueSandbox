@@ -19,8 +19,8 @@ bench.useText = "Sit"
 local top = bench.bounds.center.y + bench.bounds.size.y / 2
 local floor = bench.bounds.center.y - bench.bounds.size.y / 2
 bench.seats = {
-    { position = vector.create(0.3, top + HIPS_ABOVE_SEAT, SEAT_FORWARD), exits = { vector.create(0.3, floor, 0.9) }, use = true },
-    { position = vector.create(-0.3, top + HIPS_ABOVE_SEAT, SEAT_FORWARD), exits = { vector.create(-0.3, floor, 0.9) }, use = true },
+    { position = vector.create(0.3, top + HIPS_ABOVE_SEAT, SEAT_FORWARD), exits = { vector.create(0.3, floor, 0.9) }, usable = true },
+    { position = vector.create(-0.3, top + HIPS_ABOVE_SEAT, SEAT_FORWARD), exits = { vector.create(-0.3, floor, 0.9) }, usable = true },
 }
 
 bench.seatTaken:connect(function(person, seat)

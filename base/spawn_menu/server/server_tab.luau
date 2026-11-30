@@ -45,7 +45,7 @@ local function send(player: ServerPlayer)
         for _, freedom in Freedoms.all() do
             table.insert(state.names, freedom.name)
             table.insert(state.who, freedom.who)
-            table.insert(state.locked, freedom.locked or "")
+            table.insert(state.locked, freedom.lockReason or "")
         end
     end
     lastMay[player.matchId] = state.may

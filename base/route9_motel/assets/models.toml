@@ -9,4 +9,4 @@ mass = 1000
 surface = "concrete"
 lightmap = "models/route9_motel_lightmap.png"
 lightmap_range = 8.0
-lightmap_energy = 1.6
+lightmap_brightness = 1.6

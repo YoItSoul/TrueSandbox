@@ -408,7 +408,7 @@ declare extern type ServerPlayer extends Player with
     function reload(self): ()
     read held: ServerEntity?
     holdDistance: number? -- how far in front the held object is, in meters; nil when nothing is held
-    isTurningHeld: boolean
+    turningHeld: boolean
     function grab(self, entity: Entity, options: GrabOptions?): boolean
     function release(self): ServerEntity?
     function throw(self, options: PlayerThrowOptions?): ServerEntity?
@@ -433,9 +433,10 @@ declare extern type ServerPlayer extends Player with
     function isSharingWith(self, other: ServerPlayer): boolean
     -- Whether this player's rank is above the target's. Roles never change it.
     function outranks(self, target: ServerPlayer): boolean
-    -- Turns a freedom on or off for this player: false and why when the server doesn't let
-    -- them turn it on. Turning one off always works.
-    function setFreedom(self, freedom: string, on: boolean): (boolean, string?)
+    -- Turns a freedom on for this player, or gives back false and the reason when the server
+    -- doesn't let them. stopUsingFreedom always works.
+    function useFreedom(self, freedom: string): (boolean, string?)
+    function stopUsingFreedom(self, freedom: string): ()
 end
 
 -- A player or a character. Characters are experimental: code that takes a Person keeps working,
@@ -518,8 +519,8 @@ export type SavedSeat = {
     read position: { number },
     read facing: number?,
     read exits: { { number } }?,
-    read driver: boolean?,
-    read use: boolean?,
+    read drives: boolean?,
+    read usable: boolean?,
     read pose: string?,
 }
 
@@ -609,10 +610,10 @@ export type EntityContact = { -- experimental
 --- A kind of entity on the server (Entities.define): its model, the values each new one starts with
 --- (shown lists those everyone sees and ownerSees those only its owner sees; the rest only the
 --- server sees), the tags, frozen, usable, and useText each spawns with, and what it does. Each hook
---- takes the entity first: spawned after it's spawned or restored, or when the mod defines the
---- kind again after reloading; step each tick, or every thinkEvery seconds (0 to 60); touched when
---- it starts touching another entity or a person; hit when it's damaged; used when a player uses
---- it; and removed once it's gone.
+--- takes the entity first: onSpawned after it's spawned or restored, or when the mod defines the
+--- kind again after reloading; onStep each tick, or every thinkEvery seconds (0 to 60); onTouched
+--- when it starts touching another entity or a person; onHit when it's damaged; onUsed when a
+--- player uses it; and onRemoved once it's gone.
 export type EntityDefinition = { -- experimental
     read model: string, -- experimental
     read values: { read [string]: JsonValue }?, -- experimental
@@ -623,12 +624,12 @@ export type EntityDefinition = { -- experimental
     read usable: boolean?, -- experimental
     read useText: string?, -- experimental
     read thinkEvery: number?, -- experimental
-    read spawned: ((entity: ServerEntity) -> ())?, -- experimental
-    read step: ((entity: ServerEntity, seconds: number) -> ())?, -- experimental
-    read touched: ((entity: ServerEntity, other: ServerEntity | Person, contact: EntityContact) -> ())?, -- experimental
-    read hit: ((entity: ServerEntity, hit: EntityHit) -> ())?, -- experimental
-    read used: ((entity: ServerEntity, player: ServerPlayer) -> ())?, -- experimental
-    read removed: ((entity: Entity) -> ())?, -- experimental
+    read onSpawned: ((entity: ServerEntity) -> ())?, -- experimental
+    read onStep: ((entity: ServerEntity, seconds: number) -> ())?, -- experimental
+    read onTouched: ((entity: ServerEntity, other: ServerEntity | Person, contact: EntityContact) -> ())?, -- experimental
+    read onHit: ((entity: ServerEntity, hit: EntityHit) -> ())?, -- experimental
+    read onUsed: ((entity: ServerEntity, player: ServerPlayer) -> ())?, -- experimental
+    read onRemoved: ((entity: Entity) -> ())?, -- experimental
 }
 
 --- A kind of entity Entities.define made: its full name, like "my_mod:balloon", spawn to make one
@@ -652,7 +653,7 @@ export type ToolCheck = { -- experimental
     read player: ServerPlayer, -- experimental
     read tool: string, -- experimental
     read catches: { ToolCatch }, -- experimental
-    read right: boolean, -- experimental
+    read isRightClick: boolean, -- experimental
 }
 
 --- Tools for the tool gun, on the server. onUse says what one of your tools does, with the
@@ -907,7 +908,7 @@ export type ServerEvents = CommonEvents & {
     PlayerJoined: Signal<ServerPlayer>,
     PlayerSpawned: Signal<ServerPlayer>,
     WeaponFired: Signal<ServerPlayer, ServerWeapon, ServerRaycastHit?>,
-    WeaponEmpty: Signal<ServerPlayer, ServerWeapon>,
+    WeaponDryFired: Signal<ServerPlayer, ServerWeapon>,
     WeaponReloaded: Signal<ServerPlayer, ServerWeapon>,
     PlayerHit: Signal<PlayerHit>,
     CharacterHit: Signal<CharacterHit>, -- experimental
@@ -931,9 +932,7 @@ export type ServerEvents = CommonEvents & {
     EntityRemoved: Signal<Entity>,
     PermissionsChanged: Signal<ServerPlayer>,
     RolesChanged: Signal<ServerPlayer, { string }, { string }>,
-    -- A player's freedom went on or off. reason is set when the game turned it off, not the
-    -- player: the host stopped allowing it, or a game mode locked it.
-    FreedomChanged: Signal<ServerPlayer, string, boolean, string?>,
+    FreedomChanged: Signal<FreedomChange>,
     SessionStarted: Signal<>,
     SessionEnding: Signal<>,
     StatusAdded: Signal<ServerEntity, AppliedStatus>,
@@ -995,15 +994,24 @@ export type PermissionCheck = {
 -- name, like "vip".
 export type FreedomWho = string
 
--- toggle runs on the server when a player's freedom goes on or off, with the same values as
+-- A player's freedom went on or off. reason is set when the game turned it off, not the player:
+-- the host stopped allowing it, or a game mode locked it.
+export type FreedomChange = {
+    read player: ServerPlayer,
+    read freedom: string,
+    read isOn: boolean,
+    read reason: string?,
+}
+
+-- onToggled runs on the server when a player's freedom goes on or off, with the same change as
 -- Events.FreedomChanged: put your jetpack on their back there.
 export type FreedomDefinition = {
     read title: string,
     read default: FreedomWho?,
-    read toggle: ((player: ServerPlayer, freedom: string, on: boolean, reason: string?) -> ())?,
+    read onToggled: ((change: FreedomChange) -> ())?,
 }
 
--- who is who may use it now: the host's choice, else the game mode's, else default. locked is a
+-- who is who may use it now: the host's choice, else the game mode's, else default. lockReason is a
 -- game mode's reason while it locks the freedom off.
 export type FreedomDescriptor = {
     read name: string,
@@ -1011,7 +1019,7 @@ export type FreedomDescriptor = {
     read default: FreedomWho,
     read who: FreedomWho,
     read mod: string,
-    read locked: string?,
+    read lockReason: string?,
 }
 
 export type RoleDefinition = {
@@ -1031,7 +1039,7 @@ export type RoleDescriptor = {
     read badge: string?,
     read permissions: { string },
     read deny: { string },
-    read public: boolean,
+    read isPublic: boolean,
     read mod: string,
 }
 
@@ -1180,8 +1188,8 @@ export type SeatDefinition = {
     read position: vector,
     read facing: number?,
     read exits: { vector }?,
-    read driver: boolean?,
-    read use: boolean?,
+    read drives: boolean?,
+    read usable: boolean?,
     read pose: string?,
 }
 
@@ -1419,7 +1427,7 @@ export type StatusDefinition = {
     read maxStacks: number?,
     read tickSeconds: number?,
     read visibleTo: ValueVisibility?,
-    read tick: ((target: ServerEntity, status: AppliedStatus) -> ())?,
+    read onTick: ((target: ServerEntity, status: AppliedStatus) -> ())?,
 }
 
 export type StatusOptions = {

@@ -509,7 +509,7 @@ declare extern type UIKeyBinder extends UIWidget with
     read input: string?
     read text: string
     read conflicts: { string }
-    read listening: boolean
+    read isListening: boolean
     read changed: Signal<string?>
 end
 
@@ -893,13 +893,13 @@ declare Movement: SharedMovement -- experimental
 declare Tools: SharedTools -- experimental
 
 --- A kind of entity on a player's game (Entities.define, by the same name as on the server): its
---- model, and what players' games do with it. appeared runs when one comes into reach or the kind
---- is defined, frame each frame it's in reach, and gone when it leaves reach or is removed.
+--- model, and what players' games do with it. onSpawned runs when one comes into reach or the kind
+--- is defined, onStep each frame it's in reach, and onRemoved when it leaves reach or is removed.
 export type ClientEntityDefinition = { -- experimental
     read model: string, -- experimental
-    read appeared: ((entity: Entity) -> ())?, -- experimental
-    read frame: ((entity: Entity, seconds: number) -> ())?, -- experimental
-    read gone: ((entity: Entity) -> ())?, -- experimental
+    read onSpawned: ((entity: Entity) -> ())?, -- experimental
+    read onStep: ((entity: Entity, seconds: number) -> ())?, -- experimental
+    read onRemoved: ((entity: Entity) -> ())?, -- experimental
 }
 
 --- A kind of entity on a player's game: its full name, and all to list those in reach.
@@ -929,8 +929,8 @@ declare Permissions: {
 export type OwnFreedom = {
     read name: string,
     read title: string,
-    read allowed: boolean,
-    read on: boolean,
+    read isAllowed: boolean,
+    read isOn: boolean,
     read reason: string?,
 }
 declare Freedoms: {
