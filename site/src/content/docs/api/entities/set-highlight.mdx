@@ -40,11 +40,23 @@ target:setHighlight({ color = Color.new(0.3, 0.8, 1), outline = true, fill = 0.1
 | `color` | `Color` | Its color. You have to give one. |
 | `outline` | `boolean?` | An outline round the shape. On unless you give `false`. |
 | `fill` | `number?` | How much the color covers the shape, from 0 (none, the default) to 1. |
-| `throughWalls` | `boolean?` | Whether it shows through whatever is in front. |
-| `viewers` | `{ ServerPlayer }?` | On the server only: the players who see it. Every player when it's left out. |
+| `throughWalls` | `boolean?` | Whether it shows through whatever is in front: a ring and its tint, drawn over walls. |
+| `viewers` | `{ ServerPlayer }?` | On the server only: the players who see it. Every player when it's left out, and nobody with `{}`. |
 
 ## Notes
 
 - Each mod has one highlight on each thing. When two mods highlight the same thing, the one set last shows, and the other comes back when that one is taken off.
-- A highlight through walls tells its viewers where the thing is. On the server, its target is sent to those players while it lasts, even if [`Players.keepPositionsSecret`](/api/players/set-secrets/) would hide it, as [`player:showPositionTo`](/api/players/show-position-to/) does. Give `viewers` to show it only to the players who should know.
-- Highlights go when the thing is removed.
+- A highlight through walls tells its viewers where the thing is. On the server, its target is sent to those players while it lasts, even if [`Players.keepPositionsSecret`](/api/players/set-secrets/) would hide it, as [`player:showPositionTo`](/api/players/show-position-to/) does. It isn't sent past the server's reach, though, so someone far beyond it isn't drawn. Give `viewers` to show it only to the players who should know.
+- A player's game can only highlight what the server has sent it, so its highlights never reveal anyone.
+- A screen draws up to 256 highlighted things.
+- While a thing [dissolves](/api/entities/fade-out/), its highlight is set aside. Highlights go when the thing is removed.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `options` isn't a table or `nil`. | `setHighlight takes a table like { color = Color.new(1, 0.7, 0), fill = 0.2 }, or nil to take the highlight off.` |
+| No `color`. | `A highlight needs a color, like { color = Color.new(1, 0.7, 0) }.` |
+| `fill` is out of range. | `fill is how strongly the highlight tints, from 0 to 1.` |
+| An option it doesn't have. | `setHighlight doesn't take "colour".` |
+| `viewers` on a player's game. | `viewers is for the server, which decides who sees a highlight. On a player's game a highlight is only ever seen there.` |

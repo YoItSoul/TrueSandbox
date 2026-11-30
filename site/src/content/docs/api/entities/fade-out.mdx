@@ -22,10 +22,12 @@ piece:fadeOut(1.5, { style = "dissolve", color = Color.new(1, 0.5, 0.1) })
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `seconds` | `number` | How long the fade lasts. It can't be negative. |
-| `options` | `FadeOptions?` | `style` is `"fade"` (the default), which goes see-through, or `"dissolve"`, which burns away with an edge glowing in `color`. |
+| `options` | `FadeOptions?` | `style` is `"fade"` (the default), which goes see-through, or `"dissolve"`: the same fade, with a ragged edge glowing in `color` (orange, `Color.new(1, 0.5, 0.1)`, by default) burning through it. While it dissolves, a [highlight](/api/entities/set-highlight/) on it is set aside. |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
 | `seconds` is negative. | `fadeOut takes the seconds the fade lasts, 0 or more.` |
+| `style` isn't one of the two. | `A fade's style is "fade" or "dissolve", not "burn".` |
+| An option it doesn't have. | `fadeOut doesn't take "colour".` |
