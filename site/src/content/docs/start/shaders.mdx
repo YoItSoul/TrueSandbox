@@ -13,6 +13,9 @@ A mod can bring its own look for a surface: a glow that pulses, a force field's 
   - assets/
     - shaders/
       - glow.gdshader
+      - rust.gdshader
+    - textures/
+      - rust_streaks.png
   - server/
     - glow.luau
 </FileTree>
@@ -65,8 +68,34 @@ Each key in `parameters` sets the uniform of the same name, exactly as it's spel
 | `boolean` | `bool`, sent as 1 or 0 |
 | `vector` | `vec3` |
 | `Color` | `vec4`, like a `source_color` |
+| `string` | `sampler2D`: a picture in a mod, `.png`, `.jpg`, or `.webp`, by its path in your mod (`"assets/textures/rust_streaks.png"`) or another mod's (`"other_mod:assets/textures/noise.png"`) |
 
-Textures aren't parameters yet: a shader can't take one of your mod's pictures.
+## A shader with a picture
+
+A `sampler2D` uniform takes a picture from a mod. Every player's game loads it from its own copy of the mod, so nothing big crosses the network.
+
+```glsl title="assets/shaders/rust.gdshader"
+shader_type spatial;
+
+uniform sampler2D streaks : source_color;
+uniform float amount = 0.5;
+
+void fragment() {
+    vec3 rust = texture(streaks, UV).rgb;
+    ALBEDO = mix(vec3(0.55, 0.57, 0.6), rust, amount);
+    ROUGHNESS = mix(0.4, 0.9, amount);
+}
+```
+
+```lua server given="barrel: ServerEntity"
+Materials.useShader(barrel, "my_mod:rust", {
+    streaks = "assets/textures/rust_streaks.png",
+    amount = 0.3,
+})
+
+-- It rusts over time.
+Materials.setParameter(barrel, "amount", 0.8)
+```
 
 ## What the check refuses
 

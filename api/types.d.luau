@@ -243,8 +243,9 @@ declare extern type Decal with -- experimental
 end
 
 --- Values for a mod shader's uniforms (Materials.useShader), by uniform name: a number for a float
---- or an int, a boolean for a bool (sent as 1 or 0), a vector for a vec3, and a Color for a vec4.
-export type ShaderParameters = { [string]: number | boolean | vector | Color } -- experimental
+--- or an int, a boolean for a bool (sent as 1 or 0), a vector for a vec3, a Color for a vec4, and a
+--- picture's path in a mod ("assets/textures/noise.png", or "other_mod:assets/...") for a sampler2D.
+export type ShaderParameters = { [string]: number | boolean | vector | Color | string } -- experimental
 
 export type WeaponSlot = "primary" | "secondary" | "melee" | "tool" | "utility" | string
 

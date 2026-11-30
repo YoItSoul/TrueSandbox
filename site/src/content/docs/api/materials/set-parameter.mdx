@@ -21,7 +21,7 @@ Adjusts the effect a preset gave an object, or a uniform of the [mod shader](/st
 | --- | --- | --- |
 | `entity` | `Entity` | The object, after `usePreset`. |
 | `name` | `MaterialParameter \| string` | A shader's uniform, by its name in the shader, or one of its preset's parameters. `paint` has `color`. `wind_foliage` has `windStrength`, `windSpeed`, and `color`. `water` has `color`, `waveHeight`, and `waveSpeed`. `glass` has `color` and `roughness`, and `emissive` has `color` and `brightness`. |
-| `value` | `MaterialValue \| boolean` | A number, a [Color](/api/types/#color), or a vector. A shader's `bool` uniform takes a boolean too. |
+| `value` | `MaterialValue \| boolean \| string` | A number, a [Color](/api/types/#color), or a vector. A shader's `bool` uniform takes a boolean too, and a `sampler2D` a picture's path in a mod, like `"assets/textures/noise.png"`. |
 
 ## Errors
 

@@ -511,7 +511,7 @@ export type ServerDecalOptions = DecalOptions & { -- experimental
 --- ones mods shipped.
 declare Materials: { -- experimental
     useShader: (entity: ServerEntity, shader: string?, parameters: ShaderParameters?) -> (), -- experimental
-    setParameter: (entity: ServerEntity, name: string, value: number | boolean | vector | Color) -> (), -- experimental
+    setParameter: (entity: ServerEntity, name: string, value: number | boolean | vector | Color | string) -> (), -- experimental
     shaders: () -> { string }, -- experimental
 } -- experimental
 

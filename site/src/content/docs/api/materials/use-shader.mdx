@@ -21,7 +21,7 @@ Materials.useShader(crate, "my_mod:glow", { glow_color = Color.new(1, 0.5, 0.1),
 | --- | --- | --- |
 | `entity` | `ServerEntity` | The thing to draw. On a player's game, any `Entity`. |
 | `shader` | `string?` | The shader's full name, or `nil` for the model's own look. |
-| `parameters` | `ShaderParameters?` | Values for its uniforms, by name: a number for a `float` or `int`, a boolean for a `bool` (sent as 1 or 0), a vector for a `vec3`, and a `Color` for a `vec4`. |
+| `parameters` | `ShaderParameters?` | Values for its uniforms, by name: a number for a `float` or `int`, a boolean for a `bool` (sent as 1 or 0), a vector for a `vec3`, a `Color` for a `vec4`, and a picture's path in a mod for a `sampler2D`: `"assets/textures/noise.png"` in your own, or `"other_mod:assets/textures/noise.png"`, a `.png`, `.jpg`, or `.webp`. |
 
 ## Returns
 
@@ -33,7 +33,8 @@ Nothing. Change a uniform later with [`Materials.setParameter`](/api/materials/s
 | --- | --- |
 | No mod ships a shader by that name. | `No mod ships a shader named "my_mod:glw". Put it in assets/shaders/glw.gdshader.` |
 | A parameter's key isn't a name. | `A shader's parameters are named after its uniforms, like { strength = 2 }.` |
-| A parameter is another kind of value, like a string. | `A shader's parameters are numbers, booleans, vectors, and Colors.` |
+| A parameter is another kind of value, like a table. | `A shader's parameters are numbers, booleans, vectors, Colors, and pictures from a mod.` |
+| A picture's path isn't a picture in a mod. | `A shader's picture is a .png, .jpg, or .webp in a mod, like "assets/textures/noise.png" or "other_mod:assets/textures/noise.png", and "noise.bmp" isn't one.`, sometimes with what's wrong with the path after it. |
 | The file can't be read. | `The shader file couldn't be read.` |
 | The code is over 32 KB. | `A mod's shader is at most 32 KB of code.` |
 | It isn't a `spatial` shader. | `A mod's shader starts with shader_type spatial;, for the surfaces of things.` |

@@ -1260,7 +1260,7 @@ export type MaterialParameter =
 
 declare Materials: {
     usePreset: (entity: Entity, preset: MaterialPreset) -> (),
-    setParameter: (entity: Entity, name: MaterialParameter | string, value: MaterialValue | boolean) -> (),
+    setParameter: (entity: Entity, name: MaterialParameter | string, value: MaterialValue | boolean | string) -> (),
     useShader: (entity: Entity, shader: string?, parameters: ShaderParameters?) -> (), -- experimental
     shaders: () -> { string }, -- experimental
 }
