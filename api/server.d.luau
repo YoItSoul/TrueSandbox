@@ -389,6 +389,10 @@ declare extern type ServerPlayer extends Player with
     swimSpeed: number
     moveMode: string? -- experimental
     body: string?
+    read parts: { read [string]: string }
+    read partColors: { read [string]: Color }
+    function setPart(self, part: string, choice: string): ()
+    function setPartColor(self, part: string, color: Color?): ()
     bodyAnchor: ServerEntity?
     read weapons: ServerWeaponSlots -- deprecated: use inventory or weaponsIn(slot)
     read inventory: { ServerWeapon }
