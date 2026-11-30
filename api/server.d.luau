@@ -1398,6 +1398,8 @@ declare Session: {
     getSystems: () -> CurrentEngineSystems,
     setGravity: (gravity: vector) -> (), -- experimental
     getGravity: () -> vector, -- experimental
+    setTimeScale: (scale: number) -> (), -- experimental
+    getTimeScale: () -> number, -- experimental
 }
 
 declare Log: LogService & {

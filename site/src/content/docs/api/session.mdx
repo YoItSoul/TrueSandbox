@@ -31,6 +31,8 @@ Session.start({ gameMode = "sandbox", map = "training_yard" })
 
 <Members area="session" group="Gravity" />
 
+<Members area="session" group="Time scale" />
+
 <Members area="session" group="Menus" />
 
 <Members area="session" group="The server list" />
@@ -201,6 +203,17 @@ Session.setGravity(vector.create(0, -1.6, 0)) -- the moon
 ```
 
 People only feel its downward part (its `y`). Sideways gravity moves props, not people.
+
+## Time scale
+
+[`Session.setTimeScale`](/api/session/set-time-scale/) slows the whole world down or speeds it up, from 0.05 to 4: physics, people, timers, animations, effects, and sounds all together, and players' games predict at the same speed. It's for bullet time, slow-motion replays, and fast-forwarding a long wait.
+
+```lua server
+Session.setTimeScale(0.3) -- bullet time
+Timers.after(2, function() -- 2 seconds of game time
+    Session.setTimeScale(1)
+end)
+```
 
 ## What happens when you join
 

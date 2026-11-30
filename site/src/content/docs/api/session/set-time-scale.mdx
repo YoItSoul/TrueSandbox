@@ -1,0 +1,35 @@
+---
+title: Session.setTimeScale
+description: Slows the whole world down or speeds it up, for bullet time or a fast-forward.
+member: Session.setTimeScale
+covers: [Session.getTimeScale]
+summary: Slows the whole world down or speeds it up.
+group: Time scale
+related: [Session.setGravity]
+guide: /api/session/#time-scale
+---
+
+Slows the whole world down or speeds it up: 0.5 is half speed and 2 is double. Physics, people, [`Timers`](/api/timers/) and `Timers.now()`, animations, effects, and sounds all go at the new speed together, and a sound's pitch drops or rises with it. Players' games get it with the game's rules and predict their own movement at the same speed. `Session.getTimeScale()` gives it back, on the server and on players' games.
+
+Any server mod can set it, like gravity, and the last call wins.
+
+```lua server
+-- Bullet time: the world slows to 0.3 for 2 seconds of game time.
+Session.setTimeScale(0.3)
+Timers.after(2, function()
+    Session.setTimeScale(1)
+end)
+```
+
+At 0.3, those 2 seconds of game time take about 6.7 real seconds.
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `scale` | `number` | How fast the world goes, from 0.05 to 4. 1 is normal. |
+
+## Notes
+
+- `Timers.after` and `Timers.every` count game time, so they slow down with everything else. Script time limits, web request timeouts, and the like stay on real time.
+- The network keeps its usual rate: players get as many updates a second as ever, each covering less game time.
