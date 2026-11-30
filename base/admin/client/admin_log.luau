@@ -173,6 +173,11 @@ Input.action("pause").pressed:connect(function()
     end
 end)
 
+-- The admin menu's Log page opens it too.
+Messages.listen("admin:open_log", function()
+    setOpen(true)
+end)
+
 Messages.post("scoreboard:add_button", { id = "admin_log", label = "Admin log" })
 Messages.listen("scoreboard:button", function(data: any)
     if type(data) == "table" and data.id == "admin_log" then

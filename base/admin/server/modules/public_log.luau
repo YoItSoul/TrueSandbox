@@ -27,8 +27,8 @@
 -- naming anyone who reported.
 --
 -- The owner (superadmin, or the host) can read one staff member's
--- lines alone, and joining, hears how many things staff did while
--- they were away.
+-- lines alone. Every staff member joining hears how many things the
+-- other staff did while they were away, if they may read the log.
 -- ============================================================
 
 local LogRelay = require("./log_relay")
@@ -238,8 +238,14 @@ local function newest(asker: ServerPlayer?, count: number): { string }
 end
 
 -- ============================================================
--- 3. While the owner was away
+-- 3. While a staff member was away
 -- ============================================================
+-- Kept for everyone with a rank, and the host. (The storage key
+-- still says owners: it began with the owner alone.)
+
+local function isStaff(player: ServerPlayer): boolean
+    return player.isHost or Ranks.rankOf(player) ~= nil
+end
 
 local function lastSeen(): { [string]: number }
     return Storage.get(LAST_SEEN_KEY, {} :: { [string]: number })
@@ -248,19 +254,20 @@ end
 -- Kept as the number of the newest line they could have read.
 local function noteSeen(player: ServerPlayer)
     local account = player.accountId
-    if account and isOwner(player) then
+    if account and isStaff(player) then
         local seen: any = lastSeen()
         seen[account] = written
         Storage.set(LAST_SEEN_KEY, seen)
     end
 end
 
--- How many things other staff did since this owner was last here,
--- or nil when they've never been here before, or aren't the owner.
+-- How many things other staff did since this staff member was last
+-- here, or nil when they've never been here before, aren't staff, or
+-- may not read the log.
 local function whileAway(player: ServerPlayer): string?
     local account = player.accountId
     local since = if account then lastSeen()[account] else nil
-    if not since or not isOwner(player) then
+    if not since or not isStaff(player) or not mayRead(player) then
         noteSeen(player)
         return nil
     end

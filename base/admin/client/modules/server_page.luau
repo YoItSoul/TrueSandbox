@@ -10,7 +10,9 @@
 --   admin.toml          any mistakes in it, in red
 --
 -- Log: the newest lines of the admin log, newest first. The full
--- log is a file in the server folder (logs/admin-<month>.txt).
+-- log is a file in the server folder (logs/admin-<month>.txt), with
+-- the details only staff see. Public log opens the log every player
+-- reads (client/admin_log.luau), with Whose for the owner.
 --
 -- The lists of game modes and maps come from the server, since
 -- the server may have mods this game doesn't.
@@ -104,7 +106,11 @@ local function build(
     UI.label({ parent = problemCard, text = "Mistakes in admin.toml", role = "caption" })
     local problemLines = UI.panel({ parent = problemCard, gap = sizes.gapSmall })
 
-    UI.label({ parent = logPage, text = "The admin log, newest first", role = "caption" })
+    local logTop = UI.panel({ parent = logPage, layout = "row", gap = sizes.gapSmall })
+    UI.label({ parent = logTop, text = "The admin log, newest first", role = "caption" })
+    UI.button({ parent = logTop, text = "Public log", look = "quiet" }).pressed:connect(function()
+        Messages.post("admin:open_log", {})
+    end)
     local logList = UI.scroll({
         parent = logPage,
         width = width,
