@@ -65,8 +65,8 @@ declare Color: {
 declare extern type SoundHandle with
     volume: number -- experimental
     pitch: number -- experimental
-    position: vector -- experimental
-    read loudness: number -- experimental -- client
+    read position: vector? -- experimental
+    write position: vector -- experimental
     function stop(self): ()
     function isPlaying(self): boolean
     function follow(self, entity: Entity?): () -- experimental

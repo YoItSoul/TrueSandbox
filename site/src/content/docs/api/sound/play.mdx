@@ -44,14 +44,13 @@ music:stop()
 
 | Field or method | Type | Description |
 | --- | --- | --- |
-| `volume` | `number` | How loud it is, from 0 to 4. |
-| `pitch` | `number` | How high, from 0.1 to 4. |
-| `position` | `vector` | Where it plays. |
+| `volume` | `number` | How loud it is, from 0 to 2. |
+| `pitch` | `number` | How high, from 0.05 to 4. |
+| `position` | `vector?` | Where it plays. It reads `nil` for a sound played without a `position`, and once it's over. |
 | `follow(entity)` | | Moves it with an entity, or lets it go with `nil`. See [`sound:follow`](/api/sound/follow/). |
-| `loudness` | `number` | On players' games only: how loud it is right now, from 0 to 1, for lights and bars that move with the music. |
 | `stop()`, `isPlaying()` | | Stops it, and tells you whether it's still playing. |
 
-Changes made on the server reach every player who hears the sound, and changes made on a player's game change it only there. A sound that has ended ignores changes. No sound plays louder than twice full volume, and the game turns down anything that stays near full volume for more than a second or so.
+Changes made on the server reach the players who heard the sound start, and changes made on a player's game change it only there. A sound that has ended ignores changes. No sound plays louder than twice full volume, and the game turns down anything that stays near full volume for more than a second or so.
 
 `Sound.play` is an old name for `Sounds.play`. It still works until API 1.0, with a warning.
 
@@ -61,4 +60,8 @@ Changes made on the server reach every player who hears the sound, and changes m
 | --- | --- |
 | No loaded mod has a sound by that name. | `There is no sound named "dor_open". Sounds you can use:` followed by the list. |
 | An option has the wrong kind of value. | The message names the option and says what each one takes. |
-| You give an option it doesn't have. | `Sound options have no "loop". You can use volume, pitch, position, looping, travelDelay, fullVolumeMeters, channel, caption, and reach.` |
+| You give an option it doesn't have. | `Sound options have no "loop". You can use volume, pitch, position, looping, travelDelay, fullVolumeMeters, channel, caption, reach, and follow.` |
+| A playing sound's `volume` is set out of range. | `A sound's volume goes from 0 to 2.` |
+| A playing sound's `pitch` is set out of range. | `A sound's pitch goes from 0.05 to 4.` |
+| You set another field of a playing sound. | `A sound's "channel" can't be changed. You can change volume, pitch, and position.` |
+| You read a field a sound doesn't have. | `Sounds have no "loudness". They have volume, pitch, position, stop, isPlaying, and follow.` |

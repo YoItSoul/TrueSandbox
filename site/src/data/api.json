@@ -18326,15 +18326,6 @@
 			"experimental": false
 		}
 	],
-	"SoundHandle.loudness": [
-		{
-			"declaration": "read SoundHandle.loudness: number",
-			"realms": [
-				"client"
-			],
-			"experimental": true
-		}
-	],
 	"SoundHandle.pitch": [
 		{
 			"declaration": "SoundHandle.pitch: number",
@@ -18348,7 +18339,16 @@
 	],
 	"SoundHandle.position": [
 		{
-			"declaration": "SoundHandle.position: vector",
+			"declaration": "read SoundHandle.position: vector?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		},
+		{
+			"declaration": "write SoundHandle.position: vector",
 			"realms": [
 				"server",
 				"client",
