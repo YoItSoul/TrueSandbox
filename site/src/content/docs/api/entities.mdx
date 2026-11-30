@@ -197,7 +197,7 @@ A whole small mod: four dummies, each given a pose: waving, waving with the othe
 
 ## Parts
 
-A model can have parts, each a group of its own meshes that every entity shows one choice of: a hat that's a cap, a helmet, or nothing; a vest or none; a backpack or none. One model then makes any combination, and each thing wears its own. Garry's Mod calls them bodygroups. Its `models.toml` lists them as `mesh_parts` (see [Mod format](/start/mod-format/#modelstoml)), and a new entity wears each part's `default`.
+A model can have parts, each a group of its own meshes that every entity shows one choice of: a hat that's a cap, a helmet, or nothing; a vest or none; a backpack or none. One model then makes any combination, and each thing wears its own. Garry's Mod calls them bodygroups. Its `models.toml` lists them as `parts` (see [Mod format](/start/mod-format/#modelstoml)), and a new entity wears each part's `default`.
 
 ```lua server
 local soldier = Entities.spawn("my_mod:soldier", vector.create(0, 1, 0), {
@@ -303,11 +303,11 @@ A kind of entity is a model plus what it does, defined once with [`Entities.defi
 local Balloon = Entities.define("balloon", {
     model = "tools:tool_balloon",
     values = { lift = 60 },
-    step = function(balloon, seconds)
+    onStep = function(balloon, seconds)
         local lift = balloon:getValue("lift", 60) :: number
         balloon:push(vector.create(0, (balloon.mass * 9.8 + lift) * seconds, 0))
     end,
-    touched = function(balloon, other, contact)
+    onTouched = function(balloon, other, contact)
         if contact.speed > 8 then
             balloon:destroy()
         end
@@ -319,8 +319,8 @@ Balloon:spawn(vector.create(0, 3, 0), { values = { lift = 120 } })
 
 - **Its state is in values.** A kind's `values` are each new one's starting values, and a spawn's `values` go over them. They're saved with the entity, so one that comes back from [`Entities.restore`](/api/entities/restore/) carries on where it was. `shown` lists the values every player's game sees and `ownerSees` the ones only its owner sees.
 - **It keeps its kind.** `entity.kind` names it, players' games know it, and saves keep it.
-- **What it does.** `spawned` runs after it's spawned or restored, and again for each one in the world when your mod reloads and defines the kind again. `step` runs each tick, or every `thinkEvery` seconds, spread over the ticks so a thousand don't all think at once. `touched` runs when it starts touching another entity or a person, with the point, the normal, and how fast they met. `hit` runs when it's damaged, `used` when a player uses it, and `removed` once it's gone.
-- **On players' games**, define it again by the same name in `client/` for `appeared`, `frame` (each frame it's in reach), and `gone`: flames, sounds, and lights that follow it.
+- **What it does.** `onSpawned` runs after it's spawned or restored, and again for each one in the world when your mod reloads and defines the kind again. `onStep` runs each tick, or every `thinkEvery` seconds, spread over the ticks so a thousand don't all think at once. `onTouched` runs when it starts touching another entity or a person, with the point, the normal, and how fast they met. `onHit` runs when it's damaged, `onUsed` when a player uses it, and `onRemoved` once it's gone.
+- **On players' games**, define it again by the same name in `client/` for `onSpawned` (when one comes into reach), `onStep` (each frame it's in reach), and `onRemoved` (when it leaves reach): flames, sounds, and lights that follow it.
 - **Spawning one**: `kind:spawn(position, options)`, `Entities.spawn("my_mod:balloon", position)`, or a spawn list item with `spawns = "balloon"`. `kind:all()` lists those in the world.
 
 Base's balloons are a kind (base/tools). A game holds at most 256 kinds.

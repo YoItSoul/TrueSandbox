@@ -11,8 +11,8 @@ import Members from '../../../components/Members.astro';
 A freedom is something a player switches on for themselves: flying through walls (`"noclip"`), turning off damage (`"god"`), or one your mod adds, like a jetpack or a third-person camera. It isn't a staff power. Using one isn't an admin action, so it needs no duty and isn't in the admin log, and every player's game shows a light "noclip" or "god" mark over whoever uses one (server.toml's `freedom_marks = false` turns the marks off). Staff noclip and god ([`player.noclip`](/api/players/fields/)) stay apart: logged, on duty, and marked "staff noclip".
 
 ```lua server given="player: ServerPlayer"
-local switched, reason = player:setFreedom("noclip", true)
-if not switched then
+local ok, reason = player:useFreedom("noclip")
+if not ok then
     print(reason) -- "Noclip isn't allowed here."
 end
 ```

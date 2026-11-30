@@ -908,7 +908,7 @@ export type ServerEvents = CommonEvents & {
     PlayerJoined: Signal<ServerPlayer>,
     PlayerSpawned: Signal<ServerPlayer>,
     WeaponFired: Signal<ServerPlayer, ServerWeapon, ServerRaycastHit?>,
-    WeaponDryFired: Signal<ServerPlayer, ServerWeapon>,
+    WeaponEmptied: Signal<ServerPlayer, ServerWeapon>,
     WeaponReloaded: Signal<ServerPlayer, ServerWeapon>,
     PlayerHit: Signal<PlayerHit>,
     CharacterHit: Signal<CharacterHit>, -- experimental

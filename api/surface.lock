@@ -596,13 +596,18 @@ client        read FlashOptions.color: Color?
 client        read FlashOptions.duration: number
 client        export type FogDetail = "low" | "high"
 client        declare extern type Font
+server        export type FreedomChange = {...}
+server        read FreedomChange.freedom: string
+server        read FreedomChange.isOn: boolean
+server        read FreedomChange.player: ServerPlayer
+server        read FreedomChange.reason: string?
 server        export type FreedomDefinition = {...}
 server        read FreedomDefinition.default: FreedomWho?
+server        read FreedomDefinition.onToggled: ((change: FreedomChange) -> ())?
 server        read FreedomDefinition.title: string
-server        read FreedomDefinition.toggle: ((player: ServerPlayer, freedom: string, on: boolean, reason: string?) -> ())?
 server        export type FreedomDescriptor = {...}
 server        read FreedomDescriptor.default: FreedomWho
-server        read FreedomDescriptor.locked: string?
+server        read FreedomDescriptor.lockReason: string?
 server        read FreedomDescriptor.mod: string
 server        read FreedomDescriptor.name: string
 server        read FreedomDescriptor.title: string
@@ -1035,9 +1040,9 @@ client        read OfferedInteraction.icon: string?
 client        read OfferedInteraction.name: string
 client        read OfferedInteraction.text: string
 client        export type OwnFreedom = {...}
-client        read OwnFreedom.allowed: boolean
+client        read OwnFreedom.isAllowed: boolean
+client        read OwnFreedom.isOn: boolean
 client        read OwnFreedom.name: string
-client        read OwnFreedom.on: boolean
 client        read OwnFreedom.reason: string?
 client        read OwnFreedom.title: string
 client        export type PaintCircleOptions = {...}
@@ -1351,17 +1356,17 @@ server        export type RoleDescriptor = {...}
 server        read RoleDescriptor.badge: string?
 server        read RoleDescriptor.color: Color?
 server        read RoleDescriptor.deny: { string }
+server        read RoleDescriptor.isPublic: boolean
 server        read RoleDescriptor.mod: string
 server        read RoleDescriptor.name: string
 server        read RoleDescriptor.permissions: { string }
-server        read RoleDescriptor.public: boolean
 server        read RoleDescriptor.title: string
 all           export type RoleGrant = {...}
 all           read RoleGrant.badge: string?
 all           read RoleGrant.by: string
 all           read RoleGrant.color: Color?
 all           read RoleGrant.expiresAt: number?
-all           read RoleGrant.public: boolean
+all           read RoleGrant.isPublic: boolean
 all           read RoleGrant.role: string
 all           read RoleGrant.source: string
 all           read RoleGrant.title: string
@@ -1438,12 +1443,12 @@ server        read SavedJoint.secondBone: string?
 server        read SavedJoint.strength: number?
 server        read SavedJoint.tension: number?
 server        export type SavedSeat = {...}
-server        read SavedSeat.driver: boolean?
+server        read SavedSeat.drives: boolean?
 server        read SavedSeat.exits: { { number } }?
 server        read SavedSeat.facing: number?
 server        read SavedSeat.pose: string?
 server        read SavedSeat.position: { number }
-server        read SavedSeat.use: boolean?
+server        read SavedSeat.usable: boolean?
 server        export type SavedValue = {...}
 server        read SavedValue.value: JsonValue
 server        read SavedValue.visibleTo: ("server" | "owner" | "everyone")?
@@ -1453,20 +1458,20 @@ all           read ScriptSourceTiming.calls: number
 all           read ScriptSourceTiming.longestSeconds: number
 all           read ScriptSourceTiming.source: string
 all           export type Seat<P = Player> = {...}
-all           read Seat.driver: boolean
+all           read Seat.drives: boolean
 all           read Seat.exits: { vector }
 all           read Seat.facing: number
 all           read Seat.occupant: P?
 all           read Seat.pose: string?
 all           read Seat.position: vector
-all           read Seat.use: boolean
+all           read Seat.usable: boolean
 server        export type SeatDefinition = {...}
-server        read SeatDefinition.driver: boolean?
+server        read SeatDefinition.drives: boolean?
 server        read SeatDefinition.exits: { vector }?
 server        read SeatDefinition.facing: number?
 server        read SeatDefinition.pose: string?
 server        read SeatDefinition.position: vector
-server        read SeatDefinition.use: boolean?
+server        read SeatDefinition.usable: boolean?
 server        export type SecretSettings = {...}
 server        read SecretSettings.deaths: boolean?
 server        read SecretSettings.positions: boolean?
@@ -1537,7 +1542,7 @@ server        ServerEvents.EntityHit: Signal<EntityHit>
 server        ServerEvents.EntityOwnerChanged: Signal<ServerEntity, ServerPlayer?>
 server        ServerEvents.EntityRemoved: Signal<Entity>
 server        ServerEvents.EntitySpawned: Signal<ServerEntity>
-server        ServerEvents.FreedomChanged: Signal<ServerPlayer, string, boolean, string?>
+server        ServerEvents.FreedomChanged: Signal<FreedomChange>
 server        ServerEvents.InteractionRequested: Signal<InteractionRequest>
 server        ServerEvents.JointBroken: Signal<JointBreak>
 server        ServerEvents.PermissionsChanged: Signal<ServerPlayer>
@@ -1557,7 +1562,7 @@ server        ServerEvents.StatusChanged: Signal<ServerEntity, AppliedStatus>
 server        ServerEvents.StatusRemoved: Signal<ServerEntity, AppliedStatus, StatusEnd>
 server        ServerEvents.VoiceHearing: Signal<VoiceHearing>
 server        ServerEvents.WaterEntered: Signal<ServerEntity | ServerPlayer | Character, vector, number>
-server        ServerEvents.WeaponEmpty: Signal<ServerPlayer, ServerWeapon>
+server        ServerEvents.WeaponEmptied: Signal<ServerPlayer, ServerWeapon>
 server        ServerEvents.WeaponFired: Signal<ServerPlayer, ServerWeapon, ServerRaycastHit?>
 server        ServerEvents.WeaponReloaded: Signal<ServerPlayer, ServerWeapon>
 server        export type ServerHit = ServerRaycastHit
@@ -1601,7 +1606,6 @@ server        ServerPlayer.holdDistance: number?
 server        read ServerPlayer.inventory: { ServerWeapon }
 server        read ServerPlayer.isAdmin: boolean
 server        read ServerPlayer.isHost: boolean
-server        ServerPlayer.isTurningHeld: boolean
 server        read ServerPlayer.isUsing: boolean
 server        ServerPlayer.jumpHeight: number
 server        ServerPlayer.lean: number
@@ -1616,6 +1620,7 @@ server        ServerPlayer.sight: PlayerSight?
 server        ServerPlayer.staffPowersShown: boolean
 server        ServerPlayer.swimSpeed: number
 server        ServerPlayer.triggerDown: boolean
+server        ServerPlayer.turningHeld: boolean
 server        ServerPlayer.using: boolean
 server        ServerPlayer.voiceMuted: boolean
 server        ServerPlayer.walkSpeed: number
@@ -1642,7 +1647,6 @@ server        function ServerPlayer:respawn(options: RespawnOptions?): ()
 server        function ServerPlayer:revealDeath(): ()
 server        function ServerPlayer:setBodyPart(part: string, choice: string): ()
 server        function ServerPlayer:setBodyPartColor(part: string, color: Color?): ()
-server        function ServerPlayer:setFreedom(freedom: string, on: boolean): (boolean, string?)
 server        function ServerPlayer:setValue(key: string, value: (JsonValue | Entity)?, options: ValueOptions?): ()
 server        function ServerPlayer:share(other: ServerPlayer, isShared: boolean): ()
 server        function ServerPlayer:shareWith(other: ServerPlayer): ()
@@ -1653,8 +1657,10 @@ server        function ServerPlayer:stand(): ()
 server        function ServerPlayer:stopMoving(): ()
 server        function ServerPlayer:stopSharingWith(other: ServerPlayer): ()
 server        function ServerPlayer:stopSpectating(): ()
+server        function ServerPlayer:stopUsingFreedom(freedom: string): ()
 server        function ServerPlayer:teleport(position: vector, options: TeleportOptions?): ()
 server        function ServerPlayer:throw(options: PlayerThrowOptions?): ServerEntity?
+server        function ServerPlayer:useFreedom(freedom: string): (boolean, string?)
 server        function ServerPlayer:weaponsIn(slot: WeaponSlot): { ServerWeapon }
 server        export type ServerProfileReport = {...}
 server        read ServerProfileReport.counts: { read entities: number, read effects: number, read projectiles: number, read sounds: number, read lines: number }
@@ -1805,12 +1811,12 @@ all           read SpawnItem.attachments: { [string]: string }?
 all           read SpawnItem.category: string
 all           read SpawnItem.gives: string?
 all           read SpawnItem.id: string
+all           read SpawnItem.isRestricted: boolean
 all           read SpawnItem.name: string
 all           read SpawnItem.partColors: { read [string]: Color }?
 all           read SpawnItem.parts: { read [string]: string }?
 all           read SpawnItem.picture: string?
 all           read SpawnItem.ragdoll: boolean
-all           read SpawnItem.restricted: boolean
 all           read SpawnItem.spawns: string?
 all           read SpawnItem.tab: string?
 all           export type SpawnItemDefinition = {...}
@@ -1823,7 +1829,7 @@ all           read SpawnItemDefinition.partColors: { read [string]: Color }?
 all           read SpawnItemDefinition.parts: { read [string]: string }?
 all           read SpawnItemDefinition.picture: string?
 all           read SpawnItemDefinition.ragdoll: boolean?
-all           read SpawnItemDefinition.restricted: SpawnRestriction?
+all           read SpawnItemDefinition.restrictTo: SpawnRestriction?
 all           read SpawnItemDefinition.spawns: string?
 all           read SpawnItemDefinition.tab: string?
 server        export type SpawnOptions = EntitySpawnOptions
@@ -1868,8 +1874,8 @@ server        Status.remove: (target: DamageTarget, status: string | StatusDescr
 server        export type StatusDefinition = {...}
 server        read StatusDefinition.duration: number?
 server        read StatusDefinition.maxStacks: number?
+server        read StatusDefinition.onTick: ((target: ServerEntity, status: AppliedStatus) -> ())?
 server        read StatusDefinition.stacking: StatusStacking?
-server        read StatusDefinition.tick: ((target: ServerEntity, status: AppliedStatus) -> ())?
 server        read StatusDefinition.tickSeconds: number?
 server        read StatusDefinition.visibleTo: ValueVisibility?
 all           export type StatusDescriptor = {...}
@@ -2111,7 +2117,7 @@ client        UIKeyBinder.device: UIKeyBinderDevice
 client        UIKeyBinder.enabled: boolean
 client        UIKeyBinder.font: Font?
 client        read UIKeyBinder.input: string?
-client        read UIKeyBinder.listening: boolean
+client        read UIKeyBinder.isListening: boolean
 client        read UIKeyBinder.text: string
 client        UIKeyBinder.textSize: number
 client        export type UIKeyBinderDevice = "keyboard" | "controller"

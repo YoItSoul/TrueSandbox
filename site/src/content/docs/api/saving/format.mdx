@@ -52,7 +52,7 @@ Each entity:
 | `ragdoll`, `bones` |  | Whether it's a ragdoll, and each bone's `name`, `position`, `rotation`, and `frozen`. |
 | `tags`, `useText` |  | As on the entity. |
 | `values` | `{ [string]: SavedValue }?` | Each value, as `{ value = ..., visibleTo = "server" \| "owner" \| "everyone" }`. |
-| `seats` | `{ SavedSeat }?` | Its own seats, as on [`entity.seats`](/api/seats/): `position` (needed), `facing`, `exits`, and `pose`, with `driver` and `use` when they're `true`. |
+| `seats` | `{ SavedSeat }?` | Its own seats, as on [`entity.seats`](/api/seats/): `position` (needed), `facing`, `exits`, and `pose`, with `drives` and `usable` when they're `true`. |
 | `owner` | `string?` | The owner's account id, only with `owners = true`. |
 
 Each joint:

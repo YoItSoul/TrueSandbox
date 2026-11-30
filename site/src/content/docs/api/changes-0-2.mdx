@@ -100,7 +100,7 @@ return table.freeze({ Rifle = Rifle })
 | `player.inventory`, `player:weaponsIn(slot)`, `player.activeWeapon` | Read | What the player carries and holds |
 | `weapon.ammo`, `weapon.reserveAmmo` | Server can change | Rounds in the magazine and in reserve |
 | `Events.WeaponFired` | Server | `player`, `weapon`, and the `hit` (or `nil`) |
-| `Events.WeaponEmpty` | Server | A magazine just ran out |
+| `Events.WeaponEmptied` | Server | A magazine just ran out |
 | `Events.WeaponReloaded` | Server | A reload just finished |
 | `LocalPlayer.bind.ammo`, `bind.reserveAmmo` | Client | For the HUD |
 
@@ -133,7 +133,7 @@ Attachments can change the weapon's numbers, like `spread`, `recoil`, `magazineS
 A tactical game mode could make running dry on your rifle pull out your pistol straight away, instead of reloading:
 
 ```lua title="server/quick_switch.luau"
-Events.WeaponEmpty:connect(function(player, weapon)
+Events.WeaponEmptied:connect(function(player, weapon)
     local pistol = player:weaponsIn("secondary")[1]
     if weapon.slot == "primary" and pistol and pistol.ammo > 0 then
         player:quickSwitch(pistol)
@@ -246,7 +246,7 @@ return {}
 
 | New | Where | What it does |
 | --- | --- | --- |
-| `Spawnlist.add(item)` | Shared | Adds an item. `spawns` is a model name; `gives` is a weapon. `restricted` limits who can use it (see below) |
+| `Spawnlist.add(item)` | Shared | Adds an item. `spawns` is a model name; `gives` is a weapon. `restrictTo` limits who can use it (see below) |
 | `Spawnlist.all()` | Shared | Every item, from every mod, for menus to show |
 | `Events.SpawnRequested` | Server | Fires before anything is spawned from a menu. Set `request.allowed = false` to block it, for example in a game mode with no spawning |
 
@@ -262,7 +262,7 @@ Spawnlist.add({
     category = "Weapons",
     name = "Minigun",
     gives = "minigun",
-    restricted = {
+    restrictTo = {
         accounts = { "key:3f9a2c71d0e5b48a19c2" },
         values = { rank = { "admin", "moderator" } },
     },

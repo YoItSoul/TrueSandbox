@@ -44,11 +44,11 @@ Each side hears of its own list. A server that takes an item off and puts it bac
 
 An item needs an `id`, a `category`, a `name`, and either `spawns` for a model or `gives` for a weapon. Every field is on [`Spawnlist.add`](/api/spawnlist/add/).
 
-Items you get back have their full `id`, like `"crates:crate_small"`, and `restricted` is `true` or `false`.
+Items you get back have their full `id`, like `"crates:crate_small"`, and `isRestricted` is `true` or `false`.
 
 ## Restricted items
 
-Leave out `restricted`, and anyone can use the item. To limit it, name the accounts that may use it, a [permission](/api/permissions/) they need, or the [player values](/api/players/) they need. Having any one of them is enough.
+Leave out `restrictTo`, and anyone can use the item. To limit it, name the accounts that may use it, a [permission](/api/permissions/) they need, or the [player values](/api/players/) they need. Having any one of them is enough.
 
 ```lua
 Spawnlist.add({
@@ -56,7 +56,7 @@ Spawnlist.add({
     category = "Weapons",
     name = "Minigun",
     gives = Weapons.get("minigun"),
-    restricted = {
+    restrictTo = {
         accounts = { "key:3f9a2c71d0e5b48a19c2" },
         permission = "admin:spawn_anything",
         values = { rank = { "admin", "moderator" } },

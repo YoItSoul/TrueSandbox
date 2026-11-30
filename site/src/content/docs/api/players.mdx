@@ -140,7 +140,7 @@ Values can be text, numbers, true or false, tables of those, and [entities](/api
 
 `getValue(key, default)` gives back `default` when there's nothing to read (or you can't see it) or the value is another type, so `player:getValue("money", 0)` is always a number and needs no checking. Only the top level is checked: a table default takes any table.
 
-Every mod reads and writes the same values on a player, so mods can work together, like a spawn list item `restricted` to players whose `team` is `"blue"`, set by your game mode. For a value only your mod means, start the key with your mod's id, like `"my_mod:money"`, the way Base's mods do (`"scoreboard:kills"`, `"admin:rank"`). Use [`Storage`](/api/storage/) to keep them longer. Remove one with `player:removeValue(key)`, or by setting it to `nil`.
+Every mod reads and writes the same values on a player, so mods can work together, like a spawn list item restricted to players whose `team` is `"blue"`, set by your game mode. For a value only your mod means, start the key with your mod's id, like `"my_mod:money"`, the way Base's mods do (`"scoreboard:kills"`, `"admin:rank"`). Use [`Storage`](/api/storage/) to keep them longer. Remove one with `player:removeValue(key)`, or by setting it to `nil`.
 
 `player.valueChanged` fires on the server, and on every client that can see the value, whenever one changes. It gets the key, the new value, and the old one (`nil` when it was just added or removed).
 

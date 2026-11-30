@@ -2,6 +2,7 @@
 title: Events.FreedomChanged
 description: Fires when a player's freedom, like noclip, goes on or off, with a reason when the game turned it off.
 member: ServerEvents.FreedomChanged
+covers: [FreedomChange]
 summary: Fires when a player's freedom, like noclip, goes on or off, with a reason when the game turned it off.
 group: Players
 guide: /api/freedoms/
@@ -10,9 +11,9 @@ guide: /api/freedoms/
 Fires on the server when a player's [freedom](/api/freedoms/) goes on or off, once a tick for each.
 
 ```lua
-Events.FreedomChanged:connect(function(player, freedom, on, reason)
-    if not on and reason then
-        print(player.name, "lost", freedom, "because", reason)
+Events.FreedomChanged:connect(function(change)
+    if not change.isOn and change.reason then
+        print(change.player.name, "lost", change.freedom, "because", change.reason)
     end
 end)
 ```
@@ -21,7 +22,15 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
+| `change` | `FreedomChange` | What changed. You can read it, but you can't change it. |
+
+### FreedomChange
+
+| Field | Type | Description |
+| --- | --- | --- |
 | `player` | `ServerPlayer` | Whose freedom. |
 | `freedom` | `string` | Its name, like `"noclip"`. |
-| `on` | `boolean` | On now, or off. |
+| `isOn` | `boolean` | It's `true` when it's on now. |
 | `reason` | `string?` | Set when the game turned it off, not the player: the host stopped allowing it, or a game mode [locked](/api/freedoms/lock/) it. |
+
+A freedom's own `onToggled`, from [`Freedoms.define`](/api/freedoms/define/), gets the same table.

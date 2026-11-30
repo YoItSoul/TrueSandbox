@@ -43,7 +43,7 @@ A beacon: a crate players switch on and off with **E**, which shows a line above
         shown = { "lit" },
         usable = true,
         useText = "Switch",
-        used = function(beacon, player)
+        onUsed = function(beacon, player)
             beacon:setValue("lit", not beacon:getValue("lit", false), { visibleTo = "everyone" })
         end,
     })
@@ -58,7 +58,7 @@ A beacon: a crate players switch on and off with **E**, which shows a line above
 
     Entities.define("beacon", {
         model = "crates:crate_small",
-        frame = function(beacon)
+        onStep = function(beacon)
             if beacon:getValue("lit", false) then
                 Lines.draw(beacon.position, beacon.position + vector.create(0, 1, 0))
             end
@@ -74,18 +74,18 @@ A beacon: a crate players switch on and off with **E**, which shows a line above
 
 | Server | When |
 | --- | --- |
-| `spawned` | After it's spawned or restored, and for each one in the world when your mod reloads. |
-| `step` | Each tick, or every `thinkEvery` seconds. |
-| `touched` | It starts touching another entity or a person, with the point, normal, and speed. |
-| `hit` | It's damaged. |
-| `used` | A player uses it (`usable = true`). |
-| `removed` | Once it's gone. |
+| `onSpawned` | After it's spawned or restored, and for each one in the world when your mod reloads. |
+| `onStep` | Each tick, or every `thinkEvery` seconds. |
+| `onTouched` | It starts touching another entity or a person, with the point, normal, and speed. |
+| `onHit` | It's damaged. |
+| `onUsed` | A player uses it (`usable = true`). |
+| `onRemoved` | Once it's gone. |
 
 | Client | When |
 | --- | --- |
-| `appeared` | It comes into reach. |
-| `frame` | Each frame it's in reach. |
-| `gone` | It leaves reach or is removed. |
+| `onSpawned` | It comes into reach. |
+| `onStep` | Each frame it's in reach. |
+| `onRemoved` | It leaves reach or is removed. |
 
 The server decides what happens. The client only draws: flames, sounds, lights that follow it.
 

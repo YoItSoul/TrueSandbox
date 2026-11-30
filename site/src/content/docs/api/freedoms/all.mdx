@@ -13,13 +13,13 @@ On the server, every freedom in the order it was defined, noclip and god first, 
 
 ```lua server
 for _, freedom in Freedoms.all() do
-    print(freedom.name, freedom.who, freedom.locked)
+    print(freedom.name, freedom.who, freedom.lockReason)
 end
 ```
 
 ```lua client
 for _, freedom in Freedoms.all() do
-    if freedom.allowed then
+    if freedom.isAllowed then
         print("You may", freedom.title)
     end
 end
@@ -27,4 +27,4 @@ end
 
 ## Returns
 
-On the server, `{ FreedomDescriptor }` (see [`Freedoms.define`](/api/freedoms/define/)). On a player's game, `{ OwnFreedom }`, read-only: `name`, `title`, `allowed`, `on`, and `reason` (when not allowed). It's empty until the server has told the game, a moment after joining.
+On the server, `{ FreedomDescriptor }` (see [`Freedoms.define`](/api/freedoms/define/)). On a player's game, `{ OwnFreedom }`, read-only: `name`, `title`, `isAllowed`, `isOn`, and `reason` (when not allowed). It's empty until the server has told the game, a moment after joining.

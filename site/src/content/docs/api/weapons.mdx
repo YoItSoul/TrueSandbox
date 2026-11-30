@@ -377,7 +377,7 @@ A hit on a player does the weapon's `damage` times the [body part's multiplier](
 A game mode could pull out your pistol the moment your rifle runs dry, instead of reloading:
 
 ```lua title="server/quick_switch.luau"
-Events.WeaponEmpty:connect(function(player, weapon)
+Events.WeaponEmptied:connect(function(player, weapon)
     local pistol = player:weaponsIn("secondary")[1]
     if weapon.slot == "primary" and pistol and pistol.ammo > 0 then
         player:quickSwitch(pistol)

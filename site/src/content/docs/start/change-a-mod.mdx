@@ -86,7 +86,7 @@ Base mods never `require` each other. They talk through messages, tags, values o
 | --- | --- | --- |
 | Hide Base's health, ammo, or crosshair, and draw your own | `base:hud` | Client |
 | Add things to the spawn menu, on tabs of your own | [`Spawnlist.add`](/api/spawnlist/) | Both |
-| Lock spawn menu items, or stop a spawn | `restricted` and `Events.SpawnRequested` ([Spawnlist](/api/spawnlist/#restricted-items)) | Server |
+| Lock spawn menu items, or stop a spawn | `restrictTo` and `Events.SpawnRequested` ([Spawnlist](/api/spawnlist/#restricted-items)) | Server |
 | Let everyone grab, carry, tool, and remove anyone's things | `base:protection` | Server |
 | Put a line in everyone's chat | `chat:say` | Server |
 | Add a command, typed in the console or after `/` in chat | [`Console.command`](/api/console/) | Both |

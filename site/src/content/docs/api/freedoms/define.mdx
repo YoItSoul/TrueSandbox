@@ -5,7 +5,7 @@ member: Freedoms.define
 covers: [FreedomDefinition, FreedomDescriptor, FreedomWho, Freedoms]
 summary: Adds a freedom of your mod's own, like a jetpack, that the server chooses who may use.
 group: On the server
-related: [Freedoms.all, ServerPlayer:setFreedom, ServerEvents.FreedomChanged]
+related: [Freedoms.all, ServerPlayer:useFreedom, ServerEvents.FreedomChanged]
 guide: /api/freedoms/
 ---
 
@@ -15,8 +15,8 @@ Adds a freedom of your mod's own. It gets a switch on the spawn menu's Server ta
 Freedoms.define("jetpack", {
     title = "fly with a jetpack",
     default = "everyone",
-    toggle = function(player, freedom, on, reason)
-        player:setValue("jetpack", on)
+    onToggled = function(change)
+        change.player:setValue("jetpack", change.isOn)
     end,
 })
 ```
@@ -34,11 +34,11 @@ Freedoms.define("jetpack", {
 | --- | --- | --- |
 | `title` | `string` | What it lets a player do, up to 80 letters, to finish "Everyone may ...": `"fly with a jetpack"`. The `freedom` command shows it. |
 | `default` | `FreedomWho?` | Who may when neither the host nor the game mode says: `"everyone"`, `"staff"`, `"nobody"` (the default), or a role's name. |
-| `toggle` | `function?` | Runs on the server when a player's freedom goes on or off: `(player, freedom, on, reason)`, the same as [`Events.FreedomChanged`](/api/events/freedom-changed/). |
+| `onToggled` | `((change: FreedomChange) -> ())?` | Runs on the server when a player's freedom goes on or off. It gets the same [`FreedomChange`](/api/events/freedom-changed/#freedomchange) as `Events.FreedomChanged`. |
 
 ## Returns
 
-`FreedomDescriptor`, read-only: `name`, `title`, `default`, `who` (who may now), `mod`, and `locked` (a game mode's reason, while it's locked).
+`FreedomDescriptor`, read-only: `name`, `title`, `default`, `who` (who may now), `mod`, and `lockReason` (a game mode's reason, while it's locked).
 
 ## Errors
 

@@ -1,7 +1,7 @@
 ---
-title: Events.WeaponEmpty
+title: Events.WeaponEmptied
 description: Fires when a weapon's magazine runs out.
-member: ServerEvents.WeaponEmpty
+member: ServerEvents.WeaponEmptied
 summary: Fires when a weapon's magazine runs out.
 group: Weapons
 related: [ServerEvents.WeaponReloaded]
@@ -11,7 +11,7 @@ guide: /api/events/
 Fires when a weapon's magazine runs out.
 
 ```lua server
-Events.WeaponEmpty:connect(function(player, weapon)
+Events.WeaponEmptied:connect(function(player, weapon)
     -- ...
 end)
 ```

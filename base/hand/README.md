@@ -48,7 +48,7 @@ end)
   1. Numbers you can tune, and `hand:setup`, the message that changes them
   2. Remembering what each hand is doing
   3. Finding what the player is looking at (`Physics.raycast`)
-  4. What the hand can do (`player:grab`, `player:release`, `player:throw`, `entity.frozen`, `player.isTurningHeld`)
+  4. What the hand can do (`player:grab`, `player:release`, `player:throw`, `entity.frozen`, `player.turningHeld`)
   5. Connecting buttons to actions (`Weapons.onAction`)
   6. The mouse wheel (`Net.listen`, `player.holdDistance`)
   7. Cleaning up (including a weapon given and taken away in one moment, which is already gone when the news arrives: `weapon:isValid()` first)

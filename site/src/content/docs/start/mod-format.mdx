@@ -170,11 +170,11 @@ For a photographed sky, put an HDRI (`.hdr`) in the map's `assets` folder, like 
 ```toml title="mod.toml"
 [sky]
 hdri = "skies/belfast_sunset_puresky_4k.hdr"   # in assets/
-hdri_turn = 163           # turns the picture, in degrees, so its sun sits where sun_bearing says
-hdri_strength = 0.6       # brighter or dimmer than the photo
+hdri_rotation = 163       # turns the picture, in degrees, so its sun sits where sun_bearing says
+hdri_brightness = 0.6     # brighter or dimmer than the photo
 ```
 
-Use a "pure sky" picture (no ground). To line up the sun, start with `hdri_turn = 0`, see which compass bearing the picture's sun lands on, and turn by that bearing minus `sun_bearing`. Foundry and Route 9 Motel do this, and bake with the same sky.
+Use a "pure sky" picture (no ground). To line up the sun, start with `hdri_rotation = 0`, see which compass bearing the picture's sun lands on, and turn by that bearing minus `sun_bearing`. Foundry and Route 9 Motel do this, and bake with the same sky.
 
 <Aside>
 A server sends the sky to players who don't have the map, like every other file in it ([limits](/host/mods/#limits)). The game checks every row of the picture before reading it: Radiance `.hdr` stored the usual way (RGBE, like Poly Haven's), up to 8192 pixels a side. Anything else keeps the game's sky, and the log says why. `--check-mod` checks it too.
@@ -309,7 +309,7 @@ surface = "wood"
 | `kind` | `"prop"` (the default), `"rig"` for animated models like bodies, arms, and guns with moving parts, or `"vehicle"` (see [vehicles](#vehicles)). Rigs can be held, worn, and [previewed](/api/models/), not spawned. |
 | `surface` | What it's made of, for impact effects and sounds, like `"wood"` or `"metal"`. |
 | `lightmap` | Lighting baked in Blender, a picture inside `assets/`, drawn on the model's second UV map. See [baked lighting](/start/maps-blender/#baked-lighting). |
-| `lightmap_energy` | How bright the baked lighting is drawn. Default `1.0`. |
+| `lightmap_brightness` | How bright the baked lighting is drawn. Default `1.0`. |
 | `lightmap_range` | For lightmaps baked with `--range` (light brighter than white): the same number. Default `1.0`. |
 | `sharp` | `true` for blades, which cut. |
 | `soft` | `true` makes it a [soft object](/api/entities/#soft-objects) when spawned; `pressure`, `stiffness`, `damping`, `shrinking`, and `passes` set how it behaves. |
@@ -324,7 +324,7 @@ surface = "wood"
 | `animations_from` | For rigs: another rig whose animations this one plays, by full id, like `"kinemation_weapons:role_player_body"`. The skeletons must match: the same bone names and nodes, each bone turned the same way in the pose the model was made in. Bones can sit elsewhere, so a body can be shorter, taller, or built differently: the donor's hip movement is scaled to this body's hip height, so its feet stay on the floor. Sharing one set of animations loads much faster than each body carrying a copy. The Bodies base mod's `source/make_bodies.gd` builds a model this way. |
 | `scale` | For rigs: the model's own size, from 0.1 to 10, for a body that comes out of its maker too big or too small. Whoever wears it is drawn that size and gets a capsule, eyes, hip travel, and ragdoll to match, and a character's own [`scale`](/api/characters/spawn/) multiplies it. Only rigs take one. Default 1. |
 | `ragdoll_mass` | The whole ragdoll's weight in kilograms, split between the bones by size. A scaled body's ragdoll weighs its scale cubed times as much. Default 75. |
-| `mesh_parts` | Groups of the model's meshes that each thing wearing it shows one choice of, like a hat that's a cap, a helmet, or nothing: `mesh_parts = [{ name = "hat", default = "cap", choices = { cap = ["Cap"], helmet = ["Helmet", "Visor"], none = [] } }]`. Each choice lists mesh names from the file (none for a choice that shows nothing), and `default` is what a new thing wears. At most 32 parts of 32 choices; names are lowercase letters, digits, and `_`; a mesh belongs to one part at most, and meshes in no part always show. Scripts choose and tint them: see [Parts](/api/entities/#parts). |
+| `parts` | Groups of the model's meshes that each thing wearing it shows one choice of, like a hat that's a cap, a helmet, or nothing: `parts = [{ name = "hat", default = "cap", choices = { cap = ["Cap"], helmet = ["Helmet", "Visor"], none = [] } }]`. Each choice lists mesh names from the file (none for a choice that shows nothing), and `default` is what a new thing wears. At most 32 parts of 32 choices; names are lowercase letters, digits, and `_`; a mesh belongs to one part at most, and meshes in no part always show. Scripts choose and tint them: see [Parts](/api/entities/#parts). |
 | `health` | How much damage it takes to break. Leave it out and it never breaks. Base's [breakables](/start/base-mod-contracts/#breakables) does the breaking. |
 | `pieces` | The models it breaks into, like `["vase_piece_1", "vase_piece_2"]`, each made where it sits in the whole model. `tools/blender/break_into_pieces.py` cuts a model into pieces and writes these entries. |
 | `node` | Take only this node of the file (and what's under it), for files holding several models, like all the pieces of one prop. |
@@ -382,11 +382,11 @@ seats = [
 ]
 engine_force = 1000
 brake_force = 30
-steer_degrees = 32
+steering_degrees = 32
 steering_wheel = [0.3, 1.13, 0.28]
 steering_radius = 0.19
 engine_sound = "engine"
-parts = [{ model = "steering_wheel", position = [0.3, 1.13, 0.28], steers = true, steering_axis = [0, 0.42, -0.91] }]
+fixed_models = [{ model = "steering_wheel", position = [0.3, 1.13, 0.28], steers = true, steering_axis = [0, 0.42, -0.91] }]
 wheels = [
     { model = "wheel", position = [1.1, 0.5, 1.8], radius = 0.53, steers = true },
     { model = "wheel", position = [-1.1, 0.5, 1.8], radius = 0.53, steers = true },
@@ -401,9 +401,9 @@ wheels = [
 | `seats` | Up to 16, each a `position` and whether it's the `driver`'s. With none marked, the first seat drives. For a driver only, `seat = [x, y, z]` does the same. |
 | `engine_force` | How hard the engine pushes each wheel that `drives`, in newtons, so four driven wheels push four times as hard. Default 4000. |
 | `brake_force` | How hard the brakes hold. Default 60. |
-| `steer_degrees` | How far the steering wheels turn at full lock. Default 30, at most 80. |
-| `steering_wheel`, `steering_radius` | The steering wheel's middle and size (0.18 m), so the driver's hands hold its rim. When a part there steers, the hands go round with it. |
-| `parts` | Other models fixed to the body, like the steering wheel or a turret, each a `model` and `position`. A part with `steers = true` turns with the steering on everyone's screen: `steering_turn` degrees at full lock (90; -720 to 720, negative turns it the other way), about `steering_axis` through its position (`[0, 0, -1]`, pointing back at the driver: for a steering wheel, its column). |
+| `steering_degrees` | How far the steering wheels turn at full lock. Default 30, at most 80. |
+| `steering_wheel`, `steering_radius` | The steering wheel's middle and size (0.18 m), so the driver's hands hold its rim. When a fixed model there steers, the hands go round with it. |
+| `fixed_models` | Other models fixed to the body, like the steering wheel or a turret, each a `model` and `position`. One with `steers = true` turns with the steering on everyone's screen: `steering_turn_degrees` at full lock (90; -720 to 720, negative turns it the other way), about `steering_axis` through its position (`[0, 0, -1]`, pointing back at the driver: for a steering wheel, its column). |
 | `engine_sound` | A looping sound from `assets/sounds/`, played at the vehicle while the driver's seat is taken. Pitch and volume rise as the engine revs: with speed, more in a low gear (`power` above 1), and with the throttle when standing still. Leave it out for a silent vehicle. The vehicles mod has a stand-in loop, `vehicles:engine`. |
 | `engine_pitch`, `engine_top_speed` | The sound's pitch at idle and full revs (`[0.8, 2.0]`, from 0.1 to 4), and the speed in m/s at full revs in the usual gear (25). |
 | `center_of_mass` | Where its weight sits. Leave it out for between the wheels, as low as their middles, which keeps it steady in turns. |

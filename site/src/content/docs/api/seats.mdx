@@ -15,8 +15,8 @@ local bench = Entities.spawn("my_mod:bench", vector.create(0, 0, 0), { frozen = 
 bench.usable = true
 bench.useText = "Sit"
 bench.seats = {
-    { position = vector.create(-0.4, 0.6, 0), exits = { vector.create(-0.4, 0, -0.8) }, use = true },
-    { position = vector.create(0.4, 0.6, 0), exits = { vector.create(0.4, 0, -0.8) }, use = true },
+    { position = vector.create(-0.4, 0.6, 0), exits = { vector.create(-0.4, 0, -0.8) }, usable = true },
+    { position = vector.create(0.4, 0.6, 0), exits = { vector.create(0.4, 0, -0.8) }, usable = true },
 }
 ```
 
@@ -32,7 +32,7 @@ Every field is on [a seat's fields](/api/seats/seat/).
 
 An entity holds up to 16 seats. Reading `entity.seats` gives a copy of each one with all its fields, and `occupant`: who sits in it now (on the server, a player or a [character](/api/characters/)), or `nil`.
 
-The copy can't be changed: `bench.seats[1].use = true` is an error, since changing a copy would change nothing. To change a seat, set the whole list again. A list you read can be set back as it is (`occupant` is left out):
+The copy can't be changed: `bench.seats[1].usable = true` is an error, since changing a copy would change nothing. To change a seat, set the whole list again. A list you read can be set back as it is (`occupant` is left out):
 
 ```lua given="bench: ServerEntity"
 local seats: { SeatDefinition } = {}
@@ -41,9 +41,9 @@ for _, seat in bench.seats do
         position = seat.position,
         facing = seat.facing,
         exits = seat.exits,
-        driver = seat.driver,
+        drives = seat.drives,
         pose = seat.pose,
-        use = true,
+        usable = true,
     })
 end
 bench.seats = seats
@@ -69,7 +69,7 @@ Standing up puts the person at the seat's first exit with room for them: their w
 
 ## The use key
 
-A seat with `use = true` is worked by the use key (E, unless the player changed it): pressing use on the entity sits you in the free `use` seat nearest you, and pressing use while sitting in one stands you up at its exit. The entity still needs `usable = true` for the press to reach it, and your mod still hears it through `entity.used` and `Events.PlayerUsed`. Leave `use` off to decide everything yourself, like the base vehicles mod does.
+A seat with `usable = true` is worked by the use key (E, unless the player changed it): pressing use on the entity sits you in the free `usable` seat nearest you, and pressing use while sitting in one stands you up at its exit. The entity needs its own `usable = true` too, for the press to reach it, and your mod still hears it through `entity.used` and `Events.PlayerUsed`. Leave the seat's `usable` off to decide everything yourself, like the base vehicles mod does.
 
 ## What the sitter sees and does
 

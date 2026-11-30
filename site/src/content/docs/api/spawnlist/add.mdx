@@ -40,9 +40,9 @@ Spawnlist.add({
 | `gives` | `(WeaponDescriptor \| string)?` | A weapon, or a weapon's name. The player gets it and switches to it, and a second one tops up their reserve ammo. |
 | `attachments` |  | With `gives`, the attachments the weapon comes with, like `{ optic = RedDot }`. |
 | `picture` | `string?` | A model to draw on the item's tile instead of its own, like for a tool with no model. |
-| `restricted` | `SpawnRestriction?` | Who may use it. Having any one of `accounts`, `permission`, or `values` is enough. |
+| `restrictTo` | `SpawnRestriction?` | Who may use it. Having any one of `accounts`, `permission`, or `values` is enough. |
 
-`restricted` takes:
+`restrictTo` takes:
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ Spawnlist.add({
 
 ## Returns
 
-`SpawnItem`, with its full `id`, like `"crates:small_crate"`. Reading it back, `restricted` and `ragdoll` are `true` or `false`, `gives` is the weapon's full id, and `picture` and the attachments are full names. Restricted items still show in the spawn menu, locked, and the server checks again before it spawns anything.
+`SpawnItem`, with its full `id`, like `"crates:small_crate"`. Reading it back, `isRestricted` and `ragdoll` are `true` or `false`, `gives` is the weapon's full id, and `picture` and the attachments are full names. Restricted items still show in the spawn menu, locked, and the server checks again before it spawns anything.
 
 ## Errors
 

@@ -24,7 +24,7 @@
 --     a round, the engine turns it off; we say so, and why.
 --
 -- A mod adds a freedom of its own with Freedoms.define and turns
--- it on with player:setFreedom: this file switches any of them.
+-- it on with player:useFreedom: this file switches any of them.
 -- ============================================================
 
 local Shared = require("../shared/base")

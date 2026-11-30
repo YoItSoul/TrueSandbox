@@ -1,0 +1,32 @@
+---
+title: player:useFreedom()
+description: Turns a freedom, like noclip, on for a player, if the server lets them.
+member: ServerPlayer:useFreedom
+summary: Turns a freedom, like noclip, on for a player, if the server lets them.
+group: Freedoms
+related: [ServerPlayer:stopUsingFreedom, Player:canUse, ServerEvents.FreedomChanged, Freedoms.define]
+guide: /api/freedoms/
+---
+
+Turns a [freedom](/api/freedoms/) on for a player. It works only when [`player:canUse`](/api/players/can-use/) says so. It isn't an admin action, so it's never logged: Base's keys and `/noclip` call it for the player who asked.
+
+```lua given="player: ServerPlayer"
+if player:usesFreedom("noclip") then
+    player:stopUsingFreedom("noclip")
+else
+    local ok, reason = player:useFreedom("noclip")
+    if not ok then
+        print(reason)
+    end
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `freedom` | `string` | The freedom, like `"noclip"`. |
+
+## Returns
+
+`boolean, string?`: whether it worked, and why not. Noclip and god take effect at once. A mod's own freedom runs its `onToggled` on the next tick, with [`Events.FreedomChanged`](/api/events/freedom-changed/).

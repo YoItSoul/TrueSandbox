@@ -42,7 +42,7 @@ rating = "16+"
 Every setting also works after the lone `--` in the start command, and wins over `server.toml`:
 
 ```powershell
-.\TrueSandbox.console.exe --headless -- --server --title "Friday Night Builds" --password "open sesame" --mode traitor
+.\TrueSandbox.console.exe --headless -- --server --title "Friday Night Builds" --password "open sesame" --game-mode traitor
 ```
 
 On Linux, the same settings follow `./TrueSandbox.x86_64 --headless --`. Games hosted from the menu use the menu's choices and don't read `server.toml`.
@@ -115,7 +115,7 @@ When a game mode ends its match ([`Session.next()`](/api/session/)), players see
 
 ## Upload
 
-`upload_bandwidth = 10` is your server's whole upload in Mbit/s. Set it a little under what a speed test shows. `player_bandwidth = 128` is the most the server sends each player, in KB a second (128 is about 1 Mbit/s). Each player gets the smaller of the two: `player_bandwidth`, or their share of `upload_bandwidth`. With the usual 10 Mbit/s, up to 9 players get 128 KB a second each, 16 players get 76, and 40 get 30.
+`upload_bandwidth = 10` is your server's whole upload, in megabits a second (Mbit/s). Set it a little under what a speed test shows. `player_bandwidth = 128` is the most the server sends each player, in kilobytes a second (KB a second). 128 is about 1 Mbit/s. Each player gets the smaller of the two: `player_bandwidth`, or their share of `upload_bandwidth`. With the usual 10 Mbit/s, up to 9 players get 128 KB a second each, 16 players get 76, and 40 get 30.
 
 Everything a player is sent counts. Their own state and moves always go, and so does everything that has to arrive, like chat, mods' messages, and what changed. Other people's and props' moves share what's left, nearest first. When it's used up, things far from the player come a little less often instead of filling your line. Only what changed is sent, so people and props standing still cost nothing. In a busy Sandbox with 40 players, each was sent about 21 KB a second, 7 Mbit/s together, well under the usual 10. A rented server with a fast line can raise both, like `upload_bandwidth = 1000` and `player_bandwidth = 512`.
 
@@ -194,13 +194,13 @@ It runs after Sandbox's scripts, so blood stays off. Start it by id (`game_mode 
 | `appeal_form` | | `true` (usual) lets a banned player send one short appeal from the ban screen to your admins. `false` turns that off. |
 | `admin` | | `true` (usual) runs True's admin system: ranks, the admin menu, and the [admin log every player reads](/host/admins/#the-admin-log-everyone-reads). `false` leaves it out entirely, for your own admin mod or none; other mods' permissions keep working. See [Turning it off](/host/admins/#turning-it-off). |
 | `password` | `--password <text>` | Players need this to join. |
-| `game_mode` | `--mode <id>` | The game mode. Usually `sandbox`. |
+| `game_mode` | `--game-mode <id>` | The game mode. Usually `sandbox`. |
 | `map` | `--map <id>` | The map. Usually the game mode's own map. |
 | `rotation` | `--rotation <file>` | Plays the matches in this file in turn. See [Rotations](#rotations). |
 | `max_players` | `--max-players <number>` | How many people can play at once, from 1 to 1000. Usually 16. See [Hundreds of players](/host/keep-it-running/#hundreds-of-players). |
 | `max_bots` | `--max-bots <number>` | How many bots mods may add, from 0 to 500. Usually 16. Each costs the server as much time as a player, but no upload. See [Bots](#bots). |
-| `player_bandwidth` | `--player-bandwidth <KB>` | The most the server sends each player, in KB a second, from 16 to 1048576. Usually 128. See [Upload](#upload). |
-| `upload_bandwidth` | `--upload-bandwidth <Mbit/s>` | Your server's whole upload in Mbit/s, from 1 to 100000. Usually 10. Each player gets the smaller of `player_bandwidth` and their share of it. |
+| `player_bandwidth` | `--player-bandwidth <KB>` | The most the server sends each player, in kilobytes a second, from 16 to 1048576. Usually 128. See [Upload](#upload). |
+| `upload_bandwidth` | `--upload-bandwidth <Mbit/s>` | Your server's whole upload in megabits a second, from 1 to 100000. Usually 10. Each player gets the smaller of `player_bandwidth` and their share of it. |
 | `interest_reach` | `--interest-reach <meters>` | How far each player is sent other people, up to 100000 m. Usually `0`, which sends everyone everywhere. Less than 16 counts as 16. See [Reach](#reach). |
 | `interest_near_limit` | `--interest-near-limit <people>` | With a reach, how many near people come every snapshot, up to 1000. Usually `0`, which leaves it to the game mode (24). See [Reach](#reach). |
 | `ticks_per_second` | `--ticks-per-second <number>` | How many times a second the world moves on, from 10 to 60. Usually 60. See [Ticks](#ticks). |

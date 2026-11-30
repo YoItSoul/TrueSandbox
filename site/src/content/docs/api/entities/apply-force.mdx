@@ -8,7 +8,7 @@ related: [ServerEntity:push, ServerEntity:applyTorque]
 guide: /api/entities/#changing-an-entity
 ---
 
-Pushes an entity with a force for one tick, in newtons, so calling it each tick (in a kind's `step` or `Events.FixedUpdate`) pushes it steadily, whatever the tick rate. Push it at a point to turn it too.
+Pushes an entity with a force for one tick, in newtons, so calling it each tick (in a kind's `onStep` or `Events.FixedUpdate`) pushes it steadily, whatever the tick rate. Push it at a point to turn it too.
 
 ```lua server given="crate: ServerEntity"
 Events.FixedUpdate:connect(function()

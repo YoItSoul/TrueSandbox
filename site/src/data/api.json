@@ -3109,36 +3109,36 @@
 			"experimental": false
 		}
 	],
-	"ClientEntityDefinition.appeared": [
-		{
-			"declaration": "read ClientEntityDefinition.appeared: ((entity: Entity) -> ())?",
-			"realms": [
-				"client"
-			],
-			"experimental": true
-		}
-	],
-	"ClientEntityDefinition.frame": [
-		{
-			"declaration": "read ClientEntityDefinition.frame: ((entity: Entity, seconds: number) -> ())?",
-			"realms": [
-				"client"
-			],
-			"experimental": true
-		}
-	],
-	"ClientEntityDefinition.gone": [
-		{
-			"declaration": "read ClientEntityDefinition.gone: ((entity: Entity) -> ())?",
-			"realms": [
-				"client"
-			],
-			"experimental": true
-		}
-	],
 	"ClientEntityDefinition.model": [
 		{
 			"declaration": "read ClientEntityDefinition.model: string",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"ClientEntityDefinition.onRemoved": [
+		{
+			"declaration": "read ClientEntityDefinition.onRemoved: ((entity: Entity) -> ())?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"ClientEntityDefinition.onSpawned": [
+		{
+			"declaration": "read ClientEntityDefinition.onSpawned: ((entity: Entity) -> ())?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"ClientEntityDefinition.onStep": [
+		{
+			"declaration": "read ClientEntityDefinition.onStep: ((entity: Entity, seconds: number) -> ())?",
 			"realms": [
 				"client"
 			],
@@ -5646,18 +5646,63 @@
 			"experimental": true
 		}
 	],
-	"EntityDefinition.hit": [
+	"EntityDefinition.model": [
 		{
-			"declaration": "read EntityDefinition.hit: ((entity: ServerEntity, hit: EntityHit) -> ())?",
+			"declaration": "read EntityDefinition.model: string",
 			"realms": [
 				"server"
 			],
 			"experimental": true
 		}
 	],
-	"EntityDefinition.model": [
+	"EntityDefinition.onHit": [
 		{
-			"declaration": "read EntityDefinition.model: string",
+			"declaration": "read EntityDefinition.onHit: ((entity: ServerEntity, hit: EntityHit) -> ())?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityDefinition.onRemoved": [
+		{
+			"declaration": "read EntityDefinition.onRemoved: ((entity: Entity) -> ())?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityDefinition.onSpawned": [
+		{
+			"declaration": "read EntityDefinition.onSpawned: ((entity: ServerEntity) -> ())?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityDefinition.onStep": [
+		{
+			"declaration": "read EntityDefinition.onStep: ((entity: ServerEntity, seconds: number) -> ())?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityDefinition.onTouched": [
+		{
+			"declaration": "read EntityDefinition.onTouched: ((entity: ServerEntity, other: ServerEntity | Person, contact: EntityContact) -> ())?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"EntityDefinition.onUsed": [
+		{
+			"declaration": "read EntityDefinition.onUsed: ((entity: ServerEntity, player: ServerPlayer) -> ())?",
 			"realms": [
 				"server"
 			],
@@ -5673,36 +5718,9 @@
 			"experimental": true
 		}
 	],
-	"EntityDefinition.removed": [
-		{
-			"declaration": "read EntityDefinition.removed: ((entity: Entity) -> ())?",
-			"realms": [
-				"server"
-			],
-			"experimental": true
-		}
-	],
 	"EntityDefinition.shown": [
 		{
 			"declaration": "read EntityDefinition.shown: { string }?",
-			"realms": [
-				"server"
-			],
-			"experimental": true
-		}
-	],
-	"EntityDefinition.spawned": [
-		{
-			"declaration": "read EntityDefinition.spawned: ((entity: ServerEntity) -> ())?",
-			"realms": [
-				"server"
-			],
-			"experimental": true
-		}
-	],
-	"EntityDefinition.step": [
-		{
-			"declaration": "read EntityDefinition.step: ((entity: ServerEntity, seconds: number) -> ())?",
 			"realms": [
 				"server"
 			],
@@ -5727,15 +5745,6 @@
 			"experimental": true
 		}
 	],
-	"EntityDefinition.touched": [
-		{
-			"declaration": "read EntityDefinition.touched: ((entity: ServerEntity, other: ServerEntity | Person, contact: EntityContact) -> ())?",
-			"realms": [
-				"server"
-			],
-			"experimental": true
-		}
-	],
 	"EntityDefinition.usable": [
 		{
 			"declaration": "read EntityDefinition.usable: boolean?",
@@ -5748,15 +5757,6 @@
 	"EntityDefinition.useText": [
 		{
 			"declaration": "read EntityDefinition.useText: string?",
-			"realms": [
-				"server"
-			],
-			"experimental": true
-		}
-	],
-	"EntityDefinition.used": [
-		{
-			"declaration": "read EntityDefinition.used: ((entity: ServerEntity, player: ServerPlayer) -> ())?",
 			"realms": [
 				"server"
 			],
@@ -6618,9 +6618,54 @@
 			"experimental": false
 		}
 	],
+	"FreedomChange.freedom": [
+		{
+			"declaration": "read FreedomChange.freedom: string",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"FreedomChange.isOn": [
+		{
+			"declaration": "read FreedomChange.isOn: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"FreedomChange.player": [
+		{
+			"declaration": "read FreedomChange.player: ServerPlayer",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"FreedomChange.reason": [
+		{
+			"declaration": "read FreedomChange.reason: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"FreedomDefinition.default": [
 		{
 			"declaration": "read FreedomDefinition.default: FreedomWho?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"FreedomDefinition.onToggled": [
+		{
+			"declaration": "read FreedomDefinition.onToggled: ((change: FreedomChange) -> ())?",
 			"realms": [
 				"server"
 			],
@@ -6636,15 +6681,6 @@
 			"experimental": false
 		}
 	],
-	"FreedomDefinition.toggle": [
-		{
-			"declaration": "read FreedomDefinition.toggle: ((player: ServerPlayer, freedom: string, on: boolean, reason: string?) -> ())?",
-			"realms": [
-				"server"
-			],
-			"experimental": false
-		}
-	],
 	"FreedomDescriptor.default": [
 		{
 			"declaration": "read FreedomDescriptor.default: FreedomWho",
@@ -6654,9 +6690,9 @@
 			"experimental": false
 		}
 	],
-	"FreedomDescriptor.locked": [
+	"FreedomDescriptor.lockReason": [
 		{
-			"declaration": "read FreedomDescriptor.locked: string?",
+			"declaration": "read FreedomDescriptor.lockReason: string?",
 			"realms": [
 				"server"
 			],
@@ -10260,9 +10296,18 @@
 			"experimental": false
 		}
 	],
-	"OwnFreedom.allowed": [
+	"OwnFreedom.isAllowed": [
 		{
-			"declaration": "read OwnFreedom.allowed: boolean",
+			"declaration": "read OwnFreedom.isAllowed: boolean",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"OwnFreedom.isOn": [
+		{
+			"declaration": "read OwnFreedom.isOn: boolean",
 			"realms": [
 				"client"
 			],
@@ -10272,15 +10317,6 @@
 	"OwnFreedom.name": [
 		{
 			"declaration": "read OwnFreedom.name: string",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"OwnFreedom.on": [
-		{
-			"declaration": "read OwnFreedom.on: boolean",
 			"realms": [
 				"client"
 			],
@@ -12960,6 +12996,15 @@
 			"experimental": false
 		}
 	],
+	"RoleDescriptor.isPublic": [
+		{
+			"declaration": "read RoleDescriptor.isPublic: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"RoleDescriptor.mod": [
 		{
 			"declaration": "read RoleDescriptor.mod: string",
@@ -12981,15 +13026,6 @@
 	"RoleDescriptor.permissions": [
 		{
 			"declaration": "read RoleDescriptor.permissions: { string }",
-			"realms": [
-				"server"
-			],
-			"experimental": false
-		}
-	],
-	"RoleDescriptor.public": [
-		{
-			"declaration": "read RoleDescriptor.public: boolean",
 			"realms": [
 				"server"
 			],
@@ -13049,9 +13085,9 @@
 			"experimental": false
 		}
 	],
-	"RoleGrant.public": [
+	"RoleGrant.isPublic": [
 		{
-			"declaration": "read RoleGrant.public: boolean",
+			"declaration": "read RoleGrant.isPublic: boolean",
 			"realms": [
 				"server",
 				"client",
@@ -13678,9 +13714,9 @@
 			"experimental": false
 		}
 	],
-	"SavedSeat.driver": [
+	"SavedSeat.drives": [
 		{
-			"declaration": "read SavedSeat.driver: boolean?",
+			"declaration": "read SavedSeat.drives: boolean?",
 			"realms": [
 				"server"
 			],
@@ -13723,9 +13759,9 @@
 			"experimental": false
 		}
 	],
-	"SavedSeat.use": [
+	"SavedSeat.usable": [
 		{
-			"declaration": "read SavedSeat.use: boolean?",
+			"declaration": "read SavedSeat.usable: boolean?",
 			"realms": [
 				"server"
 			],
@@ -13794,9 +13830,9 @@
 			"experimental": false
 		}
 	],
-	"Seat.driver": [
+	"Seat.drives": [
 		{
-			"declaration": "read Seat.driver: boolean",
+			"declaration": "read Seat.drives: boolean",
 			"realms": [
 				"server",
 				"client",
@@ -13860,9 +13896,9 @@
 			"experimental": false
 		}
 	],
-	"Seat.use": [
+	"Seat.usable": [
 		{
-			"declaration": "read Seat.use: boolean",
+			"declaration": "read Seat.usable: boolean",
 			"realms": [
 				"server",
 				"client",
@@ -13871,9 +13907,9 @@
 			"experimental": false
 		}
 	],
-	"SeatDefinition.driver": [
+	"SeatDefinition.drives": [
 		{
-			"declaration": "read SeatDefinition.driver: boolean?",
+			"declaration": "read SeatDefinition.drives: boolean?",
 			"realms": [
 				"server"
 			],
@@ -13916,9 +13952,9 @@
 			"experimental": false
 		}
 	],
-	"SeatDefinition.use": [
+	"SeatDefinition.usable": [
 		{
-			"declaration": "read SeatDefinition.use: boolean?",
+			"declaration": "read SeatDefinition.usable: boolean?",
 			"realms": [
 				"server"
 			],
@@ -14650,7 +14686,7 @@
 	],
 	"ServerEvents.FreedomChanged": [
 		{
-			"declaration": "ServerEvents.FreedomChanged: Signal<ServerPlayer, string, boolean, string?>",
+			"declaration": "ServerEvents.FreedomChanged: Signal<FreedomChange>",
 			"realms": [
 				"server"
 			],
@@ -14828,9 +14864,9 @@
 			"experimental": false
 		}
 	],
-	"ServerEvents.WeaponEmpty": [
+	"ServerEvents.WeaponEmptied": [
 		{
-			"declaration": "ServerEvents.WeaponEmpty: Signal<ServerPlayer, ServerWeapon>",
+			"declaration": "ServerEvents.WeaponEmptied: Signal<ServerPlayer, ServerWeapon>",
 			"realms": [
 				"server"
 			],
@@ -15188,15 +15224,6 @@
 			"experimental": false
 		}
 	],
-	"ServerPlayer.isTurningHeld": [
-		{
-			"declaration": "ServerPlayer.isTurningHeld: boolean",
-			"realms": [
-				"server"
-			],
-			"experimental": false
-		}
-	],
 	"ServerPlayer.isUsing": [
 		{
 			"declaration": "read ServerPlayer.isUsing: boolean",
@@ -15326,6 +15353,15 @@
 	"ServerPlayer.triggerDown": [
 		{
 			"declaration": "ServerPlayer.triggerDown: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerPlayer.turningHeld": [
+		{
+			"declaration": "ServerPlayer.turningHeld: boolean",
 			"realms": [
 				"server"
 			],
@@ -15566,15 +15602,6 @@
 			"experimental": false
 		}
 	],
-	"ServerPlayer:setFreedom": [
-		{
-			"declaration": "function ServerPlayer:setFreedom(freedom: string, on: boolean): (boolean, string?)",
-			"realms": [
-				"server"
-			],
-			"experimental": false
-		}
-	],
 	"ServerPlayer:setValue": [
 		{
 			"declaration": "function ServerPlayer:setValue(key: string, value: (JsonValue | Entity)?, options: ValueOptions?): ()",
@@ -15665,6 +15692,15 @@
 			"experimental": false
 		}
 	],
+	"ServerPlayer:stopUsingFreedom": [
+		{
+			"declaration": "function ServerPlayer:stopUsingFreedom(freedom: string): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"ServerPlayer:teleport": [
 		{
 			"declaration": "function ServerPlayer:teleport(position: vector, options: TeleportOptions?): ()",
@@ -15677,6 +15713,15 @@
 	"ServerPlayer:throw": [
 		{
 			"declaration": "function ServerPlayer:throw(options: PlayerThrowOptions?): ServerEntity?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerPlayer:useFreedom": [
+		{
+			"declaration": "function ServerPlayer:useFreedom(freedom: string): (boolean, string?)",
 			"realms": [
 				"server"
 			],
@@ -17080,6 +17125,17 @@
 			"experimental": false
 		}
 	],
+	"SpawnItem.isRestricted": [
+		{
+			"declaration": "read SpawnItem.isRestricted: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"SpawnItem.name": [
 		{
 			"declaration": "read SpawnItem.name: string",
@@ -17127,17 +17183,6 @@
 	"SpawnItem.ragdoll": [
 		{
 			"declaration": "read SpawnItem.ragdoll: boolean",
-			"realms": [
-				"server",
-				"client",
-				"shared"
-			],
-			"experimental": false
-		}
-	],
-	"SpawnItem.restricted": [
-		{
-			"declaration": "read SpawnItem.restricted: boolean",
 			"realms": [
 				"server",
 				"client",
@@ -17267,9 +17312,9 @@
 			"experimental": false
 		}
 	],
-	"SpawnItemDefinition.restricted": [
+	"SpawnItemDefinition.restrictTo": [
 		{
-			"declaration": "read SpawnItemDefinition.restricted: SpawnRestriction?",
+			"declaration": "read SpawnItemDefinition.restrictTo: SpawnRestriction?",
 			"realms": [
 				"server",
 				"client",
@@ -17644,18 +17689,18 @@
 			"experimental": false
 		}
 	],
-	"StatusDefinition.stacking": [
+	"StatusDefinition.onTick": [
 		{
-			"declaration": "read StatusDefinition.stacking: StatusStacking?",
+			"declaration": "read StatusDefinition.onTick: ((target: ServerEntity, status: AppliedStatus) -> ())?",
 			"realms": [
 				"server"
 			],
 			"experimental": false
 		}
 	],
-	"StatusDefinition.tick": [
+	"StatusDefinition.stacking": [
 		{
-			"declaration": "read StatusDefinition.tick: ((target: ServerEntity, status: AppliedStatus) -> ())?",
+			"declaration": "read StatusDefinition.stacking: StatusStacking?",
 			"realms": [
 				"server"
 			],
@@ -18137,18 +18182,18 @@
 			"experimental": true
 		}
 	],
-	"ToolCheck.player": [
+	"ToolCheck.isRightClick": [
 		{
-			"declaration": "read ToolCheck.player: ServerPlayer",
+			"declaration": "read ToolCheck.isRightClick: boolean",
 			"realms": [
 				"server"
 			],
 			"experimental": true
 		}
 	],
-	"ToolCheck.right": [
+	"ToolCheck.player": [
 		{
-			"declaration": "read ToolCheck.right: boolean",
+			"declaration": "read ToolCheck.player: ServerPlayer",
 			"realms": [
 				"server"
 			],
@@ -18274,6 +18319,17 @@
 			"experimental": true
 		}
 	],
+	"ToolInfo.hasRightClick": [
+		{
+			"declaration": "read ToolInfo.hasRightClick: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"ToolInfo.hint": [
 		{
 			"declaration": "read ToolInfo.hint: string",
@@ -18288,17 +18344,6 @@
 	"ToolInfo.name": [
 		{
 			"declaration": "read ToolInfo.name: string",
-			"realms": [
-				"server",
-				"client",
-				"shared"
-			],
-			"experimental": true
-		}
-	],
-	"ToolInfo.rightClick": [
-		{
-			"declaration": "read ToolInfo.rightClick: boolean",
 			"realms": [
 				"server",
 				"client",
@@ -19966,9 +20011,9 @@
 			"experimental": false
 		}
 	],
-	"UIKeyBinder.listening": [
+	"UIKeyBinder.isListening": [
 		{
-			"declaration": "read UIKeyBinder.listening: boolean",
+			"declaration": "read UIKeyBinder.isListening: boolean",
 			"realms": [
 				"client"
 			],
@@ -26065,6 +26110,15 @@
 			"declaration": "declare extern type Font",
 			"realms": [
 				"client"
+			],
+			"experimental": false
+		}
+	],
+	"type FreedomChange": [
+		{
+			"declaration": "export type FreedomChange = {...}",
+			"realms": [
+				"server"
 			],
 			"experimental": false
 		}

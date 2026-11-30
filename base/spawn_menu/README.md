@@ -33,7 +33,7 @@ What your mod can do with it:
 
 - It's an addon: a game mode turns it on with `includes = ["spawn_menu"]` in its `mod.toml`. Sandbox does.
 - Don't edit this folder (it's replaced when the game updates), and don't copy it. Without touching it, your mod can:
-  - Add things to it, on tabs of their own: `Spawnlist.add`, with `tab` (see [Spawnlist](https://truedocs.studioblack.dev/api/spawnlist/)). On the server, lock items with `restricted`, take them off with `Spawnlist.remove` (they leave every player's open menu within a second), or stop a spawn with `Events.SpawnRequested` (the `reason` you give shows on the menu's note).
+  - Add things to it, on tabs of their own: `Spawnlist.add`, with `tab` (see [Spawnlist](https://truedocs.studioblack.dev/api/spawnlist/)). On the server, lock items with `restrictTo`, take them off with `Spawnlist.remove` (they leave every player's open menu within a second), or stop a spawn with `Events.SpawnRequested` (the `reason` you give shows on the menu's note).
   - Put its own tools in the tools column: post `"tools:list"` and answer `"tools:ask"`, `"tools:pick"`, and `"tools:set"`, like the tool gun.
   - Know when it opens and closes: `"spawn_menu:opened"` and `"spawn_menu:closed"`, on the client (`Messages`). Sandbox's first-game card goes away for good the first time it opens.
 - For a different spawn menu, make an addon of your own and a game mode that uses it. Press **Make a new mod** in the game's **Mods** window (Escape, then **Mods**) for each: the spawn menu (`kind = "addon"`, taking what you need from these files), and the game mode, built on Sandbox, that leaves this one out and includes yours:

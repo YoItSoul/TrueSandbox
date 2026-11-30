@@ -95,7 +95,7 @@ On clients, `EntityStreamedIn` and `EntityRemoved` (or `EntityStreamedOut`) pair
 
 Weapon news comes a moment later too, in order, and only while it's still true:
 
-- `ActiveWeaponChanged`, `WeaponEmpty`, and `WeaponReloaded` only name a weapon the player still carries when its turn comes round, so `weapon:isValid()` is `true` when you get it.
+- `ActiveWeaponChanged`, `WeaponEmptied`, and `WeaponReloaded` only name a weapon the player still carries when its turn comes round, so `weapon:isValid()` is `true` when you get it.
 - `ActiveWeaponChanged` only comes when the weapon in hand differs from the one you last heard of. A weapon given and taken away in the same moment isn't heard of at all: no `ActiveWeaponChanged` for it, and no `nil` after it.
 - The same holds on clients.
 

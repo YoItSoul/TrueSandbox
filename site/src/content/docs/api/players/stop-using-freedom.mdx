@@ -1,0 +1,23 @@
+---
+title: player:stopUsingFreedom()
+description: Turns a freedom, like noclip, off for a player.
+member: ServerPlayer:stopUsingFreedom
+summary: Turns a freedom, like noclip, off for a player.
+group: Freedoms
+related: [ServerPlayer:useFreedom, Player:usesFreedom, ServerEvents.FreedomChanged]
+guide: /api/freedoms/
+---
+
+Turns a [freedom](/api/freedoms/) off for a player. Unlike [`useFreedom`](/api/players/use-freedom/), it always works.
+
+```lua given="player: ServerPlayer"
+player:stopUsingFreedom("noclip")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `freedom` | `string` | The freedom, like `"noclip"`. |
+
+A mod's own freedom runs its `onToggled` on the next tick, with [`Events.FreedomChanged`](/api/events/freedom-changed/).

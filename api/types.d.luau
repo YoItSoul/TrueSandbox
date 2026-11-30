@@ -558,7 +558,7 @@ export type EntityRegistry<E, T = Entity> = {
     cameras: () -> { E },
 }
 
--- One part of a model (models.toml's mesh_parts): its name, the choices it has, and the one a new
+-- One part of a model (models.toml's parts): its name, the choices it has, and the one a new
 -- entity or body starts with.
 export type ModelPartDescriptor = {
     read name: string,

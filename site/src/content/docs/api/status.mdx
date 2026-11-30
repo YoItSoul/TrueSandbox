@@ -10,7 +10,7 @@ import Members from '../../../components/Members.astro';
 
 <Realms server client />
 
-A status is a timed state on a player or a thing: burning, bleeding, poisoned, slowed, shielded, stunned. You say what it is once, then put it on anyone. The game counts down its time, runs its `tick` on the server's fixed tick, ends it, and tells the players who should know, so their HUD can show it.
+A status is a timed state on a player or a thing: burning, bleeding, poisoned, slowed, shielded, stunned. You say what it is once, then put it on anyone. The game counts down its time, runs its `onTick` on the server's fixed tick, ends it, and tells the players who should know, so their HUD can show it.
 
 The game ships no statuses of its own.
 
@@ -22,7 +22,7 @@ local BURNING = Status.define("burning", {
     stacking = "stack",
     maxStacks = 3,
     visibleTo = "everyone",
-    tick = function(target, status)
+    onTick = function(target, status)
         Damage.deal(target, 2 * status.stacks, { kind = "fire", attacker = status.owner })
     end,
 })
@@ -38,7 +38,7 @@ end)
 
 <Realms server />
 
-`Status.define(name, definition?)` gives back its descriptor: `name`, its full name, like `"my_mod:burning"`, then `mod` and every field below as the game keeps it. It's read-only. Pass the descriptor, or the name, to the functions below. Defining it again replaces it, `tick` included: the old one stops. A definition with a mistake in it changes nothing.
+`Status.define(name, definition?)` gives back its descriptor: `name`, its full name, like `"my_mod:burning"`, then `mod` and every field below as the game keeps it. It's read-only. Pass the descriptor, or the name, to the functions below. Defining it again replaces it, `onTick` included: the old one stops. A definition with a mistake in it changes nothing.
 
 Every field is on [`Status.define`](/api/status/define/).
 
@@ -96,7 +96,7 @@ Statuses tick on the server's fixed tick (60 times a second, or the server's own
 
 ## What a status can do
 
-`tick` can do anything a server script can: deal damage with [`Damage.deal`](/api/damage/#dealing-damage) (with a damage kind, so resistances apply), slow a player down with `player.walkSpeed`, heal, or push. Change things in `Events.StatusAdded` and put them back in `Events.StatusRemoved`:
+`onTick` can do anything a server script can: deal damage with [`Damage.deal`](/api/damage/#dealing-damage) (with a damage kind, so resistances apply), slow a player down with `player.walkSpeed`, heal, or push. Change things in `Events.StatusAdded` and put them back in `Events.StatusRemoved`:
 
 ```lua server
 local SLOWED = Status.define("slowed", { duration = 3 })

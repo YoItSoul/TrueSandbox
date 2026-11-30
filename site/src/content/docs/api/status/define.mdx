@@ -9,7 +9,7 @@ related: [Status.apply, Status.all]
 guide: /api/status/#defining-one
 ---
 
-Says what a timed state like burning or bleeding is, once, so you can put it on anyone. The game counts down its time, runs its `tick` on the server's fixed tick, and ends it.
+Says what a timed state like burning or bleeding is, once, so you can put it on anyone. The game counts down its time, runs its `onTick` on the server's fixed tick, and ends it.
 
 ```lua
 local BURNING = Status.define("burning", {
@@ -18,7 +18,7 @@ local BURNING = Status.define("burning", {
     stacking = "stack",
     maxStacks = 3,
     visibleTo = "everyone",
-    tick = function(target, status)
+    onTick = function(target, status)
         Damage.deal(target, 2 * status.stacks, { kind = "fire", attacker = status.owner })
     end,
 })
@@ -38,21 +38,21 @@ local BURNING = Status.define("burning", {
 | `duration` | `number?` | How long it lasts, in seconds, when `apply` doesn't say. The default is 5. |
 | `stacking` | `StatusStacking?` | What applying it again while it's on does. `"refresh"`, the default, starts its time again. `"stack"` adds stacks up to `maxStacks` and starts its time again. `"extend"` adds the new time to what's left. `"keep"` does nothing, which is good for stuns. |
 | `maxStacks` | `number?` | The most stacks it can have, up to 1000. The default is 1. |
-| `tickSeconds` | `number?` | How often `tick` runs, at least 0.05. You need it when you give `tick`. |
-| `tick` | `((target, status) -> ())?` | Runs every `tickSeconds` on the server, with the thing's entity and the status. The first tick is `tickSeconds` after it starts. Applying it again never changes when it ticks. |
+| `tickSeconds` | `number?` | How often `onTick` runs, at least 0.05. You need it when you give `onTick`. |
+| `onTick` | `((target, status) -> ())?` | Runs every `tickSeconds` on the server, with the thing's entity and the status. The first tick is `tickSeconds` after it starts. Applying it again never changes when it ticks. |
 | `visibleTo` | `ValueVisibility?` | Who's told it's on: `"server"` (nobody), `"owner"` (the default, the player it's on or the thing's owner), or `"everyone"`. |
 
 ## Returns
 
-`StatusDescriptor`, read-only. It has `name`, the full name like `"my_mod:burning"`, `mod`, and every field above as the game keeps it. Defining a status again replaces it, `tick` included. A definition with a mistake in it changes nothing.
+`StatusDescriptor`, read-only. It has `name`, the full name like `"my_mod:burning"`, `mod`, and every field above as the game keeps it. Defining a status again replaces it, `onTick` included. A definition with a mistake in it changes nothing.
 
 ## Errors
 
 | When | Error |
 | --- | --- |
 | The name has capitals, spaces, or other signs. | `A status's name is lowercase letters, digits, and _, like "burning". The game adds your mod's id in front.` |
-| `tick` without `tickSeconds`. | `A status with a tick function needs tickSeconds, how often it runs, like tickSeconds = 1.` |
-| `tickSeconds` without `tick`. | `A status with tickSeconds needs a tick function to run.` |
+| `onTick` without `tickSeconds`. | `A status with an onTick function needs tickSeconds, how often it runs, like tickSeconds = 1.` |
+| `tickSeconds` without `onTick`. | `A status with tickSeconds needs an onTick function to run.` |
 | `tickSeconds` is below 0.05. | `tickSeconds must be at least 0.05: twenty ticks a second at most.` |
 | `stacking` or `visibleTo` isn't one of its words. | The message lists them. |
 | `maxStacks` isn't a whole number from 1 to 1000. | `maxStacks must be a whole number from 1 to 1000.` |

@@ -186,14 +186,14 @@ collision = "exact"
 mass = 1000
 surface = "concrete"
 lightmap = "models/my_lot_lightmap.png"
-lightmap_energy = 1.0
+lightmap_brightness = 1.0
 lightmap_range = 8.0
 ```
 
 | Field | What it does |
 | --- | --- |
 | `lightmap` | The baked picture, inside `assets/`. The model needs a second UV map (the script makes one). |
-| `lightmap_energy` | How bright the baked light is drawn. `1.0` is as baked; raise it if the map looks dark. |
+| `lightmap_brightness` | How bright the baked light is drawn. `1.0` is as baked; raise it if the map looks dark. |
 | `lightmap_range` | The `--range` it was baked with, so light brighter than white comes out right. Leave it out for an ordinary bake. |
 
 ### Script options

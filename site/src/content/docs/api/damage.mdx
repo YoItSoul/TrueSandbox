@@ -162,7 +162,7 @@ end)
 
 On a thing, the hit is reported with `Events.EntityHit`. Damage dealt from inside a damage rule or a hit handler is stopped eight deep with an error in the log, so a rule can't loop forever.
 
-Timed damage, like burning or bleeding, is a [status](/api/status/) whose `tick` calls `Damage.deal`.
+Timed damage, like burning or bleeding, is a [status](/api/status/) whose `onTick` calls `Damage.deal`.
 
 <Members area="damage" group="Dealing damage" />
 
