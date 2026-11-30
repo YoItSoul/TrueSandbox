@@ -11,15 +11,16 @@
 --
 -- Lasso tools (Weld, Rope, Winch, Hinge, Hydraulic) take two clicks:
 -- the first object, then the one to join it to. Pulley takes three:
--- a load, the wheel, then the other load. Whip tools (Paint, Remove)
--- take one.
+-- a load, the wheel, then the other load. They're defined tools
+-- (section 5d). Whip tools (Paint, Remove) take one.
 -- Precision picks an object up and keeps it while you place it
 -- (server/modules/precision.luau), Pose picks a ragdoll's bone and
 -- keeps it while you pose it (server/modules/posing.luau), and
 -- Camera places a film camera or picks one to set it up
 -- (server/modules/cameras.luau).
--- Tools other mods define (Tools.define) come after these. The tool
--- gun catches for them, as a whip or a lasso, and Tools.use runs
+-- Tools defined with Tools.define, the tool gun's own joining and
+-- placing tools and other mods', sit among these by their order. The
+-- tool gun catches for them, as a whip or a lasso, and Tools.use runs
 -- them (section 5b).
 --
 -- Everything here uses the public modding API. Please don't edit
@@ -95,21 +96,15 @@ Messages.takeSettings("tools:setup", settings, {
 -- 2. Remembering each player's tool
 -- ============================================================
 -- Each player has a chosen tool (by its place in the list), a
--- half-finished lasso (the objects they've caught so far), their paint
--- color (by its place in Shared.PAINT_COLORS), and their rope
--- settings. (Thruster
--- and winch settings live with them, in server/modules.) The tool and
--- the lasso also go into player values only they can see, so their
--- own game can show them. A defined tool's lasso keeps its catches
--- in `marks`, since they can be the world, not an object.
+-- half-finished lasso (`marks`, what they've caught so far, which can
+-- be the world for some tools), and their paint color (by its place
+-- in Shared.PAINT_COLORS). The tool and the lasso also go into player
+-- values only they can see, so their own game can show them.
 
 type ToolState = {
     tool: number,
-    caught: { Catch },
     marks: { ToolCatch },
     paintColor: number,
-    ropeTension: number,
-    ropeCollides: boolean,
 }
 
 local states: { [string]: ToolState } = {}
@@ -121,11 +116,8 @@ local function stateOf(player: ServerPlayer): ToolState
     end
     local fresh: ToolState = {
         tool = 1,
-        caught = {},
         marks = {},
         paintColor = 1,
-        ropeTension = 1,
-        ropeCollides = true,
     }
     states[player.matchId] = fresh
     return fresh
@@ -135,23 +127,21 @@ end
 -- so its point goes in "toolLassoedPoint".
 local function share(player: ServerPlayer, state: ToolState)
     player:setValue("tool", state.tool, { visibleTo = "owner" })
-    local last = state.caught[#state.caught]
     local mark = state.marks[#state.marks]
-    local object = if last then last.object elseif mark then mark.entity else nil
+    local object = if mark then mark.entity else nil
     local point = if mark and not mark.entity then { x = mark.point.x, y = mark.point.y, z = mark.point.z } else nil
     player:setValue("toolLassoed", object, { visibleTo = "owner" })
     player:setValue("toolLassoedPoint", point, { visibleTo = "owner" })
 end
 
 local function dropCaught(state: ToolState)
-    state.caught = {}
     state.marks = {}
 end
 
 -- The tool by its place in the list. The list only changes when
 -- mods define tools, and section 9 keeps every place up to date.
 local function toolOf(state: ToolState): Shared.Tool
-    return Shared.allTools()[state.tool] or Shared.TOOLS[1]
+    return Shared.allTools()[state.tool] or Shared.allTools()[1]
 end
 
 -- ============================================================
@@ -161,12 +151,11 @@ end
 -- player, and keeping only what entity:allows says they may
 -- change, which leaves out people, pieces of the map, and other
 -- players' things they don't share. Besides the object, we keep the way the
--- surface we hit faces (its normal). The Hinge tool uses it as the
--- axis to swing around. On a ragdoll the ray also names the bone it
--- hit (hit.bone), and the joining tools hold that bone: weld a
--- ragdoll's hand to a wall and it hangs by the hand.
+-- surface we hit faces (its normal), and on a ragdoll the bone it hit
+-- (hit.bone), which the joining tools hold: weld a ragdoll's hand to
+-- a wall and it hangs by the hand.
 
-type Catch = { object: ServerEntity, bone: ServerEntityBone?, point: vector, normal: vector }
+type Catch = { object: ServerEntity, point: vector, normal: vector }
 
 local function catchInSight(player: ServerPlayer): Catch?
     local hit = Physics.raycast(player.eyePosition, player.lookDirection, {
@@ -180,14 +169,7 @@ local function catchInSight(player: ServerPlayer): Catch?
     if not object or not object:allows(player) then
         return nil
     end
-    local bone = if hit.bone then object:getBone(hit.bone) else nil
-    return { object = object, bone = bone, point = hit.point, normal = hit.normal }
-end
-
--- What a joint holds for a catch: the bone, when it was a ragdoll's,
--- or else the whole object.
-local function endOf(catch: Catch): ServerEntity | ServerEntityBone
-    return catch.bone or catch.object
+    return { object = object, point = hit.point, normal = hit.normal }
 end
 
 -- A tool another mod defined catches the same way, and one that
@@ -212,8 +194,7 @@ end
 -- ============================================================
 -- 4. What each tool does
 -- ============================================================
--- Lasso tools get the objects caught before, and the last catch
--- (for its normal). Whip tools get the one object.
+-- Whip tools get the one object. The joining tools are in section 5d.
 
 -- Every joint goes on the player's undo list, so Z (the spawn
 -- menu's key) takes the newest one back. Once the joint has snapped
@@ -228,48 +209,6 @@ local function undoable(player: ServerPlayer, text: string, joint: ServerJoint)
             end
         end,
     })
-end
-
--- Joining tools take the player's Strength for that tool, so the joint
--- snaps when it's pulled too hard (server/modules/strengths.luau).
-local function weld(player: ServerPlayer, caught: { Catch }, second: Catch)
-    undoable(player, "Weld", Physics.weld(endOf(caught[1]), endOf(second), {
-        strength = Strengths.strengthFor(player, "Weld", caught[1].object, second.object),
-    }))
-end
-
--- The two objects swing around the way the second surface faces.
--- Lasso a wheel, then the side of a cart, and the wheel spins
--- like it's on an axle.
-local function hinge(player: ServerPlayer, caught: { Catch }, second: Catch)
-    undoable(player, "Hinge", Physics.hinge(endOf(caught[1]), endOf(second), {
-        axis = second.normal,
-        strength = Strengths.strengthFor(player, "Hinge", caught[1].object, second.object),
-    }))
-end
-
--- A rope as long as the gap between the two objects right now,
--- using the player's rope settings.
-local function rope(player: ServerPlayer, caught: { Catch }, second: Catch)
-    local state = stateOf(player)
-    undoable(player, "Rope", Physics.rope(endOf(caught[1]), endOf(second), {
-        tension = state.ropeTension,
-        collide = state.ropeCollides,
-        strength = Strengths.strengthFor(player, "Rope", caught[1].object, second.object),
-    }))
-end
-
--- A pulley is a rope from the first load, up over the wheel (the
--- second catch), and down to the other load. Pull one down and the
--- other goes up.
-local function pulley(player: ServerPlayer, caught: { Catch }, second: Catch)
-    local state = stateOf(player)
-    undoable(player, "Pulley", Physics.rope(endOf(caught[1]), endOf(second), {
-        over = caught[2].object,
-        tension = state.ropeTension,
-        collide = state.ropeCollides,
-        strength = Strengths.strengthFor(player, "Rope", caught[1].object, second.object),
-    }))
 end
 
 -- Setting an object's color on the server paints it for every
@@ -337,29 +276,6 @@ local function remove(_player: ServerPlayer, object: ServerEntity)
     object:destroy()
 end
 
--- A winch is a rope that keys reel in and out. It lives in its own
--- file, server/modules/winches.luau, with its settings.
-local function winch(player: ServerPlayer, caught: { Catch }, second: Catch)
-    local strength = Strengths.strengthFor(player, "Winch", caught[1].object, second.object)
-    undoable(player, "Winch", Winches.fitWinch(player, caught[1].object, second.object, strength))
-end
-
--- A hydraulic is a stiff arm that a key slides out and back. It
--- lives in server/modules/hydraulics.luau, with its settings.
-local function hydraulic(player: ServerPlayer, caught: { Catch }, second: Catch)
-    local strength = Strengths.strengthFor(player, "Hydraulic", caught[1].object, second.object)
-    undoable(player, "Hydraulic", Hydraulics.fitHydraulic(player, caught[1].object, second.object, strength))
-end
-
-local LASSOS: { [string]: (ServerPlayer, { Catch }, Catch) -> () } = {
-    Weld = weld,
-    Rope = rope,
-    Pulley = pulley,
-    Winch = winch,
-    Hinge = hinge,
-    Hydraulic = hydraulic,
-}
-
 local WHIPS: { [string]: (ServerPlayer, ServerEntity, Catch) -> () } = {
     Paint = paint,
     ["Soft body"] = Softness.soften,
@@ -385,31 +301,6 @@ local RIGHT_WHIPS: { [string]: (ServerPlayer, ServerEntity) -> () } = {
 local function whip(player: ServerPlayer, tool: Shared.Tool, catch: Catch)
     Net.sendTo(Shared.Whipped, player, { entity = catch.object })
     WHIPS[tool.name](player, catch.object, catch)
-end
-
--- A lasso needs two catches (or as many as the tool says). Each one
--- is remembered until the last, which finishes the job and starts
--- over. Catching an object twice does nothing, since an object
--- can't be joined to itself, and if something caught earlier is
--- gone we start over.
-local function lasso(player: ServerPlayer, tool: Shared.Tool, catch: Catch)
-    local state = stateOf(player)
-    for _, earlier in state.caught do
-        if not earlier.object:isValid() then
-            table.clear(state.caught)
-            break
-        end
-        if earlier.object.id == catch.object.id then
-            return
-        end
-    end
-    if #state.caught + 1 < (tool.catches or 2) then
-        table.insert(state.caught, catch)
-    else
-        LASSOS[tool.name](player, state.caught, catch)
-        state.caught = {}
-    end
-    share(player, state)
 end
 
 -- With waitSeconds set (section 1), a use too soon after the last
@@ -539,6 +430,93 @@ local function useDefinedRight(player: ServerPlayer, tool: Shared.Tool)
 end
 
 -- ============================================================
+-- 5d. The joining tools
+-- ============================================================
+-- Weld, Rope, Pulley, Winch, Hinge, and Hydraulic are defined with
+-- Tools.define (shared/tools.luau), so Tools.use runs them with the
+-- player's settings for each, fitted to its list. Each aims only at
+-- things, so every catch has one. Each joint takes the tool's
+-- Strength, so it snaps when it's pulled too hard
+-- (server/modules/strengths.luau), and goes on the undo list.
+
+type Chosen = { read [string]: number | boolean | string }
+
+-- What a joint holds for a catch: the bone, when it was a ragdoll's
+-- (the catch names it), or else the whole thing.
+local function holdOf(catch: ToolCatch): Entity | EntityBone
+    local entity = catch.entity :: ServerEntity
+    local bone = if catch.bone then entity:getBone(catch.bone) else nil
+    return bone or entity
+end
+
+local function strengthOf(chosen: Chosen, first: ToolCatch, second: ToolCatch): number | false
+    return Strengths.strengthFor(chosen.strength :: number, first.entity :: ServerEntity, second.entity :: ServerEntity)
+end
+
+Tools.onUse("weld", function(player, catches, chosen)
+    local first, second = catches[1], catches[2]
+    undoable(player, "Weld", Physics.weld(holdOf(first), holdOf(second), { strength = strengthOf(chosen, first, second) }))
+end)
+
+-- The two objects swing around the way the second surface faces.
+-- Lasso a wheel, then the side of a cart, and the wheel spins like
+-- it's on an axle.
+Tools.onUse("hinge", function(player, catches, chosen)
+    local first, second = catches[1], catches[2]
+    undoable(player, "Hinge", Physics.hinge(holdOf(first), holdOf(second), {
+        axis = second.normal,
+        strength = strengthOf(chosen, first, second),
+    }))
+end)
+
+-- A rope as long as the gap between the two objects right now.
+Tools.onUse("rope", function(player, catches, chosen)
+    local first, second = catches[1], catches[2]
+    undoable(player, "Rope", Physics.rope(holdOf(first), holdOf(second), {
+        tension = chosen.tension :: number,
+        collide = chosen.collide :: boolean,
+        strength = strengthOf(chosen, first, second),
+    }))
+end)
+
+-- A pulley is a rope from the first load, up over the wheel (the
+-- second catch), and down to the other load. Pull one down and the
+-- other goes up. It takes the player's Rope settings.
+Tools.onUse("pulley", function(player, catches)
+    local load, wheel, other = catches[1], catches[2], catches[3]
+    local ropeTool = Shared.toolNamed("tools:rope")
+    local chosen: Chosen = if ropeTool then settingsFor(player, ropeTool) else {}
+    undoable(player, "Pulley", Physics.rope(holdOf(load), holdOf(other), {
+        over = wheel.entity,
+        tension = chosen.tension :: number?,
+        collide = chosen.collide :: boolean?,
+        strength = if chosen.strength then strengthOf(chosen, load, other) else nil,
+    }))
+end)
+
+-- A winch is a rope that keys reel in and out, and a hydraulic a stiff
+-- arm a key slides out and back. Each lives in its own file in
+-- server/modules.
+Tools.onUse("winch", function(player, catches, chosen)
+    local first, second = catches[1], catches[2]
+    undoable(player, "Winch", Winches.fitWinch(player, holdOf(first), holdOf(second), strengthOf(chosen, first, second), {
+        speed = chosen.speed :: number,
+        reelIn = chosen.reelIn :: string,
+        reelOut = chosen.reelOut :: string,
+    }))
+end)
+
+Tools.onUse("hydraulic", function(player, catches, chosen)
+    local first, second = catches[1], catches[2]
+    undoable(player, "Hydraulic", Hydraulics.fitHydraulic(player, holdOf(first), holdOf(second), strengthOf(chosen, first, second), {
+        reach = chosen.reach :: number,
+        speed = chosen.speed :: number,
+        key = chosen.key :: string,
+        toggles = chosen.toggles :: boolean,
+    }))
+end)
+
+-- ============================================================
 -- 5c. Clicks
 -- ============================================================
 -- A left click uses the tool, R picks the next one, and a right
@@ -565,11 +543,7 @@ local function use(player: ServerPlayer)
         return
     end
     waits:take(player)
-    if tool.kind == "whip" then
-        whip(player, tool, catch)
-    else
-        lasso(player, tool, catch)
-    end
+    whip(player, tool, catch)
 end
 
 -- R moves to the next tool, wrapping back to the first, and drops
@@ -643,8 +617,6 @@ end)
 -- a message blindly: the tool and the color must be on their
 -- lists, and numbers are kept within their limits.
 
-local LOOSEST = 0.1
-
 Net.listen(Shared.ToolPicked, function(player, picked)
     if Shared.allTools()[picked.tool] == nil then
         return
@@ -663,12 +635,6 @@ Net.listen(Shared.PaintPicked, function(player, picked)
     if Shared.PAINT_COLORS[picked.color] ~= nil then
         stateOf(player).paintColor = picked.color
     end
-end)
-
-Net.listen(Shared.RopeSettings, function(player, settings)
-    local state = stateOf(player)
-    state.ropeTension = math.clamp(settings.tension, LOOSEST, 1)
-    state.ropeCollides = settings.collide
 end)
 
 -- A defined tool's settings: the tool must be on the list, each id

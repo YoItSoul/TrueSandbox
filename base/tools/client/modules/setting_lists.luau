@@ -57,36 +57,6 @@ local function sendAs<T>(descriptor: NetDescriptor<T>): (values: { [string]: any
     end
 end
 
--- Every joining tool's Strength: how many times the weight of the
--- heavier of the two objects its joints take before they snap.
-local function strengthSetting(): Setting
-    return {
-        id = "strength",
-        label = "Strength",
-        kind = "number",
-        default = Shared.STRENGTH.default,
-        min = Shared.STRENGTH.least,
-        max = Shared.STRENGTH.unbreakable,
-        step = 1,
-        unit = "x",
-        maxText = "Unbreakable",
-        help = "How hard it can be pulled before it snaps, in times the weight of the heavier of the two. A crash or a blast pulls far harder than weight.",
-    }
-end
-
--- Strength goes to the server in its own message, so a tool's other
--- settings (`send`, if it has any) keep theirs.
-local function withStrength(tool: string, send: ((values: { [string]: any }) -> ())?): (values: { [string]: any }) -> ()
-    return function(values)
-        if send then
-            local others = table.clone(values)
-            others.strength = nil
-            send(others)
-        end
-        Net.send(Shared.StrengthSettings, { tool = tool, strength = values.strength })
-    end
-end
-
 local function paintNames(): { string }
     local names = {}
     for _, color in Shared.PAINT_COLORS do
@@ -103,43 +73,6 @@ local LISTS: { [string]: ToolSettings } = {
         send = function(values)
             Net.send(Shared.PaintPicked, { color = values.color })
         end,
-    },
-    Weld = {
-        settings = { strengthSetting() },
-        send = withStrength("Weld"),
-    },
-    Rope = {
-        settings = {
-            { id = "tension", label = "Tension", kind = "number", default = 1, min = 0.1, max = 1, step = 0.1, help = "How hard the rope pulls back once it's tight. Low is stretchy." },
-            { id = "collide", label = "Bumps into things", kind = "switch", default = true, help = "Off lets the rope pass through objects, which is much cheaper." },
-            strengthSetting(),
-        },
-        note = "Pulleys use these too.",
-        send = withStrength("Rope", sendAs(Shared.RopeSettings)),
-    },
-    Hinge = {
-        settings = { strengthSetting() },
-        send = withStrength("Hinge"),
-    },
-    Winch = {
-        settings = {
-            { id = "speed", label = "Speed", kind = "number", default = 1, min = 0.5, max = 5, step = 0.5, unit = "m/s", help = "How fast the rope reels." },
-            { id = "reelIn", label = "Reel in", kind = "key", default = "", help = "Hold it to pull the rope in." },
-            { id = "reelOut", label = "Reel out", kind = "key", default = "", help = "Hold it to let the rope out." },
-            strengthSetting(),
-        },
-        send = withStrength("Winch", sendAs(Shared.WinchSettings)),
-    },
-    Hydraulic = {
-        settings = {
-            { id = "reach", label = "Reach", kind = "number", default = 1, min = 0.25, max = 5, step = 0.25, unit = "m", help = "How far the arm slides out." },
-            { id = "speed", label = "Speed", kind = "number", default = 1, min = 0.25, max = 10, step = 0.25, unit = "m/s", help = "How fast it slides." },
-            { id = "key", label = "Key", kind = "key", default = "", help = "The key that slides it out and back." },
-            { id = "toggles", label = "Key toggles", kind = "switch", default = true, help = "On: a press sends it out or back. Off: it stays out while you hold the key." },
-            strengthSetting(),
-        },
-        note = "The arm starts at the gap between the two objects.",
-        send = withStrength("Hydraulic", sendAs(Shared.HydraulicSettings)),
     },
     Precision = {
         settings = {
@@ -215,6 +148,7 @@ local function settingFrom(setting: ToolSetting): Setting
         unit = setting.unit,
         options = setting.options,
         help = setting.help,
+        maxText = setting.maxTitle,
     }
 end
 
@@ -235,6 +169,7 @@ local function definedList(tool: Shared.Tool, toolSettings: { ToolSetting }): To
     end
     return {
         settings = settings,
+        note = tool.note,
         send = function(values)
             local sent = {}
             for _, setting in settings do

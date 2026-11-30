@@ -15,9 +15,7 @@
 -- made with. This module also keeps each player's winch settings.
 -- ============================================================
 
-local Shared = require("../../shared/tools")
 local KeyBinds = require("./key_binds")
-local PlayerSettings = require("./player_settings")
 
 -- ============================================================
 -- 1. Numbers you can tune
@@ -25,26 +23,14 @@ local PlayerSettings = require("./player_settings")
 
 local SHORTEST = 0.3 -- A winch never reels in shorter than this, in meters.
 local LONGEST = 60 -- or out longer than this.
-local SLOWEST = 0.5 -- Reeling speed limits, in meters per second.
-local FASTEST = 5
 
 -- ============================================================
--- 2. Each player's settings
+-- 2. The settings
 -- ============================================================
+-- They come from the Winch's card in the tool menu (the list is in
+-- shared/tools.luau), fitted to it by Tools.use.
 
 export type WinchSettings = { reelIn: string, reelOut: string, speed: number }
-
-local playerSettings = PlayerSettings.new(function(): WinchSettings
-    return { reelIn = "", reelOut = "", speed = 1 }
-end)
-
-Net.listen(Shared.WinchSettings, function(player, wanted)
-    playerSettings.set(player, {
-        reelIn = string.sub(wanted.reelIn, 1, 24),
-        reelOut = string.sub(wanted.reelOut, 1, 24),
-        speed = math.clamp(wanted.speed, SLOWEST, FASTEST),
-    })
-end)
 
 -- ============================================================
 -- 3. Making a winch
@@ -74,8 +60,13 @@ end
 
 -- `strength` is the Winch tool's Strength, in kilograms (false: it never
 -- snaps), from server/modules/strengths.luau.
-local function fitWinch(owner: ServerPlayer, first: ServerEntity, second: ServerEntity, strength: number | false): ServerJoint
-    local settings = playerSettings.of(owner)
+local function fitWinch(
+    owner: ServerPlayer,
+    first: Entity | EntityBone,
+    second: Entity | EntityBone,
+    strength: number | false,
+    settings: WinchSettings
+): ServerJoint
     local rope = Physics.rope(first, second, { strength = strength })
     local winch: Winch = { rope = rope, speed = settings.speed, reelingIn = false, reelingOut = false }
     table.insert(winches, winch)

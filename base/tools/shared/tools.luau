@@ -28,10 +28,11 @@
 --
 -- To add a tool, add it to TOOLS and teach server/tools.luau what
 -- it does. Other mods add theirs with Tools.define, and the tool
--- gun lists them after these (see "Tools other mods define" below).
--- The tools that place something (Balloon, Hoverball, Thruster) are
--- defined that way too, so they show a ghost of what they'll place
--- (see "Tools that place things" below).
+-- gun lists them with these, by `order` (see "Tools other mods
+-- define" below). The joining tools (Weld, Rope, Pulley, Winch,
+-- Hinge, Hydraulic) and the tools that place something (Balloon,
+-- Hoverball, Thruster) are defined that way too, as worked examples
+-- (see "The tool gun's own defined tools" below).
 -- ============================================================
 
 -- Like the hand, the tool gun never fires on its own
@@ -50,53 +51,163 @@ local Weapon = Weapons.define({
     effects = { impact = "" },
 })
 
--- A tool another mod defined also has `defined = true`, its full
--- name ("magnet_tool:magnet") as `name` and what the menu shows as
--- `title`, what it aims at, and its settings.
+-- A defined tool also has `defined = true`, its full name
+-- ("magnet_tool:magnet") as `name` and what the menu shows as
+-- `title`, what it aims at, its settings, and its card's note.
+-- `order` places every tool in the list, lowest first.
 export type ToolKind = "lasso" | "whip" | "pick"
 export type Tool = {
     name: string,
     kind: ToolKind,
     hint: string,
     category: string,
+    order: number,
     catches: number?,
     rightClick: boolean?,
     title: string?,
     defined: boolean?,
     aims: ("entities" | "anything")?,
     settings: { ToolSetting }?,
+    note: string?,
 }
 
 local TOOLS: { Tool } = {
-    { name = "Weld", category = "Joining", kind = "lasso", hint = "Click two objects to lock them together" },
-    { name = "Rope", category = "Joining", kind = "lasso", hint = "Click two objects to tie them with a rope" },
-    { name = "Pulley", category = "Joining", kind = "lasso", hint = "Click a load, then a wheel to hang it over, then the other load (uses your Rope settings)", catches = 3 },
-    { name = "Winch", category = "Joining", kind = "lasso", hint = "Click two objects; your keys reel the rope in and out" },
-    { name = "Hinge", category = "Joining", kind = "lasso", hint = "Click two objects to let them swing" },
-    { name = "Hydraulic", category = "Joining", kind = "lasso", hint = "Click two objects; your key slides the arm between them out and back" },
-    { name = "Paint", category = "Looks", kind = "whip", hint = "Click an object to paint it" },
-    { name = "Soft body", category = "Physics", kind = "whip", hint = "Click an object to make it soft. {aim} makes it solid again", rightClick = true },
-    { name = "Pressure", category = "Physics", kind = "whip", hint = "Click a soft object to pump air in. {aim} lets air out", rightClick = true },
-    { name = "Buoyancy", category = "Physics", kind = "whip", hint = "Click an object to set how well it floats. {aim} puts it back to normal", rightClick = true },
-    { name = "Unjoin", category = "Joining", kind = "whip", hint = "Click an object to cut its welds, ropes, and hinges" },
-    { name = "Remove", category = "Building", kind = "whip", hint = "Click an object to make it disappear" },
-    { name = "Precision", category = "Building", kind = "pick", hint = "Pick an object, then place it exactly with {precision_moves}" },
-    { name = "Pose", category = "Filmmaking", kind = "pick", hint = "Pick a ragdoll's bone, then turn it with {pose_turns}, or hold {pose_drag} and move the mouse" },
-    { name = "Camera", category = "Filmmaking", kind = "pick", hint = "Click to place a camera looking where you look, or click a camera to set it up" },
+    { name = "Paint", order = 7, category = "Looks", kind = "whip", hint = "Click an object to paint it" },
+    { name = "Soft body", order = 8, category = "Physics", kind = "whip", hint = "Click an object to make it soft. {aim} makes it solid again", rightClick = true },
+    { name = "Pressure", order = 9, category = "Physics", kind = "whip", hint = "Click a soft object to pump air in. {aim} lets air out", rightClick = true },
+    { name = "Buoyancy", order = 10, category = "Physics", kind = "whip", hint = "Click an object to set how well it floats. {aim} puts it back to normal", rightClick = true },
+    { name = "Unjoin", order = 11, category = "Joining", kind = "whip", hint = "Click an object to cut its welds, ropes, and hinges" },
+    { name = "Remove", order = 12, category = "Building", kind = "whip", hint = "Click an object to make it disappear" },
+    { name = "Precision", order = 13, category = "Building", kind = "pick", hint = "Pick an object, then place it exactly with {precision_moves}" },
+    { name = "Pose", order = 14, category = "Filmmaking", kind = "pick", hint = "Pick a ragdoll's bone, then turn it with {pose_turns}, or hold {pose_drag} and move the mouse" },
+    { name = "Camera", order = 15, category = "Filmmaking", kind = "pick", hint = "Click to place a camera looking where you look, or click a camera to set it up" },
 }
+
+-- ============================================================
+-- The tool gun's own defined tools
+-- ============================================================
+-- These are defined with Tools.define, like any mod's tool, so
+-- they're named "tools:weld" and so on, and their settings cards
+-- come from the lists here. `order` keeps them where they've always
+-- been in the list: the joining tools first (Weld is tool 1, the one
+-- you start with), then the tools above, then the placing tools.
+-- The server says what each does with Tools.onUse
+-- (server/tools.luau).
+
+-- ============================================================
+-- Joining tools
+-- ============================================================
+-- Each joins two things you lasso (Pulley three). On a ragdoll the
+-- catch names the bone it hit, and the joint holds that bone.
+--
+-- Every joining tool has a Strength: how many times the weight of
+-- the heavier of the two objects its joints can take before they
+-- snap (server/modules/strengths.luau turns it into kilograms). The
+-- top of the slider is Unbreakable.
+
+local STRENGTH = table.freeze({ least = 1, default = 10, unbreakable = 50 })
+
+local function strengthSetting(): ToolSetting
+    return {
+        id = "strength",
+        title = "Strength",
+        kind = "number",
+        default = STRENGTH.default,
+        min = STRENGTH.least,
+        max = STRENGTH.unbreakable,
+        step = 1,
+        unit = "x",
+        maxTitle = "Unbreakable",
+        help = "How hard it can be pulled before it snaps, in times the weight of the heavier of the two. A crash or a blast pulls far harder than weight.",
+    }
+end
+
+Tools.define("weld", {
+    title = "Weld",
+    category = "Joining",
+    hint = "Click two objects to lock them together",
+    catches = 2,
+    aims = "entities",
+    order = 1,
+    settings = { strengthSetting() },
+})
+
+Tools.define("rope", {
+    title = "Rope",
+    category = "Joining",
+    hint = "Click two objects to tie them with a rope",
+    catches = 2,
+    aims = "entities",
+    order = 2,
+    settings = {
+        { id = "tension", title = "Tension", kind = "number", default = 1, min = 0.1, max = 1, step = 0.1, help = "How hard the rope pulls back once it's tight. Low is stretchy." },
+        { id = "collide", title = "Bumps into things", kind = "switch", default = true, help = "Off lets the rope pass through objects, which is much cheaper." },
+        strengthSetting(),
+    },
+    note = "Pulleys use these too.",
+})
+
+-- A pulley's rope takes the Rope's settings, so it has none of its own.
+Tools.define("pulley", {
+    title = "Pulley",
+    category = "Joining",
+    hint = "Click a load, then a wheel to hang it over, then the other load (uses your Rope settings)",
+    catches = 3,
+    aims = "entities",
+    order = 3,
+    note = "A pulley uses your Rope settings.",
+})
+
+Tools.define("winch", {
+    title = "Winch",
+    category = "Joining",
+    hint = "Click two objects; your keys reel the rope in and out",
+    catches = 2,
+    aims = "entities",
+    order = 4,
+    settings = {
+        { id = "speed", title = "Speed", kind = "number", default = 1, min = 0.5, max = 5, step = 0.5, unit = "m/s", help = "How fast the rope reels." },
+        { id = "reelIn", title = "Reel in", kind = "key", default = "", help = "Hold it to pull the rope in." },
+        { id = "reelOut", title = "Reel out", kind = "key", default = "", help = "Hold it to let the rope out." },
+        strengthSetting(),
+    },
+})
+
+Tools.define("hinge", {
+    title = "Hinge",
+    category = "Joining",
+    hint = "Click two objects to let them swing",
+    catches = 2,
+    aims = "entities",
+    order = 5,
+    settings = { strengthSetting() },
+})
+
+Tools.define("hydraulic", {
+    title = "Hydraulic",
+    category = "Joining",
+    hint = "Click two objects; your key slides the arm between them out and back",
+    catches = 2,
+    aims = "entities",
+    order = 6,
+    settings = {
+        { id = "reach", title = "Reach", kind = "number", default = 1, min = 0.25, max = 5, step = 0.25, unit = "m", help = "How far the arm slides out." },
+        { id = "speed", title = "Speed", kind = "number", default = 1, min = 0.25, max = 10, step = 0.25, unit = "m/s", help = "How fast it slides." },
+        { id = "key", title = "Key", kind = "key", default = "", help = "The key that slides it out and back." },
+        { id = "toggles", title = "Key toggles", kind = "switch", default = true, help = "On: a press sends it out or back. Off: it stays out while you hold the key." },
+        strengthSetting(),
+    },
+    note = "The arm starts at the gap between the two objects.",
+})
 
 -- ============================================================
 -- Tools that place things
 -- ============================================================
 -- Balloon, Hoverball, and Thruster each leave something on what you
--- whip. They're defined with Tools.define, like any mod's tool, so
--- they're named "tools:balloon" and so on, their settings come from
--- the lists here, and your game asks each one what it will place to
--- draw its ghost (Tools.onPreview, in client/tools.luau). The server
--- says what they do with Tools.onUse (server/tools.luau).
---
--- The ghost and the real thing are worked out from the same numbers
--- below, so they land in the same place.
+-- whip. Your game asks each one what it will place to draw its ghost
+-- (Tools.onPreview, in client/tools.luau). The ghost and the real
+-- thing are worked out from the same numbers below, so they land in
+-- the same place.
 
 local BALLOON_STRING = 1.5 -- How long a balloon's string is, in meters.
 local HOVERBALL_GAP = 0.16 -- How far off the surface a hoverball sits.
@@ -115,6 +226,7 @@ Tools.define("balloon", {
     category = "Building",
     hint = "Click an object to tie a balloon to it, in your paint color",
     aims = "entities",
+    order = 16,
 })
 
 Tools.define("hoverball", {
@@ -122,6 +234,7 @@ Tools.define("hoverball", {
     category = "Building",
     hint = "Click an object to hold it up at its height",
     aims = "entities",
+    order = 17,
     settings = {
         { id = "up", title = "Up", kind = "key", default = "", help = "Hold it to rise." },
         { id = "down", title = "Down", kind = "key", default = "", help = "Hold it to sink." },
@@ -137,6 +250,7 @@ Tools.define("thruster", {
     category = "Building",
     hint = "Click a side of an object to push it the other way",
     aims = "entities",
+    order = 18,
     settings = {
         { id = "force", title = "Push", kind = "number", default = 150, min = 50, max = 500, step = 50, unit = "N", help = "How hard the thruster pushes." },
         { id = "key", title = "Key", kind = "key", default = "", help = "The key that runs it. With no key it's always on." },
@@ -148,9 +262,11 @@ Tools.define("thruster", {
 -- Tools other mods define
 -- ============================================================
 -- Any mod can add a tool with Tools.define, in its shared/ files.
--- The tool gun lists them after its own, sorted by their full
--- names, so the server and every player's game number the tools
--- the same way (a tool is picked by its place in the list). One
+-- The tool gun lists every tool, its own and the defined ones, by
+-- `order` (1000 for a tool that gives none, so other mods' tools
+-- come after these), and tools with the same order as Tools.all()
+-- gives them. So the server and every player's game number the
+-- tools the same way (a tool is picked by its place in the list). One
 -- that catches one thing works like a whip, one that catches more
 -- like a lasso. One with no category goes under "Other".
 --
@@ -171,6 +287,8 @@ local function fromInfo(info: ToolDescriptor): Tool
         rightClick = info.hasRightClick,
         aims = info.aims,
         settings = info.settings,
+        note = info.note,
+        order = info.order,
         defined = true,
     }
 end
@@ -179,11 +297,24 @@ local allTools: { Tool } = TOOLS
 local definedNames = ""
 local changeHooks: { (before: { Tool }) -> () } = {}
 
-local function readDefinedTools()
-    local infos = table.clone(Tools.all())
-    table.sort(infos, function(a: ToolDescriptor, b: ToolDescriptor): boolean
-        return a.name < b.name
+-- Every tool by order. Tools with the same order keep the order
+-- they came in: the tool gun's own first, then Tools.all()'s.
+local function inOrder(tools: { Tool }): { Tool }
+    local places: { [Tool]: number } = {}
+    for place, tool in tools do
+        places[tool] = place
+    end
+    table.sort(tools, function(a: Tool, b: Tool): boolean
+        if a.order ~= b.order then
+            return a.order < b.order
+        end
+        return places[a] < places[b]
     end)
+    return tools
+end
+
+local function readDefinedTools()
+    local infos = Tools.all()
     local names = {}
     for _, info in infos do
         table.insert(names, info.name)
@@ -198,7 +329,7 @@ local function readDefinedTools()
     for _, info in infos do
         table.insert(tools, fromInfo(info))
     end
-    allTools = tools
+    allTools = inOrder(tools)
     for _, hook in changeHooks do
         hook(before)
     end
@@ -258,11 +389,10 @@ local WhippedAt: NetDescriptor<{ point: vector }> = Net.define("tool_whipped_at"
     point = "vector",
 })
 
--- These two travel the other way, from the tool menu on your game
--- to the server: which tool you picked (its place in TOOLS, and
--- whether to take the tool gun out, for picks from the spawn menu), and
--- how tight new ropes should be and whether they bump into things.
--- Tension goes from 0.1 (stretchy) to 1 (stiff).
+-- These travel the other way, from the tool menu on your game to the
+-- server: which tool you picked (its place in the list, and whether
+-- to take the tool gun out, for picks from the spawn menu), and the
+-- paint color.
 local ToolPicked: NetDescriptor<{ tool: number, equip: boolean }> = Net.define("tool_picked", {
     tool = "number",
     equip = "boolean",
@@ -271,25 +401,6 @@ local ToolPicked: NetDescriptor<{ tool: number, equip: boolean }> = Net.define("
 local PaintPicked: NetDescriptor<{ color: number }> = Net.define("tool_paint_picked", {
     color = "number",
 })
-
--- Winch settings: the keys that reel in and out ("" for none) and
--- how fast, in meters per second.
-local WinchSettings: NetDescriptor<{ reelIn: string, reelOut: string, speed: number }> =
-    Net.define("tool_winch_settings", {
-        reelIn = "string",
-        reelOut = "string",
-        speed = "number",
-    })
-
--- Hydraulic settings: the key ("" for none), whether it holds or
--- toggles, how far the arm reaches out, and how fast it slides.
-local HydraulicSettings: NetDescriptor<{ key: string, toggles: boolean, reach: number, speed: number }> =
-    Net.define("tool_hydraulic_settings", {
-        key = "string",
-        toggles = "boolean",
-        reach = "number",
-        speed = "number",
-    })
 
 -- A key you've bound to something went down or came up.
 local KeyChanged: NetDescriptor<{ key: string, isDown: boolean }> = Net.define("tool_key_changed", {
@@ -379,24 +490,6 @@ local BuoyancySettings: NetDescriptor<{ buoyancy: number }> = Net.define("tool_b
     buoyancy = "number",
 })
 
-local RopeSettings: NetDescriptor<{ tension: number, collide: boolean }> = Net.define("tool_rope_settings", {
-    tension = "number",
-    collide = "boolean",
-})
-
--- Every joining tool has a Strength: how many times the weight of the
--- heavier of the two objects its joints can take before they snap. Both
--- sides need the numbers: the tool menu shows them, the server turns
--- them into kilograms (server/modules/strengths.luau). The top of the
--- slider never snaps.
-local STRENGTH = table.freeze({ least = 1, default = 10, unbreakable = 50 })
-
--- Strength settings: which tool, and its strength.
-local StrengthSettings: NetDescriptor<{ tool: string, strength: number }> = Net.define("tool_strength_settings", {
-    tool = "string",
-    strength = "number",
-})
-
 -- The settings of a tool another mod defined, by its full name:
 -- each setting's id, and its value as a number (numbers and
 -- choices), text (keys), or on and off (switches).
@@ -423,11 +516,7 @@ return table.freeze({
     Whipped = Whipped,
     WhippedAt = WhippedAt,
     KeyChanged = KeyChanged,
-    WinchSettings = WinchSettings,
-    HydraulicSettings = HydraulicSettings,
-    RopeSettings = RopeSettings,
     STRENGTH = STRENGTH,
-    StrengthSettings = StrengthSettings,
     SoftSettings = SoftSettings,
     PressureSettings = PressureSettings,
     BuoyancySettings = BuoyancySettings,

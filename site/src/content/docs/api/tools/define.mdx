@@ -45,6 +45,8 @@ print(SPRING) -- "my_mod:spring"
 | `aims` | `("entities" \| "anything")?` | `"entities"` only catches things; `"anything"`, the default, catches the world too. |
 | `rightClick` | `boolean?` | Whether a right click uses it, with [`Tools.onRightUse`](/api/tools/on-right-use/). Without it, a right click lets go of a half-finished lasso. |
 | `settings` | `{ ToolSetting }?` | Up to 32 settings, shown on the tool's card in the tool menu, in this order. |
+| `note` | `string?` | A line on the tool's card under its settings, like `"The arm starts at the gap between the two objects."` |
+| `order` | `number?` | Where it's listed: lowest first, and tools with the same order in the order they were defined. 1000 when you leave it out, so a mod's tools come after Base's own (1 to 18).
 
 `ToolSetting`:
 
@@ -59,6 +61,7 @@ print(SPRING) -- "my_mod:spring"
 | `default` | `(number \| boolean \| string)?` | What it starts at: `min`, the first option, off, or no key unless you say. It must fit the setting. |
 | `options` | `{ string }?` | A choice's options. Its value counts from 1. |
 | `help` | `string?` | A sentence on what it does, shown when the pointer rests on it. |
+| `maxTitle` | `string?` | What a number's slider shows at its top instead of the number, like `"Unbreakable"`. |
 
 ## Returns
 

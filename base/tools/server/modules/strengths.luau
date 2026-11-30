@@ -18,31 +18,12 @@
 -- ============================================================
 
 local Shared = require("../../shared/tools")
-local PlayerSettings = require("./player_settings")
-
-local JOINING_TOOLS = table.freeze({ Weld = true, Rope = true, Winch = true, Hinge = true, Hydraulic = true } :: { [string]: boolean })
-
--- Each player's Strength for each joining tool, by the tool's name.
-local strengthsByTool = PlayerSettings.new(function(): { [string]: number }
-    return {}
-end)
-
--- Never trust a message blindly: the tool must be a joining tool, and
--- the strength within the slider's range. (Numbers from players always
--- arrive as real numbers, never NaN or infinity.)
-Net.listen(Shared.StrengthSettings, function(player, wanted)
-    if not JOINING_TOOLS[wanted.tool] then
-        return
-    end
-    local strength = math.clamp(wanted.strength, Shared.STRENGTH.least, Shared.STRENGTH.unbreakable)
-    strengthsByTool.of(player)[wanted.tool] = strength
-end)
 
 -- The heavier of the two, counting only the loose one when the other is
 -- frozen: a frozen beam holds anything, so it's what hangs off it that
 -- counts. The heavier, not the lighter, so a heavy car on light wheels
 -- doesn't fall off them.
-local function heavierMass(first: ServerEntity, second: ServerEntity): number
+local function heavierMass(first: Entity, second: Entity): number
     if first.frozen ~= second.frozen then
         return if first.frozen then second.mass else first.mass
     end
@@ -50,10 +31,10 @@ local function heavierMass(first: ServerEntity, second: ServerEntity): number
 end
 
 -- What a joining tool gives Physics.weld, rope, hinge, or piston:
--- kilograms, or false for a joint that never snaps. `tool` is the name
--- of the tool whose Strength counts (a pulley uses the Rope's).
-local function strengthFor(player: ServerPlayer, tool: string, first: ServerEntity, second: ServerEntity): number | false
-    local times = strengthsByTool.of(player)[tool] or Shared.STRENGTH.default
+-- kilograms, or false for a joint that never snaps. `times` is the
+-- tool's Strength setting (a pulley uses the Rope's), already fitted
+-- to its slider by Tools.use.
+local function strengthFor(times: number, first: Entity, second: Entity): number | false
     if times >= Shared.STRENGTH.unbreakable then
         return false
     end

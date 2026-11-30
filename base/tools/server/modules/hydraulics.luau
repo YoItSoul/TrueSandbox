@@ -16,37 +16,20 @@
 -- key_binds.luau, like thrusters and winches.
 -- ============================================================
 
-local Shared = require("../../shared/tools")
 local KeyBinds = require("./key_binds")
-local PlayerSettings = require("./player_settings")
 
 -- ============================================================
 -- 1. Numbers you can tune
 -- ============================================================
 
-local SHORTEST_REACH = 0.25 -- How far the arm slides out, in meters.
-local LONGEST_REACH = 5
-local SLOWEST = 0.25 -- How fast it slides, in meters per second.
-local FASTEST = 10
 
 -- ============================================================
--- 2. Each player's settings
+-- 2. The settings
 -- ============================================================
+-- They come from the Hydraulic's card in the tool menu (the list is
+-- in shared/tools.luau), fitted to it by Tools.use.
 
 export type HydraulicSettings = { key: string, toggles: boolean, reach: number, speed: number }
-
-local playerSettings = PlayerSettings.new(function(): HydraulicSettings
-    return { key = "", toggles = true, reach = 1, speed = 1 }
-end)
-
-Net.listen(Shared.HydraulicSettings, function(player, wanted)
-    playerSettings.set(player, {
-        key = string.sub(wanted.key, 1, 24),
-        toggles = wanted.toggles,
-        reach = math.clamp(wanted.reach, SHORTEST_REACH, LONGEST_REACH),
-        speed = math.clamp(wanted.speed, SLOWEST, FASTEST),
-    })
-end)
 
 -- ============================================================
 -- 3. Making a hydraulic
@@ -60,8 +43,13 @@ local hydraulics: { Hydraulic } = {}
 
 -- `strength` is the Hydraulic tool's Strength, in kilograms (false: it
 -- never snaps), from server/modules/strengths.luau.
-local function fitHydraulic(owner: ServerPlayer, first: ServerEntity, second: ServerEntity, strength: number | false): ServerJoint
-    local settings = playerSettings.of(owner)
+local function fitHydraulic(
+    owner: ServerPlayer,
+    first: Entity | EntityBone,
+    second: Entity | EntityBone,
+    strength: number | false,
+    settings: HydraulicSettings
+): ServerJoint
     local piston = Physics.piston(first, second, { strength = strength })
     local hydraulic: Hydraulic = {
         piston = piston,

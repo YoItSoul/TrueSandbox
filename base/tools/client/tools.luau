@@ -48,7 +48,7 @@ local function isHoldingToolGun(): boolean
 end
 
 local function currentTool(): Shared.Tool
-    return Shared.allTools()[LocalPlayer:getValue("tool", 1)] or Shared.TOOLS[1]
+    return Shared.allTools()[LocalPlayer:getValue("tool", 1)] or Shared.allTools()[1]
 end
 
 local function lassoedPoint(): vector?

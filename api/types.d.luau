@@ -798,6 +798,7 @@ export type ToolSetting = { -- experimental
     read default: (number | boolean | string)?, -- experimental
     read options: { string }?, -- experimental
     read help: string?, -- experimental
+    read maxTitle: string?, -- experimental
 }
 
 --- A tool for the tool gun, as Tools.all lists it: its full name, what the tool menu shows, how
@@ -811,6 +812,8 @@ export type ToolDescriptor = { -- experimental
     read aims: "entities" | "anything", -- experimental
     read hasRightClick: boolean, -- experimental
     read settings: { ToolSetting }, -- experimental
+    read note: string?, -- experimental
+    read order: number, -- experimental
 }
 
 --- A tool for the tool gun (Tools.define): what the tool menu shows, and how it catches. catches
@@ -824,6 +827,8 @@ export type ToolDefinition = { -- experimental
     read aims: ("entities" | "anything")?, -- experimental
     read rightClick: boolean?, -- experimental
     read settings: { ToolSetting }?, -- experimental
+    read note: string?, -- experimental
+    read order: number?, -- experimental
 }
 
 --- Tools for the tool gun, on both sides. define adds one under the mod's id; run it in shared/ so

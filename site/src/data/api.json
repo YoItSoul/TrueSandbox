@@ -20390,6 +20390,28 @@
 			"experimental": true
 		}
 	],
+	"ToolDefinition.note": [
+		{
+			"declaration": "read ToolDefinition.note: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolDefinition.order": [
+		{
+			"declaration": "read ToolDefinition.order: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"ToolDefinition.rightClick": [
 		{
 			"declaration": "read ToolDefinition.rightClick: boolean?",
@@ -20481,6 +20503,28 @@
 	"ToolDescriptor.name": [
 		{
 			"declaration": "read ToolDescriptor.name: string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolDescriptor.note": [
+		{
+			"declaration": "read ToolDescriptor.note: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolDescriptor.order": [
+		{
+			"declaration": "read ToolDescriptor.order: number",
 			"realms": [
 				"server",
 				"client",
@@ -20585,6 +20629,17 @@
 	"ToolSetting.max": [
 		{
 			"declaration": "read ToolSetting.max: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolSetting.maxTitle": [
+		{
+			"declaration": "read ToolSetting.maxTitle: string?",
 			"realms": [
 				"server",
 				"client",
