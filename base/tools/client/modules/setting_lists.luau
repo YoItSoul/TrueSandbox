@@ -121,14 +121,6 @@ local LISTS: { [string]: ToolSettings } = {
         settings = { strengthSetting() },
         send = withStrength("Hinge"),
     },
-    Thruster = {
-        settings = {
-            { id = "force", label = "Push", kind = "number", default = 150, min = 50, max = 500, step = 50, unit = "N", help = "How hard the thruster pushes." },
-            { id = "key", label = "Key", kind = "key", default = "", help = "The key that runs it. With no key it's always on." },
-            { id = "toggles", label = "Key toggles", kind = "switch", default = false, help = "On: a press switches it on or off. Off: it runs while you hold the key." },
-        },
-        send = sendAs(Shared.ThrusterSettings),
-    },
     Winch = {
         settings = {
             { id = "speed", label = "Speed", kind = "number", default = 1, min = 0.5, max = 5, step = 0.5, unit = "m/s", help = "How fast the rope reels." },
@@ -148,17 +140,6 @@ local LISTS: { [string]: ToolSettings } = {
         },
         note = "The arm starts at the gap between the two objects.",
         send = withStrength("Hydraulic", sendAs(Shared.HydraulicSettings)),
-    },
-    Hoverball = {
-        settings = {
-            { id = "up", label = "Up", kind = "key", default = "", help = "Hold it to rise." },
-            { id = "down", label = "Down", kind = "key", default = "", help = "Hold it to sink." },
-            { id = "toggle", label = "On and off", kind = "key", default = "", help = "Switches the hoverball on and off." },
-            { id = "speed", label = "Speed", kind = "number", default = 1, min = 0, max = 20, step = 0.5, unit = "m/s", help = "How fast it rises and sinks." },
-            { id = "resistance", label = "Resistance", kind = "number", default = 1, min = 0, max = 10, step = 0.5, help = "How much it slows drifting." },
-            { id = "strength", label = "Strength", kind = "number", default = 1, min = 0.5, max = 10, step = 0.5, help = "How much it can hold up: 1 holds about 100 kg." },
-        },
-        send = sendAs(Shared.HoverballSettings),
     },
     Precision = {
         settings = {

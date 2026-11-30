@@ -29,6 +29,9 @@
 -- To add a tool, add it to TOOLS and teach server/tools.luau what
 -- it does. Other mods add theirs with Tools.define, and the tool
 -- gun lists them after these (see "Tools other mods define" below).
+-- The tools that place something (Balloon, Hoverball, Thruster) are
+-- defined that way too, so they show a ghost of what they'll place
+-- (see "Tools that place things" below).
 -- ============================================================
 
 -- Like the hand, the tool gun never fires on its own
@@ -72,9 +75,6 @@ local TOOLS: { Tool } = {
     { name = "Hinge", category = "Joining", kind = "lasso", hint = "Click two objects to let them swing" },
     { name = "Hydraulic", category = "Joining", kind = "lasso", hint = "Click two objects; your key slides the arm between them out and back" },
     { name = "Paint", category = "Looks", kind = "whip", hint = "Click an object to paint it" },
-    { name = "Balloon", category = "Building", kind = "whip", hint = "Click an object to tie a balloon to it" },
-    { name = "Hoverball", category = "Building", kind = "whip", hint = "Click an object to hold it up at its height" },
-    { name = "Thruster", category = "Building", kind = "whip", hint = "Click a side of an object to push it the other way" },
     { name = "Soft body", category = "Physics", kind = "whip", hint = "Click an object to make it soft. {aim} makes it solid again", rightClick = true },
     { name = "Pressure", category = "Physics", kind = "whip", hint = "Click a soft object to pump air in. {aim} lets air out", rightClick = true },
     { name = "Buoyancy", category = "Physics", kind = "whip", hint = "Click an object to set how well it floats. {aim} puts it back to normal", rightClick = true },
@@ -84,6 +84,65 @@ local TOOLS: { Tool } = {
     { name = "Pose", category = "Filmmaking", kind = "pick", hint = "Pick a ragdoll's bone, then turn it with {pose_turns}, or hold {pose_drag} and move the mouse" },
     { name = "Camera", category = "Filmmaking", kind = "pick", hint = "Click to place a camera looking where you look, or click a camera to set it up" },
 }
+
+-- ============================================================
+-- Tools that place things
+-- ============================================================
+-- Balloon, Hoverball, and Thruster each leave something on what you
+-- whip. They're defined with Tools.define, like any mod's tool, so
+-- they're named "tools:balloon" and so on, their settings come from
+-- the lists here, and your game asks each one what it will place to
+-- draw its ghost (Tools.onPreview, in client/tools.luau). The server
+-- says what they do with Tools.onUse (server/tools.luau).
+--
+-- The ghost and the real thing are worked out from the same numbers
+-- below, so they land in the same place.
+
+local BALLOON_STRING = 1.5 -- How long a balloon's string is, in meters.
+local HOVERBALL_GAP = 0.16 -- How far off the surface a hoverball sits.
+
+-- The rotation, in degrees, that turns a model's up (+Y) to face
+-- `normal`: a thruster's nozzle points out of the surface.
+local function facing(normal: vector): vector
+    local pitch = math.deg(math.acos(math.clamp(normal.y, -1, 1)))
+    local sideways = math.sqrt(normal.x * normal.x + normal.z * normal.z)
+    local yaw = if sideways > 0.001 then math.deg(math.atan2(normal.x, normal.z)) else 0
+    return vector.create(pitch, yaw, 0)
+end
+
+Tools.define("balloon", {
+    title = "Balloon",
+    category = "Building",
+    hint = "Click an object to tie a balloon to it, in your paint color",
+    aims = "entities",
+})
+
+Tools.define("hoverball", {
+    title = "Hoverball",
+    category = "Building",
+    hint = "Click an object to hold it up at its height",
+    aims = "entities",
+    settings = {
+        { id = "up", title = "Up", kind = "key", default = "", help = "Hold it to rise." },
+        { id = "down", title = "Down", kind = "key", default = "", help = "Hold it to sink." },
+        { id = "toggle", title = "On and off", kind = "key", default = "", help = "Switches the hoverball on and off." },
+        { id = "speed", title = "Speed", kind = "number", default = 1, min = 0, max = 20, step = 0.5, unit = "m/s", help = "How fast it rises and sinks." },
+        { id = "resistance", title = "Resistance", kind = "number", default = 1, min = 0, max = 10, step = 0.5, help = "How much it slows drifting." },
+        { id = "strength", title = "Strength", kind = "number", default = 1, min = 0.5, max = 10, step = 0.5, help = "How much it can hold up: 1 holds about 100 kg." },
+    },
+})
+
+Tools.define("thruster", {
+    title = "Thruster",
+    category = "Building",
+    hint = "Click a side of an object to push it the other way",
+    aims = "entities",
+    settings = {
+        { id = "force", title = "Push", kind = "number", default = 150, min = 50, max = 500, step = 50, unit = "N", help = "How hard the thruster pushes." },
+        { id = "key", title = "Key", kind = "key", default = "", help = "The key that runs it. With no key it's always on." },
+        { id = "toggles", title = "Key toggles", kind = "switch", default = false, help = "On: a press switches it on or off. Off: it runs while you hold the key." },
+    },
+})
 
 -- ============================================================
 -- Tools other mods define
@@ -213,16 +272,6 @@ local PaintPicked: NetDescriptor<{ color: number }> = Net.define("tool_paint_pic
     color = "number",
 })
 
--- Thruster settings: how hard it pushes, the key that works it
--- ("" for none, so it's always on), and whether that key holds or
--- toggles.
-local ThrusterSettings: NetDescriptor<{ force: number, key: string, toggles: boolean }> =
-    Net.define("tool_thruster_settings", {
-        force = "number",
-        key = "string",
-        toggles = "boolean",
-    })
-
 -- Winch settings: the keys that reel in and out ("" for none) and
 -- how fast, in meters per second.
 local WinchSettings: NetDescriptor<{ reelIn: string, reelOut: string, speed: number }> =
@@ -240,18 +289,6 @@ local HydraulicSettings: NetDescriptor<{ key: string, toggles: boolean, reach: n
         toggles = "boolean",
         reach = "number",
         speed = "number",
-    })
-
--- Hoverball settings: up, down, and on/off keys ("" for none),
--- and how fast, how slowed, and how strong.
-local HoverballSettings: NetDescriptor<{ up: string, down: string, toggle: string, speed: number, resistance: number, strength: number }> =
-    Net.define("tool_hoverball_settings", {
-        up = "string",
-        down = "string",
-        toggle = "string",
-        speed = "number",
-        resistance = "number",
-        strength = "number",
     })
 
 -- A key you've bound to something went down or came up.
@@ -380,13 +417,14 @@ return table.freeze({
     titleOf = titleOf,
     onToolsChanged = onToolsChanged,
     PAINT_COLORS = PAINT_COLORS,
+    BALLOON_STRING = BALLOON_STRING,
+    HOVERBALL_GAP = HOVERBALL_GAP,
+    facing = facing,
     Whipped = Whipped,
     WhippedAt = WhippedAt,
-    ThrusterSettings = ThrusterSettings,
     KeyChanged = KeyChanged,
     WinchSettings = WinchSettings,
     HydraulicSettings = HydraulicSettings,
-    HoverballSettings = HoverballSettings,
     RopeSettings = RopeSettings,
     STRENGTH = STRENGTH,
     StrengthSettings = StrengthSettings,

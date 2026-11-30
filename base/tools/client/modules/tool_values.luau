@@ -126,4 +126,10 @@ end
 
 load()
 
-return table.freeze({ get = get, set = set, sendAll = sendAll, settingOf = settingOf })
+-- Every value of one tool, by setting id, or nil for a tool with no
+-- settings.
+local function all(tool: string): { [string]: any }?
+    return valuesOf(tool)
+end
+
+return table.freeze({ get = get, set = set, sendAll = sendAll, settingOf = settingOf, all = all })

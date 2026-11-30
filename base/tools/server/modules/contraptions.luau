@@ -16,18 +16,14 @@
 
 local Shared = require("../../shared/tools")
 local KeyBinds = require("./key_binds")
-local PlayerSettings = require("./player_settings")
 
 -- ============================================================
 -- 1. Numbers you can tune
 -- ============================================================
 
 local BALLOON_LIFT = 60 -- How hard each balloon pulls up, in newtons. About 6 kg.
-local BALLOON_STRING = 1.5 -- How long a balloon's string is, in meters.
 local GRAVITY = 9.8
 local UP = vector.create(0, 1, 0)
-local WEAKEST_THRUSTER = 50 -- Thruster strength limits, in newtons.
-local STRONGEST_THRUSTER = 500
 
 -- ============================================================
 -- 2. Balloons
@@ -47,8 +43,8 @@ local Balloon = Entities.define("balloon", {
 })
 
 local function tieBalloon(owner: ServerPlayer, object: ServerEntity): ServerEntity
-    local floating = Balloon:spawn(object.position + vector.create(0, BALLOON_STRING, 0), { owner = owner })
-    Physics.rope(object, floating, { length = BALLOON_STRING })
+    local floating = Balloon:spawn(object.position + vector.create(0, Shared.BALLOON_STRING, 0), { owner = owner })
+    Physics.rope(object, floating, { length = Shared.BALLOON_STRING })
     return floating
 end
 
@@ -66,23 +62,6 @@ end
 -- running are values, so a thruster that comes back from a save
 -- pushes again. "running" is one every player's game sees, to light
 -- its flame (client/tools.luau, section 6).
-
-export type ThrusterSettings = { force: number, key: string, toggles: boolean }
-
--- Each player's thruster settings, from the tool menu. They only
--- change thrusters fitted afterwards, so ones already placed keep
--- their key.
-local thrusterSettings = PlayerSettings.new(function(): ThrusterSettings
-    return { force = 150, key = "", toggles = false }
-end)
-
-Net.listen(Shared.ThrusterSettings, function(player, wanted)
-    thrusterSettings.set(player, {
-        force = math.clamp(wanted.force, WEAKEST_THRUSTER, STRONGEST_THRUSTER),
-        key = string.sub(wanted.key, 1, 24),
-        toggles = wanted.toggles,
-    })
-end)
 
 -- Binds the thruster's key for its owner. This runs whenever the
 -- game hands us a thruster: a new one, one back from a save, or each
@@ -123,25 +102,24 @@ local Thruster = Entities.define("thruster", {
     end,
 })
 
--- The model's nozzle points up (+Y), so we turn up to face away
--- from the surface. Straight down needs a half turn around any
--- sideways axis.
-local function standOut(thruster: ServerEntity, facing: vector)
-    local axis = vector.cross(UP, facing)
-    if vector.magnitude(axis) > 0.001 then
-        thruster:turn(vector.normalize(axis), math.deg(math.acos(math.clamp(vector.dot(UP, facing), -1, 1))))
-    elseif vector.dot(UP, facing) < 0 then
-        thruster:turn(vector.create(1, 0, 0), 180)
-    end
-end
-
-local function fitThruster(owner: ServerPlayer, object: ServerEntity, spot: vector, facing: vector): ServerEntity
-    local settings = thrusterSettings.of(owner)
+-- The model's nozzle points up (+Y), so it's turned to face out of
+-- the surface (Shared.facing, which the ghost uses too). The
+-- settings are the player's from the tool menu, fitted to the
+-- tool's list; they only change thrusters fitted afterwards, so ones
+-- already placed keep their key.
+local function fitThruster(
+    owner: ServerPlayer,
+    object: ServerEntity,
+    spot: vector,
+    normal: vector,
+    chosen: { read [string]: number | boolean | string }
+): ServerEntity
+    local key = chosen.key :: string
     local thruster = Thruster:spawn(spot, {
         owner = owner,
-        values = { force = settings.force, key = settings.key, toggles = settings.toggles, running = settings.key == "" },
+        rotation = Shared.facing(normal),
+        values = { force = chosen.force :: number, key = key, toggles = chosen.toggles :: boolean, running = key == "" },
     })
-    standOut(thruster, facing)
     Physics.weld(object, thruster)
     return thruster
 end

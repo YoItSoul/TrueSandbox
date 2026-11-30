@@ -13,6 +13,7 @@
 --     caught, until you catch the second
 --   - a crack and a flick of the wrist when you whip something
 --   - paint and thruster flames, on every player's screen
+--   - a see-through ghost of what a tool will place, where it'll go
 --   - Precision's box and keys (client/modules/precision_view.luau)
 --   - Pose's mark on the bone you picked, its keys, and your poses
 --     (client/modules/pose_view.luau and pose_library.luau)
@@ -27,6 +28,7 @@ local PoseView = require("./modules/pose_view")
 local PoseLibrary = require("./modules/pose_library")
 local CameraView = require("./modules/camera_view")
 local ToolHints = require("./modules/tool_hints")
+local ToolValues = require("./modules/tool_values")
 
 -- ============================================================
 -- 1. Knowing what the tool gun is doing
@@ -359,7 +361,89 @@ Entities.define("thruster", {
 })
 
 -- ============================================================
--- 7. Every frame
+-- 7. Ghosts
+-- ============================================================
+-- A tool that places something says what with Tools.onPreview, from
+-- what you aim at and your settings for it. Each frame we ask the
+-- tool you have (Tools.preview) and draw its answer see-through
+-- (Models.preview), only on your screen. No answer, no ghost.
+-- The tool gun's own placing tools answer here; another mod's tool
+-- answers from that mod.
+
+local GHOST_SEE_THROUGH = 0.55
+
+Tools.onPreview("balloon", function(catch)
+    local object = catch.entity
+    if not object then
+        return nil
+    end
+    return { model = "tools:tool_balloon", position = object.position + vector.create(0, Shared.BALLOON_STRING, 0) }
+end)
+
+Tools.onPreview("hoverball", function(catch)
+    return { model = "tools:tool_hoverball", position = catch.point + catch.normal * Shared.HOVERBALL_GAP }
+end)
+
+Tools.onPreview("thruster", function(catch)
+    return { model = "tools:tool_thruster", position = catch.point, rotation = Shared.facing(catch.normal) }
+end)
+
+local ghost: ModelPreview? = nil
+local ghostModel = ""
+
+local function hideGhost()
+    if ghost then
+        ghost:destroy()
+        ghost = nil
+        ghostModel = ""
+    end
+end
+
+-- What you aim at, as far as the tool gun reaches. A tool that only
+-- aims at things has nothing to show over the world.
+local function aimedCatch(tool: Shared.Tool): ToolCatch?
+    local hit = Physics.raycast(LocalPlayer.eyePosition, LocalPlayer.lookDirection, {
+        range = LocalPlayer:getValue("toolReach", 40),
+        ignore = { LocalPlayer },
+    })
+    if not hit or (not hit.entity and tool.aims == "entities") then
+        return nil
+    end
+    return { entity = hit.entity, point = hit.point, normal = hit.normal }
+end
+
+local function ghostFor(tool: Shared.Tool): ToolGhost?
+    if not (tool.defined and card.visible) then
+        return nil
+    end
+    local catch = aimedCatch(tool)
+    if not catch then
+        return nil
+    end
+    local chosen = ToolValues.all(tool.name) or {}
+    return Tools.preview(tool.name, catch, chosen :: { [string]: number | boolean | string })
+end
+
+local function drawGhost()
+    local shape = ghostFor(currentTool())
+    if not shape then
+        hideGhost()
+        return
+    end
+    local rotation = shape.rotation or vector.zero
+    if not (ghost and ghost:isValid() and ghostModel == shape.model) then
+        hideGhost()
+        local made = Models.preview(shape.model, shape.position, { rotation = rotation })
+        made.seeThrough = GHOST_SEE_THROUGH
+        ghost, ghostModel = made, shape.model
+        return
+    end
+    ghost.position = shape.position
+    ghost.rotation = rotation
+end
+
+-- ============================================================
+-- 8. Every frame
 -- ============================================================
 
 Events.Update:connect(function()
@@ -369,4 +453,5 @@ Events.Update:connect(function()
     showTool()
     poseHand()
     drawLasso()
+    drawGhost()
 end)

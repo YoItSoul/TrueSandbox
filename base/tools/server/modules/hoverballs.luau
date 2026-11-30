@@ -8,7 +8,8 @@
 -- invisible shelf. Hold your "up" or "down" key to move that shelf,
 -- and press the toggle key to switch the hoverball off and on.
 --
--- Three settings come from the tool menu, like Garry's Mod:
+-- Three settings come from the tool menu (the tool's list is in
+-- shared/tools.luau), like Garry's Mod:
 --   speed       how fast up and down move the target height
 --   resistance  how much it slows the object, so it doesn't drift
 --   strength    how much weight it can hold (1 is about 100 kg)
@@ -19,7 +20,6 @@
 
 local Shared = require("../../shared/tools")
 local KeyBinds = require("./key_binds")
-local PlayerSettings = require("./player_settings")
 
 -- ============================================================
 -- 1. Numbers you can tune
@@ -30,10 +30,9 @@ local HOLDS_KG = 100 -- Weight one strength holds.
 local SPRING = 18 -- How hard it pulls back toward its height.
 local DAMPING = 6 -- How quickly it stops bobbing.
 local MOST_PULL = 25 -- The most it speeds up or down, in m/s^2, on top of gravity.
-local SURFACE_GAP = 0.16 -- How far off the surface the ball sits.
 
 -- ============================================================
--- 2. Each player's settings
+-- 2. A hoverball's settings
 -- ============================================================
 
 export type HoverballSettings = {
@@ -46,21 +45,6 @@ export type HoverballSettings = {
 }
 
 local DEFAULTS: HoverballSettings = { up = "", down = "", toggle = "", speed = 1, resistance = 1, strength = 1 }
-
-local hoverballSettings = PlayerSettings.new(function(): HoverballSettings
-    return table.clone(DEFAULTS)
-end)
-
-Net.listen(Shared.HoverballSettings, function(player, wanted)
-    hoverballSettings.set(player, {
-        up = string.sub(wanted.up, 1, 24),
-        down = string.sub(wanted.down, 1, 24),
-        toggle = string.sub(wanted.toggle, 1, 24),
-        speed = math.clamp(wanted.speed, 0, 20),
-        resistance = math.clamp(wanted.resistance, 0, 10),
-        strength = math.clamp(wanted.strength, 0.1, 10),
-    })
-end)
 
 -- ============================================================
 -- 3. A hoverball is a kind of entity
@@ -190,21 +174,27 @@ local Hoverball = Entities.define("hoverball", {
 -- ============================================================
 -- 5. Fitting a hoverball
 -- ============================================================
--- It takes your settings from the tool menu as values, and starts
--- at the height it's fitted at.
+-- It takes your settings from the tool menu as values, fitted to
+-- the tool's list, and starts at the height it's fitted at, just off
+-- the surface (where its ghost was, in client/tools.luau).
 
-local function fitHoverball(owner: ServerPlayer, object: ServerEntity, spot: vector, facing: vector): ServerEntity
-    local settings = hoverballSettings.of(owner)
-    local at = spot + facing * SURFACE_GAP
+local function fitHoverball(
+    owner: ServerPlayer,
+    object: ServerEntity,
+    spot: vector,
+    normal: vector,
+    chosen: { read [string]: number | boolean | string }
+): ServerEntity
+    local at = spot + normal * Shared.HOVERBALL_GAP
     local ball = Hoverball:spawn(at, {
         owner = owner,
         values = {
-            up = settings.up,
-            down = settings.down,
-            toggle = settings.toggle,
-            speed = settings.speed,
-            resistance = settings.resistance,
-            strength = settings.strength,
+            up = chosen.up :: string,
+            down = chosen.down :: string,
+            toggle = chosen.toggle :: string,
+            speed = chosen.speed :: number,
+            resistance = chosen.resistance :: number,
+            strength = chosen.strength :: number,
             height = at.y,
         },
     })

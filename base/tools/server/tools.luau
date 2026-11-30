@@ -68,6 +68,12 @@ local waits = Timers.cooldown(settings.waitSeconds)
 -- range. Those that aren't are named in one line of the log, so
 -- whoever made the game mode can see why nothing changed. A new wait
 -- starts a new cooldown.
+-- Each player's game reads the reach too, to draw a tool's ghost
+-- only as far as the tool gun catches (client/tools.luau).
+local function shareReach(player: ServerPlayer)
+    player:setValue("toolReach", settings.reach, { visibleTo = "owner" })
+end
+
 Messages.takeSettings("tools:setup", settings, {
     ranges = {
         reach = { min = 1, max = 200 },
@@ -76,6 +82,11 @@ Messages.takeSettings("tools:setup", settings, {
     changed = function(names)
         if table.find(names, "waitSeconds") then
             waits = Timers.cooldown(settings.waitSeconds)
+        end
+        if table.find(names, "reach") then
+            for _, player in Players.all() do
+                shareReach(player)
+            end
         end
     end,
 })
@@ -285,19 +296,32 @@ local function undoableThing(player: ServerPlayer, text: string, thing: ServerEn
     })
 end
 
-local function balloon(player: ServerPlayer, object: ServerEntity)
-    local floating = Contraptions.tieBalloon(player, object)
-    paint(player, floating)
-    undoableThing(player, "Balloon", floating)
-end
+-- These three are defined with Tools.define (shared/tools.luau), so
+-- Tools.use runs them: it has checked the player may change what they
+-- whipped, and fitted their settings to the tool's list. Each aims
+-- only at things, so every catch has one.
+Tools.onUse("balloon", function(player, catches)
+    local object = catches[1].entity
+    if object then
+        local floating = Contraptions.tieBalloon(player, object)
+        paint(player, floating)
+        undoableThing(player, "Balloon", floating)
+    end
+end)
 
-local function hoverball(player: ServerPlayer, object: ServerEntity, catch: Catch)
-    undoableThing(player, "Hoverball", Hoverballs.fitHoverball(player, object, catch.point, catch.normal))
-end
+Tools.onUse("hoverball", function(player, catches, chosen)
+    local catch = catches[1]
+    if catch.entity then
+        undoableThing(player, "Hoverball", Hoverballs.fitHoverball(player, catch.entity, catch.point, catch.normal, chosen))
+    end
+end)
 
-local function thruster(player: ServerPlayer, object: ServerEntity, catch: Catch)
-    undoableThing(player, "Thruster", Contraptions.fitThruster(player, object, catch.point, catch.normal))
-end
+Tools.onUse("thruster", function(player, catches, chosen)
+    local catch = catches[1]
+    if catch.entity then
+        undoableThing(player, "Thruster", Contraptions.fitThruster(player, catch.entity, catch.point, catch.normal, chosen))
+    end
+end)
 
 -- Unjoin cuts every weld, rope, and hinge holding the object, but
 -- leaves the object itself. Cut a balloon's rope and it floats off.
@@ -338,9 +362,6 @@ local LASSOS: { [string]: (ServerPlayer, { Catch }, Catch) -> () } = {
 
 local WHIPS: { [string]: (ServerPlayer, ServerEntity, Catch) -> () } = {
     Paint = paint,
-    Balloon = balloon,
-    Hoverball = hoverball,
-    Thruster = thruster,
     ["Soft body"] = Softness.soften,
     Pressure = Softness.pumpIn,
     Buoyancy = Floating.setBuoyancy,
@@ -693,6 +714,7 @@ end)
 
 Events.PlayerJoined:connect(function(player)
     share(player, stateOf(player))
+    shareReach(player)
 end)
 
 Events.PlayerLeft:connect(function(player)
