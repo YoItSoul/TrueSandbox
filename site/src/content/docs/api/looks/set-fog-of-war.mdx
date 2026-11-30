@@ -36,16 +36,27 @@ Looks.revealFogOfWar(vector.create(40, 0, -20), 30)
 | Field | Type | Description |
 | --- | --- | --- |
 | `position` | `vector` | The middle of the area. |
-| `size` | `vector` | How big the area is, in meters: `x` and `z` across, and `y` how far up and down it covers. |
-| `cellSize` | `number?` | How big each square of the fog is, in meters. 1 by default, with at most 512 squares on a side. |
-| `sightRange` | `number?` | How far the player sees, in meters, up to 100. 10 by default. |
+| `size` | `vector` | How big the area is, in meters: `x` and `z` across, and `y` how far up and down it covers, centered on `position`. The sky and anything outside the area show as usual. |
+| `cellSize` | `number?` | How big each square of the fog is, in meters, more than 0. 1 by default. The larger of `size.x` and `size.z`, divided by `cellSize`, can be at most 512. |
+| `sightRange` | `number?` | How far the player sees, in meters, more than 0 and up to 100. 10 by default. |
 | `exploredBrightness` | `number?` | How bright a place they've seen before is while they can't see it now, from 0 (black) to 1. 0.35 by default. |
 
 ## Returns
 
-Nothing. `Looks.getFogOfWar()` gives back the settings in use, or `nil` when it's off. `Looks.revealFogOfWar(position, radius)` marks everything within `radius` meters of `position` as explored, as if they'd seen it.
+Nothing. `Looks.getFogOfWar()` gives back the settings in use, or `nil` when it's off. `Looks.revealFogOfWar(position, radius)` marks everything within `radius` meters of `position` (0 to 500) as explored, as if they'd seen it. Setting new settings starts over, with nothing explored.
 
 ## Notes
 
 - The player sees from their eyes, along 32 rays ten times a second, each stopping at the first wall.
 - Fog of war only changes what's drawn. Every player's game still has what the server sent it, so a player could see past the fog with a changed game. To keep people truly hidden, the server has to hold them back: turn on secret positions with [`Players.setSecrets`](/api/players/set-secrets/), and set how far each player sees with [`player.sight`](/api/players/fields/).
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| No `position` or `size`. | `Fog of war needs a position, the middle of its area, and a size, like { position = vector.create(0, 0, 0), size = vector.create(200, 40, 200) }.` |
+| More than 512 squares on a side. | `Fog of war has at most 512 cells on a side. Make cellSize bigger or the area smaller.` |
+| `exploredBrightness` is out of range. | `exploredBrightness goes from 0 to 1.` |
+| `settings` is neither a table nor `false`. | `Looks.setFogOfWar takes its settings, or false to turn it off.` |
+| A setting it doesn't have. | `Looks.setFogOfWar doesn't take "range".` |
+| `revealFogOfWar`'s radius is out of range. | `The radius to reveal goes from 0 to 500 meters.` |
