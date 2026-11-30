@@ -18182,6 +18182,13 @@
 	],
 	"ToolCatch.entity": [
 		{
+			"declaration": "read ToolCatch.entity: Entity?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		},
+		{
 			"declaration": "read ToolCatch.entity: ServerEntity?",
 			"realms": [
 				"server"
@@ -18193,7 +18200,8 @@
 		{
 			"declaration": "read ToolCatch.normal: vector",
 			"realms": [
-				"server"
+				"server",
+				"client"
 			],
 			"experimental": true
 		}
@@ -18202,7 +18210,8 @@
 		{
 			"declaration": "read ToolCatch.point: vector",
 			"realms": [
-				"server"
+				"server",
+				"client"
 			],
 			"experimental": true
 		}
@@ -18408,6 +18417,33 @@
 			"experimental": true
 		}
 	],
+	"ToolGhost.model": [
+		{
+			"declaration": "read ToolGhost.model: string",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"ToolGhost.position": [
+		{
+			"declaration": "read ToolGhost.position: vector",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"ToolGhost.rotation": [
+		{
+			"declaration": "read ToolGhost.rotation: vector?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"ToolSetting.default": [
 		{
 			"declaration": "read ToolSetting.default: (number | boolean | string)?",
@@ -18522,7 +18558,6 @@
 		{
 			"declaration": "declare Tools: SharedTools",
 			"realms": [
-				"client",
 				"shared"
 			],
 			"experimental": true
@@ -18530,7 +18565,8 @@
 		{
 			"declaration": "declare Tools: SharedTools & {...}",
 			"realms": [
-				"server"
+				"server",
+				"client"
 			],
 			"experimental": true
 		}
@@ -18540,6 +18576,15 @@
 			"declaration": "Tools.onCheck: (hook: (check: ToolCheck) -> boolean) -> Connection",
 			"realms": [
 				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Tools.onPreview": [
+		{
+			"declaration": "Tools.onPreview: (tool: string, hook: (catch: ToolCatch, settings: { read [string]: number | boolean | string }) -> ToolGhost?) -> Connection",
+			"realms": [
+				"client"
 			],
 			"experimental": true
 		}
@@ -18558,6 +18603,15 @@
 			"declaration": "Tools.onUse: (tool: string, hook: (player: ServerPlayer, catches: { ToolCatch }, settings: { read [string]: number | boolean | string }) -> ()) -> Connection",
 			"realms": [
 				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Tools.preview": [
+		{
+			"declaration": "Tools.preview: (tool: string, catch: ToolCatch, settings: { read [string]: number | boolean | string }) -> ToolGhost?",
+			"realms": [
+				"client"
 			],
 			"experimental": true
 		}
@@ -28145,7 +28199,8 @@
 		{
 			"declaration": "export type ToolCatch = {...}",
 			"realms": [
-				"server"
+				"server",
+				"client"
 			],
 			"experimental": true
 		}
@@ -28177,6 +28232,15 @@
 				"server",
 				"client",
 				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"type ToolGhost": [
+		{
+			"declaration": "export type ToolGhost = {...}",
+			"realms": [
+				"client"
 			],
 			"experimental": true
 		}

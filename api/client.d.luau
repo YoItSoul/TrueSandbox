@@ -886,7 +886,29 @@ declare Players: PlayerRegistry<Player> & {
     shownText: (text: string) -> string,
 }
 declare Movement: SharedMovement -- experimental
-declare Tools: SharedTools -- experimental
+--- What the tool gun aims at on a player's game (Tools.preview): the entity, or nil for the world,
+--- and the point and the surface's normal there.
+export type ToolCatch = { -- experimental
+    read entity: Entity?, -- experimental
+    read point: vector, -- experimental
+    read normal: vector, -- experimental
+}
+
+--- What a tool will place, drawn see-through before the click (Tools.onPreview): a model, where it
+--- goes, and how it's turned, in degrees.
+export type ToolGhost = { -- experimental
+    read model: string, -- experimental
+    read position: vector, -- experimental
+    read rotation: vector?, -- experimental
+}
+
+--- Tools for the tool gun, on a player's game. onPreview says what one of your tools will place,
+--- from what the player aims at and their settings, or nil for nothing; preview asks the defining
+--- mod's hook, as the tool gun does each frame.
+declare Tools: SharedTools & { -- experimental
+    onPreview: (tool: string, hook: (catch: ToolCatch, settings: { read [string]: number | boolean | string }) -> ToolGhost?) -> Connection, -- experimental
+    preview: (tool: string, catch: ToolCatch, settings: { read [string]: number | boolean | string }) -> ToolGhost?, -- experimental
+} -- experimental
 
 --- A kind of entity on a player's game (Entities.define, by the same name as on the server): its
 --- model, and what players' games do with it. onSpawned runs when one comes into reach or the kind

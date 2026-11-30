@@ -1,0 +1,48 @@
+---
+title: Tools.onPreview
+description: Says what one of your mod's tools will place, so the tool gun draws a ghost of it before the click.
+member: Tools.onPreview
+covers: [ToolGhost]
+summary: Says what one of your mod's tools will place, for its ghost.
+group: Ghosts
+related: [Tools.preview, Tools.onUse, Models.preview]
+guide: /api/tools/#ghosts
+---
+
+Says what one of your mod's tools will place. Base's tool gun asks each frame, on the player's game, with what they aim at and their settings for the tool, and draws the answer see-through where it'll go. Give back `nil` to show nothing, like when they aim at the sky.
+
+```lua client
+Tools.onPreview("lamp_post", function(catch, settings)
+    local height = settings.height :: number
+    return {
+        model = "my_mod:lamp_post",
+        position = catch.point + vector.create(0, height / 2, 0),
+        rotation = vector.create(0, 0, 0),
+    }
+end)
+```
+
+Work out the ghost from the same numbers your [`Tools.onUse`](/api/tools/on-use/) places with, so the ghost and the real thing land in the same spot.
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `tool` | `string` | One of your mod's tools, by its short or full name. Define it first. |
+| `hook` | `(catch: ToolCatch, settings: { [string]: number \| boolean \| string }) -> ToolGhost?` | Gets what the player aims at and their settings, and gives back the ghost, or `nil`. |
+
+`catch` is `{ entity, point, normal }`: the thing they aim at, or `nil` for the world, and the point and the way the surface faces there. A tool with `aims = "entities"` is only asked about things.
+
+### ToolGhost
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `model` | `string` | The model to draw. |
+| `position` | `vector` | Where it goes. |
+| `rotation` | `vector?` | How it's turned, in degrees, like an entity's `rotation`. |
+
+## Returns
+
+`Connection`. Disconnect it to stop. Each tool has one hook, so setting it again replaces the old one.
+
+The ghost is only on the player's own screen and only drawn: it doesn't collide, and the server never hears of it.

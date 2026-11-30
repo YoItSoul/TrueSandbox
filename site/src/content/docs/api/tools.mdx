@@ -61,6 +61,20 @@ Only your mod can say what its tools do, with one hook each for the left click a
 
 When a use is refused, the tool gun tells the player why, in the chat.
 
+## Ghosts
+
+<Members area="tools" group="Ghosts" />
+
+A tool that places something can show a ghost of it before the click. On players' games, [`Tools.onPreview`](/api/tools/on-preview/) says what it will place, from what the player aims at and their settings: a model, where, and how it's turned. The tool gun asks each frame with [`Tools.preview`](/api/tools/preview/) and draws the answer see-through, only on that player's screen.
+
+```lua client
+Tools.onPreview("crate_drop", function(catch)
+    return { model = "crates:crate_small", position = catch.point + catch.normal * 0.4 }
+end)
+```
+
+The tool gun's Balloon, Hoverball, and Thruster are tools like these (`tools:balloon`, `tools:hoverball`, `tools:thruster`), with ghosts.
+
 ## Refusing tools
 
 <Members area="tools" group="Refusing tools" />
@@ -83,4 +97,4 @@ end)
 - A tool's name is up to 64 bytes.
 - A tool catches 1 to 8 things a use.
 
-Tools is experimental: its names can still change. A tool's ghost, drawn before you click to show what it will place, is planned for later. See decision 0092 in the engine.
+Tools is experimental: its names can still change. See decision 0092 in the engine.

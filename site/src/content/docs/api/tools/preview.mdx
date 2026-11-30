@@ -1,0 +1,33 @@
+---
+title: Tools.preview
+description: Asks a tool what it will place, as the tool gun does each frame to draw its ghost.
+member: Tools.preview
+summary: Asks a tool what it will place.
+group: Ghosts
+related: [Tools.onPreview, Models.preview]
+guide: /api/tools/#ghosts
+---
+
+Asks a tool what it will place: runs the defining mod's [`Tools.onPreview`](/api/tools/on-preview/) hook with the catch and settings, and gives back its ghost. Base's tool gun calls it each frame for the tool in your hand. A menu of your own can call it too.
+
+```lua client
+local hit = Physics.raycast(LocalPlayer.eyePosition, LocalPlayer.lookDirection, { range = 40, ignore = { LocalPlayer } })
+if hit then
+    local ghost = Tools.preview("tools:thruster", { entity = hit.entity, point = hit.point, normal = hit.normal }, { force = 150, key = "", toggles = false })
+    if ghost then
+        print(ghost.model)
+    end
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `tool` | `string` | The tool's full name, like `"tools:thruster"`. |
+| `catch` | `ToolCatch` | What's aimed at: `{ entity, point, normal }`, with no `entity` for the world. |
+| `settings` | `{ [string]: number \| boolean \| string }` | The player's settings for the tool, by id. |
+
+## Returns
+
+`ToolGhost?`: the `model`, `position`, and `rotation` to draw, or `nil` when the tool places nothing there, has no `onPreview`, or no mod defines it.
