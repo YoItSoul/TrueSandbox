@@ -40,7 +40,7 @@ The checks, in order:
 
 | Check | What passes |
 | --- | --- |
-| What it's for (`on`) | `"things"` (the default): anything that isn't a person. `"people"`: players and characters. `"everything"` |
+| What it's for (`on`) | `"entities"` (the default): anything that isn't a person. `"people"`: players and characters. `"everything"` |
 | Range (`range`) | The thing is at most this far from the player's eyes, in meters. 10 to start with, and never more |
 | Whose it is | Whatever [`entity:allows`](/api/entities/) says: never a piece of the map; otherwise their own things, things shared with them, and things nobody owns (or whose owner left), unless a mod [decides otherwise](/api/entities/#deciding-who-may-change-what). Not for people (see below). `anyone = true` skips this, for things like Inspect or Buy |
 | Permission (`permission`) | The player has that [permission](/api/permissions/). When no mod decides who has what, the permission's own default does |

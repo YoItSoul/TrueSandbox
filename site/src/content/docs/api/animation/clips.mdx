@@ -13,7 +13,7 @@ Lists the clips a body or a rigged model can play: its own, then those from mods
 
 ```lua server given="guard: Character"
 for _, clip in Animation.clips(guard) do
-    print(clip.name, clip.length, clip.isLooping)
+    print(clip.name, clip.duration, clip.isLooping)
 end
 ```
 
@@ -30,7 +30,7 @@ end
 | Field or signal | Type | Description |
 | --- | --- | --- |
 | `name` | `string` | The clip's name, which `Animation.play` takes. A pack's clips are named for their mod, like `"my_dances:wave"`. |
-| `length` | `number` | How long it is, in seconds. |
+| `duration` | `number` | How long it is, in seconds. |
 | `isLooping` | `boolean` | Whether the clip goes round on its own. |
 | `markers` | `{ [string]: number }` | The clip's marked moments, in seconds into it, by name. |
 

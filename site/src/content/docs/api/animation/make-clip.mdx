@@ -13,7 +13,7 @@ Builds a new clip from clips that packs bring, and from keys of your own. It pla
 
 ```lua shared
 local wave = Animation.makeClip("short_wave", {
-    clips = { { clip = "ual:Celebration", start = 0.5, finish = 1.5, speed = 0.8 } },
+    clips = { { clip = "ual:Celebration", startSeconds = 0.5, endSeconds = 1.5, speed = 0.8 } },
     keys = { RightHand = { { time = 0, turn = vector.create(0, 0, 0) }, { time = 1, turn = vector.create(0, 0, 40) } } },
     looping = true,
 })
@@ -33,7 +33,7 @@ local wave = Animation.makeClip("short_wave", {
 | `clips` | `{ string \| AnimationClipPart }?` | Clips played one after the other, each a clip's name or a part of one. They come from the same skeleton, like one pack's. |
 | `body` | `string?` | A rigged model whose skeleton keys are made on, when there are no `clips`. |
 | `keys` | `{ [string]: { AnimationBoneKey } }?` | Keys for bones, by the skeleton's own names or the humanoid's. Over `clips`, a keyed bone's keys take the place of what the clips do with it. |
-| `length` | `number?` | How long it lasts, in seconds, without `clips`. The last key's time by default. |
+| `duration` | `number?` | How long it lasts, in seconds, without `clips`. The last key's time by default. |
 | `looping` | `boolean?` | Whether it goes round. The first clip's setting by default. |
 | `markers` | `{ [string]: number }?` | Moments to hear about, in seconds. The clips' own markers come along too, at their new times. |
 
@@ -42,7 +42,7 @@ local wave = Animation.makeClip("short_wave", {
 | Field | Type | Description |
 | --- | --- | --- |
 | `clip` | `string` | The clip, like `"ual:Walk_Loop"`. |
-| `start`, `finish` | `number?` | The seconds of it to play. All of it by default. |
+| `startSeconds`, `endSeconds` | `number?` | The seconds of it to play. All of it by default. |
 | `speed` | `number?` | How fast, above 0. 1 by default. |
 
 ### AnimationBoneKey

@@ -11,7 +11,7 @@ guide: /api/net/
 
 Handles an event from the other side. On the server, it hears from players. On a player's game, it hears from the server.
 
-```lua server given="Picked: EventDescriptor<{ target: Entity, note: string? }>"
+```lua server given="Picked: NetDescriptor<{ target: Entity, note: string? }>"
 Net.listen(Picked, function(sender, payload)
     if not sender.isAlive or sender.isSpectating then
         return
@@ -24,7 +24,7 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `descriptor` | `EventDescriptor<T>` |  |
+| `descriptor` | `NetDescriptor<T>` |  |
 | `handler` |  | On the server, it gets `(sender: ServerPlayer, payload: T)`. On a client, it gets `(payload: T)`. |
 
 ## Returns

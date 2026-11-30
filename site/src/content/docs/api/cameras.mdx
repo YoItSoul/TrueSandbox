@@ -70,7 +70,7 @@ Seated players and spectators always move as usual, so vehicles keep working.
 
 <Members area="cameras" group="Picking things on screen" />
 
-```lua given="WalkTo: EventDescriptor<{ position: vector }>"
+```lua given="WalkTo: NetDescriptor<{ position: vector }>"
 Input.action("walk_here", { keys = { "MouseLeft" } }).pressed:connect(function()
     local hit = Cameras.pick()
     if hit then

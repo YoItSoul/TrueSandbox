@@ -11,7 +11,7 @@ import Members from '../../../components/Members.astro';
 
 For something only some people should use (a prop bigger than a car, a jail, a police car), register a permission and ask about it. Whichever admin mod the server runs decides who has it, as it decides who may kick.
 
-```lua server given="Shared: { read SpawnHuge: EventDescriptor<{ model: string, position: vector }> }"
+```lua server given="Shared: { read SpawnHuge: NetDescriptor<{ model: string, position: vector }> }"
 local BUILD_BIG = Permissions.define("build_big", {
     description = "Spawn props bigger than a car",
     default = "admin",

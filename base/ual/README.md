@@ -13,10 +13,10 @@
 
 - The clips were made on Quaternius's rig, which `shared/rig.luau` names for the standard humanoid with [`Animation.defineRig`](https://truedocs.studioblack.dev/api/animation/define-rig/), the same way any mod brings its own skeleton (`server/ual.luau` and `client/ual.luau` require it, so both sides know it). `animations.toml` says each pack was made on it (`rig = "quaternius"`, which is `ual:quaternius`), so the clips play on every humanoid body: True's own, Mixamo's, Unreal's, and any rig another mod defines (decision 0087). [`Animation.clips(person)`](https://truedocs.studioblack.dev/api/animation/clips/) lists them.
 - [`Animation.setMoveClips`](https://truedocs.studioblack.dev/api/animation/set-move-clips/) on the client changes the clips a body moves with.
-- Every option of `Animation.play` works on them. Layers draw over each other, `bones` keeps a clip to part of the body by the humanoid's names, and `weight`, `speed`, and `fade` blend and time them:
+- Every option of `Animation.play` works on them. Layers draw over each other, `bones` keeps a clip to part of the body by the humanoid's names, and `weight`, `speed`, and `blendSeconds` blend and time them:
 
   ```lua
-  local legs = Animation.play(guard, "ual:Walk_Loop", { fade = 0.3 })
+  local legs = Animation.play(guard, "ual:Walk_Loop", { blendSeconds = 0.3 })
   local arms = Animation.play(guard, "ual:Idle_Torch_Loop", { layer = 1, bones = { "LeftShoulder" } })
   arms.weight = 0.6
   legs.speed = 1.2

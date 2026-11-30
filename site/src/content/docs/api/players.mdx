@@ -98,7 +98,7 @@ The numbers go by the order players joined this match, and the game keeps them, 
 
 Text with names already written into it, like a line your server made (`"Sam kicked Bea"`) or one a player typed, goes through `Players.shownText(text)` before it's shown. With streamer mode on, every name of a player this game has seen this match, there now or gone, becomes their shown name wherever it stands as a whole word, in any case: `"You kicked Player 3"`. With it off, the text comes back as it was. Base's chat shows every line this way, so a line another mod posts with `chat:say` is covered too, and so do the admin menu, the inspector, and Traitor's clues. Since a name is only a word to it, a name that's also an everyday word is hidden there too.
 
-```lua client given="Announcement: EventDescriptor<{ text: string }>, banner: UILabel"
+```lua client given="Announcement: NetDescriptor<{ text: string }>, banner: UILabel"
 Net.listen(Announcement, function(data)
     banner.text = Players.shownText(data.text)
 end)
@@ -232,7 +232,7 @@ Your own messages can still give a death away, so send them with care: a mod tha
 
 `player:moveTo(position)` walks the player there by the same way around walls and up ramps that [characters](/api/characters/) take ([Navigation](/api/navigation/)). It's how click to walk works: the player's game sends where they clicked, and the server decides.
 
-```lua given="WalkTo: EventDescriptor<{ position: vector }>"
+```lua given="WalkTo: NetDescriptor<{ position: vector }>"
 Net.listen(WalkTo, function(sender, data)
     if sender.isAlive and vector.magnitude(data.position - sender.position) < 40 then
         sender:moveTo(data.position)

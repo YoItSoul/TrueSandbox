@@ -66,7 +66,7 @@ end)
 So players' games use it to show what the server decided, never to decide. Send when something ends, as the server's `Timers.now()`, and count down to it on the HUD:
 
 ```lua title="shared/round.luau"
-local RoundEnds: EventDescriptor<{ at: number }> = Net.define("round_ends", {
+local RoundEnds: NetDescriptor<{ at: number }> = Net.define("round_ends", {
     at = "number",
 })
 

@@ -12,7 +12,7 @@ How to use it:
 4. **Draw the model** (on the right) switches between see-through, solid, and bones only.
 5. Pick a bone in the list on the right (dots show how deep it sits under its parents). It turns into the highlighted pill and its line turns the highlight color. Turn it with **X- X+ Y- Y+ Z- Z+**; **Each press** sets how far each press turns.
 6. **Reset bone** and **Reset all** undo turns.
-7. **Copy as code** copies your turns, ready for `Arms.pose` or `preview:pose`. **Copy bone names** copies every bone name.
+7. **Copy as code** copies your turns, ready for `Arms.pose` or `preview:setPose`. **Copy bone names** copies every bone name.
 8. `pose_viewer` again, or **B** on a controller, closes it. It's also an action with no key to start with (**Mod tools** in Settings, Keys), if you'd like one.
 
 The arrow keys and a controller's d-pad move between the buttons, starting on **Play**.

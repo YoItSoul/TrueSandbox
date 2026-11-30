@@ -11,7 +11,7 @@ guide: /api/net/
 
 Sends an event from a player's game to the server.
 
-```lua client given="Picked: EventDescriptor<{ target: Entity, note: string? }>, crate: Entity"
+```lua client given="Picked: NetDescriptor<{ target: Entity, note: string? }>, crate: Entity"
 Net.send(Picked, { target = crate, note = "this one" })
 ```
 
@@ -19,7 +19,7 @@ Net.send(Picked, { target = crate, note = "this one" })
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `descriptor` | `EventDescriptor<T>` |  |
+| `descriptor` | `NetDescriptor<T>` |  |
 | `payload` | `T` |  |
 
 ## Errors

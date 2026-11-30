@@ -54,9 +54,9 @@ Entities.define("lamp", {
 | `shown` | `{ string }?` | Which of `values` every player's game sees. |
 | `ownerSees` | `{ string }?` | Which of `values` only its owner's game sees. The rest only the server sees. |
 | `tags`, `frozen`, `usable`, `useText` | | What each one spawns with. |
-| `thinkEvery` | `number?` | Seconds between `onStep`s, from 0 (each tick, the default) to 60. |
+| `stepSeconds` | `number?` | Seconds between `onStep`s, from 0 (each tick, the default) to 60. |
 | `onSpawned` | `(entity) -> ()` | After it's spawned or restored, or the kind is defined again. |
-| `onStep` | `(entity, seconds) -> ()` | Each tick or `thinkEvery`, with the seconds since the last. |
+| `onStep` | `(entity, seconds) -> ()` | Each tick or each `stepSeconds`, with the seconds since the last. |
 | `onTouched` | `(entity, other, contact) -> ()` | When it starts touching another entity or a person. `contact` has `point`, `normal`, and `speed` (how fast they met, in meters a second). |
 | `onHit` | `(entity, hit) -> ()` | When it's damaged, after damage rules, with the same `EntityHit` as `Events.EntityHit`. |
 | `onUsed` | `(entity, player) -> ()` | When a player uses it. |
@@ -82,6 +82,6 @@ Entities.define("lamp", {
 | No model, or one no mod has. | `Entities.define needs a model a mod has, like model = "crates:crate_small".` |
 | The name is under another mod's id. | `A mod defines kinds under its own id, like "my_mod:lamp", not "other:lamp".` |
 | `shown` names a value that isn't in `values`. | `shown names "lit", which isn't in values. Give it a starting value there.` |
-| `thinkEvery` is out of range. | `thinkEvery goes from 0 (every tick) to 60 seconds.` |
+| `stepSeconds` is out of range. | `stepSeconds goes from 0 (every tick) to 60 seconds.` |
 | A hook isn't a function. | `onStep is a function.` |
 | The game knows 256 kinds. | `A game can know at most 256 kinds of entity.` |

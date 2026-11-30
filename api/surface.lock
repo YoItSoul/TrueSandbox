@@ -182,10 +182,10 @@ client        export type CameraTurn = "world" | "look" | "target"
 client        declare Cameras: {...}
 client        Cameras.clearView: () -> ()
 client        Cameras.pick: (options: CameraPickOptions?) -> RaycastHit?
+client        Cameras.rayAt: (point: Point2) -> Ray?
 client        Cameras.rig: (options: CameraRigOptions) -> CameraRig
 client        Cameras.setView: (options: ViewOptions) -> ()
 client        Cameras.toScreen: (position: vector) -> Point2?
-client        Cameras.toWorld: (point: Point2) -> Ray?
 server        export type CharacterOptions = {...}
 server        read CharacterOptions.health: number?
 server        read CharacterOptions.model: string?
@@ -220,8 +220,8 @@ client        ClientEvents.StatusAdded: Signal<Entity, AppliedStatus>
 client        ClientEvents.StatusChanged: Signal<Entity, AppliedStatus>
 client        ClientEvents.StatusRemoved: Signal<Entity, AppliedStatus>
 client        export type ClientNet = NetDefinitions & {...}
-client        ClientNet.listen: <T>(descriptor: EventDescriptor<T>, handler: (payload: T) -> ()) -> Connection
-client        ClientNet.send: <T>(descriptor: EventDescriptor<T>, payload: T) -> ()
+client        ClientNet.listen: <T>(descriptor: NetDescriptor<T>, handler: (payload: T) -> ()) -> Connection
+client        ClientNet.send: <T>(descriptor: NetDescriptor<T>, payload: T) -> ()
 client        export type ClipDescriptor = {...}
 client        read ClipDescriptor.duration: number
 client        read ClipDescriptor.name: string
@@ -558,10 +558,6 @@ server        read EntitySpawnOptions.ragdoll: boolean?
 server        read EntitySpawnOptions.rotation: vector?
 server        read EntitySpawnOptions.tags: { string }?
 server        read EntitySpawnOptions.values: { read [string]: JsonValue | Entity }?
-all           export type EventDescriptor<T> = {...}
-all           read EventDescriptor.name: string
-all           read EventDescriptor.schema: PayloadSchema
-all           read EventDescriptor.validate: (payload: T) -> boolean
 client        declare Events: ClientEvents
 shared        declare Events: CommonEvents
 server        declare Events: ServerEvents
@@ -762,7 +758,7 @@ server        read InteractionRequest.interaction: string
 server        read InteractionRequest.player: ServerPlayer
 server        InteractionRequest.reason: string?
 server        read InteractionRequest.target: ServerEntity
-server        export type InteractionTargets = "things" | "people" | "everything"
+server        export type InteractionTargets = "entities" | "people" | "everything"
 server+client declare Interactions: {...}
 server        Interactions.add: (name: string, definition: InteractionDefinition) -> Connection
 server        Interactions.all: () -> { InteractionDescriptor }
@@ -991,7 +987,7 @@ client        function ModelPreview:bonePositions(): { [string]: vector }
 client        function ModelPreview:destroy(): ()
 client        function ModelPreview:isValid(): boolean
 client        function ModelPreview:play(clip: string, options: ModelPreviewPlayOptions?): ()
-client        function ModelPreview:pose(bones: { [string]: vector }): ()
+client        function ModelPreview:setPose(bones: Pose): ()
 client        function ModelPreview:stop(): ()
 client        export type ModelPreviewOptions = {...}
 client        read ModelPreviewOptions.rotation: vector?
@@ -1034,7 +1030,11 @@ client        declare Net: ClientNet
 shared        declare Net: NetDefinitions
 server        declare Net: ServerNet
 all           export type NetDefinitions = {...}
-all           NetDefinitions.define: <T>(name: string, schema: PayloadSchema) -> EventDescriptor<T>
+all           NetDefinitions.define: <T>(name: string, shape: MessageShape) -> NetDescriptor<T>
+all           export type NetDescriptor<T> = {...}
+all           read NetDescriptor.name: string
+all           read NetDescriptor.shape: MessageShape
+all           read NetDescriptor.validate: (payload: T) -> boolean
 server        export type NextMatchOptions = {...}
 server        read NextMatchOptions.gameMode: string
 server        read NextMatchOptions.map: string?
@@ -1103,8 +1103,6 @@ client        function Painter:rect(options: PaintRectOptions): ()
 client        function Painter:shape(options: PaintShapeOptions): ()
 client        function Painter:text(options: PaintTextOptions): ()
 all           export type PayloadFieldType = | "number" | "number?" | "{number}" | "{number}?" | "string" | "string?" | "{string}" | "{string}?" | "boolean" | "boolean?" | "{boolean}" | "{boolean}?" | "vector" | "vector?" | "{vector}" | "{vector}?" | "color" | "color?" | "{color}" | "{color}?" | "entity" | "entity?" | "{entity}" | "{entity}?" | "player" | "player?" | "{player}" | "{player}?"
-all           export type PayloadSchema = {...}
-all           PayloadSchema[string]: PayloadFieldType | PayloadSchema | { PayloadSchema }
 server        export type PermissionCheck = {...}
 server        read PermissionCheck.fromRoles: boolean?
 server        read PermissionCheck.permission: PermissionDescriptor
@@ -1586,9 +1584,9 @@ client        read ServerList.servers: { ListedServer }
 client        read ServerList.state: ServerListState
 client        export type ServerListState = "idle" | "finding" | "ready" | "unreachable"
 server        export type ServerNet = NetDefinitions & {...}
-server        ServerNet.broadcast: <T>(descriptor: EventDescriptor<T>, payload: T) -> ()
-server        ServerNet.listen: <T>(descriptor: EventDescriptor<T>, handler: (sender: ServerPlayer, payload: T) -> ()) -> Connection
-server        ServerNet.sendTo: <T>(descriptor: EventDescriptor<T>, recipient: Player, payload: T) -> ()
+server        ServerNet.broadcast: <T>(descriptor: NetDescriptor<T>, payload: T) -> ()
+server        ServerNet.listen: <T>(descriptor: NetDescriptor<T>, handler: (sender: ServerPlayer, payload: T) -> ()) -> Connection
+server        ServerNet.sendTo: <T>(descriptor: NetDescriptor<T>, recipient: Player, payload: T) -> ()
 server        export type ServerPhysics = PhysicsQueries<ServerEntity> & {...}
 server        ServerPhysics.addWater: (options: WaterOptions) -> Water
 server        ServerPhysics.hinge: (first: Entity | EntityBone, second: Entity | EntityBone, options: HingeOptions) -> ServerJoint
@@ -1603,8 +1601,6 @@ server        read ServerPlayer.activeWeapon: ServerWeapon?
 server        ServerPlayer.aiming: boolean
 server        ServerPlayer.body: string?
 server        ServerPlayer.bodyAnchor: ServerEntity?
-server        read ServerPlayer.bodyPartColors: { read [string]: Color }
-server        read ServerPlayer.bodyParts: { read [string]: string }
 server        ServerPlayer.crouchSpeed: number
 server        ServerPlayer.god: boolean
 server        ServerPlayer.health: number
@@ -1620,6 +1616,8 @@ server        ServerPlayer.lookDirection: vector
 server        ServerPlayer.maxHealth: number
 server        ServerPlayer.moveInput: MoveInput
 server        ServerPlayer.noclip: boolean
+server        read ServerPlayer.partColors: { read [string]: Color }
+server        read ServerPlayer.parts: { read [string]: string }
 server        read ServerPlayer.ping: number
 server        read ServerPlayer.pingSeconds: number
 server        ServerPlayer.runSpeed: number
@@ -1652,8 +1650,8 @@ server        function ServerPlayer:removeValue(key: string): ()
 server        function ServerPlayer:removeWeapon(weapon: ServerWeapon | WeaponDescriptor | string | WeaponInSlot): ()
 server        function ServerPlayer:respawn(options: RespawnOptions?): ()
 server        function ServerPlayer:revealDeath(): ()
-server        function ServerPlayer:setBodyPart(part: string, choice: string): ()
-server        function ServerPlayer:setBodyPartColor(part: string, color: Color?): ()
+server        function ServerPlayer:setPart(part: string, choice: string): ()
+server        function ServerPlayer:setPartColor(part: string, color: Color?): ()
 server        function ServerPlayer:setValue(key: string, value: (JsonValue | Entity)?, options: ValueOptions?): ()
 server        function ServerPlayer:share(other: ServerPlayer, isShared: boolean): ()
 server        function ServerPlayer:shareWith(other: ServerPlayer): ()
@@ -1822,7 +1820,7 @@ all           read SpawnItem.isRestricted: boolean
 all           read SpawnItem.name: string
 all           read SpawnItem.partColors: { read [string]: Color }?
 all           read SpawnItem.parts: { read [string]: string }?
-all           read SpawnItem.picture: string?
+all           read SpawnItem.previewModel: string?
 all           read SpawnItem.ragdoll: boolean
 all           read SpawnItem.spawns: string?
 all           read SpawnItem.tab: string?
@@ -1834,7 +1832,7 @@ all           read SpawnItemDefinition.id: string?
 all           read SpawnItemDefinition.name: string
 all           read SpawnItemDefinition.partColors: { read [string]: Color }?
 all           read SpawnItemDefinition.parts: { read [string]: string }?
-all           read SpawnItemDefinition.picture: string?
+all           read SpawnItemDefinition.previewModel: string?
 all           read SpawnItemDefinition.ragdoll: boolean?
 all           read SpawnItemDefinition.restrictTo: SpawnRestriction?
 all           read SpawnItemDefinition.spawns: string?
@@ -2127,7 +2125,7 @@ client        read UIKeyBinder.input: string?
 client        read UIKeyBinder.isListening: boolean
 client        read UIKeyBinder.text: string
 client        UIKeyBinder.textSize: number
-client        export type UIKeyBinderDevice = "keyboard" | "controller"
+client        export type UIKeyBinderDevice = "keyboard_mouse" | "controller"
 client        export type UIKeyBinderOptions = UIPlacement & {...}
 client        read UIKeyBinderOptions.action: string
 client        read UIKeyBinderOptions.device: UIKeyBinderDevice?
@@ -2468,7 +2466,7 @@ client        export type UnderwaterLook = UnderwaterSettings
 client        export type UnderwaterSettings = {...}
 client        read UnderwaterSettings.muffle: boolean?
 client        read UnderwaterSettings.murk: Color?
-client        read UnderwaterSettings.reach: number?
+client        read UnderwaterSettings.sightRange: number?
 server+client declare Undo: {...}
 server        Undo.add: (player: ServerPlayer, entry: UndoDefinition) -> Connection
 server+client Undo.entriesOf: (player: Player) -> { UndoEntry }

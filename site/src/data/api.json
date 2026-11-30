@@ -77,15 +77,6 @@
 			"experimental": true
 		}
 	],
-	"Animation.markerReached": [
-		{
-			"declaration": "Animation.markerReached: Signal<Player, string, string>",
-			"realms": [
-				"client"
-			],
-			"experimental": true
-		}
-	],
 	"Animation.play": [
 		{
 			"declaration": "Animation.play: (person: Person, clip: string, options: AnimationPlayOptions?) -> AnimationTrack",
@@ -178,9 +169,9 @@
 			"experimental": true
 		}
 	],
-	"AnimationClip.isLooping": [
+	"AnimationClip.duration": [
 		{
-			"declaration": "read AnimationClip.isLooping: boolean",
+			"declaration": "read AnimationClip.duration: number",
 			"realms": [
 				"server",
 				"client"
@@ -188,9 +179,9 @@
 			"experimental": true
 		}
 	],
-	"AnimationClip.length": [
+	"AnimationClip.isLooping": [
 		{
-			"declaration": "read AnimationClip.length: number",
+			"declaration": "read AnimationClip.isLooping: boolean",
 			"realms": [
 				"server",
 				"client"
@@ -240,9 +231,9 @@
 			"experimental": true
 		}
 	],
-	"AnimationClipDefinition.keys": [
+	"AnimationClipDefinition.duration": [
 		{
-			"declaration": "read AnimationClipDefinition.keys: { read [string]: { AnimationBoneKey } }?",
+			"declaration": "read AnimationClipDefinition.duration: number?",
 			"realms": [
 				"server",
 				"client",
@@ -251,9 +242,9 @@
 			"experimental": true
 		}
 	],
-	"AnimationClipDefinition.length": [
+	"AnimationClipDefinition.keys": [
 		{
-			"declaration": "read AnimationClipDefinition.length: number?",
+			"declaration": "read AnimationClipDefinition.keys: { read [string]: { AnimationBoneKey } }?",
 			"realms": [
 				"server",
 				"client",
@@ -295,9 +286,9 @@
 			"experimental": true
 		}
 	],
-	"AnimationClipPart.finish": [
+	"AnimationClipPart.endSeconds": [
 		{
-			"declaration": "read AnimationClipPart.finish: number?",
+			"declaration": "read AnimationClipPart.endSeconds: number?",
 			"realms": [
 				"server",
 				"client",
@@ -317,9 +308,9 @@
 			"experimental": true
 		}
 	],
-	"AnimationClipPart.start": [
+	"AnimationClipPart.startSeconds": [
 		{
-			"declaration": "read AnimationClipPart.start: number?",
+			"declaration": "read AnimationClipPart.startSeconds: number?",
 			"realms": [
 				"server",
 				"client",
@@ -328,9 +319,9 @@
 			"experimental": true
 		}
 	],
-	"AnimationMoveClips.crouch": [
+	"AnimationMoveClips.crouchIdle": [
 		{
-			"declaration": "read AnimationMoveClips.crouch: (string | false)?",
+			"declaration": "read AnimationMoveClips.crouchIdle: (string | false)?",
 			"realms": [
 				"client"
 			],
@@ -445,54 +436,54 @@
 			"experimental": true
 		}
 	],
-	"AnimationMoveDirections.bwd": [
+	"AnimationMoveDirections.back": [
 		{
-			"declaration": "read AnimationMoveDirections.bwd: (string | false)?",
+			"declaration": "read AnimationMoveDirections.back: (string | false)?",
 			"realms": [
 				"client"
 			],
 			"experimental": true
 		}
 	],
-	"AnimationMoveDirections.bwdLeft": [
+	"AnimationMoveDirections.backLeft": [
 		{
-			"declaration": "read AnimationMoveDirections.bwdLeft: (string | false)?",
+			"declaration": "read AnimationMoveDirections.backLeft: (string | false)?",
 			"realms": [
 				"client"
 			],
 			"experimental": true
 		}
 	],
-	"AnimationMoveDirections.bwdRight": [
+	"AnimationMoveDirections.backRight": [
 		{
-			"declaration": "read AnimationMoveDirections.bwdRight: (string | false)?",
+			"declaration": "read AnimationMoveDirections.backRight: (string | false)?",
 			"realms": [
 				"client"
 			],
 			"experimental": true
 		}
 	],
-	"AnimationMoveDirections.fwd": [
+	"AnimationMoveDirections.forward": [
 		{
-			"declaration": "read AnimationMoveDirections.fwd: (string | false)?",
+			"declaration": "read AnimationMoveDirections.forward: (string | false)?",
 			"realms": [
 				"client"
 			],
 			"experimental": true
 		}
 	],
-	"AnimationMoveDirections.fwdLeft": [
+	"AnimationMoveDirections.forwardLeft": [
 		{
-			"declaration": "read AnimationMoveDirections.fwdLeft: (string | false)?",
+			"declaration": "read AnimationMoveDirections.forwardLeft: (string | false)?",
 			"realms": [
 				"client"
 			],
 			"experimental": true
 		}
 	],
-	"AnimationMoveDirections.fwdRight": [
+	"AnimationMoveDirections.forwardRight": [
 		{
-			"declaration": "read AnimationMoveDirections.fwdRight: (string | false)?",
+			"declaration": "read AnimationMoveDirections.forwardRight: (string | false)?",
 			"realms": [
 				"client"
 			],
@@ -526,18 +517,18 @@
 			"experimental": true
 		}
 	],
-	"AnimationPlayOptions.bones": [
+	"AnimationPlayOptions.blendSeconds": [
 		{
-			"declaration": "read AnimationPlayOptions.bones: { string }?",
+			"declaration": "read AnimationPlayOptions.blendSeconds: number?",
 			"realms": [
 				"server"
 			],
 			"experimental": true
 		}
 	],
-	"AnimationPlayOptions.fade": [
+	"AnimationPlayOptions.bones": [
 		{
-			"declaration": "read AnimationPlayOptions.fade: number?",
+			"declaration": "read AnimationPlayOptions.bones: { string }?",
 			"realms": [
 				"server"
 			],
@@ -571,9 +562,9 @@
 			"experimental": true
 		}
 	],
-	"AnimationPlayOptions.mirror": [
+	"AnimationPlayOptions.mirrored": [
 		{
-			"declaration": "read AnimationPlayOptions.mirror: boolean?",
+			"declaration": "read AnimationPlayOptions.mirrored: boolean?",
 			"realms": [
 				"server"
 			],
@@ -598,9 +589,9 @@
 			"experimental": true
 		}
 	],
-	"AnimationPlayOptions.startAt": [
+	"AnimationPlayOptions.startSeconds": [
 		{
-			"declaration": "read AnimationPlayOptions.startAt: number?",
+			"declaration": "read AnimationPlayOptions.startSeconds: number?",
 			"realms": [
 				"server"
 			],
@@ -625,6 +616,15 @@
 			"experimental": true
 		}
 	],
+	"AnimationPlaying.duration": [
+		{
+			"declaration": "read AnimationPlaying.duration: number",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"AnimationPlaying.isLooping": [
 		{
 			"declaration": "read AnimationPlaying.isLooping: boolean",
@@ -637,15 +637,6 @@
 	"AnimationPlaying.layer": [
 		{
 			"declaration": "read AnimationPlaying.layer: number",
-			"realms": [
-				"client"
-			],
-			"experimental": true
-		}
-	],
-	"AnimationPlaying.length": [
-		{
-			"declaration": "read AnimationPlaying.length: number",
 			"realms": [
 				"client"
 			],
@@ -701,9 +692,9 @@
 			"experimental": true
 		}
 	],
-	"AnimationStopOptions.fade": [
+	"AnimationStopOptions.blendSeconds": [
 		{
-			"declaration": "read AnimationStopOptions.fade: number?",
+			"declaration": "read AnimationStopOptions.blendSeconds: number?",
 			"realms": [
 				"server"
 			],
@@ -722,6 +713,15 @@
 	"AnimationTrack.clip": [
 		{
 			"declaration": "read AnimationTrack.clip: string",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationTrack.duration": [
+		{
+			"declaration": "read AnimationTrack.duration: number",
 			"realms": [
 				"server"
 			],
@@ -773,15 +773,6 @@
 			"experimental": true
 		}
 	],
-	"AnimationTrack.length": [
-		{
-			"declaration": "read AnimationTrack.length: number",
-			"realms": [
-				"server"
-			],
-			"experimental": true
-		}
-	],
 	"AnimationTrack.markerReached": [
 		{
 			"declaration": "read AnimationTrack.markerReached: Signal<string>",
@@ -820,7 +811,7 @@
 	],
 	"AnimationTrack:stop": [
 		{
-			"declaration": "function AnimationTrack:stop(fade: number?): ()",
+			"declaration": "function AnimationTrack:stop(blendSeconds: number?): ()",
 			"realms": [
 				"server"
 			],
@@ -2410,6 +2401,15 @@
 			"experimental": false
 		}
 	],
+	"Cameras.rayAt": [
+		{
+			"declaration": "Cameras.rayAt: (point: Point2) -> Ray?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"Cameras.rig": [
 		{
 			"declaration": "Cameras.rig: (options: CameraRigOptions) -> CameraRig",
@@ -2431,15 +2431,6 @@
 	"Cameras.toScreen": [
 		{
 			"declaration": "Cameras.toScreen: (position: vector) -> Point2?",
-			"realms": [
-				"client"
-			],
-			"experimental": false
-		}
-	],
-	"Cameras.toWorld": [
-		{
-			"declaration": "Cameras.toWorld: (point: Point2) -> Ray?",
 			"realms": [
 				"client"
 			],
@@ -2476,24 +2467,6 @@
 	"Character.body": [
 		{
 			"declaration": "Character.body: string?",
-			"realms": [
-				"server"
-			],
-			"experimental": true
-		}
-	],
-	"Character.bodyPartColors": [
-		{
-			"declaration": "read Character.bodyPartColors: { read [string]: Color }",
-			"realms": [
-				"server"
-			],
-			"experimental": true
-		}
-	],
-	"Character.bodyParts": [
-		{
-			"declaration": "read Character.bodyParts: { read [string]: string }",
 			"realms": [
 				"server"
 			],
@@ -2602,6 +2575,24 @@
 	"Character.name": [
 		{
 			"declaration": "read Character.name: string",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Character.partColors": [
+		{
+			"declaration": "read Character.partColors: { read [string]: Color }",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Character.parts": [
+		{
+			"declaration": "read Character.parts: { read [string]: string }",
 			"realms": [
 				"server"
 			],
@@ -2770,15 +2761,6 @@
 			"experimental": true
 		}
 	],
-	"Character:pose": [
-		{
-			"declaration": "function Character:pose(turns: { [string]: vector }?): ()",
-			"realms": [
-				"server"
-			],
-			"experimental": true
-		}
-	],
 	"Character:quickSwitch": [
 		{
 			"declaration": "function Character:quickSwitch(weapon: ServerWeapon | WeaponDescriptor | string | WeaponInSlot): ()",
@@ -2806,18 +2788,27 @@
 			"experimental": true
 		}
 	],
-	"Character:setBodyPart": [
+	"Character:setPart": [
 		{
-			"declaration": "function Character:setBodyPart(part: string, choice: string): ()",
+			"declaration": "function Character:setPart(part: string, choice: string): ()",
 			"realms": [
 				"server"
 			],
 			"experimental": true
 		}
 	],
-	"Character:setBodyPartColor": [
+	"Character:setPartColor": [
 		{
-			"declaration": "function Character:setBodyPartColor(part: string, color: Color?): ()",
+			"declaration": "function Character:setPartColor(part: string, color: Color?): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Character:setPose": [
+		{
+			"declaration": "function Character:setPose(turns: Pose?): ()",
 			"realms": [
 				"server"
 			],
@@ -3154,6 +3145,15 @@
 			"experimental": false
 		}
 	],
+	"ClientEvents.AnimationMarkerReached": [
+		{
+			"declaration": "ClientEvents.AnimationMarkerReached: Signal<Player, string, string>",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"ClientEvents.EntityRemoved": [
 		{
 			"declaration": "ClientEvents.EntityRemoved: Signal<Entity>",
@@ -3345,7 +3345,7 @@
 	],
 	"ClientNet.listen": [
 		{
-			"declaration": "ClientNet.listen: <T>(descriptor: EventDescriptor<T>, handler: (payload: T) -> ()) -> Connection",
+			"declaration": "ClientNet.listen: <T>(descriptor: NetDescriptor<T>, handler: (payload: T) -> ()) -> Connection",
 			"realms": [
 				"client"
 			],
@@ -3354,7 +3354,7 @@
 	],
 	"ClientNet.send": [
 		{
-			"declaration": "ClientNet.send: <T>(descriptor: EventDescriptor<T>, payload: T) -> ()",
+			"declaration": "ClientNet.send: <T>(descriptor: NetDescriptor<T>, payload: T) -> ()",
 			"realms": [
 				"client"
 			],
@@ -5763,18 +5763,18 @@
 			"experimental": true
 		}
 	],
-	"EntityDefinition.tags": [
+	"EntityDefinition.stepSeconds": [
 		{
-			"declaration": "read EntityDefinition.tags: { string }?",
+			"declaration": "read EntityDefinition.stepSeconds: number?",
 			"realms": [
 				"server"
 			],
 			"experimental": true
 		}
 	],
-	"EntityDefinition.thinkEvery": [
+	"EntityDefinition.tags": [
 		{
-			"declaration": "read EntityDefinition.thinkEvery: number?",
+			"declaration": "read EntityDefinition.tags: { string }?",
 			"realms": [
 				"server"
 			],
@@ -6351,39 +6351,6 @@
 			"declaration": "read EntitySpawnOptions.values: { read [string]: JsonValue | Entity }?",
 			"realms": [
 				"server"
-			],
-			"experimental": false
-		}
-	],
-	"EventDescriptor.name": [
-		{
-			"declaration": "read EventDescriptor.name: string",
-			"realms": [
-				"server",
-				"client",
-				"shared"
-			],
-			"experimental": false
-		}
-	],
-	"EventDescriptor.schema": [
-		{
-			"declaration": "read EventDescriptor.schema: PayloadSchema",
-			"realms": [
-				"server",
-				"client",
-				"shared"
-			],
-			"experimental": false
-		}
-	],
-	"EventDescriptor.validate": [
-		{
-			"declaration": "read EventDescriptor.validate: (payload: T) -> boolean",
-			"realms": [
-				"server",
-				"client",
-				"shared"
 			],
 			"experimental": false
 		}
@@ -9777,9 +9744,9 @@
 			"experimental": false
 		}
 	],
-	"ModelPreview:pose": [
+	"ModelPreview:setPose": [
 		{
-			"declaration": "function ModelPreview:pose(bones: { [string]: vector }): ()",
+			"declaration": "function ModelPreview:setPose(bones: Pose): ()",
 			"realms": [
 				"client"
 			],
@@ -10269,7 +10236,40 @@
 	],
 	"NetDefinitions.define": [
 		{
-			"declaration": "NetDefinitions.define: <T>(name: string, schema: PayloadSchema) -> EventDescriptor<T>",
+			"declaration": "NetDefinitions.define: <T>(name: string, shape: MessageShape) -> NetDescriptor<T>",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"NetDescriptor.name": [
+		{
+			"declaration": "read NetDescriptor.name: string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"NetDescriptor.shape": [
+		{
+			"declaration": "read NetDescriptor.shape: MessageShape",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"NetDescriptor.validate": [
+		{
+			"declaration": "read NetDescriptor.validate: (payload: T) -> boolean",
 			"realms": [
 				"server",
 				"client",
@@ -10787,17 +10787,6 @@
 			"declaration": "function Painter:text(options: PaintTextOptions): ()",
 			"realms": [
 				"client"
-			],
-			"experimental": false
-		}
-	],
-	"PayloadSchema[string]": [
-		{
-			"declaration": "PayloadSchema[string]: PayloadFieldType | PayloadSchema | { PayloadSchema }",
-			"realms": [
-				"server",
-				"client",
-				"shared"
 			],
 			"experimental": false
 		}
@@ -15010,7 +14999,7 @@
 	],
 	"ServerNet.broadcast": [
 		{
-			"declaration": "ServerNet.broadcast: <T>(descriptor: EventDescriptor<T>, payload: T) -> ()",
+			"declaration": "ServerNet.broadcast: <T>(descriptor: NetDescriptor<T>, payload: T) -> ()",
 			"realms": [
 				"server"
 			],
@@ -15019,7 +15008,7 @@
 	],
 	"ServerNet.listen": [
 		{
-			"declaration": "ServerNet.listen: <T>(descriptor: EventDescriptor<T>, handler: (sender: ServerPlayer, payload: T) -> ()) -> Connection",
+			"declaration": "ServerNet.listen: <T>(descriptor: NetDescriptor<T>, handler: (sender: ServerPlayer, payload: T) -> ()) -> Connection",
 			"realms": [
 				"server"
 			],
@@ -15028,7 +15017,7 @@
 	],
 	"ServerNet.sendTo": [
 		{
-			"declaration": "ServerNet.sendTo: <T>(descriptor: EventDescriptor<T>, recipient: Player, payload: T) -> ()",
+			"declaration": "ServerNet.sendTo: <T>(descriptor: NetDescriptor<T>, recipient: Player, payload: T) -> ()",
 			"realms": [
 				"server"
 			],
@@ -15164,24 +15153,6 @@
 	"ServerPlayer.bodyAnchor": [
 		{
 			"declaration": "ServerPlayer.bodyAnchor: ServerEntity?",
-			"realms": [
-				"server"
-			],
-			"experimental": false
-		}
-	],
-	"ServerPlayer.bodyPartColors": [
-		{
-			"declaration": "read ServerPlayer.bodyPartColors: { read [string]: Color }",
-			"realms": [
-				"server"
-			],
-			"experimental": false
-		}
-	],
-	"ServerPlayer.bodyParts": [
-		{
-			"declaration": "read ServerPlayer.bodyParts: { read [string]: string }",
 			"realms": [
 				"server"
 			],
@@ -15326,6 +15297,24 @@
 	"ServerPlayer.noclip": [
 		{
 			"declaration": "ServerPlayer.noclip: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerPlayer.partColors": [
+		{
+			"declaration": "read ServerPlayer.partColors: { read [string]: Color }",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerPlayer.parts": [
+		{
+			"declaration": "read ServerPlayer.parts: { read [string]: string }",
 			"realms": [
 				"server"
 			],
@@ -15620,18 +15609,18 @@
 			"experimental": false
 		}
 	],
-	"ServerPlayer:setBodyPart": [
+	"ServerPlayer:setPart": [
 		{
-			"declaration": "function ServerPlayer:setBodyPart(part: string, choice: string): ()",
+			"declaration": "function ServerPlayer:setPart(part: string, choice: string): ()",
 			"realms": [
 				"server"
 			],
 			"experimental": false
 		}
 	],
-	"ServerPlayer:setBodyPartColor": [
+	"ServerPlayer:setPartColor": [
 		{
-			"declaration": "function ServerPlayer:setBodyPartColor(part: string, color: Color?): ()",
+			"declaration": "function ServerPlayer:setPartColor(part: string, color: Color?): ()",
 			"realms": [
 				"server"
 			],
@@ -17205,9 +17194,9 @@
 			"experimental": false
 		}
 	],
-	"SpawnItem.picture": [
+	"SpawnItem.previewModel": [
 		{
-			"declaration": "read SpawnItem.picture: string?",
+			"declaration": "read SpawnItem.previewModel: string?",
 			"realms": [
 				"server",
 				"client",
@@ -17326,9 +17315,9 @@
 			"experimental": false
 		}
 	],
-	"SpawnItemDefinition.picture": [
+	"SpawnItemDefinition.previewModel": [
 		{
-			"declaration": "read SpawnItemDefinition.picture: string?",
+			"declaration": "read SpawnItemDefinition.previewModel: string?",
 			"realms": [
 				"server",
 				"client",
@@ -22736,9 +22725,9 @@
 			"experimental": false
 		}
 	],
-	"UnderwaterSettings.reach": [
+	"UnderwaterSettings.sightRange": [
 		{
-			"declaration": "read UnderwaterSettings.reach: number?",
+			"declaration": "read UnderwaterSettings.sightRange: number?",
 			"realms": [
 				"client"
 			],
@@ -26065,17 +26054,6 @@
 			"experimental": false
 		}
 	],
-	"type EventDescriptor": [
-		{
-			"declaration": "export type EventDescriptor<T> = {...}",
-			"realms": [
-				"server",
-				"client",
-				"shared"
-			],
-			"experimental": false
-		}
-	],
 	"type ExplosionOptions": [
 		{
 			"declaration": "export type ExplosionOptions = {...}",
@@ -26421,7 +26399,7 @@
 	],
 	"type InteractionTargets": [
 		{
-			"declaration": "export type InteractionTargets = \"things\" | \"people\" | \"everything\"",
+			"declaration": "export type InteractionTargets = \"entities\" | \"people\" | \"everything\"",
 			"realms": [
 				"server"
 			],
@@ -26934,6 +26912,17 @@
 			"experimental": false
 		}
 	],
+	"type NetDescriptor": [
+		{
+			"declaration": "export type NetDescriptor<T> = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"type NextMatchOptions": [
 		{
 			"declaration": "export type NextMatchOptions = {...}",
@@ -27027,17 +27016,6 @@
 	"type PayloadFieldType": [
 		{
 			"declaration": "export type PayloadFieldType = | \"number\" | \"number?\" | \"{number}\" | \"{number}?\" | \"string\" | \"string?\" | \"{string}\" | \"{string}?\" | \"boolean\" | \"boolean?\" | \"{boolean}\" | \"{boolean}?\" | \"vector\" | \"vector?\" | \"{vector}\" | \"{vector}?\" | \"color\" | \"color?\" | \"{color}\" | \"{color}?\" | \"entity\" | \"entity?\" | \"{entity}\" | \"{entity}?\" | \"player\" | \"player?\" | \"{player}\" | \"{player}?\"",
-			"realms": [
-				"server",
-				"client",
-				"shared"
-			],
-			"experimental": false
-		}
-	],
-	"type PayloadSchema": [
-		{
-			"declaration": "export type PayloadSchema = {...}",
 			"realms": [
 				"server",
 				"client",
@@ -28461,7 +28439,7 @@
 	],
 	"type UIKeyBinderDevice": [
 		{
-			"declaration": "export type UIKeyBinderDevice = \"keyboard\" | \"controller\"",
+			"declaration": "export type UIKeyBinderDevice = \"keyboard_mouse\" | \"controller\"",
 			"realms": [
 				"client"
 			],

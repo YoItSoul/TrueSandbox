@@ -39,7 +39,7 @@ Spawnlist.add({
 | `parts`, `partColors` |  | With `spawns`, what it wears of its model's [parts](/api/entities/#parts), and their colors. One model can be several items this way, each an outfit. |
 | `gives` | `(WeaponDescriptor \| string)?` | A weapon, or a weapon's name. The player gets it and switches to it, and a second one tops up their reserve ammo. |
 | `attachments` |  | With `gives`, the attachments the weapon comes with, like `{ optic = RedDot }`. |
-| `picture` | `string?` | A model to draw on the item's tile instead of its own, like for a tool with no model. |
+| `previewModel` | `string?` | A model to draw on the item's tile instead of its own, like for a tool with no model. |
 | `restrictTo` | `SpawnRestriction?` | Who may use it. Having any one of `accounts`, `permission`, or `values` is enough. |
 
 `restrictTo` takes:
@@ -52,7 +52,7 @@ Spawnlist.add({
 
 ## Returns
 
-`SpawnItem`, with its full `id`, like `"crates:small_crate"`. Reading it back, `isRestricted` and `ragdoll` are `true` or `false`, `gives` is the weapon's full id, and `picture` and the attachments are full names. Restricted items still show in the spawn menu, locked, and the server checks again before it spawns anything.
+`SpawnItem`, with its full `id`, like `"crates:small_crate"`. Reading it back, `isRestricted` and `ragdoll` are `true` or `false`, `gives` is the weapon's full id, and `previewModel` and the attachments are full names. Restricted items still show in the spawn menu, locked, and the server checks again before it spawns anything.
 
 ## Errors
 
@@ -60,4 +60,4 @@ Spawnlist.add({
 | --- | --- |
 | Your mod already added an item with that id. | The message names the id. |
 | A part or choice the model doesn't have. | The message names it. |
-| `picture` is a model that isn't loaded. | The message names it. |
+| `previewModel` is a model that isn't loaded. | The message names it. |

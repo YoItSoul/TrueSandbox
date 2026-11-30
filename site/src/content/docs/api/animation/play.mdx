@@ -28,22 +28,22 @@ Animation.play(guard, "look_around", { layer = 1, bones = { "spine_01" }, loopin
 | Option | Type | Description |
 | --- | --- | --- |
 | `layer` | `number?` | A whole number from 0 to 7. Layers draw in order over the body's own walking, running, crouching, and sitting, 0 first. Each layer plays one clip, so a new one takes over from the old. The default is 0. |
-| `fade` | `number?` | How many seconds it blends from what the layer played before, bone by bone, up to 10. The default is 0.2, and 0 cuts straight to the new clip. |
+| `blendSeconds` | `number?` | How many seconds it blends from what the layer played before, bone by bone, up to 10. The default is 0.2, and 0 cuts straight to the new clip. |
 | `speed` | `number?` | From 0 to 10. The default is 1, and 0 holds the clip still. |
 | `looping` | `boolean?` | Whether it goes round. Without it, the clip's own setting is used, and most clips in model files don't loop. |
 | `weight` | `number?` | How much it covers what's under it, from 0 to 1. The default is 1. |
-| `startAt` | `number?` | How many seconds into the clip to start. |
+| `startSeconds` | `number?` | How many seconds into the clip to start. |
 | `bones` | `{ string }?` | Only these bones and every bone under them, like `{ "spine_01" }` for the upper body, by the body's own names or the humanoid's (`{ "Chest" }`), so one mask fits [every humanoid body](/api/animation/#one-mask-for-every-body). You can name up to 32. Without it, the clip moves every bone it has a track for and leaves the rest to the layers under it. |
 | `rootMotion` | `boolean?` | With `true`, a character or bot travels with the clip's own movement, through its walking, so it still stops at walls. Without it, a clip that travels plays in place. |
 | `markers` | `{ [string]: number }?` | Extra moments to hear about, in seconds into the clip, like `{ hit = 0.4 }`. The clip's own markers from its file are there too. A clip can have up to 32. |
 | `additive` | `boolean?` | Adds the clip's change from its first frame onto what the layers under it play, instead of replacing it: breathing, recoil, a flinch, or leaning over a walk. `weight` sets how much. Off by default. |
-| `mirror` | `boolean?` | Plays the clip left for right: each bone takes its partner's moves, mirrored, and root motion turns the other way. Partners are found by the humanoid's names, or by names like `hand_l` and `hand_r`, `.L` and `.R`, or `Left` and `Right`. Off by default. |
+| `mirrored` | `boolean?` | Plays the clip left for right: each bone takes its partner's moves, mirrored, and root motion turns the other way. Partners are found by the humanoid's names, or by names like `hand_l` and `hand_r`, `.L` and `.R`, or `Left` and `Right`. Off by default. |
 
 `character:playAnimation(clip, options)` is the old form for characters. It still works, playing on layer 0, but it's deprecated.
 
 ## Returns
 
-`AnimationTrack`, the clip that's now playing. A clip that doesn't loop holds its last frame until you stop it or play another on its layer. A person with no body model has no clips to check the name against, so any clip plays there unseen, with a length of 0. See [every track's fields](/api/animation/track-fields/).
+`AnimationTrack`, the clip that's now playing. A clip that doesn't loop holds its last frame until you stop it or play another on its layer. A person with no body model has no clips to check the name against, so any clip plays there unseen, with a duration of 0. See [every track's fields](/api/animation/track-fields/).
 
 ## Errors
 

@@ -162,7 +162,7 @@ Buttons have a `pressed` signal. Text fields have a `submitted` signal, which fi
 
 After Enter, a text field keeps taking letters, so a chat window or a search box sends a line and takes the next one straight away. For a field people fill in once, like a name, give it `keepTyping = false`: Enter sends what's typed and lets go of the keyboard, so the arrow keys and the d-pad move on to the next button. The field keeps focus, and Enter starts typing in it again. `focus()` on a text field puts the keyboard in it, ready to type, the same as clicking it. Escape stops typing in any field.
 
-```luau given="menu: UIPanel, say: EventDescriptor<{ text: string }>"
+```luau given="menu: UIPanel, say: NetDescriptor<{ text: string }>"
 local name = UI.textField({ parent = menu, placeholder = "Your name", keepTyping = false })
 local chat = UI.textField({ parent = menu, placeholder = "Say something" })
 chat.submitted:connect(function(text)
@@ -547,7 +547,7 @@ Cards, images, and table rows can be dragged onto each other, inside your own mo
 
 `UI.screen(options)` is a picture standing in the world, on an entity, or drawn on a model's own surface, that holds widgets like a panel: give it to them as their `parent`. Use it for a shop's price board, a scoreboard on a wall, a computer's desktop, a car's dashboard, or a control panel with buttons. Everything a panel can hold works on it, painted canvases included, in the game's [theme](#theme).
 
-```lua given="kiosk: Entity, buyCrate: EventDescriptor<{}>"
+```lua given="kiosk: Entity, buyCrate: NetDescriptor<{}>"
 local board = UI.screen({ entity = kiosk, position = vector.create(0, 1.4, -0.31), size = { x = 1.2, y = 0.7 }, interactive = true, gap = 16 })
 UI.label({ parent = board, text = "Crates", role = "title" })
 local buy = UI.button({ parent = board, text = "Buy one", style = "primary" })

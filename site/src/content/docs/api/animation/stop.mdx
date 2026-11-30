@@ -12,7 +12,7 @@ guide: /api/animation/#playing-and-stopping
 Fades out the clip on one layer, or on every layer.
 
 ```lua given="guard: Character"
-Animation.stop(guard, { layer = 1, fade = 0.5 })
+Animation.stop(guard, { layer = 1, blendSeconds = 0.5 })
 ```
 
 ## Parameters
@@ -27,7 +27,7 @@ Animation.stop(guard, { layer = 1, fade = 0.5 })
 | Option | Type | Description |
 | --- | --- | --- |
 | `layer` | `number?` | The layer to stop. Without it, every layer stops. |
-| `fade` | `number?` | How many seconds it fades out over, up to 10. The default is 0.2. |
+| `blendSeconds` | `number?` | How many seconds it fades out over, up to 10. The default is 0.2. |
 
 ## Errors
 

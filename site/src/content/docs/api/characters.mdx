@@ -44,7 +44,7 @@ Characters aren't players, so `Players.all()` doesn't list them. For a stand-in 
 
 <Members area="characters" group="Health and life" />
 
-Characters also have the player methods for [weapons](/api/players/give-weapon/) (`giveWeapon`, `weaponsIn`, `hasWeapon`, `removeWeapon`, `equip`, `quickSwitch`, and `reload`), [seats](/api/players/sit/), [body parts](/api/players/set-body-part/), `heal`, and `kill`, and the entity methods that turn points and directions between [its own space and the world](/api/entities/to-world/). Its front is -Z.
+Characters also have the player methods for [weapons](/api/players/give-weapon/) (`giveWeapon`, `weaponsIn`, `hasWeapon`, `removeWeapon`, `equip`, `quickSwitch`, and `reload`), [seats](/api/players/sit/), [parts](/api/players/set-part/), `heal`, and `kill`, and the entity methods that turn points and directions between [its own space and the world](/api/entities/to-world/). Its front is -Z.
 
 A character shoots where it looks, from its eyes, with the same spread and recoil a player gets. To aim, `lookAt` the target and wait for it to turn before you pull the trigger.
 
@@ -75,7 +75,7 @@ end)
 
 `character:playAnimation(clip, { speed? })`, `character:stopAnimation()`, and `character.animation` are the old way. They still work on layer 0, but they're deprecated.
 
-`character:pose({ bone = vector })` turns bones on top of whatever animation plays, in degrees, like a model preview's `pose`. The people mod uses it for hands on the head and hands behind the back. `character:pose({})` clears it. Asking for a bone the body doesn't have is an error that lists the ones it has.
+`character:setPose({ bone = vector })` turns bones on top of whatever animation plays, in degrees, like a model preview's `setPose`. The people mod uses it for hands on the head and hands behind the back. `character:setPose({})` clears it. Asking for a bone the body doesn't have is an error that lists the ones it has.
 
 <Members area="characters" group="Body animations" />
 

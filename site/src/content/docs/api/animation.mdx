@@ -21,7 +21,7 @@ Animation.play(guard, "look_around", { layer = 1, bones = { "spine_01" }, loopin
 
 -- Stand up again when the kneel is done, fading over half a second.
 kneeling.ended:connect(function()
-    Animation.play(guard, "kneel_up", { fade = 0.5 })
+    Animation.play(guard, "kneel_up", { blendSeconds = 0.5 })
 end)
 ```
 
@@ -31,7 +31,7 @@ end)
 
 Each layer plays one clip, and layers draw in order over the body's own walking, running, crouching, and sitting. Every option is on [`Animation.play`](/api/animation/play/).
 
-A clip that doesn't loop holds its last frame until you stop it or play another on its layer. A held weapon's pose and a character's [`pose`](/api/characters/#body-animations) still draw after the layers, so a gun stays in the hands.
+A clip that doesn't loop holds its last frame until you stop it or play another on its layer. A held weapon's pose and a character's pose from [`setPose`](/api/characters/#body-animations) still draw after the layers, so a gun stays in the hands.
 
 ## Tracks
 
@@ -84,11 +84,11 @@ Base plays a few more for what happens in a game: a flinch where someone is hit 
 
 A track's time is worked out from the server's clock, which moves on the fixed tick (60 a second), never with the frame rate. Markers and ends fire on the server on the tick the clip reaches them, once each time round, so a fast loop that passes a marker twice in a tick fires it twice.
 
-Every player's game gets what plays when it changes: the clip, its layer, when it started, its speed, weight, fade, and bones. Each works out the pose itself, from the same clock and the same clip, so a player who joins halfway through sees the same moment as everyone else. A pause (`speed = 0`) is the same on every game. Nothing is sent while a clip simply plays on.
+Every player's game gets what plays when it changes: the clip, its layer, when it started, its speed, weight, blend time, and bones. Each works out the pose itself, from the same clock and the same clip, so a player who joins halfway through sees the same moment as everyone else. A pause (`speed = 0`) is the same on every game. Nothing is sent while a clip simply plays on.
 
 Players' games draw people farther off in less detail: past 40 m they're posed every second frame, and past 150 m they're drawn from baked walks and stands, many at once. A person playing a clip on any layer is never baked, so what you play always shows. Nothing changes on the server.
 
-On a player's game, `Animation.playing(person)` reads what plays there: `{ clip, layer, time, speed, weight, length, isLooping }` for each layer. Only the server plays and stops clips.
+On a player's game, `Animation.playing(person)` reads what plays there: `{ clip, layer, time, speed, weight, duration, isLooping }` for each layer. Only the server plays and stops clips.
 
 ```lua client
 for _, playing in Animation.playing(LocalPlayer) do
@@ -98,10 +98,10 @@ end
 
 ## Markers on players' games
 
-Every player's game gets each clip's markers with what plays, and [`Animation.markerReached`](/api/animation/marker-reached/) fires there on the same tick the server reaches them. Play footsteps and dust there, where only that player hears and sees them, and keep what changes the game on the server.
+Every player's game gets each clip's markers with what plays, and [`Events.AnimationMarkerReached`](/api/events/animation-marker-reached/) fires there on the same tick the server reaches them. Play footsteps and dust there, where only that player hears and sees them, and keep what changes the game on the server.
 
 ```lua client
-Animation.markerReached:connect(function(person, marker)
+Events.AnimationMarkerReached:connect(function(person, marker)
     if marker == "left_foot" or marker == "right_foot" then
         Log.info(`{person.name} takes a step`)
     end
@@ -171,13 +171,13 @@ Every clip plays on a layer, and layers draw in order, so a few options mix them
 - `bones` keeps a clip to part of the body, by the body's own names or the humanoid's.
 - `weight` sets how much of it shows over what's under it, and can change while it plays.
 - `additive = true` adds a clip's change from its first frame on top of the layers under it, so a breath, a recoil, or a lean goes over any walk instead of replacing it.
-- `mirror = true` plays it left for right, so one right-handed swing gives a left-handed one too.
-- `fade`, `speed`, `startAt`, and `looping` time it.
+- `mirrored = true` plays it left for right, so one right-handed swing gives a left-handed one too.
+- `blendSeconds`, `speed`, `startSeconds`, and `looping` time it.
 
 ```lua server given="guard: Character"
 Animation.play(guard, "ual:Walk_Loop")
 Animation.play(guard, "ual:Idle_Tired_Loop", { layer = 1, bones = { "Chest" }, additive = true, weight = 0.5 })
-Animation.play(guard, "ual:Sword_Attack", { layer = 2, bones = { "Chest" }, mirror = true })
+Animation.play(guard, "ual:Sword_Attack", { layer = 2, bones = { "Chest" }, mirrored = true })
 ```
 
 ## Making clips
@@ -187,7 +187,7 @@ Animation.play(guard, "ual:Sword_Attack", { layer = 2, bones = { "Chest" }, mirr
 ```lua shared
 local combo = Animation.makeClip("combo", {
     clips = {
-        { clip = "ual:Sword_Light_A", finish = 0.6 },
+        { clip = "ual:Sword_Light_A", endSeconds = 0.6 },
         { clip = "ual:Sword_Light_B", speed = 1.2 },
     },
     markers = { hit = 0.4 },

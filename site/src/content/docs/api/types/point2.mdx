@@ -13,7 +13,7 @@ A position on the screen, in pixels, like `{ x = 24, y = -24 }`. A vector works 
 
 ```lua client
 local spot: Point2 = { x = 640, y = 360 }
-local ray = Cameras.toWorld(spot)
+local ray = Cameras.rayAt(spot)
 ```
 
 `Anchor` is an old name for `UIAnchor`.

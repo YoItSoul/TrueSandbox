@@ -35,8 +35,8 @@ A wave: a player presses a button, the server checks it, and every player's game
     ```lua title="shared/wave_events.luau"
     --!strict
 
-    local WaveRequest: EventDescriptor<{}> = Net.define("wave_request", {})
-    local Waved: EventDescriptor<{ who: Player }> = Net.define("waved", { who = "player" })
+    local WaveRequest: NetDescriptor<{}> = Net.define("wave_request", {})
+    local Waved: NetDescriptor<{ who: Player }> = Net.define("waved", { who = "player" })
 
     return table.freeze({ WaveRequest = WaveRequest, Waved = Waved })
     ```

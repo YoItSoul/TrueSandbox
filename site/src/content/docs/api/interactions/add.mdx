@@ -40,7 +40,7 @@ Interactions.add("lock", {
 | `group` | `string?` | A heading it sits under, like `"Physics"`. It's translated like `text`. |
 | `order` | `number?` | Lower comes first. The default is 0, and ties go by when each was added. |
 | `icon` | `string?` | A picture inside your mod, like `"assets/icons/freeze.png"`, shown next to the text. |
-| `on` | `InteractionTargets?` | `"things"` (the default) for anything that isn't a person, `"people"` for players and characters, or `"everything"`. For people, give a `permission` or `anyone = true` too. |
+| `on` | `InteractionTargets?` | `"entities"` (the default) for anything that isn't a person, `"people"` for players and characters, or `"everything"`. For people, give a `permission` or `anyone = true` too. |
 | `range` | `number?` | How close the player has to be, in meters, up to 10. |
 | `anyone` | `boolean?` | With `true`, it's offered on things the player may not change too, like other players' things and the map, and on any person. |
 | `permission` | `(string \| PermissionDescriptor)?` | A [permission](/api/permissions/) the player needs. Your own has to be defined before you add the interaction. Another mod's can be defined later. |

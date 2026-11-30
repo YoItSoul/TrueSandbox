@@ -22,7 +22,7 @@ It also takes [every widget's options](/api/ui/widget-options/).
 | Option | Type | Description |
 | --- | --- | --- |
 | `action` | `string` | An action your mod made with [`Input.action`](/api/input/). You have to give one. |
-| `device` | `UIKeyBinderDevice?` | `"keyboard"`, the default, takes keys and mouse buttons. `"controller"` takes buttons, triggers, and stick directions. |
+| `device` | `UIKeyBinderDevice?` | `"keyboard_mouse"`, the default, takes keys and mouse buttons. `"controller"` takes buttons, triggers, and stick directions. |
 | `enabled` | `boolean` | `false` greys it out. |
 | `textSize` | `number` | The text's size in pixels. |
 | `font` | `Font?` | A font from [`UI.font`](/api/ui/font/), or `nil` for the game's own. |
@@ -46,7 +46,7 @@ It also takes [every widget's options](/api/ui/widget-options/).
 | `action` is missing. | `UI.keyBinder needs "action".` |
 | `action` is one of the game's own actions. | `"jump" is the game's own action: players pick its keys in Settings, which UI.openSettings opens.` |
 | `action` wasn't made by your mod. | `A key binder binds an action this mod made: call Input.action("name") first.` |
-| `device` isn't one of the two. | `device must be one of: keyboard, controller` |
+| `device` isn't one of the two. | `device must be one of: keyboard_mouse, controller` |
 | You set a field you can only read. | `UI.keyBinder's text can only be read: only the player's own press changes the key.` |
 
 When it's clicked, it waits for the next press. That press replaces the action's inputs on that device and is saved in the player's keys, the same as on the Keys page in Settings. Escape, or Start on a controller, keeps the old one, and so do 5 seconds without a press. Backspace leaves the action with none. F8 and the console's key belong to the game, so they can't be picked. A stick counts once it's pushed past halfway. While it waits, no mod hears keys or actions. Your code can't pick a key. Only the player's press can.

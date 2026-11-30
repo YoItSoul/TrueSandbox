@@ -219,7 +219,7 @@ Panels, buttons, pictures, text fields, scroll lists, and more are built. See [U
 | `UI.textField(options)` | A place to type |
 | `UI.scroll(options)` | A panel that scrolls |
 
-```lua client given="RemoteEvents: { read RespawnRequest: EventDescriptor<{}> }"
+```lua client given="RemoteEvents: { read RespawnRequest: NetDescriptor<{}> }"
 local menu = UI.panel({ anchor = "center", layout = "column" })
 local respawn = UI.button({ parent = menu, text = "Respawn" })
 respawn.pressed:connect(function()
@@ -333,7 +333,7 @@ These came from feedback while building 0.2, and are already in:
 
 - `RaycastHit.entity` can be `nil`, for hits on the map itself rather than an entity.
 - `Events.PlayerSpawned` on the server, to go with `LocalPlayerSpawned` on the client.
-- `picture` on spawn list items, a model to draw on the item's spawn menu tile instead of its own. See [Item fields](/api/spawnlist/#item-fields).
+- `previewModel` on spawn list items, a model to draw on the item's spawn menu tile instead of its own. See [Item fields](/api/spawnlist/#item-fields).
 - `Graphics.current()` knows the Ultra preset, the new graphics choices (`fogDetail`, `occlusion`, `bounceLight`, `reflections`), and photo quality (`photo`, `photoScale`, `focusDistance`). See [Graphics](/api/looks/#graphics).
 
 ## Tell us what you think

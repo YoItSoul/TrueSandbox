@@ -16,7 +16,7 @@ The game sends health and positions for you. For your own data, use a remote eve
 1. Declare the event in `shared/`, so both sides use the same one.
 
     ```lua title="shared/remote_events.luau"
-    local SpawnCrateRequest: EventDescriptor<{ model: string }> = Net.define("spawn_crate", {
+    local SpawnCrateRequest: NetDescriptor<{ model: string }> = Net.define("spawn_crate", {
         model = "string",
     })
 

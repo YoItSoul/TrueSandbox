@@ -117,10 +117,10 @@ For a shot that sounds different near and far, with a tail indoors and out, add 
 
 ## A tile picture
 
-The spawn menu draws an item's tile from its model. For a better angle, or a gun with no model, give the item a `picture`: another model in `models.toml`, posed for the tile.
+The spawn menu draws an item's tile from its model. For a better angle, or a gun with no model, give the item a `previewModel`: another model in `models.toml`, posed for the tile.
 
 ```lua fragment
-Spawnlist.add({ id = "my_pistol", category = "Weapons", name = "My pistol", gives = Pistol, picture = "my_pistol_picture" })
+Spawnlist.add({ id = "my_pistol", category = "Weapons", name = "My pistol", gives = Pistol, previewModel = "my_pistol_picture" })
 ```
 
 ## Change how it fires

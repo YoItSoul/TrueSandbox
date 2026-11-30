@@ -10,7 +10,7 @@ guide: /api/net/
 
 Sends an event from the server to one player.
 
-```lua server given="Picked: EventDescriptor<{ target: Entity, note: string? }>, player: ServerPlayer, crate: ServerEntity"
+```lua server given="Picked: NetDescriptor<{ target: Entity, note: string? }>, player: ServerPlayer, crate: ServerEntity"
 Net.sendTo(Picked, player, { target = crate })
 ```
 
@@ -18,6 +18,6 @@ Net.sendTo(Picked, player, { target = crate })
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `descriptor` | `EventDescriptor<T>` |  |
+| `descriptor` | `NetDescriptor<T>` |  |
 | `recipient` | `Player` | Bots don't get anything. |
 | `payload` | `T` |  |

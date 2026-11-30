@@ -1,18 +1,18 @@
 ---
-title: player:setBodyPartColor()
+title: player:setPartColor()
 description: Tints a part of the body the player wears.
-member: ServerPlayer:setBodyPartColor
-covers: [Character:setBodyPartColor]
+member: ServerPlayer:setPartColor
+covers: [Character:setPartColor]
 summary: Tints a part of the body the player wears.
 group: Bodies and sounds
-related: [ServerPlayer:setBodyPart]
+related: [ServerPlayer:setPart, ServerEntity:setPartColor]
 guide: /api/entities/#parts
 ---
 
 Tints a part of the body the player wears.
 
 ```lua given="player: ServerPlayer"
-player:setBodyPartColor("vest", Color.fromHex("#4a5a32"))
+player:setPartColor("vest", Color.fromHex("#4a5a32"))
 ```
 
 ## Parameters
@@ -22,4 +22,4 @@ player:setBodyPartColor("vest", Color.fromHex("#4a5a32"))
 | `part` | `string` |  |
 | `color` | `Color?` | Give `nil` to clear the tint. |
 
-[Characters](/api/characters/) have `character:setBodyPartColor()` too.
+[Characters](/api/characters/) have `character:setPartColor()` too.

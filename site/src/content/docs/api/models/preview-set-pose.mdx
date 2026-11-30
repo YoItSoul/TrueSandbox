@@ -1,7 +1,7 @@
 ---
-title: preview:pose()
+title: preview:setPose()
 description: Turns a preview's bones on top of its clip.
-member: ModelPreview:pose
+member: ModelPreview:setPose
 summary: Turns a preview's bones on top of its clip.
 group: Previews
 related: [ModelPreview:play, Arms.pose]
@@ -11,11 +11,11 @@ guide: /api/models/#previews
 Turns a preview's bones on top of its clip, in degrees. It uses the same format as [`Arms.pose`](/api/arms/pose/), so a pose made on a preview works on your arms too.
 
 ```lua given="preview: ModelPreview"
-preview:pose({ hand_r = vector.create(0, 0, 30) })
+preview:setPose({ hand_r = vector.create(0, 0, 30) })
 ```
 
 ## Parameters
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `bones` | `{ [string]: vector }` | Bone names and their turns. It replaces the last pose, and `{}` clears it. |
+| `bones` | `Pose` | Bone names and their turns. It replaces the last pose, and `{}` clears it. |

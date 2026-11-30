@@ -41,7 +41,7 @@ print(player.name, player.health, player.isAlive)
 | `moveInput` | `{ forward, right, jump, run, crouch }` | Which keys are held. You can set it on a bot. |
 | `triggerDown`, `aiming`, `using` | `boolean` | Only on the server. You can set them on a bot. |
 | `body` | `string?` | The model the player wears, or `nil` for the default. The server can change it. |
-| `bodyParts`, `bodyPartColors` |  | Only on the server. Change them with `setBodyPart` and `setBodyPartColor`. |
+| `parts`, `partColors` |  | What the player's body wears of its model's [parts](/api/entities/#parts). Only on the server. Change them with `setPart` and `setPartColor`. |
 | `bodyAnchor` | `Entity?` | The server sets it to tie a dead player's body to an object. |
 | `roles` | `{ RoleGrant }` | The roles they hold ([`Roles.grant`](/api/roles/grant/)). On a player's game: everyone's public roles, and its own player's private ones too. |
 | `isHost` | `boolean` | Only on the server. `isAdmin` is an old name for `isHost`. It still works, but it's deprecated. |

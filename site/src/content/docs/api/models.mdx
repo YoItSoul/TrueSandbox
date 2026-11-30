@@ -19,7 +19,7 @@ if body then
 
     local preview = Models.preview("operator_body", vector.create(0, 0, -3), { rotation = vector.create(0, 180, 0) })
     preview:play(body.clips[1].name, { time = 0.5, speed = 0 }) -- paused half a second in
-    preview:pose({ spine_01 = vector.create(30, 0, 0) })      -- bend forward on top
+    preview:setPose({ spine_01 = vector.create(30, 0, 0) })      -- bend forward on top
 end
 ```
 

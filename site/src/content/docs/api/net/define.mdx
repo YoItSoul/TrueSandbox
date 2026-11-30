@@ -2,7 +2,7 @@
 title: Net.define
 description: Declares a network event and the shape of its payload.
 member: NetDefinitions.define
-covers: [Net, NetDefinitions, EventDescriptor, PayloadSchema, PayloadFieldType]
+covers: [Net, NetDefinitions, NetDescriptor, PayloadFieldType]
 summary: Declares a network event and the shape of its payload.
 group: Net
 related: [ClientNet.send, ServerNet.listen]
@@ -12,7 +12,7 @@ guide: /api/net/#field-types
 Declares a network event and the shape of its payload.
 
 ```lua title="shared/events.luau"
-local Picked: EventDescriptor<{ target: Entity, note: string? }> = Net.define("picked", {
+local Picked: NetDescriptor<{ target: Entity, note: string? }> = Net.define("picked", {
     target = "entity",
     note = "string?",
 })
@@ -24,11 +24,11 @@ return table.freeze({ Picked = Picked })
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `name` | `string` | The name belongs to your mod, so two mods can both have a `"ping"` event. |
-| `schema` | `PayloadSchema` | Each field's name and its type. The types are below. |
+| `shape` | `MessageShape` | Each field's name and its type, the same shape [Messages](/api/messages/define/) takes. The types are below. |
 
 ## Returns
 
-`EventDescriptor<T>`. It has a `name` like `"my_mod:picked"`, a `schema`, and `validate(payload)`. Declare it in `shared/` so both sides use the same one.
+`NetDescriptor<T>`. It has a `name` like `"my_mod:picked"`, a `shape`, and `validate(payload)`. Declare it in `shared/` so both sides use the same one.
 
 The types a field can have:
 
