@@ -780,12 +780,65 @@ export type MoveModeDefinition = { -- experimental
     read fly: boolean?, -- experimental
     read flySpeed: number?, -- experimental
     read collide: boolean?, -- experimental
+    read move: string?, -- experimental
+    read keys: { string }?, -- experimental
+    read numbers: { read [string]: number }?, -- experimental
+}
+
+--- What a mode's own move gets each step (MoveModeDefinition.move), and keeps: its velocity, its
+--- numbers, and its air jumps left, which it can change, and where it is, whether it's on the
+--- ground, and whether it's crouching, which it can't.
+export type MoveState = { -- experimental
+    velocity: vector, -- experimental
+    numbers: { [string]: number }, -- experimental
+    airJumpsLeft: number, -- experimental
+    read position: vector, -- experimental
+    read isOnGround: boolean, -- experimental
+    read isCrouching: boolean, -- experimental
+}
+
+--- A player's input for one step of a mode's own move: MoveInput, plus where they look (a unit
+--- vector), whether jump was pressed this step, and the mode's keys by action name, held and
+--- pressed this step.
+export type MoveStepInput = MoveInput & { -- experimental
+    read look: vector, -- experimental
+    read jumpPressed: boolean, -- experimental
+    read held: { read [string]: boolean }, -- experimental
+    read pressed: { read [string]: boolean }, -- experimental
+}
+
+--- Where Movement.simulate starts: any part of a MoveState. What's left out is zero, false, or the
+--- mode's starting numbers.
+export type SimulatedMoveState = { -- experimental
+    read velocity: vector?, -- experimental
+    read numbers: { read [string]: number }?, -- experimental
+    read airJumpsLeft: number?, -- experimental
+    read position: vector?, -- experimental
+    read isOnGround: boolean?, -- experimental
+    read isCrouching: boolean?, -- experimental
+}
+
+--- One step's input for Movement.simulate: any part of a MoveStepInput. What's left out is 0,
+--- false, or empty, and the look is straight ahead, (0, 0, -1).
+export type SimulatedMoveInput = { -- experimental
+    read forward: number?, -- experimental
+    read right: number?, -- experimental
+    read jump: boolean?, -- experimental
+    read run: boolean?, -- experimental
+    read crouch: boolean?, -- experimental
+    read look: vector?, -- experimental
+    read jumpPressed: boolean?, -- experimental
+    read held: { read [string]: boolean }?, -- experimental
+    read pressed: { read [string]: boolean }?, -- experimental
 }
 
 --- Ways of moving, on both sides. defineMode names one under the mod's id; run it in shared/ so
---- players' games predict it. player.moveMode switches a player to it on the server.
+--- players' games predict it. player.moveMode switches a player to it on the server. simulate runs
+--- only a mode's own move over some inputs, without the world, and gives back the state after
+--- each, for testing a move.
 export type SharedMovement = { -- experimental
     defineMode: (name: string, definition: MoveModeDefinition) -> string, -- experimental
+    simulate: (mode: string, state: SimulatedMoveState, inputs: { SimulatedMoveInput }, seconds: number) -> { MoveState }, -- experimental
 }
 
 --- One clip in Animation.makeClip's clips: from startSeconds to endSeconds of it (all of it by

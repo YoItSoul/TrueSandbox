@@ -1,0 +1,36 @@
+---
+title: Movement.simulate
+description: Runs only a mode's own move over a list of inputs, without the world, and gives back the state after each step.
+member: SharedMovement.simulate
+covers: [SimulatedMoveState, SimulatedMoveInput]
+summary: Runs a mode's own move over some inputs, for testing it.
+group: Defining modes
+related: [SharedMovement.defineMode]
+guide: /api/movement/#write-your-own-move
+---
+
+Runs only a mode's own move, once for each input, and gives back the state after each step. Nothing else moves: no walking, no gravity, and no world, so its raycasts find nothing. Use it to test a move on its own, on either side.
+
+```lua shared
+local DASH = Movement.defineMode("dash", { move = "moves/dash", keys = { "dash" }, numbers = { cooldown = 0, dashLeft = 0 } })
+
+local steps = Movement.simulate(DASH, { velocity = vector.zero }, {
+    { pressed = { dash = true }, held = { dash = true } },
+    {},
+    {},
+}, 1 / 60)
+print(steps[1].velocity, steps[3].numbers.cooldown)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `mode` | `string` | A mode with a `move`, by its short or full name. |
+| `state` | `SimulatedMoveState` | Where it starts: any part of a `MoveState`. What's left out is zero or false, and the mode's starting `numbers`. |
+| `inputs` | `{ SimulatedMoveInput }` | One input a step: any part of a `MoveStepInput`. What's left out is 0, false, or empty, and `look` is straight ahead, `(0, 0, -1)`. |
+| `seconds` | `number` | How long each step is. The game's own step is 1/60 of a second. |
+
+## Returns
+
+`{ MoveState }`: the state after each step, one for each input.

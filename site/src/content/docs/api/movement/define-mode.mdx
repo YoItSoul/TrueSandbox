@@ -2,7 +2,7 @@
 title: Movement.defineMode
 description: Names a way of moving under your mod's id, with its gravity, accelerations, jumps, and whether it flies or passes through walls.
 member: SharedMovement.defineMode
-covers: [SharedMovement, Movement, MoveModeDefinition]
+covers: [SharedMovement, Movement, MoveModeDefinition, MoveState, MoveStepInput]
 summary: Names a way of moving under your mod's id.
 group: Defining modes
 related: [ServerPlayer, Character]
@@ -48,6 +48,31 @@ Then, on the server, `player.moveMode = MOON` switches a player, and `nil` puts 
 | `fly` | `boolean?` | Whether they fly along their look: jump rises, crouch sinks, run goes 2.5 times as fast. Off by default. |
 | `flySpeed` | `number?` | How fast they fly, in meters a second, 0 to 100. 8 by default. |
 | `collide` | `boolean?` | Whether they bump into things. On by default; off (noclip) passes through walls, and needs `fly`. Barriers still stop them. |
+| `move` | `string?` | A module in your mod's `shared/`, like `"moves/dash"`, that gives back the mode's own move: a function run each step after the numbers above have moved the player. See [Write your own move](/api/movement/#write-your-own-move). |
+| `keys` | `{ string }?` | Up to 4 [input actions](/api/input/action/) the move reads, by name. Whether each is held rides with the player's input. |
+| `numbers` | `{ [string]: number }?` | Up to 8 numbers each player in the mode keeps, with their starting values, for the move to read and change. |
+
+The move is `function(state: MoveState, input: MoveStepInput, seconds: number)`.
+
+`MoveState`, the player as the move finds them. Changes to the first three are kept:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `velocity` | `vector` | How fast they move, in meters a second, after this step's walking, jumping, and gravity. |
+| `numbers` | `{ [string]: number }` | The mode's `numbers`, as this player has them. |
+| `airJumpsLeft` | `number` | Jumps left in the air before they land. |
+| `position` | `vector` | Where their feet are. Read only. |
+| `isOnGround`, `isCrouching` | `boolean` | Read only. |
+
+`MoveStepInput`, what the player asks for this step. All of it is read only:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `forward`, `right` | `number` | How far they push forward and right, each from -1 to 1. |
+| `jump`, `run`, `crouch` | `boolean` | Held. |
+| `jumpPressed` | `boolean` | Jump went down this step. |
+| `look` | `vector` | Which way they look, a unit vector. |
+| `held`, `pressed` | `{ [string]: boolean }` | The mode's `keys`, by name: held, and gone down this step. |
 
 ## Returns
 

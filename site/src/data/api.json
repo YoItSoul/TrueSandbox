@@ -10016,9 +10016,42 @@
 			"experimental": true
 		}
 	],
+	"MoveModeDefinition.keys": [
+		{
+			"declaration": "read MoveModeDefinition.keys: { string }?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"MoveModeDefinition.maxFallSpeed": [
 		{
 			"declaration": "read MoveModeDefinition.maxFallSpeed: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"MoveModeDefinition.move": [
+		{
+			"declaration": "read MoveModeDefinition.move: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"MoveModeDefinition.numbers": [
+		{
+			"declaration": "read MoveModeDefinition.numbers: { read [string]: number }?",
 			"realms": [
 				"server",
 				"client",
@@ -10113,6 +10146,116 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"MoveState.airJumpsLeft": [
+		{
+			"declaration": "MoveState.airJumpsLeft: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"MoveState.isCrouching": [
+		{
+			"declaration": "read MoveState.isCrouching: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"MoveState.isOnGround": [
+		{
+			"declaration": "read MoveState.isOnGround: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"MoveState.numbers": [
+		{
+			"declaration": "MoveState.numbers: { [string]: number }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"MoveState.position": [
+		{
+			"declaration": "read MoveState.position: vector",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"MoveState.velocity": [
+		{
+			"declaration": "MoveState.velocity: vector",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"MoveStepInput.held": [
+		{
+			"declaration": "read MoveStepInput.held: { read [string]: boolean }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"MoveStepInput.jumpPressed": [
+		{
+			"declaration": "read MoveStepInput.jumpPressed: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"MoveStepInput.look": [
+		{
+			"declaration": "read MoveStepInput.look: vector",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"MoveStepInput.pressed": [
+		{
+			"declaration": "read MoveStepInput.pressed: { read [string]: boolean }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"Movement": [
@@ -16762,6 +16905,17 @@
 			"experimental": true
 		}
 	],
+	"SharedMovement.simulate": [
+		{
+			"declaration": "SharedMovement.simulate: (mode: string, state: SimulatedMoveState, inputs: { SimulatedMoveInput }, seconds: number) -> { MoveState }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"SharedSpawnlist.add": [
 		{
 			"declaration": "SharedSpawnlist.add: (item: SpawnItemDefinition) -> SpawnItem",
@@ -16970,6 +17124,171 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"SimulatedMoveInput.crouch": [
+		{
+			"declaration": "read SimulatedMoveInput.crouch: boolean?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"SimulatedMoveInput.forward": [
+		{
+			"declaration": "read SimulatedMoveInput.forward: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"SimulatedMoveInput.held": [
+		{
+			"declaration": "read SimulatedMoveInput.held: { read [string]: boolean }?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"SimulatedMoveInput.jump": [
+		{
+			"declaration": "read SimulatedMoveInput.jump: boolean?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"SimulatedMoveInput.jumpPressed": [
+		{
+			"declaration": "read SimulatedMoveInput.jumpPressed: boolean?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"SimulatedMoveInput.look": [
+		{
+			"declaration": "read SimulatedMoveInput.look: vector?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"SimulatedMoveInput.pressed": [
+		{
+			"declaration": "read SimulatedMoveInput.pressed: { read [string]: boolean }?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"SimulatedMoveInput.right": [
+		{
+			"declaration": "read SimulatedMoveInput.right: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"SimulatedMoveInput.run": [
+		{
+			"declaration": "read SimulatedMoveInput.run: boolean?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"SimulatedMoveState.airJumpsLeft": [
+		{
+			"declaration": "read SimulatedMoveState.airJumpsLeft: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"SimulatedMoveState.isCrouching": [
+		{
+			"declaration": "read SimulatedMoveState.isCrouching: boolean?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"SimulatedMoveState.isOnGround": [
+		{
+			"declaration": "read SimulatedMoveState.isOnGround: boolean?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"SimulatedMoveState.numbers": [
+		{
+			"declaration": "read SimulatedMoveState.numbers: { read [string]: number }?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"SimulatedMoveState.position": [
+		{
+			"declaration": "read SimulatedMoveState.position: vector?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"SimulatedMoveState.velocity": [
+		{
+			"declaration": "read SimulatedMoveState.velocity: vector?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"SitOptions.evenIfTaken": [
@@ -27097,6 +27416,28 @@
 			"experimental": false
 		}
 	],
+	"type MoveState": [
+		{
+			"declaration": "export type MoveState = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"type MoveStepInput": [
+		{
+			"declaration": "export type MoveStepInput = MoveInput & {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"type NamedMod": [
 		{
 			"declaration": "export type NamedMod = {...}",
@@ -28081,6 +28422,28 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"type SimulatedMoveInput": [
+		{
+			"declaration": "export type SimulatedMoveInput = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"type SimulatedMoveState": [
+		{
+			"declaration": "export type SimulatedMoveState = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"type SitOptions": [

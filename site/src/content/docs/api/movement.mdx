@@ -10,7 +10,7 @@ import Members from '../../../components/Members.astro';
 <Realms server client />
 <Experimental />
 
-Movement lets a mod change how players move: lower gravity, more jumps in the air, slippery ground, flying along the look, or passing through walls. A mode is only numbers, so the engine runs it in its own movement code on the server and in the player's own game alike. The player's game predicts every step of it, so a moon jump or a flight feels as quick as walking, at any player count.
+Movement lets a mod change how players move: lower gravity, more jumps in the air, slippery ground, flying along the look, or passing through walls, and dashes or anything else you write as its own move. A mode is numbers, plus an optional move in Luau, so the engine runs it on the server and in the player's own game alike. The player's game predicts every step of it, so a moon jump or a flight feels as quick as walking, at any player count.
 
 ```lua shared
 -- shared/modes.luau: run on both sides, so players' games predict the mode.
@@ -34,6 +34,53 @@ player.moveMode = nil -- back to walking
 
 A mode is named for your mod, like `"my_mod:moon"`. Define it in `shared/`, and require that file from both a server and a client script, so the server and every player's game have it. Defining it again, as a mod does when it reloads, replaces it; players already in it keep the old numbers until they're switched again.
 
+## Write your own move
+
+A mode can run a move of its own, written in Luau, for dashes, wall runs, grapples, and the rest. Each step, after the mode's numbers have moved the player (walking, jumping, gravity), the move gets their state and their input and changes what it likes: their velocity, its own numbers, and their air jumps left. Then the body slides along the ground and walls as usual. It runs on the server and in the player's own game alike, so it's predicted, like the rest of the mode.
+
+Put the move in a module in `shared/`, and name it with `move`:
+
+```lua shared
+-- shared/modes.luau
+local DASH = Movement.defineMode("dash", {
+    move = "moves/dash",
+    keys = { "dash" },
+    numbers = { cooldown = 0, dashLeft = 0 },
+})
+```
+
+```lua shared
+-- shared/moves/dash.luau: tap dash to burst along your look, once a second.
+local DASH_SPEED = 18
+local DASH_SECONDS = 0.15
+local COOLDOWN_SECONDS = 1
+
+return function(state: MoveState, input: MoveStepInput, seconds: number)
+    local numbers = state.numbers
+    numbers.cooldown = math.max(0, numbers.cooldown - seconds)
+    if input.pressed.dash and numbers.cooldown == 0 then
+        numbers.cooldown = COOLDOWN_SECONDS
+        numbers.dashLeft = DASH_SECONDS
+    end
+    if numbers.dashLeft > 0 then
+        numbers.dashLeft = math.max(0, numbers.dashLeft - seconds)
+        local flat = vector.create(input.look.x, 0, input.look.z)
+        if vector.magnitude(flat) > 0.01 then
+            local along = vector.normalize(flat) * DASH_SPEED
+            state.velocity = vector.create(along.x, state.velocity.y, along.z)
+        end
+    end
+end
+```
+
+- **`keys`** names up to 4 [input actions](/api/input/action/) the move reads. Make each on players' games with `Input.action`, so players can pick its key. Whether each is held travels with the player's input, so the server sees the same press, and `input.held` and `input.pressed` give them by name.
+- **`numbers`** are up to 8 numbers each player in the mode keeps, like a cooldown or a charge, with their starting values. They're kept with the rest of the player's movement, so they rewind and replay with it, and the server sends them along with the player's own position.
+- **What the move can use.** It runs in a small state of its own, apart from your mod's scripts: `math`, `string`, `table`, `vector`, `buffer`, `bit32`, `utf8`, `require` of your mod's `shared/` modules, and `Physics.raycast(origin, direction)`, which sees only the world, not people. Keep everything it needs in `state.numbers`: a table of your own would differ between the server and the player's game.
+- **It has 1 ms a step.** A move that errors or runs over is turned off for that mode, with one line in the log, and the mode's numbers keep moving the player.
+- **Test it** with [`Movement.simulate`](/api/movement/simulate/), which runs only the move over a list of inputs and gives back each step's state.
+
+The `dash_mode` example in the modding repository's `examples` folder is this dash, with its key and a game mode that switches every player to it.
+
 ## Switching players
 
 The server sets `player.moveMode` (see [every player's fields](/api/players/fields/)) and `character.moveMode` (see [every character's fields](/api/characters/fields/)). Each player's game takes the switch at the very input the server did, so both sides move the same way and the player's view doesn't jump. `player.walkSpeed` and the other speeds work the same way. A mode's `jumpHeight` and `swimSpeed`, when it sets them, take the place of the player's own.
@@ -47,4 +94,6 @@ Characters made with `Characters.spawn` take modes too. Simple characters, the o
 - 64 modes a game.
 - `gravityScale` from -10 to 10, `airControl` from 0 to 1, `airJumps` from 0 to 10, and speeds, accelerations, friction, and `jumpHeight` from 0 to 100.
 
-Movement is experimental: its names can still change. A mode's own move, written in Luau for dashes, wall runs, and grapples, is planned for later. See decision 0094 in the engine.
+- A move: 4 `keys`, 8 `numbers`, and 1 ms a step.
+
+Movement is experimental: its names can still change. See decision 0094 in the engine.
