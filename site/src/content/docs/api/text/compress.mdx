@@ -1,0 +1,35 @@
+---
+title: Text.compress
+description: Packs text into a smaller buffer, and back with Text.decompress.
+member: Text.compress
+covers: [Text.decompress]
+summary: Packs text into a smaller buffer, and back.
+group: Working with text
+related: [Text.hash]
+guide: /api/text/
+---
+
+Packs text into a smaller [buffer](/api/buffer/), with zstd, and `Text.decompress` unpacks it again. It's for saving or sending a lot of text, like a whole build's save.
+
+```lua
+local packed = Text.compress(string.rep("crate ", 1000))
+print(buffer.len(packed)) -- far fewer than 6000 bytes
+print(#Text.decompress(packed)) -- 6000
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `text` | `string` | The text to pack. `Text.decompress` takes the `buffer` instead. |
+
+## Returns
+
+`buffer`, and `Text.decompress` gives back the `string`. The buffer starts with 4 bytes of the text's length, then the zstd data. Empty text packs and unpacks too.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The text is over 16 MB. | `Text.compress takes at most 16 MB of text.` |
+| `Text.decompress` gets something `Text.compress` didn't make, or it would unpack to over 16 MB. | `Text.decompress takes what Text.compress made, and gives back at most 16 MB.` |

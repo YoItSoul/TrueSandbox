@@ -1,0 +1,51 @@
+---
+title: Random.new
+description: Makes a random number generator that gives the same numbers for the same seed, on every side.
+member: Random.new
+covers: [Random, type Random, Random.seed, Random.number, Random.integer, Random.pick, Random.shuffle]
+summary: Makes a random number generator from a seed.
+group: Random
+related: [Text.hash]
+guide: /api/random/
+---
+
+Makes a generator of random numbers from a seed. The same seed gives the same numbers, in the same order, on the server and on every player's game.
+
+```lua shared
+-- A forest that grows the same on every computer, from the map's own seed.
+local random = Random.new(42)
+for _ = 1, 100 do
+    local x, z = random:number(-200, 200), random:number(-200, 200)
+    print(x, z)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `seed` | `number` | Any number. The same seed gives the same numbers. |
+
+## Returns
+
+`Random`:
+
+| Field or method | Type | Description |
+| --- | --- | --- |
+| `seed` | `number` | The seed it was made with. |
+| `number(min?, max?)` | `number` | A number from 0 to 1, or from `min` to `max`. |
+| `integer(min, max)` | `number` | A whole number from `min` to `max`, both included. |
+| `pick(list)` | | One item of the list, or `nil` when it's empty. |
+| `shuffle(list)` | | Shuffles the list in place, and gives it back. |
+
+Each call moves the generator on, so two generators with the same seed only agree if they're asked the same things in the same order. `Random.new(42)` rolls 55, 61, 85, 87, and 95 for `integer(1, 100)` on every computer. It's PCG32: `number` gives 53 bits of randomness, and `integer` picks evenly between the whole numbers.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `seed` isn't a number. | `Random.new takes a seed number.` |
+| `integer` gets a number with a fraction. | `random:integer takes whole numbers.` |
+| `integer`'s `min` is more than its `max`. | `random:integer's min can't be more than its max.` |
+| You read a field it doesn't have. | `Randoms have no "next". They have seed, number, integer, pick, and shuffle.` |
+| You set a field. | `A Random can't be changed. Make another with Random.new(seed).` |

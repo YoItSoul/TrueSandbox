@@ -1,0 +1,29 @@
+---
+title: Random
+description: Random numbers that come out the same for the same seed, on the server and every player's game.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Experimental from '../../../components/Experimental.astro';
+import Members from '../../../components/Members.astro';
+
+<Realms server client shared />
+<Experimental />
+
+`Random.new(seed)` makes a generator of random numbers that comes out the same for the same seed, on every computer. The server and every player's game can each make the same numbers from one shared seed instead of sending each one: where the trees of a forest go, the order of a deck of cards, the scatter of a shotgun's pellets.
+
+```lua shared
+local random = Random.new(1234)
+
+print(random:number()) -- from 0 to 1
+print(random:number(5, 10)) -- from 5 to 10
+print(random:integer(1, 6)) -- a die: 1 to 6, both ends included
+print(random:pick({ "red", "green", "blue" }))
+
+local deck = { 1, 2, 3, 4, 5, 6, 7, 8 }
+random:shuffle(deck) -- shuffled in place
+```
+
+<Members area="random" />
+
+`math.random` is different on every computer. Use `Random` when two sides need the same numbers.

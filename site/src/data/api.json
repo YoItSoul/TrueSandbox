@@ -14087,6 +14087,83 @@
 			"experimental": false
 		}
 	],
+	"Random": [
+		{
+			"declaration": "declare Random: {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"Random.integer": [
+		{
+			"declaration": "Random.integer: (self: Random, min: number, max: number) -> number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"Random.new": [
+		{
+			"declaration": "Random.new: (seed: number) -> Random",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"Random.number": [
+		{
+			"declaration": "Random.number: (self: Random, min: number?, max: number?) -> number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"Random.pick": [
+		{
+			"declaration": "Random.pick: <T>(self: Random, list: { T }) -> T?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"Random.seed": [
+		{
+			"declaration": "read Random.seed: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"Random.shuffle": [
+		{
+			"declaration": "Random.shuffle: <T>(self: Random, list: { T }) -> { T }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"Ray.direction": [
 		{
 			"declaration": "read Ray.direction: vector",
@@ -20008,6 +20085,28 @@
 			"experimental": false
 		}
 	],
+	"Text.compress": [
+		{
+			"declaration": "Text.compress: (text: string) -> buffer",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"Text.decompress": [
+		{
+			"declaration": "Text.decompress: (data: buffer) -> string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"Text.filteredWords": [
 		{
 			"declaration": "Text.filteredWords: () -> { string }",
@@ -20017,6 +20116,17 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"Text.hash": [
+		{
+			"declaration": "Text.hash: (text: string) -> string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"Text.isClean": [
@@ -29537,6 +29647,17 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"type Random": [
+		{
+			"declaration": "export type Random = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"type Ray": [

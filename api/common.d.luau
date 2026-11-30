@@ -183,7 +183,26 @@ declare Text: {
     addFilteredWords: (words: { read string }) -> (),
     removeFilteredWords: (words: { read string }) -> (),
     filteredWords: () -> { string },
+    hash: (text: string) -> string, -- experimental
+    compress: (text: string) -> buffer, -- experimental
+    decompress: (data: buffer) -> string, -- experimental
 }
+
+--- A generator of random numbers (Random.new) that gives the same numbers for the same seed on every
+--- side: number from 0 to 1 (or min to max), integer from min to max with both ends included, pick for
+--- one item of a list (nil for an empty one), and shuffle, which shuffles a list in place and gives it
+--- back.
+export type Random = { -- experimental
+    read seed: number, -- experimental
+    number: (self: Random, min: number?, max: number?) -> number, -- experimental
+    integer: (self: Random, min: number, max: number) -> number, -- experimental
+    pick: <T>(self: Random, list: { T }) -> T?, -- experimental
+    shuffle: <T>(self: Random, list: { T }) -> { T }, -- experimental
+}
+
+declare Random: { -- experimental
+    new: (seed: number) -> Random, -- experimental
+} -- experimental
 
 export type TranslationValues = { read [string]: string | number }
 
