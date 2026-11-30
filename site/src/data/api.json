@@ -17686,6 +17686,15 @@
 			"experimental": false
 		}
 	],
+	"ServerZone.drawn": [
+		{
+			"declaration": "ServerZone.drawn: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"ServerZone.entered": [
 		{
 			"declaration": "read ServerZone.entered: Signal<ZoneMember>",
@@ -26812,6 +26821,17 @@
 			"experimental": true
 		}
 	],
+	"Zone.drawn": [
+		{
+			"declaration": "read Zone.drawn: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"Zone.entered": [
 		{
 			"declaration": "read Zone.entered: Signal<Entity | Player>",
@@ -27024,6 +27044,15 @@
 	"ZoneOptions.barrier": [
 		{
 			"declaration": "read ZoneOptions.barrier: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"ZoneOptions.drawn": [
+		{
+			"declaration": "read ZoneOptions.drawn: boolean?",
 			"realms": [
 				"server"
 			],

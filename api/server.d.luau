@@ -1332,12 +1332,14 @@ export type ZoneOptions = {
     read visibleTo: ZoneVisibility?,
     read mapPoint: MapPoint?,
     read barrier: boolean?, -- experimental
+    read drawn: boolean?, -- experimental
 }
 
 declare extern type ServerZone extends Zone with
     position: vector
     rotation: vector
     size: vector
+    drawn: boolean -- experimental
     radius: number
     height: number
     visibleTo: ZoneVisibility

@@ -34,7 +34,8 @@ end)
 | `withTag` | `string?` | Only notice what has this tag. Players and characters have tags too. |
 | `visibleTo` | `ZoneVisibility?` | `"server"` (the default) keeps it to the server. `"everyone"` shares it with every player's game, so a HUD can show it. |
 | `mapPoint` | `MapPoint?` | A marker from [`Maps.points`](/api/maps/), like a `zone` brush from TrenchBroom. The zone is a box of the marker's size, turned its way. |
-| `barrier` | `boolean?` | Experimental. `true` makes it a [barrier](/api/zones/#barriers): it keeps out the players (and characters, if `kinds` has them) it isn't open for. It starts shut for everyone, and every player's game knows its shape. |
+| `barrier` | `boolean?` | Experimental. `true` makes it a [barrier](/api/zones/#barriers): it keeps out the players (and characters and props, if `kinds` has them) it isn't open for. It starts shut for everyone, and every player's game knows its shape. |
+| `drawn` | `boolean?` | Experimental. Whether players' games draw a barrier that's shut for them, as a faint amber wall. On by default; `false` leaves the drawing to you. |
 
 ## Returns
 
@@ -52,7 +53,6 @@ end)
 | `kinds` has another word. | `kinds lists "player", "character", and "entity", not "props".` |
 | `visibleTo` is something else. | `A zone's visibleTo is "server" (the default) or "everyone".` |
 | A barrier is thinner than 0.05 m. | `A barrier is at least 0.05 meters thick, so nobody slips through it.` |
-| A barrier's `kinds` has `"entity"`. | `A barrier keeps out players and characters, but it can't stop props yet. Take "entity" out of its kinds.` |
 | A barrier is `visibleTo = "server"`. | `A barrier's shape goes to every player's game so it can stop them at the line, so it can't be visibleTo "server". Leave visibleTo out.` |
 | The map marker has no size. | `That map marker has no box. Zones come from brush entities in TrenchBroom or Cube empties in Blender, which have a size.` |
 | Your mod already has 1,024 zones. | `Your mod already has 1024 zones, the most one mod can have. Destroy the ones you no longer need, or make bigger ones.` |

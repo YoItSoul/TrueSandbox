@@ -80,10 +80,10 @@ end
 - **The server decides.** It checks every move a player makes, so a player's game can't walk through by saying it's somewhere else. A player who's kept out stops at the edge (their feet, middle, and eyes stay out), and slides along it when walking at a slant.
 - **Leaving is always allowed.** Someone already inside, after a teleport, a spawn, or the barrier being made around them, can walk out. A barrier only stops people going in, so the worst a mistake can do is keep someone from getting back in.
 - **Each player's game knows only its own state.** A barrier's shape goes to every player's game, as if it were `visibleTo = "everyone"`, and each one is told whether it's open for that player alone. So the game stops its own player at the line without waiting for the server, and nobody snaps back. `zone:isOpenFor(LocalPlayer)` reads it there.
-- **Routes stop at a shut barrier.** [`player:moveTo`](/api/players/move-to/) and [`character:moveTo`](/api/characters/) walk up to it and stop at its edge. They don't find a way round it yet.
-- **Characters pass unless `kinds` has them.** A barrier's `kinds` says who it keeps out, and it's only players unless you say `kinds = { "player", "character" }`, which keeps monsters out of a town too. It can't stop props yet, so `"entity"` is an error.
+- **Routes go round a shut barrier.** [`player:moveTo`](/api/players/move-to/) and [`character:moveTo`](/api/characters/) find a way round it when there's room, and stop at its edge when there isn't.
+- **Characters and props pass unless `kinds` has them.** A barrier's `kinds` says what it keeps out, and it's only players unless you say so: `kinds = { "player", "character" }` keeps monsters out of a town too, and `"entity"` stops loose props at their middle (`withTag` narrows that to props with a tag). Ragdolls aren't stopped.
 - A barrier is at least 0.05 m thick, so nobody slips through it in one step.
-- Barriers can't be seen. This draws a gate's edges on each player's game, red while it's shut for them:
+- **The game draws it.** Each player's game shows a barrier that's shut for them as a faint amber wall, stronger up close, and nothing once it's open for them. Set `drawn = false`, when you make it or later, to draw your own instead, like this gate's edges, red while it's shut:
 
 <Example name="zones/gate" />
 
