@@ -43,7 +43,7 @@ Entities.spawn("my_mod:ramp", vector.create(0, 0, -6), { frozen = true })
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `name` | `string` | Lowercase letters, digits, and `_`. Named for your mod: `"ramp"` becomes `"my_mod:ramp"`. |
+| `name` | `string` | Lowercase letters, digits, and `_`, up to 64 bytes. Named for your mod: `"ramp"` becomes `"my_mod:ramp"`. It can't be the name of a model from a file. |
 | `definition` | `ModelDefinition` | Its meshes and how it behaves, below. |
 
 ### ModelDefinition
@@ -52,9 +52,9 @@ Entities.spawn("my_mod:ramp", vector.create(0, 0, -6), { frozen = true })
 | --- | --- | --- |
 | `meshes` | `{ ModelMeshDefinition }` | 1 to 16 meshes. |
 | `collision` | `string?` | The same kinds as [models.toml](/start/mod-format/#modelstoml): `"box"`, `"convex"` (the default), `"full_convex"`, `"cylinder"`, `"exact"` (every triangle, for things spawned frozen), or `"none"` (drawn, but nothing touches it). |
-| `mass` | `number?` | In kilograms. Worked out from its size by default. |
+| `mass` | `number?` | In kilograms, up to 50,000. By default 200 kg for each cubic meter of the box around it, from 0.1 to 50,000. |
 | `surface` | `string?` | What it's made of, for impact effects and sounds, like `"wood"` or `"metal"`, the same as in models.toml. |
-| `smooth` | `boolean?` | Smooth shading across its corners instead of flat faces. Off by default. |
+| `smooth` | `boolean?` | Smooth shading across its corners instead of flat faces. It changes only how light falls, not the shape. Off by default. |
 
 ### ModelMeshDefinition
 
@@ -62,9 +62,9 @@ Entities.spawn("my_mod:ramp", vector.create(0, 0, -6), { frozen = true })
 | --- | --- | --- |
 | `vertices` | `{ vector }` | Its corners, in meters from the model's origin. |
 | `triangles` | `{ number }` | Its triangles, three corners each, as places in `vertices` counting from 1. Go round each counter-clockwise as seen from outside, or it faces in. |
-| `uvs` | `{ vector }?` | A texture coordinate for each corner, in `x` and `y`. |
-| `color` | `Color?` | Its color. |
-| `material` | `MaterialPreset?` | Its [look](/api/materials/). |
+| `uvs` | `{ vector }?` | A texture coordinate for each corner, in `x` and `y`: as many as `vertices`. |
+| `color` | `Color?` | Its color. White by default. |
+| `material` | `MaterialPreset?` | Its [look](/api/materials/). Without one it's plain, in its `color`. |
 
 ## Returns
 
@@ -72,5 +72,24 @@ Entities.spawn("my_mod:ramp", vector.create(0, 0, -6), { frozen = true })
 
 ## Limits
 
-- 65,536 corners a model.
+- 1 to 16 meshes, and 65,536 corners in all, a model.
 - 128 built models a game.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The name isn't a plain name. | `A model's name is lowercase letters, digits, and _, up to 64 bytes, under your mod's id, like "ramp", not "Ramp!".` |
+| The arguments aren't a name and a table. | `Models.define takes a name and a table like { meshes = { { vertices = { ... }, triangles = { 1, 2, 3 } } } }.` |
+| No `meshes`, or a mesh without `vertices` and `triangles`. | `A model needs meshes, each with vertices and triangles.` |
+| Too many meshes or corners. | `A model has 1 to 16 meshes and up to 65536 vertices in all.` |
+| `vertices` isn't a list of vectors. | `A mesh's vertices are a list of vectors.` |
+| A triangle names a corner that isn't there. | `A mesh's triangles list vertex numbers from 1 to 6, three for each triangle.` |
+| `triangles` doesn't come in threes. | `A mesh's triangles come in threes: 7 numbers isn't a whole triangle.` |
+| `triangles` is empty. | `A mesh needs triangles, three vertex numbers each.` |
+| `uvs` and `vertices` differ in number. | `A mesh has one uv for each vertex: 6 vertices, but 4 uvs.` |
+| An unknown `material`. | `There's no material preset named "wood". The presets are ...` |
+| An unknown `collision`. | `collision is "box", "convex", "full_convex", "cylinder", "exact", or "none", as in models.toml.` |
+| The name is a model from a file. | `The model "my_mod:crate" comes from a file. Give the built one another name.` |
+| 128 built models already. | `A game can have at most 128 built models.` |
+| A field it doesn't have. | `Models.define doesn't take "faces".` or `A mesh doesn't take "normals".` |
