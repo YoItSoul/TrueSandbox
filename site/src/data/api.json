@@ -2689,6 +2689,24 @@
 			"experimental": true
 		}
 	],
+	"Character:fadeOut": [
+		{
+			"declaration": "function Character:fadeOut(seconds: number, options: FadeOptions?): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Character:getHighlight": [
+		{
+			"declaration": "function Character:getHighlight(): ServerHighlightOptions?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"Character:giveWeapon": [
 		{
 			"declaration": "function Character:giveWeapon(weapon: WeaponDescriptor | string, options: GiveWeaponOptions?): ServerWeapon",
@@ -2782,6 +2800,15 @@
 	"Character:removeWeapon": [
 		{
 			"declaration": "function Character:removeWeapon(weapon: ServerWeapon | WeaponDescriptor | string | WeaponInSlot): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Character:setHighlight": [
+		{
+			"declaration": "function Character:setHighlight(options: ServerHighlightOptions?): ()",
 			"realms": [
 				"server"
 			],
@@ -5454,6 +5481,15 @@
 			"experimental": false
 		}
 	],
+	"Entity:getHighlight": [
+		{
+			"declaration": "function Entity:getHighlight(): HighlightOptions?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"Entity:getPose": [
 		{
 			"declaration": "function Entity:getPose(): Pose?",
@@ -5514,6 +5550,15 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"Entity:setHighlight": [
+		{
+			"declaration": "function Entity:setHighlight(options: HighlightOptions?): ()",
+			"realms": [
+				"client"
+			],
+			"experimental": true
 		}
 	],
 	"Entity:toLocal": [
@@ -6477,6 +6522,28 @@
 			"experimental": false
 		}
 	],
+	"FadeOptions.color": [
+		{
+			"declaration": "read FadeOptions.color: Color?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"FadeOptions.style": [
+		{
+			"declaration": "read FadeOptions.style: (\"fade\" | \"dissolve\")?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"FileChange.problem": [
 		{
 			"declaration": "read FileChange.problem: string?",
@@ -7119,6 +7186,50 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"HighlightOptions.color": [
+		{
+			"declaration": "read HighlightOptions.color: Color",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"HighlightOptions.fill": [
+		{
+			"declaration": "read HighlightOptions.fill: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"HighlightOptions.outline": [
+		{
+			"declaration": "read HighlightOptions.outline: boolean?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"HighlightOptions.throughWalls": [
+		{
+			"declaration": "read HighlightOptions.throughWalls: boolean?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"HingeMotor.angle": [
@@ -14746,7 +14857,7 @@
 	],
 	"ServerEntity:fadeOut": [
 		{
-			"declaration": "function ServerEntity:fadeOut(seconds: number): ()",
+			"declaration": "function ServerEntity:fadeOut(seconds: number, options: FadeOptions?): ()",
 			"realms": [
 				"server"
 			],
@@ -14769,6 +14880,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"ServerEntity:getHighlight": [
+		{
+			"declaration": "function ServerEntity:getHighlight(): ServerHighlightOptions?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"ServerEntity:push": [
@@ -14796,6 +14916,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"ServerEntity:setHighlight": [
+		{
+			"declaration": "function ServerEntity:setHighlight(options: ServerHighlightOptions?): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"ServerEntity:setPart": [
@@ -15219,6 +15348,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"ServerHighlightOptions.viewers": [
+		{
+			"declaration": "read ServerHighlightOptions.viewers: { ServerPlayer }?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"ServerJoint.length": [
@@ -15779,6 +15917,15 @@
 			"experimental": false
 		}
 	],
+	"ServerPlayer:getHighlight": [
+		{
+			"declaration": "function ServerPlayer:getHighlight(): ServerHighlightOptions?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"ServerPlayer:giveWeapon": [
 		{
 			"declaration": "function ServerPlayer:giveWeapon(weapon: WeaponDescriptor | string, options: GiveWeaponOptions?): ServerWeapon",
@@ -15912,6 +16059,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"ServerPlayer:setHighlight": [
+		{
+			"declaration": "function ServerPlayer:setHighlight(options: ServerHighlightOptions?): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"ServerPlayer:setPart": [
@@ -26598,6 +26754,17 @@
 			"experimental": false
 		}
 	],
+	"type FadeOptions": [
+		{
+			"declaration": "export type FadeOptions = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"type FileChange": [
 		{
 			"declaration": "export type FileChange = {...}",
@@ -26746,6 +26913,17 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"type HighlightOptions": [
+		{
+			"declaration": "export type HighlightOptions = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"type HingeMotor": [
@@ -28161,6 +28339,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"type ServerHighlightOptions": [
+		{
+			"declaration": "export type ServerHighlightOptions = HighlightOptions & {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"type ServerHit": [

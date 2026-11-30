@@ -295,6 +295,14 @@ cart:wobble("Flag", { amount = 0.5 })
 
 A model can carry its own: a bone with a `jiggle` custom property in Blender (exported as glTF extras) starts a chain on load, and VRM's spring bones are read too. Server mods that want every player to see the same jiggle send the settings, not the motion.
 
+## Highlights
+
+[`entity:setHighlight`](/api/entities/set-highlight/) outlines or tints an entity, a player, or a character in a color, through walls if you like. On the server it's for every player or only the `viewers` you give; on a player's game, for that screen alone. Each mod keeps one highlight on each thing, and the one set last shows. `fadeOut` takes a `style` too: `"dissolve"` burns a thing away with a glowing edge.
+
+```lua server given="crate: ServerEntity"
+crate:setHighlight({ color = Color.new(1, 0.8, 0.2), fill = 0.2 })
+```
+
 ## Scripted entities
 
 A kind of entity is a model plus what it does, defined once with [`Entities.define`](/api/entities/define/) and spawned like any other. The game keeps track of which entities are of each kind and calls your code for them: no table of your own, no checking whether each is still there, nothing to clean up.

@@ -2,16 +2,19 @@
 title: entity:fadeOut()
 description: Fades an entity out on every client, then removes it.
 member: ServerEntity:fadeOut
+covers: [Character:fadeOut, FadeOptions]
 summary: Fades an entity out on every client, then removes it.
 group: Changing an entity
 related: [ServerEntity:destroy]
 guide: /api/entities/#changing-an-entity
 ---
 
-Fades an entity out on every client, then removes it.
+Fades an entity out on every client, then removes it. `character:fadeOut` does the same for a character.
 
 ```lua given="piece: ServerEntity"
 piece:fadeOut(3)
+-- Or burn it away, with a glowing orange edge.
+piece:fadeOut(1.5, { style = "dissolve", color = Color.new(1, 0.5, 0.1) })
 ```
 
 ## Parameters
@@ -19,6 +22,7 @@ piece:fadeOut(3)
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `seconds` | `number` | How long the fade lasts. It can't be negative. |
+| `options` | `FadeOptions?` | `style` is `"fade"` (the default), which goes see-through, or `"dissolve"`, which burns away with an edge glowing in `color`. |
 
 ## Errors
 

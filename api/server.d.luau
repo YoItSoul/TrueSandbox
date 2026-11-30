@@ -50,7 +50,9 @@ declare extern type ServerEntity extends Entity with
     function push(self, impulse: vector, at: vector?): ()
     function applyForce(self, force: vector, at: vector?): () -- experimental
     function applyTorque(self, torque: vector): () -- experimental
-    function fadeOut(self, seconds: number): ()
+    function fadeOut(self, seconds: number, options: FadeOptions?): ()
+    function setHighlight(self, options: ServerHighlightOptions?): () -- experimental
+    function getHighlight(self): ServerHighlightOptions? -- experimental
     function drive(self, controls: DriveControls): ()
     function turn(self, axis: vector, degrees: number): ()
     read seats: { Seat<Person> }
@@ -212,6 +214,9 @@ export type GiveWeaponOptions = {
 
 declare extern type Character with -- experimental
     read name: string -- experimental
+    function setHighlight(self, options: ServerHighlightOptions?): () -- experimental
+    function getHighlight(self): ServerHighlightOptions? -- experimental
+    function fadeOut(self, seconds: number, options: FadeOptions?): () -- experimental
     health: number -- experimental
     maxHealth: number -- experimental
     read isAlive: boolean -- experimental
@@ -419,6 +424,8 @@ declare extern type ServerPlayer extends Player with
     function teleport(self, position: vector, options: TeleportOptions?): ()
     function revealDeath(self): ()
     function showPositionTo(self, viewers: { ServerPlayer }): ()
+    function setHighlight(self, options: ServerHighlightOptions?): () -- experimental
+    function getHighlight(self): ServerHighlightOptions? -- experimental
     function spectate(self, target: ServerPlayer?): ()
     function stopSpectating(self): ()
     function moveTo(self, position: vector): boolean
@@ -438,6 +445,12 @@ declare extern type ServerPlayer extends Player with
     function useFreedom(self, freedom: string): (boolean, string?)
     function stopUsingFreedom(self, freedom: string): ()
 end
+
+--- A highlight on the server (setHighlight): HighlightOptions, and viewers, the players who see
+--- it (everyone when it's left out).
+export type ServerHighlightOptions = HighlightOptions & { -- experimental
+    read viewers: { ServerPlayer }?, -- experimental
+}
 
 -- A player or a character. Characters are experimental: code that takes a Person keeps working,
 -- but what a Character has may still change.

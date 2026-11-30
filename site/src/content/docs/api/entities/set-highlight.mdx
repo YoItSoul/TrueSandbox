@@ -1,0 +1,50 @@
+---
+title: entity:setHighlight()
+description: Outlines or tints an entity, a player, or a character, for everyone or for some players, through walls if you like.
+member: ServerEntity:setHighlight
+covers: [ServerEntity:getHighlight, ServerPlayer:setHighlight, ServerPlayer:getHighlight, Character:setHighlight, Character:getHighlight, Entity:setHighlight, Entity:getHighlight, HighlightOptions, ServerHighlightOptions]
+summary: Outlines or tints an entity, a player, or a character.
+group: Changing an entity
+related: [ServerEntity:fadeOut, ServerPlayer:showPositionTo]
+guide: /api/entities/#highlights
+---
+
+Draws a highlight on an entity, a player, or a character: an outline in a color, a tint over the shape, or both, and through walls if you like. `nil` takes your mod's highlight off. `getHighlight()` gives back your mod's own, or `nil`.
+
+```lua server given="crate: ServerEntity, traitor: ServerPlayer, partner: ServerPlayer"
+-- Every player sees the crate outlined in gold.
+crate:setHighlight({ color = Color.new(1, 0.8, 0.2) })
+
+-- Only the traitor's partner sees them, in red, through walls.
+traitor:setHighlight({ color = Color.new(1, 0.2, 0.2), fill = 0.25, throughWalls = true, viewers = { partner } })
+
+traitor:setHighlight(nil)
+```
+
+On a player's game, `entity:setHighlight` draws it only on that screen, for anything there: an entity, a player, or a character.
+
+```lua client given="target: Entity"
+target:setHighlight({ color = Color.new(0.3, 0.8, 1), outline = true, fill = 0.1 })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `options` | `HighlightOptions?` | How it looks, below. `nil` takes it off. On the server, `ServerHighlightOptions`, which adds `viewers`. |
+
+### HighlightOptions
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `color` | `Color` | Its color. You have to give one. |
+| `outline` | `boolean?` | An outline round the shape. On unless you give `false`. |
+| `fill` | `number?` | How much the color covers the shape, from 0 (none, the default) to 1. |
+| `throughWalls` | `boolean?` | Whether it shows through whatever is in front. |
+| `viewers` | `{ ServerPlayer }?` | On the server only: the players who see it. Every player when it's left out. |
+
+## Notes
+
+- Each mod has one highlight on each thing. When two mods highlight the same thing, the one set last shows, and the other comes back when that one is taken off.
+- A highlight through walls tells its viewers where the thing is. On the server, its target is sent to those players while it lasts, even if [`Players.keepPositionsSecret`](/api/players/set-secrets/) would hide it, as [`player:showPositionTo`](/api/players/show-position-to/) does. Give `viewers` to show it only to the players who should know.
+- Highlights go when the thing is removed.

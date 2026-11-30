@@ -1520,7 +1520,7 @@ server        function ServerEntity:attachTo(target: Entity | Character, options
 server        function ServerEntity:destroy(): ()
 server        function ServerEntity:detach(): ()
 server        function ServerEntity:drive(controls: DriveControls): ()
-server        function ServerEntity:fadeOut(seconds: number): ()
+server        function ServerEntity:fadeOut(seconds: number, options: FadeOptions?): ()
 server        function ServerEntity:getBone(name: string): ServerEntityBone?
 server        function ServerEntity:getEntity(key: string): ServerEntity?
 server        function ServerEntity:push(impulse: vector, at: vector?): ()

@@ -194,9 +194,28 @@ declare extern type Entity with
     function toWorldDirection(self, localDirection: vector): vector
     function toLocalDirection(self, worldDirection: vector): vector
     function jiggle(self, bone: string, options: JiggleOptions?): () -- client
+    function setHighlight(self, options: HighlightOptions?): () -- experimental -- client
+    function getHighlight(self): HighlightOptions? -- experimental -- client
     function jiggleCollider(self, bone: string, shape: JiggleCollider?): () -- client
     function wobble(self, part: string, options: WobbleOptions?): () -- client
 end
+
+--- How a highlight looks (entity:setHighlight): its color, an outline (on unless outline is
+--- false), how much the color fills the shape, from 0 (the default) to 1, and whether it shows
+--- through walls.
+export type HighlightOptions = { -- experimental
+    read color: Color, -- experimental
+    read outline: boolean?, -- experimental
+    read fill: number?, -- experimental
+    read throughWalls: boolean?, -- experimental
+}
+
+--- How fadeOut fades: "fade" (the default) goes see-through, and "dissolve" burns away with an
+--- edge glowing in color.
+export type FadeOptions = { -- experimental
+    read style: ("fade" | "dissolve")?, -- experimental
+    read color: Color?, -- experimental
+}
 
 export type WeaponSlot = "primary" | "secondary" | "melee" | "tool" | "utility" | string
 
