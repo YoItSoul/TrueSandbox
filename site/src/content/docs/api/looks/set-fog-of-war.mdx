@@ -1,0 +1,51 @@
+---
+title: Looks.setFogOfWar
+description: Covers an area in fog of war, black where the player has never been, dim where they've been, and clear where they see.
+member: Looks.setFogOfWar
+covers: [FogOfWarSettings, Looks.getFogOfWar, Looks.revealFogOfWar]
+summary: Covers an area in fog of war on the player's screen.
+group: Fog of war
+related: [Players.setSecrets]
+guide: /api/looks/#fog-of-war
+---
+
+Covers an area in fog of war on this player's screen. A place they've never seen is black, a place they've seen before is dim, and what they see now is clear. Their sight stops at walls. `false` turns it off and forgets what they explored.
+
+```lua client
+-- A 200 by 200 meter map around the middle of the world.
+Looks.setFogOfWar({
+    position = vector.create(0, 0, 0),
+    size = vector.create(200, 40, 200),
+    cellSize = 1,
+    sightRange = 15,
+    exploredBrightness = 0.3,
+})
+
+-- A map the player found shows the whole town.
+Looks.revealFogOfWar(vector.create(40, 0, -20), 30)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `settings` | `FogOfWarSettings \| false` | The area and how it looks, below. `false` turns it off. |
+
+### FogOfWarSettings
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `position` | `vector` | The middle of the area. |
+| `size` | `vector` | How big the area is, in meters: `x` and `z` across, and `y` how far up and down it covers. |
+| `cellSize` | `number?` | How big each square of the fog is, in meters. 1 by default, with at most 512 squares on a side. |
+| `sightRange` | `number?` | How far the player sees, in meters, up to 100. 10 by default. |
+| `exploredBrightness` | `number?` | How bright a place they've seen before is while they can't see it now, from 0 (black) to 1. 0.35 by default. |
+
+## Returns
+
+Nothing. `Looks.getFogOfWar()` gives back the settings in use, or `nil` when it's off. `Looks.revealFogOfWar(position, radius)` marks everything within `radius` meters of `position` as explored, as if they'd seen it.
+
+## Notes
+
+- The player sees from their eyes, along 32 rays ten times a second, each stopping at the first wall.
+- Fog of war only changes what's drawn. Every player's game still has what the server sent it, so a player could see past the fog with a changed game. To keep people truly hidden, the server has to hold them back: turn on secret positions with [`Players.setSecrets`](/api/players/set-secrets/), and set how far each player sees with [`player.sight`](/api/players/fields/).

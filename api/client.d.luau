@@ -1351,12 +1351,27 @@ export type BackdropSettings = {
     read shade: number?,
 }
 
+--- Fog of war (Looks.setFogOfWar): the area it covers, its middle and its size in meters (x and z
+--- across, y how far up and down), the size of its cells (1 m by default, at most 512 cells on a
+--- side), how far the player sees (10 m by default, up to 100), and how bright a place explored
+--- before is while out of sight, from 0 to 1 (0.35 by default).
+export type FogOfWarSettings = { -- experimental
+    read position: vector, -- experimental
+    read size: vector, -- experimental
+    read cellSize: number?, -- experimental
+    read sightRange: number?, -- experimental
+    read exploredBrightness: number?, -- experimental
+}
+
 declare Looks: {
     apply: (profile: LookProfile) -> (),
     current: () -> LookProfile,
     flash: (options: FlashOptions) -> (),
     setUnderwater: (settings: UnderwaterSettings | false) -> (),
     setBackdrop: (settings: BackdropSettings | false) -> (),
+    setFogOfWar: (settings: FogOfWarSettings | false) -> (), -- experimental
+    getFogOfWar: () -> FogOfWarSettings?, -- experimental
+    revealFogOfWar: (position: vector, radius: number) -> (), -- experimental
 }
 
 export type WeaponPositions = {

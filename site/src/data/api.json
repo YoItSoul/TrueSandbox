@@ -6866,6 +6866,51 @@
 			"experimental": false
 		}
 	],
+	"FogOfWarSettings.cellSize": [
+		{
+			"declaration": "read FogOfWarSettings.cellSize: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"FogOfWarSettings.exploredBrightness": [
+		{
+			"declaration": "read FogOfWarSettings.exploredBrightness: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"FogOfWarSettings.position": [
+		{
+			"declaration": "read FogOfWarSettings.position: vector",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"FogOfWarSettings.sightRange": [
+		{
+			"declaration": "read FogOfWarSettings.sightRange: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"FogOfWarSettings.size": [
+		{
+			"declaration": "read FogOfWarSettings.size: vector",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"FreedomChange.freedom": [
 		{
 			"declaration": "read FreedomChange.freedom: string",
@@ -9154,6 +9199,24 @@
 			"experimental": false
 		}
 	],
+	"Looks.getFogOfWar": [
+		{
+			"declaration": "Looks.getFogOfWar: () -> FogOfWarSettings?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"Looks.revealFogOfWar": [
+		{
+			"declaration": "Looks.revealFogOfWar: (position: vector, radius: number) -> ()",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"Looks.setBackdrop": [
 		{
 			"declaration": "Looks.setBackdrop: (settings: BackdropSettings | false) -> ()",
@@ -9161,6 +9224,15 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"Looks.setFogOfWar": [
+		{
+			"declaration": "Looks.setFogOfWar: (settings: FogOfWarSettings | false) -> ()",
+			"realms": [
+				"client"
+			],
+			"experimental": true
 		}
 	],
 	"Looks.setUnderwater": [
@@ -27019,6 +27091,15 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"type FogOfWarSettings": [
+		{
+			"declaration": "export type FogOfWarSettings = {...}",
+			"realms": [
+				"client"
+			],
+			"experimental": true
 		}
 	],
 	"type Font": [

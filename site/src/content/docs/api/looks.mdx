@@ -35,6 +35,12 @@ A window with the world blurred behind it, like the spawn menu's:
 
 <Example name="looks/menu_backdrop" />
 
+## Fog of war
+
+<Members area="looks" group="Fog of war" />
+
+[`Looks.setFogOfWar`](/api/looks/set-fog-of-war/) covers an area in fog on the player's screen, as strategy and dungeon games do: black where they've never been, dim where they've been, and clear where they can see now. [`Looks.revealFogOfWar`](/api/looks/set-fog-of-war/) uncovers an area, as when they find a map. It's only drawn: pair it with secret positions on the server ([`Players.setSecrets`](/api/players/set-secrets/)), so a player's game is never sent the people the fog hides.
+
 ## Graphics
 
 <Realms client />
