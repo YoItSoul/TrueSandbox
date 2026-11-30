@@ -26,7 +26,7 @@ gap:destroy()
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `from`, `to` | `vector` | The two ends, each on ground routes can reach. |
+| `from`, `to` | `vector` | The two ends. Each joins the walkable ground within about 1 m of it. |
 | `options` | `NavigationLinkOptions?` | Below. |
 
 ### NavigationLinkOptions
@@ -40,6 +40,19 @@ gap:destroy()
 
 `NavigationLink`: its `id`, `destroy()` to take it away, and `isValid()`, false once it's gone.
 
-## Limits
+## Notes
 
+- A walker jumps when its feet come within 0.6 m of a jump link's start, or of its end when it goes both ways.
+- Players the server walks with [`player:moveTo`](/api/players/#moving-to-a-point) cross links too. Their own game doesn't know the links, so it may set them right as they jump.
+- A link stays as it was made. To move one, destroy it and add another.
 - 1024 links a game.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| An option it doesn't have. | `Navigation.addLink doesn't take "oneWay".` |
+| `bothWays` or `jump` isn't `true` or `false`. | The message names the option and says it's true or false. |
+| 1024 links already. | `A game can have at most 1024 navigation links. Destroy some first.` |
+| Reading a field a link doesn't have. | `Navigation links have no "from". They have id, destroy, and isValid.` |
+| Setting a field. | `A navigation link can't be changed. Destroy it and add another.` |
