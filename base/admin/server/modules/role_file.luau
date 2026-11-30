@@ -31,6 +31,7 @@
 -- name has no mod id in front: "vip"), which every mod can check.
 -- ============================================================
 
+local LimitLists = require("./limit_lists")
 local Shared = require("../../shared/admin")
 
 export type RoleSpec = {
@@ -41,6 +42,7 @@ export type RoleSpec = {
     permissions: { string },
     deny: { string },
     public: boolean,
+    limits: { [string]: number },
 }
 
 local ROLE_NAME = "^[%l%d_]+$"
@@ -127,6 +129,7 @@ local function readRole(name: string, written: any, found: { string }): RoleSpec
         permissions = readPermissions(name, "permissions", written.permissions, found),
         deny = readPermissions(name, "deny", written.deny, found),
         public = written.public == true,
+        limits = LimitLists.read(`[roles.{name}]`, written.limits, found),
     }
 end
 
@@ -182,6 +185,7 @@ local function define(roles: { [string]: RoleSpec }, found: { string })
             deny = role.deny,
             public = role.public,
             shared = true,
+            limits = role.limits,
         })
         if not made then
             local said = tostring(problem)

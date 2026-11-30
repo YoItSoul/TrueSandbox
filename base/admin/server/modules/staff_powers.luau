@@ -30,6 +30,7 @@
 -- everyone, and for turning it on for someone else.
 -- ============================================================
 
+local ActionLimits = require("./action_limits")
 local Actions = require("./actions")
 local AdminLog = require("./admin_log")
 local Ranks = require("./ranks")
@@ -94,9 +95,11 @@ end
 local function slay(actor: ServerPlayer?, target: ServerPlayer): string
     local problem = Actions.gate(actor, "slay", target)
         or (if not target.isAlive then `{target.name} isn't alive.` else nil)
+        or ActionLimits.problem(actor, "slay")
     if problem then
         return problem
     end
+    ActionLimits.note(actor, "slay")
     target:kill()
     AdminLog.record(`{AdminLog.who(actor)} slayed {AdminLog.who(target)}`)
     AdminLog.publish(actor, `slayed {target.name}`)

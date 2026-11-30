@@ -34,6 +34,7 @@ local AccountabilityFile = require("./accountability_file")
 local RoleFile = require("./role_file")
 local RulesFile = require("./rules_file")
 local Shared = require("../../shared/admin")
+local LimitLists = require("./limit_lists")
 
 -- Where a rank comes from, for the Ranks page.
 export type RankSource = "built in" | "the game" | "admin.toml"
@@ -44,6 +45,8 @@ export type Rank = {
     level: number,
     powers: { [string]: boolean },
     longestBanSeconds: number?,
+    -- What it gives of each limit, by full name (limit_lists.luau).
+    limits: { [string]: number }?,
     source: RankSource,
 }
 
@@ -191,6 +194,9 @@ local function readRank(writtenName: string, written: any, found: { string }, so
     if type(written.longest_ban_hours) == "number" then
         local hours = written.longest_ban_hours
         rank.longestBanSeconds = if hours > 0 then hours * Shared.HOUR else nil
+    end
+    if written.limits ~= nil then
+        rank.limits = LimitLists.read(`[ranks.{writtenName}]`, written.limits, found)
     end
     return rank
 end

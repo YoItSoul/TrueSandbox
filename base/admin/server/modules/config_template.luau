@@ -75,6 +75,10 @@ decide_permissions = true
 # level = 10                # they can only act on people with a lower level
 # powers = ["kick", "mute"]
 # longest_ban_hours = 24    # with the ban power: the longest ban they can give
+# limits = { "sandbox:props" = 400, kicks_per_hour = 10 }
+#                           # numbers mods ask about, like Sandbox's props per
+#                           # player (150 for everyone else); this mod's own are
+#                           # kicks_per_hour, bans_per_hour, slays_per_hour
 
 # Roles say what someone is (VIP, donator, builder) beside their rank. Anyone
 # can have any number of them, and a role never changes who outranks whom, so
@@ -89,6 +93,7 @@ decide_permissions = true
 # public = true                    # true: everyone sees it; false: only they do
 # permissions = ["chat:color"]     # what it gives: powers, or other mods' permissions
 # deny = []                        # what it takes away, even from a rank: deny wins
+# limits = { "sandbox:props" = 300 }  # a player gets the most their rank or any role gives
 #
 # [roles.probation]
 # title = "On probation"

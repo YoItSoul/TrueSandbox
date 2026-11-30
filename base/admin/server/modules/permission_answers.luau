@@ -37,6 +37,7 @@
 local Ranks = require("./ranks")
 local RankFile = require("./rank_file")
 local Shared = require("../../shared/admin")
+local LimitLists = require("./limit_lists")
 
 -- What each power does, for menus that list permissions, and
 -- the lowest built-in rank that has it (who gets it when no mod
@@ -65,6 +66,17 @@ local POWERS: { [string]: PermissionDefinition } = table.freeze({
 local OWN_PREFIX = `{Mod.id}:`
 
 local deciding: Connection? = nil
+local answeringLimits: Connection? = nil
+
+-- The admin's own limits: how many of these a staff member may do in
+-- an hour, and the longest ban they may give, in hours. Nobody is
+-- limited until a rank or role says so, so each starts at the most.
+local OWN_LIMITS: { [string]: LimitDefinition } = table.freeze({
+    kicks_per_hour = { description = "How many people a staff member may kick in an hour.", default = LimitLists.MOST },
+    bans_per_hour = { description = "How many people a staff member may ban in an hour.", default = LimitLists.MOST },
+    slays_per_hour = { description = "How many people a staff member may slay in an hour.", default = LimitLists.MOST },
+    longest_ban_hours = { description = "The longest ban a staff member may give, in hours.", default = LimitLists.MOST },
+} :: { [string]: LimitDefinition })
 
 local function levelFor(default: PermissionDefault): number
     if default == "everyone" then
@@ -102,6 +114,24 @@ local function defineOwnPowers()
         Permissions.define(power, POWERS[power])
     end
     Permissions.define(Shared.SILENT, POWERS[Shared.SILENT])
+    for name, limit in OWN_LIMITS do
+        Permissions.defineLimit(name, limit)
+    end
+end
+
+-- A rank's number for a limit: its own limits in admin.toml, and for
+-- the longest ban, the rank's longest_ban_hours. nil leaves it to the
+-- player's roles and the limit's default.
+local function answerLimit(check: LimitCheck): number?
+    local rank = Ranks.rankOf(check.player :: ServerPlayer)
+    if not rank then
+        return nil
+    end
+    local given = if rank.limits then rank.limits[check.limit.name] else nil
+    if given == nil and check.limit.name == `{OWN_PREFIX}longest_ban_hours` and rank.longestBanSeconds then
+        return rank.longestBanSeconds / 3600
+    end
+    return given
 end
 
 -- Starts or stops deciding, as admin.toml says. If another mod
@@ -111,12 +141,17 @@ local function follow(decides: boolean)
         local started, connection = pcall(Permissions.onCheck, answer)
         if started then
             deciding = connection
+            answeringLimits = Permissions.onLimit(answerLimit)
         else
             Log.warn(`{connection} Until then, the admin menu and commands follow that mod.`)
         end
     elseif not decides and deciding then
         deciding:disconnect()
         deciding = nil
+        if answeringLimits then
+            answeringLimits:disconnect()
+            answeringLimits = nil
+        end
     end
     if deciding then
         Permissions.refresh()

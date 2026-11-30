@@ -1,0 +1,42 @@
+---
+title: Permissions.onLimit
+description: Answers how much of a limit a player's rank gives, for the mod that decides permissions.
+member: Permissions.onLimit
+covers: [LimitCheck]
+summary: Answers how much of a limit a player's rank gives.
+group: Deciding permissions
+related: [Permissions.onCheck, Permissions.defineLimit]
+guide: /api/permissions/#limits
+---
+
+Answers how much of a [limit](/api/permissions/define-limit/) a player's rank gives, for the mod that decides permissions. Base's admin mod answers from `limits` in each rank of `admin.toml`. Return a number, or `nil` when the rank says nothing.
+
+```lua server
+Permissions.onCheck(function(check: PermissionCheck): boolean
+    return check.permission.default == "everyone"
+end)
+Permissions.onLimit(function(check: LimitCheck): number?
+    if check.limit.name == "sandbox:props" and check.player:getValue("rp:job") == "builder" then
+        return 400
+    end
+    return nil
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `hook` | `(check: LimitCheck) -> number?` | Gets the `player` and the `limit`, and gives back the rank's number, or `nil`. |
+
+## Returns
+
+`Connection`. Disconnect it to stop.
+
+The player's answer is the highest of yours and what their roles give, or the limit's default when neither says anything. Asking `player:limit` inside the hook is an error, since it would ask itself. Only the mod that decides permissions answers limits: call `Permissions.onCheck` first, and call `onLimit` again after each `onCheck`, which resets it.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Your mod doesn't decide permissions. | `Permissions.onLimit is for the mod that decides permissions: call Permissions.onCheck first, then answer limits from the same ranks.` |

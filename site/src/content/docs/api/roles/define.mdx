@@ -39,15 +39,17 @@ local POLICE = Roles.define("police", {
 | `deny` | `{ string }?` | What it takes away, whatever a rank or another role gives. Deny wins. |
 | `public` | `boolean?` | `true`: every player's game sees who has it. Otherwise only the holder's game does. |
 | `shared` | `boolean?` | `true`: the role's name has no mod id in front (`"vip"`), for a role every mod knows by one word. The first mod to define a shared name has it. |
+| `limits` | `{ [string]: number }?` | Experimental. What it gives of each [limit](/api/permissions/#limits), by short name (your own) or full name, from 0 to 1000000000, like `{ ["sandbox:props"] = 400 }`. A player gets the most any of their roles or their rank gives. |
 
 ## Returns
 
-`RoleDescriptor`, read-only: `name` (the full name), `title`, `color`, `badge`, `permissions` and `deny` (full names), `isPublic` (`true` when you gave `public = true`), and `mod`, the mod that defined it.
+`RoleDescriptor`, read-only: `name` (the full name), `title`, `color`, `badge`, `permissions` and `deny` (full names), `isPublic` (`true` when you gave `public = true`), `mod`, the mod that defined it, and on the server `limits`, by full name.
 
 ## Errors
 
 | When | Error |
 | --- | --- |
+| A limit's number is out of range. | `The limit "crates" is a number from 0 to 1000000000, not string.` |
 | The name has a mod id in it. | `Roles.define takes the short name, like "police": the game puts your mod's id in front of it, or nothing with shared = true.` |
 | The name has capitals or spaces. | `A role's name is lowercase letters, digits, and _, like "vip", or a mod's own with its id in front, like "rp:police". "Big Boss" isn't one.` |
 | Another mod has that shared name. | The message names that mod. |

@@ -55,6 +55,31 @@ A rank says who outranks whom. A role says what someone is: VIP, donator, builde
 
 Give them in `admin.toml`, with `role bea +vip 30d` in the game (`role bea -vip` takes one away, `role bea` lists hers), on the menu's **Ranks** page (**Roles**), or from a mod (a store, a job system) with [`Roles.grant`](/api/roles/grant/). Giving one needs the `roles` power, never works on someone whose rank is above yours, and only for a role whose permissions you have yourself. Roles from `admin.toml` change only in the file, as ranks do.
 
+### Limits
+
+Some things are numbers rather than yes or no, like how many props each player may have out in Sandbox (150). Mods name these limits, and a rank or a role gives its own number with `limits` in `admin.toml`. A player gets the most their rank or any of their roles gives, and everyone else gets the limit's default.
+
+```toml
+[ranks.builder]
+title = "Builder"
+level = 5
+limits = { "sandbox:props" = 400 }
+
+[ranks.moderator]
+limits = { kicks_per_hour = 10, bans_per_hour = 5 }
+
+[roles.vip]
+title = "VIP"
+limits = { "sandbox:props" = 300 }
+```
+
+Another mod's limit is named in full (`"sandbox:props"`, in quotes), and the admin mod's own by its short name:
+
+| Limit | Means | To start |
+| --- | --- | --- |
+| `kicks_per_hour`, `bans_per_hour`, `slays_per_hour` | How many a staff member may do in an hour. Past it, the command says to try again later. | No limit |
+| `longest_ban_hours` | The longest ban they may give. A rank's `longest_ban_hours` gives it too, and a role can raise it. | No limit |
+
 ### Editing ranks in the game
 
 If your rank has the `ranks` power, open the admin menu's **Ranks** page and pick **Ranks** at the top. You can make a rank, rename it, move it up or down, tick the powers it has, set its longest ban, and remove it. Changes work at once, and **Undo** takes back the last one. The server keeps the last 20 until it stops.

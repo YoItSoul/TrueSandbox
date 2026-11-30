@@ -12,6 +12,8 @@
 -- why it didn't.
 -- ============================================================
 
+local ActionLimits = require("./action_limits")
+local LimitLists = require("./limit_lists")
 local AdminLog = require("./admin_log")
 local DutyState = require("./duty_state")
 local Ranks = require("./ranks")
@@ -76,9 +78,11 @@ end
 local function kick(actor: ServerPlayer?, target: ServerPlayer, reason: string): string
     local problem = gate(actor, "kick", target)
         or (if target == actor then "You can't kick yourself." else nil)
+        or ActionLimits.problem(actor, "kick")
     if problem then
         return problem
     end
+    ActionLimits.note(actor, "kick")
     local because = if reason ~= "" then `: {reason}` else ""
     AdminLog.record(`{AdminLog.who(actor)} kicked {AdminLog.who(target)}{because}`)
     AdminLog.publish(actor, `kicked {target.name}{because}`)
@@ -87,12 +91,15 @@ local function kick(actor: ServerPlayer?, target: ServerPlayer, reason: string):
     return `Kicked {target.name}.`
 end
 
--- Whether a ban this long is within what the actor's rank allows.
+-- Whether a ban this long is within what the actor may give: the
+-- admin:longest_ban_hours limit, which their rank's longest_ban_hours
+-- answers, and a role can raise.
 local function lengthProblem(actor: ServerPlayer?, seconds: number?): string?
-    local rank = if actor then Ranks.rankOf(actor) else nil
-    local longest = if rank then rank.longestBanSeconds else nil
-    if longest and (not seconds or seconds > longest) then
-        return `Your rank can ban for {math.floor(longest / 3600)} hours at most.`
+    local hours = if actor then actor:limit(`{Mod.id}:longest_ban_hours`) else LimitLists.MOST
+    if hours >= LimitLists.MOST then
+        return nil
+    elseif not seconds or seconds > hours * 3600 then
+        return `You can ban for {math.floor(hours)} hours at most.`
     end
     return nil
 end
@@ -107,9 +114,11 @@ local function ban(
     local problem = gate(actor, "ban", target)
         or (if target == actor then "You can't ban yourself." else nil)
         or lengthProblem(actor, seconds)
+        or ActionLimits.problem(actor, "ban")
     if problem then
         return problem
     end
+    ActionLimits.note(actor, "ban")
     AdminLog.record(`{AdminLog.who(actor)} banned {AdminLog.who(target)} {lengthText(seconds)}: {reason}. Note: {note}`)
     AdminLog.publish(actor, `banned {target.name} {lengthText(seconds)}: {reason}`)
     Telling.announce(`{byName(actor)} banned {target.name} {lengthText(seconds)}: {reason}.`)
@@ -126,10 +135,11 @@ local function banAccount(
     reason: string,
     note: string
 ): string
-    local problem = gate(actor, "ban", nil) or lengthProblem(actor, seconds)
+    local problem = gate(actor, "ban", nil) or lengthProblem(actor, seconds) or ActionLimits.problem(actor, "ban")
     if problem then
         return problem
     end
+    ActionLimits.note(actor, "ban")
     AdminLog.record(`{AdminLog.who(actor)} banned {name} ({accountId}) {lengthText(seconds)}: {reason}. Note: {note}`)
     AdminLog.publish(actor, `banned {name} {lengthText(seconds)}: {reason}`)
     Telling.announce(`{byName(actor)} banned {name} {lengthText(seconds)}: {reason}.`)

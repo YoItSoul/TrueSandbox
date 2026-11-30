@@ -49,6 +49,17 @@ A host can give a permission to any rank by its full name in `admin.toml`: `powe
 - Answers can change at any moment (a rank taken away), so ask on the server each time instead of keeping them.
 - `player:can(permission, target?)` is the same call with a shorter name. With no admin mod deciding, a [role](/api/roles/) that lists a permission gives it, and one that denies it takes it away.
 
+## Limits
+
+<Members area="permissions" group="Limits" />
+
+A limit is a number each player gets, like how many props they may have out, rather than a yes or no. [`Permissions.defineLimit`](/api/permissions/define-limit/) defines one with a default, and `player:limit(name)` gives a player's number: the highest of what their rank says and what their roles give, or the default. Hosts set them per rank and role in `admin.toml` (`limits = { ["sandbox:props"] = 400 }`), and roles you define take `limits` too.
+
+```lua server given="player: ServerPlayer"
+local PROPS = Permissions.defineLimit("props", { description = "Props out at once.", default = 150 })
+print(player:limit(PROPS)) -- 150, or more for a rank or role that gives more
+```
+
 ## On the player's game
 
 <Realms client />

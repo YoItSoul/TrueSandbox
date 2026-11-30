@@ -66,6 +66,7 @@ local function changed(rank: Rank, title: string, level: number, powers: { [stri
         level = level,
         powers = powers,
         longestBanSeconds = longest,
+        limits = rank.limits,
         source = "the game",
     }
 end

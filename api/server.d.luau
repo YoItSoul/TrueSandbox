@@ -471,6 +471,7 @@ declare extern type ServerPlayer extends Player with
     function teleport(self, position: vector, options: TeleportOptions?): ()
     function revealDeath(self): ()
     function showPositionTo(self, viewers: { ServerPlayer }): ()
+    function limit(self, name: string | LimitDescriptor): number -- experimental
     function setHighlight(self, options: ServerHighlightOptions?): () -- experimental
     function getHighlight(self): ServerHighlightOptions? -- experimental
     function spectate(self, target: ServerPlayer?): ()
@@ -1133,6 +1134,7 @@ export type RoleDefinition = {
     read deny: { string }?,
     read public: boolean?,
     read shared: boolean?,
+    read limits: { read [string]: number }?, -- experimental
 }
 
 export type RoleDescriptor = {
@@ -1144,6 +1146,7 @@ export type RoleDescriptor = {
     read deny: { string },
     read isPublic: boolean,
     read mod: string,
+    read limits: { read [string]: number }, -- experimental
 }
 
 export type RoleGrantOptions = {
@@ -1434,6 +1437,28 @@ declare Http: {
     secret: (name: string) -> HttpSecret?,
 }
 
+--- A limit a mod defines (Permissions.defineLimit): what it counts, and how much everyone gets
+--- when no rank or role says otherwise, from 0 to 1000000000.
+export type LimitDefinition = { -- experimental
+    read description: string, -- experimental
+    read default: number, -- experimental
+}
+
+--- A defined limit: its full name ("mod:name"), what it counts, its default, and the mod that
+--- defined it.
+export type LimitDescriptor = { -- experimental
+    read name: string, -- experimental
+    read description: string, -- experimental
+    read default: number, -- experimental
+    read mod: string, -- experimental
+}
+
+--- What Permissions.onLimit is asked: a player's rank value for a limit.
+export type LimitCheck = { -- experimental
+    read player: Player, -- experimental
+    read limit: LimitDescriptor, -- experimental
+}
+
 declare Permissions: {
     define: (name: string, definition: PermissionDefinition) -> PermissionDescriptor,
     has: (player: Player, name: string | PermissionDescriptor, target: Player?) -> boolean,
@@ -1441,6 +1466,9 @@ declare Permissions: {
     onCheck: (hook: (check: PermissionCheck) -> boolean) -> Connection,
     refresh: (player: Player?) -> (),
     setLevel: (player: Player, level: number) -> (),
+    defineLimit: (name: string, definition: LimitDefinition) -> LimitDescriptor, -- experimental
+    limits: () -> { LimitDescriptor }, -- experimental
+    onLimit: (hook: (check: LimitCheck) -> number?) -> Connection, -- experimental
 }
 
 declare Freedoms: {

@@ -9524,6 +9524,78 @@
 			"experimental": false
 		}
 	],
+	"LimitCheck.limit": [
+		{
+			"declaration": "read LimitCheck.limit: LimitDescriptor",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"LimitCheck.player": [
+		{
+			"declaration": "read LimitCheck.player: Player",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"LimitDefinition.default": [
+		{
+			"declaration": "read LimitDefinition.default: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"LimitDefinition.description": [
+		{
+			"declaration": "read LimitDefinition.description: string",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"LimitDescriptor.default": [
+		{
+			"declaration": "read LimitDescriptor.default: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"LimitDescriptor.description": [
+		{
+			"declaration": "read LimitDescriptor.description: string",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"LimitDescriptor.mod": [
+		{
+			"declaration": "read LimitDescriptor.mod: string",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"LimitDescriptor.name": [
+		{
+			"declaration": "read LimitDescriptor.name: string",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"LineOptions.color": [
 		{
 			"declaration": "read LineOptions.color: Color?",
@@ -12386,6 +12458,15 @@
 			"experimental": false
 		}
 	],
+	"Permissions.defineLimit": [
+		{
+			"declaration": "Permissions.defineLimit: (name: string, definition: LimitDefinition) -> LimitDescriptor",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"Permissions.has": [
 		{
 			"declaration": "Permissions.has: (player: Player, name: string | PermissionDescriptor) -> boolean",
@@ -12402,6 +12483,15 @@
 			"experimental": false
 		}
 	],
+	"Permissions.limits": [
+		{
+			"declaration": "Permissions.limits: () -> { LimitDescriptor }",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"Permissions.onCheck": [
 		{
 			"declaration": "Permissions.onCheck: (hook: (check: PermissionCheck) -> boolean) -> Connection",
@@ -12409,6 +12499,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"Permissions.onLimit": [
+		{
+			"declaration": "Permissions.onLimit: (hook: (check: LimitCheck) -> number?) -> Connection",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"Permissions.refresh": [
@@ -14504,6 +14603,15 @@
 			"experimental": false
 		}
 	],
+	"RoleDefinition.limits": [
+		{
+			"declaration": "read RoleDefinition.limits: { read [string]: number }?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"RoleDefinition.permissions": [
 		{
 			"declaration": "read RoleDefinition.permissions: { string }?",
@@ -14574,6 +14682,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"RoleDescriptor.limits": [
+		{
+			"declaration": "read RoleDescriptor.limits: { read [string]: number }",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"RoleDescriptor.mod": [
@@ -17288,6 +17405,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"ServerPlayer:limit": [
+		{
+			"declaration": "function ServerPlayer:limit(name: string | LimitDescriptor): number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"ServerPlayer:moveTo": [
@@ -28910,6 +29036,33 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"type LimitCheck": [
+		{
+			"declaration": "export type LimitCheck = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"type LimitDefinition": [
+		{
+			"declaration": "export type LimitDefinition = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"type LimitDescriptor": [
+		{
+			"declaration": "export type LimitDescriptor = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"type LineOptions": [

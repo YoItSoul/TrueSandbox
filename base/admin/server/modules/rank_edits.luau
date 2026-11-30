@@ -19,6 +19,7 @@
 -- never costs them their changes.
 -- ============================================================
 
+local LimitLists = require("./limit_lists")
 local RankFile = require("./rank_file")
 local Shared = require("../../shared/admin")
 
@@ -81,13 +82,17 @@ end
 
 local function rankText(rank: RankFile.Rank): string
     local hours = if rank.longestBanSeconds then rank.longestBanSeconds / Shared.HOUR else 0
-    return table.concat({
+    local lines = {
         `[ranks.{rank.name}]`,
         `title = {quoted(rank.title)}`,
         `level = {rank.level}`,
         `powers = {powersText(rank)}`,
         `longest_ban_hours = {hours}`,
-    }, "\n")
+    }
+    if rank.limits and next(rank.limits) then
+        table.insert(lines, `limits = {LimitLists.text(rank.limits)}`)
+    end
+    return table.concat(lines, "\n")
 end
 
 local function textOf(edited: RankFile.Edited): string

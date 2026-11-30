@@ -1,0 +1,46 @@
+---
+title: Permissions.defineLimit
+description: Defines a number that ranks and roles can raise or lower, like how many props each player may have out.
+member: Permissions.defineLimit
+covers: [LimitDefinition, LimitDescriptor, Permissions.limits, ServerPlayer:limit]
+summary: Defines a number that ranks and roles can raise or lower.
+group: Limits
+related: [Permissions.onLimit, Roles.define]
+guide: /api/permissions/#limits
+---
+
+Defines a limit: a number each player gets, like how many props they may have out, with a default for everyone. Ranks (through the mod that decides permissions) and [roles](/api/roles/) can give a player more or less. `player:limit(name)` gives a player's number.
+
+```lua server
+local PROPS = Permissions.defineLimit("props", {
+    description = "How many props each player may have out at once.",
+    default = 150,
+})
+
+local function mayBuildMore(player: ServerPlayer): boolean
+    return #Entities.ownedBy(player) < player:limit(PROPS)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The short name. The game puts your mod's id in front: `"props"` becomes `"my_mod:props"`. |
+| `definition` | `LimitDefinition` | `description`, what it counts, and `default`, how much everyone gets when no rank or role says otherwise, from 0 to 1000000000. |
+
+## Returns
+
+`LimitDescriptor`: its full `name`, `description`, `default`, and `mod`. `Permissions.limits()` lists every defined one.
+
+`player:limit(name)` takes the full name or the descriptor and gives back the highest of what the player's rank says (from [`Permissions.onLimit`](/api/permissions/on-limit/)) and what each of their roles gives, or the default when none says anything. Ask it each time, since a rank or role can change at any moment.
+
+Limits count toward the same 256 a mod has for permissions. Defining one again, as a mod does when it reloads, updates it.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| No `default`. | `Say how much everyone gets when no rank or role says otherwise, like default = 150.` |
+| `default` is out of range. | `default is a number from 0 to 1000000000, not -1.` |
+| `player:limit` names a limit no mod defined. | `No mod defined the limit "x:y". Check its spelling, or define it with Permissions.defineLimit first.` |
