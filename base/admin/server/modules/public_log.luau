@@ -31,6 +31,7 @@
 -- they were away.
 -- ============================================================
 
+local LogRelay = require("./log_relay")
 local RankFile = require("./rank_file")
 local Ranks = require("./ranks")
 local Silence = require("./silence")
@@ -116,6 +117,7 @@ local function add(actor: ServerPlayer?, said: string)
     }
     actions:set(string.format("%012d", written), entry :: any)
     local line = lineOf(entry)
+    LogRelay.queue(line)
     for matchId, staff in readers do
         local reader = Players.get(matchId)
         if reader and mayRead(reader) and (staff == "" or staff == entry.byAccount) then

@@ -316,6 +316,19 @@ Every player can read what staff did on your server: **Admin log** on the scoreb
 - **Reports about staff are counted,** the owner too: "Bea: 3 reports this week", with no reporter named, so a pattern shows to everyone.
 - **What you've turned off is said at the top,** one line for each of [`[accountability]`](#accountability) you changed, so a server that hides its staff says so.
 - **You, the owner** (superadmin, or the host), can pick one staff member under **Whose** to read their lines alone, and joining, hear "While you were away, staff did 5 things here (1 silent)".
+- **It can go to a webhook,** like a Discord channel, line by line as players read it. Put the address in `mod-secrets.toml` in the [server folder](#the-server-folder), never in `admin.toml`, since a webhook's address is its key, and allow its website for the admin mod (see [Web requests](/host/web-requests/)):
+
+```toml title="mod-secrets.toml"
+[admin]
+webhook = "https://discord.com/api/webhooks/1234/abcd"
+```
+
+```toml title="server.toml"
+[http]
+admin = ["discord.com"]
+```
+
+Lines are sent together, at most one post every 2 seconds.
 
 ## On duty and off duty
 
