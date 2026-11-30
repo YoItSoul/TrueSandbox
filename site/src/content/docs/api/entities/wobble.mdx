@@ -28,4 +28,4 @@ cart:wobble("Flag", nil)
 
 Nothing. A part the model doesn't have is an error that lists the ones it has. A body has up to 16 wobbling parts, at any distance. Like `jiggle`, it's only on this player's screen.
 
-The part keeps its colors, pictures, roughness, and glow: its materials are copied into a swaying shader of the same look while it wobbles, and put back when it stops. Props drawn on the game's fast path (most plain props) have no part nodes of their own and don't wobble yet; models with parts or bones do.
+The part keeps its colors, pictures, roughness, and glow: its materials are copied into a swaying shader of the same look while it wobbles, and put back when it stops. A plain prop wobbles too: the first wobble gives it a body of its own, and its part is its mesh's name, like `crate_small` (the error lists the names it has).
