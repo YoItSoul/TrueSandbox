@@ -8,7 +8,7 @@ related: [Materials.useShader]
 guide: /start/shaders/
 ---
 
-Lists the shaders the loaded mods shipped in their `assets/shaders/`, by full name, like `"my_mod:glow"`. Those the check refused aren't listed.
+Lists the shaders the loaded mods shipped in their `assets/shaders/`, by full name, like `"my_mod:glow"`. A shader is checked when it's first used, so one on the list can still be refused then.
 
 ```lua
 for _, shader in Materials.shaders() do

@@ -5,7 +5,7 @@ description: Ship your own surface shader with a mod, in Godot's shading languag
 
 import { FileTree } from '@astrojs/starlight/components';
 
-A mod can bring its own look for a surface: a glow that pulses, a force field's shimmer, a hologram's scan lines. Write it in Godot's shading language, put it in `assets/shaders/`, and draw any entity with it. Every shader is checked before it's used, so a mod's shader can't read the screen, hang a player's game, or draw through walls.
+A mod can bring its own look for a surface: a glow that pulses, a force field's shimmer, a hologram's scan lines. Write it in Godot's shading language, put it in `assets/shaders/`, and draw any entity with it. Every shader is checked before it's drawn, so a mod's shader can't read the screen, hang a player's game, or draw through walls.
 
 <FileTree>
 - my_mod/
@@ -53,7 +53,7 @@ To change a uniform afterwards, like turning the glow up when something is charg
 Materials.setParameter(crate, "strength", 6)
 ```
 
-While a shader is in use, the thing's `material` reads `"shader:my_mod:glow"`. Setting `material`, or `Materials.usePreset`, replaces the shader.
+While a shader is in use, the thing's `material` reads `"shader:my_mod:glow"`, from your script's next call on (fields are read once a call). Setting `material`, or `Materials.usePreset`, replaces the shader.
 
 ## Parameters and uniforms
 
@@ -70,7 +70,7 @@ Textures aren't parameters yet: a shader can't take one of your mod's pictures.
 
 ## What the check refuses
 
-A shader is checked when your mod loads. One that breaks a rule isn't used: the thing keeps its plain look, and your mod's log says which rule and where.
+A shader is checked the first time `Materials.useShader` uses it. One that breaks a rule isn't drawn: `useShader` raises an error that says which rule, and the thing keeps its look.
 
 - `shader_type` is `spatial`, for surfaces. No other kind.
 - No reading the screen, the depth, or the normals behind it (`hint_screen_texture`, `hint_depth_texture`, `hint_normal_roughness_texture`).
@@ -78,8 +78,6 @@ A shader is checked when your mod loads. One that breaks a rule isn't used: the 
 - No `while` loops, and every `for` loop counts to a fixed number, at most 64.
 - No render modes that skip the depth test, so nothing draws through walls.
 - At most 32 KB of code.
-
-On the Low graphics preset, everything is drawn with its plain look instead.
 
 ## Next
 

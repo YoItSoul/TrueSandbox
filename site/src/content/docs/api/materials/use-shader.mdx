@@ -25,10 +25,19 @@ Materials.useShader(crate, "my_mod:glow", { glow_color = Color.new(1, 0.5, 0.1),
 
 ## Returns
 
-Nothing. A shader the check refused draws the plain look, and the reason is in the log of the mod that shipped it. Change a uniform later with [`Materials.setParameter`](/api/materials/set-parameter/). While the shader is in use, the entity's `material` reads `"shader:"` and the shader's name, and setting `material` or using a preset replaces it.
+Nothing. Change a uniform later with [`Materials.setParameter`](/api/materials/set-parameter/). While the shader is in use, the entity's `material` reads `"shader:"` and the shader's name, from your script's next call on, and setting `material` or using a preset replaces it. A shader that breaks [the rules](/start/shaders/#what-the-check-refuses) isn't drawn, and the error says which.
 
 ## Errors
 
 | When | Error |
 | --- | --- |
+| No mod ships a shader by that name. | `No mod ships a shader named "my_mod:glw". Put it in assets/shaders/glw.gdshader.` |
+| A parameter's key isn't a name. | `A shader's parameters are named after its uniforms, like { strength = 2 }.` |
 | A parameter is another kind of value, like a string. | `A shader's parameters are numbers, booleans, vectors, and Colors.` |
+| The file can't be read. | `The shader file couldn't be read.` |
+| The code is over 32 KB. | `A mod's shader is at most 32 KB of code.` |
+| It isn't a `spatial` shader. | `A mod's shader starts with shader_type spatial;, for the surfaces of things.` |
+| It reads the screen, depth, or normals, has a global uniform, or skips the depth test. | `A mod's shader can't use hint_screen_texture: it could see what the player's screen shows beyond the thing itself.` (or `hint_depth_texture`, `hint_normal_roughness_texture`, `SCREEN_TEXTURE`, `DEPTH_TEXTURE`, `NORMAL_ROUGHNESS_TEXTURE`, `depth_test_disabled`, or `global`) |
+| It has a `while` or `do` loop. | `A mod's shader can't use while or do loops. Use a for loop with a fixed count of up to 64, like for (int i = 0; i < 16; i++).` |
+| A `for` loop doesn't count to a fixed number up to 64. | `A mod's shader's for loops count up to a fixed number of at most 64, like for (int i = 0; i < 16; i++).` |
+

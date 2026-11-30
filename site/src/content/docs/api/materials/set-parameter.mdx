@@ -11,7 +11,7 @@ guide: /api/materials/#parameters
 
 import Example from '../../../../components/Example.astro';
 
-Adjusts the effect a preset gave an object, or a uniform of the [mod shader](/start/shaders/) it's drawn with. Call `Materials.usePreset` or `Materials.useShader` first. On a player's game it changes that screen only. On the server it changes a shader's uniform for every player.
+Adjusts the effect a preset gave an object, or a uniform of the [mod shader](/start/shaders/) it's drawn with. Call `Materials.usePreset` or `Materials.useShader` first. On a player's game it changes that screen only. On the server it changes a shader's uniform, or the parameter of a preset set through the entity's `material`, for every player.
 
 <Example name="materials/painted_pile" />
 
