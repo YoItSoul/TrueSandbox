@@ -1,0 +1,76 @@
+---
+title: Models.define
+description: Builds a model from vertices and triangles in Luau, to spawn like any other.
+member: ModelLookup.define
+covers: [Models.define, ModelDefinition, ModelMeshDefinition]
+summary: Builds a model in Luau, to spawn like any other.
+group: Building models
+related: [ServerEntities.spawn, Models.get]
+guide: /api/models/#building-models
+---
+
+Builds a model from its corners and triangles, under your mod's id, and gives back its full name, like `"my_mod:ramp"`. Spawn it with [`Entities.spawn`](/api/entities/spawn/) like any model. Run it in `shared/`, from a file both a server and a client script require, so the server and every player's game build the same one. Defining it again, as a mod does when it reloads, changes it for what spawns after.
+
+```lua shared
+-- A ramp 2 m wide and 4 m long, rising 1 m toward +z.
+local RAMP = Models.define("ramp", {
+    meshes = {
+        {
+            vertices = {
+                vector.create(-1, 0, -2), vector.create(1, 0, -2), vector.create(1, 0, 2),
+                vector.create(-1, 0, 2), vector.create(-1, 1, 2), vector.create(1, 1, 2),
+            },
+            triangles = {
+                1, 2, 3, 1, 3, 4, -- the bottom
+                4, 3, 6, 4, 6, 5, -- the back
+                1, 5, 6, 1, 6, 2, -- the slope
+                1, 4, 5, -- the left side
+                2, 6, 3, -- the right side
+            },
+            color = Color.new(0.8, 0.6, 0.3),
+        },
+    },
+    surface = "wood",
+})
+print(RAMP) -- "my_mod:ramp"
+```
+
+```lua server
+Entities.spawn("my_mod:ramp", vector.create(0, 0, -6), { frozen = true })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | Lowercase letters, digits, and `_`. Named for your mod: `"ramp"` becomes `"my_mod:ramp"`. |
+| `definition` | `ModelDefinition` | Its meshes and how it behaves, below. |
+
+### ModelDefinition
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `meshes` | `{ ModelMeshDefinition }` | 1 to 16 meshes. |
+| `collision` | `string?` | The same kinds as [models.toml](/start/mod-format/#modelstoml): `"box"`, `"convex"` (the default), `"full_convex"`, `"cylinder"`, `"exact"` (every triangle, for things spawned frozen), or `"none"` (drawn, but nothing touches it). |
+| `mass` | `number?` | In kilograms. Worked out from its size by default. |
+| `surface` | `string?` | What it's made of, for impact effects and sounds, like `"wood"` or `"metal"`, the same as in models.toml. |
+| `smooth` | `boolean?` | Smooth shading across its corners instead of flat faces. Off by default. |
+
+### ModelMeshDefinition
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `vertices` | `{ vector }` | Its corners, in meters from the model's origin. |
+| `triangles` | `{ number }` | Its triangles, three corners each, as places in `vertices` counting from 1. Go round each counter-clockwise as seen from outside, or it faces in. |
+| `uvs` | `{ vector }?` | A texture coordinate for each corner, in `x` and `y`. |
+| `color` | `Color?` | Its color. |
+| `material` | `MaterialPreset?` | Its [look](/api/materials/). |
+
+## Returns
+
+`string`: the model's full name.
+
+## Limits
+
+- 65,536 corners a model.
+- 128 built models a game.

@@ -609,9 +609,32 @@ export type ModelPartDescriptor = {
 
 -- Models on both sides: its names, and what's known about one, or nil when no loaded mod has
 -- it. Players' games also give its bones and clips.
+--- One mesh of a model built in Luau (Models.define): its corners, its triangles as 1-based
+--- indices into vertices in threes, wound counter-clockwise seen from outside, a texture coordinate
+--- for each corner (x and y), and its color and look.
+export type ModelMeshDefinition = { -- experimental
+    read vertices: { vector }, -- experimental
+    read triangles: { number }, -- experimental
+    read uvs: { vector }?, -- experimental
+    read color: Color?, -- experimental
+    read material: MaterialPreset?, -- experimental
+}
+
+--- A model built in Luau (Models.define): 1 to 16 meshes, its collision (the same kinds as
+--- models.toml, "convex" by default), its mass in kilograms (from its size by default), its surface,
+--- and whether its normals are smooth rather than flat.
+export type ModelDefinition = { -- experimental
+    read meshes: { ModelMeshDefinition }, -- experimental
+    read collision: ("box" | "convex" | "full_convex" | "cylinder" | "exact" | "none")?, -- experimental
+    read mass: number?, -- experimental
+    read surface: string?, -- experimental
+    read smooth: boolean?, -- experimental
+}
+
 export type ModelLookup<D> = {
     names: (filter: { read kind: ("rig" | "prop")? }?) -> { string },
     get: (name: string) -> D?,
+    define: (name: string, definition: ModelDefinition) -> string, -- experimental
 }
 
 export type RaycastOptions = {

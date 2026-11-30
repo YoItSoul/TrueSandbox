@@ -37,6 +37,12 @@ end
 
 A player can join a server without some of its mods (they chose not to download them, or the download stopped). Their game shows those mods' models as plain gray boxes, the size the server says each one is, so nothing the server spawns is missing from their screen. On that player's game, `Models.get` still gives `nil` for those models and `Models.names` leaves them out: the boxes stand in for models the game doesn't have, and a client script shouldn't count on them. The server is unchanged: it has every model and decides how they move and what they hit.
 
+## Building models
+
+<Members area="models" group="Building models" />
+
+[`Models.define`](/api/models/define/) builds a model from corners and triangles in Luau, in `shared/`, so the server and every player's game build the same one: a ramp to a size, a track from a list of points, a puzzle piece. It spawns like a model from a file, with its own collision, mass, and surface.
+
 ## When a model is read
 
 The game's own models, in the base mods and the licensed packs, come ready with the game: they were read when the game was built, with their pictures already compressed for the graphics card, and the main menu loads them all in the background while you choose what to play (a note at the top of the screen says so), except the maps, which load with the game that plays them. Starting or joining a game reads none of them again, and their pictures go on within a frame or two of being drawn the first time. If you edit one of those files, the game sees it's no longer the file it shipped with and reads it the way it reads yours.

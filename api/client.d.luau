@@ -1468,6 +1468,7 @@ end
 declare Models: {
     names: (filter: { read kind: ("rig" | "prop")? }?) -> { string },
     get: (name: string) -> ModelDescriptor?,
+    define: (name: string, definition: ModelDefinition) -> string, -- experimental
     preview: (name: string, position: vector, options: ModelPreviewOptions?) -> ModelPreview, -- experimental
 }
 

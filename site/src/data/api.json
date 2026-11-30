@@ -9874,6 +9874,61 @@
 			"experimental": false
 		}
 	],
+	"ModelDefinition.collision": [
+		{
+			"declaration": "read ModelDefinition.collision: (\"box\" | \"convex\" | \"full_convex\" | \"cylinder\" | \"exact\" | \"none\")?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ModelDefinition.mass": [
+		{
+			"declaration": "read ModelDefinition.mass: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ModelDefinition.meshes": [
+		{
+			"declaration": "read ModelDefinition.meshes: { ModelMeshDefinition }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ModelDefinition.smooth": [
+		{
+			"declaration": "read ModelDefinition.smooth: boolean?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ModelDefinition.surface": [
+		{
+			"declaration": "read ModelDefinition.surface: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"ModelDescriptor.bones": [
 		{
 			"declaration": "read ModelDescriptor.bones: { BoneDescriptor }",
@@ -9969,6 +10024,17 @@
 			"experimental": false
 		}
 	],
+	"ModelLookup.define": [
+		{
+			"declaration": "ModelLookup.define: (name: string, definition: ModelDefinition) -> string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"ModelLookup.get": [
 		{
 			"declaration": "ModelLookup.get: (name: string) -> D?",
@@ -9989,6 +10055,61 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"ModelMeshDefinition.color": [
+		{
+			"declaration": "read ModelMeshDefinition.color: Color?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ModelMeshDefinition.material": [
+		{
+			"declaration": "read ModelMeshDefinition.material: MaterialPreset?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ModelMeshDefinition.triangles": [
+		{
+			"declaration": "read ModelMeshDefinition.triangles: { number }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ModelMeshDefinition.uvs": [
+		{
+			"declaration": "read ModelMeshDefinition.uvs: { vector }?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ModelMeshDefinition.vertices": [
+		{
+			"declaration": "read ModelMeshDefinition.vertices: { vector }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"ModelPartDescriptor.choices": [
@@ -10174,6 +10295,15 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"Models.define": [
+		{
+			"declaration": "Models.define: (name: string, definition: ModelDefinition) -> string",
+			"realms": [
+				"client"
+			],
+			"experimental": true
 		}
 	],
 	"Models.get": [
@@ -27751,6 +27881,17 @@
 			"experimental": false
 		}
 	],
+	"type ModelDefinition": [
+		{
+			"declaration": "export type ModelDefinition = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"type ModelDescriptor": [
 		{
 			"declaration": "export type ModelDescriptor = {...}",
@@ -27791,6 +27932,17 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"type ModelMeshDefinition": [
+		{
+			"declaration": "export type ModelMeshDefinition = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"type ModelPartDescriptor": [
