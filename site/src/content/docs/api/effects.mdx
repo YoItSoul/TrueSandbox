@@ -102,3 +102,14 @@ Effects belong to their mod, like weapons and sounds. A plain name plays your ow
 | `strength`, `range` | shake | How strong at the middle, and how far it reaches |
 
 If a file has a mistake, the mod doesn't load and the error says which layer and what is wrong.
+
+## Effects in Luau
+
+[`Effects.define`](/api/effects/define/) builds an effect from a Luau table with the same layers, in `shared/`, so you can make one from numbers: sparks in a player's team color, or a puff sized to what made it. Colors are `Color`s and directions are vectors there.
+
+```lua shared
+Effects.define("puff", {
+    duration = 1,
+    layers = { { kind = "dust", texture = "dust.png", columns = 2, rows = 2, count = 6, speed = { 0.5, 1.5 }, lifetime = 1, particleSize = 0.4 } },
+})
+```

@@ -1,0 +1,57 @@
+---
+title: Effects.define
+description: Builds an effect in Luau, with the same layers as an .effect.json file, to play like any other.
+member: Effects.define
+covers: [EffectDefinition, EffectLayerDefinition, EffectRange]
+summary: Builds an effect in Luau, to play like any other.
+group: Effects
+related: [Effects.play]
+guide: /api/effects/#effects-in-luau
+---
+
+Builds an effect from a Luau table, with the same layers as an [`.effect.json` file](/api/effects/#making-an-effect), and gives back its full name, like `"my_mod:sparks"`. Play it with [`Effects.play`](/api/effects/play/) like any effect. Run it in `shared/`, from a file both a server and a client script require, so an effect the server plays shows on every player's game. Defining it again, as a mod does when it reloads, changes it for what plays after.
+
+```lua shared
+-- Sparks off a grinder: a hot shower of streaks, with a flicker of light.
+local SPARKS = Effects.define("sparks", {
+    duration = 0.6,
+    layers = {
+        {
+            kind = "sparks",
+            texture = "spark.png",
+            count = { 30, 50 },
+            speed = { 5, 12 },
+            lifetime = { 0.2, 0.6 },
+            particleSize = 0.04,
+            gravity = 1,
+            direction = vector.create(0, 0, 1),
+            spread = 35,
+            color = Color.new(1, 0.75, 0.4),
+            brightness = 3,
+        },
+        { kind = "light", color = Color.new(1, 0.6, 0.3), energy = 4, range = 6, fadeSeconds = 0.15 },
+    },
+})
+print(SPARKS) -- "my_mod:sparks"
+```
+
+```lua server given="grinder: ServerEntity"
+Effects.play("my_mod:sparks", grinder.position, { normal = vector.create(0, 1, 0) })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | Lowercase letters, digits, and `_`. Named for your mod: `"sparks"` becomes `"my_mod:sparks"`. |
+| `definition` | `EffectDefinition` | `duration` in seconds, and `layers`. |
+
+Each layer takes the fields of a [layer in an effect file](/api/effects/#making-an-effect), with three changes for Luau: `color` and `glowColor` are a `Color`, `direction` is a `vector`, and `count`, `speed`, `lifetime`, and `particleSize` take a number or a pair `{ low, high }` (an `EffectRange`). A `texture` is a path from your mod's `assets/effects/`, as in the files.
+
+## Returns
+
+`string`: the effect's full name.
+
+## Errors
+
+A definition with a mistake raises the same errors an effect file's check gives, naming the layer and what's wrong.

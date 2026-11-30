@@ -5383,6 +5383,28 @@
 			"experimental": false
 		}
 	],
+	"EffectDefinition.duration": [
+		{
+			"declaration": "read EffectDefinition.duration: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectDefinition.layers": [
+		{
+			"declaration": "read EffectDefinition.layers: { EffectLayerDefinition }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"EffectHandle:isValid": [
 		{
 			"declaration": "function EffectHandle:isValid(): boolean",
@@ -5403,6 +5425,468 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"EffectLayerDefinition.baseHeight": [
+		{
+			"declaration": "read EffectLayerDefinition.baseHeight: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.blend": [
+		{
+			"declaration": "read EffectLayerDefinition.blend: (\"add\" | \"alpha\")?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.brightness": [
+		{
+			"declaration": "read EffectLayerDefinition.brightness: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.color": [
+		{
+			"declaration": "read EffectLayerDefinition.color: Color?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.columns": [
+		{
+			"declaration": "read EffectLayerDefinition.columns: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.core": [
+		{
+			"declaration": "read EffectLayerDefinition.core: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.coreSeconds": [
+		{
+			"declaration": "read EffectLayerDefinition.coreSeconds: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.count": [
+		{
+			"declaration": "read EffectLayerDefinition.count: EffectRange?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.delay": [
+		{
+			"declaration": "read EffectLayerDefinition.delay: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.density": [
+		{
+			"declaration": "read EffectLayerDefinition.density: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.detail": [
+		{
+			"declaration": "read EffectLayerDefinition.detail: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.direction": [
+		{
+			"declaration": "read EffectLayerDefinition.direction: vector?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.energy": [
+		{
+			"declaration": "read EffectLayerDefinition.energy: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.fadeSeconds": [
+		{
+			"declaration": "read EffectLayerDefinition.fadeSeconds: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.fireSeconds": [
+		{
+			"declaration": "read EffectLayerDefinition.fireSeconds: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.framesPerSecond": [
+		{
+			"declaration": "read EffectLayerDefinition.framesPerSecond: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.glow": [
+		{
+			"declaration": "read EffectLayerDefinition.glow: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.glowColor": [
+		{
+			"declaration": "read EffectLayerDefinition.glowColor: Color?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.gravity": [
+		{
+			"declaration": "read EffectLayerDefinition.gravity: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.growthSeconds": [
+		{
+			"declaration": "read EffectLayerDefinition.growthSeconds: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.height": [
+		{
+			"declaration": "read EffectLayerDefinition.height: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.kind": [
+		{
+			"declaration": "read EffectLayerDefinition.kind: \"flipbook\" | \"flash\" | \"decal\" | \"volume\" | \"sparks\" | \"debris\" | \"dust\" | \"light\" | \"trail\" | \"shake\"",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.leavesTrail": [
+		{
+			"declaration": "read EffectLayerDefinition.leavesTrail: boolean?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.lifetime": [
+		{
+			"declaration": "read EffectLayerDefinition.lifetime: EffectRange?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.model": [
+		{
+			"declaration": "read EffectLayerDefinition.model: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.negativeTexture": [
+		{
+			"declaration": "read EffectLayerDefinition.negativeTexture: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.normalTexture": [
+		{
+			"declaration": "read EffectLayerDefinition.normalTexture: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.particleSize": [
+		{
+			"declaration": "read EffectLayerDefinition.particleSize: EffectRange?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.range": [
+		{
+			"declaration": "read EffectLayerDefinition.range: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.riseSpeed": [
+		{
+			"declaration": "read EffectLayerDefinition.riseSpeed: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.rows": [
+		{
+			"declaration": "read EffectLayerDefinition.rows: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.shadows": [
+		{
+			"declaration": "read EffectLayerDefinition.shadows: boolean?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.shape": [
+		{
+			"declaration": "read EffectLayerDefinition.shape: (\"casing\" | \"ball\" | \"column\")?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.size": [
+		{
+			"declaration": "read EffectLayerDefinition.size: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.slowdown": [
+		{
+			"declaration": "read EffectLayerDefinition.slowdown: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.speed": [
+		{
+			"declaration": "read EffectLayerDefinition.speed: EffectRange?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.spread": [
+		{
+			"declaration": "read EffectLayerDefinition.spread: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.spreadRadius": [
+		{
+			"declaration": "read EffectLayerDefinition.spreadRadius: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.strength": [
+		{
+			"declaration": "read EffectLayerDefinition.strength: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.style": [
+		{
+			"declaration": "read EffectLayerDefinition.style: \"splatter\"?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.swell": [
+		{
+			"declaration": "read EffectLayerDefinition.swell: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"EffectLayerDefinition.texture": [
+		{
+			"declaration": "read EffectLayerDefinition.texture: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"EffectOptions.attachTo": [
@@ -5469,6 +5953,17 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"Effects.define": [
+		{
+			"declaration": "Effects.define: (name: string, definition: EffectDefinition) -> string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"Effects.play": [
@@ -27495,6 +27990,17 @@
 			"experimental": false
 		}
 	],
+	"type EffectDefinition": [
+		{
+			"declaration": "export type EffectDefinition = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"type EffectHandle": [
 		{
 			"declaration": "declare extern type EffectHandle",
@@ -27506,6 +28012,17 @@
 			"experimental": false
 		}
 	],
+	"type EffectLayerDefinition": [
+		{
+			"declaration": "export type EffectLayerDefinition = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"type EffectOptions": [
 		{
 			"declaration": "export type EffectOptions = {...}",
@@ -27515,6 +28032,17 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"type EffectRange": [
+		{
+			"declaration": "export type EffectRange = number | { number }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"type EngineSystemSettings": [

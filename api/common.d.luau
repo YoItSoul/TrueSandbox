@@ -110,9 +110,68 @@ declare extern type BeamHandle extends EffectHandle with
     to: vector
 end
 
+--- A number, or a pair { low, high } to pick a random value between, for an effect layer's count,
+--- speed, lifetime, and particleSize.
+export type EffectRange = number | { number } -- experimental
+
+--- One layer of an effect built in Luau (Effects.define): the same fields as a layer of an
+--- .effect.json file, with colors as Colors and directions as vectors. Textures are paths from the
+--- mod's assets/effects.
+export type EffectLayerDefinition = { -- experimental
+    read kind: "flipbook" | "flash" | "decal" | "volume" | "sparks" | "debris" | "dust" | "light" | "trail" | "shake", -- experimental
+    read texture: string?, -- experimental
+    read normalTexture: string?, -- experimental
+    read negativeTexture: string?, -- experimental
+    read leavesTrail: boolean?, -- experimental
+    read core: number?, -- experimental
+    read coreSeconds: number?, -- experimental
+    read glowColor: Color?, -- experimental
+    read glow: number?, -- experimental
+    read riseSpeed: number?, -- experimental
+    read swell: number?, -- experimental
+    read slowdown: number?, -- experimental
+    read columns: number?, -- experimental
+    read rows: number?, -- experimental
+    read framesPerSecond: number?, -- experimental
+    read size: number?, -- experimental
+    read height: number?, -- experimental
+    read baseHeight: number?, -- experimental
+    read blend: ("add" | "alpha")?, -- experimental
+    read brightness: number?, -- experimental
+    read color: Color?, -- experimental
+    read delay: number?, -- experimental
+    read count: EffectRange?, -- experimental
+    read speed: EffectRange?, -- experimental
+    read lifetime: EffectRange?, -- experimental
+    read particleSize: EffectRange?, -- experimental
+    read gravity: number?, -- experimental
+    read spreadRadius: number?, -- experimental
+    read direction: vector?, -- experimental
+    read spread: number?, -- experimental
+    read shape: ("casing" | "ball" | "column")?, -- experimental
+    read style: "splatter"?, -- experimental
+    read model: string?, -- experimental
+    read energy: number?, -- experimental
+    read range: number?, -- experimental
+    read fadeSeconds: number?, -- experimental
+    read shadows: boolean?, -- experimental
+    read density: number?, -- experimental
+    read growthSeconds: number?, -- experimental
+    read fireSeconds: number?, -- experimental
+    read detail: number?, -- experimental
+    read strength: number?, -- experimental
+}
+
+--- An effect built in Luau (Effects.define): how long it lasts in seconds, and its layers.
+export type EffectDefinition = { -- experimental
+    read duration: number?, -- experimental
+    read layers: { EffectLayerDefinition }, -- experimental
+}
+
 declare Effects: {
     beam: (from: vector, to: vector, options: BeamOptions?) -> BeamHandle,
     play: (name: string, at: vector, options: EffectOptions?) -> EffectHandle,
+    define: (name: string, definition: EffectDefinition) -> string, -- experimental
 }
 
 
