@@ -139,6 +139,7 @@ export default defineConfig({
 						{ label: 'Keep data between games', slug: 'start/saving-data' },
 						{ label: 'Talk between server and client', slug: 'start/server-and-client' },
 						{ label: 'Units and directions', slug: 'start/units' },
+						{ label: 'Naming', slug: 'start/naming' },
 						{ label: 'Editor setup', slug: 'start/editor-setup' },
 						{ label: 'Debugging', slug: 'start/debugging' },
 						{ label: 'API stability', slug: 'start/api-stability' },

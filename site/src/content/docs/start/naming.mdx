@@ -3,9 +3,7 @@ title: Naming
 description: How every name in the API is written, so you can guess the ones you haven't seen.
 ---
 
-{/* Draft from docs/reviews/api_naming_audit_2026-11-29.md. Not in the sidebar yet. The limit, reader, and signal rows follow the audit's recommendations, which wait on the owner. */}
-
-The API follows one set of rules. Your own mods can follow them too.
+The API follows one set of rules, so a name you haven't seen yet is usually the one you'd guess. Your own mods can follow them too.
 
 ## Capitals
 
@@ -31,16 +29,19 @@ Acronyms of two letters are all capitals (`UI`, `UIAnchor`); longer ones are wri
 | --- | --- |
 | Full words. The short forms are `id`, `ui`, `url`, `http`, `json`, `sql`, `min`, `max`, and graphics words like `fps` | `position`, not `pos` |
 | Limits start with `max` or `min` | `maxHealth`, `minWidth` |
-| A time ends in `Seconds` unless it's already a time word (`duration`, `delay`, `lifetime`, `age`) | `reloadSeconds`, `duration` |
+| A time ends in `Seconds` unless it's already a time word (`duration`, `delay`, `lifetime`, `age`) | `reloadSeconds`, `blendSeconds`, `duration` |
 | A moment in time ends in `At` and is a number from `os.time()` | `playedAt` |
 | Distances are meters, so they don't say so | `radius = 5`, `range = 40` |
+| Any other unit is in the name | `usedBytes`, `getReachMeters()` |
 | `range` is how far something acts; `reach` is how far away players still get it | `Physics.raycast(origin, direction, { range = 40 })`, `Sounds.play(name, { reach = 60 })` |
 | A question the game answers starts with `is`, `has`, or `can` | `isAlive`, `hasTag`, `canUse` |
 | A switch you set is a plain word | `frozen`, `visible`, `enabled`, `looping` |
 | No `true`/`false` as a plain argument: two functions, or an options table | `Voice.mute(player)` and `Voice.unmute(player)` |
-| A reader of a `setX` is `getX` | `UI.setTheme` and `UI.getTheme` |
+| The reader of a `setX` is `getX` | `UI.setTheme` and `UI.getTheme` |
+| A question with nothing to set is a plain noun | `Session.current()`, `Profiler.memory()` |
 | State is a field, not a pair of methods | `entity.frozen = true` |
-| A function you give a definition, called when something happens, is `onX` | `Weapons.onFire`, a projectile's `onHit` |
+| A function you hand over, called when something happens, is `onX` | `Weapons.onFire`, an entity kind's `onStep`, a projectile's `onHit` |
+| An event that may grow passes one table | `Events.FreedomChanged:connect(function(change) ... end)` |
 | `destroy` takes a thing out of the world; `remove` takes an entry out of a list; `stop` ends playback | `entity:destroy()`, `Spawnlist.remove(item)`, `sound:stop()` |
 | Services for a set of things are plural; services for a system are singular | `Players`, `Weapons`; `Physics`, `Damage` |
 
@@ -67,3 +68,8 @@ These come from somewhere else, so they don't follow the snake_case rule:
 - The standard humanoid's bones: `"LeftHand"`, `"Chest"`.
 - Clip names from an animation pack: `"ual:Idle_Loop"`.
 - Payload field words: `"number"`, `"{string}?"`.
+- The top staff rank: `"superadmin"`, the name admin mods have always used.
+
+## When a name changes
+
+Until 1.0 a rename takes the old name away at once, and the changelog lists each one under **Renamed**. See [API stability](/start/api-stability/).
