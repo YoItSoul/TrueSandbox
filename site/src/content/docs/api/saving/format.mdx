@@ -60,13 +60,16 @@ Each joint:
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `kind`, `first`, `second` |  | `"weld"`, `"rope"`, `"hinge"`, or `"piston"`, and the places of its two things. All three are needed. |
+| `kind`, `first`, `second` |  | `"weld"`, `"rope"`, `"hinge"`, `"piston"`, `"ball"`, `"slider"`, or `"spring"`, and the places of its two things. All three are needed. |
 | `firstBone`, `secondBone` | `string?` | The ragdoll bones it holds. A restore joins the whole thing when its model has no bone of that name. |
 | `strength` | `number?` | In kilograms. It's left out for joints that never break. |
 | `axis`, `point` | `{ number }?` | A hinge's axis, and the point it swings around, from the origin. |
 | `angle` | `number?` | How far a hinge has turned from where it was made, from -180 to 180 degrees. A restore turns it back there. |
 | `motorSpeed`, `motorTorque`, `motorAngle` | `number?` | A hinge's [motor](/api/physics/hinge/#options): its `speed`, `torque`, and `angle`. |
-| `length` | `number?` | A rope's or a piston's length. |
+| `length` | `number?` | A rope's, a piston's, or a spring's length. |
+| `swing`, `twist` | `number?` | A [ball joint](/api/physics/ball/)'s limits, from 0 to 180 degrees. |
+| `min`, `max` | `number?` | How far a [slider](/api/physics/slider/) goes each way, in meters from where it started. |
+| `stiffness`, `damping` | `number?` | A [spring](/api/physics/spring/)'s, from 0 to 100000. |
 | `tension`, `collide`, `over` |  | A rope's settings. `over` is the place of what it hangs over. |
 
 Each attachment:

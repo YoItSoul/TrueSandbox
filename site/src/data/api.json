@@ -13730,6 +13730,15 @@
 			"experimental": false
 		}
 	],
+	"SavedJoint.damping": [
+		{
+			"declaration": "read SavedJoint.damping: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"SavedJoint.first": [
 		{
 			"declaration": "read SavedJoint.first: number",
@@ -13764,6 +13773,24 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"SavedJoint.max": [
+		{
+			"declaration": "read SavedJoint.max: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"SavedJoint.min": [
+		{
+			"declaration": "read SavedJoint.min: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"SavedJoint.motorAngle": [
@@ -13829,6 +13856,15 @@
 			"experimental": false
 		}
 	],
+	"SavedJoint.stiffness": [
+		{
+			"declaration": "read SavedJoint.stiffness: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"SavedJoint.strength": [
 		{
 			"declaration": "read SavedJoint.strength: number?",
@@ -13838,6 +13874,15 @@
 			"experimental": false
 		}
 	],
+	"SavedJoint.swing": [
+		{
+			"declaration": "read SavedJoint.swing: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"SavedJoint.tension": [
 		{
 			"declaration": "read SavedJoint.tension: number?",
@@ -13845,6 +13890,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"SavedJoint.twist": [
+		{
+			"declaration": "read SavedJoint.twist: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"SavedSeat.drives": [
