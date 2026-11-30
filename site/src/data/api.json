@@ -13703,6 +13703,15 @@
 			"experimental": false
 		}
 	],
+	"SavedJoint.angle": [
+		{
+			"declaration": "read SavedJoint.angle: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"SavedJoint.axis": [
 		{
 			"declaration": "read SavedJoint.axis: { number }?",
@@ -13755,6 +13764,33 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"SavedJoint.motorAngle": [
+		{
+			"declaration": "read SavedJoint.motorAngle: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"SavedJoint.motorSpeed": [
+		{
+			"declaration": "read SavedJoint.motorSpeed: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"SavedJoint.motorTorque": [
+		{
+			"declaration": "read SavedJoint.motorTorque: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"SavedJoint.over": [

@@ -34,6 +34,8 @@ Physics.hinge(door, frame, {
 | `strength` | `(number \| false)?` | The most it holds up, in kilograms, before it snaps. Leave it out, or give `false`, and it never breaks. |
 | `motor` | `HingeMotor?` | Drives the hinge: `speed` in degrees a second and `torque` in newton-metres. With `angle`, degrees from where the hinge was made, it turns to that angle and holds it instead of spinning. |
 
+A positive angle or speed turns right-handed about the axis: point your right thumb along the axis, and your fingers curl the positive way. Saves keep how far a hinge has turned, and its motor.
+
 ## Returns
 
 `ServerJoint`. A hinge has no length. See [every joint's fields](/api/physics/joint-fields/).
@@ -45,4 +47,5 @@ Physics.hinge(door, frame, {
 | `axis` is missing. | `Physics.hinge needs an axis, like { axis = vector.create(0, 1, 0) }.` |
 | `axis` is zero. | `Physics.hinge's axis can't be zero.` |
 | You give an option it doesn't have. | The message names it and lists `axis`, `pivot`, `strength`, and `motor`. |
+| A motor's number is out of range. | `A motor's speed, torque, and angle go from -100000 to 100000.` |
 | Both ends are the same, either is a player, or there are too many joints. | The same errors as [`Physics.weld`](/api/physics/weld/#errors). |

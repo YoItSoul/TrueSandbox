@@ -543,6 +543,10 @@ export type SavedJoint = {
     read tension: number?,
     read collide: boolean?,
     read over: number?,
+    read motorSpeed: number?, -- experimental
+    read motorTorque: number?, -- experimental
+    read motorAngle: number?, -- experimental
+    read angle: number?, -- experimental
 }
 
 export type SavedAttachment = {
