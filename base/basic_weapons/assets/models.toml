@@ -40,3 +40,11 @@ file = "models/rifle_basic_picture.glb"
 collision = "box"
 mass = 0.5
 surface = "metal"
+
+[[model]]
+name = "arms"
+file = "models/arms.glb"
+kind = "rig"
+hold_bone = "ik_hand_gun"
+eye_bone = "head"
+eye = [0.09, -0.1, 0.0]

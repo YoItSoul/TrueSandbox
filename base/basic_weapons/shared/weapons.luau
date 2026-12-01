@@ -4,6 +4,25 @@ local TURN_AROUND = vector.create(0, 180, 0)
 local PISTOL_HOLD = table.freeze({ position = vector.create(0, -0.01, 0), rotation = TURN_AROUND })
 local RIFLE_HOLD = table.freeze({ position = vector.create(0, -0.03, 0), rotation = TURN_AROUND })
 
+-- Our own holds, seen with Base's mannequin arms (source/make_arms.gd
+-- makes them and their clips). A mod that defines a hold by the same
+-- name after this one replaces it.
+local function animationsFor(hold: string): { [string]: string }
+    return {
+        idle = `{hold}_idle`,
+        fire = `{hold}_fire`,
+        draw = `{hold}_draw`,
+        holster = `{hold}_holster`,
+        reload = `{hold}_reload`,
+        reloadEmpty = `{hold}_reload`,
+    }
+end
+
+Weapons.defineHold({ name = "rifle", arms = "arms", animations = animationsFor("rifle") })
+Weapons.defineHold({ name = "pistol", arms = "arms", animations = animationsFor("pistol") })
+Weapons.defineHold({ name = "handgun", arms = "arms", animations = animationsFor("pistol") })
+Weapons.defineHold({ name = "hand", arms = "arms", animations = { idle = "pistol_idle" } })
+
 local Pistol = Weapons.define({
     name = "pistol_basic",
     title = "Basic pistol",
