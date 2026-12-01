@@ -1,0 +1,56 @@
+---
+title: Animation.turnHead
+description: Turns someone's head toward a point, a thing, or a person, and keeps it there as either moves.
+member: Animation.turnHead
+covers: [TurnHeadOptions]
+summary: Turns someone's head toward a point, a thing, or a person.
+group: Turning heads
+related: [Character:lookAt, Animation.play]
+guide: /api/animation/#turning-heads
+---
+
+Turns someone's head toward a point, a thing, or a person, over whatever they're playing. It follows a thing or a person as either moves, until you let go with `nil`.
+
+```lua server given="guard: Character, player: ServerPlayer"
+-- The guard keeps an eye on the player while standing still.
+Animation.turnHead(guard, player)
+
+-- Turn the shoulders a little too, and slowly.
+Animation.turnHead(guard, player, { chest = true, turnSpeed = 90 })
+
+-- Look away again.
+Animation.turnHead(guard, nil)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `person` | `Person` | The player, bot, or character whose head turns. |
+| `target` | `(vector \| Entity \| Person)?` | Where to look: a point, or a thing or person to follow. `nil` lets go, and the head eases back at `turnSpeed`. |
+| `options` | `TurnHeadOptions?` | Below. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `weight` | `number?` | How far it turns toward the target, from 0 (not at all) to 1 (all the way, the default). |
+| `turnSpeed` | `number?` | How fast it turns, in degrees a second, from 1 to 3600. The default is 360. |
+| `chest` | `boolean?` | With `true`, the neck and chest turn too, by a third as much as the head. |
+| `bone` | `string?` | The bone that turns, for a rig that isn't humanoid, like a creature's `"head_jaw"`. The default is the rig's head. |
+
+## Notes
+
+- Only the head turns, never the whole person: [`character:lookAt`](/api/characters/) still turns a character to face somewhere. Use both for a guard who faces the door and glances at the player.
+- A head turns at most 70 degrees from where the body faces, so a target behind someone is looked at over the shoulder, as far as a neck goes.
+- A player's head can be turned too. It's layered over their aim, and their own camera doesn't move.
+- Every player's game is told once when the target changes, and turns the head itself as things move. Heads are turned only on bodies drawn close enough to see it.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `weight` is out of range. | `weight goes from 0 to 1, not 2.` |
+| `turnSpeed` is out of range. | `turnSpeed goes from 1 to 3600, not 0.` |
+| The body has no bone by that name. | `The body has no bone named "tail". Its bones include ...`, with a few it has. |
+| An option it doesn't have. | The message names it. |

@@ -389,6 +389,15 @@ declare extern type AnimationTrack with -- experimental
     function stop(self, blendSeconds: number?): () -- experimental
 end
 
+--- How Animation.turnHead turns a head: how much (0 to 1), how fast in degrees a second, whether the
+--- neck and chest turn too, and which bone is the head on a rig that isn't humanoid.
+export type TurnHeadOptions = { -- experimental
+    read weight: number?, -- experimental
+    read turnSpeed: number?, -- experimental
+    read chest: boolean?, -- experimental
+    read bone: string?, -- experimental
+}
+
 --- Animation on the server: what people play. rigOf says which rig a body or model is on (nil when
 --- it isn't humanoid).
 declare Animation: SharedAnimation & { -- experimental
@@ -397,6 +406,7 @@ declare Animation: SharedAnimation & { -- experimental
     clips: (personOrModel: Person | string) -> { AnimationClip }, -- experimental
     playing: (person: Person) -> { AnimationTrack }, -- experimental
     rigOf: (personOrModel: Person | string) -> AnimationRig?, -- experimental
+    turnHead: (person: Person, target: (vector | Entity | Person)?, options: TurnHeadOptions?) -> (), -- experimental
 } -- experimental
 
 -- How a game mode says a player sees, while positions are kept secret: everyone within radius

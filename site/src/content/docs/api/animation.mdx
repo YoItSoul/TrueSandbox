@@ -80,6 +80,12 @@ Animation.setMoveClips({ idle = "my_moves:Idle_Proud", walk = "my_moves:Strut", 
 
 Base plays a few more for what happens in a game: a flinch where someone is hit (knocked back by a big hit), a reach when they use something, a push when they open a door, an overhand throw, a reach down and arms held out while carrying, and a drink or a bite when a mod asks. Its README says how a game mode changes those (`base:body_clips`).
 
+## Turning heads
+
+<Members area="animation" group="Turning heads" />
+
+[`Animation.turnHead`](/api/animation/turn-head/) turns someone's head toward a point, a thing, or a person, and follows it as either moves, over whatever clips they're playing. Only the head turns (and the neck and chest with `chest = true`), within 70 degrees of where the body faces. `nil` lets go.
+
 ## Time and every player's game
 
 A track's time is worked out from the server's clock, which moves on the fixed tick (60 a second), never with the frame rate. Markers and ends fire on the server on the tick the clip reaches them, once each time round, so a fast loop that passes a marker twice in a tick fires it twice.

@@ -136,6 +136,15 @@
 			"experimental": true
 		}
 	],
+	"Animation.turnHead": [
+		{
+			"declaration": "Animation.turnHead: (person: Person, target: (vector | Entity | Person)?, options: TurnHeadOptions?) -> ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"AnimationBoneKey.move": [
 		{
 			"declaration": "read AnimationBoneKey.move: vector?",
@@ -21002,6 +21011,42 @@
 			"experimental": false
 		}
 	],
+	"TurnHeadOptions.bone": [
+		{
+			"declaration": "read TurnHeadOptions.bone: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"TurnHeadOptions.chest": [
+		{
+			"declaration": "read TurnHeadOptions.chest: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"TurnHeadOptions.turnSpeed": [
+		{
+			"declaration": "read TurnHeadOptions.turnSpeed: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"TurnHeadOptions.weight": [
+		{
+			"declaration": "read TurnHeadOptions.weight: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"UI": [
 		{
 			"declaration": "declare UI: {...}",
@@ -30927,6 +30972,15 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"type TurnHeadOptions": [
+		{
+			"declaration": "export type TurnHeadOptions = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"type UIAlign": [
