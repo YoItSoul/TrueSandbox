@@ -24,6 +24,8 @@
 
 local RANGE = 25 -- meters
 local ABOVE_HEAD = vector.create(0, 0.35, 0)
+-- How far above the top of the head (the body's head_top point) a tag sits.
+local ABOVE_TOP = vector.create(0, 0.15, 0)
 -- Each tag is the name, in the theme's small text (22 pixels), on a
 -- small dark pill so it reads against a bright sky or a white wall.
 -- The pill is a solid canvas under the label.
@@ -283,11 +285,21 @@ end
 type Showing = { player: Player, box: Box, text: string, alpha: number }
 
 -- Who gets a tag this frame, and where, nearest first.
+-- Just above their head: the top of the body as it's drawn, so a tall
+-- or short body, or a crouch, moves the tag with it. A body with no
+-- head_top point, like a creature's, gets it above the eyes.
+local function aboveHead(seen: Seen): vector
+    local found, top = pcall(function()
+        return seen.player:pointPosition("head_top")
+    end)
+    return if found then top + ABOVE_TOP else seen.eyes + ABOVE_HEAD
+end
+
 local function tagsToShow(eyes: vector): { Showing }
     local showing: { Showing } = {}
     local placed: { Box } = {}
     for _, seen in nearestInFront(eyes) do
-        local spot = Cameras.toScreen(seen.eyes + ABOVE_HEAD)
+        local spot = Cameras.toScreen(aboveHead(seen))
         if not spot then
             continue
         end

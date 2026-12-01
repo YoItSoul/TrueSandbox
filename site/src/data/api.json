@@ -1002,6 +1002,15 @@
 			"experimental": false
 		}
 	],
+	"AttachOptions.point": [
+		{
+			"declaration": "read AttachOptions.point: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"AttachOptions.rotation": [
 		{
 			"declaration": "read AttachOptions.rotation: vector?",
@@ -2908,6 +2917,15 @@
 	"Character:playAnimation": [
 		{
 			"declaration": "function Character:playAnimation(clip: string, options: { read speed: number? }?): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Character:pointPosition": [
+		{
+			"declaration": "function Character:pointPosition(name: string): vector",
 			"realms": [
 				"server"
 			],
@@ -6464,6 +6482,17 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"Entity:pointPosition": [
+		{
+			"declaration": "function Entity:pointPosition(name: string): vector",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"Entity:restPose": [
@@ -10919,6 +10948,17 @@
 			"experimental": false
 		}
 	],
+	"ModelLookup.points": [
+		{
+			"declaration": "ModelLookup.points: (model: string) -> { [string]: ModelPoint }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"ModelMeshDefinition.color": [
 		{
 			"declaration": "read ModelMeshDefinition.color: Color?",
@@ -11005,6 +11045,39 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"ModelPoint.bone": [
+		{
+			"declaration": "read ModelPoint.bone: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ModelPoint.offset": [
+		{
+			"declaration": "read ModelPoint.offset: vector",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ModelPoint.rotation": [
+		{
+			"declaration": "read ModelPoint.rotation: vector",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"ModelPreview.id": [
@@ -11184,6 +11257,15 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"Models.points": [
+		{
+			"declaration": "Models.points: (model: string) -> { [string]: ModelPoint }",
+			"realms": [
+				"client"
+			],
+			"experimental": true
 		}
 	],
 	"Models.preview": [
@@ -29467,6 +29549,17 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"type ModelPoint": [
+		{
+			"declaration": "export type ModelPoint = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"type ModelPreview": [

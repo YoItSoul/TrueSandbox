@@ -188,6 +188,7 @@ declare extern type Entity with
     read getValue: ((self: Entity, key: string) -> (JsonValue | Entity)?) & (<T>(self: Entity, key: string, default: T) -> T)
     function getEntity(self, key: string): Entity?
     function getBone(self, name: string): EntityBone?
+    function pointPosition(self, name: string): vector -- experimental
     function getPose(self): Pose?
     function restPose(self): Pose?
     function hasTag(self, tag: string): boolean
@@ -640,10 +641,19 @@ export type ModelDefinition = { -- experimental
     read smooth: boolean?, -- experimental
 }
 
+--- A named spot on a model (Models.points): the bone it rides on, or nil for the model itself, and
+--- where it sits and how it's turned from there, in meters and degrees.
+export type ModelPoint = { -- experimental
+    read bone: string?, -- experimental
+    read offset: vector, -- experimental
+    read rotation: vector, -- experimental
+}
+
 export type ModelLookup<D> = {
     names: (filter: { read kind: ("rig" | "prop")? }?) -> { string },
     get: (name: string) -> D?,
     define: (name: string, definition: ModelDefinition) -> string, -- experimental
+    points: (model: string) -> { [string]: ModelPoint }, -- experimental
 }
 
 export type RaycastOptions = {

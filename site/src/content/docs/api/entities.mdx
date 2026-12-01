@@ -279,6 +279,17 @@ Calling `attachTo` again moves it. While attached it's held in place (`frozen` r
 
 Players' games read `attachedTo` and `attachedBone` too, and `Entities.attachedTo(target)`.
 
+## Points
+
+<Members area="entities" group="Points" />
+
+A model's named points are spots on it, like the top of a person's head, their back, or the grip on a gun ([where points come from](/api/models/points/#where-points-come-from)). Attach things to them with `point`, and find one in the world with `pointPosition`:
+
+```lua server given="player: ServerPlayer"
+local lantern = Entities.spawn("true:pipe_lamp", player.position)
+lantern:attachTo(player, { point = "hip_r", offset = vector.create(0, -0.1, 0) })
+```
+
 ## Jiggle and wobble
 
 <Realms client />

@@ -85,6 +85,10 @@ It changes this player's game only, and every body there without its own clip fo
 
 A clip that travels, like a lunge, can carry the body along with [`rootMotion`](/api/animation/play/). The travel comes from a `root` bone above the hips if your skeleton has one, or from the hips if it doesn't. Either works, for your own clips and for pack clips fitted onto your body. To turn the body too, like a turn on the spot, turn a bone named `root`: the character turns by it, and the hips never turn anyone. A pack clip fitted onto your body travels but doesn't turn the character yet.
 
+## Points
+
+Every humanoid body has named points that things attach to: `eyes`, `head_top`, `back`, `hip_l`, `hip_r`, `hand_l`, and `hand_r`, found from its bones and sized by its height. To move one, or add your own, name an empty `point_<name>` in Blender (under a bone, so it moves with it), or list it under `points` in [models.toml](/start/mod-format/#modelstoml). See [Models.points](/api/models/points/).
+
 ## Jiggle bones
 
 A tail, ears, or hair can spring as the body moves. In Blender, give the chain's first bone a custom property `jiggle`: a number is its stiffness, and JSON text takes the [options](/api/entities/jiggle/), like `{"stiffness": 0.3, "gravity": 1, "tip": "Tail_06"}`. Export with **Custom Properties** ticked, and the chain starts when the model loads, with no code.

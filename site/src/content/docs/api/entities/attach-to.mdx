@@ -27,9 +27,10 @@ hat:attachTo(player, { bone = "head", offset = vector.create(0, 0.12, 0) })
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `bone` | `string?` | A person's bone to attach to, like `head` or `hand_r`. |
-| `offset` | `vector?` | Where it sits, in meters, in the bone's or the target's own space. It can be at most 50. |
-| `rotation` | `vector?` | In degrees. |
+| `point` | `string?` | One of the target's [named points](/api/models/points/) to attach to, like `back`, `hip_r`, or a gun's `hand_l`. |
+| `bone` | `string?` | A person's bone to attach to, like `head` or `hand_r`. Give a point or a bone, not both. |
+| `offset` | `vector?` | Where it sits, in meters, from the point, the bone, or the target. It can be at most 50. |
+| `rotation` | `vector?` | In degrees, from the point, the bone, or the target. |
 | `scale` | `number?` | From 0.01 to 100. It only changes how it looks. |
 | `collide` | `boolean?` | Set it to `true` to keep it solid. By default it doesn't collide. |
 
@@ -43,4 +44,6 @@ Nothing. Calling it again moves it. While it's attached, `frozen` reads `true`. 
 | When | Error |
 | --- | --- |
 | The body has no bone by that name. | The message lists the body's bones. |
+| The target's model has no point by that name. | The message lists its points. |
+| You give both `point` and `bone`. | `attachTo takes a point or a bone, not both: a point already names its bone.` |
 | You attach it to itself or to something attached to it, or you attach a person. | The message says what went wrong. |

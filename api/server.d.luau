@@ -293,6 +293,7 @@ declare extern type Character with -- experimental
     function stopAnimation(self): () -- experimental, deprecated: use Animation.stop(character, { layer = 0 })
     function setPose(self, turns: Pose?): () -- experimental
     function lookAt(self, point: vector?): () -- experimental
+    function pointPosition(self, name: string): vector -- experimental
     function sit(self, vehicle: Entity, seat: (number | vector)?, options: SitOptions?): boolean -- experimental
     function stand(self): () -- experimental
     function damage(self, amount: number): () -- experimental
@@ -1324,6 +1325,7 @@ export type SeatDefinition = {
 -- How an entity hangs on what it's attached to: on one of a person's bones, moved and turned in
 -- that bone's own space (degrees), drawn bigger or smaller, and solid or not.
 export type AttachOptions = {
+    read point: string?, -- experimental
     read bone: string?,
     read offset: vector?,
     read rotation: vector?,

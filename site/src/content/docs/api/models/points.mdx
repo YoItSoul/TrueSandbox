@@ -1,0 +1,50 @@
+---
+title: Models.points
+description: Lists a model's named points, the spots things attach to and hands reach for.
+member: ModelLookup.points
+covers: [ModelPoint, Models.points]
+summary: Lists a model's named points.
+group: Models
+related: [Entity:pointPosition, ServerEntity:attachTo]
+guide: /api/entities/#points
+---
+
+Lists a model's named points: spots on it, like a person's `back` or a gun's `hand_l`, that things [attach to](/api/entities/attach-to/) and that [`pointPosition`](/api/entities/point-position/) finds in the world.
+
+```lua
+for name, point in Models.points("bodies:robot") do
+    print(name, point.bone, point.offset)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `model` | `string` | A model's name, like `"bodies:robot"` or `"crate_small"`. |
+
+## Returns
+
+`{ [string]: ModelPoint }`, by name. Each point has:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `bone` | `string?` | The bone it rides on, or `nil` for the model itself. |
+| `offset` | `vector` | Where it sits from the bone (or the model), in meters. |
+| `rotation` | `vector` | How it's turned from there, in degrees. |
+
+## Where points come from
+
+A later one with the same name wins:
+
+1. **Built in**, on every humanoid body, found from its bones and sized by its hip height: `eyes` (between the eyes), `head_top`, `back` (behind the chest), `hip_l`, `hip_r`, `hand_l` and `hand_r` (the palms).
+2. **Nodes in the model's file** named `point_<name>`, like `point_hand_l`, under a bone or anywhere.
+3. **`points` in [models.toml](/start/mod-format/#modelstoml)**, on any model, props included.
+
+Names are lowercase letters, digits, and `_`, up to 32 characters, and a model has up to 32 points. `_l` and `_r` mean left and right, the way bones say it, so `hand_l` is where a left hand goes: a person's left palm, or the spot on a gun that the left hand holds.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `model` isn't a model. | The message names it. |

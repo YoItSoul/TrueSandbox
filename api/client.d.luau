@@ -1475,6 +1475,7 @@ declare Models: {
     get: (name: string) -> ModelDescriptor?,
     define: (name: string, definition: ModelDefinition) -> string, -- experimental
     preview: (name: string, position: vector, options: ModelPreviewOptions?) -> ModelPreview, -- experimental
+    points: (model: string) -> { [string]: ModelPoint }, -- experimental
 }
 
 --- A clip a body can play (Animation.clips): its name, its duration in seconds, whether it goes round

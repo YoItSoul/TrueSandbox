@@ -1,0 +1,33 @@
+---
+title: entity:pointPosition()
+description: Where one of a model's named points is in the world now, following the body as it moves.
+member: Entity:pointPosition
+covers: [Character:pointPosition]
+summary: Where one of a model's named points is in the world now.
+group: Points
+related: [Models.points, ServerEntity:attachTo]
+guide: /api/entities/#points
+---
+
+Where one of the model's [named points](/api/models/points/) is in the world now, like the top of someone's head. Works on entities, players, and characters.
+
+```lua client
+-- Just above the local player's head.
+local above = LocalPlayer:pointPosition("head_top") + vector.create(0, 0.15, 0)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The point, like `"head_top"`, `"back"`, or `"hand_r"`. |
+
+## Returns
+
+`vector`, the point in the world. On a player's game it follows the body as it's drawn, animations and all. Where there's no drawn body, like on the server, it's where the point would be with the body standing still.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The model has no point by that name. | `"point_props:box" has no point named "nose". Its points are grip, hand_l.` |
