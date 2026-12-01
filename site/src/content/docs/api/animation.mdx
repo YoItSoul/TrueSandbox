@@ -114,6 +114,8 @@ Every body plays the clips its model has. A body that borrows another model's an
 
 A big or small body also walks at its size: `moveTo` plans its route for the body's scale, so a giant goes round a gap it can't fit through (see [Navigation](/api/navigation/#big-worlds)).
 
+Getting out of a seat looks for room at the person's size too. [`Models.preview`](/api/models/preview/) draws a rig at its `models.toml` scale, and keeps it when turned. Change a model's `scale` and reload it, and everyone wearing it is refitted at once.
+
 ## Animation packs
 
 A mod can add clips that any body can play, without a model of their own. List `.glb` files of animations in [`assets/animations.toml`](/start/mod-format/#animationstoml), and each clip is named for your mod, like `my_dances:wave`. Two mods can both have a `wave`, and neither replaces the other.
