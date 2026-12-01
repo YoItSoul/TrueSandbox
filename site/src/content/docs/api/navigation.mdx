@@ -33,9 +33,9 @@ Routes are for someone about 1.8 m tall and 0.8 m wide (a radius of 0.4 m), who 
 local route = Navigation.path(golem.position, target, { radius = 1.2, height = 3 })
 ```
 
-The game works out the map for each size the first time it's asked, and again with `Navigation.rebuild()`, so each size costs a little. A game can use up to 4 sizes, the people-sized one included; asking for a fifth is an error. `closestPoint` is for people-sized walkers.
+The game works out the map for each size the first time it's asked, and again with `Navigation.rebuild()`, so each size costs a little. A game can use up to 8 sizes: up to 4 for bodies' own sizes, the people-sized one among them (below), and 4 more for the sizes you ask for. Asking for more is an error. `closestPoint` is for people-sized walkers.
 
-Characters and players walking with `moveTo` plan at their own size, from their body's scale: half, usual, double, or triple the usual walker's radius, height, and step, whichever is closest. So a giant isn't routed through a gap it can't fit. Each size's map is worked out the first time a body that size walks somewhere.
+Characters and players walking with `moveTo` plan at their own size, from their body's scale: half, usual, double, or triple the usual walker's radius, height, and step, whichever is closest. So a giant isn't routed through a gap it can't fit. Each size's map is worked out the first time a body that size walks somewhere. People also stand apart, and find room to spawn, at their size, so two giants keep further apart than two people.
 
 ## Links
 
