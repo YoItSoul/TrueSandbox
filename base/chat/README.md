@@ -4,7 +4,7 @@ Press **T** (change it in the settings window) to type, **Enter** to send, **Esc
 
 ## For modders
 
-- **Say a line**: `Messages.post("chat:say", { text = "Round over" })` puts a line in everyone's chat, and `Messages.post("chat:tell", { matchId = player.matchId, text = "Only you see this" })` in one player's (server mods).
+- **Say a line**: `Messages.post("chat:say", { text = "Round over" })` puts a line in everyone's chat, and `Messages.post("chat:tell", { matchId = player.matchId, text = "Only you see this" })` in one player's (server mods). On a player's game, `Messages.post("chat:show", { text = "..." })` puts a line from the game in that player's chat alone, like one you translated into their language first (client mods).
 - **Hear every line**: `Messages.listen("chat:said", ...)` ({ player, text }), for logs.
 - **Bots**: a bot has no game to type in, so the mod that drives it says its lines with `Messages.post("chat:speak", { player = bot.matchId, text = "Bea killed Cy!", toTeam = false })`: the same checks, pace, rooms, and team lines as a person's, for bots only.
 - **Change or stop a line**: before a line goes out, chat asks every mod with `Messages.ask("chat:sending", { player, text, team, allowed })`: change `text`, or set `allowed = false` and a `reason` the speaker is told, all without a copy of chat. See [Messages.ask](https://truedocs.studioblack.dev/api/messages/ask/).

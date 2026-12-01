@@ -25,7 +25,7 @@ local function isOn(): boolean
 end
 
 -- Runs action silently and gives back what it said.
-local function during(action: () -> string): string
+local function during<T>(action: () -> T): T
     depth += 1
     local ok, said = pcall(action)
     depth -= 1

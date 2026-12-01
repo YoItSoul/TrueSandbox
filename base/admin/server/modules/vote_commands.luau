@@ -17,6 +17,7 @@ local CommandWords = require("./command_words")
 local Reports = require("./reports")
 local Shared = require("../../shared/admin")
 local Targets = require("./targets")
+local Telling = require("./telling")
 local Votes = require("./votes")
 
 local KICK_HELP = "Type votekick <player> <reason>. Reasons: cheating, harassment, griefing, hate, other."
@@ -64,7 +65,7 @@ end
 -- report <player> <what happened>. A name that fits nobody is kept
 -- as part of the message, so "report the guy in red is spawnkilling"
 -- still gets through.
-local function report(caller: ServerPlayer?, words: { string }): string
+local function report(caller: ServerPlayer?, words: { string }): Telling.Said
     local found = Targets.find(words[1] or "", caller, false)
     if found.problem then
         return Reports.report(caller, nil, CommandWords.rest(words, 1))

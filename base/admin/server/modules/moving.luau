@@ -20,6 +20,7 @@
 local Actions = require("./actions")
 local AdminLog = require("./admin_log")
 local Telling = require("./telling")
+local Told = require("../../shared/told")
 
 local BRING_DISTANCE = 1.5
 local BODY_ROOM = 0.6
@@ -141,7 +142,7 @@ local function freeze(actor: ServerPlayer?, target: ServerPlayer): string
     setSpeeds(target, STILL)
     AdminLog.record(`{AdminLog.who(actor)} froze {AdminLog.who(target)}`)
     AdminLog.publish(actor, `froze {target.name}`)
-    Telling.announce(`{Actions.byName(actor)} froze {target.name}.`)
+    Telling.announce(Told.make("{by} froze {name}.", { by = Actions.byWho(actor), name = target.name }))
     return `Froze {target.name}.`
 end
 
@@ -155,7 +156,7 @@ local function unfreeze(actor: ServerPlayer?, target: ServerPlayer): string
     setSpeeds(target, speeds)
     AdminLog.record(`{AdminLog.who(actor)} unfroze {AdminLog.who(target)}`)
     AdminLog.publish(actor, `unfroze {target.name}`)
-    Telling.announce(`{Actions.byName(actor)} unfroze {target.name}.`)
+    Telling.announce(Told.make("{by} unfroze {name}.", { by = Actions.byWho(actor), name = target.name }))
     return `Unfroze {target.name}.`
 end
 
@@ -216,7 +217,7 @@ local function cleanup(actor: ServerPlayer?, target: ServerPlayer): string
     owned[target.matchId] = nil
     AdminLog.record(`{AdminLog.who(actor)} cleaned up {removed} things of {AdminLog.who(target)}`)
     AdminLog.publish(actor, `cleaned up {removed} of {target.name}'s things`)
-    Telling.announce(`{Actions.byName(actor)} cleaned up {target.name}'s things.`)
+    Telling.announce(Told.make("{by} cleaned up {name}'s things.", { by = Actions.byWho(actor), name = target.name }))
     return `Removed {removed} of {target.name}'s things.`
 end
 

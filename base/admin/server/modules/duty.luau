@@ -25,6 +25,7 @@ local Ranks = require("./ranks")
 local Spectating = require("./spectating")
 local StaffPowers = require("./staff_powers")
 local Telling = require("./telling")
+local Told = require("../../shared/told")
 
 -- wanted nil switches.
 local function setDuty(actor: ServerPlayer?, wanted: boolean?): string
@@ -49,7 +50,7 @@ local function setDuty(actor: ServerPlayer?, wanted: boolean?): string
     local state = if isOn then "on" else "off"
     AdminLog.record(`{AdminLog.who(actor)} went {state} duty`)
     AdminLog.publish(actor, `went {state} duty`)
-    Telling.announce(`{actor.name} is {state} duty.`)
+    Telling.announce(Told.make(if isOn then "{name} is on duty." else "{name} is off duty.", { name = actor.name }))
     Telling.showRank(actor)
     return if isOn
         then "You're on duty: noclip, god, teleports, and the rest work now. Type duty again to go off."

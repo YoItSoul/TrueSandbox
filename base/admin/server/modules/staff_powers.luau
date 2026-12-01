@@ -35,6 +35,7 @@ local Actions = require("./actions")
 local AdminLog = require("./admin_log")
 local Ranks = require("./ranks")
 local Telling = require("./telling")
+local Told = require("../../shared/told")
 
 type Power = "noclip" | "god"
 
@@ -103,7 +104,7 @@ local function slay(actor: ServerPlayer?, target: ServerPlayer): string
     target:kill()
     AdminLog.record(`{AdminLog.who(actor)} slayed {AdminLog.who(target)}`)
     AdminLog.publish(actor, `slayed {target.name}`)
-    Telling.announce(`{Actions.byName(actor)} slayed {target.name}.`)
+    Telling.announce(Told.make("{by} slayed {name}.", { by = Actions.byWho(actor), name = target.name }))
     return `Slayed {target.name}.`
 end
 

@@ -28,6 +28,7 @@ local AdminLog = require("./admin_log")
 local Ranks = require("./ranks")
 local Shared = require("../../shared/admin")
 local Telling = require("./telling")
+local Told = require("../../shared/told")
 
 local LONGEST_MESSAGE = 200
 
@@ -44,7 +45,7 @@ local function changeMap(actor: ServerPlayer?, gameMode: string, map: string): s
     local where = if map ~= "" then `{gameMode} on {map}` else gameMode
     AdminLog.record(`{AdminLog.who(actor)} changed the map to {where}`)
     AdminLog.publish(actor, `changed the map to {where}`)
-    Telling.announce(`{Actions.byName(actor)} is changing the map to {where}.`)
+    Telling.announce(Told.make("{by} is changing the map to {where}.", { by = Actions.byWho(actor), where = where }))
     return `Changing to {where}.`
 end
 
@@ -137,7 +138,14 @@ local function applyChange(actor: ServerPlayer?, change: Change, target: ServerP
     local said = if rank then `gave {change.name} the rank {rank.title}{length}` else `took away {change.name}'s rank`
     AdminLog.record(`{AdminLog.who(actor)} {said} ({change.accountId})`)
     AdminLog.publish(actor, said)
-    Telling.announce(`{Actions.byName(actor)} {said}.`)
+    Telling.announce(if not rank then Told.make("{by} took away {name}'s rank.", { by = Actions.byWho(actor), name = change.name })
+        elseif change.seconds then Told.make("{by} gave {name} the rank {rank} {length}.", {
+            by = Actions.byWho(actor),
+            name = change.name,
+            rank = rank.title,
+            length = Told.length(change.seconds),
+        })
+        else Told.make("{by} gave {name} the rank {rank}.", { by = Actions.byWho(actor), name = change.name, rank = rank.title }))
     if target then
         Telling.showRank(target)
     end

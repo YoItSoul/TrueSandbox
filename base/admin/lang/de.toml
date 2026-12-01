@@ -1,0 +1,56 @@
+"The server" = "Der Server"
+"{by} kicked {name}: {reason}." = "{by} hat {name} gekickt: {reason}."
+"{by} kicked {name}." = "{by} hat {name} gekickt."
+"{by} banned {name} {length}: {reason}." = "{by} hat {name} {length} gebannt: {reason}."
+"{by} muted {name} ({what}) {length}." = "{by} hat {name} {length} stummgeschaltet ({what})."
+"chat and voice" = "Chat und Sprache"
+"chat" = "Chat"
+"voice" = "Sprache"
+"{by} unmuted {name}." = "{by} hat die Stummschaltung von {name} aufgehoben."
+"{name} is on duty." = "{name} ist jetzt im Dienst."
+"{name} is off duty." = "{name} ist nicht mehr im Dienst."
+"{by} froze {name}." = "{by} hat {name} eingefroren."
+"{by} unfroze {name}." = "{by} hat {name} wieder freigegeben."
+"{by} cleaned up {name}'s things." = "{by} hat die Sachen von {name} aufgeräumt."
+"{by} is changing the map to {where}." = "{by} wechselt die Karte zu {where}."
+"{by} took away {name}'s rank." = "{by} hat {name} den Rang genommen."
+"{by} gave {name} the rank {rank} {length}." = "{by} hat {name} {length} den Rang {rank} gegeben."
+"{by} gave {name} the rank {rank}." = "{by} hat {name} den Rang {rank} gegeben."
+"{by} slayed {name}." = "{by} hat {name} getötet."
+"for good" = "für immer"
+"{by} warned you: {reason}" = "{by} hat dich verwarnt: {reason}"
+"No admins are on right now. Your report waits for them. {safety}" = "Gerade ist kein Admin da. Deine Meldung wartet auf sie. {safety}"
+"For something unsafe, like a threat or a child at risk, pick Report to True Sandbox on the scoreboard, or type report in the console: that goes to the True Sandbox safety team." = "Bei etwas Gefährlichem, etwa einer Drohung oder einem gefährdeten Kind, wähle auf der Punktetafel Report to True Sandbox oder tippe report in die Konsole: Das geht an das Sicherheitsteam von True Sandbox."
+"You aren't handling that report." = "Du bearbeitest diese Meldung nicht."
+"You let it go. Someone else can take it on." = "Du hast sie abgegeben. Jemand anderes kann sie übernehmen."
+"That report is gone, or already dealt with." = "Diese Meldung ist weg oder schon erledigt."
+"{name} is already handling that report." = "{name} bearbeitet diese Meldung schon."
+"You're handling it. Other staff see your name on it." = "Du bearbeitest sie. Die anderen im Team sehen deinen Namen daran."
+"{line} (silent)" = "{line} (still)"
+
+[length.days]
+one = "für {count} Tag"
+other = "für {count} Tage"
+
+[length.hours]
+one = "für {count} Stunde"
+other = "für {count} Stunden"
+
+[length.minutes]
+one = "für {count} Minute"
+other = "für {count} Minuten"
+
+[length.seconds]
+one = "für {count} Sekunde"
+other = "für {count} Sekunden"
+
+[report.sent]
+one = "An den {count} Admin geschickt, der gerade da ist. {safety}"
+other = "An die {count} Admins geschickt, die gerade da sind. {safety}"
+
+[away.done]
+one = "Während du weg warst, hat das Team hier 1 Sache getan{silent}. Lies sie im Admin-Log auf der Punktetafel, oder tippe /adminlog."
+other = "Während du weg warst, hat das Team hier {count} Dinge getan{silent}. Lies sie im Admin-Log auf der Punktetafel, oder tippe /adminlog."
+
+[away.silent]
+other = " ({count} davon still)"

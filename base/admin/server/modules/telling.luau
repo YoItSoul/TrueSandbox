@@ -25,6 +25,10 @@
 --             admin.toml lists for them (held_roles.luau).
 --
 -- Chat lines go through Base's chat mod ("chat:tell", "chat:say").
+-- What players hear can be a Told instead of text (shared/told.luau):
+-- a key and its values, which each player's game translates into
+-- their own language and puts in their chat. announce takes only
+-- Tolds; tell takes either.
 --
 -- A silent action (modules/silence.luau) is never announced to
 -- players: other staff are told instead, with "(silent)" on the end.
@@ -36,33 +40,54 @@ local HeldRoles = require("./held_roles")
 local PermissionAnswers = require("./permission_answers")
 local Ranks = require("./ranks")
 local Silence = require("./silence")
+local Told = require("../../shared/told")
+
+export type Said = string | Told.Told
 
 local EVERYONE: ValueOptions = { visibleTo = "everyone" }
 
-local function tell(player: ServerPlayer?, text: string)
-    if player then
-        Messages.post("chat:tell", { matchId = player.matchId, text = text })
-        Net.sendTo(Shared.Result, player, { text = text })
+-- A Told for one player's game, which translates it.
+local function payloadOf(said: Told.Told, silent: boolean, isResult: boolean): Told.SaidPayload
+    return { told = Json.encode(said :: any), silent = silent, isResult = isResult }
+end
+
+-- Text as it is; a Told in the host's language, for the server
+-- window and the log.
+local function textOf(said: Said): string
+    return if type(said) == "string" then said else Told.text(said)
+end
+
+local function tell(player: ServerPlayer?, said: Said)
+    if not player then
+        Log.info(textOf(said))
+    elseif type(said) == "string" then
+        Messages.post("chat:tell", { matchId = player.matchId, text = said })
+        Net.sendTo(Shared.Result, player, { text = said })
     else
-        Log.info(text)
+        Net.sendTo(Told.Said, player, payloadOf(said, false, true))
     end
+end
+
+-- A line in one player's chat, and not as the menu's answer.
+local function tellLine(player: ServerPlayer, said: Told.Told)
+    Net.sendTo(Told.Said, player, payloadOf(said, false, false))
 end
 
 local function isStaff(player: ServerPlayer): boolean
     return Ranks.rankOf(player) ~= nil
 end
 
-local function announce(said: string)
+local function announce(said: Told.Told)
     local isSilent = Silence.isOn()
-    local text = if isSilent then `{said} (silent)` else said
-    Log.info(text)
+    Log.info(if isSilent then `{Told.text(said)} (silent)` else Told.text(said))
+    local payload = payloadOf(said, isSilent, false)
     if Ranks.announcesActions() and not isSilent then
-        Messages.post("chat:say", { text = text })
+        Net.broadcast(Told.Said, payload)
         return
     end
     for _, player in Players.all() do
         if isStaff(player) then
-            Messages.post("chat:tell", { matchId = player.matchId, text = text })
+            Net.sendTo(Told.Said, player, payload)
         end
     end
 end
@@ -140,6 +165,8 @@ end
 
 return table.freeze({
     tell = tell,
+    tellLine = tellLine,
+    textOf = textOf,
     announce = announce,
     tellStaff = tellStaff,
     tellOtherStaff = tellOtherStaff,

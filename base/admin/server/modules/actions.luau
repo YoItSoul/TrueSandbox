@@ -19,6 +19,7 @@ local DutyState = require("./duty_state")
 local Ranks = require("./ranks")
 local Shared = require("../../shared/admin")
 local Telling = require("./telling")
+local Told = require("../../shared/told")
 
 export type MuteKind = "chat" | "voice" | "both"
 
@@ -58,6 +59,12 @@ local function byName(actor: ServerPlayer?): string
     return if actor then actor.name else "The server"
 end
 
+-- Who did it, for a Told: their name, or "The server" in each
+-- player's language.
+local function byWho(actor: ServerPlayer?): Told.Value
+    return if actor then actor.name else Told.make("The server")
+end
+
 local function lengthText(seconds: number?): string
     if not seconds then
         return "for good"
@@ -86,7 +93,9 @@ local function kick(actor: ServerPlayer?, target: ServerPlayer, reason: string):
     local because = if reason ~= "" then `: {reason}` else ""
     AdminLog.record(`{AdminLog.who(actor)} kicked {AdminLog.who(target)}{because}`)
     AdminLog.publish(actor, `kicked {target.name}{because}`)
-    Telling.announce(`{byName(actor)} kicked {target.name}{because}.`)
+    Telling.announce(if reason ~= ""
+        then Told.make("{by} kicked {name}: {reason}.", { by = byWho(actor), name = target.name, reason = reason })
+        else Told.make("{by} kicked {name}.", { by = byWho(actor), name = target.name }))
     target:kick(reason)
     return `Kicked {target.name}.`
 end
@@ -121,7 +130,12 @@ local function ban(
     ActionLimits.note(actor, "ban")
     AdminLog.record(`{AdminLog.who(actor)} banned {AdminLog.who(target)} {lengthText(seconds)}: {reason}. Note: {note}`)
     AdminLog.publish(actor, `banned {target.name} {lengthText(seconds)}: {reason}`)
-    Telling.announce(`{byName(actor)} banned {target.name} {lengthText(seconds)}: {reason}.`)
+    Telling.announce(Told.make("{by} banned {name} {length}: {reason}.", {
+        by = byWho(actor),
+        name = target.name,
+        length = Told.length(seconds),
+        reason = reason,
+    }))
     target:ban(reason, { duration = seconds, by = byName(actor), note = note })
     return `Banned {target.name} {lengthText(seconds)}.`
 end
@@ -142,7 +156,12 @@ local function banAccount(
     ActionLimits.note(actor, "ban")
     AdminLog.record(`{AdminLog.who(actor)} banned {name} ({accountId}) {lengthText(seconds)}: {reason}. Note: {note}`)
     AdminLog.publish(actor, `banned {name} {lengthText(seconds)}: {reason}`)
-    Telling.announce(`{byName(actor)} banned {name} {lengthText(seconds)}: {reason}.`)
+    Telling.announce(Told.make("{by} banned {name} {length}: {reason}.", {
+        by = byWho(actor),
+        name = name,
+        length = Told.length(seconds),
+        reason = reason,
+    }))
     Bans.add({
         accountId = accountId,
         name = name,
@@ -236,7 +255,12 @@ local function mute(
     local what = if kind == "both" then "chat and voice" else kind
     AdminLog.record(`{AdminLog.who(actor)} muted {AdminLog.who(target)} ({what}) {lengthText(seconds)}`)
     AdminLog.publish(actor, `muted {target.name} ({what}) {lengthText(seconds)}`)
-    Telling.announce(`{byName(actor)} muted {target.name} ({what}) {lengthText(seconds)}.`)
+    Telling.announce(Told.make("{by} muted {name} ({what}) {length}.", {
+        by = byWho(actor),
+        name = target.name,
+        what = Told.make(what),
+        length = Told.length(seconds),
+    }))
     if seconds then
         Timers.after(seconds, function()
             if target:isValid() then
@@ -255,7 +279,7 @@ local function unmute(actor: ServerPlayer?, target: ServerPlayer): string
     setMute(target, nil)
     AdminLog.record(`{AdminLog.who(actor)} unmuted {AdminLog.who(target)}`)
     AdminLog.publish(actor, `unmuted {target.name}`)
-    Telling.announce(`{byName(actor)} unmuted {target.name}.`)
+    Telling.announce(Told.make("{by} unmuted {name}.", { by = byWho(actor), name = target.name }))
     return `Unmuted {target.name}.`
 end
 
@@ -266,6 +290,7 @@ end
 return table.freeze({
     gate = gate,
     byName = byName,
+    byWho = byWho,
     lengthText = lengthText,
     kick = kick,
     ban = ban,

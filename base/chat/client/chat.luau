@@ -17,6 +17,11 @@
 -- While you type, we post "chat:opened", and "chat:closed" when
 -- you stop, so the pause menu leaves Escape to us.
 --
+-- Another mod on this game posts "chat:show" { text } to put a line
+-- from the game in this player's chat, like one the server said. The
+-- admin mod does, with lines it translated into the player's own
+-- language first.
+--
 -- With streamer mode on in the game's settings, lines say who sent
 -- them as "Player 3", or "You" for your own (Players.shownNameOf), and
 -- any player's name in a line shows the same way (Players.shownText),
@@ -136,6 +141,15 @@ end
 Net.listen(Shared.Line, function(line)
     if line.matchId == "" or not mutedNow[line.matchId] then
         add({ name = line.name, matchId = line.matchId, text = line.text, team = line.team })
+    end
+end)
+
+-- A line from the game that another mod here put together, like one
+-- translated into this player's language.
+Messages.listen("chat:show", function(data: any)
+    local text = if type(data) == "table" and type(data.text) == "string" then data.text else ""
+    if text ~= "" then
+        add({ name = "", matchId = "", text = text, team = "" })
     end
 end)
 

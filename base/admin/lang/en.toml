@@ -1,0 +1,29 @@
+# The admin mod's words are their own keys in English (see shared/told.luau),
+# so only the ones with plurals are here, by name.
+
+[length.days]
+one = "for {count} day"
+other = "for {count} days"
+
+[length.hours]
+one = "for {count} hour"
+other = "for {count} hours"
+
+[length.minutes]
+one = "for {count} minute"
+other = "for {count} minutes"
+
+[length.seconds]
+one = "for {count} second"
+other = "for {count} seconds"
+
+[report.sent]
+one = "Sent to the {count} admin on now. {safety}"
+other = "Sent to the {count} admins on now. {safety}"
+
+[away.done]
+one = "While you were away, staff did 1 thing here{silent}. Read it on the scoreboard's Admin log, or type /adminlog."
+other = "While you were away, staff did {count} things here{silent}. Read them on the scoreboard's Admin log, or type /adminlog."
+
+[away.silent]
+other = " ({count} silent)"

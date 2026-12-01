@@ -36,6 +36,7 @@ local RankFile = require("./rank_file")
 local Ranks = require("./ranks")
 local Silence = require("./silence")
 local Shared = require("../../shared/accountability")
+local Told = require("../../shared/told")
 
 local WEEK_SECONDS = 7 * 24 * 3600
 local MOST_COUNTED = 1000
@@ -264,7 +265,7 @@ end
 -- How many things other staff did since this staff member was last
 -- here, or nil when they've never been here before, aren't staff, or
 -- may not read the log.
-local function whileAway(player: ServerPlayer): string?
+local function whileAway(player: ServerPlayer): Told.Told?
     local account = player.accountId
     local since = if account then lastSeen()[account] else nil
     if not since or not isStaff(player) or not mayRead(player) then
@@ -283,9 +284,8 @@ local function whileAway(player: ServerPlayer): string?
     if done == 0 then
         return nil
     end
-    local silentText = if silent > 0 then ` ({silent} silent)` else ""
-    local things = if done == 1 then "1 thing" else `{done} things`
-    return `While you were away, staff did {things} here{silentText}. Read them on the scoreboard's Admin log, or type /adminlog.`
+    local silentText: Told.Value = if silent > 0 then Told.make("away.silent", { count = silent }) else ""
+    return Told.make("away.done", { count = done, silent = silentText })
 end
 
 local function stopSending(player: ServerPlayer)

@@ -26,6 +26,7 @@ local Actions = require("./actions")
 local AdminLog = require("./admin_log")
 local Ranks = require("./ranks")
 local Telling = require("./telling")
+local Told = require("../../shared/told")
 local Shared = require("../../shared/warnings")
 
 export type Warning = { reason: string, by: string, when: number, seen: boolean }
@@ -133,7 +134,7 @@ local function showCard(player: ServerPlayer, warning: Warning)
         banAt = rules.banAt,
         forgetDays = rules.forgetDays,
     })
-    Messages.post("chat:tell", { matchId = player.matchId, text = `{warning.by} warned you: {warning.reason}` })
+    Telling.tellLine(player, Told.make("{by} warned you: {reason}", { by = warning.by, reason = warning.reason }))
 end
 
 -- The newest warning they haven't seen yet, when they join.

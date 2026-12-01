@@ -129,7 +129,7 @@ local function welcome(player: ServerPlayer)
     -- The owner hears how much staff did while they were away.
     local away = PublicLog.whileAway(player)
     if away then
-        Messages.post("chat:tell", { matchId = player.matchId, text = away })
+        Telling.tellLine(player, away)
     end
 end
 

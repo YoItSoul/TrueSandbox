@@ -47,6 +47,7 @@ local AdminLog = require("./admin_log")
 local PublicLog = require("./public_log")
 local Ranks = require("./ranks")
 local Telling = require("./telling")
+local Told = require("../../shared/told")
 local Shared = require("../../shared/reports")
 
 -- For an appeal, what the ban was.
@@ -217,7 +218,7 @@ local function keep(line: string, target: ServerPlayer?, ban: BanFacts?, about: 
     return report
 end
 
-local function report(reporter: ServerPlayer?, target: ServerPlayer?, typed: string): string
+local function report(reporter: ServerPlayer?, target: ServerPlayer?, typed: string): Telling.Said
     local text = string.sub(typed, 1, LONGEST_TEXT)
     if not reporter then
         return "Reports come from players. The server window can just act."
@@ -257,9 +258,9 @@ local function report(reporter: ServerPlayer?, target: ServerPlayer?, typed: str
         end
     end
     if reached == 0 then
-        return `No admins are on right now. Your report waits for them. {SAFETY_TEAM}`
+        return Told.make("No admins are on right now. Your report waits for them. {safety}", { safety = Told.make(SAFETY_TEAM) })
     end
-    return `Sent to the {reached} admin{if reached == 1 then "" else "s"} on now. {SAFETY_TEAM}`
+    return Told.make("report.sent", { count = reached, safety = Told.make(SAFETY_TEAM) })
 end
 
 -- ============================================================
@@ -367,30 +368,30 @@ local function waitingReport(actor: ServerPlayer, id: number): Report?
     return nil
 end
 
-local function letGo(actor: ServerPlayer, entry: Report): string
+local function letGo(actor: ServerPlayer, entry: Report): Told.Told
     local held = claims[entry.id]
     if not held or held.matchId ~= actor.matchId then
-        return "You aren't handling that report."
+        return Told.make("You aren't handling that report.")
     end
     claims[entry.id] = nil
     AdminLog.record(`{AdminLog.who(actor)} let go of the report: {entry.line}`)
-    return "You let it go. Someone else can take it on."
+    return Told.make("You let it go. Someone else can take it on.")
 end
 
-local function claim(actor: ServerPlayer, id: number, wanted: boolean): string
+local function claim(actor: ServerPlayer, id: number, wanted: boolean): Told.Told
     local entry = waitingReport(actor, id)
     if not entry then
-        return "That report is gone, or already dealt with."
+        return Told.make("That report is gone, or already dealt with.")
     elseif not wanted then
         return letGo(actor, entry)
     end
     local held = claims[id]
     if held and held.matchId ~= actor.matchId then
-        return `{held.name} is already handling that report.`
+        return Told.make("{name} is already handling that report.", { name = held.name })
     end
     claims[id] = { name = actor.name, matchId = actor.matchId }
     AdminLog.record(`{AdminLog.who(actor)} is handling the report: {entry.line}`)
-    return "You're handling it. Other staff see your name on it."
+    return Told.make("You're handling it. Other staff see your name on it.")
 end
 
 -- Someone leaving lets go of what they were handling.

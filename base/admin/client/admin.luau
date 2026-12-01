@@ -44,6 +44,7 @@ local Reports = require("../shared/reports")
 local ReportsPage = require("./modules/reports_page")
 local ServerPage = require("./modules/server_page")
 local Shared = require("../shared/admin")
+local Told = require("../shared/told")
 
 local MENU_ACTION = "admin_menu"
 local backAction = Input.action("ui_cancel")
@@ -413,6 +414,23 @@ end)
 
 Net.listen(Shared.Result, function(result)
     view.status.text = Players.shownText(result.text)
+end)
+
+-- What the server says as a Told (shared/told.luau): looked up in
+-- this mod's lang folder, in your language, then put in your chat
+-- through Base's chat mod ("chat:show"). A command's answer shows on
+-- the menu too.
+Net.listen(Told.Said, function(said)
+    local decoded: any = Json.decode(said.told)
+    if type(decoded) ~= "table" or type(decoded.key) ~= "string" then
+        return
+    end
+    local line = Told.text(decoded)
+    local text = if said.silent then Translations.text("{line} (silent)", { line = line }) else line
+    Messages.post("chat:show", { text = text })
+    if said.isResult then
+        view.status.text = Players.shownText(text)
+    end
 end)
 
 -- ============================================================

@@ -41,7 +41,9 @@ local Targets = require("./targets")
 local Telling = require("./telling")
 local VoteCommands = require("./vote_commands")
 
-type Run = (caller: ServerPlayer?, words: { string }) -> string
+-- What a command says back: text, or a Told the caller's game
+-- translates (shared/told.luau).
+type Run = (caller: ServerPlayer?, words: { string }) -> Telling.Said
 type Command = { name: string, help: string, run: Run }
 
 -- Made further down; admin_reload calls it.
@@ -269,7 +271,7 @@ local VOTE_COMMANDS: { Command } = table.freeze({
 
 local voteConnections: { Connection } = {}
 
-local function told(caller: ServerPlayer?, said: string)
+local function told(caller: ServerPlayer?, said: Telling.Said)
     if said ~= "" then
         Telling.tell(caller, said)
     end
@@ -293,7 +295,7 @@ local function named(name: string): Command?
 end
 
 -- silent <command>: runs one of this mod's commands, silently.
-local function silent(caller: ServerPlayer?, words: { string }): string
+local function silent(caller: ServerPlayer?, words: { string }): Telling.Said
     local problem = StaffCommands.mayBeSilent(caller)
     local command = named(string.lower(words[1] or ""))
     if problem then
@@ -302,7 +304,7 @@ local function silent(caller: ServerPlayer?, words: { string }): string
         return "Type silent and one of this mod's commands, like silent kick bea griefing."
     end
     local rest = table.move(words, 2, #words, 1, {})
-    return Silence.during(function(): string
+    return Silence.during(function(): Telling.Said
         return command.run(caller, rest)
     end)
 end
