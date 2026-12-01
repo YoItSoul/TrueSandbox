@@ -50,3 +50,5 @@ A model with no points gives back an empty table.
 | When | Error |
 | --- | --- |
 | `model` isn't a model. | The message names it. |
+
+A point in models.toml whose `bone` isn't in the model's file stops that model from loading; the rest of the mod still loads. The message says `Model "x"'s point "y" rides on the bone "z", but its bones include ...`, with some it has, or `but its file has no skeleton.`
