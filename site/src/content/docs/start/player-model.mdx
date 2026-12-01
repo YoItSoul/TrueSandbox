@@ -83,6 +83,8 @@ Animation.setMoveClips({ idle = "my_bodies:Idle_Lizard", land = false })
 
 It changes this player's game only, and every body there without its own clip for the move.
 
+A clip that travels, like a lunge, can carry the body along with [`rootMotion`](/api/animation/play/). The travel comes from a `root` bone above the hips if your skeleton has one, or from the hips if it doesn't. Either works, for your own clips and for pack clips fitted onto your body.
+
 ## Jiggle bones
 
 A tail, ears, or hair can spring as the body moves. In Blender, give the chain's first bone a custom property `jiggle`: a number is its stiffness, and JSON text takes the [options](/api/entities/jiggle/), like `{"stiffness": 0.3, "gravity": 1, "tip": "Tail_06"}`. Export with **Custom Properties** ticked, and the chain starts when the model loads, with no code.
