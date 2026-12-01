@@ -421,7 +421,7 @@ declare Animation: SharedAnimation & { -- experimental
     playing: (person: Person) -> { AnimationTrack }, -- experimental
     rigOf: (personOrModel: Person | string) -> AnimationRig?, -- experimental
     turnHead: (person: Person, target: (vector | Entity | Person)?, options: TurnHeadOptions?) -> (), -- experimental
-    reach: (person: Person, hand: "left" | "right", target: (vector | Entity | Person | ReachTarget)?, options: ReachOptions?) -> (), -- experimental
+    reach: (person: Person, hand: "left" | "right", target: (vector | Entity | Person | ReachTarget | false)?, options: ReachOptions?) -> (), -- experimental
 } -- experimental
 
 -- How a game mode says a player sees, while positions are kept secret: everyone within radius

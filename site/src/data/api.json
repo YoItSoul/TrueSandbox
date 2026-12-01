@@ -104,7 +104,7 @@
 	],
 	"Animation.reach": [
 		{
-			"declaration": "Animation.reach: (person: Person, hand: \"left\" | \"right\", target: (vector | Entity | Person | ReachTarget)?, options: ReachOptions?) -> ()",
+			"declaration": "Animation.reach: (person: Person, hand: \"left\" | \"right\", target: (vector | Entity | Person | ReachTarget | false)?, options: ReachOptions?) -> ()",
 			"realms": [
 				"server"
 			],

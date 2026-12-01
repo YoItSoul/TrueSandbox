@@ -41,7 +41,7 @@ A later one with the same name wins:
 2. **Nodes in the model's file** named `point_<name>`, like `point_hand_l`, under a bone or anywhere.
 3. **`points` in [models.toml](/start/mod-format/#modelstoml)**, on any model, props included.
 
-Names are lowercase letters, digits, and `_`, up to 32 characters, and a model has up to 32 points. `_l` and `_r` mean left and right, the way bones say it, so `hand_l` is where a left hand goes: a person's left palm, or the spot on a gun that the left hand holds.
+Names are lowercase letters, digits, and `_`, up to 32 characters, and a model has up to 32 points. `_l` and `_r` mean left and right, the way bones say it, so `hand_l` is where a left hand goes: a person's left palm, or the spot on a gun that the left hand holds. A person holding a weapon whose model has `hand_l` gets their left hand put there by itself ([Holding a gun](/api/animation/reach/#holding-a-gun)).
 
 A model with no points gives back an empty table.
 

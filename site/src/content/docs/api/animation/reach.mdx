@@ -18,8 +18,11 @@ Animation.reach(guard, "right", crate)
 -- The left hand on the gun's left-hand grip.
 Animation.reach(guard, "left", { entity = gun, point = "hand_l" })
 
--- Let go: the arm goes back to its animation.
+-- Let go: the arm goes back to its animation, or to the gun's grip.
 Animation.reach(guard, "right", nil)
+
+-- Keep the left hand with its animation, even holding a gun.
+Animation.reach(guard, "left", false)
 ```
 
 ## Parameters
@@ -28,7 +31,7 @@ Animation.reach(guard, "right", nil)
 | --- | --- | --- |
 | `person` | `Person` | The player, bot, or character. |
 | `hand` | `"left" \| "right"` | Which hand. |
-| `target` | `(vector \| Entity \| Person \| ReachTarget)?` | Where the hand goes: a point, a thing or person to follow, or `{ entity, point }` for one of its named points. `nil` lets go. |
+| `target` | `(vector \| Entity \| Person \| ReachTarget \| false)?` | Where the hand goes: a point, a thing or person to follow, or `{ entity, point }` for one of its named points. `nil` lets go, back to the default (below). `false` keeps the hand with its animation, even on a gun. |
 | `options` | `ReachOptions?` | Below. |
 
 ## Options
@@ -37,6 +40,18 @@ Animation.reach(guard, "right", nil)
 | --- | --- | --- |
 | `weight` | `number?` | How far the hand goes toward the target, from 0 (not at all) to 1 (all the way, the default). |
 | `bone` | `string?` | The hand's bone, for a rig that isn't humanoid, like a creature's `"claw_l"`. The two bones above it are the arm that bends. The default is the humanoid's hand. |
+
+## Holding a gun
+
+A person holding a weapon whose model (its `viewModel`, or else its `model`) has a [`hand_l` point](/api/models/points/) gets their left hand put there on every player's game, under the handguard, by default. `reach` with the left hand wins over that; `nil` goes back to it, and `false` keeps the hand with its animation. Give your gun's model a `hand_l` point in [models.toml](/start/mod-format/#modelstoml) or a `point_hand_l` node in its file:
+
+```toml title="assets/models.toml"
+[[model]]
+name = "my_rifle"
+file = "models/my_rifle.glb"
+mass = 3.4
+points = { hand_l = { offset = [-0.04, -0.07, -0.28] } }
+```
 
 ## Notes
 
@@ -49,6 +64,7 @@ Animation.reach(guard, "right", nil)
 | When | Error |
 | --- | --- |
 | `hand` is something else. | `A hand is "left" or "right", not "middle".` |
+| `target` is `true`. | `Animation.reach takes false to keep a hand with its animation, not true. Give a point, an entity, or nil.` |
 | The table has no `entity`. | `Animation.reach's target table names an entity, like { entity = gun, point = "hand_l" }.` |
 | The thing has no point by that name. | The message lists its points. |
 | The model has no points at all. | `"crates:crate_small" has no points. Add them with points in models.toml, or point_<name> nodes in its file.` |
