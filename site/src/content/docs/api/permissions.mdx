@@ -74,6 +74,8 @@ Menus need to know what to show. Each player's game is told their own permission
 
 This is for showing things only. The server still checks every request with `Permissions.has(player, ...)`, since a player's game can be changed to say anything (see [The server never trusts the client](/start/realms/#the-server-never-trusts-the-client)). A permission that depends on who it's used on (a `target`) is told as if there were no target.
 
+Limits are told the same way: `LocalPlayer:limit("sandbox:props")` gives your own number, so a menu can say "12 of 150 props". It's an error for another player, and for a limit the server hasn't told this game about yet.
+
 ## Deciding permissions
 
 <Realms server />

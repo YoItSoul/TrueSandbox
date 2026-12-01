@@ -9,12 +9,34 @@
 -- nothing to undo. The client only ever says
 -- "undo": it can never pick what goes, so it can never remove
 -- someone else's things.
+--
+-- In Sandbox it starts with how many things you have out and how
+-- many you may: "12 of 150 props." The count is a value Sandbox's
+-- server keeps for your game alone ("sandbox:propsOut"), and the
+-- most is your limit, "sandbox:props" (LocalPlayer:limit). It says
+-- nothing in a game mode without that limit, or with no real one.
 -- ============================================================
 
 local Layout = require("./layout")
 local Shared = require("../../shared/undo")
 
 local SHOWN_NEXT = 3
+local OUT_KEY = "sandbox:propsOut"
+local PROPS_LIMIT = "sandbox:props"
+-- A limit this high is a host saying "no limit".
+local NO_LIMIT = 1e9
+
+-- "12 of 150 props. ", or "" when there's nothing to say.
+local function propsLine(): string
+    local count = LocalPlayer:getValue(OUT_KEY)
+    if type(count) ~= "number" then
+        return ""
+    end
+    local found, most = pcall(function()
+        return LocalPlayer:limit(PROPS_LIMIT)
+    end)
+    return if found and most < NO_LIMIT then `{count} of {most} props. ` else ""
+end
 
 local function build(parent: UIParent, isOpen: () -> boolean)
     local label = UI.label({
@@ -49,9 +71,10 @@ local function build(parent: UIParent, isOpen: () -> boolean)
             table.insert(names, entry.text)
         end
         local list = table.concat(names, ", then ")
-        label.text = if #names == 0 then ""
+        local undoText = if #names == 0 then ""
             elseif undo.keyText then `{undo.keyText} undoes {list}.`
             else `Undo takes back {list}.`
+        label.text = propsLine() .. undoText
     end
 
     Events.Update:connect(update)

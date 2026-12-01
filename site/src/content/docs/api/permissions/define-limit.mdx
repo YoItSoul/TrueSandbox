@@ -2,7 +2,7 @@
 title: Permissions.defineLimit
 description: Defines a number that ranks and roles can raise or lower, like how many props each player may have out.
 member: Permissions.defineLimit
-covers: [LimitDefinition, LimitDescriptor, Permissions.limits, ServerPlayer:limit]
+covers: [LimitDefinition, LimitDescriptor, Permissions.limits, ServerPlayer:limit, Player:limit]
 summary: Defines a number that ranks and roles can raise or lower.
 group: Limits
 related: [Permissions.onLimit, Roles.define]
@@ -35,6 +35,8 @@ end
 
 `player:limit(name)` takes the full name or the descriptor and gives back the highest of what the player's rank says (from [`Permissions.onLimit`](/api/permissions/on-limit/)) and what each of their roles gives, or the default when none says anything. Ask it each time, since a rank or role can change at any moment.
 
+On a player's game, `LocalPlayer:limit(name)` gives their own number, for showing it, like "12 of 150 props". It takes the full name (or your mod's short one), and the server tells it again whenever it tells the game its permissions. The server still decides: see [On the player's game](/api/permissions/#on-the-players-game).
+
 Limits count toward the same 256 a mod has for permissions. Defining one again, as a mod does when it reloads, updates it.
 
 ## Errors
@@ -44,3 +46,5 @@ Limits count toward the same 256 a mod has for permissions. Defining one again, 
 | No `default`. | `Say how much everyone gets when no rank or role says otherwise, like default = 150.` |
 | `default` is out of range. | `default is a number from 0 to 1000000000, not -1.` |
 | `player:limit` names a limit no mod defined. | `No mod defined the limit "x:y". Check its spelling, or define it with Permissions.defineLimit first.` |
+| On a player's game, `limit` names a limit the server hasn't told it about. | `No mod on this server defined the limit "x:y", or the server hasn't told this game yet. Check its spelling.` |
+| On a player's game, `limit` is asked about another player. | `player:limit on a player's game only knows about that player: pass LocalPlayer. The server knows about everyone.` |

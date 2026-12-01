@@ -512,6 +512,7 @@ declare extern type Player extends Entity with
     read waterLevel: number
     read isSwimming: boolean
     read isClimbing: boolean -- experimental
+    function limit(self, name: string): number -- experimental -- client
     read isOutOfSight: boolean
     read isSpectating: boolean
     read isMoving: boolean

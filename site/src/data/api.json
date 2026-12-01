@@ -13159,6 +13159,15 @@
 			"experimental": false
 		}
 	],
+	"Player:limit": [
+		{
+			"declaration": "function Player:limit(name: string): number",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"Player:usesFreedom": [
 		{
 			"declaration": "function Player:usesFreedom(freedom: string): boolean",

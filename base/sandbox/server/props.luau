@@ -22,6 +22,10 @@
 --     so a tool can't get round it.
 --
 -- Undoing or removing something makes room again.
+--
+-- Each player's own game is told how many things they have out (the
+-- value "sandbox:propsOut", for them alone), so the spawn menu can
+-- show "12 of 150 props." beside its limit (player:limit there).
 -- ============================================================
 
 local PROPS = Permissions.defineLimit("props", {
@@ -88,4 +92,19 @@ end)
 
 Events.PlayerLeft:connect(function(player)
     lastTold[player.matchId] = nil
+end)
+
+-- Twice a second is soon enough for a line in a menu, and a value
+-- that didn't change isn't sent again.
+local COUNT_EVERY_SECONDS = 0.5
+local OUT_KEY = "sandbox:propsOut"
+local OWN_GAME_ONLY: ValueOptions = { visibleTo = "owner" }
+
+Timers.every(COUNT_EVERY_SECONDS, function()
+    for _, player in Players.all() do
+        local count = #Entities.ownedBy(player)
+        if player:getValue(OUT_KEY) ~= count then
+            player:setValue(OUT_KEY, count, OWN_GAME_ONLY)
+        end
+    end
 end)
