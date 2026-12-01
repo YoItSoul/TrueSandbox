@@ -81,13 +81,17 @@ Animation.setMoveClips({ idle = "my_moves:Idle_Proud", walk = "my_moves:Strut", 
 
 Base plays a few more for what happens in a game: a flinch where someone is hit (knocked back by a big hit), a reach when they use something, a push when they open a door, an overhand throw, a reach down and arms held out while carrying, and a drink or a bite when a mod asks. Its README says how a game mode changes those (`base:body_clips`).
 
-## Turning heads
+## Turning heads and reaching
 
 <Members area="animation" group="Turning heads" />
 
 [`Animation.turnHead`](/api/animation/turn-head/) turns someone's head toward a point, a thing, or a person, and follows it as either moves, over whatever clips they're playing. Only the head turns (and the neck and chest with `chest = true`), within 70 degrees each way of where the body faces. For now it turns sideways only: a target above or below is looked at level. `nil` lets go.
 
 <Example name="animation/watchful_guard" />
+
+[`Animation.reach`](/api/animation/reach/) bends an arm so the hand rests on a point, a thing, or one of a thing's [named points](/api/models/points/), like a gun's `hand_l`, and follows it as it moves:
+
+<Example name="animation/hand_on_crates" />
 
 ## Time and every player's game
 

@@ -102,6 +102,15 @@
 			"experimental": true
 		}
 	],
+	"Animation.reach": [
+		{
+			"declaration": "Animation.reach: (person: Person, hand: \"left\" | \"right\", target: (vector | Entity | Person | ReachTarget)?, options: ReachOptions?) -> ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"Animation.rigOf": [
 		{
 			"declaration": "Animation.rigOf: (personOrModel: Person | string) -> AnimationRig?",
@@ -14502,6 +14511,42 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"ReachOptions.bone": [
+		{
+			"declaration": "read ReachOptions.bone: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"ReachOptions.weight": [
+		{
+			"declaration": "read ReachOptions.weight: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"ReachTarget.entity": [
+		{
+			"declaration": "read ReachTarget.entity: Entity | Person",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"ReachTarget.point": [
+		{
+			"declaration": "read ReachTarget.point: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"RecentGame.bots": [
@@ -30143,6 +30188,24 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"type ReachOptions": [
+		{
+			"declaration": "export type ReachOptions = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"type ReachTarget": [
+		{
+			"declaration": "export type ReachTarget = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"type Realm": [

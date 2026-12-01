@@ -1,0 +1,55 @@
+---
+title: Animation.reach
+description: Bends someone's arm so their hand rests on a point, a thing, or one of its named points, and keeps it there.
+member: Animation.reach
+covers: [ReachTarget, ReachOptions]
+summary: Bends someone's arm so their hand rests on a point or a thing.
+group: Turning heads
+related: [Animation.turnHead, Models.points]
+guide: /api/animation/#turning-heads-and-reaching
+---
+
+Bends someone's arm so their hand rests on a point, a thing, or one of a thing's [named points](/api/models/points/), over whatever they're playing. A hand on a thing follows it as it moves, until you let go with `nil`.
+
+```lua server given="guard: Character, crate: ServerEntity, gun: ServerEntity"
+-- A hand on the crate, wherever it goes.
+Animation.reach(guard, "right", crate)
+
+-- The left hand on the gun's left-hand grip.
+Animation.reach(guard, "left", { entity = gun, point = "hand_l" })
+
+-- Let go: the arm goes back to its animation.
+Animation.reach(guard, "right", nil)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `person` | `Person` | The player, bot, or character. |
+| `hand` | `"left" \| "right"` | Which hand. |
+| `target` | `(vector \| Entity \| Person \| ReachTarget)?` | Where the hand goes: a point, a thing or person to follow, or `{ entity, point }` for one of its named points. `nil` lets go. |
+| `options` | `ReachOptions?` | Below. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `weight` | `number?` | How far the hand goes toward the target, from 0 (not at all) to 1 (all the way, the default). |
+| `bone` | `string?` | The hand's bone, for a rig that isn't humanoid, like a creature's `"claw_l"`. The two bones above it are the arm that bends. The default is the humanoid's hand. |
+
+## Notes
+
+- The arm bends at the elbow, which goes back and down, the way an elbow does.
+- A target out of reach gets the arm stretched straight toward it.
+- Every player's game is told once when the target changes, and bends the arm itself as things move.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `hand` is something else. | `A hand is "left" or "right", not "middle".` |
+| The table has no `entity`. | `Animation.reach's target table names an entity, like { entity = gun, point = "hand_l" }.` |
+| The thing has no point by that name. | The message lists its points. |
+| The body has no bone by that name. | The message lists some it has. |
+| An option it doesn't have. | The message names it. |

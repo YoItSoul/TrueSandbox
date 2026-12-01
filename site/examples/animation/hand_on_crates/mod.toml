@@ -1,0 +1,6 @@
+id = "hand_on_crates"
+name = "Hand on the crates"
+version = "0.1.0"
+api_version = "0.2"
+description = "A robot guard who rests their left hand on top of a stack of crates beside them."
+authors = ["True Sandbox"]

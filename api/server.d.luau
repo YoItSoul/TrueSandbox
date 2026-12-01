@@ -399,6 +399,19 @@ export type TurnHeadOptions = { -- experimental
     read bone: string?, -- experimental
 }
 
+--- A thing for Animation.reach to put a hand on, and one of its named points (Models.points).
+export type ReachTarget = { -- experimental
+    read entity: Entity | Person, -- experimental
+    read point: string?, -- experimental
+}
+
+--- How Animation.reach bends an arm: how much (0 to 1), and which bone is the hand on a rig that
+--- isn't humanoid.
+export type ReachOptions = { -- experimental
+    read weight: number?, -- experimental
+    read bone: string?, -- experimental
+}
+
 --- Animation on the server: what people play. rigOf says which rig a body or model is on (nil when
 --- it isn't humanoid).
 declare Animation: SharedAnimation & { -- experimental
@@ -408,6 +421,7 @@ declare Animation: SharedAnimation & { -- experimental
     playing: (person: Person) -> { AnimationTrack }, -- experimental
     rigOf: (personOrModel: Person | string) -> AnimationRig?, -- experimental
     turnHead: (person: Person, target: (vector | Entity | Person)?, options: TurnHeadOptions?) -> (), -- experimental
+    reach: (person: Person, hand: "left" | "right", target: (vector | Entity | Person | ReachTarget)?, options: ReachOptions?) -> (), -- experimental
 } -- experimental
 
 -- How a game mode says a player sees, while positions are kept secret: everyone within radius
