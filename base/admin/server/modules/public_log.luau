@@ -75,6 +75,12 @@ local function whyNot(): string
         else "This server keeps its admin log to its owner."
 end
 
+-- Why this player may not read the log, for their chat, or nil when
+-- they may.
+local function refusal(asker: ServerPlayer?): Told.Told?
+    return if asker and not mayRead(asker) then Told.make(whyNot()) else nil
+end
+
 local function lineOf(entry: Entry): string
     local rank = if entry.rank ~= "" then ` ({entry.rank})` else ""
     local silent = if entry.silent then " (silent)" else ""
@@ -298,6 +304,7 @@ return table.freeze({
     sendPage = sendPage,
     newest = newest,
     whileAway = whileAway,
+    refusal = refusal,
     noteSeen = noteSeen,
     stopSending = stopSending,
     isOwner = isOwner,

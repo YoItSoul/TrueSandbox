@@ -18,11 +18,12 @@ local Reports = require("./reports")
 local Shared = require("../../shared/admin")
 local Targets = require("./targets")
 local Telling = require("./telling")
+local Told = require("../../shared/told")
 local Votes = require("./votes")
 
-local KICK_HELP = "Type votekick <player> <reason>. Reasons: cheating, harassment, griefing, hate, other."
+local KICK_HELP = Told.make("Type votekick <player> <reason>. Reasons: cheating, harassment, griefing, hate, other.")
 
-local function voteKick(caller: ServerPlayer?, words: { string }): string
+local function voteKick(caller: ServerPlayer?, words: { string }): Telling.Said
     local reason = Shared.REASON_WORDS[string.lower(words[2] or "")]
     if not words[1] or not reason then
         return KICK_HELP
@@ -34,30 +35,30 @@ end
 
 -- votemap <map> [game mode]: without a game mode, keeps the one
 -- playing. The map must be one that game mode can play on.
-local function voteMap(caller: ServerPlayer?, words: { string }): string
+local function voteMap(caller: ServerPlayer?, words: { string }): Telling.Said
     local current = Session.current()
     local gameMode = words[2] or (if current then current.gameMode.id else "")
     local wanted = string.lower(words[1] or "")
     if wanted == "" then
-        return "Type votemap <map> [game mode]. Type maps to see them."
+        return Told.make("Type votemap <map> [game mode]. Type maps to see them.")
     end
     for _, map in Session.maps(gameMode) do
         if string.lower(map.id) == wanted or string.lower(map.name) == wanted then
             return Votes.startMap(caller, gameMode, map.id, map.name)
         end
     end
-    return `There's no map "{words[1]}" for {gameMode}. Type maps to see them.`
+    return Told.make('There\'s no map "{map}" for {gameMode}. Type maps to see them.', { map = words[1], gameMode = gameMode })
 end
 
-local function vote(caller: ServerPlayer?, words: { string }): string
+local function vote(caller: ServerPlayer?, words: { string }): Telling.Said
     local choice = string.lower(words[1] or "")
     if choice == "cancel" then
         return Votes.cancel(caller)
     elseif not caller then
-        return "Votes are for players."
+        return Told.make("Votes are for players.")
     elseif choice == "" then
         Votes.showRunning()
-        return "Type vote yes or vote no, or press the keys on the vote card."
+        return Told.make("Type vote yes or vote no, or press the keys on the vote card.")
     end
     return Votes.cast(caller, choice)
 end
@@ -73,7 +74,7 @@ local function report(caller: ServerPlayer?, words: { string }): Telling.Said
     return Reports.report(caller, found.players[1], CommandWords.rest(words, 2))
 end
 
-local function reports(caller: ServerPlayer?, _words: { string }): string
+local function reports(caller: ServerPlayer?, _words: { string }): Telling.Said
     return Reports.listWaiting(caller)
 end
 

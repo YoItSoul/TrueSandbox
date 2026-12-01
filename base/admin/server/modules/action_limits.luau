@@ -11,6 +11,8 @@
 -- back doesn't start them over, and they go when the server stops.
 -- ============================================================
 
+local Told = require("../../shared/told")
+
 local HOUR_SECONDS = 3600
 
 local LIMIT_OF: { [string]: string } = table.freeze({
@@ -19,7 +21,12 @@ local LIMIT_OF: { [string]: string } = table.freeze({
     slay = `{Mod.id}:slays_per_hour`,
 } :: { [string]: string })
 
-local VERBS: { [string]: string } = table.freeze({ kick = "kick", ban = "ban", slay = "slay" } :: { [string]: string })
+-- "You can kick 5 times an hour here", by action, with its plural.
+local REACHED: { [string]: string } = table.freeze({
+    kick = "limit.kicks",
+    ban = "limit.bans",
+    slay = "limit.slays",
+} :: { [string]: string })
 
 -- When each counted action was, by action and account.
 local done: { [string]: { number } } = {}
@@ -42,7 +49,7 @@ local function recent(key: string): { number }
 end
 
 -- Why the actor can't do this now, or nil.
-local function problem(actor: ServerPlayer?, what: string): string?
+local function problem(actor: ServerPlayer?, what: string): Told.Said?
     local limit = LIMIT_OF[what]
     if not actor or not limit then
         return nil
@@ -51,8 +58,7 @@ local function problem(actor: ServerPlayer?, what: string): string?
     if #recent(keyOf(actor, what)) < most then
         return nil
     end
-    local times = if most == 1 then "once" else `{most} times`
-    return `You can {VERBS[what]} {times} an hour here, and you have. Try again later.`
+    return Told.make(REACHED[what], { count = most })
 end
 
 local function note(actor: ServerPlayer?, what: string)

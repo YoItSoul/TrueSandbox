@@ -33,10 +33,14 @@ local RankFile = require("./rank_file")
 local Ranks = require("./ranks")
 local Shared = require("../../shared/admin")
 local Telling = require("./telling")
+local Told = require("../../shared/told")
 
 type Rank = RankFile.Rank
 type Edited = RankFile.Edited
-type Undo = { label: string, before: Edited, given: { [string]: Ranks.GivenRank } }
+-- label is the change in English, for the log and the menu; told is
+-- the same in each player's language.
+type Undo = { label: string, told: Told.Said, before: Edited, given: { [string]: Ranks.GivenRank } }
+type Label = { text: string, told: Told.Said }
 type Asked = (question: string) -> ()
 
 -- What the menu asks a rank to become.
@@ -49,7 +53,7 @@ local NAME_PATTERN = "^%l[%l%d_]*$"
 local OTHER_MODS_PERMISSION = "^[%l%d_]+:[%l%d_]+$"
 -- "rank bea player" takes a rank away, so these can't be ranks.
 local NOT_NAMES = table.freeze({ player = true, none = true } :: { [string]: boolean })
-local NEEDS_CONFIRMING = "That needs confirming: press Confirm in the menu, or add the word confirm to the command."
+local NEEDS_CONFIRMING = Told.make("That needs confirming: press Confirm in the menu, or add the word confirm to the command.")
 
 local undos: { Undo } = {}
 
@@ -91,16 +95,16 @@ local function highestFor(actor: ServerPlayer?): number
 end
 
 -- Whether actor may change this rank at all.
-local function changeProblem(actor: ServerPlayer?, rank: Rank): string?
+local function changeProblem(actor: ServerPlayer?, rank: Rank): Telling.Said?
     local problem = Actions.gate(actor, "ranks", nil)
     if problem then
         return problem
     elseif rank.name == RankFile.TOP_RANK then
-        return "Superadmin always has every power and the top level, so it can't be changed in the game. That way nobody can lock the server out of it."
+        return Told.make("Superadmin always has every power and the top level, so it can't be changed in the game. That way nobody can lock the server out of it.")
     elseif rank.source == "admin.toml" then
-        return `{rank.title} is set in admin.toml, so it can only be changed there.`
+        return Told.make("{rank} is set in admin.toml, so it can only be changed there.", { rank = rank.title })
     elseif rank.level >= Ranks.levelOf(actor) then
-        return `{rank.title} is your own rank or above it, so you can't change it.`
+        return Told.make("{rank} is your own rank or above it, so you can't change it.", { rank = rank.title })
     end
     return nil
 end
@@ -118,15 +122,15 @@ end
 -- Whether a rank as it would be is within actor's own power: a level
 -- they may give, powers they have themselves (only the ones it gains
 -- are checked), and bans no longer than theirs.
-local function strengthProblem(actor: ServerPlayer?, before: Rank?, after: Rank): string?
+local function strengthProblem(actor: ServerPlayer?, before: Rank?, after: Rank): Told.Told?
     local highest = highestFor(actor)
     if after.level % 1 ~= 0 or after.level < 1 or after.level > highest then
-        return `A rank's level has to be a whole number from 1 to {highest}, below yours and below superadmin's.`
+        return Told.make("A rank's level has to be a whole number from 1 to {highest}, below yours and below superadmin's.", { highest = highest })
     end
     for power in after.powers do
         local isNew = not before or not before.powers[power]
         if isNew and not actorHas(actor, power) then
-            return `Your rank doesn't have the {power} power, so you can't give it to a rank.`
+            return Told.make("Your rank doesn't have the {power} power, so you can't give it to a rank.", { power = power })
         end
     end
     local own = if actor then Ranks.rankOf(actor) else nil
@@ -134,18 +138,18 @@ local function strengthProblem(actor: ServerPlayer?, before: Rank?, after: Rank)
     local longest = after.longestBanSeconds or math.huge
     local longestBefore = if before and before.powers.ban then before.longestBanSeconds or math.huge else 0
     if after.powers.ban and ownLongest and longest > ownLongest and longest > longestBefore then
-        return `Your rank can ban for {ownLongest / Shared.HOUR} hours at most, so a rank you change can't ban for longer.`
+        return Told.make("Your rank can ban for {hours} hours at most, so a rank you change can't ban for longer.", { hours = ownLongest / Shared.HOUR })
     end
     return nil
 end
 
-local function nameProblem(name: string): string?
+local function nameProblem(name: string): Told.Told?
     if #name > LONGEST_NAME or not string.match(name, NAME_PATTERN) then
-        return "A rank's name is one word of lowercase letters, digits, and _, starting with a letter, like helper."
+        return Told.make("A rank's name is one word of lowercase letters, digits, and _, starting with a letter, like helper.")
     elseif NOT_NAMES[name] or RankFile.currentName(name) ~= name then
-        return `"{name}" can't be a rank's name.`
+        return Told.make("\"{name}\" can't be a rank's name.", { name = name })
     elseif Ranks.named(name) then
-        return `There's a rank called {name} already.`
+        return Told.make("There's a rank called {name} already.", { name = name })
     end
     return nil
 end
@@ -179,22 +183,22 @@ end
 
 -- Saves the ranks as they'll be, takes a removed rank from those it
 -- was given to, keeps what it was for undo, and tells everyone.
-local function commit(actor: ServerPlayer?, label: string, after: Edited, takenRank: string?): string
+local function commit(actor: ServerPlayer?, label: Label, after: Edited, takenRank: string?): Telling.Said
     local before = copyOf(Ranks.edited())
     local failure = Ranks.useEdited(after)
     if failure then
         return failure
     end
     local given: { [string]: Ranks.GivenRank } = if takenRank then Ranks.takeFromEveryone(takenRank) else {}
-    table.insert(undos, { label = label, before = before, given = given })
+    table.insert(undos, { label = label.text, told = label.told, before = before, given = given })
     if #undos > MOST_UNDOS then
         table.remove(undos, 1)
     end
     tellEveryone()
-    AdminLog.record(`{AdminLog.who(actor)} {label}`)
-    AdminLog.publish(actor, label)
-    Telling.tellOtherStaff(`{Actions.byName(actor)} {label}.`, { actor })
-    return `Done: {label}.`
+    AdminLog.record(`{AdminLog.who(actor)} {label.text}`)
+    AdminLog.publish(actor, label.text)
+    Telling.tellOtherStaff(Told.make("{by} {change}.", { by = Actions.byWho(actor), change = label.told }), { actor })
+    return Told.make("Done: {change}.", { change = label.told })
 end
 
 local function replacing(rank: Rank): Edited
@@ -208,8 +212,8 @@ end
 -- 3. The changes
 -- ============================================================
 
-local function make(actor: ServerPlayer?, name: string, title: string): string
-    local problem = Actions.gate(actor, "ranks", nil) or nameProblem(name)
+local function make(actor: ServerPlayer?, name: string, title: string): Telling.Said
+    local problem: Telling.Said? = Actions.gate(actor, "ranks", nil) or nameProblem(name)
     if problem then
         return problem
     end
@@ -219,21 +223,39 @@ local function make(actor: ServerPlayer?, name: string, title: string): string
     if problem then
         return problem
     end
-    return commit(actor, `made the rank {shown}`, replacing(rank))
+    local label: Label = { text = `made the rank {shown}`, told = Told.make("made the rank {rank}", { rank = shown }) }
+    return commit(actor, label, replacing(rank))
 end
 
 local function listOf(powers: { string }): string
     return table.concat(powers, ", ")
 end
 
+-- The parts of a change one after another, with commas between.
+-- Each but the last is its own Told ("{line},"), so the whole stays
+-- shallow enough to show.
+local function joined(parts: { Label }): Label
+    local texts: { string } = {}
+    local tolds: { Told.Said } = {}
+    for index, part in parts do
+        table.insert(texts, part.text)
+        local told: Told.Said = if index < #parts then Told.make("{line},", { line = part.told }) else part.told
+        table.insert(tolds, told)
+    end
+    return { text = table.concat(texts, ", "), told = if #parts == 1 then parts[1].told else Told.join(tolds) }
+end
+
 -- What changed between two versions of a rank, for the log and undo.
-local function describe(before: Rank, after: Rank): string
-    local parts: { string } = {}
+local function describe(before: Rank, after: Rank): Label
+    local parts: { Label } = {}
+    local function add(text: string, told: Told.Told)
+        table.insert(parts, { text = text, told = told })
+    end
     if before.title ~= after.title then
-        table.insert(parts, `renamed {before.title} to {after.title}`)
+        add(`renamed {before.title} to {after.title}`, Told.make("renamed {old} to {new}", { old = before.title, new = after.title }))
     end
     if before.level ~= after.level then
-        table.insert(parts, `moved {after.title} to level {after.level}`)
+        add(`moved {after.title} to level {after.level}`, Told.make("moved {rank} to level {level}", { rank = after.title, level = after.level }))
     end
     local gained: { string } = {}
     local lost: { string } = {}
@@ -250,29 +272,35 @@ local function describe(before: Rank, after: Rank): string
     table.sort(gained)
     table.sort(lost)
     if #gained > 0 then
-        table.insert(parts, `gave {after.title} {listOf(gained)}`)
+        add(`gave {after.title} {listOf(gained)}`, Told.make("gave {rank} {powers}", { rank = after.title, powers = listOf(gained) }))
     end
     if #lost > 0 then
-        table.insert(parts, `took {listOf(lost)} from {after.title}`)
+        add(`took {listOf(lost)} from {after.title}`, Told.make("took {powers} from {rank}", { powers = listOf(lost), rank = after.title }))
     end
-    if before.longestBanSeconds ~= after.longestBanSeconds then
-        local hours = if after.longestBanSeconds then `up to {after.longestBanSeconds / Shared.HOUR} hours` else "any length"
-        table.insert(parts, `let {after.title} ban for {hours}`)
+    local longest = after.longestBanSeconds
+    if before.longestBanSeconds ~= longest then
+        local hours = if longest then `up to {longest / Shared.HOUR} hours` else "any length"
+        add(
+            `let {after.title} ban for {hours}`,
+            if longest
+                then Told.make("let {rank} ban for up to {hours} hours", { rank = after.title, hours = longest / Shared.HOUR })
+                else Told.make("let {rank} ban for any length", { rank = after.title })
+        )
     end
-    return table.concat(parts, ", ")
+    return joined(parts)
 end
 
 -- Changes a rank to after, if actor may.
-local function change(actor: ServerPlayer?, before: Rank, after: Rank, confirmed: boolean, ask: Asked?): string
+local function change(actor: ServerPlayer?, before: Rank, after: Rank, confirmed: boolean, ask: Asked?): Telling.Said
     local problem = changeProblem(actor, before) or strengthProblem(actor, before, after)
     if problem then
         return problem
     elseif after.title == "" then
-        return "Give the rank a title."
+        return Told.make("Give the rank a title.")
     end
     local label = describe(before, after)
-    if label == "" then
-        return "Nothing changed."
+    if label.text == "" then
+        return Told.make("Nothing changed.")
     end
     if changesRankGivers(before, after) and actor and not confirmed then
         if ask then
@@ -298,7 +326,7 @@ local function ownPowersFrom(list: { string }, rank: Rank): { [string]: boolean 
     return powers
 end
 
-local function save(actor: ServerPlayer?, rank: Rank, wanted: Wanted, confirmed: boolean, ask: Asked?): string
+local function save(actor: ServerPlayer?, rank: Rank, wanted: Wanted, confirmed: boolean, ask: Asked?): Telling.Said
     local longest = if wanted.banHours > 0 then wanted.banHours * Shared.HOUR else nil
     local after = changed(rank, cleanTitle(wanted.title), wanted.level, ownPowersFrom(wanted.powers, rank), longest)
     return change(actor, rank, after, confirmed, ask)
@@ -319,13 +347,13 @@ end
 
 -- Moves a rank past the one above or below it: the two swap levels,
 -- or when the other can't be changed, this one goes just past it.
-local function move(actor: ServerPlayer?, rank: Rank, isUp: boolean): string
-    local problem = changeProblem(actor, rank)
+local function move(actor: ServerPlayer?, rank: Rank, isUp: boolean): Telling.Said
+    local problem: Telling.Said? = changeProblem(actor, rank)
     local other = neighbour(rank, isUp)
     if problem then
         return problem
     elseif not other then
-        return `{rank.title} is already the {if isUp then "highest" else "lowest"} rank.`
+        return Told.make(if isUp then "{rank} is already the highest rank." else "{rank} is already the lowest rank.", { rank = rank.title })
     end
     local after = copyOf(Ranks.edited())
     local isSwap = changeProblem(actor, other) == nil
@@ -338,17 +366,22 @@ local function move(actor: ServerPlayer?, rank: Rank, isUp: boolean): string
     if isSwap then
         after.ranks[other.name] = withLevel(other, rank.level)
     end
-    return commit(actor, `moved {rank.title} {if isUp then "above" else "below"} {other.title}`, after)
+    local values = { rank = rank.title, other = other.title }
+    local label: Label = {
+        text = `moved {rank.title} {if isUp then "above" else "below"} {other.title}`,
+        told = Told.make(if isUp then "moved {rank} above {other}" else "moved {rank} below {other}", values),
+    }
+    return commit(actor, label, after)
 end
 
-local function remove(actor: ServerPlayer?, rank: Rank, confirmed: boolean, ask: Asked?): string
+local function remove(actor: ServerPlayer?, rank: Rank, confirmed: boolean, ask: Asked?): Telling.Said
     local problem = changeProblem(actor, rank)
     if problem then
         return problem
     end
     local inFile, inGame = Ranks.holders(rank.name)
     if #inFile > 0 then
-        return `admin.toml gives {rank.title} to {#inFile} people, so take them out of it first.`
+        return Told.make("admin.toml gives {rank} to {count} people, so take them out of it first.", { rank = rank.title, count = #inFile })
     end
     local needsAsking = #inGame > 0 or rank.powers.ranks == true
     if needsAsking and actor and not confirmed then
@@ -362,7 +395,13 @@ local function remove(actor: ServerPlayer?, rank: Rank, confirmed: boolean, ask:
     after.ranks[rank.name] = nil
     after.removed[rank.name] = if RankFile.builtIn(rank.name) then true else nil
     local taken = if #inGame > 0 then ` and took it from {#inGame} ` .. (if #inGame == 1 then "person" else "people") else ""
-    return commit(actor, `removed the rank {rank.title}{taken}`, after, rank.name)
+    local label: Label = {
+        text = `removed the rank {rank.title}{taken}`,
+        told = if #inGame > 0
+            then Told.make("ranks.removed_and_taken", { rank = rank.title, count = #inGame })
+            else Told.make("removed the rank {rank}", { rank = rank.title }),
+    }
+    return commit(actor, label, after, rank.name)
 end
 
 -- What a rank would be once an undo puts ranks.toml back to before.
@@ -398,7 +437,7 @@ local function isSameRank(first: Rank?, second: Rank?): boolean
 end
 
 -- Whether actor could have made the change that undoing would make.
-local function undoProblem(actor: ServerPlayer?, now: Edited, before: Edited): string?
+local function undoProblem(actor: ServerPlayer?, now: Edited, before: Edited): Telling.Said?
     local names: { [string]: boolean } = {}
     for _, list in { now.ranks, before.ranks, now.removed, before.removed } :: { { [string]: any } } do
         for name in list do
@@ -408,7 +447,7 @@ local function undoProblem(actor: ServerPlayer?, now: Edited, before: Edited): s
     for name in names do
         local current = Ranks.named(name)
         local back = rankAfterUndo(name, before)
-        local problem = if isSameRank(current, back) then nil
+        local problem: Telling.Said? = if isSameRank(current, back) then nil
             else (if current then changeProblem(actor, current) else nil)
                 or (if back then strengthProblem(actor, current, back) else nil)
         if problem then
@@ -418,17 +457,17 @@ local function undoProblem(actor: ServerPlayer?, now: Edited, before: Edited): s
     return nil
 end
 
-local function undo(actor: ServerPlayer?): string
+local function undo(actor: ServerPlayer?): Telling.Said
     local last = undos[#undos]
-    local problem = Actions.gate(actor, "ranks", nil)
+    local problem: Telling.Said? = Actions.gate(actor, "ranks", nil)
     if problem then
         return problem
     elseif not last then
-        return "There's nothing to undo."
+        return Told.make("There's nothing to undo.")
     end
     problem = undoProblem(actor, Ranks.edited(), last.before)
     if problem then
-        return `You can't undo "{last.label}": {problem}`
+        return Told.make("You can't undo \"{change}\": {problem}", { change = last.told, problem = problem })
     end
     local failure = Ranks.useEdited(copyOf(last.before))
     if failure then
@@ -439,24 +478,29 @@ local function undo(actor: ServerPlayer?): string
     tellEveryone()
     AdminLog.record(`{AdminLog.who(actor)} undid: {last.label}`)
     AdminLog.publish(actor, `undid: {last.label}`)
-    Telling.tellOtherStaff(`{Actions.byName(actor)} undid: {last.label}.`, { actor })
-    return `Undone: {last.label}.`
+    Telling.tellOtherStaff(Told.make("{by} undid: {change}.", { by = Actions.byWho(actor), change = last.told }), { actor })
+    return Told.make("Undone: {change}.", { change = last.told })
 end
 
 -- ============================================================
 -- 4. Typed: rankedit
 -- ============================================================
 
-local USAGE = "Type rankedit new <name> [title], rankedit <rank> title <title>, level <number>, up, down, give <power>, take <power>, bans <hours> (0 for any length), remove, or rankedit undo."
+local USAGE = Told.make(
+    "Type rankedit new <name> [title], rankedit <rank> title <title>, level <number>, up, down, give <power>, take <power>, bans <hours> (0 for any length), remove, or rankedit undo."
+)
 
-local function powerProblem(power: string): string?
+local function powerProblem(power: string): Told.Told?
     if table.find(Shared.POWERS, power) or string.match(power, OTHER_MODS_PERMISSION) then
         return nil
     end
-    return `"{power}" isn't a power. Powers: {table.concat(Shared.POWERS, ", ")}, or another mod's permission by its full name.`
+    return Told.make(
+        "\"{power}\" isn't a power. Powers: {powers}, or another mod's permission by its full name.",
+        { power = power, powers = table.concat(Shared.POWERS, ", ") }
+    )
 end
 
-local function typedChange(caller: ServerPlayer?, rank: Rank, what: string, value: string, confirmed: boolean): string
+local function typedChange(caller: ServerPlayer?, rank: Rank, what: string, value: string, confirmed: boolean): Telling.Said
     local powers = table.clone(rank.powers)
     if what == "title" then
         return change(caller, rank, changed(rank, cleanTitle(value), rank.level, powers, rank.longestBanSeconds), confirmed, nil)
@@ -477,7 +521,7 @@ local function typedChange(caller: ServerPlayer?, rank: Rank, what: string, valu
     return USAGE
 end
 
-local function typed(caller: ServerPlayer?, words: { string }): string
+local function typed(caller: ServerPlayer?, words: { string }): Telling.Said
     local first = string.lower(words[1] or "")
     local confirmed = string.lower(words[#words] or "") == "confirm"
     if first == "undo" then
@@ -488,7 +532,7 @@ local function typed(caller: ServerPlayer?, words: { string }): string
     local rank = Ranks.named(first)
     local what = string.lower(words[2] or "")
     if not rank then
-        return if first == "" then USAGE else `There's no rank called "{first}". Type ranks to see them.`
+        return if first == "" then USAGE else Told.make("There's no rank called \"{rank}\". Type ranks to see them.", { rank = first })
     elseif what == "up" or what == "down" then
         return move(caller, rank, what == "up")
     elseif what == "remove" then
@@ -535,7 +579,7 @@ local function send(asker: ServerPlayer)
         table.insert(lists.banHours, if rank.longestBanSeconds then rank.longestBanSeconds / Shared.HOUR else 0)
         table.insert(lists.sources, rank.source :: string)
         table.insert(lists.canChange, whyNot == nil)
-        table.insert(lists.whyNot, whyNot or "")
+        table.insert(lists.whyNot, if whyNot then Telling.textOf(whyNot) else "")
         table.insert(lists.holders, #inFile + #inGame)
     end
     local givable: { string } = {}
@@ -565,7 +609,7 @@ local LONGEST_TEXT = 200
 
 -- One request from the menu. Its answer goes to the asker's chat
 -- and the bottom of their menu.
-local function fromMenu(asker: ServerPlayer, asked: Shared.EditRankPayload): string
+local function fromMenu(asker: ServerPlayer, asked: Shared.EditRankPayload): Telling.Said
     local function ask(question: string)
         Net.sendTo(Shared.ConfirmRankEdit, asker, { question = question })
     end
@@ -577,7 +621,7 @@ local function fromMenu(asker: ServerPlayer, asked: Shared.EditRankPayload): str
     end
     local rank = Ranks.named(name)
     if not rank then
-        return `There's no rank called "{name}" any more.`
+        return Told.make("There's no rank called \"{rank}\" any more.", { rank = name })
     elseif asked.action == "up" or asked.action == "down" then
         return move(asker, rank, asked.action == "up")
     elseif asked.action == "remove" then
@@ -586,7 +630,7 @@ local function fromMenu(asker: ServerPlayer, asked: Shared.EditRankPayload): str
         local wanted = { title = string.sub(asked.title, 1, LONGEST_TEXT), level = asked.level, powers = asked.powers, banHours = asked.banHours }
         return save(asker, rank, wanted, asked.confirmed, ask)
     end
-    return `The admin menu doesn't know "{asked.action}".`
+    return Told.make("The admin menu doesn't know \"{action}\".", { action = asked.action })
 end
 
 return table.freeze({

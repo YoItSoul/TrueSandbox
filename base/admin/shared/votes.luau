@@ -15,7 +15,8 @@
 -- which players' games read too, so they count down to it without
 -- being told again; 0 once it's over. canVote and yourVote ("yes",
 -- "no", or "") are about the player it's sent to. result is "" while
--- it runs, then the ending.
+-- it runs, then the ending. question and result are Tolds as JSON
+-- (shared/told.luau), which each player's game translates.
 export type VoteState = {
     question: string,
     yes: number,

@@ -10,10 +10,11 @@
 -- ============================================================
 
 local Ranks = require("./ranks")
+local Told = require("../../shared/told")
 
 export type Vote = {
     kind: string,
-    question: string,
+    question: Told.Told,
     starter: string,
     target: ServerPlayer?,
     targetMatchId: string,
@@ -49,16 +50,17 @@ local function kickOut(vote: Vote, tallyText: string)
     end
 end
 
-local function carryOut(vote: Vote, tallyText: string): string
+-- tallyText goes in the ban's note; tally is the same for players.
+local function carryOut(vote: Vote, tallyText: string, tally: Told.Told): Told.Told
     if vote.kind == "kick" then
         kickOut(vote, tallyText)
-        return `The vote passed ({tallyText}), so {vote.targetName} is kicked.`
+        return Told.make("The vote passed ({tally}), so {name} is kicked.", { tally = tally, name = vote.targetName })
     end
     local isChanging, failure = pcall(Session.next, { gameMode = vote.gameMode, map = vote.map })
     if not isChanging then
-        return `The vote passed, but the map can't change: {failure}`
+        return Told.make("The vote passed, but the map can't change: {problem}", { problem = tostring(failure) })
     end
-    return `The vote passed ({tallyText}), so the map is changing.`
+    return Told.make("The vote passed ({tally}), so the map is changing.", { tally = tally })
 end
 
 return table.freeze({ carryOut = carryOut })

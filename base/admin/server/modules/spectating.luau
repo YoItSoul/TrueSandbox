@@ -37,6 +37,7 @@ local AdminLog = require("./admin_log")
 local Ranks = require("./ranks")
 local Shared = require("../../shared/spectating")
 local Telling = require("./telling")
+local Told = require("../../shared/told")
 
 local CHECK_SECONDS = 2
 -- Tells the admin's own game (and only theirs) to show the
@@ -92,13 +93,13 @@ end
 -- 1. Starting, switching, stopping
 -- ============================================================
 
-local function watch(actor: ServerPlayer?, target: ServerPlayer): string
+local function watch(actor: ServerPlayer?, target: ServerPlayer): Telling.Said
     if not actor then
-        return "spectate puts your camera on them, so it only works in the game."
+        return Told.make("spectate puts your camera on them, so it only works in the game.")
     end
     local problem = Actions.gate(actor, "spectate", target)
-        or (if target == actor then "You can't watch yourself." else nil)
-        or (if target.isSpectating then `{target.name} is spectating too.` else nil)
+        or (if target == actor then Told.make("You can't watch yourself.") else nil)
+        or (if target.isSpectating then Told.make("{name} is spectating too.", { name = target.name }) else nil)
     if problem then
         return problem
     end
@@ -109,13 +110,14 @@ local function watch(actor: ServerPlayer?, target: ServerPlayer): string
         table.insert(names, target.name)
     end
     AdminLog.record(`{AdminLog.who(actor)} started watching {AdminLog.who(target)}`)
-    Telling.tellOtherStaff(`{actor.name} is watching {target.name}.`, { actor, target })
-    return `Watching {target.name}. Only admins hear you while you watch.`
+    local watching = Told.make("{by} is watching {name}.", { by = actor.name, name = target.name })
+    Telling.tellOtherStaff(watching, { actor, target })
+    return Told.make("Watching {name}. Only admins hear you while you watch.", { name = target.name })
 end
 
-local function fly(actor: ServerPlayer?): string
+local function fly(actor: ServerPlayer?): Telling.Said
     if not actor then
-        return "spectate moves your camera, so it only works in the game."
+        return Told.make("spectate moves your camera, so it only works in the game.")
     end
     local problem = Actions.gate(actor, "spectate", nil)
     if problem then
@@ -123,12 +125,12 @@ local function fly(actor: ServerPlayer?): string
     end
     begin(actor, nil)
     AdminLog.record(`{AdminLog.who(actor)} is flying as a free camera`)
-    return "Free camera: move where you look. Only admins hear you while you watch."
+    return Told.make("Free camera: move where you look. Only admins hear you while you watch.")
 end
 
-local function stop(actor: ServerPlayer?): string
+local function stop(actor: ServerPlayer?): Telling.Said
     if not actor or not actor.isSpectating then
-        return "You aren't spectating."
+        return Told.make("You aren't spectating.")
     end
     local howLong = lasted(actor)
     publishWatch(actor)
@@ -136,15 +138,15 @@ local function stop(actor: ServerPlayer?): string
     actor:removeValue(CARD_VALUE)
     startedAt[actor.matchId] = nil
     AdminLog.record(`{AdminLog.who(actor)} stopped spectating after {howLong}`)
-    return "Back where you were."
+    return Told.make("Back where you were.")
 end
 
 -- The next or previous player after the one being watched, so the
 -- admin's game never has to know who else is spectating.
-local function step(actor: ServerPlayer, direction: number): string
+local function step(actor: ServerPlayer, direction: number): Telling.Said
     local list = watchable(actor)
     if #list == 0 then
-        return "There's nobody you can watch."
+        return Told.make("There's nobody you can watch.")
     end
     local current = 0
     for index, player in list do
@@ -173,7 +175,8 @@ local function recheck()
             Telling.tell(player, stop(player))
         elseif watched and not Ranks.outranks(player, watched) then
             begin(player, nil)
-            Telling.tell(player, `{watched.name}'s rank is now as high as yours, so you're a free camera.`)
+            local key = "{name}'s rank is now as high as yours, so you're a free camera."
+            Telling.tell(player, Told.make(key, { name = watched.name }))
         end
     end
 end
@@ -188,7 +191,7 @@ local function hearOnlyStaff(hearing: VoiceHearing)
 end
 
 -- The keys on the spectating card ask for these.
-local function answer(actor: ServerPlayer, action: string, matchId: string): string
+local function answer(actor: ServerPlayer, action: string, matchId: string): Telling.Said
     if action == "stop" then
         return stop(actor)
     elseif action == "free" then
@@ -197,7 +200,7 @@ local function answer(actor: ServerPlayer, action: string, matchId: string): str
         return step(actor, if action == "next" then 1 else -1)
     end
     local target = Players.get(matchId)
-    return if target then watch(actor, target) else "They've left."
+    return if target then watch(actor, target) else Told.make("They've left.")
 end
 
 local function listen()

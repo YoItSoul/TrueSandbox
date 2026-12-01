@@ -19,6 +19,7 @@
 -- ============================================================
 
 local Shared = require("../shared/votes")
+local Told = require("../shared/told")
 
 local CATEGORY = "Communication"
 local YES_ACTION = "vote_yes"
@@ -65,28 +66,41 @@ end)
 local function howToVote(): string
     local yesKey, noKey = yes.keyText, no.keyText
     if not yesKey or not noKey then
-        return "Type /vote yes or /vote no in chat"
+        return Translations.text("Type /vote yes or /vote no in chat")
     end
-    return `{yesKey} yes · {noKey} no`
+    return Translations.text("{yes} yes · {no} no", { yes = yesKey, no = noKey })
+end
+
+-- A question or result from the server, a Told as JSON, in your
+-- language.
+local function words(json: string): string
+    local decoded: any = if json ~= "" then Json.decode(json) else nil
+    return if type(decoded) == "table" and type(decoded.key) == "string" then Told.text(decoded) else json
 end
 
 local function keysText(state: Shared.VoteState, secondsLeft: number): string
     if state.result ~= "" then
-        return Players.shownText(state.result)
+        return Players.shownText(words(state.result))
     elseif not state.canVote then
-        return `You can't vote on this one · {secondsLeft} s`
+        return Translations.text("You can't vote on this one · {seconds} s", { seconds = secondsLeft })
     elseif state.yourVote ~= "" then
-        return `You voted {state.yourVote} · {secondsLeft} s`
+        local key = if state.yourVote == "yes" then "You voted yes · {seconds} s" else "You voted no · {seconds} s"
+        return Translations.text(key, { seconds = secondsLeft })
     end
-    return `{howToVote()} · {secondsLeft} s`
+    return Translations.text("{how} · {seconds} s", { how = howToVote(), seconds = secondsLeft })
 end
 
 local function show(state: Shared.VoteState)
     local secondsLeft = math.max(0, math.ceil(state.endsAt - Timers.now()))
-    question.text = `Time to vote: {Players.shownText(state.question)}`
+    question.text = Translations.text("Time to vote: {question}", { question = Players.shownText(words(state.question)) })
     keys.text = keysText(state, secondsLeft)
     keys.color = if state.result ~= "" then colors.accent else colors.text
-    counts.text = `{state.yes} yes, {state.no} no. It needs {state.needed} yes of the {state.voters} who can vote.`
+    counts.text = Translations.text("{yes} yes, {no} no. It needs {needed} yes of the {voters} who can vote.", {
+        yes = state.yes,
+        no = state.no,
+        needed = state.needed,
+        voters = state.voters,
+    })
     card.visible = true
 end
 

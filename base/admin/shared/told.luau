@@ -17,13 +17,19 @@
 -- A value can be a Told of its own, looked up first: a ban's length,
 -- or "The server" when nobody typed it. What staff typed (a reason, a
 -- name) is a plain value and stays as they wrote it.
+--
+-- join puts several lines together, like one answer for each player
+-- a command named, each translated, with spaces between.
 -- ============================================================
 
 export type Value = string | number | Told
-export type Told = { key: string, values: { [string]: Value }? }
+export type Told = { key: string, values: { [string]: Value }?, parts: { Value }? }
+-- What a command or a line says: plain text, or a Told.
+export type Said = string | Told
 
--- How deep Tolds go inside each other. Ours go one deep.
-local DEEPEST = 3
+-- How deep Tolds go inside each other: a list of lines joined, each
+-- wrapped, with a length inside, is 4.
+local DEEPEST = 6
 
 local function make(key: string, values: { [string]: Value }?): Told
     return { key = key, values = values }
@@ -43,15 +49,36 @@ local function length(seconds: number?): Told
     return make("length.minutes", { count = math.ceil(seconds / 60) })
 end
 
+-- Several lines as one, with spaces between: plain text when every
+-- line is, and a Told when any isn't.
+local function join(lines: { Said }): Said
+    local allText = true
+    for _, line in lines do
+        allText = allText and type(line) == "string"
+    end
+    if allText then
+        return table.concat(lines :: { any }, " ")
+    end
+    return { key = "", parts = lines :: { any } }
+end
+
 -- The words in this game's language: the player's on their game, the
 -- host's on the server (for the server window and the log).
 local function text(said: Told, depth: number?): string
     local deep = depth or 0
+    local function shown(value: Value): string | number
+        return if type(value) ~= "table" then value elseif deep < DEEPEST then text(value, deep + 1) else ""
+    end
+    if said.parts then
+        local lines: { string } = {}
+        for _, part in said.parts do
+            table.insert(lines, tostring(shown(part)))
+        end
+        return table.concat(lines, " ")
+    end
     local filled: { [string]: string | number } = {}
     for name, value in said.values or {} do
-        filled[name] = if type(value) ~= "table" then value
-            elseif deep < DEEPEST then text(value, deep + 1)
-            else ""
+        filled[name] = shown(value)
     end
     return Translations.text(said.key, filled)
 end
@@ -64,4 +91,4 @@ export type SaidPayload = { told: string, silent: boolean, isResult: boolean }
 local Said: NetDescriptor<SaidPayload> =
     Net.define("admin_said", { told = "string", silent = "boolean", isResult = "boolean" })
 
-return table.freeze({ make = make, length = length, text = text, Said = Said })
+return table.freeze({ make = make, length = length, join = join, text = text, Said = Said })

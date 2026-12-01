@@ -17,43 +17,67 @@ local Ranks = require("./ranks")
 local ServerActions = require("./server_actions")
 local Shared = require("../../shared/admin")
 local Telling = require("./telling")
+local Told = require("../../shared/told")
 
-local function listPlayers(caller: ServerPlayer?, _words: { string }): string
-    if caller and not Telling.isStaff(caller) then
-        return "Only admins see everyone's ids. Type /admins to see who the admins are."
+-- Lines with "; " between, as the parts of one Told.
+local function withSemicolons(lines: { Told.Said }): { Told.Said }
+    local parts: { Told.Said } = {}
+    for index, line in lines do
+        local isLast = index == #lines
+        table.insert(parts, if isLast then line elseif type(line) == "string" then line .. ";" else Told.make("{line};", { line = line }))
     end
-    local lines = {}
-    for _, player in Players.all() do
-        local rank = Ranks.rankOf(player)
-        local title = if rank then rank.title else "Player"
-        local source = Ranks.sourceOf(player)
-        local from = if source ~= "" then ` ({source})` else ""
-        table.insert(lines, `{player.name}  {player.accountId or "(no id)"}  {title}{from}`)
-    end
-    if #lines == 0 then
-        return "Nobody is on the server."
-    end
-    return table.concat(lines, if caller then "; " else "\n")
+    return parts
 end
 
-local function tellAdmins(caller: ServerPlayer?, message: string): string
+local function playerLine(player: ServerPlayer): Told.Told
+    local rank = Ranks.rankOf(player)
+    local source = Ranks.sourceOf(player)
+    local values: { [string]: Told.Value } = {
+        name = player.name,
+        account = player.accountId or Told.make("(no id)"),
+        title = if rank then rank.title else Told.make("Player"),
+        source = source,
+    }
+    return Told.make(if source ~= "" then "{name}  {account}  {title} ({source})" else "{name}  {account}  {title}", values)
+end
+
+local function listPlayers(caller: ServerPlayer?, _words: { string }): Telling.Said
+    if caller and not Telling.isStaff(caller) then
+        return Told.make("Only admins see everyone's ids. Type /admins to see who the admins are.")
+    end
+    local lines: { Told.Said } = {}
+    for _, player in Players.all() do
+        local line = playerLine(player)
+        table.insert(lines, if caller then line else Told.text(line))
+    end
+    if #lines == 0 then
+        return Told.make("Nobody is on the server.")
+    elseif not caller then
+        return table.concat(lines :: { any }, "\n")
+    end
+    return Told.join(withSemicolons(lines))
+end
+
+local function tellAdmins(caller: ServerPlayer?, message: string): Telling.Said
     local line = `To admins from {Actions.byName(caller)}: {message}`
     Log.info(line)
+    local from: Told.Value = if caller then caller.name else Told.make("The server")
+    local told = Told.make("To admins from {name}: {message}", { name = from, message = message })
     local reached = 0
     for _, player in Players.all() do
         if Telling.isStaff(player) and player ~= caller then
-            Messages.post("chat:tell", { matchId = player.matchId, text = line })
+            Telling.tellLine(player, told)
             reached += 1
         end
     end
     AdminLog.record(`{AdminLog.who(caller)} wrote to the admins: {message}`)
     if reached == 0 then
-        return "No admins are on right now. Your message is in the server's log."
+        return Told.make("No admins are on right now. Your message is in the server's log.")
     end
-    return "Sent to the admins."
+    return Told.make("Sent to the admins.")
 end
 
-local function admins(caller: ServerPlayer?, words: { string }): string
+local function admins(caller: ServerPlayer?, words: { string }): Telling.Said
     local message = CommandWords.rest(words, 1)
     if message ~= "" then
         return tellAdmins(caller, message)
@@ -66,13 +90,13 @@ local function admins(caller: ServerPlayer?, words: { string }): string
         end
     end
     if #online == 0 then
-        return "No admins are on right now."
+        return Told.make("No admins are on right now.")
     end
-    return `Admins on now: {table.concat(online, ", ")}. Type /admins <message> to ask them for help.`
+    return Told.make("Admins on now: {admins}. Type /admins <message> to ask them for help.", { admins = table.concat(online, ", ") })
 end
 
-local function listRanks(_caller: ServerPlayer?, _words: { string }): string
-    local lines = {}
+local function listRanks(_caller: ServerPlayer?, _words: { string }): Telling.Said
+    local lines: { Told.Said } = {}
     for _, rank in Ranks.sorted() do
         local powers = {}
         for _, power in Shared.POWERS do
@@ -80,9 +104,10 @@ local function listRanks(_caller: ServerPlayer?, _words: { string }): string
                 table.insert(powers, power)
             end
         end
-        table.insert(lines, `{rank.name} (level {rank.level}): {table.concat(powers, ", ")}`)
+        local values = { rank = rank.name, level = rank.level, powers = table.concat(powers, ", ") }
+        table.insert(lines, Told.make("{rank} (level {level}): {powers}", values))
     end
-    return table.concat(lines, "; ")
+    return Told.join(withSemicolons(lines))
 end
 
 local function listMaps(_caller: ServerPlayer?, _words: { string }): string
@@ -94,26 +119,26 @@ local function listMaps(_caller: ServerPlayer?, _words: { string }): string
 end
 
 -- map <map> [game mode]: without a game mode, keeps the one playing.
-local function changeMap(caller: ServerPlayer?, words: { string }): string
+local function changeMap(caller: ServerPlayer?, words: { string }): Telling.Said
     local current = Session.current()
     local gameMode = words[2] or (if current then current.gameMode.id else "")
     if not words[1] then
-        return "Type map <map> [game mode]. Type maps to see them."
+        return Told.make("Type map <map> [game mode]. Type maps to see them.")
     end
     return ServerActions.changeMap(caller, gameMode, words[1])
 end
 
-local function restart(caller: ServerPlayer?, _words: { string }): string
+local function restart(caller: ServerPlayer?, _words: { string }): Telling.Said
     return ServerActions.restart(caller)
 end
 
-local function say(caller: ServerPlayer?, words: { string }): string
+local function say(caller: ServerPlayer?, words: { string }): Telling.Said
     return ServerActions.say(caller, CommandWords.rest(words, 1))
 end
 
-local function reload(caller: ServerPlayer?, _words: { string }): string
+local function reload(caller: ServerPlayer?, _words: { string }): Telling.Said
     if not Ranks.has(caller, "ranks") then
-        return "Your rank can't reload admin.toml."
+        return Told.make("Your rank can't reload admin.toml.")
     end
     local problems = Ranks.reload()
     PermissionAnswers.follow(Ranks.decidesPermissions())
@@ -122,9 +147,10 @@ local function reload(caller: ServerPlayer?, _words: { string }): string
     end
     AdminLog.record(`{AdminLog.who(caller)} read admin.toml again`)
     if #problems == 0 then
-        return "Read admin.toml again."
+        return Told.make("Read admin.toml again.")
     end
-    return `Read admin.toml again. It has {#problems} problem(s): {table.concat(problems, " ")}`
+    local found = { number = #problems, problems = table.concat(problems, " ") }
+    return Told.make("Read admin.toml again. It has {number} problem(s): {problems}", found)
 end
 
 return table.freeze({

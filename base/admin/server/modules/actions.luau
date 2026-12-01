@@ -28,29 +28,34 @@ local MUTES_KEY = "mutes"
 -- Powers that change the world wait for duty, and for the end of a
 -- round the actor is playing in (admin.toml's [accountability]).
 -- Undoing, like turning noclip off, never waits.
-local function dutyProblem(actor: ServerPlayer?, power: string): string?
+local function dutyProblem(actor: ServerPlayer?, power: string): Telling.Said?
     if not actor or not table.find(Shared.DUTY_POWERS, power) then
         return nil
     end
     local rules = Ranks.accountability()
     if rules.dutyRequired and not DutyState.isOnDuty(actor) then
-        return "You're off duty. Type duty to go on duty first (everyone is told)."
+        return Told.make("You're off duty. Type duty to go on duty first (everyone is told).")
     elseif not rules.powersWhilePlaying and DutyState.isPlaying(actor) then
-        return "You're playing in this round, so that waits until you're out of it. Kick, ban, and mute still work."
+        return Told.make(
+            "You're playing in this round, so that waits until you're out of it. Kick, ban, and mute still work."
+        )
     end
     return nil
 end
 
-local function gate(actor: ServerPlayer?, power: string, target: ServerPlayer?, isUndoing: boolean?): string?
+local function gate(actor: ServerPlayer?, power: string, target: ServerPlayer?, isUndoing: boolean?): Telling.Said?
     if not Ranks.has(actor, power) then
-        return `Your rank doesn't have the {power} power.`
+        return Told.make("Your rank doesn't have the {power} power.", { power = power })
     end
     local problem = if isUndoing then nil else dutyProblem(actor, power)
     if problem then
         return problem
     end
     if target and actor and target ~= actor and not Ranks.outranks(actor, target) then
-        return `{target.name}'s rank is the same as yours or higher, so you can't do that to them.`
+        return Told.make(
+            "{name}'s rank is the same as yours or higher, so you can't do that to them.",
+            { name = target.name }
+        )
     end
     return nil
 end
@@ -82,9 +87,9 @@ end
 -- 1. Kick and ban
 -- ============================================================
 
-local function kick(actor: ServerPlayer?, target: ServerPlayer, reason: string): string
+local function kick(actor: ServerPlayer?, target: ServerPlayer, reason: string): Telling.Said
     local problem = gate(actor, "kick", target)
-        or (if target == actor then "You can't kick yourself." else nil)
+        or (if target == actor then Told.make("You can't kick yourself.") else nil)
         or ActionLimits.problem(actor, "kick")
     if problem then
         return problem
@@ -97,18 +102,18 @@ local function kick(actor: ServerPlayer?, target: ServerPlayer, reason: string):
         then Told.make("{by} kicked {name}: {reason}.", { by = byWho(actor), name = target.name, reason = reason })
         else Told.make("{by} kicked {name}.", { by = byWho(actor), name = target.name }))
     target:kick(reason)
-    return `Kicked {target.name}.`
+    return Told.make("Kicked {name}.", { name = target.name })
 end
 
 -- Whether a ban this long is within what the actor may give: the
 -- admin:longest_ban_hours limit, which their rank's longest_ban_hours
 -- answers, and a role can raise.
-local function lengthProblem(actor: ServerPlayer?, seconds: number?): string?
+local function lengthProblem(actor: ServerPlayer?, seconds: number?): Telling.Said?
     local hours = if actor then actor:limit(`{Mod.id}:longest_ban_hours`) else LimitLists.MOST
     if hours >= LimitLists.MOST then
         return nil
     elseif not seconds or seconds > hours * 3600 then
-        return `You can ban for {math.floor(hours)} hours at most.`
+        return Told.make("You can ban for {hours} hours at most.", { hours = math.floor(hours) })
     end
     return nil
 end
@@ -119,9 +124,9 @@ local function ban(
     seconds: number?,
     reason: string,
     note: string
-): string
+): Telling.Said
     local problem = gate(actor, "ban", target)
-        or (if target == actor then "You can't ban yourself." else nil)
+        or (if target == actor then Told.make("You can't ban yourself.") else nil)
         or lengthProblem(actor, seconds)
         or ActionLimits.problem(actor, "ban")
     if problem then
@@ -137,7 +142,7 @@ local function ban(
         reason = reason,
     }))
     target:ban(reason, { duration = seconds, by = byName(actor), note = note })
-    return `Banned {target.name} {lengthText(seconds)}.`
+    return Told.make("Banned {name} {length}.", { name = target.name, length = Told.length(seconds) })
 end
 
 -- A ban for someone who already left: by their account only.
@@ -148,7 +153,7 @@ local function banAccount(
     seconds: number?,
     reason: string,
     note: string
-): string
+): Telling.Said
     local problem = gate(actor, "ban", nil) or lengthProblem(actor, seconds) or ActionLimits.problem(actor, "ban")
     if problem then
         return problem
@@ -170,10 +175,10 @@ local function banAccount(
         by = byName(actor),
         note = note,
     })
-    return `Banned {name} {lengthText(seconds)}.`
+    return Told.make("Banned {name} {length}.", { name = name, length = Told.length(seconds) })
 end
 
-local function unban(actor: ServerPlayer?, entry: Ban): string
+local function unban(actor: ServerPlayer?, entry: Ban): Telling.Said
     local problem = gate(actor, "unban", nil)
     if problem then
         return problem
@@ -181,12 +186,12 @@ local function unban(actor: ServerPlayer?, entry: Ban): string
     local key = entry.accountId or entry.address or ""
     local name = Telling.bannedName(entry)
     if not Bans.remove(key) then
-        return `{name} isn't banned any more.`
+        return Told.make("{name} isn't banned any more.", { name = name })
     end
     AdminLog.record(`{AdminLog.who(actor)} lifted the ban on {name} ({key}), banned for {entry.reason}`)
     AdminLog.publish(actor, `lifted {name}'s ban for {entry.reason}`)
-    Telling.tellStaff(`{byName(actor)} lifted {name}'s ban.`)
-    return `Lifted {name}'s ban.`
+    Telling.tellStaff(Told.make("{by} lifted {name}'s ban.", { by = byWho(actor), name = name }))
+    return Told.make("Lifted {name}'s ban.", { name = name })
 end
 
 -- ============================================================
@@ -241,7 +246,7 @@ local function mute(
     target: ServerPlayer,
     kind: MuteKind,
     seconds: number?
-): string
+): Telling.Said
     local problem = gate(actor, "mute", target)
     if problem then
         return problem
@@ -268,10 +273,10 @@ local function mute(
             end
         end)
     end
-    return `Muted {target.name}.`
+    return Told.make("Muted {name}.", { name = target.name })
 end
 
-local function unmute(actor: ServerPlayer?, target: ServerPlayer): string
+local function unmute(actor: ServerPlayer?, target: ServerPlayer): Telling.Said
     local problem = gate(actor, "mute", target)
     if problem then
         return problem
@@ -280,7 +285,7 @@ local function unmute(actor: ServerPlayer?, target: ServerPlayer): string
     AdminLog.record(`{AdminLog.who(actor)} unmuted {AdminLog.who(target)}`)
     AdminLog.publish(actor, `unmuted {target.name}`)
     Telling.announce(Told.make("{by} unmuted {name}.", { by = byWho(actor), name = target.name }))
-    return `Unmuted {target.name}.`
+    return Told.make("Unmuted {name}.", { name = target.name })
 end
 
 local function isMuted(player: ServerPlayer): (boolean, boolean)

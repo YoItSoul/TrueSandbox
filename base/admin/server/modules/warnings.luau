@@ -106,13 +106,12 @@ local function activeCount(accountId: string): number
     return count
 end
 
-local function countText(count: number): string
-    local plural = if count == 1 then "" else "s"
+local function countTold(count: number): Told.Told
     local forgetDays = Ranks.warningRules().forgetDays
     if forgetDays > 0 then
-        return `They have {count} warning{plural} from the last {forgetDays} days.`
+        return Told.make("warnings.recent", { count = count, days = forgetDays })
     end
-    return `They have {count} warning{plural}.`
+    return Told.make("warnings.count", { count = count })
 end
 
 local function timeText(when: number): string
@@ -184,12 +183,14 @@ local function actOnCount(target: ServerPlayer, count: number, newest: Warning)
     end
 end
 
-local function warn(actor: ServerPlayer?, target: ServerPlayer, typed: string): string
+local function warn(actor: ServerPlayer?, target: ServerPlayer, typed: string): Telling.Said
     local reason = string.sub(typed, 1, LONGEST_REASON)
     local problem = Actions.gate(actor, "warn", target)
-        or (if target == actor then "You can't warn yourself." else nil)
-        or (if reason == "" then "Say why: warn <player> <reason>." else nil)
-        or (if not target.accountId then `{target.name} has no account id, so a warning can't be kept.` else nil)
+        or (if target == actor then Told.make("You can't warn yourself.") else nil)
+        or (if reason == "" then Told.make("Say why: warn <player> <reason>.") else nil)
+        or (if not target.accountId
+            then Told.make("{name} has no account id, so a warning can't be kept.", { name = target.name })
+            else nil)
     if problem then
         return problem
     end
@@ -198,19 +199,26 @@ local function warn(actor: ServerPlayer?, target: ServerPlayer, typed: string): 
     local count = activeCount(account)
     AdminLog.record(`{AdminLog.who(actor)} warned {AdminLog.who(target)} (warning {count}): {reason}`)
     AdminLog.publish(actor, `warned {target.name}: {reason}`)
-    Telling.tellOtherStaff(`{Actions.byName(actor)} warned {target.name}: {reason}`, { actor, target })
+    local told = Told.make("{by} warned {name}: {reason}", {
+        by = Actions.byWho(actor),
+        name = target.name,
+        reason = reason,
+    })
+    Telling.tellOtherStaff(told, { actor, target })
     showCard(target, warning)
     actOnCount(target, count, warning)
-    return `Warned {target.name}. {countText(count)}`
+    return Told.make("Warned {name}. {warnings}", { name = target.name, warnings = countTold(count) })
 end
 
 -- Someone who isn't here: the card waits for their next visit.
-local function warnAccount(actor: ServerPlayer?, accountId: string, name: string, typed: string): string
+local function warnAccount(actor: ServerPlayer?, accountId: string, name: string, typed: string): Telling.Said
     local reason = string.sub(typed, 1, LONGEST_REASON)
-    local problem = Actions.gate(actor, "warn", nil) or (if reason == "" then "Say why: warn <player> <reason>." else nil)
+    local problem: Telling.Said? = Actions.gate(actor, "warn", nil)
+        or (if reason == "" then Told.make("Say why: warn <player> <reason>.") else nil)
     local rank = Ranks.rankOfAccount(accountId)
     if not problem and actor and rank and rank.level >= Ranks.levelOf(actor) then
-        problem = `{name}'s rank is the same as yours or higher, so you can't warn them.`
+        local key = "{name}'s rank is the same as yours or higher, so you can't warn them."
+        problem = Told.make(key, { name = name })
     end
     if problem then
         return problem
@@ -218,31 +226,51 @@ local function warnAccount(actor: ServerPlayer?, accountId: string, name: string
     addWarning(actor, accountId, name, reason)
     AdminLog.record(`{AdminLog.who(actor)} warned {name} ({accountId}), who isn't here: {reason}`)
     AdminLog.publish(actor, `warned {name}: {reason}`)
-    return `Warned {name}. They'll see it when they next join.`
+    return Told.make("Warned {name}. They'll see it when they next join.", { name = name })
 end
 
-local function unwarn(actor: ServerPlayer?, accountId: string, name: string): string
+local function unwarn(actor: ServerPlayer?, accountId: string, name: string): Telling.Said
     local problem = Actions.gate(actor, "warn", nil)
     local record = records[accountId]
     if problem or not record or #record.list == 0 then
-        return problem or `{name} has no warnings.`
+        return problem or Told.make("{name} has no warnings.", { name = name })
     end
     local removed = table.remove(record.list) :: Warning
     save()
     AdminLog.record(`{AdminLog.who(actor)} took back {name}'s warning ({accountId}): {removed.reason}`)
     AdminLog.publish(actor, `took back {name}'s warning: {removed.reason}`)
-    return `Took back {name}'s newest warning: {removed.reason}`
+    return Told.make("Took back {name}'s newest warning: {reason}", { name = name, reason = removed.reason })
 end
 
--- Their warnings, newest first, one line each, for the menu and
--- the warnings command.
-local function linesOf(accountId: string): { string }
+local function newestFirst(accountId: string): { Warning }
     local record = records[accountId]
-    local lines: { string } = {}
+    local list: { Warning } = {}
     for index = if record then #record.list else 0, 1, -1 do
-        local warning = (record :: Record).list[index]
+        table.insert(list, (record :: Record).list[index])
+    end
+    return list
+end
+
+-- Their warnings, newest first, one line each, for the menu and the
+-- server window.
+local function linesOf(accountId: string): { string }
+    local lines: { string } = {}
+    for _, warning in newestFirst(accountId) do
         local seen = if warning.seen then "" else " (not seen yet)"
         table.insert(lines, `{timeText(warning.when)}, by {warning.by}: {warning.reason}{seen}`)
+    end
+    return lines
+end
+
+-- The same lines for the warnings command, in each admin's language.
+local function toldLinesOf(accountId: string): { Told.Told }
+    local lines: { Told.Told } = {}
+    for _, warning in newestFirst(accountId) do
+        local key = if warning.seen
+            then "{time}, by {by}: {reason}"
+            else "{time}, by {by}: {reason} (not seen yet)"
+        local values = { time = timeText(warning.when), by = warning.by, reason = warning.reason }
+        table.insert(lines, Told.make(key, values))
     end
     return lines
 end
@@ -258,6 +286,7 @@ return table.freeze({
     warnAccount = warnAccount,
     unwarn = unwarn,
     linesOf = linesOf,
+    toldLinesOf = toldLinesOf,
     activeCount = activeCount,
     showUnseen = showUnseen,
     listen = listen,

@@ -28,17 +28,17 @@ local Telling = require("./telling")
 local Told = require("../../shared/told")
 
 -- wanted nil switches.
-local function setDuty(actor: ServerPlayer?, wanted: boolean?): string
+local function setDuty(actor: ServerPlayer?, wanted: boolean?): Telling.Said
     if not actor then
-        return "The server window is always on duty."
+        return Told.make("The server window is always on duty.")
     elseif not Telling.isStaff(actor) then
-        return "Only staff go on duty."
+        return Told.make("Only staff go on duty.")
     elseif not Ranks.accountability().dutyRequired then
-        return "Staff here don't go on duty: their powers always work."
+        return Told.make("Staff here don't go on duty: their powers always work.")
     end
     local isOn = if wanted == nil then not DutyState.isOnDuty(actor) else wanted
     if isOn == DutyState.isOnDuty(actor) then
-        return if isOn then "You're on duty already." else "You're off duty already."
+        return Told.make(if isOn then "You're on duty already." else "You're off duty already.")
     end
     if not isOn then
         StaffPowers.drop(actor)
@@ -52,12 +52,12 @@ local function setDuty(actor: ServerPlayer?, wanted: boolean?): string
     AdminLog.publish(actor, `went {state} duty`)
     Telling.announce(Told.make(if isOn then "{name} is on duty." else "{name} is off duty.", { name = actor.name }))
     Telling.showRank(actor)
-    return if isOn
+    return Told.make(if isOn
         then "You're on duty: noclip, god, teleports, and the rest work now. Type duty again to go off."
-        else "You're off duty, playing like anyone else."
+        else "You're off duty, playing like anyone else.")
 end
 
-local function typed(caller: ServerPlayer?, words: { string }): string
+local function typed(caller: ServerPlayer?, words: { string }): Telling.Said
     local word = string.lower(words[1] or "")
     local wanted: boolean? = if word == "on" then true elseif word == "off" then false else nil
     return setDuty(caller, wanted)

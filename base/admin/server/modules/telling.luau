@@ -51,7 +51,7 @@ local Ranks = require("./ranks")
 local Silence = require("./silence")
 local Told = require("../../shared/told")
 
-export type Said = string | Told.Told
+export type Said = Told.Said
 
 local EVERYONE: ValueOptions = { visibleTo = "everyone" }
 
@@ -98,6 +98,40 @@ local function isStaff(player: ServerPlayer): boolean
     return Ranks.rankOf(player) ~= nil
 end
 
+-- A line for everyone's chat, like a vote starting.
+local function say(said: Told.Told)
+    Log.info(Told.text(said))
+    publish(said, nil, false, false)
+    Net.broadcast(Told.Said, payloadOf(said, false, false))
+end
+
+-- A line for some staff: every staff member here but those left out.
+-- A silent action's line says so.
+local function toStaff(said: Said, leftOut: { ServerPlayer? })
+    local isSilent = Silence.isOn()
+    local text = textOf(said)
+    Log.info(if isSilent then `{text} (silent)` else text)
+    local skipped: { [string]: boolean } = {}
+    for _, player in leftOut do
+        if player then
+            skipped[player.matchId] = true
+        end
+    end
+    if type(said) ~= "string" then
+        publish(said, nil, isSilent, true)
+    end
+    local line = if isSilent then `{text} (silent)` else text
+    for _, player in Players.all() do
+        if not isStaff(player) or skipped[player.matchId] then
+            continue
+        elseif type(said) == "string" then
+            Messages.post("chat:tell", { matchId = player.matchId, text = line })
+        else
+            Net.sendTo(Told.Said, player, payloadOf(said, isSilent, false))
+        end
+    end
+end
+
 local function announce(said: Told.Told)
     local isSilent = Silence.isOn()
     Log.info(if isSilent then `{Told.text(said)} (silent)` else Told.text(said))
@@ -117,32 +151,14 @@ end
 
 -- Admins only, for things players don't need to hear about, like
 -- an admin teleporting to someone.
-local function tellStaff(said: string)
-    local text = if Silence.isOn() then `{said} (silent)` else said
-    Log.info(text)
-    for _, player in Players.all() do
-        if isStaff(player) then
-            Messages.post("chat:tell", { matchId = player.matchId, text = text })
-        end
-    end
+local function tellStaff(said: Said)
+    toStaff(said, {})
 end
 
 -- The same, leaving some admins out: the one who did it, and
 -- someone being watched who happens to be a moderator.
-local function tellOtherStaff(said: string, leftOut: { ServerPlayer? })
-    local text = if Silence.isOn() then `{said} (silent)` else said
-    Log.info(text)
-    local skipped: { [string]: boolean } = {}
-    for _, player in leftOut do
-        if player then
-            skipped[player.matchId] = true
-        end
-    end
-    for _, player in Players.all() do
-        if isStaff(player) and not skipped[player.matchId] then
-            Messages.post("chat:tell", { matchId = player.matchId, text = text })
-        end
-    end
+local function tellOtherStaff(said: Said, leftOut: { ServerPlayer? })
+    toStaff(said, leftOut)
 end
 
 -- A time from os.time() (how bans keep times) as "2026-11-18 06:37 UTC".
@@ -189,6 +205,7 @@ end
 return table.freeze({
     tell = tell,
     tellLine = tellLine,
+    say = say,
     textOf = textOf,
     announce = announce,
     tellStaff = tellStaff,

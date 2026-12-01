@@ -13,6 +13,7 @@
 
 local Shared = require("../../shared/admin")
 local Targets = require("./targets")
+local Told = require("../../shared/told")
 
 local UNITS = table.freeze({
     s = 1,
@@ -49,24 +50,24 @@ local function onEach(
     caller: ServerPlayer?,
     words: { string },
     everyone: boolean,
-    action: (ServerPlayer) -> string
-): string
+    action: (ServerPlayer) -> Told.Said
+): Told.Said
     local found = Targets.find(words[1] or "", caller, everyone)
     if found.problem then
         return found.problem
     end
-    local results = {}
+    local results: { Told.Said } = {}
     for _, player in found.players do
         table.insert(results, action(player))
     end
-    return table.concat(results, " ")
+    return Told.join(results)
 end
 
 local function onOne(
     caller: ServerPlayer?,
     words: { string },
-    action: (ServerPlayer) -> string
-): string
+    action: (ServerPlayer) -> Told.Said
+): Told.Said
     return onEach(caller, words, false, action)
 end
 

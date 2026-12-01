@@ -20,6 +20,7 @@
 local CommandWords = require("./command_words")
 local Ranks = require("./ranks")
 local ServerActions = require("./server_actions")
+local Told = require("../../shared/told")
 
 local CONFIRM = "confirm"
 local NO_RANK = "player"
@@ -33,42 +34,51 @@ local function trackNames(): string
     return table.concat(names, ", ")
 end
 
--- The track a typed word means, or why there isn't one. An empty
--- word means the only track, when there's one.
-local function trackNamed(word: string): ({ string }?, string)
+-- The track a typed word means and its name, or why there isn't one.
+-- An empty word means the only track, when there's one.
+local function trackNamed(word: string): ({ string }?, string, Told.Told?)
     local tracks = Ranks.tracks()
     if next(tracks) == nil then
-        return nil, `There are no rank tracks. A host adds one in admin.toml: [tracks.staff] with ranks = ["helper", "moderator", "admin"].`
+        return nil, "", Told.make("There are no rank tracks. A host adds one in admin.toml: [tracks.staff] with ranks = [\"helper\", \"moderator\", \"admin\"].")
     elseif word ~= "" then
         local track = tracks[word]
-        return track, if track then word else `There's no track called "{word}". The tracks are: {trackNames()}.`
+        local problem = if track then nil
+            else Told.make("There's no track called \"{track}\". The tracks are: {tracks}.", { track = word, tracks = trackNames() })
+        return track, word, problem
     end
     local onlyName = next(tracks)
     if onlyName and next(tracks, onlyName) == nil then
-        return tracks[onlyName], onlyName
+        return tracks[onlyName], onlyName, nil
     end
-    return nil, `Which track? Add its name, like promote bea {onlyName}. The tracks are: {trackNames()}.`
+    return nil, "", Told.make("Which track? Add its name, like promote bea {track}. The tracks are: {tracks}.", {
+        track = tostring(onlyName),
+        tracks = trackNames(),
+    })
 end
 
 -- The rank one step along the track from where player is now: up
 -- is +1, down is -1. Gives back the rank's name ("player" for none),
 -- or nil and why not.
-local function nextRank(player: ServerPlayer, track: { string }, trackName: string, step: number): (string?, string)
+local function nextRank(player: ServerPlayer, track: { string }, trackName: string, step: number): (string?, Told.Told?)
     local current = Ranks.rankOf(player)
     local at = if current then table.find(track, current.name) else 0
     if current and not at then
-        return nil, `{player.name} is {current.title}, which isn't on the {trackName} track.`
+        return nil, Told.make("{name} is {rank}, which isn't on the {track} track.", { name = player.name, rank = current.title, track = trackName })
     end
     local place = (at :: number) + step
     if place > #track then
-        return nil, `{player.name} is already {(current :: Ranks.Rank).title}, the top of the {trackName} track.`
+        return nil, Told.make("{name} is already {rank}, the top of the {track} track.", {
+            name = player.name,
+            rank = (current :: Ranks.Rank).title,
+            track = trackName,
+        })
     elseif place < 0 then
-        return nil, `{player.name} has no rank on the {trackName} track to take away.`
+        return nil, Told.make("{name} has no rank on the {track} track to take away.", { name = player.name, track = trackName })
     end
-    return if place == 0 then NO_RANK else track[place], ""
+    return if place == 0 then NO_RANK else track[place], nil
 end
 
-local function move(caller: ServerPlayer?, words: { string }, step: number): string
+local function move(caller: ServerPlayer?, words: { string }, step: number): Told.Said
     local confirmed = false
     local trackWord = ""
     for index = 2, #words do
@@ -76,21 +86,21 @@ local function move(caller: ServerPlayer?, words: { string }, step: number): str
         confirmed = confirmed or word == CONFIRM
         trackWord = if word ~= CONFIRM then word else trackWord
     end
-    local track, trackName = trackNamed(trackWord)
+    local track, trackName, unknown = trackNamed(trackWord)
     if not track then
-        return trackName
+        return unknown or ""
     end
-    return CommandWords.onOne(caller, words, function(player)
+    return CommandWords.onOne(caller, words, function(player): Told.Said
         local rankName, problem = nextRank(player, track, trackName, step)
-        return if rankName then ServerActions.setRank(caller, player, rankName, confirmed, nil) else problem
+        return if rankName then ServerActions.setRank(caller, player, rankName, confirmed, nil) else problem or ""
     end)
 end
 
-local function promote(caller: ServerPlayer?, words: { string }): string
+local function promote(caller: ServerPlayer?, words: { string }): Told.Said
     return move(caller, words, 1)
 end
 
-local function demote(caller: ServerPlayer?, words: { string }): string
+local function demote(caller: ServerPlayer?, words: { string }): Told.Said
     return move(caller, words, -1)
 end
 

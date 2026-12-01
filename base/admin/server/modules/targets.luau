@@ -31,9 +31,10 @@
 -- ============================================================
 
 local Ranks = require("./ranks")
+local Told = require("../../shared/told")
 
 export type Leaver = { name: string, accountId: string }
-export type Found = { players: { ServerPlayer }, problem: string? }
+export type Found = { players: { ServerPlayer }, problem: Told.Said? }
 
 type Here = { player: ServerPlayer, name: string, lowered: string, accountId: string?, matchId: string }
 
@@ -59,13 +60,14 @@ local function playersOf(list: { Here }): { ServerPlayer }
 end
 
 -- A few of the names a typed name fits, for "fits 40 people: ...".
-local function someNames(list: { Here }): string
+local function someNames(list: { Here }): Told.Value
     local names = {}
     for index = 1, math.min(#list, MOST_NAMES_LISTED) do
         table.insert(names, list[index].name)
     end
     local more = #list - #names
-    return table.concat(names, ", ") .. (if more > 0 then `, and {more} more` else "")
+    local listed = table.concat(names, ", ")
+    return if more > 0 then Told.make("{names}, and {more} more", { names = listed, more = more }) else listed
 end
 
 local function byName(text: string): Found
@@ -83,24 +85,31 @@ local function byName(text: string): Found
     end
     local best = if #exact > 0 then exact elseif #starting > 0 then starting else inside
     if #best == 0 then
-        return { players = {}, problem = `Nobody here is called "{text}".` }
+        return { players = {}, problem = Told.make('Nobody here is called "{typed}".', { typed = text }) }
     elseif #exact > 1 then
-        return { players = {}, problem = `{#exact} people here are called "{text}". Right-click the one you mean on the scoreboard, or name them by their id (key:...).` }
+        return { players = {}, problem = Told.make(
+            '{count} people here are called "{typed}". Right-click the one you mean on the scoreboard, or name them by their id (key:...).',
+            { count = #exact, typed = text }
+        ) }
     elseif #best > 1 then
-        return { players = {}, problem = `"{text}" fits {#best} people: {someNames(best)}. Type more of the name.` }
+        return { players = {}, problem = Told.make(
+            '"{typed}" fits {count} people: {names}. Type more of the name.',
+            { typed = text, count = #best, names = someNames(best) }
+        ) }
     end
     return { players = playersOf(best) }
 end
 
 local function lookedAt(caller: ServerPlayer?): Found
     if not caller then
-        return { players = {}, problem = "@ means who you're looking at, so it only works in the game." }
+        local problem = Told.make("@ means who you're looking at, so it only works in the game.")
+        return { players = {}, problem = problem }
     end
     local options: RaycastOptions = { range = LOOK_RANGE, ignore = { caller } }
     local hit = Physics.raycast(caller.eyePosition, caller.lookDirection, options)
     local player = if hit and hit.entity then Players.fromEntity(hit.entity) else nil
     if not player then
-        return { players = {}, problem = "You're not looking at anyone." }
+        return { players = {}, problem = Told.make("You're not looking at anyone.") }
     end
     return { players = { player } }
 end
@@ -116,7 +125,7 @@ local function withRank(name: string): Found
         isRank = isRank or rank.name == wanted
     end
     if not isRank then
-        return { players = {}, problem = `There's no rank called "{name}".` }
+        return { players = {}, problem = Told.make("There's no rank called \"{name}\".", { name = name }) }
     end
     local players: { ServerPlayer } = {}
     for _, each in here do
@@ -126,7 +135,7 @@ local function withRank(name: string): Found
         end
     end
     if #players == 0 then
-        return { players = {}, problem = `Nobody here has the rank {name}.` }
+        return { players = {}, problem = Told.make("Nobody here has the rank {name}.", { name = name }) }
     end
     return { players = players }
 end
@@ -134,7 +143,7 @@ end
 local function withRole(name: string): Found
     local known, role = pcall(Roles.get, name)
     if not known or not role then
-        return { players = {}, problem = `There's no role called "{name}".` }
+        return { players = {}, problem = Told.make("There's no role called \"{name}\".", { name = name }) }
     end
     local players: { ServerPlayer } = {}
     for _, each in here do
@@ -143,7 +152,7 @@ local function withRole(name: string): Found
         end
     end
     if #players == 0 then
-        return { players = {}, problem = `Nobody here holds the role {name}.` }
+        return { players = {}, problem = Told.make("Nobody here holds the role {name}.", { name = name }) }
     end
     return { players = players }
 end
@@ -158,22 +167,26 @@ local GROUPS: { [string]: (name: string) -> Found } = {
 -- (bring, freeze, mute).
 local function find(text: string, caller: ServerPlayer?, allowsEveryone: boolean): Found
     if text == "" then
-        return { players = {}, problem = "Say who: a name, ^ for yourself, or @ for who you're looking at." }
+        local problem = Told.make("Say who: a name, ^ for yourself, or @ for who you're looking at.")
+        return { players = {}, problem = problem }
     elseif text == "^" then
         if not caller then
-            return { players = {}, problem = "^ means yourself, so it only works in the game." }
+            return { players = {}, problem = Told.make("^ means yourself, so it only works in the game.") }
         end
         return { players = { caller } }
     elseif text == "@" then
         return lookedAt(caller)
     elseif text == "*" then
         if not allowsEveryone then
-            return { players = {}, problem = "* (everyone) isn't allowed for this command." }
+            return { players = {}, problem = Told.make("* (everyone) isn't allowed for this command.") }
         end
         return { players = Players.all() }
     elseif GROUPS[string.sub(text, 1, 1)] and #text > 1 then
         if not allowsEveryone then
-            return { players = {}, problem = `{text} means a group of people, which isn't allowed for this command.` }
+            return { players = {}, problem = Told.make(
+                "{typed} means a group of people, which isn't allowed for this command.",
+                { typed = text }
+            ) }
         end
         return GROUPS[string.sub(text, 1, 1)](string.sub(text, 2))
     elseif string.sub(text, 1, 4) == "key:" then
@@ -182,7 +195,7 @@ local function find(text: string, caller: ServerPlayer?, allowsEveryone: boolean
                 return { players = { each.player } }
             end
         end
-        return { players = {}, problem = `Nobody here has the id {text}.` }
+        return { players = {}, problem = Told.make("Nobody here has the id {id}.", { id = text }) }
     end
     return byName(text)
 end

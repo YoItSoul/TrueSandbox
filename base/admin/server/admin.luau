@@ -57,6 +57,7 @@ local Reports = require("./modules/reports")
 local Spectating = require("./modules/spectating")
 local Targets = require("./modules/targets")
 local Telling = require("./modules/telling")
+local Told = require("../shared/told")
 local VoteRules = require("./modules/vote_rules")
 local Votes = require("./modules/votes")
 local Warnings = require("./modules/warnings")
@@ -155,7 +156,7 @@ Timers.every(RANK_CHECK_SECONDS, function()
         AdminLog.record(`{ended.accountId}'s rank {ended.rank} ended on time`)
         for _, player in Players.all() do
             if player.accountId == ended.accountId then
-                Telling.tell(player, `Your {ended.rank} rank has ended.`)
+                Telling.tell(player, Told.make("Your {rank} rank has ended.", { rank = ended.rank }))
                 Telling.showRank(player)
             end
         end

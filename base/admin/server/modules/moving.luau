@@ -63,9 +63,9 @@ local function move(target: ServerPlayer, position: vector)
     target:teleport(position)
 end
 
-local function bring(actor: ServerPlayer?, targets: { ServerPlayer }): string
+local function bring(actor: ServerPlayer?, targets: { ServerPlayer }): Telling.Said
     if not actor then
-        return "bring puts people in front of you, so it only works in the game."
+        return Told.make("bring puts people in front of you, so it only works in the game.")
     end
     local brought = {}
     for _, target in targets do
@@ -75,18 +75,18 @@ local function bring(actor: ServerPlayer?, targets: { ServerPlayer }): string
         end
     end
     if #brought == 0 then
-        return Actions.gate(actor, "teleport", targets[1]) or "Nobody to bring."
+        return Actions.gate(actor, "teleport", targets[1]) or Told.make("Nobody to bring.")
     end
     local names = table.concat(brought, ", ")
     AdminLog.record(`{AdminLog.who(actor)} brought {names}`)
     AdminLog.publish(actor, `brought {names}`)
-    Telling.tellStaff(`{actor.name} brought {names}.`)
-    return `Brought {names}.`
+    Telling.tellStaff(Told.make("{by} brought {names}.", { by = actor.name, names = names }))
+    return Told.make("Brought {names}.", { names = names })
 end
 
-local function goTo(actor: ServerPlayer?, target: ServerPlayer): string
+local function goTo(actor: ServerPlayer?, target: ServerPlayer): Telling.Said
     if not actor then
-        return "goto moves you, so it only works in the game."
+        return Told.make("goto moves you, so it only works in the game.")
     end
     local problem = Actions.gate(actor, "teleport", nil)
     if problem then
@@ -95,20 +95,20 @@ local function goTo(actor: ServerPlayer?, target: ServerPlayer): string
     move(actor, spotInFront(target, 0))
     AdminLog.record(`{AdminLog.who(actor)} went to {AdminLog.who(target)}`)
     AdminLog.publish(actor, `went to {target.name}`)
-    return `Went to {target.name}.`
+    return Told.make("Went to {name}.", { name = target.name })
 end
 
-local function sendBack(actor: ServerPlayer?, target: ServerPlayer): string
+local function sendBack(actor: ServerPlayer?, target: ServerPlayer): Telling.Said
     local problem = Actions.gate(actor, "teleport", target)
     local from = sentFrom[target.matchId]
     if problem or not from then
-        return problem or `{target.name} hasn't been moved by an admin.`
+        return problem or Told.make("{name} hasn't been moved by an admin.", { name = target.name })
     end
     sentFrom[target.matchId] = nil
     target:teleport(from)
     AdminLog.record(`{AdminLog.who(actor)} sent {AdminLog.who(target)} back`)
     AdminLog.publish(actor, `sent {target.name} back`)
-    return `Sent {target.name} back.`
+    return Told.make("Sent {name} back.", { name = target.name })
 end
 
 -- ============================================================
@@ -133,31 +133,31 @@ local function setSpeeds(player: ServerPlayer, speeds: Speeds)
     player.swimSpeed = speeds.swim
 end
 
-local function freeze(actor: ServerPlayer?, target: ServerPlayer): string
+local function freeze(actor: ServerPlayer?, target: ServerPlayer): Telling.Said
     local problem = Actions.gate(actor, "freeze", target)
     if problem or frozenSpeeds[target.matchId] then
-        return problem or `{target.name} is already frozen.`
+        return problem or Told.make("{name} is already frozen.", { name = target.name })
     end
     frozenSpeeds[target.matchId] = speedsOf(target)
     setSpeeds(target, STILL)
     AdminLog.record(`{AdminLog.who(actor)} froze {AdminLog.who(target)}`)
     AdminLog.publish(actor, `froze {target.name}`)
     Telling.announce(Told.make("{by} froze {name}.", { by = Actions.byWho(actor), name = target.name }))
-    return `Froze {target.name}.`
+    return Told.make("Froze {name}.", { name = target.name })
 end
 
-local function unfreeze(actor: ServerPlayer?, target: ServerPlayer): string
+local function unfreeze(actor: ServerPlayer?, target: ServerPlayer): Telling.Said
     local problem = Actions.gate(actor, "freeze", target, true)
     local speeds = frozenSpeeds[target.matchId]
     if problem or not speeds then
-        return problem or `{target.name} isn't frozen.`
+        return problem or Told.make("{name} isn't frozen.", { name = target.name })
     end
     frozenSpeeds[target.matchId] = nil
     setSpeeds(target, speeds)
     AdminLog.record(`{AdminLog.who(actor)} unfroze {AdminLog.who(target)}`)
     AdminLog.publish(actor, `unfroze {target.name}`)
     Telling.announce(Told.make("{by} unfroze {name}.", { by = Actions.byWho(actor), name = target.name }))
-    return `Unfroze {target.name}.`
+    return Told.make("Unfroze {name}.", { name = target.name })
 end
 
 local function isFrozen(player: ServerPlayer): boolean
@@ -202,7 +202,7 @@ local function noteOwned(entity: ServerEntity)
     owned[owner.matchId] = list
 end
 
-local function cleanup(actor: ServerPlayer?, target: ServerPlayer): string
+local function cleanup(actor: ServerPlayer?, target: ServerPlayer): Telling.Said
     local problem = Actions.gate(actor, "cleanup", target)
     if problem then
         return problem
@@ -218,7 +218,7 @@ local function cleanup(actor: ServerPlayer?, target: ServerPlayer): string
     AdminLog.record(`{AdminLog.who(actor)} cleaned up {removed} things of {AdminLog.who(target)}`)
     AdminLog.publish(actor, `cleaned up {removed} of {target.name}'s things`)
     Telling.announce(Told.make("{by} cleaned up {name}'s things.", { by = Actions.byWho(actor), name = target.name }))
-    return `Removed {removed} of {target.name}'s things.`
+    return Told.make("Removed {count} of {name}'s things.", { count = removed, name = target.name })
 end
 
 local function forget(player: ServerPlayer)

@@ -28,6 +28,7 @@
 
 local Ranks = require("./ranks")
 local Telling = require("./telling")
+local Told = require("../../shared/told")
 
 local FEWEST_KICK_YES = 3
 local FEWEST_MAP_YES = 2
@@ -139,18 +140,18 @@ local function adminOn(): ServerPlayer?
 end
 
 -- Why this player can't start a vote right now, or nil.
-local function startProblem(starter: ServerPlayer, kind: string, lastStarted: number?): string?
+local function startProblem(starter: ServerPlayer, kind: string, lastStarted: number?): Told.Told?
     local rules = Ranks.voteRules()
     local isOn = if kind == "kick" then rules.kick else rules.map
     local admin = adminOn()
     if not isOn then
-        return `Vote {kind}s are off on this server.`
+        return Told.make(if kind == "kick" then "Vote kicks are off on this server." else "Vote maps are off on this server.")
     elseif admin then
-        return `{admin.name} is an admin and is on now: ask them with /report or /admins.`
+        return Told.make("{name} is an admin and is on now: ask them with /report or /admins.", { name = admin.name })
     elseif not hasBeenHereLongEnough(starter) then
-        return `You can start a vote once you've been here {rules.voterMinutes} minutes.`
+        return Told.make("You can start a vote once you've been here {minutes} minutes.", { minutes = rules.voterMinutes })
     elseif lastStarted and os.time() - lastStarted < rules.cooldownMinutes * MINUTE then
-        return `You started a vote a moment ago. Try again in a few minutes.`
+        return Told.make("You started a vote a moment ago. Try again in a few minutes.")
     end
     return nil
 end
@@ -158,24 +159,24 @@ end
 -- The mods start again with each match, so this is when it began.
 local matchStartedAt = os.time()
 
-local function matchTooYoung(minutes: number): string?
+local function matchTooYoung(minutes: number): Told.Told?
     if os.time() - matchStartedAt < minutes * MINUTE then
-        return `Map votes open {minutes} minutes into a match.`
+        return Told.make("Map votes open {minutes} minutes into a match.", { minutes = minutes })
     end
     return nil
 end
 
 -- Why this player can't be voted out, or nil.
-local function targetProblem(starter: ServerPlayer, target: ServerPlayer, failedAt: number?): string?
+local function targetProblem(starter: ServerPlayer, target: ServerPlayer, failedAt: number?): Told.Told?
     local rules = Ranks.voteRules()
     if target == starter then
-        return "You can't start a vote to kick yourself."
+        return Told.make("You can't start a vote to kick yourself.")
     elseif target.isHost or Ranks.rankOf(target) then
-        return `{target.name} has a rank, so they can't be voted out.`
+        return Told.make("{name} has a rank, so they can't be voted out.", { name = target.name })
     elseif Players.count() < rules.fewestPlayers then
-        return `A vote kick needs at least {rules.fewestPlayers} players here.`
+        return Told.make("A vote kick needs at least {players} players here.", { players = rules.fewestPlayers })
     elseif failedAt and os.time() - failedAt < rules.cooldownMinutes * MINUTE then
-        return `A vote to kick {target.name} failed a moment ago. Try again in a few minutes.`
+        return Told.make("A vote to kick {name} failed a moment ago. Try again in a few minutes.", { name = target.name })
     end
     return nil
 end

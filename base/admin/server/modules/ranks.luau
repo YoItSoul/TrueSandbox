@@ -24,6 +24,7 @@ local RankFile = require("./rank_file")
 local RoleFile = require("./role_file")
 local RulesFile = require("./rules_file")
 local Template = require("./config_template")
+local Told = require("../../shared/told")
 
 export type Rank = RankFile.Rank
 export type GivenRank = { rank: string, name: string, by: string, when: string, expires: number? }
@@ -116,14 +117,18 @@ local function reload(): { string }
 end
 
 -- Saves ranks changed in the game to ranks.toml and uses them at
--- once. Gives back why not, or nil once they're saved.
-local function useEdited(changed: RankFile.Edited): string?
+-- once. Gives back why not, or nil once they're saved. The file's
+-- own problem is the host's English, as the server window shows it.
+local function useEdited(changed: RankFile.Edited): Told.Told?
     if editProblem then
-        return `{RankEdits.FILE} has a mistake, so ranks can't be changed in the game until it's fixed: {editProblem}`
+        return Told.make(
+            "{file} has a mistake, so ranks can't be changed in the game until it's fixed: {problem}",
+            { file = RankEdits.FILE, problem = editProblem }
+        )
     end
     local failure = RankEdits.write(changed)
     if failure then
-        return `The ranks couldn't be saved: {failure}`
+        return Told.make("The ranks couldn't be saved: {problem}", { problem = failure })
     end
     edited = changed
     local found: { string } = {}
@@ -178,12 +183,12 @@ end
 
 -- Gives someone a rank in the game ("" takes it away), for good or
 -- for seconds. Returns why not, or nil when it's done.
-local function give(accountId: string, rank: string, name: string, by: string, seconds: number?): string?
+local function give(accountId: string, rank: string, name: string, by: string, seconds: number?): Told.Told?
     if settings.people[accountId] then
-        return `{name}'s rank is set in admin.toml, so it can only be changed there.`
+        return Told.make("{name}'s rank is set in admin.toml, so it can only be changed there.", { name = name })
     end
     if rank ~= "" and not settings.ranks[rank] then
-        return `There's no rank called "{rank}".`
+        return Told.make("There's no rank called \"{rank}\".", { rank = rank })
     end
     given[accountId] = if rank == "" then nil
         else {
@@ -279,17 +284,20 @@ local function outranks(actor: ServerPlayer?, target: ServerPlayer): boolean
     return levelOf(actor) > levelOf(target)
 end
 
--- Where a player's rank comes from, for the players list.
-local function sourceOf(player: ServerPlayer): string
+-- Where a player's rank comes from, for the players list, or ""
+-- for no rank.
+local function sourceOf(player: ServerPlayer): Told.Said
     local account = player.accountId or ""
     if player.isHost then
-        return "the host"
+        return Told.make("the host")
     elseif settings.people[account] then
         return "admin.toml"
     elseif currentGiven(account) then
         local entry = given[account]
-        local untilWhen = if entry.expires then ` until {os.date("!%Y-%m-%d", entry.expires)}` else ""
-        return `given in the game by {entry.by}{untilWhen}`
+        if entry.expires then
+            return Told.make("given in the game by {by} until {date}", { by = entry.by, date = os.date("!%Y-%m-%d", entry.expires) })
+        end
+        return Told.make("given in the game by {by}", { by = entry.by })
     end
     return ""
 end

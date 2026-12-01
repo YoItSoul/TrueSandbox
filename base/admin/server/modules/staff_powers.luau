@@ -56,46 +56,75 @@ local function whose(actor: ServerPlayer?, target: ServerPlayer): string
     return if target == actor then "" else ` for {target.name}`
 end
 
+type Values = { [string]: Told.Value }
+
+-- The values for a line about a power: on or off, and whose it is
+-- when it's someone else's.
+local function valuesOf(actor: ServerPlayer?, target: ServerPlayer, power: Power, on: boolean): Values
+    local values: Values = { power = power, state = Told.make(if on then "on" else "off") }
+    if target ~= actor then
+        values.name = target.name
+    end
+    return values
+end
+
+-- "Noclip on." or "God off for Bea.", in each player's language.
+local function turned(actor: ServerPlayer?, target: ServerPlayer, power: Power, on: boolean): Told.Told
+    local values = valuesOf(actor, target, power, on)
+    local forSomeone = target ~= actor
+    if power == "noclip" then
+        return Told.make(if forSomeone then "Noclip {state} for {name}." else "Noclip {state}.", values)
+    end
+    return Told.make(if forSomeone then "God {state} for {name}." else "God {state}.", values)
+end
+
 -- Turns a power on or off; wanted nil flips it.
-local function switch(actor: ServerPlayer?, target: ServerPlayer, power: Power, wanted: boolean?): string
+local function switch(actor: ServerPlayer?, target: ServerPlayer, power: Power, wanted: boolean?): Telling.Said
     local on = if wanted == nil then not isOn(target, power) else wanted
     local problem = Actions.gate(actor, power, target, not on)
+    local forSomeone = target ~= actor
     if problem then
         return problem
     elseif isOn(target, power) == on then
-        return `{power} is already {if on then "on" else "off"}{whose(actor, target)}.`
+        local values = valuesOf(actor, target, power, on)
+        if forSomeone then
+            return Told.make("{power} is already {state} for {name}.", values)
+        end
+        return Told.make("{power} is already {state}.", values)
     end
     setOn(target, power, on)
     local state = if on then "on" else "off"
     AdminLog.record(`{AdminLog.who(actor)} turned {power} {state}{if target == actor then "" else " for " .. AdminLog.who(target)}`)
     AdminLog.publish(actor, `turned {power} {state}{whose(actor, target)}`)
-    Telling.tellOtherStaff(`{Actions.byName(actor)} turned {power} {state}{whose(actor, target)}.`, { actor })
-    return `{if power == "noclip" then "Noclip" else "God"} {state}{whose(actor, target)}.`
+    local values = valuesOf(actor, target, power, on)
+    values.by = Actions.byWho(actor)
+    local line = if forSomeone then "{by} turned {power} {state} for {name}." else "{by} turned {power} {state}."
+    Telling.tellOtherStaff(Told.make(line, values), { actor })
+    return turned(actor, target, power, on)
 end
 
 -- Your own noclip or god as a freedom, when you may use it, or
 -- why not for someone without the staff power. nil leaves it to
 -- the staff power: on a server that doesn't let everyone, or to
 -- turn staff noclip off again.
-local function asFreedom(player: ServerPlayer, power: Power): string?
+local function asFreedom(player: ServerPlayer, power: Power): Telling.Said?
     if isOn(player, power) then
         return nil
     end
-    local title = if power == "noclip" then "Noclip" else "God"
     if player:usesFreedom(power) then
         player:stopUsingFreedom(power)
-        return `{title} off.`
+        return turned(player, player, power, false)
     end
     local switched, reason = player:useFreedom(power)
     if switched then
-        return `{title} on.`
+        return turned(player, player, power, true)
     end
     return if Ranks.has(player, power) then nil else reason
 end
 
-local function slay(actor: ServerPlayer?, target: ServerPlayer): string
+local function slay(actor: ServerPlayer?, target: ServerPlayer): Telling.Said
     local problem = Actions.gate(actor, "slay", target)
-        or (if not target.isAlive then `{target.name} isn't alive.` else nil)
+        or (if not target.isAlive then Told.make("{name} isn't alive.", { name = target.name }) else nil)
         or ActionLimits.problem(actor, "slay")
     if problem then
         return problem
@@ -105,7 +134,7 @@ local function slay(actor: ServerPlayer?, target: ServerPlayer): string
     AdminLog.record(`{AdminLog.who(actor)} slayed {AdminLog.who(target)}`)
     AdminLog.publish(actor, `slayed {target.name}`)
     Telling.announce(Told.make("{by} slayed {name}.", { by = Actions.byWho(actor), name = target.name }))
-    return `Slayed {target.name}.`
+    return Told.make("Slayed {name}.", { name = target.name })
 end
 
 -- Going off duty ends both, in the log like any other turn off,

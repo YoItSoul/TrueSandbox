@@ -243,7 +243,7 @@ local COMMANDS: { Command } = table.freeze({
     {
         name = "admin_reload",
         help = "admin_reload: reads admin.toml again now",
-        run = function(caller: ServerPlayer?, words: { string }): string
+        run = function(caller: ServerPlayer?, words: { string }): Telling.Said
             local said = ServerCommands.reload(caller, words)
             matchVoteCommands()
             return said

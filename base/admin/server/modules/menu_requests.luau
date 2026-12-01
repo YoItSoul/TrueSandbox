@@ -34,6 +34,7 @@ local Duty = require("./duty")
 local Spectating = require("./spectating")
 local StaffPowers = require("./staff_powers")
 local Telling = require("./telling")
+local Told = require("../../shared/told")
 local Warnings = require("./warnings")
 
 local LOG_LINES = 50
@@ -41,9 +42,9 @@ local LONGEST_TEXT = 400
 local ANSWER_SECONDS = 0.5
 
 type Asked = { action: string, matchId: string, text: string, note: string, seconds: number }
-type OnePlayer = (actor: ServerPlayer?, target: ServerPlayer) -> string
+type OnePlayer = (actor: ServerPlayer?, target: ServerPlayer) -> Telling.Said
 
-local function bringOne(actor: ServerPlayer?, target: ServerPlayer): string
+local function bringOne(actor: ServerPlayer?, target: ServerPlayer): Telling.Said
     return Moving.bring(actor, { target })
 end
 
@@ -58,10 +59,10 @@ local SIMPLE: { [string]: OnePlayer } = table.freeze({
     cleanup = Moving.cleanup,
     spectate = Spectating.watch,
     slay = StaffPowers.slay,
-    noclip = function(actor: ServerPlayer?, target: ServerPlayer): string
+    noclip = function(actor: ServerPlayer?, target: ServerPlayer): Telling.Said
         return StaffPowers.switch(actor, target, "noclip")
     end,
-    god = function(actor: ServerPlayer?, target: ServerPlayer): string
+    god = function(actor: ServerPlayer?, target: ServerPlayer): Telling.Said
         return StaffPowers.switch(actor, target, "god")
     end,
 } :: { [string]: OnePlayer })
@@ -172,14 +173,14 @@ local function lengthFrom(seconds: number): number?
     return if seconds > 0 then seconds else nil
 end
 
-local function actOn(asker: ServerPlayer, target: ServerPlayer, asked: Asked): string
+local function actOn(asker: ServerPlayer, target: ServerPlayer, asked: Asked): Telling.Said
     local action = asked.action
     local text = string.sub(asked.text, 1, LONGEST_TEXT)
     if action == "kick" then
         return Actions.kick(asker, target, text)
     elseif action == "ban" then
         if not table.find(Shared.BAN_REASONS, text) then
-            return "Pick a reason from the list."
+            return Told.make("Pick a reason from the list.")
         end
         local note = string.sub(asked.note, 1, LONGEST_TEXT)
         return Actions.ban(asker, target, lengthFrom(asked.seconds), text, note)
@@ -196,7 +197,7 @@ local function actOn(asker: ServerPlayer, target: ServerPlayer, asked: Asked): s
         return RoleActions.take(asker, target, text)
     end
     local run = SIMPLE[action]
-    return if run then run(asker, target) else `The admin menu doesn't know "{action}".`
+    return if run then run(asker, target) else Told.make('The admin menu doesn\'t know "{action}".', { action = action })
 end
 
 local function listen()
@@ -209,7 +210,7 @@ local function listen()
     Net.listen(Shared.Act, function(asker, asked)
         local target = Players.get(asked.matchId)
         if not target then
-            Telling.tell(asker, "They've left.")
+            Telling.tell(asker, Told.make("They've left."))
         elseif Telling.isStaff(asker) then
             Telling.tell(asker, actOn(asker, target, asked))
         end
@@ -232,11 +233,12 @@ local function listen()
     -- someone who may lift bans gets that far.
     Net.listen(Shared.Unban, function(asker, asked)
         if not Ranks.has(asker, "unban") then
-            Telling.tell(asker, "Your rank doesn't have the unban power.")
+            Telling.tell(asker, Told.make("Your rank doesn't have the unban power."))
             return
         end
         local entry = MenuLists.banWithKey(asked.key)
-        Telling.tell(asker, if entry then Actions.unban(asker, entry) else "That ban is gone already.")
+        local said: Telling.Said = if entry then Actions.unban(asker, entry) else Told.make("That ban is gone already.")
+        Telling.tell(asker, said)
         answer(asker)
     end)
     Net.listen(Shared.ServerAct, function(asker, asked)

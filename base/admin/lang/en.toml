@@ -27,3 +27,31 @@ other = "While you were away, staff did {count} things here{silent}. Read them o
 
 [away.silent]
 other = " ({count} silent)"
+
+[limit.kicks]
+one = "You can kick once an hour here, and you have. Try again later."
+other = "You can kick {count} times an hour here, and you have. Try again later."
+
+[limit.bans]
+one = "You can ban once an hour here, and you have. Try again later."
+other = "You can ban {count} times an hour here, and you have. Try again later."
+
+[limit.slays]
+one = "You can slay once an hour here, and you have. Try again later."
+other = "You can slay {count} times an hour here, and you have. Try again later."
+
+[warnings.count]
+one = "They have {count} warning."
+other = "They have {count} warnings."
+
+[warnings.recent]
+one = "They have {count} warning from the last {days} days."
+other = "They have {count} warnings from the last {days} days."
+
+[reports.waiting]
+one = "{count} report is waiting. Open the admin menu (F3, or type admin in the console), then Reports."
+other = "{count} reports are waiting. Open the admin menu (F3, or type admin in the console), then Reports."
+
+[ranks.removed_and_taken]
+one = "removed the rank {rank} and took it from {count} person"
+other = "removed the rank {rank} and took it from {count} people"

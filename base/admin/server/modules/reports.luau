@@ -188,12 +188,12 @@ end
 -- 2. Sending one
 -- ============================================================
 
-local function floodProblem(reporter: ServerPlayer, target: ServerPlayer?): string?
+local function floodProblem(reporter: ServerPlayer, target: ServerPlayer?): Told.Told?
     local aboutKey = `{reporter.matchId}>{if target then target.matchId else ""}`
     if betweenReports:secondsLeft(reporter) > 0 then
-        return "You sent a report a moment ago. The admins have it."
+        return Told.make("You sent a report a moment ago. The admins have it.")
     elseif target and aboutSamePerson:secondsLeft(aboutKey) > 0 then
-        return `You reported {target.name} a few minutes ago. The admins have it.`
+        return Told.make("You reported {name} a few minutes ago. The admins have it.", { name = target.name })
     end
     betweenReports:take(reporter)
     aboutSamePerson:take(aboutKey)
@@ -218,14 +218,25 @@ local function keep(line: string, target: ServerPlayer?, ban: BanFacts?, about: 
     return report
 end
 
+-- The line a staff member reads in chat: with the reporter's name only
+-- for staff above the one reported.
+local function reportFrom(reader: ServerPlayer, reporter: ServerPlayer, about: About?, said: string): Told.Told
+    if not about then
+        return Told.make("Report from {reporter}: {said}", { reporter = reporter.name, said = said })
+    end
+    local isAbove = Ranks.levelOf(reader) > about.level
+    local who: Told.Value = if isAbove then about.reporter else Told.make("Someone")
+    return Told.make("Report from {reporter} about {name}: {said}", { reporter = who, name = about.name, said = about.said })
+end
+
 local function report(reporter: ServerPlayer?, target: ServerPlayer?, typed: string): Telling.Said
     local text = string.sub(typed, 1, LONGEST_TEXT)
     if not reporter then
-        return "Reports come from players. The server window can just act."
+        return Told.make("Reports come from players. The server window can just act.")
     elseif text == "" then
-        return "Say what happened: report <player> <what happened>."
+        return Told.make("Say what happened: report <player> <what happened>.")
     elseif target == reporter then
-        return "You can't report yourself."
+        return Told.make("You can't report yourself.")
     end
     local problem = floodProblem(reporter, target)
     if problem then
@@ -252,7 +263,7 @@ local function report(reporter: ServerPlayer?, target: ServerPlayer?, typed: str
     for _, player in Players.all() do
         if mayRead(player, about) then
             local shown = string.match(lineFor(player, kept), "^.-UTC, (.*)$") or kept.line
-            Messages.post("chat:tell", { matchId = player.matchId, text = `Report from {shown}` })
+            Telling.tellLine(player, reportFrom(player, reporter, about, text))
             Net.sendTo(Shared.Arrived, player, { text = shown })
             reached += 1
         end
@@ -280,11 +291,12 @@ local function appeal(ban: Ban)
         note = ban.note or "",
     })
     AdminLog.record(`{name} ({ban.accountId or "banned by address"}) appealed their ban for {ban.reason}: {said}`)
-    local told = `Appeal from {name}, banned for {ban.reason}: {said}`
+    local shown = `Appeal from {name}, banned for {ban.reason}: {said}`
+    local told = Told.make("Appeal from {name}, banned for {reason}: {said}", { name = name, reason = ban.reason, said = said })
     for _, player in Players.all() do
         if Telling.isStaff(player) then
-            Messages.post("chat:tell", { matchId = player.matchId, text = told })
-            Net.sendTo(Shared.Arrived, player, { text = told })
+            Telling.tellLine(player, told)
+            Net.sendTo(Shared.Arrived, player, { text = shown })
         end
     end
 end
@@ -332,7 +344,7 @@ local function sendList(asker: ServerPlayer)
     Net.sendTo(Shared.List, asker, lists)
 end
 
-local function dealWith(actor: ServerPlayer, id: number): string
+local function dealWith(actor: ServerPlayer, id: number): Told.Told
     for _, entry in reports do
         if entry.id == id and entry.dealtBy == "" and mayRead(actor, entry.about) then
             entry.dealtBy = actor.name
@@ -341,10 +353,10 @@ local function dealWith(actor: ServerPlayer, id: number): string
             AdminLog.record(`{AdminLog.who(actor)} dealt with the report: {entry.line}`)
             local whose = if entry.about then ` about {entry.about.name}` else ""
             AdminLog.publish(actor, `marked a report{whose} as dealt with`)
-            return "Marked as dealt with."
+            return Told.make("Marked as dealt with.")
         end
     end
-    return "That report is gone, or already dealt with."
+    return Told.make("That report is gone, or already dealt with.")
 end
 
 -- Every staff member here who has the Reports page sees a claim
@@ -408,30 +420,64 @@ local function forget(player: ServerPlayer)
     end
 end
 
-local function listWaiting(caller: ServerPlayer?): string
-    if caller and not Telling.isStaff(caller) then
-        return "Only admins see reports. Type /report <player> <what happened> to send one."
+-- A waiting report as a staff member reads it in chat, with who's
+-- handling it.
+local function waitingLine(reader: ServerPlayer, entry: Report): Told.Said
+    local about = entry.about
+    local held = claims[entry.id]
+    if not about then
+        return if held then Told.make("{line}  ({by} is handling this)", { line = entry.line, by = held.name }) else entry.line
     end
-    local lines = {}
+    local isAbove = Ranks.levelOf(reader) > about.level
+    local values: { [string]: Told.Value } = {
+        when = about.when,
+        reporter = if isAbove then about.reporter else Told.make("Someone"),
+        name = about.name,
+        said = about.said,
+    }
+    if not held then
+        return Told.make("{when}, {reporter} about {name}: {said}", values)
+    end
+    values.by = held.name
+    return Told.make("{when}, {reporter} about {name}: {said}  ({by} is handling this)", values)
+end
+
+-- Lines with "; " between, as the parts of one Told.
+local function withSemicolons(lines: { Told.Said }): { Told.Said }
+    local parts: { Told.Said } = {}
+    for index, line in lines do
+        local isLast = index == #lines
+        table.insert(parts, if isLast then line elseif type(line) == "string" then line .. ";" else Told.make("{line};", { line = line }))
+    end
+    return parts
+end
+
+local function listWaiting(caller: ServerPlayer?): Telling.Said
+    if caller and not Telling.isStaff(caller) then
+        return Told.make("Only admins see reports. Type /report <player> <what happened> to send one.")
+    end
+    local lines: { Told.Said } = {}
     for _, entry in reports do
         local isReadable = caller == nil or mayRead(caller, entry.about)
         if entry.dealtBy == "" and isReadable and #lines < 5 then
-            table.insert(lines, (if caller then lineFor(caller, entry) else entry.line) .. stateOf(entry))
+            table.insert(lines, if caller then waitingLine(caller, entry) else entry.line .. stateOf(entry))
         end
     end
     if #lines == 0 then
-        return "No reports are waiting."
+        return Told.make("No reports are waiting.")
+    elseif not caller then
+        return `{waiting(caller)} waiting. Newest: {table.concat(lines :: { any }, "\n")}`
     end
-    return `{waiting(caller)} waiting. Newest: {table.concat(lines, if caller then "; " else "\n")}`
+    local parts = withSemicolons(lines)
+    table.insert(parts, 1, Told.make("{number} waiting. Newest:", { number = waiting(caller) }))
+    return Told.join(parts)
 end
 
 -- An admin joining hears how many are waiting.
 local function remind(player: ServerPlayer)
     local count = waiting(player)
     if count > 0 and Telling.isStaff(player) then
-        local plural = if count == 1 then " is" else "s are"
-        local text = `{count} report{plural} waiting. Open the admin menu (F3, or type admin in the console), then Reports.`
-        Messages.post("chat:tell", { matchId = player.matchId, text = text })
+        Telling.tellLine(player, Told.make("reports.waiting", { count = count }))
     end
 end
 

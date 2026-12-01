@@ -21,6 +21,7 @@
 -- ============================================================
 
 local Ranks = require("./ranks")
+local Told = require("../../shared/told")
 
 local STORAGE_KEY = "roles"
 local FROM_FILE = "file"
@@ -75,8 +76,17 @@ local function titleOf(role: string): string
     return if found then found.title else role
 end
 
-local function tell(player: ServerPlayer, text: string)
-    Messages.post("chat:tell", { matchId = player.matchId, text = text })
+-- A line in the player's chat, which their game translates. This is
+-- Telling.tellLine, done here because telling.luau needs this file.
+local function tell(player: ServerPlayer, said: Told.Told)
+    Net.sendTo(Told.Said, player, { told = Json.encode(said :: any), silent = false, isResult = false })
+    Messages.post("admin:said", {
+        to = player.matchId,
+        staff = false,
+        text = Told.text(said),
+        told = said :: any,
+        silent = false,
+    })
 end
 
 local function hasEnded(entry: Kept): boolean
@@ -118,7 +128,7 @@ local function restore(player: ServerPlayer)
     end
     for _, entry in list do
         if hasEnded(entry) then
-            tell(player, `Your {titleOf(entry.role)} role ended while you were away.`)
+            tell(player, Told.make("Your {role} role ended while you were away.", { role = titleOf(entry.role) }))
         elseif Roles.get(entry.role) then
             Roles.grant(
                 player,
@@ -140,7 +150,7 @@ local function noteChange(player: ServerPlayer, _added: { string }, removed: { s
     local before = kept[account] or {}
     for _, entry in before do
         if hasEnded(entry) and table.find(removed, entry.role) then
-            tell(player, `Your {titleOf(entry.role)} role has ended.`)
+            tell(player, Told.make("Your {role} role has ended.", { role = titleOf(entry.role) }))
         end
     end
     local now: { Kept } = {}

@@ -21,6 +21,7 @@ local Actions = require("./actions")
 local AdminLog = require("./admin_log")
 local Ranks = require("./ranks")
 local Telling = require("./telling")
+local Told = require("../../shared/told")
 
 local function find(name: string): FreedomDescriptor?
     for _, freedom in Freedoms.all() do
@@ -38,35 +39,50 @@ local function whoText(who: string): string
     return if who == "staff" then "Only staff" else `Only the {who} role`
 end
 
-local function list(): string
-    local lines: { string } = {}
-    for _, freedom in Freedoms.all() do
-        local locked = if freedom.lockReason then ` (off for now: {freedom.lockReason})` else ""
-        table.insert(lines, `{freedom.name}: {whoText(freedom.who)} may {freedom.title}{locked}`)
+-- The same, in each player's language.
+local function whoTold(who: string): Told.Told
+    if who == "everyone" or who == "nobody" then
+        return Told.make(if who == "everyone" then "Everyone" else "Nobody")
     end
-    return table.concat(lines, "; ")
+    return if who == "staff" then Told.make("Only staff") else Told.make("Only the {role} role", { role = who })
 end
 
-local function choose(actor: ServerPlayer?, name: string, who: string): string
+local function list(): Told.Said
+    local lines: { Told.Said } = {}
+    local all = Freedoms.all()
+    for index, freedom in all do
+        local values: { [string]: Told.Value } =
+            { freedom = freedom.name, who = whoTold(freedom.who), title = freedom.title, reason = freedom.lockReason or "" }
+        local line = if freedom.lockReason
+            then Told.make("{freedom}: {who} may {title} (off for now: {reason})", values)
+            else Told.make("{freedom}: {who} may {title}", values)
+        local entry: Told.Said = if index < #all then Told.make("{line};", { line = line }) else line
+        table.insert(lines, entry)
+    end
+    return Told.join(lines)
+end
+
+local function choose(actor: ServerPlayer?, name: string, who: string): Telling.Said
     if actor and not Ranks.has(actor, "map") then
-        return "Your rank doesn't have the map power, which chooses the server's freedoms."
+        return Told.make("Your rank doesn't have the map power, which chooses the server's freedoms.")
     end
     local freedom = find(name)
     if not freedom then
-        return `There's no freedom called {name}. Type freedom to see them.`
+        return Told.make("There's no freedom called {freedom}. Type freedom to see them.", { freedom = name })
     end
     local chosen, problem = pcall(Freedoms.set, name, who)
     if not chosen then
         return string.match(tostring(problem), ":%d+: (.*)$") or tostring(problem)
     end
     local line = `{whoText(who)} may {freedom.title} ({name})`
+    local told = Told.make("{who} may {title} ({freedom})", { who = whoTold(who), title = freedom.title, freedom = name })
     AdminLog.record(`{AdminLog.who(actor)} chose: {line}`)
     AdminLog.publish(actor, `chose: {line}`)
-    Telling.tellOtherStaff(`{Actions.byName(actor)} chose: {line}.`, { actor })
-    return `{line} now.`
+    Telling.tellOtherStaff(Told.make("{by} chose: {line}.", { by = Actions.byWho(actor), line = told }), { actor })
+    return Told.make("{line} now.", { line = told })
 end
 
-local function typed(caller: ServerPlayer?, words: { string }): string
+local function typed(caller: ServerPlayer?, words: { string }): Telling.Said
     if not words[1] then
         return list()
     end
