@@ -77,9 +77,9 @@ Recoil looks the same however fast the game draws: it moves on the game's own cl
 
 ## Melee weapons
 
-Give a weapon a `melee` field and it swings by itself: each swing lifts it overhead, brings it down through the crosshair, and the blow lands `blowSeconds` later on the server's clock, sweeping an arc in front of the player (across, and a little above and below where they look). The blow hurts players and characters (`kind = "melee"`), breaks what can break, shoves objects, shatters windows, and shows the weapon's impact effect and the surface's impact sound where it lands. `WeaponFired` comes when the blow lands, with its first hit, or `nil` for a miss. A miss swings on through: the next swing waits `missSeconds` instead of the usual time between swings (`roundsPerMinute`). With `fireMode = "auto"`, holding fire keeps swinging; with `semi`, the default, each swing takes a press.
+Give a weapon a `melee` field and it swings by itself. Each swing lifts it, then chops it down and through, and the blow lands `blowSeconds` later on the server's clock, sweeping an arc in front of the player (across, and a little above and below where they look). The blow hurts players and characters (`kind = "melee"`), breaks what can break, shoves objects, shatters windows, and shows the weapon's impact effect and the surface's impact sound where it lands. `WeaponFired` comes when the blow lands, with its first hit, or `nil` for a miss. A miss swings on through: the next swing waits `missSeconds` instead of the usual time between swings (`roundsPerMinute`). With `fireMode = "auto"`, holding fire keeps swinging; with `semi`, the default, each swing takes a press.
 
-`animation` is the swing bodies play: a rigged model's clip, or an animation pack's clip like `"ual:Sword_Attack"`, fitted to each body. In first person, the arms follow the `melee_motion` in the hold's `feel` file, if it has one: the swing's path, as positions and rotations sampled over time.
+`animation` is the swing bodies play: a rigged model's clip, or an animation pack's clip like `"ual:Sword_Attack"`, fitted to each body. A hold's `feel` file can give the exact path in first person (`melee_motion`, positions and rotations sampled over time); Base's crowbar comes down through the crosshair.
 
 ```luau
 local Crowbar = Weapons.define({
