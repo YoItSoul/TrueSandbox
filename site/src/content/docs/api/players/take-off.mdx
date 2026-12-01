@@ -1,0 +1,24 @@
+---
+title: player:takeOff()
+description: Takes a piece of clothing off a player or a character.
+member: ServerPlayer:takeOff
+covers: [Character:takeOff]
+summary: Takes a piece of clothing off someone.
+group: Clothes
+related: [ServerPlayer:wear]
+guide: /api/players/#clothes
+---
+
+Takes a piece of clothing off a player or a character, one that [`wear`](/api/players/wear/) put on. Taking off one they don't have on does nothing.
+
+```lua server given="player: ServerPlayer"
+for _, model in player.worn do
+    player:takeOff(model)
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `model` | `string` | The model's name, as `worn` lists it. |

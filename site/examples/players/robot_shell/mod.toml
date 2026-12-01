@@ -1,0 +1,6 @@
+id = "robot_shell"
+name = "Robot shell"
+version = "0.1.0"
+api_version = "0.2"
+description = "A mannequin guard who wears the robot's body over their own, as a stand-in for clothing."
+authors = ["True Sandbox"]

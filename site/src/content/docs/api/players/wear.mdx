@@ -1,0 +1,45 @@
+---
+title: player:wear()
+description: Puts a piece of clothing on someone, a skinned model that follows their bones as they move.
+member: ServerPlayer:wear
+covers: [Character:wear, ServerPlayer.worn, Character.worn]
+summary: Puts a piece of clothing on someone.
+group: Clothes
+related: [ServerPlayer:takeOff, ServerPlayer:setPart]
+guide: /api/players/#clothes
+---
+import Example from '../../../../components/Example.astro'
+
+Puts a piece of clothing on a player or a character: a model whose meshes are skinned, which bends with their bones as they move. `worn` lists what they have on, in the order it went on.
+
+```lua server given="player: ServerPlayer"
+player:wear("my_mod:jacket")
+print(player.worn) -- { "my_mod:jacket" }
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `model` | `string` | A model with `kind = "rig"` in [models.toml](/start/mod-format/#modelstoml) whose meshes are skinned. |
+
+## How it fits
+
+Each piece's skins are matched to the wearer's bones by name, then by the humanoid's names (so clothes made on one [rig](/api/animation/#clips-from-other-skeletons) fit a body on another), and then to the nearest bone above it that the wearer has. Meshes that aren't skinned are left out.
+
+## Notes
+
+- A person wears up to 8 pieces. Wearing one they already have on does nothing.
+- Clothes stay on when their body changes, until [`takeOff`](/api/players/take-off/).
+- They show on a player's own first-person body, on shadows, and on ragdolls too.
+- Someone wearing clothes is drawn in full even far away, never as the simpler far copy, so clothes don't vanish at a distance. That costs a little more to draw.
+
+<Example name="players/robot_shell" />
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| No loaded mod has the model. | `No loaded mod has a model named "my_mod:jaket".` |
+| The model isn't a rig. | `"crates:crate_small" isn't a rig, so it can't be worn. Clothing is a model with kind = "rig" in models.toml whose meshes are skinned.` |
+| They already wear 8. | `A person wears up to 8 models. Take one off first.` |

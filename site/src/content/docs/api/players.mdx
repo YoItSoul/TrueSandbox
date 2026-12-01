@@ -37,6 +37,14 @@ Steps sound like the floor. Each step plays, best first: the floor's surface sou
 Players.setMoveSounds({ walk = "boots_walk", run = "boots_run", jump = "jump", land = "land" })
 ```
 
+## Clothes
+
+`player:wear(model)` puts on a piece of clothing: a rig model whose meshes are skinned, which bends with the wearer's bones as they move, matched by bone name or by the humanoid's names, so it fits any humanoid body. `player:takeOff(model)` takes it off, and `player.worn` lists what's on. Characters have the same. A person wears up to 8 pieces, and they stay on when the body changes. There's no clothing in Base yet, so this picture puts the robot's body on a mannequin as a stand-in:
+
+<Example name="players/robot_shell" />
+
+<Members area="players" group="Clothes" />
+
 ## Finding players
 
 <Members area="players" group="Finding players" />

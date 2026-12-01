@@ -2788,6 +2788,15 @@
 			"experimental": true
 		}
 	],
+	"Character.worn": [
+		{
+			"declaration": "read Character.worn: { string }",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"Character:canSee": [
 		{
 			"declaration": "function Character:canSee(target: ServerPlayer | Character | ServerEntity | vector): boolean",
@@ -3049,6 +3058,15 @@
 			"experimental": true
 		}
 	],
+	"Character:takeOff": [
+		{
+			"declaration": "function Character:takeOff(model: string): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"Character:toLocal": [
 		{
 			"declaration": "function Character:toLocal(worldPoint: vector): vector",
@@ -3088,6 +3106,15 @@
 	"Character:weaponsIn": [
 		{
 			"declaration": "function Character:weaponsIn(slot: WeaponSlot): { ServerWeapon }",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Character:wear": [
+		{
+			"declaration": "function Character:wear(model: string): ()",
 			"realms": [
 				"server"
 			],
@@ -17493,6 +17520,15 @@
 			"experimental": false
 		}
 	],
+	"ServerPlayer.worn": [
+		{
+			"declaration": "read ServerPlayer.worn: { string }",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"ServerPlayer:ban": [
 		{
 			"declaration": "function ServerPlayer:ban(reason: string, options: BanOptions?): ()",
@@ -17808,6 +17844,15 @@
 			"experimental": false
 		}
 	],
+	"ServerPlayer:takeOff": [
+		{
+			"declaration": "function ServerPlayer:takeOff(model: string): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"ServerPlayer:teleport": [
 		{
 			"declaration": "function ServerPlayer:teleport(position: vector, options: TeleportOptions?): ()",
@@ -17842,6 +17887,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"ServerPlayer:wear": [
+		{
+			"declaration": "function ServerPlayer:wear(model: string): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"ServerProfileReport.counts": [
