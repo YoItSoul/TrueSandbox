@@ -49,14 +49,16 @@ end
 
 -- The newest lines in chat, and the full page opened on their game.
 local function adminLog(caller: ServerPlayer?, _words: { string }): Told.Said
+    -- The page opens even for someone who may not read the log: it
+    -- says why, and what else this server has turned off.
+    if caller then
+        Net.sendTo(LogShared.Open, caller, {})
+    end
     local refused = PublicLog.refusal(caller)
     if refused then
         return refused
     end
     local lines = PublicLog.newest(caller, if caller then LINES_IN_CHAT else 20)
-    if caller then
-        Net.sendTo(LogShared.Open, caller, {})
-    end
     if #lines == 0 then
         return Told.make("Nothing in the admin log yet.")
     end
