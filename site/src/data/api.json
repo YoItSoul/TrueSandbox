@@ -27022,6 +27022,17 @@
 			"experimental": false
 		}
 	],
+	"Zone.ladder": [
+		{
+			"declaration": "read Zone.ladder: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"Zone.left": [
 		{
 			"declaration": "read Zone.left: Signal<Entity | Player>",
@@ -27219,6 +27230,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"ZoneOptions.ladder": [
+		{
+			"declaration": "read ZoneOptions.ladder: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"ZoneOptions.mapPoint": [

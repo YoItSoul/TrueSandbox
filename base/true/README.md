@@ -27,6 +27,8 @@ Each is `assets/textures/<name>.webp` (2K), with `<name>_normal` for bumps and `
 
 Sizes, weights, and collision are in `assets/models.toml`. Origins are at each model's center.
 
+The `ladder` is climbable: `true:ladder` is a kind of entity (`server/modules/ladder.luau`) that carries a ladder zone, so walking forward or back on it climbs, and jump lets go. It's climbed wherever it stands, leant on a wall or not. A map's own ladder can be a `ladder` brush instead (Base's map_props addon).
+
 These break when shot, blown up, or dropped hard (with Base's breakables addon): the wine bottles, vases, jug, clay pot, monkey head, ceiling lamp, potted plant, cardboard box, wooden bucket, plastic and milk crates, wooden chest, box, and stool, bar stool, nightstand, plastic chair, and round table. Their pieces are in `<model>_pieces.glb`, made by `tools/blender/break_into_pieces.py`; the bottles by `tools/blender/make_wine_bottles.py`. The monkey head is Blender's own test monkey, made by `source/make_monkey_head.py` (`blender --background --python source/make_monkey_head.py -- assets/models/monkey_head.glb`) and cut with `break_into_pieces.py ... base/true monkey_head:6:health=1000000`: it has a million health, so breaking it is an achievement.
 
 **Adding more**

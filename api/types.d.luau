@@ -69,6 +69,7 @@ declare extern type Zone with
     read visibleTo: ZoneVisibility
     read barrier: boolean -- experimental
     read drawn: boolean -- experimental
+    read ladder: boolean -- experimental
     read mod: string?
     read entered: Signal<Entity | Player>
     read left: Signal<Entity | Player>

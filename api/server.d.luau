@@ -1336,6 +1336,7 @@ export type ZoneOptions = {
     read mapPoint: MapPoint?,
     read barrier: boolean?, -- experimental
     read drawn: boolean?, -- experimental
+    read ladder: boolean?, -- experimental
 }
 
 declare extern type ServerZone extends Zone with

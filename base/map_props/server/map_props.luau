@@ -4,10 +4,11 @@
 -- Map props: the props and water a mapper placed
 -- ============================================================
 -- A TrenchBroom map places props from any mod with `prop`
--- markers ("true:oil_drum", "crates:crate_small"), and pools
--- with `water` brushes. This puts them in on every map, turned
+-- markers ("true:oil_drum", "crates:crate_small"), pools with
+-- `water` brushes, and ladders with `ladder` brushes (a Hammer
+-- map's func_ladder). This puts them in on every map, turned
 -- and moved with the map, so a map's own script doesn't have
--- to. Water goes again when its map does. A game mode that
+-- to. Water and ladders go again when their map does. A game mode that
 -- wants its maps bare can leave this addon out with `excludes`.
 -- ============================================================
 
@@ -44,6 +45,16 @@ local function placeProps(map: ServerEntity)
                 size = if isSideways then vector.create(size.z, size.y, size.x) else size,
                 density = tonumber(point.properties.density) or 1000,
             }))
+        elseif point.kind == "ladder" then
+            -- The map carries it, so it turns and moves with the map
+            -- and goes with it.
+            Zones.add({
+                ladder = true,
+                entity = map,
+                position = point.position,
+                rotation = vector.create(0, point.facing, 0),
+                size = point.size,
+            })
         elseif point.kind == "prop" and model then
             -- A prop from a mod this game didn't load is left out.
             pcall(function()
