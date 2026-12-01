@@ -286,6 +286,9 @@ declare extern type Character with -- experimental
     read partColors: { read [string]: Color } -- experimental
     function setPart(self, part: string, choice: string): () -- experimental
     function setPartColor(self, part: string, color: Color?): () -- experimental
+    read worn: { string } -- experimental
+    function wear(self, model: string): () -- experimental
+    function takeOff(self, model: string): () -- experimental
     function moveTo(self, destination: vector, options: { read run: boolean? }?): boolean -- experimental
     function stopMoving(self): () -- experimental
     function canSee(self, target: ServerPlayer | Character | ServerEntity | vector): boolean -- experimental
@@ -471,6 +474,9 @@ declare extern type ServerPlayer extends Player with
     read partColors: { read [string]: Color }
     function setPart(self, part: string, choice: string): ()
     function setPartColor(self, part: string, color: Color?): ()
+    read worn: { string } -- experimental
+    function wear(self, model: string): () -- experimental
+    function takeOff(self, model: string): () -- experimental
     bodyAnchor: ServerEntity?
     read weapons: ServerWeaponSlots -- deprecated: use inventory or weaponsIn(slot)
     read inventory: { ServerWeapon }
