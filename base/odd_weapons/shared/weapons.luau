@@ -162,14 +162,16 @@ local Railgun = Weapons.define({
 
 -- The Melee Pack (licensed builds) brings a crowbar model, the overhead
 -- swing other players see, and a one-handed hold for the KINEMATION arms.
--- Without it, Basic Weapons' plain crowbar swings on its own.
+-- Without it, Basic Weapons' plain crowbar is held in Basic Weapons' own
+-- one-handed hold, and bodies swing it with the Universal Animation
+-- Library's sword attack.
 local HAS_MELEE_PACK = Models.get("licensed_melee:crowbar") ~= nil
 local CROWBAR_MODEL = if HAS_MELEE_PACK then "licensed_melee:crowbar" else "crowbar_basic"
 -- Arms hold it at its grip, turned back over the right shoulder; on its
 -- own it sits low on the right of the view.
 local CROWBAR_HELD = if HAS_MELEE_PACK
     then { position = vector.zero, rotation = vector.create(60, -25, 0) }
-    else { position = vector.create(0.04, -0.12, 0.14), rotation = vector.create(55, 0, -15) }
+    else { position = vector.zero, rotation = vector.create(60, 0, 0) }
 
 local Crowbar = Weapons.define({
     name = "odd_crowbar",
@@ -177,7 +179,7 @@ local Crowbar = Weapons.define({
     slot = "melee",
     viewModel = CROWBAR_MODEL,
     model = CROWBAR_MODEL,
-    hold = "one_hand_melee", -- the Melee Pack's one-handed hold, when it's loaded
+    hold = "one_hand_melee", -- the Melee Pack's, or Basic Weapons' own without it
     positions = {
         holdOffset = CROWBAR_HELD,
     },
@@ -190,7 +192,7 @@ local Crowbar = Weapons.define({
         arc = 60,
         blowSeconds = 0.3, -- the overhead swing's blow lands 0.3 s in
         missSeconds = 1.2, -- a miss swings on through and takes longer to recover
-        animation = "licensed_melee:overhead_swing",
+        animation = if HAS_MELEE_PACK then "licensed_melee:overhead_swing" else "ual:Sword_Attack",
     },
     effects = { impact = "melee_impact" },
 })

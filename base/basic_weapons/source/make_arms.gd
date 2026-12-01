@@ -10,6 +10,20 @@ extends SceneTree
 
 const BODY := "res://modding/base/bodies/assets/models/open_mannequin.glb"
 const OUTPUT := "res://modding/base/basic_weapons/assets/models/arms.glb"
+const MELEE_FEEL := "res://modding/base/basic_weapons/assets/feel/basic_melee.json"
+## The melee hold's swing, as keys of [share of the swing, the gun's move, its turn in degrees],
+## measured from where the hand holds it: up and back, down through the middle at the blow (0.3 of
+## a second in), on through to the lower left, and back. +X is the holder's left, +Z ahead.
+const SWING_KEYS := [
+	[0.0, Vector3(), Vector3()],
+	[0.22, Vector3(0.0, 0.25, -0.05), Vector3(-35, 0, -5)],
+	[0.3, Vector3(0.15, 0.22, 0.12), Vector3(75, 0, 25)],
+	[0.45, Vector3(0.28, -0.12, 0.1), Vector3(95, 0, 50)],
+	[0.7, Vector3(0.12, -0.05, 0.05), Vector3(40, 0, 20)],
+	[1.0, Vector3(), Vector3()],
+]
+const SWING_SECONDS := 1.0
+const SWING_STEP := 1.0 / 60.0
 const ARM_BONES := ["upperarm", "lowerarm", "hand", "index", "middle", "ring", "pinky", "thumb", "weapon"]
 ## The eyes, from the head bone, in the model (+Z is forward, +Y up).
 const EYES_FROM_HEAD := Vector3(0, 0.09, 0.1)
@@ -22,9 +36,11 @@ const WEAPON_TURN := Transform3D(Basis(Vector3.UP, PI), Vector3())
 ## Each hold: where the gun's grip is from the eyes, and where each wrist is from the grip, in
 ## the gun (its barrel along -Z, made with its grip at the origin, +X to the shooter's right). A
 ## cupped left hand wraps the right one, as on a pistol; otherwise it holds the handguard from below.
+## The melee hold takes a crowbar in both hands, the left just below the right.
 const HOLDS := {
 	"rifle": {"gun": Vector3(-0.085, -0.15, 0.30), "right": Vector3(0, -0.06, 0.08), "left": Vector3(-0.04, -0.07, -0.28), "cupped": false},
 	"pistol": {"gun": Vector3(-0.02, -0.15, 0.36), "right": Vector3(0, -0.05, 0.07), "left": Vector3(-0.05, -0.08, 0.05), "cupped": true},
+	"melee": {"gun": Vector3(-0.16, -0.24, 0.32), "right": Vector3(0, -0.03, 0.07), "left": Vector3(0, -0.11, 0.08), "cupped": true},
 }
 
 var skeleton: Skeleton3D
@@ -46,6 +62,7 @@ func _initialize() -> void:
 	scene.add_child(player)
 	player.owner = scene
 	print("eye offset from head: %s" % eye_in_head())
+	write_melee_feel()
 	save(scene)
 	quit()
 
@@ -228,6 +245,31 @@ func add_clips(hold_name: String, hold: Dictionary) -> void:
 	add_clip(hold_name + "_draw", hold, [[0.0, low, 60.0, still], [0.45, still, 0.0, still]])
 	add_clip(hold_name + "_holster", hold, [[0.0, still, 0.0, still], [0.4, low, 60.0, still]])
 	add_clip(hold_name + "_reload", hold, [[0.0, still, 0.0, still], [0.3, Vector3(0, -0.04, 0), 12.0, still], [0.8, Vector3(0, -0.04, 0), 12.0, magazine], [1.3, Vector3(0, -0.04, 0), 12.0, magazine], [1.8, Vector3(0, -0.04, 0), 12.0, still], [2.1, still, 0.0, still]])
+
+
+## The feel file the melee hold reads its swing from: the gun's move and turn, a sample every
+## SWING_STEP.
+func write_melee_feel() -> void:
+	var positions := []
+	var rotations := []
+	for step in int(SWING_SECONDS / SWING_STEP) + 1:
+		var pose := swing_at(step * SWING_STEP / SWING_SECONDS)
+		positions.append([pose[0].x, pose[0].y, pose[0].z])
+		var turn := Quaternion.from_euler(pose[1] * PI / 180.0)
+		rotations.append([turn.x, turn.y, turn.z, turn.w])
+	var feel := {"settings": {"isOneHanded": 1}, "melee_motion": {"seconds": SWING_STEP, "positions": positions, "rotations": rotations}}
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(MELEE_FEEL).get_base_dir())
+	FileAccess.open(MELEE_FEEL, FileAccess.WRITE).store_string(JSON.stringify(feel, "	"))
+
+
+func swing_at(share: float) -> Array:
+	for index in range(1, SWING_KEYS.size()):
+		var from: Array = SWING_KEYS[index - 1]
+		var to: Array = SWING_KEYS[index]
+		if share <= to[0]:
+			var blend := smoothstep(from[0], to[0], share)
+			return [(from[1] as Vector3).lerp(to[1], blend), (from[2] as Vector3).lerp(to[2], blend)]
+	return [Vector3(), Vector3()]
 
 
 func save(scene: Node3D) -> void:

@@ -18,10 +18,22 @@ local function animationsFor(hold: string): { [string]: string }
     }
 end
 
-Weapons.defineHold({ name = "rifle", arms = "arms", animations = animationsFor("rifle") })
-Weapons.defineHold({ name = "pistol", arms = "arms", animations = animationsFor("pistol") })
-Weapons.defineHold({ name = "handgun", arms = "arms", animations = animationsFor("pistol") })
-Weapons.defineHold({ name = "hand", arms = "arms", animations = { idle = "pistol_idle" } })
+-- The licensed packs' holds win while they're installed, whichever mod
+-- loads first.
+if Models.get("kinemation_weapons:operator_arms") == nil then
+    Weapons.defineHold({ name = "rifle", arms = "arms", animations = animationsFor("rifle") })
+    Weapons.defineHold({ name = "pistol", arms = "arms", animations = animationsFor("pistol") })
+    Weapons.defineHold({ name = "handgun", arms = "arms", animations = animationsFor("pistol") })
+    Weapons.defineHold({ name = "hand", arms = "arms", animations = { idle = "pistol_idle" } })
+end
+if Models.get("licensed_melee:crowbar") == nil then
+    Weapons.defineHold({
+        name = "one_hand_melee",
+        arms = "arms",
+        feel = "basic_melee",
+        animations = { idle = "melee_idle", draw = "melee_draw", holster = "melee_holster" },
+    })
+end
 
 local Pistol = Weapons.define({
     name = "pistol_basic",
