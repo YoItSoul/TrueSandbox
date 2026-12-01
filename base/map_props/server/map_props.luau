@@ -5,8 +5,8 @@
 -- ============================================================
 -- A TrenchBroom map places props from any mod with `prop`
 -- markers ("true:oil_drum", "crates:crate_small"), pools with
--- `water` brushes, and ladders with `ladder` brushes (a Hammer
--- map's func_ladder). This puts them in on every map, turned
+-- `water` brushes, and ladders with `ladder` brushes. This puts
+-- them in on every map, turned
 -- and moved with the map, so a map's own script doesn't have
 -- to. Water and ladders go again when their map does. A game mode that
 -- wants its maps bare can leave this addon out with `excludes`.

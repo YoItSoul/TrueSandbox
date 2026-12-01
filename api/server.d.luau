@@ -258,6 +258,7 @@ declare extern type Character with -- experimental
     maxHealth: number -- experimental
     read isAlive: boolean -- experimental
     read isMoving: boolean -- experimental
+    read isClimbing: boolean -- experimental
     read destination: vector? -- experimental
     read animation: string? -- experimental, deprecated: use Animation.playing(character)
     read lookDirection: vector -- experimental

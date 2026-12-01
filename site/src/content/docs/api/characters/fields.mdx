@@ -24,6 +24,7 @@ print(guard.name, guard.health, guard.isMoving)
 | `position` | `vector` | Where it stands. Set it to move the character there at once. If someone stands there, it's put beside them. |
 | `lookDirection`, `eyePosition` | `vector` | Which way it's looking, and where its eyes are. |
 | `isMoving` | `boolean` | Whether it's walking somewhere. |
+| `isClimbing` | `boolean` | Experimental. Whether it's on a [ladder](/api/zones/#ladders). |
 | `destination` | `vector?` | Where it's walking to, or `nil` when it isn't. |
 | `turnSpeed` | `number` | How fast it can turn, in degrees a second. It starts at 240. Lower is slower and fairer. |
 | `crouching` | `boolean` | Set it to `true` to crouch, which is slower and lower. It reads back at once, the body goes down on the next tick, and its eyes ease down over 0.2 seconds, the same as a player's. |

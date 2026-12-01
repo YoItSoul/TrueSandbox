@@ -511,6 +511,7 @@ declare extern type Player extends Entity with
     read isOnGround: boolean
     read waterLevel: number
     read isSwimming: boolean
+    read isClimbing: boolean -- experimental
     read isOutOfSight: boolean
     read isSpectating: boolean
     read isMoving: boolean

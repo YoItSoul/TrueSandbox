@@ -36,6 +36,7 @@ end)
 | `mapPoint` | `MapPoint?` | A marker from [`Maps.points`](/api/maps/), like a `zone` brush from TrenchBroom. The zone is a box of the marker's size, turned its way. |
 | `barrier` | `boolean?` | Experimental. `true` makes it a [barrier](/api/zones/#barriers): it keeps out the players (and characters and props, if `kinds` has them) it isn't open for. It starts shut for everyone, and every player's game knows its shape. |
 | `drawn` | `boolean?` | Experimental. Whether players' games draw a barrier that's shut for them, as a faint amber wall. On by default; `false` leaves the drawing to you. |
+| `ladder` | `boolean?` | Experimental. `true` makes it a [ladder](/api/zones/#ladders): someone inside it who walks forward or back climbs along its up. Every player's game knows its shape. |
 
 ## Returns
 
@@ -54,6 +55,8 @@ end)
 | `visibleTo` is something else. | `A zone's visibleTo is "server" (the default) or "everyone".` |
 | A barrier is thinner than 0.05 m. | `A barrier is at least 0.05 meters thick, so nobody slips through it.` |
 | A barrier is `visibleTo = "server"`. | `A barrier's shape goes to every player's game so it can stop them at the line, so it can't be visibleTo "server". Leave visibleTo out.` |
+| A ladder isn't a box. | `A ladder is a box, so it takes size, not radius or height.` |
+| A ladder is `visibleTo = "server"`. | `A ladder's shape goes to every player's game so they can climb it, so it can't be visibleTo "server". Leave visibleTo out.` |
 | The map marker has no size. | `That map marker has no box. Zones come from brush entities in TrenchBroom or Cube empties in Blender, which have a size.` |
 | Your mod already has 1,024 zones. | `Your mod already has 1024 zones, the most one mod can have. Destroy the ones you no longer need, or make bigger ones.` |
 | The world already has 4,096 zones. | `The world already has 4096 zones, the most it can hold.` |

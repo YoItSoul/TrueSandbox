@@ -2554,6 +2554,15 @@
 			"experimental": true
 		}
 	],
+	"Character.isClimbing": [
+		{
+			"declaration": "read Character.isClimbing: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"Character.isMoving": [
 		{
 			"declaration": "read Character.isMoving: boolean",
@@ -12787,6 +12796,17 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"Player.isClimbing": [
+		{
+			"declaration": "read Player.isClimbing: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"Player.isCrouching": [

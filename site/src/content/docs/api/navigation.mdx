@@ -37,7 +37,7 @@ The game works out the map for each size the first time it's asked, and again wi
 
 ## Links
 
-Routes only walk: they never cross a gap, drop off a ledge, or climb onto a roof. [`Navigation.addLink`](/api/navigation/add-link/) joins two places they can't walk between, and routes use it like any other path. A link with `jump` is jumped: characters jump at its start. Characters with `jumps = false`, like a heavy golem, leave jump links out, and so does `Navigation.path` with `{ jumps = false }`.
+Routes only walk: they never cross a gap, drop off a ledge, or climb onto a roof. [`Navigation.addLink`](/api/navigation/add-link/) joins two places they can't walk between, and routes use it like any other path. A link with `jump` is jumped: characters jump at its start. Characters with `jumps = false`, like a heavy golem, leave jump links out, and so does `Navigation.path` with `{ jumps = false }`. A plain link from the foot of a [ladder](/api/zones/#ladders) to its top is climbed.
 
 ```lua server given="thief: Character"
 -- Two rooftops 4 m apart: the thief jumps across, and can drop to the street from the far one.

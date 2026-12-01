@@ -30,6 +30,7 @@ end)
 | `entity`, `tags`, `kinds`, `withTag` |  | What it was made with. |
 | `barrier` | `boolean` | Experimental. Whether it's a [barrier](/api/zones/#barriers). |
 | `drawn` | `boolean` | Experimental. Whether players' games draw the barrier while it's shut for them. The server can change it. |
+| `ladder` | `boolean` | Experimental. Whether it's a [ladder](/api/zones/#ladders). |
 | `mod` | `string?` | The id of the mod that made it. |
 | `entered` | `Signal<ZoneMember>` | Fires with whatever came in: a player, a character, or an entity. |
 | `left` | `Signal<ZoneMember>` | Fires with whatever went out. When something inside is removed, it fires on that tick, and its `isValid()` is already `false`. |

@@ -89,6 +89,34 @@ end
 
 Barriers have a grid of their own, so a move only looks at the barriers near it. Where there are none, a move costs one check that the grid is empty. 300 walking characters and 300 flying blocks among 80 barriers cost the server about 0.2 ms a tick.
 
+## Ladders
+
+A zone made with `ladder = true` is climbed. Someone with their feet inside it who walks forward or back climbs along the zone's own up, with no gravity:
+
+- **Forward** climbs up while they look no more than about 30° down, and down when they look lower. **Back** does the opposite. **Left and right** move along the ladder.
+- **With no keys** they hang on where they are. **Jump** lets go, with a small push away.
+- **At the top** they step off onto the ledge, so make the zone reach a little above the top rung, wider than the rungs, and out from the wall far enough for someone standing at it.
+- They climb at 60% of their `walkSpeed`.
+
+```lua server given="ladder: ServerEntity"
+-- A ladder up the side of a 4 m wall, climbed from the +Z side.
+Zones.add({
+    ladder = true,
+    position = vector.create(12, 2.25, 0.4),
+    size = vector.create(0.8, 4.5, 0.8),
+})
+
+-- A zone carried by a ladder prop moves and tilts with it, so a ladder leant on a wall
+-- is climbed along its rungs.
+Zones.add({ ladder = true, entity = ladder, position = vector.create(0, 0.25, 0), size = vector.create(0.8, 2.6, 1.4) })
+```
+
+- **A ladder is a box.** Like a barrier, its shape goes to every player's game, so they climb without waiting for the server. It can't be `visibleTo = "server"`.
+- **`isClimbing`** says whether a [player](/api/players/fields/) (on both sides) or a [character](/api/characters/fields/) is on a ladder now.
+- **Characters climb too.** A character climbs when its next waypoint is more than 1 m above or below its feet and its feet are in a ladder zone. Routes don't climb on their own, so join the foot and the top with a plain [`Navigation.addLink`](/api/navigation/add-link/) through the zone.
+- **Base's ladder** (`true:ladder`, under Props in the spawn menu) is a prop that carries one.
+- **Not yet:** there's no climbing animation, so a climber's body shows its falling pose. Simple characters glide along the link instead of climbing.
+
 ## When it's told
 
 Zones are checked on the server at the end of each physics tick, after your scripts' [`Events.FixedUpdate`](/api/events/), so something a script moves is in its new zones on the same tick. `entered` and `left` fire then, in the order of the zones' ids. Nothing depends on the frame rate: the same crate falling through the same zone comes in and goes out on the same tick at 20 frames a second and at 240.
