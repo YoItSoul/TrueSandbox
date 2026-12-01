@@ -112,6 +112,8 @@ end)
 
 Every body plays the clips its model has. A body that borrows another model's animations (`animations_from` in [`models.toml`](/start/mod-format/#modelstoml)) plays them at its own size, with the hips' movement scaled to its own height. `Animation.clips` lists what a body can play, and naming a clip it doesn't have is an error that lists the ones it has.
 
+A big or small body also walks at its size: `moveTo` plans its route for the body's scale, so a giant goes round a gap it can't fit through (see [Navigation](/api/navigation/#big-worlds)).
+
 ## Animation packs
 
 A mod can add clips that any body can play, without a model of their own. List `.glb` files of animations in [`assets/animations.toml`](/start/mod-format/#animationstoml), and each clip is named for your mod, like `my_dances:wave`. Two mods can both have a `wave`, and neither replaces the other.

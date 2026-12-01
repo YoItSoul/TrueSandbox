@@ -35,6 +35,8 @@ local route = Navigation.path(golem.position, target, { radius = 1.2, height = 3
 
 The game works out the map for each size the first time it's asked, and again with `Navigation.rebuild()`, so each size costs a little. A game can use up to 4 sizes, the people-sized one included; asking for a fifth is an error. `closestPoint` is for people-sized walkers.
 
+Characters and players walking with `moveTo` plan at their own size, from their body's scale: half, usual, double, or triple the usual walker's radius, height, and step, whichever is closest. So a giant isn't routed through a gap it can't fit. Each size's map is worked out the first time a body that size walks somewhere.
+
 ## Links
 
 Routes only walk: they never cross a gap, drop off a ledge, or climb onto a roof. [`Navigation.addLink`](/api/navigation/add-link/) joins two places they can't walk between, and routes use it like any other path. A link with `jump` is jumped: characters jump at its start. Characters with `jumps = false`, like a heavy golem, leave jump links out, and so does `Navigation.path` with `{ jumps = false }`. A plain link from the foot of a [ladder](/api/zones/#ladders) to its top is climbed.
@@ -48,6 +50,6 @@ thief.runSpeed = 7
 thief:moveTo(vector.create(31, 0, 8), { run = true })
 ```
 
-A walker jumps when its feet come within 0.6 m of a jump link's start. Up to 1024 links a game. Ladders and doors aren't links yet.
+A walker jumps when its feet come within 0.6 m of a jump link's start. Up to 1024 links a game. Routes go through doors on their own, and a plain link through a [ladder zone](/api/zones/#ladders) is climbed.
 
 To walk a player somewhere, like a click to walk, use [`player:moveTo(position)`](/api/players/#moving-to-a-point): the server walks them along the same routes.
