@@ -19,7 +19,7 @@ end
 
 ## The body players see and hear
 
-`Players.setBodyModel(model)` picks the character model every player is drawn with. It should be a rig (`kind = "rig"`) with clips named `idle`, `crouch_idle`, `walk_fwd` (and `_fwdleft`, `_left`, `_bwdleft`, `_bwd`, `_bwdright`, `_right`, `_fwdright`), the same for `jog_` and `crouch_`, plus `jump` and `fall`. The game picks the clip from how each player moves. In first person you see your own body below you, without its head, and its whole shadow falls where you stand. Pass `""` to go back to the plain capsule.
+`Players.setBodyModel(model)` picks the character model every player is drawn with, and `Players.getBodyModel()` says which it is. Without a mod picking one, Base's Bodies mod puts everyone in the open mannequin. It should be a rig (`kind = "rig"`). Its own clips named `idle`, `crouch_idle`, `walk_fwd` (and `_fwdleft`, `_left`, `_bwdleft`, `_bwd`, `_bwdright`, `_right`, `_fwdright`), the same for `jog_` and `crouch_`, plus `jump` and `fall`, play first, and a humanoid body moves with the game's own clips for any it doesn't have. The game picks the clip from how each player moves. In first person you see your own body below you, without its head, and its whole shadow falls where you stand. Pass `""` to go back to the plain capsule.
 
 When a player holds a weapon, the body holds it too. The upper body (from `spine_01` up) takes the weapon's `idle` clip from its arms model, the gun sits in the right hand where the arms model puts it, and the chest leans up and down with where the player looks. So the body model and the arms model should share the same skeleton, like KINEMATION's operator.
 

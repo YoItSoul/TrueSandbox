@@ -13470,6 +13470,17 @@
 			"experimental": false
 		}
 	],
+	"PlayerRegistry.getBodyModel": [
+		{
+			"declaration": "PlayerRegistry.getBodyModel: () -> string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"PlayerRegistry.inRadius": [
 		{
 			"declaration": "PlayerRegistry.inRadius: (center: vector, radius: number) -> { P }",

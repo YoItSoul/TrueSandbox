@@ -1,0 +1,26 @@
+---
+title: Players.getBodyModel
+description: The model every player is drawn with, unless a mod gives them their own.
+member: PlayerRegistry.getBodyModel
+summary: The model every player is drawn with.
+group: Bodies and sounds
+related: [PlayerRegistry.setBodyModel, PlayerRegistry.setMoveSounds]
+guide: /api/players/#the-body-players-see-and-hear
+---
+
+The model every player is drawn with, unless a mod gives them their own: the one [`Players.setBodyModel`](/api/players/set-body-model/) set last.
+
+```lua
+-- Pick a body only when no mod has picked one yet.
+if Players.getBodyModel() == "" then
+    Players.setBodyModel("bodies:robot")
+end
+```
+
+## Returns
+
+`string`, the model's name, like `"bodies:open_mannequin"`. `""` means no mod has picked one, so players are drawn with the plain capsule.
+
+## Notes
+
+- Base's Bodies mod makes the open mannequin everyone's body when no mod loaded before it has picked one. A mod that loads after Bodies can still pick another.

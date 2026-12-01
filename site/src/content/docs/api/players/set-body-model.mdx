@@ -4,21 +4,21 @@ description: Sets the model every player is drawn with.
 member: PlayerRegistry.setBodyModel
 summary: Sets the model every player is drawn with.
 group: Bodies and sounds
-related: [PlayerRegistry.setMoveSounds, ServerPlayer:setPart]
+related: [PlayerRegistry.getBodyModel, PlayerRegistry.setMoveSounds, ServerPlayer:setPart]
 guide: /api/players/#the-body-players-see-and-hear
 ---
 
-Sets the model every player is drawn with.
+Sets the model every player is drawn with, unless a mod gives one their own. The last call wins, and [`Players.getBodyModel`](/api/players/get-body-model/) says which it is now. Base's Bodies mod picks the open mannequin when no mod loaded before it has picked one.
 
 ```lua
-Players.setBodyModel("kinemation_weapons:operator_body")
+Players.setBodyModel("bodies:robot")
 ```
 
 ## Parameters
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `model` | `string` | A rig with the clips `idle`, `crouch_idle`, and `walk_fwd` with its 7 other directions. It needs the same for `jog_` and `crouch_`, plus `jump` and `fall`. Give `""` for the plain capsule. |
+| `model` | `string` | A rig. A humanoid one moves with the game's own clips for anything it has no clip of its own for (see [`Animation.setMoveClips`](/api/animation/set-move-clips/)). Give `""` for the plain capsule. |
 
 ## Returns
 

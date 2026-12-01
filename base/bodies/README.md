@@ -4,11 +4,12 @@ Two bodies anyone can wear or spawn, free to share: Robot (`bodies:robot`), the 
 
 ## For modders
 
+- **Everyone's body**: everyone wears the open mannequin unless a mod picks a body (`Players.setBodyModel`). Bodies picks it only when no mod loaded before it has, and it loads after the licensed weapons pack, so that pack's body stays the default while it's installed. A mod that loads after Bodies can still pick another.
 - **Wear one**: in the spawn menu, open Ragdolls, right-click the body, and pick **Wear as your body**. You keep it when you die and come back. Base does the dressing, so a game mode can turn picking off (see Base's README).
 - **Spawn one**: click it in Ragdolls. It falls over as a ragdoll you can pick up by any part, pose, freeze, and weld. Its spine and neck stay loose, and its arms and legs bend the way a person's do.
 - **In scripts**: `player.body = "bodies:robot"`, `Characters.spawn(position, { model = "bodies:open_mannequin" })`, or `Entities.spawn("bodies:robot", position, { ragdoll = true })`. Teams can put them in a team's `bodies`.
 - **How they move**: they play the same animations as the game's other bodies: walking, running, and crouching in every direction, jumping, holding and aiming every gun, and the kneels and other clips characters can play. `source/make_bodies.gd` builds each one on the game's standard skeleton (the same bone names, each bone turned the same way, the model stood in the same pose), and `models.toml` borrows the animations from the role-player body (`animations_from`). The robot's hips are lower than the role-player's, so the game moves its hips that much less, and its feet stay on the floor.
-- **Without the licensed weapons pack** (where the animations come from), the bodies still spawn and fall as ragdolls, but they can't walk, so the spawn menu doesn't offer to wear them.
+- **Without the licensed weapons pack** (where their own animations come from), they move with the game's own clips from Base's UAL mod, and the spawn menu still offers to wear them.
 - **What doesn't match perfectly**:
   - The robot's hands are about twice the size of a person's, and every gun sits where a person's hand would hold it, so the grip is nearer the robot's wrist than the middle of its palm.
   - The robot's own animations from the demo (its cannon arm, its eye blinks) aren't used, and its shoulder pistons and pads stay fixed to its chest.

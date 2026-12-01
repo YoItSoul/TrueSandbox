@@ -36,12 +36,16 @@ export type TileMenu = {
 }
 
 -- A body you can walk around in: a rig the list spawns as a ragdoll,
--- with walking clips (one without them would only slide along).
+-- that's humanoid (it walks with the game's own clips when it has none)
+-- or has walking clips of its own. One without either would only slide along.
 local function isWearable(entry: Catalog.Entry): boolean
     local spawns = entry.item.spawns
     local model = if entry.item.ragdoll and spawns then Models.get(spawns) else nil
-    if model == nil then
+    if model == nil or spawns == nil then
         return false
+    end
+    if Animation.rigOf(spawns) ~= nil then
+        return true
     end
     for _, clip in model.clips do
         if clip.name == "walk_fwd" then
