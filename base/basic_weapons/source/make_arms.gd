@@ -10,7 +10,7 @@ extends SceneTree
 
 const BODY := "res://modding/base/bodies/assets/models/open_mannequin.glb"
 const OUTPUT := "res://modding/base/basic_weapons/assets/models/arms.glb"
-const ARM_BONES := ["clavicle", "upperarm", "lowerarm", "hand", "index", "middle", "ring", "pinky", "thumb", "weapon"]
+const ARM_BONES := ["upperarm", "lowerarm", "hand", "index", "middle", "ring", "pinky", "thumb", "weapon"]
 ## The eyes, from the head bone, in the model (+Z is forward, +Y up).
 const EYES_FROM_HEAD := Vector3(0, 0.09, 0.1)
 const FORWARD := Vector3(0, 0, 1)
@@ -20,10 +20,11 @@ const KEYED_BONES := ["ik_hand_gun", "ik_hand_r", "ik_hand_l", "upperarm_r", "lo
 const WEAPON_TURN := Transform3D(Basis(Vector3.UP, PI), Vector3())
 
 ## Each hold: where the gun's grip is from the eyes, and where each wrist is from the grip, in
-## the gun (its barrel along -Z, made with its grip at the origin).
+## the gun (its barrel along -Z, made with its grip at the origin, +X to the shooter's right). A
+## cupped left hand wraps the right one, as on a pistol; otherwise it holds the handguard from below.
 const HOLDS := {
-	"rifle": {"gun": Vector3(-0.11, -0.17, 0.30), "right": Vector3(0, -0.06, 0.08), "left": Vector3(-0.04, -0.07, -0.28)},
-	"pistol": {"gun": Vector3(-0.03, -0.13, 0.42), "right": Vector3(0, -0.05, 0.07), "left": Vector3(0.05, -0.07, 0.06)},
+	"rifle": {"gun": Vector3(-0.085, -0.15, 0.30), "right": Vector3(0, -0.06, 0.08), "left": Vector3(-0.04, -0.07, -0.28), "cupped": false},
+	"pistol": {"gun": Vector3(-0.02, -0.15, 0.36), "right": Vector3(0, -0.05, 0.07), "left": Vector3(-0.05, -0.08, 0.05), "cupped": true},
 }
 
 var skeleton: Skeleton3D
@@ -138,9 +139,10 @@ func hands_on(gun: Transform3D, hold: Dictionary) -> Dictionary:
 	var down := gun.basis * Vector3.DOWN
 	var ahead := gun.basis * Vector3(0, 0, -1)
 	var outward := gun.basis * Vector3(1, 0, 0)
+	var left_turn := hand_turn("l", outward + ahead * 0.3 + down * 0.3, down) if hold["cupped"] else hand_turn("l", outward + ahead * 0.5, ahead)
 	return {
 		"ik_hand_r": Transform3D(hand_turn("r", ahead + down * 0.4, down), gun * hold["right"]),
-		"ik_hand_l": Transform3D(hand_turn("l", outward + ahead * 0.5, ahead), gun * hold["left"]),
+		"ik_hand_l": Transform3D(left_turn, gun * hold["left"]),
 	}
 
 
