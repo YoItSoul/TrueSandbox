@@ -1,0 +1,30 @@
+{
+	"alt": "A robot guard seen from its left side, holding Base's rifle to its shoulder with its left hand curled under the handguard",
+	"with": [
+		"bodies",
+		"ual",
+		"basic_weapons"
+	],
+	"camera": {
+		"position": [
+			-2.3,
+			1.45,
+			-2.2
+		],
+		"lookAt": [
+			0.0,
+			1.2,
+			-2.8
+		],
+		"fieldOfView": 40
+	},
+	"player": {
+		"position": [
+			-2.1,
+			1,
+			-2.2
+		],
+		"facing": 90
+	},
+	"frames": 120
+}

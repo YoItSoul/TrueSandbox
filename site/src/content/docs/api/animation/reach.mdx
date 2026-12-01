@@ -8,6 +8,7 @@ group: Turning heads
 related: [Animation.turnHead, Models.points]
 guide: /api/animation/#turning-heads-and-reaching
 ---
+import Example from '../../../../components/Example.astro'
 
 Bends someone's arm so their hand rests on a point, a thing, or one of a thing's [named points](/api/models/points/), over whatever they're playing. A hand on a thing follows it as it moves, until you let go with `nil`.
 
@@ -52,6 +53,8 @@ file = "models/my_rifle.glb"
 mass = 3.4
 points = { hand_l = { offset = [-0.04, -0.07, -0.28] } }
 ```
+
+<Example name="animation/rifle_grip" />
 
 ## Notes
 

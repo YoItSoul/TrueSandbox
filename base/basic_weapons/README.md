@@ -9,3 +9,4 @@ A simple pistol and rifle with blocky placeholder models, plus a red dot sight f
 - `rifle_basic`: primary slot, auto, magazine 30, damage 30.
 - `red_dot_basic`: an optic for the rifle that zooms 1.6 times when aiming.
 - The models are made by `tools/blender/make_basic_weapons.py`.
+- It holds its guns with arms of its own: `arms`, the open mannequin's arms (CC-BY 4.0, see CREDITS.md), and the `rifle`, `pistol`, `handgun`, and `hand` holds, with clips made by `source/make_arms.gd`. A mod that defines a hold by the same name later wins, so a weapons pack can bring its own.

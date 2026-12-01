@@ -1,0 +1,6 @@
+id = "rifle_grip"
+name = "Rifle grip"
+version = "0.1.0"
+api_version = "0.2"
+description = "A robot guard holding Base's rifle, with its left hand under the handguard on the rifle's hand_l point."
+authors = ["True Sandbox"]
