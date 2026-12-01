@@ -1,0 +1,6 @@
+id = "watchful_guard"
+name = "Watchful guard"
+version = "0.1.0"
+api_version = "0.2"
+description = "A robot guard who faces the camera and keeps their head turned toward a stack of crates beside them."
+authors = ["True Sandbox"]

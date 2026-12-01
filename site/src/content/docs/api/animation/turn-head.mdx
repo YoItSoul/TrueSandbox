@@ -42,7 +42,8 @@ Animation.turnHead(guard, nil)
 ## Notes
 
 - Only the head turns, never the whole person: [`character:lookAt`](/api/characters/) still turns a character to face somewhere. Use both for a guard who faces the door and glances at the player.
-- A head turns at most 70 degrees from where the body faces, so a target behind someone is looked at over the shoulder, as far as a neck goes.
+- A head turns at most 70 degrees each way from where the body faces, so a target behind someone is looked at over the shoulder, as far as a neck goes.
+- For now a head turns sideways only, not up or down: a target above or below is looked at level.
 - A player's head can be turned too. It's layered over their aim, and their own camera doesn't move.
 - Every player's game is told once when the target changes, and turns the head itself as things move. Heads are turned only on bodies drawn close enough to see it.
 

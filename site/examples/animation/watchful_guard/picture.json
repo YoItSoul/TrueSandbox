@@ -1,0 +1,29 @@
+{
+	"alt": "A robot guard standing in Training Yard with its body facing the camera and its head turned sideways toward a stack of two small wooden crates beside it",
+	"with": [
+		"bodies",
+		"ual"
+	],
+	"camera": {
+		"position": [
+			0.4,
+			1.6,
+			-0.9
+		],
+		"lookAt": [
+			-0.3,
+			1.2,
+			-3.0
+		],
+		"fieldOfView": 55
+	},
+	"frames": 120,
+	"player": {
+		"position": [
+			0.4,
+			1,
+			-0.6
+		],
+		"facing": 180
+	}
+}

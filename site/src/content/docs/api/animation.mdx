@@ -84,7 +84,9 @@ Base plays a few more for what happens in a game: a flinch where someone is hit 
 
 <Members area="animation" group="Turning heads" />
 
-[`Animation.turnHead`](/api/animation/turn-head/) turns someone's head toward a point, a thing, or a person, and follows it as either moves, over whatever clips they're playing. Only the head turns (and the neck and chest with `chest = true`), within 70 degrees of where the body faces. `nil` lets go.
+[`Animation.turnHead`](/api/animation/turn-head/) turns someone's head toward a point, a thing, or a person, and follows it as either moves, over whatever clips they're playing. Only the head turns (and the neck and chest with `chest = true`), within 70 degrees each way of where the body faces. For now it turns sideways only: a target above or below is looked at level. `nil` lets go.
+
+<Example name="animation/watchful_guard" />
 
 ## Time and every player's game
 
