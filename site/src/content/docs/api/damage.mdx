@@ -27,7 +27,7 @@ A hit a rule stopped, or one with no damage left, stops there: nothing is hurt a
 
 The body parts are `head`, `neck`, `chest`, `stomach`, `arm`, `hand`, `leg`, and `foot`. By default a hit to the head does 4 times the damage, the neck 2.5 times, the chest and stomach 1, arms and hands 0.6, legs 0.75, and feet 0.5.
 
-A hit's damage is the weapon's `damage` times the body part's multiplier. The body part comes from where on the body the shot lands, not yet from the bones of the character's skeleton.
+A hit's damage is the weapon's `damage` times the body part's multiplier. The body part comes from the bone the shot hits. A standing player, bot, or character on a rigged body is hit on the capsules of its [`ragdoll`](/start/mod-format/#modelstoml) bones, in the pose everyone sees: its walk, the clips it plays, and a turned head. A shot that slips between them, past a shoulder or between an arm and the body, misses that person and flies on. Someone sitting, and a body that isn't a rig, is hit by height on the body as before. The lean toward where a player looks and the arms holding a gun aren't in the pose yet.
 
 ## Changing a multiplier
 
