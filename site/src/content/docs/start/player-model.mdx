@@ -83,7 +83,7 @@ Animation.setMoveClips({ idle = "my_bodies:Idle_Lizard", land = false })
 
 It changes this player's game only, and every body there without its own clip for the move.
 
-A clip that travels, like a lunge, can carry the body along with [`rootMotion`](/api/animation/play/). The travel comes from a `root` bone above the hips if your skeleton has one, or from the hips if it doesn't. Either works, for your own clips and for pack clips fitted onto your body. To turn the body too, like a turn on the spot, turn a bone named `root`: the character turns by it, and the hips never turn anyone. A pack clip fitted onto your body travels but doesn't turn the character yet.
+A clip that travels, like a lunge, can carry the body along with [`rootMotion`](/api/animation/play/). The travel comes from a `root` bone above the hips if your skeleton has one, or from the hips if it doesn't. Either works, for your own clips and for pack clips fitted onto your body. To turn the body too, like a turn on the spot, turn a bone named `root`: the character turns by it, and the hips never turn anyone. A pack clip whose `root` turns does the same once it's fitted onto your body, as long as your skeleton has a `root` bone too.
 
 ## Points
 
