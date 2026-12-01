@@ -21,7 +21,7 @@ Weapons.defineHold({ name = "rifle", arms = "operator_arms", feel = "ak105", gri
 | --- | --- | --- |
 | `name` | `string` | You have to give one. |
 | `arms` | `string` | The arms rig to use. |
-| `feel` | `string?` | The handling file. |
+| `feel` | `string?` | The handling file. A melee hold's can have a `melee_motion`, the swing's path for the arms. |
 | `gripPoint` | `vector?` | Where a gun's origin goes, measured from the arms' `hold_bone`. Forward is +Z. |
 | `animations` | `{ [string]: string }` | The clip to play at each moment, like `idle` or `reload`. |
 
