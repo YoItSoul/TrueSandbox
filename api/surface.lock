@@ -1484,6 +1484,7 @@ client        export type ServerAddress = {...}
 client        read ServerAddress.address: string
 client        read ServerAddress.port: number
 server        export type ServerEntities = EntityRegistry<ServerEntity, Entity | Character> & {...}
+server        ServerEntities.countOwnedBy: (player: Player) -> number
 server        ServerEntities.onAllows: (hook: (check: AllowsCheck) -> boolean) -> Connection
 server        ServerEntities.personOf: (entity: Entity) -> Person?
 server        ServerEntities.restore: (saved: (SavedEntities | JsonValue)?, options: EntityRestoreOptions?) -> RestoredEntities

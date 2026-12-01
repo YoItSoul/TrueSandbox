@@ -772,6 +772,7 @@ declare Tools: SharedTools & { -- experimental
 
 export type ServerEntities = EntityRegistry<ServerEntity, Entity | Character> & {
     personOf: (entity: Entity) -> Person?,
+    countOwnedBy: (player: Player) -> number,
     spawn: (model: string, position: vector, options: EntitySpawnOptions?) -> ServerEntity,
     define: (name: string, definition: EntityDefinition) -> EntityKind, -- experimental
     save: (entities: { ServerEntity }, options: EntitySaveOptions?) -> SavedEntities,

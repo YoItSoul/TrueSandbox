@@ -6,6 +6,7 @@ summary: Finds every entity a player owns, oldest first.
 group: Finding entities
 related: [type Entity]
 guide: /api/entities/#finding-entities
+covers: [ServerEntities.countOwnedBy]
 ---
 
 Finds every entity a player owns, oldest first.
@@ -23,4 +24,14 @@ local count = #Entities.ownedBy(Players.all()[1])
 ## Returns
 
 `{ Entity }`. The game keeps a list for each player, so this is cheap.
+
+## Counting them
+
+On the server, `Entities.countOwnedBy(player)` gives how many entities a player owns, from the same list, without making a table. Use it when you only want the number, like a limit checked often for every player.
+
+```lua server given="player: ServerPlayer"
+if Entities.countOwnedBy(player) >= 150 then
+    print(player.name, "has 150 things out")
+end
+```
 

@@ -15867,6 +15867,15 @@
 			"experimental": true
 		}
 	],
+	"ServerEntities.countOwnedBy": [
+		{
+			"declaration": "ServerEntities.countOwnedBy: (player: Player) -> number",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"ServerEntities.define": [
 		{
 			"declaration": "ServerEntities.define: (name: string, definition: EntityDefinition) -> EntityKind",

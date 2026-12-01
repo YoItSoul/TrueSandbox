@@ -45,7 +45,7 @@ end
 
 -- How many more things the player may have out: 0 or less means none.
 local function room(player: ServerPlayer): (number, number)
-    local count = #Entities.ownedBy(player)
+    local count = Entities.countOwnedBy(player)
     return player:limit(PROPS) - count, count
 end
 
@@ -86,7 +86,7 @@ Events.EntitySpawned:connect(function(entity)
     local left = room(owner)
     if left < 0 then
         entity:destroy()
-        tell(owner, sentence(#Entities.ownedBy(owner) - 1))
+        tell(owner, sentence(Entities.countOwnedBy(owner) - 1))
     end
 end)
 
@@ -102,7 +102,7 @@ local OWN_GAME_ONLY: ValueOptions = { visibleTo = "owner" }
 
 Timers.every(COUNT_EVERY_SECONDS, function()
     for _, player in Players.all() do
-        local count = #Entities.ownedBy(player)
+        local count = Entities.countOwnedBy(player)
         if player:getValue(OUT_KEY) ~= count then
             player:setValue(OUT_KEY, count, OWN_GAME_ONLY)
         end
