@@ -133,6 +133,7 @@ end
 The empty's turn around its up axis is `facing`. A **Cube** empty is an area: its box (2 m across, times its scale) is the point's `size`. Foundry and Route 9 Motel place all their spawn points, doors, zones, and props this way (`tools/proving_maps/build_in_blender.py`).
 
 - `kind` = `prop` with `model` = a prop, like `true:oil_drum`, comes in by itself (Base's `map_props` addon, on every map). `frozen` = `1` keeps it in place, `0` lets it be knocked about. The empty is the prop's middle and its turn.
+- `kind` = `ladder` is a [ladder](/api/zones/#ladders) to climb, also with no script. The empty is the box a climber is in: its middle, its turn, and its scale as the box's size. Make it a little wider than the rungs, out from the wall far enough for someone standing at it, and a little above the top so they step off onto the ledge.
 - `kind` = `weapon_spot` or `ammo_spot`, on the floor, is where modes like Traitor put guns and ammo each round, with no script. A weapon spot's `weapon` is `any`, `primary`, `secondary`, or one weapon's name, and either can have a `chance` out of 100.
 
 ## Try it

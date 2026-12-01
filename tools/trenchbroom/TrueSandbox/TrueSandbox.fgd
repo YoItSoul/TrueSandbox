@@ -17,6 +17,8 @@
     density(integer) : "Density" : 1000 : "How heavy the water is, in kg per cubic meter: 1000 is fresh water, 1025 the sea. Heavier water floats things higher"
 ]
 
+@SolidClass = ladder : "A ladder to climb: the space a climber is in, not the ladder you see. Make it a little wider than the rungs, out from the wall far enough for someone standing at it, and a little above the top so they step off onto the ledge. Not drawn, not solid" []
+
 @baseclass size(-16 -16 -32, 16 16 32) color(0 255 0) = PlayerSpawn
 [
     angle(integer) : "Facing" : 0 : "Which way players face, in degrees"
