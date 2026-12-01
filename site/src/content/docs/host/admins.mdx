@@ -44,6 +44,19 @@ Nobody can act on someone of the same or a higher level, and you can only give r
 
 A rank given in the game can last a while: `rank bea moderator 30d`. It ends on the server's clock, even across restarts, and they're told when it does.
 
+### Tracks
+
+A track is a ladder of ranks in `admin.toml`, lowest first, so staff move people up and down it one step at a time:
+
+```toml title="admin.toml"
+[tracks.staff]
+ranks = ["helper", "moderator", "admin"]
+```
+
+`promote bea staff` makes a helper a moderator, and someone with no rank a helper. `demote bea staff` goes back down, and takes the rank away from a helper. With only one track, `promote bea` is enough. Each step is the same as typing `rank bea moderator`: you can only give ranks below your own, to people you outrank, and a rank that gives ranks needs `confirm`. A step is for good, not for a while.
+
+Each rank on a track has to be higher than the one before it. A track with a mistake, like a rank that doesn't exist, is left out and reported in the server window and on the admin menu's **Server** page.
+
 ## Roles
 
 A rank says who outranks whom. A role says what someone is: VIP, donator, builder, or a mod's own, like a role-play mod's police. Anyone can hold any number of roles, beside one rank. Each has a title, a color, a badge, the permissions it gives, and the permissions it takes away.
@@ -140,9 +153,12 @@ public = true                    # true: everyone sees it; false: only they do
 permissions = ["chat:color"]     # powers, or other mods' permissions by their full name
 deny = []                        # taken away, even from a rank: deny wins
 
+# Staff on probation keep their rank, but can't ban or slay, and kick at most 3 an hour.
 [roles.probation]
 title = "On probation"
-deny = ["kick", "props:build_big"]
+public = false
+deny = ["ban", "slay", "props:build_big"]
+limits = { kicks_per_hour = 3 }
 ```
 
 A role's name is lowercase letters, digits, and `_`. Mods check it as `"vip"`. A mod's own roles (like `"rp:police"`) go in `[people]` by their full name.
@@ -227,6 +243,7 @@ In chat with a `/` (`/kick bea griefing`, unseen by others), or in the server wi
 | `restart` | Restarts the match. |
 | `say <message>` | Your message in everyone's chat. |
 | `rank <player> <rank> [length] [confirm]` | Sets a rank, for good or a while (`30d`); `player` removes it. Ranks that can give ranks need `confirm`. Works on ids of absent people. `ranks` lists them. |
+| `promote <player> [track] [confirm]` / `demote <player> [track] [confirm]` | One rank up or down a [track](#tracks). The track's name can be left out when there's only one. |
 | `role <player> +<role> [length]` / `role <player> -<role>` | Gives a [role](#roles) for good or a while, or takes it away. `role <player>` lists theirs; `roles` lists every role. |
 | `rankedit <rank> title <title>` | Also `level <number>`, `up`, `down`, `give <power>`, `take <power>`, `bans <hours>` (0 for any length), and `remove [confirm]`. `rankedit new <name> [title]` makes a rank, and `rankedit undo` takes back the last change. See [Editing ranks in the game](#editing-ranks-in-the-game). |
 | `warn <player> <reason>` | A [warning](#warnings). Works on someone who just left, or an id: shown when they next join. |

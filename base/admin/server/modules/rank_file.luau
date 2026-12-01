@@ -35,6 +35,7 @@ local RoleFile = require("./role_file")
 local RulesFile = require("./rules_file")
 local Shared = require("../../shared/admin")
 local LimitLists = require("./limit_lists")
+local TrackFile = require("./track_file")
 
 -- Where a rank comes from, for the Ranks page.
 export type RankSource = "built in" | "the game" | "admin.toml"
@@ -70,6 +71,7 @@ export type Settings = {
     warnings: RulesFile.WarningRules,
     votes: RulesFile.VoteRules,
     accountability: AccountabilityFile.Accountability,
+    tracks: TrackFile.Tracks,
 }
 
 -- Higher than any rank: the server window's level.
@@ -334,6 +336,11 @@ local function read(values: { [string]: any }, edited: Edited, found: { string }
     local roles = RoleFile.readRoles(values, found)
     local accountability = AccountabilityFile.read(values, found)
     giveSilence(ranks, accountability.silentRanks, found)
+    local function levelOf(writtenName: string): (string, number?)
+        local name = currentName(writtenName)
+        local rank = ranks[name]
+        return name, if rank then rank.level else nil
+    end
     return {
         ranks = ranks,
         people = readPeople(values, ranks, found),
@@ -345,6 +352,7 @@ local function read(values: { [string]: any }, edited: Edited, found: { string }
         warnings = RulesFile.readWarnings(values, found),
         votes = RulesFile.readVotes(values, found),
         accountability = accountability,
+        tracks = TrackFile.read(values, levelOf, found),
     }
 end
 
@@ -361,6 +369,7 @@ local function defaults(): Settings
         warnings = RulesFile.WARNING_DEFAULTS,
         votes = RulesFile.VOTE_DEFAULTS,
         accountability = AccountabilityFile.DEFAULTS,
+        tracks = {},
     }
 end
 

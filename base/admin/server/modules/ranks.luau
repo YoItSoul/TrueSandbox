@@ -428,6 +428,9 @@ return table.freeze({
     voteRules = function(): RulesFile.VoteRules
         return settings.votes
     end,
+    tracks = function(): { [string]: { string } }
+        return settings.tracks
+    end,
     accountability = function(): RankFile.Accountability
         return settings.accountability
     end,

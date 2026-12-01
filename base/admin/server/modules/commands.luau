@@ -31,6 +31,7 @@
 local FreedomChoices = require("./freedom_choices")
 local PlayerCommands = require("./player_commands")
 local RankEditor = require("./rank_editor")
+local RankTracks = require("./rank_tracks")
 local RoleActions = require("./role_actions")
 local Ranks = require("./ranks")
 local ServerCommands = require("./server_commands")
@@ -181,6 +182,16 @@ local COMMANDS: { Command } = table.freeze({
         name = "rank",
         help = "rank <player> <rank or player> [length]: gives them a rank, for good or a while (30d), or takes it away",
         run = PlayerCommands.rank,
+    },
+    {
+        name = "promote",
+        help = "promote <player> [track] [confirm]: up one rank on a track of ranks from admin.toml, like promote bea staff",
+        run = RankTracks.promote,
+    },
+    {
+        name = "demote",
+        help = "demote <player> [track] [confirm]: down one rank on a track; from its first rank, takes the rank away",
+        run = RankTracks.demote,
     },
     {
         name = "ranks",

@@ -95,9 +95,23 @@ decide_permissions = true
 # deny = []                        # what it takes away, even from a rank: deny wins
 # limits = { "sandbox:props" = 300 }  # a player gets the most their rank or any role gives
 #
+# A role can take powers away too. Staff on probation keep their rank, but
+# can't ban or slay, kick at most 3 people an hour, and can't build big:
+#
 # [roles.probation]
 # title = "On probation"
-# deny = ["kick", "props:build_big"]
+# public = false
+# deny = ["ban", "slay", "props:build_big"]
+# limits = { kicks_per_hour = 3 }
+
+# Tracks are ladders of ranks, lowest first, for promote and demote:
+# promote bea staff makes a helper a moderator (and someone with no rank a
+# helper), and demote bea staff goes back down, taking the rank away from a
+# helper. With only one track, promote bea is enough. Each step follows the
+# same rules as rank bea moderator.
+#
+# [tracks.staff]
+# ranks = ["helper", "moderator", "admin"]
 
 # How open this server is about its staff. Everything starts open: every
 # player can read the whole admin log (on the scoreboard, or /adminlog), sees
