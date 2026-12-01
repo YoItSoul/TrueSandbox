@@ -583,6 +583,7 @@ export type PlayerRegistry<P> = {
     inRadius: (center: vector, radius: number) -> { P },
     each: (callback: (player: P) -> ()) -> Connection,
     setBodyModel: (model: string) -> (),
+    getBodyModel: () -> string, -- experimental
     setMoveSounds: (sounds: MoveSoundSettings) -> (),
 }
 
