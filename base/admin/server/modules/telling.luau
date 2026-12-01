@@ -30,6 +30,15 @@
 -- their own language and puts in their chat. announce takes only
 -- Tolds; tell takes either.
 --
+-- Each Told line is also posted once on the server as "admin:said",
+-- for other server mods (a log, a relay) and tests:
+--   to      the one player's matchId, or nil for a line to many
+--   staff   true when only staff hear it (a silent action, or
+--           announce_actions = false)
+--   text    the line in the server's language
+--   told    the Told itself, to translate another way
+--   silent  true for a silent action's line
+--
 -- A silent action (modules/silence.luau) is never announced to
 -- players: other staff are told instead, with "(silent)" on the end.
 -- ============================================================
@@ -51,6 +60,16 @@ local function payloadOf(said: Told.Told, silent: boolean, isResult: boolean): T
     return { told = Json.encode(said :: any), silent = silent, isResult = isResult }
 end
 
+local function publish(said: Told.Told, to: string?, silent: boolean, staff: boolean)
+    Messages.post("admin:said", {
+        to = to,
+        staff = staff,
+        text = Told.text(said),
+        told = said :: any,
+        silent = silent,
+    })
+end
+
 -- Text as it is; a Told in the host's language, for the server
 -- window and the log.
 local function textOf(said: Said): string
@@ -65,12 +84,14 @@ local function tell(player: ServerPlayer?, said: Said)
         Net.sendTo(Shared.Result, player, { text = said })
     else
         Net.sendTo(Told.Said, player, payloadOf(said, false, true))
+        publish(said, player.matchId, false, false)
     end
 end
 
 -- A line in one player's chat, and not as the menu's answer.
 local function tellLine(player: ServerPlayer, said: Told.Told)
     Net.sendTo(Told.Said, player, payloadOf(said, false, false))
+    publish(said, player.matchId, false, false)
 end
 
 local function isStaff(player: ServerPlayer): boolean
@@ -81,7 +102,9 @@ local function announce(said: Told.Told)
     local isSilent = Silence.isOn()
     Log.info(if isSilent then `{Told.text(said)} (silent)` else Told.text(said))
     local payload = payloadOf(said, isSilent, false)
-    if Ranks.announcesActions() and not isSilent then
+    local toEveryone = Ranks.announcesActions() and not isSilent
+    publish(said, nil, isSilent, not toEveryone)
+    if toEveryone then
         Net.broadcast(Told.Said, payload)
         return
     end

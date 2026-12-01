@@ -146,6 +146,7 @@ The mode also uses Base's `scoreboard:columns`, `scoreboard:groups` (Alive, Miss
 | `chat:sending` | chat | Your mod | Asked with [`Messages.ask`](/api/messages/#asking-every-mod), before each line a player says goes out: `player` (user id), `text` (tidied, not yet filtered), `team` (the team it's for, or `""` for everyone), `allowed` (`true`). Change `text` to change the line, or set `allowed = false` to stop it, with `reason`, a line the speaker is told ("That didn't go out: a mod on this server stopped it." if you give none). Chat stars out filtered words after every mod had its say. A listener that errors stops the line. Not asked for `/commands`, or for muted players. Server. |
 | `chat:said` | chat | Your mod | `player` (user id), `text` (already filtered), `team` (the team it went to, or `""` for everyone), `heardBy` (the user ids it reached): after each line a player says, for commands or logs. Server. |
 | `chat:tell` | admin, your mod | chat | `matchId`, `text`: a line from the game in that one player's chat, up to 600 characters. Server. |
+| `chat:show` | admin, your mod | chat | `text`: a line from the game in this player's chat alone, like one you translated into their language first. Client. |
 | `chat:speak` | Your mod | chat | `player`, `text`, `toTeam` (optional): says a line as that player, who must be a [bot](/api/players/#bots), since a bot has no game to type in. It goes through the same pace, filter, rooms, and team chat as a person's line, and never runs a command. Server. |
 
 Lines starting with `/` are commands: chat never shows them, and hands them to [`Console.runCommand`](/api/console/#server-commands) with the player who typed them. `/help` lists every command. A player whose `chat:muted` value is `true` (server only, set by the admin mod's `mute`) can still type commands, but their other lines reach nobody, and they're told so.
@@ -190,7 +191,13 @@ A round-based game mode tells it who's playing, so staff alive in the round can'
 | --- | --- | --- | --- |
 | `round:playing` | traitor, your game mode | admin, your mod | `players`: the matchIds of those in the round now, or `{}` between rounds. Server. |
 
-It also uses `chat:tell`, `chat:say`, and `chat:muted` above, and adds `admin_kick`, `admin_ban`, and `admin_menu` to the scoreboard's menu for admins, and `admin_report` (Report to admins...) and `admin_vote_kick` (Vote to kick...) for everyone, and the `admin_log` button (Admin log) to the scoreboard for everyone. It listens to its own `base:hud_covered` to keep the report card under its menu. Its commands come through [`Console.command`](/api/console/#server-commands), so another mod can't take their names while it runs, and an admin mod of your own, in a game mode that leaves `admin` out, can add its own.
+What it says to players goes to each player's game to be translated into their language there. Each line is posted once on the server too, for a log or a relay of your own:
+
+| Topic | Sent by | Heard by | Data |
+| --- | --- | --- | --- |
+| `admin:said` | admin | Your mod | `text`: the line in the server's language, like `"Sam kicked Bea: griefing."`. `to`: the matchId of the one player it's for, or `nil` for a line to many. `staff`: `true` when only staff hear it (a silent action, or `announce_actions = false`). `silent`: `true` for a silent action's line. `told`: the line as a key and its values, `{ key, values }`, to translate another way. Server. |
+
+It also uses `chat:tell`, `chat:say`, `chat:show`, and `chat:muted` above, and adds `admin_kick`, `admin_ban`, and `admin_menu` to the scoreboard's menu for admins, and `admin_report` (Report to admins...) and `admin_vote_kick` (Vote to kick...) for everyone, and the `admin_log` button (Admin log) to the scoreboard for everyone. It listens to its own `base:hud_covered` to keep the report card under its menu. Its commands come through [`Console.command`](/api/console/#server-commands), so another mod can't take their names while it runs, and an admin mod of your own, in a game mode that leaves `admin` out, can add its own.
 
 ## Tools and settings
 
