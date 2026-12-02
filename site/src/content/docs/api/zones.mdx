@@ -112,7 +112,7 @@ Zones.add({ ladder = true, entity = ladder, position = vector.create(0, 0.25, 0)
 ```
 
 - **A ladder is a box.** Like a barrier, its shape goes to every player's game, so they climb without waiting for the server. It can't be `visibleTo = "server"`.
-- **`isClimbing`** says whether a [player](/api/players/fields/) (on both sides) or a [character](/api/characters/fields/) is on a ladder now.
+- **`isClimbing`** says whether a [player](/api/players/fields/) or a [character](/api/characters/fields/) is on a ladder now. A player's game reads it for every player, not only its own.
 - **Characters climb too**, simple ones included. A character climbs when its next waypoint is more than 1 m above or below its feet and its feet are in a ladder zone, and steps off onto the top. Routes don't climb on their own, so join the foot and the top with a plain [`Navigation.addLink`](/api/navigation/add-link/) through the zone.
 - **Climbers look it.** Every player's game draws everyone on a ladder with climbing clips: hanging still, up, down, left, or right, at the pace they climb. They come from the Universal Animation Library, and [`Animation.setMoveClips`](/api/animation/set-move-clips/) changes them with `climbIdle`, `climbUp`, `climbDown`, `climbLeft`, and `climbRight`.
 - **Base's ladder** (`true:ladder`, under Props in the spawn menu) is a prop that carries one.

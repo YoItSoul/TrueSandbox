@@ -38,7 +38,7 @@ print(player.name, player.health, player.isAlive)
 | `side` | `string` | Which side they're on for characters' [senses](/api/characters/#senses), `"players"` to start with. Only the server has it. Experimental. |
 | `lean` | `number` | From -1 to 1. The server can change it. |
 | `isCrouching`, `isOnGround`, `isSwimming`, `waterLevel` |  | `waterLevel` goes from 0 to 3. |
-| `isClimbing` | `boolean` | Experimental. Whether they're on a [ladder](/api/zones/#ladders). |
+| `isClimbing` | `boolean` | Experimental. Whether they're on a [ladder](/api/zones/#ladders). A player's game reads it for every player, not only its own. |
 | `lookDirection`, `eyePosition` | `vector` | You can set `lookDirection` on a bot. |
 | `moveInput` | `{ forward, right, jump, run, crouch }` | Which keys are held. You can set it on a bot. |
 | `triggerDown`, `aiming`, `using` | `boolean` | Only on the server. You can set them on a bot. |
