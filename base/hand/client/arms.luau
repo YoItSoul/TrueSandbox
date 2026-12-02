@@ -20,7 +20,9 @@
 -- base mod "ual"), the same ones other players see your body play
 -- (server/modules/body.luau). Without them, the hand makes a
 -- finger gun instead, with the beam from two fingertips, and
--- opens both hands to pull.
+-- opens both hands to pull. The finger shapes are an arms pack's
+-- own clips: Basic Weapons' arms have none, so with them and no
+-- ual the hand stays open.
 --
 -- Arms come from the "hand" hold: Basic Weapons' own, or an arms
 -- pack's (like KINEMATION's). Without any, there are no arms to pose

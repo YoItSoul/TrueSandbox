@@ -111,6 +111,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 - **Net payloads hold tables.** A field can be a table of fields, like `party = { leader = "player", floor = "number" }`, or a list of them, like `drops = { { id = "number" } }`. Each is checked like the payload.
 - **The server's profiler.** `Profiler.report()` works on the server, with `ticks` (how long ticks took and how many the server fell behind) and `network` (bytes sent in all and to each player).
 - **Characters' health.** The server can set a character's `health` and `maxHealth`.
+- **Servers without a screen log what they're loading**, each step with its progress, like `Loading doors (18 of 51)`, at most every 5 seconds a step, so a long map load never looks frozen.
 
 ### Fixed in 0.2
 - **The first-person view with Base's arms stays at your eyes anywhere in the world.** With arms whose skeleton hangs straight from the model's root, like Basic Weapons' arms, the view drifted away by as far as you stood from the world's middle.
