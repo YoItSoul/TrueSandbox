@@ -1,6 +1,6 @@
 # Use Prompt
 
-Look at something you can use, like a door or a vehicle, and a small box under the middle of the screen says which key to press and what it does: **E  Open**. It shows the key you've actually set for use, so changing it in the settings window changes the prompt too.
+Look at something you can use, like a door or a vehicle, and a small box under the middle of the screen says which key to press and what it does: **E to open**. Each thing's `useText` says what using it does, like `Open` or `Get in`, and the prompt puts "to" before it. It shows the key you've actually set for use, so changing it in the settings window changes the prompt too.
 
 ## For modders
 

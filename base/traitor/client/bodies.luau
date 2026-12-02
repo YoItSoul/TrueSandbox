@@ -120,7 +120,7 @@ Events.Update:connect(function()
     local body = if Accessibility.current().hints then bodyInSight() else nil
     if body then
         local whose = if body.name ~= "" then `{Players.shownNameOf(body.matchId, body.name)}'s body` else "the body"
-        KeyPrompt.show(use.keyText or "Use", `Search {whose}`)
+        KeyPrompt.show(use.keyText or "Use", `to search {whose}`)
     else
         KeyPrompt.hide()
     end

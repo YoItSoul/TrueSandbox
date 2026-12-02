@@ -3,10 +3,11 @@
 -- ============================================================
 -- Traitor: a key prompt under the middle of the screen
 -- ============================================================
--- "E  Search Bea's body": a key cap and what it does, on a card in the
--- same place and look as the use prompt (base/use_prompt), so prompts
--- feel the same everywhere. The card is painted again only when the
--- key or the words change.
+-- "E to search Bea's body": a key cap and what it does, on a card in
+-- the same place and look as the use prompt (base/use_prompt), so
+-- prompts feel the same everywhere. On a controller the key is a round
+-- button glyph instead of a cap, like the controller's own. The card
+-- is painted again only when the key, the words, or the device change.
 -- ============================================================
 
 local HudCard = require("./hud_card")
@@ -18,6 +19,7 @@ local CAP_SIDES = 10
 local BELOW_MIDDLE = 90
 
 local shownKey, shownText = "", ""
+local isShownOnController = false
 
 -- The key's name is bold small text.
 local function measureKey(): (number, number)
@@ -36,7 +38,8 @@ local function draw(paint: Painter, width: number, height: number)
     local _, textHeight = UI.measure(shownText, { textSize = sizes.bodyText })
     HudCard.paint(paint, width, height)
     local capTop = (height - CAP_HEIGHT) / 2
-    paint:rect({ x = PADDING, y = capTop, width = keyWidth, height = CAP_HEIGHT, color = colors.text, corners = 8 })
+    local corners = if isShownOnController then CAP_HEIGHT / 2 else 8
+    paint:rect({ x = PADDING, y = capTop, width = keyWidth, height = CAP_HEIGHT, color = colors.text, corners = corners })
     paint:text({
         text = shownKey,
         x = PADDING,
@@ -76,10 +79,11 @@ end
 local function show(key: string, text: string)
     local shown = made()
     shown.visible = true
-    if key == shownKey and text == shownText then
+    local isOnController = Input.lastDevice() == "controller"
+    if key == shownKey and text == shownText and isOnController == isShownOnController then
         return
     end
-    shownKey, shownText = key, text
+    shownKey, shownText, isShownOnController = key, text, isOnController
     local sizes = UI.getTheme().sizes
     shown.width = PADDING + capWidth() + sizes.gapSmall + UI.measure(text, { textSize = sizes.bodyText }) + sizes.gapLarge
     shown:redraw()

@@ -30,7 +30,7 @@ Things can also be usable from the start, with `usable = true` and `use_text = "
 | | What it does |
 | --- | --- |
 | `entity.usable` | `true` lets players use it. Setting it to `false` or `nil` stops that. |
-| `entity.useText` | The word a prompt shows for it, like `"Open"` or `"Get in"`, up to 64 characters. |
+| `entity.useText` | What using it does, as a short phrase starting with a capital, like `"Open"`, `"Get in"`, or `"Take the ammo"`, up to 64 characters. Base's use prompt puts the key and "to" before it: E to open. |
 | `entity.used` | A signal with the player who pressed use on it. |
 | `Events.PlayerUsed` | Fires on every press of use, with the player and the usable thing they used, or `nil` when there was nothing. Use it for things that aren't one entity, like getting out of a vehicle or an open doorway. |
 | `player.isUsing` | Whether the player is still holding use, for things you hold, like picking a lock. Holding counts as one press. |
