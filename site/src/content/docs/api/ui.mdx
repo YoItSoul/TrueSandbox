@@ -545,6 +545,12 @@ Like other widgets, a field you set from your script doesn't fire its signal. Se
 
 <Example name="ui/key_binder" />
 
+## Key icons
+
+[`UI.keyIcon({ action })`](/api/ui/key-icon/) (experimental) draws the key or button that does an action for the player right now: a key cap on a keyboard, a mouse with its button lit, or the controller's own button, PlayStation's shapes and Xbox's colored letters included. It changes by itself with the device in use and when the player moves the key, and takes no room when there's nothing to show. Base's hint bars use it.
+
+<Example name="ui/key_icon" />
+
 ## Drag and drop
 
 Cards, images, and table rows can be dragged onto each other, inside your own mod. Give what can be picked up a `dragKind`, like `"item"`, and what it can land on `dropKinds = { "item" }`. The target's `dropped` signal says what was dropped there, and your code decides what happens, like swapping two slots. With the keys or a controller, the player picks up with M (X on a controller), moves with the arrows, and puts down with M or Enter (A). [Drag and drop](/api/ui/drag-and-drop/) has the details.

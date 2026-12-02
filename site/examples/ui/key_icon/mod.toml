@@ -1,0 +1,6 @@
+id = "key_icon"
+name = "Key Hints"
+version = "0.1.0"
+api_version = "0.2"
+description = "A row of hints along the bottom of the screen, each the key or button for an action as the player sees it, and what it does."
+authors = ["True Sandbox"]

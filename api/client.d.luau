@@ -550,6 +550,19 @@ export type UIKeyBinderOptions = UIPlacement & {
     read font: Font?,
 }
 
+-- The key or button for an action as the player sees it right now (UI.keyIcon): a key cap, a
+-- mouse, or the controller's own button, drawn in the theme. It changes by itself with the device
+-- in use and when the player rebinds the action. keyText is what it shows as text, nil (and the
+-- icon takes no room) when the device in use has nothing for the action.
+declare extern type UIKeyIcon extends UIWidget with -- experimental
+    action: string -- experimental
+    read keyText: string? -- experimental
+end
+
+export type UIKeyIconOptions = UIPlacement & { -- experimental
+    read action: string, -- experimental
+}
+
 export type UIWindowOptions = {
     read title: string,
     read anchor: UIAnchor?,
@@ -1049,6 +1062,7 @@ declare UI: {
     tree: (options: UITreeOptions) -> UITree, -- experimental
     colorPicker: (options: UIColorPickerOptions) -> UIColorPicker,
     keyBinder: (options: UIKeyBinderOptions) -> UIKeyBinder,
+    keyIcon: (options: UIKeyIconOptions) -> UIKeyIcon, -- experimental
     button: (options: UIButtonOptions) -> UIButton,
     textField: (options: UITextFieldOptions) -> UITextField,
     slider: (options: UISliderOptions) -> UISlider,

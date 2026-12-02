@@ -21656,6 +21656,15 @@
 			"experimental": false
 		}
 	],
+	"UI.keyIcon": [
+		{
+			"declaration": "UI.keyIcon: (options: UIKeyIconOptions) -> UIKeyIcon",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"UI.label": [
 		{
 			"declaration": "UI.label: (options: UILabelOptions) -> UILabel",
@@ -23055,6 +23064,33 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"UIKeyIcon.action": [
+		{
+			"declaration": "UIKeyIcon.action: string",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UIKeyIcon.keyText": [
+		{
+			"declaration": "read UIKeyIcon.keyText: string?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UIKeyIconOptions.action": [
+		{
+			"declaration": "read UIKeyIconOptions.action: string",
+			"realms": [
+				"client"
+			],
+			"experimental": true
 		}
 	],
 	"UILabel.align": [
@@ -31980,6 +32016,24 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"type UIKeyIcon": [
+		{
+			"declaration": "declare extern type UIKeyIcon extends UIWidget",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"type UIKeyIconOptions": [
+		{
+			"declaration": "export type UIKeyIconOptions = UIPlacement & {...}",
+			"realms": [
+				"client"
+			],
+			"experimental": true
 		}
 	],
 	"type UILabel": [

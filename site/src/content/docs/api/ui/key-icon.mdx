@@ -1,0 +1,58 @@
+---
+title: UI.keyIcon
+description: The key or button for an action as the player sees it right now, a key cap, a mouse, or the controller's own button, changing by itself with the device.
+member: UI.keyIcon
+covers: [UIKeyIcon, UIKeyIconOptions]
+summary: The key or button for an action as the player sees it right now.
+group: Widgets
+related: [Input.action, UI.keyBinder, UI.label]
+guide: /api/ui/#key-icons
+---
+
+import Example from '../../../../components/Example.astro';
+
+Experimental. Draws the key or button that does an action for the player right now, so a hint looks like what's under their hands. It changes by itself when they pick up another device or move the key in the settings: your mod doesn't listen for either.
+
+<Example name="ui/key_icon" />
+
+## Options
+
+It also takes [every widget's options](/api/ui/widget-options/).
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `action` | `string` | Any action's name, your mod's (`Input.action`) or the game's, like `"use"`, or a controller button's name, like `"Start"`. You have to give it. |
+| `height` | `number?` | How tall it is, in UI pixels. Usually the theme's control height. The width follows what it shows. |
+
+## What it draws
+
+All in the game's [theme](/api/ui/#theme):
+
+| On | It draws |
+| --- | --- |
+| A keyboard | A key cap with the key's name, like E, Shift, or Space. |
+| A mouse | A mouse with that button lit, or its wheel. |
+| A controller's face buttons | A round button. Xbox and Steam Deck letters keep their colors (A green, B red, X blue, Y yellow), PlayStation's cross, circle, square, and triangle are drawn in theirs, and Nintendo's are white letters. |
+| Shoulders and triggers | A tab with the controller's name for it: LB, L1, or L; LT, L2, or ZL. |
+| The D-pad | A plus with the pressed arm lit. |
+| A stick | A ring with an arrow for a direction, or its press's name, like LS or L3. |
+| Start, Back, and the like | A small pill with the controller's name for it. |
+
+When the device in use has nothing for the action, like `"Start"` on a keyboard, the icon is empty and takes no room.
+
+## Returns
+
+`UIKeyIcon`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `action` | `string` | The action it shows. You can change it. |
+| `keyText` | `string?` | What it shows as text, the same as the action's [`keyText`](/api/input/action/) for the device in use, or `nil` when it shows nothing. You can only read it. |
+
+Use `keyText` for sentences, like "Press E to open", and for screen readers. The icon is for hint bars and prompts.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `action` is empty. | `action is the name of an action or a controller button, like "use" or "Start".` |

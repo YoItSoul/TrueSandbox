@@ -1,0 +1,9 @@
+{
+	"alt": "A dark bar along the bottom of the screen with four hints: an E key cap and Use, a wide Space key cap and Jump, a mouse with its left button lit and Fire, and a mouse with its right button lit and Aim",
+	"crop": {
+		"x": 560,
+		"y": 900,
+		"width": 800,
+		"height": 180
+	}
+}
