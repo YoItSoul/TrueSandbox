@@ -26,6 +26,8 @@ if Models.get("kinemation_weapons:operator_arms") == nil then
     Weapons.defineHold({ name = "handgun", arms = "arms", animations = animationsFor("pistol") })
     Weapons.defineHold({ name = "hand", arms = "arms", animations = { idle = "pistol_idle" } })
 end
+-- The licensed packs have no grenade hold, so this one is always ours.
+Weapons.defineHold({ name = "grenade", arms = "arms", animations = animationsFor("grenade") })
 if Models.get("licensed_melee:crowbar") == nil then
     Weapons.defineHold({
         name = "one_hand_melee",

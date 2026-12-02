@@ -10,9 +10,8 @@ local StunGrenade = Weapons.define({
     slot = "utility",
     viewModel = "basic_weapons:grenade_basic",
     model = "basic_weapons:grenade_basic",
-    positions = {
-        holdOffset = { position = vector.create(0.02, -0.04, 0.2), rotation = vector.create(0, 0, 0) },
-    },
+    -- Held in Basic Weapons' mannequin arms, thrown with an overhand snap.
+    hold = "grenade",
     fireMode = "semi",
     roundsPerMinute = 60,
     magazineSize = 1,

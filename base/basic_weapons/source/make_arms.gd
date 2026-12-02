@@ -36,11 +36,13 @@ const WEAPON_TURN := Transform3D(Basis(Vector3.UP, PI), Vector3())
 ## Each hold: where the gun's grip is from the eyes, and where each wrist is from the grip, in
 ## the gun (its barrel along -Z, made with its grip at the origin, +X to the shooter's right). A
 ## cupped left hand wraps the right one, as on a pistol; otherwise it holds the handguard from below.
-## The melee hold takes a crowbar in both hands, the left just below the right.
+## The melee hold takes a crowbar in both hands, the left just below the right. The grenade hold
+## keeps a grenade in the right hand, low to the right, and the left hand down out of sight.
 const HOLDS := {
 	"rifle": {"gun": Vector3(-0.085, -0.15, 0.30), "right": Vector3(0, -0.06, 0.08), "left": Vector3(-0.04, -0.07, -0.28), "cupped": false},
 	"pistol": {"gun": Vector3(-0.02, -0.15, 0.36), "right": Vector3(0, -0.05, 0.07), "left": Vector3(-0.05, -0.08, 0.05), "cupped": true},
 	"melee": {"gun": Vector3(-0.16, -0.24, 0.32), "right": Vector3(0, -0.03, 0.07), "left": Vector3(0, -0.11, 0.08), "cupped": true},
+	"grenade": {"gun": Vector3(-0.14, -0.2, 0.34), "right": Vector3(0, -0.03, 0.03), "left": Vector3(0.3, -0.45, 0.1), "cupped": false},
 }
 
 var skeleton: Skeleton3D
@@ -237,6 +239,9 @@ func local_of(bone_name: String, placed: Dictionary) -> Transform3D:
 ## Each moment, as keys of [seconds, the gun's lift, its tilt down in degrees, the left wrist's
 ## move in the gun].
 func add_clips(hold_name: String, hold: Dictionary) -> void:
+	if hold_name == "grenade":
+		add_throw_clips(hold)
+		return
 	var still := Vector3()
 	var low := Vector3(0, -0.35, -0.1)
 	var magazine: Vector3 = Vector3(0.04, -0.14, 0.2) - hold["left"]
@@ -245,6 +250,18 @@ func add_clips(hold_name: String, hold: Dictionary) -> void:
 	add_clip(hold_name + "_draw", hold, [[0.0, low, 60.0, still], [0.45, still, 0.0, still]])
 	add_clip(hold_name + "_holster", hold, [[0.0, still, 0.0, still], [0.4, low, 60.0, still]])
 	add_clip(hold_name + "_reload", hold, [[0.0, still, 0.0, still], [0.3, Vector3(0, -0.04, 0), 12.0, still], [0.8, Vector3(0, -0.04, 0), 12.0, magazine], [1.3, Vector3(0, -0.04, 0), 12.0, magazine], [1.8, Vector3(0, -0.04, 0), 12.0, still], [2.1, still, 0.0, still]])
+
+
+## The grenade's moments: the grenade leaves as fire is pressed, so the throw is the arm snapping
+## forward and over, ending low; the reload brings the next one up from below.
+func add_throw_clips(hold: Dictionary) -> void:
+	var still := Vector3()
+	var low := Vector3(0, -0.4, 0.1)
+	add_clip("grenade_idle", hold, [[0.0, still, 0.0, still], [1.0, still, 0.0, still]], true)
+	add_clip("grenade_fire", hold, [[0.0, Vector3(0.02, 0.1, -0.08), -30.0, still], [0.1, Vector3(0, 0.12, 0.22), 30.0, still], [0.22, Vector3(-0.02, -0.12, 0.3), 70.0, still], [0.4, low, 80.0, still]])
+	add_clip("grenade_draw", hold, [[0.0, low, 60.0, still], [0.4, still, 0.0, still]])
+	add_clip("grenade_holster", hold, [[0.0, still, 0.0, still], [0.35, low, 60.0, still]])
+	add_clip("grenade_reload", hold, [[0.0, low, 80.0, still], [0.25, low, 60.0, still], [0.6, still, 0.0, still]])
 
 
 ## The feel file the melee hold reads its swing from: the gun's move and turn, a sample every
