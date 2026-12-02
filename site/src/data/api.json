@@ -11932,15 +11932,6 @@
 			"experimental": false
 		}
 	],
-	"Navigation.rebuildLater": [
-		{
-			"declaration": "Navigation.rebuildLater: () -> ()",
-			"realms": [
-				"server"
-			],
-			"experimental": false
-		}
-	],
 	"Navigation.setSettings": [
 		{
 			"declaration": "Navigation.setSettings: (settings: NavigationSettings) -> ()",

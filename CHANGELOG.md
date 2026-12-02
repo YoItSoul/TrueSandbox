@@ -99,7 +99,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
   - **The Universal Animation Library base mod (`ual`)**: Quaternius's 253 CC0 clips as two animation-only packs, with its rig defined in its own `shared/rig.luau` by `Animation.defineRig`, the way any mod brings its own. The engine's `tools/make_ual_packs.gd` makes the packs from the raw files.
   - **`bones` in `Animation.play` takes the humanoid's names** as well as the body's own, so `bones = { "Chest" }` is the same mask on every humanoid body.
   - Unit tests `tests/unit/rig_maps_tests.cpp`; host tests `tests/host/retarget_tests.gd` (a Mixamo clip on a standard body half as tall, in an A-pose).
-- **`Navigation.rebuild()` redoes only what changed**, and routes use it at once. `Navigation.rebuildLater()` does the same.
+- **`Navigation.rebuild()` redoes only what changed**, even after busy play, and routes use it at once.
 - **Find slow handlers.** `Profiler.setDetailed(true)` times each handler and timer, and `Profiler.report()` lists each mod's 10 slowest in `sources`, named by where they were connected.
 - **`Navigation.keepPlayersOn(true)`.** The server keeps players on the walkable ground, so they only go where monsters and routes can follow.
 - **`Navigation.keepReachableFrom(points)`.** Keeps only the walkable ground reachable from points like towns and spawns, so flat roofs, wall tops, and cliffs nothing leads to drop out of routes.

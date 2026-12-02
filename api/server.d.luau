@@ -1575,7 +1575,6 @@ declare Navigation: {
     path: (from: vector, to: vector, size: WalkerSizeOptions?) -> { vector }?,
     closestPoint: (position: vector) -> vector?,
     rebuild: () -> (),
-    rebuildLater: () -> (),
     keepReachableFrom: (points: { vector }) -> (),
     setSettings: (settings: NavigationSettings) -> (),
     getSettings: () -> CurrentNavigationSettings,
