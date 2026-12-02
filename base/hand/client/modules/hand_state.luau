@@ -14,7 +14,12 @@
 
 local Hand = require("../../shared/hand")
 
+-- Until you spawn there's no local player to read (the game is still
+-- loading, say), so the hand is away.
 local function isHoldingHand(): boolean
+    if not LocalPlayer:isValid() then
+        return false
+    end
     local weapon = LocalPlayer.activeWeapon
     return weapon ~= nil and weapon:isValid() and weapon.name == Hand.name
 end
