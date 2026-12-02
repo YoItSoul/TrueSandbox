@@ -448,6 +448,7 @@ export type PlayerSight = {
 
 export type BotOptions = {
     read name: string?,
+    read accountId: string?, -- experimental
 }
 
 declare extern type ServerPlayer extends Player with

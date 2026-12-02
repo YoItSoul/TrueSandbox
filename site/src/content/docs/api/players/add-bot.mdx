@@ -20,10 +20,17 @@ Adds a bot: a player with nobody behind it.
 | Option | Type | Description |
 | --- | --- | --- |
 | `name` | `string?` | It's filtered like anyone's name. The default is `Bot 1`, `Bot 2`, and so on. |
+| `accountId` | `string?` | Experimental. A made-up account, for testing what you keep by account, like sales and saves. It starts with `bot:`, then 1 to 48 lowercase letters, digits, `_`, `-`, or `.`, like `"bot:seller"`, so it never looks like a real player's (those start with `key:`). |
+
+```lua server
+-- The same made-up buyer every time, so a save made for it is there after a restart.
+local buyer = Players.addBot({ name = "Test buyer", accountId = "bot:buyer" })
+print(buyer.accountId, buyer.serverId)
+```
 
 ## Returns
 
-`ServerPlayer`, the new bot. Its `isBot` is `true` and its `matchId` is `bot_1`, `bot_2`, and so on. `PlayerJoined` fires for it. You drive it by setting `moveInput`, `lookDirection`, `triggerDown`, `aiming`, and `using`. It leaves when its mod stops or reloads. It has no account, so `accountId` and `serverId` are `nil` and it can't be banned.
+`ServerPlayer`, the new bot. Its `isBot` is `true` and its `matchId` is `bot_1`, `bot_2`, and so on. `PlayerJoined` fires for it. You drive it by setting `moveInput`, `lookDirection`, `triggerDown`, `aiming`, and `using`. It leaves when its mod stops or reloads. Without `accountId` it has no account, so `accountId` and `serverId` are `nil`. With one, both are set like a player's, and `serverId` is the same each time for that `accountId` on this server. Either way, it can't be banned.
 
 
 ## Errors
@@ -31,4 +38,6 @@ Adds a bot: a player with nobody behind it.
 | When | Error |
 | --- | --- |
 | You add more bots than the server allows. | The message gives the limit and says where the server's owner sets it. |
+| `accountId` doesn't start with `bot:`, or has other letters or is too long. | `A bot's accountId starts with "bot:", then 1 to 48 lowercase letters, digits, _, - or ., like "bot:seller", so it never looks like a real player's account.` |
+| A player here already has that `accountId`. | `A player here already has the accountId "bot:seller".` |
 | You set `moveInput`, `lookDirection`, `triggerDown`, or `using` on a player who isn't a bot. | The message says these can only be set on a bot, since a player's own game sends them. |

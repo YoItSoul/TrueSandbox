@@ -1900,6 +1900,15 @@
 			"experimental": false
 		}
 	],
+	"BotOptions.accountId": [
+		{
+			"declaration": "read BotOptions.accountId: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"BotOptions.name": [
 		{
 			"declaration": "read BotOptions.name: string?",

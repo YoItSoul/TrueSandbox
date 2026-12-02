@@ -320,7 +320,7 @@ Drive it by setting `moveInput`, `lookDirection`, `triggerDown`, `aiming`, and `
 Only server code adds and drives bots; nothing a player's game sends can. A mod that lets players add them, with a chat command say, checks [`Permissions.has`](/api/permissions/) first.
 
 - **A bot belongs to the mod that added it.** When that mod reloads or stops, its bots leave first, so a mod that adds bots when it starts has the same number after a reload.
-- **It has no account,** so `accountId` and `serverId` are `nil`, it can't be banned (`ban` is an error; `kick` it), and `pingSeconds` is 0.
+- **It has no account,** so `accountId` and `serverId` are `nil`, it can't be banned (`ban` is an error; `kick` it), and `pingSeconds` is 0. To test what you keep by account, give it a made-up one: `Players.addBot({ accountId = "bot:seller" })` sets both ids, the same each time for that name on this server. See [`Players.addBot`](/api/players/add-bot/).
 - **It has no game of its own,** so anything sent only to a player's game (UI, `Net.sendTo`, values only their owner sees) goes nowhere. What a bot needs to know, your server code reads.
 - **It never takes a person's place.** People can join up to `max_players` however many bots there are, and the server list counts people only. When someone joins, a mode that fills empty places with bots sends one away itself.
 
