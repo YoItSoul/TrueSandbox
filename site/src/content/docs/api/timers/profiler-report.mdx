@@ -76,7 +76,7 @@ for _, part in worst.sections do
 end
 ```
 
-- `seconds` is that tick's whole length, timed like `ticks`, so it's the same as `ticks.longestSeconds`.
+- `seconds` is that tick's whole length, from the same timer as `ticks`. When a new session or match starts the tick count over, `ticks.longestSeconds` starts again too, but `worstTick` keeps the longer tick from before until `Profiler.reset()`.
 - `sections` holds up to 12 of its engine parts, biggest first, each with `name` and `seconds`, its time in that tick.
 - Parts sit inside each other, as in `sections`: `"Game step (physics tick)"` holds most of the others, so don't add them up. Time outside every named part counts toward `seconds` too, so it's at least as long as any part.
 - Mods' own time isn't in it. That's in `mods`.
