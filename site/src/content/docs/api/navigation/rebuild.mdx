@@ -34,6 +34,7 @@ end)
 - A rebuild asked for while one is still being worked out runs once that one is in, with everything that changed since, and fires its own event.
 - A plain `Navigation.rebuild()` waits for one in the background to finish, then does its own.
 - A change that works out everything again, past the walkable ground or over a quarter of it, is still done inside the call.
+- Call [`Navigation.keepReachableFrom`](/api/navigation/keep-reachable-from/) before a background rebuild, not while it's being worked out. The trimming is then done on the other cores too; called in between, it's done again over the whole map when the new ground lands, which on a big map holds up that tick.
 
 ## Parameters
 
