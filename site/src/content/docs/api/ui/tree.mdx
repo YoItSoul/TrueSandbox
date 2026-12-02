@@ -1,0 +1,90 @@
+---
+title: UI.tree
+description: A tree of items players open and pick from, for file browsers, spawn categories, and rank lists.
+member: UI.tree
+covers: [UITree, UITreeOptions, UITreeItem]
+summary: A tree of items players open and pick from.
+group: Widgets
+related: [UITree:setOpen, UI.table, UI.scroll]
+guide: /api/ui/#trees
+---
+
+Experimental. A tree of items players open and pick from, like a file browser, spawn categories, or a list of ranks.
+
+```lua
+local tree = UI.tree({
+    anchor = "center",
+    width = 320,
+    height = 400,
+    items = {
+        { id = "props", text = "Props", open = true, children = {
+            { id = "props/crates", text = "Crates" },
+            { id = "props/barrels", text = "Barrels" },
+        } },
+        { id = "maps", text = "Maps", icon = "assets/icons/map.png" },
+    },
+})
+
+tree.selectionChanged:connect(function(id)
+    print(`picked {id or "nothing"}`)
+end)
+tree.itemPressed:connect(function(id)
+    print(`opened {id}`)
+end)
+```
+
+## Options
+
+It also takes [every widget's options](/api/ui/widget-options/).
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `items` | `{ UITreeItem }` | The items at the top, each `{ id, text, icon?, children?, open? }`. You have to give them. |
+| `selected` | `string?` | The id of the picked item. |
+
+Each item:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | Names it in `selected`, the signals, and `setOpen`. No other item in the tree can have it. |
+| `text` | `string` | What it shows. Plain text, not [rich text](/api/ui/#rich-text). |
+| `icon` | `string?` | A picture in your mod shown before the text, like [`UI.image`](/api/ui/image/)'s `file`. |
+| `children` | `{ UITreeItem }?` | The items under it. With them, it's a branch players open and close. |
+| `open` | `boolean?` | Whether its branch starts open. The default is `false`. |
+
+A tree holds up to 2,000 items, up to 16 levels deep.
+
+## Returns
+
+`UITree`. You can change `items` and `selected` later.
+
+| Field, function, or signal | Type | Description |
+| --- | --- | --- |
+| `items` | `{ UITreeItem }` | Reading it gives each branch as it is now, open or closed, however the player left it. Writing it replaces every item, with the `open` values you give. The selection stays if its id is still there; otherwise it's cleared. |
+| `selected` | `string?` | The picked item's id, or `nil`. Setting it opens every branch above that item and scrolls it into view. |
+| `setOpen(id, isOpen)` | | Opens or closes one branch. See [`tree:setOpen()`](/api/ui/tree-set-open/). |
+| `selectionChanged` | `Signal<string?>` | Fires when the player picks an item, with its id, or `nil` when the pick is cleared. |
+| `itemPressed` | `Signal<string>` | Fires on a double click, or Enter or the controller's confirm button. |
+| `itemSecondaryPressed` | `Signal<string>` | Fires on a right click, or the controller's second menu button. It picks the item first, so `selectionChanged` fires before it. |
+| `openChanged` | `Signal<string, boolean>` | Fires when the player opens or closes a branch, with its id and whether it's open now. |
+
+Setting `selected` or `items`, or calling `setOpen`, doesn't fire the signals: they only say what the player did, as on a [table](/api/ui/table/).
+
+Players move through it with the arrow keys or a controller like a list: up and down move, right opens a branch, and left closes it.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Two items have the same id. | `Two items in this tree have the id "a". Each needs its own.` |
+| There are more than 2,000 items. | `A tree can hold up to 2000 items.` |
+| Items go more than 16 levels deep. | `A tree's items can go 16 levels deep.` |
+| An item isn't a table. | `Each tree item is a table like { id = "maps", text = "Maps" }.` |
+| An item's `id` is empty or missing. | `Each tree item needs an id: text no other item in this tree has.` |
+| An item has a field it doesn't take. | `a tree item doesn't take "x". It takes id, text, icon, children, open.` |
+| `selected` names an id no item has. | `No item in this tree has the id "nope".` |
+| An `icon` isn't a picture in your mod. | The same errors as [`UI.image`](/api/ui/image/)'s `file`. |
+
+## Not yet
+
+Trees don't take `rowHeight`, `textSize`, `font`, `dragKind`, or `dropKinds` like a [table](/api/ui/table/) does, and they look like the game's theme without styling of their own.

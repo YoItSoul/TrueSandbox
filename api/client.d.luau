@@ -466,6 +466,31 @@ declare extern type UITable extends UIWidget with
     function showRow(self, row: number): ()
 end
 
+--- One item in a UI.tree: its id (unique in the tree), the text shown, a picture file in your mod
+--- before it, the items under it, and whether its branch starts open.
+export type UITreeItem = { -- experimental
+    read id: string, -- experimental
+    read text: string, -- experimental
+    read icon: string?, -- experimental
+    read children: { UITreeItem }?, -- experimental
+    read open: boolean?, -- experimental
+}
+
+export type UITreeOptions = UIPlacement & { -- experimental
+    read items: { UITreeItem }, -- experimental
+    read selected: string?, -- experimental
+}
+
+declare extern type UITree extends UIWidget with -- experimental
+    items: { UITreeItem } -- experimental
+    selected: string? -- experimental
+    read selectionChanged: Signal<string?> -- experimental
+    read itemPressed: Signal<string> -- experimental
+    read itemSecondaryPressed: Signal<string> -- experimental
+    read openChanged: Signal<string, boolean> -- experimental
+    function setOpen(self, id: string, isOpen: boolean): () -- experimental
+end
+
 export type UITableOptions = UIPlacement & {
     read columns: { UITableColumn },
     read rows: { { UITableCell } }?,
@@ -1021,6 +1046,7 @@ declare UI: {
     scroll: (options: UIScrollOptions) -> UIScroll,
     window: (options: UIWindowOptions) -> UIWindow,
     table: (options: UITableOptions) -> UITable,
+    tree: (options: UITreeOptions) -> UITree, -- experimental
     colorPicker: (options: UIColorPickerOptions) -> UIColorPicker,
     keyBinder: (options: UIKeyBinderOptions) -> UIKeyBinder,
     button: (options: UIButtonOptions) -> UIButton,

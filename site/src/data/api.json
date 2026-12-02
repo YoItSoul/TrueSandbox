@@ -21784,6 +21784,15 @@
 			"experimental": false
 		}
 	],
+	"UI.tree": [
+		{
+			"declaration": "UI.tree: (options: UITreeOptions) -> UITree",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"UI.window": [
 		{
 			"declaration": "UI.window: (options: UIWindowOptions) -> UIWindow",
@@ -24981,6 +24990,132 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"UITree.itemPressed": [
+		{
+			"declaration": "read UITree.itemPressed: Signal<string>",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UITree.itemSecondaryPressed": [
+		{
+			"declaration": "read UITree.itemSecondaryPressed: Signal<string>",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UITree.items": [
+		{
+			"declaration": "UITree.items: { UITreeItem }",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UITree.openChanged": [
+		{
+			"declaration": "read UITree.openChanged: Signal<string, boolean>",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UITree.selected": [
+		{
+			"declaration": "UITree.selected: string?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UITree.selectionChanged": [
+		{
+			"declaration": "read UITree.selectionChanged: Signal<string?>",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UITree:setOpen": [
+		{
+			"declaration": "function UITree:setOpen(id: string, isOpen: boolean): ()",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UITreeItem.children": [
+		{
+			"declaration": "read UITreeItem.children: { UITreeItem }?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UITreeItem.icon": [
+		{
+			"declaration": "read UITreeItem.icon: string?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UITreeItem.id": [
+		{
+			"declaration": "read UITreeItem.id: string",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UITreeItem.open": [
+		{
+			"declaration": "read UITreeItem.open: boolean?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UITreeItem.text": [
+		{
+			"declaration": "read UITreeItem.text: string",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UITreeOptions.items": [
+		{
+			"declaration": "read UITreeOptions.items: { UITreeItem }",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UITreeOptions.selected": [
+		{
+			"declaration": "read UITreeOptions.selected: string?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
 		}
 	],
 	"UIWidget.anchor": [
@@ -32115,6 +32250,33 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"type UITree": [
+		{
+			"declaration": "declare extern type UITree extends UIWidget",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"type UITreeItem": [
+		{
+			"declaration": "export type UITreeItem = {...}",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"type UITreeOptions": [
+		{
+			"declaration": "export type UITreeOptions = UIPlacement & {...}",
+			"realms": [
+				"client"
+			],
+			"experimental": true
 		}
 	],
 	"type UIWidget": [

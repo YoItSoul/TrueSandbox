@@ -1,0 +1,31 @@
+---
+title: tree:setOpen()
+description: Opens or closes one branch of a tree, without replacing its items.
+member: UITree:setOpen
+summary: Opens or closes one branch of a tree.
+group: Widgets
+related: [UI.tree]
+guide: /api/ui/#trees
+---
+
+Experimental. Opens or closes one branch of a [tree](/api/ui/tree/), without replacing its items. It doesn't fire `openChanged`, which only says what the player did.
+
+```lua given="tree: UITree"
+tree:setOpen("props", true)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | The item whose branch to open or close. |
+| `isOpen` | `boolean` | `true` opens it, `false` closes it. |
+
+To show an item deep in the tree, set `tree.selected` instead: it opens every branch above it and scrolls it into view.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| No item has that id. | `No item in this tree has the id "nope".` |
+| It's called on a widget that isn't a tree. | `Only a UI.tree has items to open.` |

@@ -525,6 +525,10 @@ Like other widgets, a field you set from your script doesn't fire its signal. Se
 
 **How quick it is.** On the development PC, a table of 10,000 rows of three cells took 4 ms to make, 3 ms to sort, and 6 ms to fill again while sorted. Drawing a whole new page of rows as it scrolls took about 0.3 ms, and a table that doesn't change costs nothing. `setRow` and `addRow` change one row and leave the rest, so a list that changes a little each second, like players' pings, should use them rather than setting `rows` each time.
 
+## Trees
+
+`UI.tree(options)` (experimental) shows items in branches players open and close, like a file browser, spawn categories, or a list of ranks. Each item is `{ id, text, icon?, children?, open? }`, and its `id` names it everywhere: in `selected`, in the signals `selectionChanged`, `itemPressed`, `itemSecondaryPressed`, and `openChanged`, and in `tree:setOpen(id, isOpen)`. Setting `selected` opens the branches above it and scrolls it into view. Like a table's, the signals only fire for what the player does. Up to 2,000 items, 16 levels deep. See [UI.tree](/api/ui/tree/).
+
 ## Color pickers
 
 [`UI.colorPicker(options)`](/api/ui/color-picker/) picks a color: hue and saturation in a square, brightness and alpha in bars, a hex field, and the mod's recent colors.
