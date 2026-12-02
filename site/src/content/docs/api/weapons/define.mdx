@@ -33,6 +33,8 @@ return table.freeze({ Rifle = Rifle })
 | `model`, `viewModel` | `string?` | The still model seen in the world, and the model seen in first person. |
 | `arms`, `feel` | `string?` | The arms rig, and the handling file in `assets/feel/`. |
 | `hold` | `string?` | A [hold](/api/weapons/define-hold/), like `rifle`, `pistol`, `handgun`, or one from a mod. |
+| `magazineNode` | `string?` | The node in the gun's model that is its magazine, which rides in the left hand during a reload. See [a magazine in the hand](/api/weapons/#a-magazine-in-the-hand). |
+| `magazineInHand` | `MagazineInHandSettings?` | When the left hand carries the magazine, as `{ reload = { from, to }, reloadEmpty = { from, to } }`. It wins over the hold's. |
 | `magazineSize`, `reserveAmmo` | `number?` | They default to 30 and 90. With `magazineSize = 0`, the weapon needs no ammo. |
 | `fireMode`, `fireModes` | `FireMode` | `semi`, `auto`, or `burst`. The default is `semi`. `fireModes` lists the modes a player can switch between. |
 | `burstRounds` | `number?` | How many rounds a burst fires. The default is 3. |

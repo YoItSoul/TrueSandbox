@@ -2,7 +2,7 @@
 title: Weapons.defineHold
 description: Defines how player arms hold any gun that names this hold.
 member: WeaponsService.defineHold
-covers: [HoldDefinition, HoldDescriptor]
+covers: [HoldDefinition, HoldDescriptor, MagazineInHandSettings]
 summary: Defines how player arms hold any gun that names this hold.
 group: Defining
 related: [WeaponsService.define]
@@ -24,8 +24,16 @@ Weapons.defineHold({ name = "rifle", arms = "operator_arms", feel = "ak105", gri
 | `feel` | `string?` | The handling file. A melee hold's can have a `melee_motion`, the swing's path for the arms. |
 | `gripPoint` | `vector?` | Where a gun's origin goes, measured from the arms' `hold_bone`. Forward is +Z. |
 | `animations` | `{ [string]: string }` | The clip to play at each moment, like `idle` or `reload`. |
+| `magazineInHand` | `MagazineInHandSettings?` | When the left hand carries the magazine during a reload, as `{ reload = { from, to }, reloadEmpty = { from, to } }`: shares of each reload clip from 0 to 1. See [a magazine in the hand](/api/weapons/#a-magazine-in-the-hand). |
 
 ## Returns
 
-`HoldDescriptor`. When two mods define a hold with the same name, the one loaded last wins. A weapon's own `arms`, `animations`, and `feel` win over its hold's. Make your guns with the grip at the model's origin and the barrel along -Z.
+`HoldDescriptor`. When two mods define a hold with the same name, the one loaded last wins. A weapon's own `arms`, `animations`, `feel`, and `magazineInHand` win over its hold's. Make your guns with the grip at the model's origin and the barrel along -Z.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `magazineInHand` has another key, or a pair that isn't two shares from 0 to 1 with the first smaller. | `magazineInHand takes reload and reloadEmpty, each the share of the clip the left hand carries the magazine for, from and to between 0 and 1, like { reload = { 0.15, 0.64 } }.` |
+| You give an option it doesn't have. | The message lists the options it has. |
 

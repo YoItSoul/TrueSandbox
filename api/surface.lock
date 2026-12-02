@@ -672,6 +672,7 @@ all           read HoldDefinition.animations: { [string]: string }?
 all           read HoldDefinition.arms: string
 all           read HoldDefinition.feel: string?
 all           read HoldDefinition.gripPoint: vector?
+all           read HoldDefinition.magazineInHand: MagazineInHandSettings?
 all           read HoldDefinition.name: string
 all           export type HoldDescriptor = {...}
 all           read HoldDescriptor.name: string
@@ -882,6 +883,9 @@ client        Looks.current: () -> LookProfile
 client        Looks.flash: (options: FlashOptions) -> ()
 client        Looks.setBackdrop: (settings: BackdropSettings | false) -> ()
 client        Looks.setUnderwater: (settings: UnderwaterSettings | false) -> ()
+all           export type MagazineInHandSettings = {...}
+all           read MagazineInHandSettings.reload: { number }?
+all           read MagazineInHandSettings.reloadEmpty: { number }?
 all           export type MapDescriptor = {...}
 all           read MapDescriptor.authors: { string }
 all           read MapDescriptor.description: string
@@ -2573,6 +2577,8 @@ all           read WeaponDefinition.gunRecoil: GunRecoilSettings?
 all           read WeaponDefinition.hold: string?
 all           read WeaponDefinition.holsterSeconds: number?
 all           read WeaponDefinition.kind: ("weapon" | "tool")?
+all           read WeaponDefinition.magazineInHand: MagazineInHandSettings?
+all           read WeaponDefinition.magazineNode: string?
 all           read WeaponDefinition.magazineSize: number?
 all           read WeaponDefinition.melee: MeleeSettings?
 all           read WeaponDefinition.model: string?

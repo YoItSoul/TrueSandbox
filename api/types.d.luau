@@ -318,6 +318,8 @@ export type WeaponDefinition = {
     read attachmentSlots: { string }?,
     read tags: { string }?,
     read hold: string?,
+    read magazineNode: string?,
+    read magazineInHand: MagazineInHandSettings?,
     read positions: WeaponPositionSettings?,
     read mounts: { [string]: vector }?,
     read effects: WeaponEffectSettings?,
@@ -358,6 +360,14 @@ export type HoldDefinition = {
     read feel: string?,
     read animations: { [string]: string }?,
     read gripPoint: vector?,
+    read magazineInHand: MagazineInHandSettings?,
+}
+
+-- The share of each reload clip, from 0 to 1, that the left hand carries the magazine for, as
+-- { from, to }.
+export type MagazineInHandSettings = {
+    read reload: { number }?,
+    read reloadEmpty: { number }?,
 }
 
 export type BeamStyle = "lightning" | "laser" | "rope"

@@ -126,6 +126,23 @@ Make guns for holds with the pistol grip at the model's origin and the barrel al
 
 If two mods define the same hold, the one loaded last wins, so an arms pack can replace another. If no loaded mod defines the hold, the gun shows on its own as before. A weapon's own `arms`, `animations`, and `feel` always win over its hold's.
 
+### A magazine in the hand
+
+A gun held with a hold is one still model, so on its own its magazine stays in the gun through a reload. To have the left hand take it out, the hold says when and the gun says what. The hold's `magazineInHand` gives the share of each reload clip, from 0 to 1, that the hand carries the magazine for, and the gun's `magazineNode` names the node in its model that is the magazine:
+
+```lua title="shared/holds.luau"
+Weapons.defineHold({
+    name = "rifle",
+    arms = "operator_arms",
+    animations = { reload = "ak105_reload", reloadEmpty = "ak105_reload_empty" },
+    magazineInHand = { reload = { 0.15, 0.64 }, reloadEmpty = { 0.12, 0.7 } },
+})
+
+Weapons.define({ name = "my_rifle", slot = "primary", hold = "rifle", model = "my_mod:rifle", magazineNode = "Magazine" })
+```
+
+From `from` to `to` of a reload, the magazine rides in the left hand, keeping where it sat against the hand when it left the gun, then goes back to its place. It shows in first person and on bodies seen from outside. A weapon can give its own `magazineInHand`, which wins over its hold's. Nothing is sent over the network, since every game has the definitions. A gun without a `magazineNode`, or a hold without `magazineInHand`, reloads as before. Base's holds have none yet: their hands stay at the magazine well.
+
 ### Holographic and red dot sights
 
 Name a flat mesh in your gun model `Reticle` (or anything starting with `Reticle`) and give it a material whose color texture is the reticle, with the mark in the alpha channel. In first person the game turns it into a sight: the mark glows and stays on target however your eye moves, behind faintly tinted glass.

@@ -8482,6 +8482,17 @@
 			"experimental": false
 		}
 	],
+	"HoldDefinition.magazineInHand": [
+		{
+			"declaration": "read HoldDefinition.magazineInHand: MagazineInHandSettings?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"HoldDefinition.name": [
 		{
 			"declaration": "read HoldDefinition.name: string",
@@ -10196,6 +10207,28 @@
 			"declaration": "Looks.setUnderwater: (settings: UnderwaterSettings | false) -> ()",
 			"realms": [
 				"client"
+			],
+			"experimental": false
+		}
+	],
+	"MagazineInHandSettings.reload": [
+		{
+			"declaration": "read MagazineInHandSettings.reload: { number }?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"MagazineInHandSettings.reloadEmpty": [
+		{
+			"declaration": "read MagazineInHandSettings.reloadEmpty: { number }?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -26297,6 +26330,28 @@
 			"experimental": false
 		}
 	],
+	"WeaponDefinition.magazineInHand": [
+		{
+			"declaration": "read WeaponDefinition.magazineInHand: MagazineInHandSettings?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"WeaponDefinition.magazineNode": [
+		{
+			"declaration": "read WeaponDefinition.magazineNode: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"WeaponDefinition.magazineSize": [
 		{
 			"declaration": "read WeaponDefinition.magazineSize: number?",
@@ -29488,6 +29543,17 @@
 			"declaration": "export type LookSettings = {...}",
 			"realms": [
 				"client"
+			],
+			"experimental": false
+		}
+	],
+	"type MagazineInHandSettings": [
+		{
+			"declaration": "export type MagazineInHandSettings = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
