@@ -197,17 +197,29 @@ end
 -- ============================================================
 -- 4. The bottom
 -- ============================================================
--- Key help follows the keys the player has chosen, and goes away
--- when they turn hints off in the game's settings.
+-- Key help draws the keys the player has chosen (rich text), leaves
+-- out a key with nothing on the device in use, and goes away when
+-- they turn hints off in the game's settings.
+
+local function hasKey(action: string): boolean
+    return Input.action(action).keyText ~= nil
+end
 
 local function keyHelp(count: number): string
     if not Accessibility.current().hints or count == 0 then
         return ""
     end
-    local first = Input.action("traitor_gear_1").keyText or "1"
-    local last = Input.action(`traitor_gear_{count}`).keyText or tostring(count)
-    local buying = if count == 1 then `{first} buys` else `{first} to {last} buy`
-    return `{buying}  ·  {Input.action("traitor_gear").keyText or "C"} closes`
+    local last = `traitor_gear_{count}`
+    local parts = {}
+    if count == 1 and hasKey(last) then
+        table.insert(parts, `<key={last}> buys`)
+    elseif hasKey("traitor_gear_1") and hasKey(last) then
+        table.insert(parts, `<key=traitor_gear_1> to <key={last}> buy`)
+    end
+    if hasKey("traitor_gear") then
+        table.insert(parts, "<key=traitor_gear> closes")
+    end
+    return table.concat(parts, "  ·  ")
 end
 
 local function buildFooter(root: UIPanel, width: number): Footer
@@ -224,6 +236,7 @@ local function buildFooter(root: UIPanel, width: number): Footer
     local keys = UI.label({
         parent = row,
         text = "",
+        rich = true,
         role = "small",
         align = "end",
         width = keysWidth,

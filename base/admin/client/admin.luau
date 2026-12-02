@@ -49,11 +49,12 @@ local Told = require("../shared/told")
 local MENU_ACTION = "admin_menu"
 local backAction = Input.action("ui_cancel")
 
--- What closes the menu, named for what the player is using: Escape
--- on a keyboard, B on a controller, or wherever they moved the key.
+-- What closes the menu, drawn as the player sees it in rich text:
+-- Escape on a keyboard, B on a controller, or wherever they moved
+-- the key. With no key there, only the commands are named.
 local function keyHelp(): string
-    local fallback = if Input.lastDevice() == "controller" then "B" else "Escape"
-    return `{backAction.keyText or fallback} closes this  ·  Type /help in chat for the commands`
+    local commands = "Type /help in chat for the commands"
+    return if backAction.keyText then `<key=ui_cancel> closes this  ·  {commands}` else commands
 end
 
 local rank = ""

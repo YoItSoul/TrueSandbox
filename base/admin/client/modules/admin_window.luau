@@ -111,6 +111,7 @@ local function build(): Window
     local keys = UI.label({
         parent = bottom,
         text = "",
+        rich = true,
         role = "small",
         align = "end",
         width = KEYS_WIDTH,

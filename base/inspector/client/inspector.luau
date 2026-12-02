@@ -166,7 +166,7 @@ local details = UI.label({
     color = theme.colors.text,
     width = inside,
 })
-local keys = UI.label({ parent = card, text = "", role = "small", width = inside })
+local keys = UI.label({ parent = card, text = "", rich = true, role = "small", width = inside })
 
 local function showCard(lines: { string })
     heading.text = lines[1] or ""
@@ -185,10 +185,13 @@ local inspectKey = Input.action(INSPECT, {
     category = CATEGORY,
 })
 
+-- The commands to type, and the key that turns it off, drawn as the
+-- player sees it (rich text). With no key there, the command.
 local function keyHelp(): string
     local copy = `{COPY} copies this card`
     local showMod = `{SHOW_MOD} shows its mod`
-    local turnOff = `{inspectKey.keyText or INSPECT} turns it off`
+    local key = if inspectKey.keyText then `<key={INSPECT}>` else INSPECT
+    local turnOff = `{key} turns it off`
     return table.concat({ copy, showMod, turnOff }, "  ·  ")
 end
 
