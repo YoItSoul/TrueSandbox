@@ -15251,6 +15251,15 @@
 			"experimental": false
 		}
 	],
+	"RopeOptions.firstPoint": [
+		{
+			"declaration": "read RopeOptions.firstPoint: vector?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"RopeOptions.length": [
 		{
 			"declaration": "read RopeOptions.length: number?",
@@ -15267,6 +15276,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"RopeOptions.secondPoint": [
+		{
+			"declaration": "read RopeOptions.secondPoint: vector?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"RopeOptions.strength": [

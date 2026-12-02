@@ -1,6 +1,6 @@
 ---
 title: Physics.rope
-description: Ties two objects together with a rope.
+description: Ties two objects together with a rope, at their middles or at the points you give, like a corner of a crate.
 member: ServerPhysics.rope
 covers: [RopeOptions]
 summary: Ties two objects together with a rope.
@@ -19,18 +19,33 @@ Ties two objects together with a rope. They move freely until the rope is pulled
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `first`, `second` | `Entity \| EntityBone` | The two objects, or bones of ragdolls. On a bone, the rope ties to its far end, like the wrist of a forearm. |
-| `options` | `RopeOptions?` | How long, how stretchy, and what it wraps around. |
+| `first`, `second` | `Entity \| EntityBone` | The two objects, or bones of ragdolls. The rope ties to each one's middle, or on a bone to its far end, like the wrist of a forearm, unless `firstPoint` and `secondPoint` say where. |
+| `options` | `RopeOptions?` | How long, how stretchy, what it wraps around, and where it's tied. |
 
 ## Options
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `length` | `number?` | How long it is, in meters. The default is the distance between the two objects right now. |
+| `length` | `number?` | How long it is, in meters. The default is the distance between the two tie points right now. |
 | `tension` | `number?` | How hard it pulls back once it's tight, from just above 0 (stretchy, like a bungee) to 1 (stiff). The default is 1. |
 | `collide` | `boolean?` | With `true`, the rope wraps around things in its way. The default, `false`, passes through everything and pulls in a straight line. Colliding ropes cost far more, about 80 times as much with a thousand of them. |
 | `over` | `Entity?` | An entity to hang the rope over, like a pulley wheel. The rope starts draped over its top, and its default length goes up and over. |
 | `strength` | `(number \| false)?` | The most it holds up, in kilograms, before it snaps. Leave it out, or give `false`, and it never breaks. |
+| `firstPoint`, `secondPoint` | `vector?` | Experimental. Where the rope is tied on `first` and on `second`, as points in the world right now, like where a player clicked. From then on each point moves and turns with its object, or its bone. Leave one out and that end ties at the middle, or the bone's far end. |
+
+## Tie points
+
+On a whole object, the rope pulls at its tie point, so the pull turns it: a crate tied by its corner hangs corner up, and swings. On a ragdoll's bone, the point moves with the bone, but the pull goes to the bone as a whole.
+
+A tie point doesn't have to be on the object. One off to the side works like a stiff arm fixed to it. A rope can't be tied to the world: freeze one end's object to make it a fixed anchor.
+
+```lua given="beam: ServerEntity, crate: ServerEntity"
+-- Hang a crate from a frozen beam by the crate's top corner.
+Physics.rope(beam, crate, {
+    secondPoint = crate:toWorld(vector.create(0.5, 0.5, 0.5)),
+    length = 2,
+})
+```
 
 ## Returns
 
@@ -40,7 +55,8 @@ Ties two objects together with a rope. They move freely until the rope is pulled
 
 | When | Error |
 | --- | --- |
-| You give an option it doesn't have, or a wrong value. | `Rope options are length (meters, more than 0), tension (more than 0, up to 1), collide (true or false), over (an entity to hang the rope over), and strength (kilograms). "width" isn't one of them or has the wrong value.` |
+| You give an option it doesn't have, or a wrong value. | `Rope options are length (meters, more than 0), tension (more than 0, up to 1), collide (true or false), over (an entity to hang the rope over), firstPoint and secondPoint (where it's tied on each end), and strength (kilograms). "width" isn't one of them or has the wrong value.` |
+| A tie point is more than 1000 meters from its object, or isn't a real number. | `A rope's firstPoint and secondPoint must be within 1000 meters of the object they're on.` |
 | `over` is one of the rope's own ends. | The message says a rope can't hang over one of its own ends. |
-| The two ends are in the same place and you give no `length`. | The message says the rope must be longer than 0. |
+| The two tie points are in the same place and you give no `length`. | The message says the rope must be longer than 0. |
 | Both ends are the same, either is a player, or there are too many joints. | The same errors as [`Physics.weld`](/api/physics/weld/#errors). |

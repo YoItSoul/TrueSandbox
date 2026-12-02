@@ -157,7 +157,7 @@ Measuring loads costs a little each physics step, only for builds that have a br
 
 A rope is a real rope. It falls, lies on the ground, drapes over things, and wraps around posts. When it wraps, the pull follows the rope: a ball tied to a pole winds around it and gets pulled in, like tetherball.
 
-A rope can be stretchy (`tension`), wrap around what's in its way (`collide`), and hang over a pulley wheel (`over`). Its options are on [`Physics.rope`](/api/physics/rope/). Colliding ropes cost far more, so use them where the wrapping matters. Over a pulley, pull one end down and the other goes up.
+A rope ties to each object's middle, or to the points you give (`firstPoint`, `secondPoint`), like the corner of a crate, which then hangs by that corner. It can be stretchy (`tension`), wrap around what's in its way (`collide`), and hang over a pulley wheel (`over`). Its options are on [`Physics.rope`](/api/physics/rope/). Colliding ropes cost far more, so use them where the wrapping matters. Over a pulley, pull one end down and the other goes up.
 
 A rope's `length` can be read and changed any time: `rope.length = 1.5`. Shorten it bit by bit and it reels in whatever hangs on it, like a winch. A piston's `length` starts as the gap between the two objects; set it and the second one is pushed or pulled along the line between them to match. Change it a little each physics step for a smooth slide, or all at once for a punch. Welds and hinges have no length (`nil`), and setting one is an error.
 

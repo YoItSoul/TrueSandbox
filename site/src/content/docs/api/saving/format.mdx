@@ -71,6 +71,7 @@ Each joint:
 | `min`, `max` | `number?` | How far a [slider](/api/physics/slider/) goes each way, in meters from where it started. |
 | `stiffness`, `damping` | `number?` | A [spring](/api/physics/spring/)'s, from 0 to 100000. |
 | `tension`, `collide`, `over` |  | A rope's settings. `over` is the place of what it hangs over. |
+| `firstTie`, `secondTie` | `{ number }?` | Where a rope is tied on each end, in that end's own space: the entity's, or on a bone, from the bone's far end in the bone's space. Left out when it's tied at the middle, or the bone's far end, so older saves tie there. |
 
 Each attachment:
 

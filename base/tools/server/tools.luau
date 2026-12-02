@@ -469,10 +469,13 @@ Tools.onUse("hinge", function(player, catches, chosen)
     }))
 end)
 
--- A rope as long as the gap between the two objects right now.
+-- A rope tied where each object was lassoed, as long as the gap
+-- between those two points right now.
 Tools.onUse("rope", function(player, catches, chosen)
     local first, second = catches[1], catches[2]
     undoable(player, "Rope", Physics.rope(holdOf(first), holdOf(second), {
+        firstPoint = first.point,
+        secondPoint = second.point,
         tension = chosen.tension :: number,
         collide = chosen.collide :: boolean,
         strength = strengthOf(chosen, first, second),
@@ -487,6 +490,8 @@ Tools.onUse("pulley", function(player, catches)
     local ropeTool = Shared.toolNamed("tools:rope")
     local chosen: Chosen = if ropeTool then settingsFor(player, ropeTool) else {}
     undoable(player, "Pulley", Physics.rope(holdOf(load), holdOf(other), {
+        firstPoint = load.point,
+        secondPoint = other.point,
         over = wheel.entity,
         tension = chosen.tension :: number?,
         collide = chosen.collide :: boolean?,
@@ -503,6 +508,8 @@ Tools.onUse("winch", function(player, catches, chosen)
         speed = chosen.speed :: number,
         reelIn = chosen.reelIn :: string,
         reelOut = chosen.reelOut :: string,
+        firstPoint = first.point,
+        secondPoint = second.point,
     }))
 end)
 

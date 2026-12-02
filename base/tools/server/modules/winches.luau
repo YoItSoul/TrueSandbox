@@ -30,7 +30,9 @@ local LONGEST = 60 -- or out longer than this.
 -- They come from the Winch's card in the tool menu (the list is in
 -- shared/tools.luau), fitted to it by Tools.use.
 
-export type WinchSettings = { reelIn: string, reelOut: string, speed: number }
+-- firstPoint and secondPoint are where the rope is tied on each end:
+-- where the player lassoed them.
+export type WinchSettings = { reelIn: string, reelOut: string, speed: number, firstPoint: vector, secondPoint: vector }
 
 -- ============================================================
 -- 3. Making a winch
@@ -67,7 +69,11 @@ local function fitWinch(
     strength: number | false,
     settings: WinchSettings
 ): ServerJoint
-    local rope = Physics.rope(first, second, { strength = strength })
+    local rope = Physics.rope(first, second, {
+        strength = strength,
+        firstPoint = settings.firstPoint,
+        secondPoint = settings.secondPoint,
+    })
     local winch: Winch = { rope = rope, speed = settings.speed, reelingIn = false, reelingOut = false }
     table.insert(winches, winch)
     bindKey(owner, winch, settings.reelIn, true)

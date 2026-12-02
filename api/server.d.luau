@@ -860,6 +860,8 @@ export type RopeOptions = {
     read collide: boolean?,
     read over: Entity?,
     read strength: (number | false)?,
+    read firstPoint: vector?, -- experimental
+    read secondPoint: vector?, -- experimental
 }
 
 --- A hinge's motor: it turns the hinge at speed degrees a second, pushing with up to torque
