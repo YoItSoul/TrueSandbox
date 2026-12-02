@@ -8,8 +8,9 @@
 --   * the game's name
 --   * the pages: Play, Find a server, and Join a game. They're
 --     quiet buttons (style = "quiet"), and the open one is the
---     highlight pill (selected = true). With a controller, LB and
---     RB sit at each end, since they change the page.
+--     highlight pill (selected = true). With a controller, the
+--     buttons that change the page (LB and RB, unless the player
+--     moved them) sit at each end, drawn with UI.keyIcon.
 --   * Mods, the map editor, Settings, and Voice and audio, which
 --     open windows of their own. Mods is where you see what every
 --     mod does, read its guide, and make a new mod of your own.
@@ -44,10 +45,8 @@ export type TopBar = {
     showKeys: () -> (),
 }
 
-local function chip(parent: UIParent, text: string): UIPanel
-    local panel = UI.panel({ parent = parent, box = "inset", visible = false })
-    UI.label({ parent = panel, text = text, role = "caption", verticalAlign = "center" })
-    return panel
+local function chip(parent: UIParent, action: string): UIKeyIcon
+    return UI.keyIcon({ parent = parent, action = action, visible = false })
 end
 
 local function quiet(parent: UIParent, text: string): UIButton
@@ -80,16 +79,16 @@ local function fitsOneRow(pageNames: { string }): boolean
     return total <= Layout.INSIDE_WIDTH
 end
 
-local function buildPages(parent: UIParent, names: { string }): ({ UIButton }, UIPanel, UIPanel)
+local function buildPages(parent: UIParent, names: { string }): ({ UIButton }, UIKeyIcon, UIKeyIcon)
     local row = UI.panel({ parent = parent, layout = "row", gap = Layout.TINY_GAP })
-    local before = chip(row, "LB")
+    local before = chip(row, "main_menu_previous")
     local pages: { UIButton } = {}
     for index, name in names do
         local page = quiet(row, name)
         page.selected = index == 1
         table.insert(pages, page)
     end
-    local after = chip(row, "RB")
+    local after = chip(row, "main_menu_next")
     return pages, before, after
 end
 

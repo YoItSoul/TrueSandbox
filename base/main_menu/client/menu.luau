@@ -303,7 +303,7 @@ end
 -- ============================================================
 
 showHints = function()
-    local said = MenuKeys.words()
+    local said = MenuKeys.keys()
     local shown: { MenuKeys.Hint } = {}
     MenuKeys.add(shown, said.move, "Move")
     if quitCard.isOpen() then

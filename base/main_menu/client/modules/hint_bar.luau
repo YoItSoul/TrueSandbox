@@ -6,23 +6,30 @@
 -- A line along the bottom of the screen that always says what each
 -- key does on the screen you're on ("A Choose  B Back  LB RB
 -- Pages"), for the keyboard and mouse or the controller, whichever
--- you last used. Your name sits at its right end (top_bar.luau).
+-- you last used. Each key is drawn as the player sees it, with
+-- UI.keyIcon: a key cap, or the controller's own button. Your name
+-- sits at its right end (top_bar.luau).
 --
--- It's made once, with room for MOST_HINTS hints, and only changes
--- what they say.
+-- It's made once, with room for MOST_HINTS hints of up to
+-- MOST_ICONS keys each, and only changes what they show.
 -- ============================================================
 
 local Layout = require("./layout")
 local MenuKeys = require("./menu_keys")
 
 local MOST_HINTS = 8
+local MOST_ICONS = 2
 local WIDTH_SHARE = 0.66
 
 export type HintBar = {
     show: (hints: { MenuKeys.Hint }) -> (),
 }
 
-type Slot = { row: UIPanel, key: UILabel, does: UILabel }
+type Slot = { row: UIPanel, words: UILabel, icons: { UIKeyIcon }, does: UILabel }
+
+-- An icon needs an action to start with. Hidden icons keep it until
+-- a hint gives them another.
+local START_ACTION = "ui_accept"
 
 local function newSlot(parent: UIPanel): Slot
     local row = UI.panel({
@@ -31,10 +38,26 @@ local function newSlot(parent: UIPanel): Slot
         gap = Layout.SMALL_GAP,
         visible = false,
     })
-    local chip = UI.panel({ parent = row, box = "inset" })
-    local key = UI.label({ parent = chip, text = "", role = "caption", verticalAlign = "center" })
+    local words = UI.label({ parent = row, text = "", role = "small", verticalAlign = "center", visible = false })
+    local icons: { UIKeyIcon } = {}
+    for _ = 1, MOST_ICONS do
+        table.insert(icons, UI.keyIcon({ parent = row, action = START_ACTION, visible = false }))
+    end
     local does = UI.label({ parent = row, text = "", role = "small", verticalAlign = "center" })
-    return { row = row, key = key, does = does }
+    return { row = row, words = words, icons = icons, does = does }
+end
+
+local function fill(slot: Slot, hint: MenuKeys.Hint)
+    slot.words.text = hint.words or ""
+    slot.words.visible = hint.words ~= nil
+    for index, icon in slot.icons do
+        local action = hint.actions[index]
+        icon.visible = action ~= nil
+        if action then
+            icon.action = action
+        end
+    end
+    slot.does.text = hint.does
 end
 
 local function build(): HintBar
@@ -57,8 +80,9 @@ local function build(): HintBar
         for index, slot in slots do
             local hint = shown[index]
             slot.row.visible = hint ~= nil
-            slot.key.text = if hint then hint.key else ""
-            slot.does.text = if hint then hint.does else ""
+            if hint then
+                fill(slot, hint)
+            end
         end
     end
 

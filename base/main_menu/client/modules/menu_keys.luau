@@ -19,8 +19,9 @@
 --   the mouse wheel     a picker's line at a time
 --
 -- They're named actions (Input.action), so players can change them
--- in the game's settings window. The hint bar names each key for
--- what the player last played with, from the action's keyText.
+-- in the game's settings window. The hint bar draws each key as the
+-- player sees it (UI.keyIcon), for what they last played with, and
+-- says in words what has no key of its own, like "Click".
 -- ============================================================
 
 local CATEGORY = "Main menu"
@@ -61,7 +62,10 @@ local choose = Input.action("ui_accept")
 local back = Input.action("ui_cancel")
 local more = Input.action("menu_secondary")
 
-export type Hint = { key: string, does: string }
+-- How a hint shows its keys: words first, like "Click or", then the
+-- actions whose keys are drawn as icons.
+export type Keys = { words: string?, actions: { string } }
+export type Hint = { words: string?, actions: { string }, does: string }
 
 export type Actions = {
     previous: () -> (),
@@ -85,42 +89,54 @@ local function isController(): boolean
     return Input.lastDevice() == "controller"
 end
 
-local function pair(first: InputAction, second: InputAction): string?
-    local one, two = first.keyText, second.keyText
-    return if one and two then `{one} {two}` else nil
+-- These actions' keys, drawn as icons. nil when one of them has no
+-- key on the device in use, so the hint is left out.
+local function drawn(...: InputAction): Keys?
+    local names = {}
+    for _, action in { ... } do
+        if not action.keyText then
+            return nil
+        end
+        table.insert(names, action.name)
+    end
+    return { actions = names }
 end
 
--- What to call each key here, for the device in use. nil when it
+local function said(words: string): Keys
+    return { words = words, actions = {} }
+end
+
+-- What to show for each key here, for the device in use. nil when it
 -- has no key there.
-local function words(): {
-    move: string?,
-    choose: string?,
-    back: string?,
-    pages: string?,
-    play: string?,
-    more: string?,
-    search: string?,
+local function keys(): {
+    move: Keys?,
+    choose: Keys?,
+    back: Keys?,
+    pages: Keys?,
+    play: Keys?,
+    more: Keys?,
+    search: Keys?,
 }
     if not isController() then
-        local enter = choose.keyText
+        local enter = drawn(choose)
         return {
-            move = "Arrow keys",
-            choose = if enter then `Click or {enter}` else "Click",
-            back = back.keyText,
+            move = said("Arrow keys"),
+            choose = if enter then { words = "Click or", actions = enter.actions } else said("Click"),
+            back = drawn(back),
             pages = nil,
             play = nil,
-            more = "Right-click",
-            search = "Type",
+            more = said("Right-click"),
+            search = said("Type"),
         }
     end
     return {
         move = nil,
-        choose = choose.keyText,
-        back = back.keyText,
-        pages = pair(previous, following),
-        play = play.keyText,
-        more = more.keyText,
-        search = search.keyText,
+        choose = drawn(choose),
+        back = drawn(back),
+        pages = drawn(previous, following),
+        play = drawn(play),
+        more = drawn(more),
+        search = drawn(search),
     }
 end
 
@@ -132,11 +148,11 @@ local function markOn(thing: string): string?
     return if key then `Press {key} on {thing}` else nil
 end
 
--- Adds a hint when its key has a name here.
-local function add(hints: { Hint }, key: string?, does: string)
-    if key then
-        table.insert(hints, { key = key, does = does })
+-- Adds a hint when its key has something to show here.
+local function add(hints: { Hint }, shown: Keys?, does: string)
+    if shown then
+        table.insert(hints, { words = shown.words, actions = shown.actions, does = does })
     end
 end
 
-return table.freeze({ bind = bind, words = words, add = add, isController = isController, markOn = markOn })
+return table.freeze({ bind = bind, keys = keys, add = add, isController = isController, markOn = markOn })
