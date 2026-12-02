@@ -9,29 +9,11 @@ related: [UITree:setOpen, UI.table, UI.scroll]
 guide: /api/ui/#trees
 ---
 
+import Example from '../../../../components/Example.astro';
+
 Experimental. A tree of items players open and pick from, like a file browser, spawn categories, or a list of ranks.
 
-```lua
-local tree = UI.tree({
-    anchor = "center",
-    width = 320,
-    height = 400,
-    items = {
-        { id = "props", text = "Props", open = true, children = {
-            { id = "props/crates", text = "Crates" },
-            { id = "props/barrels", text = "Barrels" },
-        } },
-        { id = "maps", text = "Maps", icon = "assets/icons/map.png" },
-    },
-})
-
-tree.selectionChanged:connect(function(id)
-    print(`picked {id or "nothing"}`)
-end)
-tree.itemPressed:connect(function(id)
-    print(`opened {id}`)
-end)
-```
+<Example name="ui/tree" />
 
 ## Options
 

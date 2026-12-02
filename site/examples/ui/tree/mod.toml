@@ -1,0 +1,6 @@
+id = "tree"
+name = "Script Browser"
+version = "0.1.0"
+api_version = "0.2"
+description = "A tree of a mod's folders and scripts in a window, opened to the picked script, which says what the player picks."
+authors = ["True Sandbox"]

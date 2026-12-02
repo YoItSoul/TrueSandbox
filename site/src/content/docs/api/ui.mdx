@@ -529,6 +529,8 @@ Like other widgets, a field you set from your script doesn't fire its signal. Se
 
 `UI.tree(options)` (experimental) shows items in branches players open and close, like a file browser, spawn categories, or a list of ranks. Each item is `{ id, text, icon?, children?, open? }`, and its `id` names it everywhere: in `selected`, in the signals `selectionChanged`, `itemPressed`, `itemSecondaryPressed`, and `openChanged`, and in `tree:setOpen(id, isOpen)`. Setting `selected` opens the branches above it and scrolls it into view. Like a table's, the signals only fire for what the player does. Up to 2,000 items, 16 levels deep. See [UI.tree](/api/ui/tree/).
 
+<Example name="ui/tree" />
+
 ## Color pickers
 
 [`UI.colorPicker(options)`](/api/ui/color-picker/) picks a color: hue and saturation in a square, brightness and alpha in bars, a hex field, and the mod's recent colors.
