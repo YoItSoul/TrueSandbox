@@ -337,6 +337,51 @@
 			"experimental": true
 		}
 	],
+	"AnimationMoveClips.climbDown": [
+		{
+			"declaration": "read AnimationMoveClips.climbDown: (string | false)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationMoveClips.climbIdle": [
+		{
+			"declaration": "read AnimationMoveClips.climbIdle: (string | false)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationMoveClips.climbLeft": [
+		{
+			"declaration": "read AnimationMoveClips.climbLeft: (string | false)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationMoveClips.climbRight": [
+		{
+			"declaration": "read AnimationMoveClips.climbRight: (string | false)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"AnimationMoveClips.climbUp": [
+		{
+			"declaration": "read AnimationMoveClips.climbUp: (string | false)?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"AnimationMoveClips.crouchIdle": [
 		{
 			"declaration": "read AnimationMoveClips.crouchIdle: (string | false)?",

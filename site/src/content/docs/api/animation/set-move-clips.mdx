@@ -1,6 +1,6 @@
 ---
 title: Animation.setMoveClips
-description: Changes what bodies with no clips of their own play on this player's game as they stand, walk, run, jump, swim, sit, or drive.
+description: Changes what bodies with no clips of their own play on this player's game as they stand, walk, run, jump, swim, climb, sit, or drive.
 member: Animation.setMoveClips
 covers: [AnimationMoveClips, AnimationMoveDirections]
 summary: Changes what bodies with no clips of their own play as they move.
@@ -42,10 +42,15 @@ Animation.setMoveClips({
 | `swimIdle` | Treading water | `ual:Swim_Idle_Loop` |
 | `sit` | In a seat that isn't a driver's | `ual:Sitting_Idle_Loop` |
 | `drive` | In a driver's seat | `ual:Driving_Loop` |
+| `climbIdle` | Hanging still on a [ladder](/api/zones/#ladders) | `ual:Climb_Idle_Loop` |
+| `climbUp` | Climbing up | `ual:Climb_Up_Loop` |
+| `climbDown` | Climbing down | `ual:Climb_Down_Loop` |
+| `climbLeft` | Moving left along a ladder | `ual:Climb_Left_Loop` |
+| `climbRight` | Moving right along a ladder | `ual:Climb_Right_Loop` |
 
 ## AnimationMoveDirections
 
-`walk`, `run`, and `crouchWalk` take one clip for every direction, or a table with any of `forward`, `forwardLeft`, `left`, `backLeft`, `back`, `backRight`, `right`, and `forwardRight`. Walks and runs play at the player's pace.
+`walk`, `run`, and `crouchWalk` take one clip for every direction, or a table with any of `forward`, `forwardLeft`, `left`, `backLeft`, `back`, `backRight`, `right`, and `forwardRight`. Walks, runs, and climbs play at the player's pace.
 
 A body's own clip for a move always plays instead. `sit` and `drive` move only the back, arms, and head: the game still bends the legs onto the seat and puts a driver's hands on the wheel. A body that isn't humanoid, or a game without the clip's mod, plays nothing for these.
 

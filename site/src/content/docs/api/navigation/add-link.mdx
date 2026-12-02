@@ -43,7 +43,7 @@ gap:destroy()
 ## Notes
 
 - A walker jumps when its feet come within 0.6 m of a jump link's start, or of its end when it goes both ways.
-- For a ladder, join its foot and its top with a plain link through a [ladder zone](/api/zones/#ladders). A character climbs when its next waypoint is more than 1 m above or below its feet and it's in the zone. Simple characters glide along the link instead.
+- For a ladder, join its foot and its top with a plain link through a [ladder zone](/api/zones/#ladders). A character climbs when its next waypoint is more than 1 m above or below its feet and it's in the zone, simple characters too.
 - Players the server walks with [`player:moveTo`](/api/players/#moving-to-a-point) cross links too. Their own game doesn't know the links, so it may set them right as they jump.
 - A link stays as it was made. To move one, destroy it and add another.
 - 1024 links a game.

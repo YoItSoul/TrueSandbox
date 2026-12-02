@@ -1521,6 +1521,11 @@ export type AnimationMoveClips = { -- experimental
     read sit: (string | false)?, -- experimental
     read drive: (string | false)?, -- experimental
     read talk: (string | false)?, -- experimental
+    read climbIdle: (string | false)?, -- experimental
+    read climbUp: (string | false)?, -- experimental
+    read climbDown: (string | false)?, -- experimental
+    read climbLeft: (string | false)?, -- experimental
+    read climbRight: (string | false)?, -- experimental
 }
 
 --- A walk, run, or crouched walk's clip for each way a body moves, from where it faces. Any left
@@ -1537,8 +1542,8 @@ export type AnimationMoveDirections = { -- experimental
 }
 
 --- Animation on a player's game: what the server plays, read here. rigOf works as on the
---- server. setMoveClips changes what bodies on this game play while they move, land, swim, sit,
---- drive, or talk, any you leave out staying as they were, and false turns them all off.
+--- server. setMoveClips changes what bodies on this game play while they move, land, swim,
+--- climb, sit, drive, or talk, any you leave out staying as they were, and false turns them all off.
 --- Events.AnimationMarkerReached fires with the person, the marker, and the clip each time a clip
 --- this game shows passes a marker, on the tick the server's clock reaches it, for footsteps and
 --- dust in step.
