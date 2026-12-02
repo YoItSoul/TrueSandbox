@@ -23,7 +23,7 @@ end
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `from`, `to` | `vector` | Where the route starts and ends. |
-| `size` | `WalkerSizeOptions?` | For walkers that aren't people-sized, like `{ radius = 1.5, height = 3 }`, in meters. `radius` goes from 0.1 to 5, and `height` from 0.1 to 10. `jumps = false` leaves out [links](/api/navigation/#links) that are jumps. |
+| `size` | `WalkerSizeOptions?` | For walkers that aren't people-sized, like `{ radius = 1.2, height = 5 }`, in meters. The route is planned for the nearest of [four sizes](/api/navigation/#bigger-and-smaller-walkers), not this exact one. `radius` goes from 0.1 to 5, and `height` from 0.1 to 10. `jumps = false` leaves out [links](/api/navigation/#links) that are jumps. |
 
 ## Returns
 
@@ -33,5 +33,4 @@ end
 
 | When | Error |
 | --- | --- |
-| You ask for more sizes than a game can use. | The message says a game can use up to 8 sizes. Bodies of other sizes use some of them. |
 | `radius` or `height` is out of range. | The message gives the range. |

@@ -27,13 +27,15 @@ The walkable ground comes from everything frozen in the world, like the map and 
 
 The walkable ground is worked out in squares of 128 m, on every core at once, and each square is saved on the server's disk under what's in it. The next time the server starts the same map, every square that hasn't changed is read back instead of worked out again, so a world of several square kilometres is ready in about a second after its first start. `Navigation.rebuild()` works the same way: after a dungeon floor appears or changes, only the squares it covers are worked out again. The server's console says how long it took when it's more than a second, and how many squares came from the saved copy.
 
+## Bigger and smaller walkers
+
 Routes are for someone about 1.8 m tall and 0.8 m wide (a radius of 0.4 m), who can step up 0.4 m and walk up slopes of up to 45 degrees. Pass a `size` for something bigger or smaller, so a big creature isn't sent through a doorway it can't fit:
 
 ```lua given="golem: Character, target: vector"
 local route = Navigation.path(golem.position, target, { radius = 1.2, height = 3 })
 ```
 
-The map for each body size is worked out as the game starts, on the loading screen, and a size you ask for the first time it's asked. All of them are worked out again with `Navigation.rebuild()`, so each size costs a little. A game can use up to 8 sizes: up to 4 for bodies' own sizes, the people-sized one among them (below), and 4 more for the sizes you ask for. Asking for more is an error. `closestPoint` is for people-sized walkers.
+Routes come in four sizes: half, usual, double, and triple the usual walker. That's a radius of 0.2, 0.4, 0.8, or 1.2 m, a height of 0.9, 1.8, 3.6, or 5.4 m, and a step that grows with them. A `size` is measured by whichever of its radius and height is bigger next to the usual walker's, and plans with the nearest of the four. So `{ radius = 1.2, height = 3 }` is three times as wide and not quite twice as tall, and plans as triple. A route can then be a little roomier or a little tighter than your walker, and anything bigger than triple still plans as triple. Each size's ground is worked out as the game starts, on the loading screen, so asking for a size never holds up the game. `closestPoint` is for people-sized walkers.
 
 Characters and players walking with `moveTo` plan at their own size, from their body's scale: half, usual, double, or triple the usual walker's radius, height, and step, whichever is closest. So a giant isn't routed through a gap it can't fit. All four are worked out as the game starts, so a giant's first walk doesn't wait for its map, and they're read from the disk after the first time. People also stand apart, and find room to spawn, at their size, so two giants keep further apart than two people.
 
