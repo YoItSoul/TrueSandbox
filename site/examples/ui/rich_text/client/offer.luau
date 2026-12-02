@@ -8,7 +8,8 @@ local offer = UI.label({
     rich = true,
     text = "A <b>steel sword</b> for <color=accent>20</color> <icon=assets/coin.png>\n"
         .. "<i>Sharp enough for anything.</i> <color=muted>Made today.</color>\n"
-        .. "<link=buy>Buy it</link> or <link=compare>compare it with yours</link>",
+        .. "<link=buy>Buy it</link> or <link=compare>compare it with yours</link>\n"
+        .. "<key=use> to haggle",
 })
 
 local buyer = "<Kai>"

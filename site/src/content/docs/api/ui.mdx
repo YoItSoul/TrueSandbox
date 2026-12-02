@@ -152,7 +152,7 @@ The seconds are real seconds on the player's screen, counted like [`Timers.after
 
 ### Rich text
 
-A label made with `rich = true` reads a few tags in its text: `<b>`, `<i>`, `<color=accent>`, `<size=heading>`, `<link=id>`, and `<icon=assets/coin.png>`. The game reads them itself, never as Godot's BBCode, so a label can't open a website, show a file from outside your mod, or draw boxes that look like the game's own windows. Links fire the label's `linkPressed` with their id, for your mod alone. Put text a player wrote through [`UI.escape`](/api/ui/escape/) so it shows as written. [`UI.label`](/api/ui/label/#rich-text) lists every tag.
+A label made with `rich = true` reads a few tags in its text: `<b>`, `<i>`, `<color=accent>`, `<size=heading>`, `<link=id>`, `<icon=assets/coin.png>`, and `<key=use>`. The game reads them itself, never as Godot's BBCode, so a label can't open a website, show a file from outside your mod, or draw boxes that look like the game's own windows. Links fire the label's `linkPressed` with their id, for your mod alone. Put text a player wrote through [`UI.escape`](/api/ui/escape/) so it shows as written. [`UI.label`](/api/ui/label/#rich-text) lists every tag.
 
 <Example name="ui/rich_text" />
 
