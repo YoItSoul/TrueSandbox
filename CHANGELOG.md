@@ -114,6 +114,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 - **Servers without a screen log what they're loading**, each step with its progress, like `Loading doors (18 of 51)`, at most every 5 seconds a step, so a long map load never looks frozen.
 
 ### Fixed in 0.2
+- **Maps with reflection probes, like Route 9 Motel, no longer fill the log with rendering errors at Medium quality and up** (about 2,900 a minute on the Motel). The small hidden view that draws the probes ahead of time had the map's glow and shading, which can't work at its size.
 - **The first-person view with Base's arms stays at your eyes anywhere in the world.** With arms whose skeleton hangs straight from the model's root, like Basic Weapons' arms, the view drifted away by as far as you stood from the world's middle.
 - **A body's `scale` holds for its ragdolls too.** A rig with a models.toml `scale`, spawned as a ragdoll (`ragdoll = true`, or from the spawn menu), used to be drawn and fall at its file's size. It's drawn, falls, and weighs at its scale now, with the weight going up by the cube (`2` weighs 8 times as much).
 - **A big body stands up clear of its seat.** A character at scale 3 getting up from a seat used to sink into the floor; the spots around a seat it stands on now keep a big body's feet low.
