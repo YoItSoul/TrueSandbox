@@ -109,6 +109,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 - **Characters' health.** The server can set a character's `health` and `maxHealth`.
 
 ### Fixed in 0.2
+- **A body's `scale` holds for its ragdolls too.** A rig with a models.toml `scale`, spawned as a ragdoll (`ragdoll = true`, or from the spawn menu), used to be drawn and fall at its file's size. It's drawn, falls, and weighs at its scale now, with the weight going up by the cube (`2` weighs 8 times as much).
 - **A big body stands up clear of its seat.** A character at scale 3 getting up from a seat used to sink into the floor; the spots around a seat it stands on now keep a big body's feet low.
 - **Guns sit in a big hand's palm again.** `grip_scale` now moves only melee weapons. Guns are held by their grip, which already fits any hand, so on the Bodies robot its 2.2 had pushed every gun out of the palm.
 - **A new round no longer moves every door** (`doors:reset`). Moving a door moves its ninety fragments too, so the reset moved about 2,300 props in one physics step on Route 9 Motel, 8 to 11 ms, even with every door already shut. Doors already shut now stay put, and the open ones shut four a physics step; a shut door's use text says "Open" again. Broken doors are still rebuilt at once.
