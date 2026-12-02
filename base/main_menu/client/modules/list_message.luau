@@ -12,6 +12,8 @@
 --   list unreachable     the game's reason, Try again, and Open
 --                        the help page (the button, not its address)
 --
+-- Everything sits in the middle of the page.
+--
 -- The reasons come from the game (Session.serverList), so they
 -- read the same as the game's own messages.
 -- ============================================================
@@ -44,9 +46,17 @@ local function build(parent: UIParent, actions: Actions): ListMessage
         width = Layout.PAGE_WIDTH,
         visible = false,
     })
-    local text = UI.label({ parent = box, text = "", width = Layout.PAGE_WIDTH })
-    local note = UI.label({ parent = box, text = "", role = "small", width = Layout.PAGE_WIDTH })
+    local text = UI.label({ parent = box, text = "", width = Layout.PAGE_WIDTH, align = "center" })
+    local note = UI.label({
+        parent = box,
+        text = "",
+        role = "small",
+        width = Layout.PAGE_WIDTH,
+        align = "center",
+    })
+    -- Empty panels that grow on both sides keep the buttons in the middle.
     local buttons = UI.panel({ parent = box, layout = "row", gap = Layout.GAP })
+    UI.panel({ parent = buttons, grow = true })
     local retry =
         UI.button({ parent = buttons, text = "Try again", width = BUTTON_WIDTH, align = "center" })
     local openHelp = UI.button({
@@ -61,6 +71,7 @@ local function build(parent: UIParent, actions: Actions): ListMessage
         width = BUTTON_WIDTH,
         align = "center",
     })
+    UI.panel({ parent = buttons, grow = true })
     local helpPage: string? = nil
 
     retry.pressed:connect(actions.retry)
