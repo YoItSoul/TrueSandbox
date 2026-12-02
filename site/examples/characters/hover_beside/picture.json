@@ -1,0 +1,21 @@
+{
+	"alt": "Two robots facing the camera in Training Yard, standing the same way. The one on the left is on the ground; the one on the right floats a meter and a half above it.",
+	"with": [
+		"bodies",
+		"ual"
+	],
+	"camera": {
+		"position": [
+			0,
+			1.8,
+			0.5
+		],
+		"lookAt": [
+			0,
+			1.4,
+			-4.5
+		],
+		"fieldOfView": 60
+	},
+	"frames": 180
+}

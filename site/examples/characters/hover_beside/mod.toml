@@ -1,0 +1,6 @@
+id = "hover_beside"
+name = "Hover beside"
+version = "0.1.0"
+api_version = "0.2"
+description = "Two robots side by side: one stands on the ground, and one flies a meter and a half above it."
+authors = ["True Sandbox"]
