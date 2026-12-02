@@ -110,13 +110,19 @@ local GRID_HEIGHT = SCREEN_HEIGHT
 local NAME_LINES = 2
 local PICKER_PICTURE_SHAPE = 3 / 4
 local NAME_LINE_HEIGHT = math.ceil(sizes.bodyText * 1.36)
+-- The line under a tile's name, like "✓ Works", so it never covers the picture.
+local MARK_LINE_HEIGHT = math.ceil(sizes.smallText * 1.36)
 
 -- How many tiles go across and down in a grid this wide.
 local function gridShape(width: number): (number, number, number)
     local columns = math.max(1, math.floor((width + GRID_GAP) / (LEAST_GRID_TILE + GRID_GAP)))
     local tileWidth = math.floor((width - (columns - 1) * GRID_GAP) / columns)
     local pictureHeight = math.floor((tileWidth - 2 * TILE_EDGE) * PICKER_PICTURE_SHAPE)
-    local tileHeight = pictureHeight + NAME_LINES * NAME_LINE_HEIGHT + 2 * TILE_EDGE + sizes.gapTiny
+    local tileHeight = pictureHeight
+        + NAME_LINES * NAME_LINE_HEIGHT
+        + MARK_LINE_HEIGHT
+        + 2 * TILE_EDGE
+        + 2 * sizes.gapTiny
     local rows = math.max(1, math.floor((GRID_HEIGHT + GRID_GAP) / (tileHeight + GRID_GAP)))
     return columns, rows, tileWidth
 end
@@ -160,6 +166,7 @@ return table.freeze({
     TILE_EDGE = TILE_EDGE,
     NAME_LINES = NAME_LINES,
     NAME_LINE_HEIGHT = NAME_LINE_HEIGHT,
+    MARK_LINE_HEIGHT = MARK_LINE_HEIGHT,
     scaled = scaled,
 
     TOP_BAR_HEIGHT = TOP_BAR_HEIGHT,

@@ -59,6 +59,7 @@ type Slot = {
     card: UICard,
     picture: UICanvas,
     name: UILabel,
+    mark: UILabel,
     item: Item?,
 }
 
@@ -83,6 +84,13 @@ local function newSlot(
             text = "",
             width = inside,
             height = Layout.NAME_LINES * Layout.NAME_LINE_HEIGHT,
+        }),
+        mark = UI.label({
+            parent = card,
+            text = "",
+            role = "small",
+            width = inside,
+            height = Layout.MARK_LINE_HEIGHT,
         }),
         item = nil,
     }
@@ -113,7 +121,8 @@ local function dress(slot: Slot, item: Item?, inside: number)
     local colors = UI.getTheme().colors
     local look = table.clone(item.look)
     look.badge = if item.isChosen then "✓ Picked" else nil
-    look.note = item.mark
+    look.note = nil
+    slot.mark.text = item.mark
     slot.picture.draw = Picture.drawing(look)
     local name = if item.isFavorite then `★ {item.name}` else item.name
     slot.name.text = Words.wrap(name, inside, UI.getTheme().sizes.bodyText, Layout.NAME_LINES)
