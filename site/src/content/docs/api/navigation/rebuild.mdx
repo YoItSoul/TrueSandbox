@@ -15,3 +15,5 @@ Navigation.rebuild()
 ```
 
 The walkable ground comes from everything frozen in the world, like the map and frozen props. Loose props don't count, since they can be pushed aside, and neither do frozen things tagged `door`, since doors open. It's first worked out as the game starts, and again at the first route if anything frozen changed since.
+
+Only the 128 m squares something changed in are worked out again, or read from the saved copy when they've been seen before, and routes use them as soon as it returns. A change that reaches past the walkable ground, or into more than a quarter of it, works out everything again.

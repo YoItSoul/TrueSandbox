@@ -27,7 +27,7 @@ end
 
 ## Returns
 
-`{ vector }?`, the points to walk to in turn, or `nil` when there's no way to walk there. A route that would wander farther than three times the straight distance plus 64 m is given up on and comes back `nil` too, so a monster after someone it can't reach doesn't search the whole world. Routes are for someone about 1.8 m tall with a radius of 0.4 m, who can step up 0.4 m and walk up slopes of up to 45 degrees, unless you give a `size`.
+`{ vector }?`, the points to walk to in turn, or `nil` when there's no way to walk there. Each end starts from the walkable ground nearest it, so an end more than 128 m from any walkable ground has no route either. A route that would wander farther than three times the straight distance plus 64 m is given up on and comes back `nil` too, so a monster after someone it can't reach doesn't search the whole world. Routes are for someone about 1.8 m tall with a radius of 0.4 m, who can step up 0.4 m and walk up slopes of up to 45 degrees, unless you give a `size`.
 
 ## Errors
 

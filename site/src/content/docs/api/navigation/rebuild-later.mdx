@@ -1,13 +1,13 @@
 ---
 title: Navigation.rebuildLater
-description: Works out the walkable ground again for what changed, without holding up the game.
+description: The same as Navigation.rebuild, which now redoes only what changed.
 member: Navigation.rebuildLater
-summary: Works out the walkable ground again for what changed, without holding up the game.
+summary: The same as Navigation.rebuild, which now redoes only what changed.
 related: [Navigation.rebuild, Navigation.keepReachableFrom]
 guide: /api/navigation/
 ---
 
-Works out the walkable ground again where frozen things appeared, moved, or went since the last time, like [`Navigation.rebuild`](/api/navigation/rebuild/), but joins the result into the routes in the background, so the game doesn't wait for it. Routes can be up to about a second behind. Use it for changes made while people play, like a dungeon floor that appears or is laid out again.
+Does the same as [`Navigation.rebuild`](/api/navigation/rebuild/): works out the walkable ground again where frozen things appeared, moved, or went since the last time. It used to join the result into the routes in the background, but routes now use the new ground at once, so there's nothing left to wait for. Call `Navigation.rebuild()` in new code.
 
 ```lua given="origin: vector"
 local floor = Entities.spawn("my_mod:crypt_floor_2", origin, { frozen = true, tags = { "map" } })
