@@ -52,7 +52,7 @@ A label with `rich = true` reads a few tags in its text. The game reads them its
 | `<size=heading>Title</size>` | Gives the text the size of one of the theme's roles: `small`, `body`, `heading`, or `title`. |
 | `<link=buy>Buy it</link>` | Makes a link in the theme's `teal`, underlined. Pressing it fires `linkPressed` with `"buy"`. An id is 1 to 64 letters, digits, and `_ - . : /`. |
 | `<icon=assets/coin.png>` | Shows a picture from your own mod as tall as the text around it. It has no closing tag. |
-| `<key=use>` | Shows the key or button for an action as the player sees it right now, drawn like [`UI.keyIcon`](/api/ui/key-icon/): an action's name, like `use`, or a controller button's, like `Start`. It changes by itself when they switch device, and shows nothing when the device has nothing for it. It has no closing tag. |
+| `<key=use>` | Shows the key or button for an action as the player sees it right now, drawn like [`UI.keyIcon`](/api/ui/key-icon/): an action's name, like `use`, or a controller button's, like `Start`. It changes by itself when they switch device, and shows nothing when the device has nothing for it. A name is 1 to 64 letters, digits, and `_ - . : /`, like a link's id. It has no closing tag. |
 
 Write `&lt;` for `<`, `&gt;` for `>`, and `&amp;` for `&`. A `<` that isn't followed by a letter or `/`, like in `5 < 6`, shows as it is. Line breaks in the text start new lines. Close tags in the opposite order you opened them. Tags can go 8 deep, and a label can have 256 of them. Text a player wrote, like a name or a chat line, should go through [`UI.escape`](/api/ui/escape/) first, so it shows as written instead of as tags.
 
