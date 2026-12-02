@@ -29,6 +29,24 @@ local function put(model: string, position: vector, rotation: vector?)
     end
 end
 
+-- Which door hangs in each doorway: Base's doors unless a game mode
+-- posts "drill:setup" { door = "my_doors:door" }. It's a door about
+-- 1 meter wide and 2 tall, with its middle 1 meter up. A kind that
+-- can't be spawned is named in the log, and the house uses Base's.
+local DEFAULT_DOOR = "doors:door"
+local settings = { door = DEFAULT_DOOR }
+
+local function putDoor(position: vector, rotation: vector)
+    if settings.door ~= DEFAULT_DOOR and pcall(put, settings.door, position, rotation) then
+        return
+    end
+    if settings.door ~= DEFAULT_DOOR then
+        Log.warn(`Drill House can't spawn the door "{settings.door}", so it uses {DEFAULT_DOOR}.`)
+        settings.door = DEFAULT_DOOR
+    end
+    put(DEFAULT_DOOR, position, rotation)
+end
+
 -- ============================================================
 -- 2. Walls and doors
 -- ============================================================
@@ -52,7 +70,7 @@ local function buildWall(from: vector, along: vector, hasDoor: boolean)
     put("building_blocks:plate_1x2m", at(3.5, FLOOR_TOP + 1), standing)
     put("building_blocks:plate_1x1m", at(3.5, FLOOR_TOP + 2.5), standing)
     put("building_blocks:plate_1x1m", at(DOOR_ALONG + DOOR_GAP / 2, FLOOR_TOP + 2.55), standing)
-    put("doors:door", at(DOOR_ALONG + DOOR_GAP / 2, FLOOR_TOP + 1.03), turned)
+    putDoor(at(DOOR_ALONG + DOOR_GAP / 2, FLOOR_TOP + 1.03), turned)
 end
 
 -- ============================================================
@@ -119,14 +137,18 @@ end
 -- The map builds the house for seed 1 when it loads. Any mod can
 -- ask for another with "drill:build" { seed }. We clear the old
 -- one, build the plan that seed draws, work out the walkable
--- ground again, and answer with "drill:house": where players
--- start and where people may stand.
+-- ground again, and answer with "drill:house": the seed it built,
+-- where players start, and where people may stand. A new door kind
+-- from "drill:setup" builds the same house again with it.
 
 -- The old pieces are only gone after this frame, so the walkable
 -- ground is worked out a moment later.
 local NAVIGATION_DELAY = 0.1
 
+local builtSeed = 1
+
 local function build(seed: number)
+    builtSeed = seed
     for _, piece in Entities.withTag(PIECE_TAG) do
         piece:destroy()
     end
@@ -147,5 +169,13 @@ end
 Messages.listen("drill:build", function(data: any)
     build(tonumber(data.seed) or 1)
 end)
+
+Messages.takeSettings("drill:setup", settings, {
+    changed = function(names)
+        if #names > 0 then
+            build(builtSeed)
+        end
+    end,
+})
 
 build(1)

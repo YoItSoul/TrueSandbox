@@ -51,10 +51,10 @@ Server.
 | Topic | Sent by | Heard by | Data |
 | --- | --- | --- | --- |
 | `compliance:yell` | Your mod | people | `player`. `x`, `y`, `z`: the yeller's eyes. People close by may give up. |
-| `stun_grenade:bang` | stun_grenade | people | `x`, `y`, `z`. `player`: who threw it. |
+| `stun_grenade:bang` | stun_grenade | people | `x`, `y`, `z`. `player`: who threw it, or nobody for a character. People near it are stunned, then face the thrower. |
 | `fall_damage:setup` | Your game mode | fall_damage | `safeSpeed` (1 to 50, default 10): the landing speed in meters a second under which nothing hurts, about a 5 m fall. `fatalSpeed` (2 to 100, default 18): the speed that takes all of a player's `maxHealth`, about 16 m. Between them the damage grows evenly. A number out of range is ignored, and a warning in the log names it. |
 | `stun_grenade:setup` | Your game mode | stun_grenade | `fuseSeconds` (0.1 to 10, default 1.5): how long after the throw it goes off. `throwSpeed` (1 to 50, default 12): how fast it leaves the hand, in meters a second. `blindRange` (1 to 100, default 12): how many meters the flash blinds. `blindSeconds` (0.5 to 30, default 5): the longest white-out, for someone right beside it and looking at it; weaker hits fade sooner, down to a fifth of it. A number out of range is ignored, and a warning in the log names it and its range. How long people stay stunned is the people mod's. |
-| `less_lethal:hit` | less_lethal | people | `entity`: anything the beanbag hit, not only people. `player`. |
+| `less_lethal:hit` | less_lethal | people | `entity`: the person the beanbag hit, a player's or a character's body. Hits on anything else aren't posted. `player`: who fired it. Someone hit is stunned, then faces the shooter. |
 
 ## Teams
 
@@ -225,6 +225,9 @@ Client. The tool gun lists its own tools first, then the tools mods add with [`T
 | `base:bodies` | Your game mode | base | `choosing` (boolean): `false` stops players picking their own body with `base:wear` (they're told "This game picks your body for you."), for a mode that dresses everyone itself. On to start with. Server. |
 | `base:body_clips` | Your game mode | base | The clips bodies play when something happens to them, each a clip's full name or `""` for none: `hitHead`, `hitChest`, `hitStomach`, `hitLeftArm`, `hitRightArm` (a flinch where a player or character is hit; legs flinch like the stomach), `knockback` (a hit of 25 or more), `interact` (pressing use on something), `push` (opening a door), `throw` (a weapon tagged `thrown`, or `base:body_clip`), `pickUp` and `carry` (reaching down, then both arms out while carry holds a thing), and `drink` and `consume` (asked for with `base:body_clip`). They start as the `ual` mod's `Hit_Head`, `Hit_Chest`, `Hit_Stomach`, `Hit_Shoulder_L`, `Hit_Shoulder_R`, `Hit_Knockback`, `Interact`, `Push_Enter`, `OverhandThrow`, `PickUp_Table`, `Walk_Carry_Loop`, `Drink`, and `Consume`. `on` (boolean): `false` turns them all off. A body with its own clip named after a moment (`flinch`, `knockback`, `interact`, `push`, `throw`, `pickUp`, `carry`, `drink`, `consume`) plays that instead. Landing, swimming, and sitting are the game's own: see [`Animation.setMoveClips`](/api/animation/set-move-clips/). Server. |
 | `base:body_clip` | carry, your mod | base | `player`, `moment` (`throw`, `drink`, `consume`, or `carry`), `on` (boolean, for `carry`: `false` puts the arms down). Shows that moment on the player's body with the clip `base:body_clips` chose. Server. |
+| `drill:build` | Your mod | drill_house | `seed` (a number, default 1): clears the house and builds the one that seed draws. The same seed always builds the same house. |
+| `drill:house` | drill_house | Your mod | `seed`: the house it built. `start`: `{ x, y, z, facing }`, where players begin. `spots`: a list of `{ x, y, z, facing }`, where people may stand. Sent after every build, the first when the map loads. |
+| `drill:setup` | Your game mode | drill_house | `door`: the kind of door in every doorway, like `"my_doors:door"`, default `"doors:door"`. The house is built again with it. A kind that can't be spawned is named in the log, and `doors:door` is used. |
 | `map:spawns` | every base map | base, traitor | `points`: a list of `{ x, y, z, facing?, team? }`. Base brings players back at a random one, spots without a team first, with their view turned the way it faces. |
 | `map:pickup_spots` | Maps built from scripts | traitor | `spots`: a list of `{ x, y, z, kind, facing?, weapon?, chance? }`, `kind` being `weapon` or `ammo` (a spot of another kind is skipped). Maps from TrenchBroom or Blender don't need it: their `weapon_spot` and `ammo_spot` entities are found by themselves. |
 
@@ -269,7 +272,7 @@ Values on players (`hand…`, `carry:…`, `tool…`) each belong to one mod and
 | bodies | `kinemation_weapons:role_player_body`'s animations | `assets/models.toml` (`animations_from`) | The robot and the open mannequin still spawn and fall as ragdolls, but can't walk, so the spawn menu doesn't offer to wear them. |
 | less_lethal | `basic_weapons:rifle_basic` model, `basic_weapons:shotgun_basic_fire`, `_reload`, `_draw`, `_holster` sounds | `shared/less_lethal.luau` | Listed in its `[dependencies]`. |
 | stun_grenade | `basic_weapons:grenade_basic` model and the `grenade` hold, held and thrown | `shared/stun_grenade.luau`, `server/stun_grenade.luau` | Listed in its `[dependencies]`. |
-| drill_house | `doors:door`, `building_blocks:wall_4x3m`, `wall_2x3m`, `plate_1x1m`, `plate_1x2m`, `plate_4x4m` | `server/house.luau` | Lists `doors` and `building_blocks` in its `[dependencies]`. |
+| drill_house | `doors:door` (unless `drill:setup` names another), `building_blocks:wall_4x3m`, `wall_2x3m`, `plate_1x1m`, `plate_1x2m`, `plate_4x4m` | `server/house.luau` | Lists `doors` and `building_blocks` in its `[dependencies]`. |
 | sandbox | `hand`, `tool_gun`, by plain name | `server/starting_tools.luau` | Skipped. |
 
 A plain name finds the weapon in whichever mod defines it. If two loaded mods define the same name, asking for it by that name is an error, so give a weapon of your own a name of its own, like `my_hand`. See [Finding a weapon](/api/weapons/#finding-a-weapon).
@@ -281,7 +284,7 @@ Don't edit a base mod's folder (it's replaced on update) or copy it. Whatever a 
 1. **Make a new mod** in the Mods window ([Change a mod](/start/change-a-mod/)), and rename its folder and `id` together, like `my_people`.
 2. Keep the topic names, old prefix and all: `people:spawn` stays `people:spawn` in `my_people`, since that's what the other mods use.
 3. Send and answer every topic in that mod's rows, with the same fields, and set the same tags and values.
-4. Check the ids table: anything naming the old mod's content needs one of yours. The Drill House spawns `doors:door`, so a new doors mod needs a map that spawns its own door, or tags its doors `door`. A less-lethal gun of your own keeps `tags = { "less_lethal" }`.
+4. Check the ids table: anything naming the old mod's content needs one of yours. The Drill House spawns `doors:door` unless `drill:setup` names your door, so a new doors mod posts that, or tags its doors `door`. A less-lethal gun of your own keeps `tags = { "less_lethal" }`.
 5. Make a game mode that loads yours instead. `people` is a content mod, which loads in every game, so with Sandbox alone both would answer `people:spawn`. Build on Sandbox with `content = "included"`, so only the content mods in `includes` load, with yours in place of the old one, and add yours to `[dependencies]`:
 
 ```toml title="mod.toml"

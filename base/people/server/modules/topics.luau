@@ -64,7 +64,7 @@ local StunGrenadeBang: MessageDescriptor<StunGrenadeBang> = Messages.define("stu
     player = "player?",
 })
 
--- "less_lethal:hit": what a beanbag hit, and who fired it.
+-- "less_lethal:hit": who a beanbag hit, and who fired it.
 export type LessLethalHit = { entity: ServerEntity?, player: ServerPlayer? }
 
 local LessLethalHit: MessageDescriptor<LessLethalHit> = Messages.define("less_lethal:hit", {

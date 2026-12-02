@@ -172,8 +172,10 @@ local function openDoorAhead(person: Person)
     Messages.post("doors:open", { door = hit.entity.id, x = at.x, y = at.y, z = at.z })
 end
 
--- A stun grenade: they flinch and can't do anything for a moment.
-function Minds.stun(person: Person, now: number)
+-- A stun grenade or a beanbag: they flinch and can't do anything for
+-- a moment. `by` is who threw or fired it, when that's known: once
+-- they come round, that's who they face.
+function Minds.stun(person: Person, now: number, by: Threat?)
     if DONE[person.state] then
         return
     end
@@ -182,7 +184,10 @@ function Minds.stun(person: Person, now: number)
     Combat.stop(person)
     person.character:stopMoving()
     Animation.play(person.character, "flinch")
-    Minds.notice(person, nil, now)
+    Minds.notice(person, by, now)
+    if by and person.state ~= "complying" and person.state ~= "cuffed" then
+        person.threat = by
+    end
 end
 
 local function recoverFromStun(person: Person, now: number): boolean

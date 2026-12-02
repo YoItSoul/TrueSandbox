@@ -222,8 +222,9 @@ Messages.listen(Topics.ComplianceYell, function(data: Topics.ComplianceYell)
     end
 end)
 
--- A stun grenade ("stun_grenade:bang" { x, y, z }) stuns everyone
--- close enough who has a clear line to it.
+-- A stun grenade ("stun_grenade:bang" { x, y, z, player }) stuns
+-- everyone close enough who has a clear line to it, and they turn on
+-- whoever threw it.
 Messages.listen(Topics.StunGrenadeBang, function(data: Topics.StunGrenadeBang)
     local at = vector.create(data.x, data.y, data.z)
     for _, person in present() do
@@ -232,17 +233,18 @@ Messages.listen(Topics.StunGrenadeBang, function(data: Topics.StunGrenadeBang)
         if distance <= Settings.STUN_RANGE and distance > 0 then
             local hit = Physics.raycast(at, (eye - at) / distance, { range = distance })
             if not hit or hit.entity == person.character.entity then
-                Minds.stun(person, Timers.now())
+                Minds.stun(person, Timers.now(), data.player)
             end
         end
     end
 end)
 
--- A beanbag ("less_lethal:hit" { entity }) stuns whoever it hits.
+-- A beanbag ("less_lethal:hit" { entity, player }) stuns whoever it
+-- hits, and they turn on whoever fired it.
 Messages.listen(Topics.LessLethalHit, function(data: Topics.LessLethalHit)
     local person = if data.entity then people[data.entity.id] else nil
     if person and person.character:isValid() then
-        Minds.stun(person, Timers.now())
+        Minds.stun(person, Timers.now(), data.player)
     end
 end)
 
