@@ -8,7 +8,8 @@
 -- instead of assuming the ones we suggested. An action's keyText
 -- is what to call its key: "R", "Left click", or "RB" when the
 -- player plays on a controller. Hints read them when they're made,
--- never every frame.
+-- never every frame. `rich` writes a hint for a rich label instead,
+-- with each key drawn as the player sees it (<key=aim>).
 -- ============================================================
 
 export type Words = { [string]: string }
@@ -47,7 +48,7 @@ local GROUPS: { [string]: { string } } = {
     pose_rolls = { "pose_up", "pose_down" },
     camera_zooms = { "camera_zoom_in", "camera_zoom_out" },
 }
-local GROUP_WORDS = {
+local GROUP_WORDS: { [string]: string } = {
     ["Up/Left/Down/Right"] = "the arrow keys",
     ["PageUp/PageDown"] = "Page Up/Down",
 }
@@ -66,4 +67,32 @@ local function said(text: string): string
     return filled
 end
 
-return table.freeze({ current = current, joined = joined, said = said })
+-- One {name} for a rich label: the key drawn, like "<key=aim>", a
+-- group's keys side by side, or the group's words when it has them,
+-- like "the arrow keys".
+local function markedKey(name: string): string
+    local group = GROUPS[name]
+    if not group then
+        local action = Input.getAction(name)
+        return if action and action.keyText then `<key={name}>` else NO_KEY
+    end
+    local keys = joined(current(group), group)
+    if not keys then
+        return NO_KEY
+    end
+    local icons = {}
+    for _, actionName in group do
+        table.insert(icons, `<key={actionName}>`)
+    end
+    return GROUP_WORDS[keys] or table.concat(icons, " ")
+end
+
+-- The same as `said`, for a rich label (UI.label's rich = true):
+-- "<key=aim> makes it solid again". The words around the keys are
+-- escaped, since a mod's own tool brings its own hint.
+local function rich(text: string): string
+    local filled = string.gsub(UI.escape(text), "{([%w_]+)}", markedKey)
+    return filled
+end
+
+return table.freeze({ current = current, joined = joined, said = said, rich = rich })

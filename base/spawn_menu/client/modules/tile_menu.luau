@@ -62,13 +62,13 @@ local function build(actions: Actions): TileMenu
 
     local function hide(entry: Catalog.Entry)
         Memory.toggleHidden(entry.source)
-        local more = MenuKeys.words().more
+        local more = MenuKeys.marked().more
         local tip = if not Accessibility.current().hints
             then ""
             elseif Input.lastDevice() == "controller" and more
             then ` Press {more} on it under Sources to bring it back.`
             else " Right-click it under Sources to bring it back."
-        actions.say(`Everything from {entry.sourceName} is hidden now.{tip}`)
+        actions.say(`Everything from {UI.escape(entry.sourceName)} is hidden now.{tip}`)
         actions.changed()
     end
 

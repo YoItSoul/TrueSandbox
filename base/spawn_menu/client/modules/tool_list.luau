@@ -34,6 +34,8 @@ export type Tool = {
     index: number,
     name: string,
     hint: string,
+    -- The hint for a rich label, with each key drawn.
+    richHint: string,
     category: string,
     settings: { Setting },
     note: string?,
@@ -89,6 +91,7 @@ local function readTool(tool: any, fromMod: string): Tool
         index = tool.index,
         name = tool.name,
         hint = textOr(tool.hint, ""),
+        richHint = if type(tool.richHint) == "string" then tool.richHint else UI.escape(textOr(tool.hint, "")),
         category = textOr(tool.category, "Tools"),
         settings = readSettings(tool.settings),
         note = if type(tool.note) == "string" then tool.note else nil,

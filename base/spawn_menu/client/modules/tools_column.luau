@@ -79,7 +79,7 @@ local function toolRow(group: UISection, tool: Tool, onHint: (string) -> ()): UI
         Messages.post("tools:pick", { tool = tool.index })
     end)
     row.hoverChanged:connect(function(isPointing)
-        onHint(if isPointing then `{tool.name}: {tool.hint}   Right-click pins it.` else "")
+        onHint(if isPointing then `{UI.escape(tool.name)}: {tool.richHint}   Right-click pins it.` else "")
     end)
     return row
 end

@@ -229,8 +229,9 @@ end)
 -- Other mods on your game can list and pick tools without knowing
 -- this mod's code, through Messages:
 --
---   "tools:list"      we post every tool: its name, hint, category,
---                     and settings (each one's list entry from
+--   "tools:list"      we post every tool: its name, hint (and
+--                     richHint, the same for a rich label, with
+--                     each key drawn), category, and settings (each one's list entry from
 --                     setting_lists.luau plus its `value`), with
 --                     `defined`, the full name, for a tool a mod
 --                     defined, and
@@ -269,6 +270,7 @@ local function postToolList()
             name = Shared.titleOf(tool),
             defined = if tool.defined then tool.name else nil,
             hint = KeyWords.said(tool.hint),
+            richHint = KeyWords.rich(tool.hint),
             category = tool.category,
             hasSettings = list ~= nil,
             settings = settingsFor(tool.name),

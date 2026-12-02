@@ -118,6 +118,7 @@ UndoLine.build(parts.status, isOpen)
 local hint = UI.label({
     parent = parts.status,
     text = "",
+    rich = true,
     role = "small",
     width = Layout.HINT_WIDTH,
     height = Layout.STATUS_HEIGHT,
@@ -133,7 +134,9 @@ end)
 local keyHints = KeyHints.build(parts.status)
 keyHints.panel.visible = false
 
--- Words in the hint's place, like what a tool or a tile does.
+-- Words in the hint's place, like what a tool or a tile does. It's
+-- rich text, so keys are drawn (<key=spawn_favorite>), and what a
+-- mod named goes through UI.escape first.
 local function say(text: string)
     hint.text = text
     hint.visible = true

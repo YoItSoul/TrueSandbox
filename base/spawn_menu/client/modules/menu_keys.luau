@@ -11,12 +11,12 @@
 --
 -- `hints` is the keys line under the tiles (key_hints.luau): each
 -- key drawn as the player sees it (UI.keyIcon), or words for what
--- has no key of its own, like "Click". `words` names the keys in
--- sentences, for the hover card and the tile menu: "Click", "F",
--- "Right-click" on a keyboard and mouse; the controller's own
--- buttons ("A", "X", "Y") on a controller. Both follow what the
--- player last played with and the keys they chose, and leave out a
--- key with nothing there.
+-- has no key of its own, like "Click". `marked` writes the keys for
+-- rich text, for the hover card and the tile menu: "Click",
+-- "<key=spawn_favorite>", "Right-click" on a keyboard and mouse;
+-- the controller's own buttons on a controller. Both follow what
+-- the player last played with and the keys they chose, and leave
+-- out a key with nothing there.
 -- ============================================================
 
 local CATEGORY = "Spawn menu"
@@ -48,7 +48,7 @@ export type KeyActions = {
     nextTab: () -> (),
 }
 
--- What to call each key, nil for one that has no key there.
+-- Each key in rich text, nil for one that has no key there.
 export type KeyWords = {
     pick: string?,
     favorite: string?,
@@ -62,16 +62,21 @@ local function bind(actions: KeyActions)
     nextTab.pressed:connect(actions.nextTab)
 end
 
-local function words(): KeyWords
+-- An action's key drawn in rich text, or nil with no key there.
+local function drawnKey(action: InputAction): string?
+    return if action.keyText then `<key={action.name}>` else nil
+end
+
+local function marked(): KeyWords
     if Input.lastDevice() ~= "controller" then
-        return { pick = "Click", favorite = favorite.keyText, more = "Right-click", tabs = nil }
+        return { pick = "Click", favorite = drawnKey(favorite), more = "Right-click", tabs = nil }
     end
-    local previous, following = previousTab.keyText, nextTab.keyText
+    local previous, following = drawnKey(previousTab), drawnKey(nextTab)
     return {
-        pick = pick.keyText,
-        favorite = favorite.keyText,
-        more = more.keyText,
-        tabs = if previous and following then `{previous}/{following}` else nil,
+        pick = drawnKey(pick),
+        favorite = drawnKey(favorite),
+        more = drawnKey(more),
+        tabs = if previous and following then `{previous} {following}` else nil,
     }
 end
 
@@ -109,4 +114,4 @@ local function hints(): { Hint }
     return shown
 end
 
-return table.freeze({ bind = bind, words = words, hints = hints })
+return table.freeze({ bind = bind, marked = marked, hints = hints })

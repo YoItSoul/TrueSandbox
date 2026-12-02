@@ -26,13 +26,13 @@ export type HoverCard = {
     hide: () -> (),
 }
 
--- One line of the key help: the key, then what it does. The key's
--- name changes with what the player plays with, so both are kept.
+-- One line of the key help: the key, drawn as the player sees it
+-- (rich text from MenuKeys.marked), then what it does.
 type KeyRow = { key: UILabel, does: UILabel }
 
-local function keyRow(grid: UIPanel, key: string, does: string): KeyRow
+local function keyRow(grid: UIPanel, does: string): KeyRow
     return {
-        key = UI.label({ parent = grid, text = key, role = "caption" }),
+        key = UI.label({ parent = grid, text = "", rich = true, role = "caption" }),
         does = UI.label({ parent = grid, text = does, role = "small" }),
     }
 end
@@ -60,9 +60,9 @@ local function build(isOpen: () -> boolean): HoverCard
     local favorite = UI.label({ parent = card, text = "One of your favorites", role = "small" })
     local locked = UI.label({ parent = card, text = "Locked in this game", role = "small" })
     local keys = UI.panel({ parent = card, layout = "grid", columns = 2, gap = Layout.SMALL_GAP })
-    local pickRow = keyRow(keys, "Click", "Spawn")
-    local favoriteRow = keyRow(keys, "F", "Add to favorites")
-    local moreRow = keyRow(keys, "Right-click", "More")
+    local pickRow = keyRow(keys, "Spawn")
+    local favoriteRow = keyRow(keys, "Add to favorites")
+    local moreRow = keyRow(keys, "More")
 
     -- Where the tile is across the screen.
     local besideX: number? = nil
@@ -82,7 +82,7 @@ local function build(isOpen: () -> boolean): HoverCard
         details.text = `{sort} · {entry.category} · from {entry.sourceName}`
         locked.visible = entry.isLocked
         favoriteRow.does.text = if isFavorite then "Remove from favorites" else "Add to favorites"
-        local said = MenuKeys.words()
+        local said = MenuKeys.marked()
         nameKey(pickRow, said.pick)
         nameKey(favoriteRow, said.favorite)
         nameKey(moreRow, said.more)
