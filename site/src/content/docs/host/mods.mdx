@@ -31,7 +31,7 @@ When a player joins:
 1. **The server lists its mods.** For each one: its id, version, and a fingerprint made from every file a player needs.
 2. **The player's game checks what it already has.** A mod is used straight from the player's computer if the fingerprint matches a copy they have: one that comes with the game, one they installed, or one they downloaded before, from any server.
 3. **It asks the player.** If anything is missing, the loading screen names the mods and their total size, with **Download**, **Join without them**, and **Don't ask again**. When your map is among them, the other choice is **Leave**: there's nothing to stand on without the map.
-4. **Files come from your server,** or from [your website](#a-website-for-your-mods) if you name one. From your server: only the missing files, one after another, on their own channel so play on your server isn't slowed, up to 2 MB a second per player and 6 MB a second in all.
+4. **Files come from your server,** or from [your website](#a-website-for-your-mods) if you name one. From your server: only the missing files, one after another, on their own channel so play on your server isn't slowed, at [`download_bandwidth`](/host/make-it-yours/#mod-downloads) shared by everyone downloading.
 5. **Every file is checked as it arrives.** It must match its fingerprint, be a kind of file the game reads, stay under the size limits, and really be what its name says. Anything wrong from your server stops the download with the file's name, and nothing from it is kept. Anything wrong from your website is fetched from your server instead.
 6. **The mod is put together and loaded,** then the player spawns. The loading screen shows what's downloading, how much is left, and about how long.
 
@@ -99,7 +99,7 @@ A dedicated server reloads nothing while it runs, unless started with `--dev`; t
 | On a player's computer | A server's mods share 256 MB of script memory (64 MB each), 5,000 widgets, 64 model previews, and 256 MB of pictures in video memory ([UI limits](/api/ui/#limits)) |
 
 <Aside>
-Big mods and a slow upload make first joins slow. Each player gets up to 2 MB a second, and everyone together up to 6 MB a second, so 300 MB of mods takes a new player about 2.5 minutes at best.
+Big mods and a slow upload make first joins slow. Everyone downloading shares [`download_bandwidth`](/host/make-it-yours/#mod-downloads), three quarters of your upload unless you set it. On a 10 Mbit/s line, 300 MB of mods takes a new player alone over 5 minutes; at 100 Mbit/s, about half a minute.
 </Aside>
 
 ## A website for your mods
