@@ -21,7 +21,7 @@ Only the 128 m squares something changed in are worked out again, however much w
 
 ## In the background
 
-Experimental. On a big map, working the squares out can hold up the game for a moment. With `background = true`, the changed ground is read at once, worked out on other cores, and the call returns straight away. Routes and `closestPoint` keep using the old ground until the new squares are in, a tick or a few later, and then [`Events.NavigationRebuilt`](/api/events/navigation-rebuilt/) fires:
+Experimental. On a big map, working the squares out can hold up the game for a moment. With `background = true`, what changed is gathered at once, worked out on other cores, and the call returns straight away. Routes and `closestPoint` keep using the old ground until the new squares are in, a tick or a few later, and then [`Events.NavigationRebuilt`](/api/events/navigation-rebuilt/) fires:
 
 ```lua given="origin: vector"
 Entities.spawn("my_mod:crypt_floor_2", origin, { frozen = true, tags = { "map" } })
