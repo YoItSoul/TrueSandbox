@@ -17760,6 +17760,15 @@
 			"experimental": false
 		}
 	],
+	"ServerPlayer:kickView": [
+		{
+			"declaration": "function ServerPlayer:kickView(recoil: RecoilSettings): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"ServerPlayer:kill": [
 		{
 			"declaration": "function ServerPlayer:kill(): ()",

@@ -1,0 +1,48 @@
+---
+title: player:kickView()
+description: Throws a player's aim up or to the side, like a gun's recoil, then eases it back, for explosions, hits, and heavy landings.
+member: ServerPlayer:kickView
+summary: Throws a player's aim, like recoil, then eases it back.
+group: Movement
+related: [ServerPlayer:teleport, ServerPlayer:respawn]
+guide: /api/players/#which-way-they-look
+---
+
+Throws a player's aim up or to the side, then eases it back, the same way a gun's [`recoil`](/api/weapons/#recoil-the-aim-and-the-gun) does. It isn't [`player:kick()`](/api/players/kick/), which removes them from the server.
+
+```lua server
+Events.PlayerDamaged:connect(function(player, amount)
+    if amount >= 20 then
+        player:kickView({ kick = 4, sideways = math.random(-2, 2), recovery = 4 })
+    end
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `recoil` | `RecoilSettings` | The kick. Every field is optional, but the table isn't. |
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `kick` | `number?` | Degrees up, or down when it's negative. From -90 to 90. Usually 0. |
+| `sideways` | `number?` | Degrees to the right, or the left when it's negative. From -90 to 90. Usually 0. |
+| `recovery` | `number?` | How fast it eases back, above 0. Usually 6, which leaves about 5% of the kick after half a second; 3 leaves about 22%. |
+| `recoveryDelay` | `number?` | Seconds the kick holds before it eases, from 0 to 10. Usually 0. |
+
+## Returns
+
+Nothing. A `kick` or `sideways` past 90 degrees is cut to 90, and a `recoveryDelay` over 10 seconds is cut to 10.
+
+## Errors
+
+A missing table, a field that isn't a number, a field it doesn't know, or a `recovery` of 0 or less raises an error.
+
+## Notes
+
+- The server's aim moves at once, so shots fired straight after go where the kicked view points. The player's camera follows a moment later. Other players don't see it.
+- Easing back takes away the kick and nothing else: where the player turned their view in the meantime is kept.
+- Kicks add up, and stay inside the usual look limits. A new kick holds for the longer of the time left and its own `recoveryDelay`, and its `recovery` replaces the earlier one's.
+- It works on any player: dead, seated (it adds to their look in the seat), on a ladder, or spectating. While they watch someone else it's applied but not seen, and it has usually eased away by the time they stop.
+- `recovery` is a rate: after the delay, the share of the kick left after `t` seconds is e<sup>-recovery·t</sup>.

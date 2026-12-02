@@ -512,6 +512,9 @@ declare extern type ServerPlayer extends Player with
     function kill(self): ()
     function respawn(self, options: RespawnOptions?): ()
     function teleport(self, position: vector, options: TeleportOptions?): ()
+    -- Throws the player's aim like a gun's recoil, then eases it back. Not kick(), which
+    -- removes them from the server.
+    function kickView(self, recoil: RecoilSettings): () -- experimental
     function revealDeath(self): ()
     function showPositionTo(self, viewers: { ServerPlayer }): ()
     function limit(self, name: string | LimitDescriptor): number -- experimental

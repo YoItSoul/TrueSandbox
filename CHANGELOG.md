@@ -113,6 +113,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 - **Characters' health.** The server can set a character's `health` and `maxHealth`.
 - **`Events.PlayerLanded`** (experimental, server): fires when a player touches down after a fall of half a meter or more, with `player`, `speed` (meters a second, coming down), `height` (how far they fell), and `position`. Water, ladders, flying, seats, and teleports start a fall again. New type `PlayerLanding`. See [PlayerLanded](https://truedocs.studioblack.dev/api/events/player-landed/).
 - **Base: a `fall_damage` addon.** A game mode that includes it makes hard landings hurt, from nothing at 10 m/s (about a 5 m fall) to all of a player's health at 18 m/s (about 16 m), as `fall` damage. `fall_damage:setup` changes both. Sandbox doesn't include it.
+- **`player:kickView(recoil)`** (experimental, server): throws a player's aim up or to the side, then eases it back, with a gun's `RecoilSettings` (`kick`, `sideways`, `recovery`, `recoveryDelay`), for blasts, hits, and hard landings. Kicks add up, shots go where the kicked view points, and only that player sees it. Network version 61. See [kickView](https://truedocs.studioblack.dev/api/players/kick-view/).
 - **Servers without a screen log what they're loading**, each step with its progress, like `Loading doors (18 of 51)`, at most every 5 seconds a step, so a long map load never looks frozen.
 
 ### Fixed in 0.2
