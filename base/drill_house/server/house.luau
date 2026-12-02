@@ -140,12 +140,28 @@ end
 -- ground again, and answer with "drill:house": the seed it built,
 -- where players start, and where people may stand. A new door kind
 -- from "drill:setup" builds the same house again with it.
+--
+-- The walkable ground is worked out in the background, so laying a
+-- house out mid-round never holds up the game, and the answer waits
+-- for Events.NavigationRebuilt: bots only go in once routes know
+-- the new rooms. Each rebuild fires the event once, so we count
+-- ours, and only the newest house is answered.
 
 -- The old pieces are only gone after this frame, so the walkable
 -- ground is worked out a moment later.
 local NAVIGATION_DELAY = 0.1
 
 local builtSeed = 1
+local rebuildsPending = 0
+local answer: JsonValue? = nil
+
+Events.NavigationRebuilt:connect(function()
+    rebuildsPending = math.max(0, rebuildsPending - 1)
+    if rebuildsPending == 0 and answer ~= nil then
+        Messages.post("drill:house", answer)
+        answer = nil
+    end
+end)
 
 local function build(seed: number)
     builtSeed = seed
@@ -157,15 +173,16 @@ local function build(seed: number)
     buildFloor(plan, corner)
     buildRowsOfWalls(plan, corner)
     buildColumnsOfWalls(plan, corner)
-    Timers.after(NAVIGATION_DELAY, function()
-        Navigation.rebuild()
-    end)
     local frontX = corner.west + (plan.front - 1) * CELL + DOOR_ALONG + DOOR_GAP / 2
-    Messages.post("drill:house", {
+    answer = {
         seed = seed,
         start = { x = frontX, y = 1, z = -corner.north + 1.6, facing = 0 },
         spots = spotsIn(plan, corner),
-    })
+    }
+    rebuildsPending += 1
+    Timers.after(NAVIGATION_DELAY, function()
+        Navigation.rebuild({ background = true })
+    end)
 end
 
 Messages.listen("drill:build", function(data: any)
