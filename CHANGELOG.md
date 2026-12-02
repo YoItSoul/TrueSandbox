@@ -119,6 +119,8 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 - **Servers without a screen log what they're loading**, each step with its progress, like `Loading doors (18 of 51)`, at most every 5 seconds a step, so a long map load never looks frozen.
 
 ### Fixed in 0.2
+- **A model with convex collision can no longer freeze the game while its shape is worked out.** Some models made of flat, nearly parallel pieces never finished, so a server could freeze every player's game with one. Now they load in a moment.
+- **Reading a picture for `UI.image`, a rich label's icon, or `paint:image` no longer counts toward a call's 250 ms.** It's the engine's time, not your script's.
 - **An action made without a category reads `category` as `"Other"`**, where the Keys page lists it, instead of an empty string.
 - **Maps with reflection probes, like Route 9 Motel, no longer fill the log with rendering errors at Medium quality and up** (about 2,900 a minute on the Motel). The small hidden view that draws the probes ahead of time had the map's glow and shading, which can't work at its size.
 - **The first-person view with Base's arms stays at your eyes anywhere in the world.** With arms whose skeleton hangs straight from the model's root, like Basic Weapons' arms, the view drifted away by as far as you stood from the world's middle.

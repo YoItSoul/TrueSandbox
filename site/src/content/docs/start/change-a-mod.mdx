@@ -64,7 +64,7 @@ The Mods window's **Opening scripts** button picks what opens them:
 
 | Choice | What it does |
 | --- | --- |
-| **VS Code, at the line** (the default) | Opens your mod's folder in VS Code at the file and line, or your computer's app for `.luau` files without VS Code. |
+| **VS Code, at the line** (the default) | Opens your mod's folder in VS Code at the file and line, or your computer's app for `.luau` files without VS Code. A script the mod's folder would [check as the wrong side](/start/editor-setup/#each-side-is-checked-on-its-own), like one in `server/` of a mod with `client/`, opens with its own side's folder instead. |
 | **Your computer's app for `.luau` files** | Opens the file there. It can't jump to the line, so the note says which. |
 | **A program of your own** | A program and its arguments, with `{file}`, `{line}` and `{folder}` filled in. |
 

@@ -34,7 +34,7 @@ The extension checks every script in a window as one side ([Realms](/start/realm
 | `server` | Server code |
 | `shared` | Shared code |
 
-So in a window on the mod's folder, `server/` scripts get red marks for server-only names like `player:damage`. Open `server` in a window of its own (**File › New Window**, then **File › Open Folder**) to check it as server code. A window on `client` or `server` still opens the `shared` files its scripts `require`. One window can't check some folders as one side and the rest as another.
+So in a window on the mod's folder, `server/` scripts get red marks for server-only names like `player:damage`. Open `server` in a window of its own (**File › New Window**, then **File › Open Folder**) to check it as server code. A window on `client` or `server` still opens the `shared` files its scripts `require`. One window can't check some folders as one side and the rest as another. The game's **Open line** buttons do this for you: a mistake in a `server/` or `shared/` script of a mod whose folder is checked as client code opens VS Code on that folder alone, so it's checked as the right side.
 
 ## What the game puts in your mod
 
