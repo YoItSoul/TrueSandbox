@@ -8,6 +8,8 @@ Events.Update:connect(function()
     local target = if LocalPlayer:isValid() then Use.targetOf(LocalPlayer) else nil
     prompt.visible = target ~= nil
     if target then
-        prompt.text = `{use.keyText or "Use"}: {target.useText or "Use"}`
+        local text = target.useText or "Use"
+        -- useText is what using it does, like "Open", so "E to open" reads as a sentence.
+        prompt.text = `{use.keyText or "Use"} to {string.lower(string.sub(text, 1, 1))}{string.sub(text, 2)}`
     end
 end)
