@@ -122,7 +122,9 @@ Everything a player is sent counts. Their own state and moves always go, and so 
 
 ### Mod downloads
 
-`download_bandwidth = 0` is how fast the server sends players the mods they don't have yet, in Mbit/s, for everyone downloading together: two players downloading at once get half each. `0`, the usual, means three quarters of `upload_bandwidth`. So a home server on the usual 10 Mbit/s sends mods at about 0.9 MB a second, and a rented one with `upload_bandwidth = 1000` at up to 94 MB a second. Set it yourself to keep more of your line for play, or to send mods faster. Downloads don't count toward what each player is sent in play.
+`download_bandwidth = 0` is the most the server sends players the mods they don't have yet, in Mbit/s, for everyone downloading together: two players downloading at once get half each. `0`, the usual, means three quarters of `upload_bandwidth`. So a home server on the usual 10 Mbit/s sends mods at up to about 0.9 MB a second, and a rented one with `upload_bandwidth = 1000` at up to 94 MB a second.
+
+Downloads come out of `upload_bandwidth`, and only take what play leaves of it, so people already playing aren't slowed down by someone joining. They always get at least a tenth of it, so they never stall. With a busy server on a slow line, downloads are slower; setting `upload_bandwidth` to what your line really carries speeds them up.
 
 ## Reach
 
@@ -204,7 +206,7 @@ It runs after Sandbox's scripts, so blood stays off. Start it by id (`game_mode 
 | `max_bots` | `--max-bots <number>` | How many bots mods may add, from 0 to 500. Usually 16. Each costs the server as much time as a player, but no upload. See [Bots](#bots). |
 | `player_bandwidth` | `--player-bandwidth <KB>` | The most the server sends each player, in kilobytes a second, from 16 to 1048576. Usually 128. See [Upload](#upload). |
 | `upload_bandwidth` | `--upload-bandwidth <Mbit/s>` | Your server's whole upload in megabits a second, from 1 to 100000. Usually 10. Each player gets the smaller of `player_bandwidth` and their share of it. |
-| `download_bandwidth` | `--download-bandwidth <Mbit/s>` | How fast the server sends players the mods they don't have yet, in megabits a second for everyone together, from 0 to 100000. Usually `0`, which is three quarters of `upload_bandwidth`. See [Mod downloads](#mod-downloads). |
+| `download_bandwidth` | `--download-bandwidth <Mbit/s>` | How fast the server sends players the mods they don't have yet, in megabits a second for everyone together, from 0 to 100000. Usually `0`, which is three quarters of `upload_bandwidth`. They only take what play leaves of `upload_bandwidth`. See [Mod downloads](#mod-downloads). |
 | `interest_reach` | `--interest-reach <meters>` | How far each player is sent other people, up to 100000 m. Usually `0`, which sends everyone everywhere. Less than 16 counts as 16. See [Reach](#reach). |
 | `interest_near_limit` | `--interest-near-limit <people>` | With a reach, how many near people come every snapshot, up to 1000. Usually `0`, which leaves it to the game mode (24). See [Reach](#reach). |
 | `ticks_per_second` | `--ticks-per-second <number>` | How many times a second the world moves on, from 10 to 60. Usually 60. See [Ticks](#ticks). |

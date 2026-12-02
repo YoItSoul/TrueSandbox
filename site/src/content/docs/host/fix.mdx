@@ -317,7 +317,7 @@ The log says `The record "sam" in shop's "wallets" table was changed by another 
 
 ### Players wait a long time on "Getting the server's mods"
 
-Your mods are big, or your upload is slow. Everyone downloading at once shares [`download_bandwidth`](/host/make-it-yours/#mod-downloads), three quarters of `upload_bandwidth` unless you set it, so on the usual 10 Mbit/s that's about 0.9 MB a second in all. If your line carries more, raise `upload_bandwidth` to match it. They only download once: next time, joining is quick.
+Your mods are big, or your upload is slow. Everyone downloading at once shares [`download_bandwidth`](/host/make-it-yours/#mod-downloads), at most three quarters of `upload_bandwidth` unless you set it, and only what play leaves of it. On the usual 10 Mbit/s that's about 0.9 MB a second in all at best. If your line carries more, raise `upload_bandwidth` to match it. They only download once: next time, joining is quick.
 
 <Aside>
 Something here didn't help, or a message isn't on this page? Tell us on the [modding repository's issues](https://github.com/YoItSoul/TrueSandbox/issues), with the message word for word.
