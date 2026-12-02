@@ -9,12 +9,14 @@
 -- game's settings window. The menu decides what they do, and they
 -- only do anything while it's open.
 --
--- `words` names the keys for the tip line and the hover card, for
--- what the player last played with: "Click", "F", "Right-click" on
--- a keyboard and mouse; the controller's own buttons ("A", "X",
--- "Y", "LB/RB") on a controller. Each comes from the action's
--- keyText, so a key the player moved is named where it is now, and
--- one with no key there is left out.
+-- `hints` is the keys line under the tiles (key_hints.luau): each
+-- key drawn as the player sees it (UI.keyIcon), or words for what
+-- has no key of its own, like "Click". `words` names the keys in
+-- sentences, for the hover card and the tile menu: "Click", "F",
+-- "Right-click" on a keyboard and mouse; the controller's own
+-- buttons ("A", "X", "Y") on a controller. Both follow what the
+-- player last played with and the keys they chose, and leave out a
+-- key with nothing there.
 -- ============================================================
 
 local CATEGORY = "Spawn menu"
@@ -73,21 +75,38 @@ local function words(): KeyWords
     }
 end
 
--- The tip line under the tiles: each key and what it does, on one
--- line ("Click to spawn · F to favorite · Right-click for more").
-local function helpLine(): string
-    local said = words()
-    local parts = {}
-    local function add(key: string?, does: string)
-        if key then
-            table.insert(parts, `{key} {does}`)
+-- One hint on the keys line: words first, like "Click", then the
+-- actions whose keys are drawn as icons, then what it does.
+export type Hint = { words: string?, actions: { string }, does: string }
+
+-- A hint whose keys are drawn, left out when one has no key here.
+local function addDrawn(hints: { Hint }, actions: { InputAction }, does: string)
+    local names = {}
+    for _, action in actions do
+        if not action.keyText then
+            return
         end
+        table.insert(names, action.name)
     end
-    add(said.pick, "to spawn")
-    add(said.favorite, "to favorite")
-    add(said.more, "for more")
-    add(said.tabs, "to change tabs")
-    return table.concat(parts, " · ")
+    table.insert(hints, { actions = names, does = does })
 end
 
-return table.freeze({ bind = bind, words = words, helpLine = helpLine })
+-- The keys line under the tiles: "Click to spawn  [F] to favorite
+-- Right-click for more" on a keyboard and mouse, and the
+-- controller's own buttons on a controller.
+local function hints(): { Hint }
+    local shown: { Hint } = {}
+    if Input.lastDevice() ~= "controller" then
+        table.insert(shown, { words = "Click", actions = {}, does = "to spawn" })
+        addDrawn(shown, { favorite }, "to favorite")
+        table.insert(shown, { words = "Right-click", actions = {}, does = "for more" })
+        return shown
+    end
+    addDrawn(shown, { pick }, "to spawn")
+    addDrawn(shown, { favorite }, "to favorite")
+    addDrawn(shown, { more }, "for more")
+    addDrawn(shown, { previousTab, nextTab }, "to change tabs")
+    return shown
+end
+
+return table.freeze({ bind = bind, words = words, hints = hints })

@@ -48,6 +48,7 @@
 
 local Catalog = require("./modules/catalog")
 local HoverCard = require("./modules/hover_card")
+local KeyHints = require("./modules/key_hints")
 local Layout = require("./modules/layout")
 local Memory = require("./modules/memory")
 local MenuKeys = require("./modules/menu_keys")
@@ -127,6 +128,17 @@ Layout.onRefresh(function()
     hint.width = Layout.HINT_WIDTH
     hint.height = Layout.STATUS_HEIGHT
 end)
+-- The keys line takes the hint's place when there's nothing else to
+-- say (modules/key_hints.luau).
+local keyHints = KeyHints.build(parts.status)
+keyHints.panel.visible = false
+
+-- Words in the hint's place, like what a tool or a tile does.
+local function say(text: string)
+    hint.text = text
+    hint.visible = true
+    keyHints.panel.visible = false
+end
 local hoverCard = HoverCard.build(isOpen)
 local note = Note.build()
 
@@ -194,9 +206,7 @@ local tileMenu = TileMenu.build({
     changed = function()
         refreshGrid()
     end,
-    say = function(text)
-        hint.text = text
-    end,
+    say = say,
 })
 
 local handlers: Tiles.Handlers = {
@@ -364,13 +374,21 @@ search.changed:connect(function(text)
 end)
 
 -- The tip line under the tiles: what a tool does while you point
--- at it, otherwise the keys for tiles, named for what the player
+-- at it, otherwise the keys for tiles, drawn for what the player
 -- plays with (modules/menu_keys.luau). Empty with hints off.
 local tipText = ""
 
 local function showTip(text: string)
     tipText = text
-    hint.text = if not hintsOn() then "" elseif text ~= "" then text else MenuKeys.helpLine()
+    if not hintsOn() then
+        say("")
+    elseif text ~= "" then
+        say(text)
+    else
+        hint.visible = false
+        keyHints.show(MenuKeys.hints())
+        keyHints.panel.visible = true
+    end
 end
 
 local tools = ToolsColumn.build(toolsPanel, showTip)
