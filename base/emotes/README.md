@@ -1,6 +1,6 @@
 # Emotes
 
-Type an emote in chat and your body plays it for everyone to see: `/dance`, `/cheer`, `/yes`, `/no`, `/surprised`, `/foldarms`, `/talk`, `/sit`, `/cry`, and `/rock`, `/paper`, `/scissors` (`/emotes` lists them). Or hold B (the d-pad's down on a controller) for the emote wheel, point at one, and let go; tap B instead and the wheel stays open, so you can click one, or move with the d-pad and press A.
+Type an emote in chat and your body plays it for everyone to see: `/dance`, `/cheer`, `/yes`, `/no`, `/surprised`, `/foldarms`, `/talk`, `/sit`, `/cry`, and `/rock`, `/paper`, `/scissors` (`/emotes` lists them). Or hold H (the d-pad's right on a controller) for the emote wheel, point at one, and let go; tap H instead and the wheel stays open, so you can click one, or move with the d-pad and press A.
 
 ## For modders
 

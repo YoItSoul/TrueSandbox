@@ -9,8 +9,9 @@ local TAP_SECONDS = 0.25
 local PROMPT = "Pick an emote"
 
 local wheelKey = Input.action("emote_wheel", {
-    keys = { "B" },
-    buttons = { "DpadDown" },
+    -- Not B: that switches a gun's fire mode.
+    keys = { "H" },
+    buttons = { "DpadRight" },
     title = "Emote wheel (hold, or tap to keep it open)",
     category = "Menus",
 })
