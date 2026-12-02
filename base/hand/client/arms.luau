@@ -22,8 +22,9 @@
 -- finger gun instead, with the beam from two fingertips, and
 -- opens both hands to pull.
 --
--- Arms come from an arms pack (like KINEMATION's). Without one,
--- there are no arms to pose and this file quietly does nothing.
+-- Arms come from the "hand" hold: Basic Weapons' own, or an arms
+-- pack's (like KINEMATION's). Without any, there are no arms to pose
+-- and this file quietly does nothing.
 -- ============================================================
 
 local HandState = require("./modules/hand_state")

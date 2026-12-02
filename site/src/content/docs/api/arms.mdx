@@ -10,7 +10,7 @@ import Members from '../../../components/Members.astro';
 <Realms client />
 <Experimental />
 
-`Arms` changes how your own arms look in first person, on top of whatever they are already doing. It needs an arms pack, like the KINEMATION one; without arms, these calls do nothing. The [hand](/api/weapons/#the-hand) uses it to cast the Universal Animation Library's spells, or, without them, to make a finger gun: see `base/hand/client/arms.luau`.
+`Arms` changes how your own arms look in first person, on top of whatever they are already doing. It needs arms: Base's Basic Weapons has its own, and an arms pack, like the KINEMATION one, can replace them. Without any arms, these calls do nothing. The [hand](/api/weapons/#the-hand) uses it to cast the Universal Animation Library's spells, or, without them, to make a finger gun: see `base/hand/client/arms.luau`.
 
 ```luau
 Arms.pose("point", {
