@@ -119,6 +119,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 - **Servers without a screen log what they're loading**, each step with its progress, like `Loading doors (18 of 51)`, at most every 5 seconds a step, so a long map load never looks frozen.
 
 ### Fixed in 0.2
+- **A server's saved data on your computer follows the server's key**, not its address, so another server at the same address can't read it, and a server that moves keeps it. What was kept under the address moves to the key the first time the server proves it (decision 0043).
 - **A model with convex collision can no longer freeze the game while its shape is worked out.** Some models made of flat, nearly parallel pieces never finished, so a server could freeze every player's game with one. Now they load in a moment.
 - **Reading a picture for `UI.image`, a rich label's icon, or `paint:image` no longer counts toward a call's 250 ms.** It's the engine's time, not your script's.
 - **An action made without a category reads `category` as `"Other"`**, where the Keys page lists it, instead of an empty string.
