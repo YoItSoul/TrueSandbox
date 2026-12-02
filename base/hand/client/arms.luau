@@ -140,14 +140,25 @@ local POSE_FOR_MODE: { [string]: Pose? } = {
 -- pack's clip goes round by itself. Arms.play plays one once, on
 -- top of the poses, then fades out. So we pose the clip that goes
 -- round, and play the one that raises the hands over it.
+--
+-- A clip made on a whole body holds the hand where that body's eyes
+-- would see it, not where your view is. The one-hand spell keeps the
+-- casting hand too low, behind your eyes and under the bottom of the
+-- screen, so `lift` swings the upper arm forward and in on top of it,
+-- the way HAND_PLACE puts the resting hand in place. Turns always go
+-- on top of a clip, so the lift shows over the spell. The palm ends
+-- up low on the right, about where the resting hand is.
 
-type Spell = { enter: string, idle: string, exit: string, bones: { string } }
+type Spell = { enter: string, idle: string, exit: string, bones: { string }, lift: { [string]: vector }? }
 
 local ONE_HAND: Spell = {
     enter = "ual:Spell_Simple_Enter",
     idle = "ual:Spell_Simple_Idle_Loop",
     exit = "ual:Spell_Simple_Exit",
     bones = { "RightUpperArm" },
+    lift = {
+        upperarm_r = vector.create(0, -75, -25),
+    },
 }
 
 local BOTH_HANDS: Spell = {
@@ -240,6 +251,16 @@ end
 -- the arms you see next are another weapon's.
 local shownSpell: Spell? = nil
 
+-- Arms without these bones can't be lifted, so the spell shows as
+-- the clip has it.
+local function showLift(spell: Spell?)
+    local blend: ArmsPoseOptions = { blendSeconds = BLEND_SECONDS }
+    if spell and spell.lift and pcall(Arms.pose, "spellLift", spell.lift, blend) then
+        return
+    end
+    Arms.clear("spellLift", blend)
+end
+
 local function showSpell(spell: Spell?, isLowering: boolean)
     if spell == shownSpell then
         return
@@ -254,6 +275,7 @@ local function showSpell(spell: Spell?, isLowering: boolean)
         Arms.play(spell.enter, { bones = spell.bones })
         Arms.pose(spell.idle, spell.idle, { bones = spell.bones, blendSeconds = BLEND_SECONDS })
     end
+    showLift(spell)
     shownSpell = spell
 end
 
