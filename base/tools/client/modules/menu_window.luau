@@ -9,6 +9,9 @@
 --   Tools: two to a line  |  the picked tool's card, in a scroll
 --   the keys .................................... Done
 --
+-- The keys line draws each key as the player sees it (UI.keyIcon):
+-- "[R] picks the next tool  ·  [E] or Done closes this".
+--
 -- Every tool is a quiet button (style = "quiet"), and
 -- client/tool_menu.luau makes the picked one the highlight pill.
 -- The settings sit in a scroll of a fixed height, so the window
@@ -39,8 +42,15 @@ export type Window = {
     panel: UIPanel,
     toolButtons: { UIButton },
     cardFor: (tool: Shared.Tool) -> SettingsView.View,
-    keys: UILabel,
+    keys: KeyLine,
     done: UIButton,
+}
+
+-- The keys line: the panel, and `refresh`, which shows the keys the
+-- player has now.
+export type KeyLine = {
+    panel: UIPanel,
+    refresh: () -> (),
 }
 
 local sizes = UI.getTheme().sizes
@@ -50,33 +60,35 @@ local BODY_WIDTH = TOOL_COLUMNS * TOOL_WIDTH
     + sizes.gapLarge
     + SETTINGS_WIDTH
 
--- "E, Done, or B", or "Done or B" with no key on use.
-local function spokenList(names: { string }): string
-    if #names < 3 then
-        return table.concat(names, " or ")
-    end
-    return `{table.concat(names, ", ", 1, #names - 1)}, or {names[#names]}`
+local function small(parent: UIParent, text: string): UILabel
+    return UI.label({ parent = parent, text = text, role = "small", verticalAlign = "center" })
 end
 
--- "R picks the next tool  ·  E, Done, or B closes this", with the
--- keys the player has now (key_words.luau). On a controller the
--- last one is the button on ui_cancel, the menus' back action; on
+-- "[R] picks the next tool  ·  [E] [B] or Done closes this", with
+-- the keys the player has now (key_words.luau). On a controller the
+-- last icon is the button on ui_cancel, the menus' back action; on
 -- a keyboard that's Escape, which opens the pause menu instead, so
--- it's left out.
-local function keyHelp(): string
-    local words = KeyWords.current({ "use", "reload" })
-    local closers = { "Done" }
-    if words.use then
-        table.insert(closers, 1, words.use)
+-- it's left out. Without a key on reload, the first half goes.
+local function buildKeyLine(parent: UIParent, width: number): KeyLine
+    local panel = UI.panel({ parent = parent, layout = "row", gap = sizes.gapTiny, width = width })
+    local nextIcon = UI.keyIcon({ parent = panel, action = "reload" })
+    local nextWords = small(panel, "picks the next tool  ·  ")
+    local useIcon = UI.keyIcon({ parent = panel, action = "use" })
+    local backIcon = UI.keyIcon({ parent = panel, action = "ui_cancel" })
+    local closeWords = small(panel, "")
+
+    local function refresh()
+        local words = KeyWords.current({ "use", "reload" })
+        local isController = Input.lastDevice() == "controller"
+        nextIcon.visible = words.reload ~= nil
+        nextWords.visible = words.reload ~= nil
+        useIcon.visible = words.use ~= nil
+        backIcon.visible = isController
+        local hasIcon = words.use ~= nil or (isController and backIcon.keyText ~= nil)
+        closeWords.text = if hasIcon then "or Done closes this" else "Done closes this"
     end
-    local backButton = if Input.lastDevice() == "controller"
-        then Input.action("ui_cancel").keyText
-        else nil
-    if backButton then
-        table.insert(closers, backButton)
-    end
-    local closing = `{spokenList(closers)} closes this`
-    return if words.reload then `{words.reload} picks the next tool  ·  {closing}` else closing
+
+    return { panel = panel, refresh = refresh }
 end
 
 local function buildToolButtons(body: UIPanel): { UIButton }
@@ -123,13 +135,7 @@ local function build(): Window
     local toolButtons = buildToolButtons(body)
     local cardFor = cardMaker(body)
     local bottom = UI.panel({ parent = panel, layout = "row", gap = sizes.gapLarge })
-    local keys = UI.label({
-        parent = bottom,
-        text = "",
-        role = "small",
-        verticalAlign = "center",
-        width = BODY_WIDTH - DONE_WIDTH - sizes.gapLarge,
-    })
+    local keys = buildKeyLine(bottom, BODY_WIDTH - DONE_WIDTH - sizes.gapLarge)
     local done = UI.button({
         parent = bottom,
         text = "Done",
@@ -146,4 +152,4 @@ local function build(): Window
     }
 end
 
-return table.freeze({ build = build, keyHelp = keyHelp })
+return table.freeze({ build = build })

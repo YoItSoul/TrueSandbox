@@ -140,8 +140,8 @@ function setOpen(isOpening: boolean)
     local shown = window()
     shown.panel.visible = isOpening
     if isOpening then
-        shown.keys.text = MenuWindow.keyHelp()
-        shown.keys.visible = Accessibility.current().hints
+        shown.keys.refresh()
+        shown.keys.panel.visible = Accessibility.current().hints
         showWindow()
         shown.toolButtons[pickedTool()]:focus()
     end
