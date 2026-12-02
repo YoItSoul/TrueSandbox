@@ -17336,6 +17336,15 @@
 			"experimental": false
 		}
 	],
+	"ServerPhysics.noCollide": [
+		{
+			"declaration": "ServerPhysics.noCollide: (first: Entity | EntityBone, second: Entity | EntityBone) -> ServerJoint",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"ServerPhysics.piston": [
 		{
 			"declaration": "ServerPhysics.piston: (first: Entity | EntityBone, second: Entity | EntityBone, options: PistonOptions?) -> ServerJoint",
@@ -29500,7 +29509,7 @@
 	],
 	"type JointKind": [
 		{
-			"declaration": "export type JointKind = \"weld\" | \"rope\" | \"hinge\" | \"piston\" | \"ball\" | \"slider\" | \"spring\"",
+			"declaration": "export type JointKind = \"weld\" | \"rope\" | \"hinge\" | \"piston\" | \"ball\" | \"slider\" | \"spring\" | \"no_collide\"",
 			"realms": [
 				"server",
 				"client",

@@ -1,15 +1,15 @@
 ---
 title: Every joint's fields
-description: The fields of a weld, rope, hinge, or piston.
+description: The fields of every joint, a weld, rope, hinge, piston, ball, slider, spring, or no-collide.
 member: Joint
 covers: [ServerJoint, JointKind]
-summary: The fields of a weld, rope, hinge, or piston.
+summary: The fields of every joint.
 group: Joints
 related: [Joint:isValid, ServerJoint:destroy, ServerPhysics.jointsOf]
 guide: /api/physics/#joints-that-break
 ---
 
-The fields of a weld, rope, hinge, or piston.
+The fields of every joint: a weld, rope, hinge, piston, ball, slider, spring, or no-collide.
 
 ```lua server given="rope: ServerJoint"
 rope.length = 1.5
@@ -22,7 +22,7 @@ print(rope.kind, rope.load)
 | Field or signal | Type | Description |
 | --- | --- | --- |
 | `id` | `number` | The joint's number. |
-| `kind` | `JointKind` | `"weld"`, `"rope"`, `"hinge"`, or `"piston"`. |
+| `kind` | `JointKind` | `"weld"`, `"rope"`, `"hinge"`, `"piston"`, `"ball"`, `"slider"`, `"spring"`, or `"no_collide"`. |
 | `first`, `second` | `Entity` | The two objects it holds. |
 | `firstBone`, `secondBone` | `EntityBone?` | The bones it holds on them, or `nil` when it holds the whole object. |
 | `length` | `number?` | How long a rope or piston is, in meters. The server can change it. Welds and hinges have none. |

@@ -30,7 +30,7 @@
 -- it does. Other mods add theirs with Tools.define, and the tool
 -- gun lists them with these, by `order` (see "Tools other mods
 -- define" below). The joining tools (Weld, Rope, Pulley, Winch,
--- Hinge, Hydraulic) and the tools that place something (Balloon,
+-- Hinge, Hydraulic, No collide) and the tools that place something (Balloon,
 -- Hoverball, Thruster) are defined that way too, as worked examples
 -- (see "The tool gun's own defined tools" below).
 -- ============================================================
@@ -76,7 +76,7 @@ local TOOLS: { Tool } = {
     { name = "Soft body", order = 8, category = "Physics", kind = "whip", hint = "Click an object to make it soft. {aim} makes it solid again", rightClick = true },
     { name = "Pressure", order = 9, category = "Physics", kind = "whip", hint = "Click a soft object to pump air in. {aim} lets air out", rightClick = true },
     { name = "Buoyancy", order = 10, category = "Physics", kind = "whip", hint = "Click an object to set how well it floats. {aim} puts it back to normal", rightClick = true },
-    { name = "Unjoin", order = 11, category = "Joining", kind = "whip", hint = "Click an object to cut its welds, ropes, and hinges" },
+    { name = "Unjoin", order = 11, category = "Joining", kind = "whip", hint = "Click an object to cut everything joining it, no-collides too" },
     { name = "Remove", order = 12, category = "Building", kind = "whip", hint = "Click an object to make it disappear" },
     { name = "Precision", order = 13, category = "Building", kind = "pick", hint = "Pick an object, then place it exactly with {precision_moves}" },
     { name = "Pose", order = 14, category = "Filmmaking", kind = "pick", hint = "Pick a ragdoll's bone, then turn it with {pose_turns}, or hold {pose_drag} and move the mouse" },
@@ -198,6 +198,19 @@ Tools.define("hydraulic", {
         strengthSetting(),
     },
     note = "The arm starts at the gap between the two objects.",
+})
+
+-- No collide lets two objects pass through each other, while both
+-- still bump into everything else. It can't break, so it has no
+-- Strength. It comes last in the list, so every other tool keeps
+-- its number, and the menu shows it with the joining tools.
+Tools.define("no_collide", {
+    title = "No collide",
+    category = "Joining",
+    hint = "Click two objects to let them pass through each other",
+    catches = 2,
+    aims = "entities",
+    order = 19,
 })
 
 -- ============================================================

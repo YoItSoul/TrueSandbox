@@ -60,7 +60,7 @@ Each joint:
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `kind`, `first`, `second` |  | `"weld"`, `"rope"`, `"hinge"`, `"piston"`, `"ball"`, `"slider"`, or `"spring"`, and the places of its two things. All three are needed. |
+| `kind`, `first`, `second` |  | `"weld"`, `"rope"`, `"hinge"`, `"piston"`, `"ball"`, `"slider"`, `"spring"`, or `"no_collide"`, and the places of its two things. All three are needed. |
 | `firstBone`, `secondBone` | `string?` | The ragdoll bones it holds. A restore joins the whole thing when its model has no bone of that name. |
 | `strength` | `number?` | In kilograms. It's left out for joints that never break. |
 | `axis`, `point` | `{ number }?` | A hinge's axis, and the point it swings around, from the origin. |

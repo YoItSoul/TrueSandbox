@@ -262,7 +262,7 @@ Tools.onUse("thruster", function(player, catches, chosen)
     end
 end)
 
--- Unjoin cuts every weld, rope, and hinge holding the object, but
+-- Unjoin cuts every joint holding the object, no-collides too, but
 -- leaves the object itself. Cut a balloon's rope and it floats off.
 local function unjoin(_player: ServerPlayer, object: ServerEntity)
     for _, joint in Physics.jointsOf(object) do
@@ -511,6 +511,12 @@ Tools.onUse("winch", function(player, catches, chosen)
         firstPoint = first.point,
         secondPoint = second.point,
     }))
+end)
+
+-- The two pass through each other until Unjoin cuts it.
+Tools.onUse("no_collide", function(player, catches)
+    local first, second = catches[1], catches[2]
+    undoable(player, "No collide", Physics.noCollide(holdOf(first), holdOf(second)))
 end)
 
 Tools.onUse("hydraulic", function(player, catches, chosen)

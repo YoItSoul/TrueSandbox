@@ -1052,6 +1052,7 @@ export type ServerPhysics = PhysicsQueries<ServerEntity> & {
     ball: (first: Entity | EntityBone, second: Entity | EntityBone, options: BallOptions?) -> ServerJoint, -- experimental
     slider: (first: Entity | EntityBone, second: Entity | EntityBone, options: SliderOptions) -> ServerJoint, -- experimental
     spring: (first: Entity | EntityBone, second: Entity | EntityBone, options: SpringOptions?) -> ServerJoint, -- experimental
+    noCollide: (first: Entity | EntityBone, second: Entity | EntityBone) -> ServerJoint, -- experimental
     jointsOf: (entity: Entity) -> { ServerJoint },
 }
 

@@ -1,0 +1,44 @@
+---
+title: Physics.noCollide
+description: Lets two objects pass through each other while they still bump into everything else, like GMod's no-collide.
+member: ServerPhysics.noCollide
+summary: Lets two objects pass through each other.
+group: Joints
+related: [ServerPhysics.weld, ServerPhysics.jointsOf, Joint]
+guide: /api/physics/#joining-objects
+---
+
+Lets two objects pass through each other. Each still bumps into everything else. It's a joint like the others, so it shows in [`Physics.jointsOf`](/api/physics/joints-of/), saves keep it, and `joint:destroy()` makes the two bump into each other again.
+
+```lua given="car: ServerEntity, ramp: ServerEntity"
+-- The car drives through the ramp's frame instead of catching on it.
+local passing = Physics.noCollide(car, ramp)
+
+-- Later: they bump into each other again.
+passing:destroy()
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `first`, `second` | `Entity \| EntityBone` | The two objects, or bones of ragdolls. On a bone, only that bone passes through. On a whole ragdoll, every bone does. |
+
+## Returns
+
+`ServerJoint`, of kind `"no_collide"`. It has no `strength` and never breaks. It goes when you destroy it, when either object is destroyed, or with Base's Unjoin. See [every joint's fields](/api/physics/joint-fields/).
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| You give it an options table. | `Physics.noCollide takes no options` |
+| Both ends are the same entity, or two bones of one ragdoll. | `Pick two different entities. Two bones of one ragdoll are already joined by the ragdoll itself.` |
+| Either end is a player. | `Players can't be joined with welds, ropes, or hinges.` |
+| There are too many joints. | The same errors as [`Physics.weld`](/api/physics/weld/#errors): it counts toward the 4096 in the world and the 32 on one object. |
+
+## Notes
+
+- Other joints between the same two objects work as before: a rope between them still pulls.
+- Calling it again on the same pair makes a second joint. Both have to go before the two bump into each other again.
+- If the two overlap when the joint goes, the physics pushes them apart over the next steps. Objects deep inside each other can jump apart hard, as when one is spawned inside another.

@@ -33,7 +33,7 @@ export type ValueOptions = {
     read visibleTo: ValueVisibility?,
 }
 
-export type JointKind = "weld" | "rope" | "hinge" | "piston" | "ball" | "slider" | "spring"
+export type JointKind = "weld" | "rope" | "hinge" | "piston" | "ball" | "slider" | "spring" | "no_collide"
 
 -- What a player's movement keys say: forward and right from -1 to 1.
 -- One place to sit on an entity, in its own space. occupant is who sits in it now: on the

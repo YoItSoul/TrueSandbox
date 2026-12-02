@@ -74,7 +74,7 @@ Explosions push things the same way (see `Damage.explode`), but also hurt player
 
 <Members area="physics" group="Joints" />
 
-Each gives back a joint, with [these fields](/api/physics/joint-fields/). Every one takes a `strength` in its options (see [Joints that break](#joints-that-break)). `Physics.jointsOf(entity)` lists every joint holding an entity, oldest first:
+Each gives back a joint, with [these fields](/api/physics/joint-fields/). Every one but `Physics.noCollide`, which lets two objects pass through each other, takes a `strength` in its options (see [Joints that break](#joints-that-break)). `Physics.jointsOf(entity)` lists every joint holding an entity, oldest first:
 
 ```luau given="crate: ServerEntity"
 -- Cut everything holding this crate.
