@@ -157,7 +157,9 @@ local function build(seed: number)
     buildFloor(plan, corner)
     buildRowsOfWalls(plan, corner)
     buildColumnsOfWalls(plan, corner)
-    Timers.after(NAVIGATION_DELAY, Navigation.rebuild)
+    Timers.after(NAVIGATION_DELAY, function()
+        Navigation.rebuild()
+    end)
     local frontX = corner.west + (plan.front - 1) * CELL + DOOR_ALONG + DOOR_GAP / 2
     Messages.post("drill:house", {
         seed = seed,

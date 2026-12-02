@@ -1,0 +1,19 @@
+---
+title: Events.NavigationRebuilt
+description: Fires when the walkable ground from a Navigation.rebuild is in.
+member: ServerEvents.NavigationRebuilt
+summary: Fires when the walkable ground from a Navigation.rebuild is in.
+group: Navigation
+related: [Navigation.rebuild]
+guide: /api/navigation/
+---
+
+Experimental. Fires when the walkable ground from a [`Navigation.rebuild`](/api/navigation/rebuild/) is in, so routes from then on use it. It's for a rebuild in the background, where the new ground lands a tick or a few after the call, but it fires after every rebuild a mod asked for, on the tick after it's in.
+
+```lua server
+Events.NavigationRebuilt:connect(function()
+    print("Routes use the new ground now")
+end)
+```
+
+Each rebuild fires it once, so two calls give two events. The ground worked out as the game starts, or again at the first route, doesn't fire it.

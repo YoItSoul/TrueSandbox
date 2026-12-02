@@ -25,7 +25,7 @@ The walkable ground comes from everything frozen in the world, like the map and 
 
 ## Big worlds
 
-The walkable ground is worked out in squares of 128 m, on every core at once, and each square is saved on the server's disk under what's in it. The next time the server starts the same map, every square that hasn't changed is read back instead of worked out again, so a world of several square kilometres is ready in about a second after its first start. `Navigation.rebuild()` works the same way: after a dungeon floor appears or changes, only the squares it covers are worked out again. The server's console says how long it took when it's more than a second, and how many squares came from the saved copy.
+The walkable ground is worked out in squares of 128 m, on every core at once, and each square is saved on the server's disk under what's in it. The next time the server starts the same map, every square that hasn't changed is read back instead of worked out again, so a world of several square kilometres is ready in about a second after its first start. `Navigation.rebuild()` works the same way: after a dungeon floor appears or changes, only the squares it covers are worked out again. The server's console says how long it took when it's more than a second, and how many squares came from the saved copy. On a big map, `Navigation.rebuild({ background = true })` (experimental) works the squares out on other cores without holding up the game, and [`Events.NavigationRebuilt`](/api/events/navigation-rebuilt/) says when routes use them ([In the background](/api/navigation/rebuild/#in-the-background)).
 
 ## Bigger and smaller walkers
 

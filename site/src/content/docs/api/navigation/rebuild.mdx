@@ -2,9 +2,10 @@
 title: Navigation.rebuild
 description: Works out the walkable ground again, after you build or remove walls.
 member: Navigation.rebuild
+covers: [NavigationRebuildOptions]
 summary: Works out the walkable ground again, after you build or remove walls.
 group: Navigation
-related: [Navigation.path]
+related: [Navigation.path, ServerEvents.NavigationRebuilt]
 guide: /api/navigation/
 ---
 
@@ -17,3 +18,37 @@ Navigation.rebuild()
 The walkable ground comes from everything frozen in the world, like the map and frozen props. Loose props don't count, since they can be pushed aside, and neither do frozen things tagged `door`, since doors open. It's first worked out as the game starts, and again at the first route if anything frozen changed since.
 
 Only the 128 m squares something changed in are worked out again, however much went on since, or read from the saved copy when they've been seen before, and routes use them as soon as it returns. A change that reaches past the walkable ground, or into more than a quarter of it, works out everything again.
+
+## In the background
+
+Experimental. On a big map, working the squares out can hold up the game for a moment. With `background = true`, the changed ground is read at once, worked out on other cores, and the call returns straight away. Routes and `closestPoint` keep using the old ground until the new squares are in, a tick or a few later, and then [`Events.NavigationRebuilt`](/api/events/navigation-rebuilt/) fires:
+
+```lua given="origin: vector"
+Entities.spawn("my_mod:crypt_floor_2", origin, { frozen = true, tags = { "map" } })
+Navigation.rebuild({ background = true })
+Events.NavigationRebuilt:once(function()
+    print("The new floor is walkable")
+end)
+```
+
+- A rebuild asked for while one is still being worked out runs once that one is in, with everything that changed since, and fires its own event.
+- A plain `Navigation.rebuild()` waits for one in the background to finish, then does its own.
+- A change that works out everything again, past the walkable ground or over a quarter of it, is still done inside the call.
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `options` | `NavigationRebuildOptions?` | `background` (experimental): `true` to work the ground out on other cores and return at once. Leave it out to wait for it. |
+
+## Returns
+
+Nothing.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `options` isn't a table. | The usual message for an argument of the wrong type. |
+| An option it doesn't have. | `Navigation.rebuild doesn't take "wait". It takes background.` |
+| `background` isn't `true` or `false`. | `background must be true or false.` |

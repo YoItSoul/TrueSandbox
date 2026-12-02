@@ -1025,7 +1025,7 @@ server        Navigation.closestPoint: (position: vector) -> vector?
 server        Navigation.getSettings: () -> CurrentNavigationSettings
 server        Navigation.keepReachableFrom: (points: { vector }) -> ()
 server        Navigation.path: (from: vector, to: vector, size: WalkerSizeOptions?) -> { vector }?
-server        Navigation.rebuild: () -> ()
+server        Navigation.rebuild: (options: NavigationRebuildOptions?) -> ()
 server        Navigation.setSettings: (settings: NavigationSettings) -> ()
 server        export type NavigationSettings = {...}
 server        read NavigationSettings.keepPlayersOn: boolean?

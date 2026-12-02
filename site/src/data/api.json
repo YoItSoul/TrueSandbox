@@ -11925,7 +11925,7 @@
 	],
 	"Navigation.rebuild": [
 		{
-			"declaration": "Navigation.rebuild: () -> ()",
+			"declaration": "Navigation.rebuild: (options: NavigationRebuildOptions?) -> ()",
 			"realms": [
 				"server"
 			],
@@ -11980,6 +11980,15 @@
 	"NavigationLinkOptions.jump": [
 		{
 			"declaration": "read NavigationLinkOptions.jump: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"NavigationRebuildOptions.background": [
+		{
+			"declaration": "read NavigationRebuildOptions.background: boolean?",
 			"realms": [
 				"server"
 			],
@@ -17035,6 +17044,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"ServerEvents.NavigationRebuilt": [
+		{
+			"declaration": "ServerEvents.NavigationRebuilt: Signal<>",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"ServerEvents.PermissionsChanged": [
@@ -30301,6 +30319,15 @@
 	"type NavigationLinkOptions": [
 		{
 			"declaration": "export type NavigationLinkOptions = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"type NavigationRebuildOptions": [
+		{
+			"declaration": "export type NavigationRebuildOptions = {...}",
 			"realms": [
 				"server"
 			],

@@ -1096,6 +1096,7 @@ export type ServerEvents = CommonEvents & {
     StatusRemoved: Signal<ServerEntity, AppliedStatus, StatusEnd>,
     InteractionRequested: Signal<InteractionRequest>,
     BanAppealed: Signal<Ban>,
+    NavigationRebuilt: Signal<>, -- experimental
 }
 
 export type ServerNet = NetDefinitions & {
@@ -1555,6 +1556,12 @@ export type NavigationLinkOptions = { -- experimental
     read jump: boolean?, -- experimental
 }
 
+--- How Navigation.rebuild works: background bakes the changed ground on other cores and returns at
+--- once; routes keep the old ground until the new lands, and Events.NavigationRebuilt says when.
+export type NavigationRebuildOptions = { -- experimental
+    read background: boolean?, -- experimental
+}
+
 --- A link Navigation.addLink made.
 declare extern type NavigationLink with -- experimental
     read id: number -- experimental
@@ -1574,7 +1581,7 @@ export type CurrentNavigationSettings = {
 declare Navigation: {
     path: (from: vector, to: vector, size: WalkerSizeOptions?) -> { vector }?,
     closestPoint: (position: vector) -> vector?,
-    rebuild: () -> (),
+    rebuild: (options: NavigationRebuildOptions?) -> (),
     keepReachableFrom: (points: { vector }) -> (),
     setSettings: (settings: NavigationSettings) -> (),
     getSettings: () -> CurrentNavigationSettings,
