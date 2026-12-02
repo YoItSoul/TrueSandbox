@@ -22041,6 +22041,51 @@
 			"experimental": false
 		}
 	],
+	"UICanvas.hoverChanged": [
+		{
+			"declaration": "read UICanvas.hoverChanged: Signal<boolean>",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UICanvas.pointerMoved": [
+		{
+			"declaration": "read UICanvas.pointerMoved: Signal<number, number>",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UICanvas.pointerPressed": [
+		{
+			"declaration": "read UICanvas.pointerPressed: Signal<number, number, UIPointerButton>",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UICanvas.pointerReleased": [
+		{
+			"declaration": "read UICanvas.pointerReleased: Signal<number, number, UIPointerButton>",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UICanvas.wheelTurned": [
+		{
+			"declaration": "read UICanvas.wheelTurned: Signal<number>",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"UICanvas:redraw": [
 		{
 			"declaration": "function UICanvas:redraw(): ()",
@@ -31836,6 +31881,15 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"type UIPointerButton": [
+		{
+			"declaration": "export type UIPointerButton = \"primary\" | \"secondary\" | \"middle\"",
+			"realms": [
+				"client"
+			],
+			"experimental": true
 		}
 	],
 	"type UIPosition": [

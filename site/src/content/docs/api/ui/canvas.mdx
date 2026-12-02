@@ -1,8 +1,8 @@
 ---
 title: UI.canvas
-description: A widget you draw yourself.
+description: A widget you draw yourself, and that can hear the mouse, for your own controls, paint areas, and clickable maps.
 member: UI.canvas
-covers: [UICanvas, UICanvasOptions, Painter]
+covers: [UICanvas, UICanvasOptions, Painter, UIPointerButton]
 summary: A widget you draw yourself.
 group: Painting
 related: [UICanvas:redraw, Painter:rect, Painter:text, UI.getTheme]
@@ -28,6 +28,66 @@ It also takes [every widget's options](/api/ui/widget-options/).
 ## Returns
 
 `UICanvas`. You can change `draw` and `everyFrame` later. A new `draw` paints it again.
+
+## The pointer
+
+Experimental. A canvas can hear the mouse, for controls of your own, a paint area, or a map you click on:
+
+| Signal | Gives | When |
+| --- | --- | --- |
+| `pointerPressed` | `x`, `y`, `button` | A button goes down over the canvas. |
+| `pointerReleased` | `x`, `y`, `button` | That button comes up, even outside the canvas, so a drag always ends. |
+| `pointerMoved` | `x`, `y` | The pointer moves over the canvas, or anywhere while a press that started on it is held. At most once a frame, with the latest place. |
+| `wheelTurned` | `notches` | The wheel turns over the canvas: `1` a notch up, `-1` down. |
+| `hoverChanged` | `isOver` | `true` when the pointer comes onto the canvas or it takes focus, `false` when it leaves. |
+
+`x` and `y` are in the canvas's own units, the same ones `draw` gets its `width` and `height` in, from `0, 0` at the top left. `button` is a `UIPointerButton`: `"primary"` and `"secondary"` are the left and right buttons as the computer reports them (swapped for a left-handed mouse), and `"middle"` is the wheel's button. Things happen in the order they did: a move just before a click arrives before it.
+
+```lua
+-- A pad you draw on with the left button.
+local dots: { vector } = {}
+local isDrawing = false
+local MOST_DOTS = 2000
+
+local pad = UI.canvas({
+    anchor = "center",
+    width = 300,
+    height = 200,
+    draw = function(paint, width, height)
+        paint:rect({ width = width, height = height, color = UI.getTheme().colors.raised })
+        for _, dot in dots do
+            paint:circle({ x = dot.x, y = dot.y, radius = 3 })
+        end
+    end,
+})
+
+local function addDot(x: number, y: number)
+    if #dots < MOST_DOTS then
+        table.insert(dots, vector.create(x, y, 0))
+        pad:redraw()
+    end
+end
+
+pad.pointerPressed:connect(function(x, y, button)
+    isDrawing = button == "primary"
+    if isDrawing then
+        addDot(x, y)
+    end
+end)
+pad.pointerMoved:connect(function(x, y)
+    if isDrawing then
+        addDot(x, y)
+    end
+end)
+pad.pointerReleased:connect(function()
+    isDrawing = false
+end)
+```
+
+- **A canvas only catches the pointer once your mod listens.** Until you connect to one of these signals, clicks go through it to whatever is under it, so a HUD canvas never gets in the way. Once you listen, it takes clicks on its whole area, so a big listening canvas covers what's below it.
+- **The topmost widget takes a click.** A button on top of your canvas gets the click, not the canvas.
+- **Only your own canvas.** A mod hears the pointer on its canvases and nowhere else on the screen.
+- **Controllers and keyboards reach it too.** A listening canvas takes focus like any control, so the stick, the d-pad, or Tab moves onto it. Confirm then fires `pointerPressed`, and `pointerReleased` on letting go, at the canvas's middle with `"primary"`, and `hoverChanged` gives `true` while it has focus, as on cards. A paint area or a map needs its own way to move a cursor for them, like the stick.
 
 ## Errors
 

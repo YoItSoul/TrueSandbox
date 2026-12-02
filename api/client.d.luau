@@ -206,10 +206,19 @@ declare extern type UIImage extends UIWidget with
     read dropped: Signal<UIDrop>
 end
 
+--- Which mouse button a canvas heard: "primary" and "secondary" are the left and right buttons
+--- as the system reports them (swapped for a left-handed mouse), "middle" the wheel's button.
+export type UIPointerButton = "primary" | "secondary" | "middle" -- experimental
+
 declare extern type UICanvas extends UIWidget with
     everyFrame: boolean
     write draw: (paint: Painter, width: number, height: number) -> ()
     function redraw(self): ()
+    read pointerPressed: Signal<number, number, UIPointerButton> -- experimental
+    read pointerReleased: Signal<number, number, UIPointerButton> -- experimental
+    read pointerMoved: Signal<number, number> -- experimental
+    read wheelTurned: Signal<number> -- experimental
+    read hoverChanged: Signal<boolean> -- experimental
 end
 
 declare extern type Painter with

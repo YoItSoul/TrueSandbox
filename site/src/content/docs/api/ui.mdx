@@ -261,6 +261,8 @@ local width = UI.measure("WANTED", { font = stencil, textSize = 48 })
 
 [Weapon Slots](https://github.com/YoItSoul/TrueSandbox/tree/main/base/weapon_slots) is a whole HUD piece made with one canvas.
 
+A canvas can hear the mouse too (experimental): `pointerPressed`, `pointerReleased`, `pointerMoved`, `wheelTurned`, and `hoverChanged`, with places in the canvas's own units. It only catches clicks once your mod listens, so HUD canvases never get in the way. See [the pointer](/api/ui/canvas/#the-pointer).
+
 ## Theme
 
 Every mod's UI shares one theme, so menus from different mods match the game's own windows. The standard look is `"soft"`: rounded solid dark panels, big readable text in Rubik (body text is 26 pixels on a 1920 by 1080 screen, titles and headings in Rubik Black), Sand highlights, and a thick Sand ring around whatever a keyboard or controller is on. Your menus get it without doing anything. These options pick the parts of it you want:
