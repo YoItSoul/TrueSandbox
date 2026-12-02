@@ -265,11 +265,12 @@ The first means there's no file at that path. A `rotation` in server.toml is loo
 
 > server.toml, line *3*: *...*
 
-> --most-players needs a whole number after it, like --most-players 16.
+> --max-players needs a whole number after it, like --max-players 16.
 
 The server stops so it never starts with settings you didn't mean, like no password because of a typo. Open [server.toml](/host/make-it-yours/#servertoml) in the server folder (start-server.bat's window and the ready banner say where), go to that line, and fix it:
 
 - **No setting called...:** check the spelling against [All settings](/host/make-it-yours/#all-settings). Names are in small letters with underscores.
+- **Old names** don't stop the server: `most_players`, `most_bots`, `--most-players`, `--most-bots`, and `--mode` still work, and the window warns once, like `server.toml, line 6: most_players is now max_players. The old name still works for now, but it may stop working in a later update.` Rename them when you can.
 - **Needs text in quotes:** put the value in straight double quotes: `title = "My Sandbox"`.
 - **Needs a whole number** or **true or false:** leave the quotes off: `port = 27022`, `listed = false`.
 - **Needs a list in square brackets:** `tags = ["build", "chill"]`. A tag is one word or words joined by hyphens, in letters a to z and digits.

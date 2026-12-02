@@ -21,6 +21,8 @@ map = ""
 rotation = ""
 max_players = 16
 max_bots = 16
+bot_players = 0
+bot_skill = "normal"
 player_bandwidth = 128
 upload_bandwidth = 10
 download_bandwidth = 0
@@ -144,6 +146,8 @@ Players' turning, looking, and camera stay on their own game at their full frame
 
 `max_bots = 4`: how many bots your server's mods may add at once, 0 (off) to 500, usually 16. Game modes add them to fill a game (Traitor's `fillWithBots`, with `botSkill` set to `"easy"`, `"normal"`, or `"hard"` for how well they play). Hosting from the main menu, turn on **Fill the game with bots** under Let others join's **More**. Bots don't count toward `max_players` or on the server list. A bot costs about what a player does, minus the upload. See [Bots](/api/players/#bots).
 
+`bot_players = 8` fills the game with bots while too few people play, for a game mode that can use them (its `mod.toml` says `fills_with_bots`, like Traitor). The server adds bots until 8 are playing, people included, and one leaves as each person joins. Usually 0, none; up to `max_players`. `bot_skill = "hard"` is how well they play: `"easy"`, `"normal"` (the usual), or `"hard"`. It's what **Fill the game with bots** picks when you host from the menu, and what the mode reads with [`Session.bots()`](/api/session/bots/).
+
 ## Freedoms
 
 Freedoms are what players may do to themselves: fly through walls (noclip) and turn off damage (god), and any a mod adds. They aren't staff powers: using one needs no duty and isn't in the admin log, and everyone sees a light **noclip** or **god** over whoever uses one. Players press N for noclip (god has no key until they pick one on the Keys page), or type `/noclip` and `/god`.
@@ -204,6 +208,8 @@ It runs after Sandbox's scripts, so blood stays off. Start it by id (`game_mode 
 | `rotation` | `--rotation <file>` | Plays the matches in this file in turn. See [Rotations](#rotations). |
 | `max_players` | `--max-players <number>` | How many people can play at once, from 1 to 1000. Usually 16. See [Hundreds of players](/host/keep-it-running/#hundreds-of-players). |
 | `max_bots` | `--max-bots <number>` | How many bots mods may add, from 0 to 500. Usually 16. Each costs the server as much time as a player, but no upload. See [Bots](#bots). |
+| `bot_players` | `--bot-players <number>` | Bots fill the game until this many are playing, people included, for a game mode that fills with bots. From 0 to `max_players`. Usually 0, none. See [Bots](#bots). |
+| `bot_skill` | `--bot-skill <skill>` | How well those bots play: `"easy"`, `"normal"`, or `"hard"`. Usually `"normal"`. |
 | `player_bandwidth` | `--player-bandwidth <KB>` | The most the server sends each player, in kilobytes a second, from 16 to 1048576. Usually 128. See [Upload](#upload). |
 | `upload_bandwidth` | `--upload-bandwidth <Mbit/s>` | Your server's whole upload in megabits a second, from 1 to 100000. Usually 10. Each player gets the smaller of `player_bandwidth` and their share of it. |
 | `download_bandwidth` | `--download-bandwidth <Mbit/s>` | How fast the server sends players the mods they don't have yet, in megabits a second for everyone together, from 0 to 100000. Usually `0`, which is three quarters of `upload_bandwidth`. They only take what play leaves of `upload_bandwidth`. See [Mod downloads](#mod-downloads). |
