@@ -1034,7 +1034,7 @@ client        declare Net: ClientNet
 shared        declare Net: NetDefinitions
 server        declare Net: ServerNet
 all           export type NetDefinitions = {...}
-all           NetDefinitions.define: <T>(name: string, shape: MessageShape) -> NetDescriptor<T>
+all           NetDefinitions.define: <T>(name: string, shape: MessageShape, options: NetOptions?) -> NetDescriptor<T>
 all           export type NetDescriptor<T> = {...}
 all           read NetDescriptor.name: string
 all           read NetDescriptor.shape: MessageShape

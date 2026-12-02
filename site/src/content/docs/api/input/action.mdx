@@ -37,7 +37,7 @@ end)
 | `keys` | `{ KeyName }?` | The keyboard keys and mouse buttons you suggest. A new action has no key until someone gives it one. |
 | `buttons` | `{ ControllerButton }?` | The controller buttons you suggest. |
 | `title` | `string?` | What the Keys page calls it. The default is its name. |
-| `category` | `string?` | Which group the Keys page lists it under. |
+| `category` | `string?` | Which group the Keys page lists it under. Without one, it's listed under Other. |
 | `pushToTalk` | `boolean?` | With `true`, it's a [talk key](/api/input/#talk-keys), and `Voice.startTalking()` only opens the microphone while the player holds it. A talk key can't share a key with any other action. |
 
 ## Returns

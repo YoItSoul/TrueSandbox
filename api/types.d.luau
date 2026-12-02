@@ -735,10 +735,20 @@ export type NetDescriptor<T> = {
     read name: string,
     read shape: MessageShape,
     read validate: (payload: T) -> boolean,
+    read maxPerSecond: number, -- experimental
+    read unreliable: boolean, -- experimental
+}
+
+--- Net.define's options: how many times a second each player may send the event (1 to 120,
+--- 30 by default), and whether it's sent unreliably, for frequent updates where only the newest
+--- counts.
+export type NetOptions = { -- experimental
+    read maxPerSecond: number?, -- experimental
+    read unreliable: boolean?, -- experimental
 }
 
 export type NetDefinitions = {
-    define: <T>(name: string, shape: MessageShape) -> NetDescriptor<T>,
+    define: <T>(name: string, shape: MessageShape, options: NetOptions?) -> NetDescriptor<T>,
 }
 
 -- A Net payload's or a message's fields: a field word, a table of fields, or a list holding one

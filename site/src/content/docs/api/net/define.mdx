@@ -1,8 +1,8 @@
 ---
 title: Net.define
-description: Declares a network event and the shape of its payload.
+description: Declares a network event, the shape of its payload, how often each player may send it, and whether it can be sent unreliably.
 member: NetDefinitions.define
-covers: [Net, NetDefinitions, NetDescriptor, PayloadFieldType]
+covers: [Net, NetDefinitions, NetDescriptor, NetOptions, PayloadFieldType]
 summary: Declares a network event and the shape of its payload.
 group: Net
 related: [ClientNet.send, ServerNet.listen]
@@ -25,10 +25,32 @@ return table.freeze({ Picked = Picked })
 | --- | --- | --- |
 | `name` | `string` | The name belongs to your mod, so two mods can both have a `"ping"` event. |
 | `shape` | `MessageShape` | Each field's name and its type, the same shape [Messages](/api/messages/define/) takes. The types are below. |
+| `options` | `NetOptions?` | Experimental. `maxPerSecond` and `unreliable`, [below](#options). |
 
 ## Returns
 
-`NetDescriptor<T>`. It has a `name` like `"my_mod:picked"`, a `shape`, and `validate(payload)`. Declare it in `shared/` so both sides use the same one.
+`NetDescriptor<T>`. It has a `name` like `"my_mod:picked"`, a `shape`, `validate(payload)`, and the `maxPerSecond` and `unreliable` it was defined with. Declare it in `shared/` so both sides use the same one.
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `maxPerSecond` | `number?` | How many times a second each player may send it to the server, a whole number from 1 to 120. Usually 30. Any more are dropped. |
+| `unreliable` | `boolean?` | With `true`, it's sent so it may be lost, but it never holds up anything sent after it. Usually `false`: everything arrives, in order. |
+
+```lua title="shared/events.luau"
+-- Where the player points a laser, many times a second. Only the newest matters.
+local Aimed: NetDescriptor<{ point: vector }> = Net.define("aimed", { point = "vector" }, {
+    maxPerSecond = 60,
+    unreliable = true,
+})
+```
+
+`maxPerSecond` only limits what players send to the server. The server's own sends have no limit, and it applies its own `maxPerSecond`, whatever a player's game was told. However high you set it, one player's events together are still held to 200 a second, so no one event can flood the server.
+
+An unreliable event suits updates sent all the time where only the newest counts, like aim, a cursor, or a slider being dragged. It goes both ways: `Net.send` sends it unreliably, and so do `Net.sendTo` and `Net.broadcast`. One that's lost is never sent again, and one that arrives after a newer one is dropped, so handlers never see them out of order, only gaps, and can't tell one went missing. Keep it small: one bigger than a network packet, about 1,400 bytes, is sent reliably instead. It still arrives, but can be held up like any reliable one. Don't make anything unreliable that must arrive, like a purchase or a vote.
+
+Each side sends with its own `unreliable`, so define the event the same on both, in `shared/`.
 
 The types a field can have:
 
@@ -44,6 +66,14 @@ The types a field can have:
 | `{ { field = type, ... } }` |  | A list of up to 1,500 tables of fields, like `drops = { { id = "number", count = "number" } }`. |
 
 Each table in a payload is checked like the payload itself: a missing field, a field it doesn't declare, or a wrong type is refused, and the error names where, like `my_mod:party_entered: "drops"[2]: "count" must be a number.` Tables of fields can't be optional, and a list can't hold lists of plain values.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `maxPerSecond` isn't a whole number from 1 to 120. | `Net.define's maxPerSecond is a whole number from 1 to 120.` |
+| You give an option it doesn't have. | `Net.define doesn't take "x". It takes maxPerSecond, unreliable.` |
+| The same name is defined again with different fields or options. | The message says it `was already declared with different fields or options`. |
 
 ```lua title="shared/events.luau"
 local PartyEntered = Net.define("party_entered", {

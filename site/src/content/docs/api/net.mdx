@@ -54,7 +54,7 @@ The game sends health and positions for you. For your own data, use a remote eve
 <Members area="net" />
 
 <Aside type="note" title="The engine protects you">
-Events that were not declared are blocked. Data with the wrong shape is thrown away before your code sees it, and the server log says why. Each player can send each event up to 30 times a second. Anything more is dropped.
+Events that were not declared are blocked. Data with the wrong shape is thrown away before your code sees it, and the server log says why. Each player can send each event up to 30 times a second, unless [`Net.define`](/api/net/define/#options) gives it another `maxPerSecond`. Anything more is dropped.
 </Aside>
 
 ## Field types

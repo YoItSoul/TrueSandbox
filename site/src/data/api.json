@@ -12009,13 +12009,24 @@
 	],
 	"NetDefinitions.define": [
 		{
-			"declaration": "NetDefinitions.define: <T>(name: string, shape: MessageShape) -> NetDescriptor<T>",
+			"declaration": "NetDefinitions.define: <T>(name: string, shape: MessageShape, options: NetOptions?) -> NetDescriptor<T>",
 			"realms": [
 				"server",
 				"client",
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"NetDescriptor.maxPerSecond": [
+		{
+			"declaration": "read NetDescriptor.maxPerSecond: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"NetDescriptor.name": [
@@ -12040,6 +12051,17 @@
 			"experimental": false
 		}
 	],
+	"NetDescriptor.unreliable": [
+		{
+			"declaration": "read NetDescriptor.unreliable: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"NetDescriptor.validate": [
 		{
 			"declaration": "read NetDescriptor.validate: (payload: T) -> boolean",
@@ -12049,6 +12071,28 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"NetOptions.maxPerSecond": [
+		{
+			"declaration": "read NetOptions.maxPerSecond: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"NetOptions.unreliable": [
+		{
+			"declaration": "read NetOptions.unreliable: boolean?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"NextMatchOptions.gameMode": [
@@ -30024,6 +30068,17 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"type NetOptions": [
+		{
+			"declaration": "export type NetOptions = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"type NextMatchOptions": [
