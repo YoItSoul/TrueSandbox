@@ -2563,6 +2563,15 @@
 			"experimental": true
 		}
 	],
+	"Character.hoverHeight": [
+		{
+			"declaration": "Character.hoverHeight: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"Character.inventory": [
 		{
 			"declaration": "read Character.inventory: { ServerWeapon }",
@@ -3299,6 +3308,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"CharacterOptions.hoverHeight": [
+		{
+			"declaration": "read CharacterOptions.hoverHeight: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"CharacterOptions.model": [

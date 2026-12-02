@@ -1,0 +1,37 @@
+---
+title: character.hoverHeight
+description: Makes a character fly at a height above the ground, along the usual walking routes, or walk again with nil.
+member: Character.hoverHeight
+covers: [CharacterOptions.hoverHeight]
+summary: Makes a character fly at a height above the ground.
+group: Moving and looking
+related: [Characters.spawn, Character:moveTo]
+guide: /api/characters/#flying
+---
+
+How high a character flies: the meters between its feet and the ground below it. `nil`, the default, walks. Set it on the server, or give it to [`Characters.spawn`](/api/characters/spawn/) as `hoverHeight`.
+
+```lua server given="drone: Character, player: ServerPlayer"
+drone.hoverHeight = 3
+drone:moveTo(player.position)
+
+-- Land and walk again.
+drone.hoverHeight = nil
+```
+
+## Type
+
+`number?`, from 0 to 100 meters.
+
+## Notes
+
+- A new height is eased to at 3 meters a second, times the character's [`scale`](/api/characters/spawn/), and `nil` brings it down the same way.
+- A flyer follows the usual walking routes from [`moveTo`](/api/characters/move-to/), at its height, so it rises and sinks with the ground below. It can't cross what a walker can't, like a chasm; a [navigation link](/api/navigation/#links) across it lets it.
+- While it flies, a character doesn't fall. Within 25 cm of its height it counts as on the floor, so it plays its walk and idle clips rather than falling ones.
+- It works for full characters and for `simple = true` ones.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| It's out of range, or not a number. | `A character's hoverHeight is a number of meters from 0 to 100, or nil to walk on the ground.` |

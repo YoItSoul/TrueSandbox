@@ -81,6 +81,14 @@ end)
 
 The tactical body that comes with the licensed weapons has `kneel_down`, `kneel_idle`, `kneel_look_down`, `kneel_up`, `ready_idle`, `look_around`, `pick_up`, and `flinch`, along with its walking clips. Asking for one the body doesn't have is an error that lists the ones it has.
 
+## Flying
+
+Give a character a [`hoverHeight`](/api/characters/hover-height/), in [`Characters.spawn`](/api/characters/spawn/) or later, and it flies that many meters above the ground. It follows the same routes as a walker, so it rises and sinks with the ground and goes around what a walker goes around. Set it back to `nil` and it comes down to walk.
+
+```lua server
+local drone = Characters.spawn(vector.create(0, 0, -6), { name = "Drone", hoverHeight = 2.5 })
+```
+
 ## Seeing
 
 `character:canSee(target)` is `true` when a player, another character, an entity, or a spot is inside the character's view (`viewAngle` wide, centered on where it looks), closer than `sightRange`, and not hidden behind anything. For people it checks their head and their body, so someone leaning out from a corner is seen by the part that sticks out.

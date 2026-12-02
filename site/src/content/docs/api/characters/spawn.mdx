@@ -30,6 +30,7 @@ local guard = Characters.spawn(vector.create(0, 1, 0), { name = "Guard", health 
 | `health` | `number?` | Sets both its health and its most health. The default is 100. |
 | `model` | `string?` | A rigged body for it to wear. Without one it wears the same body as players, which `Players.setBodyModel` sets. |
 | `scale` | `number?` | How many times its model's size it is, from 0.1 to 10. Its body, capsule, eyes, hip travel, and ragdoll all grow or shrink together, and it's hit where its body is. It multiplies the model's own `scale` from [models.toml](/start/mod-format/#models). The default is 1. |
+| `hoverHeight` | `number?` | Experimental. Flies it this many meters above the ground, from 0 to 100, along the usual routes. See [`hoverHeight`](/api/characters/hover-height/). Without it, it walks. |
 | `simple` | `boolean?` | With `true`, it's a light body for crowds of monsters and townsfolk, a small part of the cost of a full character. It walks its routes kept on the ground, so it isn't knocked about, doesn't fall, and doesn't swim. Players bump into it, shots and rays hit it, and it sees, fights, takes damage, dies, sits, and counts in zones the same as any character. Crouching makes it slower and lowers its eyes, but it's hit as if it stood. The default is `false`. |
 
 ## Returns
