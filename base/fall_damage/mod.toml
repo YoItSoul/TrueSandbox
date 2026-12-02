@@ -1,0 +1,7 @@
+id = "fall_damage"
+name = "Fall Damage"
+version = "0.1.0"
+api_version = "0.2"
+kind = "addon"
+description = "Landing hard hurts: a drop of about 5 meters starts to, and one of about 16 kills. For game modes that want it."
+authors = ["True Sandbox"]

@@ -111,6 +111,8 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 - **Net payloads hold tables.** A field can be a table of fields, like `party = { leader = "player", floor = "number" }`, or a list of them, like `drops = { { id = "number" } }`. Each is checked like the payload.
 - **The server's profiler.** `Profiler.report()` works on the server, with `ticks` (how long ticks took and how many the server fell behind) and `network` (bytes sent in all and to each player).
 - **Characters' health.** The server can set a character's `health` and `maxHealth`.
+- **`Events.PlayerLanded`** (experimental, server): fires when a player touches down after a fall of half a meter or more, with `player`, `speed` (meters a second, coming down), `height` (how far they fell), and `position`. Water, ladders, flying, seats, and teleports start a fall again. New type `PlayerLanding`. See [PlayerLanded](https://truedocs.studioblack.dev/api/events/player-landed/).
+- **Base: a `fall_damage` addon.** A game mode that includes it makes hard landings hurt, from nothing at 10 m/s (about a 5 m fall) to all of a player's health at 18 m/s (about 16 m), as `fall` damage. `fall_damage:setup` changes both. Sandbox doesn't include it.
 - **Servers without a screen log what they're loading**, each step with its progress, like `Loading doors (18 of 51)`, at most every 5 seconds a step, so a long map load never looks frozen.
 
 ### Fixed in 0.2

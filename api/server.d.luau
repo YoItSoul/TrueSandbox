@@ -212,6 +212,15 @@ export type GiveWeaponOptions = {
     read draw: boolean?,
 }
 
+--- Events.PlayerLanded: who landed, how fast they were coming down, how far they fell, and
+--- where their feet touched down.
+export type PlayerLanding = { -- experimental
+    read player: ServerPlayer, -- experimental
+    read speed: number, -- experimental
+    read height: number, -- experimental
+    read position: vector, -- experimental
+}
+
 --- How two sides get on (Characters.setRelation).
 export type CharacterRelation = "enemy" | "neutral" | "friend" -- experimental
 
@@ -1048,6 +1057,7 @@ export type ServerEvents = CommonEvents & {
     WeaponEmptied: Signal<ServerPlayer, ServerWeapon>,
     WeaponReloaded: Signal<ServerPlayer, ServerWeapon>,
     PlayerHit: Signal<PlayerHit>,
+    PlayerLanded: Signal<PlayerLanding>, -- experimental
     CharacterHit: Signal<CharacterHit>, -- experimental
     CharacterDamaged: Signal<Character, number, CharacterHit?>, -- experimental
     CharacterDied: Signal<Character, CharacterHit?>, -- experimental

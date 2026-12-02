@@ -13538,6 +13538,42 @@
 			"experimental": false
 		}
 	],
+	"PlayerLanding.height": [
+		{
+			"declaration": "read PlayerLanding.height: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"PlayerLanding.player": [
+		{
+			"declaration": "read PlayerLanding.player: ServerPlayer",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"PlayerLanding.position": [
+		{
+			"declaration": "read PlayerLanding.position: vector",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"PlayerLanding.speed": [
+		{
+			"declaration": "read PlayerLanding.speed: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"PlayerRegistry.all": [
 		{
 			"declaration": "PlayerRegistry.all: () -> { P }",
@@ -16939,6 +16975,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"ServerEvents.PlayerLanded": [
+		{
+			"declaration": "ServerEvents.PlayerLanded: Signal<PlayerLanding>",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"ServerEvents.PlayerLeft": [
@@ -30173,6 +30218,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"type PlayerLanding": [
+		{
+			"declaration": "export type PlayerLanding = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"type PlayerRegistry": [

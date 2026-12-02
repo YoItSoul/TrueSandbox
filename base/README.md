@@ -37,6 +37,7 @@ To change what one does, don't edit it here (these folders are replaced when the
 | `weapon_slots` | Addon: shows which weapons you carry in which slot, for a few seconds when you switch |
 | `map_props` | Addon: puts in the props a map places with `prop` markers, on every map |
 | `breakables` | Addon: props with health break into pieces when shot, blown up, or dropped hard, with the sound of their material breaking; the pieces fade away |
+| `fall_damage` | Addon: landing hard hurts, for game modes that want it |
 | `teams` | Addon: even teams when a game mode asks for them, with team chat (Y), team spawns, and friendly fire off |
 | `voice` | Addon: hold V to talk, who's talking on screen, and mute anyone's voice from the scoreboard |
 | `sharing` | Addon: your things are yours; others can't grab, tool, or remove them unless you share them from the scoreboard |

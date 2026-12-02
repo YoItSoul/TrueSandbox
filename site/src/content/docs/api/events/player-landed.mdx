@@ -1,0 +1,37 @@
+---
+title: Events.PlayerLanded
+description: Fires when a player touches down after a fall, with how fast they were coming down and how far they fell, for fall damage and landing effects.
+member: ServerEvents.PlayerLanded
+covers: [PlayerLanding]
+summary: Fires when a player touches down after a fall.
+group: Players
+related: [Damage.deal, ServerEvents.PlayerDamaged]
+guide: /api/events/
+---
+
+Fires on the server tick a player touches the ground after a fall of half a meter or more, scaled with their size. A plain jump fires it too, but steps and stairs don't. For fall damage, go by `speed`, not `height`.
+
+```lua server
+Events.PlayerLanded:connect(function(landed)
+    if landed.speed > 10 then
+        Damage.deal(landed.player, (landed.speed - 10) * 12, { kind = "fall" })
+    end
+end)
+```
+
+## Parameters
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `player` | `ServerPlayer` | Who landed. |
+| `speed` | `number` | How fast they were coming down as they touched the ground, in meters a second. A 3 m drop lands at about 7.7. |
+| `height` | `number` | How far they fell, from the highest point since they left the ground. |
+| `position` | `vector` | Where their feet touched down. |
+
+## Notes
+
+- The fall starts again whenever they can't fall: on a [ladder](/api/zones/#ladders), while flying (in a move mode that flies, or spectating), in a seat, and on a teleport. So someone moved partway down a fall measures from where they were put, and someone getting out of a seat in the air measures from the seat.
+- Water ends a fall without a landing: falling into deep water, then touching the bottom, fires nothing.
+- It's for players. [Characters](/api/characters/) don't fire it.
+- Nothing is sent to players' games.
+- Base's `fall_damage` addon is built on it: a game mode includes it to make hard landings hurt.

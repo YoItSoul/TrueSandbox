@@ -52,6 +52,7 @@ Server.
 | --- | --- | --- | --- |
 | `compliance:yell` | Your mod | people | `player`. `x`, `y`, `z`: the yeller's eyes. People close by may give up. |
 | `stun_grenade:bang` | stun_grenade | people | `x`, `y`, `z`. `player`: who threw it. |
+| `fall_damage:setup` | Your game mode | fall_damage | `safeSpeed` (1 to 50, default 10): the landing speed in meters a second under which nothing hurts, about a 5 m fall. `fatalSpeed` (2 to 100, default 18): the speed that takes all of a player's `maxHealth`, about 16 m. Between them the damage grows evenly. A number out of range is ignored, and a warning in the log names it. |
 | `stun_grenade:setup` | Your game mode | stun_grenade | `fuseSeconds` (0.1 to 10, default 1.5): how long after the throw it goes off. `throwSpeed` (1 to 50, default 12): how fast it leaves the hand, in meters a second. `blindRange` (1 to 100, default 12): how many meters the flash blinds. `blindSeconds` (0.5 to 30, default 5): the longest white-out, for someone right beside it and looking at it; weaker hits fade sooner, down to a fifth of it. A number out of range is ignored, and a warning in the log names it and its range. How long people stay stunned is the people mod's. |
 | `less_lethal:hit` | less_lethal | people | `entity`: anything the beanbag hit, not only people. `player`. |
 
