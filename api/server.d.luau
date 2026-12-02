@@ -289,6 +289,7 @@ declare extern type Character with -- experimental
     read worn: { string } -- experimental
     function wear(self, model: string): () -- experimental
     function takeOff(self, model: string): () -- experimental
+    hoverHeight: number? -- experimental
     function moveTo(self, destination: vector, options: { read run: boolean? }?): boolean -- experimental
     function stopMoving(self): () -- experimental
     function canSee(self, target: ServerPlayer | Character | ServerEntity | vector): boolean -- experimental
@@ -323,6 +324,7 @@ export type CharacterOptions = {
     read model: string?,
     read simple: boolean?,
     read scale: number?,
+    read hoverHeight: number?, -- experimental
 }
 
 declare Characters: { -- experimental
