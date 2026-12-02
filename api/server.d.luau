@@ -1831,6 +1831,7 @@ export type ServerProfileReport = {
     read framesPerSecond: number,
     read frames: number,
     read sections: { ProfileTiming },
+    read worstTick: ProfileWorstTick, -- experimental
     read mods: { ModProfileTiming },
     read counts: {
         read entities: number,

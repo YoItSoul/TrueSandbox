@@ -295,10 +295,25 @@ export type ProfileMemory = { -- experimental
     read maxBytes: number, -- experimental
 }
 
+-- One engine part in the worst tick (ProfileWorstTick): its name, as in report.sections, and its time
+-- in that tick.
+export type ProfileTickPart = { -- experimental
+    read name: string,
+    read seconds: number,
+}
+
+-- The tick since the last reset whose biggest engine part took longest. seconds: that part's time.
+-- sections: up to 12 of the tick's parts, biggest first. Parts nest as in report.sections.
+export type ProfileWorstTick = { -- experimental
+    read seconds: number,
+    read sections: { ProfileTickPart },
+}
+
 export type ProfileReport = {
     read framesPerSecond: number,
     read frames: number,
     read sections: { ProfileTiming },
+    read worstTick: ProfileWorstTick, -- experimental
     read mods: { ModProfileTiming },
     read counts: {
         read entities: number,

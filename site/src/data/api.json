@@ -14019,6 +14019,39 @@
 			"experimental": false
 		}
 	],
+	"ProfileReport.worstTick": [
+		{
+			"declaration": "read ProfileReport.worstTick: ProfileWorstTick",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ProfileTickPart.name": [
+		{
+			"declaration": "read ProfileTickPart.name: string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ProfileTickPart.seconds": [
+		{
+			"declaration": "read ProfileTickPart.seconds: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"ProfileTicks.averageSeconds": [
 		{
 			"declaration": "read ProfileTicks.averageSeconds: number",
@@ -14117,6 +14150,28 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"ProfileWorstTick.seconds": [
+		{
+			"declaration": "read ProfileWorstTick.seconds: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ProfileWorstTick.sections": [
+		{
+			"declaration": "read ProfileWorstTick.sections: { ProfileTickPart }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"Profiler": [
@@ -18241,6 +18296,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"ServerProfileReport.worstTick": [
+		{
+			"declaration": "read ServerProfileReport.worstTick: ProfileWorstTick",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"ServerTraffic.players": [
@@ -30717,6 +30781,17 @@
 			"experimental": false
 		}
 	],
+	"type ProfileTickPart": [
+		{
+			"declaration": "export type ProfileTickPart = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"type ProfileTicks": [
 		{
 			"declaration": "export type ProfileTicks = {...}",
@@ -30735,6 +30810,17 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"type ProfileWorstTick": [
+		{
+			"declaration": "export type ProfileWorstTick = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"type Projectile": [
