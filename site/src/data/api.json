@@ -14019,24 +14019,11 @@
 			"experimental": false
 		}
 	],
-	"ProfileReport.worstTick": [
-		{
-			"declaration": "read ProfileReport.worstTick: ProfileWorstTick",
-			"realms": [
-				"server",
-				"client",
-				"shared"
-			],
-			"experimental": true
-		}
-	],
 	"ProfileTickPart.name": [
 		{
 			"declaration": "read ProfileTickPart.name: string",
 			"realms": [
-				"server",
-				"client",
-				"shared"
+				"server"
 			],
 			"experimental": true
 		}
@@ -14045,9 +14032,7 @@
 		{
 			"declaration": "read ProfileTickPart.seconds: number",
 			"realms": [
-				"server",
-				"client",
-				"shared"
+				"server"
 			],
 			"experimental": true
 		}
@@ -14156,9 +14141,7 @@
 		{
 			"declaration": "read ProfileWorstTick.seconds: number",
 			"realms": [
-				"server",
-				"client",
-				"shared"
+				"server"
 			],
 			"experimental": true
 		}
@@ -14167,9 +14150,7 @@
 		{
 			"declaration": "read ProfileWorstTick.sections: { ProfileTickPart }",
 			"realms": [
-				"server",
-				"client",
-				"shared"
+				"server"
 			],
 			"experimental": true
 		}
@@ -30785,9 +30766,7 @@
 		{
 			"declaration": "export type ProfileTickPart = {...}",
 			"realms": [
-				"server",
-				"client",
-				"shared"
+				"server"
 			],
 			"experimental": true
 		}
@@ -30816,9 +30795,7 @@
 		{
 			"declaration": "export type ProfileWorstTick = {...}",
 			"realms": [
-				"server",
-				"client",
-				"shared"
+				"server"
 			],
 			"experimental": true
 		}

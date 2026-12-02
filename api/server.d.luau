@@ -1813,6 +1813,20 @@ export type ProfileTicks = {
     read longestSeconds: number,
 }
 
+-- One engine part in the worst tick (ProfileWorstTick): its name, as in report.sections, and its time
+-- in that tick.
+export type ProfileTickPart = { -- experimental
+    read name: string,
+    read seconds: number,
+}
+
+-- The longest tick since the last reset. seconds: its whole length, timed like ticks. sections: up
+-- to 12 of its engine parts, biggest first. Parts nest as in report.sections.
+export type ProfileWorstTick = { -- experimental
+    read seconds: number,
+    read sections: { ProfileTickPart },
+}
+
 -- sentBytes: everything sent to the player since they joined. Two reports apart give a rate.
 export type PlayerTraffic = {
     read player: ServerPlayer,
@@ -1831,7 +1845,6 @@ export type ServerProfileReport = {
     read framesPerSecond: number,
     read frames: number,
     read sections: { ProfileTiming },
-    read worstTick: ProfileWorstTick, -- experimental
     read mods: { ModProfileTiming },
     read counts: {
         read entities: number,
@@ -1841,6 +1854,7 @@ export type ServerProfileReport = {
         read lines: number,
     },
     read ticks: ProfileTicks,
+    read worstTick: ProfileWorstTick, -- experimental
     read network: ServerTraffic,
 }
 

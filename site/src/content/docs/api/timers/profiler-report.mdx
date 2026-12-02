@@ -29,27 +29,8 @@ end
 | `framesPerSecond` | `number` | The frame rate. |
 | `frames` | `number` | Frames counted since the last reset. |
 | `sections` | `{ ProfileTiming }` | The engine's parts, each with `name`, `averageSeconds` (its time per tick), and `longestSeconds` (its most in one tick). Work done once a frame, like drawing, counts toward the next tick. A `name` is for people to read, like `"Players: movement"`, and changes as the engine does, so show it rather than look one up. |
-| `worstTick` | `ProfileWorstTick` | Experimental. The one tick since the last reset whose biggest engine part took longest, [broken down](#the-worst-tick). |
 | `mods` | `{ ModProfileTiming }` | Each mod, with `mod`, `realm`, `averageSeconds` (its time per frame), `longestSeconds` (its longest frame), and `memoryBytes` (experimental: how much memory its scripts use now, in bytes). On someone else's server, that server's mods see only its own mods here. Between [`Profiler.startDetail`](/api/timers/profiler-start-detail/) and `Profiler.stopDetail`, `sources` lists the mod's 10 slowest handlers and timers, each with `source` (what and where, like `"Timers.every at server/modules/population.luau:615"`), `calls`, `averageSeconds`, and `longestSeconds`; otherwise it's empty. |
 | `counts` |  | How many `entities`, `effects`, `projectiles`, `sounds`, and `lines` there are. |
-
-## The worst tick
-
-Experimental. Averages over a window can hide one long tick. `worstTick` names what that tick spent its time on:
-
-```lua
-local worst = Profiler.report().worstTick
-print(`worst tick: {worst.seconds * 1000} ms`)
-for _, part in worst.sections do
-    print(`  {part.name}: {part.seconds * 1000} ms`)
-end
-```
-
-- `sections` holds up to 12 of that tick's engine parts, biggest first, each with `name` and `seconds`, its time in that tick.
-- `seconds` is the biggest part's time, the first in `sections`. It's the same as the largest `longestSeconds` in `report.sections`.
-- Parts sit inside each other, as in `report.sections`: on the server, `"Game step (physics tick)"` holds most of the others, so it's usually first and close to the whole tick. Don't add the parts up.
-- Mods' own time isn't in it. That's in `mods`.
-- `Profiler.reset()` starts it again.
 
 ## On the server
 
@@ -77,7 +58,25 @@ end)
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
+| `worstTick` | `ProfileWorstTick` | Experimental. The longest tick since the last reset, [broken down](#the-worst-tick) into the engine parts it spent its time in. |
 | `ticks` | `ProfileTicks` | `perSecond`, the tick rate (60). `ran`, the ticks run since the last reset. `behind`, the ticks the clock owed that the server didn't run, because it fell behind. `averageSeconds` and `longestSeconds`, how long one tick took on average and at most, the physics engine's step included. Over a tick's length (16.7 ms at 60), the server falls behind. |
 | `network` | `ServerTraffic` | `sentBytes`, `receivedBytes`, `sentPackets`, and `receivedPackets` since the server started, over the network only. `players` lists each player who joined over the network, with `player` and `sentBytes`, everything sent to them since they joined. Take two reports apart to get a rate. |
 
-The engine parts are the server's own, like `"Players: movement"`, `"Game step (physics tick)"`, and `"Network: send changes"`. `Profiler.reset()` starts the times and `ticks` again, but not the byte counts.
+The engine parts are the server's own, like `"Players: movement"`, `"Game step (physics tick)"`, and `"Network: send changes"`. `Profiler.reset()` starts the times, `ticks`, and `worstTick` again, but not the byte counts.
+
+### The worst tick
+
+Experimental. An average over a window can hide one long tick. `worstTick` names what the longest one spent its time on:
+
+```lua server
+local worst = Profiler.report().worstTick
+print(`worst tick: {worst.seconds * 1000} ms`)
+for _, part in worst.sections do
+    print(`  {part.name}: {part.seconds * 1000} ms`)
+end
+```
+
+- `seconds` is that tick's whole length, timed like `ticks`, so it's the same as `ticks.longestSeconds`.
+- `sections` holds up to 12 of its engine parts, biggest first, each with `name` and `seconds`, its time in that tick.
+- Parts sit inside each other, as in `sections`: `"Game step (physics tick)"` holds most of the others, so don't add them up. Time outside every named part counts toward `seconds` too, so it's at least as long as any part.
+- Mods' own time isn't in it. That's in `mods`.
