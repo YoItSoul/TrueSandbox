@@ -10873,6 +10873,17 @@
 			"experimental": false
 		}
 	],
+	"ModProfileTiming.memoryBytes": [
+		{
+			"declaration": "read ModProfileTiming.memoryBytes: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"ModProfileTiming.mod": [
 		{
 			"declaration": "read ModProfileTiming.mod: string",
@@ -13931,6 +13942,28 @@
 			"experimental": false
 		}
 	],
+	"ProfileMemory.maxBytes": [
+		{
+			"declaration": "read ProfileMemory.maxBytes: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ProfileMemory.usedBytes": [
+		{
+			"declaration": "read ProfileMemory.usedBytes: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"ProfileReport.counts": [
 		{
 			"declaration": "read ProfileReport.counts: { read entities: number, read effects: number, read projectiles: number, read sounds: number, read lines: number }",
@@ -14094,6 +14127,16 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"Profiler.memory": [
+		{
+			"declaration": "Profiler.memory: () -> ProfileMemory",
+			"realms": [
+				"server",
+				"client"
+			],
+			"experimental": true
 		}
 	],
 	"Profiler.report": [
@@ -30596,6 +30639,17 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"type ProfileMemory": [
+		{
+			"declaration": "export type ProfileMemory = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"type ProfileReport": [

@@ -1,0 +1,32 @@
+---
+title: Profiler.memory
+description: Gives back how much memory your mod's scripts use, and the most they may, so a mod can see a leak before it hits the limit.
+member: Profiler.memory
+covers: [ProfileMemory]
+summary: Gives back how much memory your mod's scripts use, and the most they may.
+group: Profiler
+related: [Profiler.report]
+guide: /start/debugging/
+---
+
+Experimental. Gives back how much memory your mod's scripts use, and the most they may, on the side the code runs on.
+
+```lua
+Timers.every(60, function()
+    local memory = Profiler.memory()
+    if memory.usedBytes > memory.maxBytes * 0.8 then
+        Log.warn(`Using {memory.usedBytes // (1024 * 1024)} MB of {memory.maxBytes // (1024 * 1024)} MB`)
+    end
+end)
+```
+
+## Returns
+
+`ProfileMemory`, a table you can only read:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `usedBytes` | `number` | How much memory your mod's scripts on this side use now, in bytes. |
+| `maxBytes` | `number` | The most they may use, usually 64 MB. A mod that goes past it is stopped with an error. |
+
+It's only your own mod. [`Profiler.report()`](/api/timers/profiler-report/) gives every mod's `memoryBytes`, and `gcinfo()` gives your own use in KB.

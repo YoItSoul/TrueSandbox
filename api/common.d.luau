@@ -284,8 +284,15 @@ export type ModProfileTiming = {
     read averageSeconds: number,
     read longestSeconds: number,
     read sources: { ScriptSourceTiming },
+    read memoryBytes: number, -- experimental
     read averageMs: number, -- deprecated: use averageSeconds
     read longestMs: number, -- deprecated: use longestSeconds
+}
+
+-- Profiler.memory(): how much memory the calling mod's scripts use, and the most they may.
+export type ProfileMemory = { -- experimental
+    read usedBytes: number, -- experimental
+    read maxBytes: number, -- experimental
 }
 
 export type ProfileReport = {

@@ -1839,6 +1839,7 @@ export type ServerProfileReport = {
 
 declare Profiler: {
     report: () -> ServerProfileReport,
+    memory: () -> ProfileMemory, -- experimental
     reset: () -> (),
     startDetail: () -> (),
     stopDetail: () -> (),

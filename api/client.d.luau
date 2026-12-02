@@ -1597,6 +1597,7 @@ export type LineOptions = {
 
 declare Profiler: {
     report: () -> ProfileReport,
+    memory: () -> ProfileMemory, -- experimental
     reset: () -> (),
     startDetail: () -> (),
     stopDetail: () -> (),
