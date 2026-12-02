@@ -179,6 +179,8 @@ sudo sysctl -w net.core.rmem_max=4194304
 echo "net.core.rmem_max = 4194304" | sudo tee /etc/sysctl.d/90-true-sandbox.conf
 ```
 
+On Windows the server widens its buffer by itself, so there's nothing to set.
+
 What players see on a busy server:
 
 - **A line to join.** The server lets 16 players a second start joining and has at most 64 joining at once, so a crowd coming back after a restart doesn't stall anyone. Players waiting see their place and, once the line moves, about how long is left. A server that fills while they wait tells them it's full.
