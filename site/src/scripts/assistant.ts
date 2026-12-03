@@ -1,7 +1,7 @@
-// The docs assistant's chat, on every docs page: a button in the corner that opens a panel with
-// the conversation. Asking shows the pages that cover the question at once, then what the
-// assistant is doing while it writes and checks an answer (tools/docs_assistant/server.py), then
-// the answer, or why there's none. The conversation, and whether the panel is open, are kept in
+// The docs assistant's chat, on every docs page: an "Ask AI" button beside the search bar (or
+// Shift+Enter in search) opens a panel with the conversation, and − minimizes it. Asking shows
+// the pages that cover the question at once, then what the assistant is doing while it writes
+// and checks an answer (tools/docs_assistant/server.py), then the answer, or why there's none. The conversation, and whether the panel is open, are kept in
 // localStorage, so they're still there on the next page. An answer still being written goes on
 // on the server; the next page picks it up again by its job's id from /assistant/result/<id>,
 // which doesn't count as a new question. Answers are drawn from plain text with a small Markdown
@@ -26,7 +26,7 @@ type Exchange = {
 	finished: boolean;
 };
 
-type Saved = { open: boolean; exchanges: Exchange[]; readyAt: number };
+type Saved = { open: boolean; exchanges: Exchange[]; readyAt: number; unseen: boolean };
 
 const KEY = 'truedocs-assistant';
 const ASK_ADDRESS = '/assistant/ask';
@@ -58,7 +58,7 @@ function load(): Saved {
 	} catch {
 		// Nothing kept yet, or something unreadable: start fresh.
 	}
-	return { open: false, exchanges: [], readyAt: 0 };
+	return { open: false, exchanges: [], readyAt: 0, unseen: false };
 }
 
 const state = load();
@@ -225,15 +225,22 @@ function apply(exchange: Exchange, event: any) {
 		exchange.error = event.message;
 	} else if (event.type === 'done') {
 		exchange.finished = true;
+		state.unseen = !state.open;
 	}
 }
 
 // ---- The panel ----
 
+// "Ask AI" sits beside the search bar, and opens the chat. A dot on it says an answer is coming,
+// or came while the chat was minimized.
+const SPARKLE =
+	'<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg>';
 const launcher = document.createElement('button');
 launcher.type = 'button';
 launcher.className = 'assistant-launcher';
-launcher.textContent = 'Ask the docs';
+launcher.setAttribute('aria-label', 'Ask the docs with AI');
+launcher.title = 'Ask the docs with AI (Shift+Enter in search)';
+launcher.innerHTML = `${SPARKLE}<span class="assistant-launcher-label">Ask AI</span>`;
 
 const panel = document.createElement('section');
 panel.className = 'assistant-panel';
@@ -242,7 +249,7 @@ panel.innerHTML = `
 	<header class="assistant-header">
 		<strong>Ask the docs</strong>
 		<button type="button" data-new>New chat</button>
-		<button type="button" data-close aria-label="Close">×</button>
+		<button type="button" data-close aria-label="Minimize" title="Minimize: the chat is kept">−</button>
 	</header>
 	<div class="assistant-log" data-log aria-live="polite"></div>
 	<form class="assistant-form" data-form>
@@ -266,7 +273,10 @@ function exchangeHtml(exchange: Exchange): string {
 
 function draw() {
 	panel.hidden = !state.open;
-	launcher.hidden = state.open;
+	const busy = state.exchanges.some((exchange) => !exchange.finished && !exchange.error);
+	launcher.classList.toggle('assistant-busy', busy);
+	launcher.classList.toggle('assistant-unseen', !busy && !state.open && state.unseen);
+	launcher.setAttribute('aria-expanded', String(state.open));
 	const intro = '<p class="assistant-intro">Ask how to make something with the API. You get the pages that cover it at once, then a checked answer.</p>';
 	// Someone reading the pages higher up keeps their place; at the bottom, it follows along.
 	const following = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
@@ -293,6 +303,7 @@ function countDown() {
 
 function setOpen(open: boolean) {
 	state.open = open;
+	state.unseen = state.unseen && !open;
 	draw();
 	if (open) question.focus();
 }
@@ -399,7 +410,7 @@ question.addEventListener('keydown', (event) => {
 	}
 });
 
-launcher.addEventListener('click', () => setOpen(true));
+launcher.addEventListener('click', () => setOpen(!state.open));
 panel.querySelector('[data-close]')!.addEventListener('click', () => setOpen(false));
 panel.querySelector('[data-new]')!.addEventListener('click', () => {
 	state.exchanges = [];
@@ -409,6 +420,59 @@ document.addEventListener('click', (event) => {
 	if ((event.target as Element | null)?.closest('[data-assistant-open]')) setOpen(true);
 });
 
-document.body.append(launcher, panel);
+// ---- From the search bar ----
+
+// Shift+Enter in search, or the button above its results, asks the assistant what was typed. The
+// chat opens with it; if it can't ask yet (an answer is still coming, or the cooldown), the
+// question waits in the box.
+function askFromSearch(text: string) {
+	const dialog = document.querySelector<HTMLDialogElement>('site-search dialog');
+	dialog?.close();
+	document.body.removeAttribute('data-search-modal-open');
+	setOpen(true);
+	if (!text.trim()) return;
+	if (sendButton.disabled) {
+		question.value = text.trim();
+		return;
+	}
+	ask(text.trim());
+}
+
+function searchText(): string {
+	return document.querySelector<HTMLInputElement>('site-search input[type="search"], site-search .pagefind-ui__search-input')?.value ?? '';
+}
+
+document.addEventListener(
+	'keydown',
+	(event) => {
+		const inSearch = (event.target as Element | null)?.closest('site-search');
+		if (inSearch && event.key === 'Enter' && event.shiftKey) {
+			event.preventDefault();
+			event.stopPropagation();
+			askFromSearch(searchText());
+		}
+	},
+	true,
+);
+
+function addSearchHint(search: Element) {
+	const container = search.querySelector('.search-container');
+	if (!container || container.querySelector('.assistant-search-hint')) return;
+	const hint = document.createElement('p');
+	hint.className = 'assistant-search-hint';
+	hint.innerHTML = `<button type="button">${SPARKLE} Ask AI</button><span>or press <kbd>Shift</kbd>+<kbd>Enter</kbd> to ask the assistant about what you typed.</span>`;
+	hint.querySelector('button')!.addEventListener('click', () => askFromSearch(searchText()));
+	container.prepend(hint);
+}
+
+const search = document.querySelector('site-search');
+if (search) {
+	search.after(launcher);
+	addSearchHint(search);
+} else {
+	document.body.append(launcher);
+	launcher.classList.add('assistant-launcher-corner');
+}
+document.body.append(panel);
 draw();
 state.exchanges.filter((exchange) => !exchange.finished && !exchange.error).forEach(resume);

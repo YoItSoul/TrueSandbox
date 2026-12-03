@@ -1,19 +1,92 @@
-/* The docs assistant's corner button and chat panel (src/scripts/assistant.ts), on every page. */
+/* The docs assistant's "Ask AI" button beside search, its hint in the search dialog, and its
+   chat panel (src/scripts/assistant.ts), on every page. */
 
 .assistant-launcher {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	margin-inline-start: 0.5rem;
+	padding: 0.45rem 0.8rem;
+	border: 1px solid var(--sl-color-accent);
+	border-radius: 0.5rem;
+	background: transparent;
+	color: var(--sl-color-accent-high);
+	font: inherit;
+	font-size: var(--sl-text-sm);
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.assistant-launcher:hover,
+.assistant-launcher[aria-expanded='true'] {
+	background: var(--sl-color-accent-low);
+}
+
+/* A dot: pulsing while an answer is coming, steady once one came while the chat was minimized. */
+.assistant-launcher.assistant-busy::after,
+.assistant-launcher.assistant-unseen::after {
+	content: '';
+	position: absolute;
+	top: -0.25rem;
+	right: -0.25rem;
+	width: 0.6rem;
+	height: 0.6rem;
+	border-radius: 50%;
+	background: var(--sl-color-accent);
+}
+
+.assistant-launcher.assistant-busy::after {
+	animation: assistant-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes assistant-pulse {
+	50% {
+		opacity: 0.3;
+	}
+}
+
+.assistant-launcher-corner {
 	position: fixed;
 	right: 1.25rem;
 	bottom: 1.25rem;
 	z-index: 50;
-	padding: 0.6rem 1.1rem;
+}
+
+.assistant-search-hint {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0 0 0.75rem;
+	color: var(--sl-color-gray-3);
+	font-size: var(--sl-text-sm);
+}
+
+.assistant-search-hint button {
+	display: flex;
+	align-items: center;
+	gap: 0.3rem;
+	padding: 0.3rem 0.7rem;
 	border: 1px solid var(--sl-color-accent);
-	border-radius: 999px;
-	background: var(--sl-color-accent);
-	color: var(--sl-color-black);
+	border-radius: 0.5rem;
+	background: var(--sl-color-accent-low);
+	color: var(--sl-color-accent-high);
 	font: inherit;
-	font-weight: 600;
 	cursor: pointer;
-	box-shadow: var(--sl-shadow-md);
+}
+
+.assistant-search-hint kbd {
+	padding: 0 0.3rem;
+	border: 1px solid var(--sl-color-gray-4);
+	border-radius: 0.25rem;
+	font-size: 0.85em;
+}
+
+@media (max-width: 50rem) {
+	.assistant-launcher-label {
+		display: none;
+	}
 }
 
 .assistant-panel {
@@ -32,8 +105,7 @@
 	font-size: var(--sl-text-sm);
 }
 
-.assistant-panel[hidden],
-.assistant-launcher[hidden] {
+.assistant-panel[hidden] {
 	display: none;
 }
 
