@@ -2,20 +2,27 @@
 
 Runs beside truedocs.studioblack.dev, on the same machine, with a local Gemma model in Ollama, so
 nothing is paid for and no question leaves the machine. nginx passes /assistant/ here (see
-README.md). For each question it:
+README.md). An answer must never say something false about the API, so nothing the model writes
+is shown until it's checked. For each question it:
 
 1. finds the docs, API, and code pieces that answer it (search.py, embeddings.py),
-2. asks the model, streaming its answer back as it's written,
-3. type-checks each Luau block in the answer against the realm's definitions (checking.py), and
-   if one fails, asks the model once to fix it and checks the fix.
+2. asks the model, with those pieces and the list of every API name, and keeps the answer back,
+3. checks every API name the answer mentions (verify.py) and type-checks every Luau block in it
+   against its realm's definitions (checking.py),
+4. if anything failed, gives the model what failed, the closest real names, and the pages about
+   them, and checks its new answer the same way, and
+5. shows the answer only if it passed. If it still fails, it shows none, and says which pages
+   cover the question instead.
 
-The answer streams as lines of JSON, one event a line:
-  {"type": "sources", "sources": [{"title", "url"}]}   the pieces it was given
-  {"type": "waiting", "ahead": 2}                      others' questions come first
-  {"type": "thinking"}                                 the model is thinking (ASSISTANT_THINK)
-  {"type": "text", "text": "..."}                      more of the answer
-  {"type": "check", "block": 0, "problems": [...]}     a code block's check ([] passed)
-  {"type": "fix", "block": 0, "text": "..."}           more of a fixed block, replacing it
+The checks can't prove an answer right: they prove every name in it exists and every code block
+type-checks. What it says those names do comes from the pages it was given.
+
+The visitor's page hears lines of JSON, one event a line:
+  {"type": "sources", "sources": [{"title", "url"}]}            the pieces it was given
+  {"type": "waiting", "ahead": 2}                               others' questions come first
+  {"type": "progress", "stage": "writing", "words": 120}        how far along it is
+  {"type": "answer", "text": "...", "blocks": 1}                the checked answer
+  {"type": "withheld", "problems": [...]}                       no answer passed the checks
   {"type": "done"} or {"type": "error", "message": "..."}
 
 The model answers one question at a time, since it runs on the CPU. Each address can ask once
@@ -36,6 +43,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import checking
+import verify
 from embeddings import Embedder, MeaningIndex
 from search import Index, Piece, load_index, picked_for
 
@@ -45,11 +53,8 @@ MOST_QUESTION = 1500
 MOST_HISTORY = 6
 MOST_HISTORY_TEXT = 4000
 MOST_BODY = 16 * 1024
-# A fix starts only while the answer is younger than this: a fix that doesn't land is better
-# shown failing than waited on.
-MOST_FIXES = 2
-FIX_DEADLINE_SECONDS = 45
-FIX_CONTEXT_CHARACTERS = 4000
+REVISE_CONTEXT_CHARACTERS = 5000
+PROGRESS_EVERY = 20
 NANOSECONDS = 1e9
 LOCAL_ADDRESSES = ("127.0.0.1", "::1")
 MEANING_RETRY_SECONDS = 300
@@ -57,9 +62,10 @@ MEANING_RETRY_SECONDS = 300
 SYSTEM_PROMPT = """You are the True Sandbox docs assistant on truedocs.studioblack.dev. You help people make mods for True Sandbox, a sandbox game whose mods are written in Luau, and you answer questions about what mods and players can do.
 
 How to answer:
-- Use the excerpts you're given: the docs, the API's definition files, the example mods, and the Base mods' code, as they are now. Use only functions, events, types, and fields that appear in them, or in Luau's standard library. Never make up an API member.
+- Never say anything false about the API. Use only the names in the API names list below and in the excerpts, and Luau's own libraries as far as the excerpts show them. Say what a function does, what it takes, and what it gives back only as the excerpts say. Never guess a name, an argument, a default, or a limit.
+- Every answer is checked before anyone sees it: each API name has to exist, and each code block has to pass Luau's type checker against the real API. An answer that fails isn't shown.
 - The API doesn't have a ready-made function for everything, and it doesn't need one: almost anything people want in the game can be built from what's there with plain Luau. When nothing in the excerpts does it directly, work out how to build it from the pieces that exist, and say that's what you're doing. Only say something can't be done when the rules below forbid it.
-- When the excerpts don't show enough to be sure, say which part you're unsure of and which page to check.
+- When the excerpts don't show enough to be sure, leave that part out and say which page covers it, rather than guess.
 - Link the pages you used, with the links the excerpts give.
 - Write code in Luau, typed where it helps. Start each code block with a comment naming its file in the mod, like `-- server/main.luau`, `-- client/hud.luau`, or `-- shared/config.luau`. The folder is where it runs: server/ on the server, client/ on each player's game, shared/ on both.
 - Keep answers short: a sentence or two on the approach, the code, then anything to watch out for.
@@ -73,15 +79,22 @@ The game's rules, which every answer follows:
 
 If a question isn't about True Sandbox or making mods for it, say in one sentence that you only help with True Sandbox."""
 
-FIX_PROMPT = """The type checker found these problems in code block {number} of your answer, checked as {realm}/main.luau in strict mode:
+REVISE_PROMPT = """Your answer can't be shown yet. The checker found these problems:
 
 {problems}
 
-More excerpts about what that code uses:
+Excerpts about what you need instead:
 
 {excerpts}
 
-Reply with only the corrected code block, in a ```lua fence, starting with the same file comment. Use only API members from the excerpts, with the arguments they show."""
+Write the whole answer again with every problem fixed, in the same form. Use only names from the API names list and the excerpts, with the arguments the excerpts show. If the excerpts don't show a way to do part of it, leave that part out and say which page covers it."""
+
+
+@dataclass(frozen=True)
+class Review:
+    problems: list[str]
+    unknowns: list[verify.Unknown]
+    failing: list[checking.Block]
 
 
 @dataclass(frozen=True)
@@ -136,6 +149,8 @@ class Knowledge:
         self.read_time = 0.0
         self.meaning_started = -MEANING_RETRY_SECONDS
         self.working_out = False
+        self.known_names: verify.Known | None = None
+        self.names_text = ""
 
     def index_file(self) -> Path:
         return self.settings.data / "index.json"
@@ -145,12 +160,23 @@ class Knowledge:
         with self.lock:
             if self.index is None or changed != self.read_time:
                 self.index, self.meaning, self.read_time = load_index(self.index_file()), None, changed
+                self.known_names = verify.load_known(self.settings.data / "api_known.json")
+                self.names_text = (self.settings.data / "api_names.txt").read_text(encoding="utf-8")
                 self.meaning_started = -MEANING_RETRY_SECONDS
                 log(f"Read {len(self.index.pieces)} pieces")
             if self.meaning is None and not self.working_out and time.monotonic() - self.meaning_started >= MEANING_RETRY_SECONDS:
                 self.working_out, self.meaning_started = True, time.monotonic()
                 threading.Thread(target=self.work_out_meaning, args=(self.index,), daemon=True).start()
             return self.index, self.meaning
+
+    def known(self) -> verify.Known:
+        self.current()
+        assert self.known_names is not None
+        return self.known_names
+
+    def names(self) -> str:
+        self.current()
+        return self.names_text
 
     def work_out_meaning(self, index: Index):
         settings = self.settings
@@ -247,76 +273,84 @@ class Assistant:
         self.queue = Queue(settings.most_waiting)
         self.cooldowns = Cooldowns(settings.cooldown_seconds)
 
-    def chat(self, messages: list[dict], send, event_type: str, extra: dict) -> str:
-        """Streams the model's reply to `send` as events, and gives back the whole reply."""
+    def chat(self, messages: list[dict], send, stage: str) -> str:
+        """The model's whole reply. None of it reaches the visitor before it's checked: they hear
+        only how far along it is."""
         settings = self.settings
-        options = {"temperature": 0.3, "num_predict": settings.answer_tokens, "num_ctx": settings.window_tokens}
+        options = {"temperature": 0.2, "num_predict": settings.answer_tokens, "num_ctx": settings.window_tokens}
         body = json.dumps({"model": settings.model, "messages": messages, "stream": True, "think": settings.thinks, "options": options})
         request = urllib.request.Request(f"{settings.ollama}/api/chat", body.encode("utf-8"), {"Content-Type": "application/json"})
-        written = []
-        thinking_said = False
+        written: list[str] = []
         with urllib.request.urlopen(request, timeout=300) as response:
             for line in response:
                 part = json.loads(line)
-                if part.get("message", {}).get("thinking") and not thinking_said:
-                    thinking_said = True
-                    send({"type": "thinking", **extra})
-                text = part.get("message", {}).get("content", "")
-                if text:
-                    written.append(text)
-                    send({"type": event_type, "text": text, **extra})
+                written.append(part.get("message", {}).get("content", ""))
+                if len(written) % PROGRESS_EVERY == 0:
+                    send({"type": "progress", "stage": stage, "words": len("".join(written).split())})
                 if part.get("done"):
-                    log_timings(event_type, part)
+                    log_timings(stage, part)
                     break
         return "".join(written)
 
-    def fix_blocks(self, messages: list[dict], answer: str, given: list[Piece], started: float, send):
-        """Checks each code block, and asks for a fix of the first MOST_FIXES that fail, each once
-        and only while the answer is younger than FIX_DEADLINE_SECONDS, with more excerpts found
-        from the block's code and problems."""
+    def review(self, answer: str) -> Review:
+        """Everything in the answer that isn't in the API or Luau: names, and code that fails the
+        type check. Without the type checker, no code can be shown, so code counts as failing."""
         settings = self.settings
-        if not settings.analyzer.exists():
-            return
-        failing = []
-        for number, block in enumerate(checking.blocks_in(answer)):
-            problems = checking.check(settings.analyzer, settings.data, block)
-            send({"type": "check", "block": number, "problems": [str(problem) for problem in problems]})
-            if problems:
-                failing.append((number, block, problems))
-        for number, block, problems in failing[:MOST_FIXES]:
-            if time.monotonic() - started > FIX_DEADLINE_SECONDS:
-                return
-            self.fix_block(messages, answer, given, (number, block, problems), send)
+        known = self.knowledge.known()
+        unknowns = verify.problems_in(known, answer)
+        problems = [str(unknown) for unknown in unknowns]
+        failing: list[checking.Block] = []
+        for number, block in enumerate(checking.blocks_in(answer), 1):
+            if not settings.analyzer.exists():
+                problems.append(f"Code block {number} can't be checked, since the type checker isn't installed.")
+                continue
+            found = checking.check(settings.analyzer, settings.data, block)
+            problems += [f"Code block {number} ({block.realm}/main.luau), {problem}" for problem in found]
+            failing += [block] if found else []
+        return Review(problems, unknowns, failing)
 
-    def fix_block(self, messages: list[dict], answer: str, given: list[Piece], failing: tuple, send):
-        settings = self.settings
-        number, block, problems = failing
-        listed = "\n".join(f"- {problem}" for problem in problems[:12])
+    def excerpts_for(self, review: Review, given: list[Piece]) -> list[Piece]:
+        """The pages that say what the answer got wrong: each wrong name's words searched for, so
+        "sendToAll" finds the page about sending to everyone, and each failing block's code."""
         index, meaning = self.knowledge.current()
-        found = picked_for(index, f"{block.code}\n{listed}", FIX_CONTEXT_CHARACTERS * 2, meaning.closest if meaning else None)
-        more = [piece for piece in found if piece not in given][:6]
-        more = [piece for at, piece in enumerate(more) if sum(len(each.text) for each in more[: at + 1]) <= FIX_CONTEXT_CHARACTERS]
-        asking = FIX_PROMPT.format(number=number + 1, realm=block.realm, problems=listed, excerpts=excerpts_text(more) or "(none)")
-        fixed = self.chat([*messages, {"role": "assistant", "content": answer}, {"role": "user", "content": asking}], send, "fix", {"block": number})
-        again = checking.blocks_in(fixed)
-        if again:
-            rechecked = checking.check(settings.analyzer, settings.data, again[0])
-            send({"type": "check", "block": number, "fixed": True, "problems": [str(problem) for problem in rechecked]})
+        by_meaning = meaning.closest if meaning else None
+        asked = [f"{unknown.name} {' '.join(verify.word_parts(unknown.name))} {' '.join(unknown.closest)}" for unknown in review.unknowns]
+        asked += [block.code for block in review.failing]
+        more: list[Piece] = []
+        for question in asked:
+            more += [piece for piece in picked_for(index, question, REVISE_CONTEXT_CHARACTERS, by_meaning)[:3] if piece not in given]
+        kept, used = [], 0
+        for piece in dict.fromkeys(more):
+            if used + len(piece.text) <= REVISE_CONTEXT_CHARACTERS:
+                kept.append(piece)
+                used += len(piece.text)
+        return kept
 
     def answer(self, question: str, history: list[dict], send):
-        started = time.monotonic()
         index, meaning = self.knowledge.current()
         asked = " ".join([turn["content"] for turn in history if turn["role"] == "user"][-1:] + [question])
         pieces = picked_for(index, asked, self.settings.context_characters, meaning.closest if meaning else None)
         send({"type": "sources", "sources": [{"title": piece.title, "url": piece.url} for piece in pieces]})
-        excerpts = excerpts_text(pieces)
+        system = f"{SYSTEM_PROMPT}\n\nEvery API name, by global (the realms it's in), then each type's methods:\n\n{self.knowledge.names()}"
         messages = [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": system},
             *history,
-            {"role": "user", "content": f"Excerpts:\n\n{excerpts}\n\n---\n\nQuestion: {question}"},
+            {"role": "user", "content": f"Excerpts:\n\n{excerpts_text(pieces)}\n\n---\n\nQuestion: {question}"},
         ]
-        answer = self.chat(messages, send, "text", {})
-        self.fix_blocks(messages, answer, pieces, started, send)
+        draft = self.chat(messages, send, "writing")
+        send({"type": "progress", "stage": "checking"})
+        review = self.review(draft)
+        if review.problems:
+            listed = "\n".join(f"- {problem}" for problem in review.problems[:16])
+            asking = REVISE_PROMPT.format(problems=listed, excerpts=excerpts_text(self.excerpts_for(review, pieces)) or "(none)")
+            draft = self.chat([*messages, {"role": "assistant", "content": draft}, {"role": "user", "content": asking}], send, "fixing")
+            send({"type": "progress", "stage": "checking"})
+            review = self.review(draft)
+        if review.problems:
+            log(f"Withheld an answer: {review.problems}")
+            send({"type": "withheld", "problems": review.problems})
+            return
+        send({"type": "answer", "text": draft, "blocks": len(checking.blocks_in(draft))})
 
     def take_turn(self, question: str, history: list[dict], send):
         ahead = self.queue.join()

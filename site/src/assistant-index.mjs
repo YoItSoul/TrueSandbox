@@ -1,8 +1,11 @@
 // What the docs assistant searches (tools/docs_assistant/): every docs page cut into its sections,
 // the API's definition files, the examples, and the Base mods' code and READMEs, as pieces of a
 // few thousand characters each with where they came from. Written to dist/assistant/ after each
-// build, beside the definitions the assistant type-checks its code with, so publishing the site
-// publishes the assistant's knowledge too.
+// build, beside the definitions the assistant type-checks its code with, and api_names.txt, every
+// global's functions and events and every type's methods by name, which goes in front of every
+// question so the model reaches for names that exist, and api_known.json, every name a mod can
+// use (the API's, and the Luau libraries' as their docs pages list them), which every answer is
+// checked against before anyone sees it. Publishing the site publishes all of it.
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -138,6 +141,80 @@ function realmDefinitions(root, realm) {
 		.join('\n');
 }
 
+function baseType(type) {
+	return type.trim().replace(/<.*$/, '');
+}
+
+// "Net (server): broadcast, listen, sendTo", one line for each global in each set of realms
+// where it's the same, then each type's methods. Only functions and events: fields and option
+// keys are on the pages the search finds.
+function apiNames(members) {
+	const callable = new Map();
+	for (const [name, forms] of Object.entries(members)) {
+		const parts = name.match(/^(\w+)([.:])(\w+)$/);
+		const declaration = forms[0].declaration;
+		if (!parts || !(declaration.includes('->') || declaration.includes('Signal'))) {
+			continue;
+		}
+		const owned = callable.get(parts[1]) ?? [];
+		owned.push({ method: parts[2] === ':', name: parts[3] });
+		callable.set(parts[1], owned);
+	}
+	const globals = [];
+	for (const [name, forms] of Object.entries(members)) {
+		for (const form of name.includes('.') || name.includes(':') ? [] : forms) {
+			const declared = form.declaration.match(/^declare (\w+): (.*)$/);
+			const types = declared ? [name, ...declared[2].split('&').map(baseType)] : [];
+			const names = [...new Set(types.flatMap((type) => (callable.get(type) ?? []).map((member) => member.name)))];
+			if (names.length) {
+				globals.push(`${name} (${form.realms.join('/')}): ${names.join(', ')}`);
+			}
+		}
+	}
+	const methods = [...callable]
+		.map(([type, owned]) => [type, [...new Set(owned.filter((member) => member.method).map((member) => member.name))]])
+		.filter(([, names]) => names.length)
+		.map(([type, names]) => `${type}: ${names.join(', ')}`);
+	return `${[...new Set(globals)].join('\n')}\n\nMethods, called as value:method():\n${methods.join('\n')}\n`;
+}
+
+const LUAU_LIBRARIES = ['math', 'string', 'table', 'vector', 'buffer', 'bit32', 'utf8', 'coroutine', 'os', 'debug'];
+
+// Every Head.member a mod can write: each type's and global's members from api.json, a global's
+// declared types' members under the global's own name, and the Luau libraries' functions from
+// their docs pages, which list only what mods get. `methods` is every name that can follow a
+// colon: the API's methods and the string library's, since text:upper() works.
+function knownNames(members, docsFolder) {
+	const heads = {};
+	const methods = new Set();
+	const add = (head, name) => (heads[head] ??= new Set()).add(name);
+	for (const name of Object.keys(members)) {
+		const parts = name.match(/^(\w+)([.:])(\w+)$/);
+		if (parts) {
+			add(parts[1], parts[3]);
+			if (parts[2] === ':') methods.add(parts[3]);
+		}
+	}
+	for (const [name, forms] of Object.entries(members)) {
+		for (const form of name.includes('.') || name.includes(':') ? [] : forms) {
+			const declared = form.declaration.match(/^declare (\w+): (.*)$/);
+			for (const type of declared ? declared[2].split('&').map(baseType) : []) {
+				(heads[type] ?? []).forEach((member) => add(name, member));
+			}
+			if (declared) add(name, '');
+		}
+	}
+	for (const library of LUAU_LIBRARIES) {
+		const page = readFileSync(join(docsFolder, 'api', `${library}.mdx`), 'utf-8');
+		for (const [, member] of page.matchAll(new RegExp(`\\b${library}\\.(\\w+)`, 'g'))) {
+			add(library, member);
+			if (library === 'string') methods.add(member);
+		}
+	}
+	const listed = Object.fromEntries(Object.entries(heads).map(([head, names]) => [head, [...names].filter(Boolean).sort()]));
+	return { heads: listed, methods: [...methods].sort() };
+}
+
 export function writeAssistantIndex(siteFolder, outFolder) {
 	const root = join(siteFolder, '..');
 	const isLuau = (name) => name.endsWith('.luau');
@@ -153,6 +230,10 @@ export function writeAssistantIndex(siteFolder, outFolder) {
 	for (const realm of REALMS) {
 		writeFileSync(join(outFolder, `${realm}.d.luau`), realmDefinitions(root, realm));
 	}
+	const members = JSON.parse(readFileSync(join(siteFolder, 'src', 'data', 'api.json'), 'utf-8'));
+	writeFileSync(join(outFolder, 'api_names.txt'), apiNames(members));
+	const known = knownNames(members, join(siteFolder, 'src', 'content', 'docs'));
+	writeFileSync(join(outFolder, 'api_known.json'), JSON.stringify(known));
 	return pieces.length;
 }
 

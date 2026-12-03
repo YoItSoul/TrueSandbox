@@ -1,8 +1,8 @@
 ---
-// The docs assistant's box: a question, the answer as it streams in from /assistant/ask (see
-// tools/docs_assistant/server.py), the pages it read, and whether each code block passed the type
-// check. Answers are drawn from plain text with a small Markdown reader that escapes everything
-// first, so nothing the model writes can become HTML of its own.
+// The docs assistant's box: a question, how far along the answer is, then the answer once it has
+// passed the checks in /assistant/ask (see tools/docs_assistant/server.py), or none if it didn't,
+// and the pages it read. Answers are drawn from plain text with a small Markdown reader that
+// escapes everything first, so nothing the model writes can become HTML of its own.
 ---
 
 <div class="ask" data-ask>
@@ -24,7 +24,6 @@
 </div>
 
 <script>
-	type Check = { problems: string[]; fixed?: boolean };
 	type Turn = { role: 'user' | 'assistant'; text: string };
 	type Source = { title: string; url: string };
 
@@ -80,42 +79,32 @@
 			.join('');
 	}
 
-	function checkLine(check: Check | undefined): string {
-		if (!check) {
-			return '';
-		}
-		if (check.problems.length === 0) {
-			const said = check.fixed ? 'Fixed, and passes the type check' : 'Passes the type check';
-			return `<p class="ask-check ask-check-ok">${said}</p>`;
-		}
-		const listed = check.problems.map((problem) => `<li>${escaped(problem)}</li>`).join('');
-		const said = check.fixed ? 'Still has problems after a fix. Check it against the docs:' : 'The type check found problems:';
-		return `<div class="ask-check ask-check-bad"><p>${said}</p><ul>${listed}</ul></div>`;
+	// The answer as HTML, with code fences as code blocks.
+	function rendered(text: string): string {
+		return text
+			.split(/```/)
+			.map((part, at) => (at % 2 === 0 ? paragraphs(part) : `<pre class="ask-code"><code>${escaped(part.replace(/^[^\n]*\n/, '').replace(/\n$/, ''))}</code></pre>`))
+			.join('');
 	}
 
-	// The answer as HTML: code fences become code blocks, each with its check under it, and a
-	// fence still being written shows as code too.
-	function rendered(text: string, fixes: Map<number, string>, checks: Map<number, Check>): string {
-		const parts = text.split(/```/);
-		let html = '';
-		parts.forEach((part, at) => {
-			if (at % 2 === 0) {
-				html += paragraphs(part);
-				return;
-			}
-			const block = (at - 1) / 2;
-			const fixed = fixes.get(block)?.match(/```[^\n]*\n([\s\S]*?)(```|$)/)?.[1];
-			const code = fixed ?? part.replace(/^[^\n]*\n/, '');
-			html += `<pre class="ask-code"><code>${escaped(code.replace(/\n$/, ''))}</code></pre>${checkLine(checks.get(block))}`;
-		});
-		return html;
+	function checkedLine(blocks: number): string {
+		const code = blocks ? ', and its code passes the type check against the API' : '';
+		return `<p class="ask-check ask-check-ok">Checked: every API name in this answer exists${code}. Test it in the game too.</p>`;
 	}
 
-	function sourcesHtml(sources: Source[]): string {
+	function withheldHtml(problems: string[]): string {
+		const listed = problems.map((problem) => `<li>${escaped(problem)}</li>`).join('');
+		return (
+			"<p>I couldn't write an answer that checks out against the API, so I'm not showing one. The pages below cover what you asked.</p>" +
+			`<details class="ask-check ask-check-bad"><summary>What didn't check out</summary><ul>${listed}</ul></details>`
+		);
+	}
+
+	function sourcesHtml(sources: Source[], open: boolean): string {
 		const items = sources
 			.filter((source) => safeLink(source.url))
 			.map((source) => `<li><a href="${escaped(source.url)}">${escaped(source.title)}</a></li>`);
-		return items.length ? `<details class="ask-sources"><summary>Read ${items.length} piece${items.length === 1 ? '' : 's'}</summary><ul>${items.join('')}</ul></details>` : '';
+		return items.length ? `<details class="ask-sources"${open ? ' open' : ''}><summary>Read ${items.length} piece${items.length === 1 ? '' : 's'}</summary><ul>${items.join('')}</ul></details>` : '';
 	}
 
 	function addEntry(kind: 'user' | 'assistant', html: string): HTMLElement {
@@ -158,29 +147,35 @@
 			: "The assistant isn't answering right now. Try again in a minute.";
 	}
 
-	type Answer = { text: string; fixes: Map<number, string>; checks: Map<number, Check>; sources: Source[]; status: string };
+	type Answer = { text: string; blocks: number; problems: string[] | null; sources: Source[]; status: string };
+
+	const STAGES: Record<string, string> = {
+		writing: 'Writing an answer',
+		checking: 'Checking it against the API…',
+		fixing: 'Fixing what the check found',
+	};
 
 	function draw(entry: HTMLElement, answer: Answer) {
 		const status = answer.status ? `<p class="ask-status">${escaped(answer.status)}</p>` : '';
-		entry.innerHTML = status + rendered(answer.text, answer.fixes, answer.checks) + sourcesHtml(answer.sources);
+		const body = answer.problems ? withheldHtml(answer.problems) : answer.text ? rendered(answer.text) + checkedLine(answer.blocks) : '';
+		entry.innerHTML = status + body + sourcesHtml(answer.sources, answer.problems !== null);
 	}
 
 	function apply(answer: Answer, event: any) {
 		if (event.type === 'sources') {
 			answer.sources = event.sources;
-			answer.status = 'Thinking…';
+			answer.status = 'Writing an answer…';
 		} else if (event.type === 'waiting') {
 			answer.status = `Waiting for ${event.ahead} other question${event.ahead === 1 ? '' : 's'}…`;
-		} else if (event.type === 'thinking') {
-			answer.status = 'Thinking it through…';
-		} else if (event.type === 'text') {
-			answer.text += event.text;
+		} else if (event.type === 'progress') {
+			const words = typeof event.words === 'number' ? ` (${event.words} words)…` : '';
+			answer.status = (STAGES[event.stage] ?? 'Working') + (words || (event.stage === 'checking' ? '' : '…'));
+		} else if (event.type === 'answer') {
+			answer.text = event.text;
+			answer.blocks = event.blocks;
 			answer.status = '';
-		} else if (event.type === 'fix') {
-			answer.fixes.set(event.block, (answer.fixes.get(event.block) ?? '') + event.text);
-			answer.status = 'Fixing a code block…';
-		} else if (event.type === 'check') {
-			answer.checks.set(event.block, { problems: event.problems, fixed: event.fixed });
+		} else if (event.type === 'withheld') {
+			answer.problems = event.problems;
 			answer.status = '';
 		} else if (event.type === 'error') {
 			answer.status = event.message;
@@ -188,7 +183,7 @@
 	}
 
 	async function readAnswer(response: Response, entry: HTMLElement): Promise<Answer> {
-		const answer: Answer = { text: '', fixes: new Map(), checks: new Map(), sources: [], status: 'Reading the docs…' };
+		const answer: Answer = { text: '', blocks: 0, problems: null, sources: [], status: 'Reading the docs…' };
 		const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
 		let pending = '';
 		draw(entry, answer);
@@ -221,7 +216,9 @@
 				return;
 			}
 			const answer = await readAnswer(response, entry);
-			history = [...history, { role: 'user' as const, text }, { role: 'assistant' as const, text: answer.text }].slice(-MOST_TURNS);
+			if (answer.text) {
+				history = [...history, { role: 'user' as const, text }, { role: 'assistant' as const, text: answer.text }].slice(-MOST_TURNS);
+			}
 			clear.hidden = false;
 		} catch {
 			entry.innerHTML = '<p class="ask-status">The assistant only runs on truedocs.studioblack.dev, and it isn\'t answering right now.</p>';
