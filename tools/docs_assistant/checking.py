@@ -22,7 +22,11 @@ ANALYZER_LINE = re.compile(r"^(?P<file>.+?)\((?P<line>\d+),(?P<column>\d+)\): (?
 SKIPPED = ("Unknown require", "Cannot require", "unresolved require")
 CHECK_SECONDS = 20
 # A type spelled out in full can run to thousands of characters; its start says enough.
-LONG_TYPE = re.compile(r"'([^'\n]{80,})'")
+LONG_TYPE = re.compile(r"'([^'\n]{120,})'")
+
+
+def shortened(message: str) -> str:
+    return LONG_TYPE.sub(lambda long: f"'{long[1][:100]}…'", message)
 
 
 @dataclass(frozen=True)
@@ -51,14 +55,20 @@ def blocks_in(answer: str) -> list[Block]:
 
 
 def problems_in(output: str) -> list[Problem]:
-    problems = []
+    """The errors in the analyzer's output. A message can go on over the next lines (a type
+    mismatch says what didn't match under it), and those lines are joined to it."""
+    problems: list[Problem] = []
+    counts = False
     for line in output.splitlines():
         reported = ANALYZER_LINE.match(line)
-        if not reported or not reported["kind"].endswith("Error"):
+        if not reported:
+            if counts and line.strip():
+                last = problems[-1]
+                problems[-1] = Problem(last.line, f"{last.message} {shortened(line.strip())}")
             continue
-        if not any(skipped in reported["message"] for skipped in SKIPPED):
-            message = LONG_TYPE.sub(lambda long: f"'{long[1][:60]}…'", reported["message"])
-            problems.append(Problem(int(reported["line"]), message))
+        counts = reported["kind"].endswith("Error") and not any(skipped in reported["message"] for skipped in SKIPPED)
+        if counts:
+            problems.append(Problem(int(reported["line"]), shortened(reported["message"])))
     return problems
 
 

@@ -36,7 +36,7 @@ from pathlib import Path
 
 import checking
 from embeddings import Embedder, MeaningIndex
-from search import Index, load_index, picked_for
+from search import Index, Piece, load_index, picked_for
 
 ASK_PATH = "/assistant/ask"
 STATUS_PATH = "/assistant/status"
@@ -44,7 +44,11 @@ MOST_QUESTION = 1500
 MOST_HISTORY = 6
 MOST_HISTORY_TEXT = 4000
 MOST_BODY = 16 * 1024
-MOST_FIXES = 2
+# One fix round at most, and only while the answer is younger than this: a fix that doesn't
+# land is better shown failing than waited on.
+FIX_DEADLINE_SECONDS = 45
+FIX_CONTEXT_CHARACTERS = 4000
+NANOSECONDS = 1e9
 LOCAL_ADDRESSES = ("127.0.0.1", "::1")
 MEANING_RETRY_SECONDS = 300
 
@@ -71,7 +75,11 @@ FIX_PROMPT = """The type checker found these problems in code block {number} of 
 
 {problems}
 
-Reply with only the corrected code block, in a ```lua fence, starting with the same file comment. Use only API members from the excerpts."""
+More excerpts about what that code uses:
+
+{excerpts}
+
+Reply with only the corrected code block, in a ```lua fence, starting with the same file comment. Use only API members from the excerpts, with the arguments they show."""
 
 
 @dataclass(frozen=True)
@@ -102,7 +110,7 @@ class Settings:
             analyzer=Path(get("LUAU_ANALYZE", "/opt/TrueSandboxServer/luau-analyze")),
             cooldown_seconds=float(get("ASSISTANT_COOLDOWN_SECONDS", "20")),
             most_waiting=int(get("ASSISTANT_MOST_WAITING", "6")),
-            context_characters=int(get("ASSISTANT_CONTEXT_CHARACTERS", "14000")),
+            context_characters=int(get("ASSISTANT_CONTEXT_CHARACTERS", "9000")),
             answer_tokens=int(get("ASSISTANT_ANSWER_TOKENS", "1400")),
             window_tokens=int(get("ASSISTANT_WINDOW_TOKENS", "12288")),
         )
@@ -198,6 +206,15 @@ class ClientGone(Exception):
     pass
 
 
+def log_timings(what: str, done: dict):
+    """What Ollama says the reply cost: tokens read and written, and how long each took."""
+    read, writing = done.get("prompt_eval_count", 0), done.get("eval_count", 0)
+    read_seconds = done.get("prompt_eval_duration", 0) / NANOSECONDS
+    write_seconds = done.get("eval_duration", 0) / NANOSECONDS
+    load_seconds = done.get("load_duration", 0) / NANOSECONDS
+    log(f"{what}: read {read} tokens in {read_seconds:.1f} s, wrote {writing} in {write_seconds:.1f} s, loading took {load_seconds:.1f} s")
+
+
 def excerpts_text(pieces) -> str:
     parts = [f"[{number}] {piece.title} ({piece.url})\n{piece.text}" for number, piece in enumerate(pieces, 1)]
     return "\n\n---\n\n".join(parts)
@@ -241,30 +258,39 @@ class Assistant:
                     written.append(text)
                     send({"type": event_type, "text": text, **extra})
                 if part.get("done"):
+                    log_timings(event_type, part)
                     break
         return "".join(written)
 
-    def fix_blocks(self, messages: list[dict], answer: str, send):
-        """Checks each code block, and asks for a fix of the first few that fail."""
+    def fix_blocks(self, messages: list[dict], answer: str, given: list[Piece], started: float, send):
+        """Checks each code block, and asks once for a fix of the first that fails, with more
+        excerpts found from its code and problems."""
         settings = self.settings
         if not settings.analyzer.exists():
             return
-        fixes = 0
+        failing = []
         for number, block in enumerate(checking.blocks_in(answer)):
             problems = checking.check(settings.analyzer, settings.data, block)
             send({"type": "check", "block": number, "problems": [str(problem) for problem in problems]})
-            if not problems or fixes >= MOST_FIXES:
-                continue
-            fixes += 1
-            listed = "\n".join(f"- {problem}" for problem in problems[:12])
-            asking = FIX_PROMPT.format(number=number + 1, realm=block.realm, problems=listed)
-            fixed = self.chat([*messages, {"role": "assistant", "content": answer}, {"role": "user", "content": asking}], send, "fix", {"block": number})
-            again = checking.blocks_in(fixed)
-            if again:
-                rechecked = checking.check(settings.analyzer, settings.data, again[0])
-                send({"type": "check", "block": number, "fixed": True, "problems": [str(problem) for problem in rechecked]})
+            if problems:
+                failing.append((number, block, problems))
+        if not failing or time.monotonic() - started > FIX_DEADLINE_SECONDS:
+            return
+        number, block, problems = failing[0]
+        listed = "\n".join(f"- {problem}" for problem in problems[:12])
+        index, meaning = self.knowledge.current()
+        found = picked_for(index, f"{block.code}\n{listed}", FIX_CONTEXT_CHARACTERS * 2, meaning.closest if meaning else None)
+        more = [piece for piece in found if piece not in given][:6]
+        more = [piece for at, piece in enumerate(more) if sum(len(each.text) for each in more[: at + 1]) <= FIX_CONTEXT_CHARACTERS]
+        asking = FIX_PROMPT.format(number=number + 1, realm=block.realm, problems=listed, excerpts=excerpts_text(more) or "(none)")
+        fixed = self.chat([*messages, {"role": "assistant", "content": answer}, {"role": "user", "content": asking}], send, "fix", {"block": number})
+        again = checking.blocks_in(fixed)
+        if again:
+            rechecked = checking.check(settings.analyzer, settings.data, again[0])
+            send({"type": "check", "block": number, "fixed": True, "problems": [str(problem) for problem in rechecked]})
 
     def answer(self, question: str, history: list[dict], send):
+        started = time.monotonic()
         index, meaning = self.knowledge.current()
         asked = " ".join([turn["content"] for turn in history if turn["role"] == "user"][-1:] + [question])
         pieces = picked_for(index, asked, self.settings.context_characters, meaning.closest if meaning else None)
@@ -276,7 +302,7 @@ class Assistant:
             {"role": "user", "content": f"Excerpts:\n\n{excerpts}\n\n---\n\nQuestion: {question}"},
         ]
         answer = self.chat(messages, send, "text", {})
-        self.fix_blocks(messages, answer, send)
+        self.fix_blocks(messages, answer, pieces, started, send)
 
     def take_turn(self, question: str, history: list[dict], send):
         ahead = self.queue.join()

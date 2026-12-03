@@ -28,7 +28,7 @@ All are environment variables, set in the unit:
 | `LUAU_ANALYZE` | `/opt/TrueSandboxServer/luau-analyze` | The type checker, built as `tools/build_analyzer.sh` does in the engine. Without it, code isn't checked |
 | `ASSISTANT_COOLDOWN_SECONDS` | `20` | How long one address waits between questions |
 | `ASSISTANT_MOST_WAITING` | `6` | How many questions can wait behind the one being answered |
-| `ASSISTANT_CONTEXT_CHARACTERS` | `14000` | How much of the docs goes with each question |
+| `ASSISTANT_CONTEXT_CHARACTERS` | `9000` | How much of the docs goes with each question. The model reads about 545 tokens a second on the docs machine, and code is dense, so each 1,000 characters costs about half a second before the answer starts. The log says how many tokens each question read |
 | `ASSISTANT_ANSWER_TOKENS` | `1400` | The longest answer |
 | `ASSISTANT_WINDOW_TOKENS` | `12288` | The model's context window |
 | `ASSISTANT_PORT` | `8787` | The port on 127.0.0.1 nginx passes to |
