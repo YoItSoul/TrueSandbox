@@ -49,6 +49,7 @@ import sys
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -66,6 +67,11 @@ STATUS_PATH = "/assistant/status"
 RESULT_PATH = re.compile(r"/assistant/result/(?P<id>[A-Za-z0-9_-]{16,64})(?:\?from=(?P<start>\d{1,4}))?")
 HEARTBEAT_SECONDS = 15
 SNIPPET_CHARACTERS = 180
+SEARCH_PATH = "/assistant/search?"
+# What a code file's link says it is, like "crate_spawner example" over "server/crate_spawner.luau".
+CODE_KINDS = {"example": "{mod} example", "base": "Base's {mod} mod"}
+MOST_SEARCH = 200
+SEARCH_RESULTS = 6
 # Stands where code was taken out of an answer shown without its code; the page draws it as a note.
 CODE_HELD_BACK = "[code held back]"
 MOST_QUESTION = 1500
@@ -311,10 +317,25 @@ def comments_of(code: str) -> str:
     return flat if len(flat) <= SNIPPET_CHARACTERS else flat[:SNIPPET_CHARACTERS].rsplit(" ", 1)[0] + "…"
 
 
+def pages_once(pieces: list[Piece]) -> list[Piece]:
+    """Each page or file once, at its best piece."""
+    seen: set[str] = set()
+    kept = []
+    for piece in pieces:
+        page = piece.url.split("#")[0]
+        if page not in seen:
+            seen.add(page)
+            kept.append(piece)
+    return kept
+
+
 def source_of(piece: Piece) -> dict:
     """A link to show at once: the page, its section, and what it says. A code file's snippet is
     what its comments say, since its code alone reads as noise."""
     page, _, section = piece.title.partition(" › ")
+    if piece.kind in CODE_KINDS:
+        folder, mod, path = (piece.title.split("/", 2) + ["", ""])[:3]
+        page, section = CODE_KINDS[piece.kind].format(mod=mod), path
     snippet = snippet_of(piece.text) if piece.kind == "docs" else comments_of(piece.text)
     return {"title": page, "section": section, "url": piece.url, "snippet": snippet}
 
@@ -504,12 +525,26 @@ def handler_for(assistant: Assistant):
             if self.path == STATUS_PATH:
                 self.reply_json(200, {"waiting": assistant.queue.waiting, "cooldownSeconds": assistant.settings.cooldown_seconds})
                 return
+            if self.path.startswith(SEARCH_PATH):
+                self.reply_search()
+                return
             asked = RESULT_PATH.fullmatch(self.path)
             job = assistant.jobs.get(asked["id"]) if asked else None
             if not job:
                 self.reply_json(404, {"message": "That answer is gone. Ask again."})
                 return
             self.stream(job, int(asked["start"] or 0))
+
+        def reply_search(self):
+            """The best pieces for what's typed in search, by words and meaning, without the
+            model: the search window shows them above Pagefind's word matches."""
+            typed = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("q", [""])[0].strip()
+            if not typed or len(typed) > MOST_SEARCH:
+                self.reply_json(400, {"message": f"Search for 1 to {MOST_SEARCH} characters."})
+                return
+            index, meaning = assistant.knowledge.current()
+            pieces = index.best(typed, SEARCH_RESULTS * 3, meaning.closest if meaning else None)
+            self.reply_json(200, {"results": [source_of(piece) for piece in pages_once(pieces)[:SEARCH_RESULTS]]})
 
         def send_event(self, event: dict):
             try:

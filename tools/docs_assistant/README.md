@@ -7,6 +7,7 @@ An answer must never say something false about the API, so none of it is shown u
 | File | What it does |
 | --- | --- |
 | `server.py` | The service: takes a question at `/assistant/ask`, finds what answers it, has the model answer, and shows the answer only once it's checked |
+| `server.py` `/assistant/search?q=` | The best pieces for what's typed in search, by words and meaning without the model, shown above Pagefind's word matches when the search reads like a question |
 | `jobs.py` | Keeps each question's progress and answer for 10 minutes, so a page opened mid-answer picks it up again from `/assistant/result/<id>` |
 | `search.py` | Finds the pieces that answer a question, by words (BM25) and by meaning, and joins the two rankings |
 | `embeddings.py` | Search by meaning: each piece's vector from a local embedding model, kept between runs |

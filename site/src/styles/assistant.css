@@ -259,3 +259,59 @@
 		animation: none;
 	}
 }
+
+/* The assistant's own best matches for a question, above Pagefind's word matches. */
+.ai-matches {
+	margin: 0.4rem 0 1.2rem;
+}
+
+.ai-matches[hidden] {
+	display: none;
+}
+
+.ai-matches-head {
+	margin: 0 0 0.4rem;
+	color: var(--sl-color-gray-3);
+	font-family: var(--sl-font);
+	font-size: 0.75rem;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.ai-matches ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ai-matches li {
+	padding: 0.45rem 0.7rem;
+	border-radius: 0.4rem;
+	font-family: var(--sl-font);
+}
+
+.ai-matches li:hover {
+	background: var(--sl-color-gray-6);
+}
+
+.ai-matches a {
+	color: var(--sl-color-white);
+	font-size: var(--sl-text-sm);
+	text-decoration: none;
+}
+
+.ai-match-title {
+	font-weight: 600;
+}
+
+.ai-match-section {
+	color: var(--sl-color-gray-3);
+}
+
+.ai-match-snippet {
+	display: block;
+	margin-top: 0.15rem;
+	color: var(--sl-color-gray-3);
+	font-size: 0.8rem;
+	line-height: 1.45;
+}

@@ -35,6 +35,13 @@ type Saved = { latest: Exchange | null; readyAt: number };
 const KEY = 'truedocs-assistant-search';
 const ASK_ADDRESS = '/assistant/ask';
 const RESULT_ADDRESS = '/assistant/result/';
+const SEARCH_ADDRESS = '/assistant/search?q=';
+// Pagefind matches words one by one, so a question like "how do I spawn a crate every 10
+// seconds" finds pages that happen to say "how", "10", and "second". For anything that reads
+// like a question, the assistant's own search (by words and meaning, without the model) puts its
+// best matches above Pagefind's.
+const QUESTION_WORDS = 3;
+const MATCHES_DELAY_MS = 300;
 const COOLDOWN_MS = 20000;
 // The server forgets a job 10 minutes after it's done; past that, the answer is only what's kept.
 const KEPT_MS = 30 * 60 * 1000;
@@ -291,6 +298,42 @@ function working(): boolean {
 	return Boolean(state.latest && !state.latest.finished && !state.latest.error);
 }
 
+// ---- Best matches ----
+
+const matches = document.createElement('div');
+matches.className = 'ai-matches';
+matches.hidden = true;
+let matchesTimer = 0;
+let matchesFor = '';
+
+function matchHtml(source: Source): string {
+	const away = source.url.startsWith('https://') ? ' target="_blank" rel="noopener"' : '';
+	const section = source.section ? `<span class="ai-match-section"> › ${escaped(source.section)}</span>` : '';
+	const snippet = source.snippet ? `<span class="ai-match-snippet">${escaped(source.snippet)}</span>` : '';
+	return `<li><a href="${escaped(source.url)}"${away}><span class="ai-match-title">${escaped(source.title)}</span>${section}</a>${snippet}</li>`;
+}
+
+async function findMatches() {
+	const text = typed();
+	if (text.split(/\s+/).length < QUESTION_WORDS) {
+		matches.hidden = true;
+		matchesFor = '';
+		return;
+	}
+	if (text === matchesFor) return;
+	matchesFor = text;
+	try {
+		const response = await fetch(SEARCH_ADDRESS + encodeURIComponent(text));
+		const found: Source[] = response.ok ? (await response.json()).results : [];
+		if (text !== typed()) return;
+		const links = found.filter((source) => safeLink(source.url));
+		matches.innerHTML = `<p class="ai-matches-head">Best matches</p><ul>${links.map(matchHtml).join('')}</ul>`;
+		matches.hidden = !links.length;
+	} catch {
+		matches.hidden = true;
+	}
+}
+
 function drawOffer() {
 	const text = typed();
 	const left = Math.ceil((state.readyAt - Date.now()) / 1000);
@@ -417,7 +460,10 @@ document.addEventListener(
 );
 
 document.addEventListener('input', (event) => {
-	if ((event.target as Element | null)?.closest('site-search')) draw();
+	if (!(event.target as Element | null)?.closest('site-search')) return;
+	draw();
+	clearTimeout(matchesTimer);
+	matchesTimer = setTimeout(findMatches, MATCHES_DELAY_MS);
 });
 
 // Opening search on a page after asking shows the question again, so its results and answer come
@@ -434,7 +480,7 @@ function restoreQuestion() {
 function placeUnderSearchBox(container: Element) {
 	const form = container.querySelector('form.pagefind-ui__form');
 	const after = form?.querySelector('.pagefind-ui__search-clear') ?? form?.querySelector('input');
-	if (after && after.nextElementSibling !== offer) after.after(offer, answer);
+	if (after && after.nextElementSibling !== offer) after.after(offer, answer, matches);
 }
 
 function placeInSearch(search: Element) {
