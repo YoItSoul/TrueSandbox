@@ -17,6 +17,16 @@ Navigation.rebuild()
 
 The walkable ground comes from everything frozen in the world, like the map and frozen props. Loose props don't count, since they can be pushed aside, and neither do frozen things tagged `door`, since doors open. It's first worked out as the game starts, and again at the first route if anything frozen changed since.
 
+A rebuild asked for before the game starts does nothing, like one from a timer set as your script loads, on a server that's slow to load. The ground is first worked out after the [`Events.SessionStarted`](/api/events/session-started/) handlers, so to rebuild right after the start, set the timer inside one:
+
+```lua
+Events.SessionStarted:connect(function()
+    Timers.after(0, function()
+        Navigation.rebuild()
+    end)
+end)
+```
+
 Only the 128 m squares something changed in are worked out again, however much went on since, or read from the saved copy when they've been seen before, and routes use them as soon as it returns. A change that reaches past the walkable ground, or into more than a quarter of it, works out everything again.
 
 ## In the background

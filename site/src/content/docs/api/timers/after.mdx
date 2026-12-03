@@ -21,7 +21,7 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `seconds` | `number` | How long to wait, in seconds of game time. It can't be negative. |
+| `seconds` | `number` | How long to wait, in seconds of game time. It can't be negative. `0` runs it on the next frame, which on the server can still be the same tick (see [When they run](/api/timers/#when-they-run)). |
 | `callback` | `() -> ()` | What to run. |
 
 ## Returns
