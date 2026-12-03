@@ -12,7 +12,7 @@ Type-checked against the current API on every change. They're in the [`examples`
 | `health_hud` | Values shared between sides, hurting players in an area (by Training Yard's pile of crates), timers, and a HUD bound to your health, above the game's health card |
 | `crate_spawner` | A client request, checked on the server, that spawns objects |
 | `bodycam_look` | Screen looks, a recording mark under the lens, shader presets, and objects that appear later |
-| `weak_shelf` | A joint that breaks: a weld's `strength`, reading its `load`, and `Events.JointBroken` |
+| `weak_shelf` | A joint that breaks: a weld's `strength`, reading its `load`, and `Events.JointBroken`. Its `tests/` folder [tests it](/start/testing/) |
 | `kept_things` | Things kept on a map between sessions: `Entities.save`, the server's `Database`, and `Entities.restore` at `Events.SessionStarted` |
 | `visit_book` | A server mod's data as files the host opens: visits kept with [`Sql`](/api/sql/), a greeting read from a text file the host writes, and a CSV export, with [`Files`](/api/files/) |
 | `safe_zone` | A [zone](/api/zones/) that heals the players in it, shared so a label says when you're inside |

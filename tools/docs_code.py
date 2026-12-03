@@ -6,14 +6,14 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-REALMS = ("server", "client", "shared")
+REALMS = ("server", "client", "shared", "tests")
 FRAGMENT = "fragment"
 SHOWS_ERROR = "error"
 OPENING_FENCE = re.compile(r"^(?P<indent>[ \t]*)(?P<ticks>`{3,})(?:lua|luau)(?:\s+(?P<meta>.*))?$")
 REALMS_COMPONENT = re.compile(r"<Realms\b(?P<realms>[^>]*?)/>")
 META_OPTION = re.compile(r'(?P<key>\w+)="(?P<value>[^"]*)"|(?P<word>[\w-]+)')
 GIVEN_PUNCTUATION = re.compile(r"->|[(){}\[\]<>,]")
-MOD_FILE = re.compile(r"^(?:server|client|shared)/[\w/]+\.luau$")
+MOD_FILE = re.compile(r"^(?:server|client|shared|tests)/[\w/]+\.luau$")
 ANALYZER_LINE = re.compile(r"^(?P<file>.+?)\((?P<line>\d+),(?P<column>\d+)\): (?P<kind>\w+): (?P<message>.*)$")
 FAILURE_KINDS = {"TypeError", "SyntaxError"}
 MEMBER_LINE = re.compile(r"^member:\s*['\"]?(?P<name>[^'\"]+?)['\"]?\s*$")

@@ -1,0 +1,32 @@
+---
+title: test:after()
+description: Runs a function later in game time, and makes the case wait for done().
+member: TestCase:after
+summary: Runs a function later in game time.
+group: Waiting
+related: [TestCase:done]
+guide: /api/tests/#writing-a-case
+---
+
+Runs `callback` after `seconds` of game time, for things that take time, like falling, timers, or a fuse. Once a case calls it, the case waits until [`done()`](/api/tests/done/).
+
+```lua tests given="test: TestCase, crate: ServerEntity"
+test:after(1.5, function()
+    test:check(crate.sleeping, "it should have come to rest")
+    test:done()
+end)
+```
+
+- Use it instead of [`Timers.after`](/api/timers/after/): an error in the callback then fails this case, with its line.
+- Callbacks still waiting when the case ends are dropped, so they can't touch the next case.
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `seconds` | `number` | How long to wait, in seconds of game time. |
+| `callback` | `() -> ()` | What to run. |
+
+## Returns
+
+Nothing.

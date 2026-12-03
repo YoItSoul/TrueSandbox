@@ -59,6 +59,7 @@
 	--realm-server: hsl(212, 90%, 62%);
 	--realm-client: hsl(36, 95%, 58%);
 	--realm-shared: hsl(145, 60%, 50%);
+	--realm-tests: hsl(35, 90%, 58%);
 }
 
 :root[data-theme='light'] {
@@ -105,6 +106,7 @@
 	--realm-server: hsl(212, 80%, 40%);
 	--realm-client: hsl(30, 90%, 30%);
 	--realm-shared: hsl(145, 60%, 26%);
+	--realm-tests: hsl(30, 85%, 36%);
 }
 
 ::selection {
@@ -212,6 +214,10 @@ starlight-file-tree a {
 
 .realm.shared {
 	--realm-color: var(--realm-shared);
+}
+
+.realm.tests {
+	--realm-color: var(--realm-tests);
 }
 
 .hero .tagline {

@@ -1,0 +1,32 @@
+---
+title: test:fail()
+description: Fails the case and ends it.
+member: TestCase:fail
+summary: Fails the case and ends it.
+group: Checking
+related: [TestCase:check]
+guide: /api/tests/#writing-a-case
+---
+
+Fails the case with a message and ends it. The function that called it stops there too, whether that's the case's own or an [`after`](/api/tests/after/) callback. Use it where a case can't go on, or for what should never happen.
+
+```lua tests given="test: TestCase"
+local post = Entities.withTag("post")[1]
+if not post then
+    test:fail("there's no post")
+    return
+end
+Events.JointBroken:once(function()
+    test:fail("nothing should break yet")
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `message` | `string` | What went wrong. |
+
+## Returns
+
+Nothing.

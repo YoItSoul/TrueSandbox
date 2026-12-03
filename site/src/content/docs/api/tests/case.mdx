@@ -1,0 +1,47 @@
+---
+title: Tests.case
+description: Adds a test case to the file, with the function that runs it.
+member: Tests.case
+covers: [TestOptions]
+summary: Adds a test case to the file.
+group: Writing tests
+related: [TestCase:check, TestCase:after]
+guide: /api/tests/#writing-a-case
+---
+
+Adds a test case to the file, with the function that runs it. Call it as the file loads, not from inside a case or a callback.
+
+```lua tests
+Tests.case("the post is frozen", function(test)
+    local post = Entities.spawn("crates:crate_large", vector.create(0, 0, 0), { frozen = true })
+    test:check(post.frozen)
+end)
+
+Tests.case("a slow fall", function(test)
+    test:after(45, function()
+        test:done()
+    end)
+end, { seconds = 60 })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | What the case checks, shown on its `PASS` or `FAIL` line. Each name in a file is different. |
+| `body` | `(test: TestCase) -> ()` | Runs the case. It gets the case's [`TestCase`](/api/tests/check/). |
+| `options` | `TestOptions?` | `seconds`: how much game time the case may take, above 0. 30 when left out. |
+
+## Returns
+
+Nothing.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Called from inside a case or a callback. | `Tests.case can only be called while the test file loads, not later from a callback.` |
+| A name used twice in one file. | `This file already has a case named "dup".` |
+| `seconds` is 0 or less. | `Tests.case "zero": seconds must be a number above 0.` |
+
+A mistake as the file loads fails the whole file, on one `FAIL` line.

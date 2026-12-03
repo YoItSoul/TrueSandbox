@@ -1,0 +1,37 @@
+---
+title: test:equal()
+description: Fails the case if a value isn't the one expected, and says what differs.
+member: TestCase:equal
+summary: Fails the case if a value isn't the one expected.
+group: Checking
+related: [TestCase:check]
+guide: /api/tests/#writing-a-case
+---
+
+Fails the case if `actual` isn't `expected`, says what differs, and carries on.
+
+```lua tests given="test: TestCase"
+test:equal(#Entities.all(), 3, "things in the world")
+test:equal({ name = "post", spots = { 1, 2 } }, { name = "post", spots = { 1, 2 } })
+```
+
+Plain tables are compared key by key, all the way down, without following metatables. Everything else, like vectors, numbers, and entities, is compared with `==`. The failure names the first difference and where it is:
+
+```text
+expected 2 at spots[2].x, got 3
+things in the world: expected 3, got 2
+```
+
+Text shows in quotes, and a table shows as "a table".
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `actual` | `any` | The value your mod gave. |
+| `expected` | `any` | The value it should be. |
+| `message` | `string?` | Goes before the difference, like `things in the world: expected 3, got 2`. |
+
+## Returns
+
+Nothing.

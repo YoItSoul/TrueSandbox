@@ -7,7 +7,7 @@ Working mods that use the API. Each one is type-checked in strict mode for every
 | `health_hud` | Shared constants, a client `modules/` library, spatial player queries (a poison zone by Training Yard's pile of crates), timers, typed events, UI with live bindings (above Base's health card) |
 | `crate_spawner` | Shared allowlist used by both realms, declared remote events, client input, server validation, entity spawning |
 | `bodycam_look` | Look profiles, shader presets, material parameters, and handling entities that stream in after load |
-| `weak_shelf` | Joints that break: a weld's `strength`, reading what it carries (`load`), and `Events.JointBroken` |
+| `weak_shelf` | Joints that break: a weld's `strength`, reading what it carries (`load`), and `Events.JointBroken`. Its `tests/` folder shows how to test a mod |
 | `kept_things` | Saving things in the world (`Entities.save`), keeping the save in the server's `Database`, and bringing it back (`Entities.restore`) at `Events.SessionStarted` |
 | `visit_book` | A server mod's own data as plain files the host opens: visits kept with its own SQL (`Sql.run`, values as `:name` places), a greeting the host writes in a text file (`Files.read`), and a CSV export for a spreadsheet (`Files.write`) |
 | `safe_zone` | A zone (`Zones.add`) that heals the players in it, kept from its `entered` and `left` signals, and shared with players' games so a label says when you're inside |

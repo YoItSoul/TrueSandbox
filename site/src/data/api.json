@@ -20753,6 +20753,78 @@
 			"experimental": false
 		}
 	],
+	"TestCase:after": [
+		{
+			"declaration": "function TestCase:after(seconds: number, callback: () -> ()): ()",
+			"realms": [
+				"tests"
+			],
+			"experimental": true
+		}
+	],
+	"TestCase:check": [
+		{
+			"declaration": "function TestCase:check(condition: boolean, message: string?): ()",
+			"realms": [
+				"tests"
+			],
+			"experimental": true
+		}
+	],
+	"TestCase:done": [
+		{
+			"declaration": "function TestCase:done(): ()",
+			"realms": [
+				"tests"
+			],
+			"experimental": true
+		}
+	],
+	"TestCase:equal": [
+		{
+			"declaration": "function TestCase:equal(actual: any, expected: any, message: string?): ()",
+			"realms": [
+				"tests"
+			],
+			"experimental": true
+		}
+	],
+	"TestCase:fail": [
+		{
+			"declaration": "function TestCase:fail(message: string): ()",
+			"realms": [
+				"tests"
+			],
+			"experimental": true
+		}
+	],
+	"TestOptions.seconds": [
+		{
+			"declaration": "read TestOptions.seconds: number?",
+			"realms": [
+				"tests"
+			],
+			"experimental": true
+		}
+	],
+	"Tests": [
+		{
+			"declaration": "declare Tests: {...}",
+			"realms": [
+				"tests"
+			],
+			"experimental": true
+		}
+	],
+	"Tests.case": [
+		{
+			"declaration": "Tests.case: (name: string, body: (test: TestCase) -> (), options: TestOptions?) -> ()",
+			"realms": [
+				"tests"
+			],
+			"experimental": true
+		}
+	],
 	"Text": [
 		{
 			"declaration": "declare Text: {...}",
@@ -31746,6 +31818,24 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"type TestCase": [
+		{
+			"declaration": "declare extern type TestCase",
+			"realms": [
+				"tests"
+			],
+			"experimental": true
+		}
+	],
+	"type TestOptions": [
+		{
+			"declaration": "export type TestOptions = {...}",
+			"realms": [
+				"tests"
+			],
+			"experimental": true
 		}
 	],
 	"type ThrowOptions": [

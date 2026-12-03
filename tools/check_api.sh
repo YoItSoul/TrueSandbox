@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly ROOT
 readonly ANALYZER="${LUAU_ANALYZE:-luau-analyze}"
 readonly DIST_DIR="$ROOT/dist/api"
-readonly REALMS=(shared server client)
+readonly REALMS=(shared server client tests)
 readonly SURFACE_LOCK="$ROOT/api/surface.lock"
 readonly VIOLATIONS_DIR="$ROOT/tests/realm_violations"
 PYTHON=""

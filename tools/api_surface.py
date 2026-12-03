@@ -6,10 +6,23 @@ from pathlib import Path
 
 from luau_definitions import declarations_in
 
-REALMS = ("server", "client", "shared")
+# "tests" is a mod's tests/ folder, where Tests is (api/tests.d.luau). "all" is the three realms
+# mods play in, which tests/ files never are alone.
+REALMS = ("server", "client", "shared", "tests")
+PLAY_REALMS = frozenset(("server", "client", "shared"))
 EVERY_REALM = "all"
-REALM_NAMES = {"server": "the server", "client": "players' games", "shared": "shared code"}
-REALM_PLACES = {"server": "on the server", "client": "in players' games", "shared": "in shared code"}
+REALM_NAMES = {"server": "the server", "client": "players' games", "shared": "shared code", "tests": "mod tests"}
+REALM_PLACES = {"server": "on the server", "client": "in players' games", "shared": "in shared code", "tests": "in mod tests"}
+# tests.d.luau has the server's parts too, for type-checking tests/ files; this has Tests alone.
+DEFINITION_FILES = {"tests": "tests_only.d.luau"}
+
+
+def definitions_of(definitions_folder: Path, realm: str) -> str:
+    """A realm's built definitions. A folder without tests_only.d.luau has no Tests, so it reads as empty."""
+    path = definitions_folder / DEFINITION_FILES.get(realm, f"{realm}.d.luau")
+    if realm in DEFINITION_FILES and not path.exists():
+        return ""
+    return path.read_text(encoding="utf-8")
 LOCK_HEADER = (
     "# Every part of the API that mods can use, and its realms (all: server, client and shared).",
     "# tools/check_api.sh fails when the API stops matching this file. ACCEPT_SURFACE=1 saves it again.",
@@ -36,7 +49,7 @@ class Change:
 def surface_of(definitions_folder: Path) -> Surface:
     realms_of: dict[str, set[str]] = {}
     for realm in REALMS:
-        source = (definitions_folder / f"{realm}.d.luau").read_text(encoding="utf-8")
+        source = definitions_of(definitions_folder, realm)
         for declaration in declarations_in(source):
             realms_of.setdefault(declaration, set()).add(realm)
     return {declaration: frozenset(realms) for declaration, realms in realms_of.items()}
@@ -59,11 +72,11 @@ def lock_order(declaration: str) -> tuple[str, bool, str, str]:
 
 
 def realm_label(realms: frozenset[str]) -> str:
-    return EVERY_REALM if realms == set(REALMS) else "+".join(realm for realm in REALMS if realm in realms)
+    return EVERY_REALM if realms == PLAY_REALMS else "+".join(realm for realm in REALMS if realm in realms)
 
 
 def realms_of_label(label: str) -> frozenset[str]:
-    realms = frozenset(REALMS if label == EVERY_REALM else label.split("+"))
+    realms = frozenset(PLAY_REALMS if label == EVERY_REALM else label.split("+"))
     if not realms <= set(REALMS):
         raise ValueError(f"it starts with '{label}', not its realms (all, or server, client, and shared joined with +)")
     return realms
@@ -97,7 +110,7 @@ def by_subject_and_realm(surface: Surface) -> dict[tuple[str, str], set[str]]:
 
 
 def realm_phrase(realms: list[str], words: dict[str, str], lead: str) -> str:
-    return "" if len(realms) == len(REALMS) else lead + " and ".join(words[realm] for realm in realms)
+    return "" if set(realms) == PLAY_REALMS else lead + " and ".join(words[realm] for realm in realms)
 
 
 def change_sentence(change: Change, realms: list[str]) -> str:

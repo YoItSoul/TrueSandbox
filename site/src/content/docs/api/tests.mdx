@@ -1,0 +1,61 @@
+---
+title: Tests
+description: Write tests for your mod and run them without opening the game, so you know it still works after a change.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Experimental from '../../../components/Experimental.astro';
+import Members from '../../../components/Members.astro';
+
+<Realms tests />
+<Experimental />
+
+Tests check that your mod still does what it should, without you playing it. Put them in your mod's `tests/` folder, one or more `.luau` files, and run them from the command line:
+
+```sh
+godot --headless --path <game folder> -- --test-mods my_mods/weak_shelf
+```
+
+Each case prints a line, then a count, and the game exits with 1 if any case failed, so a build server can run it too:
+
+```text
+PASS tests/shelf.luau: the shelf starts welded to its post
+FAIL tests/shelf.luau: falling crates snap it, and then they stop: expected "overload", got "explosion"
+1 passed, 1 failed
+```
+
+Give it several mod folders to test them all in one run. A mod with no `tests/*.luau` fails, so a run never passes by having nothing to check.
+
+## Writing a case
+
+[`Tests.case`](/api/tests/case/) names a case and gives the function that runs it. The function gets a [`TestCase`](/api/tests/check/), which records what went wrong:
+
+```lua tests
+Tests.case("a crate falls onto a block", function(test)
+    Entities.spawn("crates:crate_large", vector.create(0, 0, 0), { frozen = true })
+    local crate = Entities.spawn("crates:crate_small", vector.create(0, 3, 0))
+    test:check(crate.velocity.y <= 0, "it shouldn't start moving up")
+    test:after(2, function()
+        test:check(crate.position.y > 0, "it should rest on the block, not fall through")
+        test:done()
+    end)
+end)
+```
+
+- [`check`](/api/tests/check/) and [`equal`](/api/tests/equal/) record a failure and carry on, so one run shows everything that's wrong. [`fail`](/api/tests/fail/) records one and ends the case.
+- A case that never calls [`after`](/api/tests/after/) ends when its function returns. One that does waits, in game time, until it calls [`done`](/api/tests/done/). Use `test:after` rather than [`Timers.after`](/api/timers/after/), so the case knows to wait and a mistake in the callback fails the case.
+- An error in a case fails it, with the line it happened on, like `tests/shelf.luau:19: attempt to index nil with 'position'`, and the next case runs.
+- Each case has 30 seconds of game time, or what you give with `{ seconds = 60 }`. Tests run 16 times faster than play, with physics, timers, and joints just as in a game, so a 30 second case takes about 2 seconds.
+- A mistake as the file loads, like two cases with the same name, fails the whole file in one line.
+- A case with several failures shows the first, and how many more.
+
+<Members area="tests" />
+
+## The world tests run in
+
+- Each file in `tests/` runs in a fresh server game of its own, with your mod and its [dependencies](/start/mod-format/) loaded, so your server scripts have already run. Cases in one file run in order, in the same world, so a later case sees what an earlier one left.
+- There's no map and no floor. Spawn a frozen block where a case needs ground.
+- There are no players. [`Events.SessionStarted`](/api/events/session-started/) has already fired, and [storage](/api/storage/) starts empty for each file.
+- `Tests` is only there in `tests/` files, and only while tests run. Your mod's own scripts never see it, and the type checker says so if one uses it.
+
+The `weak_shelf` [example](/start/examples/) has a `tests/` folder to start from, and [Test your mod](/start/testing/) walks through writing one.

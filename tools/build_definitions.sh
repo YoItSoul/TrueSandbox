@@ -41,6 +41,15 @@ build_realm_definitions() {
         | mark_comments_for_hover > "$DIST_DIR/$realm.d.luau"
 }
 
+# A mod's tests/ files run on the server with Tests besides (api/tests.d.luau), so their definitions
+# are the server's and Tests. tests_only.d.luau holds Tests alone, for the surface and the docs
+# site, so the server's parts aren't counted twice.
+build_test_definitions() {
+    concatenate_sources "${COMMON_SOURCES[@]}" server tests | keep_lines_of_realm server \
+        | mark_comments_for_hover > "$DIST_DIR/tests.d.luau"
+    concatenate_sources tests | keep_lines_of_realm server | mark_comments_for_hover > "$DIST_DIR/tests_only.d.luau"
+}
+
 main() {
     local realm
 
@@ -48,6 +57,7 @@ main() {
     for realm in "${REALMS[@]}"; do
         build_realm_definitions "$realm"
     done
+    build_test_definitions
     echo "Built definitions in $DIST_DIR"
 }
 

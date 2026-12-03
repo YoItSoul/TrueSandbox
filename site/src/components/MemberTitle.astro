@@ -20,10 +20,10 @@ const ownRealms = new Set(ownForms.flatMap((form) => form.realms));
 const otherRealms = (name: string) => formsOf(name).some((form) => form.realms.some((realm) => !ownRealms.has(realm)));
 const sameMember = member ? covers.filter((name) => name !== member && /[.:]/.test(name) && nameOf(name) === nameOf(member) && otherRealms(name)) : [];
 const forms = [...ownForms, ...sameMember.flatMap((name) => formsOf(name))];
-const realmOrder = ['server', 'client', 'shared'] as const;
+const realmOrder = ['server', 'client', 'shared', 'tests'] as const;
 const realms = realmOrder.filter((realm) => forms.some((form) => form.realms.includes(realm)));
-const realmLabels = { server: 'Server', client: 'Client', shared: 'Shared' };
-const realmPlaces = { server: 'On the server', client: 'In players’ games', shared: 'In shared scripts' };
+const realmLabels = { server: 'Server', client: 'Client', shared: 'Shared', tests: 'Tests' };
+const realmPlaces = { server: 'On the server', client: 'In players’ games', shared: 'In shared scripts', tests: 'In a mod’s tests' };
 const differsByRealm = forms.length > 1;
 const isExperimental = forms.some((form) => form.experimental);
 ---

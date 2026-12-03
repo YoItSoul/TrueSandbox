@@ -14,7 +14,7 @@ import re
 import sys
 from pathlib import Path
 
-from api_surface import REALMS, subject_of
+from api_surface import REALMS, definitions_of, subject_of
 from luau_definitions import EXPERIMENTAL_MARK, declarations_in
 
 EXPERIMENTAL_COMMENT = re.compile(rf"--\s*{EXPERIMENTAL_MARK}\b")
@@ -37,7 +37,7 @@ def note(members: Members, declaration: str, realm: str, is_experimental: bool) 
 def members_of(definitions_folder: Path) -> Members:
     members: Members = {}
     for realm in REALMS:
-        source = (definitions_folder / f"{realm}.d.luau").read_text(encoding="utf-8")
+        source = definitions_of(definitions_folder, realm)
         stable = set(declarations_in(source))
         for declaration in declarations_in(experimental_kept(source)):
             note(members, declaration, realm, declaration not in stable)

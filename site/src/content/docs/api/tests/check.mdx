@@ -1,0 +1,28 @@
+---
+title: test:check()
+description: Fails the case if something isn't true, and carries on.
+member: TestCase:check
+covers: [TestCase]
+summary: Fails the case if something isn't true, and carries on.
+group: Checking
+related: [TestCase:equal, TestCase:fail]
+guide: /api/tests/#writing-a-case
+---
+
+Fails the case if `condition` isn't `true`, and carries on, so later checks still run.
+
+```lua tests given="test: TestCase, crate: ServerEntity"
+test:check(crate:isValid(), "the crate should still be there")
+test:check(not crate.frozen)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `condition` | `boolean` | What should be true. |
+| `message` | `string?` | What the failure says. Without one, it says `check failed`. |
+
+## Returns
+
+Nothing.

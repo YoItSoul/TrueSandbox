@@ -1,0 +1,85 @@
+---
+title: Test your mod
+description: Write tests that check your mod still works, and run them from the command line without opening the game.
+---
+
+When you change a mod, it's easy to break something you aren't looking at. Tests check it for you: small pieces of Luau that set something up, wait if they need to, and say whether your mod did the right thing. They run without opening the game, 16 times faster than play, so you can run them after every change. They're experimental for now (see [API stability](/start/api-stability/)).
+
+This walks through the tests of the `weak_shelf` [example](/start/examples/): a shelf welded to a post, with a crate dropped on it every two seconds until it snaps.
+
+## 1. Make a tests folder
+
+Tests live in your mod's `tests/` folder, next to `server/` and `client/`:
+
+```text
+weak_shelf/
+    mod.toml
+    server/weak_shelf.luau
+    tests/shelf.luau
+```
+
+Each `.luau` file in `tests/` runs in a fresh server game of its own, with your mod and its dependencies loaded. Your server scripts have already run, so the shelf is up and crates are already falling. There's no map and no players.
+
+## 2. Write a case
+
+A case has a name and a function. The function gets `test`, which records what went wrong:
+
+```lua tests
+Tests.case("the shelf starts welded to its post", function(test)
+    local post = Entities.withTag("post")[1]
+    if not post then
+        test:fail("there's no post")
+        return
+    end
+    test:check(post.frozen, "the post should be frozen")
+    test:equal(#Physics.jointsOf(post), 1, "welds on the post")
+end)
+```
+
+- `test:check(condition, message)` fails the case if the condition isn't true.
+- `test:equal(actual, expected, message)` fails it if the two differ, and says how: `welds on the post: expected 1, got 0`.
+- `test:fail(message)` fails it and stops it, for when it can't go on.
+
+Both `check` and `equal` carry on after a failure, so one run shows you everything that's wrong. The case ends when its function returns.
+
+## 3. Wait for something
+
+The shelf only snaps after a few crates land, so the next case waits for it. `test:after(seconds, callback)` runs the callback later in game time, and a case that uses it waits until it calls `test:done()`:
+
+```lua tests
+Tests.case("falling crates snap it, and then they stop", function(test)
+    Events.JointBroken:once(function(broken)
+        test:equal(broken.reason, "overload")
+        local crates = #Entities.withTag("dropped")
+        test:after(5, function()
+            test:equal(#Entities.withTag("dropped"), crates, "crates after the shelf snapped")
+            test:done()
+        end)
+    end)
+end, { seconds = 90 })
+```
+
+A case gets 30 seconds of game time to finish, and this one asks for 90. Tests run 16 times faster than play, so 90 seconds of game time take about 6. A case that never calls `done()` fails when its time is up, and says so.
+
+## 4. Run them
+
+From the game's folder:
+
+```sh
+godot --headless --path . -- --test-mods path/to/weak_shelf
+```
+
+```text
+PASS tests/shelf.luau: the shelf starts welded to its post
+PASS tests/shelf.luau: falling crates snap it, and then they stop
+2 passed, 0 failed
+```
+
+It exits with 1 when anything fails, so a build server can run it on every change. Give it several mod folders to test them together.
+
+## Tips
+
+- Test what players and other mods see: things in the world, values, messages, events. Your mod's local variables aren't reachable from a test.
+- Cases in one file share their world and run in order. Put cases that need a clean world in their own file.
+- Spawn a frozen block where a case needs ground.
+- [Tests](/api/tests/) has the details: errors, time limits, and how `equal` compares tables.

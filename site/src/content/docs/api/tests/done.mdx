@@ -1,0 +1,23 @@
+---
+title: test:done()
+description: Ends a case that waited with after().
+member: TestCase:done
+summary: Ends a case that waited with after().
+group: Waiting
+related: [TestCase:after]
+guide: /api/tests/#writing-a-case
+---
+
+Ends a case that waited with [`after`](/api/tests/after/). A case that failed nothing before it passes.
+
+```lua tests given="test: TestCase"
+Events.JointBroken:once(function()
+    test:done()
+end)
+```
+
+A case that waits and never calls it fails when its time is up, saying it never called `done()`, or that an `after` callback was still waiting. Calling it twice fails the case, and so does checking anything once it has ended.
+
+## Returns
+
+Nothing.

@@ -10,7 +10,9 @@ local DROP_SECONDS = 2
 local NEAR_SNAPPING = 0.8 -- of the strength
 local POST_AT = vector.create(0, 3, -6)
 
-local post = Entities.spawn("crate_large", POST_AT, { frozen = true })
+-- The post and the dropped crates are tagged, so tests (tests/shelf.luau)
+-- and other mods can find them.
+local post = Entities.spawn("crate_large", POST_AT, { frozen = true, tags = { "post" } })
 local inner = Entities.spawn("crate_small", POST_AT + vector.create(0.75, 0, 0))
 local outer = Entities.spawn("crate_small", POST_AT + vector.create(1.25, 0, 0))
 local shelf: { ServerJoint } = {
@@ -40,7 +42,7 @@ Events.FixedUpdate:connect(function()
 end)
 
 local dropping = Timers.every(DROP_SECONDS, function()
-    Entities.spawn("crate_small", POST_AT + vector.create(1, 1.2, 0))
+    Entities.spawn("crate_small", POST_AT + vector.create(1, 1.2, 0), { tags = { "dropped" } })
 end)
 
 Events.JointBroken:connect(function(broken)
