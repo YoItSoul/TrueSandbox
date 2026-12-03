@@ -1,0 +1,350 @@
+---
+// The docs assistant's box: a question, the answer as it streams in from /assistant/ask (see
+// tools/docs_assistant/server.py), the pages it read, and whether each code block passed the type
+// check. Answers are drawn from plain text with a small Markdown reader that escapes everything
+// first, so nothing the model writes can become HTML of its own.
+---
+
+<div class="ask" data-ask>
+	<div class="ask-log" data-log aria-live="polite"></div>
+	<form class="ask-form" data-form>
+		<label class="sr-only" for="ask-question">Your question</label>
+		<textarea
+			id="ask-question"
+			data-question
+			rows="3"
+			maxlength="1500"
+			placeholder="How do I make a door that opens when someone presses a button?"></textarea>
+		<div class="ask-row">
+			<span class="ask-note" data-note>Enter asks. Shift+Enter starts a new line.</span>
+			<button type="button" class="ask-clear" data-clear hidden>New conversation</button>
+			<button type="submit" class="ask-send" data-send>Ask</button>
+		</div>
+	</form>
+</div>
+
+<script>
+	type Check = { problems: string[]; fixed?: boolean };
+	type Turn = { role: 'user' | 'assistant'; text: string };
+	type Source = { title: string; url: string };
+
+	const ASK_ADDRESS = '/assistant/ask';
+	const MOST_TURNS = 6;
+
+	const box = document.querySelector<HTMLElement>('[data-ask]')!;
+	const log = box.querySelector<HTMLElement>('[data-log]')!;
+	const form = box.querySelector<HTMLFormElement>('[data-form]')!;
+	const question = box.querySelector<HTMLTextAreaElement>('[data-question]')!;
+	const send = box.querySelector<HTMLButtonElement>('[data-send]')!;
+	const clear = box.querySelector<HTMLButtonElement>('[data-clear]')!;
+	const note = box.querySelector<HTMLElement>('[data-note]')!;
+	const usualNote = note.textContent ?? '';
+	let history: Turn[] = [];
+	let busy = false;
+	let readyAt = 0;
+
+	function escaped(text: string): string {
+		return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+	}
+
+	function safeLink(address: string): string | null {
+		return /^(\/|https:\/\/)/.test(address) ? address : null;
+	}
+
+	// Inline Markdown on text that's already escaped: code, bold, and links.
+	function inline(text: string): string {
+		return text
+			.replace(/`([^`]+)`/g, '<code>$1</code>')
+			.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+			.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (whole, label, address) => {
+				const link = safeLink(address.replace(/&amp;/g, '&'));
+				return link ? `<a href="${escaped(link)}">${label}</a>` : whole;
+			});
+	}
+
+	function paragraphs(text: string): string {
+		const blocks = text.split(/\n{2,}/).filter((block) => block.trim());
+		return blocks
+			.map((block) => {
+				const lines = block.split('\n');
+				if (lines.every((line) => /^\s*([-*]|\d+\.)\s/.test(line))) {
+					const items = lines.map((line) => `<li>${inline(escaped(line.replace(/^\s*([-*]|\d+\.)\s/, '')))}</li>`);
+					return `<ul>${items.join('')}</ul>`;
+				}
+				const heading = block.match(/^#{1,4}\s+(.*)$/);
+				if (heading) {
+					return `<p><strong>${inline(escaped(heading[1]))}</strong></p>`;
+				}
+				return `<p>${inline(escaped(block)).replace(/\n/g, '<br>')}</p>`;
+			})
+			.join('');
+	}
+
+	function checkLine(check: Check | undefined): string {
+		if (!check) {
+			return '';
+		}
+		if (check.problems.length === 0) {
+			const said = check.fixed ? 'Fixed, and passes the type check' : 'Passes the type check';
+			return `<p class="ask-check ask-check-ok">${said}</p>`;
+		}
+		const listed = check.problems.map((problem) => `<li>${escaped(problem)}</li>`).join('');
+		const said = check.fixed ? 'Still has problems after a fix. Check it against the docs:' : 'The type check found problems:';
+		return `<div class="ask-check ask-check-bad"><p>${said}</p><ul>${listed}</ul></div>`;
+	}
+
+	// The answer as HTML: code fences become code blocks, each with its check under it, and a
+	// fence still being written shows as code too.
+	function rendered(text: string, fixes: Map<number, string>, checks: Map<number, Check>): string {
+		const parts = text.split(/```/);
+		let html = '';
+		parts.forEach((part, at) => {
+			if (at % 2 === 0) {
+				html += paragraphs(part);
+				return;
+			}
+			const block = (at - 1) / 2;
+			const fixed = fixes.get(block)?.match(/```[^\n]*\n([\s\S]*?)(```|$)/)?.[1];
+			const code = fixed ?? part.replace(/^[^\n]*\n/, '');
+			html += `<pre class="ask-code"><code>${escaped(code.replace(/\n$/, ''))}</code></pre>${checkLine(checks.get(block))}`;
+		});
+		return html;
+	}
+
+	function sourcesHtml(sources: Source[]): string {
+		const items = sources
+			.filter((source) => safeLink(source.url))
+			.map((source) => `<li><a href="${escaped(source.url)}">${escaped(source.title)}</a></li>`);
+		return items.length ? `<details class="ask-sources"><summary>Read ${items.length} piece${items.length === 1 ? '' : 's'}</summary><ul>${items.join('')}</ul></details>` : '';
+	}
+
+	function addEntry(kind: 'user' | 'assistant', html: string): HTMLElement {
+		const entry = document.createElement('div');
+		entry.className = `ask-entry ask-${kind}`;
+		entry.innerHTML = html;
+		log.append(entry);
+		return entry;
+	}
+
+	function showNote(text: string) {
+		note.textContent = text;
+	}
+
+	function countDown() {
+		const left = Math.ceil((readyAt - Date.now()) / 1000);
+		if (left > 0) {
+			showNote(`You can ask again in ${left} s.`);
+			setTimeout(countDown, 500);
+			return;
+		}
+		showNote(usualNote);
+		send.disabled = busy;
+	}
+
+	async function refusal(response: Response): Promise<string> {
+		const data = await response.json().catch(() => ({}));
+		if (response.status === 429 && typeof data.seconds === 'number') {
+			readyAt = Date.now() + data.seconds * 1000;
+		}
+		if (typeof data.message === 'string') {
+			return data.message;
+		}
+		if (response.status === 429) {
+			readyAt = Math.max(readyAt, Date.now() + 20000);
+			return "You're asking faster than it can answer. Wait a little, then ask again.";
+		}
+		return response.status === 404 || response.status === 405
+			? 'The assistant only runs on truedocs.studioblack.dev.'
+			: "The assistant isn't answering right now. Try again in a minute.";
+	}
+
+	type Answer = { text: string; fixes: Map<number, string>; checks: Map<number, Check>; sources: Source[]; status: string };
+
+	function draw(entry: HTMLElement, answer: Answer) {
+		const status = answer.status ? `<p class="ask-status">${escaped(answer.status)}</p>` : '';
+		entry.innerHTML = status + rendered(answer.text, answer.fixes, answer.checks) + sourcesHtml(answer.sources);
+	}
+
+	function apply(answer: Answer, event: any) {
+		if (event.type === 'sources') {
+			answer.sources = event.sources;
+			answer.status = 'Thinking…';
+		} else if (event.type === 'waiting') {
+			answer.status = `Waiting for ${event.ahead} other question${event.ahead === 1 ? '' : 's'}…`;
+		} else if (event.type === 'text') {
+			answer.text += event.text;
+			answer.status = '';
+		} else if (event.type === 'fix') {
+			answer.fixes.set(event.block, (answer.fixes.get(event.block) ?? '') + event.text);
+			answer.status = 'Fixing a code block…';
+		} else if (event.type === 'check') {
+			answer.checks.set(event.block, { problems: event.problems, fixed: event.fixed });
+			answer.status = '';
+		} else if (event.type === 'error') {
+			answer.status = event.message;
+		}
+	}
+
+	async function readAnswer(response: Response, entry: HTMLElement): Promise<Answer> {
+		const answer: Answer = { text: '', fixes: new Map(), checks: new Map(), sources: [], status: 'Reading the docs…' };
+		const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
+		let pending = '';
+		draw(entry, answer);
+		for (;;) {
+			const { value, done } = await reader.read();
+			if (done) {
+				break;
+			}
+			const lines = (pending + value).split('\n');
+			pending = lines.pop() ?? '';
+			lines.filter((line) => line.trim()).forEach((line) => apply(answer, JSON.parse(line)));
+			draw(entry, answer);
+		}
+		return answer;
+	}
+
+	async function ask(text: string) {
+		busy = true;
+		send.disabled = true;
+		addEntry('user', paragraphs(text));
+		const entry = addEntry('assistant', '<p class="ask-status">Reading the docs…</p>');
+		try {
+			const response = await fetch(ASK_ADDRESS, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ question: text, history }),
+			});
+			if (!response.ok) {
+				entry.innerHTML = `<p class="ask-status">${escaped(await refusal(response))}</p>`;
+				return;
+			}
+			const answer = await readAnswer(response, entry);
+			history = [...history, { role: 'user' as const, text }, { role: 'assistant' as const, text: answer.text }].slice(-MOST_TURNS);
+			clear.hidden = false;
+		} catch {
+			entry.innerHTML = '<p class="ask-status">The assistant only runs on truedocs.studioblack.dev, and it isn\'t answering right now.</p>';
+		} finally {
+			busy = false;
+			countDown();
+		}
+	}
+
+	form.addEventListener('submit', (event) => {
+		event.preventDefault();
+		const text = question.value.trim();
+		if (!text || busy || Date.now() < readyAt) {
+			return;
+		}
+		question.value = '';
+		readyAt = Math.max(readyAt, Date.now());
+		ask(text);
+	});
+
+	question.addEventListener('keydown', (event) => {
+		if (event.key === 'Enter' && !event.shiftKey) {
+			event.preventDefault();
+			form.requestSubmit();
+		}
+	});
+
+	clear.addEventListener('click', () => {
+		history = [];
+		log.replaceChildren();
+		clear.hidden = true;
+	});
+</script>
+
+<style>
+	.ask {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+	.ask-log {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+	.ask-entry {
+		padding: 0.75rem 1rem;
+		border-radius: 0.6rem;
+		border: 1px solid var(--sl-color-gray-5);
+		margin: 0;
+	}
+	.ask-user {
+		background: var(--sl-color-gray-6);
+	}
+	.ask-entry :global(p),
+	.ask-entry :global(ul),
+	.ask-entry :global(pre) {
+		margin: 0.5rem 0 0;
+	}
+	.ask-entry > :global(:first-child) {
+		margin-top: 0;
+	}
+	.ask-code {
+		padding: 0.75rem;
+		border-radius: 0.5rem;
+		background: var(--sl-color-black);
+		overflow-x: auto;
+		font-size: var(--sl-text-sm);
+	}
+	.ask-status {
+		color: var(--sl-color-gray-3);
+		font-style: italic;
+	}
+	.ask-check {
+		font-size: var(--sl-text-sm);
+	}
+	.ask-check-ok {
+		color: var(--realm-shared);
+	}
+	.ask-check-bad {
+		color: var(--sl-color-orange-high, #f0a050);
+	}
+	.ask-sources {
+		margin-top: 0.75rem;
+		font-size: var(--sl-text-sm);
+	}
+	.ask-form textarea {
+		width: 100%;
+		padding: 0.6rem 0.75rem;
+		border-radius: 0.5rem;
+		border: 1px solid var(--sl-color-gray-4);
+		background: var(--sl-color-black);
+		color: var(--sl-color-white);
+		font: inherit;
+		resize: vertical;
+	}
+	.ask-row {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		margin-top: 0.5rem;
+	}
+	.ask-note {
+		flex: 1;
+		color: var(--sl-color-gray-3);
+		font-size: var(--sl-text-sm);
+	}
+	.ask-send,
+	.ask-clear {
+		padding: 0.4rem 1rem;
+		border-radius: 0.5rem;
+		border: 1px solid var(--sl-color-accent);
+		font: inherit;
+		cursor: pointer;
+	}
+	.ask-send {
+		background: var(--sl-color-accent);
+		color: var(--sl-color-black);
+	}
+	.ask-send:disabled {
+		opacity: 0.5;
+		cursor: default;
+	}
+	.ask-clear {
+		background: transparent;
+		color: var(--sl-color-accent-high);
+	}
+</style>

@@ -1,0 +1,16 @@
+---
+title: Ask the docs
+description: Ask how to make a mod, and get an answer from these docs with code that's been type-checked.
+tableOfContents: false
+pagination: false
+---
+
+import Ask from '../../components/Ask.astro';
+
+Ask how to make something, what the API can do, or how to start on a mod idea. The assistant reads the pages, the API's definitions, the example mods, and the Base mods' code that fit your question, and answers from them, with links to what it read.
+
+It's a small AI model, Gemma 4, running on the same machine as this site, so it can be wrong. Each code block in an answer is type-checked against the API before you see it. A block that fails is fixed once and checked again, and its check shows under it. A check catches functions that don't exist and arguments of the wrong type, but it can't tell whether the code does what you want, so try it in the game and follow the links.
+
+<Ask />
+
+You can ask once every 20 seconds. It answers one question at a time, so when others are asking you'll wait your turn. Questions aren't kept after they're answered.

@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { anchorMemberRows, anchorOf, memberRowsOf } from './src/sidebar-members.mjs';
+import { assistantIndex } from './src/assistant-index.mjs';
 
 const siteBase = process.env.SITE_BASE ?? '/';
 const siteAddress = process.env.SITE_ADDRESS;
@@ -96,6 +97,7 @@ export default defineConfig({
 			},
 			sidebar: [
 				{ label: 'Home', link: '/' },
+				{ label: 'Ask the docs', link: '/ask/' },
 				{
 					label: 'Play',
 					collapsed: true,
@@ -181,5 +183,6 @@ export default defineConfig({
 				},
 			],
 		}),
+		assistantIndex(),
 	],
 });
