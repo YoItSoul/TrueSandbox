@@ -1,11 +1,14 @@
-// The docs assistant's chat, on every docs page: an "Ask AI" button beside the search bar (or
-// Shift+Enter in search) opens a panel with the conversation, and − minimizes it. Asking shows
-// the pages that cover the question at once, then what the assistant is doing while it writes
-// and checks an answer (tools/docs_assistant/server.py), then the answer, or why there's none. The conversation, and whether the panel is open, are kept in
-// localStorage, so they're still there on the next page. An answer still being written goes on
-// on the server; the next page picks it up again by its job's id from /assistant/result/<id>,
-// which doesn't count as a new question. Answers are drawn from plain text with a small Markdown
-// reader that escapes everything first, so nothing the model writes can become HTML of its own.
+// The docs assistant, inside the search window. Under the search box, one quiet line offers to
+// ask the AI about what was typed (or Shift+Enter does). Its answer appears above the search
+// results, which are the pages it reads from anyway, and while it works, a hairline bar at the
+// bottom of the window says what it's doing (tools/docs_assistant/server.py). Nothing else on
+// the page changes.
+//
+// The latest question and its answer are kept in localStorage. Following a result loads a new
+// page and ends the request, but the server keeps working on it, and opening search there picks
+// the answer up again by its job's id from /assistant/result/<id>, which doesn't count as a new
+// question. Answers are drawn from plain text with a small Markdown reader that escapes
+// everything first, so nothing the model writes can become HTML of its own.
 
 import '../styles/assistant.css';
 
@@ -13,8 +16,9 @@ type Source = { title: string; section: string; url: string; snippet: string };
 
 type Exchange = {
 	question: string;
-	jobId: string;
 	sources: Source[];
+	jobId: string;
+	askedAt: number;
 	stages: string[];
 	words: number;
 	ahead: number;
@@ -26,15 +30,15 @@ type Exchange = {
 	finished: boolean;
 };
 
-type Saved = { open: boolean; exchanges: Exchange[]; readyAt: number; unseen: boolean };
+type Saved = { latest: Exchange | null; readyAt: number };
 
-const KEY = 'truedocs-assistant';
+const KEY = 'truedocs-assistant-search';
 const ASK_ADDRESS = '/assistant/ask';
 const RESULT_ADDRESS = '/assistant/result/';
-const MOST_EXCHANGES = 12;
-const MOST_HISTORY_TURNS = 6;
 const COOLDOWN_MS = 20000;
-const OFF_SITE = 'The assistant only runs on truedocs.studioblack.dev.';
+// The server forgets a job 10 minutes after it's done; past that, the answer is only what's kept.
+const KEPT_MS = 30 * 60 * 1000;
+const OFF_SITE = 'Ask AI only works on truedocs.studioblack.dev.';
 
 // Where the bar sits in each stage, and how long the stage usually takes on the docs machine.
 // Within a stage the bar eases toward its end and never reaches it, so it keeps moving without
@@ -48,20 +52,36 @@ const STAGE_BAR: Record<string, { from: number; to: number; seconds: number }> =
 	fixing: { from: 72, to: 96, seconds: 12 },
 };
 const TYPICAL_WORDS = 250;
+// Where the server took out code that didn't pass, in an answer shown without its code.
+const CODE_HELD_BACK = '[code held back]';
+
+const STEP_SAID: Record<string, (exchange: Exchange) => string> = {
+	asking: () => 'Asking',
+	waiting: (exchange) => `Waiting for ${exchange.ahead} other question${exchange.ahead === 1 ? '' : 's'}`,
+	reading: () => 'Reading the matching pages',
+	writing: (exchange) => `Writing · ${exchange.words} words`,
+	checking: () => 'Checking against the API',
+	fixing: (exchange) => `Fixing what the check found · ${exchange.words} words`,
+};
 
 function load(): Saved {
 	try {
 		const saved = JSON.parse(localStorage.getItem(KEY) ?? '');
-		if (saved && Array.isArray(saved.exchanges)) {
-			return saved;
+		if (saved && 'latest' in saved) {
+			const fresh = saved.latest && Date.now() - saved.latest.askedAt < KEPT_MS;
+			return { latest: fresh ? saved.latest : null, readyAt: saved.readyAt ?? 0 };
 		}
 	} catch {
 		// Nothing kept yet, or something unreadable: start fresh.
 	}
-	return { open: false, exchanges: [], readyAt: 0, unseen: false };
+	return { latest: null, readyAt: 0 };
 }
 
 const state = load();
+
+function save() {
+	localStorage.setItem(KEY, JSON.stringify(state));
+}
 
 // A page going away ends its requests. That isn't a failure: the next page picks the answer up.
 let leaving = false;
@@ -69,12 +89,7 @@ addEventListener('pagehide', () => {
 	leaving = true;
 });
 
-function save() {
-	state.exchanges = state.exchanges.slice(-MOST_EXCHANGES);
-	localStorage.setItem(KEY, JSON.stringify(state));
-}
-
-// ---- Drawing answers ----
+// ---- Drawing an answer ----
 
 function escaped(text: string): string {
 	return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -90,7 +105,8 @@ function inline(text: string): string {
 		.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
 		.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (whole, label, address) => {
 			const link = safeLink(address.replace(/&amp;/g, '&'));
-			return link ? `<a href="${escaped(link)}">${label}</a>` : whole;
+			const away = link?.startsWith('https://') ? ' target="_blank" rel="noopener"' : '';
+			return link ? `<a href="${escaped(link)}"${away}>${label}</a>` : whole;
 		});
 }
 
@@ -99,75 +115,96 @@ function paragraph(block: string): string {
 	if (lines.every((line) => /^\s*([-*]|\d+\.)\s/.test(line))) {
 		return `<ul>${lines.map((line) => `<li>${inline(escaped(line.replace(/^\s*([-*]|\d+\.)\s/, '')))}</li>`).join('')}</ul>`;
 	}
+	if (block.trim() === CODE_HELD_BACK) {
+		return "<p class=\"ai-quiet\">Code held back: it didn't pass the check against the API.</p>";
+	}
 	const heading = block.match(/^#{1,4}\s+(.*)$/);
 	return heading ? `<p><strong>${inline(escaped(heading[1]))}</strong></p>` : `<p>${inline(escaped(block)).replace(/\n/g, '<br>')}</p>`;
+}
+
+// Luau colored the way the docs' own code is: comments, strings, numbers, keywords, function
+// calls, and the API's globals. Each piece is escaped before it's wrapped, and the pieces between
+// matches are escaped too, so code can't become HTML.
+const LUAU_TOKEN =
+	/(--\[(=*)\[[\s\S]*?\]\2\]|--[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`|\[(=*)\[[\s\S]*?\]\4\])|(\b0x[\da-fA-F_]+\b|\b\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|\b(and|break|continue|do|else|elseif|end|export|false|for|function|if|in|local|nil|not|or|repeat|return|then|true|type|until|while)\b|\b([A-Za-z_]\w*)(?=\s*[({"'])|\b([A-Z]\w*)\b/g;
+const TOKEN_CLASS = ['', 'ai-comment', '', 'ai-string', '', 'ai-number', 'ai-keyword', 'ai-call', 'ai-global'];
+
+function highlighted(code: string): string {
+	let html = '';
+	let at = 0;
+	for (const match of code.matchAll(LUAU_TOKEN)) {
+		const kind = TOKEN_CLASS.findIndex((_, group) => group > 0 && TOKEN_CLASS[group] && match[group] !== undefined);
+		html += escaped(code.slice(at, match.index)) + `<span class="${TOKEN_CLASS[kind]}">${escaped(match[0])}</span>`;
+		at = match.index! + match[0].length;
+	}
+	return html + escaped(code.slice(at));
+}
+
+// A block whose first line names its file, like "-- server/main.luau", shows that as a label
+// above the code instead of as its first line.
+function codeBlock(part: string): string {
+	const code = part.replace(/^[^\n]*\n/, '').replace(/\s+$/, '');
+	const named = code.match(/^\s*--\s*((?:server|client|shared)\/[\w/]+\.luau)\s*\n/);
+	const label = named ? `<div class="ai-file">${escaped(named[1])}</div>` : '';
+	const body = named ? code.slice(named[0].length) : code;
+	return `<div class="ai-code">${label}<pre><code>${highlighted(body)}</code></pre></div>`;
 }
 
 function rendered(text: string): string {
 	return text
 		.split(/```/)
-		.map((part, at) =>
-			at % 2 === 0
-				? part.split(/\n{2,}/).filter((block) => block.trim()).map(paragraph).join('')
-				: `<pre class="assistant-code"><code>${escaped(part.replace(/^[^\n]*\n/, '').replace(/\n$/, ''))}</code></pre>`,
-		)
+		.map((part, at) => (at % 2 === 0 ? part.split(/\n{2,}/).filter((block) => block.trim()).map(paragraph).join('') : codeBlock(part)))
 		.join('');
 }
 
-function problemList(summary: string, problems: string[]): string {
-	const listed = problems.map((problem) => `<li>${escaped(problem)}</li>`).join('');
-	return `<details class="assistant-bad"><summary>${summary}</summary><ul>${listed}</ul></details>`;
+function whyList(problems: string[]): string {
+	return `<details><summary>Why</summary><ul>${problems.map((problem) => `<li>${escaped(problem)}</li>`).join('')}</ul></details>`;
+}
+
+// The pages the answer was written from, one link each: first those it links to or names, then
+// the rest of what it read, docs pages before code files.
+const MOST_SOURCES = 5;
+
+function usedBy(text: string, source: Source): number {
+	const page = source.url.split('#')[0];
+	if (text.includes(`](${page}`)) return 0;
+	if (source.title && text.includes(source.title)) return 1;
+	return source.url.startsWith('https://') ? 3 : 2;
+}
+
+function sourcesHtml(sources: Source[], text = ''): string {
+	const pages = new Map<string, Source>();
+	for (const source of [...sources].sort((a, b) => usedBy(text, a) - usedBy(text, b))) {
+		const page = source.url.split('#')[0];
+		if (safeLink(source.url) && !pages.has(page)) pages.set(page, source);
+	}
+	const links = [...pages.values()].slice(0, MOST_SOURCES).map((source) => {
+		const away = source.url.startsWith('https://') ? ' target="_blank" rel="noopener"' : '';
+		const name = source.title.split('/').pop() ?? source.title;
+		return `<a href="${escaped(source.url)}"${away}>${escaped(name)}</a>`;
+	});
+	return links.length ? `<p class="ai-sources"><span>Sources</span>${links.join('')}</p>` : '';
 }
 
 function answerHtml(exchange: Exchange): string {
+	if (exchange.error) {
+		return `<p class="ai-quiet">${escaped(exchange.error)}</p>`;
+	}
 	if (exchange.problems) {
-		return (
-			"<p>I couldn't write an answer that checks out against the API, so I'm not showing one. The pages above cover what you asked.</p>" +
-			problemList("What didn't check out", exchange.problems)
-		);
+		return `<p class="ai-quiet">No answer passed the check against the API. The results below cover it.</p>${whyList(exchange.problems)}${sourcesHtml(exchange.sources)}`;
 	}
 	if (!exchange.text) {
 		return '';
 	}
-	const code = exchange.blocks ? ', and its code passes the type check against the API' : '';
-	const checked = `<p class="assistant-good">Checked: every API name in this answer exists${code}. Test it in the game too.</p>`;
-	const withheld = exchange.codeProblems
-		? "<p class=\"assistant-bad\">The code for this didn't pass the check against the API, so it isn't shown. The pages above show how these calls are made.</p>" +
-			problemList("What didn't check out", exchange.codeProblems)
-		: '';
-	return rendered(exchange.text) + checked + withheld;
-}
-
-function sourcesHtml(exchange: Exchange): string {
-	const cards = exchange.sources
-		.filter((source) => safeLink(source.url))
-		.map((source) => {
-			const section = source.section ? `<span class="assistant-section">› ${escaped(source.section)}</span>` : '';
-			const snippet = source.snippet ? `<span class="assistant-snippet">${escaped(source.snippet)}</span>` : '';
-			return `<li><a href="${escaped(source.url)}"><strong>${escaped(source.title)}</strong> ${section}</a>${snippet}</li>`;
-		});
-	if (!cards.length) {
-		return '';
-	}
-	const said = exchange.finished ? 'The pages it read' : 'These pages cover this. Take a look while I write a checked answer:';
-	return exchange.finished
-		? `<details class="assistant-sources"><summary>${said} (${cards.length})</summary><ul>${cards.join('')}</ul></details>`
-		: `<div class="assistant-sources"><p>${said}</p><ul>${cards.join('')}</ul></div>`;
+	const code = exchange.blocks ? ' · code type-checked' : '';
+	const withheld = exchange.codeProblems ? ` · ${whyList(exchange.codeProblems)}` : '';
+	return `${rendered(exchange.text)}${sourcesHtml(exchange.sources, exchange.text)}<p class="ai-foot">AI answer · checked against the API${code}${withheld}</p>`;
 }
 
 // ---- What it's doing ----
 
-const STEP_SAID: Record<string, (exchange: Exchange) => string> = {
-	asking: () => 'Sending your question',
-	waiting: (exchange) => `Waiting for ${exchange.ahead} other question${exchange.ahead === 1 ? '' : 's'}`,
-	reading: (exchange) => `Reading the ${exchange.sources.length} pages it found`,
-	writing: (exchange) => `Writing an answer (${exchange.words} words)`,
-	checking: () => 'Checking it against the API',
-	fixing: (exchange) => `Fixing what the check found (${exchange.words} words)`,
-};
-
-const stageStarted = new Map<Exchange, number>();
-const barReached = new Map<Exchange, number>();
+const stageStarted = new WeakMap<Exchange, number>();
+const barReached = new WeakMap<Exchange, number>();
 
 function barPercent(exchange: Exchange): number {
 	const stage = exchange.stages[exchange.stages.length - 1] ?? 'asking';
@@ -181,17 +218,9 @@ function barPercent(exchange: Exchange): number {
 	return reached;
 }
 
-function progressHtml(exchange: Exchange): string {
-	const steps = exchange.stages.map((stage, at) => {
-		const current = at === exchange.stages.length - 1;
-		const said = (STEP_SAID[stage] ?? (() => stage))(exchange);
-		return `<li class="${current ? 'assistant-now' : 'assistant-done'}">${escaped(said)}${current ? '…' : ''}</li>`;
-	});
-	const found = exchange.sources.length ? [`<li class="assistant-done">Found ${exchange.sources.length} pages</li>`] : [];
-	return (
-		`<div class="assistant-progress"><div class="assistant-bar"><span data-bar style="width: ${barPercent(exchange).toFixed(1)}%"></span></div>` +
-		`<ul class="assistant-steps">${[...found, ...steps].join('')}</ul></div>`
-	);
+function stepSaid(exchange: Exchange): string {
+	const stage = exchange.stages[exchange.stages.length - 1] ?? 'asking';
+	return (STEP_SAID[stage] ?? (() => stage))(exchange);
 }
 
 // ---- Events from the server ----
@@ -225,90 +254,74 @@ function apply(exchange: Exchange, event: any) {
 		exchange.error = event.message;
 	} else if (event.type === 'done') {
 		exchange.finished = true;
-		state.unseen = !state.open;
 	}
 }
 
-// ---- The panel ----
+// ---- The parts in the search window ----
 
-// "Ask AI" sits beside the search bar, and opens the chat. A dot on it says an answer is coming,
-// or came while the chat was minimized.
 const SPARKLE =
-	'<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg>';
-const launcher = document.createElement('button');
-launcher.type = 'button';
-launcher.className = 'assistant-launcher';
-launcher.setAttribute('aria-label', 'Ask the docs with AI');
-launcher.title = 'Ask the docs with AI (Shift+Enter in search)';
-launcher.innerHTML = `${SPARKLE}<span class="assistant-launcher-label">Ask AI</span>`;
+	'<svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg>';
 
-const panel = document.createElement('section');
-panel.className = 'assistant-panel';
-panel.setAttribute('aria-label', 'Ask the docs');
-panel.innerHTML = `
-	<header class="assistant-header">
-		<strong>Ask the docs</strong>
-		<button type="button" data-new>New chat</button>
-		<button type="button" data-close aria-label="Minimize" title="Minimize: the chat is kept">−</button>
-	</header>
-	<div class="assistant-log" data-log aria-live="polite"></div>
-	<form class="assistant-form" data-form>
-		<textarea data-question rows="2" maxlength="1500" aria-label="Your question" placeholder="How do I make a door open when someone presses a button?"></textarea>
-		<div class="assistant-row"><span data-note></span><button type="submit" data-send>Ask</button></div>
-	</form>`;
+const offer = document.createElement('button');
+offer.type = 'button';
+offer.className = 'ai-offer';
+offer.hidden = true;
 
-const log = panel.querySelector<HTMLElement>('[data-log]')!;
-const form = panel.querySelector<HTMLFormElement>('[data-form]')!;
-const question = panel.querySelector<HTMLTextAreaElement>('[data-question]')!;
-const sendButton = panel.querySelector<HTMLButtonElement>('[data-send]')!;
-const note = panel.querySelector<HTMLElement>('[data-note]')!;
-const USUAL_NOTE = 'Answers are checked against the API before you see them.';
+const answer = document.createElement('div');
+answer.className = 'ai-answer';
+answer.setAttribute('aria-live', 'polite');
+answer.hidden = true;
 
-function exchangeHtml(exchange: Exchange): string {
-	const asked = `<div class="assistant-question">${rendered(exchange.question)}</div>`;
-	const doing = exchange.finished || exchange.error ? '' : progressHtml(exchange);
-	const failed = exchange.error ? `<p class="assistant-bad">${escaped(exchange.error)}</p>` : '';
-	return `${asked}<div class="assistant-answer">${sourcesHtml(exchange)}${doing}${answerHtml(exchange)}${failed}</div>`;
+const status = document.createElement('div');
+status.className = 'ai-status';
+status.hidden = true;
+status.innerHTML = '<span class="ai-line"><span data-bar></span></span><span class="ai-step" data-step></span>';
+const bar = status.querySelector<HTMLElement>('[data-bar]')!;
+const step = status.querySelector<HTMLElement>('[data-step]')!;
+
+function searchInput(): HTMLInputElement | null {
+	return document.querySelector<HTMLInputElement>('site-search input[type="search"], site-search .pagefind-ui__search-input');
+}
+
+function typed(): string {
+	return searchInput()?.value.trim() ?? '';
+}
+
+function working(): boolean {
+	return Boolean(state.latest && !state.latest.finished && !state.latest.error);
+}
+
+function drawOffer() {
+	const text = typed();
+	const left = Math.ceil((state.readyAt - Date.now()) / 1000);
+	const shown = state.latest?.question === text && (working() || state.latest?.finished);
+	offer.hidden = !text || Boolean(shown);
+	offer.disabled = working() || left > 0;
+	const quoted = text.length > 60 ? `${text.slice(0, 60)}…` : text;
+	const after = left > 0 && !working() ? `<span class="ai-key">in ${left} s</span>` : '<kbd>⇧</kbd><kbd>↵</kbd>';
+	offer.innerHTML = `${SPARKLE}<span>Ask AI about “${escaped(quoted)}”</span>${after}`;
 }
 
 function draw() {
-	panel.hidden = !state.open;
-	const busy = state.exchanges.some((exchange) => !exchange.finished && !exchange.error);
-	launcher.classList.toggle('assistant-busy', busy);
-	launcher.classList.toggle('assistant-unseen', !busy && !state.open && state.unseen);
-	launcher.setAttribute('aria-expanded', String(state.open));
-	const intro = '<p class="assistant-intro">Ask how to make something with the API. You get the pages that cover it at once, then a checked answer.</p>';
-	// Someone reading the pages higher up keeps their place; at the bottom, it follows along.
-	const following = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
-	const kept = log.scrollTop;
-	log.innerHTML = state.exchanges.length ? state.exchanges.map(exchangeHtml).join('') : intro;
-	log.scrollTop = following ? log.scrollHeight : kept;
+	const latest = state.latest;
+	const showsLatest = Boolean(latest) && (latest!.question === typed() || !typed());
+	answer.hidden = !showsLatest || !(latest!.finished || latest!.error);
+	answer.innerHTML = showsLatest ? answerHtml(latest!) : '';
+	status.hidden = !working();
+	if (latest && working()) {
+		step.textContent = stepSaid(latest);
+		bar.style.width = `${barPercent(latest).toFixed(1)}%`;
+	}
+	drawOffer();
 	save();
 }
 
-// The bar moves between events too, so it never looks stuck.
 setInterval(() => {
-	const pending = state.exchanges.filter((exchange) => !exchange.finished && !exchange.error);
-	const bars = log.querySelectorAll<HTMLElement>('[data-bar]');
-	pending.forEach((exchange, at) => bars[at] && (bars[at].style.width = `${barPercent(exchange).toFixed(1)}%`));
-	countDown();
+	if (working()) bar.style.width = `${barPercent(state.latest!).toFixed(1)}%`;
+	drawOffer();
 }, 250);
 
-function countDown() {
-	const left = Math.ceil((state.readyAt - Date.now()) / 1000);
-	const busy = state.exchanges.some((exchange) => !exchange.finished && !exchange.error);
-	note.textContent = left > 0 ? `You can ask again in ${left} s.` : USUAL_NOTE;
-	sendButton.disabled = busy || left > 0;
-}
-
-function setOpen(open: boolean) {
-	state.open = open;
-	state.unseen = state.unseen && !open;
-	draw();
-	if (open) question.focus();
-}
-
-// ---- Asking, and picking answers up again ----
+// ---- Asking, and picking an answer up again ----
 
 async function follow(exchange: Exchange, response: Response) {
 	const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
@@ -322,9 +335,7 @@ async function follow(exchange: Exchange, response: Response) {
 		draw();
 	}
 	if (leaving) return;
-	if (!exchange.finished && !exchange.error) {
-		exchange.error = 'The connection dropped before the answer was done. Ask again.';
-	}
+	if (!exchange.finished && !exchange.error) exchange.error = 'The connection dropped before the answer was done. Ask again.';
 	draw();
 }
 
@@ -333,36 +344,25 @@ async function refusal(response: Response): Promise<string> {
 	const seconds = typeof data.seconds === 'number' ? data.seconds : response.status === 429 ? COOLDOWN_MS / 1000 : 0;
 	state.readyAt = Math.max(state.readyAt, Date.now() + seconds * 1000);
 	if (typeof data.message === 'string') return data.message;
-	return response.status === 404 || response.status === 405 ? OFF_SITE : "The assistant isn't answering right now. Try again in a minute.";
+	return response.status === 404 || response.status === 405 ? OFF_SITE : "Ask AI isn't answering right now. Try again in a minute.";
 }
 
-function historyTurns(): { role: string; text: string }[] {
-	const answered = state.exchanges.filter((exchange) => exchange.text);
-	const turns = answered.flatMap((exchange) => [
-		{ role: 'user', text: exchange.question },
-		{ role: 'assistant', text: exchange.text },
-	]);
-	return turns.slice(-MOST_HISTORY_TURNS);
+function fresh(question: string): Exchange {
+	return { question, sources: [], jobId: '', askedAt: Date.now(), stages: ['asking'], words: 0, ahead: 0, text: '', blocks: 0, problems: null, codeProblems: null, error: '', finished: false };
 }
 
-function fresh(text: string): Exchange {
-	return { question: text, jobId: '', sources: [], stages: ['asking'], words: 0, ahead: 0, text: '', blocks: 0, problems: null, codeProblems: null, error: '', finished: false };
-}
-
-async function ask(text: string) {
-	const history = historyTurns();
-	const exchange = fresh(text);
-	state.exchanges.push(exchange);
-	stageStarted.set(exchange, Date.now());
+async function ask(question: string) {
+	const exchange = fresh(question);
+	state.latest = exchange;
 	state.readyAt = Date.now() + COOLDOWN_MS;
+	stageStarted.set(exchange, Date.now());
 	draw();
 	try {
-		const body = JSON.stringify({ question: text, history });
+		const body = JSON.stringify({ question, history: [] });
 		const response = await fetch(ASK_ADDRESS, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
 		if (!response.ok) {
 			exchange.error = await refusal(response);
-			draw();
-			return;
+			return draw();
 		}
 		await follow(exchange, response);
 	} catch {
@@ -372,14 +372,14 @@ async function ask(text: string) {
 	}
 }
 
-// An answer that was still coming when the last page closed: start it again from the top, since
-// replaying its events puts everything back as it was.
+// The answer that was still coming when the last page closed: its events again from the start,
+// which puts everything back as it was.
 async function resume(exchange: Exchange) {
 	if (!exchange.jobId) {
-		exchange.error = 'The question was interrupted before it reached the assistant. Ask again.';
+		exchange.error = 'The question was interrupted before it reached Ask AI. Ask again.';
 		return draw();
 	}
-	Object.assign(exchange, { ...fresh(exchange.question), jobId: exchange.jobId });
+	Object.assign(exchange, { ...fresh(exchange.question), jobId: exchange.jobId, askedAt: exchange.askedAt });
 	stageStarted.set(exchange, Date.now());
 	try {
 		const response = await fetch(RESULT_ADDRESS + exchange.jobId);
@@ -390,89 +390,78 @@ async function resume(exchange: Exchange) {
 		await follow(exchange, response);
 	} catch {
 		if (leaving) return;
-		exchange.error = "The assistant isn't answering right now. Try again in a minute.";
+		exchange.error = "Ask AI isn't answering right now. Try again in a minute.";
 		draw();
 	}
 }
 
-form.addEventListener('submit', (event) => {
-	event.preventDefault();
-	const text = question.value.trim();
-	if (!text || sendButton.disabled) return;
-	question.value = '';
-	ask(text);
-});
-
-question.addEventListener('keydown', (event) => {
-	if (event.key === 'Enter' && !event.shiftKey) {
-		event.preventDefault();
-		form.requestSubmit();
-	}
-});
-
-launcher.addEventListener('click', () => setOpen(!state.open));
-panel.querySelector('[data-close]')!.addEventListener('click', () => setOpen(false));
-panel.querySelector('[data-new]')!.addEventListener('click', () => {
-	state.exchanges = [];
-	draw();
-});
-document.addEventListener('click', (event) => {
-	if ((event.target as Element | null)?.closest('[data-assistant-open]')) setOpen(true);
-});
-
-// ---- From the search bar ----
-
-// Shift+Enter in search, or the button above its results, asks the assistant what was typed. The
-// chat opens with it; if it can't ask yet (an answer is still coming, or the cooldown), the
-// question waits in the box.
-function askFromSearch(text: string) {
-	const dialog = document.querySelector<HTMLDialogElement>('site-search dialog');
-	dialog?.close();
-	document.body.removeAttribute('data-search-modal-open');
-	setOpen(true);
-	if (!text.trim()) return;
-	if (sendButton.disabled) {
-		question.value = text.trim();
-		return;
-	}
-	ask(text.trim());
+function askTyped() {
+	const text = typed();
+	if (text && !offer.disabled) ask(text);
 }
 
-function searchText(): string {
-	return document.querySelector<HTMLInputElement>('site-search input[type="search"], site-search .pagefind-ui__search-input')?.value ?? '';
-}
+// ---- Fitting into the search window ----
+
+offer.addEventListener('click', askTyped);
 
 document.addEventListener(
 	'keydown',
 	(event) => {
-		const inSearch = (event.target as Element | null)?.closest('site-search');
-		if (inSearch && event.key === 'Enter' && event.shiftKey) {
+		if (event.key === 'Enter' && event.shiftKey && (event.target as Element | null)?.closest('site-search')) {
 			event.preventDefault();
 			event.stopPropagation();
-			askFromSearch(searchText());
+			askTyped();
 		}
 	},
 	true,
 );
 
-function addSearchHint(search: Element) {
-	const container = search.querySelector('.search-container');
-	if (!container || container.querySelector('.assistant-search-hint')) return;
-	const hint = document.createElement('p');
-	hint.className = 'assistant-search-hint';
-	hint.innerHTML = `<button type="button">${SPARKLE} Ask AI</button><span>or press <kbd>Shift</kbd>+<kbd>Enter</kbd> to ask the assistant about what you typed.</span>`;
-	hint.querySelector('button')!.addEventListener('click', () => askFromSearch(searchText()));
-	container.prepend(hint);
+document.addEventListener('input', (event) => {
+	if ((event.target as Element | null)?.closest('site-search')) draw();
+});
+
+// Opening search on a page after asking shows the question again, so its results and answer come
+// back together.
+function restoreQuestion() {
+	const input = searchInput();
+	if (!input || input.value || !state.latest) return;
+	input.value = state.latest.question;
+	input.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
-const search = document.querySelector('site-search');
-if (search) {
-	search.after(launcher);
-	addSearchHint(search);
-} else {
-	document.body.append(launcher);
-	launcher.classList.add('assistant-launcher-corner');
+// Under the search box, above the results: Pagefind draws its form when search first opens, and
+// its results after, so the two parts are put back in place whenever it changes.
+function placeUnderSearchBox(container: Element) {
+	const form = container.querySelector('form.pagefind-ui__form');
+	const after = form?.querySelector('.pagefind-ui__search-clear') ?? form?.querySelector('input');
+	if (after && after.nextElementSibling !== offer) after.after(offer, answer);
 }
-document.body.append(panel);
+
+function placeInSearch(search: Element) {
+	const container = search.querySelector('.search-container');
+	const frame = search.querySelector('.dialog-frame');
+	const dialog = search.querySelector('dialog');
+	if (!container || !frame || !dialog) return;
+	new MutationObserver(() => placeUnderSearchBox(container)).observe(container, { childList: true, subtree: true });
+	placeUnderSearchBox(container);
+	frame.append(status);
+	// The strip takes the window's own color, down over its padding too, so no result shows under it.
+	dialog.addEventListener('toggle', () => {
+		const color = getComputedStyle(dialog).backgroundColor;
+		status.style.backgroundColor = color;
+		status.style.boxShadow = `0 2rem 0 0 ${color}`;
+	});
+	search.querySelector('dialog')?.addEventListener('toggle', () => setTimeout(restoreQuestion, 50));
+	search.querySelector('[data-open-modal]')?.addEventListener('click', () => setTimeout(restoreQuestion, 300));
+}
+
+document.addEventListener('click', (event) => {
+	if ((event.target as Element | null)?.closest('[data-assistant-open]')) {
+		document.querySelector<HTMLButtonElement>('site-search [data-open-modal]')?.click();
+	}
+});
+
+const search = document.querySelector('site-search');
+if (search) placeInSearch(search);
 draw();
-state.exchanges.filter((exchange) => !exchange.finished && !exchange.error).forEach(resume);
+if (state.latest && !state.latest.finished && !state.latest.error) resume(state.latest);

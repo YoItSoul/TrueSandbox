@@ -7,14 +7,14 @@ pagination: false
 
 import Ask from '../../components/Ask.astro';
 
-Ask how to make something, what the API can do, or how to start on a mod idea. The assistant is on every page of these docs: press **Ask AI** beside the search bar, or type in search and press <kbd>Shift</kbd>+<kbd>Enter</kbd> instead of <kbd>Enter</kbd>. Press − to minimize the chat; it keeps your conversation, and a dot on **Ask AI** says when an answer is coming or has arrived. It finds the pages, the API's definitions, the example mods, and the Base mods' code that fit your question, and shows you those pages at once, while it writes an answer from them.
+Ask how to make something, what the API can do, or how to start on a mod idea. Ask AI is part of search: type your question in search, then press <kbd>Shift</kbd>+<kbd>Enter</kbd>, or pick **Ask AI** under the search box. The search results stay below, since they're the pages it answers from, and a thin bar at the bottom of the search window says what it's doing while it writes.
 
-It's a small AI model, Gemma 4, running on the same machine as this site. Before you see an answer, it's checked against the API: every API name in it has to exist, and every code block has to pass Luau's type checker against the real API. When something fails, the model gets what failed and the pages about it, and tries again, up to twice. If its code still fails but its words check out, you get the words without the code. If its words fail too, you get no answer, just the pages that cover your question.
+It's a small AI model, Gemma 4, running on the same machine as this site. Before you see an answer, it's checked against the API: every API name in it has to exist, and every code block has to pass Luau's type checker against the real API. When something fails, the model gets what failed and the pages about it, and tries again, up to twice. If its code still fails but its words check out, you get the words without the code. If its words fail too, you get no answer, just the search results.
 
-A checked answer uses only real names, with the right types, but the check can't tell whether the code does what you want. Try it in the game, and follow the links to the pages it read.
+A checked answer uses only real names, with the right types, but the check can't tell whether the code does what you want. Try it in the game, and check the pages it links to.
 
 <Ask />
 
-An answer takes about half a minute, while it shows what it's doing. Follow any link meanwhile: the chat comes with you to the next page, and the answer arrives there. Your latest conversation stays in your browser until you start a new chat; the server forgets each answer 10 minutes after it's done.
+An answer takes about half a minute. Follow any result meanwhile: open search on the next page and your question is still there, with its answer when it's ready. Your browser keeps your latest question for half an hour; the server forgets each answer 10 minutes after it's done.
 
 You can ask once every 20 seconds. It answers one question at a time, so when others are asking you'll wait your turn.

@@ -66,6 +66,8 @@ STATUS_PATH = "/assistant/status"
 RESULT_PATH = re.compile(r"/assistant/result/(?P<id>[A-Za-z0-9_-]{16,64})(?:\?from=(?P<start>\d{1,4}))?")
 HEARTBEAT_SECONDS = 15
 SNIPPET_CHARACTERS = 180
+# Stands where code was taken out of an answer shown without its code; the page draws it as a note.
+CODE_HELD_BACK = "[code held back]"
 MOST_QUESTION = 1500
 MOST_HISTORY = 6
 MOST_HISTORY_TEXT = 4000
@@ -90,7 +92,7 @@ How to answer:
 - Link the pages you used, with the links the excerpts give.
 - Write code in Luau, typed where it helps. Start each code block with a comment naming its file in the mod, like `-- server/main.luau`, `-- client/hud.luau`, or `-- shared/config.luau`. The folder is where it runs: server/ on the server, client/ on each player's game, shared/ on both. A type or table more than one file uses goes in a shared/ file with `export type`, and each file that uses it requires it, like `local Notes = require("../shared/notes")`. The answer's files are checked together, as one mod, so every file the code requires has to be in the answer. The API's globals (listed below) and Luau's libraries are there in every file without a require: never require them, and never name a local, a parameter, or a loop variable after one.
 - Write every API name in backticks, like `Net.broadcast`.
-- Keep answers short: a sentence or two on the approach, the code, then anything to watch out for.
+- Keep answers short: a sentence or two on the approach, the code, then anything to watch out for. Speak to the reader about their mod, never about the excerpts, the declarations, or the checker.
 - Write the shortest code that does it, in as few files as you can, usually one. Call the API directly: no wrapper modules, no types of your own, and no type annotations except on function parameters. Luau casts with `::`, never `as`.
 
 An answer looks like this:
@@ -127,7 +129,7 @@ The exact declarations of the API names involved:
 
 {declarations}
 
-Write the whole answer again with every problem fixed, in the same form. Use only API names from the excerpts and these declarations, with exactly the arguments the declarations list. If the excerpts don't show a way to do part of it, leave that part out and say which page covers it."""
+Write the whole answer again with every problem fixed, in the same form. Use only API names from the excerpts and these declarations, with exactly the arguments the declarations list. If the excerpts don't show a way to do part of it, leave that part out and say which page covers it. Write it as a fresh answer to the question: don't mention the checker, the problems, the declarations, or that it was written before."""
 
 
 @dataclass(frozen=True)
@@ -451,7 +453,7 @@ class Assistant:
         words = checking.CODE_BLOCK.sub("", answer)
         if verify.problems_in(self.knowledge.known(), words) or not words.strip():
             return None
-        return words.strip()
+        return checking.CODE_BLOCK.sub(f"\n\n{CODE_HELD_BACK}\n\n", answer).strip()
 
     def work_on(self, job: jobs.Job, question: str, history: list[dict]):
         """Answers the question into the job, whoever is following it."""

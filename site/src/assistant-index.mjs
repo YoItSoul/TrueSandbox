@@ -190,11 +190,13 @@ function knownNames(members, docsFolder) {
 	const methods = new Set();
 	const globals = new Set(LUAU_LIBRARIES);
 	const add = (head, name) => (heads[head] ??= new Set()).add(name);
-	for (const name of Object.keys(members)) {
+	// A method is declared either as one (function Player:kick) or as a field taking self first
+	// (Connection.disconnect: (self: Connection) -> ()); both are called with a colon.
+	for (const [name, forms] of Object.entries(members)) {
 		const parts = name.match(/^(\w+)([.:])(\w+)$/);
 		if (parts) {
 			add(parts[1], parts[3]);
-			if (parts[2] === ':') methods.add(parts[3]);
+			if (parts[2] === ':' || /\(self\b/.test(forms[0].declaration)) methods.add(parts[3]);
 		}
 	}
 	for (const [name, forms] of Object.entries(members)) {

@@ -40,6 +40,9 @@ class NameChecks(unittest.TestCase):
     def test_real_members_and_luau_library_functions_pass(self):
         self.assertEqual(names_flagged("Use `Net.broadcast`, `Events.PlayerJoined`, `math.floor`, and `vector.create`."), [])
 
+    def test_methods_declared_as_fields_taking_self_pass(self):
+        self.assertEqual(names_flagged("Call `spawning:disconnect()` to stop, and `Events.PlayerJoined:connect(onJoin)`."), [])
+
     def test_a_luau_function_mods_dont_get_is_flagged(self):
         self.assertEqual(names_flagged("Use `vector.new(1, 2, 3)`."), ["vector.new"])
 
