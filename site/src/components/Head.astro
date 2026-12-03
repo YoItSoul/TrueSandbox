@@ -12,3 +12,7 @@ const image = new URL(`${base}/og/${id || 'index'}.png`, Astro.site ?? Astro.url
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content={image} />
+
+<script>
+	import '../scripts/assistant.ts';
+</script>

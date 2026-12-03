@@ -1,12 +1,13 @@
 # Docs Assistant
 
-The "Ask the docs" page on truedocs.studioblack.dev (`site/src/content/docs/ask.mdx`) sends questions here. A local Gemma 4 model answers them from the docs, on the same machine as the site, so nothing is paid for and no question leaves the machine.
+The chat on every page of truedocs.studioblack.dev (`site/src/scripts/assistant.ts`, opened from the corner or the "Ask the docs" page) sends questions here. It shows the pages that cover a question at once, then what the assistant is doing, then the checked answer, and keeps the conversation in the browser across pages. A local Gemma 4 model answers them from the docs, on the same machine as the site, so nothing is paid for and no question leaves the machine.
 
 An answer must never say something false about the API, so none of it is shown until it's checked: every API name it mentions has to exist, and every code block has to pass the type checker. When one fails, the model is given what failed, the closest real names, the pages about them, and their exact declarations, and writes the answer again, up to twice. If only its code still fails, the visitor gets its words, which passed the name check, without any of its code. If its words fail too, the visitor gets no answer, only the pages that cover the question.
 
 | File | What it does |
 | --- | --- |
-| `server.py` | The service: takes a question at `/assistant/ask`, finds what answers it, streams the model's answer back, and type-checks its code |
+| `server.py` | The service: takes a question at `/assistant/ask`, finds what answers it, has the model answer, and shows the answer only once it's checked |
+| `jobs.py` | Keeps each question's progress and answer for 10 minutes, so a page opened mid-answer picks it up again from `/assistant/result/<id>` |
 | `search.py` | Finds the pieces that answer a question, by words (BM25) and by meaning, and joins the two rankings |
 | `embeddings.py` | Search by meaning: each piece's vector from a local embedding model, kept between runs |
 | `checking.py` | Type-checks each Luau block in an answer with `luau-analyze`, in its realm |
@@ -14,7 +15,7 @@ An answer must never say something false about the API, so none of it is shown u
 | `verify.py` | Checks every API name an answer mentions, in its words and code, against `api_known.json`, and finds the closest real names for any that don't exist |
 | `test_checks.py` | Tests for those checks, from mistakes real answers made: `LUAU_ANALYZE=<luau-analyze> python -m unittest discover tools/docs_assistant`, after building the site |
 | `truedocs-assistant.service` | The systemd unit that runs it |
-| `nginx.conf` | The part of the site's nginx config that passes `/assistant/` to it, with the per-address limits |
+| `nginx.conf` | The part of the site's nginx config that passes `/assistant/` to it, with the per-address limits: strict on questions, gentler on `/assistant/result/` |
 
 What it knows comes from the site's build: `site/src/assistant-index.mjs` writes `dist/assistant/index.json` (every docs section, the API's definition files, the examples, and the Base mods' code and READMEs) and the three realms' definitions beside it. It also writes `api_names.txt`, every global's functions and events by name (its globals go in front of every question), `api_known.json`, every name a mod can use, which answers are checked against, and `api_declarations.json` and `api_shapes.json`, every function's declaration and every table type's fields. All of them come from the API's definitions and the Luau libraries' docs pages, so nothing is kept up to date by hand. Publishing the site publishes those too, and the service reads the index again when it changes. Vectors are worked out again only for pieces whose text changed.
 

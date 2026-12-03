@@ -20,10 +20,16 @@ is shown until it's checked. For each question it:
 The checks can't prove an answer right: they prove every name in it exists and every code block
 type-checks. What it says those names do comes from the pages it was given.
 
-The visitor's page hears lines of JSON, one event a line:
-  {"type": "sources", "sources": [{"title", "url"}]}            the pieces it was given
+Each question is a job (jobs.py) that goes on if the visitor's page changes: POST /assistant/ask
+asks, and GET /assistant/result/<id>?from=<n> picks its events up again, without counting as a
+new question. The visitor's page hears lines of JSON, one event a line:
+  {"type": "job", "id": "..."}                                  the job, to pick up again
+  {"type": "sources", "sources": [{"title", "section", "url", "snippet"}]}
+                                                               the pieces it was given, at once
+  {"type": "alive"}                                             still working, sent while idle
   {"type": "waiting", "ahead": 2}                               others' questions come first
-  {"type": "progress", "stage": "writing", "words": 120}        how far along it is
+  {"type": "progress", "stage": "writing", "words": 120}        how far along it is: reading,
+                                                               writing, checking, or fixing
   {"type": "answer", "text": "...", "blocks": 1}                the checked answer
   {"type": "answer", "text": "...", "blocks": 0, "codeWithheld": true, "problems": [...]}
                                                                its checked words, without code
@@ -38,6 +44,7 @@ away until there's room.
 import json
 import math
 import os
+import re
 import sys
 import threading
 import time
@@ -48,6 +55,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import checking
+import jobs
 import reference
 import verify
 from embeddings import Embedder, MeaningIndex
@@ -55,6 +63,9 @@ from search import Index, Piece, load_index, picked_for
 
 ASK_PATH = "/assistant/ask"
 STATUS_PATH = "/assistant/status"
+RESULT_PATH = re.compile(r"/assistant/result/(?P<id>[A-Za-z0-9_-]{16,64})(?:\?from=(?P<start>\d{1,4}))?")
+HEARTBEAT_SECONDS = 15
+SNIPPET_CHARACTERS = 180
 MOST_QUESTION = 1500
 MOST_HISTORY = 6
 MOST_HISTORY_TEXT = 4000
@@ -281,6 +292,31 @@ def log_timings(what: str, done: dict):
     log(f"{what}: read {read} tokens in {read_seconds:.1f} s, wrote {writing} in {write_seconds:.1f} s, loading took {load_seconds:.1f} s")
 
 
+def snippet_of(text: str) -> str:
+    """The start of a piece's prose, without its code, headings, tables, or Markdown marks, to
+    show under its link."""
+    prose = re.sub(r"```.*?```", " ", text, flags=re.DOTALL)
+    lines = [line for line in prose.splitlines() if line.strip() and not line.lstrip().startswith(("#", "|", "-", "<", "import "))]
+    flat = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", " ".join(lines)).replace("`", "").replace("**", "")
+    flat = re.sub(r"\s+", " ", flat).strip()
+    return flat if len(flat) <= SNIPPET_CHARACTERS else flat[:SNIPPET_CHARACTERS].rsplit(" ", 1)[0] + "…"
+
+
+def comments_of(code: str) -> str:
+    """What a code file says about itself: its comment lines, without the dashes and rules."""
+    said = [line.strip().lstrip("-").strip() for line in code.splitlines() if line.strip().startswith("--")]
+    flat = " ".join(line for line in said if line and not line.startswith("!") and not set(line) <= set("=-"))
+    return flat if len(flat) <= SNIPPET_CHARACTERS else flat[:SNIPPET_CHARACTERS].rsplit(" ", 1)[0] + "…"
+
+
+def source_of(piece: Piece) -> dict:
+    """A link to show at once: the page, its section, and what it says. A code file's snippet is
+    what its comments say, since its code alone reads as noise."""
+    page, _, section = piece.title.partition(" › ")
+    snippet = snippet_of(piece.text) if piece.kind == "docs" else comments_of(piece.text)
+    return {"title": page, "section": section, "url": piece.url, "snippet": snippet}
+
+
 def excerpts_text(pieces) -> str:
     parts = [f"[{number}] {piece.title} ({piece.url})\n{piece.text}" for number, piece in enumerate(pieces, 1)]
     return "\n\n---\n\n".join(parts)
@@ -308,6 +344,7 @@ class Assistant:
         self.knowledge = Knowledge(settings)
         self.queue = Queue(settings.most_waiting)
         self.cooldowns = Cooldowns(settings.cooldown_seconds)
+        self.jobs = jobs.Jobs()
 
     def chat(self, messages: list[dict], send, stage: str) -> str:
         """The model's whole reply. None of it reaches the visitor before it's checked: they hear
@@ -375,7 +412,8 @@ class Assistant:
         index, meaning = self.knowledge.current()
         asked = " ".join([turn["content"] for turn in history if turn["role"] == "user"][-1:] + [question])
         pieces = picked_for(index, asked, self.settings.context_characters, meaning.closest if meaning else None)
-        send({"type": "sources", "sources": [{"title": piece.title, "url": piece.url} for piece in pieces]})
+        send({"type": "sources", "sources": [source_of(piece) for piece in pieces]})
+        send({"type": "progress", "stage": "reading"})
         excerpts = excerpts_text(pieces)
         declared = reference.reference_for(self.knowledge.declarations(), excerpts) or "(none)"
         system = f"{SYSTEM_PROMPT}\n\nThe API's globals, with the realms each is in: {self.knowledge.globals()}"
@@ -415,6 +453,16 @@ class Assistant:
             return None
         return words.strip()
 
+    def work_on(self, job: jobs.Job, question: str, history: list[dict]):
+        """Answers the question into the job, whoever is following it."""
+        try:
+            self.take_turn(question, history, job.add)
+        except (OSError, urllib.error.URLError, ValueError) as problem:
+            log(f"Couldn't answer: {problem!r}")
+            job.add({"type": "error", "message": "The assistant couldn't answer just now. Try again in a minute."})
+        finally:
+            job.finish()
+
     def take_turn(self, question: str, history: list[dict], send):
         ahead = self.queue.join()
         if ahead is None:
@@ -451,16 +499,21 @@ def handler_for(assistant: Assistant):
             self.wfile.write(body)
 
         def do_GET(self):
-            if self.path != STATUS_PATH:
-                self.reply_json(404, {"message": "Not here."})
+            if self.path == STATUS_PATH:
+                self.reply_json(200, {"waiting": assistant.queue.waiting, "cooldownSeconds": assistant.settings.cooldown_seconds})
                 return
-            self.reply_json(200, {"waiting": assistant.queue.waiting, "cooldownSeconds": assistant.settings.cooldown_seconds})
+            asked = RESULT_PATH.fullmatch(self.path)
+            job = assistant.jobs.get(asked["id"]) if asked else None
+            if not job:
+                self.reply_json(404, {"message": "That answer is gone. Ask again."})
+                return
+            self.stream(job, int(asked["start"] or 0))
 
         def send_event(self, event: dict):
             try:
                 self.wfile.write((json.dumps(event) + "\n").encode("utf-8"))
                 self.wfile.flush()
-            except (BrokenPipeError, ConnectionResetError) as gone:
+            except ConnectionError as gone:
                 raise ClientGone() from gone
 
         def do_POST(self):
@@ -480,21 +533,35 @@ def handler_for(assistant: Assistant):
             if left > 0:
                 self.reply_json(429, {"message": f"Ask again in {math.ceil(left)} seconds.", "seconds": math.ceil(left)})
                 return
-            self.stream(question, history)
+            job = assistant.jobs.create()
+            job.add({"type": "job", "id": job.id})
+            threading.Thread(target=assistant.work_on, args=(job, question, history), daemon=True).start()
+            self.stream(job, 0)
 
-        def stream(self, question: str, history: list[dict]):
+        def stream(self, job: jobs.Job, start: int):
+            """The job's events from `start` on, as they come, until it's done or the page goes. A
+            line every HEARTBEAT_SECONDS keeps the connection from looking idle while it waits."""
             self.send_response(200)
             self.send_header("Content-Type", "application/x-ndjson")
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Accel-Buffering", "no")
             self.end_headers()
             try:
-                assistant.take_turn(question, history, self.send_event)
+                self.follow(job, start)
             except ClientGone:
-                log(f"{self.address()} left before the answer was done")
-            except (OSError, urllib.error.URLError, ValueError) as problem:
-                log(f"Couldn't answer: {problem!r}")
-                self.send_event({"type": "error", "message": "The assistant couldn't answer just now. Try again in a minute."})
+                log(f"{self.address()} left; the answer goes on for when they come back")
+
+        def follow(self, job: jobs.Job, start: int):
+            sent = start
+            while True:
+                events, done = job.wait_from(sent, HEARTBEAT_SECONDS)
+                for event in events:
+                    self.send_event(event)
+                sent += len(events)
+                if done and not events:
+                    return
+                if not events:
+                    self.send_event({"type": "alive"})
 
     return Handler
 

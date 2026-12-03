@@ -1,0 +1,212 @@
+/* The docs assistant's corner button and chat panel (src/scripts/assistant.ts), on every page. */
+
+.assistant-launcher {
+	position: fixed;
+	right: 1.25rem;
+	bottom: 1.25rem;
+	z-index: 50;
+	padding: 0.6rem 1.1rem;
+	border: 1px solid var(--sl-color-accent);
+	border-radius: 999px;
+	background: var(--sl-color-accent);
+	color: var(--sl-color-black);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+	box-shadow: var(--sl-shadow-md);
+}
+
+.assistant-panel {
+	position: fixed;
+	right: 1.25rem;
+	bottom: 1.25rem;
+	z-index: 50;
+	display: flex;
+	flex-direction: column;
+	width: min(28rem, calc(100vw - 2.5rem));
+	height: min(42rem, calc(100vh - 6rem));
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 0.8rem;
+	background: var(--sl-color-bg);
+	box-shadow: var(--sl-shadow-lg);
+	font-size: var(--sl-text-sm);
+}
+
+.assistant-panel[hidden],
+.assistant-launcher[hidden] {
+	display: none;
+}
+
+.assistant-header {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.6rem 0.8rem;
+	border-bottom: 1px solid var(--sl-color-gray-5);
+}
+
+.assistant-header strong {
+	flex: 1;
+}
+
+.assistant-header button,
+.assistant-row button {
+	padding: 0.25rem 0.7rem;
+	border: 1px solid var(--sl-color-gray-4);
+	border-radius: 0.4rem;
+	background: transparent;
+	color: var(--sl-color-white);
+	font: inherit;
+	cursor: pointer;
+}
+
+.assistant-row button[type='submit'] {
+	border-color: var(--sl-color-accent);
+	background: var(--sl-color-accent);
+	color: var(--sl-color-black);
+}
+
+.assistant-row button:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.assistant-log {
+	flex: 1;
+	overflow-y: auto;
+	padding: 0.8rem;
+}
+
+.assistant-log p,
+.assistant-log ul,
+.assistant-log ol,
+.assistant-log pre {
+	margin: 0.4rem 0 0;
+}
+
+.assistant-intro {
+	color: var(--sl-color-gray-3);
+}
+
+.assistant-question {
+	margin-top: 0.8rem;
+	padding: 0.4rem 0.7rem;
+	border-radius: 0.6rem;
+	background: var(--sl-color-gray-6);
+}
+
+.assistant-answer {
+	padding: 0.2rem 0.1rem 0.6rem;
+	border-bottom: 1px solid var(--sl-color-gray-6);
+}
+
+.assistant-sources ul {
+	padding-left: 0;
+	list-style: none;
+}
+
+.assistant-sources li {
+	margin-top: 0.4rem;
+	padding: 0.4rem 0.6rem;
+	border-left: 2px solid var(--sl-color-accent);
+	background: var(--sl-color-gray-7, var(--sl-color-gray-6));
+}
+
+.assistant-section {
+	color: var(--sl-color-gray-3);
+}
+
+.assistant-snippet {
+	display: block;
+	color: var(--sl-color-gray-2);
+}
+
+.assistant-progress {
+	margin-top: 0.6rem;
+}
+
+.assistant-bar {
+	height: 0.35rem;
+	border-radius: 999px;
+	background: var(--sl-color-gray-5);
+	overflow: hidden;
+}
+
+.assistant-bar span {
+	display: block;
+	height: 100%;
+	background: var(--sl-color-accent);
+	transition: width 0.25s linear;
+}
+
+.assistant-steps {
+	padding-left: 1.2rem;
+	color: var(--sl-color-gray-3);
+}
+
+.assistant-steps .assistant-done::marker {
+	content: '✓  ';
+	color: var(--realm-shared);
+}
+
+.assistant-steps .assistant-now {
+	color: var(--sl-color-white);
+}
+
+.assistant-steps .assistant-now::marker {
+	content: '›  ';
+	color: var(--sl-color-accent);
+}
+
+.assistant-code {
+	padding: 0.6rem;
+	border-radius: 0.5rem;
+	background: var(--sl-color-black);
+	overflow-x: auto;
+}
+
+.assistant-good {
+	color: var(--realm-shared);
+}
+
+.assistant-bad {
+	color: var(--sl-color-orange-high, #f0a050);
+}
+
+.assistant-form {
+	padding: 0.6rem 0.8rem;
+	border-top: 1px solid var(--sl-color-gray-5);
+}
+
+.assistant-form textarea {
+	width: 100%;
+	padding: 0.5rem 0.6rem;
+	border: 1px solid var(--sl-color-gray-4);
+	border-radius: 0.5rem;
+	background: var(--sl-color-black);
+	color: var(--sl-color-white);
+	font: inherit;
+	resize: vertical;
+}
+
+.assistant-row {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	margin-top: 0.4rem;
+}
+
+.assistant-row span {
+	flex: 1;
+	color: var(--sl-color-gray-3);
+}
+
+@media (max-width: 40rem) {
+	.assistant-panel {
+		right: 0;
+		bottom: 0;
+		width: 100vw;
+		height: 85vh;
+		border-radius: 0.8rem 0.8rem 0 0;
+	}
+}
