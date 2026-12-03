@@ -202,7 +202,7 @@ It also uses `chat:tell`, `chat:say`, `chat:show`, and `chat:muted` above, and a
 
 ## Tools and settings
 
-Client. The tool gun lists its own tools first, then the tools mods add with [`Tools.define`](/api/tools/), sorted by their full names, so an index means the same tool on the server and every player's game. A mod that loads or reloads can add or take off tools, which moves the indexes after Base's; the tool gun posts `tools:list` again when that happens.
+Client. The tool gun lists every tool by its `order`, its own and the tools mods add with [`Tools.define`](/api/tools/) together, so an index means the same tool on the server and every player's game. A mod that loads or reloads can add or take off tools, which moves the indexes after Base's; the tool gun posts `tools:list` again when that happens.
 
 | Topic | Sent by | Heard by | Data |
 | --- | --- | --- | --- |

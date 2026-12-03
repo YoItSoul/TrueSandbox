@@ -30,7 +30,8 @@
 -- it does. Other mods add theirs with Tools.define, and the tool
 -- gun lists them with these, by `order` (see "Tools other mods
 -- define" below). The joining tools (Weld, Rope, Pulley, Winch,
--- Hinge, Hydraulic, No collide) and the tools that place something (Balloon,
+-- Hinge, Hydraulic, No collide, Ball joint, Slider, Elastic, Easy
+-- weld) and the tools that place something (Balloon,
 -- Hoverball, Thruster) are defined that way too, as worked examples
 -- (see "The tool gun's own defined tools" below).
 -- ============================================================
@@ -211,6 +212,72 @@ Tools.define("no_collide", {
     catches = 2,
     aims = "entities",
     order = 19,
+})
+
+-- The joining tools added after No collide come after it, in the
+-- order they were added, so nobody's numbers move.
+--
+-- Ball joint holds the two together at the spot you lassoed on the
+-- second, and lets them turn any way about it, like a shoulder or a
+-- trailer hitch. Lean and Twist limit how far, and their top is Free.
+local FREE_TURN = 180
+
+Tools.define("ball", {
+    title = "Ball joint",
+    category = "Joining",
+    hint = "Click two objects; they turn any way about the spot on the second",
+    catches = 2,
+    aims = "entities",
+    order = 20,
+    settings = {
+        { id = "lean", title = "Lean", kind = "number", default = FREE_TURN, min = 5, max = FREE_TURN, step = 5, unit = "degrees", maxTitle = "Free", help = "How far it may lean off the way it was joined." },
+        { id = "twist", title = "Twist", kind = "number", default = FREE_TURN, min = 5, max = FREE_TURN, step = 5, unit = "degrees", maxTitle = "Free", help = "How far it may turn about itself." },
+        strengthSetting(),
+    },
+})
+
+-- Slider lets the second slide along the way the second surface you
+-- caught faces, and nothing else: a drawer, a lift, a sliding door.
+Tools.define("slider", {
+    title = "Slider",
+    category = "Joining",
+    hint = "Click two objects; the second slides along the way its surface faces",
+    catches = 2,
+    aims = "entities",
+    order = 21,
+    settings = {
+        { id = "travel", title = "Travel", kind = "number", default = 1, min = 0.25, max = 10, step = 0.25, unit = "m", help = "How far it slides each way from where it starts." },
+        strengthSetting(),
+    },
+})
+
+-- Elastic pulls the two back to the gap they had when you joined
+-- them, like a bungee cord or a car's springs.
+Tools.define("elastic", {
+    title = "Elastic",
+    category = "Joining",
+    hint = "Click two objects to tie them with a spring",
+    catches = 2,
+    aims = "entities",
+    order = 22,
+    settings = {
+        { id = "stiffness", title = "Stiffness", kind = "number", default = 500, min = 50, max = 5000, step = 50, unit = "N/m", help = "How hard it pulls back for each meter it's stretched." },
+        { id = "damping", title = "Damping", kind = "number", default = 50, min = 0, max = 500, step = 10, help = "How quickly it stops bouncing. 0 bounces on and on." },
+        strengthSetting(),
+    },
+    note = "It rests at the gap between the two when you join them.",
+})
+
+-- Easy weld moves the first object so the side you caught sits flat
+-- on the spot you catch on the second, then welds them.
+Tools.define("easy_weld", {
+    title = "Easy weld",
+    category = "Joining",
+    hint = "Click a side of an object, then a spot on another: it moves flat onto that spot and welds there",
+    catches = 2,
+    aims = "entities",
+    order = 23,
+    settings = { strengthSetting() },
 })
 
 -- ============================================================
@@ -530,6 +597,7 @@ return table.freeze({
     WhippedAt = WhippedAt,
     KeyChanged = KeyChanged,
     STRENGTH = STRENGTH,
+    FREE_TURN = FREE_TURN,
     SoftSettings = SoftSettings,
     PressureSettings = PressureSettings,
     BuoyancySettings = BuoyancySettings,

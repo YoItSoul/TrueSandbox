@@ -38,6 +38,7 @@ local Cameras = require("./modules/cameras")
 local Softness = require("./modules/softness")
 local Floating = require("./modules/floating")
 local Strengths = require("./modules/strengths")
+local Sticking = require("./modules/sticking")
 local PlayerSettings = require("./modules/player_settings")
 local SettingFit = require("../shared/setting_fit")
 
@@ -432,7 +433,8 @@ end
 -- ============================================================
 -- 5d. The joining tools
 -- ============================================================
--- Weld, Rope, Pulley, Winch, Hinge, and Hydraulic are defined with
+-- Weld, Rope, Pulley, Winch, Hinge, Hydraulic, No collide, Ball
+-- joint, Slider, Elastic, and Easy weld are defined with
 -- Tools.define (shared/tools.luau), so Tools.use runs them with the
 -- player's settings for each, fitted to its list. Each aims only at
 -- things, so every catch has one. Each joint takes the tool's
@@ -517,6 +519,53 @@ end)
 Tools.onUse("no_collide", function(player, catches)
     local first, second = catches[1], catches[2]
     undoable(player, "No collide", Physics.noCollide(holdOf(first), holdOf(second)))
+end)
+
+-- A ball joint turns about the spot lassoed on the second. Lean and
+-- Twist at their top are free, which the engine takes as 0.
+local function turnLimit(degrees: number): number
+    return if degrees >= Shared.FREE_TURN then 0 else degrees
+end
+
+Tools.onUse("ball", function(player, catches, chosen)
+    local first, second = catches[1], catches[2]
+    undoable(player, "Ball joint", Physics.ball(holdOf(first), holdOf(second), {
+        pivot = second.point,
+        swing = turnLimit(chosen.lean :: number),
+        twist = turnLimit(chosen.twist :: number),
+        strength = strengthOf(chosen, first, second),
+    }))
+end)
+
+-- A slider runs the way the second surface faces, like a hinge's
+-- axis, Travel each way from where it starts.
+Tools.onUse("slider", function(player, catches, chosen)
+    local first, second = catches[1], catches[2]
+    local travel = chosen.travel :: number
+    undoable(player, "Slider", Physics.slider(holdOf(first), holdOf(second), {
+        axis = second.normal,
+        min = -travel,
+        max = travel,
+        strength = strengthOf(chosen, first, second),
+    }))
+end)
+
+-- A spring that rests at the gap the two have now.
+Tools.onUse("elastic", function(player, catches, chosen)
+    local first, second = catches[1], catches[2]
+    undoable(player, "Elastic", Physics.spring(holdOf(first), holdOf(second), {
+        stiffness = chosen.stiffness :: number,
+        damping = chosen.damping :: number,
+        strength = strengthOf(chosen, first, second),
+    }))
+end)
+
+-- Easy weld moves the first object flat onto the second
+-- (server/modules/sticking.luau), then welds them where they touch.
+Tools.onUse("easy_weld", function(player, catches, chosen)
+    local first, second = catches[1], catches[2]
+    Sticking.stickOn(first.entity :: ServerEntity, first, second)
+    undoable(player, "Easy weld", Physics.weld(holdOf(first), holdOf(second), { strength = strengthOf(chosen, first, second) }))
 end)
 
 Tools.onUse("hydraulic", function(player, catches, chosen)
