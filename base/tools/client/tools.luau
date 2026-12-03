@@ -388,6 +388,10 @@ Tools.onPreview("thruster", function(catch)
     return { model = "tools:tool_thruster", position = catch.point, rotation = Shared.facing(catch.normal) }
 end)
 
+Tools.onPreview("wheel", function(catch)
+    return { model = "true:old_tyre", position = catch.point + catch.normal * Shared.WHEEL_GAP, rotation = Shared.facingFront(catch.normal) }
+end)
+
 local ghost: ModelPreview? = nil
 local ghostModel = ""
 

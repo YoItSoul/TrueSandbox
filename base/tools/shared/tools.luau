@@ -441,27 +441,19 @@ local function onToolsChanged(hook: (before: { Tool }) -> ())
     table.insert(changeHooks, hook)
 end
 
--- The colors Paint can use, picked in the tool menu. Both sides
--- need the list: your game shows the names, the server paints.
-export type PaintColor = { name: string, color: vector }
-
-local PAINT_COLORS: { PaintColor } = {
-    { name = "Red", color = vector.create(0.9, 0.2, 0.15) },
-    { name = "Orange", color = vector.create(0.95, 0.5, 0.1) },
-    { name = "Yellow", color = vector.create(0.95, 0.8, 0.2) },
-    { name = "Green", color = vector.create(0.25, 0.8, 0.3) },
-    { name = "Blue", color = vector.create(0.2, 0.55, 0.95) },
-    { name = "Purple", color = vector.create(0.6, 0.3, 0.85) },
-    { name = "White", color = vector.create(1, 1, 1) },
-    { name = "Black", color = vector.create(0.08, 0.08, 0.08) },
-}
+-- The colors Paint can use (shared/modules/paint_colors.luau). Light, Lamp,
+-- and Trails use them too.
+local PaintColors = require("./modules/paint_colors")
+local ToolEffects = require("./modules/tool_effects")
+export type PaintColor = PaintColors.PaintColor
+local PAINT_COLORS = PaintColors
 
 -- ============================================================
 -- Tools that change one thing about an object
 -- ============================================================
 -- Each whips one object and sets something about it from your
 -- settings. A right click puts it back the way it was
--- (server/modules/properties.luau remembers how that was).
+-- (server/properties.luau remembers how that was).
 
 -- What Material's choices set (entity.material, a Look preset).
 local LOOKS = table.freeze({
@@ -573,6 +565,80 @@ Tools.define("lamp", {
         { id = "shadows", title = "Shadows", kind = "switch", default = true, help = "On casts shadows, which costs more to draw." },
     },
     note = "An object has one light, so a Lamp replaces Light on it.",
+})
+
+-- ============================================================
+-- Tools that add something that works on its own
+-- ============================================================
+-- Wheel puts a wheel on, Button makes an object a button that works
+-- your keys, Trails leaves a glowing line behind an object, and
+-- Emitter makes it give off sparks, water, and so on. What they do
+-- is in server/gadgets.luau.
+
+local WHEEL_GAP = 0.0925 -- Half a wheel's thickness, and a centimeter.
+
+-- The rotation, in degrees, that turns a model's front (+Z) to face
+-- `normal`: a wheel's axle points out of the surface.
+local function facingFront(normal: vector): vector
+    local pitch = -math.deg(math.asin(math.clamp(normal.y, -1, 1)))
+    local yaw = math.deg(math.atan2(normal.x, normal.z))
+    return vector.create(pitch, yaw, 0)
+end
+
+Tools.define("wheel", {
+    title = "Wheel",
+    category = "Building",
+    hint = "Click a side of an object to put a wheel on it; your keys drive it",
+    aims = "entities",
+    order = 30,
+    settings = {
+        { id = "forward", title = "Forward", kind = "key", default = "", help = "Hold it to turn the wheel forward." },
+        { id = "back", title = "Back", kind = "key", default = "", help = "Hold it to turn the wheel backward." },
+        { id = "torque", title = "Power", kind = "number", default = 150, min = 10, max = 2000, step = 10, unit = "Nm", help = "How hard the wheel turns." },
+    },
+    note = "The wheel turns about the way the side you click faces.",
+})
+
+Tools.define("button", {
+    title = "Button",
+    category = "Building",
+    hint = "Click an object to make it a button anyone can press. {aim} makes it a plain object again",
+    aims = "entities",
+    rightClick = true,
+    order = 31,
+    settings = {
+        { id = "key", title = "Key", kind = "key", default = "", help = "The key a press works, for the thrusters, winches, and wheels you made on it." },
+        { id = "toggles", title = "Key toggles", kind = "switch", default = false, help = "On: a press switches them on or off. Off: a press holds the key for a moment." },
+        { id = "seconds", title = "Held for", kind = "number", default = 0.5, min = 0.1, max = 10, step = 0.1, unit = "s", help = "How long a press holds the key down, when it doesn't toggle." },
+    },
+    note = "A button works your keys, whoever presses it.",
+})
+
+Tools.define("trail", {
+    title = "Trails",
+    category = "Looks",
+    hint = "Click an object to leave a glowing line behind it. {aim} takes the line off",
+    aims = "entities",
+    rightClick = true,
+    order = 32,
+    settings = {
+        { id = "color", title = "Color", kind = "choice", default = 5, options = colorTitles() },
+        { id = "length", title = "Length", kind = "choice", default = 2, options = ToolEffects.lengthTitles, help = "How long the line stays behind it." },
+        { id = "width", title = "Width", kind = "number", default = 0.15, min = 0.05, max = 1, step = 0.05, unit = "m" },
+    },
+})
+
+Tools.define("emitter", {
+    title = "Emitter",
+    category = "Looks",
+    hint = "Click a side of an object to make sparks, water, or bubbles come out of it. {aim} stops it",
+    aims = "entities",
+    rightClick = true,
+    order = 33,
+    settings = {
+        { id = "burst", title = "Gives off", kind = "choice", default = 1, options = ToolEffects.burstTitles },
+        { id = "every", title = "Every", kind = "number", default = 0.5, min = 0.1, max = 10, step = 0.1, unit = "s", help = "How often it gives off another burst." },
+    },
 })
 
 -- The server tells clients about things only clients can show.
@@ -710,6 +776,9 @@ return table.freeze({
     onToolsChanged = onToolsChanged,
     PAINT_COLORS = PAINT_COLORS,
     LOOKS = LOOKS,
+    WHEEL_GAP = WHEEL_GAP,
+    facingFront = facingFront,
+    ToolEffects = ToolEffects,
     BALLOON_STRING = BALLOON_STRING,
     HOVERBALL_GAP = HOVERBALL_GAP,
     facing = facing,

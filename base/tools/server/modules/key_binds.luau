@@ -86,20 +86,25 @@ end
 -- Hold keys work while the key is down. Toggle keys flip on each
 -- press and ignore letting go.
 
--- A spectator can't switch things on (they aren't in the world),
--- but letting go still switches them off.
-local function changeKey(player: ServerPlayer, key: string, isDown: boolean)
-    if isDown and player.isSpectating then
-        return
-    end
+-- `owner` is the player's matchId: a button (server/gadgets.luau)
+-- presses its maker's keys, whoever presses it.
+local function changeOwnersKey(owner: string, key: string, isDown: boolean)
     for _, binding in bindings do
-        if binding.owner == player.matchId and binding.key == key and binding.isAlive() then
+        if binding.owner == owner and binding.key == key and binding.isAlive() then
             local wanted = if binding.toggles then (if isDown then not binding.active else binding.active) else isDown
             if wanted ~= binding.active then
                 binding.active = wanted
                 binding.onChange(wanted)
             end
         end
+    end
+end
+
+-- A spectator can't switch things on (they aren't in the world),
+-- but letting go still switches them off.
+local function changeKey(player: ServerPlayer, key: string, isDown: boolean)
+    if not (isDown and player.isSpectating) then
+        changeOwnersKey(player.matchId, key, isDown)
     end
 end
 
@@ -112,4 +117,5 @@ Events.PlayerJoined:connect(shareKeys)
 return table.freeze({
     bind = bind,
     shareKeys = shareKeys,
+    press = changeOwnersKey,
 })
