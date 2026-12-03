@@ -161,7 +161,7 @@ local ROWS: { [Lists.SettingKind]: Row } = {
 local function build(parent: UIParent, tool: Shared.Tool, look: Look): View
     local panel = UI.panel({ parent = parent, box = "card", gap = sizes.gapSmall, visible = false })
     UI.label({ parent = panel, text = Shared.titleOf(tool), role = "heading" })
-    UI.label({ parent = panel, text = KeyWords.said(tool.hint), role = "small", width = look.width })
+    UI.label({ parent = panel, text = KeyWords.rich(tool.hint), rich = true, role = "small", width = look.width })
     local card: Card = { panel = panel, tool = tool.name, look = look }
     local list = Lists.listOf(tool.name)
     local refreshes: { () -> () } = {}
@@ -170,7 +170,7 @@ local function build(parent: UIParent, tool: Shared.Tool, look: Look): View
     end
     local note = if list then list.note else "This tool has no settings."
     if note then
-        UI.label({ parent = panel, text = KeyWords.said(note), role = "small", width = look.width })
+        UI.label({ parent = panel, text = KeyWords.rich(note), rich = true, role = "small", width = look.width })
     end
     return {
         panel = panel,

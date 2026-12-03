@@ -4,12 +4,15 @@
 -- The tool gun: what the card says about keys
 -- ============================================================
 -- The card at the bottom of the screen (client/tools.luau) names
--- the tool and, under it, its keys: the keys the player picked in
--- the settings window (client/modules/key_words.luau), so someone
--- who moved reload to G reads "G: next tool". This file writes
--- those lines: one for a tool you hold nothing with, and one for
--- each pick tool while it holds something (Precision, Pose, and
--- Camera). `HINT_ACTIONS` is every action the lines can name.
+-- the tool and, under it, its keys, drawn as key caps with rich
+-- text's <key=action> tag. The caps show the keys the player picked
+-- in the settings window, so someone who moved reload to G sees a G
+-- cap before "picks the next tool". This file writes those lines:
+-- one for a tool you hold nothing with, and one for each pick tool
+-- while it holds something (Precision, Pose, and Camera). A part
+-- whose action has no key (client/modules/key_words.luau reads
+-- which do) is left out. `HINT_ACTIONS` is every action the lines
+-- can name.
 -- ============================================================
 
 local Shared = require("../../shared/tools")
@@ -59,6 +62,21 @@ local HINT_ACTIONS = {
 local ARROW_KEYS = "Up/Left/Down/Right"
 local PAGE_KEYS = "PageUp/PageDown"
 
+-- An action's key cap, or nil when it has no key.
+local function cap(words: KeyWords.Words, actionName: string): string?
+    return if words[actionName] then `<key={actionName}>` else nil
+end
+
+-- Several actions' caps side by side, like the four arrows. Only
+-- called once KeyWords.joined has said they all have keys.
+local function caps(actionNames: { string }): string
+    local marked = {}
+    for _, actionName in actionNames do
+        table.insert(marked, `<key={actionName}>`)
+    end
+    return table.concat(marked, " ")
+end
+
 -- One line of "key does this" parts, leaving out any part whose
 -- action has no key.
 type Part = { key: string?, what: string }
@@ -84,27 +102,27 @@ local function lines(texts: { string }): string
 end
 
 -- "Arrows and Page Up/Down" while those are the keys, since that's
--- how people say them.
+-- how people say them, and the caps otherwise.
 local function nudgeKeys(words: KeyWords.Words, flat: { string }, upDown: { string }): string?
     local moves = KeyWords.joined(words, flat)
     local heights = KeyWords.joined(words, upDown)
     if not (moves and heights) then
         return nil
     end
-    local movesSaid = if moves == ARROW_KEYS then "Arrows" else moves
-    local heightsSaid = if heights == PAGE_KEYS then "Page Up/Down" else heights
+    local movesSaid = if moves == ARROW_KEYS then "Arrows" else caps(flat)
+    local heightsSaid = if heights == PAGE_KEYS then "Page Up/Down" else caps(upDown)
     return `{movesSaid} and {heightsSaid}`
 end
 
 local function precisionKeys(words: KeyWords.Words): string
     local placing = line({
         { key = nudgeKeys(words, PRECISION_MOVES, PRECISION_HEIGHTS), what = "move it" },
-        { key = words.precision_turn, what = "turns" },
-        { key = words.precision_square, what = "squares up" },
+        { key = cap(words, "precision_turn"), what = "turns" },
+        { key = cap(words, "precision_square"), what = "squares up" },
     }, " ")
     local finishing = line({
-        { key = words.fire, what = "on a surface sets it there" },
-        { key = words.aim, what = "lets go" },
+        { key = cap(words, "fire"), what = "on a surface sets it there" },
+        { key = cap(words, "aim"), what = "lets go" },
     }, " ")
     return lines({ placing, finishing })
 end
@@ -112,29 +130,31 @@ end
 local function poseKeys(words: KeyWords.Words): string
     local turning = line({
         { key = nudgeKeys(words, POSE_TURN_KEYS, POSE_ROLL_KEYS), what = "turn the bone" },
-        { key = words.pose_drag, what = "turns it with the mouse" },
-        { key = words.pose_move, what = "moves the body" },
+        { key = cap(words, "pose_drag"), what = "turns it with the mouse" },
+        { key = cap(words, "pose_move"), what = "moves the body" },
     }, " ")
     local others = line({
-        { key = words.pose_freeze, what = "freezes" },
-        { key = words.pose_mirror, what = "mirrors" },
-        { key = words.pose_reset, what = "resets" },
-        { key = words.pose_library, what = "poses" },
-        { key = words.aim, what = "lets go" },
+        { key = cap(words, "pose_freeze"), what = "freezes" },
+        { key = cap(words, "pose_mirror"), what = "mirrors" },
+        { key = cap(words, "pose_reset"), what = "resets" },
+        { key = cap(words, "pose_library"), what = "poses" },
+        { key = cap(words, "aim"), what = "lets go" },
     }, " ")
     return lines({ turning, others })
 end
 
 local function cameraKeys(words: KeyWords.Words): string
-    local zooms = KeyWords.joined(words, { "camera_zoom_in", "camera_zoom_out" })
+    local zoomActions = { "camera_zoom_in", "camera_zoom_out" }
+    local zooms = KeyWords.joined(words, zoomActions)
+    local zoomsSaid = if zooms == PAGE_KEYS then "Page Up/Down" elseif zooms then caps(zoomActions) else nil
     local setting = line({
-        { key = if zooms == PAGE_KEYS then "Page Up/Down" else zooms, what = "zoom" },
-        { key = words.camera_aim, what = "aims it from your view" },
-        { key = words.camera_focus, what = "focuses" },
+        { key = zoomsSaid, what = "zoom" },
+        { key = cap(words, "camera_aim"), what = "aims it from your view" },
+        { key = cap(words, "camera_focus"), what = "focuses" },
     }, " ")
     local others = line({
-        { key = words.camera_look, what = "looks through it" },
-        { key = words.aim, what = "lets go" },
+        { key = cap(words, "camera_look"), what = "looks through it" },
+        { key = cap(words, "aim"), what = "lets go" },
     }, " ")
     return lines({ setting, others })
 end
@@ -146,10 +166,10 @@ local HOLDING_KEYS: { [string]: (KeyWords.Words) -> string } = {
 
 local function toolKeys(tool: Shared.Tool, words: KeyWords.Words): string
     local keys = line({
-        { key = words.reload, what = "picks the next tool" },
-        { key = words.use, what = "opens the tool menu" },
+        { key = cap(words, "reload"), what = "picks the next tool" },
+        { key = cap(words, "use"), what = "opens the tool menu" },
     }, " ")
-    return lines({ KeyWords.said(tool.hint), keys })
+    return lines({ KeyWords.rich(tool.hint), keys })
 end
 
 -- What the card says under a pick tool while it holds something.

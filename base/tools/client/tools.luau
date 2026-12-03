@@ -89,7 +89,8 @@ end
 -- is out: the tool's name, and under it, in smaller grey text, what
 -- it does and its keys (client/modules/tool_hints.luau writes those
 -- lines). With hints turned off in the game's settings, just the
--- name. The card never catches the pointer (clickThrough).
+-- name. The hint is a rich label, so its keys are drawn as caps.
+-- The card never catches the pointer (clickThrough).
 
 local card = UI.panel({
     anchor = "bottom_center",
@@ -100,7 +101,7 @@ local card = UI.panel({
     visible = false,
 })
 local nameLabel = UI.label({ parent = card, text = "", role = "heading" })
-local hintLabel = UI.label({ parent = card, text = "", role = "small" })
+local hintLabel = UI.label({ parent = card, text = "", rich = true, role = "small" })
 
 
 -- The keys and the hints switch only change in the settings
