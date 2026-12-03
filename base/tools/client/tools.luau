@@ -428,16 +428,25 @@ local function ghostFor(tool: Shared.Tool): ToolGhost?
     return Tools.preview(tool.name, catch, chosen :: { [string]: number | boolean | string })
 end
 
+-- A ghost's model can come from another mod, like the Wheel's tyre
+-- from True Content. When that mod isn't loaded there's no ghost,
+-- and we stop asking for it.
+local missingModels: { [string]: boolean } = {}
+
 local function drawGhost()
     local shape = ghostFor(currentTool())
-    if not shape then
+    if not shape or missingModels[shape.model] then
         hideGhost()
         return
     end
     local rotation = shape.rotation or vector.zero
     if not (ghost and ghost:isValid() and ghostModel == shape.model) then
         hideGhost()
-        local made = Models.preview(shape.model, shape.position, { rotation = rotation })
+        local isMade, made = pcall(Models.preview, shape.model, shape.position, { rotation = rotation })
+        if not isMade then
+            missingModels[shape.model] = true
+            return
+        end
         made.seeThrough = GHOST_SEE_THROUGH
         ghost, ghostModel = made, shape.model
         return

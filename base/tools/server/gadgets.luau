@@ -50,9 +50,16 @@ end
 -- same line. It doesn't bump into the object it's on. Each step a
 -- wheel whose key is held turns itself about its axle, and the hinge
 -- passes that on, so the object rolls along.
+--
+-- The tyre is True Content's. When that mod isn't loaded, defining
+-- the wheel fails; we try again at each use, and the Wheel tool says
+-- in the chat what it needs. Every other tool works without it.
 
-local Wheel = Entities.define("wheel", {
-    model = "true:old_tyre",
+local WHEEL_MODEL = "true:old_tyre"
+local NEEDS_TYRE = "Wheel needs the True Content mod, for its tyre."
+
+local WHEEL: EntityDefinition = {
+    model = WHEEL_MODEL,
     values = { forward = "", back = "", torque = 150 },
     onSpawned = function(wheel)
         local owner = wheel.owner
@@ -79,11 +86,28 @@ local Wheel = Entities.define("wheel", {
             wheel:applyTorque(wheel:toWorldDirection(FRONT) * torque * (forward - back))
         end
     end,
-})
+}
+
+local wheelKind: EntityKind? = nil
+
+local function defineWheel(): EntityKind?
+    if not wheelKind then
+        local isDefined, kind = pcall(Entities.define, "wheel", WHEEL)
+        wheelKind = if isDefined then kind else nil
+    end
+    return wheelKind
+end
+
+defineWheel()
 
 local function fitWheel(player: ServerPlayer, catch: ToolCatch, chosen: Chosen)
+    local kind = defineWheel()
+    if not kind then
+        Messages.post("chat:tell", { matchId = player.matchId, text = NEEDS_TYRE })
+        return
+    end
     local object = catch.entity :: ServerEntity
-    local wheel = Wheel:spawn(catch.point + catch.normal * Shared.WHEEL_GAP, {
+    local wheel = kind:spawn(catch.point + catch.normal * Shared.WHEEL_GAP, {
         owner = player,
         rotation = Shared.facingFront(catch.normal),
         values = { forward = chosen.forward :: string, back = chosen.back :: string, torque = chosen.torque :: number },

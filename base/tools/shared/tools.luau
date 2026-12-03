@@ -415,8 +415,6 @@ local function readDefinedTools()
     end
 end
 
-readDefinedTools()
-Timers.every(READ_EVERY_SECONDS, readDefinedTools)
 
 -- Every tool: the tool gun's own, then the ones mods defined.
 local function getAllTools(): { Tool }
@@ -764,6 +762,12 @@ local DefinedSettings: NetDescriptor<{ tool: string, values: { DefinedValue } }>
         tool = "string",
         values = { { id = "string", number = "number?", text = "string?", isOn = "boolean?" } },
     })
+
+-- The first read comes after every Tools.define in this file, so the
+-- list starts whole. A tool defined after it would only join the
+-- list a second later, and that change lets go of what players hold.
+readDefinedTools()
+Timers.every(READ_EVERY_SECONDS, readDefinedTools)
 
 Spawnlist.add({ id = "tool_gun", category = "Tools", name = "Tool gun", gives = Weapon, previewModel = "tool_gun_picture" })
 
