@@ -1,7 +1,6 @@
 [Unit]
 Description=Ask the docs: the truedocs assistant
-After=network.target ollama.service
-Wants=ollama.service
+After=network.target
 
 [Service]
 Type=simple
@@ -9,8 +8,8 @@ DynamicUser=yes
 StateDirectory=truedocs-assistant
 WorkingDirectory=/opt/TrueSandboxServer/docs_assistant
 ExecStart=/usr/bin/python3 /opt/TrueSandboxServer/docs_assistant/server.py
-Environment=ASSISTANT_MODEL=gemma4
-Environment=ASSISTANT_EMBEDDING_MODEL=embeddinggemma
+Environment=ASSISTANT_MODEL=gemma4:e4b
+Environment=ASSISTANT_EMBEDDING_MODEL=embeddinggemma:300m
 Environment=ASSISTANT_DATA=/opt/TrueSandboxServer/docs/assistant
 Environment=ASSISTANT_KEEP=/var/lib/truedocs-assistant
 Environment=LUAU_ANALYZE=/opt/TrueSandboxServer/luau-analyze

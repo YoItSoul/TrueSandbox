@@ -13,7 +13,7 @@ The "Ask the docs" page on truedocs.studioblack.dev (`site/src/content/docs/ask.
 
 What it knows comes from the site's build: `site/src/assistant-index.mjs` writes `dist/assistant/index.json` (every docs section, the API's definition files, the examples, and the Base mods' code and READMEs) and the three realms' definitions beside it. Publishing the site publishes those too, and the service reads the index again when it changes. Vectors are worked out again only for pieces whose text changed.
 
-The service needs Python 3.10 or newer and nothing else; with numpy installed, search by meaning is faster. Ollama runs the models, listening on 127.0.0.1 only.
+The service needs Python 3.10 or newer and nothing else; with numpy installed, search by meaning is faster. Ollama runs the models, listening on 127.0.0.1 only, with `OLLAMA_MAX_LOADED_MODELS=2` so the chat model and the embedding model stay loaded together: each question is embedded too, and with room for one model Ollama would swap them on every question.
 
 ## Settings
 
@@ -21,8 +21,8 @@ All are environment variables, set in the unit:
 
 | Variable | Default | What it is |
 | --- | --- | --- |
-| `ASSISTANT_MODEL` | `gemma4` | The Ollama model that answers |
-| `ASSISTANT_EMBEDDING_MODEL` | `embeddinggemma` | The Ollama model for search by meaning. Without it, search is by words only |
+| `ASSISTANT_MODEL` | `gemma4:e4b` | The Ollama model that answers. On the docs machine's CPU it reads a 6,000-token question in about 11 s and writes 36 tokens a second; the 12b and 26b-a4b models were 3 to 4 times slower, and 26b-a4b pushed the game servers into swap |
+| `ASSISTANT_EMBEDDING_MODEL` | `embeddinggemma:300m` | The Ollama model for search by meaning: about 6 minutes for every piece the first time, then only changed ones. Without it, search is by words only, and it tries again every 5 minutes |
 | `ASSISTANT_DATA` | `/opt/TrueSandboxServer/docs/assistant` | Where the site's build put `index.json` and the definitions |
 | `ASSISTANT_KEEP` | `/var/lib/truedocs-assistant` | Where it keeps the pieces' vectors |
 | `LUAU_ANALYZE` | `/opt/TrueSandboxServer/luau-analyze` | The type checker, built as `tools/build_analyzer.sh` does in the engine. Without it, code isn't checked |

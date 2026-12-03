@@ -46,6 +46,7 @@ MOST_HISTORY_TEXT = 4000
 MOST_BODY = 16 * 1024
 MOST_FIXES = 2
 LOCAL_ADDRESSES = ("127.0.0.1", "::1")
+MEANING_RETRY_SECONDS = 300
 
 SYSTEM_PROMPT = """You are the True Sandbox docs assistant on truedocs.studioblack.dev. You help people make mods for True Sandbox, a sandbox game whose mods are written in Luau, and you answer questions about what mods and players can do.
 
@@ -94,8 +95,8 @@ class Settings:
         return Settings(
             port=int(get("ASSISTANT_PORT", "8787")),
             ollama=get("OLLAMA_URL", "http://127.0.0.1:11434"),
-            model=get("ASSISTANT_MODEL", "gemma4"),
-            embedding_model=get("ASSISTANT_EMBEDDING_MODEL", "embeddinggemma"),
+            model=get("ASSISTANT_MODEL", "gemma4:e4b"),
+            embedding_model=get("ASSISTANT_EMBEDDING_MODEL", "embeddinggemma:300m"),
             data=Path(get("ASSISTANT_DATA", "/opt/TrueSandboxServer/docs/assistant")),
             keep=Path(get("ASSISTANT_KEEP", "/var/lib/truedocs-assistant")),
             analyzer=Path(get("LUAU_ANALYZE", "/opt/TrueSandboxServer/luau-analyze")),
@@ -112,7 +113,8 @@ def log(message: str):
 
 
 class Knowledge:
-    """The index, read again when a publish replaces it, and the meaning search once it's ready."""
+    """The index, read again when a publish replaces it, and the meaning search once it's ready.
+    If the embedding model couldn't be reached, it tries again every MEANING_RETRY_SECONDS."""
 
     def __init__(self, settings: Settings):
         self.settings = settings
@@ -120,6 +122,8 @@ class Knowledge:
         self.index: Index | None = None
         self.meaning: MeaningIndex | None = None
         self.read_time = 0.0
+        self.meaning_started = -MEANING_RETRY_SECONDS
+        self.working_out = False
 
     def index_file(self) -> Path:
         return self.settings.data / "index.json"
@@ -129,20 +133,24 @@ class Knowledge:
         with self.lock:
             if self.index is None or changed != self.read_time:
                 self.index, self.meaning, self.read_time = load_index(self.index_file()), None, changed
+                self.meaning_started = -MEANING_RETRY_SECONDS
                 log(f"Read {len(self.index.pieces)} pieces")
+            if self.meaning is None and not self.working_out and time.monotonic() - self.meaning_started >= MEANING_RETRY_SECONDS:
+                self.working_out, self.meaning_started = True, time.monotonic()
                 threading.Thread(target=self.work_out_meaning, args=(self.index,), daemon=True).start()
             return self.index, self.meaning
 
     def work_out_meaning(self, index: Index):
         settings = self.settings
+        meaning = None
         try:
             settings.keep.mkdir(parents=True, exist_ok=True)
             meaning = MeaningIndex(index, Embedder(settings.ollama, settings.embedding_model), settings.keep, log)
         except (OSError, urllib.error.URLError, KeyError, ValueError) as problem:
-            log(f"Searching by words only: {problem}")
-            return
+            log(f"Searching by words only for now: {problem}")
         with self.lock:
-            if self.index is index:
+            self.working_out = False
+            if meaning and self.index is index:
                 self.meaning = meaning
                 log("Searching by meaning too")
 
