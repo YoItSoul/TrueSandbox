@@ -20,7 +20,7 @@
 local Layout = require("./layout")
 
 export type Tag = { text: string, color: Color, width: number }
-export type Cell = { text: string, textWidth: number, isText: boolean, fill: number?, ping: number? }
+export type Cell = { text: string, textWidth: number, isText: boolean, isQuiet: boolean, fill: number?, ping: number? }
 export type Row = {
     name: string,
     nameWidth: number,
@@ -170,7 +170,7 @@ local function paintCell(paint: Painter, cell: Cell, place: Layout.Cell, middle:
         x = place.x,
         y = middle - look.bodyHeight / 2,
         textSize = sizes.bodyText,
-        color = colors.text,
+        color = if cell.isQuiet then colors.muted else colors.text,
         width = place.width,
         align = if cell.isText then "start" else "end",
     }, look)

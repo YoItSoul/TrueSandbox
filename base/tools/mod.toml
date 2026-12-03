@@ -2,7 +2,7 @@ id = "tools"
 name = "Tool Gun"
 version = "0.1.0"
 api_version = "0.2"
-description = "The tool gun: lasso two objects together with welds and ropes, or whip one to paint or remove it."
+description = "The tool gun: join things with welds, ropes, hinges, and springs, put wheels, lights, thrusters, and buttons on them, paint them, and change how they move."
 authors = ["True Sandbox"]
 
 [dependencies]

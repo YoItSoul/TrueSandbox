@@ -3,5 +3,5 @@ name = "Use Prompt"
 version = "0.1.0"
 api_version = "0.2"
 kind = "addon"
-description = "Shows what pressing use does when you look at something usable, like \"E  Open\", with whatever key you've set for use."
+description = "Look at something you can use, like a door, and it says what pressing use does, like \"E to open\", with whatever key you've set for use."
 authors = ["True Sandbox"]

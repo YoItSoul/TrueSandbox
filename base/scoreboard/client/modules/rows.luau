@@ -6,8 +6,8 @@
 -- Turns a player into what their row shows: the name (shownName, so
 -- streamer mode shows "Player 3", and "You" for you instead of a
 -- "You" tag), cut short with "…" when it won't fit, its tags, and
--- each column's text. A bot's ping says "Bot", since nobody's there to
--- have one (Players.addBot).
+-- each column's text. A bot's ping says "Bot" in muted text, since
+-- nobody's there to have one (Players.addBot).
 --
 -- Text widths come from the game (UI.measure) and are kept, so the
 -- same name or number is only measured once. Your own name is bold,
@@ -156,6 +156,7 @@ local function cellFor(player: Player, index: number, board: Board): RowPainting
         text = text,
         textWidth = widthOf(text, size),
         isText = board.textColumns[index] == true,
+        isQuiet = isBotPing,
         ping = if number and column.value == Layout.PING then number else nil,
         fill = if number and column.max then number / column.max else nil,
     }
