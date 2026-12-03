@@ -315,3 +315,25 @@
 	font-size: 0.8rem;
 	line-height: 1.45;
 }
+
+/* Phones and tablets: there's no Shift+Enter to hint at, the ask line is tapped, so it's a full
+   finger's height, and code is a little smaller so more of each line fits. */
+@media (hover: none), (pointer: coarse) {
+	.ai-offer {
+		min-height: 2.75rem;
+	}
+
+	.ai-offer kbd {
+		display: none;
+	}
+}
+
+@media (max-width: 40rem) {
+	.ai-code code {
+		font-size: 0.72rem;
+	}
+
+	.ai-code pre {
+		padding: 0.7rem 0.75rem;
+	}
+}
