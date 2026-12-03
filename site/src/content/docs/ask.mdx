@@ -9,7 +9,7 @@ import Ask from '../../components/Ask.astro';
 
 Ask how to make something, what the API can do, or how to start on a mod idea. The assistant reads the pages, the API's definitions, the example mods, and the Base mods' code that fit your question, and answers from them, with links to what it read.
 
-It's a small AI model, Gemma 4, running on the same machine as this site. Before you see an answer, it's checked against the API: every API name in it has to exist, and every code block has to pass Luau's type checker against the real API. When something fails, the model gets what failed and the pages about it, and tries once more. If it still fails, you get no answer, just the pages that cover your question.
+It's a small AI model, Gemma 4, running on the same machine as this site. Before you see an answer, it's checked against the API: every API name in it has to exist, and every code block has to pass Luau's type checker against the real API. When something fails, the model gets what failed and the pages about it, and tries again, up to twice. If its code still fails but its words check out, you get the words without the code. If its words fail too, you get no answer, just the pages that cover your question.
 
 A checked answer uses only real names, with the right types, but the check can't tell whether the code does what you want. Try it in the game, and follow the links to the pages it read.
 

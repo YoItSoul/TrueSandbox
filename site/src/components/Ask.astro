@@ -92,6 +92,15 @@
 		return `<p class="ask-check ask-check-ok">Checked: every API name in this answer exists${code}. Test it in the game too.</p>`;
 	}
 
+	// An answer whose words checked out but whose code didn't: the words, and why there's no code.
+	function codeWithheldHtml(problems: string[]): string {
+		const listed = problems.map((problem) => `<li>${escaped(problem)}</li>`).join('');
+		return (
+			"<p class=\"ask-check ask-check-bad\">The code for this didn't pass the check against the API, so it isn't shown. The pages below show how these calls are made.</p>" +
+			`<details class="ask-check ask-check-bad"><summary>What didn't check out</summary><ul>${listed}</ul></details>`
+		);
+	}
+
 	function withheldHtml(problems: string[]): string {
 		const listed = problems.map((problem) => `<li>${escaped(problem)}</li>`).join('');
 		return (
@@ -147,7 +156,7 @@
 			: "The assistant isn't answering right now. Try again in a minute.";
 	}
 
-	type Answer = { text: string; blocks: number; problems: string[] | null; sources: Source[]; status: string };
+	type Answer = { text: string; blocks: number; problems: string[] | null; codeProblems: string[] | null; sources: Source[]; status: string };
 
 	const STAGES: Record<string, string> = {
 		writing: 'Writing an answer',
@@ -157,8 +166,9 @@
 
 	function draw(entry: HTMLElement, answer: Answer) {
 		const status = answer.status ? `<p class="ask-status">${escaped(answer.status)}</p>` : '';
-		const body = answer.problems ? withheldHtml(answer.problems) : answer.text ? rendered(answer.text) + checkedLine(answer.blocks) : '';
-		entry.innerHTML = status + body + sourcesHtml(answer.sources, answer.problems !== null);
+		const checked = answer.codeProblems ? checkedLine(0) + codeWithheldHtml(answer.codeProblems) : checkedLine(answer.blocks);
+		const body = answer.problems ? withheldHtml(answer.problems) : answer.text ? rendered(answer.text) + checked : '';
+		entry.innerHTML = status + body + sourcesHtml(answer.sources, answer.problems !== null || answer.codeProblems !== null);
 	}
 
 	function apply(answer: Answer, event: any) {
@@ -173,6 +183,7 @@
 		} else if (event.type === 'answer') {
 			answer.text = event.text;
 			answer.blocks = event.blocks;
+			answer.codeProblems = event.codeWithheld ? event.problems : null;
 			answer.status = '';
 		} else if (event.type === 'withheld') {
 			answer.problems = event.problems;
@@ -183,7 +194,7 @@
 	}
 
 	async function readAnswer(response: Response, entry: HTMLElement): Promise<Answer> {
-		const answer: Answer = { text: '', blocks: 0, problems: null, sources: [], status: 'Reading the docs…' };
+		const answer: Answer = { text: '', blocks: 0, problems: null, codeProblems: null, sources: [], status: 'Reading the docs…' };
 		const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
 		let pending = '';
 		draw(entry, answer);

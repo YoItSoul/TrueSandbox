@@ -13,8 +13,9 @@ is shown until it's checked. For each question it:
 4. if anything failed, gives the model what failed, the closest real names, the pages about them,
    and their declarations, and checks its new answer the same way, up to MOST_REWRITES times
    while the answer is younger than REWRITE_DEADLINE_SECONDS, and
-5. shows the answer only if it passed. If it still fails, it shows none, and says which pages
-   cover the question instead.
+5. shows the answer only if it passed. If only its code still fails, it shows the words, which
+   passed the name check, without any code. If the words fail too, it shows none, and says which
+   pages cover the question instead.
 
 The checks can't prove an answer right: they prove every name in it exists and every code block
 type-checks. What it says those names do comes from the pages it was given.
@@ -24,6 +25,8 @@ The visitor's page hears lines of JSON, one event a line:
   {"type": "waiting", "ahead": 2}                               others' questions come first
   {"type": "progress", "stage": "writing", "words": 120}        how far along it is
   {"type": "answer", "text": "...", "blocks": 1}                the checked answer
+  {"type": "answer", "text": "...", "blocks": 0, "codeWithheld": true, "problems": [...]}
+                                                               its checked words, without code
   {"type": "withheld", "problems": [...]}                       no answer passed the checks
   {"type": "done"} or {"type": "error", "message": "..."}
 
@@ -77,6 +80,20 @@ How to answer:
 - Write code in Luau, typed where it helps. Start each code block with a comment naming its file in the mod, like `-- server/main.luau`, `-- client/hud.luau`, or `-- shared/config.luau`. The folder is where it runs: server/ on the server, client/ on each player's game, shared/ on both. A type or table more than one file uses goes in a shared/ file with `export type`, and each file that uses it requires it, like `local Notes = require("../shared/notes")`. The answer's files are checked together, as one mod, so every file the code requires has to be in the answer. The API's globals (listed below) and Luau's libraries are there in every file without a require: never require them, and never name a local, a parameter, or a loop variable after one.
 - Write every API name in backticks, like `Net.broadcast`.
 - Keep answers short: a sentence or two on the approach, the code, then anything to watch out for.
+- Write the shortest code that does it, in as few files as you can, usually one. Call the API directly: no wrapper modules, no types of your own, and no type annotations except on function parameters. Luau casts with `::`, never `as`.
+
+An answer looks like this:
+
+To spawn a crate every 10 seconds, run a repeating timer on the server, since the server decides what exists. `Timers.every` calls your function on game time, and `Entities.spawn` makes the crate.
+
+```lua
+-- server/crates.luau
+Timers.every(10, function()
+    Entities.spawn("crates:crate_small", vector.create(0, 5, 0))
+end)
+```
+
+`Timers.every` gives back a connection: call `disconnect()` on it to stop. See [Timers.every](/api/timers/every/) and [Entities.spawn](/api/entities/spawn/).
 
 The game's rules, which every answer follows:
 - The server decides. Game logic, damage, scores, and anything a player could cheat at runs in server/. client/ only shows things and sends requests, and the server checks every request.
@@ -377,11 +394,26 @@ class Assistant:
             draft = self.chat(messages, send, "fixing")
             send({"type": "progress", "stage": "checking"})
             review = self.review(draft)
-        if review.problems:
-            log(f"Withheld an answer: {review.problems}")
-            send({"type": "withheld", "problems": review.problems})
+        if not review.problems:
+            send({"type": "answer", "text": draft, "blocks": len(checking.blocks_in(draft))})
             return
-        send({"type": "answer", "text": draft, "blocks": len(checking.blocks_in(draft))})
+        words = self.words_only(draft)
+        log(f"{'Kept only the words of' if words else 'Withheld'} an answer: {review.problems}")
+        if words:
+            send({"type": "answer", "text": words, "blocks": 0, "codeWithheld": True, "problems": review.problems})
+            return
+        send({"type": "withheld", "problems": review.problems})
+
+    def words_only(self, answer: str) -> str | None:
+        """The answer without its code, when its code failed but its words pass the name check:
+        what it says to do, and the links, are still checked and worth showing. All the code goes,
+        not just the blocks that failed, since a block that passed may need one that didn't."""
+        if not checking.blocks_in(answer):
+            return None
+        words = checking.CODE_BLOCK.sub("", answer)
+        if verify.problems_in(self.knowledge.known(), words) or not words.strip():
+            return None
+        return words.strip()
 
     def take_turn(self, question: str, history: list[dict], send):
         ahead = self.queue.join()

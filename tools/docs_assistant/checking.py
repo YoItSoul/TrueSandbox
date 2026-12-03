@@ -25,6 +25,7 @@ ANALYZER_LINE = re.compile(r"^(?P<file>.+?)\((?P<line>\d+),(?P<column>\d+)\): (?
 # be checked.
 UNRESOLVED = ("Unknown require", "Cannot require", "unresolved require")
 UNRESOLVED_SAID = "This requires a file the answer doesn't include, so nothing it gives can be checked. Include that file as its own code block, with its path as the block's first line, or don't require it."
+REQUIRED = re.compile(r"""require\(\s*["']([^"']+)["']""")
 # A file's path written just above its block, like "`server/main.luau`:", counts as its first line.
 PATH_ABOVE = re.compile(r"(?P<path>(?P<realm>server|client|shared)/[\w/]+\.luau)\W*$")
 CHECK_SECONDS = 20
@@ -115,4 +116,14 @@ def check_answer(analyzer: Path, definitions: Path, blocks: list[Block]) -> list
                 kept = found.setdefault((folder / problem.file).resolve(), [])
                 if all((each.line, each.message) != (problem.line, problem.message) for each in kept):
                     kept.append(problem)
-        return [found.get((folder / "mod" / block.path).resolve(), []) for block in blocks]
+        return [[naming_the_file(problem, block) for problem in found.get((folder / "mod" / block.path).resolve(), [])] for block in blocks]
+
+
+def naming_the_file(problem: Problem, block: Block) -> Problem:
+    """An unresolved require's problem, saying which file it asked for, read from its line."""
+    lines = block.code.split("\n")
+    asked = REQUIRED.search(lines[problem.line - 1]) if problem.message == UNRESOLVED_SAID and problem.line <= len(lines) else None
+    if not asked:
+        return problem
+    said = f'This requires "{asked[1]}", a file the answer doesn\'t include, so nothing it gives can be checked. Include that file as its own code block, with its path as the block\'s first line, or don\'t require it.'
+    return Problem(problem.file, problem.line, said)

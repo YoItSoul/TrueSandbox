@@ -2,7 +2,7 @@
 
 The "Ask the docs" page on truedocs.studioblack.dev (`site/src/content/docs/ask.mdx`) sends questions here. A local Gemma 4 model answers them from the docs, on the same machine as the site, so nothing is paid for and no question leaves the machine.
 
-An answer must never say something false about the API, so none of it is shown until it's checked: every API name it mentions has to exist, and every code block has to pass the type checker. When one fails, the model is given what failed, the closest real names, the pages about them, and their exact declarations, and writes the answer again, up to twice. If it still fails, the visitor gets no answer, only the pages that cover the question.
+An answer must never say something false about the API, so none of it is shown until it's checked: every API name it mentions has to exist, and every code block has to pass the type checker. When one fails, the model is given what failed, the closest real names, the pages about them, and their exact declarations, and writes the answer again, up to twice. If only its code still fails, the visitor gets its words, which passed the name check, without any of its code. If its words fail too, the visitor gets no answer, only the pages that cover the question.
 
 | File | What it does |
 | --- | --- |
