@@ -31,6 +31,7 @@ All are environment variables, set in the unit:
 | `ASSISTANT_CONTEXT_CHARACTERS` | `9000` | How much of the docs goes with each question. The model reads about 545 tokens a second on the docs machine, and code is dense, so each 1,000 characters costs about half a second before the answer starts. The log says how many tokens each question read |
 | `ASSISTANT_ANSWER_TOKENS` | `1400` | The longest answer |
 | `ASSISTANT_WINDOW_TOKENS` | `12288` | The model's context window |
+| `ASSISTANT_THINK` | `false` | Whether Gemma thinks before it answers. Thinking writes several hundred tokens nobody sees first, so on the docs machine it put the first words 10 to 35 s later; without it they start about 6 s after a question |
 | `ASSISTANT_PORT` | `8787` | The port on 127.0.0.1 nginx passes to |
 | `OLLAMA_URL` | `http://127.0.0.1:11434` | Where Ollama listens |
 

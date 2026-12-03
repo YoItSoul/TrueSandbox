@@ -171,6 +171,8 @@
 			answer.status = 'Thinking…';
 		} else if (event.type === 'waiting') {
 			answer.status = `Waiting for ${event.ahead} other question${event.ahead === 1 ? '' : 's'}…`;
+		} else if (event.type === 'thinking') {
+			answer.status = 'Thinking it through…';
 		} else if (event.type === 'text') {
 			answer.text += event.text;
 			answer.status = '';

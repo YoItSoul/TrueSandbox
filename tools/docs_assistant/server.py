@@ -12,6 +12,7 @@ README.md). For each question it:
 The answer streams as lines of JSON, one event a line:
   {"type": "sources", "sources": [{"title", "url"}]}   the pieces it was given
   {"type": "waiting", "ahead": 2}                      others' questions come first
+  {"type": "thinking"}                                 the model is thinking (ASSISTANT_THINK)
   {"type": "text", "text": "..."}                      more of the answer
   {"type": "check", "block": 0, "problems": [...]}     a code block's check ([] passed)
   {"type": "fix", "block": 0, "text": "..."}           more of a fixed block, replacing it
@@ -44,8 +45,9 @@ MOST_QUESTION = 1500
 MOST_HISTORY = 6
 MOST_HISTORY_TEXT = 4000
 MOST_BODY = 16 * 1024
-# One fix round at most, and only while the answer is younger than this: a fix that doesn't
-# land is better shown failing than waited on.
+# A fix starts only while the answer is younger than this: a fix that doesn't land is better
+# shown failing than waited on.
+MOST_FIXES = 2
 FIX_DEADLINE_SECONDS = 45
 FIX_CONTEXT_CHARACTERS = 4000
 NANOSECONDS = 1e9
@@ -96,6 +98,7 @@ class Settings:
     context_characters: int
     answer_tokens: int
     window_tokens: int
+    thinks: bool
 
     @staticmethod
     def from_environment() -> "Settings":
@@ -113,6 +116,7 @@ class Settings:
             context_characters=int(get("ASSISTANT_CONTEXT_CHARACTERS", "9000")),
             answer_tokens=int(get("ASSISTANT_ANSWER_TOKENS", "1400")),
             window_tokens=int(get("ASSISTANT_WINDOW_TOKENS", "12288")),
+            thinks=get("ASSISTANT_THINK", "false").lower() in ("1", "true", "yes"),
         )
 
 
@@ -247,12 +251,16 @@ class Assistant:
         """Streams the model's reply to `send` as events, and gives back the whole reply."""
         settings = self.settings
         options = {"temperature": 0.3, "num_predict": settings.answer_tokens, "num_ctx": settings.window_tokens}
-        body = json.dumps({"model": settings.model, "messages": messages, "stream": True, "options": options})
+        body = json.dumps({"model": settings.model, "messages": messages, "stream": True, "think": settings.thinks, "options": options})
         request = urllib.request.Request(f"{settings.ollama}/api/chat", body.encode("utf-8"), {"Content-Type": "application/json"})
         written = []
+        thinking_said = False
         with urllib.request.urlopen(request, timeout=300) as response:
             for line in response:
                 part = json.loads(line)
+                if part.get("message", {}).get("thinking") and not thinking_said:
+                    thinking_said = True
+                    send({"type": "thinking", **extra})
                 text = part.get("message", {}).get("content", "")
                 if text:
                     written.append(text)
@@ -263,8 +271,9 @@ class Assistant:
         return "".join(written)
 
     def fix_blocks(self, messages: list[dict], answer: str, given: list[Piece], started: float, send):
-        """Checks each code block, and asks once for a fix of the first that fails, with more
-        excerpts found from its code and problems."""
+        """Checks each code block, and asks for a fix of the first MOST_FIXES that fail, each once
+        and only while the answer is younger than FIX_DEADLINE_SECONDS, with more excerpts found
+        from the block's code and problems."""
         settings = self.settings
         if not settings.analyzer.exists():
             return
@@ -274,9 +283,14 @@ class Assistant:
             send({"type": "check", "block": number, "problems": [str(problem) for problem in problems]})
             if problems:
                 failing.append((number, block, problems))
-        if not failing or time.monotonic() - started > FIX_DEADLINE_SECONDS:
-            return
-        number, block, problems = failing[0]
+        for number, block, problems in failing[:MOST_FIXES]:
+            if time.monotonic() - started > FIX_DEADLINE_SECONDS:
+                return
+            self.fix_block(messages, answer, given, (number, block, problems), send)
+
+    def fix_block(self, messages: list[dict], answer: str, given: list[Piece], failing: tuple, send):
+        settings = self.settings
+        number, block, problems = failing
         listed = "\n".join(f"- {problem}" for problem in problems[:12])
         index, meaning = self.knowledge.current()
         found = picked_for(index, f"{block.code}\n{listed}", FIX_CONTEXT_CHARACTERS * 2, meaning.closest if meaning else None)
