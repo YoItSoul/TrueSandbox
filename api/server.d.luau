@@ -350,7 +350,7 @@ declare Characters: { -- experimental
 --- by default). weight goes from 0 to 1. startSeconds is how far into the clip it starts. bones limits it to those
 --- bones and every bone under them, each by the body's own name or the humanoid's (Chest,
 --- LeftUpperArm), so one mask means the same on every humanoid body. rootMotion carries a character or bot along with the clip's own
---- travel; without it the clip plays in place. markers are names and seconds into the clip that
+--- travel (not a player or a ragdoll); without it the clip plays in place. markers are names and seconds into the clip that
 --- markerReached fires at, besides the clip's own. additive adds the clip's change from its first
 --- frame onto what the layers under it play, for breathing, recoil, and leaning, instead of
 --- replacing it. mirrored plays it left for right. A clip named "mod_id:clip" comes from that mod's
@@ -426,14 +426,15 @@ export type ReachOptions = { -- experimental
     read bone: string?, -- experimental
 }
 
---- Animation on the server: what people play. rigOf says which rig a body or model is on (nil when
---- it isn't humanoid).
+--- Animation on the server: what people and ragdolls play. A ragdoll's clips pose its bones on the
+--- server every tick and hold them frozen; its bones reach players' games as any ragdoll's do
+--- (decision 0110). rigOf says which rig a body or model is on (nil when it isn't humanoid).
 declare Animation: SharedAnimation & { -- experimental
-    play: (person: Person, clip: string, options: AnimationPlayOptions?) -> AnimationTrack, -- experimental
-    stop: (person: Person, options: AnimationStopOptions?) -> (), -- experimental
-    clips: (personOrModel: Person | string) -> { AnimationClip }, -- experimental
-    playing: (person: Person) -> { AnimationTrack }, -- experimental
-    rigOf: (personOrModel: Person | string) -> AnimationRig?, -- experimental
+    play: (target: Person | ServerEntity, clip: string, options: AnimationPlayOptions?) -> AnimationTrack, -- experimental
+    stop: (target: Person | ServerEntity, options: AnimationStopOptions?) -> (), -- experimental
+    clips: (target: Person | ServerEntity | string) -> { AnimationClip }, -- experimental
+    playing: (target: Person | ServerEntity) -> { AnimationTrack }, -- experimental
+    rigOf: (target: Person | ServerEntity | string) -> AnimationRig?, -- experimental
     turnHead: (person: Person, target: (vector | Entity | Person)?, options: TurnHeadOptions?) -> (), -- experimental
     reach: (person: Person, hand: "left" | "right", target: (vector | Entity | Person | ReachTarget | false)?, options: ReachOptions?) -> (), -- experimental
 } -- experimental

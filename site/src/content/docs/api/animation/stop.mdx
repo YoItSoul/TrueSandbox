@@ -19,7 +19,7 @@ Animation.stop(guard, { layer = 1, blendSeconds = 0.5 })
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `person` | `Person` | The player, bot, or character. |
+| `target` | `Person \| ServerEntity` | The player, bot, character, or ragdoll. A ragdoll keeps the pose its clips left, frozen. |
 | `options` | `AnimationStopOptions?` | Which layer, and how fast. |
 
 ## Options
@@ -33,5 +33,5 @@ Animation.stop(guard, { layer = 1, blendSeconds = 0.5 })
 
 | When | Error |
 | --- | --- |
-| `person` isn't a player, bot, or character. | `Animation plays on people: a player, a bot, or a character. A ragdoll moves by physics; pose one with entity:setPose.` |
+| `target` isn't a player, bot, character, or ragdoll. | `Animation plays on people (a player, a bot, or a character) and on ragdolls. Spawn a rigged model with { ragdoll = true } to play its clips.` |
 | `layer` isn't a whole number from 0 to 7. | `layer is a whole number, from 0 (drawn first) to 7.` |

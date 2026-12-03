@@ -1,15 +1,15 @@
 ---
 title: Animation.play
-description: Plays one of a body's clips on a player, a bot, or a character.
+description: Plays one of a body's clips on a player, a bot, a character, or a ragdoll.
 member: Animation.play
 covers: [AnimationPlayOptions, Animation]
-summary: Plays one of a body's clips on a player, a bot, or a character.
+summary: Plays one of a body's clips on a player, a bot, a character, or a ragdoll.
 group: Playing and stopping
 related: [Animation.stop, AnimationTrack, Animation.clips, Character:playAnimation]
 guide: /api/animation/#playing-and-stopping
 ---
 
-Plays one of a body's clips on a player, a bot, or a character. Every player's game shows it at the same moment.
+Plays one of a body's clips on a player, a bot, a character, or a ragdoll. Every player's game shows it at the same moment.
 
 ```lua given="guard: Character"
 Animation.play(guard, "look_around", { layer = 1, bones = { "spine_01" }, looping = true })
@@ -19,7 +19,7 @@ Animation.play(guard, "look_around", { layer = 1, bones = { "spine_01" }, loopin
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `person` | `Person` | The player, bot, or character to animate. |
+| `target` | `Person \| ServerEntity` | The player, bot, or character to animate, or a ragdoll (an entity spawned with `{ ragdoll = true }`), whose bones then hold the clip's pose, frozen ([Ragdolls](/api/animation/#ragdolls)). |
 | `clip` | `string` | The name of one of the body's clips, or of a clip from a mod's [animation pack](/api/animation/#animation-packs), like `"my_dances:wave"`. [`Animation.clips`](/api/animation/clips/) lists what the body can play. |
 | `options` | `AnimationPlayOptions?` | Where it plays, how fast, and on which bones. |
 
@@ -49,15 +49,15 @@ Animation.play(guard, "look_around", { layer = 1, bones = { "spine_01" }, loopin
 
 | When | Error |
 | --- | --- |
-| `person` isn't a player, bot, or character. | `Animation plays on people: a player, a bot, or a character. A ragdoll moves by physics; pose one with entity:setPose.` |
+| `target` isn't a player, bot, character, or ragdoll. | `Animation plays on people (a player, a bot, or a character) and on ragdolls. Spawn a rigged model with { ragdoll = true } to play its clips.` |
 | The body has no clip by that name. | `The body has no animation named "wave". It has: idle, walk, kneel_down.` The message lists up to 12 of them. |
 | No mod's pack has the clip. | `No animation pack has a clip named "my_dances:wave".` |
 | The body has fewer than half the bones a pack's clip moves, and the pack names no rig. | `The body has 3 of the 40 bones "my_dances:wave" moves, too few to play it. Give its pack rig = "..." in animations.toml so it can be retargeted onto any humanoid body.` |
 | The pack names a rig, but the body's bones match no known rig. | `"my_dances:wave" can't be retargeted onto this body: its bones match no known rig. Give its model rig = "..." in models.toml, or define its rig with Animation.defineRig.` |
 | The pack names a rig nobody defined. | `"my_dances:wave" was made on the rig "my_dances:lizard", which no mod has defined. Define it with Animation.defineRig.` |
-| You give `rootMotion` for a player. | `rootMotion moves characters and bots. A player moves with their own keys, so their clip plays in place.` |
+| You give `rootMotion` for a player or a ragdoll. | `rootMotion moves characters and bots. A player moves with their own keys and a ragdoll with its position, so their clips play in place.` |
 | `bones` names a bone the body doesn't have. | `The body has no bone named "tail", by its own name or the humanoid's.` |
 | `bones` has more than 32 names. | `bones takes at most 32 bones; each brings every bone under it.` |
 | `layer` isn't a whole number from 0 to 7. | `layer is a whole number, from 0 (drawn first) to 7.` |
 | A number is out of its range. | The message gives the range, like `speed goes from 0 to 10.` |
-| 4,096 people are already playing clips. | `At most 4096 people can play animations at once. Stop some first.` |
+| 4,096 people and ragdolls are already playing clips. | `At most 4096 people and ragdolls can play animations at once. Stop some first.` |

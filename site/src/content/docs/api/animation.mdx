@@ -1,6 +1,6 @@
 ---
 title: Animation
-description: Play, layer, and blend a body's clips on players, bots, and characters, the same on every player's game.
+description: Play, layer, and blend a body's clips on players, bots, characters, and ragdolls, the same on every player's game.
 ---
 
 import Realms from '../../../components/Realms.astro';
@@ -11,7 +11,7 @@ import Example from '../../../components/Example.astro';
 <Realms server client />
 <Experimental />
 
-Animation plays a body's clips on players, bots, and characters. Other rigged models aren't supported yet. The server decides what plays, and every player's game shows it at the same moment. You can play several clips at once on layers, keep a clip to some bones so a person waves while their legs walk, fade from one clip to the next, and wait for marked moments to time a sound or a hit.
+Animation plays a body's clips on players, bots, characters, and [ragdolls](#ragdolls). The server decides what plays, and every player's game shows it at the same moment. You can play several clips at once on layers, keep a clip to some bones so a person waves while their legs walk, fade from one clip to the next, and wait for marked moments to time a sound or a hit.
 
 ```lua server given="guard: Character"
 -- The whole body kneels, held at the clip's last frame.
@@ -81,6 +81,21 @@ Animation.setMoveClips({ idle = "my_moves:Idle_Proud", walk = "my_moves:Strut", 
 <Members area="animation" group="Moving" />
 
 Base plays a few more for what happens in a game: a flinch where someone is hit (knocked back by a big hit), a reach when they use something, a push when they open a door, an overhand throw, a reach down and arms held out while carrying, and a drink or a bite when a mod asks. Its README says how a game mode changes those (`base:body_clips`).
+
+## Ragdolls
+
+Any rigged model spawned with `{ ragdoll = true }` plays its clips the same way: a crane that swings its arm, a trap that snaps shut, sails that turn. The server poses the ragdoll's bones from what plays every tick, so its collision follows the clip, and players' games get its bones as they do any ragdoll's.
+
+```lua server
+local crane = Entities.spawn("my_mod:crane", vector.create(0, 0, 0), { ragdoll = true })
+Animation.play(crane, "swing", { looping = true })
+```
+
+- **A ragdoll with a clip playing is frozen**, every bone, so it holds the clip's shape against gravity and hits. When its clips stop it keeps the last pose, still frozen. Unfreeze its bones to let it fall.
+- **The first bone stays where the ragdoll is.** A clip turns the other bones about it and never moves the whole ragdoll, so `rootMotion` is refused. Move it with `position` and `rotation`.
+- **Bones a clip doesn't move are held at the model's rest.**
+- Its tracks' `markerReached` and `ended` fire on the server. [`Events.AnimationMarkerReached`](/api/events/animation-marker-reached/) on players' games is for people only.
+- What plays isn't saved. [`Entities.save`](/api/saving/) keeps the pose the ragdoll had.
 
 ## Turning heads and reaching
 
@@ -233,4 +248,4 @@ local nod = Animation.makeClip("nod", {
 - 1,024 made clips a game, each up to 600 seconds, from up to 32 clips, with up to 256 keyed bones of up to 4,096 keys each.
 - 64 rigs a game, each a map of up to 256 bones, with names of up to 64 bytes and bone names of up to 128.
 
-Animation is experimental: its names can still change before the rest of custom rigs (IK and animated props) come. See decisions 0062 and 0087 in the engine. `character:playAnimation`, `stopAnimation`, and `character.animation` are the old way to play a character's clips. They still work, on layer 0, but they're deprecated.
+Animation is experimental: its names can still change before the rest of custom rigs (IK and animated props) come. See decisions 0062, 0087, and 0110 in the engine. `character:playAnimation`, `stopAnimation`, and `character.animation` are the old way to play a character's clips. They still work, on layer 0, but they're deprecated.

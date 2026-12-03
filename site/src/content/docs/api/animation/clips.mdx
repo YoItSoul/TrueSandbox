@@ -21,7 +21,7 @@ end
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `personOrModel` | `Person \| string` | A person, or the name of a rigged model. On players' games, the person is a player. |
+| `target` | `Person \| ServerEntity \| string` | A person, a ragdoll, or the name of a rigged model. On players' games, the person is a player. |
 
 ## Returns
 
@@ -39,4 +39,4 @@ end
 | When | Error |
 | --- | --- |
 | The model isn't an animated one. | `"my_mod:crate" isn't an animated model.` |
-| The person isn't a player, bot, or character. | `Animation plays on people: a player, a bot, or a character. A ragdoll moves by physics; pose one with entity:setPose.` |
+| The target isn't a player, bot, character, or ragdoll. | `Animation plays on people (a player, a bot, or a character) and on ragdolls. Spawn a rigged model with { ragdoll = true } to play its clips.` |
