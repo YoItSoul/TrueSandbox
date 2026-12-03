@@ -16,7 +16,9 @@ from pathlib import Path
 CODE_BLOCK = re.compile(r"```(?:lua|luau)[^\n]*\n(?P<code>.*?)```", re.DOTALL)
 FILE_LINE = re.compile(r"^\s*--\s*(?P<realm>server|client|shared)/(?P<path>[\w/]+\.luau)\s*$")
 ANALYZER_LINE = re.compile(r"^(?P<file>.+?)\((?P<line>\d+),(?P<column>\d+)\): (?P<kind>\w+): (?P<message>.*)$")
-# A block can only be checked alone, so what it asks of its mod's other files isn't an error here.
+# Only errors count (TypeError, SyntaxError): lint warnings like LocalUnused don't stop code
+# working, and fixing one costs a whole round with the model. A block can only be checked alone,
+# so what it asks of its mod's other files isn't an error here either.
 SKIPPED = ("Unknown require", "Cannot require", "unresolved require")
 CHECK_SECONDS = 20
 # A type spelled out in full can run to thousands of characters; its start says enough.
@@ -52,7 +54,9 @@ def problems_in(output: str) -> list[Problem]:
     problems = []
     for line in output.splitlines():
         reported = ANALYZER_LINE.match(line)
-        if reported and not any(skipped in reported["message"] for skipped in SKIPPED):
+        if not reported or not reported["kind"].endswith("Error"):
+            continue
+        if not any(skipped in reported["message"] for skipped in SKIPPED):
             message = LONG_TYPE.sub(lambda long: f"'{long[1][:60]}…'", reported["message"])
             problems.append(Problem(int(reported["line"]), message))
     return problems
