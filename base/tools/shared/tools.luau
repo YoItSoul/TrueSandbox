@@ -456,6 +456,125 @@ local PAINT_COLORS: { PaintColor } = {
     { name = "Black", color = vector.create(0.08, 0.08, 0.08) },
 }
 
+-- ============================================================
+-- Tools that change one thing about an object
+-- ============================================================
+-- Each whips one object and sets something about it from your
+-- settings. A right click puts it back the way it was
+-- (server/modules/properties.luau remembers how that was).
+
+-- What Material's choices set (entity.material, a Look preset).
+local LOOKS = table.freeze({
+    { title = "Glass", preset = "glass" :: MaterialPreset },
+    { title = "Glow", preset = "emissive" :: MaterialPreset },
+    { title = "Water", preset = "water" :: MaterialPreset },
+    { title = "Swaying", preset = "wind_foliage" :: MaterialPreset },
+})
+
+local function lookTitles(): { string }
+    local titles = {}
+    for _, look in LOOKS do
+        table.insert(titles, look.title)
+    end
+    return titles
+end
+
+Tools.define("material", {
+    title = "Material",
+    category = "Looks",
+    hint = "Click an object to change what it's made of. {aim} puts it back",
+    aims = "entities",
+    rightClick = true,
+    order = 24,
+    settings = {
+        { id = "look", title = "Look", kind = "choice", default = 1, options = lookTitles(), help = "Glass you see through, glowing, moving water, or swaying like a plant." },
+    },
+})
+
+Tools.define("weight", {
+    title = "Weight",
+    category = "Physics",
+    hint = "Click an object to set how heavy it is. {aim} puts it back",
+    aims = "entities",
+    rightClick = true,
+    order = 25,
+    settings = {
+        { id = "mass", title = "Mass", kind = "number", default = 50, min = 0.5, max = 1000, step = 0.5, unit = "kg", help = "How heavy it is. Heavy things are harder to push and pull harder on joints." },
+    },
+})
+
+Tools.define("physical", {
+    title = "Physical properties",
+    category = "Physics",
+    hint = "Click an object to set how it grips, bounces, and falls. {aim} puts it back",
+    aims = "entities",
+    rightClick = true,
+    order = 26,
+    settings = {
+        { id = "friction", title = "Grip", kind = "number", default = 0.5, min = 0, max = 10, step = 0.1, help = "How well it grips what it rests on. 0 slides like ice." },
+        { id = "bounce", title = "Bounce", kind = "number", default = 0, min = 0, max = 1, step = 0.05, help = "How much it bounces. 1 bounces back as high as it fell." },
+        { id = "gravity", title = "Gravity", kind = "number", default = 1, min = -2, max = 2, step = 0.1, unit = "x", help = "How hard gravity pulls it. 0 floats, below 0 falls up." },
+        { id = "drag", title = "Air drag", kind = "number", default = 0, min = 0, max = 10, step = 0.1, help = "How fast it slows down on its own, and stops spinning." },
+    },
+})
+
+Tools.define("keep_upright", {
+    title = "Keep upright",
+    category = "Physics",
+    hint = "Click an object to make it stand itself back up. {aim} lets it fall over",
+    aims = "entities",
+    rightClick = true,
+    order = 27,
+    settings = {
+        { id = "strength", title = "Strength", kind = "number", default = 20, min = 1, max = 100, step = 1, help = "How hard it rights itself. Low wobbles like a punching bag." },
+    },
+})
+
+-- Light and Lamp both set the object's one light, so each replaces
+-- the other. Their colors are the paint colors, by name.
+local function colorTitles(): { string }
+    local titles = {}
+    for _, paint in PAINT_COLORS do
+        table.insert(titles, paint.name)
+    end
+    return titles
+end
+
+local WHITE = 7
+
+Tools.define("light", {
+    title = "Light",
+    category = "Looks",
+    hint = "Click an object to make it glow all around. {aim} puts it out",
+    aims = "entities",
+    rightClick = true,
+    order = 28,
+    settings = {
+        { id = "color", title = "Color", kind = "choice", default = WHITE, options = colorTitles() },
+        { id = "brightness", title = "Brightness", kind = "number", default = 2, min = 0.5, max = 10, step = 0.5 },
+        { id = "range", title = "Range", kind = "number", default = 8, min = 1, max = 30, step = 1, unit = "m", help = "How far the light reaches." },
+        { id = "shadows", title = "Shadows", kind = "switch", default = false, help = "On casts shadows, which costs more to draw." },
+    },
+    note = "An object has one light, so Light replaces a Lamp on it.",
+})
+
+Tools.define("lamp", {
+    title = "Lamp",
+    category = "Looks",
+    hint = "Click a side of an object to shine a beam out of it. {aim} puts it out",
+    aims = "entities",
+    rightClick = true,
+    order = 29,
+    settings = {
+        { id = "color", title = "Color", kind = "choice", default = WHITE, options = colorTitles() },
+        { id = "brightness", title = "Brightness", kind = "number", default = 4, min = 0.5, max = 10, step = 0.5 },
+        { id = "range", title = "Range", kind = "number", default = 15, min = 1, max = 50, step = 1, unit = "m", help = "How far the beam reaches." },
+        { id = "angle", title = "Beam width", kind = "number", default = 35, min = 5, max = 80, step = 5, unit = "degrees", help = "How wide the beam spreads." },
+        { id = "shadows", title = "Shadows", kind = "switch", default = true, help = "On casts shadows, which costs more to draw." },
+    },
+    note = "An object has one light, so a Lamp replaces Light on it.",
+})
+
 -- The server tells clients about things only clients can show.
 -- A whip crack is only drawn for the player who cracked it.
 
@@ -590,6 +709,7 @@ return table.freeze({
     titleOf = titleOf,
     onToolsChanged = onToolsChanged,
     PAINT_COLORS = PAINT_COLORS,
+    LOOKS = LOOKS,
     BALLOON_STRING = BALLOON_STRING,
     HOVERBALL_GAP = HOVERBALL_GAP,
     facing = facing,
