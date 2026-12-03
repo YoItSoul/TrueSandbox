@@ -12,6 +12,7 @@ An answer must never say something false about the API, so none of it is shown u
 | `checking.py` | Type-checks each Luau block in an answer with `luau-analyze`, in its realm |
 | `reference.py` | The exact declarations of the API names a piece of text uses, and the fields of the option types they take, for the model to write against |
 | `verify.py` | Checks every API name an answer mentions, in its words and code, against `api_known.json`, and finds the closest real names for any that don't exist |
+| `test_checks.py` | Tests for those checks, from mistakes real answers made: `LUAU_ANALYZE=<luau-analyze> python -m unittest discover tools/docs_assistant`, after building the site |
 | `truedocs-assistant.service` | The systemd unit that runs it |
 | `nginx.conf` | The part of the site's nginx config that passes `/assistant/` to it, with the per-address limits |
 

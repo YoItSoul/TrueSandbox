@@ -38,7 +38,7 @@ def load_reference(folder: Path) -> Reference:
 
 
 def names_used(text: str) -> list[str]:
-    mentioned = [f"{head}{separator}{member}" for head, separator, member in MENTION.findall(text)]
+    mentioned = [f"{head}{separator}{member}" for head, separator, member, _ in MENTION.findall(text)]
     return list(dict.fromkeys(mentioned + [f":{name}" for name in METHOD_CALL.findall(text)]))
 
 

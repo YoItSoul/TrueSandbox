@@ -183,10 +183,12 @@ const LUAU_LIBRARIES = ['math', 'string', 'table', 'vector', 'buffer', 'bit32', 
 // Every Head.member a mod can write: each type's and global's members from api.json, a global's
 // declared types' members under the global's own name, and the Luau libraries' functions from
 // their docs pages, which list only what mods get. `methods` is every name that can follow a
-// colon: the API's methods and the string library's, since text:upper() works.
+// colon: the API's methods and the string library's, since text:upper() works. `globals` is
+// every name a mod gets without asking: the API's globals and the Luau libraries.
 function knownNames(members, docsFolder) {
 	const heads = {};
 	const methods = new Set();
+	const globals = new Set(LUAU_LIBRARIES);
 	const add = (head, name) => (heads[head] ??= new Set()).add(name);
 	for (const name of Object.keys(members)) {
 		const parts = name.match(/^(\w+)([.:])(\w+)$/);
@@ -201,7 +203,10 @@ function knownNames(members, docsFolder) {
 			for (const type of declared ? declared[2].split('&').map(baseType) : []) {
 				(heads[type] ?? []).forEach((member) => add(name, member));
 			}
-			if (declared) add(name, '');
+			if (declared) {
+				add(name, '');
+				globals.add(name);
+			}
 		}
 	}
 	for (const library of LUAU_LIBRARIES) {
@@ -212,7 +217,7 @@ function knownNames(members, docsFolder) {
 		}
 	}
 	const listed = Object.fromEntries(Object.entries(heads).map(([head, names]) => [head, [...names].filter(Boolean).sort()]));
-	return { heads: listed, methods: [...methods].sort() };
+	return { heads: listed, methods: [...methods].sort(), globals: [...globals].sort() };
 }
 
 // Each function's and method's declaration, by every name a mod could write it under: its own

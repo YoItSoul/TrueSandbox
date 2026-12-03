@@ -21,8 +21,12 @@ FILE_LINE = re.compile(r"^\s*--\s*(?P<path>(?P<realm>server|client|shared)/[\w/]
 ANALYZER_LINE = re.compile(r"^(?P<file>.+?)\((?P<line>\d+),(?P<column>\d+)\): (?P<kind>\w+): (?P<message>.*)$")
 # Only errors count (TypeError, SyntaxError): lint warnings like LocalUnused don't stop code
 # working, and fixing one costs a whole round with the model. A require of a file the answer
-# doesn't include (the reader's own module) can't be checked, so it isn't an error here either.
-SKIPPED = ("Unknown require", "Cannot require", "unresolved require")
+# doesn't include is an error: whatever it gives back has no type, so nothing done with it could
+# be checked.
+UNRESOLVED = ("Unknown require", "Cannot require", "unresolved require")
+UNRESOLVED_SAID = "This requires a file the answer doesn't include, so nothing it gives can be checked. Include that file as its own code block, with its path as the block's first line, or don't require it."
+# A file's path written just above its block, like "`server/main.luau`:", counts as its first line.
+PATH_ABOVE = re.compile(r"(?P<path>(?P<realm>server|client|shared)/[\w/]+\.luau)\W*$")
 CHECK_SECONDS = 20
 # A type spelled out in full can run to thousands of characters; its start says enough.
 LONG_TYPE = re.compile(r"'([^'\n]{120,})'")
@@ -50,12 +54,14 @@ class Problem:
 
 
 def blocks_in(answer: str) -> list[Block]:
-    """Each Luau block, at the path its first line names, or server/block_N.luau without one. A
-    path named twice keeps the later block under a path of its own."""
+    """Each Luau block, at the path its first line names (or the line just above it), or
+    server/block_N.luau without one. A path named twice keeps the later block under a path of its
+    own."""
     blocks: list[Block] = []
     for number, match in enumerate(CODE_BLOCK.finditer(answer), 1):
         code = match["code"]
-        named = FILE_LINE.match(code.split("\n", 1)[0])
+        above = answer[: match.start()].rstrip().rsplit("\n", 1)[-1]
+        named = FILE_LINE.match(code.split("\n", 1)[0]) or PATH_ABOVE.search(above)
         realm, path = (named["realm"], named["path"]) if named else ("server", f"server/block_{number}.luau")
         if any(block.path == path for block in blocks):
             path = path.replace(".luau", f"_{number}.luau")
@@ -75,9 +81,11 @@ def problems_in(output: str) -> list[Problem]:
                 last = problems[-1]
                 problems[-1] = Problem(last.file, last.line, f"{last.message} {shortened(line.strip())}")
             continue
-        counts = reported["kind"].endswith("Error") and not any(skipped in reported["message"] for skipped in SKIPPED)
+        counts = reported["kind"].endswith("Error")
         if counts:
-            problems.append(Problem(reported["file"], int(reported["line"]), shortened(reported["message"])))
+            unresolved = any(said in reported["message"] for said in UNRESOLVED)
+            message = UNRESOLVED_SAID if unresolved else shortened(reported["message"])
+            problems.append(Problem(reported["file"], int(reported["line"]), message))
     return problems
 
 
