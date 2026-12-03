@@ -63,23 +63,23 @@
 	],
 	"Animation.clips": [
 		{
-			"declaration": "Animation.clips: (personOrModel: Person | string) -> { AnimationClip }",
+			"declaration": "Animation.clips: (personOrModel: Player | string) -> { AnimationClip }",
 			"realms": [
-				"server"
+				"client"
 			],
 			"experimental": true
 		},
 		{
-			"declaration": "Animation.clips: (personOrModel: Player | string) -> { AnimationClip }",
+			"declaration": "Animation.clips: (target: Person | ServerEntity | string) -> { AnimationClip }",
 			"realms": [
-				"client"
+				"server"
 			],
 			"experimental": true
 		}
 	],
 	"Animation.play": [
 		{
-			"declaration": "Animation.play: (person: Person, clip: string, options: AnimationPlayOptions?) -> AnimationTrack",
+			"declaration": "Animation.play: (target: Person | ServerEntity, clip: string, options: AnimationPlayOptions?) -> AnimationTrack",
 			"realms": [
 				"server"
 			],
@@ -88,16 +88,16 @@
 	],
 	"Animation.playing": [
 		{
-			"declaration": "Animation.playing: (person: Person) -> { AnimationTrack }",
+			"declaration": "Animation.playing: (person: Player) -> { AnimationPlaying }",
 			"realms": [
-				"server"
+				"client"
 			],
 			"experimental": true
 		},
 		{
-			"declaration": "Animation.playing: (person: Player) -> { AnimationPlaying }",
+			"declaration": "Animation.playing: (target: Person | ServerEntity) -> { AnimationTrack }",
 			"realms": [
-				"client"
+				"server"
 			],
 			"experimental": true
 		}
@@ -113,16 +113,16 @@
 	],
 	"Animation.rigOf": [
 		{
-			"declaration": "Animation.rigOf: (personOrModel: Person | string) -> AnimationRig?",
+			"declaration": "Animation.rigOf: (personOrModel: Player | string) -> AnimationRig?",
 			"realms": [
-				"server"
+				"client"
 			],
 			"experimental": true
 		},
 		{
-			"declaration": "Animation.rigOf: (personOrModel: Player | string) -> AnimationRig?",
+			"declaration": "Animation.rigOf: (target: Person | ServerEntity | string) -> AnimationRig?",
 			"realms": [
-				"client"
+				"server"
 			],
 			"experimental": true
 		}
@@ -138,7 +138,7 @@
 	],
 	"Animation.stop": [
 		{
-			"declaration": "Animation.stop: (person: Person, options: AnimationStopOptions?) -> ()",
+			"declaration": "Animation.stop: (target: Person | ServerEntity, options: AnimationStopOptions?) -> ()",
 			"realms": [
 				"server"
 			],
