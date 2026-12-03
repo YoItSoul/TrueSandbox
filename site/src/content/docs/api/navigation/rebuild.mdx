@@ -17,13 +17,13 @@ Navigation.rebuild()
 
 The walkable ground comes from everything frozen in the world, like the map and frozen props. Loose props don't count, since they can be pushed aside, and neither do frozen things tagged `door`, since doors open. It's first worked out as the game starts, and again at the first route if anything frozen changed since.
 
-A rebuild asked for before the game starts waits for it. That can happen with a timer set as your script loads, since timers run while a server loads. The ground worked out as the game starts already has everything, and [`Events.NavigationRebuilt`](/api/events/navigation-rebuilt/) fires once the game runs. That first work-out comes after the [`Events.SessionStarted`](/api/events/session-started/) handlers, so to rebuild right after the start, set the timer inside one:
+A rebuild asked for before the game starts waits for it. That can happen with a timer set as your script loads, since timers run while a server loads. The ground worked out as the game starts already has everything, and [`Events.NavigationRebuilt`](/api/events/navigation-rebuilt/) fires once the game runs.
+
+To build as the game starts without a hitch, ask for a [background](#in-the-background) rebuild in an [`Events.SessionStarted`](/api/events/session-started/) handler. The first routes then use the ground worked out as the game starts and never wait, and later rebuilds bring in what changes. A plain `Navigation.rebuild()` there leaves the first route to catch up on its own.
 
 ```lua
 Events.SessionStarted:connect(function()
-    Timers.after(0, function()
-        Navigation.rebuild()
-    end)
+    Navigation.rebuild({ background = true })
 end)
 ```
 
