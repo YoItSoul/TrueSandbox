@@ -49,6 +49,8 @@ The game's own models, in the base mods and the licensed packs, come ready with 
 
 Every other model, in your mods or a server's, is read when a game starts, but only its shape: what it collides with, how big and heavy it is, its bones and clips. That's all a server or the physics needs, so spawning any model works at once. Its **pictures** are read the first time something draws it: an object in the world, a player's body, a weapon, a preview, or a thumbnail. Until they're on, it's drawn in plain gray clay, in its own shape, and a note at the top of the screen says whose pictures are loading. A small prop takes half a second the first time; a big one with 4K pictures, like a vehicle or a body, a few seconds. After that the game keeps its own copy, and it takes a tenth of a second or less. A player who joins sees the world with its pictures on: the loading screen waits for the pictures of everything already there.
 
+On a big map, a player who joins a server doesn't wait for the far pieces. The map's plain models, the ones whose `models.toml` entry sets nothing past a name, file, collision, mass, surface, light, scale, sharpness, buoyancy, or spin damping, are read after the join, nearest first. The loading screen waits only for the pieces within 120 m. A far piece can show up a moment later. Your scripts see no difference: a model asked for before it's read is read there and then. A server, a single-player game, and the host of a game still read every model when it starts.
+
 So a mod with many models costs players almost nothing until they use them. A first-person weapon is the one thing that waits instead of showing clay: it's drawn when its pictures are on.
 
 ## Previews
