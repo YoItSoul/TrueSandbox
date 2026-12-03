@@ -2,7 +2,7 @@
 
 The "Ask the docs" page on truedocs.studioblack.dev (`site/src/content/docs/ask.mdx`) sends questions here. A local Gemma 4 model answers them from the docs, on the same machine as the site, so nothing is paid for and no question leaves the machine.
 
-An answer must never say something false about the API, so none of it is shown until it's checked: every API name it mentions has to exist, and every code block has to pass the type checker. When one fails, the model is given what failed, the closest real names, and the pages about them, and writes the answer again once. If that fails too, the visitor gets no answer, only the pages that cover the question.
+An answer must never say something false about the API, so none of it is shown until it's checked: every API name it mentions has to exist, and every code block has to pass the type checker. When one fails, the model is given what failed, the closest real names, the pages about them, and their exact declarations, and writes the answer again, up to twice. If it still fails, the visitor gets no answer, only the pages that cover the question.
 
 | File | What it does |
 | --- | --- |
@@ -10,11 +10,12 @@ An answer must never say something false about the API, so none of it is shown u
 | `search.py` | Finds the pieces that answer a question, by words (BM25) and by meaning, and joins the two rankings |
 | `embeddings.py` | Search by meaning: each piece's vector from a local embedding model, kept between runs |
 | `checking.py` | Type-checks each Luau block in an answer with `luau-analyze`, in its realm |
+| `reference.py` | The exact declarations of the API names a piece of text uses, and the fields of the option types they take, for the model to write against |
 | `verify.py` | Checks every API name an answer mentions, in its words and code, against `api_known.json`, and finds the closest real names for any that don't exist |
 | `truedocs-assistant.service` | The systemd unit that runs it |
 | `nginx.conf` | The part of the site's nginx config that passes `/assistant/` to it, with the per-address limits |
 
-What it knows comes from the site's build: `site/src/assistant-index.mjs` writes `dist/assistant/index.json` (every docs section, the API's definition files, the examples, and the Base mods' code and READMEs) and the three realms' definitions beside it. It also writes `api_names.txt`, every global's functions and events by name, which goes in front of every question, and `api_known.json`, every name a mod can use, which answers are checked against. Both come from the API's definitions and the Luau libraries' docs pages, so nothing is kept up to date by hand. Publishing the site publishes those too, and the service reads the index again when it changes. Vectors are worked out again only for pieces whose text changed.
+What it knows comes from the site's build: `site/src/assistant-index.mjs` writes `dist/assistant/index.json` (every docs section, the API's definition files, the examples, and the Base mods' code and READMEs) and the three realms' definitions beside it. It also writes `api_names.txt`, every global's functions and events by name (its globals go in front of every question), `api_known.json`, every name a mod can use, which answers are checked against, and `api_declarations.json` and `api_shapes.json`, every function's declaration and every table type's fields. All of them come from the API's definitions and the Luau libraries' docs pages, so nothing is kept up to date by hand. Publishing the site publishes those too, and the service reads the index again when it changes. Vectors are worked out again only for pieces whose text changed.
 
 The service needs Python 3.10 or newer and nothing else; with numpy installed, search by meaning is faster. Ollama runs the models, listening on 127.0.0.1 only, with `OLLAMA_MAX_LOADED_MODELS=2` so the chat model and the embedding model stay loaded together: each question is embedded too, and with room for one model Ollama would swap them on every question.
 

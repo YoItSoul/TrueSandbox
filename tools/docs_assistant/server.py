@@ -6,11 +6,13 @@ README.md). An answer must never say something false about the API, so nothing t
 is shown until it's checked. For each question it:
 
 1. finds the docs, API, and code pieces that answer it (search.py, embeddings.py),
-2. asks the model, with those pieces and the list of every API name, and keeps the answer back,
-3. checks every API name the answer mentions (verify.py) and type-checks every Luau block in it
-   against its realm's definitions (checking.py),
-4. if anything failed, gives the model what failed, the closest real names, and the pages about
-   them, and checks its new answer the same way, and
+2. asks the model, with those pieces and the exact declarations of the API names in them
+   (reference.py), and keeps the answer back,
+3. checks every API name the answer mentions (verify.py) and type-checks its Luau blocks together,
+   as one mod, against each realm's definitions (checking.py),
+4. if anything failed, gives the model what failed, the closest real names, the pages about them,
+   and their declarations, and checks its new answer the same way, up to MOST_REWRITES times
+   while the answer is younger than REWRITE_DEADLINE_SECONDS, and
 5. shows the answer only if it passed. If it still fails, it shows none, and says which pages
    cover the question instead.
 
@@ -43,6 +45,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import checking
+import reference
 import verify
 from embeddings import Embedder, MeaningIndex
 from search import Index, Piece, load_index, picked_for
@@ -54,6 +57,10 @@ MOST_HISTORY = 6
 MOST_HISTORY_TEXT = 4000
 MOST_BODY = 16 * 1024
 REVISE_CONTEXT_CHARACTERS = 5000
+# Up to two rewrites, each started only while the answer is younger than this: past it, a
+# visitor would wait over a minute for what may still be withheld.
+MOST_REWRITES = 2
+REWRITE_DEADLINE_SECONDS = 50
 PROGRESS_EVERY = 20
 NANOSECONDS = 1e9
 LOCAL_ADDRESSES = ("127.0.0.1", "::1")
@@ -62,12 +69,12 @@ MEANING_RETRY_SECONDS = 300
 SYSTEM_PROMPT = """You are the True Sandbox docs assistant on truedocs.studioblack.dev. You help people make mods for True Sandbox, a sandbox game whose mods are written in Luau, and you answer questions about what mods and players can do.
 
 How to answer:
-- Never say anything false about the API. Use only the names in the API names list below and in the excerpts, and Luau's own libraries as far as the excerpts show them. Say what a function does, what it takes, and what it gives back only as the excerpts say. Never guess a name, an argument, a default, or a limit.
+- Never say anything false about the API. Use only the API names in the excerpts and the declarations given with them, and Luau's own libraries as far as the excerpts show them. Call each function with exactly the arguments its declaration lists, and pass only the fields its options type has. Say what a function does only as the excerpts say. Never guess a name, an argument, a default, or a limit.
 - Every answer is checked before anyone sees it: each API name has to exist, and each code block has to pass Luau's type checker against the real API. An answer that fails isn't shown.
 - The API doesn't have a ready-made function for everything, and it doesn't need one: almost anything people want in the game can be built from what's there with plain Luau. When nothing in the excerpts does it directly, work out how to build it from the pieces that exist, and say that's what you're doing. Only say something can't be done when the rules below forbid it.
 - When the excerpts don't show enough to be sure, leave that part out and say which page covers it, rather than guess.
 - Link the pages you used, with the links the excerpts give.
-- Write code in Luau, typed where it helps. Start each code block with a comment naming its file in the mod, like `-- server/main.luau`, `-- client/hud.luau`, or `-- shared/config.luau`. The folder is where it runs: server/ on the server, client/ on each player's game, shared/ on both.
+- Write code in Luau, typed where it helps. Start each code block with a comment naming its file in the mod, like `-- server/main.luau`, `-- client/hud.luau`, or `-- shared/config.luau`. The folder is where it runs: server/ on the server, client/ on each player's game, shared/ on both. A type or table more than one file uses goes in a shared/ file with `export type`, and each file that uses it requires it, like `local Notes = require("../shared/notes")`. The answer's files are checked together, as one mod.
 - Keep answers short: a sentence or two on the approach, the code, then anything to watch out for.
 
 The game's rules, which every answer follows:
@@ -87,7 +94,11 @@ Excerpts about what you need instead:
 
 {excerpts}
 
-Write the whole answer again with every problem fixed, in the same form. Use only names from the API names list and the excerpts, with the arguments the excerpts show. If the excerpts don't show a way to do part of it, leave that part out and say which page covers it."""
+The exact declarations of the API names involved:
+
+{declarations}
+
+Write the whole answer again with every problem fixed, in the same form. Use only API names from the excerpts and these declarations, with exactly the arguments the declarations list. If the excerpts don't show a way to do part of it, leave that part out and say which page covers it."""
 
 
 @dataclass(frozen=True)
@@ -150,7 +161,8 @@ class Knowledge:
         self.meaning_started = -MEANING_RETRY_SECONDS
         self.working_out = False
         self.known_names: verify.Known | None = None
-        self.names_text = ""
+        self.declared: reference.Reference | None = None
+        self.globals_text = ""
 
     def index_file(self) -> Path:
         return self.settings.data / "index.json"
@@ -161,7 +173,8 @@ class Knowledge:
             if self.index is None or changed != self.read_time:
                 self.index, self.meaning, self.read_time = load_index(self.index_file()), None, changed
                 self.known_names = verify.load_known(self.settings.data / "api_known.json")
-                self.names_text = (self.settings.data / "api_names.txt").read_text(encoding="utf-8")
+                self.declared = reference.load_reference(self.settings.data)
+                self.globals_text = reference.globals_line((self.settings.data / "api_names.txt").read_text(encoding="utf-8"))
                 self.meaning_started = -MEANING_RETRY_SECONDS
                 log(f"Read {len(self.index.pieces)} pieces")
             if self.meaning is None and not self.working_out and time.monotonic() - self.meaning_started >= MEANING_RETRY_SECONDS:
@@ -174,9 +187,14 @@ class Knowledge:
         assert self.known_names is not None
         return self.known_names
 
-    def names(self) -> str:
+    def declarations(self) -> reference.Reference:
         self.current()
-        return self.names_text
+        assert self.declared is not None
+        return self.declared
+
+    def globals(self) -> str:
+        self.current()
+        return self.globals_text
 
     def work_out_meaning(self, index: Index):
         settings = self.settings
@@ -299,14 +317,12 @@ class Assistant:
         known = self.knowledge.known()
         unknowns = verify.problems_in(known, answer)
         problems = [str(unknown) for unknown in unknowns]
-        failing: list[checking.Block] = []
-        for number, block in enumerate(checking.blocks_in(answer), 1):
-            if not settings.analyzer.exists():
-                problems.append(f"Code block {number} can't be checked, since the type checker isn't installed.")
-                continue
-            found = checking.check(settings.analyzer, settings.data, block)
-            problems += [f"Code block {number} ({block.realm}/main.luau), {problem}" for problem in found]
-            failing += [block] if found else []
+        blocks = checking.blocks_in(answer)
+        if blocks and not settings.analyzer.exists():
+            return Review([*problems, "The code can't be checked, since the type checker isn't installed."], unknowns, blocks)
+        found = checking.check_answer(settings.analyzer, settings.data, blocks) if blocks else []
+        problems += [f"{block.path}, {problem}" for block, block_problems in zip(blocks, found) for problem in block_problems]
+        failing = [block for block, block_problems in zip(blocks, found) if block_problems]
         return Review(problems, unknowns, failing)
 
     def excerpts_for(self, review: Review, given: list[Piece]) -> list[Piece]:
@@ -326,24 +342,38 @@ class Assistant:
                 used += len(piece.text)
         return kept
 
+    def rewrite_request(self, review: Review, given: list[Piece]) -> str:
+        """What failed, the pages about it, and the declarations of what the failing code uses and
+        of the real names closest to the wrong ones."""
+        listed = "\n".join(f"- {problem}" for problem in review.problems[:16])
+        closest = tuple(name for unknown in review.unknowns for name in unknown.closest)
+        failing_code = "\n".join(block.code for block in review.failing)
+        declared = reference.reference_for(self.knowledge.declarations(), failing_code, closest) or "(none)"
+        excerpts = excerpts_text(self.excerpts_for(review, given)) or "(none)"
+        return REVISE_PROMPT.format(problems=listed, excerpts=excerpts, declarations=declared)
+
     def answer(self, question: str, history: list[dict], send):
+        started = time.monotonic()
         index, meaning = self.knowledge.current()
         asked = " ".join([turn["content"] for turn in history if turn["role"] == "user"][-1:] + [question])
         pieces = picked_for(index, asked, self.settings.context_characters, meaning.closest if meaning else None)
         send({"type": "sources", "sources": [{"title": piece.title, "url": piece.url} for piece in pieces]})
-        system = f"{SYSTEM_PROMPT}\n\nEvery API name, by global (the realms it's in), then each type's methods:\n\n{self.knowledge.names()}"
+        excerpts = excerpts_text(pieces)
+        declared = reference.reference_for(self.knowledge.declarations(), excerpts) or "(none)"
+        system = f"{SYSTEM_PROMPT}\n\nThe API's globals, with the realms each is in: {self.knowledge.globals()}"
         messages = [
             {"role": "system", "content": system},
             *history,
-            {"role": "user", "content": f"Excerpts:\n\n{excerpts_text(pieces)}\n\n---\n\nQuestion: {question}"},
+            {"role": "user", "content": f"Excerpts:\n\n{excerpts}\n\n---\n\nThe exact declarations of the API names in the excerpts:\n\n{declared}\n\n---\n\nQuestion: {question}"},
         ]
         draft = self.chat(messages, send, "writing")
         send({"type": "progress", "stage": "checking"})
         review = self.review(draft)
-        if review.problems:
-            listed = "\n".join(f"- {problem}" for problem in review.problems[:16])
-            asking = REVISE_PROMPT.format(problems=listed, excerpts=excerpts_text(self.excerpts_for(review, pieces)) or "(none)")
-            draft = self.chat([*messages, {"role": "assistant", "content": draft}, {"role": "user", "content": asking}], send, "fixing")
+        for _ in range(MOST_REWRITES):
+            if not review.problems or time.monotonic() - started > REWRITE_DEADLINE_SECONDS:
+                break
+            messages = [*messages, {"role": "assistant", "content": draft}, {"role": "user", "content": self.rewrite_request(review, pieces)}]
+            draft = self.chat(messages, send, "fixing")
             send({"type": "progress", "stage": "checking"})
             review = self.review(draft)
         if review.problems:

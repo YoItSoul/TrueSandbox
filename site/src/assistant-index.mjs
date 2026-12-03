@@ -215,6 +215,50 @@ function knownNames(members, docsFolder) {
 	return { heads: listed, methods: [...methods].sort() };
 }
 
+// Each function's and method's declaration, by every name a mod could write it under: its own
+// (ServerNet.broadcast), its global's (Net.broadcast), and a method's bare name (:giveWeapon), so
+// the assistant can show the model the exact arguments of whatever an answer uses.
+function apiDeclarations(members) {
+	const declarations = {};
+	const add = (name, line) => (declarations[name] ??= []).includes(line) || declarations[name].push(line);
+	const typesOf = new Map();
+	for (const [name, forms] of Object.entries(members)) {
+		for (const form of name.includes('.') || name.includes(':') ? [] : forms) {
+			const declared = form.declaration.match(/^declare (\w+): (.*)$/);
+			for (const type of declared ? declared[2].split('&').map(baseType) : []) {
+				typesOf.set(type, [...(typesOf.get(type) ?? []), name]);
+			}
+		}
+	}
+	for (const [name, forms] of Object.entries(members)) {
+		const parts = name.match(/^(\w+)([.:])(\w+)$/);
+		if (!parts || !forms[0].declaration.includes('->') && !forms[0].declaration.startsWith('function')) {
+			continue;
+		}
+		for (const form of forms) {
+			const line = `${form.declaration}   [${form.realms.join(', ')}${form.experimental ? ', experimental' : ''}]`;
+			add(name, line);
+			(typesOf.get(parts[1]) ?? []).forEach((global) => add(`${global}${parts[2]}${parts[3]}`, line));
+			if (parts[2] === ':') add(`:${parts[3]}`, line);
+		}
+	}
+	return declarations;
+}
+
+// Each table type's fields, like "UILabelOptions: { text: string, role: UIRole?, ... }", so an
+// answer that passes options gets the keys they really have.
+function apiShapes(members) {
+	const shapes = {};
+	for (const [name, forms] of Object.entries(members)) {
+		const parts = name.match(/^(\w+)\.(\w+)$/);
+		const field = forms[0].declaration.match(/^(?:read )?\w+\.\w+: (.*)$/);
+		if (parts && field && /^[A-Z]/.test(parts[1])) {
+			(shapes[parts[1]] ??= []).push(`${parts[2]}: ${field[1]}`);
+		}
+	}
+	return Object.fromEntries(Object.entries(shapes).map(([type, fields]) => [type, `{ ${fields.join(', ')} }`]));
+}
+
 export function writeAssistantIndex(siteFolder, outFolder) {
 	const root = join(siteFolder, '..');
 	const isLuau = (name) => name.endsWith('.luau');
@@ -234,6 +278,8 @@ export function writeAssistantIndex(siteFolder, outFolder) {
 	writeFileSync(join(outFolder, 'api_names.txt'), apiNames(members));
 	const known = knownNames(members, join(siteFolder, 'src', 'content', 'docs'));
 	writeFileSync(join(outFolder, 'api_known.json'), JSON.stringify(known));
+	writeFileSync(join(outFolder, 'api_declarations.json'), JSON.stringify(apiDeclarations(members)));
+	writeFileSync(join(outFolder, 'api_shapes.json'), JSON.stringify(apiShapes(members)));
 	return pieces.length;
 }
 
