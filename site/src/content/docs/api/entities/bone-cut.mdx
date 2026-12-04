@@ -1,0 +1,20 @@
+---
+title: bone:cut()
+description: Takes a bone and every bone under it off its parent, for good.
+member: ServerEntityBone:cut
+summary: Takes a bone and every bone under it off its parent, for good.
+group: Ragdolls and bones
+related: [ServerEntityBone:turn]
+guide: /api/entities/#ragdolls
+---
+
+Takes a bone and every bone under it off its parent, for good. The two pieces move apart: the joint between them is gone, and each piece is drawn on its own, with the skin at the cut closed to a point.
+
+```lua given="forearm: ServerEntityBone"
+forearm:cut()
+print(forearm.isCut) -- true
+```
+
+## Returns
+
+Nothing. Cutting the first bone, or a bone that's cut already, does nothing. A cut can't be undone: spawn the body again for a whole one.

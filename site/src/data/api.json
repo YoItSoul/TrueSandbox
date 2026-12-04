@@ -6698,6 +6698,17 @@
 			"experimental": false
 		}
 	],
+	"EntityBone.isCut": [
+		{
+			"declaration": "read EntityBone.isCut: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"EntityBone.name": [
 		{
 			"declaration": "read EntityBone.name: string",
@@ -16905,6 +16916,15 @@
 	"ServerEntityBone.rotation": [
 		{
 			"declaration": "ServerEntityBone.rotation: vector",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerEntityBone:cut": [
+		{
+			"declaration": "function ServerEntityBone:cut(): ()",
 			"realms": [
 				"server"
 			],

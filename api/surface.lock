@@ -494,6 +494,7 @@ client        function Entity:wobble(part: string, options: WobbleOptions?): ()
 all           declare extern type EntityBone
 all           read EntityBone.entity: Entity
 all           read EntityBone.frozen: boolean
+all           read EntityBone.isCut: boolean
 all           read EntityBone.name: string
 all           read EntityBone.parent: EntityBone?
 all           read EntityBone.position: vector
@@ -1541,6 +1542,7 @@ server        ServerEntityBone.frozen: boolean
 server        read ServerEntityBone.parent: ServerEntityBone?
 server        ServerEntityBone.position: vector
 server        ServerEntityBone.rotation: vector
+server        function ServerEntityBone:cut(): ()
 server        function ServerEntityBone:push(impulse: vector): ()
 server        function ServerEntityBone:turn(axis: vector, degrees: number): ()
 server        export type ServerEvents = CommonEvents & {...}

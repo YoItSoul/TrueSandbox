@@ -6,6 +6,9 @@ declare extern type ServerEntityBone extends EntityBone with
     frozen: boolean
     function push(self, impulse: vector): ()
     function turn(self, axis: vector, degrees: number): ()
+    -- Takes this bone and every bone under it off its parent, for good: the two pieces move
+    -- apart, each drawn on its own (decision 0111). Does nothing to the first bone.
+    function cut(self): ()
 end
 
 -- How setPose applies a pose: mirrored swaps left and right, and frozen freezes (or frees) every

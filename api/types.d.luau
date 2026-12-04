@@ -100,8 +100,8 @@ export type SoftSettings = {
 }
 
 -- One bone of a ragdoll (Entities.spawn(model, at, { ragdoll = true })): where it is in the
--- world, which way it's turned (degrees), whether it's frozen where it is, and the bone it hangs
--- from (nil for the first bone).
+-- world, which way it's turned (degrees), whether it's frozen where it is, the bone it hangs
+-- from (nil for the first bone), and whether it was cut off its parent (bone:cut() on the server).
 declare extern type EntityBone with
     read name: string
     read entity: Entity
@@ -109,6 +109,7 @@ declare extern type EntityBone with
     read position: vector
     read rotation: vector
     read frozen: boolean
+    read isCut: boolean
     function isValid(self): boolean
 end
 

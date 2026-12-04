@@ -150,7 +150,8 @@ The ragdoll itself is its first bone, usually the hips: its `position`, `rotatio
 
 - **Hits name the bone.** A [raycast](/api/physics/) that hits a ragdoll gives `hit.bone`, the bone's name.
 - **Hands hold a bone.** [`player:grab`](/api/players/) holds a ragdoll by the bone nearest where the player looks, so the hand, carry, and the tool gun pick it up by the bone you aim at. A weld, rope, hinge, or piston holds the bone you give it instead of the ragdoll ([Joining a ragdoll's bones](/api/physics/#joining-a-ragdolls-bones)), and otherwise its first bone.
-- **Saving keeps the pose.** [`Entities.save`](/api/saving/) keeps `ragdoll = true` and every bone's place, turn, and `frozen`, measured from the first bone, and `Entities.restore` puts the pose back wherever the ragdoll goes.
+- **Cutting.** [`bone:cut()`](/api/entities/bone-cut/) takes a bone and the bones under it off its parent, so a saw or a blade can cut a body in two. Each piece moves and is drawn on its own, and `bone.isCut` reads whether a bone was cut. The engine only cuts when a mod asks.
+- **Saving keeps the pose.** [`Entities.save`](/api/saving/) keeps `ragdoll = true` and every bone's place, turn, `frozen`, and `cut`, measured from the first bone, and `Entities.restore` puts the pose and the cuts back wherever the ragdoll goes.
 - **Spawn menu.** A [spawn list](/api/spawnlist/) item with `spawns` set to a rig and `ragdoll = true` spawns a ragdoll, which undo takes back like anything else.
 - **Players' games** see the ragdoll where the server has it, and read its bones, but can't change them. Only the bones that move are sent. A ragdoll someone holds, and ragdolls near a player, go out every time, ahead of props; ones farther off can come a little less often when many move at once. Once it lies still it's sent its exact pose and then nothing, so a pile of still ragdolls costs nothing to keep in sync.
 
