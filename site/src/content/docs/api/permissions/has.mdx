@@ -33,6 +33,7 @@ end
 | When | Error |
 | --- | --- |
 | No mod defined that name. | `No mod defined the permission "props:build_bg". Check its spelling, or define it with Permissions.define first.` |
-| A player's game asks about a name the server's mods didn't define. | `No mod on this server defined the permission "props:build_bg". Check its spelling, or that the mod that defines it is on.` |
+| A player's game asks about a name its mod didn't define, once that mod's other permissions have arrived. | `No mod on this server defined the permission "props:build_bg". Check its spelling, or that the mod that defines it is on.` |
+| A player's game asks before the server's definitions for that mod have arrived. | No error: `has` answers `false`, and [`Events.PermissionsChanged`](/api/events/permissions-changed/) fires when they come, so ask again then. |
 | A player's game asks with a `target`. | `A player's game can't ask Permissions.has about a target: only the server knows who may act on whom. Ask without one, for menus.` |
 | The mod that decides asks from inside its hook. | `Permissions.has can't be asked while the permissions provider is answering, or it would ask itself forever. Answer from your own ranks.` |

@@ -135,7 +135,7 @@ A body with more than two legs also tilts to the ground under its feet, up to ab
 
 ### A foot somewhere of your choosing
 
-[`Animation.reach`](/api/animation/reach/) with `"leftFoot"` or `"rightFoot"` bends a leg so the foot rests on a point, a thing, or one of a thing's [named points](/api/models/points/), and follows it as it moves. The knee bends forward. A foot out of reach pulls the leg straight.
+[`Animation.reach`](/api/animation/reach/) with `"leftFoot"` or `"rightFoot"` bends a leg so the foot rests on a point, a thing, or one of a thing's [named points](/api/models/points/), and follows it as it moves. The knee bends forward. The ball of the foot goes on the spot with the sole flat on the surface. For a named point, the surface faces the point's up, after its `rotation`, so a leaning pedal's point is tipped to match it. A foot out of reach pulls the leg straight.
 
 The vehicles mod puts a driving player's feet on their vehicle's `pedal_l` and `pedal_r` points. A character doesn't drive with keys, so seat it and put its feet there yourself:
 
@@ -151,7 +151,7 @@ Animation.reach(driver, "rightFoot", { entity = kart, point = "pedal_r" })
 
 ## Hands and heads
 
-`Animation.reach` with `"left"` or `"right"` does the same for a hand. A person holding a gun whose model has a `hand_l` point gets their left hand put there by itself. Base's soldiers carry Base's rifle, which has one under its handguard:
+`Animation.reach` with `"left"` or `"right"` does the same for a hand: the palm lies flat on the surface, and the fingers straighten. A person holding a gun whose model has a `hand_l` point gets their left hand put there by itself. Base's soldiers carry Base's rifle, which has one under its handguard:
 
 <Example name="animation/rifle_grip" />
 

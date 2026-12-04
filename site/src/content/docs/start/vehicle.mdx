@@ -42,7 +42,7 @@ The game's default body measures about this much:
 | Shoulder to where the hand grips | 0.55 m |
 
 - **The seat.** A seat's position is where the sitter's middle goes. In a car seat, put it a hand's width (0.1 m) above the cushion, and back against the backrest so their back rests on it.
-- **The pedals.** Put them closer than the legs reach, so the knees bend. The kart's are 0.65 m from the seat's position. Pedals out of reach pull the legs straight.
+- **The pedals.** Put them closer than the legs reach, so the knees bend. The kart's are 0.75 m from the seat's position, leaning forward 45 degrees. Pedals out of reach pull the legs straight.
 - **The steering wheel.** Put it within the hands' reach, above the knees. The kart's is about 0.6 m from the driver's shoulders.
 
 To check the fit before you export, seat a [character](/api/characters/) in the vehicle and look at it from the side. The picture above was made that way:
@@ -83,7 +83,7 @@ file = "models/kart.glb"
 collision = "convex"
 mass = 250
 seat = [0.0, 0.54, -0.48]
-points = { pedal_l = { offset = [0.12, 0.46, 0.16] }, pedal_r = { offset = [-0.12, 0.46, 0.16] } }
+points = { pedal_l = { offset = [0.12, 0.409, 0.251], rotation = [-45, 0, 0] }, pedal_r = { offset = [-0.12, 0.409, 0.251], rotation = [-45, 0, 0] } }
 engine_force = 600
 brake_force = 15
 steering_degrees = 30
@@ -116,7 +116,7 @@ mass = 1
 | `kind = "vehicle"` | Needed. It rolls on its wheels and has seats. |
 | `collision = "convex"` | A tight shape around the body, so its nose rides up a ramp where a box's flat front would catch. |
 | `seat` | The driver's seat. For more seats, list them in `seats`, each a `position` and whether it `drives`. |
-| `points` | `pedal_l` and `pedal_r` are where the driver's ankles go, a little behind and above each pedal. The vehicles mod puts the driver's feet there. |
+| `points` | `pedal_l` and `pedal_r` are where the balls of the driver's feet go: the middle of each pedal's face. Each point's `rotation` turns its up to the way the face looks, here tipped back 45 degrees toward the driver, so the sole lies flat on it. The vehicles mod puts the driver's feet there. |
 | `wheels` | Each wheel's model, its middle with the vehicle resting on the ground, and its `radius`. The front two steer. The back two drive, the way they do unless `drives = false`. |
 | `steering_wheel`, `steering_radius` | Where the driver's hands hold: the wheel's middle and size. |
 | `fixed_models` | The steering wheel as its own model, so it turns with the steering, about `steering_axis`: its column, pointing back at the driver. |
@@ -189,7 +189,7 @@ Beside the kart with a driver, one that lost its nose and its front left wheel t
         { name = "nose", default = "on", choices = { on = ["nose"], none = [] } },
         { name = "engine", default = "on", choices = { on = ["engine"], none = [] } },
     ]
-    points = { pedal_l = { offset = [0.12, 0.46, 0.16] }, pedal_r = { offset = [-0.12, 0.46, 0.16] }, nose = { offset = [0.0, 0.5, 0.75] }, engine = { offset = [0.0, 0.47, -0.88] } }
+    points = { pedal_l = { offset = [0.12, 0.409, 0.251], rotation = [-45, 0, 0] }, pedal_r = { offset = [-0.12, 0.409, 0.251], rotation = [-45, 0, 0] }, nose = { offset = [0.0, 0.5, 0.75] }, engine = { offset = [0.0, 0.47, -0.88] } }
 
     [[model]]
     name = "kart_nose"

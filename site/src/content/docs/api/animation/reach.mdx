@@ -10,7 +10,7 @@ guide: /api/animation/#turning-heads-and-reaching
 ---
 import Example from '../../../../components/Example.astro'
 
-Bends someone's arm or leg so their hand or foot rests on a point, a thing, or one of a thing's [named points](/api/models/points/), over whatever they're playing. A hand or foot on a thing follows it as it moves, until you let go with `nil`. An elbow bends back and a knee forward.
+Bends someone's arm or leg so their hand or foot rests on a point, a thing, or one of a thing's [named points](/api/models/points/), over whatever they're playing. A hand or foot on a thing follows it as it moves, until you let go with `nil`. An elbow bends back and a knee forward, and a hand or foot on a surface [lies flat on it](#resting-on-a-surface).
 
 ```lua server given="guard: Character, crate: ServerEntity, gun: ServerEntity"
 -- A hand on the crate, wherever it goes.
@@ -43,6 +43,22 @@ Animation.reach(guard, "rightFoot", crate)
 | --- | --- | --- |
 | `weight` | `number?` | How far the hand goes toward the target, from 0 (not at all) to 1 (all the way, the default). |
 | `bone` | `string?` | The hand's or foot's bone, for a rig that isn't humanoid, like a creature's `"claw_l"`. The two bones above it are the limb that bends. The default is the humanoid's hand or foot. |
+
+## Resting on a surface
+
+A hand or foot sent onto a surface rests on it the way a person's would: the middle of the palm, or the ball of the foot, goes on the spot, flat on the surface, with the wrist or ankle off it. A resting hand's fingers straighten.
+
+Which way the surface faces comes from the target:
+
+- **A named point:** its `rotation`. The point's up, after the rotation, is the way the surface faces. The open kart's pedals lean forward 45 degrees, so each pedal's point is on the middle of its face, tipped back 45 degrees, and the driver's soles lie flat on them:
+
+    ```toml title="assets/models.toml"
+    points = { pedal_l = { offset = [0.12, 0.409, 0.251], rotation = [-45, 0, 0] }, pedal_r = { offset = [-0.12, 0.409, 0.251], rotation = [-45, 0, 0] } }
+    ```
+
+- **A plain point, a thing, or a person:** the game finds the surface with rays, along the reach and down from above, like the top of a crate.
+
+<Example name="vehicles/open_kart" picture />
 
 ## Holding a gun
 

@@ -378,7 +378,7 @@ surface = "wood"
 | `parts` | Groups of the model's meshes that each thing wearing it shows one choice of, like a hat that's a cap, a helmet, or nothing: `parts = [{ name = "hat", default = "cap", choices = { cap = ["Cap"], helmet = ["Helmet", "Visor"], none = [] } }]`. Each choice lists mesh names from the file (none for a choice that shows nothing), and `default` is what a new thing wears. At most 32 parts of 32 choices; names are lowercase letters, digits, and `_`; a mesh belongs to one part at most, and meshes in no part always show. Scripts choose and tint them: see [Parts](/api/entities/#parts). |
 | `health` | How much damage it takes to break. Leave it out and it never breaks. Base's [breakables](/start/base-mod-contracts/#breakables) does the breaking. |
 | `pieces` | The models it breaks into, like `["vase_piece_1", "vase_piece_2"]`, each made where it sits in the whole model. `tools/blender/break_into_pieces.py` cuts a model into pieces and writes these entries. |
-| `points` | Named spots on the model, for attaching things and [`pointPosition`](/api/entities/point-position/), like `points = { hand_l = { bone = "hand_l", offset = [0, 0.05, 0.1], rotation = [0, 90, 0] } }`. Each takes a `bone` (or none, for the model itself), an `offset` in meters, and a `rotation` in degrees. A `bone` the file doesn't have stops the model loading, with a message naming it. Up to 32, named with lowercase letters, digits, and `_`. They win over nodes named `point_<name>` in the file and over a humanoid's built-in ones. See [Models.points](/api/models/points/). |
+| `points` | Named spots on the model, for attaching things and [`pointPosition`](/api/entities/point-position/), like `points = { hand_l = { bone = "hand_l", offset = [0, 0.05, 0.1], rotation = [0, 90, 0] } }`. Each takes a `bone` (or none, for the model itself), an `offset` in meters, and a `rotation` in degrees. A point's up, after its `rotation`, is the way the surface there faces: a hand or foot sent to the point with [`Animation.reach`](/api/animation/reach/#resting-on-a-surface) lies flat on that face. A `bone` the file doesn't have stops the model loading, with a message naming it. Up to 32, named with lowercase letters, digits, and `_`. They win over nodes named `point_<name>` in the file and over a humanoid's built-in ones. See [Models.points](/api/models/points/). |
 | `node` | Take only this node of the file (and what's under it), for files holding several models, like all the pieces of one prop. |
 | `materials_from` | Another model in the same `models.toml`, earlier in the file, whose materials this one wears, matched by name. Pieces use it so their file needs no pictures. |
 
@@ -432,7 +432,7 @@ seats = [
     { position = [0.2, 0.65, -0.31], drives = true },
     { position = [-0.2, 0.65, -0.31] },
 ]
-points = { pedal_l = { offset = [0.32, 0.42, 0.26] }, pedal_r = { offset = [0.08, 0.42, 0.26] } }
+points = { pedal_l = { offset = [0.32, 0.40, 0.29], rotation = [-45, 0, 0] }, pedal_r = { offset = [0.08, 0.40, 0.29], rotation = [-45, 0, 0] } }
 engine_force = 1000
 brake_force = 30
 steering_degrees = 32
@@ -461,7 +461,7 @@ wheels = [
 | `engine_sound` | A looping sound from `assets/sounds/`, played at the vehicle while the driver's seat is taken. Pitch and volume rise as the engine revs: with speed, more in a low gear (`power` above 1), and with the throttle when standing still. Leave it out for a silent vehicle. The vehicles mod has a stand-in loop, `vehicles:engine`. |
 | `engine_pitch`, `engine_top_speed` | The sound's pitch at idle and full revs (`[0.8, 2.0]`, from 0.1 to 4), and the speed in m/s at full revs in the usual gear (25). |
 | `center_of_mass` | Where its weight sits. Leave it out for between the wheels, as low as their middles, which keeps it steady in turns. |
-| `points` | Named spots, like any model's. A vehicle with `pedal_l` and `pedal_r` gets its driver's feet put there by the vehicles mod: put each where the ankle goes, a little behind and above its pedal. |
+| `points` | Named spots, like any model's. A vehicle with `pedal_l` and `pedal_r` gets its driver's feet put there by the vehicles mod: put each on the middle of its pedal's face, where the ball of the foot goes, with a `rotation` that turns its up to the way the face looks. |
 
 ### animations.toml
 
