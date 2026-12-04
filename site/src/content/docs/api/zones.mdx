@@ -1,6 +1,6 @@
 ---
 title: Zones
-description: Shapes in the world that notice who and what comes in and goes out.
+description: Areas in the world, like triggers, that notice who and what walks in and goes out.
 ---
 
 import Realms from '../../../components/Realms.astro';
@@ -9,7 +9,7 @@ import Members from '../../../components/Members.astro';
 
 <Realms server client />
 
-A zone is a box, ball, or capsule in the world that notices players, characters, and things coming in and going out. Use one for a capture point, a safe area, a finish line, a shop counter, a trap, or a door that opens as you walk up. The server decides what's in each zone, so nobody can claim to be somewhere they aren't.
+A zone is an area in the world, a box, ball, or capsule, that notices players, characters, and things walking in and going out, like a trigger in other engines. Use one for a capture point, a safe area, a finish line, a shop counter, a trap, or a door that opens as you walk up. The server decides what's in each zone, so nobody can claim to be somewhere they aren't.
 
 ```lua server
 local hill = Zones.add({ position = vector.create(0, 1, 0), size = vector.create(8, 3, 8), tags = { "hill" } })
