@@ -1,0 +1,429 @@
+--!strict
+
+-- ============================================================
+-- The context menu
+-- ============================================================
+-- Hold C (or tap it to keep it out) and a pointer appears. Then:
+--   * the thing under the pointer gets a thin outline,
+--   * left click selects it (and only it),
+--   * Ctrl + left click adds it to what you've selected, or takes it
+--     off again,
+--   * right click opens a menu of what you can do with everything
+--     selected, like Freeze (5), and picking one does it to each.
+-- Left click on nothing clears the selection. Let go of C after
+-- holding it, or tap it again, or press Escape, and it all goes
+-- away. You can keep walking while the pointer is out.
+--
+-- This mod only draws and asks. What's in the menu comes from other
+-- mods, on the server, with Interactions.add: the same list as the
+-- interaction menu (G). The server checks each thing you picked as
+-- if you looked at it (range, owner, permissions) and that you can
+-- see it, offers only what passes, and checks everything again
+-- before anything happens:
+--   Interactions.ask(callback, { targets = picked })
+--   Interactions.run(name)
+-- See the Interactions page on the modding site.
+-- ============================================================
+
+-- ============================================================
+-- 1. Numbers you can tune
+-- ============================================================
+-- A game mode changes these from its own client script:
+--   Messages.post("context_menu:setup", { tapSeconds = 0 })
+
+local settings = {
+    -- Let go of C sooner than this and the pointer stays out (0 to 2).
+    -- At 0 it's out only while you hold C.
+    tapSeconds = 0.25,
+    -- How far away the pointer picks things, in meters (5 to 200).
+    -- The server still only offers what's in each interaction's reach.
+    pickRange = 60,
+    mostRows = 10, -- More than this and the list scrolls (1 to 30).
+}
+
+Messages.takeSettings("context_menu:setup", settings, {
+    ranges = {
+        tapSeconds = { min = 0, max = 2 },
+        pickRange = { min = 5, max = 200 },
+        mostRows = { min = 1, max = 30 },
+    },
+    changed = function()
+        settings.mostRows = math.floor(settings.mostRows)
+    end,
+})
+
+-- The server takes up to 64 things at once.
+local MOST_SELECTED = 64
+local ROW_WIDTH = 300
+local NOTE_SECONDS = 2
+
+local HOVERED: HighlightOptions = { color = Color.new(1, 1, 1), outline = true, fill = 0 }
+local SELECTED: HighlightOptions = { color = Color.new(0.25, 0.75, 1), outline = true, fill = 0.15 }
+local LEFT_OUT: HighlightOptions = { color = Color.new(0.5, 0.5, 0.5), outline = true, fill = 0.05 }
+
+-- ============================================================
+-- 2. The keys
+-- ============================================================
+-- Actions of our own, so players move them in the settings window
+-- (Keys, Menus). The mouse buttons and Ctrl only do anything here
+-- while the pointer is out.
+
+local menuKey = Input.action("context_menu", {
+    keys = { "C" },
+    title = "Context menu: a pointer to pick things with (hold, or tap to keep it out)",
+    category = "Menus",
+})
+local selectKey = Input.action("context_select", { keys = { "MouseLeft" }, title = "Context menu: select", category = "Menus" })
+local addKey = Input.action("context_add", { keys = { "Ctrl" }, title = "Context menu: hold to add to the selection", category = "Menus" })
+local actionsKey = Input.action("context_actions", { keys = { "MouseRight" }, title = "Context menu: what you can do", category = "Menus" })
+local pause = Input.action("pause")
+
+-- ============================================================
+-- 3. What's picked, and how it's marked
+-- ============================================================
+-- Highlights are only drawn on this screen. Whatever highlight a
+-- thing had before (another mod's) comes back when we let go of it.
+
+local isOut = false
+local isTapped = false
+local pressedAt = 0
+local hovered: Entity? = nil
+local selected: { Entity } = {}
+local before: { [number]: HighlightOptions | false } = {}
+
+local function isSelected(entity: Entity): boolean
+    return table.find(selected, entity) ~= nil
+end
+
+local function mark(entity: Entity, look: HighlightOptions)
+    if before[entity.id] == nil then
+        before[entity.id] = entity:getHighlight() or false
+    end
+    entity:setHighlight(look)
+end
+
+local function unmark(entity: Entity)
+    local had = before[entity.id]
+    before[entity.id] = nil
+    if entity:isValid() then
+        entity:setHighlight(if had then had else nil)
+    end
+end
+
+local function hover(entity: Entity?)
+    local was = hovered
+    if was == entity then
+        return
+    end
+    hovered = entity
+    if was and not isSelected(was) then
+        unmark(was)
+    end
+    if entity and not isSelected(entity) then
+        mark(entity, HOVERED)
+    end
+end
+
+local function clearSelection()
+    for _, entity in selected do
+        if entity ~= hovered then
+            unmark(entity)
+        else
+            mark(entity, HOVERED)
+        end
+    end
+    table.clear(selected)
+end
+
+-- Things removed while picked drop out of the selection.
+local function prune()
+    for index = #selected, 1, -1 do
+        if not selected[index]:isValid() then
+            before[selected[index].id] = nil
+            table.remove(selected, index)
+        end
+    end
+    if hovered and not hovered:isValid() then
+        before[hovered.id] = nil
+        hovered = nil
+    end
+end
+
+-- ============================================================
+-- 4. The bar and the menu
+-- ============================================================
+
+local bar: UIPanel? = nil
+local barText: UILabel? = nil
+local menu: UIPanel? = nil
+local hoveredRow: string? = nil
+local note: UIPanel? = nil
+
+-- A line of small words in a window of its own, at the top of the
+-- screen, under the HUD's own top line.
+local function boxedLine(y: number, text: string): (UIPanel, UILabel)
+    local box = UI.panel({ anchor = "top_center", offset = { x = 0, y = y }, box = "window" })
+    return box, UI.label({ parent = box, text = text, role = "small" })
+end
+
+local function sayHow()
+    local count = #selected
+    local what = if count == 0 then "Click something to select it" else `{count} selected`
+    local text = `{what}  ·  {addKey.keyText or "Ctrl"} + click adds  ·  {actionsKey.keyText or "Right click"} for what you can do`
+    if barText then
+        (barText :: UILabel).text = text
+    else
+        bar, barText = boxedLine(90, text)
+    end
+end
+
+local function closeMenu()
+    if menu then
+        menu:destroy()
+    end
+    menu = nil
+    hoveredRow = nil
+    for _, entity in selected do
+        mark(entity, SELECTED)
+    end
+end
+
+local function tell(text: string)
+    if note then
+        note:destroy()
+    end
+    local shown = boxedLine(140, text)
+    note = shown
+    Timers.after(NOTE_SECONDS, function()
+        if note == shown then
+            shown:destroy()
+            note = nil
+        end
+    end)
+end
+
+local function run(interaction: OfferedInteraction)
+    local asked = #selected
+    Interactions.run(interaction.name, function(answer)
+        local ran = answer.ran or (if answer.allowed then 1 else 0)
+        if not answer.allowed then
+            tell(answer.reason or "That can't be done now.")
+        elseif asked > 1 and ran < asked then
+            tell(`Done for {ran} of {asked}.`)
+        end
+    end)
+    closeMenu()
+end
+
+local function addRow(list: UIParent, interaction: OfferedInteraction)
+    local count = interaction.count or 1
+    local text = if #selected > 1 then `{interaction.text} ({count})` else interaction.text
+    local row = UI.card({ parent = list, style = "quiet", layout = "row", gap = 12, width = ROW_WIDTH })
+    UI.label({ parent = row, text = text })
+    row.pressed:connect(function()
+        run(interaction)
+    end)
+    row.hoverChanged:connect(function(isHovered: boolean)
+        if isHovered then
+            hoveredRow = interaction.name
+        elseif hoveredRow == interaction.name then
+            hoveredRow = nil
+        end
+    end)
+end
+
+-- Rows that share a group sit together under its name, in the order
+-- the server sent them.
+local function addRows(list: UIParent, interactions: { OfferedInteraction })
+    local lastGroup: string? = nil
+    for _, interaction in interactions do
+        if interaction.group and interaction.group ~= lastGroup then
+            UI.label({ parent = list, text = interaction.group, role = "caption" })
+        end
+        lastGroup = interaction.group
+        addRow(list, interaction)
+    end
+end
+
+-- What nothing on the list can be done with is greyed out.
+local function greyLeftOut(offered: { Entity }?)
+    for _, entity in selected do
+        local isOffered = offered == nil or table.find(offered, entity) ~= nil
+        mark(entity, if isOffered then SELECTED else LEFT_OUT)
+    end
+end
+
+local function openMenu(offer: InteractionOffer)
+    closeMenu()
+    if not isOut then
+        return
+    end
+    greyLeftOut(offer.targets)
+    local width, height = UI.screenSize()
+    local at = UI.mouse()
+    local shown = UI.panel({
+        anchor = "top_left",
+        offset = { x = math.min(at.x + 12, width - ROW_WIDTH - 40), y = math.min(at.y + 12, height - 200) },
+        box = "window",
+        gap = 4,
+    })
+    menu = shown
+    shown.backPressed:connect(closeMenu)
+    if #offer.interactions == 0 then
+        local words = if #selected > 1 then "You can't do anything with these." else "You can't do anything with this."
+        UI.label({ parent = shown, text = words, role = "small" })
+        return
+    end
+    local sizes = UI.getTheme().sizes
+    local list: UIParent = if #offer.interactions > settings.mostRows
+        then UI.scroll({ parent = shown, height = settings.mostRows * (sizes.control + sizes.gapTiny), gap = 4 })
+        else UI.panel({ parent = shown, gap = 4 })
+    addRows(list, offer.interactions)
+end
+
+local function askAboutSelected()
+    if #selected == 0 then
+        return
+    end
+    Interactions.ask(openMenu, { targets = table.clone(selected) })
+end
+
+-- ============================================================
+-- 5. Taking the pointer out and putting it away
+-- ============================================================
+
+local function putAway()
+    if not isOut then
+        return
+    end
+    isOut = false
+    isTapped = false
+    closeMenu()
+    clearSelection()
+    hover(nil)
+    if bar then
+        bar:destroy()
+        bar = nil
+        barText = nil
+    end
+    Input.captureMouse()
+end
+
+local function takeOut()
+    isOut = true
+    isTapped = false
+    Input.freeMouse()
+    sayHow()
+end
+
+menuKey.pressed:connect(function()
+    if isOut and isTapped then
+        putAway()
+        return
+    end
+    if not LocalPlayer.isAlive or LocalPlayer.isSpectating then
+        return
+    end
+    pressedAt = os.clock() -- only to tell a tap from a hold, on this screen
+    takeOut()
+end)
+
+menuKey.released:connect(function()
+    if not isOut or isTapped then
+        return
+    end
+    if os.clock() - pressedAt < settings.tapSeconds or menu ~= nil then
+        isTapped = true
+    elseif #selected > 0 then
+        -- Held, then let go with things selected: show what you can do
+        -- with them, and keep the pointer out to pick.
+        isTapped = true
+        askAboutSelected()
+    else
+        putAway()
+    end
+end)
+
+-- ============================================================
+-- 6. Clicking
+-- ============================================================
+
+local function toggle(entity: Entity)
+    local index = table.find(selected, entity)
+    if index then
+        table.remove(selected, index)
+        mark(entity, HOVERED)
+    elseif #selected >= MOST_SELECTED then
+        tell(`You can pick up to {MOST_SELECTED} things at once.`)
+    else
+        table.insert(selected, entity)
+        mark(entity, SELECTED)
+    end
+end
+
+local function selectOnly(entity: Entity?)
+    clearSelection()
+    if entity then
+        table.insert(selected, entity)
+        mark(entity, SELECTED)
+    end
+end
+
+selectKey.pressed:connect(function()
+    if not isOut or hoveredRow then
+        return
+    end
+    if menu then
+        closeMenu()
+        return
+    end
+    local entity = hovered
+    if entity and addKey:isDown() then
+        toggle(entity)
+    else
+        selectOnly(entity)
+    end
+    sayHow()
+end)
+
+actionsKey.pressed:connect(function()
+    if not isOut then
+        return
+    end
+    local entity = hovered
+    if entity and not isSelected(entity) then
+        selectOnly(entity)
+        sayHow()
+    end
+    askAboutSelected()
+end)
+
+pause.pressed:connect(function()
+    if not isOut then
+        return
+    end
+    Messages.post("base:escape_taken", { by = "context_menu" })
+    if menu then
+        closeMenu()
+    else
+        putAway()
+    end
+end)
+
+-- ============================================================
+-- 7. Every frame: what's under the pointer
+-- ============================================================
+
+Events.Update:connect(function()
+    if not isOut then
+        return
+    end
+    prune()
+    if menu then
+        return
+    end
+    local hit = Cameras.pick({ range = settings.pickRange })
+    hover(if hit then hit.entity else nil)
+end)
+
+Events.LocalPlayerDied:connect(putAway)

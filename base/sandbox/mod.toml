@@ -7,8 +7,9 @@ picture = "assets/picture.webp"
 default_map = "training_yard"
 # Built on Base (the pause menu, HUD, coming back after you die, and
 # the rest every mode has); Sandbox adds the spawn menu and the
-# interaction menu (hold G on something).
-includes = ["spawn_menu", "interaction_menu", "emotes"]
+# interaction menu (hold G on something), and the context menu (C:
+# pick several things with the pointer).
+includes = ["spawn_menu", "interaction_menu", "context_menu", "emotes"]
 optional_includes = ["kinemation_weapons"]
 description = "Build, push things around, and try out every mod you have."
 tips = [
@@ -16,6 +17,7 @@ tips = [
     "{undo} takes back the last thing you made.",
     "With the tool gun out, press {use} to pick a tool.",
     "Hold {interaction_menu} while looking at something to freeze it, and more.",
+    "Tap {context_menu} for a pointer: Ctrl + click several things, then right click to freeze them all at once.",
     "Type /noclip in chat to fly through walls.",
     "Hold {emote_wheel} to dance, cheer, or sit.",
     "Voices carry only so far: walk over to talk.",

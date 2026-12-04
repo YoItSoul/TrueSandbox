@@ -1,0 +1,7 @@
+id = "context_menu"
+name = "Context Menu"
+version = "0.1.0"
+api_version = "0.2"
+kind = "addon"
+description = "Hold C for a pointer: click things to select them, Ctrl+click to pick several, and right click to see what you can do with all of them at once, like Freeze. Any mod can add to the list."
+authors = ["True Sandbox"]

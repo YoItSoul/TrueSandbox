@@ -47,6 +47,7 @@ To change what one does, don't edit it here (these folders are replaced when the
 | `use_prompt` | Addon: shows what pressing use does when you look at something usable |
 | `spawn_menu` | Addon: hold Q to spawn props, weapons, and tools |
 | `interaction_menu` | Addon: hold G on something to see what you can do with it, like Freeze; any mod can add to the list (Sandbox) |
+| `context_menu` | Addon: tap C for a pointer, select several things, and right click to do the same to all of them, from the same list as G (Sandbox) |
 | `settings` | Addon: a settings window with every key in the game |
 | `main_menu` | Menu: pick a game mode and a map that fits it, then play |
 | `inspector` | `inspector` in the console: what you're looking at, which mod made it, and its joints; `inspector_mod` opens that mod in the Mods window |

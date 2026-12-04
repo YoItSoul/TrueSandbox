@@ -102,6 +102,8 @@ Sandbox includes Base's **interaction_menu**: hold **G** (the left shoulder butt
 
 A game mode built on Base gets it with `includes = ["interaction_menu"]`. From its client scripts, it can move the menu, change how many rows show before the list scrolls, and how short a press counts as a tap, with `interaction_menu:setup` (see [How the base mods talk to each other](/start/base-mod-contracts/#tools-and-settings)).
 
+Sandbox also includes Base's **context_menu**, for many things at once: tap **C** for a pointer, click something to select it, Ctrl + click to add more, and right click to see what you can do with all of them, like **Freeze (5)**. It asks with [`targets`](/api/interactions/ask/#many-things-at-once), so each thing passes the same checks as one you look at, and it can be set up with `context_menu:setup`.
+
 Three interactions in two groups, and the menu Base draws for them on a crate:
 
 <Example name="interactions/prop_actions" />
