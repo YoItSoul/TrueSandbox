@@ -138,6 +138,14 @@ class CodeChecks(unittest.TestCase):
         self.assertEqual([problem.line for problem in checking.frame_problems(server)], [1])
         self.assertEqual(checking.frame_problems(client), [])
 
+    def test_a_first_line_saying_what_the_file_is_for_still_names_it(self):
+        answer = (
+            "```lua\n-- shared/modes.luau: run on both sides, so players' games predict the mode.\n"
+            'Movement.defineMode("moon", { gravityScale = 0.16 })\nreturn {}\n```\n\n'
+            '```lua\n-- server/main.luau\nlocal Modes = require("../shared/modes")\nprint(Modes)\n```'
+        )
+        self.assertEqual(code_problems(answer), {"shared/modes.luau": [], "server/main.luau": []})
+
     def test_a_path_above_the_block_names_its_file(self):
         answer = "`client/hud.luau`:\n```lua\nprint(UI.screenSize())\n```"
         self.assertEqual(list(code_problems(answer)), ["client/hud.luau"])

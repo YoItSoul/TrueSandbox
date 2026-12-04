@@ -19,7 +19,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 CODE_BLOCK = re.compile(r"```(?:lua|luau)[^\n]*\n(?P<code>.*?)```", re.DOTALL)
-FILE_LINE = re.compile(r"^\s*--\s*(?P<path>(?P<realm>server|client|shared)/[\w/]+\.luau)\s*$")
+# The docs write a file's first line as its path, sometimes with what it's for after it:
+# `-- shared/modes.luau: run on both sides, so players' games predict the mode.`
+FILE_LINE = re.compile(r"^\s*--\s*(?P<path>(?P<realm>server|client|shared)/[\w/]+\.luau)(?:\s*$|[:\s(]\s*\S)")
 ANALYZER_LINE = re.compile(r"^(?P<file>.+?)\((?P<line>\d+),(?P<column>\d+)\): (?P<kind>\w+): (?P<message>.*)$")
 # Only errors count (TypeError, SyntaxError): lint warnings like LocalUnused don't stop code
 # working, and fixing one costs a whole round with the model. A require of a file the answer
