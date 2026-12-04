@@ -5138,6 +5138,15 @@
 			"experimental": false
 		}
 	],
+	"DamageHit.wheel": [
+		{
+			"declaration": "read DamageHit.wheel: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"DamageKindDescriptor.mod": [
 		{
 			"declaration": "read DamageKindDescriptor.mod: string?",
@@ -6616,6 +6625,17 @@
 			"experimental": false
 		}
 	],
+	"Entity.wheels": [
+		{
+			"declaration": "read Entity.wheels: { VehicleWheelState }?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"Entity:getBone": [
 		{
 			"declaration": "function Entity:getBone(name: string): EntityBone?",
@@ -7111,6 +7131,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"EntityHit.wheel": [
+		{
+			"declaration": "read EntityHit.wheel: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"EntityKind.all": [
@@ -14962,6 +14991,17 @@
 			"experimental": false
 		}
 	],
+	"RaycastHit.wheel": [
+		{
+			"declaration": "read RaycastHit.wheel: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"RaycastOptions.ignore": [
 		{
 			"declaration": "read RaycastOptions.ignore: { read Entity | Player }?",
@@ -15831,6 +15871,15 @@
 	"SavedEntity.damping": [
 		{
 			"declaration": "read SavedEntity.damping: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"SavedEntity.flatWheels": [
+		{
+			"declaration": "read SavedEntity.flatWheels: { boolean }?",
 			"realms": [
 				"server"
 			],
@@ -17057,6 +17106,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"ServerEntity:setWheelFlat": [
+		{
+			"declaration": "function ServerEntity:setWheelFlat(wheel: number, isFlat: boolean): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"ServerEntity:turn": [
@@ -26440,6 +26498,39 @@
 			"experimental": false
 		}
 	],
+	"VehicleWheelState.isFlat": [
+		{
+			"declaration": "read VehicleWheelState.isFlat: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"VehicleWheelState.position": [
+		{
+			"declaration": "read VehicleWheelState.position: vector",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"VehicleWheelState.radius": [
+		{
+			"declaration": "read VehicleWheelState.radius: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"ViewMotionSettings.aimPosition": [
 		{
 			"declaration": "read ViewMotionSettings.aimPosition: vector?",
@@ -33040,6 +33131,17 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"type VehicleWheelState": [
+		{
+			"declaration": "export type VehicleWheelState = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"type ViewMotionSettings": [

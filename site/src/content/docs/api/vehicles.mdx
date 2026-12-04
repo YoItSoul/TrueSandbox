@@ -49,6 +49,10 @@ Events.FixedUpdate:connect(function()
 end)
 ```
 
+## Wheels
+
+Shots and [raycasts](/api/physics/raycast/) hit a vehicle's wheels: the hit lands on the vehicle, with `wheel`, which wheel from 1, in [`Events.EntityHit`](/api/events/entity-hit/), damage rules, and the raycast's result. [`entity:setWheelFlat()`](/api/entities/set-wheel-flat/) lets one down, so its corner sits low and it can't drive, and blows it back up; `entity.wheels` says where each is and whether it's flat.
+
 ## How it looks and sounds
 
 Everyone's game shows a vehicle from how it moves, with nothing more sent for it: its wheels turn and spin, and a part marked `steers = true` in [models.toml](/start/mod-format/#vehicles), like the steering wheel, turns with the steering. It shows the steering the wheels have while the vehicle moves, so a steering wheel turned while standing still stays where it was until the vehicle moves.

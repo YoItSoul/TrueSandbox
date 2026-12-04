@@ -173,6 +173,7 @@ declare extern type Entity with
     read useText: string?
     read isVehicle: boolean
     read seats: { Seat }
+    read wheels: { VehicleWheelState }? -- experimental
     read attachedTo: Entity?
     read attachedBone: string?
     read mod: string?
@@ -680,6 +681,15 @@ export type RaycastHit<E = Entity> = {
     read normal: vector,
     read distance: number,
     read bone: string?,
+    read wheel: number?, -- experimental
+}
+
+--- One of a vehicle's wheels (entity.wheels): where it's mounted, in the vehicle's own space, how
+--- big it is now (smaller when flat), and whether it's flat.
+export type VehicleWheelState = { -- experimental
+    read position: vector, -- experimental
+    read radius: number, -- experimental
+    read isFlat: boolean, -- experimental
 }
 
 --- A shape for Physics.cast and Physics.overlap: a box of that size, a sphere of that radius, or a

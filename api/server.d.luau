@@ -57,6 +57,7 @@ declare extern type ServerEntity extends Entity with
     function setHighlight(self, options: ServerHighlightOptions?): () -- experimental
     function getHighlight(self): ServerHighlightOptions? -- experimental
     function drive(self, controls: DriveControls): ()
+    function setWheelFlat(self, wheel: number, isFlat: boolean): () -- experimental
     function turn(self, axis: vector, degrees: number): ()
     read seats: { Seat<Person> }
     write seats: { SeatDefinition }?
@@ -125,6 +126,7 @@ export type EntityHit = {
     read direction: vector,
     read kind: DamageKind,
     read damage: number,
+    read wheel: number?, -- experimental
 }
 
 -- Which sort of damage: the game's own kinds are "bullet", "projectile",
@@ -646,6 +648,7 @@ export type SavedEntity = {
     read useText: string?,
     read values: { read [string]: SavedValue }?,
     read seats: { SavedSeat }?,
+    read flatWheels: { boolean }?, -- experimental
     read owner: string?,
     read ragdoll: boolean?,
     read bones: { SavedBone }?,
@@ -1624,6 +1627,7 @@ export type DamageHit = {
     read weapon: ServerWeapon?,
     read kind: DamageKind,
     read bodyPart: BodyPart?,
+    read wheel: number?, -- experimental
     read point: vector,
     read direction: vector,
     damage: number,
