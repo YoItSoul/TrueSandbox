@@ -1,0 +1,165 @@
+---
+title: Make a vehicle
+description: Build a car in Blender that a person fits in, list its wheels, seat, steering wheel, and pedals, and drive it with the base vehicles mod.
+---
+
+import { Steps, FileTree, Aside } from '@astrojs/starlight/components';
+import Example from '../../../components/Example.astro';
+
+A one-seat kart in the spawn menu that players get in and drive, with the driver's hands on its wheel and feet on its pedals. It's three models from Blender, one `models.toml` entry, and a spawn list item. The base **vehicles** mod does the driving, so the kart needs no script of its own.
+
+<Example name="vehicles/open_kart" picture />
+
+<FileTree>
+- my_kart/
+  - mod.toml
+  - assets/
+    - models.toml
+    - models/
+      - kart.glb
+      - kart_wheel.glb
+      - kart_steering_wheel.glb
+  - shared/
+    - spawnlist.luau
+  - server/
+    - spawnlist.luau
+  - client/
+    - spawnlist.luau
+  - source/
+    - kart.blend
+</FileTree>
+
+## Build it to fit a person
+
+Size it around the driver first. A vehicle built too big seats them with their back off the seat, their legs pulled straight toward pedals they can't reach, and their arms short of the wheel. Models bought or downloaded are often too big this way. A real car seat is about 0.5 m deep from its backrest to its front edge, so if yours is much deeper, scale the whole vehicle down in Blender before you export.
+
+The game's default body measures about this much:
+
+| Part | About |
+| --- | --- |
+| Hip to ankle | 0.8 m |
+| Shoulders above the seat's position | 0.5 m |
+| Shoulder to where the hand grips | 0.55 m |
+
+- **The seat.** A seat's position is where the sitter's middle goes. In a car seat, put it a hand's width (0.1 m) above the cushion, and back against the backrest so their back rests on it.
+- **The pedals.** Put them closer than the legs reach, so the knees bend. The kart's are 0.65 m from the seat's position. Pedals out of reach pull the legs straight.
+- **The steering wheel.** Put it within the hands' reach, above the knees. The kart's is about 0.6 m from the driver's shoulders.
+
+To check the fit before you export, seat a [character](/api/characters/) in the vehicle and look at it from the side. The picture above was made that way:
+
+```lua server
+local kart = Entities.spawn("my_kart:kart", vector.create(0, 0.05, -3.5), { frozen = true })
+local driver = Characters.spawn(vector.create(1.5, 0, -2), { name = "Driver" })
+driver:sit(kart)
+Animation.reach(driver, "leftFoot", { entity = kart, point = "pedal_l" })
+Animation.reach(driver, "rightFoot", { entity = kart, point = "pedal_r" })
+```
+
+## Export from Blender
+
+<Steps>
+
+1. **Model it in meters, standing on the ground, with its front toward -Y.** That way its front is +Z in the game, the way vehicles drive. The export turns it.
+
+2. **Make each wheel its own object, with its origin at its middle and its axle along X.** The game turns it about that point as it rolls and steers. One wheel model can serve all four, if they look the same.
+
+3. **Make the steering wheel its own object, with its origin at its middle,** tilted to face up its column toward the driver. The game turns it about its column as the vehicle steers.
+
+4. **Apply scale and rotation** (**Object > Apply > All Transforms**) on every part.
+
+5. **Export each model on its own.** Select its objects, then **File > Export > glTF 2.0**, with **Format** set to **glTF Binary (.glb)** and **Selected Objects** ticked under **Include**. Save them in `assets/models/`.
+
+</Steps>
+
+## List it in models.toml
+
+Positions are in the vehicle's own space, in meters, front toward +Z. The kart's left is +X.
+
+```toml title="assets/models.toml"
+[[model]]
+name = "kart"
+kind = "vehicle"
+file = "models/kart.glb"
+collision = "convex"
+mass = 250
+seat = [0.0, 0.54, -0.48]
+points = { pedal_l = { offset = [0.12, 0.46, 0.16] }, pedal_r = { offset = [-0.12, 0.46, 0.16] } }
+engine_force = 600
+brake_force = 15
+steering_degrees = 30
+steering_wheel = [0.0, 0.93, 0.0]
+steering_radius = 0.15
+engine_sound = "vehicles:engine"
+fixed_models = [
+    { model = "kart_steering_wheel", position = [0.0, 0.93, 0.0], steers = true, steering_axis = [0.0, 0.8047, -0.5936] },
+]
+wheels = [
+    { model = "kart_wheel", position = [0.72, 0.28, 0.75], radius = 0.28, steers = true, drives = false },
+    { model = "kart_wheel", position = [-0.72, 0.28, 0.75], radius = 0.28, steers = true, drives = false },
+    { model = "kart_wheel", position = [0.72, 0.28, -0.75], radius = 0.28 },
+    { model = "kart_wheel", position = [-0.72, 0.28, -0.75], radius = 0.28 },
+]
+
+[[model]]
+name = "kart_wheel"
+file = "models/kart_wheel.glb"
+mass = 10
+
+[[model]]
+name = "kart_steering_wheel"
+file = "models/kart_steering_wheel.glb"
+mass = 1
+```
+
+| Field | Why |
+| --- | --- |
+| `kind = "vehicle"` | Needed. It rolls on its wheels and has seats. |
+| `collision = "convex"` | A tight shape around the body, so its nose rides up a ramp where a box's flat front would catch. |
+| `seat` | The driver's seat. For more seats, list them in `seats`, each a `position` and whether it `drives`. |
+| `points` | `pedal_l` and `pedal_r` are where the driver's ankles go, a little behind and above each pedal. The vehicles mod puts the driver's feet there. |
+| `wheels` | Each wheel's model, its middle with the vehicle resting on the ground, and its `radius`. The front two steer. The back two drive, the way they do unless `drives = false`. |
+| `steering_wheel`, `steering_radius` | Where the driver's hands hold: the wheel's middle and size. |
+| `fixed_models` | The steering wheel as its own model, so it turns with the steering, about `steering_axis`: its column, pointing back at the driver. |
+| `engine_sound` | A looping sound played while someone drives it. This one is the vehicles mod's stand-in. |
+
+The wheel and steering wheel are listed as models of their own, each with a `mass`, so the vehicle can name them. Every field, with its default and range, is in [models.toml](/start/mod-format/#vehicles).
+
+## Put it in the spawn menu
+
+```lua title="shared/spawnlist.luau"
+--!strict
+
+Spawnlist.add({ id = "kart", category = "Vehicles", name = "Open Kart", spawns = "kart" })
+
+return {}
+```
+
+```lua title="server/spawnlist.luau and client/spawnlist.luau"
+--!strict
+
+require("../shared/spawnlist")
+```
+
+The `"Vehicles"` category gets its own tab in the spawn menu. See [the spawn list](/api/spawnlist/).
+
+## Drive it
+
+Spawn it from the spawn menu, look at it, and press **use** (E) to get in. The base vehicles mod drives it: forward and back are the throttle, left and right steer, jump brakes, and use gets you out. Your hands hold the steering wheel and turn with it, and your feet go on the pedals. Everything the vehicles mod does, and how to change it from your mod, is on [Vehicles](/api/vehicles/#the-vehicles-mod).
+
+To drive it from your own script instead, call [`vehicle:drive`](/api/vehicles/#driving) every physics step.
+
+<Aside>
+A character has no keys to drive with, and the vehicles mod puts only players' feet on the pedals. For a character, reach its feet to the pedals yourself, as the fitting check above does.
+</Aside>
+
+## Make it drive well
+
+Drive it and change one number at a time:
+
+| If it | Change |
+| --- | --- |
+| Pulls too weakly or too hard | `engine_force`, which is per driven wheel, so four driven wheels push four times as hard. |
+| Spins round at full lock | Less `steering_degrees`, or more `grip` on the back wheels. |
+| Rolls over in a hard turn | Lower its `center_of_mass`, below the wheels' middles. |
+| Bounces, or its body hits the ground | `suspension_stiffness` and `suspension_travel` on the wheels. |
+| Stops too slowly | More `brake_force`. |

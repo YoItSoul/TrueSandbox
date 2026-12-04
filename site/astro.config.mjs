@@ -135,6 +135,7 @@ export default defineConfig({
 						{ label: 'Bring over a Hammer map', slug: 'start/maps-from-hammer' },
 						{ label: 'Make a player model', slug: 'start/player-model' },
 						{ label: 'Make a weapon', slug: 'start/weapon' },
+						{ label: 'Make a vehicle', slug: 'start/vehicle' },
 						{ label: 'Make a game mode', slug: 'start/game-mode' },
 						{ label: 'Make a tool', slug: 'start/tool' },
 						{ label: 'Make a scripted entity', slug: 'start/scripted-entity' },

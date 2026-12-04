@@ -1,0 +1,38 @@
+# The open kart: one seat, the back wheels driven, the front two steering.
+# source/make_kart.py builds the three models.
+[[model]]
+name = "kart"
+kind = "vehicle"
+file = "models/kart.glb"
+collision = "convex"
+mass = 250
+# The driver's middle: a hand's width above the cushion, back against the
+# backrest, so their back rests on it.
+seat = [0.0, 0.54, -0.48]
+# Where the driver's ankles go, a little behind and above each pedal.
+points = { pedal_l = { offset = [0.12, 0.46, 0.16] }, pedal_r = { offset = [-0.12, 0.46, 0.16] } }
+engine_force = 600
+brake_force = 15
+steering_degrees = 30
+steering_wheel = [0.0, 0.93, 0.0]
+steering_radius = 0.15
+engine_sound = "vehicles:engine"
+fixed_models = [
+    { model = "kart_steering_wheel", position = [0.0, 0.93, 0.0], steers = true, steering_axis = [0.0, 0.8047, -0.5936] },
+]
+wheels = [
+    { model = "kart_wheel", position = [0.72, 0.28, 0.75], radius = 0.28, steers = true, drives = false },
+    { model = "kart_wheel", position = [-0.72, 0.28, 0.75], radius = 0.28, steers = true, drives = false },
+    { model = "kart_wheel", position = [0.72, 0.28, -0.75], radius = 0.28 },
+    { model = "kart_wheel", position = [-0.72, 0.28, -0.75], radius = 0.28 },
+]
+
+[[model]]
+name = "kart_wheel"
+file = "models/kart_wheel.glb"
+mass = 10
+
+[[model]]
+name = "kart_steering_wheel"
+file = "models/kart_steering_wheel.glb"
+mass = 1

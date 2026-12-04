@@ -1,0 +1,6 @@
+id = "open_kart"
+name = "Open Kart"
+version = "0.1.0"
+api_version = "0.2"
+description = "A one-seat kart built to fit a person, with someone driving it."
+authors = ["True Sandbox"]

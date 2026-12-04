@@ -1,0 +1,22 @@
+{
+	"alt": "A small open kart in Training Yard, seen from its left, with a person sitting back against its seat, knees bent to the pedals and hands on the steering wheel",
+	"with": [
+		"bodies",
+		"ual",
+		"vehicles"
+	],
+	"camera": {
+		"position": [
+			2.6,
+			1.4,
+			-3.3
+		],
+		"lookAt": [
+			0,
+			0.6,
+			-3.5
+		],
+		"fieldOfView": 45
+	},
+	"frames": 60
+}

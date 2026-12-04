@@ -4,6 +4,7 @@ description: Make things people drive and ride in, with seats, wheels, and a ste
 ---
 
 import Realms from '../../../components/Realms.astro';
+import Example from '../../../components/Example.astro';
 
 <Realms server />
 
@@ -14,6 +15,10 @@ local buggy = Entities.spawn("dune_hopper:dune_hopper", vector.create(0, 2, 0))
 player:sit(buggy) -- the driver's seat
 buggy:drive({ throttle = 1, steer = -0.5 })
 ```
+
+To build one, see [Make a vehicle](/start/vehicle/). A kart with someone at the wheel, their feet put on its pedals:
+
+<Example name="vehicles/open_kart" />
 
 ## Seats
 

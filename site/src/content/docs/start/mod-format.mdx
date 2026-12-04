@@ -370,7 +370,7 @@ A ragdoll's bones bump into each other, except a bone and the one it hangs off, 
 
 #### Vehicles
 
-A `kind = "vehicle"` model rolls on wheels and has seats. Points are in the model's own space, in meters, front toward +z. See [vehicles](/api/vehicles/) for driving it.
+A `kind = "vehicle"` model rolls on wheels and has seats. Points are in the model's own space, in meters, front toward +z. See [vehicles](/api/vehicles/) for driving it, and [Make a vehicle](/start/vehicle/) for building one a person fits in.
 
 ```toml
 [[model]]
@@ -379,21 +379,23 @@ kind = "vehicle"
 file = "models/buggy.glb"
 mass = 900
 seats = [
-    { position = [0.3, 0.95, -0.4], drives = true },
-    { position = [-0.3, 0.95, -0.4] },
+    { position = [0.2, 0.65, -0.31], drives = true },
+    { position = [-0.2, 0.65, -0.31] },
 ]
+points = { pedal_l = { offset = [0.32, 0.42, 0.26] }, pedal_r = { offset = [0.08, 0.42, 0.26] } }
 engine_force = 1000
 brake_force = 30
 steering_degrees = 32
-steering_wheel = [0.3, 1.13, 0.28]
-steering_radius = 0.19
+steering_wheel = [0.2, 0.79, 0.2]
+steering_radius = 0.13
 engine_sound = "engine"
-fixed_models = [{ model = "steering_wheel", position = [0.3, 1.13, 0.28], steers = true, steering_axis = [0, 0.42, -0.91] }]
+center_of_mass = [0, 0.3, 0]
+fixed_models = [{ model = "steering_wheel", position = [0.2, 0.79, 0.2], steers = true, steering_axis = [0, 0.42, -0.91] }]
 wheels = [
-    { model = "wheel", position = [1.1, 0.5, 1.8], radius = 0.53, steers = true },
-    { model = "wheel", position = [-1.1, 0.5, 1.8], radius = 0.53, steers = true },
-    { model = "wheel", position = [1.3, 0.65, -1.8], radius = 0.66 },
-    { model = "wheel", position = [-1.3, 0.65, -1.8], radius = 0.66 },
+    { model = "wheel", position = [0.82, 0.36, 1.26], radius = 0.37, steers = true },
+    { model = "wheel", position = [-0.82, 0.36, 1.26], radius = 0.37, steers = true },
+    { model = "wheel", position = [0.93, 0.46, -1.25], radius = 0.46 },
+    { model = "wheel", position = [-0.93, 0.46, -1.25], radius = 0.46 },
 ]
 ```
 
@@ -409,6 +411,7 @@ wheels = [
 | `engine_sound` | A looping sound from `assets/sounds/`, played at the vehicle while the driver's seat is taken. Pitch and volume rise as the engine revs: with speed, more in a low gear (`power` above 1), and with the throttle when standing still. Leave it out for a silent vehicle. The vehicles mod has a stand-in loop, `vehicles:engine`. |
 | `engine_pitch`, `engine_top_speed` | The sound's pitch at idle and full revs (`[0.8, 2.0]`, from 0.1 to 4), and the speed in m/s at full revs in the usual gear (25). |
 | `center_of_mass` | Where its weight sits. Leave it out for between the wheels, as low as their middles, which keeps it steady in turns. |
+| `points` | Named spots, like any model's. A vehicle with `pedal_l` and `pedal_r` gets its driver's feet put there by the vehicles mod: put each where the ankle goes, a little behind and above its pedal. |
 
 ### animations.toml
 
