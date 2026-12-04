@@ -1,6 +1,6 @@
 ---
 title: Navigation
-description: Find a walking route around walls, for characters your mod moves.
+description: Find a walking route around walls, for the characters (NPCs) your mod moves.
 ---
 
 import Realms from '../../../components/Realms.astro';
@@ -8,7 +8,7 @@ import Members from '../../../components/Members.astro';
 
 <Realms server />
 
-`Navigation` finds routes a person could walk: around walls, up ramps and steps, and never off a ledge. It's for characters your mod moves, like guards that patrol or a dog that follows you.
+`Navigation` finds routes a person could walk: around walls, up ramps and steps, and never off a ledge. It's for characters your mod moves, like guards that patrol or a dog that follows you. To have a character follow someone, see [Following someone](/api/characters/#following-someone).
 
 ```lua given="guard: Character, door: ServerEntity"
 local route = Navigation.path(guard.position, door.position)

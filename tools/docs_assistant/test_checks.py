@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import checking  # noqa: E402
 import options  # noqa: E402
 import reference  # noqa: E402
+import search  # noqa: E402
 import verify  # noqa: E402
 
 DATA = Path(__file__).parents[2] / "site" / "dist" / "assistant"
@@ -91,6 +92,14 @@ class OptionKeyChecks(unittest.TestCase):
 
     def test_keys_in_strings_and_comments_are_not_code(self):
         self.assertEqual(keys_flagged('print("Entities.spawn(m, at, { nope = 1 })") -- Entities.spawn(m, at, { no = 1 })'), [])
+
+
+class SearchChecks(unittest.TestCase):
+    def test_a_question_in_a_modders_own_words_finds_the_pages_about_it(self):
+        index = search.load_index(DATA / "index.json")
+        found = [piece.url for piece in index.best("How do I make an NPC follow the player?", 3)]
+        self.assertTrue(any("/api/characters/" in url for url in found), found)
+        self.assertTrue(any("/api/navigation/" in url for url in found), found)
 
 
 @unittest.skipIf(ANALYZER is None, "LUAU_ANALYZE isn't set")

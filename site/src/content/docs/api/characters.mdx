@@ -1,6 +1,6 @@
 ---
 title: Characters
-description: People your mod controls, who walk, look around, and get hurt like players do.
+description: People your mod controls (NPCs), who walk, look around, and get hurt like players do.
 ---
 
 import Realms from '../../../components/Realms.astro';
@@ -10,7 +10,7 @@ import Members from '../../../components/Members.astro';
 <Realms server />
 <Experimental />
 
-A character is a person your mod controls instead of a player. It has the same body, speeds, and hit zones as a player, and every player sees it. Your script decides where it goes and where it looks. The People mod's suspects and civilians are characters.
+A character is a person your mod controls instead of a player: an NPC, like a guard, an enemy, or a pet. It has the same body, speeds, and hit zones as a player, and every player sees it. Your script decides where it goes and where it looks. The People mod's suspects and civilians are characters.
 
 ```lua given="player: ServerPlayer"
 local guard = Characters.spawn(vector.create(0, 1, 0), { name = "Guard", health = 80 })
@@ -60,6 +60,25 @@ end)
 ```
 
 A character turns at its `turnSpeed`. When it has to turn far to face the next part of its route, it turns first and then walks. If it stops making progress against something, it steps to one side for a moment, so characters get around each other and around players.
+
+## Following someone
+
+To have a character follow a player, send it toward them again every so often. `moveTo` finds a route around walls each time, so it keeps up as they move.
+
+```lua given="player: ServerPlayer"
+local dog = Characters.spawn(player.position + vector.create(2, 0, 0), { name = "Dog" })
+
+local following: Connection
+following = Timers.every(0.5, function()
+    if not dog:isValid() or not player:isValid() then
+        following:disconnect()
+    elseif vector.magnitude(player.position - dog.position) > 3 then
+        dog:moveTo(player.position, { run = true })
+    else
+        dog:stopMoving()
+    end
+end)
+```
 
 ## Body animations
 
