@@ -476,13 +476,18 @@ class Assistant:
     def words_only(self, answer: str) -> str | None:
         """The answer without its code, when its code failed but its words pass the name check:
         what it says to do, and the links, are still checked and worth showing. All the code goes,
-        not just the blocks that failed, since a block that passed may need one that didn't."""
+        not just the blocks that failed, since a block that passed may need one that didn't. What
+        comes after the last block goes too: it explains the code that failed (one said
+        `Entities.spawn` only takes a position, to excuse its own code), and with that code gone
+        it can only mislead."""
         if not checking.blocks_in(answer):
             return None
-        words = checking.CODE_BLOCK.sub("", answer)
+        *_, last = checking.CODE_BLOCK.finditer(answer)
+        kept = answer[: last.end()]
+        words = checking.CODE_BLOCK.sub("", kept)
         if verify.problems_in(self.knowledge.known(), words) or not words.strip():
             return None
-        return checking.CODE_BLOCK.sub(f"\n\n{CODE_HELD_BACK}\n\n", answer).strip()
+        return checking.CODE_BLOCK.sub(f"\n\n{CODE_HELD_BACK}\n\n", kept).strip()
 
     def work_on(self, job: jobs.Job, question: str, history: list[dict]):
         """Answers the question into the job, whoever is following it."""

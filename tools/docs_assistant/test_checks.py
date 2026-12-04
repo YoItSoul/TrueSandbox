@@ -60,6 +60,23 @@ class NameChecks(unittest.TestCase):
         self.assertEqual(sorted(names_flagged(answer)), ["Events", "math"])
 
 
+class WordsOnly(unittest.TestCase):
+    def test_words_after_the_last_block_go_with_the_code(self):
+        import server  # noqa: PLC0415
+
+        known = verify.load_known(DATA / "api_known.json")
+        assistant = type("Stand", (), {"knowledge": type("Knows", (), {"known": staticmethod(lambda: known)})()})()
+        answer = (
+            "Send a remote event from the client.\n\n```lua\n-- client/ask.luau\nprint(1)\n```\n\n"
+            "Then spawn it on the server.\n\n```lua\n-- server/spawn.luau\nprint(2)\n```\n\n"
+            "Note that `Entities.spawn` only takes a position."
+        )
+        words = server.Assistant.words_only(assistant, answer)
+        self.assertIn("Then spawn it on the server.", words)
+        self.assertNotIn("only takes a position", words)
+        self.assertEqual(words.count(server.CODE_HELD_BACK), 2)
+
+
 def keys_flagged(code: str) -> list[str]:
     return [wrong.key for wrong in options.wrong_keys(reference.load_reference(DATA), code)]
 
@@ -97,9 +114,9 @@ class OptionKeyChecks(unittest.TestCase):
 class SearchChecks(unittest.TestCase):
     def test_a_question_in_a_modders_own_words_finds_the_pages_about_it(self):
         index = search.load_index(DATA / "index.json")
-        found = [piece.url for piece in index.best("How do I make an NPC follow the player?", 3)]
-        self.assertTrue(any("/api/characters/" in url for url in found), found)
-        self.assertTrue(any("/api/navigation/" in url for url in found), found)
+        found = [piece.url for piece in index.best("How do I make an NPC follow the player?", 5)]
+        self.assertIn("/api/characters/#following-someone", found)
+        self.assertTrue(any(url.startswith("/start/npc/") for url in found), found)
 
 
 @unittest.skipIf(ANALYZER is None, "LUAU_ANALYZE isn't set")
