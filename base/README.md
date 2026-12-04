@@ -22,6 +22,7 @@ To change what one does, don't edit it here (these folders are replaced when the
 | `doors` | Doors that swing open, lock, and break when shot or blown in (the use key opens and closes them) |
 | `drones` | Hostile military drones in five kinds, armored and armed with miniguns |
 | `vehicles` | Vehicles to get in and drive |
+| `vehicle_damage` | Addon: wheels shot flat, parts shot off, vehicles that blow up into wrecks, and the tool gun's Repair tool (Sandbox) |
 | `toys` | Things to play with, like a soft rubber ball |
 | `impacts` | Bullet holes with depth, muzzle flashes, and ejected casings, used by every gun |
 | `breakable_glass` | Window panes that shatter when shot; the Foundry and Route 9 Motel maps glaze their windows with them |

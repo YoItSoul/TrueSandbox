@@ -1,0 +1,425 @@
+--!strict
+
+-- ============================================================
+-- Vehicle damage
+-- ============================================================
+-- Every vehicle takes damage from bullets, blasts, and blows:
+--   * a wheel shot enough goes flat: it stays on, its corner sits
+--     low, and it doesn't drive any more,
+--   * a part shot enough comes off, and the piece falls away and
+--     fades,
+--   * and the vehicle as a whole has health. When it runs out, every
+--     part still on is blown off, the wheels go flat, it blows up,
+--     hurting whoever is in it and near it, and what's left is a
+--     burnt wreck nobody can get in.
+-- The Repair tool (shared/repair.luau) puts parts back, pumps wheels
+-- up, and right click fixes the whole vehicle, a wreck too.
+--
+-- Parts that come off are a vehicle model's own `parts` in its
+-- models.toml that have a "none" choice and a point of the same name
+-- marking where they are. A model named after the vehicle and the part
+-- (the kart's "nose" falls as "kart_nose"), with its origin on that
+-- point, is the piece that falls. Without one the part just goes.
+--
+-- How much each takes: models.toml's `health` is the whole vehicle's.
+-- Without it, the vehicle's health is what its parts and wheels add up
+-- to. A vehicle's mod says what its parts and wheels take, on the
+-- server, after this mod has loaded (an optional dependency on
+-- vehicle_damage loads it first):
+--   Messages.post("vehicle_damage:define", {
+--       model = "open_kart:kart",
+--       parts = { nose = 30, engine = 60 },
+--       wheels = 25,
+--   })
+-- It tells other mods when a vehicle is wrecked:
+--   "vehicle_damage:wrecked" { vehicle = its id, model = its model }
+-- ============================================================
+
+require("../shared/repair")
+
+-- ============================================================
+-- 1. Numbers you can tune
+-- ============================================================
+-- A game mode changes these from its own server script:
+--   Messages.post("vehicle_damage:setup", { wreckSeconds = 0 })
+
+local settings = {
+    -- Health of each wheel and each part, unless the vehicle's mod
+    -- says otherwise (1 to 10000).
+    wheelHealth = 40,
+    partHealth = 50,
+    -- A hit this close to a part's point is a hit on that part, and
+    -- the Repair tool fixes a part or wheel this close to where it
+    -- aims, in meters (0.1 to 3).
+    partReach = 0.6,
+    repairReach = 1,
+    -- How much of a crash's damage the vehicle takes, from 0 (none)
+    -- to 1 (all). A crash is counted like any loose object's, by its
+    -- energy, which is a lot for something as heavy as a car.
+    crashShare = 0,
+    -- How fast a part flies off, in meters a second (0 to 30).
+    knockSpeed = 4,
+    -- Pieces lie this long before they fade (0 to 600 s), and a wreck
+    -- this long (0 keeps wrecks).
+    pieceSeconds = 6,
+    wreckSeconds = 60,
+}
+
+Messages.takeSettings("vehicle_damage:setup", settings, {
+    ranges = {
+        wheelHealth = { min = 1, max = 10000 },
+        partHealth = { min = 1, max = 10000 },
+        partReach = { min = 0.1, max = 3 },
+        repairReach = { min = 0.1, max = 3 },
+        crashShare = { min = 0, max = 1 },
+        knockSpeed = { min = 0, max = 30 },
+        pieceSeconds = { min = 0, max = 600 },
+        wreckSeconds = { min = 0, max = 600 },
+    },
+})
+
+local FADE_SECONDS = 2
+local WRECK_COLOR = Color.new(0.12, 0.11, 0.1)
+local WRECKED = "vehicle_damage_wrecked"
+
+-- ============================================================
+-- 2. What each vehicle model takes
+-- ============================================================
+
+type Defined = { parts: { [string]: number }, wheels: number? }
+
+local defined: { [string]: Defined } = {}
+
+local function warnDefine()
+    Log.warn("vehicle_damage:define needs a model, like { model = \"my_cars:buggy\", parts = { door_l = 40 }, wheels = 30 }")
+end
+
+local function healthOf(value: JsonValue?): number?
+    return if typeof(value) == "number" and value > 0 then value else nil
+end
+
+Messages.listen("vehicle_damage:define", function(data: JsonValue?, _from: string)
+    if typeof(data) ~= "table" then
+        warnDefine()
+        return
+    end
+    local fields = data :: { [string]: JsonValue }
+    local model = fields.model
+    if typeof(model) ~= "string" then
+        warnDefine()
+        return
+    end
+    local parts: { [string]: number } = {}
+    if typeof(fields.parts) == "table" then
+        for name, value in fields.parts :: { [string]: JsonValue } do
+            parts[name] = healthOf(value)
+        end
+    end
+    defined[model] = { parts = parts, wheels = healthOf(fields.wheels) }
+end)
+
+-- The parts of a vehicle's model that can come off: each has a "none"
+-- choice and a point of its name. Gives each one's name and default.
+local function partsThatComeOff(model: string): { [string]: string }
+    local found: { [string]: string } = {}
+    local info = Models.get(model)
+    local points = Models.points(model)
+    if not info then
+        return found
+    end
+    for _, part in info.parts do
+        if points[part.name] and table.find(part.choices, "none") then
+            found[part.name] = part.default
+        end
+    end
+    return found
+end
+
+-- ============================================================
+-- 3. Each vehicle's health
+-- ============================================================
+
+type State = {
+    parts: { [string]: number },
+    defaults: { [string]: string },
+    wheels: { number },
+    health: number,
+    most: number,
+}
+
+local states: { [number]: State } = {}
+
+local function wheelCount(vehicle: ServerEntity): number
+    local wheels = vehicle.wheels
+    return if wheels then #wheels else 0
+end
+
+local function fullState(vehicle: ServerEntity): State
+    local given = defined[vehicle.model]
+    local defaults = partsThatComeOff(vehicle.model)
+    local state: State = { parts = {}, defaults = defaults, wheels = {}, health = 0, most = 0 }
+    local sum = 0
+    for name in defaults do
+        state.parts[name] = if given and given.parts[name] then given.parts[name] else settings.partHealth
+        sum += state.parts[name]
+    end
+    for index = 1, wheelCount(vehicle) do
+        state.wheels[index] = if given and given.wheels then given.wheels else settings.wheelHealth
+        sum += state.wheels[index]
+    end
+    local info = Models.get(vehicle.model)
+    state.most = if info and info.health then info.health else sum
+    state.health = state.most
+    return state
+end
+
+local function stateOf(vehicle: ServerEntity): State
+    local state = states[vehicle.id]
+    if not state then
+        state = fullState(vehicle)
+        states[vehicle.id] = state
+    end
+    return state
+end
+
+Events.EntityRemoved:connect(function(entity)
+    states[entity.id] = nil
+end)
+
+-- ============================================================
+-- 4. Parts coming off
+-- ============================================================
+
+local function playBreak(surface: string, at: vector, caption: string)
+    local sounds = Sounds.getSurfaceSounds(surface)
+    local sound = sounds.breaking or sounds.impactHeavy or sounds.impact
+    if sound then
+        Sounds.play(sound, { position = at, caption = caption })
+    end
+end
+
+local function fadeLater(piece: ServerEntity, seconds: number)
+    Timers.after(seconds, function()
+        if piece:isValid() then
+            piece:fadeOut(FADE_SECONDS)
+        end
+    end)
+end
+
+-- Takes a part off, and throws its piece (when the model has one)
+-- along `away`, from where it was.
+local function knockOff(vehicle: ServerEntity, part: string, away: vector)
+    local at = vehicle:pointPosition(part)
+    vehicle:setPart(part, "none")
+    playBreak("metal", at, "Metal tears")
+    local pieceModel = vehicle.model .. "_" .. part
+    if not Models.get(pieceModel) then
+        return
+    end
+    local piece = Entities.spawn(pieceModel, at, { rotation = vehicle.rotation })
+    piece.velocity = vehicle.velocity + away * settings.knockSpeed
+    fadeLater(piece, settings.pieceSeconds)
+end
+
+local function isOn(vehicle: ServerEntity, part: string): boolean
+    return vehicle.parts[part] ~= "none"
+end
+
+-- The part a hit at `at` lands on: the nearest one still on, within
+-- reach of its point.
+local function partAt(vehicle: ServerEntity, state: State, at: vector, reach: number, wantOn: boolean): string?
+    local nearest: string? = nil
+    local nearestDistance = reach
+    for name in state.defaults do
+        local distance = vector.magnitude(vehicle:pointPosition(name) - at)
+        if isOn(vehicle, name) == wantOn and distance <= nearestDistance then
+            nearest = name
+            nearestDistance = distance
+        end
+    end
+    return nearest
+end
+
+-- ============================================================
+-- 5. Flat wheels
+-- ============================================================
+
+local function flatten(vehicle: ServerEntity, index: number)
+    local wheels = vehicle.wheels
+    if not wheels or wheels[index].isFlat then
+        return
+    end
+    vehicle:setWheelFlat(index, true)
+    playBreak("rubber", vehicle:toWorld(wheels[index].position), "A tyre bursts")
+end
+
+-- ============================================================
+-- 6. Wrecks
+-- ============================================================
+
+local function isWrecked(vehicle: ServerEntity): boolean
+    return vehicle:getValue(WRECKED) == true
+end
+
+-- Out of health: every part flies off, the wheels go flat, it blows up,
+-- and whoever's still in it is put out.
+local function wreck(vehicle: ServerEntity, attacker: Person?)
+    if not vehicle:isValid() or isWrecked(vehicle) then
+        return
+    end
+    vehicle:setValue(WRECKED, true)
+    local state = stateOf(vehicle)
+    local middle = vehicle.bounds.center
+    for name in state.defaults do
+        if isOn(vehicle, name) then
+            knockOff(vehicle, name, vector.normalize(vehicle:pointPosition(name) - middle + vector.create(0, 0.5, 0)))
+        end
+    end
+    for index = 1, wheelCount(vehicle) do
+        flatten(vehicle, index)
+    end
+    vehicle.color = WRECK_COLOR
+    Damage.explode({ position = middle, preset = "rocket", owner = attacker })
+    vehicle.seats = {}
+    Messages.post("vehicle_damage:wrecked", { vehicle = vehicle.id, model = vehicle.model })
+    if settings.wreckSeconds > 0 then
+        Timers.after(settings.wreckSeconds, function()
+            -- Unless someone repaired it in the meantime.
+            if vehicle:isValid() and isWrecked(vehicle) then
+                vehicle:fadeOut(FADE_SECONDS)
+            end
+        end)
+    end
+end
+
+-- ============================================================
+-- 7. Taking hits
+-- ============================================================
+
+local function hitPart(vehicle: ServerEntity, state: State, hit: EntityHit)
+    local part = partAt(vehicle, state, hit.point, settings.partReach, true)
+    if not part then
+        return
+    end
+    state.parts[part] -= hit.damage
+    if state.parts[part] <= 0 then
+        knockOff(vehicle, part, hit.direction)
+    end
+end
+
+local function hitWheel(vehicle: ServerEntity, state: State, index: number, damage: number)
+    if not state.wheels[index] or state.wheels[index] <= 0 then
+        return
+    end
+    state.wheels[index] -= damage
+    if state.wheels[index] <= 0 then
+        flatten(vehicle, index)
+    end
+end
+
+Events.EntityHit:connect(function(hit)
+    local vehicle = hit.entity
+    if not vehicle.isVehicle or isWrecked(vehicle) then
+        return
+    end
+    local damage = if hit.kind == "prop" then hit.damage * settings.crashShare else hit.damage
+    if damage <= 0 then
+        return
+    end
+    local state = stateOf(vehicle)
+    if hit.wheel then
+        hitWheel(vehicle, state, hit.wheel, damage)
+    elseif hit.kind ~= "prop" then
+        hitPart(vehicle, state, hit)
+    end
+    state.health -= damage
+    if state.health <= 0 then
+        -- Blown up once this hit is done with, not from inside it.
+        Timers.after(0, function()
+            wreck(vehicle, hit.attacker)
+        end)
+    end
+end)
+
+-- ============================================================
+-- 8. Repairing
+-- ============================================================
+
+local function fixPart(vehicle: ServerEntity, state: State, part: string)
+    local full = fullState(vehicle)
+    vehicle:setPart(part, state.defaults[part])
+    state.health = math.min(state.most, state.health + full.parts[part] - math.max(state.parts[part], 0))
+    state.parts[part] = full.parts[part]
+end
+
+local function fixWheel(vehicle: ServerEntity, state: State, index: number)
+    local full = fullState(vehicle)
+    vehicle:setWheelFlat(index, false)
+    state.health = math.min(state.most, state.health + full.wheels[index] - math.max(state.wheels[index], 0))
+    state.wheels[index] = full.wheels[index]
+end
+
+-- The flat wheel nearest `at`, within reach.
+local function flatWheelAt(vehicle: ServerEntity, at: vector): number?
+    local nearest: number? = nil
+    local nearestDistance = settings.repairReach
+    for index, wheel in vehicle.wheels or {} do
+        local distance = vector.magnitude(vehicle:toWorld(wheel.position) - at)
+        if wheel.isFlat and distance <= nearestDistance then
+            nearest = index
+            nearestDistance = distance
+        end
+    end
+    return nearest
+end
+
+local function playFixed(at: vector)
+    local sounds = Sounds.getSurfaceSounds("metal")
+    local sound = sounds.impact or sounds.impactHeavy
+    if sound then
+        Sounds.play(sound, { position = at, caption = "Something is fixed" })
+    end
+end
+
+Tools.onUse("repair", function(_player, catches)
+    local vehicle = catches[1].entity
+    if not vehicle or not vehicle.isVehicle or isWrecked(vehicle) then
+        return
+    end
+    local state = stateOf(vehicle)
+    local at = catches[1].point
+    local part = partAt(vehicle, state, at, settings.repairReach, false)
+    local wheel = flatWheelAt(vehicle, at)
+    if part then
+        fixPart(vehicle, state, part)
+    elseif wheel then
+        fixWheel(vehicle, state, wheel)
+    else
+        return
+    end
+    playFixed(at)
+end)
+
+-- Right click: as good as new, a wreck too.
+Tools.onRightUse("repair", function(_player, catch)
+    local vehicle = catch.entity
+    if not vehicle or not vehicle.isVehicle then
+        return
+    end
+    local state = fullState(vehicle)
+    states[vehicle.id] = state
+    for part, default in state.defaults do
+        vehicle:setPart(part, default)
+    end
+    for index = 1, wheelCount(vehicle) do
+        vehicle:setWheelFlat(index, false)
+    end
+    if isWrecked(vehicle) then
+        vehicle:setValue(WRECKED, nil)
+        vehicle.color = nil
+        vehicle.seats = nil
+    end
+    playFixed(catch.point)
+end)
+
+return {}

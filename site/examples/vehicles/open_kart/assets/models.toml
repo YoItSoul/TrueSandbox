@@ -1,5 +1,5 @@
 # The open kart: one seat, the back wheels driven, the front two steering.
-# source/make_kart.py builds the three models.
+# source/make_kart.py builds the models.
 [[model]]
 name = "kart"
 kind = "vehicle"
@@ -9,8 +9,15 @@ mass = 250
 # The driver's middle: a hand's width above the cushion, back against the
 # backrest, so their back rests on it.
 seat = [0.0, 0.54, -0.48]
-# Where the driver's ankles go, a little behind and above each pedal.
-points = { pedal_l = { offset = [0.12, 0.46, 0.16] }, pedal_r = { offset = [-0.12, 0.46, 0.16] } }
+# Its nose and engine are parts that can be shot off (with Base's
+# vehicle_damage): each has a "none" choice, and a point of its name.
+parts = [
+    { name = "nose", default = "on", choices = { on = ["nose"], none = [] } },
+    { name = "engine", default = "on", choices = { on = ["engine"], none = [] } },
+]
+# Where the driver's ankles go, a little behind and above each pedal, and
+# where each part is.
+points = { pedal_l = { offset = [0.12, 0.46, 0.16] }, pedal_r = { offset = [-0.12, 0.46, 0.16] }, nose = { offset = [0.0, 0.5, 0.75] }, engine = { offset = [0.0, 0.47, -0.88] } }
 engine_force = 600
 brake_force = 15
 steering_degrees = 30
@@ -36,3 +43,17 @@ mass = 10
 name = "kart_steering_wheel"
 file = "models/kart_steering_wheel.glb"
 mass = 1
+
+# The pieces that fall when a part is shot off, each named after the kart
+# and its part, with its origin on the part's point.
+[[model]]
+name = "kart_nose"
+file = "models/kart_nose.glb"
+collision = "convex"
+mass = 8
+
+[[model]]
+name = "kart_engine"
+file = "models/kart_engine.glb"
+collision = "convex"
+mass = 30

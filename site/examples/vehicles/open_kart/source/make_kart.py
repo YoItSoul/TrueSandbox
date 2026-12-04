@@ -4,10 +4,12 @@ backrest with their knees bent to the pedals and their hands on the wheel.
 
     python source/make_kart.py assets/models
 
-It writes three models, each standing where the game wants it: kart.glb (the body, its origin on
-the ground under its middle, front toward +z), kart_wheel.glb (one wheel, its middle on the
-origin and its axle along x), and kart_steering_wheel.glb (its middle on the origin, facing back
-up its column toward the driver). Plain Python, no Blender needed.
+It writes each model standing where the game wants it: kart.glb (the body, its origin on the
+ground under its middle, front toward +z), kart_wheel.glb (one wheel, its middle on the origin and
+its axle along x), and kart_steering_wheel.glb (its middle on the origin, facing back up its
+column toward the driver). The body's nose and engine are meshes of their own, so they're parts
+that can be shot off, and kart_nose.glb and kart_engine.glb are the pieces that fall, each with
+its origin on its part's point. Plain Python, no Blender needed.
 """
 
 import json
@@ -26,6 +28,9 @@ WHEEL_WIDTH = 0.2
 STEERING_WHEEL = (0.0, 0.93, 0.0)
 STEERING_RADIUS = 0.15
 COLUMN_FOOT = (0.0, FLOOR_TOP, 0.45)
+# Each part that can be shot off: its point, which models.toml names the same.
+NOSE_POINT = (0.0, 0.5, 0.75)
+ENGINE_POINT = (0.0, 0.47, -0.88)
 
 FRAME = ((0.16, 0.17, 0.19), 0.6, 0.45)
 SEAT = ((0.55, 0.07, 0.05), 0.0, 0.7)
@@ -124,10 +129,16 @@ def cross(a, b):
     return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 
 
-def write_glb(path, parts):
-    """parts: (material, [shapes]) pairs, each shape (points, normals, triangles)."""
+def moved(shape, offset):
+    points, normals, triangles = shape
+    return [tuple(p[i] - offset[i] for i in range(3)) for p in points], normals, triangles
+
+
+def write_glb(path, nodes):
+    """nodes: (name, parts) pairs, each part a (material, [shapes]) pair, each shape (points,
+    normals, triangles). Each node is a mesh of the same name."""
     data = bytearray()
-    views, accessors, primitives, materials = [], [], [], []
+    views, accessors, materials, meshes = [], [], [], []
 
     def add_view(raw, target):
         while len(data) % 4:
@@ -136,36 +147,18 @@ def write_glb(path, parts):
         data.extend(raw)
         return len(views) - 1
 
-    for (color, metallic, roughness), shapes in parts:
-        points, normals, triangles = [], [], []
-        for shape_points, shape_normals, shape_triangles in shapes:
-            triangles += [len(points) + t for t in shape_triangles]
-            points += shape_points
-            normals += shape_normals
-        low = [min(p[i] for p in points) for i in range(3)]
-        high = [max(p[i] for p in points) for i in range(3)]
-        position = add_view(struct.pack("<%df" % (len(points) * 3), *[v for p in points for v in p]), 34962)
-        normal = add_view(struct.pack("<%df" % (len(normals) * 3), *[v for n in normals for v in n]), 34962)
-        index = add_view(struct.pack("<%dI" % len(triangles), *triangles), 34963)
-        accessors += [
-            {"bufferView": position, "componentType": 5126, "count": len(points), "type": "VEC3", "min": low, "max": high},
-            {"bufferView": normal, "componentType": 5126, "count": len(normals), "type": "VEC3"},
-            {"bufferView": index, "componentType": 5125, "count": len(triangles), "type": "SCALAR"},
-        ]
-        materials.append({"pbrMetallicRoughness": {"baseColorFactor": list(color) + [1.0], "metallicFactor": metallic,
-                                                   "roughnessFactor": roughness}, "doubleSided": True})
-        first = len(accessors) - 3
-        primitives.append({"attributes": {"POSITION": first, "NORMAL": first + 1}, "indices": first + 2,
-                           "material": len(materials) - 1})
+    for name, parts in nodes:
+        meshes.append({"name": name, "primitives": []})
+        for material, shapes in parts:
+            add_primitive(material, shapes, meshes[-1]["primitives"], add_view, accessors, materials)
     while len(data) % 4:
         data.append(0)
-    name = os.path.splitext(os.path.basename(path))[0]
     gltf = {
         "asset": {"version": "2.0", "generator": "make_kart.py"},
         "scene": 0,
-        "scenes": [{"nodes": [0]}],
-        "nodes": [{"name": name, "mesh": 0}],
-        "meshes": [{"name": name, "primitives": primitives}],
+        "scenes": [{"nodes": list(range(len(nodes)))}],
+        "nodes": [{"name": name, "mesh": index} for index, (name, _) in enumerate(nodes)],
+        "meshes": meshes,
         "materials": materials,
         "buffers": [{"byteLength": len(data)}],
         "bufferViews": views,
@@ -176,6 +169,30 @@ def write_glb(path, parts):
     chunks = struct.pack("<I4s", len(text), b"JSON") + text + struct.pack("<I4s", len(data), b"BIN\x00") + bytes(data)
     with open(path, "wb") as file:
         file.write(struct.pack("<4sII", b"glTF", 2, 12 + len(chunks)) + chunks)
+
+
+def add_primitive(look, shapes, primitives, add_view, accessors, materials):
+    color, metallic, roughness = look
+    points, normals, triangles = [], [], []
+    for shape_points, shape_normals, shape_triangles in shapes:
+        triangles += [len(points) + t for t in shape_triangles]
+        points += shape_points
+        normals += shape_normals
+    low = [min(p[i] for p in points) for i in range(3)]
+    high = [max(p[i] for p in points) for i in range(3)]
+    position = add_view(struct.pack("<%df" % (len(points) * 3), *[v for p in points for v in p]), 34962)
+    normal = add_view(struct.pack("<%df" % (len(normals) * 3), *[v for n in normals for v in n]), 34962)
+    index = add_view(struct.pack("<%dI" % len(triangles), *triangles), 34963)
+    accessors += [
+        {"bufferView": position, "componentType": 5126, "count": len(points), "type": "VEC3", "min": low, "max": high},
+        {"bufferView": normal, "componentType": 5126, "count": len(normals), "type": "VEC3"},
+        {"bufferView": index, "componentType": 5125, "count": len(triangles), "type": "SCALAR"},
+    ]
+    materials.append({"pbrMetallicRoughness": {"baseColorFactor": list(color) + [1.0], "metallicFactor": metallic,
+                                               "roughnessFactor": roughness}, "doubleSided": True})
+    first = len(accessors) - 3
+    primitives.append({"attributes": {"POSITION": first, "NORMAL": first + 1}, "indices": first + 2,
+                       "material": len(materials) - 1})
 
 
 def column_axis():
@@ -196,9 +213,6 @@ def body():
         tube((0.4, FLOOR_TOP, -0.78), (0.4, 1.3, -0.82), 0.025),
         tube((-0.4, FLOOR_TOP, -0.78), (-0.4, 1.3, -0.82), 0.025),
         tube((0.4, 1.3, -0.82), (-0.4, 1.3, -0.82), 0.025),
-        tube((0.45, FLOOR_TOP + 0.04, 0.85), (0.0, 0.62, 0.62), 0.02),
-        tube((-0.45, FLOOR_TOP + 0.04, 0.85), (0.0, 0.62, 0.62), 0.02),
-        box((0, FLOOR_TOP + 0.15, -0.88), (0.5, 0.3, 0.14)),
         tube(COLUMN_FOOT, [STEERING_WHEEL[i] - column_axis()[i] * 0.04 for i in range(3)], 0.02),
         box((0, CUSHION_TOP - 0.08, (SEAT_BACK_Z - 0.14) / 2), (0.4, 0.04, 0.3)),
     ]
@@ -207,7 +221,30 @@ def body():
         box(tuple(backrest_bottom[i] + backrest_middle[i] for i in range(3)), (0.46, 0.62, 0.08), lean),
     ]
     pedals = [box((side * 0.12, FLOOR_TOP + 0.08, 0.26), (0.08, 0.15, 0.025), -20) for side in (1, -1)]
-    return [(FRAME, frame), (SEAT, seat), (PEDAL, pedals)]
+    return [("frame", [(FRAME, frame), (SEAT, seat), (PEDAL, pedals)]), ("nose", nose()), ("engine", engine())]
+
+
+def nose():
+    """The nose: a bar across the front and two struts up to the middle."""
+    bar = [
+        tube((0.45, FLOOR_TOP + 0.1, 0.9), (-0.45, FLOOR_TOP + 0.1, 0.9), 0.03),
+        tube((0.45, FLOOR_TOP + 0.04, 0.85), (0.0, 0.62, 0.62), 0.02),
+        tube((-0.45, FLOOR_TOP + 0.04, 0.85), (0.0, 0.62, 0.62), 0.02),
+    ]
+    plate = [box((0.0, 0.5, 0.74), (0.3, 0.2, 0.02), 50)]
+    return [(FRAME, bar), (SEAT, plate)]
+
+
+def engine():
+    """The engine behind the seat, with its exhaust."""
+    block = [box((0, FLOOR_TOP + 0.15, -0.88), (0.5, 0.3, 0.14))]
+    pipe = [tube((0.18, FLOOR_TOP + 0.2, -0.95), (0.18, FLOOR_TOP + 0.24, -1.1), 0.03)]
+    return [(FRAME, block), (HUB, pipe)]
+
+
+def piece(parts, point):
+    """A part on its own, with its origin on its point, for the piece that falls off."""
+    return [(look, [moved(shape, point) for shape in shapes]) for look, shapes in parts]
 
 
 def wheel():
@@ -236,6 +273,8 @@ if __name__ == "__main__":
     folder = sys.argv[1] if len(sys.argv) > 1 else "assets/models"
     os.makedirs(folder, exist_ok=True)
     write_glb(os.path.join(folder, "kart.glb"), body())
-    write_glb(os.path.join(folder, "kart_wheel.glb"), wheel())
-    write_glb(os.path.join(folder, "kart_steering_wheel.glb"), steering_wheel())
+    write_glb(os.path.join(folder, "kart_wheel.glb"), [("wheel", wheel())])
+    write_glb(os.path.join(folder, "kart_steering_wheel.glb"), [("steering_wheel", steering_wheel())])
+    write_glb(os.path.join(folder, "kart_nose.glb"), [("nose", piece(nose(), NOSE_POINT))])
+    write_glb(os.path.join(folder, "kart_engine.glb"), [("engine", piece(engine(), ENGINE_POINT))])
     print("steering_axis =", [round(a, 4) for a in column_axis()])

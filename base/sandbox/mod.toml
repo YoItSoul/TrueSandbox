@@ -7,9 +7,10 @@ picture = "assets/picture.webp"
 default_map = "training_yard"
 # Built on Base (the pause menu, HUD, coming back after you die, and
 # the rest every mode has); Sandbox adds the spawn menu and the
-# interaction menu (hold G on something), and the context menu (C:
-# pick several things with the pointer).
-includes = ["spawn_menu", "interaction_menu", "context_menu", "emotes"]
+# interaction menu (hold G on something), the context menu (C: pick
+# several things with the pointer), and vehicle damage (wheels shot
+# flat, parts shot off, wrecks, and the Repair tool).
+includes = ["spawn_menu", "interaction_menu", "context_menu", "emotes", "vehicle_damage"]
 optional_includes = ["kinemation_weapons"]
 description = "Build, push things around, and try out every mod you have."
 tips = [

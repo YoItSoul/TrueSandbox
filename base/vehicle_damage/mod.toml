@@ -1,0 +1,11 @@
+id = "vehicle_damage"
+name = "Vehicle Damage"
+version = "0.1.0"
+api_version = "0.2"
+description = "Vehicles take damage: wheels shot flat, parts shot off, and a vehicle that runs out of health blows up into a wreck. The tool gun's Repair tool fixes them."
+authors = ["True Sandbox"]
+# The Repair tool is listed by the tool gun, and a wreck's blast uses the
+# explosions mod's look, so load after both when they're there.
+[dependencies]
+tools = { version = "0.1", optional = true }
+explosions = { version = "0.1", optional = true }
