@@ -8,6 +8,7 @@
 --   * left click selects it (and only it),
 --   * Ctrl + left click adds it to what you've selected, or takes it
 --     off again,
+--   * press on nothing and drag a box to select everything inside,
 --   * right click opens a menu of what you can do with everything
 --     selected, like Freeze (5), and picking one does it to each.
 -- Left click on nothing clears the selection. Let go of C after
@@ -292,10 +293,13 @@ end
 -- 5. Taking the pointer out and putting it away
 -- ============================================================
 
+local endDrag: () -> ()
+
 local function putAway()
     if not isOut then
         return
     end
+    endDrag()
     isOut = false
     isTapped = false
     closeMenu()
@@ -369,6 +373,83 @@ local function selectOnly(entity: Entity?)
     end
 end
 
+-- ============================================================
+-- 7. Dragging a box
+-- ============================================================
+-- Press on nothing and drag: everything you can see whose middle is
+-- inside the box is selected (added, with Ctrl). Things behind
+-- others are left out, as the server would leave them out anyway.
+
+local DRAG_START = 6
+
+local dragFrom: Point2? = nil
+local dragBox: UIPanel? = nil
+
+local function corners(from: Point2, to: Point2): (number, number, number, number)
+    return math.min(from.x, to.x), math.min(from.y, to.y), math.max(from.x, to.x), math.max(from.y, to.y)
+end
+
+local function isSeenAt(entity: Entity, at: Point2): boolean
+    local hit = Cameras.pick({ at = at, range = settings.pickRange })
+    return hit ~= nil and hit.entity == entity
+end
+
+local function insideBox(from: Point2, to: Point2): { Entity }
+    local left, top, right, bottom = corners(from, to)
+    local inside = {}
+    for _, entity in Physics.overlapSphere(LocalPlayer.position, settings.pickRange) do
+        local at = if entity:hasTag("map") then nil else Cameras.toScreen(entity.position)
+        local isInside = at ~= nil and at.x >= left and at.x <= right and at.y >= top and at.y <= bottom
+        if isInside and isSeenAt(entity, at :: Point2) then
+            table.insert(inside, entity)
+        end
+    end
+    return inside
+end
+
+local function drawBox(from: Point2, to: Point2)
+    local left, top, right, bottom = corners(from, to)
+    if not dragBox then
+        dragBox = UI.panel({ anchor = "top_left", box = "inset", clickThrough = true })
+    end
+    local box = dragBox :: UIPanel
+    box.offset = { x = left, y = top }
+    box.width = math.max(right - left, 1)
+    box.height = math.max(bottom - top, 1)
+end
+
+function endDrag()
+    if dragBox then
+        dragBox:destroy()
+    end
+    dragBox = nil
+    dragFrom = nil
+end
+
+local function isDragged(from: Point2, to: Point2): boolean
+    return math.abs(to.x - from.x) + math.abs(to.y - from.y) >= DRAG_START
+end
+
+selectKey.released:connect(function()
+    local from = dragFrom
+    if not from or not isOut then
+        endDrag()
+        return
+    end
+    local to = UI.mouse()
+    endDrag()
+    if not isDragged(from, to) then
+        return
+    end
+    for _, entity in insideBox(from, to) do
+        if not isSelected(entity) and #selected < MOST_SELECTED then
+            table.insert(selected, entity)
+            mark(entity, SELECTED)
+        end
+    end
+    sayHow()
+end)
+
 selectKey.pressed:connect(function()
     if not isOut or hoveredRow then
         return
@@ -380,8 +461,13 @@ selectKey.pressed:connect(function()
     local entity = hovered
     if entity and addKey:isDown() then
         toggle(entity)
-    else
+    elseif entity then
         selectOnly(entity)
+    else
+        if not addKey:isDown() then
+            selectOnly(nil)
+        end
+        dragFrom = UI.mouse()
     end
     sayHow()
 end)
@@ -411,7 +497,7 @@ pause.pressed:connect(function()
 end)
 
 -- ============================================================
--- 7. Every frame: what's under the pointer
+-- 8. Every frame: what's under the pointer
 -- ============================================================
 
 Events.Update:connect(function()
@@ -421,6 +507,10 @@ Events.Update:connect(function()
     prune()
     if menu then
         return
+    end
+    local from = dragFrom
+    if from and isDragged(from, UI.mouse()) then
+        drawBox(from, UI.mouse())
     end
     local hit = Cameras.pick({ range = settings.pickRange })
     hover(if hit then hit.entity else nil)
