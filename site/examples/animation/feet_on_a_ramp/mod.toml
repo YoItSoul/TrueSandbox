@@ -1,0 +1,6 @@
+id = "feet_on_a_ramp"
+name = "Feet On A Ramp"
+version = "0.1.0"
+api_version = "0.2"
+description = "Two people standing across the training yard ramp: one with its feet placed on it, one without."
+authors = ["True Sandbox"]

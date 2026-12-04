@@ -1,0 +1,7 @@
+{
+	"alt": "Two blue mannequins standing across the training yard's ramp, seen from its side: the one on the right bends its uphill knee so both feet rest on the slope, and the one on the left, with foot placement off, stands straight-legged as its clip has it, its lower foot hanging in the air",
+	"with": ["bodies", "ual"],
+	"camera": { "position": [-2.6, 1.1, -6], "lookAt": [-6, 1.1, -6], "fieldOfView": 50 },
+	"frames": 90,
+	"player": { "position": [45, 1, 45], "facing": 0 }
+}
