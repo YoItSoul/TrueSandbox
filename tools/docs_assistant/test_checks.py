@@ -146,6 +146,10 @@ class CodeChecks(unittest.TestCase):
         )
         self.assertEqual(code_problems(answer), {"shared/modes.luau": [], "server/main.luau": []})
 
+    def test_a_path_under_the_strict_line_still_names_the_file(self):
+        answer = '```lua\n--!strict\n-- client/hud.luau\nprint(UI.screenSize())\n```'
+        self.assertEqual(list(code_problems(answer)), ["client/hud.luau"])
+
     def test_a_path_above_the_block_names_its_file(self):
         answer = "`client/hud.luau`:\n```lua\nprint(UI.screenSize())\n```"
         self.assertEqual(list(code_problems(answer)), ["client/hud.luau"])

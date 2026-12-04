@@ -466,7 +466,8 @@ class Assistant:
             send({"type": "answer", "text": draft, "blocks": len(checking.blocks_in(draft))})
             return
         words = self.words_only(draft)
-        log(f"{'Kept only the words of' if words else 'Withheld'} an answer: {review.problems}")
+        named = [f"{block.path}: {block.code.split(chr(10), 1)[0][:80]!r}" for block in checking.blocks_in(draft)]
+        log(f"{'Kept only the words of' if words else 'Withheld'} an answer: {review.problems} Its blocks, with each first line: {named}")
         if words:
             send({"type": "answer", "text": words, "blocks": 0, "codeWithheld": True, "problems": review.problems})
             return

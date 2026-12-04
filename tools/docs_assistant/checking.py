@@ -40,6 +40,7 @@ FRAME_EVENT = re.compile(r"\bEvents\.Update\b")
 FRAME_EVENT_SAID = "`Events.Update` comes every frame, for what players see and hear. Game logic on the server goes in `Events.FixedUpdate`, on the game's fixed tick, or in `Timers.every`."
 TYPED_ONLY = re.compile(r"^\s*local\s+([A-Za-z_]\w*)\s*:[^=]*$")
 UNMADE_SAID = "`{name}` is given a type but never a value, so it's nil when the code runs. Make it, like `local guard = Characters.spawn(...)`, or get it from the API."
+MODE_LINE = re.compile(r"^\s*--!\w+\s*$")
 CHECK_SECONDS = 20
 # A type spelled out in full can run to thousands of characters; its start says enough.
 LONG_TYPE = re.compile(r"'([^'\n]{120,})'")
@@ -78,12 +79,21 @@ def blocks_in(answer: str) -> list[Block]:
     for number, match in enumerate(CODE_BLOCK.finditer(answer), 1):
         code = match["code"]
         above = answer[: match.start()].rstrip().rsplit("\n", 1)[-1]
-        named = FILE_LINE.match(code.split("\n", 1)[0]) or PATH_ABOVE.search(above)
+        named = FILE_LINE.match(first_line(code)) or PATH_ABOVE.search(above)
         realm, path = (named["realm"], named["path"]) if named else ("server", f"server/block_{number}.luau")
         if any(block.path == path for block in blocks):
             path = path.replace(".luau", f"_{number}.luau")
         blocks.append(Block(code, realm, path))
     return blocks
+
+
+def first_line(code: str) -> str:
+    """The line that names the file: the first with something on it, past a `--!strict` (or
+    another mode line) written above the path."""
+    for line in code.split("\n"):
+        if line.strip() and not MODE_LINE.match(line):
+            return line
+    return ""
 
 
 def problems_in(output: str) -> list[Problem]:
