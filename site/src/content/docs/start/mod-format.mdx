@@ -219,16 +219,25 @@ mass = 0.1
 
 Each player's game scatters the grass itself, from the seed, so nothing is sent for it. Each tuft gets a random turn and a size from 0.8 to 1.2 times the model's. It's only a look: nothing collides with it, and it casts no shadows. Only a map can have `[[foliage]]`.
 
-Grass is drawn near the camera, all of it close by, half further out, and a quarter near the edge of its reach. The player's graphics preset thins it:
+Grass is drawn near the camera, all of it close by, half further out, and a quarter near the edge of its reach, where the tufts shrink into the ground instead of stopping at a line. Past that, a far band of the same model, 2.2 times bigger and far sparser, carries the grass on toward the horizon, fading in as the near grass fades out. It sways in a steady breeze. The player's graphics preset sets how much is drawn:
 
-| Preset | Grass drawn | Out to |
-| --- | --- | --- |
-| Low | 25% | 25 m |
-| Medium | 50% | 50 m |
-| High | 100% | 80 m |
-| Ultra | 100% | 120 m |
+| Preset | Near grass | Out to | Far band | Out to |
+| --- | --- | --- | --- | --- |
+| Low | 25% | 25 m | None | |
+| Medium | 50% | 50 m | 3% | 150 m |
+| High | 100% | 80 m | 4% | 250 m |
+| Ultra | 100% | 120 m | 5% | 350 m |
 
-`draw_distance` caps each of those. Trees placed from a list, foliage with collision, and grass that sways in the wind aren't built yet.
+`draw_distance` caps the near grass. Trees placed from a list and foliage with collision aren't built yet.
+
+#### Making a tuft
+
+A tuft is a few upright cards, each a picture of grass with see-through parts, crossed like a star. Meadow's is made by `base/meadow/source/make_grass_tuft.py`, which does all of this:
+
+- **Make each card twice, back to back,** with normals pointing up, so both sides light the way the ground under them does.
+- **Give each card its facing in the second UVs** (`TEXCOORD_1`): the x and z of the normal of the card's plane, in the model's own space, the same on all its corners. Back-to-back twins can share it. A card then fades out as it turns edge-on to the camera, where it would show as a thin upright sliver. A model without second UVs doesn't fade.
+- **Fill the see-through parts with the blades' own colors.** They're never seen up close, but a card far off or seen edge-on is drawn from blurred copies of its picture, and with black under the clear parts the blades blur dark.
+- **Match its color to the ground's.** Where the tufts thin out, the ground shows through, so the ground's average color should be close to the tufts'.
 
 ### A map's picture
 
