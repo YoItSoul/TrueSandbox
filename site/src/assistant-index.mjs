@@ -73,6 +73,13 @@ function readableBody(body) {
 	return body
 		.replace(/\r\n/g, '\n')
 		.replace(/^import .*$/gm, '')
+		// A page's code can name values it takes as made (given="guard: Character"), which the type
+		// check supplies. Said as a comment, so the model knows its answer has to make them.
+		.replace(
+			/^([ \t]*)(```\w+)([^\n]*?)\s*given="([^"]+)"([^\n]*)$/gm,
+			(_, indent, fence, before, given, after) =>
+				`${indent}${fence}${before}${after}\n${indent}-- Assumes these, made by your own code: ${given}`,
+		)
 		.replace(/<Example name="([^"]+)"\s*\/>/g, '(Example: $1)')
 		.replace(/<[A-Z]\w*[^>]*\/>/g, '')
 		.replace(/\n{3,}/g, '\n\n')

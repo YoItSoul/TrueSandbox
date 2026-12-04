@@ -30,6 +30,10 @@ UNRESOLVED_SAID = "This requires a file the answer doesn't include, so nothing i
 REQUIRED = re.compile(r"""require\(\s*["']([^"']+)["']""")
 # A file's path written just above its block, like "`server/main.luau`:", counts as its first line.
 PATH_ABOVE = re.compile(r"(?P<path>(?P<realm>server|client|shared)/[\w/]+\.luau)\W*$")
+# Code copied from a docs page can use a value the page took as made (`guard`, `player`), which
+# no file of the answer makes. Said plainly, so the rewrite makes it.
+UNKNOWN_GLOBAL = re.compile(r"^Unknown global '([a-z_]\w*)'")
+UNKNOWN_GLOBAL_SAID = "`{name}` is used here, but nothing in this file makes it. Make it first, like `local guard = Characters.spawn(...)`, or get it from the API, like a player from `Events.PlayerJoined` or `Players.all()`."
 CHECK_SECONDS = 20
 # A type spelled out in full can run to thousands of characters; its start says enough.
 LONG_TYPE = re.compile(r"'([^'\n]{120,})'")
@@ -90,10 +94,18 @@ def problems_in(output: str) -> list[Problem]:
             continue
         counts = reported["kind"].endswith("Error")
         if counts:
-            unresolved = any(said in reported["message"] for said in UNRESOLVED)
-            message = UNRESOLVED_SAID if unresolved else shortened(reported["message"])
-            problems.append(Problem(reported["file"], int(reported["line"]), message))
+            problems.append(Problem(reported["file"], int(reported["line"]), said_plainly(reported["message"])))
     return problems
+
+
+def said_plainly(message: str) -> str:
+    """The analyzer's message, or what to do about it where its own words don't say."""
+    if any(said in message for said in UNRESOLVED):
+        return UNRESOLVED_SAID
+    unknown = UNKNOWN_GLOBAL.match(message)
+    if unknown:
+        return UNKNOWN_GLOBAL_SAID.format(name=unknown[1])
+    return shortened(message)
 
 
 def run_realm(analyzer: Path, definitions: Path, folder: Path, files: list[str], realm: str) -> str:

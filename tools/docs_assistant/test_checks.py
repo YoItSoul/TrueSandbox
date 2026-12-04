@@ -121,6 +121,11 @@ class CodeChecks(unittest.TestCase):
         [problem] = code_problems(answer)["server/main.luau"]
         self.assertIn("doesn't include", problem)
 
+    def test_a_value_copied_from_a_page_but_never_made_says_to_make_it(self):
+        answer = '```lua\n-- server/main.luau\nguard:moveTo(vector.create(1, 0, 0))\n```'
+        [problem] = code_problems(answer)["server/main.luau"]
+        self.assertIn("`guard` is used here, but nothing in this file makes it", problem)
+
     def test_a_path_above_the_block_names_its_file(self):
         answer = "`client/hud.luau`:\n```lua\nprint(UI.screenSize())\n```"
         self.assertEqual(list(code_problems(answer)), ["client/hud.luau"])
