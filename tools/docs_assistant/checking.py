@@ -36,6 +36,8 @@ UNKNOWN_GLOBAL = re.compile(r"^Unknown global '([a-z_]\w*)'")
 UNKNOWN_GLOBAL_SAID = "`{name}` is used here, but nothing in this file makes it. Make it first, like `local guard = Characters.spawn(...)`, or get it from the API, like a player from `Events.PlayerJoined` or `Players.all()`."
 FRAME_EVENT = re.compile(r"\bEvents\.Update\b")
 FRAME_EVENT_SAID = "`Events.Update` comes every frame, for what players see and hear. Game logic on the server goes in `Events.FixedUpdate`, on the game's fixed tick, or in `Timers.every`."
+TYPED_ONLY = re.compile(r"^\s*local\s+([A-Za-z_]\w*)\s*:[^=]*$")
+UNMADE_SAID = "`{name}` is given a type but never a value, so it's nil when the code runs. Make it, like `local guard = Characters.spawn(...)`, or get it from the API."
 CHECK_SECONDS = 20
 # A type spelled out in full can run to thousands of characters; its start says enough.
 LONG_TYPE = re.compile(r"'([^'\n]{120,})'")
@@ -110,6 +112,23 @@ def frame_problems(block: Block) -> list[Problem]:
     for number, line in enumerate(block.code.split("\n"), 1):
         if FRAME_EVENT.search(line.split("--", 1)[0]):
             found.append(Problem(block.path, number, FRAME_EVENT_SAID))
+    return found
+
+
+def unmade_locals(block: Block) -> list[Problem]:
+    """A local given a type but never a value (`local guard: Character`), which the type check
+    takes at its word though it's nil when the code runs. One assigned or defined as a function
+    later is fine, and so is a type that goes on over the next lines."""
+    lines = [line.split("--", 1)[0] for line in block.code.split("\n")]
+    found = []
+    for number, line in enumerate(lines, 1):
+        declared = TYPED_ONLY.match(line)
+        if not declared or sum(line.count(c) for c in "({[") != sum(line.count(c) for c in ")}]"):
+            continue
+        name = re.escape(declared[1])
+        assigned = re.compile(rf"^\s*(?:{name}\s*=(?!=)|function\s+{name}\s*\()")
+        if not any(assigned.match(other) for other in lines[number:]):
+            found.append(Problem(block.path, number, UNMADE_SAID.format(name=declared[1])))
     return found
 
 

@@ -126,6 +126,12 @@ class CodeChecks(unittest.TestCase):
         [problem] = code_problems(answer)["server/main.luau"]
         self.assertIn("`guard` is used here, but nothing in this file makes it", problem)
 
+    def test_a_typed_local_never_given_a_value_is_sent_back(self):
+        unmade = checking.Block("local guard: Character -- made elsewhere\nguard:moveTo(vector.zero)\n", "server", "server/main.luau")
+        made_later = checking.Block("local following: Connection\nfollowing = Timers.every(1, function() end)\n", "server", "server/main.luau")
+        self.assertEqual([problem.line for problem in checking.unmade_locals(unmade)], [1])
+        self.assertEqual(checking.unmade_locals(made_later), [])
+
     def test_game_logic_on_the_servers_frame_event_is_sent_back(self):
         server = checking.Block("Events.Update:connect(function() end)\n", "server", "server/main.luau")
         client = checking.Block("Events.Update:connect(function() end)\n", "client", "client/hud.luau")
