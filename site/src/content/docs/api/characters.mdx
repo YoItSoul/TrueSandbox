@@ -85,6 +85,37 @@ following = Timers.every(0.5, function()
 end)
 ```
 
+## A guard that shoots
+
+A guard who fires at any player it sees. Give it a gun, then check what it sees a few times a second: look at the first player in sight, and fire once it has been looking at them since the last check, so it has had time to turn.
+
+```lua server
+local guard = Characters.spawn(vector.create(0, 0, -8), { name = "Guard" })
+guard:equip(guard:giveWeapon("basic_weapons:pistol_basic"))
+
+local aimedAt: ServerPlayer? = nil
+local watching: Connection
+watching = Timers.every(0.3, function()
+    if not guard:isValid() or not guard.isAlive then
+        watching:disconnect()
+        return
+    end
+    local seen: ServerPlayer? = nil
+    for _, player in Players.all() do
+        if player.isAlive and guard:canSee(player) then
+            seen = player
+            break
+        end
+    end
+    guard:lookAt(if seen then seen.eyePosition else nil)
+    -- The pistol fires as the trigger goes down, so let it up between shots.
+    guard.triggerDown = seen ~= nil and seen == aimedAt and not guard.triggerDown
+    aimedAt = seen
+end)
+```
+
+While it keeps someone in sight, it fires every other check, a shot every 0.6 seconds. Characters' own [senses](#senses) can choose the target instead: aim at whoever [`Events.CharacterNoticed`](/api/events/character-noticed/) names.
+
 ## Body animations
 
 A character plays its body's clips with [Animation](/api/animation/), like any person. A clip that doesn't loop holds its last frame, so a character that kneels stays kneeling until you stop it.

@@ -161,6 +161,40 @@ end)
 
 Other mods find it with `Weapons.get("my_guns:my_pistol")`.
 
+To give it when a player asks, like when they click a button, their game sends a [remote event](/api/net/) and the server gives it. Only the server can give weapons, so it decides:
+
+```lua title="shared/requests.luau"
+--!strict
+
+local AskForPistol: NetDescriptor<{}> = Net.define("ask_for_pistol", {})
+
+return table.freeze({ AskForPistol = AskForPistol })
+```
+
+```lua title="client/pistol_button.luau"
+--!strict
+
+local Requests = require("../shared/requests")
+
+local button = UI.button({ anchor = "bottom_center", text = "Get a pistol" })
+button.pressed:connect(function()
+    Net.send(Requests.AskForPistol, {})
+end)
+```
+
+```lua title="server/pistol_requests.luau"
+--!strict
+
+local MyGuns = require("../shared/weapons")
+local Requests = require("../shared/requests")
+
+Net.listen(Requests.AskForPistol, function(sender)
+    if sender.isAlive and not sender.isSpectating and not sender:hasWeapon(MyGuns.Pistol) then
+        sender:giveWeapon(MyGuns.Pistol)
+    end
+end)
+```
+
 ## Next
 
 - [`basic_weapons`](https://github.com/YoItSoul/TrueSandbox/tree/dev/base/basic_weapons): a pistol and a rifle, with sounds, holds, pictures, and an attachment.

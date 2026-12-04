@@ -11,6 +11,8 @@ import Members from '../../../components/Members.astro';
 
 The game sends health and positions for you. For your own data, use a remote event. It's a named message with a fixed shape.
 
+It's also how a player asks for something. Their game can't change the world itself, so when they click a button that should give them a weapon or spawn a crate, their game sends a remote event, and the server checks it and does it.
+
 <Steps>
 
 1. Declare the event in `shared/`, so both sides use the same one.
@@ -23,12 +25,15 @@ The game sends health and positions for you. For your own data, use a remote eve
     return table.freeze({ SpawnCrateRequest = SpawnCrateRequest })
     ```
 
-2. Send it from the client.
+2. Send it from the client, here when the player clicks a button.
 
     ```lua title="client/spawn_input.luau"
     local RemoteEvents = require("../shared/remote_events")
 
-    Net.send(RemoteEvents.SpawnCrateRequest, { model = "crate_small" })
+    local button = UI.button({ anchor = "bottom_center", text = "Spawn a crate" })
+    button.pressed:connect(function()
+        Net.send(RemoteEvents.SpawnCrateRequest, { model = "crate_small" })
+    end)
     ```
 
 3. Check it on the server. Never trust what a client sends. Also check that the sender can act, because messages come from every player, including dead ones and [spectators](/api/players/#spectating).
