@@ -32,6 +32,7 @@ To change what one does, don't edit it here (these folders are replaced when the
 | `tools` | The tool gun: welds, ropes, hinges, balloons, thrusters, paint, and remove |
 | `training_yard` | Map: a 32 by 32 meter test area with ramps, steps, crates, and props |
 | `skate_park` | Map: a concrete lot with a half-pipe, a bowl, a fun box, and a rail, built in Blender as one model |
+| `meadow` | Map: a grassy plain with gentle hills, a hollow, and bumps to ramp off, under a cloudy sky, made by a script |
 | `warehouse` | Map: two halls joined by a door, with lamps, crates, team spawns, and a zone, made in TrenchBroom |
 | `foundry` | Map: a one-storey warehouse with offices, a loading bay, and a yard, at dusk |
 | `route9_motel` | Map: a roadside motel, diner, and fuel stop at night |

@@ -88,8 +88,24 @@ def unknown_mentions(known: Known, text: str, only_named_like_code: bool) -> lis
         if members is None or member in members or (only_named_like_code and member[0].isupper() and not called):
             continue
         near = tuple(f"{head}{separator}{name}" for name in closest(members, member))
-        unknown.append(Unknown(f"{head}{separator}{member}", near))
+        unknown.append(Unknown(f"{head}{separator}{member}", near, method_advice(known, head, separator, member)))
     return unknown
+
+
+def method_advice(known: Known, head: str, separator: str, member: str) -> str:
+    """For `Characters.moveTo` where `moveTo` is a method of a value (a `Character`), the way to
+    call it: on one of them, with a colon."""
+    if separator != "." or member not in known.methods:
+        return ""
+    owners = sorted(owner for owner, names in known.heads.items() if member in names and owner != head and owner[:1].isupper())
+    if not owners:
+        return ""
+    owner = owners[0]
+    value = owner[:1].lower() + owner[1:]
+    return (
+        f"`{head}.{member}` isn't in the API. `{member}` is a method of a `{owner}`, so call it on one "
+        f"with a colon, like `{value}:{member}(...)`, where `{value}` is a `{owner}` your code made or was given."
+    )
 
 
 def unknown_methods(known: Known, words: str, defined: set[str]) -> list[Unknown]:

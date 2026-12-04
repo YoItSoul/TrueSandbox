@@ -1,0 +1,9 @@
+# The whole ground is one model, made by source/make_meadow.py. "exact"
+# collision follows every slope and bump, so things roll down the hills.
+# Its surface is "grass", which grass scattering can pick.
+[[model]]
+name = "meadow"
+file = "models/meadow.glb"
+collision = "exact"
+mass = 1000
+surface = "grass"

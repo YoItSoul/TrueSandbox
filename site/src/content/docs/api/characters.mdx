@@ -68,21 +68,25 @@ A character turns at its `turnSpeed`. When it has to turn far to face the next p
 
 ## Following someone
 
-To have a character (an NPC) follow a player, like a pet or a companion, send it toward them again every so often. `moveTo` finds a route around walls each time, so it keeps up as they move.
+To have a character (an NPC) follow a player, like a pet or a companion, send it toward them again every so often. `moveTo` finds a route around walls each time, so it keeps up as they move. It's a method of the character you spawned, so call it on that one, like `dog:moveTo(...)`.
 
-```lua given="player: ServerPlayer"
-local dog = Characters.spawn(player.position + vector.create(2, 0, 0), { name = "Dog" })
+```lua server
+-- Every player who spawns gets a dog at their heels.
+local function giveDog(player: ServerPlayer)
+    local dog = Characters.spawn(player.position + vector.create(2, 0, 0), { name = "Dog" })
+    local following: Connection
+    following = Timers.every(0.5, function()
+        if not dog:isValid() or not player:isValid() then
+            following:disconnect()
+        elseif vector.magnitude(player.position - dog.position) > 3 then
+            dog:moveTo(player.position, { run = true })
+        else
+            dog:stopMoving()
+        end
+    end)
+end
 
-local following: Connection
-following = Timers.every(0.5, function()
-    if not dog:isValid() or not player:isValid() then
-        following:disconnect()
-    elseif vector.magnitude(player.position - dog.position) > 3 then
-        dog:moveTo(player.position, { run = true })
-    else
-        dog:stopMoving()
-    end
-end)
+Events.PlayerSpawned:connect(giveDog)
 ```
 
 ## A guard that shoots

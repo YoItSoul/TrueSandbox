@@ -1,0 +1,26 @@
+id = "meadow"
+name = "Meadow"
+version = "0.1.0"
+api_version = "0.2"
+kind = "map"
+picture = "assets/picture.webp"
+description = "A grassy plain with gentle hills, a hollow, and a few bumps to ramp off, under a partly cloudy sky."
+tips = [
+    "The bumps around the middle are for ramping off: get some speed first.",
+]
+authors = ["True Sandbox"]
+offers = ["spawns", "team_spawns", "zones"]
+
+[sky]
+hdri = "skies/kloofendal_48d_partly_cloudy_puresky_2k.hdr"
+hdri_rotation = 0
+sun_bearing = 135
+sun_elevation = 38
+sun_color = "#fff1dc"
+sun_brightness = 1.5
+ground = "#4f6a34"
+fog_density = 0.0005
+fog_color = "#b9c9d8"
+exposure = 0.85
+ambient = 0.55
+auto_exposure = 0.3

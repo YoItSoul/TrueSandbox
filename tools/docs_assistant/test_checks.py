@@ -40,6 +40,12 @@ class NameChecks(unittest.TestCase):
         self.assertEqual(unknown.name, "Entities.spwn")
         self.assertIn("Entities.spawn", unknown.closest)
 
+    def test_a_method_called_on_its_service_says_to_call_it_on_a_value(self):
+        known = verify.load_known(DATA / "api_known.json")
+        [unknown] = verify.problems_in(known, "```lua\nCharacters.moveTo(guard, target)\n```")
+        self.assertEqual(unknown.name, "Characters.moveTo")
+        self.assertIn("character:moveTo(...)", str(unknown))
+
     def test_real_members_and_luau_library_functions_pass(self):
         self.assertEqual(names_flagged("Use `Net.broadcast`, `Events.PlayerJoined`, `math.floor`, and `vector.create`."), [])
 
