@@ -6,6 +6,8 @@ import type { ImageMetadata } from 'astro';
 interface Props {
 	name: string;
 	toml?: boolean;
+	// Only the picture, for a page that shows the code its own way, step by step.
+	picture?: boolean;
 }
 
 interface PictureSettings {
@@ -13,7 +15,7 @@ interface PictureSettings {
 	caption?: string;
 }
 
-const { name, toml = false } = Astro.props;
+const { name, toml = false, picture: pictureOnly = false } = Astro.props;
 
 const scripts = import.meta.glob<string>('/examples/*/*/{shared,server,client}/**/*.luau', {
 	query: '?raw',
@@ -56,7 +58,7 @@ const manifest = toml ? manifests[`${folder}mod.toml`] : undefined;
 if (manifest !== undefined) {
 	files.unshift({ title: 'mod.toml', code: manifest.replace(/\r\n/g, '\n').trimEnd(), lang: 'toml' });
 }
-if (files.length === 0) {
+if (files.length === 0 && !pictureOnly) {
 	throw new Error(`<Example name="${name}" />: there's no example in site/examples/${name}/ with Luau files in shared/, server/, or client/. For an example that's only settings, add toml to show its mod.toml.`);
 }
 const picture = settings[`${folder}picture.json`];
@@ -71,7 +73,7 @@ function withoutStrictLine(code: string): string {
 ---
 
 <div class="example">
-	{files.map((file) => <Code code={file.code} lang={file.lang} title={file.title} />)}
+	{!pictureOnly && files.map((file) => <Code code={file.code} lang={file.lang} title={file.title} />)}
 	{
 		shown && (
 			<figure>

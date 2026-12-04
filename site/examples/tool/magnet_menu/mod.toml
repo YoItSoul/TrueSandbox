@@ -1,0 +1,9 @@
+id = "magnet_menu"
+name = "Magnet Tool"
+version = "0.1.0"
+api_version = "0.2"
+description = "The Magnet in the tool gun's menu, for Make a tool's last step."
+authors = ["True Sandbox"]
+
+[dependencies]
+tools = { version = "0.1" }

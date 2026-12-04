@@ -113,10 +113,23 @@ local function showPicked(picked: number)
     shown.cardFor(toolAt(picked)).panel.visible = true
 end
 
+-- The tool list scrolls to the button that has focus, but only once
+-- the window is laid out, a frame after it shows. So the picked tool
+-- gets focus then, and again whenever it changes while the window is
+-- open (R, or another mod's "tools:settings").
+local function focusPicked()
+    Timers.after(0, function()
+        if isOpen() then
+            window().toolButtons[pickedTool()]:focus()
+        end
+    end)
+end
+
 local function showWindow()
     local picked = pickedTool()
     if picked ~= shownTool then
         showPicked(picked)
+        focusPicked()
     end
     window().cardFor(toolAt(picked)).refresh()
 end
@@ -146,7 +159,7 @@ function setOpen(isOpening: boolean)
         shown.keys.refresh()
         shown.keys.panel.visible = Accessibility.current().hints
         showWindow()
-        shown.toolButtons[pickedTool()]:focus()
+        focusPicked()
     end
 end
 

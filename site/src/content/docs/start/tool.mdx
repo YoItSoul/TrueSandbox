@@ -4,6 +4,7 @@ description: Add a tool to the tool gun, with settings on its card, left and rig
 ---
 
 import { Steps, FileTree, Aside } from '@astrojs/starlight/components';
+import Example from '../../../components/Example.astro';
 
 A Magnet for Base's tool gun: click an object to pull the things near it in, right click to push them away. It's the [`magnet_tool` example](https://github.com/YoItSoul/TrueSandbox/tree/dev/examples/magnet_tool), cut short. The tool gun does the aiming, the reach, the settings card, and the checks. Your mod says what the tool does.
 
@@ -98,6 +99,8 @@ A Magnet for Base's tool gun: click an object to pull the things near it in, rig
     ```
 
 5. **Try it in Sandbox.** Take out the tool gun, press **E** for the tool menu, and pick **Magnet** under Physics. Change Pull on its card, then click a crate in a pile.
+
+    <Example name="tool/magnet_menu" picture />
 
 </Steps>
 
