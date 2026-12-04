@@ -1,0 +1,6 @@
+id = "coin_hud"
+name = "Coin HUD"
+version = "0.1.0"
+api_version = "0.2"
+description = "Coins for each kill, shown in the corner of the screen with a +10 that fades, and a health bar."
+authors = ["True Sandbox"]

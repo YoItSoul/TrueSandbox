@@ -1,0 +1,127 @@
+---
+title: Make a HUD
+description: Show each player their own numbers on screen, kept up to date by the server, with coins in the corner, a gain that fades, and a health bar.
+---
+
+import { Steps, FileTree } from '@astrojs/starlight/components';
+import Example from '../../../components/Example.astro';
+
+A HUD shows each player their own numbers. Here, the server pays coins for kills, and each player sees their coins in the top right corner, a "+10" under them for a moment when they go up, and a health bar in the bottom left. The server owns the numbers; a player's game only shows them, so no one can give themselves coins.
+
+<FileTree>
+- coin_hud/
+  - mod.toml
+  - shared/
+    - coins.luau
+  - server/
+    - coins.luau
+  - client/
+    - hud.luau
+</FileTree>
+
+<Steps>
+
+1. **Name the value both sides use**, in `shared/`. Start the key with your mod's id, so no other mod writes to it by mistake:
+
+    ```lua title="shared/coins.luau"
+    --!strict
+
+    -- The player value both sides use. Starting it with the mod's id keeps other mods off it.
+    return table.freeze({ KEY = "coin_hud:coins", STARTING = 100, PER_KILL = 10 })
+    ```
+
+2. **Keep the coins on the server**, as a [value on the player](/api/players/#values). `visibleTo = "owner"` sends it to that player's game, and to no one else's. [`Players.each`](/api/players/each/) gives everyone here now, and everyone who joins later, their starting coins. A kill pays the player who made it; a hit's `attacker` can also be a [character](/api/characters/), so check it's a player first:
+
+    ```lua title="server/coins.luau"
+    --!strict
+
+    -- The server keeps each player's coins as a value on the player that only they can see.
+    local Coins = require("../shared/coins")
+
+    Players.each(function(player)
+        player:setValue(Coins.KEY, Coins.STARTING, { visibleTo = "owner" })
+    end)
+
+    -- A kill pays the player who made it. The attacker can be a character, which has no coins.
+    Events.PlayerDied:connect(function(player, hit)
+        local killer = if hit then hit.attacker else nil
+        if killer and killer ~= player and typeof(killer) == "ServerPlayer" then
+            local paid = killer :: ServerPlayer
+            paid:setValue(Coins.KEY, paid:getValue(Coins.KEY, 0) + Coins.PER_KILL, { visibleTo = "owner" })
+        end
+    end)
+    ```
+
+3. **Show them on each player's screen.** Everything in `client/` runs in each player's own game, where [`LocalPlayer`](/api/players/) is them. Read the value with `getValue`, and `valueChanged` fires each time the server changes it, with the new value and the old one. A label in a [panel](/api/ui/panel/) at the `top_right` [anchor](/api/ui/#anchors) shows the coins, and a second label under it shows the gain for 2 seconds.
+
+    A [bar](/api/ui/bar/) can take a binding instead of a number: given `LocalPlayer.bind.health`, it follows health by itself, with no code to update it.
+
+    A mod can load before the player has joined, so the HUD starts once `LocalPlayer` is there:
+
+    ```lua title="client/hud.luau"
+    --!strict
+
+    -- The player's own HUD: coins in the top right corner, a "+10" under them that fades when they
+    -- go up, and a health bar in the bottom left corner that follows health by itself.
+    local Coins = require("../shared/coins")
+
+    local corner = UI.panel({ anchor = "top_right", offset = { x = -32, y = 32 }, gap = 4 })
+    local coinsLabel = UI.label({ parent = corner, text = "", role = "heading" })
+    local gainLabel = UI.label({ parent = corner, text = "", visible = false })
+
+    UI.bar({
+        anchor = "bottom_left",
+        offset = { x = 32, y = -32 },
+        value = LocalPlayer.bind.health,
+        max = LocalPlayer.bind.maxHealth,
+    })
+
+    local function showCoins(coins: number)
+        coinsLabel.text = `{coins} coins`
+    end
+
+    -- The gain shows for 2 seconds. A later gain starts the count again.
+    local gainShownUntil = 0
+    local function showGain(gain: number)
+        gainLabel.text = `+{gain}`
+        gainLabel.visible = true
+        gainShownUntil = Timers.now() + 2
+        Timers.after(2, function()
+            if Timers.now() >= gainShownUntil then
+                gainLabel.visible = false
+            end
+        end)
+    end
+
+    local function startHud()
+        showCoins(LocalPlayer:getValue(Coins.KEY, 0))
+        LocalPlayer.valueChanged:connect(function(key, value, old)
+            if key ~= Coins.KEY or typeof(value) ~= "number" then
+                return
+            end
+            showCoins(value)
+            if typeof(old) == "number" and value > old then
+                showGain(value - old)
+            end
+        end)
+    end
+
+    -- LocalPlayer is there once you've joined: a mod that loads before that waits for it.
+    if LocalPlayer:isValid() then
+        startHud()
+    else
+        Events.LocalPlayerSpawned:once(startHud)
+    end
+    ```
+
+</Steps>
+
+<Example name="hud/coin_hud" picture />
+
+## Going further
+
+- **Numbers for everyone:** `visibleTo = "everyone"` sends a value to every player's game, for things like a team or a score others see. Base's [scoreboard](/start/base-mod-contracts/#scoreboard) can show a player value as a column.
+- **One-off messages,** like "Round over", go better as a [remote event](/api/net/) than a value.
+- **A key that opens a panel:** make an [input action](/api/input/action/) and toggle the panel's `visible` when it's `pressed`. Players pick its key in the settings.
+- **The look:** every mod's UI shares the game's theme, so yours matches its menus without doing anything. [Theme](/api/ui/#theme) lists the parts you can pick, like the `role` that makes the coins a heading.
+- **Over things in the world:** [billboards](/api/ui/#billboards) put UI over a player or entity, like a name tag.
