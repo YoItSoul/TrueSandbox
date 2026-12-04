@@ -2,6 +2,6 @@
 	"alt": "Two mannequin soldiers in Meadow aiming basic rifles at each other: a blue-green friendly one on the left and a dark one with red joints, an enemy, on the right",
 	"with": ["bodies", "ual", "basic_weapons", "soldiers"],
 	"camera": { "position": [0, 1.4, -0.5], "lookAt": [0, 1.0, -4], "fieldOfView": 50 },
-	"frames": 60,
+	"frames": 40,
 	"player": { "position": [45, 1, 45], "facing": 0 }
 }
