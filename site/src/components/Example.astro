@@ -13,6 +13,8 @@ interface Props {
 interface PictureSettings {
 	alt: string;
 	caption?: string;
+	// A moving picture: an animated WebP that loops, shown as it was made.
+	clip?: { seconds: number; fps: number };
 }
 
 const { name, toml = false, picture: pictureOnly = false } = Astro.props;
@@ -77,7 +79,11 @@ function withoutStrictLine(code: string): string {
 	{
 		shown && (
 			<figure>
-				<Image src={shown} alt={picture.alt} />
+				{picture.clip ? (
+					<img src={shown.src} width={shown.width} height={shown.height} alt={picture.alt} loading="lazy" decoding="async" />
+				) : (
+					<Image src={shown} alt={picture.alt} />
+				)}
 				{picture.caption && <figcaption>{picture.caption}</figcaption>}
 			</figure>
 		)

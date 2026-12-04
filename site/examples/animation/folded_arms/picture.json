@@ -1,5 +1,5 @@
 {
-	"alt": "Two blue mannequins walking toward the camera in Training Yard: the one on the left swings its arms, and the one on the right keeps its arms folded across its chest while its legs walk",
+	"alt": "Two blue mannequins strolling toward the camera in Training Yard: the one on the left swings its arms, and the one on the right keeps its arms folded across its chest while its legs walk",
 	"with": [
 		"bodies",
 		"ual"
@@ -7,15 +7,15 @@
 	"camera": {
 		"position": [
 			0,
-			1.4,
-			1.5
+			1.3,
+			1.2
 		],
 		"lookAt": [
 			0,
 			0.9,
-			-3
+			-3.5
 		],
-		"fieldOfView": 50
+		"fieldOfView": 45
 	},
 	"frames": 90,
 	"player": {
@@ -25,5 +25,10 @@
 			45
 		],
 		"facing": 0
-	}
+	},
+	"clip": {
+		"seconds": 2,
+		"fps": 12
+	},
+	"width": 720
 }
