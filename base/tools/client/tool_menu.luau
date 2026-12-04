@@ -139,6 +139,9 @@ function setOpen(isOpening: boolean)
     end
     local shown = window()
     shown.panel.visible = isOpening
+    -- The tool gun's card under the crosshair steps aside while
+    -- this is open, like it does for the pause menu (tools.luau).
+    Messages.post("base:hud_covered", { by = "tool_menu", covered = isOpening })
     if isOpening then
         shown.keys.refresh()
         shown.keys.panel.visible = Accessibility.current().hints
@@ -176,7 +179,7 @@ end)
 -- chat while you type: "base:hud_covered") takes its place, so two
 -- windows never stack.
 Messages.listen("base:hud_covered", function(data: any)
-    if type(data) == "table" and data.covered == true and isOpen() then
+    if type(data) == "table" and data.by ~= "tool_menu" and data.covered == true and isOpen() then
         setOpen(false)
         KeyPicker.stopWaiting()
     end
@@ -337,7 +340,9 @@ end)
 -- other mods hear the new list, and the server hears the settings
 -- you saved for the new tools.
 
-Shared.onToolsChanged(function()
+-- The window is made again the same way when the screen changes
+-- size, so it fits the new one (menu_window.luau).
+local function remake()
     if view then
         local wasOpen = isOpen()
         view.panel:destroy()
@@ -347,6 +352,12 @@ Shared.onToolsChanged(function()
             setOpen(true)
         end
     end
+end
+
+Events.ScreenResized:connect(remake)
+
+Shared.onToolsChanged(function()
+    remake()
     postToolList()
     if LocalPlayer:isValid() then
         Values.sendAll()

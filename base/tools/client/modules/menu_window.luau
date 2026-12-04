@@ -6,17 +6,26 @@
 -- A window in the game's soft look:
 --
 --   Tool gun
---   Tools: two to a line  |  the picked tool's card, in a scroll
+--   the tools by category  |  the picked tool's card
 --   the keys .................................... Done
 --
 -- The keys line draws each key as the player sees it (UI.keyIcon):
 -- "[R] picks the next tool  ·  [E] or Done closes this".
 --
--- Every tool is a quiet button (style = "quiet"), and
--- client/tool_menu.luau makes the picked one the highlight pill.
--- The settings sit in a scroll of a fixed height, so the window
--- stays the same size whichever tool is picked and the tool
--- buttons never move under the pointer. A scroll keeps room for
+-- Every tool is a quiet button (style = "quiet"), two to a line
+-- under its category's caption, in the order the spawn menu lists
+-- them: each category where its first tool comes. client/tool_menu.luau
+-- makes the picked one the highlight pill.
+--
+-- The tools and the settings each sit in a scroll as tall as the
+-- screen has room for (bodyHeight), so the whole window fits on any
+-- screen and at any text size, it stays the same size whichever
+-- tool is picked, and the tool buttons never move under the
+-- pointer. Picking a tool with the arrow keys scrolls the list to
+-- it. The settings are as wide as the screen has room for too, up
+-- to SETTINGS_WIDTH, and client/tool_menu.luau makes the window
+-- again when the screen changes size. The keys line grows, so Done
+-- sits at the right edge however wide the tools came out. A scroll keeps room for
 -- the focus ring inside each edge, and its bar takes gapMedium, so
 -- a card in it is LIST_ROOM narrower than the scroll. Each tool's
 -- card comes from settings_view.luau. Tools other mods define come
@@ -32,9 +41,11 @@ local KeyWords = require("./key_words")
 local SettingsView = require("./settings_view")
 
 local TOOL_COLUMNS = 2
-local TOOL_WIDTH = 240
+local TOOL_WIDTH = 290
 local SETTINGS_WIDTH = 620
-local SETTINGS_HEIGHT = 520
+local LEAST_SETTINGS_WIDTH = 420
+local MOST_BODY_HEIGHT = 640
+local LEAST_BODY_HEIGHT = 240
 local SETTING_NAME_WIDTH = 220
 local DONE_WIDTH = 200
 
@@ -55,10 +66,23 @@ export type KeyLine = {
 
 local sizes = UI.getTheme().sizes
 local LIST_ROOM = sizes.gapMedium + 2 * (sizes.focusRing + sizes.focusGap)
-local BODY_WIDTH = TOOL_COLUMNS * TOOL_WIDTH
-    + (TOOL_COLUMNS - 1) * sizes.gapTiny
-    + sizes.gapLarge
-    + SETTINGS_WIDTH
+local TOOLS_WIDTH = TOOL_COLUMNS * TOOL_WIDTH + (TOOL_COLUMNS - 1) * sizes.gapTiny + LIST_ROOM
+-- What the window needs around its two scrolls: above and below,
+-- the heading, the keys line, and the gaps between them; on every
+-- side, the window's own edge and a margin to the screen's.
+local EDGE_ROOM = 4 * sizes.gapHuge
+local OUTSIDE_ROOM = 2 * sizes.control + 2 * sizes.gapMedium + EDGE_ROOM
+
+local function bodyHeight(): number
+    local _, height = UI.screenSize()
+    return math.clamp(math.floor(height - OUTSIDE_ROOM), LEAST_BODY_HEIGHT, MOST_BODY_HEIGHT)
+end
+
+local function settingsWidth(): number
+    local width = UI.screenSize()
+    local room = math.floor(width - TOOLS_WIDTH - sizes.gapLarge - EDGE_ROOM)
+    return math.clamp(room, LEAST_SETTINGS_WIDTH, SETTINGS_WIDTH)
+end
 
 local function small(parent: UIParent, text: string): UILabel
     return UI.label({ parent = parent, text = text, role = "small", verticalAlign = "center" })
@@ -69,8 +93,8 @@ end
 -- last icon is the button on ui_cancel, the menus' back action; on
 -- a keyboard that's Escape, which opens the pause menu instead, so
 -- it's left out. Without a key on reload, the first half goes.
-local function buildKeyLine(parent: UIParent, width: number): KeyLine
-    local panel = UI.panel({ parent = parent, layout = "row", gap = sizes.gapTiny, width = width })
+local function buildKeyLine(parent: UIParent): KeyLine
+    local panel = UI.panel({ parent = parent, layout = "row", gap = sizes.gapTiny, grow = true })
     local nextIcon = UI.keyIcon({ parent = panel, action = "reload" })
     local nextWords = small(panel, "picks the next tool  ·  ")
     local useIcon = UI.keyIcon({ parent = panel, action = "use" })
@@ -91,30 +115,44 @@ local function buildKeyLine(parent: UIParent, width: number): KeyLine
     return { panel = panel, refresh = refresh }
 end
 
-local function buildToolButtons(body: UIPanel): { UIButton }
-    local column = UI.panel({ parent = body, gap = sizes.gapSmall })
-    UI.label({ parent = column, text = "Tools", role = "caption" })
-    local grid = UI.panel({
-        parent = column,
-        layout = "grid",
-        columns = TOOL_COLUMNS,
-        gap = sizes.gapTiny,
-    })
+-- Each category's tools, as places in `tools`, with the categories
+-- in the order their first tools come.
+type Group = { name: string, places: { number } }
+
+local function byCategory(tools: { Shared.Tool }): { Group }
+    local groups: { Group } = {}
+    local groupOf: { [string]: Group } = {}
+    for place, tool in tools do
+        local group = groupOf[tool.category]
+        if not group then
+            group = { name = tool.category, places = {} }
+            groupOf[tool.category] = group
+            table.insert(groups, group)
+        end
+        table.insert(group.places, place)
+    end
+    return groups
+end
+
+local function buildToolButtons(list: UIScroll): { UIButton }
+    local tools = Shared.allTools()
     local buttons: { UIButton } = {}
-    for _, tool in Shared.allTools() do
-        local button =
-            UI.button({ parent = grid, text = Shared.titleOf(tool), style = "quiet", width = TOOL_WIDTH })
-        table.insert(buttons, button)
+    for _, group in byCategory(tools) do
+        UI.label({ parent = list, text = group.name, role = "caption" })
+        local grid = UI.panel({ parent = list, layout = "grid", columns = TOOL_COLUMNS, gap = sizes.gapTiny })
+        for _, place in group.places do
+            buttons[place] =
+                UI.button({ parent = grid, text = Shared.titleOf(tools[place]), style = "quiet", width = TOOL_WIDTH })
+        end
     end
     return buttons
 end
 
 -- The scroll the cards go in, and what makes a tool's card the
 -- first time it's asked for and hands back the same one after.
-local function cardMaker(body: UIPanel): (tool: Shared.Tool) -> SettingsView.View
-    local scroll = UI.scroll({ parent = body, width = SETTINGS_WIDTH, height = SETTINGS_HEIGHT })
+local function cardMaker(scroll: UIScroll): (tool: Shared.Tool) -> SettingsView.View
     local look: SettingsView.Look = {
-        width = SETTINGS_WIDTH - LIST_ROOM - 2 * sizes.gapMedium,
+        width = scroll.width - LIST_ROOM - 2 * sizes.gapMedium,
         nameWidth = SETTING_NAME_WIDTH,
     }
     local cards: { [string]: SettingsView.View } = {}
@@ -132,10 +170,13 @@ local function build(): Window
     local panel = UI.panel({ anchor = "center", gap = sizes.gapMedium, visible = false })
     UI.label({ parent = panel, text = "Tool gun", role = "heading" })
     local body = UI.panel({ parent = panel, layout = "row", gap = sizes.gapLarge })
-    local toolButtons = buildToolButtons(body)
-    local cardFor = cardMaker(body)
+    local height = bodyHeight()
+    local list = UI.scroll({ parent = body, width = TOOLS_WIDTH, height = height, gap = sizes.gapSmall })
+    local settings = UI.scroll({ parent = body, width = settingsWidth(), height = height })
+    local toolButtons = buildToolButtons(list)
+    local cardFor = cardMaker(settings)
     local bottom = UI.panel({ parent = panel, layout = "row", gap = sizes.gapLarge })
-    local keys = buildKeyLine(bottom, BODY_WIDTH - DONE_WIDTH - sizes.gapLarge)
+    local keys = buildKeyLine(bottom)
     local done = UI.button({
         parent = bottom,
         text = "Done",
