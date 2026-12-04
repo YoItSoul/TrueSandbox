@@ -29,6 +29,10 @@ ANALYZER_LINE = re.compile(r"^(?P<file>.+?)\((?P<line>\d+),(?P<column>\d+)\): (?
 # be checked.
 UNRESOLVED = ("Unknown require", "Cannot require", "unresolved require")
 UNRESOLVED_SAID = "This requires a file the answer doesn't include, so nothing it gives can be checked. Include that file as its own code block, with its path as the block's first line, or don't require it."
+# A file that's there but returns nothing can't be required either, and the analyzer says so in
+# a message that also starts "Cannot require": said apart, or the rewrite looks for a missing file.
+NO_RETURN = "does not return exactly 1 value"
+NO_RETURN_SAID = "The file this requires doesn't return a value, so it can't be required. End that file with `return` and what other files use from it, like `return table.freeze({ Moon = Moon })`, or don't require it."
 REQUIRED = re.compile(r"""require\(\s*["']([^"']+)["']""")
 # A file's path written just above its block, like "`server/main.luau`:", counts as its first line.
 PATH_ABOVE = re.compile(r"(?P<path>(?P<realm>server|client|shared)/[\w/]+\.luau)\W*$")
@@ -146,6 +150,8 @@ def unmade_locals(block: Block) -> list[Problem]:
 
 def said_plainly(message: str) -> str:
     """The analyzer's message, or what to do about it where its own words don't say."""
+    if NO_RETURN in message:
+        return NO_RETURN_SAID
     if any(said in message for said in UNRESOLVED):
         return UNRESOLVED_SAID
     unknown = UNKNOWN_GLOBAL.match(message)

@@ -146,6 +146,14 @@ class CodeChecks(unittest.TestCase):
         )
         self.assertEqual(code_problems(answer), {"shared/modes.luau": [], "server/main.luau": []})
 
+    def test_a_shared_file_that_returns_nothing_says_to_return_something(self):
+        answer = (
+            '```lua\n-- shared/modes.luau\nMovement.defineMode("moon", { gravityScale = 0.16 })\n```\n\n'
+            '```lua\n-- server/main.luau\nlocal Modes = require("../shared/modes")\nprint(Modes)\n```'
+        )
+        [problem] = code_problems(answer)["server/main.luau"]
+        self.assertIn("doesn't return a value", problem)
+
     def test_a_path_under_the_strict_line_still_names_the_file(self):
         answer = '```lua\n--!strict\n-- client/hud.luau\nprint(UI.screenSize())\n```'
         self.assertEqual(list(code_problems(answer)), ["client/hud.luau"])
