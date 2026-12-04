@@ -25,7 +25,7 @@ The server decides what was used: it looks from the player's eyes the way they f
 
 Things can also be usable from the start, with `usable = true` and `use_text = "Open"` on the model in [models.toml](/start/mod-format/).
 
-Being usable only shows the prompt: what happens is up to your code, in `used` or [`Events.PlayerUsed`](#on-the-server). For a door, Base's doors mod already has one that opens and closes with use, locks, and breaks: `Entities.spawn("doors:door", spot, { frozen = true })`, with your mod depending on `doors`. Its [README](https://github.com/YoItSoul/TrueSandbox/blob/dev/base/doors/README.md) says how to lock one and what it tells your code. For a thing of your own that keeps its state, like a switch that stays on, see [Make a scripted entity](/start/scripted-entity/).
+Being usable only shows the prompt: what happens is up to your code, in `used` or [`Events.PlayerUsed`](#on-the-server). For a door, Base's doors mod already has one that opens and closes with use, locks, and breaks: `Entities.spawn("doors:door", spot, { frozen = true })`, with your mod depending on `doors`. That's all: the doors mod makes it usable and swings it open when it's used, so your code doesn't set `usable` or listen for `used` on it. Its [README](https://github.com/YoItSoul/TrueSandbox/blob/dev/base/doors/README.md) says how to lock one and what it tells your code. For a thing of your own that keeps its state, like a switch that stays on, see [Make a scripted entity](/start/scripted-entity/).
 
 ## On the server
 
