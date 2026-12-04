@@ -4,6 +4,8 @@ One clump of grass about 30 cm tall, cut from Poly Haven's grass_medium_01 card 
 CREDITS.md links it), on three upright cards crossed like a star. Each card is made twice, back to
 back, with normals pointing up, so both sides catch the light the way the ground under them does.
 That's 12 triangles and one 512 by 256 picture, in the ground's green and darker toward the roots.
+Each card's second UVs hold its plane's normal (x and z), which the game's grass uses to fade a
+card out as it turns edge-on to the camera, where it would show as a thin upright sliver.
 
     python make_grass_tuft.py <folder with the downloaded textures>
 
@@ -70,30 +72,34 @@ def card_picture(folder: Path) -> bytes:
 
 
 def cards():
-    positions, uvs, triangles = [], [], []
+    positions, uvs, planes, triangles = [], [], [], []
     for at in range(CARDS):
         angle = math.pi * at / CARDS
         side = np.array([math.cos(angle), 0.0, math.sin(angle)]) * WIDTH / 2
+        plane = (-math.sin(angle), math.cos(angle))
         corners = [-side, side, side + [0, HEIGHT, 0], -side + [0, HEIGHT, 0]]
         for flipped in (False, True):
             first = len(positions)
             positions += corners
             uvs += [(0, 1), (1, 1), (1, 0), (0, 0)]
+            planes += [plane] * 4
             quad = [(0, 1, 2), (0, 2, 3)] if not flipped else [(0, 2, 1), (0, 3, 2)]
             triangles += [first + corner for triangle in quad for corner in triangle]
     positions = np.array(positions, dtype=np.float32)
     normals = np.tile(np.array([0, 1, 0], dtype=np.float32), (len(positions), 1))
-    return positions, normals, np.array(uvs, dtype=np.float32), np.array(triangles, dtype=np.uint16)
+    floats = lambda rows: np.array(rows, dtype=np.float32)  # noqa: E731
+    return positions, normals, floats(uvs), floats(planes), np.array(triangles, dtype=np.uint16)
 
 
 def main(folder: Path):
-    positions, normals, uvs, triangles = cards()
+    positions, normals, uvs, planes, triangles = cards()
     buffer = Buffer()
     primitive = {
         "attributes": {
             "POSITION": buffer.add_accessor(positions, "VEC3", 5126, 34962),
             "NORMAL": buffer.add_accessor(normals, "VEC3", 5126, 34962),
             "TEXCOORD_0": buffer.add_accessor(uvs, "VEC2", 5126, 34962),
+            "TEXCOORD_1": buffer.add_accessor(planes, "VEC2", 5126, 34962),
         },
         "indices": buffer.add_accessor(triangles, "SCALAR", 5123, 34963),
         "material": 0,
