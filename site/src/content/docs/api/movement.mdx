@@ -14,13 +14,15 @@ Movement lets a mod change how players move: lower gravity, more jumps in the ai
 
 ```lua shared
 -- shared/modes.luau: run on both sides, so players' games predict the mode.
-Movement.defineMode("moon", {
+local MOON = Movement.defineMode("moon", {
     gravityScale = 0.16,
     airJumps = 1,
     airControl = 0.6,
     jumpHeight = 2,
 })
-Movement.defineMode("ghost", { fly = true, collide = false, flySpeed = 12 })
+local GHOST = Movement.defineMode("ghost", { fly = true, collide = false, flySpeed = 12 })
+
+return table.freeze({ MOON = MOON, GHOST = GHOST })
 ```
 
 ```lua server given="player: ServerPlayer"
@@ -47,6 +49,8 @@ local DASH = Movement.defineMode("dash", {
     keys = { "dash" },
     numbers = { cooldown = 0, dashLeft = 0 },
 })
+
+return table.freeze({ DASH = DASH })
 ```
 
 ```lua shared

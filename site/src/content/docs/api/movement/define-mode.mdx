@@ -23,7 +23,7 @@ local GHOST = Movement.defineMode("ghost", { fly = true, collide = false, flySpe
 print(MOON, ICE, GHOST) -- "my_mod:moon" "my_mod:ice" "my_mod:ghost"
 ```
 
-Then, on the server, `player.moveMode = MOON` switches a player, and `nil` puts them back to walking.
+End that file with `return table.freeze({ MOON = MOON, ICE = ICE, GHOST = GHOST })`, since a file that's required has to return a value. Then, on the server, `player.moveMode = Modes.MOON` (with `local Modes = require("../shared/modes")`) switches a player, and `nil` puts them back to walking.
 
 ## Parameters
 
