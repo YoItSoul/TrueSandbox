@@ -94,19 +94,29 @@ def heights(x, z):
     return ground
 
 
+# The vertex colors take the ground texture's average color to the grass tufts' average (both
+# measured from their pictures), a little darker since massed grass reads darker than one card, so
+# where the tufts thin out far away the ground underneath is the
+# same green and the grass doesn't stop at a line.
+TO_TUFTS = np.array([0.77, 0.88, 0.67])
+# Yellower, drier green, and deeper, wetter green, for the patches that read from a hill.
+DRIER = np.array([1.18, 1.05, 0.80])
+WETTER = np.array([0.82, 0.96, 1.10])
+
+
 def shading(x, z, normals):
-    """Soft patches of lighter, yellower and darker, greener grass, and a little darker on steep
-    slopes, as vertex colors that multiply the texture."""
+    """Vertex colors that multiply the texture: the tufts' green, in broad drifts of drier and
+    wetter grass tens of meters across, smaller patches lighter and darker inside them, and a
+    little darker on steep slopes."""
     rng = np.random.default_rng(SEED + 1)
-    patches = rolling(x, z, rng, 7, 40.0, 9.0, 1.0)
-    patches = np.clip(patches * 0.5 + 0.5, 0.0, 1.0)
+    drifts = np.clip(rolling(x, z, rng, 5, 150.0, 55.0, 1.0) * 0.6 + 0.5, 0.0, 1.0)
+    patches = np.clip(rolling(x, z, rng, 7, 40.0, 9.0, 1.0) * 0.5 + 0.5, 0.0, 1.0)
     steep = 1.0 - normals[..., 1]
-    light = 0.62 + 0.16 * patches - 0.22 * steep
-    red = light * (0.92 + 0.08 * patches)
-    green = light
-    blue = light * (0.90 + 0.06 * (1 - patches))
+    light = 0.78 + 0.10 * patches + 0.14 * (drifts - 0.5) - 0.25 * steep
+    hue = DRIER * drifts[..., None] + WETTER * (1.0 - drifts[..., None])
+    color = TO_TUFTS * hue * light[..., None]
     alpha = np.ones_like(light)
-    return np.stack([red, green, blue, alpha], axis=-1).astype(np.float32)
+    return np.concatenate([np.clip(color, 0.0, 1.0), alpha[..., None]], axis=-1).astype(np.float32)
 
 
 def ground_mesh():
