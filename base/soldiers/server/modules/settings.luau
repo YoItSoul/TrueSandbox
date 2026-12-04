@@ -132,13 +132,15 @@ return table.freeze({
     STRIKE_DISTANCE = 6,
 
     -- Rifleman: finds cover within COVER_SEARCH meters, a spot where it
-    -- is hidden crouching but can see you standing, and holds there.
+    -- is hidden to the chest crouching but can see you standing, and
+    -- holds there. It looks for it along COVER_RAYS lines from your eyes,
+    -- fanned across the ground around it.
     -- It stands to fire for PEEK_SECONDS, then ducks for DUCK_SECONDS.
     -- When it loses sight of you, it keeps firing at the spot it last
     -- saw you for SUPPRESS_SECONDS so you stay down, with its aim
     -- SUPPRESS_AIM times looser.
     COVER_SEARCH = 10,
-    COVER_TRIES = 16,
+    COVER_RAYS = 24,
     PEEK_SECONDS = 2.5,
     DUCK_SECONDS = 1.5,
     SUPPRESS_SECONDS = 6,

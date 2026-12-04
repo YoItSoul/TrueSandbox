@@ -26,10 +26,12 @@ type Target = Soldier.Target
 
 local Tactics = {}
 
--- Where a person's eyes and a crouching or standing soldier's eyes
--- are, above where they stand.
+-- Where a person's eyes are above their position, where their
+-- position is above the floor, and, above the floor, a crouching
+-- soldier's chest and a standing soldier's eyes.
 local EYES_ABOVE_POSITION = 0.65
-local CROUCHED_EYES = 1.0
+local POSITION_ABOVE_FLOOR = 0.9
+local CROUCHED_CHEST = 0.8
 local STANDING_EYES = 1.6
 local ARRIVED = 1.5
 local SAME_GOAL = 1
@@ -61,6 +63,13 @@ local function flat(direction: vector): vector
     local level = vector.create(direction.x, 0, direction.z)
     local length = vector.magnitude(level)
     return if length > 0 then level / length else vector.create(0, 0, -1)
+end
+
+-- How far apart two spots are across the ground. A character's
+-- position is at its middle, and a route's points are near the floor.
+local function levelDistance(a: vector, b: vector): number
+    local apart = a - b
+    return vector.magnitude(vector.create(apart.x, 0, apart.z))
 end
 
 -- Turn a level direction around the up axis.
@@ -186,7 +195,7 @@ local function flanker(soldier: Soldier, sighting: Sighting, now: number, all: {
     end
     character:lookAt(nil)
     local goal = soldier.goal
-    if not goal or vector.magnitude(goal - character.position) < ARRIVED then
+    if not goal or levelDistance(goal, character.position) < ARRIVED then
         -- Round the side, or nowhere to go round: attack from here.
         soldier.isSpotted = true
         return
@@ -238,12 +247,60 @@ local function isBlocked(from: vector, to: vector, ignore: { Entity | Player }):
     return hit ~= nil and hit.distance < distance - 0.3
 end
 
+-- A route's points float a little over the floor, so find the floor
+-- itself under a spot.
+local function floorUnder(spot: vector): vector
+    local hit = Physics.raycast(spot + vector.create(0, 0.5, 0), vector.create(0, -1, 0), { range = 1.5 })
+    return if hit then hit.point else spot
+end
+
 -- Low cover: from the target's eyes, a soldier crouching at the spot
--- is hidden, and one standing there can see over.
+-- is hidden to the chest, and one standing there can see over.
 local function isCover(spot: vector, eyes: vector, ignore: { Entity | Player }): boolean
-    local low = spot + vector.create(0, CROUCHED_EYES, 0)
-    local high = spot + vector.create(0, STANDING_EYES, 0)
+    local floor = floorUnder(spot)
+    local low = floor + vector.create(0, CROUCHED_CHEST, 0)
+    local high = floor + vector.create(0, STANDING_EYES, 0)
     return isBlocked(eyes, low, ignore) and not isBlocked(eyes, high, ignore)
+end
+
+-- Places to try for cover: sweep level lines from the target across
+-- the ground around the soldier, at the height of a crouching
+-- soldier's chest, and try just behind everything they hit: past its
+-- far side, found by looking back from a little beyond it.
+local BEHIND_COVER = 0.5
+local DEEPEST_COVER = 3
+
+local function behind(hit: vector, direction: vector, ignore: { Entity | Player }): vector
+    local beyond = hit + direction * DEEPEST_COVER
+    local back = Physics.raycast(beyond, -direction, { range = DEEPEST_COVER, ignore = ignore })
+    local farSide = if back then back.point else hit
+    return farSide + direction * BEHIND_COVER
+end
+
+local function placesToTry(soldier: Soldier, from: vector, ignore: { Entity | Player }): { vector }
+    local character = soldier.character
+    local distance = math.max(levelDistance(character.position, from), 1)
+    local level = flat(character.position - from)
+    local spread = math.deg(math.atan2(Settings.COVER_SEARCH, distance))
+    local places = {}
+    for index = 0, Settings.COVER_RAYS - 1 do
+        local direction = turned(level, -spread + 2 * spread * index / (Settings.COVER_RAYS - 1))
+        local hit = Physics.raycast(from, direction, { range = distance + Settings.COVER_SEARCH, ignore = ignore })
+        if hit then
+            table.insert(places, behind(hit.point, direction, ignore))
+        end
+    end
+    return places
+end
+
+-- Routes go round the map, but not round loose things like crates, so
+-- a spot to crouch at must also have room: nothing where the body goes.
+local ROOM = 0.35
+local ROOM_HEIGHT = 0.6
+
+local function hasRoom(spot: vector, soldier: Soldier): boolean
+    local middle = floorUnder(spot) + vector.create(0, ROOM_HEIGHT, 0)
+    return #Physics.overlap({ sphere = ROOM }, middle, { ignore = { soldier.character.entity } }) == 0
 end
 
 local function coverSpot(soldier: Soldier, sighting: Sighting): vector?
@@ -252,13 +309,13 @@ local function coverSpot(soldier: Soldier, sighting: Sighting): vector?
     local ignore = { Soldier.bodyOf(sighting.who), character.entity }
     local best: vector? = nil
     local bestDistance = math.huge
-    for _ = 1, Settings.COVER_TRIES do
-        local angle = math.random() * math.pi * 2
-        local reach = math.random() * Settings.COVER_SEARCH
-        local wanted = character.position + vector.create(math.cos(angle) * reach, 0, math.sin(angle) * reach)
-        local spot = Navigation.closestPoint(wanted)
-        local distance = if spot then vector.magnitude(spot - character.position) else math.huge
-        if spot and distance < bestDistance and isCover(spot, eyes, ignore) and reachable(soldier, spot) then
+    local chest = sighting.position + vector.create(0, CROUCHED_CHEST - POSITION_ABOVE_FLOOR, 0)
+    for _, place in placesToTry(soldier, chest, ignore) do
+        local spot = Navigation.closestPoint(place)
+        local distance = if spot then levelDistance(spot, character.position) else math.huge
+        local isCloser = spot ~= nil and distance < bestDistance and distance <= Settings.COVER_SEARCH
+        local isGood = isCloser and isCover(spot :: vector, eyes, ignore) and hasRoom(spot :: vector, soldier)
+        if isGood and reachable(soldier, spot :: vector) then
             best, bestDistance = spot, distance
         end
     end
@@ -296,7 +353,7 @@ local function rifleman(soldier: Soldier, sighting: Sighting, now: number)
         soldier.plannedAt = now
     end
     local goal = soldier.goal :: vector
-    if vector.magnitude(goal - character.position) > ARRIVED then
+    if character.isMoving or levelDistance(goal, character.position) > ARRIVED then
         character.crouching = false
         Combat.engage(soldier, sighting, now)
         goTo(soldier, goal, true)
@@ -327,7 +384,7 @@ local function follow(soldier: Soldier)
     if not anchor then
         return
     end
-    local distance = vector.magnitude(anchor - character.position)
+    local distance = levelDistance(anchor, character.position)
     if soldier.holdAt then
         if distance > ARRIVED then
             goTo(soldier, anchor, distance > Settings.FOLLOW_RUN)

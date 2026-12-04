@@ -1,0 +1,7 @@
+{
+	"alt": "A black-and-red enemy mannequin standing up behind two big crates in Training Yard to fire its rifle over them at a blue player across the yard, seen from the side",
+	"with": ["bodies", "ual", "basic_weapons", "soldiers"],
+	"camera": { "position": [11.5, 2.3, 4.0], "lookAt": [5.9, 0.9, 4.6], "fieldOfView": 58 },
+	"frames": 480,
+	"player": { "position": [5.6, 1, 0.5], "facing": 180 }
+}

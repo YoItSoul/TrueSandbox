@@ -116,6 +116,12 @@ end)
 
 While it keeps someone in sight, it fires every other check, a shot every 0.6 seconds. Characters' own [senses](#senses) can choose the target instead: aim at whoever [`Events.CharacterNoticed`](/api/events/character-noticed/) names.
 
+## Soldiers from Base
+
+Base's [Soldiers](/start/base-mod-contracts/#soldiers) mod builds whole fights out of characters: friendly soldiers who follow you, and enemies who assault, flank, sneak up, or pin you down from cover, sharing what they see as a squad. Your mod asks for one with a message. This rifleman finds the low cover behind the training yard's big crates by itself, crouches there, and stands up to fire over it:
+
+<Example name="characters/rifleman_cover" />
+
 ## Body animations
 
 A character plays its body's clips with [Animation](/api/animation/), like any person. A clip that doesn't loop holds its last frame, so a character that kneels stays kneeling until you stop it.

@@ -1,0 +1,9 @@
+id = "rifleman_cover"
+name = "Rifleman Cover"
+version = "0.1.0"
+api_version = "0.2"
+description = "A rifleman from Base's soldiers mod behind the training yard's big crates, who ducks behind them and peeks over to fire."
+authors = ["True Sandbox"]
+
+[dependencies]
+soldiers = "0.1"
