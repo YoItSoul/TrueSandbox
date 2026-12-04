@@ -36,6 +36,17 @@ Server.
 
 Friendly soldiers are on the side `allied_soldiers` and enemies on `enemy_soldiers`, for [`Characters.setRelation`](/api/characters/set-relation/). Each soldier's entity has the value `soldiers:side`, `friendly` or `enemy`, which everyone can read. Friendly soldiers are tagged `officer`, so People's suspects react to them as they do to players.
 
+## Zombies
+
+Server.
+
+| Topic | Sent by | Heard by | Data |
+| --- | --- | --- | --- |
+| `zombies:spawn` | Your mod | zombies | `x`, `y`, `z` (numbers). `kind`: `walker` or `runner`; anything else counts as walker. Optional: `facing` (degrees). |
+| `zombies:spawned` | zombies | Nobody | `entity`, `kind`. |
+
+Zombies are on the side `zombies`, enemies of players, and go for anyone alive who isn't a zombie. Each one's entity is tagged `zombie`. They move on their own moves, `zombies:walker` and `zombies:runner` ([`Animation.setMoves`](/api/animation/set-moves/)).
+
 ## Doors
 
 Server.

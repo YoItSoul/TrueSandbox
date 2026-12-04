@@ -1,0 +1,15 @@
+id = "zombies"
+name = "Zombies"
+version = "0.1.0"
+api_version = "0.2"
+description = "Walkers that shamble after you and scratch, and runners that sprint and bite. They rise out of the ground, hear gunshots, and go for anyone alive."
+authors = ["True Sandbox"]
+rating = "16+"
+# Zombies move on the Universal Animation Library's zombie clips, and
+# wear the licensed Rocketbox people when that pack is there, or else
+# Base's open mannequin.
+[dependencies]
+ual = "0.1"
+building_blocks = "0.1"
+people_bodies = { version = "0.1", optional = true }
+bodies = { version = "0.1", optional = true }
