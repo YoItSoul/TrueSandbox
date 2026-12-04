@@ -1,0 +1,9 @@
+id = "shot_karts"
+name = "Shot Karts"
+version = "0.1.0"
+api_version = "0.2"
+description = "Two of the open kart example's karts with Base's vehicle damage: one shot up, one wrecked."
+authors = ["True Sandbox"]
+
+[dependencies]
+vehicle_damage = { version = "0.1", optional = true }

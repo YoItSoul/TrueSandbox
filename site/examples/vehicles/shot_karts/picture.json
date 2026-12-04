@@ -1,0 +1,25 @@
+{
+	"alt": "Three small karts in Training Yard: in the middle one with a driver, on the left one with its nose shot off and lying in front of it and its front left wheel flat, and on the right a dark burnt wreck with its wheels flat and its parts blown off",
+	"with": [
+		"bodies",
+		"ual",
+		"vehicles",
+		"explosions",
+		"vehicle_damage",
+		"../site/examples/vehicles/open_kart"
+	],
+	"camera": {
+		"position": [
+			0,
+			1.3,
+			1.4
+		],
+		"lookAt": [
+			0,
+			0.35,
+			-3.2
+		],
+		"fieldOfView": 55
+	},
+	"frames": 150
+}

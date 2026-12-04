@@ -217,6 +217,8 @@ local function knockOff(vehicle: ServerEntity, part: string, away: vector)
         return
     end
     local piece = Entities.spawn(pieceModel, at, { rotation = vehicle.rotation })
+    -- It starts inside the vehicle's shape, so it mustn't catch on it.
+    Physics.noCollide(piece, vehicle)
     piece.velocity = vehicle.velocity + away * settings.knockSpeed
     fadeLater(piece, settings.pieceSeconds)
 end
