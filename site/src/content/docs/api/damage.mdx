@@ -236,6 +236,8 @@ When a player or character dies, their body falls over as a [ragdoll](/start/mod
 Damage.setRagdolls({ maxCount = 8, push = 0.5 })
 ```
 
+A body killed by a sharp prop (`sharp = true` in its [models.toml](/start/mod-format/#modelstoml), like a saw blade) is cut where the hit struck: the bone nearest the hit comes off with everything under it, and each piece falls on its own (decision 0111). `cuts = false` turns that off.
+
 `Damage.getRagdolls()` gives back what's set now, every field filled in.
 
 These bodies are drawn by each player's game, from the pose the person died in; the server only knows where the body lies. For bodies the server keeps, which mods can pose, drag, and save, spawn a [ragdoll entity](/api/entities/#ragdolls) instead.

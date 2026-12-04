@@ -159,6 +159,7 @@ export type RagdollSettings = {
     read enabled: boolean?,
     read maxCount: number?,
     read push: number?,
+    read cuts: boolean?,
 }
 
 export type BloodSettings = {
@@ -181,6 +182,7 @@ export type CurrentRagdolls = {
     read enabled: boolean,
     read maxCount: number,
     read push: number,
+    read cuts: boolean,
 }
 
 export type CurrentPropDamage = {

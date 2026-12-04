@@ -333,6 +333,7 @@ server        read CurrentPropDamage.energyPerDamage: number
 server        read CurrentPropDamage.minEnergy: number
 server        read CurrentPropDamage.sharpMultiplier: number
 server        export type CurrentRagdolls = {...}
+server        read CurrentRagdolls.cuts: boolean
 server        read CurrentRagdolls.enabled: boolean
 server        read CurrentRagdolls.maxCount: number
 server        read CurrentRagdolls.push: number
@@ -1308,6 +1309,7 @@ server        read PushOptions.position: vector
 server        read PushOptions.push: number
 server        read PushOptions.radius: number
 server        export type RagdollSettings = {...}
+server        read RagdollSettings.cuts: boolean?
 server        read RagdollSettings.enabled: boolean?
 server        read RagdollSettings.maxCount: number?
 server        read RagdollSettings.push: number?

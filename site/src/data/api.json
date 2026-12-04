@@ -4646,6 +4646,15 @@
 			"experimental": false
 		}
 	],
+	"CurrentRagdolls.cuts": [
+		{
+			"declaration": "read CurrentRagdolls.cuts: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"CurrentRagdolls.enabled": [
 		{
 			"declaration": "read CurrentRagdolls.enabled: boolean",
@@ -14595,6 +14604,15 @@
 	"PushOptions.radius": [
 		{
 			"declaration": "read PushOptions.radius: number",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"RagdollSettings.cuts": [
+		{
+			"declaration": "read RagdollSettings.cuts: boolean?",
 			"realms": [
 				"server"
 			],
