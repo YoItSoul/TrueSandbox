@@ -765,7 +765,7 @@ server        export type InteractionTargets = "entities" | "people" | "everythi
 server+client declare Interactions: {...}
 server        Interactions.add: (name: string, definition: InteractionDefinition) -> Connection
 server        Interactions.all: () -> { InteractionDescriptor }
-client        Interactions.ask: (answer: (offer: InteractionOffer) -> ()) -> ()
+client        Interactions.ask: (answer: (offer: InteractionOffer) -> (), options: InteractionAskOptions?) -> ()
 server+client read Interactions.range: number
 client        Interactions.run: (name: string, answer: ((answer: RequestAnswer) -> ())?) -> ()
 server        export type InterestTierSettings = {...}

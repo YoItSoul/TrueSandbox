@@ -1041,16 +1041,22 @@ export type OfferedInteraction = {
     read text: string,
     read group: string?,
     read icon: string?,
+    read count: number?, -- experimental
 }
 
 export type InteractionOffer = {
     read target: Entity?,
     read interactions: { OfferedInteraction },
+    read targets: { Entity }?, -- experimental
+}
+
+export type InteractionAskOptions = { -- experimental
+    read targets: { Entity }?, -- experimental
 }
 
 declare Interactions: {
     read range: number,
-    ask: (answer: (offer: InteractionOffer) -> ()) -> (),
+    ask: (answer: (offer: InteractionOffer) -> (), options: InteractionAskOptions?) -> (),
     run: (name: string, answer: ((answer: RequestAnswer) -> ())?) -> (),
 }
 

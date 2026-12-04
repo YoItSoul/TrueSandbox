@@ -1073,6 +1073,8 @@ export type UndoEntry = {
 export type RequestAnswer = {
     read allowed: boolean,
     read reason: string?,
+    read ran: number?, -- experimental
+    read refused: number?, -- experimental
 }
 
 export type WeaponsService = {

@@ -9044,6 +9044,15 @@
 			"experimental": false
 		}
 	],
+	"InteractionAskOptions.targets": [
+		{
+			"declaration": "read InteractionAskOptions.targets: { Entity }?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"InteractionDefinition.anyone": [
 		{
 			"declaration": "read InteractionDefinition.anyone: boolean?",
@@ -9206,6 +9215,15 @@
 			"experimental": false
 		}
 	],
+	"InteractionOffer.targets": [
+		{
+			"declaration": "read InteractionOffer.targets: { Entity }?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"InteractionRequest.allowed": [
 		{
 			"declaration": "InteractionRequest.allowed: boolean",
@@ -9281,7 +9299,7 @@
 	],
 	"Interactions.ask": [
 		{
-			"declaration": "Interactions.ask: (answer: (offer: InteractionOffer) -> ()) -> ()",
+			"declaration": "Interactions.ask: (answer: (offer: InteractionOffer) -> (), options: InteractionAskOptions?) -> ()",
 			"realms": [
 				"client"
 			],
@@ -12230,6 +12248,15 @@
 			"experimental": false
 		}
 	],
+	"OfferedInteraction.count": [
+		{
+			"declaration": "read OfferedInteraction.count: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"OfferedInteraction.group": [
 		{
 			"declaration": "read OfferedInteraction.group: string?",
@@ -15093,6 +15120,17 @@
 			"experimental": false
 		}
 	],
+	"RequestAnswer.ran": [
+		{
+			"declaration": "read RequestAnswer.ran: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"RequestAnswer.reason": [
 		{
 			"declaration": "read RequestAnswer.reason: string?",
@@ -15102,6 +15140,17 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"RequestAnswer.refused": [
+		{
+			"declaration": "read RequestAnswer.refused: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"RespawnOptions.position": [
@@ -29964,6 +30013,15 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"type InteractionAskOptions": [
+		{
+			"declaration": "export type InteractionAskOptions = {...}",
+			"realms": [
+				"client"
+			],
+			"experimental": true
 		}
 	],
 	"type InteractionDefinition": [
