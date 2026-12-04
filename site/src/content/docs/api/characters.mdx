@@ -6,6 +6,7 @@ description: People your mod controls (NPCs), who walk, look around, and get hur
 import Realms from '../../../components/Realms.astro';
 import Experimental from '../../../components/Experimental.astro';
 import Members from '../../../components/Members.astro';
+import Example from '../../../components/Example.astro';
 
 <Realms server />
 <Experimental />
@@ -22,6 +23,10 @@ guard:moveTo(vector.create(6, 0, 4))
 guard:lookAt(player.position)
 guard:moveTo(vector.create(-4, 0, 0), { run = true })
 ```
+
+A whole small mod: two guards with pistols on either side of a gap between crates, watching the way in, and a third walking up and down behind them, sent to the other end every few seconds.
+
+<Example name="characters/checkpoint_guards" />
 
 ## Making and finding characters
 
@@ -113,7 +118,7 @@ local drone = Characters.spawn(vector.create(0, 0, -6), { name = "Drone", hoverH
 `character:canSee(target)` is `true` when a player, another character, an entity, or a spot is inside the character's view (`viewAngle` wide, centered on where it looks), closer than `sightRange`, and not hidden behind anything. For people it checks their head and their body, so someone leaning out from a corner is seen by the part that sticks out.
 
 ```lua given="guard: Character"
-Events.Update:connect(function()
+Timers.every(0.25, function()
     for _, player in Players.all() do
         if guard:canSee(player) then
             guard:lookAt(player.eyePosition)

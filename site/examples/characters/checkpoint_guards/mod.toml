@@ -1,0 +1,6 @@
+id = "checkpoint_guards"
+name = "Checkpoint Guards"
+version = "0.1.0"
+api_version = "0.2"
+description = "Two armed guards at a gap between crates, watching the way in, and a third walking up and down behind them."
+authors = ["True Sandbox"]

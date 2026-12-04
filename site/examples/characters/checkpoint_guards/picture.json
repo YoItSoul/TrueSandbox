@@ -1,0 +1,22 @@
+{
+	"alt": "A checkpoint in Training Yard: two robot guards holding pistols stand on either side of a gap between two stacks of crates, both facing the camera, and behind them a blue mannequin guard walks across from left to right",
+	"with": [
+		"bodies",
+		"ual",
+		"basic_weapons"
+	],
+	"camera": {
+		"position": [
+			0,
+			1.7,
+			2.8
+		],
+		"lookAt": [
+			0,
+			1.0,
+			-4
+		],
+		"fieldOfView": 55
+	},
+	"frames": 182
+}
