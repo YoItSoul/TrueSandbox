@@ -39,21 +39,18 @@ local card = UI.panel({
     visible = false,
 })
 local title = UI.label({ parent = card, text = "", role = "heading", width = inside })
-local field = UI.textField({ parent = card, placeholder = "What happened?", width = inside })
+local field = UI.textField({ parent = card, placeholder = Translations.text("What happened?"), width = inside })
 UI.label({
     parent = card,
-    text = "Reporting staff, even the owner? It goes only to staff above them, never to them, "
-        .. "and the admin log counts reports about each staff member for everyone, never naming you. "
-        .. "Something unsafe, like a threat or a child at risk, or a server breaking True Sandbox's rules? "
-        .. "That goes to the True Sandbox safety team instead.",
+    text = Translations.text("Reporting staff, even the owner? It goes only to staff above them, never to them, and the admin log counts reports about each staff member for everyone, never naming you. Something unsafe, like a threat or a child at risk, or a server breaking True Sandbox's rules? That goes to the True Sandbox safety team instead."),
     role = "small",
     width = inside,
 })
 local row = UI.panel({ parent = card, layout = "row", gap = sizes.gapSmall })
 local send =
-    UI.button({ parent = row, text = "Send to admins", style = "primary", width = BUTTON_WIDTH })
-local safety = UI.button({ parent = row, text = "Report to True Sandbox", width = BUTTON_WIDTH })
-local cancel = UI.button({ parent = row, text = "Cancel", width = sizes.control * 3 })
+    UI.button({ parent = row, text = Translations.text("Send to admins"), style = "primary", width = BUTTON_WIDTH })
+local safety = UI.button({ parent = row, text = Translations.text("Report to True Sandbox"), width = BUTTON_WIDTH })
+local cancel = UI.button({ parent = row, text = Translations.text("Cancel"), width = sizes.control * 3 })
 
 local reportedId = ""
 
@@ -64,7 +61,7 @@ end
 
 local function open(player: Player)
     reportedId = player.matchId
-    title.text = `Report {player.shownName} to this server's admins`
+    title.text = Translations.text("Report {name} to this server's admins", { name = player.shownName })
     card.visible = true
     field:focus()
 end
@@ -91,7 +88,7 @@ Input.action("ui_cancel").pressed:connect(function()
 end)
 
 -- The scoreboard's menu gets the item for everyone.
-Messages.post("scoreboard:add_action", { id = "admin_report", label = "Report to admins..." })
+Messages.post("scoreboard:add_action", { id = "admin_report", label = Translations.text("Report to admins...") })
 Messages.listen("scoreboard:action", function(data: any)
     if type(data) == "table" and data.id == "admin_report" and type(data.matchId) == "string" then
         local player = Players.get(data.matchId)
@@ -113,11 +110,11 @@ local toast = UI.panel({
     clickThrough = true,
     visible = false,
 })
-UI.label({ parent = toast, text = "Report to admins", role = "caption" })
+UI.label({ parent = toast, text = Translations.text("Report to admins"), role = "caption" })
 local toastText = UI.label({ parent = toast, text = "", width = 640 })
 UI.label({
     parent = toast,
-    text = "Open the admin menu (F3, or type admin in the console), then Reports.",
+    text = Translations.text("Open the admin menu (F3, or type admin in the console), then Reports."),
     role = "small",
 })
 local shownCount = 0

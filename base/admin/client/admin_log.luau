@@ -28,35 +28,38 @@ local Shared = require("../shared/accountability")
 local WINDOW_WIDTH = 1400
 local BUTTON_WIDTH = 180
 local PICK_WIDTH = 520
-local ALL_OPEN = "Everything is open here: every player reads this log, sees staff noclip and god, and hears about kicks and bans. Staff go on duty for their powers, and nobody acts silently."
+
+local function allOpen(): string
+    return Translations.text("Everything is open here: every player reads this log, sees staff noclip and god, and hears about kicks and bans. Staff go on duty for their powers, and nobody acts silently.")
+end
 
 local sizes = UI.getTheme().sizes
 local inside = WINDOW_WIDTH - 2 * sizes.gapHuge
 
 local window = UI.panel({ anchor = "center", gap = sizes.gapMedium, width = WINDOW_WIDTH, visible = false })
 local top = UI.panel({ parent = window, layout = "row", gap = sizes.gapLarge })
-UI.label({ parent = top, text = "Admin log", role = "title", grow = true })
-local close = UI.button({ parent = top, text = "Close", width = BUTTON_WIDTH })
+UI.label({ parent = top, text = Translations.text("Admin log"), role = "title", grow = true })
+local close = UI.button({ parent = top, text = Translations.text("Close"), width = BUTTON_WIDTH })
 UI.label({
     parent = window,
-    text = "What staff did here, newest first. Nobody can change it, staff included.",
+    text = Translations.text("What staff did here, newest first. Nobody can change it, staff included."),
     role = "small",
     width = inside,
 })
 local rules = UI.label({ parent = window, text = "", role = "small", width = inside })
 local counts = UI.label({ parent = window, text = "", role = "small", width = inside })
 local pickRow = UI.panel({ parent = window, layout = "row", gap = sizes.gapSmall, visible = false })
-UI.label({ parent = pickRow, text = "Whose:", role = "small", verticalAlign = "center" })
-local pick = UI.dropdown({ parent = pickRow, options = { "Everyone" }, width = PICK_WIDTH })
+UI.label({ parent = pickRow, text = Translations.text("Whose:"), role = "small", verticalAlign = "center" })
+local pick = UI.dropdown({ parent = pickRow, options = { Translations.text("Everyone") }, width = PICK_WIDTH })
 local list = UI.panel({ parent = window, gap = sizes.gapTiny, width = inside })
 local lines: { UILabel } = {}
 for _ = 1, Shared.LINES_PER_PAGE do
     table.insert(lines, UI.label({ parent = list, text = "", width = inside }))
 end
 local turns = UI.panel({ parent = window, layout = "row", gap = sizes.gapSmall, width = inside })
-local newer = UI.button({ parent = turns, text = "Newer", style = "quiet", width = BUTTON_WIDTH })
+local newer = UI.button({ parent = turns, text = Translations.text("Newer"), style = "quiet", width = BUTTON_WIDTH })
 local place = UI.label({ parent = turns, text = "", role = "small", align = "center", verticalAlign = "center", grow = true })
-local older = UI.button({ parent = turns, text = "Older", style = "quiet", width = BUTTON_WIDTH })
+local older = UI.button({ parent = turns, text = Translations.text("Older"), style = "quiet", width = BUTTON_WIDTH })
 
 local from = 1
 local total = 0
@@ -75,7 +78,7 @@ local function showLines(count: number)
     end
     newer.enabled = from > 1
     older.enabled = from + count - 1 < total
-    place.text = if count > 0 then `{from} to {from + count - 1} of {total}` else ""
+    place.text = if count > 0 then Translations.text("{from} to {last} of {total}", { from = from, last = from + count - 1, total = total }) else ""
 end
 
 local function setOpen(isOpen: boolean)
@@ -95,7 +98,7 @@ end
 -- The owner's list of staff: "Bea (Moderator)=key:..." each.
 local function showPicks(staff: { string }, current: string)
     pickRow.visible = #staff > 0
-    local options = { "Everyone" }
+    local options = { Translations.text("Everyone") }
     table.clear(staffIds)
     table.insert(staffIds, "")
     for _, entry in staff do
@@ -116,8 +119,8 @@ Net.listen(Shared.Page, function(page)
     local why: string = page.why
     shown = if why ~= "" then { why } else page.lines
     showLines(#page.lines)
-    rules.text = if #page.rules > 0 then table.concat(page.rules, " ") else ALL_OPEN
-    counts.text = if #page.counts > 0 then `Reports about staff this week, nobody who reported named: {table.concat(page.counts, ", ")}.` else "No reports about staff this week."
+    rules.text = if #page.rules > 0 then table.concat(page.rules, " ") else allOpen()
+    counts.text = if #page.counts > 0 then Translations.text("Reports about staff this week, nobody who reported named: {counts}.", { counts = table.concat(page.counts, ", ") }) else Translations.text("No reports about staff this week.")
     showPicks(page.staff, page.picked)
 end)
 
@@ -178,7 +181,7 @@ Messages.listen("admin:open_log", function()
     setOpen(true)
 end)
 
-Messages.post("scoreboard:add_button", { id = "admin_log", label = "Admin log" })
+Messages.post("scoreboard:add_button", { id = "admin_log", label = Translations.text("Admin log") })
 Messages.listen("scoreboard:button", function(data: any)
     if type(data) == "table" and data.id == "admin_log" then
         setOpen(true)

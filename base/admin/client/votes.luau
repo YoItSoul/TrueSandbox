@@ -47,8 +47,8 @@ local counts = UI.label({ parent = card, text = "", role = "small", width = text
 
 local shown: Shared.VoteState? = nil
 
-local yes = Input.action(YES_ACTION, { keys = { "F1" }, title = "Vote yes", category = CATEGORY })
-local no = Input.action(NO_ACTION, { keys = { "F2" }, title = "Vote no", category = CATEGORY })
+local yes = Input.action(YES_ACTION, { keys = { "F1" }, title = Translations.text("Vote yes"), category = CATEGORY })
+local no = Input.action(NO_ACTION, { keys = { "F2" }, title = Translations.text("Vote no"), category = CATEGORY })
 yes.pressed:connect(function()
     if shown and shown.canVote then
         Net.send(Shared.Cast, { choice = "yes" })
@@ -138,7 +138,7 @@ local starter = UI.panel({
 local starterTitle = UI.label({ parent = starter, text = "", role = "heading" })
 UI.label({
     parent = starter,
-    text = "Everyone here a few minutes gets a vote. It needs most of them to say yes.",
+    text = Translations.text("Everyone here a few minutes gets a vote. It needs most of them to say yes."),
     role = "small",
     width = 2 * PICK_WIDTH + sizes.gapHuge,
 })
@@ -151,11 +151,11 @@ local reasonPick = UI.dropdown({
 local starterRow = UI.panel({ parent = starter, layout = "row", gap = sizes.gapSmall })
 local startButton = UI.button({
     parent = starterRow,
-    text = "Start the vote",
+    text = Translations.text("Start the vote"),
     style = "primary",
     width = BUTTON_WIDTH,
 })
-local cancelButton = UI.button({ parent = starterRow, text = "Cancel", width = BUTTON_WIDTH })
+local cancelButton = UI.button({ parent = starterRow, text = Translations.text("Cancel"), width = BUTTON_WIDTH })
 local aboutId = ""
 
 startButton.pressed:connect(function()
@@ -167,7 +167,7 @@ cancelButton.pressed:connect(function()
     starter.visible = false
 end)
 
-Messages.post("scoreboard:add_action", { id = "admin_vote_kick", label = "Vote to kick..." })
+Messages.post("scoreboard:add_action", { id = "admin_vote_kick", label = Translations.text("Vote to kick...") })
 Messages.listen("scoreboard:action", function(data: any)
     if type(data) ~= "table" or data.id ~= "admin_vote_kick" or type(data.matchId) ~= "string" then
         return
@@ -175,7 +175,7 @@ Messages.listen("scoreboard:action", function(data: any)
     local player = Players.get(data.matchId)
     if player then
         aboutId = player.matchId
-        starterTitle.text = `Start a vote to kick {player.shownName}`
+        starterTitle.text = Translations.text("Start a vote to kick {name}", { name = player.shownName })
         starter.visible = true
         cancelButton:focus()
     end

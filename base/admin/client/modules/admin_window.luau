@@ -54,7 +54,7 @@ local function buildSide(parent: UIPanel, sizes: UIThemeSizes): { UIButton }
     for index, name in PAGE_NAMES do
         local button = UI.button({
             parent = side,
-            text = name,
+            text = Translations.text(name),
             style = "quiet",
             selected = index == 1,
             width = SIDE_WIDTH - 2 * sizes.gapLarge,
@@ -76,7 +76,7 @@ local function build(): Window
     local pageWidth = inside - SIDE_WIDTH - sizes.gapLarge
 
     local top = UI.panel({ parent = window, layout = "row", gap = sizes.gapLarge })
-    UI.label({ parent = top, text = "Admin", role = "title", width = SIDE_WIDTH })
+    UI.label({ parent = top, text = Translations.text("Admin"), role = "title", width = SIDE_WIDTH })
     local rankLine = UI.label({
         parent = top,
         text = "",
@@ -87,7 +87,7 @@ local function build(): Window
     -- Going on duty unlocks noclip, god, teleports, and the rest;
     -- off duty you play like anyone. Hidden when this server doesn't
     -- use duty.
-    local dutyButton = UI.button({ parent = top, text = "Go on duty", width = DUTY_WIDTH, visible = false })
+    local dutyButton = UI.button({ parent = top, text = Translations.text("Go on duty"), width = DUTY_WIDTH, visible = false })
 
     local body = UI.panel({ parent = window, layout = "row", gap = sizes.gapLarge })
     local pageButtons = buildSide(body, sizes)

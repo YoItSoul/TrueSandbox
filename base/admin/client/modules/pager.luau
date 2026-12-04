@@ -30,9 +30,9 @@ local function build(
 ): Pager
     local sizes = UI.getTheme().sizes
     local box = UI.panel({ parent = parent, gap = sizes.gapSmall, width = width })
-    local search = UI.textField({ parent = box, placeholder = "Search names", width = width })
+    local search = UI.textField({ parent = box, placeholder = Translations.text("Search names"), width = width })
     local turns = UI.panel({ parent = box, layout = "row", gap = sizes.gapSmall, width = width })
-    local before = UI.button({ parent = turns, text = "Previous", style = "quiet", width = BUTTON_WIDTH })
+    local before = UI.button({ parent = turns, text = Translations.text("Previous"), style = "quiet", width = BUTTON_WIDTH })
     local place = UI.label({
         parent = turns,
         text = "",
@@ -41,7 +41,7 @@ local function build(
         verticalAlign = "center",
         grow = true,
     })
-    local after = UI.button({ parent = turns, text = "Next", style = "quiet", width = BUTTON_WIDTH })
+    local after = UI.button({ parent = turns, text = Translations.text("Next"), style = "quiet", width = BUTTON_WIDTH })
     local typed = ""
     local first = 1
 
@@ -61,7 +61,7 @@ local function build(
         before.enabled = from > 1
         after.enabled = from + count - 1 < total
         turns.visible = total > perPage
-        place.text = if count > 0 then `{from} to {from + count - 1} of {total}` else ""
+        place.text = if count > 0 then Translations.text("{from} to {last} of {total}", { from = from, last = from + count - 1, total = total }) else ""
     end
 
     return {

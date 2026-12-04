@@ -72,7 +72,7 @@ local function newCard(list: UIScroll, inside: number, textWidth: number, unban:
         line = UI.label({ parent = words, text = "", role = "small", width = textWidth }),
         note = UI.label({ parent = words, text = "", role = "small", width = textWidth }),
         appeal = UI.label({ parent = words, text = "", role = "small", width = textWidth }),
-        unban = UI.button({ parent = card, text = "Unban", width = UNBAN_WIDTH }),
+        unban = UI.button({ parent = card, text = Translations.text("Unban"), width = UNBAN_WIDTH }),
         key = "",
     }
     each.unban.pressed:connect(function()
@@ -90,18 +90,18 @@ local function dress(each: Card, ban: BanRow?, canUnban: boolean)
         return
     end
     each.name.text = Players.shownText(ban.name)
-    local by = if ban.bannedBy ~= "" then ` · by {Players.shownText(ban.bannedBy)}` else ""
-    each.line.text = `{ban.reason} · ends {ban.ends}{by}`
+    local by = if ban.bannedBy ~= "" then Translations.text(" · by {name}", { name = Players.shownText(ban.bannedBy) }) else ""
+    each.line.text = Translations.text("{reason} · ends {ends}{by}", { reason = ban.reason, ends = ban.ends, by = by })
     each.note.visible = ban.note ~= ""
-    each.note.text = if ban.note ~= "" then `Note: {ban.note}` else ""
+    each.note.text = if ban.note ~= "" then Translations.text("Note: {note}", { note = ban.note }) else ""
     each.appeal.visible = ban.appeal ~= ""
-    each.appeal.text = if ban.appeal ~= "" then `Appeal, {Players.shownText(ban.appeal)}` else ""
+    each.appeal.text = if ban.appeal ~= "" then Translations.text("Appeal, {appeal}", { appeal = Players.shownText(ban.appeal) }) else ""
     each.unban.enabled = canUnban
 end
 
 local function build(parent: UIPanel, width: number, height: number, handlers: Handlers): Page
     local sizes = UI.getTheme().sizes
-    local caption = UI.label({ parent = parent, text = "Bans", role = "caption" })
+    local caption = UI.label({ parent = parent, text = Translations.text("Bans"), role = "caption" })
     local pager = Pager.build(parent, width, Shared.BANS_PER_PAGE, handlers.browse)
     local list = UI.scroll({
         parent = parent,
@@ -119,9 +119,13 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
     local function show(rows: { BanRow }, total: number, from: number, canUnban: boolean)
         local search = pager.searchText()
         if search ~= "" then
-            caption.text = if total == 0 then `No ban has "{search}" in the name.` else `Bans with "{search}" in the name ({total})`
+            caption.text = if total == 0
+                then Translations.text('No ban has "{search}" in the name.', { search = search })
+                else Translations.text('Bans with "{search}" in the name ({total})', { search = search, total = total })
         else
-            caption.text = if total == 0 then "Nobody is banned." else `Bans ({total})`
+            caption.text = if total == 0
+                then Translations.text("Nobody is banned.")
+                else Translations.text("Bans ({total})", { total = total })
         end
         for index, each in cards do
             dress(each, rows[index], canUnban)

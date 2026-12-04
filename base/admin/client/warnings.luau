@@ -30,31 +30,22 @@ local card = UI.panel({
     visible = false,
 })
 local inside = CARD_WIDTH - 2 * UI.getTheme().sizes.gapHuge
-UI.label({ parent = card, text = "You've been warned", role = "title" })
+UI.label({ parent = card, text = Translations.text("You've been warned"), role = "title" })
 local reason = UI.label({ parent = card, text = "", role = "heading", width = inside })
 local from = UI.label({ parent = card, text = "", role = "small", width = inside })
 local after = UI.label({ parent = card, text = "", width = inside, color = UI.getTheme().colors.yellow })
-local understood = UI.button({ parent = card, text = "I understand", style = "primary", width = BUTTON_WIDTH })
+local understood = UI.button({ parent = card, text = Translations.text("I understand"), style = "primary", width = BUTTON_WIDTH })
 local shownWhen = ""
-
-local function ordinal(count: number): string
-    local lastTwo = count % 100
-    local suffix = if lastTwo >= 11 and lastTwo <= 13 then "th"
-        elseif count % 10 == 1 then "st"
-        elseif count % 10 == 2 then "nd"
-        elseif count % 10 == 3 then "rd"
-        else "th"
-    return `{count}{suffix}`
-end
 
 -- What happens next, if the server kicks or bans after enough.
 local function nextStep(warned: Shared.Warned): string
-    local within = if warned.forgetDays > 0 then ` in {warned.forgetDays} days` else ""
-    local count = `This is your {ordinal(warned.count)} warning{within}.`
+    local count = if warned.forgetDays > 0
+        then Translations.text("This is warning number {count} in {days} days.", { count = warned.count, days = warned.forgetDays })
+        else Translations.text("This is warning number {count}.", { count = warned.count })
     if warned.kickAt > warned.count then
-        return `{count} At {warned.kickAt} warnings, you'll be kicked.`
+        return Translations.text("{count} At {limit} warnings, you'll be kicked.", { count = count, limit = warned.kickAt })
     elseif warned.banAt > warned.count then
-        return `{count} At {warned.banAt} warnings, you'll be banned.`
+        return Translations.text("{count} At {limit} warnings, you'll be banned.", { count = count, limit = warned.banAt })
     end
     return count
 end
@@ -67,7 +58,7 @@ end)
 Net.listen(Shared.Warned, function(warned)
     shownWhen = warned.when
     reason.text = warned.reason
-    from.text = `From {Players.shownText(warned.by)}, {warned.when}`
+    from.text = Translations.text("From {name}, {when}", { name = Players.shownText(warned.by), when = warned.when })
     after.text = nextStep(warned)
     card.visible = true
     understood:focus()

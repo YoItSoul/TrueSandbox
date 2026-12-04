@@ -30,16 +30,16 @@ local function build(parent: UIPanel, width: number, height: number, change: Cha
     local who = UI.label({ parent = parent, text = "", role = "small", width = width })
     local row = UI.panel({ parent = parent, layout = "row", gap = sizes.gapSmall })
     local rolePick =
-        UI.dropdown({ parent = row, options = { "(no roles you can give)" }, width = PICK_WIDTH })
-    UI.label({ parent = row, text = "for", verticalAlign = "center" })
+        UI.dropdown({ parent = row, options = { Translations.text("(no roles you can give)") }, width = PICK_WIDTH })
+    UI.label({ parent = row, text = Translations.text("for"), verticalAlign = "center" })
     local lengths: { string } = {}
     for _, length in Shared.BAN_LENGTHS do
-        table.insert(lengths, length.label)
+        table.insert(lengths, Translations.text(length.label))
     end
     local lengthPick = UI.dropdown({ parent = row, options = lengths, width = PICK_WIDTH })
     lengthPick.selected = #lengths
-    local give = UI.button({ parent = row, text = "Give", width = BUTTON_WIDTH })
-    local take = UI.button({ parent = row, text = "Take away", width = BUTTON_WIDTH })
+    local give = UI.button({ parent = row, text = Translations.text("Give"), width = BUTTON_WIDTH })
+    local take = UI.button({ parent = row, text = Translations.text("Take away"), width = BUTTON_WIDTH })
     local list = UI.scroll({
         parent = parent,
         width = width,
@@ -70,20 +70,20 @@ local function build(parent: UIPanel, width: number, height: number, change: Cha
     local function show(facts: Facts)
         names = facts.names
         hasPicked = facts.picked ~= ""
-        rolePick.options = if #names > 0 then names else { "(no roles you can give)" }
+        rolePick.options = if #names > 0 then names else { Translations.text("(no roles you can give)") }
         rolePick.selected = math.clamp(rolePick.selected, 1, math.max(1, #names))
         who.text = if hasPicked
-            then `For {Players.shownText(facts.picked)} (picked on the Players page)`
-            else "Pick someone on the Players page to give or take a role."
+            then Translations.text("For {name} (picked on the Players page)", { name = Players.shownText(facts.picked) })
+            else Translations.text("Pick someone on the Players page to give or take a role.")
         give.enabled = hasPicked and #names > 0
         take.enabled = give.enabled
         local roles = if #facts.lines > 0
             then table.concat(facts.lines, "\n")
-            else "No roles yet. Add one to admin.toml, like [roles.vip], or a mod defines its own."
+            else Translations.text("No roles yet. Add one to admin.toml, like [roles.vip], or a mod defines its own.")
         local held = if #facts.held > 0
             then table.concat(facts.held, "\n")
-            else "Nobody here has a role."
-        about.text = Players.shownText(`{roles}\n\nHere now:\n{held}`)
+            else Translations.text("Nobody here has a role.")
+        about.text = Players.shownText(Translations.text("{roles}\n\nHere now:\n{held}", { roles = roles, held = held }))
     end
 
     return { show = show }

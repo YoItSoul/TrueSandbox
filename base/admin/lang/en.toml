@@ -55,3 +55,11 @@ other = "{count} reports are waiting. Open the admin menu (F3, or type admin in 
 [ranks.removed_and_taken]
 one = "removed the rank {rank} and took it from {count} person"
 other = "removed the rank {rank} and took it from {count} people"
+
+[rank.holders]
+one = "{count} person"
+other = "{count} people"
+
+[rank.ban_hours]
+one = "bans up to {count} hour"
+other = "bans up to {count} hours"

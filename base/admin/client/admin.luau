@@ -53,8 +53,8 @@ local backAction = Input.action("ui_cancel")
 -- Escape on a keyboard, B on a controller, or wherever they moved
 -- the key. With no key there, only the commands are named.
 local function keyHelp(): string
-    local commands = "Type /help in chat for the commands"
-    return if backAction.keyText then `<key=ui_cancel> closes this  ·  {commands}` else commands
+    local commands = Translations.text("Type /help in chat for the commands")
+    return if backAction.keyText then `<key=ui_cancel> {Translations.text("closes this")}  ·  {commands}` else commands
 end
 
 local rank = ""
@@ -179,7 +179,7 @@ local ON_DUTY_VALUE = "admin:on_duty"
 local function showDuty()
     local onDuty = if LocalPlayer:isValid() then LocalPlayer:getValue(ON_DUTY_VALUE) else nil
     view.dutyButton.visible = onDuty ~= nil
-    view.dutyButton.text = if onDuty == true then "Go off duty" else "Go on duty"
+    view.dutyButton.text = if onDuty == true then Translations.text("Go off duty") else Translations.text("Go on duty")
 end
 
 view.dutyButton.pressed:connect(function()
@@ -228,10 +228,10 @@ local function addKey()
     end
     local menuKey = Input.action(
         MENU_ACTION,
-        { keys = { "F3" }, title = "Admin menu", category = "Communication" }
+        { keys = { "F3" }, title = Translations.text("Admin menu"), category = "Communication" }
     )
     menuKey.pressed:connect(toggle)
-    Console.command("admin", { help = "admin: opens or closes the admin menu" }, toggle)
+    Console.command("admin", { help = Translations.text("admin: opens or closes the admin menu") }, toggle)
     view.window.backPressed:connect(function()
         setOpen(false)
     end)
@@ -252,18 +252,18 @@ end
 
 local function showScoreboardItems()
     if powers.kick then
-        Messages.post("scoreboard:add_action", { id = "admin_kick", label = "Kick" })
+        Messages.post("scoreboard:add_action", { id = "admin_kick", label = Translations.text("Kick") })
     else
         Messages.post("scoreboard:remove_action", { id = "admin_kick" })
     end
     if powers.ban then
-        Messages.post("scoreboard:add_action", { id = "admin_ban", label = "Ban..." })
+        Messages.post("scoreboard:add_action", { id = "admin_ban", label = Translations.text("Ban...") })
     else
         Messages.post("scoreboard:remove_action", { id = "admin_ban" })
     end
     local isStaff = rank ~= ""
     local topic = if isStaff then "scoreboard:add_action" else "scoreboard:remove_action"
-    Messages.post(topic, { id = "admin_menu", label = "Admin menu..." })
+    Messages.post(topic, { id = "admin_menu", label = Translations.text("Admin menu...") })
 end
 
 Net.listen(Shared.YouAre, function(told)
@@ -272,7 +272,7 @@ Net.listen(Shared.YouAre, function(told)
     for _, power in told.powers do
         powers[power] = true
     end
-    view.rankLine.text = if rank ~= "" then `Your rank here is {title}.` else ""
+    view.rankLine.text = if rank ~= "" then Translations.text("Your rank here is {title}.", { title = title }) else ""
     showScoreboardItems()
     if rank ~= "" then
         addKey()

@@ -70,31 +70,31 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
         end
         local buttons = UI.panel({ parent = card, layout = "row", gap = sizes.gapSmall })
         if report.targetId ~= "" and powers.spectate then
-            addButton(buttons, "Watch", function()
+            addButton(buttons, Translations.text("Watch"), function()
                 handlers.act("spectate", report.targetId)
             end)
         end
         if report.targetId ~= "" and powers.teleport then
-            addButton(buttons, "Go to", function()
+            addButton(buttons, Translations.text("Go to"), function()
                 handlers.act("goto", report.targetId)
             end)
         end
         if report.banKey ~= "" and powers.unban then
-            addButton(buttons, "Unban", function()
+            addButton(buttons, Translations.text("Unban"), function()
                 handlers.unban(report.banKey)
             end)
         end
         if not report.isDealtWith and report.claim == "" then
-            addButton(buttons, "Claim", function()
+            addButton(buttons, Translations.text("Claim"), function()
                 handlers.claim(report.id, true)
             end)
         elseif not report.isDealtWith and report.claim == "you" then
-            addButton(buttons, "Let go", function()
+            addButton(buttons, Translations.text("Let go"), function()
                 handlers.claim(report.id, false)
             end)
         end
         if not report.isDealtWith then
-            addButton(buttons, "Dealt with", function()
+            addButton(buttons, Translations.text("Dealt with"), function()
                 handlers.dealtWith(report.id)
             end)
         end
@@ -107,7 +107,9 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
             waiting += if report.isDealtWith then 0 else 1
             addCard(report, powers)
         end
-        caption.text = if #rows == 0 then "No reports yet." else `Reports ({waiting} waiting)`
+        caption.text = if #rows == 0
+            then Translations.text("No reports yet.")
+            else Translations.text("Reports ({waiting} waiting)", { waiting = waiting })
     end
 
     return { show = show }

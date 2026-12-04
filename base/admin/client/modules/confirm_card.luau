@@ -29,11 +29,11 @@ local function build(): Card
         width = CARD_WIDTH,
         visible = false,
     })
-    UI.label({ parent = card, text = "Are you sure?", role = "heading" })
+    UI.label({ parent = card, text = Translations.text("Are you sure?"), role = "heading" })
     local question = UI.label({ parent = card, text = "", width = CARD_WIDTH - 2 * sizes.gapHuge })
     local row = UI.panel({ parent = card, layout = "row", gap = sizes.gapSmall })
-    local confirm = UI.button({ parent = row, text = "Confirm", style = "primary", width = BUTTON_WIDTH })
-    local cancel = UI.button({ parent = row, text = "Cancel", width = BUTTON_WIDTH })
+    local confirm = UI.button({ parent = row, text = Translations.text("Confirm"), style = "primary", width = BUTTON_WIDTH })
+    local cancel = UI.button({ parent = row, text = Translations.text("Cancel"), width = BUTTON_WIDTH })
     local waiting: (() -> ())? = nil
 
     confirm.pressed:connect(function()

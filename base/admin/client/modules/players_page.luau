@@ -75,27 +75,27 @@ export type Page = {
 }
 
 local BUTTONS = table.freeze({
-    { label = "Kick", power = "kick", action = "kick" },
-    { label = "Warn", power = "warn", action = "warn" },
-    { label = "Watch", power = "spectate", action = "spectate" },
-    { label = "Bring", power = "teleport", action = "bring" },
-    { label = "Go to", power = "teleport", action = "goto" },
-    { label = "Send back", power = "teleport", action = "return" },
-    { label = "Freeze", power = "freeze", action = "freeze" },
-    { label = "Unfreeze", power = "freeze", action = "unfreeze" },
-    { label = "Mute chat", power = "mute", action = "mute_chat" },
-    { label = "Mute voice", power = "mute", action = "mute_voice" },
-    { label = "Unmute", power = "mute", action = "unmute" },
-    { label = "Clean up", power = "cleanup", action = "cleanup" },
-    { label = "Noclip", power = "noclip", action = "noclip" },
-    { label = "God", power = "god", action = "god" },
-    { label = "Slay", power = "slay", action = "slay" },
+    { label = Translations.text("Kick"), power = "kick", action = "kick" },
+    { label = Translations.text("Warn"), power = "warn", action = "warn" },
+    { label = Translations.text("Watch"), power = "spectate", action = "spectate" },
+    { label = Translations.text("Bring"), power = "teleport", action = "bring" },
+    { label = Translations.text("Go to"), power = "teleport", action = "goto" },
+    { label = Translations.text("Send back"), power = "teleport", action = "return" },
+    { label = Translations.text("Freeze"), power = "freeze", action = "freeze" },
+    { label = Translations.text("Unfreeze"), power = "freeze", action = "unfreeze" },
+    { label = Translations.text("Mute chat"), power = "mute", action = "mute_chat" },
+    { label = Translations.text("Mute voice"), power = "mute", action = "mute_voice" },
+    { label = Translations.text("Unmute"), power = "mute", action = "unmute" },
+    { label = Translations.text("Clean up"), power = "cleanup", action = "cleanup" },
+    { label = Translations.text("Noclip"), power = "noclip", action = "noclip" },
+    { label = Translations.text("God"), power = "god", action = "god" },
+    { label = Translations.text("Slay"), power = "slay", action = "slay" },
 })
 
 -- The newest few warnings, one per line.
 local function warningsText(lines: string): string
     if lines == "" then
-        return "They have no warnings."
+        return Translations.text("They have no warnings.")
     end
     local shown = {}
     for line in string.gmatch(lines, "[^\n]+") do
@@ -103,13 +103,13 @@ local function warningsText(lines: string): string
             table.insert(shown, line)
         end
     end
-    return "Their warnings:\n" .. table.concat(shown, "\n")
+    return Translations.text("Their warnings:\n{lines}", { lines = table.concat(shown, "\n") })
 end
 
 local function lengthLabels(): { string }
     local labels = {}
     for _, length in Shared.BAN_LENGTHS do
-        table.insert(labels, length.label)
+        table.insert(labels, Translations.text(length.label))
     end
     return labels
 end
@@ -135,7 +135,7 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
     })
     local heading = UI.label({
         parent = actions,
-        text = "Pick someone on the left",
+        text = Translations.text("Pick someone on the left"),
         role = "heading",
     })
     local about = UI.label({
@@ -158,7 +158,7 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
     })
     local reasonField = UI.textField({
         parent = actions,
-        placeholder = "Reason or note (optional)",
+        placeholder = Translations.text("Reason or note (optional)"),
         width = panelWidth - 2 * sizes.gapLarge,
     })
 
@@ -168,16 +168,16 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
         options = lengthLabels(),
         selected = 2,
         width = PICK_WIDTH,
-        tooltip = "How long, for a ban or a mute",
+        tooltip = Translations.text("How long, for a ban or a mute"),
     })
     local reasonPick = UI.dropdown({
         parent = banRow,
         options = Shared.BAN_REASONS,
         selected = 3,
         width = PICK_WIDTH,
-        tooltip = "Why: the reason the banned player sees",
+        tooltip = Translations.text("Why: the reason the banned player sees"),
     })
-    local banButton = UI.button({ parent = banRow, text = "Ban", width = BUTTON_WIDTH })
+    local banButton = UI.button({ parent = banRow, text = Translations.text("Ban"), width = BUTTON_WIDTH })
 
     local rankRow = UI.panel({ parent = actions, layout = "row", gap = sizes.gapSmall })
     local rankPick = UI.dropdown({
@@ -186,12 +186,12 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
         selected = 1,
         width = PICK_WIDTH,
     })
-    local rankButton = UI.button({ parent = rankRow, text = "Set rank", width = BUTTON_WIDTH })
+    local rankButton = UI.button({ parent = rankRow, text = Translations.text("Set rank"), width = BUTTON_WIDTH })
     local copyButton = UI.button({
         parent = rankRow,
-        text = "Copy id",
+        text = Translations.text("Copy id"),
         width = BUTTON_WIDTH,
-        tooltip = "For admin.toml",
+        tooltip = Translations.text("For admin.toml"),
     })
 
     local picked: PickedRow? = nil
@@ -305,7 +305,7 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
         end
         local search = pager.searchText()
         nobody.visible = total == 0
-        nobody.text = if search ~= "" then `Nobody here has "{search}" in their name.` else "Nobody is here."
+        nobody.text = if search ~= "" then Translations.text('Nobody here has "{search}" in their name.', { search = search }) else Translations.text("Nobody is here.")
         pager.show(from, #rows, total)
         markPicked()
     end

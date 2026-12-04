@@ -47,8 +47,6 @@ local function mapsFor(facts: Facts, modeIndex: number): ({ string }, { string }
     return ids, names
 end
 
-local NO_LOG = "Nothing yet, or your rank can't read the log."
-
 local function build(
     serverPage: UIPanel,
     logPage: UIPanel,
@@ -64,20 +62,20 @@ local function build(
         gap = sizes.gapSmall,
         width = width,
     })
-    UI.label({ parent = mapCard, text = "Change the map", role = "caption" })
+    UI.label({ parent = mapCard, text = Translations.text("Change the map"), role = "caption" })
     local mapRow = UI.panel({ parent = mapCard, layout = "row", gap = sizes.gapSmall })
     local modePick = UI.dropdown({ parent = mapRow, options = { "" }, width = PICK_WIDTH })
     local mapPick = UI.dropdown({ parent = mapRow, options = { "" }, width = PICK_WIDTH })
-    local change = UI.button({ parent = mapRow, text = "Change map", width = BUTTON_WIDTH })
+    local change = UI.button({ parent = mapRow, text = Translations.text("Change map"), width = BUTTON_WIDTH })
     local restartRow = UI.panel({ parent = mapCard, layout = "row" })
     local restart = UI.button({
         parent = restartRow,
-        text = "Restart this match",
+        text = Translations.text("Restart this match"),
         width = PICK_WIDTH,
     })
     UI.label({
         parent = mapCard,
-        text = "Everyone moves to the new match. A match lasts at least 20 seconds.",
+        text = Translations.text("Everyone moves to the new match. A match lasts at least 20 seconds."),
         role = "small",
     })
 
@@ -87,14 +85,14 @@ local function build(
         gap = sizes.gapSmall,
         width = width,
     })
-    UI.label({ parent = sayCard, text = "Message everyone", role = "caption" })
+    UI.label({ parent = sayCard, text = Translations.text("Message everyone"), role = "caption" })
     local sayRow = UI.panel({ parent = sayCard, layout = "row", gap = sizes.gapSmall })
     local message = UI.textField({
         parent = sayRow,
-        placeholder = "Shows in everyone's chat with your name",
+        placeholder = Translations.text("Shows in everyone's chat with your name"),
         width = 2 * PICK_WIDTH + sizes.gapSmall,
     })
-    local send = UI.button({ parent = sayRow, text = "Send", width = BUTTON_WIDTH })
+    local send = UI.button({ parent = sayRow, text = Translations.text("Send"), width = BUTTON_WIDTH })
 
     local problemCard = UI.panel({
         parent = serverPage,
@@ -103,12 +101,12 @@ local function build(
         width = width,
         visible = false,
     })
-    UI.label({ parent = problemCard, text = "Mistakes in admin.toml", role = "caption" })
+    UI.label({ parent = problemCard, text = Translations.text("Mistakes in admin.toml"), role = "caption" })
     local problemLines = UI.panel({ parent = problemCard, gap = sizes.gapSmall })
 
     local logTop = UI.panel({ parent = logPage, layout = "row", gap = sizes.gapSmall })
-    UI.label({ parent = logTop, text = "The admin log, newest first", role = "caption" })
-    UI.button({ parent = logTop, text = "Public log", style = "quiet" }).pressed:connect(function()
+    UI.label({ parent = logTop, text = Translations.text("The admin log, newest first"), role = "caption" })
+    UI.button({ parent = logTop, text = Translations.text("Public log"), style = "quiet" }).pressed:connect(function()
         Messages.post("admin:open_log", {})
     end)
     local logList = UI.scroll({
@@ -129,7 +127,7 @@ local function build(
         end
         local names
         mapIds, names = mapsFor(facts, modePick.selected)
-        mapPick.options = if #names > 0 then names else { "(no maps)" }
+        mapPick.options = if #names > 0 then names else { Translations.text("(no maps)") }
         mapPick.selected = 1
     end
 
@@ -171,7 +169,7 @@ local function build(
         sayCard.visible = powers.announce == true
         if isNew then
             local names = facts.gameModeNames
-            modePick.options = if #names > 0 then names else { "(none)" }
+            modePick.options = if #names > 0 then names else { Translations.text("(none)") }
             modePick.selected = 1
             showMaps()
         end
@@ -179,7 +177,7 @@ local function build(
         problemLines:destroyChildren()
         fill(problemLines, facts.problems, colors.red)
         logList:destroyChildren()
-        fill(logList, if #facts.log > 0 then facts.log else { NO_LOG }, nil)
+        fill(logList, if #facts.log > 0 then facts.log else { Translations.text("Nothing yet, or your rank can't read the log.") }, nil)
     end
 
     return { show = show }

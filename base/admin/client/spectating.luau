@@ -40,34 +40,34 @@ local KEYS: { Key } = table.freeze({
     {
         name = "admin_spectate_next",
         key = "Right",
-        label = "Spectate: next player",
+        label = Translations.text("Spectate: next player"),
         action = "next",
-        help = "next",
+        help = Translations.text("next"),
     },
     {
         name = "admin_spectate_previous",
         key = "Left",
-        label = "Spectate: previous player",
+        label = Translations.text("Spectate: previous player"),
         action = "previous",
-        help = "previous",
+        help = Translations.text("previous"),
     },
     {
         name = "admin_spectate_free",
         key = "Down",
-        label = "Spectate: free camera",
+        label = Translations.text("Spectate: free camera"),
         action = "free",
-        help = "free camera",
+        help = Translations.text("free camera"),
     },
     {
         name = "admin_spectate_stop",
         key = "Backspace",
-        label = "Stop spectating",
+        label = Translations.text("Stop spectating"),
         action = "stop",
-        help = "stop",
+        help = Translations.text("stop"),
     },
 } :: { Key })
 local VIEW_KEY: { name: string, key: KeyName, label: string } =
-    { name = "admin_spectate_view", key = "Space", label = "Spectate: eyes or behind" }
+    { name = "admin_spectate_view", key = "Space", label = Translations.text("Spectate: eyes or behind") }
 
 local card = UI.panel({
     anchor = "bottom_center",
@@ -102,10 +102,10 @@ local function showHelp()
     end
     local watched = LocalPlayer:isValid() and LocalPlayer.watching
     if watched then
-        local view = if isBehind then "eyes" else "behind"
+        local view = if isBehind then Translations.text("eyes") else Translations.text("behind")
         table.insert(parts, 3, `{Input.action(VIEW_KEY.name).keyText or VIEW_KEY.key} {view}`)
     end
-    help.text = `{table.concat(parts, " · ")} · only admins hear you`
+    help.text = Translations.text("{keys} · only admins hear you", { keys = table.concat(parts, " · ") })
     help.visible = Accessibility.current().hints
 end
 
@@ -166,8 +166,11 @@ local shownBehind = false
 
 local function showCaption(watched: Player?)
     caption.text = if watched
-        then `Watching {watched.shownName}, {if isBehind then "from behind" else "through their eyes"}`
-        else "Free camera"
+        then Translations.text(
+            if isBehind then "Watching {name}, from behind" else "Watching {name}, through their eyes",
+            { name = watched.shownName }
+        )
+        else Translations.text("Free camera")
     showHelp()
     card.visible = true
 end

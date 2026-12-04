@@ -65,9 +65,9 @@ type Card = { card: UIPanel, name: UILabel, about: UILabel, change: UIButton, ta
 local function build(parent: UIPanel, width: number, height: number, handlers: Handlers): Page
     local sizes = UI.getTheme().sizes
     local views = UI.panel({ parent = parent, layout = "row", gap = sizes.gapSmall })
-    local peopleButton = UI.button({ parent = views, text = "People", style = "quiet", selected = true, width = VIEW_WIDTH })
-    local ranksButton = UI.button({ parent = views, text = "Ranks", style = "quiet", width = VIEW_WIDTH })
-    local rolesButton = UI.button({ parent = views, text = "Roles", style = "quiet", width = VIEW_WIDTH })
+    local peopleButton = UI.button({ parent = views, text = Translations.text("People"), style = "quiet", selected = true, width = VIEW_WIDTH })
+    local ranksButton = UI.button({ parent = views, text = Translations.text("Ranks"), style = "quiet", width = VIEW_WIDTH })
+    local rolesButton = UI.button({ parent = views, text = Translations.text("Roles"), style = "quiet", width = VIEW_WIDTH })
     local viewHeight = height - sizes.control - sizes.gapMedium
     local people = UI.panel({ parent = parent, gap = sizes.gapMedium, width = width })
     local ranks = UI.panel({ parent = parent, gap = sizes.gapMedium, width = width, visible = false })
@@ -84,9 +84,9 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
     end
 
     local top = UI.panel({ parent = people, layout = "row", gap = sizes.gapSmall })
-    UI.label({ parent = top, text = "Change a rank to", verticalAlign = "center" })
+    UI.label({ parent = top, text = Translations.text("Change a rank to"), verticalAlign = "center" })
     local rankPick =
-        UI.dropdown({ parent = top, options = { "(none you can give)" }, width = PICK_WIDTH })
+        UI.dropdown({ parent = top, options = { Translations.text("(none you can give)") }, width = PICK_WIDTH })
     local pager = Pager.build(people, width, Shared.RANKS_PER_PAGE, handlers.browse)
     local list = UI.scroll({
         parent = people,
@@ -116,8 +116,8 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
             card = card,
             name = UI.label({ parent = words, text = "" }),
             about = UI.label({ parent = words, text = "", role = "small", width = textWidth }),
-            change = UI.button({ parent = card, text = "Change", width = BUTTON_WIDTH }),
-            takeAway = UI.button({ parent = card, text = "Take away", width = BUTTON_WIDTH }),
+            change = UI.button({ parent = card, text = Translations.text("Change"), width = BUTTON_WIDTH }),
+            takeAway = UI.button({ parent = card, text = Translations.text("Take away"), width = BUTTON_WIDTH }),
             accountId = "",
         }
         each.change.pressed:connect(function()
@@ -146,9 +146,14 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
             return
         end
         each.name.text = Players.shownText(row.name)
-        local here = if row.isHere then " · here" else " · not on now"
-        local fileNote = if row.source == "admin.toml" then " (change it there)" else ""
-        each.about.text = `{Players.shownText(row.title)} · {row.source}{fileNote}{here}`
+        local here = if row.isHere then Translations.text(" · here") else Translations.text(" · not on now")
+        local fileNote = if row.source == "admin.toml" then Translations.text(" (change it there)") else ""
+        each.about.text = Translations.text("{title} · {source}{fileNote}{here}", {
+            title = Players.shownText(row.title),
+            source = row.source,
+            fileNote = fileNote,
+            here = here,
+        })
         each.change.visible = row.canChange
         each.change.enabled = #givable > 0
         each.takeAway.visible = row.canChange
@@ -157,7 +162,7 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
     local function show(rows: { RankRow }, total: number, from: number)
         local search = pager.searchText()
         nobody.visible = total == 0
-        nobody.text = if search ~= "" then `Nobody with a rank has "{search}" in their name.` else "Nobody has a rank yet."
+        nobody.text = if search ~= "" then Translations.text('Nobody with a rank has "{search}" in their name.', { search = search }) else Translations.text("Nobody has a rank yet.")
         for index, each in cards do
             dress(each, rows[index])
         end
@@ -168,7 +173,7 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
     -- makes anyone a superadmin.
     local function setRanks(names: { string })
         givable = names
-        rankPick.options = if #names > 0 then names else { "(none you can give)" }
+        rankPick.options = if #names > 0 then names else { Translations.text("(none you can give)") }
         rankPick.selected = math.max(1, #names)
         for _, each in cards do
             each.change.enabled = #names > 0
