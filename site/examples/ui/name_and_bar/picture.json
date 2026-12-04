@@ -1,5 +1,6 @@
 {
 	"alt": "The pile of small crates in Training Yard with three wine bottles on top. Above it floats the white text Pile of crates with a dark outline, and under it a green health bar about two thirds full",
+	"map": "training_yard",
 	"crop": {
 		"x": 480,
 		"y": 120,

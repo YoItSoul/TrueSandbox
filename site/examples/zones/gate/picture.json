@@ -1,5 +1,6 @@
 {
 	"alt": "A gate 6 m wide and 3 m tall drawn with red lines across the floor of Training Yard in front of the pile of crates, shut for the player looking at it",
+	"map": "training_yard",
 	"camera": "player",
 	"player": {
 		"position": [

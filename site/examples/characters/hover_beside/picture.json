@@ -1,5 +1,6 @@
 {
 	"alt": "Two robots facing the camera in Training Yard, standing the same way. The one on the left is on the ground; the one on the right floats a meter and a half above it.",
+	"map": "training_yard",
 	"with": [
 		"bodies",
 		"ual"

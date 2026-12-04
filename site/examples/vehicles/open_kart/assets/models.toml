@@ -15,9 +15,10 @@ parts = [
     { name = "nose", default = "on", choices = { on = ["nose"], none = [] } },
     { name = "engine", default = "on", choices = { on = ["engine"], none = [] } },
 ]
-# Where the driver's ankles go, a little behind and above each pedal, and
-# where each part is.
-points = { pedal_l = { offset = [0.12, 0.46, 0.16] }, pedal_r = { offset = [-0.12, 0.46, 0.16] }, nose = { offset = [0.0, 0.5, 0.75] }, engine = { offset = [0.0, 0.47, -0.88] } }
+# Where the balls of the driver's feet go: the middle of each pedal's face,
+# turned so the point's up faces back at the driver like the face does
+# (each pedal leans forward 45 degrees). And where each part is.
+points = { pedal_l = { offset = [0.12, 0.409, 0.251], rotation = [-45.0, 0.0, 0.0] }, pedal_r = { offset = [-0.12, 0.409, 0.251], rotation = [-45.0, 0.0, 0.0] }, nose = { offset = [0.0, 0.5, 0.75] }, engine = { offset = [0.0, 0.47, -0.88] } }
 engine_force = 600
 brake_force = 15
 steering_degrees = 30

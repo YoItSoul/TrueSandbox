@@ -220,7 +220,7 @@ def body():
         box((0, CUSHION_TOP - 0.04, (SEAT_BACK_Z - 0.14) / 2), (0.46, 0.08, abs(SEAT_BACK_Z) - 0.14)),
         box(tuple(backrest_bottom[i] + backrest_middle[i] for i in range(3)), (0.46, 0.62, 0.08), lean),
     ]
-    pedals = [box((side * 0.12, FLOOR_TOP + 0.08, 0.26), (0.08, 0.15, 0.025), -20) for side in (1, -1)]
+    pedals = [box((side * 0.12, FLOOR_TOP + 0.08, 0.26), (0.08, 0.15, 0.025), -45) for side in (1, -1)]
     return [("frame", [(FRAME, frame), (SEAT, seat), (PEDAL, pedals)]), ("nose", nose()), ("engine", engine())]
 
 

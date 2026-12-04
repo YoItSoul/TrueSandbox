@@ -1,5 +1,6 @@
 {
 	"alt": "Looking at the pile of crates in Training Yard from a few steps in front of it, with Safe zone in big white letters at the top of the screen",
+	"map": "training_yard",
 	"camera": "player",
 	"player": {
 		"position": [

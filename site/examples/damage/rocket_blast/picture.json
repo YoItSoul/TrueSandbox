@@ -1,5 +1,6 @@
 {
 	"alt": "A ball of fire behind the pile of crates in Training Yard, with the crates thrown up and toward you, tumbling through the air",
+	"map": "training_yard",
 	"with": [
 		"explosions"
 	],

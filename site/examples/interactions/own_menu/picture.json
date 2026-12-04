@@ -1,5 +1,6 @@
 {
 	"alt": "Looking down at a small crate in Training Yard, with two buttons to the right of the middle of the screen: Freeze and Paint blue",
+	"map": "training_yard",
 	"camera": "player",
 	"player": {
 		"position": [
