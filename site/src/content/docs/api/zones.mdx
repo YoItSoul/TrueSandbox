@@ -22,6 +22,16 @@ hill.left:connect(function(member)
 end)
 ```
 
+To play a sound when a player walks into an area, play it at the zone, and everyone near enough hears it. A [sound](/api/sound/) played in a player's own game is heard by them alone.
+
+```lua server given="hill: ServerZone"
+hill.entered:connect(function(member)
+    if typeof(member) == "ServerPlayer" then
+        Sounds.play("ui_confirm", { position = hill.position })
+    end
+end)
+```
+
 ## Making zones
 
 <Realms server />
