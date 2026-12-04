@@ -28,7 +28,7 @@ end)
 
 The answer has `allowed`, which is `true` if it ran. When it didn't, `reason` says why, ready to show the player, like "That isn't on offer any more. Look at it and ask again."
 
-After an ask with `targets`, it runs on every thing the interaction was offered for, checking each again, and the answer also has `ran` and `refused`: how many it ran on, and how many failed the checks this time. `allowed` is `true` if it ran on at least one; when it ran on none, `reason` says why for the first.
+After an ask with `targets`, it runs on every thing the interaction was offered for, checking each again, and the answer also has `ran` and `refused`: how many it ran on, and how many failed the checks this time. `allowed` is `true` if it ran on at least one; when it ran on none, `reason` says why for the first. Whatever its runs add to the player's [undo](/api/undo/) is one step: undoing once takes back the whole run.
 
 ## Errors
 
