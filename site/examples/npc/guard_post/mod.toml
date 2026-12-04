@@ -1,0 +1,9 @@
+id = "guard_post"
+name = "Guard Post"
+version = "0.1.0"
+api_version = "0.2"
+description = "A guard at a post who shoots at players it sees, goes after one it hears, comes back when it gives up, and is replaced when it dies."
+authors = ["True Sandbox"]
+
+[dependencies]
+basic_weapons = "0.1"

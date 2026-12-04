@@ -1,0 +1,30 @@
+{
+	"alt": "A blue mannequin guard standing at its post in Training Yard, holding a pistol and facing the camera",
+	"with": [
+		"bodies",
+		"ual",
+		"basic_weapons"
+	],
+	"camera": {
+		"position": [
+			2.3,
+			1.5,
+			0.1
+		],
+		"lookAt": [
+			1.5,
+			1.0,
+			-3
+		],
+		"fieldOfView": 50
+	},
+	"frames": 120,
+	"player": {
+		"position": [
+			45,
+			1,
+			45
+		],
+		"facing": 0
+	}
+}
