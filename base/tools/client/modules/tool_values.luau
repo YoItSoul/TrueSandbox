@@ -116,6 +116,29 @@ local function set(tool: string, id: string, value: any): boolean
     return true
 end
 
+-- Several at once, each checked the way `set` checks one, and the
+-- server told once (a preset loading). Gives back how many were taken.
+local function setMany(tool: string, changes: { [string]: any }): number
+    local toolValues = valuesOf(tool)
+    if not toolValues then
+        return 0
+    end
+    local taken = 0
+    for id, value in changes do
+        local setting = settingOf(tool, id)
+        local kept = if setting then fitted(setting, value) else nil
+        if kept ~= nil then
+            toolValues[id] = kept
+            taken += 1
+        end
+    end
+    if taken > 0 then
+        save()
+        send(tool)
+    end
+    return taken
+end
+
 -- The server starts with the defaults, so it hears every saved
 -- setting once you're in a game.
 local function sendAll()
@@ -132,4 +155,4 @@ local function all(tool: string): { [string]: any }?
     return valuesOf(tool)
 end
 
-return table.freeze({ get = get, set = set, sendAll = sendAll, settingOf = settingOf, all = all })
+return table.freeze({ get = get, set = set, setMany = setMany, sendAll = sendAll, settingOf = settingOf, all = all })

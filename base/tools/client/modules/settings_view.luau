@@ -12,7 +12,9 @@
 --   choice   its name and a dropdown
 --   key      its name and a button: click it, then press a key
 --
--- Resting the pointer on a setting shows what it does. Every change
+-- Above them, a tool with settings has its presets
+-- (presets_view.luau). Resting the pointer on a setting shows what it
+-- does. Every change
 -- goes through tool_values.luau, which checks it and tells the
 -- server. A tool with no settings says so.
 -- ============================================================
@@ -21,6 +23,7 @@ local Shared = require("../../shared/tools")
 local KeyPicker = require("./key_picker")
 local KeyWords = require("./key_words")
 local Lists = require("./setting_lists")
+local PresetsView = require("./presets_view")
 local Values = require("./tool_values")
 
 export type View = { panel: UIPanel, refresh: () -> () }
@@ -165,6 +168,9 @@ local function build(parent: UIParent, tool: Shared.Tool, look: Look): View
     local card: Card = { panel = panel, tool = tool.name, look = look }
     local list = Lists.listOf(tool.name)
     local refreshes: { () -> () } = {}
+    if list then
+        PresetsView.build(panel, tool.name, look)
+    end
     for _, setting in if list then list.settings else {} do
         table.insert(refreshes, ROWS[setting.kind](card, setting))
     end

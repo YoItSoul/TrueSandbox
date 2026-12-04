@@ -31,6 +31,7 @@ local KeyPicker = require("./modules/key_picker")
 local KeyWords = require("./modules/key_words")
 local Lists = require("./modules/setting_lists")
 local MenuWindow = require("./modules/menu_window")
+local Presets = require("./modules/tool_presets")
 local Values = require("./modules/tool_values")
 
 -- ============================================================
@@ -277,6 +278,17 @@ local function settingsFor(name: string): { any }?
     return settings
 end
 
+-- The names of a tool's presets, in the menu's order, each saying
+-- whether it's locked (Defaults and Base's).
+local function presetNames(name: string): { JsonValue }
+    local names: { JsonValue } = {}
+    for _, entry in Presets.entries(name) do
+        local named: JsonValue = { name = entry.name, locked = entry.isLocked }
+        table.insert(names, named)
+    end
+    return names
+end
+
 local function postToolList()
     local tools: { JsonValue } = {}
     for index, tool in Shared.allTools() do
@@ -290,6 +302,7 @@ local function postToolList()
             category = tool.category,
             hasSettings = list ~= nil,
             settings = settingsFor(tool.name),
+            presets = if list then presetNames(tool.name) else nil,
             note = if list and list.note then KeyWords.said(list.note) else nil,
         }
         table.insert(tools, entry)
