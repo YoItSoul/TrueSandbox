@@ -63,10 +63,16 @@ A case gets 30 seconds of game time to finish, and this one asks for 90. Tests r
 
 ## 4. Run them
 
-From the game's folder:
+From the game's folder, with the path to your mod:
+
+```powershell
+.\TrueSandbox.console.exe --headless -- --test-mods "$env:APPDATA\TrueSandbox\mods\weak_shelf"
+```
+
+On Linux:
 
 ```sh
-godot --headless --path . -- --test-mods path/to/weak_shelf
+./TrueSandbox.x86_64 --headless -- --test-mods ~/.local/share/TrueSandbox/mods/weak_shelf
 ```
 
 ```text

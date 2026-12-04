@@ -27,7 +27,7 @@ guard:moveTo(vector.create(-4, 0, 0), { run = true })
 
 <Members area="characters" group="Making and finding characters" />
 
-A character's `scale` makes it bigger or smaller than its model: a titan at 3, a tick at 0.3. Its body, capsule, eyes, hip travel, and ragdoll go together, so a clip borrowed from another skeleton still keeps its feet on the floor. A rig's own `scale` in [models.toml](/start/mod-format/#models) multiplies it.
+A character's `scale` makes it bigger or smaller than its model: a titan at 3, a tick at 0.3. Its body, capsule, eyes, hip travel, and ragdoll go together, so a clip borrowed from another skeleton still keeps its feet on the floor. A rig's own `scale` in [models.toml](/start/mod-format/#modelstoml) multiplies it.
 
 ```lua
 local titan = Characters.spawn(vector.create(0, 1, 0), { name = "Titan", scale = 3 })

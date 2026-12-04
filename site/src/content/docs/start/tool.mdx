@@ -5,7 +5,7 @@ description: Add a tool to the tool gun, with settings on its card, left and rig
 
 import { Steps, FileTree, Aside } from '@astrojs/starlight/components';
 
-A Magnet for Base's tool gun: click an object to pull the things near it in, right click to push them away. It's the [`magnet_tool` example](https://github.com/YoItSoul/TrueSandbox/tree/main/examples/magnet_tool), cut short. The tool gun does the aiming, the reach, the settings card, and the checks. Your mod says what the tool does.
+A Magnet for Base's tool gun: click an object to pull the things near it in, right click to push them away. It's the [`magnet_tool` example](https://github.com/YoItSoul/TrueSandbox/tree/dev/examples/magnet_tool), cut short. The tool gun does the aiming, the reach, the settings card, and the checks. Your mod says what the tool does.
 
 <FileTree>
 - magnet_tool/
@@ -53,9 +53,17 @@ A Magnet for Base's tool gun: click an object to pull the things near it in, rig
     return table.freeze({ NAME = NAME })
     ```
 
-    Its full name is `magnet_tool:magnet`. `client/magnet.luau` only needs `require("../shared/magnet")`.
+    Its full name is `magnet_tool:magnet`.
 
-3. **Say what it does**, on the server:
+3. **Load it on players' games**, or the tool menu won't list it. That's all this file does:
+
+    ```lua title="client/magnet.luau"
+    --!strict
+
+    require("../shared/magnet")
+    ```
+
+4. **Say what it does**, on the server:
 
     ```lua title="server/magnet.luau"
     --!strict
@@ -89,7 +97,7 @@ A Magnet for Base's tool gun: click an object to pull the things near it in, rig
     end)
     ```
 
-4. **Try it in Sandbox.** Take out the tool gun, press **E** for the tool menu, and pick **Magnet** under Physics. Change Pull on its card, then click a crate in a pile.
+5. **Try it in Sandbox.** Take out the tool gun, press **E** for the tool menu, and pick **Magnet** under Physics. Change Pull on its card, then click a crate in a pile.
 
 </Steps>
 
@@ -114,10 +122,10 @@ Before your hook runs, [`Tools.use`](/api/tools/use/) checks the player may chan
 Things your hook changes that weren't caught, like the Magnet's neighbors, aren't checked: check each with `thing:allows(player)`. A tool that makes something puts it on the player's undo list with [`Undo.add`](/api/undo/).
 
 <Aside type="note">
-Tools is experimental. A ghost that shows what a tool will place before you click is planned, not yet in the API.
+Tools is experimental. To show what a tool will place before the click, see [`Tools.onPreview`](/api/tools/on-preview/).
 </Aside>
 
 ## Next
 
-- [Tools](/api/tools/), and the [tool gun's README](https://github.com/YoItSoul/TrueSandbox/tree/main/base/tools) for how it lists and draws tools.
+- [Tools](/api/tools/), and the [tool gun's README](https://github.com/YoItSoul/TrueSandbox/tree/dev/base/tools) for how it lists and draws tools.
 - [Undo](/api/undo/), [Physics](/api/physics/).

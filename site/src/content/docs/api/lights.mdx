@@ -11,7 +11,7 @@ import Members from '../../../components/Members.astro';
 
 Lights come three ways:
 
-- **On anything the server spawns.** Give a model a `light` in its [models.toml](/start/mod-format/#models), and every copy of it glows for every player with no script, like a torch. Set `entity.light` to light any entity, or `nil` to put it out.
+- **On anything the server spawns.** Give a model a `light` in its [models.toml](/start/mod-format/#modelstoml), and every copy of it glows for every player with no script, like a torch. Set `entity.light` to light any entity, or `nil` to put it out.
 - **On their own, from the server.** `Lights.point` and `Lights.spot` on the server give back an entity with no model, so you move it, attach it to a hand or a cart, and destroy it like any entity. Every player sees it.
 - **On one player's game.** `Lights.point` and `Lights.spot` in a client script light only that player's screen: a flashlight, a hint, a whole town that only they see.
 
@@ -22,7 +22,7 @@ lantern:attachTo(player, { bone = "hand_r" })
 crate.light = { color = Color.new(0.4, 0.8, 1), range = 4 }
 ```
 
-An entity's light has `kind` (`"point"` or `"spot"`), `color`, `brightness`, `range`, `angle`, `flicker`, and `shadows` like a client light, and `offset` and `direction` in the entity's own space. Shadows are off on an entity's light unless you ask for them, and on for the server's `Lights`. Reading `entity.light` gives back an [`EntityLight`](/api/types/#entitylight), or `nil`.
+An entity's light has `kind` (`"point"` or `"spot"`), `color`, `brightness`, `range`, `angle`, `flicker`, and `shadows` like a client light, and `offset` and `direction` in the entity's own space. Shadows are off on an entity's light unless you ask for them, and on for the server's `Lights`. Reading `entity.light` gives back an [`EntityLight`](/api/lights/point/), or `nil`.
 
 <Example name="lights/flashlight" />
 

@@ -10,7 +10,7 @@ The **server** owns all game state. The **client** shows it and sends requests. 
 
 | Folder | Runs on | Sent to players | Use it for |
 | --- | --- | --- | --- |
-| <span class="realm shared">Shared</span> `shared/` | Server and client | Yes | Constants, remote event declarations, values both sides agree on |
+| <span class="realm shared">Shared</span> `shared/` | Server and client, when a file there is required | Yes | Constants, remote event declarations, values both sides agree on |
 | <span class="realm server">Server</span> `server/` | Server only | Never | Rules, damage, spawning, validation, saving |
 | <span class="realm client">Client</span> `client/` | Client only | Yes | HUD, effects, input, sound, materials |
 
@@ -32,7 +32,7 @@ Clients send **requests**, never state, and the server checks each one. Here `sh
 
 <Example name="realms/crate_on_request" />
 
-The whole mod is the [`crate_spawner` example](https://github.com/YoItSoul/TrueSandbox/tree/main/examples/crate_spawner).
+The whole mod is the [`crate_spawner` example](https://github.com/YoItSoul/TrueSandbox/tree/dev/examples/crate_spawner).
 
 ## Single-player is multiplayer
 

@@ -5,7 +5,7 @@ description: Small, working mods to learn from and copy.
 
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Type-checked against the current API on every change. They're in the [`examples` folder of the modding repository](https://github.com/YoItSoul/TrueSandbox/tree/main/examples), not in the game: copy one into [your mods folder](/host/mods/#add-a-mod) and play Sandbox.
+Type-checked against the current API on every change. They're in the [`examples` folder of the modding repository](https://github.com/YoItSoul/TrueSandbox/tree/dev/examples), not in the game: copy one into [your mods folder](/host/mods/#add-a-mod) and play Sandbox.
 
 | Mod | Shows |
 | --- | --- |
@@ -20,6 +20,8 @@ Type-checked against the current API on every change. They're in the [`examples`
 | `bench_seats` | [Seats](/api/seats/) on anything: sit and stand with the use key, exits, and who sits |
 | `price_board` | A [screen in the world](/api/ui/#screens-in-the-world) with a button worked by looking and pressing use, checked by the server |
 | `iso_camera_test` | A game mode testing [camera rigs](/api/cameras/): an isometric view turned in 90 degree steps, click to walk, a roof that hides when you go in, and a [name and health bar that face the camera](/api/ui/#billboards). Pick it in the game mode list |
+| `magnet_tool` | A tool for Base's tool gun: [`Tools.define`](/api/tools/define/) in `shared/`, click and right click on the server, and settings on its card. [Make a tool](/start/tool/) walks through it |
+| `dash_mode` | A [movement mode](/api/movement/) with its own move in Luau: tap G to dash along your look, predicted in the player's own game |
 | `top_down_test` | A game mode testing a top-down rig: walking up the screen, aiming at the mouse or right stick, shooting targets with billboard health bars. Pick it in the game mode list |
 
 The base game's mods, in `base/`, are worth reading too: `odd_weapons` has weapons that fire their own way (shotgun pellets, a bouncing grenade that explodes, a crossbow bolt that sticks).

@@ -43,7 +43,7 @@ end)
 
 ## Files
 
-- `shared/hand.luau`: describes the weapon. `hand = true` means it never shoots on its own.
+- `shared/hand.luau`: describes the weapon. `kind = "tool"` means it never shoots on its own.
 - `server/hand.luau`: everything it does, in sections:
   1. Numbers you can tune, and `hand:setup`, the message that changes them
   2. Remembering what each hand is doing

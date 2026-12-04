@@ -121,7 +121,7 @@ A widget with no `parent` fits what's inside it: it grows when that grows, and s
 
 You can change options later by setting them, like `title.text = "Hi"`. Setting an option to the value it already has does nothing, so there's no need to read it first: a HUD can set `label.text` every frame, and only a new text costs anything. Call `destroy()` to remove a widget, and `isValid()` to check whether it's still there. Destroying a panel or scroll removes everything inside it too.
 
-Every widget has [`destroy()`](/api/ui/widget-destroy/), [`isValid()`](/api/ui/widget-is-valid/), [`focus()`](/api/ui/widget-focus/), [`showFor(seconds)`](/api/ui/widget-show-for/), and the [`backPressed`](/api/ui/widget-options/#fields-and-signals) signal, and a widget that holds others has [`destroyChildren()`](/api/ui/destroy-children/):
+Every widget has [`destroy()`](/api/ui/widget-destroy/), [`isValid()`](/api/ui/widget-is-valid/), [`focus()`](/api/ui/widget-focus/), [`showFor(seconds)`](/api/ui/widget-show-for/), and the [`backPressed`](/api/ui/widget-options/) signal, and a widget that holds others has [`destroyChildren()`](/api/ui/destroy-children/):
 
 ```lua
 local list = UI.panel({ anchor = "center", gap = 4 })
@@ -259,7 +259,7 @@ local width = UI.measure("WANTED", { font = stencil, textSize = 48 })
 
 `bold = true` draws text heavier, like the theme's headings. Measure it with `bold = true` too, since bold text is wider.
 
-[Weapon Slots](https://github.com/YoItSoul/TrueSandbox/tree/main/base/weapon_slots) is a whole HUD piece made with one canvas.
+[Weapon Slots](https://github.com/YoItSoul/TrueSandbox/tree/dev/base/weapon_slots) is a whole HUD piece made with one canvas.
 
 A canvas can hear the mouse too (experimental): `pointerPressed`, `pointerReleased`, `pointerMoved`, `wheelTurned`, and `hoverChanged`, with places in the canvas's own units. It only catches clicks once your mod listens, so HUD canvases never get in the way. See [the pointer](/api/ui/canvas/#the-pointer).
 

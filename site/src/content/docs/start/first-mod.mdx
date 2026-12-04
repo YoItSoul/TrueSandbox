@@ -76,7 +76,7 @@ You need True Sandbox and a text editor. VS Code with the Luau extension adds au
 ### If your card isn't there
 
 - The game looks for new mods when it starts and each time the main menu opens. Restart it if it was open when you made the folder.
-- **Mods** on the main menu should list it, marked **Yours**, under **Your mods**. If not, check the folder's place, and that `mod.toml` isn't `mod.toml.txt`.
+- **Mods** on the main menu should list it, marked **Yours**. If not, check the folder's place, and that `mod.toml` isn't `mod.toml.txt`.
 
     ![The Mods window: My First Mod in the list, marked Yours, and beside it its description, my_first_mod, version 0.1.0, content, Made by Your Name, Runs in your game only, Your mods › my_first_mod, and an Open the folder button](../../../assets/start/first-mod-mods-window.webp)
 
@@ -202,9 +202,15 @@ Check for anything players' games would refuse, from a terminal in the game's fo
 .\TrueSandbox.console.exe --headless -- --check-mod "$env:APPDATA\TrueSandbox\mods\my_first_mod"
 ```
 
+On Linux:
+
+```sh
+./TrueSandbox.x86_64 --headless -- --check-mod ~/.local/share/TrueSandbox/mods/my_first_mod
+```
+
 It ends with `looks ready to share.`, or lists each problem with its file and line ([what it checks](/start/mod-format/#checking-before-you-share)).
 
 ## Next
 
-- The [`health_hud` example](https://github.com/YoItSoul/TrueSandbox/tree/main/examples/health_hud): this mod grown, with shared values, a client library file, and a health bar bound to your health.
+- The [`health_hud` example](https://github.com/YoItSoul/TrueSandbox/tree/dev/examples/health_hud): this mod grown, with shared values, a client library file, and a health bar bound to your health.
 - [Realms](/start/realms/), [Mod format](/start/mod-format/), [Editor setup](/start/editor-setup/), [Change a mod](/start/change-a-mod/).

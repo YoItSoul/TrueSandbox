@@ -87,7 +87,7 @@ Each page shows where it works: <span class="realm server">Server</span> <span c
 
 | Service | Shared | Server | Client |
 | --- | --- | --- | --- |
-| [`Log`](/api/log/), [`Timers`](/api/timers/), [`Storage`](/api/storage/), [`Mod`](/api/mod/), [`Game`](/api/mod/#the-game), [`Messages`](/api/messages/), [`Text`](/api/text/), [`Translations`](/api/translations/), [`Effects`](/api/effects/), [`Color`](/api/types/#color) | Yes | Yes | Yes |
+| [`Log`](/api/log/), [`Timers`](/api/timers/), [`Storage`](/api/storage/), [`Mod`](/api/mod/), [`Game`](/api/mod/#the-game), [`Messages`](/api/messages/), [`Text`](/api/text/), [`Translations`](/api/translations/), [`Effects`](/api/effects/), [`Color`](/api/types/#color), [`Json`](/api/json/), [`Random`](/api/random/), [`Movement`](/api/movement/) | Yes | Yes | Yes |
 | [`Events`](/api/events/) | Frame events | Frame and game events | Frame and client events |
 | [`Players`](/api/players/), [`Entities`](/api/entities/) | Read | Read and change | Read |
 | [`Physics`](/api/physics/) | Queries | Queries and joints | Queries |
@@ -95,19 +95,23 @@ Each page shows where it works: <span class="realm server">Server</span> <span c
 | [`Weapons`](/api/weapons/), [`Spawnlist`](/api/spawnlist/) | Define and read | Define and read | Define, read, and request |
 | [`Sounds`](/api/sound/) | Play | Play, and set surface sounds | Play, and read the mix |
 | [`Models`](/api/models/) | Read | Read | Read, and preview |
+| [`Tools`](/api/tools/) | Define | Define, and do what a tool does | Define, and preview |
 | [`Use`](/api/use/), [`Voice`](/api/voice/) | No | Yes | Yes |
 | [`Http`](/api/http/) | No | Yes, with `network` and the host's say-so | No |
 | [`Permissions`](/api/permissions/) | No | Define, ask, decide | Ask about your own |
-| [`Database`](/api/database/), [`Files`](/api/files/), [`Sql`](/api/sql/), [`Maps`](/api/maps/), [`Config`](/api/config/), [`Bans`](/api/players/#bans), [`Characters`](/api/characters/), [`Damage`](/api/damage/), [`Navigation`](/api/navigation/) | No | Yes | No |
+| [`Database`](/api/database/), [`Files`](/api/files/), [`Sql`](/api/sql/), [`Maps`](/api/maps/), [`Config`](/api/config/), [`Bans`](/api/players/#bans), [`Characters`](/api/characters/), [`Damage`](/api/damage/), [`Navigation`](/api/navigation/), [`Roles`](/api/roles/) | No | Yes | No |
 | [`Session`](/api/session/) | No | The match: what's on, next | Menus: start, join, recent servers, leave |
 | [`Interactions`](/api/interactions/) | No | Add, and decide what's offered | Ask what you could do, and pick one |
 | [`Zones`](/api/zones/) | No | Add, and hear what comes and goes | Read the ones shared with players, and hear what comes and goes |
-| [`Animation`](/api/animation/) | No | Play, layer, stop, and hear markers | Read what plays and what a body has |
+| [`Animation`](/api/animation/) | Define rigs and clips | Play, layer, stop, and hear markers | Read what plays and what a body has |
+| [`Freedoms`](/api/freedoms/) | No | Define, lock, and set | Read |
+| [`Lights`](/api/lights/), [`Decals`](/api/decals/) | No | Yes, seen by everyone | Yes, in your own game |
+| [`Materials`](/api/materials/), [`Profiler`](/start/debugging/#seeing-what-your-mod-costs) | No | Yes | Yes |
 | [`Undo`](/api/undo/) | No | Add to a player's list, and undo | Read your own list |
 | [`Status`](/api/status/) | No | Define, apply, remove, read | Read what you may see |
 | [`Console`](/api/console/) | No | Commands | Commands, and run typed code |
 | [`LocalPlayer`](/api/players/#localplayer) | No | No | Yes |
-| [`UI`](/api/ui/), [`Input`](/api/input/), [`Materials`](/api/materials/), [`Looks`](/api/looks/), [`Lights`](/api/lights/), [`Lines`](/api/lines/), [`Cameras`](/api/cameras/), [`Arms`](/api/arms/), [`Graphics`](/api/looks/#graphics), [`Accessibility`](/api/looks/#accessibility), [`Profiler`](/start/debugging/#seeing-what-your-mod-costs) | No | No | Yes |
+| [`UI`](/api/ui/), [`Input`](/api/input/), [`Looks`](/api/looks/), [`Lines`](/api/lines/), [`Cameras`](/api/cameras/), [`Arms`](/api/arms/), [`Graphics`](/api/looks/#graphics), [`Accessibility`](/api/looks/#accessibility) | No | No | Yes |
 
 ## Version
 
