@@ -15,14 +15,14 @@ offers = ["spawns", "team_spawns", "zones"]
 hdri = "skies/kloofendal_48d_partly_cloudy_puresky_2k.hdr"
 hdri_rotation = 0
 sun_bearing = 135
-sun_elevation = 38
+sun_elevation = 42
 sun_color = "#fff1dc"
-sun_brightness = 1.5
+sun_brightness = 1.7
 ground = "#4f6a34"
 fog_density = 0.0005
 fog_color = "#b9c9d8"
-exposure = 0.85
-ambient = 0.55
+exposure = 1.0
+ambient = 0.7
 auto_exposure = 0.3
 
 # Grass all over the ground: six tufts a square meter on anything whose
