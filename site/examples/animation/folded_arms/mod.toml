@@ -1,0 +1,6 @@
+id = "folded_arms"
+name = "Folded Arms"
+version = "0.1.0"
+api_version = "0.2"
+description = "Arms folded on a layer from the chest up, over a walk."
+authors = ["True Sandbox"]

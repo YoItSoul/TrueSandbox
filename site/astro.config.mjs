@@ -140,6 +140,8 @@ export default defineConfig({
 						{ label: 'Make a tool', slug: 'start/tool' },
 						{ label: 'Make a scripted entity', slug: 'start/scripted-entity' },
 						{ label: 'Make an NPC', slug: 'start/npc' },
+						{ label: 'Animate a body', slug: 'start/animation' },
+						{ label: 'Add an interaction', slug: 'start/interactions' },
 						{ label: 'Make a HUD', slug: 'start/hud' },
 						{ label: 'Write a shader', slug: 'start/shaders' },
 						{ label: 'Keep data between games', slug: 'start/saving-data' },

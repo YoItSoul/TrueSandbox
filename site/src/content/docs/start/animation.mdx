@@ -1,0 +1,184 @@
+---
+title: Animate a body
+description: Play clips and layers on a person, give a character moves of its own, put its feet on the ground or on pedals, and bring a skeleton of your own.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Example from '../../../components/Example.astro';
+
+Every humanoid body already moves. It stands, walks, runs, jumps, crouches, and sits on clips from Base's Universal Animation Library (the `ual` mod), and its feet stand on the ground under it. This page is about changing that: playing a clip over the moves, giving one person moves of their own, putting feet where you want them, and bringing a skeleton the game doesn't know.
+
+The server decides what plays, and every player's game shows it at the same moment. Base's zombies and soldiers are the worked examples. Every call is on [Animation](/api/animation/).
+
+## Play a clip
+
+[`Animation.play`](/api/animation/play/) plays a clip on a person and gives back its track. A clip that doesn't loop holds its last frame until you stop it or play another on its layer. The track's `ended` fires when it gets to the end.
+
+Base's zombies climb out of the ground when they spawn, then get on with chasing:
+
+```lua server given="zombie: Character"
+local rising = Animation.play(zombie, "ual:Zombie_Spawn", { layer = 1, blendSeconds = 0 })
+rising.ended:connect(function()
+    Animation.stop(zombie, { layer = 1, blendSeconds = 0.2 })
+end)
+```
+
+`Animation.clips(person)` lists what a body can play, with each clip's `duration`. Clips from a mod's animation pack are named for the mod, like `"ual:Zombie_Spawn"`.
+
+## Layers
+
+A person plays up to 8 clips at once, one on each layer. Layers draw in order over the body's moves, so a higher layer shows over a lower one. `bones` keeps a clip to part of the body, so a person can fold their arms while their legs walk:
+
+<Example name="animation/folded_arms" />
+
+`"Chest"` is the humanoid's name for the bone, so the same line works on every humanoid body, whatever its own bones are called.
+
+Base's zombies attack on layer 1 and flinch on layer 2, from the chest up. A zombie hit mid-scratch flinches over the scratch, and its legs keep shambling under both:
+
+```lua server given="zombie: Character"
+Animation.play(zombie, "ual:Zombie_Scratch", { layer = 1, blendSeconds = 0.1 })
+Animation.play(zombie, "ual:Hit_Chest", { layer = 2, bones = { "Chest" }, blendSeconds = 0.05, looping = false })
+```
+
+`weight` shows a clip partly, `additive` adds it on top of what's under it, and `mirrored` plays it left for right. They're under [Mixing](/api/animation/#mixing).
+
+## Moves of its own
+
+A person's moves are what they play as they stand, walk, run, crouch, jump, swim, and sit. Each player's game picks them in this order:
+
+1. Moves put on that person with [`Animation.setMoves`](/api/animation/set-moves/).
+2. The body's own clips named for the move, like `idle` and `walk_fwd`, in its model file.
+3. The clips each player's game uses for everyone else, which start as `ual`'s. A client script can change them with [`Animation.setMoveClips`](/api/animation/set-move-clips/).
+
+A clip on any layer plays over all of them.
+
+To give one person moves of their own, like a zombie's shamble:
+
+<Steps>
+
+1. **Name the set in `shared/`** with [`Animation.defineMoves`](/api/animation/define-moves/), and require that file from both a server and a client script. Every player's game needs to know what the name means.
+
+2. **Put it on the person on the server** with `Animation.setMoves`. Everyone else keeps their usual walk. `nil` takes it off again.
+
+</Steps>
+
+<Example name="animation/zombie_moves" />
+
+`walk`, `run`, and `crouchWalk` take one clip for every direction, or a table with `forward`, `forwardLeft`, `left`, `backLeft`, `back`, `backRight`, `right`, and `forwardRight`. A move you leave out plays the usual clip, and `false` plays nothing for it.
+
+`idleVariety` is what a person plays now and then while they stand still with nothing in their hands: every 11 to 22 seconds, `ual:Idle_LookAround_Loop` once through. The shamble turns it off, so zombies don't look around like people.
+
+Base's zombies define two sets in `zombies/shared/kinds.luau`. A walker shambles even when it runs, and a runner sprints:
+
+```lua shared
+local function eightWays(gait: string): AnimationMoveDirections
+    return {
+        forward = `ual:Zombie_{gait}_Fwd_Loop`,
+        forwardLeft = `ual:Zombie_{gait}_Fwd_L_Loop`,
+        left = `ual:Zombie_{gait}_L_Loop`,
+        backLeft = `ual:Zombie_{gait}_Bwd_L_Loop`,
+        back = `ual:Zombie_{gait}_Bwd_Loop`,
+        backRight = `ual:Zombie_{gait}_Bwd_R_Loop`,
+        right = `ual:Zombie_{gait}_R_Loop`,
+        forwardRight = `ual:Zombie_{gait}_Fwd_R_Loop`,
+    }
+end
+
+local WALKER = Animation.defineMoves("walker", {
+    idle = "ual:Zombie_Idle_Loop",
+    walk = eightWays("Walk"),
+    run = eightWays("Walk"),
+})
+local RUNNER = Animation.defineMoves("runner", {
+    idle = "ual:Zombie_Idle_Loop",
+    walk = eightWays("Walk"),
+    run = eightWays("Run"),
+})
+```
+
+Base's soldiers need no moves of their own. `character.crouching = true` crouches one behind cover on the usual crouch clips, and `character.crouching = false` stands it up again.
+
+## Feet on the ground
+
+Every person's feet stand on what's under them, on every player's game, with nothing for you to do. On a slope, a step, or a prop, each foot reaches the ground under it and the body lowers to the lower one. On the left, [`Animation.setFootPlacement`](/api/animation/set-foot-placement/) turns it off:
+
+<Example name="animation/feet_on_a_ramp" />
+
+`setFootPlacement` also changes how far a foot may lift (`mostLift`) and how far the body may drop (`mostDrop`), for a giant whose feet should reach further. `nil` puts it back as it was.
+
+### Which bones are the legs
+
+The game looks for a body's legs in this order:
+
+1. `legs` in the model's [models.toml](/start/mod-format/#modelstoml) entry. Each leg is a hip, a knee, and an ankle bone, in a row.
+2. The body's [rig](#a-skeleton-of-its-own): the humanoid's `LeftUpperLeg`, `LeftLowerLeg`, and `LeftFoot`, and the same on the right.
+3. Bone names: a bone named for a foot and a side, like `foot_l`, `Foot.R`, or `LeftFoot`, with its knee as its parent and its hip above that. Bones named for IK, twists, toes, ends, targets, or poles aren't feet.
+
+A body needs at least two legs, each at least 30 cm from hip to ankle. A body with fewer stands as its clips have it.
+
+A creature names its legs in models.toml, up to 8 of them. Its clips don't have to key the leg bones:
+
+```toml title="assets/models.toml"
+[[model]]
+name = "dog"
+file = "models/dog.glb"
+kind = "rig"
+legs = [
+    { hip = "thigh_fl", knee = "calf_fl", ankle = "foot_fl" },
+    { hip = "thigh_fr", knee = "calf_fr", ankle = "foot_fr" },
+    { hip = "thigh_bl", knee = "calf_bl", ankle = "foot_bl" },
+    { hip = "thigh_br", knee = "calf_br", ankle = "foot_br" },
+]
+```
+
+A body with more than two legs also tilts to the ground under its feet, up to about 30 degrees, so a dog leans up a slope.
+
+### A foot somewhere of your choosing
+
+[`Animation.reach`](/api/animation/reach/) with `"leftFoot"` or `"rightFoot"` bends a leg so the foot rests on a point, a thing, or one of a thing's [named points](/api/models/points/), and follows it as it moves. The knee bends forward. A foot out of reach pulls the leg straight.
+
+The vehicles mod puts a driving player's feet on their vehicle's `pedal_l` and `pedal_r` points. A character doesn't drive with keys, so seat it and put its feet there yourself:
+
+```lua server given="driver: Character, kart: ServerEntity"
+driver:sit(kart)
+Animation.reach(driver, "leftFoot", { entity = kart, point = "pedal_l" })
+Animation.reach(driver, "rightFoot", { entity = kart, point = "pedal_r" })
+```
+
+<Example name="vehicles/open_kart" picture />
+
+`nil` lets the foot go, back to the ground. [Make a vehicle](/start/vehicle/#build-it-to-fit-a-person) says where to put pedals so the knees bend.
+
+## Hands and heads
+
+`Animation.reach` with `"left"` or `"right"` does the same for a hand. A person holding a gun whose model has a `hand_l` point gets their left hand put there by itself. Base's soldiers carry Base's rifle, which has one under its handguard:
+
+<Example name="animation/rifle_grip" />
+
+[`Animation.turnHead`](/api/animation/turn-head/) turns a person's head toward a point, a thing, or a person, and follows it, over whatever they play. Both are under [Turning heads and reaching](/api/animation/#turning-heads-and-reaching).
+
+## A skeleton of its own
+
+A body made on a skeleton the game knows (`standard`, `unreal5`, `mixamo`, `meshy`, `rigify`, or `vroid`) gets everything above with no setup. For any other humanoid skeleton, map its bones onto the standard humanoid's with [`Animation.defineRig`](/api/animation/define-rig/), in `shared/` so both sides have it:
+
+```lua shared
+Animation.defineRig("lizard", {
+    Hips = "pelvis", Spine = "spine_01", Chest = "spine_02", Neck = "neck", Head = "head",
+    LeftUpperArm = "arm_upper_l", LeftLowerArm = "arm_lower_l", LeftHand = "hand_l",
+    RightUpperArm = "arm_upper_r", RightLowerArm = "arm_lower_r", RightHand = "hand_r",
+    LeftUpperLeg = "thigh_l", LeftLowerLeg = "calf_l", LeftFoot = "foot_l",
+    RightUpperLeg = "thigh_r", RightLowerLeg = "calf_r", RightFoot = "foot_r",
+})
+```
+
+Then name it on the model, by its short name:
+
+```toml title="assets/models.toml"
+[[model]]
+name = "lizard_man"
+file = "models/lizard_man.glb"
+kind = "rig"
+rig = "lizard"
+```
+
+A body is humanoid when its rig has at least `Hips`, `Spine`, `Head`, and each arm's and leg's three bones, like the map above. It then walks on `ual`'s clips, takes masks by the humanoid's names like `"Chest"`, and gets its legs found from the map. An animation pack made on your skeleton names it too, with `rig = "lizard"` in its [animations.toml](/start/mod-format/#animationstoml), so its clips play on every other humanoid body. [Clips from other skeletons](/api/animation/#clips-from-other-skeletons) says how the fitting works.

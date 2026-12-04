@@ -1,0 +1,6 @@
+id = "zombie_moves"
+name = "Zombie Moves"
+version = "0.1.0"
+api_version = "0.2"
+description = "A zombie walking on moves of its own beside someone on the usual ones."
+authors = ["True Sandbox"]

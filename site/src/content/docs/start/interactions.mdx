@@ -1,0 +1,116 @@
+---
+title: Add an interaction
+description: Add something players can do with what they look at, or with many things at once, that the server checks before it runs and one undo takes back.
+---
+
+import Example from '../../../components/Example.astro';
+
+An interaction is one thing a player can do with what they look at, like Freeze, Lock, or Paint red. You add it on the server, and Base's menus offer it: hold G on one thing, or pick many with C. The server checks it before it offers it and again before it runs it, so your `run` only ever runs when it should. Every call is on [Interactions](/api/interactions/).
+
+## Add one
+
+[`Interactions.add`](/api/interactions/add/) takes a name and what to show and do. This one paints a prop red, and puts it on the player's [undo](/api/undo/) list so Z takes it back:
+
+```lua title="server/paint.luau"
+--!strict
+
+local RED = Color.new(0.85, 0.2, 0.2)
+
+Interactions.add("paint_red", {
+    text = "Paint red",
+    group = "Looks",
+    range = 6,
+    run = function(player, target)
+        local was = target.color
+        target.color = RED
+        Undo.add(player, {
+            text = "Paint red",
+            entities = { target },
+            undo = function()
+                if target:isValid() then
+                    target.color = was
+                end
+            end,
+        })
+    end,
+})
+```
+
+`run` gets the player and the thing's entity. Its full name is your mod's id and the name, like `"my_paint:paint_red"`.
+
+| Field | What it does |
+| --- | --- |
+| `text`, `group` | What the menu shows, and the heading it sits under. Each player's game translates them with your mod's [language files](/api/translations/). |
+| `canRun` | Gives back `true` when it should be offered, like `not target.frozen` for Freeze. It runs each time someone opens a menu, so keep it quick. |
+| `range` | How close the player has to be, in meters, up to 10. |
+| `on` | `"entities"` (the default) for things, `"people"` for players and characters, or `"everything"`. People need a `permission` or `anyone = true` too. |
+| `anyone` | `true` offers it on things the player may not change too, like others' things and the map, for Inspect or Buy. |
+| `permission` | A [permission](/api/permissions/) the player needs. |
+
+## In Sandbox's menus
+
+Sandbox includes Base's two menus, so players find your interaction with no client code of yours.
+
+Hold **G** on something for the interaction menu. Three interactions in two groups, and the menu on a crate:
+
+<Example name="interactions/prop_actions" />
+
+Tap **C** for the context menu: click things to select them, Ctrl + click to add more, or drag a box. Right click shows what you can do with all of them, like **Paint red (5)**, and picking it runs it on each.
+
+## What the server checks
+
+The server checks each interaction against the thing before it offers it, and again before it runs it:
+
+- The player is alive and not spectating, and the thing is still there and within `range` of their eyes.
+- The player may change it (`entity:allows`), unless it's for `anyone`. That's their own things, things shared with them, and things nobody owns, never the map.
+- The player has its `permission`, and `canRun` says yes.
+- No mod stopped it in [`Events.InteractionRequested`](/api/interactions/#stopping-one).
+
+A check that errors counts as no. Any mod can stop any interaction:
+
+```lua server
+Events.InteractionRequested:connect(function(request)
+    if request.target:hasTag("spawn_area") then
+        request.allowed = false
+        request.reason = "Not in the spawn area."
+    end
+end)
+```
+
+## Many things at once
+
+A menu can ask about up to 64 things at once, like the context menu does. The server checks each one as if the player looked at it, and also that they can see it: a line from their eyes reaches its middle or one of its corners. An interaction is offered if it passes for at least one, with a `count` of how many.
+
+When the player picks it, the server checks each thing again and calls your `run` once for each that passes. Your `run` stays the same, one thing at a time.
+
+Every [`Undo.add`](/api/undo/add/) made during one run on many things is one step. Paint five crates red, and one press of Z paints all five back.
+
+## Your own menu
+
+A client script can draw its own menu, like a wheel or a list by the crosshair, with [`Interactions.ask`](/api/interactions/ask/) and [`Interactions.run`](/api/interactions/run/). `ask` gets what the player could do with what they look at. `run` asks the server to run one of them, and the server checks it all again:
+
+<Example name="interactions/own_menu" />
+
+Give `ask` a `targets` list to ask about many things at once. The offer's `targets` are the ones at least one interaction passes for. The answer to `run` then says how many it `ran` on and how many it `refused`, because they failed the checks this time:
+
+```lua client given="picked: { Entity }"
+Interactions.ask(function(offer)
+    local first = offer.interactions[1]
+    if not first then
+        return
+    end
+    Interactions.run(first.name, function(answer)
+        if answer.allowed then
+            print(`{first.text}: done for {answer.ran}, refused for {answer.refused}`)
+        else
+            print(answer.reason)
+        end
+    end)
+end, { targets = picked })
+```
+
+`allowed` is `true` when it ran on at least one. When it ran on none, `reason` says why, ready to show the player.
+
+A player's game can ask five times a second. A faster ask gets an empty list, and the last real answer can still be run. An offer holds at most 64 interactions.
+
+A game mode that draws its own menu includes it instead of Base's `interaction_menu`. Base's `context_menu/client/context_menu.luau` is a whole menu for many things, to read or copy.
