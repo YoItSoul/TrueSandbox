@@ -12,6 +12,7 @@ exist, wrong arguments, and code in the wrong realm. When the analyzer can't run
 when it can't read the definitions, that's CheckerFailed, never a pass.
 """
 
+import posixpath
 import re
 import subprocess
 import tempfile
@@ -190,14 +191,23 @@ def check_answer(analyzer: Path, definitions: Path, blocks: list[Block]) -> list
                 kept = found.setdefault((folder / problem.file).resolve(), [])
                 if all((each.line, each.message) != (problem.line, problem.message) for each in kept):
                     kept.append(problem)
-        return [[naming_the_file(problem, block) for problem in found.get((folder / "mod" / block.path).resolve(), [])] for block in blocks]
+        paths = [block.path for block in blocks]
+        return [[naming_the_file(problem, block, paths) for problem in found.get((folder / "mod" / block.path).resolve(), [])] for block in blocks]
 
 
-def naming_the_file(problem: Problem, block: Block) -> Problem:
-    """An unresolved require's problem, saying which file it asked for, read from its line."""
+def naming_the_file(problem: Problem, block: Block, paths: list[str]) -> Problem:
+    """An unresolved require's problem, saying which file it asked for, read from its line. When
+    the answer has a file of that name, the require's path is what's wrong: paths go from the
+    file they're in, so from server/ the answer's shared/modes.luau is "../shared/modes"."""
     lines = block.code.split("\n")
     asked = REQUIRED.search(lines[problem.line - 1]) if problem.message == UNRESOLVED_SAID and problem.line <= len(lines) else None
     if not asked:
         return problem
+    meant = [path for path in paths if path != block.path and posixpath.basename(path) == posixpath.basename(asked[1]) + ".luau"]
+    if meant:
+        relative = posixpath.relpath(meant[0].removesuffix(".luau"), posixpath.dirname(block.path))
+        relative = relative if relative.startswith(".") else f"./{relative}"
+        said = f'This requires "{asked[1]}", but a require\'s path goes from the file it\'s in, so from {block.path} the answer\'s {meant[0]} is "{relative}".'
+        return Problem(problem.file, problem.line, said)
     said = f'This requires "{asked[1]}", a file the answer doesn\'t include, so nothing it gives can be checked. Include that file as its own code block, with its path as the block\'s first line, or don\'t require it.'
     return Problem(problem.file, problem.line, said)

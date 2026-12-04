@@ -154,6 +154,14 @@ class CodeChecks(unittest.TestCase):
         [problem] = code_problems(answer)["server/main.luau"]
         self.assertIn("doesn't return a value", problem)
 
+    def test_a_require_path_from_the_mods_root_says_the_path_from_the_file(self):
+        answer = (
+            '```lua\n-- shared/modes.luau\nreturn table.freeze({ MOON = Movement.defineMode("moon", {}) })\n```\n\n'
+            '```lua\n-- server/main.luau\nlocal Modes = require("shared/modes")\nprint(Modes)\n```'
+        )
+        [problem] = code_problems(answer)["server/main.luau"]
+        self.assertIn('the answer\'s shared/modes.luau is "../shared/modes"', problem)
+
     def test_a_path_under_the_strict_line_still_names_the_file(self):
         answer = '```lua\n--!strict\n-- client/hud.luau\nprint(UI.screenSize())\n```'
         self.assertEqual(list(code_problems(answer)), ["client/hud.luau"])
