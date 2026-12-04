@@ -25,8 +25,10 @@ const SWING_KEYS := [
 const SWING_SECONDS := 1.0
 const SWING_STEP := 1.0 / 60.0
 const ARM_BONES := ["upperarm", "lowerarm", "hand", "index", "middle", "ring", "pinky", "thumb", "weapon"]
-## The eyes, from the head bone, in the model (+Z is forward, +Y up).
-const EYES_FROM_HEAD := Vector3(0, 0.09, 0.1)
+## Where the game's first-person view sits on the head bone, in the bone's own axes: the same as
+## kCameraInHead in host/src/view/fps/held_weapon_pose.cpp, so every grip is placed from the eyes
+## the player actually looks from. On this body that's 2 cm up and 7.7 cm ahead of the head.
+const CAMERA_IN_HEAD := Transform3D(Basis(Quaternion(0.5, -0.5, 0.5, 0.5)), Vector3(0.02, -0.077, 0.035))
 const FORWARD := Vector3(0, 0, 1)
 const RIGHT := Vector3(-1, 0, 0)
 ## Basic Weapons' guns turn around in their holdOffset, so the gun's bone faces the other way.
@@ -124,7 +126,7 @@ func bone_of_bind(skin: Skin, bind: int) -> int:
 
 
 func eyes() -> Vector3:
-	return skeleton.get_bone_global_rest(skeleton.find_bone("head")).origin + EYES_FROM_HEAD
+	return (skeleton.get_bone_global_rest(skeleton.find_bone("head")) * CAMERA_IN_HEAD).origin
 
 
 func eye_in_head() -> Vector3:
