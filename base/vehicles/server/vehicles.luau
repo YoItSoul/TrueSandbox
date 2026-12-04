@@ -59,7 +59,8 @@ Messages.takeSettings("vehicles:setup", settings, {
 -- 2. Who sits where
 -- ============================================================
 
-type Ride = { vehicle: ServerEntity, seat: number, steer: number }
+-- feetOn is the seat whose pedals the rider's feet are on, if any.
+type Ride = { vehicle: ServerEntity, seat: number, steer: number, feetOn: number? }
 
 local rides: { [string]: Ride } = {}
 
@@ -97,9 +98,40 @@ local function seatIn(player: ServerPlayer, vehicle: ServerEntity, seat: number)
     end
 end
 
+-- ------------------------------------------------------------
+-- Feet on the pedals
+-- ------------------------------------------------------------
+-- A vehicle model with "pedal_l" and "pedal_r" points (points in its
+-- models.toml) gets its driver's feet put on them, on every player's
+-- game, and they follow the car (Animation.reach). Passengers' feet
+-- stay as the sitting clip has them.
+
+local function hasPedals(vehicle: ServerEntity): boolean
+    local points = Models.points(vehicle.model)
+    return points.pedal_l ~= nil and points.pedal_r ~= nil
+end
+
+local function footOnPedals(player: ServerPlayer, ride: Ride, seat: number?)
+    if ride.feetOn == seat then
+        return
+    end
+    ride.feetOn = seat
+    Animation.reach(player, "leftFoot", if seat then { entity = ride.vehicle, point = "pedal_l" } else nil)
+    Animation.reach(player, "rightFoot", if seat then { entity = ride.vehicle, point = "pedal_r" } else nil)
+end
+
+local function keepFeetOnPedals(player: ServerPlayer, ride: Ride)
+    local drives = ride.vehicle.seats[ride.seat].drives == true
+    footOnPedals(player, ride, if drives and hasPedals(ride.vehicle) then ride.seat else nil)
+end
+
 -- A driver who's gone leaves the car braking, not rolling on.
 local function endRide(matchId: string, ride: Ride)
     rides[matchId] = nil
+    local player = Players.get(matchId)
+    if player and player:isValid() then
+        footOnPedals(player, ride, nil)
+    end
     if ride.vehicle:isValid() and ride.vehicle.seats[ride.seat].drives then
         ride.vehicle:drive({ brake = 1 })
     end
@@ -327,6 +359,7 @@ Events.FixedUpdate:connect(function(deltaSeconds: number)
             endRide(matchId, ride)
             continue
         end
+        keepFeetOnPedals(player, ride)
         if not ride.vehicle.seats[ride.seat].drives then
             continue
         end

@@ -35,6 +35,7 @@ Get in and drive: look at a vehicle and press **Use** (E) to get in, in the free
   ```
 
 - A ride another mod starts with `player:sit` is taken on, so that rider drives and gets out the same way.
+- A vehicle model with `pedal_l` and `pedal_r` [points](https://truedocs.studioblack.dev/start/mod-format/#modelstoml) gets its driver's feet put on them ([`Animation.reach`](https://truedocs.studioblack.dev/api/animation/reach/)), on every player's screen, until they get out or move to a passenger's seat. Put each point where the ankle goes, a little behind and above its pedal: `points = { pedal_l = { offset = [0.45, 0.6, 0.37] }, pedal_r = { offset = [0.12, 0.6, 0.37] } }`. Without them, the driver's legs stay as the sitting clip has them.
 - `engine_sound = "vehicles:engine"` in a vehicle's `models.toml` uses the stand-in engine loop. The game plays it on everyone's screen while someone drives, and raises its pitch as the engine revs.
 - To drive vehicles a whole different way, make a mod of your own with its own id, and a game mode with `content = "included"` that lists yours in `includes` and leaves `vehicles` out, since two mods driving one car would fight. See [Change a mod](https://truedocs.studioblack.dev/start/change-a-mod/).
 
