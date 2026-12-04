@@ -218,10 +218,14 @@ def write_glb(path: Path, texture_folder: Path):
         "samplers": [{"magFilter": 9729, "minFilter": 9987, "wrapS": 10497, "wrapT": 10497}],
         "images": images,
         "textures": [{"source": at, "sampler": 0} for at in range(len(images))],
-        "bufferViews": buffer.views,
-        "accessors": buffer.accessors,
-        "buffers": [{"byteLength": len(buffer.data)}],
     }
+    total = write_file(path, gltf, buffer)
+    print(f"Wrote {path}: {len(triangles) // 3} triangles, {total / 1e6:.1f} MB")
+
+
+def write_file(path: Path, gltf: dict, buffer: Buffer) -> int:
+    """Writes a .glb: the glTF's JSON with the buffer's views and accessors, then the buffer."""
+    gltf = {**gltf, "bufferViews": buffer.views, "accessors": buffer.accessors, "buffers": [{"byteLength": len(buffer.data)}]}
     text = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
     text += b" " * (-len(text) % 4)
     data = bytes(buffer.data) + b"\0" * (-len(buffer.data) % 4)
@@ -231,7 +235,7 @@ def write_glb(path: Path, texture_folder: Path):
         out.write(struct.pack("<III", 0x46546C67, 2, total))
         out.write(struct.pack("<II", len(text), 0x4E4F534A) + text)
         out.write(struct.pack("<II", len(data), 0x004E4942) + data)
-    print(f"Wrote {path}: {len(triangles) // 3} triangles, {total / 1e6:.1f} MB")
+    return total
 
 
 if __name__ == "__main__":

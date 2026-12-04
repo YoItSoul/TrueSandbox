@@ -7,3 +7,12 @@ file = "models/meadow.glb"
 collision = "exact"
 mass = 1000
 surface = "grass"
+
+# One clump of grass, made by source/make_grass_tuft.py, that the game
+# scatters over the ground ([[foliage]] in mod.toml). It's only a look:
+# nothing touches it.
+[[model]]
+name = "grass_tuft"
+file = "models/grass_tuft.glb"
+collision = "none"
+mass = 0.1

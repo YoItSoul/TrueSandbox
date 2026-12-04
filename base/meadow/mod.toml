@@ -24,3 +24,11 @@ fog_color = "#b9c9d8"
 exposure = 0.85
 ambient = 0.55
 auto_exposure = 0.3
+
+# Grass all over the ground: six tufts a square meter on anything whose
+# surface is "grass", up to 30 degrees steep. Each player's game places
+# them itself from the seed, and draws fewer, closer in, on lower settings.
+[[foliage]]
+model = "grass_tuft"
+scatter = { density = 6, on = "grass", max_slope = 30, seed = 7 }
+draw_distance = 80
