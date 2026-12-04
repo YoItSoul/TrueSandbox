@@ -1,0 +1,6 @@
+id = "cut_dummy"
+name = "Cut Dummy"
+version = "0.1.0"
+api_version = "0.2"
+description = "A mannequin ragdoll lying on the ground, cut at the waist and at one forearm, with the pieces pushed a little apart."
+authors = ["True Sandbox"]
