@@ -431,6 +431,15 @@ export type ReachOptions = { -- experimental
     read bone: string?, -- experimental
 }
 
+--- How a person's feet are put on the ground (Animation.setFootPlacement): on (true, the default)
+--- or off, and how far a foot may be lifted to the ground above it and the body lowered to the
+--- ground below it, in meters.
+export type FootPlacementOptions = { -- experimental
+    read on: boolean?, -- experimental
+    read mostLift: number?, -- experimental
+    read mostDrop: number?, -- experimental
+}
+
 --- Animation on the server: what people and ragdolls play. A ragdoll's clips pose its bones on the
 --- server every tick and hold them frozen; its bones reach players' games as any ragdoll's do
 --- (decision 0110). rigOf says which rig a body or model is on (nil when it isn't humanoid).
@@ -443,7 +452,8 @@ declare Animation: SharedAnimation & { -- experimental
     playing: (target: Person | ServerEntity) -> { AnimationTrack }, -- experimental
     rigOf: (target: Person | ServerEntity | string) -> AnimationRig?, -- experimental
     turnHead: (person: Person, target: (vector | Entity | Person)?, options: TurnHeadOptions?) -> (), -- experimental
-    reach: (person: Person, hand: "left" | "right", target: (vector | Entity | Person | ReachTarget | false)?, options: ReachOptions?) -> (), -- experimental
+    reach: (person: Person, limb: "left" | "right" | "leftFoot" | "rightFoot", target: (vector | Entity | Person | ReachTarget | false)?, options: ReachOptions?) -> (), -- experimental
+    setFootPlacement: (person: Person, options: FootPlacementOptions?) -> (), -- experimental
     setMoves: (person: Person, moves: string?) -> (), -- experimental
     movesOf: (person: Person) -> string?, -- experimental
 } -- experimental

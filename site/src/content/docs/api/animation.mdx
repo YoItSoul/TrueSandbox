@@ -84,6 +84,10 @@ To give one person moves of their own, like a zombie's shamble, name a set with 
 
 Base plays a few more for what happens in a game: a flinch where someone is hit (knocked back by a big hit), a reach when they use something, a push when they open a door, an overhand throw, a reach down and arms held out while carrying, and a drink or a bite when a mod asks. Its README says how a game mode changes those (`base:body_clips`).
 
+## Feet on the ground
+
+Every person's feet stand on what's under them on every player's game: on a slope, a step, or a prop, each foot reaches the ground under it and the body lowers to the lower one. It works on any body, found through its rig for a humanoid, or from `legs = [{ hip, knee, ankle }]` in its [models.toml](/start/mod-format/#modelstoml) entry for any other, with as many legs as it has. [`Animation.setFootPlacement`](/api/animation/set-foot-placement/) turns it off or tunes it for one person, and [`Animation.reach`](/api/animation/reach/) puts a foot somewhere of your choosing, like on a pedal.
+
 ## Ragdolls
 
 Any rigged model spawned with `{ ragdoll = true }` plays its clips the same way: a crane that swings its arm, a trap that snaps shut, sails that turn. The server poses the ragdoll's bones from what plays every tick, so its collision follows the clip, and players' games get its bones as they do any ragdoll's.

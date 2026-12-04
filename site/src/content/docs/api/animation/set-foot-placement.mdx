@@ -1,0 +1,38 @@
+---
+title: Animation.setFootPlacement
+description: Turns off, or tunes, how a person's feet are put on the ground on slopes, steps, and props.
+member: Animation.setFootPlacement
+covers: [FootPlacementOptions]
+summary: Turns off or tunes how a person's feet stand on uneven ground.
+group: Turning heads
+related: [Animation.reach]
+guide: /api/animation/#feet-on-the-ground
+---
+
+Every person's feet are put on the ground under them on every player's game, so on a slope, a step, or a prop each foot stands on what's under it and the body lowers to the lower foot. Players, bots, and characters on any body get it, your own legs in first person too. This turns it off for one person, or changes how far it goes. `nil` puts it back as it was.
+
+```lua server given="statue: Character"
+-- A statue stands as its clip has it, whatever is under it.
+Animation.setFootPlacement(statue, { on = false })
+-- A giant's feet reach further.
+Animation.setFootPlacement(statue, { mostLift = 0.9, mostDrop = 0.7 })
+-- Back to the usual.
+Animation.setFootPlacement(statue, nil)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `person` | `Person` | The player, bot, or character. |
+| `options` | `FootPlacementOptions?` | Below, or `nil` for the usual. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `on` | `boolean?` | `false` stops placing this person's feet. The default is `true`. |
+| `mostLift` | `number?` | How far a foot may be lifted to the ground above it, from 0 to 1 meter. The default is 0.45. |
+| `mostDrop` | `number?` | How far the body may be lowered to the ground below a foot, from 0 to 1 meter. The default is 0.35. |
+
+The server decides it, and it reaches every player's game with the person. Feet are found on any body: through its [rig](/api/animation/#your-own-rig) for a humanoid, or from the `legs` its [models.toml](/start/mod-format/#modelstoml) names, any number of them. To put one foot somewhere, like on a pedal, use [`Animation.reach`](/api/animation/reach/).

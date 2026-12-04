@@ -120,7 +120,7 @@
 	],
 	"Animation.reach": [
 		{
-			"declaration": "Animation.reach: (person: Person, hand: \"left\" | \"right\", target: (vector | Entity | Person | ReachTarget | false)?, options: ReachOptions?) -> ()",
+			"declaration": "Animation.reach: (person: Person, limb: \"left\" | \"right\" | \"leftFoot\" | \"rightFoot\", target: (vector | Entity | Person | ReachTarget | false)?, options: ReachOptions?) -> ()",
 			"realms": [
 				"server"
 			],
@@ -137,6 +137,15 @@
 		},
 		{
 			"declaration": "Animation.rigOf: (target: Person | ServerEntity | string) -> AnimationRig?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"Animation.setFootPlacement": [
+		{
+			"declaration": "Animation.setFootPlacement: (person: Person, options: FootPlacementOptions?) -> ()",
 			"realms": [
 				"server"
 			],
@@ -7897,6 +7906,33 @@
 			"declaration": "read FogOfWarSettings.size: vector",
 			"realms": [
 				"client"
+			],
+			"experimental": true
+		}
+	],
+	"FootPlacementOptions.mostDrop": [
+		{
+			"declaration": "read FootPlacementOptions.mostDrop: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"FootPlacementOptions.mostLift": [
+		{
+			"declaration": "read FootPlacementOptions.mostLift: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"FootPlacementOptions.on": [
+		{
+			"declaration": "read FootPlacementOptions.on: boolean?",
+			"realms": [
+				"server"
 			],
 			"experimental": true
 		}
@@ -29839,6 +29875,15 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"type FootPlacementOptions": [
+		{
+			"declaration": "export type FootPlacementOptions = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"type FreedomChange": [

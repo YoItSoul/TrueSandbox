@@ -1,16 +1,16 @@
 ---
 title: Animation.reach
-description: Bends someone's arm so their hand rests on a point, a thing, or one of its named points, and keeps it there.
+description: Bends someone's arm or leg so their hand or foot rests on a point, a thing, or one of its named points, and keeps it there.
 member: Animation.reach
 covers: [ReachTarget, ReachOptions]
-summary: Bends someone's arm so their hand rests on a point or a thing.
+summary: Bends someone's arm or leg so their hand or foot rests on a point or a thing.
 group: Turning heads
-related: [Animation.turnHead, Models.points]
+related: [Animation.turnHead, Animation.setFootPlacement, Models.points]
 guide: /api/animation/#turning-heads-and-reaching
 ---
 import Example from '../../../../components/Example.astro'
 
-Bends someone's arm so their hand rests on a point, a thing, or one of a thing's [named points](/api/models/points/), over whatever they're playing. A hand on a thing follows it as it moves, until you let go with `nil`.
+Bends someone's arm or leg so their hand or foot rests on a point, a thing, or one of a thing's [named points](/api/models/points/), over whatever they're playing. A hand or foot on a thing follows it as it moves, until you let go with `nil`. An elbow bends back and a knee forward.
 
 ```lua server given="guard: Character, crate: ServerEntity, gun: ServerEntity"
 -- A hand on the crate, wherever it goes.
@@ -24,6 +24,8 @@ Animation.reach(guard, "right", nil)
 
 -- Keep the left hand with its animation, even holding a gun.
 Animation.reach(guard, "left", false)
+-- A foot on a pedal, or on a ladder's rung.
+Animation.reach(guard, "rightFoot", crate)
 ```
 
 ## Parameters
@@ -31,7 +33,7 @@ Animation.reach(guard, "left", false)
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `person` | `Person` | The player, bot, or character. |
-| `hand` | `"left" \| "right"` | Which hand. |
+| `limb` | `"left" \| "right" \| "leftFoot" \| "rightFoot"` | Which hand, or which foot. |
 | `target` | `(vector \| Entity \| Person \| ReachTarget \| false)?` | Where the hand goes: a point, a thing or person to follow, or `{ entity, point }` for one of its named points. `nil` lets go, back to the default (below). `false` keeps the hand with its animation, even on a gun. |
 | `options` | `ReachOptions?` | Below. |
 
@@ -40,7 +42,7 @@ Animation.reach(guard, "left", false)
 | Option | Type | Description |
 | --- | --- | --- |
 | `weight` | `number?` | How far the hand goes toward the target, from 0 (not at all) to 1 (all the way, the default). |
-| `bone` | `string?` | The hand's bone, for a rig that isn't humanoid, like a creature's `"claw_l"`. The two bones above it are the arm that bends. The default is the humanoid's hand. |
+| `bone` | `string?` | The hand's or foot's bone, for a rig that isn't humanoid, like a creature's `"claw_l"`. The two bones above it are the limb that bends. The default is the humanoid's hand or foot. |
 
 ## Holding a gun
 
@@ -66,7 +68,7 @@ points = { hand_l = { offset = [-0.04, -0.07, -0.28] } }
 
 | When | Error |
 | --- | --- |
-| `hand` is something else. | `A hand is "left" or "right", not "middle".` |
+| `limb` is something else. | `A limb is "left" or "right" for a hand, or "leftFoot" or "rightFoot" for a foot, not "middle".` |
 | `target` is `true`. | `Animation.reach takes false to keep a hand with its animation, not true. Give a point, an entity, or nil.` |
 | The table has no `entity`. | `Animation.reach's target table names an entity, like { entity = gun, point = "hand_l" }.` |
 | The thing has no point by that name. | The message lists its points. |
