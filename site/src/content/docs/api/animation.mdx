@@ -86,7 +86,7 @@ Base plays a few more for what happens in a game: a flinch where someone is hit 
 
 ## Feet on the ground
 
-Every person's feet stand on what's under them on every player's game: on a slope, a step, or a prop, each foot reaches the ground under it and the body lowers to the lower one. It works on any body, found through its rig for a humanoid, or from `legs = [{ hip, knee, ankle }]` in its [models.toml](/start/mod-format/#modelstoml) entry for any other, with as many legs as it has. [`Animation.setFootPlacement`](/api/animation/set-foot-placement/) turns it off or tunes it for one person, and [`Animation.reach`](/api/animation/reach/) puts a foot somewhere of your choosing, like on a pedal.
+Every person's feet stand on what's under them on every player's game: on a slope, a step, or a prop, each foot reaches the ground under it and the body lowers to the lower one. It works on any body, found through its rig for a humanoid, or from `legs = [{ hip, knee, ankle }]` in its [models.toml](/start/mod-format/#modelstoml) entry for any other, with as many legs as it has. A body with more than two legs, like a dog or a spider, also tilts to the ground under its feet, up to about 30 degrees, so it leans up a slope before each foot reaches. [`Animation.setFootPlacement`](/api/animation/set-foot-placement/) turns it off or tunes it for one person, and [`Animation.reach`](/api/animation/reach/) puts a foot somewhere of your choosing, like on a pedal.
 
 Two people across the training yard's ramp. The one on the right stands with its feet placed; the one on the left has it turned off, so it stands as its clip has it, with its lower foot about 20 cm above the slope and the other in it:
 
