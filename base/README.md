@@ -14,6 +14,7 @@ To change what one does, don't edit it here (these folders are replaced when the
 | `basic_weapons` | A placeholder pistol and rifle, for testing and to learn from |
 | `odd_weapons` | A shotgun, a grenade launcher, a rocket launcher, a bomb marker, a gravity gun, a lightning gun that chains between targets, and a crossbow, made with fire hooks, projectiles, and explosion presets |
 | `people` | Civilians and suspects who notice you, give up, run, or fight back fairly |
+| `soldiers` | Friendly soldiers who follow you, and enemy soldiers who assault, flank, sneak up, or pin you down from cover |
 | `drill_house` | Map: a one-floor house of small rooms with doors between them, drawn from a seed |
 | `stun_grenade` | A thrown flash and bang that blinds and stuns but hurts nobody |
 | `less_lethal` | A beanbag shotgun that hurts a little and stuns |

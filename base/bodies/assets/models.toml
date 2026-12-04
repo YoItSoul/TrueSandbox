@@ -32,6 +32,8 @@ name = "open_mannequin"
 file = "models/open_mannequin.glb"
 kind = "rig"
 animations_from = "kinemation_weapons:role_player_body"
+# One part, the whole body, so a mod can tint it (the soldiers mod tells its two sides apart this way).
+parts = [{ name = "body", default = "body", choices = { body = ["body_001"] } }]
 ragdoll_mass = 65
 ragdoll = [
     { bone = "pelvis", radius = 0.12 },

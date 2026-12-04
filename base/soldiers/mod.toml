@@ -1,0 +1,13 @@
+id = "soldiers"
+name = "Soldiers"
+version = "0.1.0"
+api_version = "0.2"
+description = "Friendly soldiers who follow you and hold where you tell them, and enemy soldiers who each fight their own way: assaulting, flanking, sneaking up, or pinning you down from cover. They play fair: they react, turn, and settle their aim like people."
+authors = ["True Sandbox"]
+rating = "16+"
+# Soldiers wear the licensed Soldier 03 pack's soldier when it's there,
+# or else Base's open mannequin, so load after both.
+[dependencies]
+basic_weapons = "0.1"
+soldier_03 = { version = "0.1", optional = true }
+bodies = { version = "0.1", optional = true }

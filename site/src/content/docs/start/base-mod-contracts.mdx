@@ -24,6 +24,18 @@ Server.
 | `people:disarmed` | people | Nobody | `entity`, `weapon` (the full weapon id, like `basic_weapons:pistol_basic`). One per weapon, when someone gives up or gets cuffed. |
 | `people:tune` | Your mod | people | `reaction`, `aim` (numbers, 0.25 to 4): multipliers on the settings file. |
 
+## Soldiers
+
+Server.
+
+| Topic | Sent by | Heard by | Data |
+| --- | --- | --- | --- |
+| `soldiers:spawn` | Your mod | soldiers | `x`, `y`, `z` (numbers). `tactic`: `friendly`, `assault`, `flanker`, `sneaker`, or `rifleman`; anything else counts as assault. Optional: `leader` (a player, whom a friendly soldier follows), `squad` (text: a squad of its own instead of its side's), `facing` (degrees), `name` (text). |
+| `soldiers:spawned` | soldiers | Nobody | `entity`, `tactic`. |
+| `soldiers:order` | Your mod | soldiers | `entity`, `order`: `follow` (a friendly soldier follows `player`), `hold` (it holds where it stands, or at `x`, `y`, `z`), or a tactic, which an enemy soldier fights with from then on. Optional: `player`, `x`, `y`, `z`. |
+
+Friendly soldiers are on the side `allied_soldiers` and enemies on `enemy_soldiers`, for [`Characters.setRelation`](/api/characters/set-relation/). Each soldier's entity has the value `soldiers:side`, `friendly` or `enemy`, which everyone can read. Friendly soldiers are tagged `officer`, so People's suspects react to them as they do to players.
+
 ## Doors
 
 Server.
@@ -240,7 +252,7 @@ The spawn menu has the undo key, Z: it asks its server half, which calls [`Undo.
 | Tag | Set by | Read by | Means |
 | --- | --- | --- | --- |
 | `door` | doors, on every door it runs. Your map can set it too. | doors, people | A door. Doors takes over any entity with the tag or the `doors:door` model. People open them on their way. [Navigation](/api/navigation/) doesn't treat frozen doors as walls. |
-| `officer` | Your mod | people | A teammate character. People see, fear, and fight officers like players. |
+| `officer` | Your mod, soldiers (friendly soldiers) | people | A teammate character. People see, fear, and fight officers like players. |
 | `map` | every base map | the engine, doors, map_props, traitor | Part of the map. The engine's [allows rule](/api/entities/#deciding-who-may-change-what) keeps players' tools, like the hand and the tool gun, off it. A `doors:door` tagged `map` stays where the map put it, instead of dropping to the floor. |
 | `drill_house` | drill_house | drill_house | Its own pieces, so it can clear the old house. |
 | `thrusted` | tools (server) | tools (client) | Has thrusters, kept in the `thrusters` value. Only the tools mod uses it. |
@@ -253,6 +265,7 @@ The spawn menu has the undo key, Z: it asks its server half, which calls [`Undo.
 | --- | --- | --- | --- |
 | `people:state` | people. Your mod can set `cuffed`. | people | `unaware`, `alerted`, `fighting`, `fleeing`, `complying`, `cuffed`, `down`, or `held` (a hostage). Everyone can see it. Set it to `cuffed` on someone `complying`, and they drop what they carry and put their hands behind their back. |
 | `people:role` | people | Nobody | `suspect` or `civilian`. Only the server can read it. |
+| `soldiers:side` | soldiers | Your mod | `friendly` or `enemy`, on each soldier. Everyone can see it. |
 | `locked` | warehouse, or your mod: `true`, or nothing | doors, people | The door is locked. Doors clears it when a lock is picked or shot out. People stop at a locked door. Only the server can read it. |
 
 Values on players (`hand…`, `carry:…`, `tool…`) each belong to one mod and its own client. No other mod reads them, except these, which everyone can read:

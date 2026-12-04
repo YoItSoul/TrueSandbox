@@ -11,7 +11,7 @@ import Example from '../../../components/Example.astro';
 <Realms server />
 <Experimental />
 
-A character is a person your mod controls instead of a player: an NPC, like a guard, an enemy, or a pet. It has the same body, speeds, and hit zones as a player, and every player sees it. Your script decides where it goes and where it looks. The People mod's suspects and civilians are characters. [Make an NPC](/start/npc/) builds a guard step by step.
+A character is a person your mod controls instead of a player: an NPC, like a guard, an enemy, or a pet. It has the same body, speeds, and hit zones as a player, and every player sees it. Your script decides where it goes and where it looks. The People mod's suspects and civilians are characters, and so are the [Soldiers](/start/base-mod-contracts/#soldiers) mod's soldiers, friendly and enemy, who assault, flank, sneak up, or pin you down from cover. [Make an NPC](/start/npc/) builds a guard step by step.
 
 ```lua given="player: ServerPlayer"
 local guard = Characters.spawn(vector.create(0, 1, 0), { name = "Guard", health = 80 })
