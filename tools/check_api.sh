@@ -193,6 +193,15 @@ check_docs_code() {
     run_python "$ROOT/tools/docs_code.py" "$(command -v "$ANALYZER")" "$DIST_DIR" "$ROOT/site/src/content/docs"
 }
 
+check_front_matter() {
+    echo "Checking that every docs page's front matter reads"
+    if ! command -v node > /dev/null; then
+        echo "Node.js not found. The front matter check reads it with the site's own parser."
+        return 1
+    fi
+    node "$ROOT/tools/front_matter.mjs" "$ROOT/site"
+}
+
 check_option_keys() {
     echo "Checking the keys of options tables in base, the examples, and the docs"
     run_python "$ROOT/tools/option_keys.py" "$DIST_DIR" "$ROOT/site/src/data/api.json"
@@ -243,6 +252,7 @@ main() {
     write_members || status=1
     check_docs_members || status=1
     check_docs_code || status=1
+    check_front_matter || status=1
     check_option_keys || status=1
     check_the_checks || status=1
     "$ROOT/tools/doc_pictures.sh" check || status=1
