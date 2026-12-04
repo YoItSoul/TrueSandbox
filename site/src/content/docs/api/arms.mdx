@@ -33,3 +33,18 @@ Besides the arms model's own clips, `Arms.pose` and `Arms.play` take any animati
 The hold's `idle` clip can be the arms' rest pose. Godot leaves out a track that only holds a bone at rest when it reads a model, so a still idle often has no tracks at all; every other clip still plays.
 
 Bone names follow the usual humanoid rig: `upperarm_l`, `lowerarm_r`, `hand_r`, `thumb_01_r`, `index_02_l`, and so on. Each bone's axes point their own way, so expect to tune the numbers by eye.
+
+Turns go on top of what the arms are already doing, so the same numbers move a hand differently for each hold: on Basic Weapons' arms, a negative y turn on `upperarm_l` swings the left hand out to the left while they hold the pistol, but mostly lifts it while they hold the bare hand. Tune a pose for the hold it's for. Rather than one guess a run, try several turns in a row and print where the hand ends up from your eyes, then pick the nearest:
+
+```lua
+local turns = { vector.create(0, -30, 0), vector.create(0, -50, 0), vector.create(0, -30, 20) }
+for index, turn in turns do
+    Timers.after(index * 0.3, function()
+        Arms.pose("probe", { upperarm_l = turn }, { blendSeconds = 0 })
+        Timers.after(0.15, function()
+            local hand = Arms.bonePosition("hand_l")
+            print(turn, if hand then hand - LocalPlayer.eyePosition else nil)
+        end)
+    end)
+end
+```
