@@ -23,6 +23,9 @@ It also takes [every widget's options](/api/ui/widget-options/).
 | --- | --- | --- |
 | `items` | `{ UITreeItem }` | The items at the top, each `{ id, text, icon?, children?, open? }`. You have to give them. |
 | `selected` | `string?` | The id of the picked item. |
+| `rowHeight` | `number?` | How tall each item is, from 16 to 512 pixels. Without it, items are as tall as their text needs. |
+| `textSize` | `number?` | The items' text size in pixels, instead of the theme's. |
+| `font` | `Font?` | The items' font, from [`UI.font`](/api/ui/font/), instead of the theme's. |
 
 Each item:
 
@@ -38,12 +41,13 @@ A tree holds up to 2,000 items, up to 16 levels deep.
 
 ## Returns
 
-`UITree`. You can change `items` and `selected` later.
+`UITree`. You can change `items`, `selected`, `rowHeight`, `textSize`, and `font` later.
 
 | Field, function, or signal | Type | Description |
 | --- | --- | --- |
 | `items` | `{ UITreeItem }` | Reading it gives each branch as it is now, open or closed, however the player left it. Writing it replaces every item, with the `open` values you give. The selection stays if its id is still there; otherwise it's cleared. |
 | `selected` | `string?` | The picked item's id, or `nil`. Setting it opens every branch above that item and scrolls it into view. |
+| `rowHeight` | `number?` | The height you gave each item, or `nil` when they're as tall as their text needs. |
 | `setOpen(id, isOpen)` | | Opens or closes one branch. See [`tree:setOpen()`](/api/ui/tree-set-open/). |
 | `selectionChanged` | `Signal<string?>` | Fires when the player picks an item, with its id, or `nil` when the pick is cleared. |
 | `itemPressed` | `Signal<string>` | Fires on a double click, or Enter or the controller's confirm button. |
@@ -69,4 +73,4 @@ Players move through it with the arrow keys or a controller like a list: up and 
 
 ## Not yet
 
-Trees don't take `rowHeight`, `textSize`, `font`, `dragKind`, or `dropKinds` like a [table](/api/ui/table/) does. They take the game's [theme](/api/ui/#theme): the picked item is amber, like a table's picked row.
+Trees don't take `dragKind` or `dropKinds` like a [table](/api/ui/table/) does. They take the game's [theme](/api/ui/#theme): the picked item is amber, like a table's picked row.

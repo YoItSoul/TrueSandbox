@@ -479,11 +479,15 @@ export type UITreeItem = { -- experimental
 export type UITreeOptions = UIPlacement & { -- experimental
     read items: { UITreeItem }, -- experimental
     read selected: string?, -- experimental
+    read rowHeight: number?, -- experimental
+    read textSize: number?, -- experimental
+    read font: Font?, -- experimental
 }
 
 declare extern type UITree extends UIWidget with -- experimental
     items: { UITreeItem } -- experimental
     selected: string? -- experimental
+    rowHeight: number? -- experimental
     read selectionChanged: Signal<string?> -- experimental
     read itemPressed: Signal<string> -- experimental
     read itemSecondaryPressed: Signal<string> -- experimental

@@ -25368,6 +25368,15 @@
 			"experimental": true
 		}
 	],
+	"UITree.rowHeight": [
+		{
+			"declaration": "UITree.rowHeight: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"UITree.selected": [
 		{
 			"declaration": "UITree.selected: string?",
@@ -25440,6 +25449,15 @@
 			"experimental": true
 		}
 	],
+	"UITreeOptions.font": [
+		{
+			"declaration": "read UITreeOptions.font: Font?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"UITreeOptions.items": [
 		{
 			"declaration": "read UITreeOptions.items: { UITreeItem }",
@@ -25449,9 +25467,27 @@
 			"experimental": true
 		}
 	],
+	"UITreeOptions.rowHeight": [
+		{
+			"declaration": "read UITreeOptions.rowHeight: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"UITreeOptions.selected": [
 		{
 			"declaration": "read UITreeOptions.selected: string?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UITreeOptions.textSize": [
+		{
+			"declaration": "read UITreeOptions.textSize: number?",
 			"realms": [
 				"client"
 			],
