@@ -28,7 +28,7 @@ print(Animation.movesOf(zombie)) -- "my_mod:shamble"
 
 The server decides who moves on what, and sends the set's name with the person. Each player's game looks the name up in the sets it defined, so define them in `shared/`; a game that doesn't know the name plays the usual clips. The server poses hitboxes from the same clips, so shots land where the body is drawn. They come before the body's own clips, so a zombie shambles in any body, even one that brings its own walk. A clip on any layer still plays over them.
 
-People on moves of their own aren't baked for far away yet: they're drawn in middle detail at any distance, which costs a draw per body part.
+Far away, each body on each set of moves is baked once, like any body on the shared clips, so a far crowd on the same moves is drawn the cheap way.
 
 ## Errors
 
