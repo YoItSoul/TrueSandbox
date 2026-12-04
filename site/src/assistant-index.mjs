@@ -80,6 +80,12 @@ function readableBody(body) {
 			(_, indent, fence, before, given, after) =>
 				`${indent}${fence}${before}${after}\n${indent}-- Assumes these, made by your own code: ${given}`,
 		)
+		// A file's name in its fence (title="server/guard.luau") goes on its first line, the way
+		// the assistant names each file of an answer.
+		.replace(
+			/^([ \t]*)(```\w+)([^\n]*?)\s*title="([^"]+\.luau)"([^\n]*)$/gm,
+			(_, indent, fence, before, path, after) => `${indent}${fence}${before}${after}\n${indent}-- ${path}`,
+		)
 		.replace(/<Example name="([^"]+)"\s*\/>/g, '(Example: $1)')
 		.replace(/<[A-Z]\w*[^>]*\/>/g, '')
 		.replace(/\n{3,}/g, '\n\n')

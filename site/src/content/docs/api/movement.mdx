@@ -12,8 +12,8 @@ import Members from '../../../components/Members.astro';
 
 Movement lets a mod change how players move: lower gravity, more jumps in the air, slippery ground, flying along the look, or passing through walls, and dashes or anything else you write as its own move. A mode is numbers, plus an optional move in Luau, so the engine runs it on the server and in the player's own game alike. The player's game predicts every step of it, so a moon jump or a flight feels as quick as walking, at any player count.
 
-```lua shared
--- shared/modes.luau: run on both sides, so players' games predict the mode.
+```lua title="shared/modes.luau"
+-- Runs on both sides, so players' games predict the mode.
 local MOON = Movement.defineMode("moon", {
     gravityScale = 0.16,
     airJumps = 1,
@@ -23,6 +23,11 @@ local MOON = Movement.defineMode("moon", {
 local GHOST = Movement.defineMode("ghost", { fly = true, collide = false, flySpeed = 12 })
 
 return table.freeze({ MOON = MOON, GHOST = GHOST })
+```
+
+```lua title="client/modes.luau"
+-- Players' games need the modes too, to predict them.
+require("../shared/modes")
 ```
 
 ```lua server given="player: ServerPlayer"
