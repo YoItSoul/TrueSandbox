@@ -98,7 +98,7 @@ def shading(x, z, normals):
     patches = rolling(x, z, rng, 7, 40.0, 9.0, 1.0)
     patches = np.clip(patches * 0.5 + 0.5, 0.0, 1.0)
     steep = 1.0 - normals[..., 1]
-    light = 0.80 + 0.2 * patches - 0.25 * steep
+    light = 0.62 + 0.16 * patches - 0.22 * steep
     red = light * (0.92 + 0.08 * patches)
     green = light
     blue = light * (0.90 + 0.06 * (1 - patches))

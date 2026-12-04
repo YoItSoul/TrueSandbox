@@ -46,6 +46,7 @@ offers = ["spawns", "team_spawns"]
 - **Apply scale and rotation** before export (**Object > Apply > All Transforms**, Ctrl+A), or a mesh scaled in object mode comes in the wrong size.
 - **Materials:** the Principled BSDF's base color, roughness, metallic, and normal map come through. Pictures are packed into the `.glb`, at most 8192 pixels a side. Name a material after a game texture, like `true/concrete`, to use that instead, with no picture in your file; any mod's work the same way (`<mod id>/<texture>`).
 - **Lights:** Point, Spot, and Sun lights come in with the map ([Lights](#lights)).
+- **Grass:** give the ground's model a `surface` like `"grass"` in `models.toml`, and the game can scatter grass over it ([Grass](/start/mod-format/#grass)).
 
 ## Export
 

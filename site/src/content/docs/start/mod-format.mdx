@@ -180,6 +180,56 @@ Use a "pure sky" picture (no ground). To line up the sun, start with `hdri_rotat
 A server sends the sky to players who don't have the map, like every other file in it ([limits](/host/mods/#limits)). The game checks every row of the picture before reading it: Radiance `.hdr` stored the usual way (RGBE, like Poly Haven's), up to 8192 pixels a side. Anything else keeps the game's sky, and the log says why. `--check-mod` checks it too.
 </Aside>
 
+### Grass
+
+A map grows grass with `[[foliage]]` in its `mod.toml`: a model scattered over every frozen model of the map whose `surface` is the one you name. Meadow grows its tufts on its ground this way:
+
+```toml title="mod.toml"
+[[foliage]]
+model = "grass_tuft"
+scatter = { density = 6, on = "grass", max_slope = 30, seed = 7 }
+draw_distance = 80
+```
+
+```toml title="assets/models.toml"
+[[model]]
+name = "meadow"
+file = "models/meadow.glb"
+collision = "exact"
+mass = 1000
+surface = "grass"
+
+[[model]]
+name = "grass_tuft"
+file = "models/grass_tuft.glb"
+collision = "none"
+mass = 0.1
+```
+
+![Meadow from its middle: grass tufts thick on the ground all round, thinning further off, and bare green hills beyond under a partly cloudy sky](../../../assets/maps/meadow-grass.webp)
+
+| Field | What it does |
+| --- | --- |
+| `model` | A model in your `models.toml` with `collision = "none"`, its origin at its roots. Keep it light, like a few crossed cards with a cut-out picture: Meadow's tuft is 12 triangles. |
+| `density` | How many to a square meter, above 0 and at most 20. |
+| `on` | The `surface` it grows on, from the map's own models. |
+| `max_slope` | The steepest ground it grows on, in degrees. Without it, any slope. |
+| `seed` | Which scatter you get. The same seed gives the same grass on every machine. |
+| `draw_distance` | How far away it's drawn, in meters, from 1 to 2000. It's 80 without it. |
+
+Each player's game scatters the grass itself, from the seed, so nothing is sent for it. Each tuft gets a random turn and a size from 0.8 to 1.2 times the model's. It's only a look: nothing collides with it, and it casts no shadows. Only a map can have `[[foliage]]`.
+
+Grass is drawn near the camera, all of it close by, half further out, and a quarter near the edge of its reach. The player's graphics preset thins it:
+
+| Preset | Grass drawn | Out to |
+| --- | --- | --- |
+| Low | 25% | 25 m |
+| Medium | 50% | 50 m |
+| High | 100% | 80 m |
+| Ultra | 100% | 120 m |
+
+`draw_distance` caps each of those. Trees placed from a list, foliage with collision, and grass that sways in the wind aren't built yet.
+
 ### A map's picture
 
 Menus show a map's picture on its tile, beside its details, and behind the menu while it's picked. Without one, they show a card in the map's `[sky]` colors with its first letter, so give your map a picture:
