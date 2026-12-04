@@ -31,6 +31,8 @@ export type UIDrop = {
     read kind: string,
     read row: number?,
     read targetRow: number?,
+    read item: string?, -- experimental
+    read targetItem: string?, -- experimental
 }
 
 declare Log: LogService
@@ -482,12 +484,18 @@ export type UITreeOptions = UIPlacement & { -- experimental
     read rowHeight: number?, -- experimental
     read textSize: number?, -- experimental
     read font: Font?, -- experimental
+    read dragKind: string?, -- experimental
+    read dropKinds: { string }?, -- experimental
 }
 
 declare extern type UITree extends UIWidget with -- experimental
     items: { UITreeItem } -- experimental
     selected: string? -- experimental
     rowHeight: number? -- experimental
+    dragKind: string? -- experimental
+    read dropKinds: { string } -- experimental
+    write dropKinds: { string }? -- experimental
+    read dropped: Signal<UIDrop> -- experimental
     read selectionChanged: Signal<string?> -- experimental
     read itemPressed: Signal<string> -- experimental
     read itemSecondaryPressed: Signal<string> -- experimental

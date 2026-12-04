@@ -22869,6 +22869,15 @@
 			"experimental": false
 		}
 	],
+	"UIDrop.item": [
+		{
+			"declaration": "read UIDrop.item: string?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"UIDrop.kind": [
 		{
 			"declaration": "read UIDrop.kind: string",
@@ -22894,6 +22903,15 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"UIDrop.targetItem": [
+		{
+			"declaration": "read UIDrop.targetItem: string?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
 		}
 	],
 	"UIDrop.targetRow": [
@@ -25381,6 +25399,40 @@
 			"experimental": false
 		}
 	],
+	"UITree.dragKind": [
+		{
+			"declaration": "UITree.dragKind: string?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UITree.dropKinds": [
+		{
+			"declaration": "read UITree.dropKinds: { string }",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		},
+		{
+			"declaration": "write UITree.dropKinds: { string }?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UITree.dropped": [
+		{
+			"declaration": "read UITree.dropped: Signal<UIDrop>",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"UITree.itemPressed": [
 		{
 			"declaration": "read UITree.itemPressed: Signal<string>",
@@ -25492,6 +25544,24 @@
 	"UITreeItem.text": [
 		{
 			"declaration": "read UITreeItem.text: string",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UITreeOptions.dragKind": [
+		{
+			"declaration": "read UITreeOptions.dragKind: string?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"UITreeOptions.dropKinds": [
+		{
+			"declaration": "read UITreeOptions.dropKinds: { string }?",
 			"realms": [
 				"client"
 			],

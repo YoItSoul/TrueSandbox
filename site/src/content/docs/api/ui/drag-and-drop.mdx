@@ -1,26 +1,26 @@
 ---
 title: Drag and drop
-description: Lets the player drag your mod's cards, images, and table rows onto each other.
+description: Lets the player drag your mod's cards, images, table rows, and tree items onto each other.
 member: UIDrop
-summary: Lets the player drag your mod's cards, images, and table rows onto each other.
+summary: Lets the player drag your mod's cards, images, table rows, and tree items onto each other.
 group: Every widget
-related: [UI.card, UI.image, UI.table]
+related: [UI.card, UI.image, UI.table, UI.tree]
 guide: /api/ui/#drag-and-drop
 ---
 
 import Example from '../../../../components/Example.astro';
 
-Lets the player drag your mod's cards, images, and table rows onto each other. Give what can be picked up a `dragKind`, and what it can land on the kinds it takes in `dropKinds`. When the player drops something, the target's `dropped` signal fires and your code decides what happens.
+Lets the player drag your mod's cards, images, table rows, and tree items onto each other. Give what can be picked up a `dragKind`, and what it can land on the kinds it takes in `dropKinds`. When the player drops something, the target's `dropped` signal fires and your code decides what happens.
 
 <Example name="ui/drag_and_drop" />
 
 ## Options
 
-Cards, images, and tables take these. You can change them later.
+Cards, images, tables, and trees take these. You can change them later.
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `dragKind` | `string?` | A name for what the widget carries, like `"item"`. With one, the player can pick it up. A table's rows are picked up one at a time. `nil` means it can't be picked up. |
+| `dragKind` | `string?` | A name for what the widget carries, like `"item"`. With one, the player can pick it up. A table's rows and a tree's items are picked up one at a time. `nil` means it can't be picked up. |
 | `dropKinds` | `{ string }?` | The kinds the widget takes, like `{ "item" }`. Something can only be dropped where its `dragKind` is listed. |
 
 Kinds are names in snake_case, up to 64 letters long, and `dropKinds` can list up to 16 of them.
@@ -35,14 +35,16 @@ Kinds are names in snake_case, up to 64 letters long, and `dropKinds` can list u
 | `kind` | `string` | The source's `dragKind`. |
 | `row` | `number?` | The row that was dragged, when the source is a table. Rows are numbered as you gave them. |
 | `targetRow` | `number?` | The row it was dropped on, when the target is a table. It's `nil` below the last row. |
+| `item` | `string?` | The id of the item that was dragged, when the source is a tree. |
+| `targetItem` | `string?` | The id of the item it was dropped on, when the target is a tree. It's `nil` below the last item. |
 
 ## How players drag
 
 With the mouse, the player holds the button on something and moves it. A see-through copy follows the pointer, and a ring in the theme's accent goes round what's carried and round where it would land. Clicks work as before: a card's `pressed` still fires when the button goes down, and a table still picks the row.
 
-With the keys or a controller, the player picks up what has focus with `menu_move` (M, or X on a controller), moves the focus with the arrows or the d-pad, and puts it down with `menu_move` or `ui_accept` (Enter, or A). In a table, the row with the cursor is picked up, and the cursor chooses the row it lands on. The back key puts it down without a drop. The ring shows what's carried and where it would land the whole time.
+With the keys or a controller, the player picks up what has focus with `menu_move` (M, or X on a controller), moves the focus with the arrows or the d-pad, and puts it down with `menu_move` or `ui_accept` (Enter, or A). In a table, the row with the cursor is picked up, and the cursor chooses the row it lands on; in a tree, the picked item. The back key puts it down without a drop. The ring shows what's carried and where it would land the whole time.
 
-Nothing crosses between mods. Your widgets only take drops from your own mod's widgets, and only your mod hears their `dropped`. Something can't be dropped on itself, but a table's row can be dropped on another row of the same table, to move it. Hiding or destroying what's carried puts it down. Drag and drop works on the HUD, not on [screens in the world](/api/ui/screen/).
+Nothing crosses between mods. Your widgets only take drops from your own mod's widgets, and only your mod hears their `dropped`. Something can't be dropped on itself, but a table's row can be dropped on another row of the same table, and a tree's item on another item of the same tree, to move it. Hiding or destroying what's carried puts it down. Drag and drop works on the HUD, not on [screens in the world](/api/ui/screen/).
 
 ## Errors
 
@@ -51,4 +53,4 @@ Nothing crosses between mods. Your widgets only take drops from your own mod's w
 | `dragKind` isn't a name in snake_case. | `dragKind takes names like "item" or "inventory_slot": lowercase letters, digits, and _, up to 64. "Item!" isn't one.` |
 | A name in `dropKinds` isn't one. | The same message, for `dropKinds`. |
 | `dropKinds` lists more than 16 kinds. | `dropKinds can name at most 16 kinds.` |
-| A widget other than a card, image, or table gets them. | The message names the option and lists the ones it has. |
+| A widget other than a card, image, table, or tree gets them. | The message names the option and lists the ones it has. |

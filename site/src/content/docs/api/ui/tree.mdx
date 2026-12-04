@@ -26,6 +26,8 @@ It also takes [every widget's options](/api/ui/widget-options/).
 | `rowHeight` | `number?` | How tall each item is, from 16 to 512 pixels. Without it, items are as tall as their text needs. |
 | `textSize` | `number?` | The items' text size in pixels, instead of the theme's. |
 | `font` | `Font?` | The items' font, from [`UI.font`](/api/ui/font/), instead of the theme's. |
+| `dragKind` | `string?` | A name for what each item carries, like `"song"`, so the player can [drag items](/api/ui/drag-and-drop/) one at a time. |
+| `dropKinds` | `{ string }?` | The kinds the player can drop on the tree's items. |
 
 Each item:
 
@@ -41,7 +43,7 @@ A tree holds up to 2,000 items, up to 16 levels deep.
 
 ## Returns
 
-`UITree`. You can change `items`, `selected`, `rowHeight`, `textSize`, and `font` later.
+`UITree`. You can change `items`, `selected`, `rowHeight`, `textSize`, `font`, `dragKind`, and `dropKinds` later.
 
 | Field, function, or signal | Type | Description |
 | --- | --- | --- |
@@ -53,10 +55,11 @@ A tree holds up to 2,000 items, up to 16 levels deep.
 | `itemPressed` | `Signal<string>` | Fires on a double click, or Enter or the controller's confirm button. |
 | `itemSecondaryPressed` | `Signal<string>` | Fires on a right click, or the controller's second menu button. It picks the item first, so `selectionChanged` fires before it. |
 | `openChanged` | `Signal<string, boolean>` | Fires when the player opens or closes a branch, with its id and whether it's open now. |
+| `dropped` | `Signal<UIDrop>` | Fires when the player drops one of your widgets, or one of the tree's own items, on the tree. `item` is the dragged item's id when it came from a tree, and `targetItem` the item it landed on, or `nil` below the last one. See [Drag and drop](/api/ui/drag-and-drop/). |
 
 Setting `selected` or `items`, or calling `setOpen`, doesn't fire the signals: they only say what the player did, as on a [table](/api/ui/table/).
 
-Players move through it with the arrow keys or a controller like a list: up and down move, right opens a branch, and left closes it.
+Players move through it with the arrow keys or a controller like a list: up and down move, right opens a branch, and left closes it. Trees take the game's [theme](/api/ui/#theme): the picked item is amber, like a table's picked row.
 
 ## Errors
 
@@ -70,7 +73,3 @@ Players move through it with the arrow keys or a controller like a list: up and 
 | An item has a field it doesn't take. | `a tree item doesn't take "x". It takes id, text, icon, children, open.` |
 | `selected` names an id no item has. | `No item in this tree has the id "nope".` |
 | An `icon` isn't a picture in your mod. | The same errors as [`UI.image`](/api/ui/image/)'s `file`. |
-
-## Not yet
-
-Trees don't take `dragKind` or `dropKinds` like a [table](/api/ui/table/) does. They take the game's [theme](/api/ui/#theme): the picked item is amber, like a table's picked row.

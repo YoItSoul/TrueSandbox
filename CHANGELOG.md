@@ -5,6 +5,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 ## Unreleased
 
 ### New in 0.2
+- **Tree items drag and drop.** Trees take `dragKind` and `dropKinds` and have `dropped`, like tables: items are dragged one at a time, and the drop names them by id in `item` and `targetItem`. Docs: [Drag and drop](https://truedocs.studioblack.dev/api/ui/drag-and-drop/).
 - **Interactions on many things at once.** `Interactions.ask(answer, { targets })` asks about up to 64 picked things: the server checks each as it checks what a player looks at, plus a line of sight to it, and offers each interaction with `count`, how many it passes for, and `offer.targets`. `Interactions.run` then runs it on each, and its answer has `ran` and `refused`. Without targets nothing changes. Docs: [Interactions.ask](https://truedocs.studioblack.dev/api/interactions/ask/#many-things-at-once).
 - **Trees take `rowHeight`, `textSize`, and `font`** like a table: each item as tall as `rowHeight` (16 to 512 pixels), and the items' text in the size and font you give. Docs: [UI.tree](https://truedocs.studioblack.dev/api/ui/tree/).
 - **Basic Weapons' guns sit where they were meant to in first person.** Base's arms placed every grip from eyes 7 cm above and 2 cm ahead of where the game's view really is, so guns rode up toward the line of sight and the pistol hid behind the hands. `make_arms.gd` now places them from the game's own eye point.
