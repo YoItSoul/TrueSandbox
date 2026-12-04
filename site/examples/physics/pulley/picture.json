@@ -13,5 +13,10 @@
 		],
 		"fieldOfView": 60
 	},
-	"frames": 120
+	"frames": 5,
+	"clip": {
+		"seconds": 2,
+		"fps": 12
+	},
+	"width": 720
 }

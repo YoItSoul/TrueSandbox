@@ -7,11 +7,16 @@
 	"hold": [
 		"fire"
 	],
-	"frames": 50,
+	"frames": 20,
 	"crop": {
 		"x": 600,
 		"y": 480,
 		"width": 1200,
 		"height": 600
-	}
+	},
+	"clip": {
+		"seconds": 1.5,
+		"fps": 15
+	},
+	"width": 720
 }

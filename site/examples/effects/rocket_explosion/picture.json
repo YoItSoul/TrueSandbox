@@ -3,5 +3,10 @@
 	"with": [
 		"explosions"
 	],
-	"frames": 195
+	"frames": 165,
+	"clip": {
+		"seconds": 2.5,
+		"fps": 12
+	},
+	"width": 720
 }
