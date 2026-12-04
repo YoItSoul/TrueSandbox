@@ -102,6 +102,7 @@ Animation.play(crane, "swing", { looping = true })
 ```
 
 - **A ragdoll with a clip playing is frozen**, every bone, so it holds the clip's shape against gravity and hits. When its clips stop it keeps the last pose, still frozen. Unfreeze its bones to let it fall.
+- **Its feet stand on the ground.** The server puts each foot on the ground under it and lowers the body to the lowest foot, from where the ragdoll was first posed, so it never drifts. Its legs are found [the way a person's are](/start/animation/#which-bones-are-the-legs): `legs` in its models.toml, its rig, or its bone names.
 - **The first bone stays where the ragdoll is.** A clip turns the other bones about it and never moves the whole ragdoll, so `rootMotion` is refused. Move it with `position` and `rotation`.
 - **Bones a clip doesn't move are held at the model's rest.**
 - Its tracks' `markerReached` and `ended` fire on the server. [`Events.AnimationMarkerReached`](/api/events/animation-marker-reached/) on players' games is for people only.

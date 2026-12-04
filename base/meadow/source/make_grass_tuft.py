@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 from make_meadow import Buffer, greener, write_file
 
@@ -33,6 +33,28 @@ CARDS = 3
 BRIGHTER = 1.7
 
 
+def bled(pixels: np.ndarray, alpha: Image.Image) -> np.ndarray:
+    """The blades' colors spread into the clear parts of the picture. Nobody sees them there, but a
+    card seen edge-on, or from far off, is drawn from blurred copies of the picture, and with
+    black under the clear parts the blades would blur to dark sticks."""
+    cover = np.asarray(alpha, dtype=np.float32) / 255.0
+    filled = pixels.copy()
+    for radius in (2, 8, 32):
+        weight = np.asarray(Image.fromarray((cover * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(radius)), dtype=np.float32) / 255.0
+        spread = np.stack([
+            np.asarray(Image.fromarray(np.clip(filled[..., at] * cover, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(radius)), dtype=np.float32)
+            for at in range(3)
+        ], axis=-1)
+        known = weight > 0.15
+        guess = spread / np.maximum(weight, 1e-3)[..., None]
+        empty = (cover < 0.5) & known
+        filled[empty] = guess[empty]
+        cover = np.maximum(cover, known.astype(np.float32))
+    average = (pixels * (np.asarray(alpha, dtype=np.float32) / 255.0)[..., None]).sum((0, 1)) / max(1.0, np.asarray(alpha, dtype=np.float32).sum() / 255.0)
+    filled[cover < 0.5] = average
+    return filled
+
+
 def card_picture(folder: Path) -> bytes:
     color = Image.open(folder / "grass_medium_01_diff_1k.jpg").convert("RGB").crop(CLUMP).resize(CARD_SIZE, Image.LANCZOS)
     alpha = Image.open(folder / "grass_medium_01_alpha_1k.jpg").convert("L").crop(CLUMP).resize(CARD_SIZE, Image.LANCZOS)
@@ -40,7 +62,7 @@ def card_picture(folder: Path) -> bytes:
     up = np.linspace(1.0, 0.0, CARD_SIZE[1], dtype=np.float32)
     roots = 0.6 + 0.4 * np.clip(up / 0.4, 0.0, 1.0)
     pixels *= roots[:, None, None]
-    card = Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8))
+    card = Image.fromarray(np.clip(bled(pixels, alpha), 0, 255).astype(np.uint8))
     card.putalpha(alpha)
     out = io.BytesIO()
     card.save(out, "PNG", optimize=True)

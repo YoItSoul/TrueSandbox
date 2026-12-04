@@ -19,7 +19,7 @@ Animation.play(guard, "look_around", { layer = 1, bones = { "spine_01" }, loopin
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `target` | `Person \| ServerEntity` | The player, bot, or character to animate, or a ragdoll (an entity spawned with `{ ragdoll = true }`), whose bones then hold the clip's pose, frozen ([Ragdolls](/api/animation/#ragdolls)). |
+| `target` | `Person \| ServerEntity` | The player, bot, or character to animate, or a ragdoll (an entity spawned with `{ ragdoll = true }`), whose bones then hold the clip's pose, frozen, with its feet on the ground under them ([Ragdolls](/api/animation/#ragdolls)). |
 | `clip` | `string` | The name of one of the body's clips, or of a clip from a mod's [animation pack](/api/animation/#animation-packs), like `"my_dances:wave"`. [`Animation.clips`](/api/animation/clips/) lists what the body can play. |
 | `options` | `AnimationPlayOptions?` | Where it plays, how fast, and on which bones. |
 
