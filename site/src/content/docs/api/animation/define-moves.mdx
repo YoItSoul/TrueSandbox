@@ -1,0 +1,45 @@
+---
+title: Animation.defineMoves
+description: Names a set of move clips that the server can put on one person, like a zombie's shamble.
+member: SharedAnimation.defineMoves
+summary: Names a set of move clips for one person.
+group: Moving
+related: [Animation.setMoves, Animation.setMoveClips]
+guide: /api/animation/#moving-with-no-clips-of-your-own
+---
+
+Names a set of move clips that the server can put on one person with [`Animation.setMoves`](/api/animation/set-moves/). Run it on both sides, in `shared/`, so every player's game knows what the name means.
+
+```lua shared
+local SHAMBLE = Animation.defineMoves("shamble", {
+    idle = "ual:Zombie_Idle_Loop",
+    walk = {
+        forward = "ual:Zombie_Walk_Fwd_Loop",
+        back = "ual:Zombie_Walk_Bwd_Loop",
+        left = "ual:Zombie_Walk_L_Loop",
+        right = "ual:Zombie_Walk_R_Loop",
+    },
+    run = "ual:Zombie_Run_Fwd_Loop",
+})
+print(SHAMBLE) -- "my_mod:shamble"
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The set's name. A short name is put under your mod's id. |
+| `clips` | `AnimationMoveClips` | The clips, in the same shape as [`Animation.setMoveClips`](/api/animation/set-move-clips/) takes. Any move you leave out plays the game's usual clip, and `false` plays nothing for it. |
+
+## Returns
+
+`string`: the set's full name, like `"my_mod:shamble"`.
+
+Defining a name again replaces its clips.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The name is under another mod's id. | `A mod defines moves under its own id, like "my_mod:shamble", not "other:shamble".` |
+| A move isn't a pack clip's full name or `false`. | `Animation.defineMoves: idle takes a clip from an animation pack, by its full name like "ual:Jump_Land", or false to turn it off.` |

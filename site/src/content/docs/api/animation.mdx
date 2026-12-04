@@ -78,6 +78,8 @@ A body with a clip of its own by the move's name (`idle`, `walk_fwd`, `jog_fwd`,
 Animation.setMoveClips({ idle = "my_moves:Idle_Proud", walk = "my_moves:Strut", land = false })
 ```
 
+To give one person moves of their own, like a zombie's shamble, name a set with [`Animation.defineMoves`](/api/animation/define-moves/) in `shared/`, and put it on them on the server with [`Animation.setMoves`](/api/animation/set-moves/). Everyone else keeps the usual clips.
+
 <Members area="animation" group="Moving" />
 
 Base plays a few more for what happens in a game: a flinch where someone is hit (knocked back by a big hit), a reach when they use something, a push when they open a door, an overhand throw, a reach down and arms held out while carrying, and a drink or a bite when a mod asks. Its README says how a game mode changes those (`base:body_clips`).

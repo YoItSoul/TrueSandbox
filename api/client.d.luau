@@ -1548,51 +1548,11 @@ export type AnimationPlaying = { -- experimental
     read isLooping: boolean, -- experimental
 }
 
---- What a body plays while it stands, walks, runs, crouches, jumps, falls, lands, swims, sits,
---- drives, or talks, when its own clips have none for it (idle, walk_fwd, jog_fwd, crouch_idle,
---- crouch_fwd, jump, fall, land, swim, swim_idle, sit, drive, talk): each an animation pack's clip,
---- or false for none. walk, run, and crouchWalk take one clip for every direction, or a clip per
---- direction (AnimationMoveDirections). Each starts as the ual base mod's (Idle_Loop, Walk_Fwd_Loop
---- and its sides, Jog_Fwd_Loop and its sides, Crouch_Idle_Loop, Crouch_Fwd_Loop and its sides,
---- Jump_Loop, Jump_Land, Swim_Fwd_Loop, Swim_Idle_Loop, Sitting_Idle_Loop, Driving_Loop,
---- Idle_Talking_Loop). sit and drive move only the back, arms, and head, over the seated legs.
-export type AnimationMoveClips = { -- experimental
-    read idle: (string | false)?, -- experimental
-    read walk: (string | false | AnimationMoveDirections)?, -- experimental
-    read run: (string | false | AnimationMoveDirections)?, -- experimental
-    read crouchIdle: (string | false)?, -- experimental
-    read crouchWalk: (string | false | AnimationMoveDirections)?, -- experimental
-    read jump: (string | false)?, -- experimental
-    read fall: (string | false)?, -- experimental
-    read land: (string | false)?, -- experimental
-    read swim: (string | false)?, -- experimental
-    read swimIdle: (string | false)?, -- experimental
-    read sit: (string | false)?, -- experimental
-    read drive: (string | false)?, -- experimental
-    read talk: (string | false)?, -- experimental
-    read climbIdle: (string | false)?, -- experimental
-    read climbUp: (string | false)?, -- experimental
-    read climbDown: (string | false)?, -- experimental
-    read climbLeft: (string | false)?, -- experimental
-    read climbRight: (string | false)?, -- experimental
-}
-
---- A walk, run, or crouched walk's clip for each way a body moves, from where it faces. Any left
---- out stay as they were.
-export type AnimationMoveDirections = { -- experimental
-    read forward: (string | false)?, -- experimental
-    read forwardLeft: (string | false)?, -- experimental
-    read left: (string | false)?, -- experimental
-    read backLeft: (string | false)?, -- experimental
-    read back: (string | false)?, -- experimental
-    read backRight: (string | false)?, -- experimental
-    read right: (string | false)?, -- experimental
-    read forwardRight: (string | false)?, -- experimental
-}
-
 --- Animation on a player's game: what the server plays, read here. rigOf works as on the
 --- server. setMoveClips changes what bodies on this game play while they move, land, swim,
 --- climb, sit, drive, or talk, any you leave out staying as they were, and false turns them all off.
+--- A person the server gave moves of their own (Animation.setMoves) plays those first; movesOf
+--- names them, or nil.
 --- Events.AnimationMarkerReached fires with the person, the marker, and the clip each time a clip
 --- this game shows passes a marker, on the tick the server's clock reaches it, for footsteps and
 --- dust in step.
@@ -1601,6 +1561,7 @@ declare Animation: SharedAnimation & { -- experimental
     playing: (person: Player) -> { AnimationPlaying }, -- experimental
     rigOf: (personOrModel: Player | string) -> AnimationRig?, -- experimental
     setMoveClips: (clips: AnimationMoveClips | false) -> (), -- experimental
+    movesOf: (person: Player) -> string?, -- experimental
 } -- experimental
 
 export type LineOptions = {

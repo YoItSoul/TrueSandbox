@@ -434,6 +434,8 @@ export type ReachOptions = { -- experimental
 --- Animation on the server: what people and ragdolls play. A ragdoll's clips pose its bones on the
 --- server every tick and hold them frozen; its bones reach players' games as any ragdoll's do
 --- (decision 0110). rigOf says which rig a body or model is on (nil when it isn't humanoid).
+--- setMoves puts moves that Animation.defineMoves named on one person, so a zombie walks on its own
+--- clips while players keep theirs, and nil takes them off; movesOf names them, or nil.
 declare Animation: SharedAnimation & { -- experimental
     play: (target: Person | ServerEntity, clip: string, options: AnimationPlayOptions?) -> AnimationTrack, -- experimental
     stop: (target: Person | ServerEntity, options: AnimationStopOptions?) -> (), -- experimental
@@ -442,6 +444,8 @@ declare Animation: SharedAnimation & { -- experimental
     rigOf: (target: Person | ServerEntity | string) -> AnimationRig?, -- experimental
     turnHead: (person: Person, target: (vector | Entity | Person)?, options: TurnHeadOptions?) -> (), -- experimental
     reach: (person: Person, hand: "left" | "right", target: (vector | Entity | Person | ReachTarget | false)?, options: ReachOptions?) -> (), -- experimental
+    setMoves: (person: Person, moves: string?) -> (), -- experimental
+    movesOf: (person: Person) -> string?, -- experimental
 } -- experimental
 
 -- How a game mode says a player sees, while positions are kept secret: everyone within radius

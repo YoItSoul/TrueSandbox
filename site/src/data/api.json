@@ -77,6 +77,22 @@
 			"experimental": true
 		}
 	],
+	"Animation.movesOf": [
+		{
+			"declaration": "Animation.movesOf: (person: Person) -> string?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		},
+		{
+			"declaration": "Animation.movesOf: (person: Player) -> string?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"Animation.play": [
 		{
 			"declaration": "Animation.play: (target: Person | ServerEntity, clip: string, options: AnimationPlayOptions?) -> AnimationTrack",
@@ -132,6 +148,15 @@
 			"declaration": "Animation.setMoveClips: (clips: AnimationMoveClips | false) -> ()",
 			"realms": [
 				"client"
+			],
+			"experimental": true
+		}
+	],
+	"Animation.setMoves": [
+		{
+			"declaration": "Animation.setMoves: (person: Person, moves: string?) -> ()",
+			"realms": [
+				"server"
 			],
 			"experimental": true
 		}
@@ -341,7 +366,9 @@
 		{
 			"declaration": "read AnimationMoveClips.climbDown: (string | false)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -350,7 +377,9 @@
 		{
 			"declaration": "read AnimationMoveClips.climbIdle: (string | false)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -359,7 +388,9 @@
 		{
 			"declaration": "read AnimationMoveClips.climbLeft: (string | false)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -368,7 +399,9 @@
 		{
 			"declaration": "read AnimationMoveClips.climbRight: (string | false)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -377,7 +410,9 @@
 		{
 			"declaration": "read AnimationMoveClips.climbUp: (string | false)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -386,7 +421,9 @@
 		{
 			"declaration": "read AnimationMoveClips.crouchIdle: (string | false)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -395,7 +432,9 @@
 		{
 			"declaration": "read AnimationMoveClips.crouchWalk: (string | false | AnimationMoveDirections)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -404,7 +443,9 @@
 		{
 			"declaration": "read AnimationMoveClips.drive: (string | false)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -413,7 +454,9 @@
 		{
 			"declaration": "read AnimationMoveClips.fall: (string | false)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -422,7 +465,9 @@
 		{
 			"declaration": "read AnimationMoveClips.idle: (string | false)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -431,7 +476,9 @@
 		{
 			"declaration": "read AnimationMoveClips.jump: (string | false)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -440,7 +487,9 @@
 		{
 			"declaration": "read AnimationMoveClips.land: (string | false)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -449,7 +498,9 @@
 		{
 			"declaration": "read AnimationMoveClips.run: (string | false | AnimationMoveDirections)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -458,7 +509,9 @@
 		{
 			"declaration": "read AnimationMoveClips.sit: (string | false)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -467,7 +520,9 @@
 		{
 			"declaration": "read AnimationMoveClips.swim: (string | false)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -476,7 +531,9 @@
 		{
 			"declaration": "read AnimationMoveClips.swimIdle: (string | false)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -485,7 +542,9 @@
 		{
 			"declaration": "read AnimationMoveClips.talk: (string | false)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -494,7 +553,9 @@
 		{
 			"declaration": "read AnimationMoveClips.walk: (string | false | AnimationMoveDirections)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -503,7 +564,9 @@
 		{
 			"declaration": "read AnimationMoveDirections.back: (string | false)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -512,7 +575,9 @@
 		{
 			"declaration": "read AnimationMoveDirections.backLeft: (string | false)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -521,7 +586,9 @@
 		{
 			"declaration": "read AnimationMoveDirections.backRight: (string | false)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -530,7 +597,9 @@
 		{
 			"declaration": "read AnimationMoveDirections.forward: (string | false)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -539,7 +608,9 @@
 		{
 			"declaration": "read AnimationMoveDirections.forwardLeft: (string | false)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -548,7 +619,9 @@
 		{
 			"declaration": "read AnimationMoveDirections.forwardRight: (string | false)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -557,7 +630,9 @@
 		{
 			"declaration": "read AnimationMoveDirections.left: (string | false)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -566,7 +641,9 @@
 		{
 			"declaration": "read AnimationMoveDirections.right: (string | false)?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -19115,6 +19192,17 @@
 			"experimental": true
 		}
 	],
+	"SharedAnimation.defineMoves": [
+		{
+			"declaration": "SharedAnimation.defineMoves: (name: string, clips: AnimationMoveClips) -> string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"SharedAnimation.defineRig": [
 		{
 			"declaration": "SharedAnimation.defineRig: (name: string, bones: { read [string]: string }) -> string",
@@ -28415,7 +28503,9 @@
 		{
 			"declaration": "export type AnimationMoveClips = {...}",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}
@@ -28424,7 +28514,9 @@
 		{
 			"declaration": "export type AnimationMoveDirections = {...}",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": true
 		}

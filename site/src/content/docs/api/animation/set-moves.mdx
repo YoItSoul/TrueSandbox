@@ -1,0 +1,37 @@
+---
+title: Animation.setMoves
+description: Puts moves that Animation.defineMoves named on one person, so they walk, run, and stand on clips of their own.
+member: Animation.setMoves
+covers: [Animation.movesOf]
+summary: Puts named moves on one person.
+group: Moving
+related: [SharedAnimation.defineMoves, Animation.setMoveClips, Characters.spawn]
+guide: /api/animation/#moving-with-no-clips-of-your-own
+---
+
+Puts moves that [`Animation.defineMoves`](/api/animation/define-moves/) named on one person (a player, a bot, or a character). They stand, walk, run, and crouch on those clips on every player's game, while everyone else keeps the usual ones. `nil` takes them off again.
+
+```lua given="SHAMBLE: string"
+local zombie = Characters.spawn(vector.create(0, 1, 0), { name = "Zombie" })
+Animation.setMoves(zombie, SHAMBLE)
+print(Animation.movesOf(zombie)) -- "my_mod:shamble"
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `person` | `Person` | Who moves on them. |
+| `moves` | `string?` | A set's full name, from `Animation.defineMoves`, or `nil` for the usual clips. |
+
+`Animation.movesOf(person)` names the set a person moves on, or `nil`. It works on players' games too.
+
+The server decides who moves on what, and sends the set's name with the person. Each player's game looks the name up in the sets it defined, so define them in `shared/`; a game that doesn't know the name plays the usual clips. The server poses hitboxes from the same clips, so shots land where the body is drawn. A clip on any layer still plays over them, and a body's own clip for a move still plays instead.
+
+People on moves of their own aren't baked for far away yet: they're drawn in middle detail at any distance, which costs a draw per body part.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| No mod defined that name. | `Animation.setMoves: no mod defined moves named "my_mod:shamble". Define them with Animation.defineMoves in shared code, so players' games know them too.` |

@@ -982,13 +982,59 @@ export type AnimationClipDefinition = { -- experimental
     read markers: { read [string]: number }?, -- experimental
 }
 
+--- What a body plays while it stands, walks, runs, crouches, jumps, falls, lands, swims, sits,
+--- drives, or talks, when its own clips have none for it (idle, walk_fwd, jog_fwd, crouch_idle,
+--- crouch_fwd, jump, fall, land, swim, swim_idle, sit, drive, talk): each an animation pack's clip,
+--- or false for none. walk, run, and crouchWalk take one clip for every direction, or a clip per
+--- direction (AnimationMoveDirections). Each starts as the ual base mod's (Idle_Loop, Walk_Fwd_Loop
+--- and its sides, Jog_Fwd_Loop and its sides, Crouch_Idle_Loop, Crouch_Fwd_Loop and its sides,
+--- Jump_Loop, Jump_Land, Swim_Fwd_Loop, Swim_Idle_Loop, Sitting_Idle_Loop, Driving_Loop,
+--- Idle_Talking_Loop). sit and drive move only the back, arms, and head, over the seated legs.
+export type AnimationMoveClips = { -- experimental
+    read idle: (string | false)?, -- experimental
+    read walk: (string | false | AnimationMoveDirections)?, -- experimental
+    read run: (string | false | AnimationMoveDirections)?, -- experimental
+    read crouchIdle: (string | false)?, -- experimental
+    read crouchWalk: (string | false | AnimationMoveDirections)?, -- experimental
+    read jump: (string | false)?, -- experimental
+    read fall: (string | false)?, -- experimental
+    read land: (string | false)?, -- experimental
+    read swim: (string | false)?, -- experimental
+    read swimIdle: (string | false)?, -- experimental
+    read sit: (string | false)?, -- experimental
+    read drive: (string | false)?, -- experimental
+    read talk: (string | false)?, -- experimental
+    read climbIdle: (string | false)?, -- experimental
+    read climbUp: (string | false)?, -- experimental
+    read climbDown: (string | false)?, -- experimental
+    read climbLeft: (string | false)?, -- experimental
+    read climbRight: (string | false)?, -- experimental
+}
+
+--- A walk, run, or crouched walk's clip for each way a body moves, from where it faces. Any left
+--- out stay as they were.
+export type AnimationMoveDirections = { -- experimental
+    read forward: (string | false)?, -- experimental
+    read forwardLeft: (string | false)?, -- experimental
+    read left: (string | false)?, -- experimental
+    read backLeft: (string | false)?, -- experimental
+    read back: (string | false)?, -- experimental
+    read backRight: (string | false)?, -- experimental
+    read right: (string | false)?, -- experimental
+    read forwardRight: (string | false)?, -- experimental
+}
+
 --- Animation on both sides. defineRig names a skeleton's bones for the standard humanoid, so clips
 --- made on it play on every humanoid body and clips from other rigs play on it; it gives back the
 --- rig's name, under the mod's id. makeClip builds a new clip from pack clips and keys, which plays
 --- like a pack's, retargeted onto any humanoid body; it gives back the clip's name, under the mod's
---- id. Run both in shared/ so both sides know them. rigs lists the rigs this game knows.
+--- id. defineMoves names a set of move clips (AnimationMoveClips) that the server can put on one
+--- person with Animation.setMoves; any it leaves out are the game's usual ones. It gives back the
+--- set's name, under the mod's id. Run all three in shared/ so both sides know them. rigs lists the
+--- rigs this game knows.
 export type SharedAnimation = { -- experimental
     defineRig: (name: string, bones: { read [string]: string }) -> string, -- experimental
+    defineMoves: (name: string, clips: AnimationMoveClips) -> string, -- experimental
     makeClip: (name: string, recipe: AnimationClipDefinition) -> string, -- experimental
     rigs: () -> { string }, -- experimental
 }
