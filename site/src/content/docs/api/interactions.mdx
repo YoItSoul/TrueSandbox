@@ -69,7 +69,7 @@ Base's hand adds two, in `hand/server/interactions.luau`:
 Interactions.add("freeze", {
     text = "Freeze",
     group = "Physics",
-    reach = 6,
+    range = 6,
     canRun = function(player, target)
         return not target.frozen
     end,

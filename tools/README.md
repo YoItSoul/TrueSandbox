@@ -7,6 +7,7 @@
 | `api_surface.py` | Reads the built definitions into the API's surface (`luau_definitions.py` does the reading): `save` writes `api/surface.lock`, `check` says what was removed, changed, or added since |
 | `api_naming.py` | Checks every name in `api/surface.lock` against the rules on the docs' Naming page: camelCase members, PascalCase events and types, `Seconds` on times, `getX` only beside `setX`, `max` and `min` on limits, and no true/false as a plain argument. Deprecated names pass |
 | `docs_code.py` | Type-checks every Luau code block on the docs pages, in its realm |
+| `option_keys.py` | Checks the keys of every options table in base, the examples, and the docs' code against its type, since `luau-analyze` lets a wrong key through |
 | `doc_pictures.sh` | The pictures on the API pages: `check` fails if one is missing, out of date with its example, or not shown on a page; `types` type-checks the site's examples; `stale` lists the ones to make again. The engine repository's `tools/docs_screenshots.sh` makes them |
 | `docs_assistant/` | The service behind the site's "Ask the docs" page: a local Gemma model answers from the docs, and each code block it writes is type-checked. See `docs_assistant/README.md` |
 

@@ -13,6 +13,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 import checking  # noqa: E402
+import options  # noqa: E402
+import reference  # noqa: E402
 import verify  # noqa: E402
 
 DATA = Path(__file__).parents[2] / "site" / "dist" / "assistant"
@@ -57,8 +59,47 @@ class NameChecks(unittest.TestCase):
         self.assertEqual(sorted(names_flagged(answer)), ["Events", "math"])
 
 
+def keys_flagged(code: str) -> list[str]:
+    return [wrong.key for wrong in options.wrong_keys(reference.load_reference(DATA), code)]
+
+
+class OptionKeyChecks(unittest.TestCase):
+    def test_a_made_up_key_in_an_options_table_is_flagged(self):
+        code = 'Entities.spawn("crate", vector.create(0, 5, 0), {\n\tcolour = "red",\n\tfrozen = true,\n})'
+        [wrong] = options.wrong_keys(reference.load_reference(DATA), code)
+        self.assertEqual((wrong.key, wrong.line, wrong.type_name), ("colour", 2, "EntitySpawnOptions"))
+
+    def test_real_keys_and_nested_tables_pass(self):
+        code = 'Entities.spawn("crate", at, { tags = { "loot" }, partColors = { lid = red }, frozen = x == 1 })'
+        self.assertEqual(keys_flagged(code), [])
+
+    def test_a_method_call_is_matched_to_its_declarations(self):
+        self.assertEqual(keys_flagged('preview:play("wave", { lopp = true })'), ["lopp"])
+
+    def test_inherited_fields_pass(self):
+        self.assertEqual(keys_flagged('UI.label({ text = "Hi", parent = panel, anchor = "top" })'), [])
+
+    def test_a_function_inside_the_table_is_its_own_code(self):
+        code = 'UI.canvas({ width = 4, height = 4, draw = function(paint)\n\tlocal a, b = 1, if x then 2 else 3\n\tif a then b = 2 end\nend, wdth = 3 })'
+        self.assertEqual(keys_flagged(code), ["wdth"])
+
+    def test_a_method_declared_as_a_field_taking_self_is_matched(self):
+        self.assertEqual(keys_flagged('shot:throw({ model = "crate", speed = 30 })'), [])
+
+    def test_a_local_typed_as_a_table_type_is_checked(self):
+        self.assertEqual(keys_flagged('local spawning: EntitySpawnOptions = { frozen = true, colour = "red" }'), ["colour"])
+
+    def test_keys_in_strings_and_comments_are_not_code(self):
+        self.assertEqual(keys_flagged('print("Entities.spawn(m, at, { nope = 1 })") -- Entities.spawn(m, at, { no = 1 })'), [])
+
+
 @unittest.skipIf(ANALYZER is None, "LUAU_ANALYZE isn't set")
 class CodeChecks(unittest.TestCase):
+    def test_definitions_the_analyzer_cant_read_fail_instead_of_passing(self):
+        blocks = checking.blocks_in("```lua\n-- server/main.luau\nprint(1)\n```")
+        with self.assertRaises(checking.CheckerFailed):
+            checking.check_answer(ANALYZER, DATA / "missing", blocks)
+
     def test_a_type_shared_through_a_shared_file_passes(self):
         answer = (
             "```lua\n-- shared/notes.luau\nexport type Note = { text: string }\nreturn {}\n```\n\n"

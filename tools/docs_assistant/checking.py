@@ -6,8 +6,10 @@ that requires `../shared/notes` gets the shared file's types, and each realm's f
 in strict mode against that realm's definitions, which the site's build writes beside the index.
 An error is put down to the file it's in, so a mistake in a shared file shows once, on that file.
 
-A check can't prove code works, and it misses some mistakes (a wrong key in an options table can
-pass), but it does catch members that don't exist, wrong arguments, and code in the wrong realm.
+A check can't prove code works, and it misses some mistakes (a wrong key in an options table
+written inline passes, which options.py checks instead), but it does catch members that don't
+exist, wrong arguments, and code in the wrong realm. When the analyzer can't run at all, such as
+when it can't read the definitions, that's CheckerFailed, never a pass.
 """
 
 import re
@@ -35,6 +37,10 @@ LONG_TYPE = re.compile(r"'([^'\n]{120,})'")
 
 def shortened(message: str) -> str:
     return LONG_TYPE.sub(lambda long: f"'{long[1][:100]}…'", message)
+
+
+class CheckerFailed(Exception):
+    """The analyzer couldn't check the code, so nothing it said can be trusted."""
 
 
 @dataclass(frozen=True)
@@ -91,12 +97,16 @@ def problems_in(output: str) -> list[Problem]:
 
 
 def run_realm(analyzer: Path, definitions: Path, folder: Path, files: list[str], realm: str) -> str:
-    command = [str(analyzer), "--mode=strict", f"--definitions={definitions / f'{realm}.d.luau'}", *files]
+    command = [str(analyzer), "--mode=strict", f"--definitions={(definitions / f'{realm}.d.luau').resolve()}", *files]
     try:
         result = subprocess.run(command, cwd=folder, capture_output=True, text=True, timeout=CHECK_SECONDS)
     except subprocess.TimeoutExpired:
         return f"{files[0]}(1,1): TypeError: The type check took too long."
-    return result.stdout + result.stderr
+    said = result.stdout + result.stderr
+    failed = [line for line in said.splitlines() if line.startswith("Error:")]
+    if failed:
+        raise CheckerFailed(failed[0])
+    return said
 
 
 def check_answer(analyzer: Path, definitions: Path, blocks: list[Block]) -> list[list[Problem]]:

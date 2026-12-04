@@ -57,6 +57,7 @@ from pathlib import Path
 
 import checking
 import jobs
+import options
 import reference
 import verify
 from embeddings import Embedder, MeaningIndex
@@ -398,8 +399,14 @@ class Assistant:
         blocks = checking.blocks_in(answer)
         if blocks and not settings.analyzer.exists():
             return Review([*problems, "The code can't be checked, since the type checker isn't installed."], unknowns, blocks)
-        found = checking.check_answer(settings.analyzer, settings.data, blocks) if blocks else []
-        problems += [f"{block.path}, {problem}" for block, block_problems in zip(blocks, found) for problem in block_problems]
+        try:
+            found = checking.check_answer(settings.analyzer, settings.data, blocks) if blocks else []
+        except checking.CheckerFailed as failure:
+            log(f"The type checker couldn't run: {failure}")
+            return Review([*problems, "The code can't be checked right now."], unknowns, blocks)
+        declarations = self.knowledge.declarations()
+        found = [[*block_problems, *options.wrong_keys(declarations, block.code)] for block, block_problems in zip(blocks, found)]
+        problems +=[f"{block.path}, {problem}" for block, block_problems in zip(blocks, found) for problem in block_problems]
         failing = [block for block, block_problems in zip(blocks, found) if block_problems]
         return Review(problems, unknowns, failing)
 

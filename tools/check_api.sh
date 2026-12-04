@@ -193,6 +193,11 @@ check_docs_code() {
     run_python "$ROOT/tools/docs_code.py" "$(command -v "$ANALYZER")" "$DIST_DIR" "$ROOT/site/src/content/docs"
 }
 
+check_option_keys() {
+    echo "Checking the keys of options tables in base, the examples, and the docs"
+    run_python "$ROOT/tools/option_keys.py" "$DIST_DIR" "$ROOT/site/src/data/api.json"
+}
+
 check_the_checks() {
     local test_file
     local status=0
@@ -238,6 +243,7 @@ main() {
     write_members || status=1
     check_docs_members || status=1
     check_docs_code || status=1
+    check_option_keys || status=1
     check_the_checks || status=1
     "$ROOT/tools/doc_pictures.sh" check || status=1
 

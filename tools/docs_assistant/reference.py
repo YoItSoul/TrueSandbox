@@ -13,6 +13,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from luau_text import table_fields, type_declarations
 from verify import MENTION, METHOD_CALL
 
 TYPE_NAME = re.compile(r"\b[A-Z]\w+\b")
@@ -23,18 +24,48 @@ GLOBAL_LINE = re.compile(r"^(\w+) \(([^)]*)\):")
 # The tables a caller writes out field by field. Values like a Player are passed whole, so their
 # fields don't help write the call.
 TABLE_ARGUMENTS = ("Options", "Definition", "Settings", "Style")
+REALMS = ("server", "client", "shared")
 
 
 @dataclass(frozen=True)
 class Reference:
     declarations: dict[str, list[str]]
     shapes: dict[str, str]
+    # Each table type's whole set of fields, with those of the types it's joined to with &, read
+    # from the realms' definitions. A type in more than one realm has the fields it has in any.
+    fields: dict[str, tuple[str, ...]]
 
 
 def load_reference(folder: Path) -> Reference:
+    """The reference the site's build writes beside the index."""
     declarations = json.loads((folder / "api_declarations.json").read_text(encoding="utf-8"))
     shapes = json.loads((folder / "api_shapes.json").read_text(encoding="utf-8"))
-    return Reference(declarations, shapes)
+    definitions = [(folder / f"{realm}.d.luau").read_text(encoding="utf-8") for realm in REALMS]
+    return reference_from(declarations, shapes, definitions)
+
+
+def reference_from(declarations: dict[str, list[str]], shapes: dict[str, str], definitions: list[str]) -> Reference:
+    """A reference from the API's declarations, by name, and the text of each realm's
+    definitions. A method declared as a field taking self, like "Shot.throw: (self: Shot, ...)",
+    is called as shot:throw(...), so it's listed under ":throw" too."""
+    declarations = {name: list(lines) for name, lines in declarations.items()}
+    for name, lines in list(declarations.items()):
+        for line in lines:
+            method = declarations.setdefault(f":{name.split('.')[-1]}", []) if "." in name and "(self" in line else None
+            if method is not None and line not in method:
+                method.append(line)
+    fields: dict[str, tuple[str, ...]] = {}
+    for text in definitions:
+        for name, found in table_fields(type_declarations(text)).items():
+            names = {field.split(":", 1)[0] for field in fields.get(name, ())}
+            fields[name] = (*fields.get(name, ()), *(field for field in found if field.split(":", 1)[0] not in names))
+    return Reference(declarations, shapes, fields)
+
+
+def shape_of(reference: Reference, name: str) -> str:
+    """A table type written out with all its fields, or as api_shapes.json has it."""
+    fields = reference.fields.get(name)
+    return f"{{ {', '.join(fields)} }}" if fields else reference.shapes.get(name, "")
 
 
 def names_used(text: str) -> list[str]:
@@ -59,8 +90,8 @@ def reference_for(reference: Reference, text: str, extra_names: tuple[str, ...] 
         lines += [line for line in reference.declarations.get(name.rstrip("()"), []) if line not in lines]
     lines = lines[:MOST_DECLARATIONS]
     taken = " ".join(arguments_of(line) for line in lines)
-    types = [name for name in dict.fromkeys(TYPE_NAME.findall(taken)) if name in reference.shapes and name.endswith(TABLE_ARGUMENTS)]
-    shapes = [f"{name}: {reference.shapes[name][:MOST_SHAPE_CHARACTERS]}" for name in types[:MOST_SHAPES]]
+    types = [name for name in dict.fromkeys(TYPE_NAME.findall(taken)) if shape_of(reference, name) and name.endswith(TABLE_ARGUMENTS)]
+    shapes = [f"{name}: {shape_of(reference, name)[:MOST_SHAPE_CHARACTERS]}" for name in types[:MOST_SHAPES]]
     if not lines:
         return ""
     said = "\n".join(lines)
