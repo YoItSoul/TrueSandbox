@@ -1,0 +1,21 @@
+{
+	"alt": "A wooden crate in Training Yard with two people sitting side by side on top of it, legs hanging over its front edge",
+	"with": [
+		"bodies",
+		"ual"
+	],
+	"camera": {
+		"position": [
+			2.0,
+			1.5,
+			-0.6
+		],
+		"lookAt": [
+			0,
+			0.85,
+			-3.5
+		],
+		"fieldOfView": 50
+	},
+	"frames": 60
+}

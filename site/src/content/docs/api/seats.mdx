@@ -5,6 +5,7 @@ description: Give any entity places to sit, and seat players and characters in t
 
 import Realms from '../../../components/Realms.astro';
 import Members from '../../../components/Members.astro';
+import Example from '../../../components/Example.astro';
 
 <Realms server client />
 
@@ -27,6 +28,10 @@ bench.seats = {
 Set `entity.seats` to a list of seats, in the entity's own space. Set it to `nil` to go back to the seats its model has ([vehicles](/api/vehicles/) list theirs in models.toml). Anyone in a seat that's gone stands up.
 
 Every field is on [a seat's fields](/api/seats/seat/).
+
+A crate made a bench, with someone in each seat:
+
+<Example name="seats/crate_bench" />
 
 <Members area="seats" />
 

@@ -1,0 +1,6 @@
+id = "crate_bench"
+name = "Crate Bench"
+version = "0.1.0"
+api_version = "0.2"
+description = "A crate with two seats, and two people sitting on it."
+authors = ["True Sandbox"]
