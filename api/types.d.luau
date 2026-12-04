@@ -992,6 +992,7 @@ export type AnimationClipDefinition = { -- experimental
 --- Idle_Talking_Loop). sit and drive move only the back, arms, and head, over the seated legs.
 export type AnimationMoveClips = { -- experimental
     read idle: (string | false)?, -- experimental
+    read idleVariety: (string | false)?, -- experimental
     read walk: (string | false | AnimationMoveDirections)?, -- experimental
     read run: (string | false | AnimationMoveDirections)?, -- experimental
     read crouchIdle: (string | false)?, -- experimental

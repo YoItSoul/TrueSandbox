@@ -481,6 +481,17 @@
 			"experimental": true
 		}
 	],
+	"AnimationMoveClips.idleVariety": [
+		{
+			"declaration": "read AnimationMoveClips.idleVariety: (string | false)?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"AnimationMoveClips.jump": [
 		{
 			"declaration": "read AnimationMoveClips.jump: (string | false)?",
