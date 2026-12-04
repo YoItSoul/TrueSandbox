@@ -25,6 +25,9 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "assets" / "models" / "meadow.glb"
 
 TILE = 2.5
+# The spawn pad (make_spawn_pad.py) covers 10 by 10 m in the flat middle. The ground has a hole
+# there, on whole grid meters, so no grass grows under it.
+PAD_HALF = 5.0
 SEED = 11
 
 # The grid: every meter in the middle, wider apart further out, where nobody looks closely.
@@ -121,6 +124,10 @@ def ground_mesh():
     at = np.arange(rows * columns).reshape(rows, columns)
     a, b = at[:-1, :-1].ravel(), at[:-1, 1:].ravel()
     c, d = at[1:, :-1].ravel(), at[1:, 1:].ravel()
+    on_pad = (np.abs(x) <= PAD_HALF + 0.01) & (np.abs(z) <= PAD_HALF + 0.01)
+    on_pad = on_pad.ravel()
+    kept = ~(on_pad[a] & on_pad[b] & on_pad[c] & on_pad[d])
+    a, b, c, d = a[kept], b[kept], c[kept], d[kept]
     triangles = np.stack([a, c, b, b, c, d], axis=-1).reshape(-1).astype(np.uint32)
     flat = lambda array, size: array.reshape(-1, size)  # noqa: E731
     return {

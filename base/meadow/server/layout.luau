@@ -1,12 +1,15 @@
 --!strict
 
--- The ground, frozen in place and tagged so tools leave it alone.
-Entities.spawn("meadow", vector.create(0, 0, 0), { frozen = true, tags = { "map" } })
+-- The ground and the concrete pad in its middle, frozen in place and
+-- tagged so tools leave them alone.
+local MAP = table.freeze({ frozen = true, tags = { "map" } } :: EntitySpawnOptions)
+Entities.spawn("meadow", vector.create(0, 0, 0), MAP)
+Entities.spawn("spawn_pad", vector.create(0, 0, 0), MAP)
 
 type SpawnPoint = { x: number, y: number, z: number, facing: number, team: string? }
 
--- Four free spots in the flat middle, facing north toward the big bump,
--- and a team at each end.
+-- Four free spots on the pad, facing north toward the big bump, and a
+-- team at each end of the flat middle.
 local points: { SpawnPoint } = {
     { x = -1.5, y = 1, z = -1.5, facing = 180 },
     { x = 1.5, y = 1, z = -1.5, facing = 180 },

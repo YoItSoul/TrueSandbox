@@ -16,3 +16,12 @@ name = "grass_tuft"
 file = "models/grass_tuft.glb"
 collision = "none"
 mass = 0.1
+
+# The concrete pad players start on, made by source/make_spawn_pad.py.
+# It's a model of its own, with its own surface, so no grass grows on it.
+[[model]]
+name = "spawn_pad"
+file = "models/spawn_pad.glb"
+collision = "exact"
+mass = 1000
+surface = "concrete"
