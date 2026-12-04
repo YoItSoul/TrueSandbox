@@ -5,6 +5,7 @@ description: Find a walking route around walls, for the characters (NPCs) your m
 
 import Realms from '../../../components/Realms.astro';
 import Members from '../../../components/Members.astro';
+import Example from '../../../components/Example.astro';
 
 <Realms server />
 
@@ -18,6 +19,10 @@ if route then
     end
 end
 ```
+
+The same, drawn: a route around a wall of frozen crates, laid on the ground with [decals](/api/decals/), and a character walking it.
+
+<Example name="navigation/route_around" />
 
 <Members area="navigation" />
 

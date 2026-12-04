@@ -1,0 +1,6 @@
+id = "route_around"
+name = "Route Around"
+version = "0.1.0"
+api_version = "0.2"
+description = "A route around a wall, drawn on the ground, and a character walking it."
+authors = ["True Sandbox"]

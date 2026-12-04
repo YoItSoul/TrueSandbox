@@ -6,6 +6,7 @@ description: Marks on the ground, like where a boss's attack will land, filling 
 import Realms from '../../../components/Realms.astro';
 import Experimental from '../../../components/Experimental.astro';
 import Members from '../../../components/Members.astro';
+import Example from '../../../components/Example.astro';
 
 <Realms server client />
 <Experimental />
@@ -62,6 +63,8 @@ Decals.add({
 | `"line"` | `width` across, running `length` from `position` | yes |
 
 `facing` is in degrees about up, with 0 toward -z, the way a player faces at the start.
+
+<Example name="decals/decal_shapes" />
 
 ## Filling up
 

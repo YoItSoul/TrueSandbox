@@ -1,0 +1,21 @@
+{
+	"alt": "A wall of crates on Training Yard's floor, a blue line on the ground going from the left around the end of the wall to the right, and a robot partway along it",
+	"with": [
+		"bodies",
+		"ual"
+	],
+	"camera": {
+		"position": [
+			0,
+			10,
+			9
+		],
+		"lookAt": [
+			0,
+			0,
+			0.5
+		],
+		"fieldOfView": 55
+	},
+	"frames": 60
+}

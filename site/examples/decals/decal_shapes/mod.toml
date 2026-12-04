@@ -1,0 +1,6 @@
+id = "decal_shapes"
+name = "Decal Shapes"
+version = "0.1.0"
+api_version = "0.2"
+description = "Each shape of decal on the ground, filling up."
+authors = ["True Sandbox"]

@@ -1,0 +1,17 @@
+{
+	"alt": "Five marks in a row on Training Yard's floor, each partway through filling with a brighter color, from left to right: a red circle, an orange ring, a red cone, an orange box, and a red line",
+	"camera": {
+		"position": [
+			0,
+			9,
+			7
+		],
+		"lookAt": [
+			0,
+			0,
+			-1.5
+		],
+		"fieldOfView": 60
+	},
+	"frames": 60
+}
