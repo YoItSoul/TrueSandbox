@@ -34,6 +34,8 @@ PATH_ABOVE = re.compile(r"(?P<path>(?P<realm>server|client|shared)/[\w/]+\.luau)
 # no file of the answer makes. Said plainly, so the rewrite makes it.
 UNKNOWN_GLOBAL = re.compile(r"^Unknown global '([a-z_]\w*)'")
 UNKNOWN_GLOBAL_SAID = "`{name}` is used here, but nothing in this file makes it. Make it first, like `local guard = Characters.spawn(...)`, or get it from the API, like a player from `Events.PlayerJoined` or `Players.all()`."
+FRAME_EVENT = re.compile(r"\bEvents\.Update\b")
+FRAME_EVENT_SAID = "`Events.Update` comes every frame, for what players see and hear. Game logic on the server goes in `Events.FixedUpdate`, on the game's fixed tick, or in `Timers.every`."
 CHECK_SECONDS = 20
 # A type spelled out in full can run to thousands of characters; its start says enough.
 LONG_TYPE = re.compile(r"'([^'\n]{120,})'")
@@ -96,6 +98,19 @@ def problems_in(output: str) -> list[Problem]:
         if counts:
             problems.append(Problem(reported["file"], int(reported["line"]), said_plainly(reported["message"])))
     return problems
+
+
+def frame_problems(block: Block) -> list[Problem]:
+    """Game logic on a frame event: on the server, `Events.Update` comes as often as the server
+    draws frames, while gameplay runs on the fixed tick (FixedUpdate) or timers. No server code
+    in base or the examples uses it."""
+    if block.realm != "server":
+        return []
+    found = []
+    for number, line in enumerate(block.code.split("\n"), 1):
+        if FRAME_EVENT.search(line.split("--", 1)[0]):
+            found.append(Problem(block.path, number, FRAME_EVENT_SAID))
+    return found
 
 
 def said_plainly(message: str) -> str:

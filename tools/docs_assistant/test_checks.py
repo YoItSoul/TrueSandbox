@@ -126,6 +126,12 @@ class CodeChecks(unittest.TestCase):
         [problem] = code_problems(answer)["server/main.luau"]
         self.assertIn("`guard` is used here, but nothing in this file makes it", problem)
 
+    def test_game_logic_on_the_servers_frame_event_is_sent_back(self):
+        server = checking.Block("Events.Update:connect(function() end)\n", "server", "server/main.luau")
+        client = checking.Block("Events.Update:connect(function() end)\n", "client", "client/hud.luau")
+        self.assertEqual([problem.line for problem in checking.frame_problems(server)], [1])
+        self.assertEqual(checking.frame_problems(client), [])
+
     def test_a_path_above_the_block_names_its_file(self):
         answer = "`client/hud.luau`:\n```lua\nprint(UI.screenSize())\n```"
         self.assertEqual(list(code_problems(answer)), ["client/hud.luau"])
