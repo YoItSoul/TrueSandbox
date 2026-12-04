@@ -35,9 +35,17 @@ Messages.post("hand:setup", { reach = 10, strength = 120, heaviestPull = 400, sh
 ```lua
 local MyHand = require("../shared/hand")
 
+-- Sandbox gives each player who joins Base's hand too, and your mod
+-- loads before it, so it hears PlayerJoined first. Swap a moment
+-- later, once every mod has had its say.
 Events.PlayerJoined:connect(function(player)
-    player:removeWeapon({ slot = "melee" })
-    player:giveWeapon(MyHand)
+    Timers.after(0, function()
+        local baseHand = Weapons.get("hand")
+        if baseHand and player:hasWeapon(baseHand) then
+            player:removeWeapon(baseHand)
+        end
+        player:giveWeapon(MyHand)
+    end)
 end)
 ```
 
