@@ -1,0 +1,9 @@
+id = "soldier_pair"
+name = "Soldier Pair"
+version = "0.1.0"
+api_version = "0.2"
+description = "A friendly soldier and an enemy one from Base's soldiers mod, side by side."
+authors = ["True Sandbox"]
+
+[dependencies]
+soldiers = "0.1"

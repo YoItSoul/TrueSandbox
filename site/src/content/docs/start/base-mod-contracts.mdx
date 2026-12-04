@@ -3,6 +3,8 @@ title: How the base mods talk to each other
 description: Every message, tag, and value the base mods share, so you can swap one for your own and keep the rest working.
 ---
 
+import Example from '../../../components/Example.astro';
+
 Base mods never `require` each other. They talk through [messages](/api/messages/), tags and values on entities, and a few ids of each other's weapons and models, all listed here from the code. A mod that sends and answers the same things is indistinguishable from the original.
 
 ## Reading the tables
@@ -36,6 +38,10 @@ Server.
 
 Friendly soldiers are on the side `allied_soldiers` and enemies on `enemy_soldiers`, for [`Characters.setRelation`](/api/characters/set-relation/). Each soldier's entity has the value `soldiers:side`, `friendly` or `enemy`, which everyone can read. Friendly soldiers are tagged `officer`, so People's suspects react to them as they do to players.
 
+A whole small mod that asks for one of each. Being enemies, they turn to face each other at once:
+
+<Example name="contracts/soldier_pair" />
+
 ## Zombies
 
 Server.
@@ -46,6 +52,10 @@ Server.
 | `zombies:spawned` | zombies | Nobody | `entity`, `kind`. |
 
 Zombies are on the side `zombies`, enemies of players, and go for anyone alive who isn't a zombie. Each one's entity is tagged `zombie`. They move on their own moves, `zombies:walker` and `zombies:runner` ([`Animation.setMoves`](/api/animation/set-moves/)).
+
+A whole small mod that asks for a walker and a runner. They rise out of the ground, then come for the player behind the camera, the runner much faster:
+
+<Example name="contracts/zombie_pair" />
 
 ## Doors
 

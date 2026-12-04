@@ -1,0 +1,9 @@
+id = "zombie_pair"
+name = "Zombie Pair"
+version = "0.1.0"
+api_version = "0.2"
+description = "A walker and a runner from Base's zombies mod, coming for a player behind the camera."
+authors = ["True Sandbox"]
+
+[dependencies]
+zombies = "0.1"

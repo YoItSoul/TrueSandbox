@@ -1,0 +1,7 @@
+{
+	"alt": "Two blue mannequin zombies in Training Yard coming toward the camera after rising out of the ground: a walker shambling close by with its arms hanging, and a runner further back",
+	"with": ["bodies", "ual", "zombies"],
+	"camera": { "position": [0, 1.6, 1.5], "lookAt": [0, 0.9, -6], "fieldOfView": 55 },
+	"frames": 250,
+	"player": { "position": [0, 1, 6], "facing": 0 }
+}
