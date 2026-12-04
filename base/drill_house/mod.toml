@@ -9,6 +9,12 @@ tips = [
     "Small rooms and doors everywhere: listen before you open one.",
 ]
 authors = ["True Sandbox"]
+
+# The house stands on a floor that stops at its edge: a ground in
+# the building blocks' pale grey carries it to the horizon.
+[sky]
+ground = "#aeb9c4"
+
 [dependencies]
 building_blocks = "0.1"
 doors = "0.1"
