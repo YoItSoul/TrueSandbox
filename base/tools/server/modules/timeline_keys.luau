@@ -18,7 +18,8 @@
 --
 -- Places move by vector.lerp, and turns by Rotation.blend, the
 -- shortest way between the two rotations. Colors, lights and
--- cameras blend their numbers; what can't blend, like a light's
+-- cameras (with a camera's look, its tint included) blend their
+-- numbers; what can't blend, like a light's
 -- kind or whether it casts shadows, comes from the first key.
 -- ============================================================
 
@@ -123,11 +124,35 @@ local function blendLight(from: EntityLight, to: EntityLight, share: number): En
     }
 end
 
+-- A camera's look: each number blended, the tint too. Reading a
+-- camera's look back fills every field, so both keys have them all.
+local LOOK_NUMBERS = { "exposure", "brightness", "contrast", "saturation", "bloom", "bloomThreshold", "vignette", "vignetteSoftness", "grain", "aberration", "sharpen", "letterbox" }
+
+local function blendLook(from: ScreenLook?, to: ScreenLook?, share: number): ScreenLook?
+    if not (from and to) then
+        return from
+    end
+    local look: { [string]: any } = {}
+    for _, name in LOOK_NUMBERS do
+        look[name] = lerpMaybe((from :: any)[name], (to :: any)[name], share)
+    end
+    if from.tint and to.tint then
+        look.tint = blendColor(from.tint, to.tint, share)
+    end
+    -- Black bars are either there or not: between none and some, they
+    -- come in from the narrowest picture they allow.
+    if (look.letterbox or 0) > 0 and look.letterbox < 1 then
+        look.letterbox = 1
+    end
+    return look :: ScreenLook
+end
+
 local function blendCamera(from: CameraLens, to: CameraLens, share: number): CameraLens
     return {
         fieldOfView = lerpMaybe(from.fieldOfView, to.fieldOfView, share),
         focus = lerpMaybe(from.focus, to.focus, share),
         blur = lerpMaybe(from.blur, to.blur, share),
+        look = blendLook(from.look, to.look, share),
     }
 end
 

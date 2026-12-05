@@ -132,6 +132,7 @@ all           export type CameraLens = {...}
 all           read CameraLens.blur: number?
 all           read CameraLens.fieldOfView: number?
 all           read CameraLens.focus: number?
+all           read CameraLens.look: ScreenLook?
 client        export type CameraMovement = "look" | "camera" | "world"
 client        export type CameraPickOptions = {...}
 client        read CameraPickOptions.at: Point2?
@@ -1529,20 +1530,20 @@ server        read SavedSeat.usable: boolean?
 server        export type SavedValue = {...}
 server        read SavedValue.value: JsonValue
 server        read SavedValue.visibleTo: ("server" | "owner" | "everyone")?
-client        export type ScreenLook = {...}
-client        read ScreenLook.aberration: number?
-client        read ScreenLook.bloom: number?
-client        read ScreenLook.bloomThreshold: number?
-client        read ScreenLook.brightness: number?
-client        read ScreenLook.contrast: number?
-client        read ScreenLook.exposure: number?
-client        read ScreenLook.grain: number?
-client        read ScreenLook.letterbox: number?
-client        read ScreenLook.saturation: number?
-client        read ScreenLook.sharpen: number?
-client        read ScreenLook.tint: Color?
-client        read ScreenLook.vignette: number?
-client        read ScreenLook.vignetteSoftness: number?
+all           export type ScreenLook = {...}
+all           read ScreenLook.aberration: number?
+all           read ScreenLook.bloom: number?
+all           read ScreenLook.bloomThreshold: number?
+all           read ScreenLook.brightness: number?
+all           read ScreenLook.contrast: number?
+all           read ScreenLook.exposure: number?
+all           read ScreenLook.grain: number?
+all           read ScreenLook.letterbox: number?
+all           read ScreenLook.saturation: number?
+all           read ScreenLook.sharpen: number?
+all           read ScreenLook.tint: Color?
+all           read ScreenLook.vignette: number?
+all           read ScreenLook.vignetteSoftness: number?
 all           export type ScriptSourceTiming = {...}
 all           read ScriptSourceTiming.averageSeconds: number
 all           read ScriptSourceTiming.calls: number

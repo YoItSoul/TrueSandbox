@@ -2151,6 +2151,17 @@
 			"experimental": false
 		}
 	],
+	"CameraLens.look": [
+		{
+			"declaration": "read CameraLens.look: ScreenLook?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"CameraOptions.fieldOfView": [
 		{
 			"declaration": "read CameraOptions.fieldOfView: number?",
@@ -17012,7 +17023,9 @@
 		{
 			"declaration": "read ScreenLook.aberration: number?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -17021,7 +17034,9 @@
 		{
 			"declaration": "read ScreenLook.bloom: number?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -17030,7 +17045,9 @@
 		{
 			"declaration": "read ScreenLook.bloomThreshold: number?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -17039,7 +17056,9 @@
 		{
 			"declaration": "read ScreenLook.brightness: number?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -17048,7 +17067,9 @@
 		{
 			"declaration": "read ScreenLook.contrast: number?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -17057,7 +17078,9 @@
 		{
 			"declaration": "read ScreenLook.exposure: number?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -17066,7 +17089,9 @@
 		{
 			"declaration": "read ScreenLook.grain: number?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -17075,7 +17100,9 @@
 		{
 			"declaration": "read ScreenLook.letterbox: number?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -17084,7 +17111,9 @@
 		{
 			"declaration": "read ScreenLook.saturation: number?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -17093,7 +17122,9 @@
 		{
 			"declaration": "read ScreenLook.sharpen: number?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -17102,7 +17133,9 @@
 		{
 			"declaration": "read ScreenLook.tint: Color?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -17111,7 +17144,9 @@
 		{
 			"declaration": "read ScreenLook.vignette: number?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -17120,7 +17155,9 @@
 		{
 			"declaration": "read ScreenLook.vignetteSoftness: number?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -32600,7 +32637,9 @@
 		{
 			"declaration": "export type ScreenLook = {...}",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}

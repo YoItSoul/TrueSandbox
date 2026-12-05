@@ -116,10 +116,32 @@ end
 -- How a camera entity sees (entity.camera): its field of view in degrees (70 to start), the
 -- distance it focuses at in meters (nil keeps everything sharp), and how much what's out of focus
 -- blurs, from 0 to 1 (0.1 to start).
+-- Layers drawn over the world on your screen (Looks.set, and a film camera's look), each optional: exposure in stops (-4 to
+-- 4, 0), brightness (-1 to 1, 0), contrast and saturation (0 to 2, 1), a tint (white), bloom (0 to
+-- 1, 0) above bloomThreshold (0 to 4, 1), vignette (0 to 1, 0) and its softness (0 to 1, 0.5),
+-- grain, aberration and sharpen (0 to 1, 0), and letterbox: 0, or a width-to-height ratio from 1
+-- to 4, like 2.39.
+export type ScreenLook = {
+    read exposure: number?,
+    read brightness: number?,
+    read contrast: number?,
+    read saturation: number?,
+    read tint: Color?,
+    read bloom: number?,
+    read bloomThreshold: number?,
+    read vignette: number?,
+    read vignetteSoftness: number?,
+    read grain: number?,
+    read aberration: number?,
+    read sharpen: number?,
+    read letterbox: number?,
+}
+
 export type CameraLens = {
     read fieldOfView: number?,
     read focus: number?,
     read blur: number?,
+    read look: ScreenLook?,
 }
 
 -- A ragdoll's pose: each bone's turn from rest in degrees, by the bone's name. A physics bone's turn

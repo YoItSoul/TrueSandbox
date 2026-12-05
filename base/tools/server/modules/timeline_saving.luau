@@ -103,6 +103,23 @@ local function lightData(light: EntityLight): JsonValue
     }
 end
 
+-- A camera's look: its numbers as they are, and its tint as four.
+local function lookData(look: ScreenLook?): JsonValue?
+    if not look then
+        return nil
+    end
+    local data: { [string]: JsonValue } = {}
+    for name, value in look :: any do
+        if type(value) == "number" then
+            data[name] = value
+        end
+    end
+    if look.tint then
+        data.tint = colorData(look.tint)
+    end
+    return data
+end
+
 local function keyData(key: Key): JsonValue
     local bones: { [string]: JsonValue } = {}
     for name, place in key.bones do
@@ -116,7 +133,7 @@ local function keyData(key: Key): JsonValue
         bones = bones,
         color = if key.color then colorData(key.color) else nil,
         light = if key.light then lightData(key.light) else nil,
-        camera = if lens then { fieldOfView = lens.fieldOfView, focus = lens.focus, blur = lens.blur } else nil,
+        camera = if lens then { fieldOfView = lens.fieldOfView, focus = lens.focus, blur = lens.blur, look = lookData(lens.look) } else nil,
     }
 end
 
@@ -191,6 +208,23 @@ local function lightFrom(value: any): EntityLight?
     }
 end
 
+-- A saved look: only the look's own numbers, each a real number, and
+-- its tint. The engine checks each one's range when it's shown.
+local LOOK_NUMBERS = { "exposure", "brightness", "contrast", "saturation", "bloom", "bloomThreshold", "vignette", "vignetteSoftness", "grain", "aberration", "sharpen", "letterbox" }
+
+local function lookFrom(value: any): ScreenLook?
+    if type(value) ~= "table" then
+        return nil
+    end
+    local look: { [string]: any } = { tint = colorFrom(value.tint) }
+    for _, name in LOOK_NUMBERS do
+        if isNumber(value[name]) then
+            look[name] = value[name]
+        end
+    end
+    return look :: ScreenLook
+end
+
 local function lensFrom(value: any): CameraLens?
     if type(value) ~= "table" then
         return nil
@@ -198,7 +232,7 @@ local function lensFrom(value: any): CameraLens?
     local function number(field: any): number?
         return if isNumber(field) then field else nil
     end
-    return { fieldOfView = number(value.fieldOfView), focus = number(value.focus), blur = number(value.blur) }
+    return { fieldOfView = number(value.fieldOfView), focus = number(value.focus), blur = number(value.blur), look = lookFrom(value.look) }
 end
 
 local function bonesFrom(value: any): { [string]: Place }?

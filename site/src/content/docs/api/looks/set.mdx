@@ -48,6 +48,7 @@ Looks.set(nil) -- every layer off
 
 - The layers are one pass over the world, drawn after the profile from [`Looks.apply`](/api/looks/apply/), so the two stack: `cinematic` with a cooler tint on top.
 - Only your own screen changes, and your HUD stays sharp on top.
+- A film camera can have a look of its own, its [`camera`](/api/cameras/lens/)'s `look`. While you look through it, its look replaces yours, and yours comes back when you look away.
 
 ## Errors
 

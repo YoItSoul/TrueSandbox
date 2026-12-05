@@ -165,11 +165,13 @@ end
 
 -- The camera's settings as a table we can change, with the
 -- game's starting values filled in.
-type Lens = { fieldOfView: number, focus: number?, blur: number }
+-- A camera's look (the layers drawn while you look through it) is
+-- carried through every change, so zooming never takes it off.
+type Lens = { fieldOfView: number, focus: number?, blur: number, look: ScreenLook? }
 
 local function lensOf(camera: ServerEntity): Lens
     local now: CameraLens = camera.camera or {}
-    return { fieldOfView = now.fieldOfView or 70, focus = now.focus, blur = now.blur or 0.1 }
+    return { fieldOfView = now.fieldOfView or 70, focus = now.focus, blur = now.blur or 0.1, look = now.look }
 end
 
 local function zoom(player: ServerPlayer, camera: ServerEntity, steps: number)
