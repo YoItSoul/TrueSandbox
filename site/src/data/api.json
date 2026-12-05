@@ -14379,6 +14379,50 @@
 			"experimental": false
 		}
 	],
+	"ProfileBlock.calls": [
+		{
+			"declaration": "read ProfileBlock.calls: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ProfileBlock.mod": [
+		{
+			"declaration": "read ProfileBlock.mod: string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ProfileBlock.name": [
+		{
+			"declaration": "read ProfileBlock.name: string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ProfileBlock.seconds": [
+		{
+			"declaration": "read ProfileBlock.seconds: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"ProfileFunction.total": [
 		{
 			"declaration": "read ProfileFunction.total: number",
@@ -14525,6 +14569,17 @@
 	"ProfileReport.sections": [
 		{
 			"declaration": "read ProfileReport.sections: { ProfileTiming }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ProfileSamples.blocks": [
+		{
+			"declaration": "read ProfileSamples.blocks: { ProfileBlock }",
 			"realms": [
 				"server",
 				"client",
@@ -14732,6 +14787,16 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"Profiler.measure": [
+		{
+			"declaration": "Profiler.measure: (name: string, work: (...any) -> ...any, ...any) -> ...any",
+			"realms": [
+				"server",
+				"client"
+			],
+			"experimental": true
 		}
 	],
 	"Profiler.memory": [
@@ -18146,9 +18211,27 @@
 			"experimental": false
 		}
 	],
+	"ServerPhysics.restoreJoint": [
+		{
+			"declaration": "ServerPhysics.restoreJoint: (first: ServerEntity, second: ServerEntity, saved: SavedJoint) -> ServerJoint",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"ServerPhysics.rope": [
 		{
 			"declaration": "ServerPhysics.rope: (first: Entity | EntityBone, second: Entity | EntityBone, options: RopeOptions?) -> ServerJoint",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerPhysics.saveJoint": [
+		{
+			"declaration": "ServerPhysics.saveJoint: (joint: ServerJoint) -> SavedJoint",
 			"realms": [
 				"server"
 			],
@@ -26866,6 +26949,28 @@
 			"experimental": false
 		}
 	],
+	"UndoEntry.addedAt": [
+		{
+			"declaration": "read UndoEntry.addedAt: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"UndoEntry.id": [
+		{
+			"declaration": "read UndoEntry.id: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"UndoEntry.text": [
 		{
 			"declaration": "read UndoEntry.text: string",
@@ -31748,6 +31853,17 @@
 			"declaration": "export type PresenceOptions = {...}",
 			"realms": [
 				"client"
+			],
+			"experimental": false
+		}
+	],
+	"type ProfileBlock": [
+		{
+			"declaration": "export type ProfileBlock = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}

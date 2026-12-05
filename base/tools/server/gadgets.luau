@@ -20,6 +20,7 @@
 -- ============================================================
 
 local Shared = require("../shared/tools")
+local PutBack = require("./modules/put_back")
 local KeyBinds = require("./modules/key_binds")
 local Strengths = require("./modules/strengths")
 
@@ -202,16 +203,24 @@ Events.PlayerUsed:connect(function(_player, object)
     end
 end)
 
+-- What a button changes, so undo puts exactly that back.
+local BUTTON_TOUCHES: PutBack.Touches = { fields = { "usable", "useText" }, values = { BUTTON }, tags = { BUTTON } }
+
 Tools.onUse("button", function(player, catches, chosen)
     local object = catches[1].entity
     if object then
-        makeButton(player, object, chosen)
+        PutBack.change(player, "Button", object, BUTTON_TOUCHES, function()
+            makeButton(player, object, chosen)
+        end)
     end
 end)
 
-Tools.onRightUse("button", function(_player, catch)
-    if catch.entity and catch.entity:hasTag(BUTTON) then
-        unmakeButton(catch.entity)
+Tools.onRightUse("button", function(player, catch)
+    local object = catch.entity
+    if object and object:hasTag(BUTTON) then
+        PutBack.change(player, "Button: put back", object, BUTTON_TOUCHES, function()
+            unmakeButton(object)
+        end)
     end
 end)
 
@@ -258,22 +267,39 @@ local function keepTrailsGoing()
     end
 end
 
-Tools.onUse("trail", function(_player, catches, chosen)
+-- What a trail changes. Once undo has put the value and tag back,
+-- the trail that's playing stops, and the one from before plays again.
+local TRAIL_TOUCHES: PutBack.Touches = {
+    values = { TRAIL },
+    tags = { TRAIL },
+    after = function(object)
+        stopTrail(object)
+        if object:hasTag(TRAIL) then
+            playTrail(object)
+        end
+    end,
+}
+
+Tools.onUse("trail", function(player, catches, chosen)
     local object = catches[1].entity
     if object then
-        object:setValue(TRAIL, { color = chosen.color :: number, length = chosen.length :: number, width = chosen.width :: number })
-        object:addTag(TRAIL)
-        stopTrail(object)
-        playTrail(object)
+        PutBack.change(player, "Trail", object, TRAIL_TOUCHES, function()
+            object:setValue(TRAIL, { color = chosen.color :: number, length = chosen.length :: number, width = chosen.width :: number })
+            object:addTag(TRAIL)
+            stopTrail(object)
+            playTrail(object)
+        end)
     end
 end)
 
-Tools.onRightUse("trail", function(_player, catch)
+Tools.onRightUse("trail", function(player, catch)
     local object = catch.entity
     if object then
-        object:removeValue(TRAIL)
-        object:removeTag(TRAIL)
-        stopTrail(object)
+        PutBack.change(player, "Trail: put back", object, TRAIL_TOUCHES, function()
+            object:removeValue(TRAIL)
+            object:removeTag(TRAIL)
+            stopTrail(object)
+        end)
     end
 end)
 
@@ -323,25 +349,38 @@ Timers.every(EMIT_STEP_SECONDS, function()
     end
 end)
 
-Tools.onUse("emitter", function(_player, catches, chosen)
+local EMITTER_TOUCHES: PutBack.Touches = {
+    values = { EMITTER },
+    tags = { EMITTER },
+    after = function(object)
+        nextBurstAt[object.id] = nil
+    end,
+}
+
+Tools.onUse("emitter", function(player, catches, chosen)
     local catch = catches[1]
     local object = catch.entity
     if object then
-        object:setValue(EMITTER, {
-            burst = chosen.burst :: number,
-            every = chosen.every :: number,
-            spot = asList(object:toLocal(catch.point)),
-            side = asList(object:toLocalDirection(catch.normal)),
-        })
-        object:addTag(EMITTER)
-        nextBurstAt[object.id] = nil
+        PutBack.change(player, "Emitter", object, EMITTER_TOUCHES, function()
+            object:setValue(EMITTER, {
+                burst = chosen.burst :: number,
+                every = chosen.every :: number,
+                spot = asList(object:toLocal(catch.point)),
+                side = asList(object:toLocalDirection(catch.normal)),
+            })
+            object:addTag(EMITTER)
+            nextBurstAt[object.id] = nil
+        end)
     end
 end)
 
-Tools.onRightUse("emitter", function(_player, catch)
-    if catch.entity then
-        catch.entity:removeValue(EMITTER)
-        catch.entity:removeTag(EMITTER)
+Tools.onRightUse("emitter", function(player, catch)
+    local object = catch.entity
+    if object then
+        PutBack.change(player, "Emitter: put back", object, EMITTER_TOUCHES, function()
+            object:removeValue(EMITTER)
+            object:removeTag(EMITTER)
+        end)
     end
 end)
 

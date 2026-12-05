@@ -238,10 +238,20 @@ local function setTurning(player: ServerPlayer, isTurning: boolean)
 end
 
 -- Right click while holding a picked-up object: freeze it in place.
+-- It's one step on your undo list, which lets it go again.
 local function freeze(player: ServerPlayer)
     local object = player:release()
     if object then
         object.frozen = true
+        Undo.add(player, {
+            text = "Freeze",
+            entities = { object },
+            undo = function()
+                if object:isValid() then
+                    object.frozen = false
+                end
+            end,
+        })
     end
     setTurning(player, false)
     setMode(player, "empty")

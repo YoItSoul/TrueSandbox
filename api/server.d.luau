@@ -1072,6 +1072,8 @@ export type ServerPhysics = PhysicsQueries<ServerEntity> & {
     push: (options: PushOptions) -> { ServerEntity },
     addWater: (options: WaterOptions) -> Water,
     weld: (first: Entity | EntityBone, second: Entity | EntityBone, options: WeldOptions?) -> ServerJoint,
+    saveJoint: (joint: ServerJoint) -> SavedJoint,
+    restoreJoint: (first: ServerEntity, second: ServerEntity, saved: SavedJoint) -> ServerJoint,
     rope: (first: Entity | EntityBone, second: Entity | EntityBone, options: RopeOptions?) -> ServerJoint,
     hinge: (first: Entity | EntityBone, second: Entity | EntityBone, options: HingeOptions) -> ServerJoint,
     piston: (first: Entity | EntityBone, second: Entity | EntityBone, options: PistonOptions?) -> ServerJoint,
@@ -1895,6 +1897,7 @@ declare Profiler: {
     startRecording: (options: ProfileRecordingOptions?) -> (), -- experimental
     stopRecording: () -> (), -- experimental
     samples: () -> ProfileSamples, -- experimental
+    measure: (name: string, work: (...any) -> ...any, ...any) -> ...any, -- experimental
 }
 
 -- A light every player sees, as an entity with no model: move it, attach it, and destroy it like one.

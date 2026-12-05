@@ -1266,6 +1266,11 @@ server        read PoseOptions.frozen: boolean?
 server        read PoseOptions.mirrored: boolean?
 client        export type PresenceOptions = {...}
 client        read PresenceOptions.state: string?
+all           export type ProfileBlock = {...}
+all           read ProfileBlock.calls: number
+all           read ProfileBlock.mod: string
+all           read ProfileBlock.name: string
+all           read ProfileBlock.seconds: number
 all           export type ProfileFunction = ProfileLine & {...}
 all           read ProfileFunction.total: number
 all           export type ProfileLine = {...}
@@ -1283,6 +1288,7 @@ all           read ProfileReport.framesPerSecond: number
 all           read ProfileReport.mods: { ModProfileTiming }
 all           read ProfileReport.sections: { ProfileTiming }
 all           export type ProfileSamples = {...}
+all           read ProfileSamples.blocks: { ProfileBlock }
 all           read ProfileSamples.functions: { ProfileFunction }
 all           read ProfileSamples.lines: { ProfileLine }
 all           read ProfileSamples.recording: boolean
@@ -1645,7 +1651,9 @@ server        ServerPhysics.hinge: (first: Entity | EntityBone, second: Entity |
 server        ServerPhysics.jointsOf: (entity: Entity) -> { ServerJoint }
 server        ServerPhysics.piston: (first: Entity | EntityBone, second: Entity | EntityBone, options: PistonOptions?) -> ServerJoint
 server        ServerPhysics.push: (options: PushOptions) -> { ServerEntity }
+server        ServerPhysics.restoreJoint: (first: ServerEntity, second: ServerEntity, saved: SavedJoint) -> ServerJoint
 server        ServerPhysics.rope: (first: Entity | EntityBone, second: Entity | EntityBone, options: RopeOptions?) -> ServerJoint
+server        ServerPhysics.saveJoint: (joint: ServerJoint) -> SavedJoint
 server        ServerPhysics.weld: (first: Entity | EntityBone, second: Entity | EntityBone, options: WeldOptions?) -> ServerJoint
 server        declare extern type ServerPlayer extends Player
 server        read ServerPlayer.accountId: string?
@@ -2531,6 +2539,8 @@ server        read UndoDefinition.joints: { read Joint }?
 server        read UndoDefinition.text: string
 server        read UndoDefinition.undo: () -> ()
 all           export type UndoEntry = {...}
+all           read UndoEntry.addedAt: number
+all           read UndoEntry.id: number
 all           read UndoEntry.text: string
 client        export type Upscaler = "fsr1" | "fsr2"
 server+client declare Use: {...}

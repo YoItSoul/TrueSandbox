@@ -1,0 +1,41 @@
+---
+title: Physics.restoreJoint
+description: Makes a joint written down with Physics.saveJoint again, between two things.
+member: ServerPhysics.restoreJoint
+summary: Makes a saved joint again between two things.
+group: Joints
+related: [ServerPhysics.saveJoint, ServerPhysics.jointsOf]
+guide: /api/physics/#joining-objects
+---
+
+Makes a joint again from what [`Physics.saveJoint`](/api/physics/save-joint/) wrote down, between `first` and `second`: the same kind, pivot, axis, and strength. Pass the two things in the order the joint had them. A joint on a ragdoll's bone goes back on the bone of the same name, so pass the things, not their bones.
+
+```lua server given="object: ServerEntity"
+-- Cut everything holding the object, and keep how to put it back.
+local cut = {}
+for _, joint in Physics.jointsOf(object) do
+    table.insert(cut, { first = joint.first, second = joint.second, saved = Physics.saveJoint(joint) })
+    joint:destroy()
+end
+for _, joint in cut do
+    if joint.first:isValid() and joint.second:isValid() then
+        Physics.restoreJoint(joint.first :: ServerEntity, joint.second :: ServerEntity, joint.saved)
+    end
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `first` | `ServerEntity` | The joint's first thing. |
+| `second` | `ServerEntity` | Its second thing. |
+| `saved` | `SavedJoint` | What `Physics.saveJoint` gave back, or a joint record from a save. |
+
+## Returns
+
+`ServerJoint`, the new joint.
+
+## Errors
+
+It's checked like [`Physics.weld`](/api/physics/weld/): the same thing twice, a player, or a thing that already has 32 joints is refused, and so is a bone in place of a thing. A record that isn't a table, or is missing what its kind needs, raises an error that says what's wrong.

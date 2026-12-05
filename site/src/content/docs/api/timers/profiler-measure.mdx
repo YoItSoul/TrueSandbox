@@ -1,0 +1,34 @@
+---
+title: Profiler.measure
+description: Runs a block of work and, while recording, counts its calls and seconds under a name you give it.
+member: Profiler.measure
+summary: Runs a block of work and times it under a name while recording.
+group: Profiler
+related: [Profiler.startRecording, Profiler.samples]
+guide: /start/debugging/#where-a-script-spends-its-time
+---
+
+Runs `work` with the arguments after it, and gives back what it gives back. While a [recording](/api/timers/profiler-start-recording/) runs, it also counts how many times the block ran and the seconds it took, under your mod and `name`, so [`Profiler.samples`](/api/timers/profiler-samples/) lists it in `blocks`. It's for timing a part of your code you name yourself, like pathfinding or a spawn wave, whichever functions it calls.
+
+```lua
+local function planRoute(from: vector, to: vector): number
+    return vector.magnitude(to - from)
+end
+
+local length = Profiler.measure("route planning", planRoute, vector.zero, vector.create(10, 0, 0))
+print(length) -- 10
+```
+
+When nothing records, it just runs `work`. An error in `work` passes through to you, as if you'd called it yourself. `work` can't yield (wait) inside it.
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | What to count the block as. Blocks with the same name in your mod add up. |
+| `work` | `function` | What to run. |
+| `...` | `any` | What to pass to `work`. |
+
+## Returns
+
+What `work` gives back.

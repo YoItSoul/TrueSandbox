@@ -5,6 +5,7 @@ description: Put what a player makes on their undo list, so one key takes it bac
 
 import Realms from '../../../components/Realms.astro';
 import Members from '../../../components/Members.astro';
+import Example from '../../../components/Example.astro';
 
 <Realms server client />
 
@@ -38,4 +39,12 @@ Nothing presses the key for you: a game mode or menu decides which key undoes, a
 
 ## On players' games
 
-`Undo.entriesOf(LocalPlayer)` gives back the newest 10 entries on your own list, newest first, so a menu can say what the key will take back. A player's game only knows its own list.
+`Undo.entriesOf(LocalPlayer)` gives back the newest 10 entries on your own list, newest first, so a menu can say what the key will take back. A player's game only knows its own list. Each entry has an `id`, the same on the server, and `addedAt`, on the game's clock: a menu that lists the steps sends the server an `id` to say which one it means, and the server checks it's one of that player's newest before undoing anything.
+
+Base's spawn menu lists your steps under **What you've done**, newest first, with how long ago each was. Clicking one undoes it and everything you did after it, one step at a time, as Z would:
+
+<Example name="spawnlist/undo_list" />
+
+## Putting back exactly what was there
+
+An undo should leave the world as it was before the step, not as you guess it was. Look at what the change will touch first, and put exactly that back: a field that was `nil` goes back to `nil`, a value that wasn't there is removed, a tag goes back on or off. Base's tool gun does it this way for every tool (`base/tools/server/modules/put_back.luau`). Something removed is saved with [`Entities.save`](/api/entities/save/) first, and joints that are cut with [`Physics.saveJoint`](/api/physics/save-joint/), so undo brings them back with [`Entities.restore`](/api/entities/restore/) and [`Physics.restoreJoint`](/api/physics/restore-joint/) (`modules/rejoining.luau`). When a menu runs one action on many things in the same tick, put them all in one step, so one undo takes back the whole selection.

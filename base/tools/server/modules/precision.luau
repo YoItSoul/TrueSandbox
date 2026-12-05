@@ -27,6 +27,7 @@
 
 local Shared = require("../../shared/tools")
 local PlayerSettings = require("./player_settings")
+local PutBack = require("./put_back")
 
 -- ============================================================
 -- 1. Settings and who is holding what
@@ -136,19 +137,27 @@ local function square(object: ServerEntity, settings: Settings)
     object.rotation = vector.create(roundTo(turned.x, settings.angle), roundTo(turned.y, settings.angle), roundTo(turned.z, settings.angle))
 end
 
+-- Each press is one step on your undo list, which puts the object
+-- back where it stood and how it was turned.
+local PLACE: PutBack.Touches = { fields = { "rotation", "position" } }
+local ACT_TEXTS: { [string]: string } = { move = "Move", turn = "Turn", square = "Square up" }
+
 local function act(player: ServerPlayer, action: string, direction: vector)
     local held = heldByPlayer[player.matchId]
-    if not held or not held.object:isValid() or not isAxis(direction) then
+    local text = ACT_TEXTS[action]
+    if not held or not held.object:isValid() or not isAxis(direction) or not text then
         return
     end
-    local settings = settingsOf(player)
-    if action == "move" then
-        held.object.position += direction * settings.grid
-    elseif action == "turn" then
-        held.object:turn(direction, settings.angle)
-    elseif action == "square" then
-        square(held.object, settings)
-    end
+    local object, settings = held.object, settingsOf(player)
+    PutBack.change(player, text, object, PLACE, function()
+        if action == "move" then
+            object.position += direction * settings.grid
+        elseif action == "turn" then
+            object:turn(direction, settings.angle)
+        else
+            square(object, settings)
+        end
+    end)
 end
 
 -- ============================================================
@@ -267,7 +276,10 @@ local function use(player: ServerPlayer, reach: number): boolean
     local object = hit.entity
     local isMovable = object ~= nil and object:allows(player)
     if held and held.object:isValid() then
-        setFlush(held.object, hit.point, hit.normal)
+        local placed = held.object
+        PutBack.change(player, "Set flush", placed, PLACE, function()
+            setFlush(placed, hit.point, hit.normal)
+        end)
         return true
     elseif object and isMovable then
         pickUp(player, object)

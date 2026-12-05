@@ -1,0 +1,10 @@
+{
+	"alt": "Base's spawn menu open over Meadow, with a What you've done section in the side list under Home: Paint, Weld, Large crate, and Small crate, newest first, each marked now, and the line at the bottom saying Z undoes Paint, then Weld, then Large crate",
+	"with": [
+		"spawn_menu"
+	],
+	"hold": [
+		"spawn_menu"
+	],
+	"frames": 60
+}

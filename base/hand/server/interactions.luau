@@ -20,6 +20,39 @@
 -- How far away you can freeze something from the menu, in meters.
 local REACH = 6
 
+-- Each one goes on your undo list. Freezing a whole selection from
+-- the context menu (C) runs once for each thing in the same tick, so
+-- those runs share one step: undo puts every one back as it was.
+type Batch = { tick: number, text: string, things: { ServerEntity }, wasFrozen: { boolean } }
+
+local batches: { [ServerPlayer]: Batch } = {}
+
+local function undoable(player: ServerPlayer, text: string, target: ServerEntity)
+    local now = Timers.ticks()
+    local batch = batches[player]
+    if batch and batch.tick == now and batch.text == text then
+        table.insert(batch.things, target)
+        table.insert(batch.wasFrozen, target.frozen)
+        return
+    end
+    local fresh: Batch = { tick = now, text = text, things = { target }, wasFrozen = { target.frozen } }
+    batches[player] = fresh
+    Undo.add(player, {
+        text = text,
+        undo = function()
+            for index, thing in fresh.things do
+                if thing:isValid() then
+                    thing.frozen = fresh.wasFrozen[index]
+                end
+            end
+        end,
+    })
+end
+
+Events.PlayerLeft:connect(function(player)
+    batches[player] = nil
+end)
+
 -- Before offering either one, the game checks that the player may
 -- change the thing, with the same rule as the hand (entity:allows):
 -- their own things, things shared with them, and things nobody
@@ -35,7 +68,8 @@ Interactions.add("freeze", {
     canRun = function(_player: ServerPlayer, target: ServerEntity)
         return not target.frozen
     end,
-    run = function(_player: ServerPlayer, target: ServerEntity)
+    run = function(player: ServerPlayer, target: ServerEntity)
+        undoable(player, "Freeze", target)
         target.frozen = true
     end,
 })
@@ -48,7 +82,8 @@ Interactions.add("unfreeze", {
     canRun = function(_player: ServerPlayer, target: ServerEntity)
         return target.frozen
     end,
-    run = function(_player: ServerPlayer, target: ServerEntity)
+    run = function(player: ServerPlayer, target: ServerEntity)
+        undoable(player, "Unfreeze", target)
         target.frozen = false
     end,
 })

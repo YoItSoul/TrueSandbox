@@ -11,8 +11,8 @@
 -- box until you point at it, and the highlight pill for the one
 -- you're on. Text on the pill turns dark by itself. Like a
 -- button, it keeps a large gap (gapLarge) at either end. A row
--- whose note is a number keeps only a little room for it, so long
--- names fit on one line.
+-- whose note is a number, or a few letters like "2 min", keeps
+-- only a little room for it, so long names fit on one line.
 --
 -- A row can be changed after it's made (`change`), so a list
 -- that changes keeps its rows instead of making new ones. Setting
@@ -23,6 +23,8 @@
 local Layout = require("./layout")
 
 local NOTE_WIDTH = 150
+local SHORT_NOTE_WIDTH = 80
+local SHORT_NOTE = 6 -- letters, like "now" or "12 min"
 local COUNT_WIDTH = 56
 local ROW_EDGE = UI.getTheme().sizes.gapLarge
 
@@ -42,7 +44,10 @@ export type Row = {
 }
 
 local function noteWidth(note: string?): number
-    return if note and tonumber(note) then COUNT_WIDTH else NOTE_WIDTH
+    if note and tonumber(note) then
+        return COUNT_WIDTH
+    end
+    return if note and #note <= SHORT_NOTE then SHORT_NOTE_WIDTH else NOTE_WIDTH
 end
 
 local function nameWidth(rowWidth: number, note: string?): number

@@ -1609,6 +1609,7 @@ declare Profiler: {
     startRecording: (options: ProfileRecordingOptions?) -> (), -- experimental
     stopRecording: () -> (), -- experimental
     samples: () -> ProfileSamples, -- experimental
+    measure: (name: string, work: (...any) -> ...any, ...any) -> ...any, -- experimental
 }
 
 declare extern type LightHandle with

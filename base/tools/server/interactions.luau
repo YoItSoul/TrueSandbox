@@ -15,6 +15,8 @@
 -- The words are translated on each player's own game (lang/).
 -- ============================================================
 
+local Rejoining = require("./modules/rejoining")
+
 -- How far away, in meters.
 local REACH = 6
 
@@ -24,20 +26,14 @@ local REACH = 6
 local OWN_GRAVITY = "tools_own_gravity"
 
 -- Removing saves the object first, so Z brings it back as it was:
--- where it stood, its owner, its values, and its parts.
+-- where it stood, its owner, its values, its parts, and its joints
+-- to whatever is still there (modules/rejoining.luau).
 Interactions.add("remove", {
     text = "Remove",
     order = 100,
     range = REACH,
     run = function(player: ServerPlayer, target: ServerEntity)
-        local saved = Entities.save({ target }, { owners = true })
-        target:destroy()
-        Undo.add(player, {
-            text = "Remove",
-            undo = function()
-                Entities.restore(saved, { owners = true })
-            end,
-        })
+        Rejoining.remove(player, target, "Remove")
     end,
 })
 

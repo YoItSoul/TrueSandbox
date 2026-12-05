@@ -2,7 +2,7 @@
 title: Profiler.samples
 description: Lists the busiest lines and functions a recording found this side's scripts in, with their mod, file, and line.
 member: Profiler.samples
-covers: [ProfileSamples, ProfileLine, ProfileFunction]
+covers: [ProfileSamples, ProfileLine, ProfileFunction, ProfileBlock]
 summary: Lists the busiest lines and functions a recording found.
 group: Profiler
 related: [Profiler.startRecording, Profiler.stopRecording]
@@ -31,6 +31,7 @@ end
 | `recording` | `boolean` | Whether it still records. |
 | `lines` | `{ ProfileLine }` | The busiest lines, most samples first, 200 at most. |
 | `functions` | `{ ProfileFunction }` | The busiest functions, by `total`, most first, 200 at most. |
+| `blocks` | `{ ProfileBlock }` | The blocks of work timed with [`Profiler.measure`](/api/timers/profiler-measure/) while it recorded, most seconds first: each with its `mod`, `name`, how many `calls`, and the `seconds` they took in all. |
 
 Each line or function says:
 

@@ -62,6 +62,7 @@ local TileMenu = require("./modules/tile_menu")
 local Tiles = require("./modules/tiles")
 local ToolsColumn = require("./modules/tools_column")
 local UndoLine = require("./modules/undo_line")
+local UndoList = require("./modules/undo_list")
 local Window = require("./modules/window")
 
 local NOTHING_FOUND = 'Nothing matches. Letters only need to come in order: "smll crt" finds '
@@ -314,7 +315,9 @@ sidebar = Sidebar.build(parts.left, {
     onChanged = function()
         refreshGrid()
     end,
-})
+}, function(column)
+    UndoList.build(column, isOpen)
+end)
 
 -- ============================================================
 -- 3. Tabs, buttons, and typing

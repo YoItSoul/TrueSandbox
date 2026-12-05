@@ -1,0 +1,6 @@
+id = "undo_list"
+name = "Undo List"
+version = "0.1.0"
+api_version = "0.2"
+description = "A few steps on your undo list, as the spawn menu's What you've done shows them."
+authors = ["True Sandbox"]

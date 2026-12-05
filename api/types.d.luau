@@ -1079,6 +1079,8 @@ export type StatusDescriptor = {
 
 export type UndoEntry = {
     read text: string,
+    read id: number,
+    read addedAt: number,
 }
 
 export type RequestAnswer = {
@@ -1225,4 +1227,14 @@ export type ProfileSamples = {
     read recording: boolean,
     read lines: { ProfileLine },
     read functions: { ProfileFunction },
+    read blocks: { ProfileBlock },
+}
+
+-- A block of work timed with Profiler.measure while recording: whose mod, its name, how many
+-- times it ran, and the seconds it took in all.
+export type ProfileBlock = {
+    read mod: string,
+    read name: string,
+    read calls: number,
+    read seconds: number,
 }

@@ -1,0 +1,28 @@
+---
+title: Physics.saveJoint
+description: Writes down one joint as plain data, to make it again later between the same two things with Physics.restoreJoint.
+member: ServerPhysics.saveJoint
+summary: Writes down one joint as plain data, to make it again later.
+group: Joints
+related: [ServerPhysics.restoreJoint, ServerPhysics.jointsOf, ServerEntities.save]
+guide: /api/physics/#joining-objects
+---
+
+Writes down a joint as plain data: its kind, its pivot and axis, its strength, and everything else it was made with. It's the same record [`Entities.save`](/api/entities/save/) keeps for a joint, with `first = 1` and `second = 2`. Keep it, and [`Physics.restoreJoint`](/api/physics/restore-joint/) makes the joint again between the same two things, even after they've moved. It's how to undo cutting a joint.
+
+```lua server given="first: ServerEntity, second: ServerEntity"
+local hinge = Physics.hinge(first, second, { axis = vector.create(0, 1, 0) })
+local saved = Physics.saveJoint(hinge)
+hinge:destroy()
+Physics.restoreJoint(first, second, saved)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `joint` | `ServerJoint` | The joint to write down. |
+
+## Returns
+
+`SavedJoint`, the record described on [Saving](/api/saving/#the-format). The pivot (`point`) and `axis` are in the first thing's own space, so a pair that has moved gets the joint back where it was on them. A rope's `over`, the third thing it hangs across, isn't kept.

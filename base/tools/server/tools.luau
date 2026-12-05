@@ -34,6 +34,8 @@ local Hydraulics = require("./modules/hydraulics")
 local Hoverballs = require("./modules/hoverballs")
 local Precision = require("./modules/precision")
 local Duplicating = require("./modules/duplicating")
+local PutBack = require("./modules/put_back")
+local Rejoining = require("./modules/rejoining")
 local Posing = require("./modules/posing")
 local Cameras = require("./modules/cameras")
 local CameraPaths = require("./modules/camera_paths")
@@ -267,16 +269,16 @@ end)
 
 -- Unjoin cuts every joint holding the object, no-collides too, but
 -- leaves the object itself. Cut a balloon's rope and it floats off.
-local function unjoin(_player: ServerPlayer, object: ServerEntity)
-    for _, joint in Physics.jointsOf(object) do
-        joint:destroy()
-    end
+-- Remove makes the object disappear. Thrusters, balloons, and
+-- hoverballs are objects too, so whip one to take just it off. Undo
+-- puts back either one exactly, joints and all
+-- (modules/rejoining.luau).
+local function unjoin(player: ServerPlayer, object: ServerEntity)
+    Rejoining.unjoin(player, object)
 end
 
--- Remove makes the object disappear. Thrusters, balloons, and
--- hoverballs are objects too, so whip one to take just it off.
-local function remove(_player: ServerPlayer, object: ServerEntity)
-    object:destroy()
+local function remove(player: ServerPlayer, object: ServerEntity)
+    Rejoining.remove(player, object, "Remove")
 end
 
 local WHIPS: { [string]: (ServerPlayer, ServerEntity, Catch) -> () } = {
@@ -301,9 +303,26 @@ local RIGHT_WHIPS: { [string]: (ServerPlayer, ServerEntity) -> () } = {
 
 -- A whip hits right away. We tell the player's game first, so it
 -- can draw the crack before the object maybe disappears.
+-- What the whips that change an object touch, so each whip, and each
+-- right click, is one step on the undo list that puts exactly that
+-- back (modules/put_back.luau). Unjoin and Remove keep their own.
+local WHIP_TOUCHES: { [string]: PutBack.Touches } = {
+    Paint = { fields = { "color" } },
+    ["Soft body"] = { fields = { "soft", "mass" } },
+    Pressure = { fields = { "soft", "mass" } },
+    Buoyancy = { fields = { "buoyancy" } },
+}
+
 local function whip(player: ServerPlayer, tool: Shared.Tool, catch: Catch)
     Net.sendTo(Shared.Whipped, player, { entity = catch.object })
-    WHIPS[tool.name](player, catch.object, catch)
+    local touches = WHIP_TOUCHES[tool.name]
+    if not touches then
+        WHIPS[tool.name](player, catch.object, catch)
+        return
+    end
+    PutBack.change(player, tool.name, catch.object, touches, function()
+        WHIPS[tool.name](player, catch.object, catch)
+    end)
 end
 
 -- With waitSeconds set (section 1), a use too soon after the last
@@ -676,7 +695,9 @@ local function useOpposite(player: ServerPlayer)
     if catch then
         waits:take(player)
         Net.sendTo(Shared.Whipped, player, { entity = catch.object })
-        opposite(player, catch.object)
+        PutBack.change(player, `{tool.name}: put back`, catch.object, WHIP_TOUCHES[tool.name] or {}, function()
+            opposite(player, catch.object)
+        end)
     end
 end
 

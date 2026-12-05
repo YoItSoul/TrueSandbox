@@ -229,7 +229,9 @@ end
 -- The list
 -- ============================================================
 
-local function build(parent: UIParent, callbacks: Callbacks): Sidebar
+-- `afterHome`, if given, adds its own section under Home, like
+-- the list of what you've done (undo_list.luau).
+local function build(parent: UIParent, callbacks: Callbacks, afterHome: ((column: UIScroll) -> ())?): Sidebar
     local column = UI.scroll({
         parent = parent,
         width = Layout.SIDE_WIDTH,
@@ -242,6 +244,9 @@ local function build(parent: UIParent, callbacks: Callbacks): Sidebar
     local home = addGroup(column, callbacks, "Home", true)
     for _, line in HOME_ROWS do
         addSlot(home, line.help)
+    end
+    if afterHome then
+        afterHome(column)
     end
     local categories = addGroup(column, callbacks, "Categories", true)
     local sources = addGroup(column, callbacks, "Sources", false, HIDE_TIP)

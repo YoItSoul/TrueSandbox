@@ -13,11 +13,15 @@
 -- from a save with the object, so a right click still works after
 -- loading one. Putting it back forgets it again.
 --
+-- Each change, and each putting back, is one step on your undo list:
+-- undo sets back exactly what the tool touched (modules/put_back.luau).
+--
 -- Each tool is defined in shared/tools.luau. This file says what
 -- they do, next to server/tools.luau, which runs the tool gun.
 -- ============================================================
 
 local Shared = require("../shared/tools")
+local PutBack = require("./modules/put_back")
 
 type Chosen = { read [string]: number | boolean | string }
 
@@ -168,19 +172,41 @@ local PUT_BACK: { [string]: (object: ServerEntity) -> () } = {
     lamp = putOut,
 }
 
+-- What each tool touches, so undo puts exactly that back.
+local OWN_PHYSICAL = { "tools_own_friction", "tools_own_bounce", "tools_own_gravity", "tools_own_drag", "tools_own_spinDrag" }
+local TOUCHES: { [string]: PutBack.Touches } = {
+    material = { fields = { "material" } },
+    weight = { fields = { "mass" }, values = { "tools_own_mass" } },
+    physical = { fields = { "friction", "bounce", "gravityScale", "damping", "spinDamping" }, values = OWN_PHYSICAL },
+    keep_upright = { fields = { "upright" } },
+    light = { fields = { "light" } },
+    lamp = { fields = { "light" } },
+}
+
+local function titleOf(name: string): string
+    local tool = Shared.toolNamed(`tools:{name}`)
+    return if tool then tool.title or tool.name else name
+end
+
 for name, use in USES do
-    Tools.onUse(name, function(_player, catches, chosen)
+    Tools.onUse(name, function(player, catches, chosen)
         local catch = catches[1]
-        if catch.entity then
-            use(catch.entity, catch, chosen)
+        local object = catch.entity
+        if object then
+            PutBack.change(player, titleOf(name), object, TOUCHES[name], function()
+                use(object, catch, chosen)
+            end)
         end
     end)
 end
 
 for name, putBack in PUT_BACK do
-    Tools.onRightUse(name, function(_player, catch)
-        if catch.entity then
-            putBack(catch.entity)
+    Tools.onRightUse(name, function(player, catch)
+        local object = catch.entity
+        if object then
+            PutBack.change(player, `{titleOf(name)}: put back`, object, TOUCHES[name], function()
+                putBack(object)
+            end)
         end
     end)
 end
