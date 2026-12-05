@@ -691,6 +691,14 @@ local WhippedAt: NetDescriptor<{ point: vector }> = Net.define("tool_whipped_at"
     point = "vector",
 })
 
+-- A share code (shared/share_codes.luau) for the player who asked to
+-- copy one, or what became of one they pasted: `code` is the code to
+-- copy, or empty, and `said` a line for the card, or empty.
+local ShareSaid: NetDescriptor<{ code: string, said: string }> = Net.define("tool_share_said", {
+    code = "string",
+    said = "string",
+})
+
 -- These travel the other way, from the tool menu on your game to the
 -- server: which tool you picked (its place in the list, and whether
 -- to take the tool gun out, for picks from the spawn menu), and the
@@ -811,6 +819,20 @@ local FaceAct: NetDescriptor<{ action: string, steps: number }> = Net.define("to
 
 -- Timeline: your game asks to move a curve handle (1 or 2) of the
 -- keys at the playhead a step: dx and dy are each -1, 0, or 1.
+-- The card's share codes: copy what the tool has picked as a code, or
+-- put a pasted one on. A tool's name says which. A couple a second is
+-- plenty for a person, and keeps codes from being a way to flood.
+local SHARE_RATE: NetOptions = { maxPerSecond = 2 }
+
+local ShareCopy: NetDescriptor<{ tool: string }> = Net.define("tool_share_copy", {
+    tool = "string",
+}, SHARE_RATE)
+
+local SharePaste: NetDescriptor<{ tool: string, code: string }> = Net.define("tool_share_paste", {
+    tool = "string",
+    code = "string",
+}, SHARE_RATE)
+
 local TimelineHandle: NetDescriptor<{ handle: number, dx: number, dy: number }> = Net.define("tool_timeline_handle", {
     handle = "number",
     dx = "number",
@@ -928,6 +950,9 @@ return table.freeze({
     CameraPathPlay = CameraPathPlay,
     CameraPathLoad = CameraPathLoad,
     TimelineAct = TimelineAct,
+    ShareSaid = ShareSaid,
+    ShareCopy = ShareCopy,
+    SharePaste = SharePaste,
     TimelineHandle = TimelineHandle,
     FingerAct = FingerAct,
     FaceAct = FaceAct,

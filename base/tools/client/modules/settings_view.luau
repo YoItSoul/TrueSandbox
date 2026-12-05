@@ -24,6 +24,7 @@ local KeyPicker = require("./key_picker")
 local KeyWords = require("./key_words")
 local Lists = require("./setting_lists")
 local PresetsView = require("./presets_view")
+local ShareView = require("./share_view")
 local Values = require("./tool_values")
 
 export type View = { panel: UIPanel, refresh: () -> () }
@@ -171,6 +172,7 @@ local function build(parent: UIParent, tool: Shared.Tool, look: Look): View
     if list then
         PresetsView.build(panel, tool.name, look)
     end
+    ShareView.build(panel, tool.name, look)
     for _, setting in if list then list.settings else {} do
         table.insert(refreshes, ROWS[setting.kind](card, setting))
     end

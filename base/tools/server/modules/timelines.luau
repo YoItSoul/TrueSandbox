@@ -1053,8 +1053,178 @@ Events.PlayerLeft:connect(function(player)
     shotsByPlayer[player] = nil
 end)
 
+-- ============================================================
+-- 9. Share codes (server/modules/sharing.luau)
+-- ============================================================
+-- A shot code is the shot you're on: each thing's model, where it is
+-- from the first thing and how it's turned, its keys from there too,
+-- and the shot's sound clips. Put on, it's a new shot in front of
+-- you: each thing spawns where you aim, as yours, if the spawn menu
+-- would let you spawn it (anything else is left out and named), with
+-- its keys moved along with it. Constraints stay behind, since what
+-- they hold to is in the world the code came from.
+
+local function spawnItemFor(player: ServerPlayer, model: string): boolean
+    for _, item in Spawnlist.all() do
+        local spawns = item.spawns
+        local isModel = spawns ~= nil and (spawns == model or string.match(model, ":(.+)$") == spawns)
+        if isModel and not item.gives and Spawnlist.canUse(item, player) then
+            return true
+        end
+    end
+    return false
+end
+
+local function shotCodeOf(player: ServerPlayer): JsonValue?
+    local timeline = timelineOf(player)
+    local first = timeline.things[1]
+    if not first then
+        return nil
+    end
+    local origin = first.entity.position
+    local things: { JsonValue } = {}
+    for _, thing in timeline.things do
+        local entity = thing.entity
+        local keys: { JsonValue } = {}
+        for _, key in thing.keys do
+            table.insert(keys, Saving.keyData(Keys.moved(key, -origin)))
+        end
+        local at, turn = entity.position - origin, entity.rotation
+        local row: JsonValue = {
+            model = entity.model,
+            ragdoll = #entity.bones > 0,
+            at = { at.x, at.y, at.z } :: { JsonValue },
+            rotation = { turn.x, turn.y, turn.z } :: { JsonValue },
+            keys = keys,
+        }
+        table.insert(things, row)
+    end
+    local audio: { JsonValue } = {}
+    for _, clip in timeline.audio do
+        local speaker = nil
+        for index, thing in timeline.things do
+            if thing.entity == clip.speaker then
+                speaker = index
+            end
+        end
+        local row: JsonValue = { sound = clip.sound, start = clip.start, volume = clip.volume, speaker = speaker }
+        table.insert(audio, row)
+    end
+    return { things = things, audio = audio, playhead = timeline.playhead }
+end
+
+local function numbersOf3(value: any): vector?
+    if type(value) == "table" and type(value[1]) == "number" and type(value[2]) == "number" and type(value[3]) == "number" then
+        local v = vector.create(value[1], value[2], value[3])
+        return if v == v and vector.magnitude(v) < 1000 then v else nil
+    end
+    return nil
+end
+
+-- Spawns one thing of a shot code at `origin`, with its keys moved
+-- there, or gives back why not.
+local function spawnFromCode(player: ServerPlayer, data: any, origin: vector): (Thing?, string?)
+    local model = if type(data) == "table" and type(data.model) == "string" then data.model else nil
+    local at, turn = numbersOf3(data.at), numbersOf3(data.rotation)
+    local keys = Saving.keysFrom(data.keys, MOST_KEYS)
+    if not (model and at and turn and keys) then
+        return nil, nil
+    elseif not spawnItemFor(player, model) then
+        return nil, model
+    end
+    local options: EntitySpawnOptions = { rotation = turn, ragdoll = data.ragdoll == true, frozen = true, owner = player }
+    local made, entity = pcall(Entities.spawn, model, origin + at, options)
+    if not made then
+        return nil, model
+    end
+    for index, key in keys do
+        keys[index] = Keys.moved(key, origin)
+    end
+    Saving.markOf(entity)
+    return { entity = entity, keys = keys, freezing = { frozen = false, bones = {} }, constraint = nil }, nil
+end
+
+-- Undoing a pasted shot: it goes, and so do the things it spawned.
+local function takeShotBack(shots: Shots, shot: Timeline, entities: { ServerEntity })
+    Audio.stopAll(shot.audio)
+    local index = table.find(shots.list, shot)
+    if index then
+        table.remove(shots.list, index)
+    end
+    if #shots.list == 0 then
+        table.insert(shots.list, newTimeline())
+    end
+    shots.current = math.clamp(shots.current, 1, #shots.list)
+    for _, entity in entities do
+        if entity:isValid() then
+            entity:destroy()
+        end
+    end
+end
+
+-- Spawns a shot code's things into `shot`, and gives back the models
+-- it had to leave out.
+local function thingsFromCode(player: ServerPlayer, shot: Timeline, list: any, origin: vector): { string }
+    local left: { string } = {}
+    for index, thingData in if type(list) == "table" then list else {} do
+        local thing, refused = nil, nil
+        if index <= MOST_THINGS then
+            thing, refused = spawnFromCode(player, thingData, origin)
+        end
+        if thing then
+            table.insert(shot.things, thing)
+        elseif refused and not table.find(left, refused) then
+            table.insert(left, refused)
+        end
+    end
+    return left
+end
+
+-- A shot code's sound clips, each spoken by the thing it names.
+local function clipsFromCode(shot: Timeline, list: any)
+    for _, clipData in if type(list) == "table" then list else {} do
+        local row = if type(clipData) == "table" then clipData else {}
+        local speaker = if type(row.speaker) == "number" then shot.things[row.speaker] else nil
+        local isClip = type(row.sound) == "string" and type(row.start) == "number" and type(row.volume) == "number"
+        local clip = if isClip and #shot.audio < MOST_CLIPS
+            then Audio.clipFor(row.sound, row.start, row.volume, if speaker then speaker.entity else nil)
+            else nil
+        if clip then
+            table.insert(shot.audio, clip)
+        end
+    end
+end
+
+local function putShotCode(player: ServerPlayer, data: any): string?
+    local shots = shotsOf(player)
+    if #shots.list >= MOST_SHOTS then
+        return `You have {MOST_SHOTS} shots, the most there can be. Remove one first.`
+    end
+    local hit = Physics.raycast(player.eyePosition, player.lookDirection, { range = PICK_REACH, ignore = { player } })
+    local origin = if hit then hit.point else player.eyePosition + player.lookDirection * 3
+    local shot = newTimeline()
+    shot.playhead = if type(data.playhead) == "number" and data.playhead == data.playhead then math.clamp(data.playhead, 0, MOST_SECONDS) else 0
+    local left = thingsFromCode(player, shot, data.things, origin)
+    clipsFromCode(shot, data.audio)
+    if isEmpty(shot) then
+        return if #left > 0 then `Nothing in that shot can be spawned here: {table.concat(left, ", ")}.` else "That shot code has nothing in it."
+    end
+    table.insert(shots.list, shot)
+    switchTo(player, shots, shot)
+    local entities: { ServerEntity } = {}
+    for _, thing in shot.things do
+        table.insert(entities, thing.entity)
+    end
+    undoable(player, entities, "Timeline: pasted shot", function()
+        takeShotBack(shots, shot, entities)
+    end)
+    return if #left > 0 then `Pasted the shot. Left out, since they can't be spawned here: {table.concat(left, ", ")}.` else nil
+end
+
 return table.freeze({
     use = use,
     letGo = letGo,
     play = play,
+    codeOf = shotCodeOf,
+    putCode = putShotCode,
 })

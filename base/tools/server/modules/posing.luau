@@ -342,7 +342,57 @@ Events.PlayerLeft:connect(function(player)
     heldByPlayer[player.matchId] = nil
 end)
 
+-- ============================================================
+-- 5. Share codes (server/modules/sharing.luau)
+-- ============================================================
+-- A pose code is the picked ragdoll's pose: each bone's turn by name.
+local MOST_BONES = 256
+
+local function codeOf(player: ServerPlayer): JsonValue?
+    local held = heldFor(player)
+    local pose = if held then held.ragdoll:getPose() else nil
+    if not pose then
+        return nil
+    end
+    local bones: { [string]: JsonValue } = {}
+    for name, turn in pose do
+        local numbers: { JsonValue } = { turn.x, turn.y, turn.z }
+        bones[name] = numbers
+    end
+    return { bones = bones }
+end
+
+-- Puts a pose code on the picked ragdoll, checked: names of the right
+-- size, real numbers. setPose checks the rest.
+local function putCode(player: ServerPlayer, data: any): string?
+    local held = heldFor(player)
+    if not held then
+        return "Pick a ragdoll with Pose first."
+    end
+    local pose: Pose = {}
+    local count = 0
+    for name, numbers in if type(data.bones) == "table" then data.bones else {} do
+        local isTurn = type(numbers) == "table" and type(numbers[1]) == "number" and type(numbers[2]) == "number" and type(numbers[3]) == "number"
+        if type(name) == "string" and #name <= 128 and isTurn and count < MOST_BONES then
+            pose[name] = vector.create(numbers[1], numbers[2], numbers[3])
+            count += 1
+        end
+    end
+    if count == 0 then
+        return "That pose code has no bones in it."
+    end
+    local ragdoll = held.ragdoll
+    local isPut = false
+    undoable(player, ragdoll, "pasted pose", function()
+        ragdoll:setPose(pose)
+        isPut = true
+    end)
+    return if isPut then nil else "None of that pose's bones are this body's."
+end
+
 return table.freeze({
     use = use,
     letGo = letGo,
+    codeOf = codeOf,
+    putCode = putCode,
 })

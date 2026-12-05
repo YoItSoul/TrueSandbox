@@ -405,6 +405,18 @@ holdTo = function(thing: Thing)
     end
 end
 
+-- The key moved by `delta`: its place and every bone's.
+local function moved(key: Key, delta: vector): Key
+    local bones: { [string]: Place } = {}
+    for name, place in key.bones do
+        bones[name] = { position = place.position + delta, rotation = place.rotation }
+    end
+    local copy = table.clone(key)
+    copy.place = { position = key.place.position + delta, rotation = key.place.rotation }
+    copy.bones = bones
+    return copy
+end
+
 local function sortKeys(keys: { Key })
     table.sort(keys, function(a: Key, b: Key): boolean
         return a.seconds < b.seconds
@@ -417,5 +429,6 @@ return table.freeze({
     handlesOf = handlesOf,
     show = show,
     sortKeys = sortKeys,
+    moved = moved,
     following = following,
 })

@@ -296,9 +296,32 @@ Events.PlayerLeft:connect(function(player)
     heldByPlayer[player.matchId] = nil
 end)
 
+-- A hand code is the picked hand's numbers (shared/finger_presets.luau),
+-- put on the picked hand, either side.
+local function codeOf(player: ServerPlayer): JsonValue?
+    local held = stillHeld(player)
+    if not held then
+        return nil
+    end
+    return { hand = handData(handsOf(held.ragdoll)[held.side]) }
+end
+
+local function putCode(player: ServerPlayer, data: any): string?
+    local held = stillHeld(player)
+    if not held then
+        return "Pick a hand with Finger first."
+    end
+    local hands = handsOf(held.ragdoll)
+    hands[held.side] = Presets.handFrom(data.hand)
+    setHands(player, held.ragdoll, hands, "pasted hand")
+    return nil
+end
+
 return table.freeze({
     use = use,
     letGo = letGo,
     mirror = mirror,
     VALUE = VALUE,
+    codeOf = codeOf,
+    putCode = putCode,
 })

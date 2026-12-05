@@ -381,8 +381,53 @@ Events.PlayerLeft:connect(function(player)
     heldByPlayer[player.matchId] = nil
 end)
 
+-- ============================================================
+-- 5. Share codes (server/modules/sharing.luau)
+-- ============================================================
+-- A face code is the jaw, the lids, the shape keys, and where the eyes
+-- look as a way from the body. Eyes on a point or a player don't
+-- travel to another world, so they come along as ahead.
+local function codeOf(player: ServerPlayer): JsonValue?
+    local held = stillHeld(player)
+    if not held then
+        return nil
+    end
+    local face = faceOf(held.ragdoll)
+    local way = if face.eyes.kind == "way" then face.eyes.at else nil
+    local eyes: JsonValue? = if way then { way.x, way.y, way.z } :: { JsonValue } else nil
+    return { jaw = face.jaw, lids = face.lids, eyes = eyes, shapes = held.ragdoll:getShapes() :: JsonValue }
+end
+
+local function putCode(player: ServerPlayer, data: any): string?
+    local held = stillHeld(player)
+    if not held then
+        return "Pick a face with Face first."
+    end
+    local ragdoll = held.ragdoll
+    local way = vectorFrom(data.eyes)
+    local shapes: { [string]: number } = {}
+    for name, weight in if type(data.shapes) == "table" then data.shapes else {} do
+        if type(name) == "string" and type(weight) == "number" and weight == weight then
+            shapes[name] = weight
+        end
+    end
+    local face: Face = {
+        jaw = if type(data.jaw) == "number" and data.jaw == data.jaw then math.clamp(data.jaw, 0, 1) else 0,
+        lids = if type(data.lids) == "number" and data.lids == data.lids then math.clamp(data.lids, 0, 1) else 0,
+        eyes = if way and vector.magnitude(way) > 0.01 then { kind = "way", at = way } else { kind = "ahead" },
+    }
+    undoable(player, ragdoll, "pasted face", function()
+        setAllShapes(ragdoll, knownShapes(ragdoll.model, shapes))
+        show(ragdoll, face)
+    end)
+    share(player)
+    return nil
+end
+
 return table.freeze({
     use = use,
     letGo = letGo,
     lookHere = lookHere,
+    codeOf = codeOf,
+    putCode = putCode,
 })

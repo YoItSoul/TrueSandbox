@@ -444,4 +444,6 @@ return table.freeze({
     markedThings = markedThings,
     shotData = shotData,
     shotFrom = shotFrom,
+    keyData = keyData,
+    keysFrom = keysFrom,
 })

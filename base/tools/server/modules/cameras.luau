@@ -304,7 +304,43 @@ Events.PlayerLeft:connect(function(player)
     heldByPlayer[player.matchId] = nil
 end)
 
+-- ============================================================
+-- Share codes (server/modules/sharing.luau)
+-- ============================================================
+-- A camera code is the held camera's whole setup: its field of view,
+-- focus, blur, shake, and look. Putting one on goes through the
+-- engine's own checks of every number, as one step on your undo list.
+local function heldCamera(player: ServerPlayer): ServerEntity?
+    local held = heldByPlayer[player.matchId]
+    local camera = if held then held.camera else nil
+    return if camera and camera:isValid() and camera.camera and camera:allows(player) then camera else nil
+end
+
+local function codeOf(player: ServerPlayer): JsonValue?
+    local camera = heldCamera(player)
+    local lens = if camera then camera.camera else nil
+    return if lens then { lens = lens :: any } else nil
+end
+
+local function putCode(player: ServerPlayer, data: any): string?
+    local camera = heldCamera(player)
+    if not camera then
+        return "Hold a camera with Camera first: click one to pick it."
+    end
+    if type(data.lens) ~= "table" then
+        return "That camera code has no setup in it."
+    end
+    local isPut = false
+    undoable(player, camera, "pasted setup", function()
+        camera.camera = data.lens
+        isPut = true
+    end)
+    return if isPut then nil else "That camera code has a setting this game doesn't take."
+end
+
 return table.freeze({
     use = use,
     letGo = letGo,
+    codeOf = codeOf,
+    putCode = putCode,
 })
