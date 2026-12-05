@@ -38,7 +38,7 @@ Draws a beam between two points: a crackling, branching lightning bolt, a straig
 
 `BeamHandle`, which has `stop()` and `isValid()` like any effect. You can change its `from` and `to` while it plays, so to follow something, move one long beam instead of making one every frame.
 
-On the client, `beam:tieToArms(beamEnd, bone, offset?)` keeps one end (`"from"` or `"to"`) on a bone of your first-person arms, `offset` away from it in the bone's own space. The engine moves that end every frame after the arms are posed, so it never trails the hand. Reading a tied end gives where it was drawn this frame, and setting it unties it.
+On the client, `beam:tieToArms(beamEnd, bone, offset?)` keeps one end (`"from"` or `"to"`) on a bone of your first-person arms, `offset` meters away from it along the bone's own axes. The engine moves that end every frame after the arms are posed, so it never trails the hand. Reading a tied end gives where it was drawn this frame, and setting it unties it.
 
 ```luau
 -- A beam from the right index fingertip out ahead.
