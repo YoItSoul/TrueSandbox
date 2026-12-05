@@ -17,6 +17,7 @@
 -- ============================================================
 
 local Shared = require("../../shared/tools")
+local Pad = require("./pad")
 
 local WIDTH = 420
 local ROW = 24
@@ -83,9 +84,10 @@ local function draw(paint: Painter, width: number, height: number)
     end
 end
 
-local function faceAction(name: string, key: KeyName, label: string): InputAction
+local function faceAction(name: string, key: KeyName, label: string, button: ControllerButton?): InputAction
     local options: InputActionOptions = {
         keys = { key },
+        buttons = if button then { button } else nil,
         title = `Face: {label}`,
         category = "Tool gun",
     }
@@ -103,20 +105,33 @@ local function start(isOut: () -> boolean, card: UIPanel)
         everyFrame = true,
         draw = draw,
     })
-    local KEYS: { { name: string, key: KeyName, label: string, action: string, steps: number } } = {
-        { name = "raise", key = "Up", label = "raise the picked row", action = "adjust", steps = 1 },
-        { name = "lower", key = "Down", label = "lower the picked row", action = "adjust", steps = -1 },
-        { name = "previous", key = "PageUp", label = "the row before", action = "row", steps = -1 },
-        { name = "next", key = "PageDown", label = "the row after", action = "row", steps = 1 },
-        { name = "preset", key = "Home", label = "the next expression", action = "preset", steps = 1 },
-        { name = "ahead", key = "End", label = "the eyes look ahead", action = "ahead", steps = 1 },
+    -- On a controller: the D-pad, and its second set with LB held for
+    -- the rest (modules/pad.luau).
+    local KEYS: { { name: string, key: KeyName, label: string, action: string, steps: number, pad: string } } = {
+        { name = "raise", key = "Up", label = "raise the picked row", action = "adjust", steps = 1, pad = "DpadUp" },
+        { name = "lower", key = "Down", label = "lower the picked row", action = "adjust", steps = -1, pad = "DpadDown" },
+        { name = "previous", key = "PageUp", label = "the row before", action = "row", steps = -1, pad = "up" },
+        { name = "next", key = "PageDown", label = "the row after", action = "row", steps = 1, pad = "down" },
+        { name = "preset", key = "Home", label = "the next expression", action = "preset", steps = 1, pad = "left" },
+        { name = "ahead", key = "End", label = "the eyes look ahead", action = "ahead", steps = 1, pad = "right" },
     }
+    local function isPicked(): boolean
+        return isOut() and shownNow() ~= nil
+    end
     for _, entry in KEYS do
-        faceAction(entry.name, entry.key, entry.label).pressed:connect(function()
-            if isOut() and shownNow() then
-                Net.send(Shared.FaceAct, { action = entry.action, steps = entry.steps })
+        local function act()
+            Net.send(Shared.FaceAct, { action = entry.action, steps = entry.steps })
+        end
+        local slot = if Pad.BUTTONS[entry.pad :: any] then entry.pad :: Pad.Slot else nil
+        local button = if slot then nil else entry.pad :: ControllerButton
+        faceAction(entry.name, entry.key, entry.label, button).pressed:connect(function()
+            if isPicked() and not Pad.isLayering() then
+                act()
             end
         end)
+        if slot then
+            Pad.layered(`face_{entry.name}`, slot, isPicked, act)
+        end
     end
     Events.Update:connect(function()
         local out = isOut()

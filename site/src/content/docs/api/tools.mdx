@@ -128,6 +128,12 @@ Base's **Face** tool poses a ragdoll's face. A left click picks it. Its card lis
 
 The jaw and eyelids are drawn bones, turned around the body's own side-to-side line however the rig lays them out, the eyes aim with [`Animation.aimEyes`](/api/animation/aim-eyes/), and shape keys are weighed with [`setShapes`](/api/entities/set-shapes/). The expressions are plain data in `base/tools/shared/face_presets.luau`. Their shape keys use the names most face rigs share (Apple's ARKit set), so a body made with them gets the whole face, and our bodies, which have a jaw and eyes, get the mouth and the eyes. Another server mod can put one on with `Messages.post("tools:face", { id = ragdoll.id, preset = "Smiling" })`.
 
+### On a controller
+
+Pose, Finger, Face, Camera, Camera path, and Timeline all work on a controller. The triggers click and right click as always. The tools' arrow keys are on the D-pad, and holding LB gives the D-pad a second set: up and down for Page Up and Page Down, left and right for Home and End. The right stick's click mirrors a pose, and on Camera looks through it. On the Timeline, the D-pad scrubs and jumps between keys, holding LB drags the keys while you scrub, and the right stick's click changes how they ease. The cards draw each key as the device you're using shows it, and the second set as LB with the D-pad button. Every button can be changed in the settings window, under Tool gun.
+
+A tool of your own can use the second set the same way: `base/tools/client/modules/pad.luau` has `layered(actionName, slot, isActive, act)` and `isLayering()`.
+
 ### Share codes
 
 Pose, Finger, Face, Camera, and Timeline can share what they make as a **share code**: a line of text a player copies, posts anywhere, and someone else pastes to put it on. The Share row on each of those tools' cards has **Copy code**, which shows a code of what the tool has picked (the pose, the hand, the face, the held camera's setup, or the whole shot) with **Copy** to put it on the clipboard, and a field to paste a code into, with **Put on**. A shot comes in as a new shot in front of you, its things spawned as yours, if the spawn menu would let you spawn them, and keyed as they were. Each code pasted is one step on your undo list.

@@ -17,6 +17,7 @@
 
 local Shared = require("../../shared/tools")
 local KeyWords = require("./key_words")
+local Pad = require("./pad")
 
 local PRECISION_MOVES = {
     "precision_forward",
@@ -64,22 +65,28 @@ local ARROW_KEYS = "Up/Left/Down/Right"
 local PAGE_KEYS = "PageUp/PageDown"
 
 -- An action's key cap, or nil when it has no key.
+-- An action's key as the player sees it, and on a controller LB with
+-- a D-pad button for a key on the D-pad's second set (modules/pad.luau),
+-- or nil when the device in use has neither.
 local function cap(words: KeyWords.Words, actionName: string): string?
-    return if words[actionName] then `<key={actionName}>` else nil
+    local own = if words[actionName] then `<key={actionName}>` else ""
+    local marked = own .. Pad.iconsFor(actionName)
+    return if marked ~= "" then marked else nil
 end
 
--- Several actions' caps side by side, like the four arrows. Only
--- called once KeyWords.joined has said they all have keys.
-local function caps(actionNames: { string }): string
+-- Several actions' keys side by side, or nil when one has none.
+local function caps(words: KeyWords.Words, actionNames: { string }): string?
     local marked = {}
     for _, actionName in actionNames do
-        table.insert(marked, `<key={actionName}>`)
+        local key = cap(words, actionName)
+        if not key then
+            return nil
+        end
+        table.insert(marked, key)
     end
     return table.concat(marked, " ")
 end
 
--- One line of "key does this" parts, leaving out any part whose
--- action has no key.
 type Part = { key: string?, what: string }
 
 local function line(parts: { Part }, between: string): string
@@ -107,11 +114,11 @@ end
 local function nudgeKeys(words: KeyWords.Words, flat: { string }, upDown: { string }): string?
     local moves = KeyWords.joined(words, flat)
     local heights = KeyWords.joined(words, upDown)
-    if not (moves and heights) then
+    local movesSaid = if moves == ARROW_KEYS then "Arrows" else caps(words, flat)
+    local heightsSaid = if heights == PAGE_KEYS then "Page Up/Down" else caps(words, upDown)
+    if not (movesSaid and heightsSaid) then
         return nil
     end
-    local movesSaid = if moves == ARROW_KEYS then "Arrows" else caps(flat)
-    local heightsSaid = if heights == PAGE_KEYS then "Page Up/Down" else caps(upDown)
     return `{movesSaid} and {heightsSaid}`
 end
 
@@ -148,7 +155,7 @@ end
 local function cameraKeys(words: KeyWords.Words): string
     local zoomActions = { "camera_zoom_in", "camera_zoom_out" }
     local zooms = KeyWords.joined(words, zoomActions)
-    local zoomsSaid = if zooms == PAGE_KEYS then "Page Up/Down" elseif zooms then caps(zoomActions) else nil
+    local zoomsSaid = if zooms == PAGE_KEYS then "Page Up/Down" else caps(words, zoomActions)
     local setting = line({
         { key = zoomsSaid, what = "zoom" },
         { key = cap(words, "camera_aim"), what = "aims it from your view" },

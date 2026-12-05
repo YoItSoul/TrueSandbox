@@ -12,6 +12,8 @@
 -- with each key drawn as the player sees it (<key=aim>).
 -- ============================================================
 
+local Pad = require("./pad")
+
 export type Words = { [string]: string }
 
 -- What to call each of these actions' keys, by action name. An
@@ -74,20 +76,27 @@ end
 
 -- One {name} for a rich label: the key drawn, like "<key=aim>", a
 -- group's keys side by side, or the group's words when it has them,
--- like "the arrow keys".
+-- like "the arrow keys". A key on the controller's second D-pad set
+-- (modules/pad.luau) is drawn as LB and the D-pad button too; on a
+-- keyboard those take no room, and on a controller the key cap doesn't.
 local function markedKey(name: string): string
     local group = GROUPS[name]
     if not group then
         local action = Input.getAction(name)
-        return if action and action.keyText then `<key={name}>` else NO_KEY
+        local pad = Pad.iconsFor(name)
+        if action and action.keyText then
+            return `<key={name}>{pad}`
+        end
+        return if pad ~= "" then pad else NO_KEY
+    end
+    local icons, padIcons = {}, {}
+    for _, actionName in group do
+        table.insert(icons, `<key={actionName}>{Pad.iconsFor(actionName)}`)
+        table.insert(padIcons, Pad.iconsFor(actionName))
     end
     local keys = joined(current(group), group)
     if not keys then
-        return NO_KEY
-    end
-    local icons = {}
-    for _, actionName in group do
-        table.insert(icons, `<key={actionName}>`)
+        return if not table.find(padIcons, "") then table.concat(padIcons, " ") else NO_KEY
     end
     return GROUP_WORDS[keys] or table.concat(icons, " ")
 end

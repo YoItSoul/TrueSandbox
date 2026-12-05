@@ -22,6 +22,7 @@
 
 local Shared = require("../../shared/tools")
 local Presets = require("../../shared/finger_presets")
+local Pad = require("./pad")
 
 local WIDTH = 420
 local ROW = 24
@@ -97,9 +98,10 @@ end
 -- 3. Keys
 -- ============================================================
 
-local function fingerAction(name: string, key: KeyName, label: string): InputAction
+local function fingerAction(name: string, key: KeyName, label: string, button: ControllerButton?): InputAction
     local options: InputActionOptions = {
         keys = { key },
+        buttons = if button then { button } else nil,
         title = `Finger: {label}`,
         category = "Tool gun",
     }
@@ -117,21 +119,34 @@ local function start(isOut: () -> boolean, card: UIPanel)
         everyFrame = true,
         draw = draw,
     })
-    local KEYS: { { name: string, key: KeyName, label: string, action: string, steps: number } } = {
-        { name = "curl_in", key = "Up", label = "curl the finger in", action = "curl", steps = 1 },
-        { name = "curl_out", key = "Down", label = "curl the finger out", action = "curl", steps = -1 },
-        { name = "spread_out", key = "Right", label = "spread the finger out", action = "spread", steps = 1 },
-        { name = "spread_in", key = "Left", label = "bring the finger in", action = "spread", steps = -1 },
-        { name = "previous", key = "PageUp", label = "the finger before", action = "finger", steps = -1 },
-        { name = "next", key = "PageDown", label = "the finger after", action = "finger", steps = 1 },
-        { name = "preset", key = "Home", label = "the next hand shape", action = "preset", steps = 1 },
+    -- On a controller: the D-pad, and its second set with LB held for
+    -- the rest (modules/pad.luau).
+    local KEYS: { { name: string, key: KeyName, label: string, action: string, steps: number, pad: string } } = {
+        { name = "curl_in", key = "Up", label = "curl the finger in", action = "curl", steps = 1, pad = "DpadUp" },
+        { name = "curl_out", key = "Down", label = "curl the finger out", action = "curl", steps = -1, pad = "DpadDown" },
+        { name = "spread_out", key = "Right", label = "spread the finger out", action = "spread", steps = 1, pad = "DpadRight" },
+        { name = "spread_in", key = "Left", label = "bring the finger in", action = "spread", steps = -1, pad = "DpadLeft" },
+        { name = "previous", key = "PageUp", label = "the finger before", action = "finger", steps = -1, pad = "up" },
+        { name = "next", key = "PageDown", label = "the finger after", action = "finger", steps = 1, pad = "down" },
+        { name = "preset", key = "Home", label = "the next hand shape", action = "preset", steps = 1, pad = "left" },
     }
+    local function isPicked(): boolean
+        return isOut() and pickedNow() ~= nil
+    end
     for _, entry in KEYS do
-        fingerAction(entry.name, entry.key, entry.label).pressed:connect(function()
-            if isOut() and pickedNow() then
-                Net.send(Shared.FingerAct, { action = entry.action, steps = entry.steps })
+        local function act()
+            Net.send(Shared.FingerAct, { action = entry.action, steps = entry.steps })
+        end
+        local slot = if Pad.BUTTONS[entry.pad :: any] then entry.pad :: Pad.Slot else nil
+        local button = if slot then nil else entry.pad :: ControllerButton
+        fingerAction(entry.name, entry.key, entry.label, button).pressed:connect(function()
+            if isPicked() and not Pad.isLayering() then
+                act()
             end
         end)
+        if slot then
+            Pad.layered(`finger_{entry.name}`, slot, isPicked, act)
+        end
     end
     Events.Update:connect(function()
         strip.visible = isOut()

@@ -25,6 +25,7 @@
 -- ============================================================
 
 local Shared = require("../../shared/tools")
+local Pad = require("./pad")
 
 local MARK_COLOR = { r = 0.35, g = 0.85, b = 1, a = 1 }
 local MARK_LINE: LineOptions = { width = 0.025, color = MARK_COLOR }
@@ -37,10 +38,12 @@ local ROUNDING_SECONDS = 1e-6
 local SMALLEST_SEND = 0.05 -- degrees
 local UP = vector.create(0, 1, 0)
 
--- Every key is a named action in the settings window's Tool gun list.
-local function poseAction(name: string, key: KeyName, label: string): InputAction
+-- Every key is a named action in the settings window's Tool gun list,
+-- some with a controller button too.
+local function poseAction(name: string, key: KeyName, label: string, button: ControllerButton?): InputAction
     local options: InputActionOptions = {
         keys = { key },
+        buttons = if button then { button } else nil,
         title = `Pose: {label}`,
         category = "Tool gun",
     }
@@ -214,44 +217,58 @@ end
 -- `isActive` comes from client/tools.luau: true while the tool gun
 -- is out with Pose picked.
 
-type Nudge = { name: string, key: KeyName, label: string }
+-- On a controller the turns are the D-pad, and the rolls are the
+-- D-pad's up and down with LB held (modules/pad.luau).
+type Nudge = { name: string, key: KeyName, label: string, button: ControllerButton?, layer: Pad.Slot? }
 
 local NUDGES: { Nudge } = {
-    { name = "forward", key = "Up", label = "turn forward" },
-    { name = "back", key = "Down", label = "turn back" },
-    { name = "left", key = "Left", label = "turn left" },
-    { name = "right", key = "Right", label = "turn right" },
-    { name = "up", key = "PageUp", label = "roll one way" },
-    { name = "down", key = "PageDown", label = "roll the other way" },
+    { name = "forward", key = "Up", label = "turn forward", button = "DpadUp" },
+    { name = "back", key = "Down", label = "turn back", button = "DpadDown" },
+    { name = "left", key = "Left", label = "turn left", button = "DpadLeft" },
+    { name = "right", key = "Right", label = "turn right", button = "DpadRight" },
+    { name = "up", key = "PageUp", label = "roll one way", layer = "up" },
+    { name = "down", key = "PageDown", label = "roll the other way", layer = "down" },
 }
 
 local function start(isActive: () -> boolean)
+    local function isHolding(): boolean
+        return isActive() and pickedRagdoll() ~= nil
+    end
+    -- A press waits while LB is held: then the D-pad is its second set.
     local function whenHolding(act: () -> ())
         return function()
-            if isActive() and pickedRagdoll() then
+            if isHolding() and not Pad.isLayering() then
                 act()
             end
         end
     end
-    for _, nudge in NUDGES do
-        poseAction(nudge.name, nudge.key, nudge.label).pressed:connect(whenHolding(function()
-            onNudge(nudge.name)
-        end))
+    -- An action with a key, and on a controller either a button of its
+    -- own or a place on the D-pad's second set.
+    local function hook(name: string, key: KeyName, label: string, pad: ControllerButton | Pad.Slot | nil, act: () -> ())
+        local button = if pad and Pad.BUTTONS[pad :: any] == nil then pad :: ControllerButton else nil
+        poseAction(name, key, label, button).pressed:connect(whenHolding(act))
+        if pad and Pad.BUTTONS[pad :: any] then
+            Pad.layered(`pose_{name}`, pad :: Pad.Slot, isHolding, act)
+        end
     end
-    poseAction("freeze", "End", "freeze or free the bone").pressed:connect(whenHolding(function()
+    for _, nudge in NUDGES do
+        hook(nudge.name, nudge.key, nudge.label, nudge.button or nudge.layer, function()
+            onNudge(nudge.name)
+        end)
+    end
+    hook("freeze", "End", "freeze or free the bone", "right", function()
         if reaching:isDown() then
             send("scale", UP, -1)
         else
             send(if moving:isDown() then "freezeBody" else "freeze", UP)
         end
-    end))
-    poseAction("mirror", "M", "mirror the pose").pressed:connect(whenHolding(function()
+    end)
+    hook("mirror", "M", "mirror the pose", "RightStick", function()
         send("mirror", UP)
-    end))
-    local reset = poseAction("reset", "Home", "back to the model's own pose")
-    reset.pressed:connect(whenHolding(function()
+    end)
+    hook("reset", "Home", "back to the model's own pose", "left", function()
         send(if reaching:isDown() then "scale" else "reset", UP, 1)
-    end))
+    end)
     dragging.pressed:connect(whenHolding(startDrag))
     dragging.released:connect(stopDrag)
     Events.Update:connect(function()

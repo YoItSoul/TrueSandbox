@@ -234,14 +234,47 @@ local function drawKey(paint: Painter, x: number, y: number, ease: string?, isPi
     end
 end
 
-local function keyText(name: string, fallback: string): string
-    local action = Input.getAction(`timeline_{name}`)
-    return if action and action.keyText then action.keyText else fallback
+-- What the strip's help says about some keys, like "Up/Down next
+-- key", or nil when the device in use has no key for one of them (a
+-- controller has buttons for only some), so the help leaves it out.
+local function said(names: { string }, words: string): string?
+    local keys = {}
+    for _, name in names do
+        local action = Input.getAction(`timeline_{name}`)
+        if not (action and action.keyText) then
+            return nil
+        end
+        table.insert(keys, action.keyText)
+    end
+    return `{table.concat(keys, "/")} {words}`
+end
+
+local function helpLine(parts: { { any } }): string
+    local shown = {}
+    for _, part in parts do
+        local text = said(part[1], part[2])
+        if text then
+            table.insert(shown, text)
+        end
+    end
+    return table.concat(shown, " · ")
 end
 
 local function helpLines(): (string, string)
-    local editing = `{keyText("drag", "Shift")} drags keys · {keyText("copy", "Alt")} copies · {keyText("remove", "Delete")} removes · {keyText("ease", "End")} easing · {keyText("handles", "B")} curve handles`
-    local moving = `{keyText("previous", "Up")}/{keyText("next", "Down")} next key · {keyText("previous_shot", "PageUp")}/{keyText("next_shot", "PageDown")} shots · {keyText("new_shot", "Insert")} new shot · {keyText("onion", "O")} onion skin · {keyText("constrain", "J")} constraint`
+    local editing = helpLine({
+        { { "drag" }, "drags keys" },
+        { { "copy" }, "copies" },
+        { { "remove" }, "removes" },
+        { { "ease" }, "easing" },
+        { { "handles" }, "curve handles" },
+    })
+    local moving = helpLine({
+        { { "previous", "next" }, "next key" },
+        { { "previous_shot", "next_shot" }, "shots" },
+        { { "new_shot" }, "new shot" },
+        { { "onion" }, "onion skin" },
+        { { "constrain" }, "constraint" },
+    })
     return editing, moving
 end
 
@@ -302,9 +335,13 @@ end
 -- 3. Keys
 -- ============================================================
 
-local function timelineAction(name: string, key: KeyName, label: string): InputAction
+-- On a controller: the D-pad scrubs and jumps between keys, holding
+-- LB drags the keys while you scrub, and the right stick's click
+-- changes how they ease.
+local function timelineAction(name: string, key: KeyName, label: string, button: ControllerButton?): InputAction
     local options: InputActionOptions = {
         keys = { key },
+        buttons = if button then { button } else nil,
         title = `Timeline: {label}`,
         category = "Tool gun",
     }
@@ -327,9 +364,9 @@ local function start(isOut: () -> boolean, card: UIPanel)
         everyFrame = true,
         draw = draw,
     })
-    local back = timelineAction("back", "Left", "scrub back")
-    local forward = timelineAction("forward", "Right", "scrub forward")
-    local dragging = timelineAction("drag", "Shift", "hold to drag the keys at the playhead")
+    local back = timelineAction("back", "Left", "scrub back", "DpadLeft")
+    local forward = timelineAction("forward", "Right", "scrub forward", "DpadRight")
+    local dragging = timelineAction("drag", "Shift", "hold to drag the keys at the playhead", "LeftShoulder")
     local copying = timelineAction("copy", "Alt", "hold to drag copies of the keys at the playhead")
     -- What a scrub step asks for, by what's held with it.
     local function scrubVerb(): string
@@ -359,7 +396,7 @@ local function start(isOut: () -> boolean, card: UIPanel)
     timelineAction("remove", "Delete", "remove the keys at the playhead").pressed:connect(whenOut(function()
         ask("remove")
     end))
-    timelineAction("ease", "End", "change how the keys at the playhead ease").pressed:connect(whenOut(function()
+    timelineAction("ease", "End", "change how the keys at the playhead ease", "RightStick").pressed:connect(whenOut(function()
         ask("ease")
     end))
     timelineAction("previous_shot", "PageUp", "the shot before").pressed:connect(whenOut(function()
@@ -377,7 +414,7 @@ local function start(isOut: () -> boolean, card: UIPanel)
     local JUMPS: { [string]: number } = { previous = -1, next = 1 }
     for name, direction in JUMPS do
         local label = if direction < 0 then "jump to the key before" else "jump to the key after"
-        timelineAction(name, if direction < 0 then "Up" else "Down", label).pressed:connect(whenOut(function()
+        timelineAction(name, if direction < 0 then "Up" else "Down", label, if direction < 0 then "DpadUp" else "DpadDown").pressed:connect(whenOut(function()
             if moveHandle(0, -direction) then
                 return
             end

@@ -29,6 +29,7 @@
 
 local Shared = require("../../shared/tools")
 local KeyWords = require("./key_words")
+local Pad = require("./pad")
 local Values = require("./tool_values")
 
 local LINE: LineOptions = { width = 0.015, color = { r = 1, g = 0.45, b = 0.35, a = 1 } }
@@ -39,9 +40,10 @@ local CARD_SECONDS = 3
 local GLIDES = { 0, 1, 2, 3, 5 } -- seconds, by the tool menu's choice
 local FORWARD, UP, RIGHT = vector.create(0, 0, -1), vector.create(0, 1, 0), vector.create(1, 0, 0)
 
-local function cameraAction(name: string, key: KeyName, label: string): InputAction
+local function cameraAction(name: string, key: KeyName, label: string, button: ControllerButton?): InputAction
     local options: InputActionOptions = {
         keys = { key },
+        buttons = if button then { button } else nil,
         title = `Camera: {label}`,
         category = "Tool gun",
     }
@@ -186,27 +188,37 @@ local function ask(action: string, steps: number?)
     Net.send(Shared.CameraAct, { action = action, steps = steps or 0 })
 end
 
+-- On a controller: the D-pad zooms and switches cameras, LB with the
+-- D-pad's left and right aims and focuses (modules/pad.luau), and the
+-- right stick's click looks through.
 local function start(isFilming: () -> boolean)
+    local function isHolding(): boolean
+        return isFilming() and pickedCamera() ~= nil
+    end
     local function whenHolding(act: () -> ())
         return function()
-            if isFilming() and pickedCamera() then
+            if isHolding() and not Pad.isLayering() then
                 act()
             end
         end
     end
-    cameraAction("zoom_in", "PageUp", "zoom in").pressed:connect(whenHolding(function()
+    cameraAction("zoom_in", "PageUp", "zoom in", "DpadUp").pressed:connect(whenHolding(function()
         ask("zoom", 1)
     end))
-    cameraAction("zoom_out", "PageDown", "zoom out").pressed:connect(whenHolding(function()
+    cameraAction("zoom_out", "PageDown", "zoom out", "DpadDown").pressed:connect(whenHolding(function()
         ask("zoom", -1)
     end))
-    cameraAction("aim", "Home", "aim it from your view").pressed:connect(whenHolding(function()
+    local function aim()
         ask("aim")
-    end))
-    cameraAction("focus", "End", "focus on what it sees").pressed:connect(whenHolding(function()
+    end
+    local function focus()
         ask(if sharpening:isDown() then "unfocus" else "focus")
-    end))
-    cameraAction("look", "N", "look through it, or back").pressed:connect(function()
+    end
+    cameraAction("aim", "Home", "aim it from your view").pressed:connect(whenHolding(aim))
+    cameraAction("focus", "End", "focus on what it sees").pressed:connect(whenHolding(focus))
+    Pad.layered("camera_aim", "left", isHolding, aim)
+    Pad.layered("camera_focus", "right", isHolding, focus)
+    cameraAction("look", "N", "look through it, or back", "RightStick").pressed:connect(function()
         if lookingThrough() then
             stopLooking()
             return
@@ -217,10 +229,10 @@ local function start(isFilming: () -> boolean)
             lookThrough(camera, 0)
         end
     end)
-    cameraAction("next", "Period", "next camera").pressed:connect(function()
+    cameraAction("next", "Period", "next camera", "DpadRight").pressed:connect(function()
         switchBy(1)
     end)
-    cameraAction("previous", "Comma", "camera before").pressed:connect(function()
+    cameraAction("previous", "Comma", "camera before", "DpadLeft").pressed:connect(function()
         switchBy(-1)
     end)
     Events.Update:connect(function()
