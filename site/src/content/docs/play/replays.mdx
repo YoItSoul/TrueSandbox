@@ -48,6 +48,15 @@ The game can render a replay to a video, one frame after another, as fast as you
 
 - `--write-movie` names what to write: a `.avi` file for a video, or a `.png` name like `frames/shot.png` for a picture of every frame, numbered, for a video editor.
 - `--fixed-fps 30` sets the frame rate. Leave it out for 60.
+- It renders at 1920×1080, whatever size your window is. For another size, put a file named `override.cfg` next to the game with these lines, here for 4K:
+
+  ```ini
+  [display]
+  window/size/viewport_width.movie=3840
+  window/size/viewport_height.movie=2160
+  ```
+
+  Only renders read them; the game opens at its usual size.
 - The line along the bottom is hidden while it renders, and the game quits when the replay ends.
 - It renders from your own view, as you played.
 
