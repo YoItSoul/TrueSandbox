@@ -36,6 +36,7 @@ local TOOL = "Camera path"
 local SAMPLES_PER_SPAN = 16
 local MARKER_SIZE = 0.18 -- meters
 local LOOK_LENGTH = 0.35 -- meters
+local NEAREST_MARKER = 0.5 -- meters from your eyes; closer ones aren't drawn
 local LOOK_AHEAD = 2 -- meters along the path, for "Along the path"
 local POINT_LINE: LineOptions = { width = 0.035, color = { r = 1, g = 0.85, b = 0.2, a = 1 } }
 local PATH_LINE: LineOptions = { width = 0.03, color = { r = 1, g = 0.42, b = 0.1, a = 1 } }
@@ -192,13 +193,23 @@ local function drawMarker(point: Point)
 end
 
 local function drawPath()
+    -- A point you've just laid sits at your eyes, and drawn there it
+    -- would fill the screen: what's that close isn't drawn.
+    local function isFar(position: vector): boolean
+        return vector.magnitude(position - LocalPlayer.eyePosition) > NEAREST_MARKER
+    end
     local path = pathNow()
     for _, point in path do
-        drawMarker(point)
+        if isFar(point.position) then
+            drawMarker(point)
+        end
     end
     local curve = sampled(path)
     for index = 2, #curve do
-        Lines.draw(curve[index - 1].position, curve[index].position, PATH_LINE)
+        local from, to = curve[index - 1].position, curve[index].position
+        if isFar(from) and isFar(to) then
+            Lines.draw(from, to, PATH_LINE)
+        end
     end
 end
 
