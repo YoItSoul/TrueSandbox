@@ -36,6 +36,7 @@ local Precision = require("./modules/precision")
 local Duplicating = require("./modules/duplicating")
 local Posing = require("./modules/posing")
 local Cameras = require("./modules/cameras")
+local CameraPaths = require("./modules/camera_paths")
 local Softness = require("./modules/softness")
 local Floating = require("./modules/floating")
 local Strengths = require("./modules/strengths")
@@ -318,6 +319,7 @@ local PICKS: { [string]: { read use: (ServerPlayer, number) -> boolean, read let
     Precision = Precision,
     Pose = Posing,
     Camera = Cameras,
+    ["Camera path"] = CameraPaths,
 }
 
 local function letGoOfPicks(player: ServerPlayer)
@@ -657,6 +659,9 @@ local function useOpposite(player: ServerPlayer)
     local tool = toolOf(state)
     if tool.defined and tool.rightClick then
         useDefinedRight(player, tool)
+        return
+    elseif tool.name == "Camera path" then
+        CameraPaths.play(player)
         return
     end
     local opposite = RIGHT_WHIPS[tool.name]

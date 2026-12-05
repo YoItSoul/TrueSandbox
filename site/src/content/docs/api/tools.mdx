@@ -66,6 +66,14 @@ Choose **Duplicate** for a selection in the context menu (C), or for one thing i
 
 It's made of [`Entities.save`](/api/entities/save/), [`Entities.restore`](/api/entities/restore/) with `freshGroups`, and a ghost from [`Models.previewGroup`](/api/models/preview-group/), in `base/tools/server/modules/duplicating.luau` and `client/modules/paste_view.luau`.
 
+### Camera path
+
+Base's **Camera path** tool makes a path for a camera to fly along. Each click adds a point where your eyes are, looking where you look, and undo takes the last one back. A right click plays it on your own screen: the camera flies a smooth curve through every point at the speed on the tool card, looking along the path, at what you aimed at, or as each point looked. Presets in the tool menu keep the path. A server mod can give a player a path with the tools mod's `tools:camera_path` message, as here:
+
+<Example name="tools/camera_path" />
+
+It's a camera rig moved every frame: `Cameras.rig({ position, lookAt })`, then `rig.position` and `rig.lookAt` set in `Events.Update` by distance along the curve, so the speed stays even however far apart the points are. `base/tools/client/modules/camera_path_view.luau` is a worked example.
+
 ## Defining tools
 
 <Members area="tools" group="Defining tools" />

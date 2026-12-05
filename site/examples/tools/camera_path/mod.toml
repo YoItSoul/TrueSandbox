@@ -1,0 +1,6 @@
+id = "camera_path"
+name = "Camera Path"
+version = "0.1.0"
+api_version = "0.2"
+description = "A camera path round the pile of crates, as Camera path shows it."
+authors = ["True Sandbox"]

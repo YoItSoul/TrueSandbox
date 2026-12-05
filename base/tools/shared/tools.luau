@@ -94,6 +94,7 @@ local TOOLS: { Tool } = {
     { name = "Precision", order = 13, category = "Building", kind = "pick", hint = "Pick an object, then place it exactly with {precision_moves}" },
     { name = "Pose", order = 14, category = "Filmmaking", kind = "pick", hint = "Pick a ragdoll's bone, then turn it with {pose_turns}, or hold {pose_drag} and move the mouse" },
     { name = "Camera", order = 15, category = "Filmmaking", kind = "pick", hint = "Click to place a camera looking where you look, or click a camera to set it up" },
+    { name = "Camera path", order = 16, category = "Filmmaking", kind = "pick", hint = "Click to add a point where you are, looking where you look. {aim} plays the path", rightClick = true },
 }
 
 -- ============================================================
@@ -771,6 +772,16 @@ local CameraAct: NetDescriptor<{ action: string, steps: number }> = Net.define("
     steps = "number",
 })
 
+-- Camera path: the server tells your game to play your path, or stop
+-- it, with what was under your crosshair; your game sends back a path
+-- from one of your presets (six numbers a point).
+local CameraPathPlay: NetDescriptor<{ target: Entity? }> = Net.define("tool_camera_path_play", {
+    target = "entity?",
+})
+local CameraPathLoad: NetDescriptor<{ points: { number } }> = Net.define("tool_camera_path_load", {
+    points = "{number}",
+})
+
 local CameraSettings: NetDescriptor<{ fieldOfView: number }> = Net.define("tool_camera_settings", {
     fieldOfView = "number",
 })
@@ -856,6 +867,8 @@ return table.freeze({
     PoseSettings = PoseSettings,
     CameraAct = CameraAct,
     CameraSettings = CameraSettings,
+    CameraPathPlay = CameraPathPlay,
+    CameraPathLoad = CameraPathLoad,
     ToolPicked = ToolPicked,
     PaintPicked = PaintPicked,
     DefinedSettings = DefinedSettings,

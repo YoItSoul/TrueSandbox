@@ -23,8 +23,21 @@ type Preset = Rules.Preset
 export type Entry = { name: string, isLocked: boolean }
 
 local STORAGE_KEY = "toolPresets"
+-- Where a tool's preset keeps more than its settings, like Camera
+-- path's points.
+local EXTRA_KEY = "extra"
+
+type Extra = { get: () -> any, set: (any) -> () }
 
 local saved: { [string]: { Preset } } = {}
+local extras: { [string]: Extra } = {}
+
+-- A tool whose presets keep something besides its settings: `get`
+-- gives what to keep as a preset is saved, and `set` gets it back
+-- as one loads.
+local function keepAlso(tool: string, get: () -> any, set: (any) -> ())
+    extras[tool] = { get = get, set = set }
+end
 
 -- What was kept for one tool, leaving out anything that isn't a
 -- preset (a file edited by hand, or an older game's).
@@ -90,7 +103,15 @@ end
 -- setting it has still fits the tool.
 local function load(tool: string, name: string): boolean
     local values = valuesOf(tool, name)
-    return values ~= nil and Values.setMany(tool, values) > 0
+    if values == nil then
+        return false
+    end
+    local extra = extras[tool]
+    local kept = values[EXTRA_KEY]
+    if extra and kept ~= nil then
+        extra.set(kept)
+    end
+    return Values.setMany(tool, values) > 0 or (extra ~= nil and kept ~= nil)
 end
 
 -- Whether you have a preset of that name for the tool, so saving
@@ -106,6 +127,11 @@ local function save(tool: string, typed: string): (string?, string?)
     local now = Values.all(tool)
     if not now then
         return nil, "This tool has no settings to save."
+    end
+    local extra = extras[tool]
+    if extra then
+        now = table.clone(now)
+        now[EXTRA_KEY] = extra.get()
     end
     local list, problem = Rules.withSaved(tool, saved[tool] or {}, typed, now)
     if not list then
@@ -144,4 +170,5 @@ return table.freeze({
     has = has,
     save = save,
     delete = delete,
+    keepAlso = keepAlso,
 })

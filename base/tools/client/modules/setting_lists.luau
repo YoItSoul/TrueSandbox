@@ -105,6 +105,14 @@ local LISTS: { [string]: ToolSettings } = {
             Net.send(Shared.CameraSettings, { fieldOfView = values.fieldOfView })
         end,
     },
+    ["Camera path"] = {
+        settings = {
+            { id = "speed", label = "Speed", kind = "number", default = 3, min = 0.25, max = 30, step = 0.25, unit = "m/s", help = "How fast the camera flies along the path." },
+            { id = "looks", label = "Looks", kind = "choice", default = 1, options = { "Along the path", "At what you aim at", "As each point looked" }, help = "Where the camera looks as it flies. With \"At what you aim at\", it looks at what's under your crosshair when you play the path." },
+        },
+        note = "Click to add a point where you are, looking where you look, and undo to take the last one back. {aim} plays the path, or stops it. Saving a preset keeps the path too.",
+        send = function() end,
+    },
     ["Soft body"] = {
         settings = {
             { id = "pressure", label = "Air pressure", kind = "number", default = 12, min = 0, max = 500, step = 2, unit = "kPa", help = "How hard the air inside pushes out." },

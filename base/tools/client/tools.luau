@@ -29,6 +29,8 @@ local KeyWords = require("./modules/key_words")
 local PrecisionView = require("./modules/precision_view")
 local PrecisionHandles = require("./modules/precision_handles")
 local PasteView = require("./modules/paste_view")
+local CameraPathView = require("./modules/camera_path_view")
+local ToolPresets = require("./modules/tool_presets")
 local PoseView = require("./modules/pose_view")
 local PoseLibrary = require("./modules/pose_library")
 local CameraView = require("./modules/camera_view")
@@ -177,6 +179,10 @@ PoseLibrary.start(isPosing)
 CameraView.start(function()
     return isHoldingToolGun() and currentTool().name == "Camera"
 end)
+CameraPathView.start(function()
+    return isHoldingToolGun() and currentTool().name == "Camera path"
+end)
+ToolPresets.keepAlso("Camera path", CameraPathView.saved, CameraPathView.load)
 
 -- ============================================================
 -- 3. The flick

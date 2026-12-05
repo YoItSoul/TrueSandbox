@@ -1,0 +1,28 @@
+{
+	"alt": "Looking down on Meadow's concrete pad: a large and a small wooden crate, and in front of them a camera path, four small yellow camera markers each with a short line showing which way it looks, joined by a smooth orange curve that sweeps in an arc around the crates, with the Camera path hint card at the bottom of the screen",
+	"with": [
+		"tools"
+	],
+	"camera": {
+		"position": [
+			0.4,
+			5.5,
+			4.6
+		],
+		"lookAt": [
+			0,
+			0.4,
+			-2.4
+		],
+		"fieldOfView": 60
+	},
+	"player": {
+		"position": [
+			0,
+			1,
+			8
+		],
+		"facing": 0
+	},
+	"frames": 60
+}
