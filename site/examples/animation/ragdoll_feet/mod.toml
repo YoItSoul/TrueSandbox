@@ -1,0 +1,6 @@
+id = "ragdoll_feet"
+name = "Ragdoll Feet"
+version = "0.1.0"
+api_version = "0.2"
+description = "Two ragdolls playing the same clip, one on the flat and one on a ramp, each with its feet on the ground."
+authors = ["True Sandbox"]

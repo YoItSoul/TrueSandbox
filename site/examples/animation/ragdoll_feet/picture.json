@@ -1,0 +1,29 @@
+{
+	"alt": "Two blue mannequins spawned as ragdolls, both playing the same idle clip on Meadow's concrete pad: the one on the left stands on the flat, and the one on the right stands across the foot of a ramp, its left foot up on the slope with the knee bent and its right foot on the floor, both feet on the ground",
+	"with": [
+		"bodies",
+		"ual"
+	],
+	"camera": {
+		"position": [
+			0,
+			1.0,
+			0.6
+		],
+		"lookAt": [
+			0,
+			0.55,
+			-3
+		],
+		"fieldOfView": 50
+	},
+	"player": {
+		"position": [
+			40,
+			1,
+			40
+		],
+		"facing": 0
+	},
+	"frames": 120
+}
