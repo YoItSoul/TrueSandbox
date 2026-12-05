@@ -112,6 +112,8 @@ server        export type BodyPart = "head" | "neck" | "chest" | "stomach" | "ar
 all           export type BoneDescriptor = {...}
 all           read BoneDescriptor.name: string
 all           read BoneDescriptor.parent: string?
+all           read BoneDescriptor.restPosition: vector
+all           read BoneDescriptor.restRotation: vector
 client        export type BonePlace = {...}
 client        read BonePlace.position: vector
 client        read BonePlace.rotation: vector

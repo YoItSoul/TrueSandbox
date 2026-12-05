@@ -1265,5 +1265,7 @@ export type ProfileBlock = {
 }
 
 -- A model's bone and its parent's name, and a clip and how long it runs, as Models.get lists them.
-export type BoneDescriptor = { read name: string, read parent: string? }
+-- A bone's rest is where it sits on its parent and how it's turned there, in the model's own units
+-- and degrees.
+export type BoneDescriptor = { read name: string, read parent: string?, read restPosition: vector, read restRotation: vector }
 export type ClipDescriptor = { read name: string, read duration: number }

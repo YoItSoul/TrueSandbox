@@ -1997,6 +1997,28 @@
 			"experimental": false
 		}
 	],
+	"BoneDescriptor.restPosition": [
+		{
+			"declaration": "read BoneDescriptor.restPosition: vector",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"BoneDescriptor.restRotation": [
+		{
+			"declaration": "read BoneDescriptor.restRotation: vector",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"BonePlace.position": [
 		{
 			"declaration": "read BonePlace.position: vector",

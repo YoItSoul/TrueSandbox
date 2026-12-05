@@ -35,6 +35,6 @@ end
 | `surface`, `mass`, `health` |  | From [models.toml](/start/mod-format/#modelstoml), or `nil` when it doesn't say. `health` is how much damage breaks it. |
 | `pieces` | `{ string }` | The models it breaks into. It's empty when it doesn't break, and for rigs. |
 | `parts` | `{ ModelPartDescriptor }` | Its [parts](/api/entities/#parts), each with `name`, `choices`, and `default`. |
-| `bones` | `{ BoneDescriptor }` | Each bone's `name` and `parent`, in skeleton order, every bone of the skeleton: the ragdoll's physics bones and the drawn ones, like fingers and eyes. The top bone's `parent` is `nil`. Props have none. |
+| `bones` | `{ BoneDescriptor }` | Each bone's `name` and `parent`, in skeleton order, every bone of the skeleton: the ragdoll's physics bones and the drawn ones, like fingers and eyes. The top bone's `parent` is `nil`. `restPosition` and `restRotation` are where the bone sits on its parent at rest and how it's turned there, in the model's own units and in degrees, so a mod can work out which way a bone lies, like the axis a finger curls around. Props have none. |
 | `clips` | `{ ClipDescriptor }` | Each clip's `name` and `duration` in seconds. Props have none. |
 | `shapes` | `{ string }` | The names of its shape keys (blend shapes), sorted, for [`setShapes`](/api/entities/set-shapes/). Most models have none. |

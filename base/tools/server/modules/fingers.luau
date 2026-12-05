@@ -31,6 +31,7 @@
 local Shared = require("../../shared/tools")
 local Presets = require("../../shared/finger_presets")
 local PoseUndo = require("./pose_undo")
+local FingerAxes = require("./finger_axes")
 
 type Finger = Presets.Finger
 type Hand = Presets.Hand
@@ -46,10 +47,11 @@ local ALL = #Presets.FINGERS + 1 -- the "finger" that is all five
 -- toward the palm and `spread` sideways, and `shares` says how much
 -- of the curl each of its three bones takes, from the knuckle out.
 -- `fan` is which way plus spreads it: away from the middle finger.
--- These fit the bodies we ship, whose finger bones all lie the same
--- way (thumb_01 to pinky_03, _l and _r), checked by eye on the
--- mannequin: a finger curls around its own -z, the thumb around its
--- own -y (site/examples/entities/pointing_hand).
+-- The axes here are what the mannequin's rest gives, checked by eye
+-- (a finger curls around its own -z, the thumb around its own -y,
+-- site/examples/entities/pointing_hand). They're used only for a
+-- model whose rest doesn't say: the axes normally come from each
+-- model's own rest (server/modules/finger_axes.luau).
 type Bend = { curl: vector, spread: vector, shares: { number }, fan: number }
 local BENDS: { [Finger]: Bend } = {
     thumb = { curl = vector.create(0, -1, 0), spread = vector.create(0, 0, 1), shares = { 0.35, 0.6, 0.8 }, fan = 1 },
@@ -83,17 +85,25 @@ local function handData(hand: Hand): JsonValue
     return data
 end
 
--- Each finger bone's turn for one hand, by the bone's name.
-local function poseOf(side: Side, hand: Hand): Pose
+-- Each finger bone's turn for one hand, by the bone's name. The axes
+-- come from the model's own rest (server/modules/finger_axes.luau),
+-- so a curl closes the hand on any body; BENDS is for a model whose
+-- rest doesn't say.
+local function poseOf(model: string, side: Side, hand: Hand): Pose
+    local axes = FingerAxes.axesOf(model, side)
     local pose: Pose = {}
     for _, finger in Presets.FINGERS do
         local bend, shape = BENDS[finger], hand[finger]
         for joint = 1, 3 do
-            local turn = bend.curl * (shape.curl * bend.shares[joint])
+            local name = `{finger}_0{joint}_{side}`
+            local own = if axes then axes[name] else nil
+            local curlAxis = if own then own.curl else bend.curl
+            local turn = FingerAxes.turnAround(curlAxis, shape.curl * bend.shares[joint])
             if joint == 1 then
-                turn += bend.spread * (shape.spread * bend.fan)
+                local spreadAxis = if own then own.spread else bend.spread
+                turn = Rotation.combine(turn, FingerAxes.turnAround(spreadAxis, shape.spread * bend.fan))
             end
-            pose[`{finger}_0{joint}_{side}`] = turn
+            pose[name] = turn
         end
     end
     return pose
@@ -112,7 +122,7 @@ local function putOn(ragdoll: ServerEntity, hands: Hands)
     local pose: Pose = {}
     for _, side: Side in { "l", "r" } do
         if hasHand(ragdoll, side) then
-            for bone, turn in poseOf(side, hands[side]) do
+            for bone, turn in poseOf(ragdoll.model, side, hands[side]) do
                 pose[bone] = turn
             end
         end
