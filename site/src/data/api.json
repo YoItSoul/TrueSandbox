@@ -16163,6 +16163,61 @@
 			"experimental": false
 		}
 	],
+	"Rotation": [
+		{
+			"declaration": "declare Rotation: {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"Rotation.apply": [
+		{
+			"declaration": "Rotation.apply: (rotation: vector, direction: vector) -> vector",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"Rotation.blend": [
+		{
+			"declaration": "Rotation.blend: (from: vector, to: vector, share: number) -> vector",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"Rotation.combine": [
+		{
+			"declaration": "Rotation.combine: (outer: vector, inner: vector) -> vector",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"Rotation.lookAt": [
+		{
+			"declaration": "Rotation.lookAt: (direction: vector, up: vector?) -> vector",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"SavedAttachment.collide": [
 		{
 			"declaration": "read SavedAttachment.collide: boolean?",

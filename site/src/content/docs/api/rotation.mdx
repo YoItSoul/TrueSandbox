@@ -1,0 +1,31 @@
+---
+title: Rotation
+description: Blend, turn, combine, and aim rotations written in degrees, the way entities hold them.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Members from '../../../components/Members.astro';
+import Example from '../../../components/Example.astro';
+
+<Realms server client />
+
+The game writes a rotation as three angles in degrees, about X, Y, and Z, as in an entity's `rotation`. `Rotation` does the sums that are easy to get wrong with three angles: going partway from one rotation to another, turning a direction, putting one rotation inside another, and finding the rotation that faces somewhere.
+
+```lua
+-- Halfway between facing 170 and -170 degrees is 180, the short way round.
+local between = Rotation.blend(vector.create(0, 170, 0), vector.create(0, -170, 0), 0.5)
+
+-- Which way something turned 90 degrees to the left faces: its forward is -Z.
+local forward = Rotation.apply(vector.create(0, 90, 0), vector.create(0, 0, -1)) -- (-1, 0, 0)
+
+-- The rotation that faces +X.
+local facing = Rotation.lookAt(vector.create(1, 0, 0)) -- (0, -90, 0)
+```
+
+<Members area="rotation" />
+
+## Why not lerp the angles?
+
+Angles wrap round at 360 degrees, so going from 170 to -170 by `vector.lerp` turns 340 degrees the long way, through 0, when the short way is 20 degrees through 180. Turns about more than one axis are worse: blending each angle on its own goes a crooked way between them. `Rotation.blend` always takes the shortest turn. Here the ramp on the left lerps its angles and swings all the way round, while the one on the right uses `Rotation.blend` and turns the short way:
+
+<Example name="rotation/short_way" />

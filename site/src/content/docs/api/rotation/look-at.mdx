@@ -1,0 +1,32 @@
+---
+title: Rotation.lookAt
+description: Gives back the rotation that faces a direction, with up kept upward.
+member: Rotation.lookAt
+summary: Gives back the rotation that faces a direction.
+related: [Rotation.apply, Rotation.blend]
+guide: /api/rotation/
+---
+
+Gives back the rotation that turns a thing's forward (-Z) to face `direction`, keeping its top toward `up`. Use it to aim a camera, a turret, or a sign at something.
+
+```lua server given="camera: ServerEntity, target: ServerEntity"
+camera.rotation = Rotation.lookAt(target.position - camera.position)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `direction` | `vector` | Which way to face. It can't be zero. |
+| `up` | `vector?` | Which way its top should point, as nearly as it can. +Y when left out. If it's the same way as `direction`, another up is picked. |
+
+## Returns
+
+`vector`, the rotation in degrees. Facing +X gives `(0, -90, 0)`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `direction` is zero. | `The direction can't be a zero vector: it needs a direction.` |
+| `up` is zero. | `The up direction can't be a zero vector: it needs a direction.` |

@@ -169,7 +169,7 @@ export default defineConfig({
 						{
 							label: 'Core',
 							collapsed: true,
-							items: areas(['api/log', 'api/timers', 'api/storage', 'api/random', 'api/database', 'api/files', 'api/sql', 'api/json', 'api/config', 'api/mod', 'api/events', 'api/messages', 'api/permissions', 'api/roles', 'api/freedoms', 'api/translations', 'api/globals', 'api/math', 'api/string', 'api/table', 'api/vector', 'api/buffer', 'api/bit32', 'api/utf8', 'api/coroutine', 'api/os', 'api/debug', 'api/tests']),
+							items: areas(['api/log', 'api/timers', 'api/storage', 'api/random', 'api/database', 'api/files', 'api/sql', 'api/json', 'api/config', 'api/mod', 'api/events', 'api/messages', 'api/permissions', 'api/roles', 'api/freedoms', 'api/translations', 'api/globals', 'api/math', 'api/string', 'api/table', 'api/vector', 'api/rotation', 'api/buffer', 'api/bit32', 'api/utf8', 'api/coroutine', 'api/os', 'api/debug', 'api/tests']),
 						},
 						{
 							label: 'World',

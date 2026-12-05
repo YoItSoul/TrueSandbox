@@ -1449,6 +1449,11 @@ server        read RopeOptions.length: number?
 server        read RopeOptions.over: Entity?
 server        read RopeOptions.strength: (number | false)?
 server        read RopeOptions.tension: number?
+all           declare Rotation: {...}
+all           Rotation.apply: (rotation: vector, direction: vector) -> vector
+all           Rotation.blend: (from: vector, to: vector, share: number) -> vector
+all           Rotation.combine: (outer: vector, inner: vector) -> vector
+all           Rotation.lookAt: (direction: vector, up: vector?) -> vector
 server        export type SavedAttachment = {...}
 server        read SavedAttachment.collide: boolean?
 server        read SavedAttachment.offset: { number }

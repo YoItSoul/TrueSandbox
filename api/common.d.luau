@@ -320,3 +320,15 @@ declare Json: {
     encode: (value: JsonValue, options: JsonEncodeOptions?) -> string,
     decode: (text: string) -> (JsonValue?, string?),
 }
+
+-- Rotations as the engine writes them: degrees about X, Y and Z, as in an entity's rotation.
+declare Rotation: {
+    -- Partway from one rotation to another by the shortest turn: 0 gives from, 1 gives to.
+    blend: (from: vector, to: vector, share: number) -> vector,
+    -- A direction turned by a rotation.
+    apply: (rotation: vector, direction: vector) -> vector,
+    -- inner turned by outer: what a child's rotation becomes in its parent's frame.
+    combine: (outer: vector, inner: vector) -> vector,
+    -- The rotation that faces direction (forward is -Z), with up (Y by default) kept upward.
+    lookAt: (direction: vector, up: vector?) -> vector,
+}

@@ -1,0 +1,6 @@
+id = "short_way"
+name = "Short Way"
+version = "0.1.0"
+api_version = "0.2"
+description = "Two ramps turning between 170 and -170 degrees: one by lerping the angles, one by Rotation.blend."
+authors = ["True Sandbox"]

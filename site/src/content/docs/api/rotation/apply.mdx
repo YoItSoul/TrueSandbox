@@ -1,0 +1,28 @@
+---
+title: Rotation.apply
+description: Gives back a direction turned by a rotation.
+member: Rotation.apply
+summary: Gives back a direction turned by a rotation.
+related: [Rotation.combine, Rotation.lookAt]
+guide: /api/rotation/
+---
+
+Gives back `direction` turned by `rotation`, like which way a thing faces once it's turned: forward is -Z, up is +Y, and right is +X.
+
+```lua
+local turned = Rotation.apply(vector.create(0, 90, 0), vector.create(0, 0, -1))
+print(turned) -- -1, 0, 0: a quarter turn to the left faces -X
+```
+
+For an entity's own directions, [`entity:toWorldDirection`](/api/entities/to-world-direction/) does the same with its rotation.
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `rotation` | `vector` | The rotation, in degrees about X, Y, and Z. |
+| `direction` | `vector` | The direction to turn. Its length is kept. |
+
+## Returns
+
+`vector`, the turned direction.

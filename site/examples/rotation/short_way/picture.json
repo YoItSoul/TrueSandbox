@@ -1,0 +1,30 @@
+{
+	"alt": "Two grey ramps side by side on Meadow's concrete pad, turning back and forth between facing 170 and -170 degrees: the left one, whose angles are lerped, swings all the way round the long way, while the right one, turned with Rotation.blend, rocks only a little the short way",
+	"camera": {
+		"position": [
+			0,
+			1.8,
+			0.4
+		],
+		"lookAt": [
+			0,
+			0.2,
+			-3
+		],
+		"fieldOfView": 50
+	},
+	"player": {
+		"position": [
+			40,
+			1,
+			40
+		],
+		"facing": 0
+	},
+	"frames": 30,
+	"clip": {
+		"seconds": 3,
+		"fps": 12
+	},
+	"width": 720
+}

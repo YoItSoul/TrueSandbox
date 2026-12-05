@@ -1,0 +1,31 @@
+---
+title: Rotation.blend
+description: Gives back a rotation partway from one to another, by the shortest turn.
+member: Rotation.blend
+summary: Gives back a rotation partway from one to another, by the shortest turn.
+related: [Rotation.combine, Rotation.lookAt]
+guide: /api/rotation/
+---
+
+Gives back the rotation partway from `from` to `to`, turning the shortest way between them, so a door, a camera, or a turret turns smoothly without spinning round. `share` 0 gives `from`, 1 gives `to`, and 0.5 the rotation halfway.
+
+```lua server given="door: ServerEntity"
+local shut, open = vector.create(0, 0, 0), vector.create(0, 100, 0)
+local share = 0
+Events.FixedUpdate:connect(function(seconds)
+    share = math.min(share + seconds, 1)
+    door.rotation = Rotation.blend(shut, open, share)
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `from` | `vector` | Where it starts, in degrees about X, Y, and Z. |
+| `to` | `vector` | Where it ends. |
+| `share` | `number` | How far along, from 0 to 1. Outside that it's kept to 0 or 1. |
+
+## Returns
+
+`vector`, the rotation in degrees. Angles come back between -180 and 180, so a rotation you gave as 270 may come back as -90: the same turn, written the other way.

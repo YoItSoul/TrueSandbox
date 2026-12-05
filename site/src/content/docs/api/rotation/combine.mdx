@@ -1,0 +1,29 @@
+---
+title: Rotation.combine
+description: Gives back one rotation turned by another, like a part's rotation in its parent's frame.
+member: Rotation.combine
+summary: Gives back one rotation turned by another.
+related: [Rotation.apply, Rotation.blend]
+guide: /api/rotation/
+---
+
+Gives back `inner` turned by `outer`: what a rotation inside something else becomes once that thing is turned too. A turret turned 30 degrees on a tank that faces 90 degrees faces 120. With turns about more than one axis, the angles don't simply add up, and `combine` gets them right.
+
+```lua
+local tank = vector.create(0, 90, 0)
+local turret = vector.create(0, 30, 0)
+print(Rotation.combine(tank, turret)) -- 0, 120, 0
+```
+
+Order matters: `combine(outer, inner)` turns `inner` first, then `outer`.
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `outer` | `vector` | The rotation of the thing outside, in degrees. |
+| `inner` | `vector` | The rotation inside it. |
+
+## Returns
+
+`vector`, the combined rotation in degrees, each angle between -180 and 180.
