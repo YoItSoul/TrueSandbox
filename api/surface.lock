@@ -182,7 +182,7 @@ client        export type CameraTurn = "world" | "look" | "target"
 client        declare Cameras: {...}
 client        Cameras.clearView: () -> ()
 client        Cameras.pick: (options: CameraPickOptions?) -> RaycastHit?
-client        Cameras.rayAt: (point: Point2) -> Ray?
+client        Cameras.rayAt: (point: Point2?) -> Ray?
 client        Cameras.rig: (options: CameraRigOptions) -> CameraRig
 client        Cameras.setView: (options: ViewOptions) -> ()
 client        Cameras.toScreen: (position: vector) -> Point2?

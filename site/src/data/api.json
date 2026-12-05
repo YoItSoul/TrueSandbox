@@ -2581,7 +2581,7 @@
 	],
 	"Cameras.rayAt": [
 		{
-			"declaration": "Cameras.rayAt: (point: Point2) -> Ray?",
+			"declaration": "Cameras.rayAt: (point: Point2?) -> Ray?",
 			"realms": [
 				"client"
 			],
@@ -8938,6 +8938,15 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"Input.pointer": [
+		{
+			"declaration": "Input.pointer: () -> Point2?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
 		}
 	],
 	"Input.setDefaultKeys": [

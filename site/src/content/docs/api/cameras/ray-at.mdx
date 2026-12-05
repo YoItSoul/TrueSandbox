@@ -15,17 +15,20 @@ local ray = Cameras.rayAt({ x = 640, y = 360 })
 if ray then
     local hit = Physics.raycast(ray.origin, ray.direction)
 end
+
+-- With no point: the line under the mouse pointer, while it's free.
+local underMouse = Cameras.rayAt()
 ```
 
 ## Parameters
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `point` | `Point2` | A spot on screen, in the same pixels as a widget's `offset`. |
+| `point` | `Point2?` | A spot on screen, in the same pixels as a widget's `offset`. Leave it out for the spot under the mouse pointer, as [`Input.pointer`](/api/input/pointer/) gives it. |
 
 ## Returns
 
-`Ray?` (see [`Physics.raycasts`](/api/physics/raycasts/)), a table of `origin` and `direction`. The direction is one meter long. You get `nil` before there's a camera to look through.
+`Ray?` (see [`Physics.raycasts`](/api/physics/raycasts/)), a table of `origin` and `direction`. The direction is one meter long. You get `nil` before there's a camera to look through, and, with no point, while the mouse is captured.
 
 ## Errors
 

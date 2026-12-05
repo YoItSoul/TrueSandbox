@@ -1,0 +1,28 @@
+---
+title: Input.pointer
+description: Gives back where the freed mouse pointer is on screen, or nil while the mouse is captured.
+member: Input.pointer
+summary: Gives back where the freed mouse pointer is on screen.
+group: The mouse
+related: [Input.freeMouse, Cameras.rayAt]
+guide: /api/input/
+---
+
+Gives back where the mouse pointer is on screen, while your mod has it free. With [`Cameras.rayAt`](/api/cameras/ray-at/), it's what a drag handle in the world needs: the line under the pointer as it moves.
+
+```lua client
+Input.freeMouse()
+Events.Update:connect(function()
+    local at = Input.pointer()
+    if at then
+        local ray = Cameras.rayAt(at)
+        -- Move the handle along ray, from ray.origin.
+    end
+end)
+```
+
+## Returns
+
+`Point2?`: `{ x, y }`, in the same pixels as a widget's `offset`. It's `nil` while the mouse is captured, as it is while you look around.
+
+This is experimental: its name can still change.

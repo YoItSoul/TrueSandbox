@@ -397,7 +397,7 @@ export type CameraPickOptions = {
 declare Cameras: {
     rig: (options: CameraRigOptions) -> CameraRig,
     toScreen: (position: vector) -> Point2?,
-    rayAt: (point: Point2) -> Ray?,
+    rayAt: (point: Point2?) -> Ray?,
     pick: (options: CameraPickOptions?) -> RaycastHit?,
     create: (options: CameraOptions) -> Camera, -- experimental
     setView: (options: ViewOptions) -> (), -- deprecated: use Cameras.rig({ position, lookAt })
@@ -1317,6 +1317,7 @@ declare Input: {
     captureMouse: () -> (),
     setMouseFree: (isFree: boolean) -> (), -- deprecated: use freeMouse or captureMouse
     isMouseFree: () -> boolean,
+    pointer: () -> Point2?, -- experimental
 }
 
 -- What Materials.setParameter can change. Each preset has some of them: paint has color;
