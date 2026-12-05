@@ -358,9 +358,11 @@ end
 -- beam runs on from there: to the object once you hold one, and
 -- until then out to whatever you're pointing at.
 --
--- Each finger's beam is tied to its fingertip with tieToArms: the
--- game moves that end itself once your arms are posed each frame, so
--- it stays on the fingertip however the hand moves. The other ends
+-- Each finger's beam is tied to the finger's last knuckle with
+-- tieToArms: the game moves that end itself once your arms are posed
+-- each frame, so it stays on the finger however the hand moves. (An
+-- arms pack's finger bones don't all point along the same axis, so
+-- the beam starts at the knuckle, in the fingertip, not past it.) The other ends
 -- we move each frame, from Arms.bonePosition, which is where the
 -- arms were last frame: near enough for a point out in front.
 
@@ -434,10 +436,6 @@ local function beamStarts(target: vector): ({ [string]: vector }, vector?)
     local meeting = if vector.magnitude(toward) > MEETING_REACH * 2 then middle + vector.normalize(toward) * MEETING_REACH else middle
     return tips, meeting
 end
-
--- How far past its last knuckle a fingertip is, in the bone's own
--- space: finger bones point along their own y.
-local TIP_OFFSET = vector.create(0, FINGERTIP_LENGTH, 0)
 
 local fingerBeams: { [string]: BeamHandle } = {}
 local beam: BeamHandle? = nil
