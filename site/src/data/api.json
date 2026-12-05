@@ -19406,6 +19406,15 @@
 			"experimental": false
 		}
 	],
+	"Session.isReplay": [
+		{
+			"declaration": "Session.isReplay: () -> boolean",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"Session.join": [
 		{
 			"declaration": "Session.join: (options: SessionJoinOptions) -> ()",

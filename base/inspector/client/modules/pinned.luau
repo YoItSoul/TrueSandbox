@@ -35,8 +35,9 @@ local REFRESH_SECONDS = 0.5
 local BUTTON_WIDTH = 150
 local JOINT_LINE: LineOptions = { width = 0.008, color = { r = 0.3, g = 0.9, b = 1, a = 1 }, onTop = true }
 local PICKED_LINE: LineOptions = { width = 0.03, color = { r = 1, g = 0.8, b = 0.2, a = 1 }, onTop = true }
--- Branches that start open.
-local STARTS_OPEN = { what = true, where = true, joints = true }
+-- Branches that start open: what it holds, and what it's joined to.
+-- The heading already names the model.
+local STARTS_OPEN = { values = true, joints = true }
 
 export type Pinned = {
     pin: (entity: Entity) -> (),
@@ -45,8 +46,10 @@ export type Pinned = {
     draw: () -> (),
 }
 
+-- Rounded, and never "-0".
 local function round(value: number, places: number): string
-    return string.format(`%.{places}f`, value)
+    local text = string.format(`%.{places}f`, value)
+    return if tonumber(text) == 0 then string.format(`%.{places}f`, 0) else text
 end
 
 local function three(value: vector, places: number): string

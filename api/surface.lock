@@ -1772,6 +1772,7 @@ server        Session.getInterestReach: () -> number?
 server        Session.getInterestTiers: () -> CurrentInterestTiers
 server        Session.getSystems: () -> CurrentEngineSystems
 client        Session.hasMapEditor: () -> boolean
+client        Session.isReplay: () -> boolean
 client        Session.join: (options: SessionJoinOptions) -> ()
 client        Session.leave: () -> ()
 server+client Session.mapFit: (gameMode: string, map: string) -> MapFit

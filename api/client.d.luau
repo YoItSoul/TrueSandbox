@@ -1219,6 +1219,7 @@ declare Voice: {
 
 declare Session: {
     current: () -> SessionDescriptor?,
+    isReplay: () -> boolean,
     getGravity: () -> vector, -- experimental
     getTimeScale: () -> number, -- experimental
     gameModes: () -> { GameModeDescriptor },

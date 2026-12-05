@@ -1,0 +1,21 @@
+---
+title: Session.isReplay
+description: Says whether the player is watching a replay rather than playing.
+member: Session.isReplay
+summary: Says whether the player is watching a replay.
+group: The game being played
+related: [Session.current]
+guide: /play/replays/#for-modders
+---
+
+Gives back `true` while the player watches a [replay](/play/replays/), and `false` while they play. In a replay there's no server: your client scripts run as they did, but nothing they send goes anywhere and no answer comes back. Hide what makes no sense there, like a shop that waits for the server, or a "Press E to buy" card.
+
+```lua client
+if Session.isReplay() then
+    print("Watching a replay: the shop stays shut.")
+end
+```
+
+## Returns
+
+`boolean`. It stays the same for the whole game.

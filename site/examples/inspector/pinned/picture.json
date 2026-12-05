@@ -1,0 +1,7 @@
+{
+	"alt": "A large wooden crate on two small blocks on Meadow's concrete pad, with cyan lines from its middle to each block for its weld and hinge, and the Inspector window on the right: the crate's name and number, then a tree with What it is, Where it is, Body, Looks, and Tags closed, Values open with cargo = apples and load = 12, and Joints open with a weld and a hinge to the blocks, over Copy, Its mod, and Done",
+	"with": ["inspector"],
+	"camera": { "position": [-1.4, 1.6, 0.2], "lookAt": [0.4, 0.7, -3], "fieldOfView": 55 },
+	"player": { "position": [40, 1, 40], "facing": 0 },
+	"frames": 90
+}

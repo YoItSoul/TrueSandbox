@@ -18,7 +18,17 @@ Open the game console (the key under **Escape**) and type:
 | `replay play <file>` | Watches that one, like `replay play my-server-1733400000`. A bare name is looked for in your replays folder. |
 | `replay pause` | Pauses the replay you're watching, or carries on. It says how far in you are. |
 
-Watching one opens it like joining a server, with **Watching a replay** on the loading screen. Then everything plays back at the times it happened. You're a viewer: nothing you do is sent anywhere, and the game in the replay carries on as it went.
+Watching one opens it like joining a server, with **Watching a replay** on the loading screen. Then everything plays back at the times it happened, and a line along the bottom says how far in you are, like *Replay 0:12 of 1:05 · K pauses · F flies freely*. You're a viewer: nothing you do is sent anywhere, and the game in the replay carries on as it went.
+
+## Keys
+
+| Key | What it does |
+| --- | --- |
+| **K** | Pauses the replay, or carries on. |
+| **F** | Flies a free camera: the move keys and the mouse take it anywhere, and **Shift** (run) goes faster. **F** again goes back to your own view. |
+| None to start with | **Save a replay**: keeps the game you're in, as `replay save` does, with a notice saying where it went. |
+
+They're in Settings, Keys, under **Replays**, so you can put each on a key you like.
 
 To open one straight from your desktop, start the game with `--play-replay <file>`.
 
@@ -26,7 +36,7 @@ To open one straight from your desktop, start the game with `--play-replay <file
 
 - **Only what your game was sent.** A replay is what reached you, nothing more: the people and things near enough for the server to send, what they did, effects and sounds, and what mods showed you. What the server kept to itself (a mod's private values, other players' own screens) was never sent to you, so it's not in the replay either. That also makes a replay safe to pass on: it can't show more than you saw.
 - **From when you joined.** Recording starts as you join and runs until you leave. You can't keep only part of it yet, or start part-way through.
-- **Your own view.** You see it from where you were. A free camera is coming.
+- **Your own view.** You see it from where you were, and you move as you did: the keys you pressed are kept and play back too. Press **F** to leave your view and fly anywhere, among what your game was sent.
 
 ## Watching needs the mods
 
@@ -40,4 +50,9 @@ Replays stay on your computer. The game never sends one anywhere, and mods and s
 
 A replay runs your mod's client scripts again, as they ran when it was recorded, so your HUD and effects show. There's no server, so your server scripts don't run, and anything your client sends goes nowhere.
 
-A replay can't tell your mod it's a replay yet. Telling it (`Session.isReplay()`) is planned, so a mod can hide what makes no sense while watching, like a shop that would wait for an answer. Until then, write client code that copes with a server that never answers.
+[`Session.isReplay()`](/api/session/is-replay/) says whether the player is watching a replay, so your mod can hide what makes no sense then, like a shop that waits for the server's answer:
+
+```lua client
+local shopButton = UI.button({ text = "Shop" })
+shopButton.visible = not Session.isReplay()
+```

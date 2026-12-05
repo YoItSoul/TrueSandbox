@@ -89,7 +89,9 @@ Only `admin` has a key to start with (F3), so the other F keys are free for your
 
 ### Pinning a thing
 
-The inspector's card follows whatever you look at. `inspector_pin` pins it instead: a window holds it still while you look around, as a tree you open and close, with what it is, where it is, its body, looks, tags, the values your game can see ([`valueKeys`](/api/entities/value-keys/)), and its joints. Pick a joint and its line turns bold; open it (double click or Enter) and the window pins the thing at its other end, so you can walk along a contraption one joint at a time. **Copy** copies what the window shows. Another mod can pin something with `Messages.post("inspector:pin", { entity = thing })`.
+The inspector's card follows whatever you look at. `inspector_pin` pins it instead: a window holds it still while you look around, as a tree you open and close, with what it is, where it is, its body, looks, tags, the values your game can see ([`valueKeys`](/api/entities/value-keys/)), and its joints. Pick a joint and its line turns bold; open it (double click or Enter) and the window pins the thing at its other end, so you can walk along a contraption one joint at a time. **Copy** copies what the window shows. Another mod can pin something with `Messages.post("inspector:pin", { id = thing.id })`, as here:
+
+<Example name="inspector/pinned" />
 
 ## The game's console
 

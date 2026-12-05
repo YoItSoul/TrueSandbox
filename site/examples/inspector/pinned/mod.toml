@@ -1,0 +1,6 @@
+id = "pinned"
+name = "Pinned"
+version = "0.1.0"
+api_version = "0.2"
+description = "A small cart pinned in the inspector, as a tree."
+authors = ["True Sandbox"]

@@ -256,11 +256,12 @@ local function pinOrClose()
 end
 
 -- Another mod can pin a thing too, like a tutorial showing what a
--- contraption is made of: Messages.post("inspector:pin", { entity = thing }).
+-- contraption is made of: Messages.post("inspector:pin", { id = thing.id }).
 Messages.listen("inspector:pin", function(data: any)
-    local entity = if type(data) == "table" then data.entity else nil
-    if typeof(entity) == "Entity" and (entity :: Entity):isValid() then
-        pinned.pin(entity :: Entity)
+    local id = if type(data) == "table" then data.id else nil
+    local entity = if type(id) == "number" then Entities.get(id) else nil
+    if entity then
+        pinned.pin(entity)
     end
 end)
 

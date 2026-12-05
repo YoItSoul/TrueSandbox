@@ -16,7 +16,7 @@ Point at anything and see what it is: type `inspector` in the console and look a
   7. `inspector` again turns the card off.
 - `inspector` is also an action with no key to start with (**Mod tools** in Settings, Keys): put it on a key you like, and the card names your key. Copying and opening the Mods window stay commands: the game lets a mod copy or open its windows only right after the player presses Enter on that mod's own command or clicks that mod's own widget, never after a key, which every mod hears.
 - The card has no buttons on purpose: buttons free the mouse, and you need it to keep looking around. It uses the game's soft look, with the details in the theme's small text so a whole card fits.
-- It listens for one message: `Messages.post("inspector:pin", { entity = thing })` pins a thing, like a tutorial showing what a contraption is made of. It reads only what any mod can (`Physics.raycast`, `entity.mod`, `Physics.jointsOf`, `entity:valueKeys`), so an inspector of your own needs nothing from it.
+- It listens for one message: `Messages.post("inspector:pin", { id = thing.id })` pins a thing, like a tutorial showing what a contraption is made of. It reads only what any mod can (`Physics.raycast`, `entity.mod`, `Physics.jointsOf`, `entity:valueKeys`), so an inspector of your own needs nothing from it.
 - How it works, built only from the public API:
   - `Physics.raycast` from `LocalPlayer.eyePosition` along `LocalPlayer.lookDirection` finds what you look at.
   - `entity.mod` names the mod that made it and `entity.owner` the player who spawned it; `Physics.jointsOf` lists its joints.
