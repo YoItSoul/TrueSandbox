@@ -1,0 +1,46 @@
+---
+title: Profiler.samples
+description: Lists the busiest lines and functions a recording found this side's scripts in, with their mod, file, and line.
+member: Profiler.samples
+covers: [ProfileSamples, ProfileLine, ProfileFunction]
+summary: Lists the busiest lines and functions a recording found.
+group: Profiler
+related: [Profiler.startRecording, Profiler.stopRecording]
+guide: /start/debugging/#where-a-script-spends-its-time
+---
+
+Lists what the recording [`Profiler.startRecording`](/api/timers/profiler-start-recording/) began has found so far: the lines the scripts were on most, and the functions they were in most. Read it while it records or after it stops.
+
+```lua
+local recorded = Profiler.samples()
+local busiest = recorded.functions[1]
+if busiest then
+    local share = busiest.total / math.max(recorded.samples, 1)
+    print(`{busiest.name} in {busiest.mod}/{busiest.file} takes {math.round(share * 100)}% of the time`)
+end
+```
+
+## Returns
+
+`ProfileSamples`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `samples` | `number` | How many times the recording found a script running. |
+| `seconds` | `number` | How long it has recorded. |
+| `recording` | `boolean` | Whether it still records. |
+| `lines` | `{ ProfileLine }` | The busiest lines, most samples first, 200 at most. |
+| `functions` | `{ ProfileFunction }` | The busiest functions, by `total`, most first, 200 at most. |
+
+Each line or function says:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `mod` | `string` | The mod whose script it is. |
+| `file` | `string` | The script's file in the mod, like `server/round.luau`. |
+| `name` | `string` | The function's name, or `""` for a function without one, like a handler written in place. |
+| `line` | `number` | The line, or for a function, the line it starts on. |
+| `self` | `number` | Samples on this line, or in this function's own code. |
+| `total` | `number` | Functions only: samples in it and in everything it called. |
+
+A share of the time is `self` or `total` over `samples`. Luau checks in when a function is called and at each turn of a loop, so a busy loop's samples land on the loop's first line, not spread across its body: look at that line and the ones under it.

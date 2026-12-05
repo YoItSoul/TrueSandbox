@@ -4,6 +4,7 @@ description: Pause your scripts, step through them, and look at every variable.
 ---
 
 import Members from '../../../components/Members.astro';
+import Example from '../../../components/Example.astro';
 
 The game has a debugger for mod scripts, used from VS Code: breakpoints, stepping, and every variable your script sees.
 
@@ -36,5 +37,25 @@ Type `profiler` in the [console](/api/console/#the-games-console) (the key under
 That window is the base mod `profiler`, built on this client API:
 
 <Members area="timers" group="Profiler" />
+
+### Where a script spends its time
+
+Once you know which mod or handler is slow, record it to find the line. [`Profiler.startRecording`](/api/timers/profiler-start-recording/) looks at what every script on its side is running, every millisecond, and [`Profiler.samples`](/api/timers/profiler-samples/) lists the lines and functions it found most often, with their mod, file, and line. A line's share of the samples is its share of the time.
+
+```lua client
+Profiler.startRecording()
+Timers.after(5, function()
+    Profiler.stopRecording()
+    local recorded = Profiler.samples()
+    for index = 1, math.min(5, #recorded.lines) do
+        local place = recorded.lines[index]
+        print(`{math.round(place.self / recorded.samples * 100)}%  {place.mod} {place.file}:{place.line}`)
+    end
+end)
+```
+
+Luau checks in when a function is called and at each turn of a loop, so the samples of a busy loop land on the loop's first line. Each side records its own scripts: a player's game its own, the server its own. The profiler window (`profiler` in the console) has a **Record** button for your own game's scripts, and lists what it finds as a share of the samples. Here a slow function runs every frame, and the window finds it and its loop:
+
+<Example name="profiler/recording" />
 
 Times are in seconds, like every time in the API (`0.002` is 2 ms). `averageMs` and `longestMs` still give milliseconds, with a warning, until API 1.0. A section's `name` is for people to read, like `"Players: movement"`, and changes as the engine does: show it, don't look one up by name.

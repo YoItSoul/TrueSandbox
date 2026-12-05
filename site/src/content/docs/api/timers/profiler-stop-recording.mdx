@@ -1,0 +1,20 @@
+---
+title: Profiler.stopRecording
+description: Stops a recording started with Profiler.startRecording, keeping its samples.
+member: Profiler.stopRecording
+summary: Stops recording, keeping the samples.
+group: Profiler
+related: [Profiler.startRecording, Profiler.samples]
+guide: /start/debugging/#where-a-script-spends-its-time
+---
+
+Stops the recording [`Profiler.startRecording`](/api/timers/profiler-start-recording/) began. Its samples stay, for [`Profiler.samples`](/api/timers/profiler-samples/) to list, until the next recording starts. Stopping when nothing records does nothing.
+
+```lua
+Profiler.stopRecording()
+print(`{Profiler.samples().samples} samples`)
+```
+
+## Returns
+
+Nothing.

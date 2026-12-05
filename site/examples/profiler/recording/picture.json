@@ -1,0 +1,28 @@
+{
+	"alt": "The profiler window over Meadow: timing tables for the engine and each mod, then a Stop button beside \"Recording\" with how many samples, and two tables of what the recording found, as a share of the samples: the example's handler and its addUp function at the top of the functions, and addUp's loop line at the top of the lines, each with its file and line",
+	"with": [
+		"profiler"
+	],
+	"camera": {
+		"position": [
+			0,
+			1.7,
+			3
+		],
+		"lookAt": [
+			0,
+			0.8,
+			-4
+		],
+		"fieldOfView": 60
+	},
+	"player": {
+		"position": [
+			40,
+			1,
+			40
+		],
+		"facing": 0
+	},
+	"frames": 150
+}

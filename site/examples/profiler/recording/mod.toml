@@ -1,0 +1,6 @@
+id = "recording"
+name = "Recording"
+version = "0.1.0"
+api_version = "0.2"
+description = "A slow function every frame, and the profiler window recording it."
+authors = ["True Sandbox"]

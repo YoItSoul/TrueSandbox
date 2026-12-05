@@ -1195,3 +1195,34 @@ export type ConsoleCommandDescriptor = {
     read help: string,
     read mod: string,
 }
+
+-- How often Profiler.startRecording looks at what your scripts are running, in seconds.
+export type ProfileRecordingOptions = {
+    read everySeconds: number?,
+}
+
+-- A line a recording found scripts on: whose it is, where, in which function, and how many
+-- samples landed on it.
+export type ProfileLine = {
+    read mod: string,
+    read file: string,
+    read name: string,
+    read line: number,
+    read self: number,
+}
+
+-- A function a recording found scripts in: like a line, from the line it starts on, with the
+-- samples in its own code (self) and in it and everything it called (total).
+export type ProfileFunction = ProfileLine & {
+    read total: number,
+}
+
+-- What Profiler.samples gives back: how many samples, over how long, whether it's still
+-- recording, and the busiest lines (by self) and functions (by total), 200 of each at most.
+export type ProfileSamples = {
+    read samples: number,
+    read seconds: number,
+    read recording: boolean,
+    read lines: { ProfileLine },
+    read functions: { ProfileFunction },
+}

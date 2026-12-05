@@ -1892,6 +1892,9 @@ declare Profiler: {
     reset: () -> (),
     startDetail: () -> (),
     stopDetail: () -> (),
+    startRecording: (options: ProfileRecordingOptions?) -> (), -- experimental
+    stopRecording: () -> (), -- experimental
+    samples: () -> ProfileSamples, -- experimental
 }
 
 -- A light every player sees, as an entity with no model: move it, attach it, and destroy it like one.

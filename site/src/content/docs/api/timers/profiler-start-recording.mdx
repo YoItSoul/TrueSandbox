@@ -1,0 +1,36 @@
+---
+title: Profiler.startRecording
+description: Records which lines and functions this side's scripts spend their time in, by looking at what they run every millisecond.
+member: Profiler.startRecording
+covers: [ProfileRecordingOptions]
+summary: Records which lines and functions scripts spend their time in.
+group: Profiler
+related: [Profiler.stopRecording, Profiler.samples, Profiler.startDetail]
+guide: /start/debugging/#where-a-script-spends-its-time
+---
+
+Starts recording where this side's scripts spend their time. Every millisecond, the game looks at which line of which function each running script is on, and counts it. [`Profiler.samples`](/api/timers/profiler-samples/) then lists the busiest lines and functions, with their mod, file, and line. It's how to find the slow part of a slow handler, once [`Profiler.startDetail`](/api/timers/profiler-start-detail/) has told you which handler that is.
+
+```lua
+Profiler.startRecording()
+Timers.after(10, function()
+    Profiler.stopRecording()
+    for _, place in Profiler.samples().lines do
+        print(`{place.mod} {place.file}:{place.line} in {place.name}: {place.self} samples`)
+    end
+end)
+```
+
+A player's game records its own scripts, and the server records its own. Starting again begins a new recording, so the last one's samples are gone. [`Profiler.reset`](/api/timers/profiler-reset/) leaves them alone.
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `everySeconds` | `number?` | How often to look, from 0.00025 to 0.01 seconds (a quarter of a millisecond to 10). The default is 0.001, a millisecond. Smaller finds short work but costs a little more. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `everySeconds` is out of range. | `everySeconds is how often to look at the scripts, from 0.00025 to 0.01 seconds, like Profiler.startRecording({ everySeconds = 0.001 }).` |

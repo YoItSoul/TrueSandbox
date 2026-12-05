@@ -1266,12 +1266,28 @@ server        read PoseOptions.frozen: boolean?
 server        read PoseOptions.mirrored: boolean?
 client        export type PresenceOptions = {...}
 client        read PresenceOptions.state: string?
+all           export type ProfileFunction = ProfileLine & {...}
+all           read ProfileFunction.total: number
+all           export type ProfileLine = {...}
+all           read ProfileLine.file: string
+all           read ProfileLine.line: number
+all           read ProfileLine.mod: string
+all           read ProfileLine.name: string
+all           read ProfileLine.self: number
+all           export type ProfileRecordingOptions = {...}
+all           read ProfileRecordingOptions.everySeconds: number?
 all           export type ProfileReport = {...}
 all           read ProfileReport.counts: { read entities: number, read effects: number, read projectiles: number, read sounds: number, read lines: number }
 all           read ProfileReport.frames: number
 all           read ProfileReport.framesPerSecond: number
 all           read ProfileReport.mods: { ModProfileTiming }
 all           read ProfileReport.sections: { ProfileTiming }
+all           export type ProfileSamples = {...}
+all           read ProfileSamples.functions: { ProfileFunction }
+all           read ProfileSamples.lines: { ProfileLine }
+all           read ProfileSamples.recording: boolean
+all           read ProfileSamples.samples: number
+all           read ProfileSamples.seconds: number
 server        export type ProfileTicks = {...}
 server        read ProfileTicks.averageSeconds: number
 server        read ProfileTicks.behind: number

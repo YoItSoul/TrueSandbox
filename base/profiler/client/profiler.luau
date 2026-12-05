@@ -17,13 +17,25 @@
 --   Mods:       each mod's script time, in milliseconds a frame on
 --               average, then the worst single frame.
 --
+--   Record:     records where your game's scripts spend their
+--               time (Profiler.startRecording), and shows the
+--               busiest functions and lines as a share of the
+--               samples, with their mod, file, and line. Press it
+--               again to stop; what it found stays until the next
+--               recording. It records this game's own scripts: a
+--               server records its own.
+--
 -- It's a small window in the game's soft look, in the top left
--- corner. It has no buttons, so it never frees the mouse: you can
--- keep playing while you watch the numbers. The tables are in
--- client/modules/timing_table.luau.
+-- corner. It never frees the mouse, so you can keep playing while
+-- you watch the numbers; press Record while the console is open, or
+-- type `profiler_record`. Another mod can show it and record with
+-- Messages.post("profiler:show", nil) and
+-- Messages.post("profiler:record", { on = true }). The tables are
+-- in client/modules/timing_table.luau and samples_table.luau.
 -- ============================================================
 
 local TimingTable = require("./modules/timing_table")
+local SamplesTable = require("./modules/samples_table")
 
 local REFRESH_SECONDS = 0.5
 local TABLE_WIDTH = 540
@@ -48,6 +60,17 @@ local counts = UI.label({ parent = window, text = "", role = "small" })
 local tables = UI.panel({ parent = window, layout = "row", gap = sizes.gapHuge })
 local engineTable = TimingTable.build(tables, "Engine, per tick", TABLE_WIDTH)
 local modTable = TimingTable.build(tables, "Mods, per frame", TABLE_WIDTH)
+local recordRow = UI.panel({ parent = window, layout = "row", gap = sizes.gapMedium })
+local recordButton = UI.button({ parent = recordRow, text = "Record", style = "quiet" })
+local recordLine = UI.label({
+    parent = recordRow,
+    text = "Record to see which lines of your game's scripts take the time.",
+    role = "small",
+    verticalAlign = "center",
+})
+local found = UI.panel({ parent = window, layout = "row", gap = sizes.gapHuge, visible = false })
+local functionTable = SamplesTable.build(found, "Functions, with what they call", TABLE_WIDTH)
+local lineTable = SamplesTable.build(found, "Lines", TABLE_WIDTH)
 
 -- ============================================================
 -- 2. Showing a report
@@ -97,13 +120,75 @@ local function show(report: ProfileReport)
 end
 
 -- ============================================================
--- 3. The key, and refreshing
+-- 3. Recording
+-- ============================================================
+
+local function rowsOf(places: { ProfileLine }, counts: (ProfileLine) -> number, samples: number): { SamplesTable.Row }
+    local rows: { SamplesTable.Row } = {}
+    for _, place in places do
+        table.insert(rows, {
+            share = counts(place) / math.max(samples, 1),
+            mod = place.mod,
+            file = place.file,
+            line = place.line,
+            name = place.name,
+        })
+    end
+    return rows
+end
+
+local function showSamples()
+    local recorded = Profiler.samples()
+    if recorded.samples == 0 and not recorded.recording then
+        return
+    end
+    found.visible = true
+    local doing = if recorded.recording then "Recording" else "Recorded"
+    recordLine.text = string.format("%s: %d samples over %.1f seconds.", doing, recorded.samples, recorded.seconds)
+    local functions: { ProfileLine } = recorded.functions :: any
+    functionTable.show(rowsOf(functions, function(place)
+        return (place :: ProfileFunction).total
+    end, recorded.samples))
+    lineTable.show(rowsOf(recorded.lines, function(place)
+        return place.self
+    end, recorded.samples))
+end
+
+local function record(isOn: boolean)
+    if isOn then
+        Profiler.startRecording()
+    else
+        Profiler.stopRecording()
+    end
+    recordButton.text = if isOn then "Stop" else "Record"
+    showSamples()
+end
+
+recordButton.pressed:connect(function()
+    record(not Profiler.samples().recording)
+end)
+
+-- ============================================================
+-- 4. The key, and refreshing
 -- ============================================================
 
 local function toggle()
     window.visible = not window.visible
     Profiler.reset()
 end
+
+Messages.listen("profiler:show", function()
+    window.visible = true
+    Profiler.reset()
+end)
+Messages.listen("profiler:record", function(data: any)
+    window.visible = true
+    record(type(data) ~= "table" or data.on ~= false)
+end)
+Console.command("profiler_record", { help = "profiler_record: starts or stops recording where your game's scripts spend their time" }, function()
+    window.visible = true
+    record(not Profiler.samples().recording)
+end)
 
 Input.action("profiler").pressed:connect(toggle)
 Console.command(
@@ -116,5 +201,6 @@ Timers.every(REFRESH_SECONDS, function()
     if window.visible then
         show(Profiler.report())
         Profiler.reset()
+        showSamples()
     end
 end)
