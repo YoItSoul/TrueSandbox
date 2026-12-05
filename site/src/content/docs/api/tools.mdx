@@ -76,11 +76,13 @@ It's a camera rig moved every frame: `Cameras.rig({ position, lookAt })`, then `
 
 ### Timeline
 
-Base's **Timeline** tool animates things by keys, like stop motion. A left click puts the thing under your crosshair on your timeline and keys it at the playhead: where it is and how it's turned, and for a ragdoll every bone. Pose it, move the playhead with Left and Right, and click again. A right click plays or pauses. While it's out, a strip in its card shows the seconds, a row for each thing with a dot for each key, and the playhead.
+Base's **Timeline** tool animates things by keys, like stop motion. A left click puts the thing under your crosshair on your timeline and keys it at the playhead: where it is and how it's turned, every bone of a ragdoll, and its color, light, and camera settings. Pose it, move the playhead with Left and Right, and click again. A right click plays or pauses. While it's out, a strip in its card shows the seconds, a row for each thing with a mark for each key, and the playhead.
+
+The keys at the playhead are the ones you edit, on the thing you aim at or every thing if you aim at none. Hold Shift while you scrub to drag them, or Alt to drag copies. Delete takes them off, and End changes how they ease into the next key: smooth, straight, or hold. Up and Down jump from key to key. While it's paused, the thing you last keyed shows its onion skin: an orange ghost where it is at the key before and a blue one at the key after. O shows them for every thing.
 
 <Example name="tools/timeline" />
 
-The server plays it on [`Events.FixedUpdate`](/api/events/fixed-update/), so everyone sees the same thing and a replay records it. Between two keys a thing eases out of one and into the next, moving by `vector.lerp` and turning by [`Rotation.blend`](/api/rotation/blend/), the shortest way, and a ragdoll's bones do the same through [`entity.bones`](/api/entities/get-bone/). Things on a timeline are frozen once it plays, so physics doesn't fight it. Adding a thing and each key are steps on your undo list.
+The server plays it on [`Events.FixedUpdate`](/api/events/fixed-update/), so everyone sees the same thing and a replay records it. Between two keys a thing moves by `vector.lerp` and turns by [`Rotation.blend`](/api/rotation/blend/), the shortest way, and a ragdoll's bones do the same through [`entity.bones`](/api/entities/get-bone/). Colors, lights, and lenses blend their numbers. Things on a timeline are frozen once it plays, so physics doesn't fight it. Every edit is a step on your undo list, a whole drag included. The onion skin is two [`Models.preview`](/api/models/preview/) ghosts, tinted with `color` and posed with [`setBones`](/api/models/preview-set-bones/).
 
 Another server mod can work a player's timeline, like a cinematic setting up its shot:
 

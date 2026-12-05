@@ -3,7 +3,9 @@
 -- Two crates keyed on your timeline the way clicks of the Timeline
 -- tool would key them: the big one rises and turns by 2 seconds and
 -- comes down turned further by 4, and the small one slides toward
--- you by 2. Then the timeline shows 1.2 seconds, partway between.
+-- you by 2. Then the timeline shows 1.2 seconds, partway between,
+-- and the big crate, keyed last, shows its onion skin: ghosts where
+-- it is at the keys either side.
 --
 -- A message arrives a frame after it's posted, so each step waits
 -- a moment for the keys before it to be taken.

@@ -16,14 +16,23 @@
 --                     already on it gets a new key there instead.
 --   Right click    -> play, or pause. At the end it plays from the
 --                     start again.
---   Your game asks the server to show a time while you scrub
---   (client/modules/timeline_view.luau), and the server checks the
---   time and shows it to everyone on the next tick.
 --
--- Between two keys a thing moves smoothly: it starts slowly, speeds
--- up, and slows down into the next key (ease in and out). It turns
--- by Rotation.blend, the shortest way between the two rotations, so
--- it never spins the long way round as blending three angles would.
+-- Your game turns keys into requests (client/modules/timeline_view.luau),
+-- and the server checks each one and shows the result to everyone on
+-- the next tick:
+--
+--   scrub          show a time
+--   + Shift        drag the keys at the playhead along with it
+--   + Alt          drag copies of them, leaving the keys where they were
+--   remove         take the keys at the playhead off
+--   ease           change how they ease into the next key: smooth,
+--                  straight, or hold
+--
+-- An edit works on the keys at the playhead of the thing you aim at,
+-- if it's on your timeline, or of every thing on it if not.
+--
+-- What a key holds and how things blend between keys are in
+-- server/modules/timeline_keys.luau.
 --
 -- Things on your timeline are frozen once it plays or shows a time,
 -- so physics doesn't fight it. They stay frozen where it left them;
@@ -46,36 +55,41 @@
 -- ============================================================
 
 local Shared = require("../../shared/tools")
+local Keys = require("./timeline_keys")
+
+type Key = Keys.Key
+type Thing = Keys.Thing
+type Freezing = Keys.Freezing
 
 local MOST_THINGS = 24
 local MOST_KEYS = 64 -- for each thing
 local MOST_SECONDS = 600 -- how far along the timeline a key may be
 local SAME_KEY = 1 / 120 -- seconds: a key this near the playhead is replaced
 local MOST_TEXT = 80 -- letters the undo list keeps of an entry's text
+local PICK_REACH = 300 -- meters, for the thing an edit works on
+local DRAG_GAP = 0.5 -- seconds without a step before a drag is over
+-- Things with onion skin at once when your game shows them all: two
+-- ghosts each, and a mod has 32 previews, which Paste's ghost shares.
+local MOST_ONION = 12
 
--- Where a thing (or one of its bones) is, and how it's turned.
-type Place = { position: vector, rotation: vector }
-
--- A key: the thing at that moment, and its bones by name if it's a
--- ragdoll.
-type Key = { seconds: number, place: Place, bones: { [string]: Place } }
-
--- How a thing was frozen before it went on the timeline.
-type Freezing = { frozen: boolean, bones: { [string]: boolean } }
-
-type Thing = { entity: ServerEntity, keys: { Key }, freezing: Freezing }
+-- A drag in progress: the keys it carries, where the playhead was
+-- left, and when the last step came (Timers.now).
+type Picked = { thing: Thing, key: Key }
+type Drag = { picked: { Picked }, isCopy: boolean, at: number, when: number }
 
 -- `isDue` says the things should be shown at the playhead on the
--- next tick, after a seek or a new key.
-type Timeline = { things: { Thing }, playhead: number, isPlaying: boolean, isDue: boolean }
+-- next tick, after a seek or an edit.
+-- `focus` is the thing you last keyed or aimed an edit at.
+type Timeline = { things: { Thing }, playhead: number, isPlaying: boolean, isDue: boolean, drag: Drag?, focus: Thing? }
 
 local timelines: { [ServerPlayer]: Timeline } = {}
 
 local function timelineOf(player: ServerPlayer): Timeline
     local timeline = timelines[player]
     if not timeline then
-        timeline = { things = {}, playhead = 0, isPlaying = false, isDue = false }
-        timelines[player] = timeline
+        local made: Timeline = { things = {}, playhead = 0, isPlaying = false, isDue = false, drag = nil, focus = nil }
+        timelines[player] = made
+        return made
     end
     return timeline
 end
@@ -109,36 +123,86 @@ end
 -- ============================================================
 -- 1. Telling your game
 -- ============================================================
--- Two values only you can see: "timeline" when its things or keys
--- change or it starts or stops, and "timelinePlayhead" on each tick
--- it moves. Your game draws the strip from them.
+-- Values only you can see: "timeline" when its things or keys change
+-- or it starts or stops, "timelinePlayhead" on each tick it moves,
+-- and "timelineOnion", the keys either side of the playhead, for the
+-- onion skin (client/modules/timeline_onion.luau), with the thing you
+-- last keyed or aimed an edit at marked as in focus. Your game draws
+-- from them.
+--
+-- A place goes as six numbers: where it is, then how it's turned.
+
+local function numbersOf(place: Keys.Place): JsonValue
+    local position, rotation = place.position, place.rotation
+    local numbers: { JsonValue } = { position.x, position.y, position.z, rotation.x, rotation.y, rotation.z }
+    return numbers
+end
+
+local function keyShown(key: Key?): JsonValue?
+    if not key then
+        return nil
+    end
+    local bones: { [string]: JsonValue } = {}
+    for name, place in key.bones do
+        bones[name] = numbersOf(place)
+    end
+    return { place = numbersOf(key.place), bones = bones }
+end
+
+-- The nearest key before the playhead and after it, not at it.
+local function keysBeside(thing: Thing, playhead: number): (Key?, Key?)
+    local before: Key? = nil
+    for _, key in thing.keys do
+        if key.seconds > playhead + SAME_KEY then
+            return before, key
+        elseif key.seconds < playhead - SAME_KEY then
+            before = key
+        end
+    end
+    return before, nil
+end
+
+local function shareOnion(player: ServerPlayer, timeline: Timeline)
+    local ghosts: { JsonValue } = {}
+    for index, thing in timeline.things do
+        if index > MOST_ONION and thing ~= timeline.focus then
+            continue
+        end
+        local before, after = keysBeside(thing, timeline.playhead)
+        local row: JsonValue = {
+            model = thing.entity.model,
+            focus = thing == timeline.focus,
+            before = keyShown(before),
+            after = keyShown(after),
+        }
+        table.insert(ghosts, row)
+    end
+    player:setValue("timelineOnion", ghosts, { visibleTo = "owner" })
+end
 
 local function share(player: ServerPlayer)
     local timeline = timelineOf(player)
     local things: { JsonValue } = {}
     for _, thing in timeline.things do
         local seconds: { JsonValue } = {}
+        local eases: { JsonValue } = {}
         for _, key in thing.keys do
             table.insert(seconds, key.seconds)
+            table.insert(eases, key.ease)
         end
-        local row: JsonValue = { name = shortName(thing.entity), keys = seconds }
+        local row: JsonValue = { name = shortName(thing.entity), keys = seconds, eases = eases }
         table.insert(things, row)
     end
     player:setValue("timeline", { things = things, length = lengthOf(timeline), playing = timeline.isPlaying }, { visibleTo = "owner" })
     player:setValue("timelinePlayhead", timeline.playhead, { visibleTo = "owner" })
+    shareOnion(player, timeline)
 end
 
 -- ============================================================
--- 2. Keys, and what's between them
+-- 2. Freezing
 -- ============================================================
-
-local function keyNow(entity: ServerEntity, seconds: number): Key
-    local bones: { [string]: Place } = {}
-    for _, bone in entity.bones do
-        bones[bone.name] = { position = bone.position, rotation = bone.rotation }
-    end
-    return { seconds = seconds, place = { position = entity.position, rotation = entity.rotation }, bones = bones }
-end
+-- Things are frozen while the timeline shows them, and taking one
+-- off gives it back the freezing it had.
 
 local function freezingOf(entity: ServerEntity): Freezing
     local bones: { [string]: boolean } = {}
@@ -155,65 +219,14 @@ local function unfreeze(entity: ServerEntity, freezing: Freezing)
     end
 end
 
--- Slow out of a key, fast in the middle, slow into the next.
-local function eased(share: number): number
-    return share * share * (3 - 2 * share)
-end
-
-local function between(from: Place, to: Place, share: number): Place
-    return {
-        position = vector.lerp(from.position, to.position, share),
-        rotation = Rotation.blend(from.rotation, to.rotation, share),
-    }
-end
-
--- The two keys either side of `seconds`, and how far along from the
--- first to the second (eased). Before the first key or after the
--- last, both are that key.
-local function keysAround(keys: { Key }, seconds: number): (Key, Key, number)
-    if seconds <= keys[1].seconds then
-        return keys[1], keys[1], 0
-    end
-    for index = 2, #keys do
-        local before, after = keys[index - 1], keys[index]
-        if seconds <= after.seconds then
-            return before, after, eased((seconds - before.seconds) / (after.seconds - before.seconds))
-        end
-    end
-    local last = keys[#keys]
-    return last, last, 0
-end
-
--- Puts the thing where its keys say it is at `seconds`, frozen.
-local function show(thing: Thing, seconds: number)
-    if #thing.keys == 0 then
-        return
-    end
-    local before, after, share = keysAround(thing.keys, seconds)
-    local entity = thing.entity
-    local place = between(before.place, after.place, share)
-    entity.frozen = true
-    entity.position = place.position
-    entity.rotation = place.rotation
-    for _, bone in entity.bones do
-        local from, to = before.bones[bone.name], after.bones[bone.name]
-        if from and to then
-            local bonePlace = between(from, to, share)
-            bone.frozen = true
-            bone.position = bonePlace.position
-            bone.rotation = bonePlace.rotation
-        end
-    end
-end
-
 -- ============================================================
 -- 3. Clicks, and the undo list
 -- ============================================================
 
-local function undoable(player: ServerPlayer, entity: ServerEntity, text: string, undo: () -> ())
+local function undoable(player: ServerPlayer, entities: { ServerEntity }, text: string, undo: () -> ())
     Undo.add(player, {
         text = string.sub(text, 1, MOST_TEXT),
-        entities = { entity },
+        entities = entities,
         undo = function()
             if player:isValid() then
                 undo()
@@ -231,9 +244,10 @@ end
 
 -- A new thing goes on with its first key at the playhead.
 local function addThing(player: ServerPlayer, timeline: Timeline, entity: ServerEntity)
-    local thing = { entity = entity, keys = { keyNow(entity, timeline.playhead) }, freezing = freezingOf(entity) }
+    local thing = { entity = entity, keys = { Keys.keyNow(entity, timeline.playhead) }, freezing = freezingOf(entity) }
     table.insert(timeline.things, thing)
-    undoable(player, entity, `Timeline: add {shortName(entity)}`, function()
+    timeline.focus = thing
+    undoable(player, { entity }, `Timeline: add {shortName(entity)}`, function()
         local index = table.find(timeline.things, thing)
         if index then
             table.remove(timeline.things, index)
@@ -247,7 +261,7 @@ end
 -- A key at the playhead, replacing one already there.
 local function addKey(player: ServerPlayer, timeline: Timeline, thing: Thing): boolean
     local keys = table.clone(thing.keys)
-    local key = keyNow(thing.entity, timeline.playhead)
+    local key = Keys.keyNow(thing.entity, timeline.playhead)
     for index = #keys, 1, -1 do
         if math.abs(keys[index].seconds - key.seconds) <= SAME_KEY then
             table.remove(keys, index)
@@ -258,12 +272,10 @@ local function addKey(player: ServerPlayer, timeline: Timeline, thing: Thing): b
         return false
     end
     table.insert(keys, key)
-    table.sort(keys, function(a: Key, b: Key): boolean
-        return a.seconds < b.seconds
-    end)
+    Keys.sortKeys(keys)
     local before = thing.keys
     thing.keys = keys
-    undoable(player, thing.entity, `Timeline: key {shortName(thing.entity)} at {secondsText(key.seconds)}`, function()
+    undoable(player, { thing.entity }, `Timeline: key {shortName(thing.entity)} at {secondsText(key.seconds)}`, function()
         thing.keys = before
         timeline.isDue = true
     end)
@@ -278,6 +290,7 @@ local function keyThing(player: ServerPlayer, entity: ServerEntity): boolean
         if not addKey(player, timeline, thing) then
             return false
         end
+        timeline.focus = thing
     elseif #timeline.things >= MOST_THINGS then
         Messages.post("chat:tell", { matchId = player.matchId, text = `A timeline has at most {MOST_THINGS} things.` })
         return false
@@ -325,6 +338,7 @@ local function seek(player: ServerPlayer, seconds: number)
     timeline.playhead = math.clamp(seconds, 0, MOST_SECONDS)
     timeline.isDue = true
     player:setValue("timelinePlayhead", timeline.playhead, { visibleTo = "owner" })
+    shareOnion(player, timeline)
 end
 
 local function isTime(seconds: unknown): boolean
@@ -341,8 +355,177 @@ local function act(player: ServerPlayer, action: unknown, seconds: unknown)
     end
 end
 
+-- ============================================================
+-- 5. Editing keys
+-- ============================================================
+-- Each edit takes a snapshot of the timeline first, and its undo
+-- puts the snapshot back, so Z takes back a removal, a change of
+-- easing, or a whole drag alike.
+
+type Snapshot = { things: { Thing }, keys: { [Thing]: { Key } } }
+
+local function snapshotOf(timeline: Timeline): Snapshot
+    local keys: { [Thing]: { Key } } = {}
+    for _, thing in timeline.things do
+        local copies = {}
+        for _, key in thing.keys do
+            table.insert(copies, table.clone(key))
+        end
+        keys[thing] = copies
+    end
+    return { things = table.clone(timeline.things), keys = keys }
+end
+
+local function putBack(timeline: Timeline, snapshot: Snapshot)
+    timeline.things = snapshot.things
+    for thing, keys in snapshot.keys do
+        thing.keys = keys
+    end
+    timeline.drag = nil
+    timeline.isDue = true
+end
+
+-- "1 key", "3 keys".
+local function keysText(count: number): string
+    return if count == 1 then "1 key" else `{count} keys`
+end
+
+-- The thing you aim at, if it's on your timeline, or every thing.
+local function thingsInScope(player: ServerPlayer, timeline: Timeline): { Thing }
+    local hit = Physics.raycast(player.eyePosition, player.lookDirection, { range = PICK_REACH, ignore = { player } })
+    local aimed = if hit and hit.entity then thingFor(timeline, hit.entity) else nil
+    if aimed then
+        timeline.focus = aimed
+        return { aimed }
+    end
+    return timeline.things
+end
+
+local function keysAtPlayhead(player: ServerPlayer, timeline: Timeline): { Picked }
+    local picked: { Picked } = {}
+    for _, thing in thingsInScope(player, timeline) do
+        for _, key in thing.keys do
+            if math.abs(key.seconds - timeline.playhead) <= SAME_KEY then
+                table.insert(picked, { thing = thing, key = key })
+            end
+        end
+    end
+    return picked
+end
+
+local function edited(player: ServerPlayer, timeline: Timeline, picked: { Picked }, text: string, snapshot: Snapshot)
+    local entities: { ServerEntity } = {}
+    for _, pick in picked do
+        if not table.find(entities, pick.thing.entity) then
+            table.insert(entities, pick.thing.entity)
+        end
+    end
+    undoable(player, entities, text, function()
+        putBack(timeline, snapshot)
+    end)
+    timeline.isDue = true
+    share(player)
+end
+
+-- A thing with no keys left comes off the timeline.
+local function dropEmpty(timeline: Timeline)
+    for index = #timeline.things, 1, -1 do
+        local thing = timeline.things[index]
+        if #thing.keys == 0 then
+            table.remove(timeline.things, index)
+            unfreeze(thing.entity, thing.freezing)
+        end
+    end
+end
+
+local function removeKeys(player: ServerPlayer, timeline: Timeline)
+    local picked = keysAtPlayhead(player, timeline)
+    if #picked == 0 then
+        return
+    end
+    local snapshot = snapshotOf(timeline)
+    for _, pick in picked do
+        local index = table.find(pick.thing.keys, pick.key)
+        if index then
+            table.remove(pick.thing.keys, index)
+        end
+    end
+    dropEmpty(timeline)
+    edited(player, timeline, picked, `Timeline: remove {keysText(#picked)}`, snapshot)
+end
+
+-- Every key at the playhead takes the easing after the first one's.
+local function easeKeys(player: ServerPlayer, timeline: Timeline)
+    local picked = keysAtPlayhead(player, timeline)
+    if #picked == 0 then
+        return
+    end
+    local snapshot = snapshotOf(timeline)
+    local ease = Keys.nextEase(picked[1].key.ease)
+    for _, pick in picked do
+        pick.key.ease = ease
+    end
+    edited(player, timeline, picked, `Timeline: ease {ease}`, snapshot)
+end
+
+-- The first step of a drag picks the keys at the playhead (copying
+-- them first for a copy) and is one step on the undo list for the
+-- whole drag.
+local function startDrag(player: ServerPlayer, timeline: Timeline, isCopy: boolean): Drag?
+    local picked = keysAtPlayhead(player, timeline)
+    if #picked == 0 then
+        return nil
+    end
+    local snapshot = snapshotOf(timeline)
+    if isCopy then
+        for _, pick in picked do
+            if #pick.thing.keys >= MOST_KEYS then
+                return nil
+            end
+            pick.key = table.clone(pick.key)
+            table.insert(pick.thing.keys, pick.key)
+        end
+    end
+    local verb = if isCopy then "copy" else "move"
+    edited(player, timeline, picked, `Timeline: {verb} {keysText(#picked)}`, snapshot)
+    return { picked = picked, isCopy = isCopy, at = timeline.playhead, when = Timers.now() }
+end
+
+-- A scrub step with Shift (move) or Alt (copy) held. Steps that
+-- follow each other closely, from where the last one left the
+-- playhead, are one drag. With no keys at the playhead it's a scrub.
+local function dragKeys(player: ServerPlayer, timeline: Timeline, target: number, isCopy: boolean)
+    target = math.clamp(target, 0, MOST_SECONDS)
+    local drag = timeline.drag
+    local isGoingOn = drag ~= nil and drag.isCopy == isCopy and drag.at == timeline.playhead and Timers.now() - drag.when <= DRAG_GAP
+    if not isGoingOn then
+        drag = startDrag(player, timeline, isCopy)
+    end
+    if drag then
+        for _, pick in drag.picked do
+            pick.key.seconds = target
+            Keys.sortKeys(pick.thing.keys)
+        end
+        drag.at, drag.when = target, Timers.now()
+    end
+    timeline.drag = drag
+    seek(player, target)
+    share(player)
+end
+
+-- What only your own game asks, besides playing and showing a time:
+-- the edits, which work on what you aim at.
 Net.listen(Shared.TimelineAct, function(player, request)
-    act(player, request.action, request.seconds)
+    local timeline = timelineOf(player)
+    if request.action == "remove" then
+        removeKeys(player, timeline)
+    elseif request.action == "ease" then
+        easeKeys(player, timeline)
+    elseif (request.action == "move" or request.action == "copy") and isTime(request.seconds) then
+        dragKeys(player, timeline, request.seconds, request.action == "copy")
+    else
+        act(player, request.action, request.seconds)
+    end
 end)
 
 Messages.listen("tools:timeline", function(data: any)
@@ -401,7 +584,7 @@ Events.FixedUpdate:connect(function(seconds)
         end
         timeline.isDue = false
         for _, thing in timeline.things do
-            show(thing, timeline.playhead)
+            Keys.show(thing, timeline.playhead)
         end
     end
 end)
