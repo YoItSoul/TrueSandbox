@@ -90,7 +90,7 @@ local LISTS: { [string]: ToolSettings } = {
             { id = "angle", label = "Angle step", kind = "choice", default = 2, options = { "5 degrees", "15 degrees", "45 degrees", "90 degrees" }, help = "How far one press of an arrow key turns the bone." },
             { id = "grid", label = "Move step", kind = "choice", default = 3, options = { "5 cm", "10 cm", "25 cm", "50 cm", "1 m" }, help = "How far Shift and an arrow key move the whole body." },
         },
-        note = "Pick a bone, then: {pose_turns} and {pose_rolls} turn it, {pose_drag} turns it with the mouse, {pose_move} moves the body, {pose_freeze} freezes it, {pose_mirror} mirrors, {pose_reset} resets, and {pose_library} opens your poses.",
+        note = "Pick a bone, then: {pose_turns} and {pose_rolls} turn it, {pose_drag} turns it with the mouse, {pose_move} moves the body, {pose_reach} with the arrows or the mouse moves a hand or foot and bends its limb, {pose_freeze} freezes it, {pose_mirror} mirrors, {pose_reset} resets, and {pose_library} opens your poses.",
         send = function(values)
             Net.send(Shared.PoseSettings, { angle = ANGLES[values.angle], grid = GRIDS[values.grid] })
         end,

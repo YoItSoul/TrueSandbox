@@ -214,6 +214,17 @@ local function shareOnion(player: ServerPlayer, timeline: Timeline)
     player:setValue("timelineOnion", ghosts, { visibleTo = "owner" })
 end
 
+-- What the strip says after a thing's name about its constraint.
+local function constraintText(thing: Thing): string
+    local held = thing.constraint
+    local target = if held then held.target else nil
+    local name = if target and target:isValid() then shortName(target) else "?"
+    return if not held then ""
+        elseif held.kind == "follow" then ` (follows {name})`
+        elseif held.kind == "aim" then ` (aims at {name})`
+        else " (stays put)"
+end
+
 local function share(player: ServerPlayer)
     local timeline = timelineOf(player)
     local things: { JsonValue } = {}
@@ -228,7 +239,7 @@ local function share(player: ServerPlayer)
             local listed: { JsonValue } = if own then { own[1], own[2], own[3], own[4] } else {}
             table.insert(handles, listed)
         end
-        local row: JsonValue = { name = shortName(thing.entity), keys = seconds, eases = eases, handles = handles }
+        local row: JsonValue = { name = shortName(thing.entity) .. constraintText(thing), keys = seconds, eases = eases, handles = handles }
         table.insert(things, row)
     end
     local shots = shotsOf(player)
@@ -291,7 +302,7 @@ end
 
 -- A new thing goes on with its first key at the playhead.
 local function addThing(player: ServerPlayer, timeline: Timeline, entity: ServerEntity)
-    local thing = { entity = entity, keys = { Keys.keyNow(entity, timeline.playhead) }, freezing = freezingOf(entity) }
+    local thing: Thing = { entity = entity, keys = { Keys.keyNow(entity, timeline.playhead) }, freezing = freezingOf(entity), constraint = nil }
     Saving.markOf(entity)
     table.insert(timeline.things, thing)
     timeline.focus = thing
@@ -671,6 +682,39 @@ local function moveHandle(player: ServerPlayer, timeline: Timeline, handle: numb
     edited(player, timeline, picked, `Timeline: curve handle {handle}`, snapshot)
 end
 
+-- J: the thing you last keyed or aimed an edit at gets the next
+-- constraint for what you aim at. At another thing: it follows it,
+-- then aims at it, then neither. At nothing, or at itself: it stays
+-- where it is now, then doesn't.
+local function constrain(player: ServerPlayer, timeline: Timeline)
+    local thing = timeline.focus
+    if not thing or not table.find(timeline.things, thing) then
+        Messages.post("chat:tell", { matchId = player.matchId, text = "Key a thing first: J sets a constraint on the thing you last keyed." })
+        return
+    end
+    local hit = Physics.raycast(player.eyePosition, player.lookDirection, { range = PICK_REACH, ignore = { player } })
+    local target = if hit and hit.entity and hit.entity ~= thing.entity then hit.entity else nil
+    local was = thing.constraint
+    local now: Keys.Constraint? = nil
+    if target and not (was and was.target == target) then
+        now = Keys.following(thing.entity, target)
+    elseif target and was and was.kind == "follow" then
+        local aiming: Keys.Constraint = { kind = "aim", target = target }
+        now = aiming
+    elseif not target and not (was and was.kind == "stay") then
+        local staying: Keys.Constraint = { kind = "stay", point = thing.entity.position }
+        now = staying
+    end
+    thing.constraint = now
+    timeline.isDue = true
+    local said = if now == nil then "no constraint" elseif now.kind == "stay" then "stay put" else `{now.kind} {shortName(target :: ServerEntity)}`
+    undoable(player, { thing.entity }, `Timeline: {said}`, function()
+        thing.constraint = was
+        timeline.isDue = true
+    end)
+    share(player)
+end
+
 Net.listen(Shared.TimelineHandle, function(player, request)
     local dx, dy = math.clamp(math.round(request.dx), -1, 1), math.clamp(math.round(request.dy), -1, 1)
     if dx == dx and dy == dy then
@@ -692,6 +736,8 @@ Net.listen(Shared.TimelineAct, function(player, request)
         stepShot(player, if request.action == "nextShot" then 1 else -1)
     elseif request.action == "newShot" then
         newShot(player)
+    elseif request.action == "constrain" then
+        constrain(player, timeline)
     else
         act(player, request.action, request.seconds)
     end
@@ -904,7 +950,8 @@ local function timelineFrom(saved: Saving.SavedShot): Timeline
     local timeline = newTimeline()
     timeline.playhead = saved.playhead
     for _, found in saved.things do
-        table.insert(timeline.things, { entity = found.entity, keys = found.keys, freezing = freezingOf(found.entity) })
+        local thing: Thing = { entity = found.entity, keys = found.keys, freezing = freezingOf(found.entity), constraint = found.constraint }
+        table.insert(timeline.things, thing)
     end
     for _, clip in saved.audio do
         local made = Audio.clipFor(clip.sound, clip.start, clip.volume, clip.speaker)

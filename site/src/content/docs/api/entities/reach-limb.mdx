@@ -1,0 +1,40 @@
+---
+title: entity:reachLimb()
+description: Puts a ragdoll's hand or foot at a point, bending its arm or leg to get there.
+member: ServerEntity:reachLimb
+covers: [ReachLimbOptions]
+summary: Puts a ragdoll's hand or foot at a point, bending its limb to get there.
+group: Ragdolls and bones
+related: [ServerEntity:setPose, ServerEntityBone:turn]
+guide: /api/entities/#ragdolls
+---
+
+Puts a ragdoll's hand or foot at a point, and bends the arm or leg above it to get there, the way you'd drag a limb in an animation program. The limb keeps its length; what hangs below the hand or foot comes along, and the rest of the body stays where it is.
+
+```lua server given="dummy: ServerEntity, door: ServerEntity"
+-- The right hand on the door's handle, elbow out to the side.
+dummy:reachLimb("hand_r", door.position + vector.create(0, 1, 0), { pole = dummy.position + vector.create(-1, 1.2, 0), frozen = true })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `bone` | `string` | The end of the limb: a hand or foot, or any physics bone with two physics bones above it. |
+| `target` | `vector` | Where the bone goes, in the world. Further than the limb reaches, it points straight at it. |
+| `options` | `ReachLimbOptions?` | Below. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `pole` | `vector?` | A point in the world the elbow or knee bends toward. Left out, the limb bends in the plane it bends in now. |
+| `frozen` | `boolean?` | `true` freezes the limb's three bones, so they hold where they're put; `false` frees them. Left out, they stay as they were. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The bone hasn't two physics bones above it. | `"x" needs two physics bones above it to reach with, like a hand under a lower and an upper arm.` |
+| The ragdoll has no physics bone by that name. | `This ragdoll has no physics bone named "x". Its physics bones are ….` |
+| The entity isn't a ragdoll. | `Only ragdolls have limbs to reach with. Spawn the model with { ragdoll = true }.` |

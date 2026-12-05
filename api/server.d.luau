@@ -11,6 +11,13 @@ declare extern type ServerEntityBone extends EntityBone with
     function cut(self): ()
 end
 
+-- How reachLimb bends a limb: toward pole (a point the knee or elbow points at) or in the plane it
+-- bends in now, and frozen freezes (or frees) the limb's three bones.
+export type ReachLimbOptions = {
+    read pole: vector?,
+    read frozen: boolean?,
+}
+
 -- How setPose applies a pose: mirrored swaps left and right, and frozen freezes (or frees) every
 -- bone once it's posed.
 export type PoseOptions = {
@@ -72,6 +79,7 @@ declare extern type ServerEntity extends Entity with
     read bones: { ServerEntityBone }
     function getBone(self, name: string): ServerEntityBone?
     function setPose(self, pose: Pose, options: PoseOptions?): ()
+    function reachLimb(self, bone: string, target: vector, options: ReachLimbOptions?): ()
     function setShapes(self, shapes: { [string]: number }): ()
     function setPart(self, part: string, choice: string): ()
     function setPartColor(self, part: string, color: Color?): ()

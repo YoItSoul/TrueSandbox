@@ -49,6 +49,8 @@ end
 
 local moving = poseAction("move", "Shift", "hold to move the whole body instead")
 local dragging = poseAction("drag", "MouseMiddle", "hold to turn with the mouse")
+local reaching = poseAction("reach", "Alt", "hold to move a hand or foot instead, bending its limb")
+local METERS_PER_DEGREE = 0.004 -- how far a reach drag moves for the mouse's travel
 
 local function pickedRagdoll(): Entity?
     if not LocalPlayer:isValid() then
@@ -114,7 +116,9 @@ local function turnAxisFor(nudge: string): vector
 end
 
 local function onNudge(nudge: string)
-    if moving:isDown() then
+    if reaching:isDown() then
+        send("reach", axesOf(snapped(flatForward()))[nudge])
+    elseif moving:isDown() then
         send("move", axesOf(snapped(flatForward()))[nudge])
     else
         send("turn", turnAxisFor(nudge))
@@ -141,6 +145,17 @@ end
 local function sendDrag()
     local forward = flatForward()
     local right = vector.cross(forward, UP)
+    -- With the reach key held, the pointer's travel moves the hand or
+    -- foot across your view instead: right and up as you see them.
+    if reaching:isDown() then
+        local offset = (right * acrossDegrees - UP * upDegrees) * METERS_PER_DEGREE
+        local meters = vector.magnitude(offset)
+        if meters >= 0.001 then
+            send("reachDrag", offset / meters, meters)
+            acrossDegrees, upDegrees = 0, 0
+        end
+        return
+    end
     local spin = -UP * acrossDegrees + right * -upDegrees
     local degrees = vector.magnitude(spin)
     if degrees >= SMALLEST_SEND then

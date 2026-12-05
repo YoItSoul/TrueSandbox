@@ -27,6 +27,9 @@
 --   B              edit the curve of the keys at the playhead: the
 --                  first handle, the second, then back to scrubbing;
 --                  while editing, the arrows move the handle
+--   J              hold the thing you last keyed to what you aim at:
+--                  follow it, then aim at it, then neither; aiming
+--                  at nothing, it stays where it is
 --   O              onion skin for every thing, or just the one
 --                  (client/modules/timeline_onion.luau)
 --   Page Up/Down   the shot before or after: each shot is a timeline
@@ -238,7 +241,7 @@ end
 
 local function helpLines(): (string, string)
     local editing = `{keyText("drag", "Shift")} drags keys · {keyText("copy", "Alt")} copies · {keyText("remove", "Delete")} removes · {keyText("ease", "End")} easing · {keyText("handles", "B")} curve handles`
-    local moving = `{keyText("previous", "Up")}/{keyText("next", "Down")} next key · {keyText("previous_shot", "PageUp")}/{keyText("next_shot", "PageDown")} shots · {keyText("new_shot", "Insert")} new shot · {keyText("onion", "O")} onion skin`
+    local moving = `{keyText("previous", "Up")}/{keyText("next", "Down")} next key · {keyText("previous_shot", "PageUp")}/{keyText("next_shot", "PageDown")} shots · {keyText("new_shot", "Insert")} new shot · {keyText("onion", "O")} onion skin · {keyText("constrain", "J")} constraint`
     return editing, moving
 end
 
@@ -367,6 +370,9 @@ local function start(isOut: () -> boolean, card: UIPanel)
     end))
     timelineAction("new_shot", "Insert", "a new shot").pressed:connect(whenOut(function()
         ask("newShot")
+    end))
+    timelineAction("constrain", "J", "hold the last keyed thing to what you aim at: follow, aim, or stay").pressed:connect(whenOut(function()
+        ask("constrain")
     end))
     local JUMPS: { [string]: number } = { previous = -1, next = 1 }
     for name, direction in JUMPS do

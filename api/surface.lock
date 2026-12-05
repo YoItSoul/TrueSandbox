@@ -1389,6 +1389,9 @@ all           export type RaycastOptions = {...}
 all           read RaycastOptions.ignore: { read Entity | Player }?
 all           read RaycastOptions.range: number?
 all           read RaycastOptions.withTag: string?
+server        export type ReachLimbOptions = {...}
+server        read ReachLimbOptions.frozen: boolean?
+server        read ReachLimbOptions.pole: vector?
 all           export type Realm = "server" | "client"
 client        export type RecentGame = {...}
 client        read RecentGame.bots: BotFill?
@@ -1614,6 +1617,7 @@ server        function ServerEntity:fadeOut(seconds: number, options: FadeOption
 server        function ServerEntity:getBone(name: string): ServerEntityBone?
 server        function ServerEntity:getEntity(key: string): ServerEntity?
 server        function ServerEntity:push(impulse: vector, at: vector?): ()
+server        function ServerEntity:reachLimb(bone: string, target: vector, options: ReachLimbOptions?): ()
 server        function ServerEntity:removeTag(tag: string): ()
 server        function ServerEntity:removeValue(key: string): ()
 server        function ServerEntity:setPart(part: string, choice: string): ()

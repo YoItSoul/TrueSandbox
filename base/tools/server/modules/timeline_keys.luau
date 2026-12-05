@@ -74,7 +74,21 @@ export type Key = {
 -- How a thing was frozen before it went on the timeline.
 export type Freezing = { frozen: boolean, bones: { [string]: boolean } }
 
-export type Thing = { entity: ServerEntity, keys: { Key }, freezing: Freezing }
+-- A constraint holds a thing to something else as the timeline shows
+-- it, over what its keys say: it follows another thing (keeping where
+-- it was on it, and its turn), aims at one, or stays at a point.
+export type Constraint = {
+    kind: "follow" | "aim" | "stay",
+    target: ServerEntity?,
+    offset: vector?,
+    turn: vector?,
+    point: vector?,
+}
+
+export type Thing = { entity: ServerEntity, keys: { Key }, freezing: Freezing, constraint: Constraint? }
+
+-- Below, in section 3; show uses it first.
+local holdTo: (thing: Thing) -> ()
 
 -- A ragdoll's pose holds its physics bones too: the drawn ones are
 -- the rest.
@@ -325,6 +339,54 @@ local function show(thing: Thing, seconds: number)
     end
     showLooks(entity, before, after, share)
     showDrawn(entity, before, after, share)
+    holdTo(thing)
+end
+
+-- ============================================================
+-- 3. Constraints
+-- ============================================================
+
+-- The turn that undoes `rotation`: its axes, read back the other way,
+-- give the facing and the up of the opposite turn.
+local function undoing(rotation: vector): vector
+    local x = Rotation.apply(rotation, vector.create(1, 0, 0))
+    local y = Rotation.apply(rotation, vector.create(0, 1, 0))
+    local z = Rotation.apply(rotation, vector.create(0, 0, 1))
+    local forward = -vector.create(x.z, y.z, z.z)
+    local up = vector.create(x.y, y.y, z.y)
+    return Rotation.lookAt(forward, up)
+end
+
+-- A follow made now: where the thing is on the target, and how it's
+-- turned on it, so it keeps both as the target moves.
+local function following(entity: ServerEntity, target: ServerEntity): Constraint
+    local back = undoing(target.rotation)
+    return {
+        kind = "follow",
+        target = target,
+        offset = Rotation.apply(back, entity.position - target.position),
+        turn = Rotation.combine(back, entity.rotation),
+    }
+end
+
+-- Puts the thing where its constraint holds it, after its keys.
+holdTo = function(thing: Thing)
+    local held, entity = thing.constraint, thing.entity
+    if not held then
+        return
+    end
+    local target = held.target
+    if held.kind == "stay" and held.point then
+        entity.position = held.point
+    elseif held.kind == "follow" and target and target:isValid() and held.offset and held.turn then
+        entity.position = target.position + Rotation.apply(target.rotation, held.offset)
+        entity.rotation = Rotation.combine(target.rotation, held.turn)
+    elseif held.kind == "aim" and target and target:isValid() then
+        local toward = target.position - entity.position
+        if vector.magnitude(toward) > 0.01 then
+            entity.rotation = Rotation.lookAt(toward)
+        end
+    end
 end
 
 local function sortKeys(keys: { Key })
@@ -339,4 +401,5 @@ return table.freeze({
     handlesOf = handlesOf,
     show = show,
     sortKeys = sortKeys,
+    following = following,
 })

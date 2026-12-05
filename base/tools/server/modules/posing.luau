@@ -15,6 +15,10 @@
 --   Page Up / Page Down    -> turn it around the way you look
 --   Middle mouse, held     -> turn it with the mouse
 --   Shift + arrows, Page   -> move the whole body one grid step
+--   Alt + arrows, Page     -> move a picked hand or foot one grid
+--                             step; its arm or leg bends to reach
+--                             (entity:reachLimb)
+--   Alt + middle mouse     -> drag the hand or foot with the mouse
 --   End                    -> freeze or free the bone
 --   Shift + End            -> freeze or free the whole body
 --   M                      -> mirror the pose, left for right
@@ -45,6 +49,7 @@ local SMALLEST_GRID, LARGEST_GRID = 0.01, 4 -- meters
 local SMALLEST_ANGLE, LARGEST_ANGLE = 1, 90 -- degrees
 -- The mouse sends many small turns while you drag, never a big one.
 local MOST_DRAG = 30 -- degrees
+local MOST_REACH_DRAG = 0.5 -- meters a reach drag moves in one send
 local MOST_TIP = 180 -- degrees
 local MOST_NAME = 40 -- letters of a pose's name on the undo list
 local undoable = PoseUndo.undoable
@@ -162,6 +167,32 @@ local function toggleBody(player: ServerPlayer, held: Held)
     end)
 end
 
+-- Moving a hand or foot to a point, its limb bending to reach. A drag,
+-- like a turning drag, is one step on the undo list. A bone without
+-- two physics bones above it can't reach: you hear why once.
+local function reachTo(player: ServerPlayer, held: Held, offset: vector, isDrag: boolean)
+    local ragdoll = held.ragdoll
+    local bone = ragdoll:getBone(held.bone)
+    local parent = if bone then bone.parent else nil
+    if not (bone and parent and parent.parent) then
+        if not isDrag or not held.isDragging then
+            Messages.post("chat:tell", { matchId = player.matchId, text = "Pick a hand or foot to reach with: a bone with an arm or leg above it." })
+        end
+        held.isDragging = isDrag
+        return
+    end
+    local target = bone.position + offset
+    local holding: ReachLimbOptions = { frozen = true }
+    if isDrag and held.isDragging then
+        pcall(ragdoll.reachLimb, ragdoll, held.bone, target, holding)
+        return
+    end
+    held.isDragging = isDrag
+    undoable(player, ragdoll, `reach with {held.bone}`, function()
+        ragdoll:reachLimb(held.bone, target, holding)
+    end)
+end
+
 type Request = { action: string, axis: vector, degrees: number }
 
 local ACTIONS: { [string]: (ServerPlayer, Held, Request) -> () } = {
@@ -180,6 +211,17 @@ local ACTIONS: { [string]: (ServerPlayer, Held, Request) -> () } = {
             undoable(player, held.ragdoll, "move", function()
                 held.ragdoll.position += request.axis * settingsOf(player).grid
             end)
+        end
+    end,
+    reach = function(player, held, request)
+        if isAxis(request.axis) then
+            reachTo(player, held, request.axis * settingsOf(player).grid, false)
+        end
+    end,
+    reachDrag = function(player, held, request)
+        local offset = request.axis * request.degrees
+        if vector.magnitude(offset) <= MOST_REACH_DRAG and isTurnAxis(request.axis) then
+            reachTo(player, held, offset, true)
         end
     end,
     freeze = toggleBone,

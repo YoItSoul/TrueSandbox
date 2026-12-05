@@ -15649,6 +15649,24 @@
 			"experimental": false
 		}
 	],
+	"ReachLimbOptions.frozen": [
+		{
+			"declaration": "read ReachLimbOptions.frozen: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ReachLimbOptions.pole": [
+		{
+			"declaration": "read ReachLimbOptions.pole: vector?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"ReachOptions.bone": [
 		{
 			"declaration": "read ReachOptions.bone: string?",
@@ -17878,6 +17896,15 @@
 	"ServerEntity:push": [
 		{
 			"declaration": "function ServerEntity:push(impulse: vector, at: vector?): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerEntity:reachLimb": [
+		{
+			"declaration": "function ServerEntity:reachLimb(bone: string, target: vector, options: ReachLimbOptions?): ()",
 			"realms": [
 				"server"
 			],
@@ -32478,6 +32505,15 @@
 				"server",
 				"client",
 				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"type ReachLimbOptions": [
+		{
+			"declaration": "export type ReachLimbOptions = {...}",
+			"realms": [
+				"server"
 			],
 			"experimental": false
 		}
