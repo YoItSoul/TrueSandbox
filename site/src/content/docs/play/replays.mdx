@@ -35,6 +35,19 @@ They're in Settings, Keys, under **Replays**, so you can put each on a key you l
 
 To open one straight from your desktop, start the game with `--play-replay <file>`.
 
+## Making a video
+
+The game can render a replay to a video, one frame after another, as fast as your computer can draw them rather than in real time, so every frame is smooth. Start the game from a command line with these after its name:
+
+```sh
+--play-replay my-server-1733400000.replay --write-movie my-video.avi --fixed-fps 30
+```
+
+- `--write-movie` names what to write: a `.avi` file for a video, or a `.png` name like `frames/shot.png` for a picture of every frame, numbered, for a video editor.
+- `--fixed-fps 30` sets the frame rate. Leave it out for 60.
+- The line along the bottom is hidden while it renders, and the game quits when the replay ends.
+- It renders from your own view, as you played.
+
 ## What a replay holds
 
 - **Only what your game was sent.** A replay is what reached you, nothing more: the people and things near enough for the server to send, what they did, effects and sounds, and what mods showed you. What the server kept to itself (a mod's private values, other players' own screens) was never sent to you, so it's not in the replay either. That also makes a replay safe to pass on: it can't show more than you saw.
