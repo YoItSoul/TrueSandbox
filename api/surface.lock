@@ -1898,9 +1898,12 @@ all           read SoundOptions.looping: boolean?
 all           read SoundOptions.pitch: number?
 all           read SoundOptions.position: vector?
 all           read SoundOptions.reach: number?
+all           read SoundOptions.startAt: number?
 all           read SoundOptions.travelDelay: boolean?
 all           read SoundOptions.volume: number?
 all           export type SoundPlayer = {...}
+all           SoundPlayer.duration: (name: string) -> number
+all           SoundPlayer.loudness: (name: string, step: number?) -> { number }
 all           SoundPlayer.play: (name: string, options: SoundOptions?) -> SoundHandle
 shared        declare Sounds: SoundPlayer
 server+client declare Sounds: SoundPlayer & {...}

@@ -20954,6 +20954,17 @@
 			"experimental": false
 		}
 	],
+	"SoundOptions.startAt": [
+		{
+			"declaration": "read SoundOptions.startAt: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"SoundOptions.travelDelay": [
 		{
 			"declaration": "read SoundOptions.travelDelay: boolean?",
@@ -20968,6 +20979,28 @@
 	"SoundOptions.volume": [
 		{
 			"declaration": "read SoundOptions.volume: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"SoundPlayer.duration": [
+		{
+			"declaration": "SoundPlayer.duration: (name: string) -> number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"SoundPlayer.loudness": [
+		{
+			"declaration": "SoundPlayer.loudness: (name: string, step: number?) -> { number }",
 			"realms": [
 				"server",
 				"client",

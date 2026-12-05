@@ -81,12 +81,15 @@ export type SoundOptions = {
     read fullVolumeMeters: number?,
     read channel: ("effects" | "interface" | "music")?,
     read caption: string?,
+    read startAt: number?,
     read reach: number?,
     read follow: Entity?, -- experimental
 }
 
 export type SoundPlayer = {
     play: (name: string, options: SoundOptions?) -> SoundHandle,
+    duration: (name: string) -> number,
+    loudness: (name: string, step: number?) -> { number },
 }
 
 export type SoundMixName = "wide" | "standard" | "night"

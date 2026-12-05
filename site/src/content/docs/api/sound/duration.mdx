@@ -1,0 +1,31 @@
+---
+title: Sounds.duration
+description: Gives back how long a sound is, in seconds.
+member: SoundPlayer.duration
+summary: Gives back how long a sound is, in seconds.
+related: [SoundPlayer.loudness, SoundPlayer.play]
+guide: /api/sound/
+---
+
+Gives back how long a sound is, in seconds, on the server or on a player's game. For a set of variants, it's the first file's length.
+
+```lua
+local seconds = Sounds.duration("door_open")
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The sound's name, as `Sounds.play` takes it. |
+
+## Returns
+
+`number`, the length in seconds.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| No loaded mod has a sound by that name. | `There is no sound named "x". Sounds you can use:` followed by the list. |
+| The sound is made of layers. | `"x" is a sound made of layers. Measure one of its sound files instead.` |

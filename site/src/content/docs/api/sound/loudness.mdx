@@ -1,0 +1,35 @@
+---
+title: Sounds.loudness
+description: Gives back how loud a sound is through its length, a number for each step of time, for lip sync and the like.
+member: SoundPlayer.loudness
+summary: Gives back how loud a sound is through its length.
+related: [SoundPlayer.duration, SoundPlayer.play]
+guide: /api/sound/
+---
+
+Gives back how loud a sound is through its length: one number for each `step` of time, from 0 (silent) to 1, measured as its root mean square. Use it to open a jaw with a voice line, pulse a light with a beat, or find where a sound goes quiet.
+
+```lua server given="talker: ServerEntity"
+local step = 1 / 30
+local levels = Sounds.loudness("line_01", step)
+local jaw = levels[math.floor(1.2 / step) + 1] or 0 -- how loud it is 1.2 seconds in
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The sound's name, as `Sounds.play` takes it. For a set of variants, the first file is measured. |
+| `step` | `number?` | Seconds for each number, from 1/120 to 1. The default is 1/30. |
+
+## Returns
+
+`{ number }`, one loudness from 0 to 1 for each step, from the start: step `i` covers `(i - 1) * step` to `i * step` seconds.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| No loaded mod has a sound by that name. | `There is no sound named "x". Sounds you can use:` followed by the list. |
+| The sound is made of layers. | `"x" is a sound made of layers. Measure one of its sound files instead.` |
+| `step` is outside 1/120 to 1. | The message names the range. |
