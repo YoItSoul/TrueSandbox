@@ -29,6 +29,7 @@ crate.color = Color.fromHex("#e05555")
 | `buoyancy` | `number` | From 0 to 10, where 1 is realistic. The server can change it. |
 | `spin` | `vector` | How fast it turns, in degrees a second about x, y, and z. The server can change it. |
 | `damping`, `spinDamping` | `number` | How fast it loses speed and spin on its own, from 0 (never) to 100. The server can change them. |
+| `collisionGroup` | `string?` | A name, up to 64 characters, shared with the things it should pass through. Things in the same group pass through each other, and still bump into everything else. `nil` takes it out. The server can change it. See [Passing through each other](/api/physics/#passing-through-each-other). |
 | `gravityScale` | `number` | How much gravity pulls it, from -10 to 10: 0 floats, -1 falls up. The server can change it. |
 | `friction` | `number` | How it grips what it rests on, from 0 (ice) to 10. The server can change it. |
 | `bounce` | `number` | How much it bounces, from 0 to 1. The server can change it. |

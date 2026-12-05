@@ -98,6 +98,25 @@ end
 - Clients can call `Physics.jointsOf(entity)` too, to see joints: they get `id`, `kind`, `first`, `second`, `firstBone`, `secondBone`, and `isValid()`, but can't change or remove them, and don't know their `strength` or `load`. A joint that breaks disappears from every player's game.
 - A rope lets the two objects move freely until it's pulled tight, then holds them at its length. Everyone sees it.
 
+### Passing through each other
+
+Two ways let things pass through each other while they still bump into everything else:
+
+- **`Physics.noCollide(a, b)`** for one pair. It's a joint, so saves keep it, and it counts toward the 32 joints an object can hold.
+- **`entity.collisionGroup`** for many things at once: every thing with the same group name passes through every other, up to 256 in a group, with no joints. A thing is in one group at a time, and setting a new name moves it. Saves don't keep groups yet.
+
+A cart whose wheels, axles, and body would otherwise knock each other apart:
+
+```lua server given="body: ServerEntity, wheels: { ServerEntity }"
+local group = `cart_{body.id}`
+body.collisionGroup = group
+for _, wheel in wheels do
+    wheel.collisionGroup = group
+end
+```
+
+Each part still rolls on the ground and bumps into other carts. `wheel.collisionGroup = nil` makes it bump into the body again.
+
 ### Joining a ragdoll's bones
 
 Give a joint a bone instead of an entity and it holds that bone. Weld a dummy's forearm to a beam and the body hangs from it; tie a rope to a shin and it dangles upside down. [`entity:getBone(name)`](/api/entities/#ragdolls) gives a bone, and a ray says which one it hit (`hit.bone`).

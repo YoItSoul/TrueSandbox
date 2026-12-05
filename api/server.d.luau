@@ -43,6 +43,7 @@ declare extern type ServerEntity extends Entity with
     sleeping: boolean -- experimental
     read centerOfMass: vector -- experimental
     upright: number -- experimental
+    collisionGroup: string? -- experimental
     usable: boolean
     useText: string?
     read used: Signal<ServerPlayer>

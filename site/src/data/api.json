@@ -16700,6 +16700,15 @@
 			"experimental": true
 		}
 	],
+	"ServerEntity.collisionGroup": [
+		{
+			"declaration": "ServerEntity.collisionGroup: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"ServerEntity.color": [
 		{
 			"declaration": "ServerEntity.color: Color?",
