@@ -9,8 +9,8 @@
 --
 --   Nothing held               -> a relaxed open hand
 --   Picked up with left click  -> the right hand casts a spell,
---                                 with a beam from the palm to
---                                 the object
+--                                 with a beam from each fingertip,
+--                                 meeting in one on to the object
 --   Turning it with E          -> the left hand comes up and twists
 --                                 along with the object
 --   Pulled in with right click -> both hands cast, holding it
@@ -19,7 +19,7 @@
 -- The spells are clips from the Universal Animation Library (the
 -- base mod "ual"), the same ones other players see your body play
 -- (server/modules/body.luau). Without them, the hand makes a
--- finger gun instead, with the beam from two fingertips, and
+-- finger gun instead, its fingertips beaming the same way, and
 -- opens both hands to pull. The finger shapes are an arms pack's
 -- own clips: Basic Weapons' arms have none, so with them and no
 -- ual the hand stays open.
@@ -161,11 +161,20 @@ local ONE_HAND: Spell = {
     },
 }
 
+-- The two-hand spell, fitted onto arms, brings each hand across to the
+-- other side, so your arms cross. Its lift turns each upper arm back
+-- out (around its own z): the right hand ends up right of the middle
+-- of the screen, the left hand left of it, both in front at chest
+-- height.
 local BOTH_HANDS: Spell = {
     enter = "ual:Spell_Double_Enter",
     idle = "ual:Spell_Double_Idle_Loop",
     exit = "ual:Spell_Double_Exit",
     bones = { "RightUpperArm", "LeftUpperArm" },
+    lift = {
+        upperarm_r = vector.create(0, 0, 48),
+        upperarm_l = vector.create(0, 0, 38),
+    },
 }
 
 local SHOVE = "ual:Spell_Simple_Shoot"
@@ -344,14 +353,24 @@ end
 -- ============================================================
 -- 6. The beam
 -- ============================================================
--- While you hold left click, a beam runs from your palm (or, with
--- the finger gun, from between your index and middle fingertips):
--- to the object once it has one, and until then out to whatever
--- you're pointing at.
--- Arms.bonePosition tells us where a bone of your arms is in the
--- world, after every pose has been applied. We start one long
--- beam when you pick something up, move its ends every frame, and
--- stop it when you let go.
+-- While you hold left click, a thin beam leaves each of your five
+-- fingertips, and the five meet a little in front of your palm. One
+-- beam runs on from there: to the object once you hold one, and
+-- until then out to whatever you're pointing at.
+--
+-- Each finger's beam is tied to its fingertip with tieToArms: the
+-- game moves that end itself once your arms are posed each frame, so
+-- it stays on the fingertip however the hand moves. The other ends
+-- we move each frame, from Arms.bonePosition, which is where the
+-- arms were last frame: near enough for a point out in front.
+
+local FINGER_BEAM: BeamOptions = {
+    style = "laser",
+    width = 0.0025,
+    duration = 3600,
+    brightness = 1.2,
+    color = { r = 0.35, g = 0.75, b = 1, a = 1 },
+}
 
 local BEAM: BeamOptions = {
     style = "laser",
@@ -360,6 +379,8 @@ local BEAM: BeamOptions = {
     brightness = 1.5,
     color = { r = 0.35, g = 0.75, b = 1, a = 1 },
 }
+
+local FINGERS = { "thumb", "index", "middle", "ring", "pinky" }
 
 -- A finger's last bone starts at its last knuckle, not at the tip.
 -- To find the tip, carry on past that knuckle, in the direction
@@ -375,8 +396,12 @@ local function fingertip(finger: string): vector?
     return lastKnuckle + vector.normalize(lastKnuckle - middleKnuckle) * FINGERTIP_LENGTH
 end
 
--- The palm is a little past the wrist (hand_r), carrying on the
--- way the forearm points.
+-- The five beams meet this far past the middle of the fingertips,
+-- on the way to the target.
+local MEETING_REACH = 0.12
+
+-- Where the fingertips are, and where their beams meet on the way
+-- to `target`. Without finger bones, the palm is both.
 local PALM_REACH = 0.08
 
 local function palm(): vector?
@@ -388,15 +413,33 @@ local function palm(): vector?
     return wrist + vector.normalize(wrist - elbow) * PALM_REACH
 end
 
-local function beamStart(): vector?
-    if shownSpell then
-        return palm()
+-- The fingers that have tips, and where their beams meet on the
+-- way to `target`. Without finger bones, the beam starts at the palm.
+local function beamStarts(target: vector): ({ [string]: vector }, vector?)
+    local tips: { [string]: vector } = {}
+    local middle, count = vector.zero, 0
+    for _, finger in FINGERS do
+        local tip = fingertip(finger)
+        if tip then
+            tips[finger] = tip
+            middle += tip
+            count += 1
+        end
     end
-    local index = fingertip("index")
-    local middle = fingertip("middle")
-    return if index and middle then (index + middle) / 2 else nil
+    if count == 0 then
+        return tips, palm()
+    end
+    middle /= count
+    local toward = target - middle
+    local meeting = if vector.magnitude(toward) > MEETING_REACH * 2 then middle + vector.normalize(toward) * MEETING_REACH else middle
+    return tips, meeting
 end
 
+-- How far past its last knuckle a fingertip is, in the bone's own
+-- space: finger bones point along their own y.
+local TIP_OFFSET = vector.create(0, FINGERTIP_LENGTH, 0)
+
+local fingerBeams: { [string]: BeamHandle } = {}
 local beam: BeamHandle? = nil
 
 -- With nothing caught yet, the beam stops at the first thing your
@@ -422,21 +465,46 @@ local function beamEnd(): vector?
     return if hit then hit.point else LocalPlayer.eyePosition + LocalPlayer.lookDirection * reach
 end
 
+-- Moves a beam's ends, or starts it if it isn't there.
+local function placed(handle: BeamHandle?, from: vector, to: vector, options: BeamOptions): BeamHandle
+    if handle and handle:isValid() then
+        handle.from = from
+        handle.to = to
+        return handle
+    end
+    return Effects.beam(from, to, options)
+end
+
 local function drawBeam()
-    local start = beamStart()
     local target = beamEnd()
-    if not (start and target) then
+    if not target then
         return
     end
-    if beam and beam:isValid() then
-        beam.from = start
-        beam.to = target
-    else
-        beam = Effects.beam(start, target, BEAM)
+    local tips, meeting = beamStarts(target)
+    if not meeting then
+        return
     end
+    for _, finger in FINGERS do
+        local tip, shown = tips[finger], fingerBeams[finger]
+        if tip and shown and shown:isValid() then
+            shown.to = meeting
+        elseif tip then
+            local made = Effects.beam(tip, meeting, FINGER_BEAM)
+            made:tieToArms("from", `{finger}_03_r`)
+            fingerBeams[finger] = made
+        elseif shown then
+            shown:stop()
+            fingerBeams[finger] = nil
+        end
+    end
+    beam = placed(beam, meeting, target, BEAM)
 end
 
 local function stopBeam()
+    for _, handle in fingerBeams do
+        handle:stop()
+    end
+    table.clear(fingerBeams)
     if beam then
         beam:stop()
         beam = nil

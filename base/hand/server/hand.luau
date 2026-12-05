@@ -12,7 +12,8 @@
 --     right click      -> pull a loose object in (reach depends on weight)
 --   Picked up with left click:
 --     right click      -> freeze it where it is
---     hold E           -> turn it with the mouse (your view stays put)
+--     hold E           -> turn it with the mouse (your view stays put),
+--                         in 15° steps while you hold Shift too
 --     mouse wheel      -> push it away (up) or pull it closer (down)
 --     let go of left   -> drop it
 --   Pulled in with right click:
@@ -28,6 +29,7 @@
 
 local Hand = require("../shared/hand")
 local WheelTurned = require("../shared/wheel")
+local SnapTurn = require("../shared/snap")
 local Body = require("./modules/body")
 
 -- ============================================================
@@ -53,6 +55,7 @@ local settings = {
 }
 
 local NEAREST_HOLD = 1 -- Never hold something closer than this.
+local SNAP_DEGREES = 15 -- Shift while turning snaps the turn to steps this big.
 
 local WHEEL_STEP = 0.5 -- How far one wheel notch moves what you hold, close up.
 local WHEEL_STEP_PER_METER = 0.05 -- A longer step the further away it is: a twentieth of the distance.
@@ -108,6 +111,9 @@ type Mode = "empty" | "reaching" | "pickedUp" | "pulled"
 
 local modes: { [string]: Mode } = {}
 
+-- The ragdoll bone each player holds, if they hold a ragdoll.
+local heldBones: { [string]: ServerEntityBone } = {}
+
 -- Wheel notches the player's game has sent that haven't moved
 -- anything yet (section 6).
 local waitingNotches: { [string]: number } = {}
@@ -116,6 +122,9 @@ local waitingNotches: { [string]: number } = {}
 -- player values only they can see, so client/arms.luau can pose
 -- their arms and draw the beam to whatever they hold.
 local function setMode(player: ServerPlayer, mode: Mode)
+    if mode ~= "pickedUp" then
+        heldBones[player.matchId] = nil
+    end
     modes[player.matchId] = mode
     waitingNotches[player.matchId] = nil
     player:setValue("handMode", mode, { visibleTo = "owner" })
@@ -161,6 +170,24 @@ local function objectInSight(player: ServerPlayer, reach: number): (ServerEntity
     return hit.entity, hit.distance
 end
 
+-- A ragdoll is held by one bone: the game takes the bone nearest
+-- the line you look along (player:grab). We find the same bone, so
+-- the hand frees and freezes just that bone, the way you pin a
+-- ragdoll's limbs one at a time to pose it.
+local function boneInSight(player: ServerPlayer, object: ServerEntity): ServerEntityBone?
+    local nearest: ServerEntityBone? = nil
+    local nearestGap = math.huge
+    local eye, look = player.eyePosition, player.lookDirection
+    for _, bone in object.bones do
+        local along = math.max(vector.dot(bone.position - eye, look), 0)
+        local gap = vector.magnitude(bone.position - (eye + look * along))
+        if gap < nearestGap then
+            nearest, nearestGap = bone, gap
+        end
+    end
+    return nearest
+end
+
 -- Heavier objects can only be pulled from closer, and come slower.
 -- math.clamp keeps each answer between the least and the most.
 local function pullReach(mass: number): number
@@ -176,7 +203,9 @@ end
 -- ============================================================
 
 -- Left click with nothing held: pick up the object you look at.
--- It works even on frozen objects, so we unfreeze it first.
+-- It works even on frozen objects, so we unfreeze it first: all of
+-- it, or on a ragdoll only the bone you take, so the bones you
+-- pinned before stay pinned.
 -- keepFacing makes it keep the angle it had when you grabbed it,
 -- which is also what lets E turn it. switchesWeapons = false keeps
 -- the mouse wheel from changing your weapon, because the wheel now
@@ -186,7 +215,13 @@ local function pickUp(player: ServerPlayer)
     if not object then
         return
     end
-    object.frozen = false
+    local bone = if #object.bones > 0 then boneInSight(player, object) else nil
+    if bone then
+        bone.frozen = false
+    else
+        object.frozen = false
+    end
+    heldBones[player.matchId] = bone
     local grabbed = player:grab(object, {
         distance = math.max(NEAREST_HOLD, distance),
         strength = settings.strength,
@@ -229,27 +264,39 @@ local function pullIn(player: ServerPlayer)
     end
 end
 
+-- Who is holding Shift, which snaps a turn (shared/snap.luau).
+local snapping: { [string]: boolean } = {}
+
 -- Turning on or off. While player.turningHeld is true, the game
--- turns the held object with the mouse instead of your view. We
--- also tell the player's own game, so their left hand can show it.
+-- turns the held object with the mouse instead of your view, in
+-- steps of player.turnStep degrees when that's set. We also tell
+-- the player's own game, so their left hand can show it.
 local function setTurning(player: ServerPlayer, isTurning: boolean)
     player.turningHeld = isTurning
+    player.turnStep = if isTurning and snapping[player.matchId] then SNAP_DEGREES else nil
     player:setValue("handTurning", isTurning, { visibleTo = "owner" })
 end
 
--- Right click while holding a picked-up object: freeze it in place.
--- It's one step on your undo list, which lets it go again.
+-- Right click while holding a picked-up object: freeze it in place,
+-- or on a ragdoll the bone you hold. It's one step on your undo
+-- list, which lets it go again.
 local function freeze(player: ServerPlayer)
+    local bone = heldBones[player.matchId]
     local object = player:release()
     if object then
-        object.frozen = true
+        local function setFrozen(isFrozen: boolean)
+            if bone and bone:isValid() then
+                bone.frozen = isFrozen
+            elseif not bone and object:isValid() then
+                object.frozen = isFrozen
+            end
+        end
+        setFrozen(true)
         Undo.add(player, {
-            text = "Freeze",
+            text = if bone then "Freeze bone" else "Freeze",
             entities = { object },
             undo = function()
-                if object:isValid() then
-                    object.frozen = false
-                end
+                setFrozen(false)
             end,
         })
     end
@@ -325,6 +372,15 @@ Weapons.onAction(Hand, function(person, action, isDown)
     local doThis = ON_PRESS[mode][action]
     if doThis then
         doThis(player)
+    end
+end)
+
+-- Shift goes down or up on the player's game. It only snaps while
+-- they're turning something; the rest of the time it's just noted.
+Net.listen(SnapTurn, function(player: ServerPlayer, sent: { snapping: boolean })
+    snapping[player.matchId] = sent.snapping or nil
+    if player.turningHeld then
+        setTurning(player, true)
     end
 end)
 
@@ -413,6 +469,8 @@ Events.PlayerLeft:connect(function(player)
     Body.forget(player)
     modes[player.matchId] = nil
     waitingNotches[player.matchId] = nil
+    snapping[player.matchId] = nil
+    heldBones[player.matchId] = nil
 end)
 
 -- While left click is held and nothing is caught yet, keep trying.
