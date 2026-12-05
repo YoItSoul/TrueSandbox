@@ -1,0 +1,7 @@
+{
+	"alt": "Two people on Meadow's concrete pad holding the tool gun in their right hands, turned a little to the left: a blue mannequin on the left and a white robot on the right. Each tool gun is a short dark body with two cream prongs at its front and a teal glow between them",
+	"with": ["bodies", "ual", "basic_weapons", "tools"],
+	"camera": { "position": [0.4, 1.45, -0.6], "lookAt": [0, 1.1, -2.6], "fieldOfView": 55 },
+	"frames": 90,
+	"player": { "position": [45, 1, 45], "facing": 0 }
+}

@@ -8,10 +8,10 @@
 --
 --   - which tool you have, at the bottom of the screen (with what
 --     it does and its keys, unless hints are off in the settings)
---   - your hand making a finger gun while the tool gun is out
---   - a lasso line from your fingertips to the first object you
+--   - a flick of the wrist when you whip something
+--   - a lasso line from the tool gun's lens to the first object you
 --     caught, until you catch the second
---   - a crack and a flick of the wrist when you whip something
+--   - a crack when you whip something
 --   - paint and thruster flames, on every player's screen
 --   - a see-through ghost of what a tool will place, where it'll go
 --   - Precision's box and keys (client/modules/precision_view.luau)
@@ -63,23 +63,10 @@ local function lassoedPoint(): vector?
     return vector.create(point.x, point.y, point.z)
 end
 
--- A finger's last bone starts at its last knuckle, so the tip is
--- about a fingertip's length further along the finger.
-local FINGERTIP_LENGTH = 0.025
-
-local function fingertip(finger: string): vector?
-    local middleKnuckle = Arms.bonePosition(`{finger}_02_r`)
-    local lastKnuckle = Arms.bonePosition(`{finger}_03_r`)
-    if not (middleKnuckle and lastKnuckle) then
-        return nil
-    end
-    return lastKnuckle + vector.normalize(lastKnuckle - middleKnuckle) * FINGERTIP_LENGTH
-end
-
-local function fingertips(): vector?
-    local index = fingertip("index")
-    local middle = fingertip("middle")
-    return if index and middle then (index + middle) / 2 else nil
+-- Where the beams start: the teal lens between the tool gun's
+-- prongs, as it's drawn in your hands right now.
+local function lens(): vector?
+    return Weapons.viewModelPoint(Shared.LENS)
 end
 
 -- ============================================================
@@ -181,40 +168,13 @@ CameraView.start(function()
 end)
 
 -- ============================================================
--- 3. The hand
+-- 3. The flick
 -- ============================================================
--- The same finger gun the hand uses (see base/hand), made from
--- the arms pack's "hand_finger_gun" shape and a few bone turns:
--- the right hand low on the right with the fingers pointing in
--- toward the middle of the screen, and the left arm down out of
--- view. A whip adds a quick flick of the wrist on top, as its own
--- pose that comes and goes.
+-- You hold the tool gun in the pistol hold. A whip adds a quick
+-- flick of the wrist on top, as its own pose that comes and goes.
 
-local POSE_TURNS = {
-    upperarm_r = vector.create(-5, -25, 7),
-    lowerarm_r = vector.create(-46, -45, 56),
-    hand_r = vector.create(-2, 40, 30),
-    upperarm_l = vector.create(60, 0, 0),
-}
 local FLICK = { hand_r = vector.create(0, 35, 0) }
 local FLICK_SECONDS = 0.12
-
-local isPosed = false
-
-local function poseHand()
-    local wantsPose = isHoldingToolGun()
-    if wantsPose == isPosed then
-        return
-    end
-    isPosed = wantsPose
-    if wantsPose then
-        Arms.pose("toolShape", "hand_finger_gun")
-        Arms.pose("toolTurns", POSE_TURNS)
-    else
-        Arms.clear("toolShape")
-        Arms.clear("toolTurns")
-    end
-end
 
 local function flick()
     Arms.pose("toolFlick", FLICK, { blendSeconds = 0.04 })
@@ -227,7 +187,7 @@ end
 -- 4. The lasso and the whip
 -- ============================================================
 -- Both are beams (see the Effects page). A lasso is a rope that
--- sags a little between your hand and what you caught. We start
+-- sags a little between the tool gun's lens and what you caught. We start
 -- one long rope when you catch something, move its ends every
 -- frame, and start a new one when the length changes a lot, so
 -- the sag still looks right. A whip is a short crackle that fades
@@ -256,7 +216,7 @@ local function stopLasso()
 end
 
 local function drawLasso()
-    local start = fingertips()
+    local start = lens()
     local caught = lassoedPoint()
     if not (start and caught and isHoldingToolGun()) then
         stopLasso()
@@ -284,7 +244,7 @@ end
 
 Net.listen(Shared.Whipped, function(payload)
     local target = payload.entity
-    local start = fingertips()
+    local start = lens()
     if target and start then
         Effects.beam(start, target.position, WHIP)
     end
@@ -294,7 +254,7 @@ end)
 -- A tool another mod defined can whip the world: the crack goes to
 -- the point.
 Net.listen(Shared.WhippedAt, function(payload)
-    local start = fingertips()
+    local start = lens()
     if start then
         Effects.beam(start, payload.point, WHIP)
     end
@@ -465,7 +425,6 @@ Events.Update:connect(function()
         return -- Not in the game yet.
     end
     showTool()
-    poseHand()
     drawLasso()
     drawGhost()
 end)

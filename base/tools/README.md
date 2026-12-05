@@ -2,6 +2,8 @@
 
 The tool gun changes the world around you: it joins, changes, places, poses, and films things. Every Sandbox player starts with it, next to the hand.
 
+You hold "the caliper": a short dark body with a sand grip, a cream rail, and at its front two flat prongs with a teal lens between them, where the tools' beams come from. It's held in the pistol hold.
+
 ## For modders
 
 **Playing it**
@@ -112,10 +114,11 @@ The tool gun changes the world around you: it joins, changes, places, poses, and
 
 Built only from the public modding API; every part explains why it does what it does.
 
+- `source/make_tool_gun.py`: makes the caliper, `assets/models/tool_gun.glb`, and its spawn menu picture, in plain Python with no pictures. Its front is -Z and the top of its grip is at its origin, like Base's pistol, so it sits in the pistol hold the same way.
 - `shared/tools.luau`: describes the weapon, lists the tools, and sets up the two messages the server sends to players (`Net.define`).
 - `server/tools.luau`: what the tools do: its numbers and `tools:setup`, finding the object you look at (`Physics.raycast`), joining objects (`Physics.weld`, `Physics.rope`), removing them, painting (`entity.color`), and telling players about whips (`Net.sendTo`). Buttons come in through `Weapons.onAction`.
 - `client/tool_menu.luau`: the tool menu, sending the tool you pick to the server (`Net.send`). `client/modules/menu_window.luau` makes its window in the game's soft look: quiet buttons for the tools, with the picked one the highlight pill (`style = "quiet"`, `selected`), and a raised card (`box = "card"`) for its settings. The window is made the first time it opens, and each tool's card the first time it's shown, not as the game starts: a script's start has the same time limit as any call (250 ms), and on a slow or busy computer making every card at once could run past it.
-- `client/tools.luau`: what you see: the tool's name, what it does, and its keys (a rich `UI.label` whose `<key=reload>` tags draw the player's keys as caps; just the name when hints are off in the game's settings), with the lines of keys written by `client/modules/tool_hints.luau` and which actions have a key read by `client/modules/key_words.luau` (each action's `keyText`, once per change, never every frame), the finger gun and a flick of the wrist (`Arms.pose`), the lasso and whip lines (`Effects.beam`), and paint on everyone's screen (`Materials`).
+- `client/tools.luau`: what you see: the tool's name, what it does, and its keys (a rich `UI.label` whose `<key=reload>` tags draw the player's keys as caps; just the name when hints are off in the game's settings), with the lines of keys written by `client/modules/tool_hints.luau` and which actions have a key read by `client/modules/key_words.luau` (each action's `keyText`, once per change, never every frame), a flick of the wrist on a whip (`Arms.pose`), the lasso and whip lines from the tool gun's lens (`Effects.beam`, started at `Weapons.viewModelPoint(Shared.LENS)`), and paint on everyone's screen (`Materials`).
 - `server/modules/player_settings.luau`: each player's settings for a tool, from the tool menu, forgotten when the player leaves; every tool below keeps its settings in one.
 - `server/modules/key_binds.luau`: binds contraptions to keys: anything you build that needs working (thrusters, winches, hydraulics, hoverballs) gives it a key and a function to call, and it handles hold and toggle.
 - `server/modules/strengths.luau`: every joining tool's Strength: keeps each player's, and turns "10 times the heavier one's weight" into the kilograms the engine takes (`Physics.weld(a, b, { strength = 200 })`, or `false` for unbreakable). When a joint snaps, the engine tells every mod (`Events.JointBroken`), and Base's breakables mod plays the snap.

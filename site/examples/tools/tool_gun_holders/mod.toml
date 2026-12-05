@@ -1,0 +1,6 @@
+id = "tool_gun_holders"
+name = "Tool Gun Holders"
+version = "0.1.0"
+api_version = "0.2"
+description = "Two people holding Base's tool gun."
+authors = ["True Sandbox"]

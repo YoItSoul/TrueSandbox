@@ -32,3 +32,12 @@ surface = "plastic"
 file = "models/camera.glb"
 collision = "box"
 mass = 2.0
+
+# The tool gun you hold, "the caliper", made by source/make_tool_gun.py
+# with its picture above.
+[[model]]
+name = "tool_gun"
+file = "models/tool_gun.glb"
+collision = "box"
+mass = 1.0
+surface = "plastic"

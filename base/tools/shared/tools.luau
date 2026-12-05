@@ -37,14 +37,26 @@
 -- ============================================================
 
 -- Like the hand, the tool gun never fires on its own
--- (`kind = "tool"`), and it uses the arms pack's "hand" hold, so
--- you see your own hand instead of a gun.
+-- (`kind = "tool"`). You hold "the caliper" (source/make_tool_gun.py
+-- makes it) in the pistol hold, the way Base's pistol is held. Its
+-- beams start at the teal lens between its prongs: LENS, in the
+-- model's own space, which the client turns into a point in the
+-- world with Weapons.viewModelPoint.
+local LENS = vector.create(0, 0.02, -0.135)
+
 local Weapon = Weapons.define({
     name = "tool_gun",
     title = "Tool gun",
     slot = "tool",
     kind = "tool",
-    hold = "hand",
+    model = "tool_gun",
+    viewModel = "tool_gun",
+    hold = "pistol",
+    positions = {
+        holdOffset = { position = vector.create(0, -0.01, 0), rotation = vector.create(0, 180, 0) },
+        aimPoint = vector.create(0, 0.06, 0.2),
+        muzzlePoint = LENS,
+    },
     magazineSize = 0,
     aimZoom = 1,
     drawSeconds = 0.2,
@@ -773,6 +785,7 @@ Spawnlist.add({ id = "tool_gun", category = "Tools", name = "Tool gun", gives = 
 
 return table.freeze({
     Weapon = Weapon,
+    LENS = LENS,
     TOOLS = TOOLS,
     allTools = getAllTools,
     toolNamed = toolNamed,
