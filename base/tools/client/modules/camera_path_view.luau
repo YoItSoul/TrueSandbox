@@ -23,6 +23,10 @@
 --
 -- A right click while it plays stops it, and it stops by itself at
 -- the end. Only your view moves: your body stays where it is.
+--
+-- In a replay, a path played while recording plays again at the
+-- same moment, and a right click plays the recorded path whenever
+-- you like, whatever you hold.
 -- ============================================================
 
 local Shared = require("../../shared/tools")
@@ -204,6 +208,16 @@ local function start(isOut: () -> boolean)
     Net.listen(Shared.CameraPathPlay, function(request)
         play(request.target)
     end)
+    if Session.isReplay() then
+        local options: InputActionOptions = {
+            keys = { "MouseRight" },
+            title = "Camera path: play it in a replay",
+            category = "Replays",
+        }
+        Input.action("camera_path_replay", options).pressed:connect(function()
+            play(nil)
+        end)
+    end
     Events.Update:connect(function(seconds)
         advance(seconds)
         if isOut() and not rig then
