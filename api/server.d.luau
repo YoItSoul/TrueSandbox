@@ -540,6 +540,7 @@ declare extern type ServerPlayer extends Player with
     read held: ServerEntity?
     holdDistance: number? -- how far in front the held object is, in meters; nil when nothing is held
     turningHeld: boolean
+    turnStep: number? -- degrees a kept-facing held object's angles round to; nil turns it freely
     function grab(self, entity: Entity, options: GrabOptions?): boolean
     function release(self): ServerEntity?
     function throw(self, options: PlayerThrowOptions?): ServerEntity?

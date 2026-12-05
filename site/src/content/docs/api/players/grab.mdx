@@ -37,3 +37,5 @@ end
 
 `boolean`. It's `false` if the object is frozen, already held, or a player. Read `held` to get what the player holds. While something is held, `holdDistance` is how far in front it is, in meters, and you can set it to move it closer or further (it's `nil` when nothing is held).
 
+Set `turnStep` to a number of degrees, up to 90, and a held object that keeps its facing shows its angles rounded to that step, like 15 while Shift is held. The mouse still turns it freely underneath, so slow moves add up. Set it to `nil` to turn freely again. It stays set across grabs.
+

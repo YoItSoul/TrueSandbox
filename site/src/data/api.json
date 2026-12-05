@@ -1734,6 +1734,17 @@
 			"experimental": false
 		}
 	],
+	"BeamHandle:tieToArms": [
+		{
+			"declaration": "function BeamHandle:tieToArms(beamEnd: \"from\" | \"to\", bone: string, offset: vector?): ()",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"BeamOptions.brightness": [
 		{
 			"declaration": "read BeamOptions.brightness: number?",
@@ -18971,6 +18982,15 @@
 	"ServerPlayer.triggerDown": [
 		{
 			"declaration": "ServerPlayer.triggerDown: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerPlayer.turnStep": [
+		{
+			"declaration": "ServerPlayer.turnStep: number?",
 			"realms": [
 				"server"
 			],

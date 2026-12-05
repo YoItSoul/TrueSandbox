@@ -78,6 +78,7 @@ server        Bans.remove: (accountIdOrAddress: string) -> boolean
 all           declare extern type BeamHandle extends EffectHandle
 all           BeamHandle.from: vector
 all           BeamHandle.to: vector
+all           function BeamHandle:tieToArms(beamEnd: "from" | "to", bone: string, offset: vector?): ()
 all           export type BeamOptions = {...}
 all           read BeamOptions.brightness: number?
 all           read BeamOptions.color: Color?
@@ -1727,6 +1728,7 @@ server        ServerPlayer.sight: PlayerSight?
 server        ServerPlayer.staffPowersShown: boolean
 server        ServerPlayer.swimSpeed: number
 server        ServerPlayer.triggerDown: boolean
+server        ServerPlayer.turnStep: number?
 server        ServerPlayer.turningHeld: boolean
 server        ServerPlayer.using: boolean
 server        ServerPlayer.voiceMuted: boolean

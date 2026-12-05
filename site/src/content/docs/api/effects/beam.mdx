@@ -2,7 +2,7 @@
 title: Effects.beam
 description: Draws a beam between two points, like lightning, a laser, or a rope.
 member: Effects.beam
-covers: [BeamOptions, BeamStyle, BeamHandle]
+covers: [BeamOptions, BeamStyle, BeamHandle, BeamHandle:tieToArms]
 summary: Draws a beam between two points, like lightning, a laser, or a rope.
 group: Playing effects
 related: [Effects.play, Shot.beam]
@@ -38,9 +38,18 @@ Draws a beam between two points: a crackling, branching lightning bolt, a straig
 
 `BeamHandle`, which has `stop()` and `isValid()` like any effect. You can change its `from` and `to` while it plays, so to follow something, move one long beam instead of making one every frame.
 
+On the client, `beam:tieToArms(beamEnd, bone, offset?)` keeps one end (`"from"` or `"to"`) on a bone of your first-person arms, `offset` away from it in the bone's own space. The engine moves that end every frame after the arms are posed, so it never trails the hand. Reading a tied end gives where it was drawn this frame, and setting it unties it.
+
+```luau
+-- A beam from the right index fingertip out ahead.
+local beam = Effects.beam(vector.zero, vector.create(0, 1, -10), { style = "laser", duration = 10 })
+beam:tieToArms("from", "index_03_r", vector.create(0, 0.02, 0))
+```
+
 ## Errors
 
 | When | Error |
 | --- | --- |
 | You give an option it doesn't have. | `Effects.beam doesn't take "thickness". It takes style, width, duration, brightness, sag, color, and reach.` |
+| You call `tieToArms` on the server. | `tieToArms ties a beam to your own first-person arms, so it works only on the client.` |
 | You change a field other than `from` or `to`. | `Only a beam's from and to can be changed.` |

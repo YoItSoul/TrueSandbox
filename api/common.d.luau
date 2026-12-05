@@ -111,6 +111,9 @@ end
 declare extern type BeamHandle extends EffectHandle with
     from: vector
     to: vector
+    --- On the client: keeps one end on a bone of your first-person arms, `offset` in the bone's
+    --- own space. Setting that end's from or to unties it.
+    function tieToArms(self, beamEnd: "from" | "to", bone: string, offset: vector?): ()
 end
 
 --- A number, or a pair { low, high } to pick a random value between, for an effect layer's count,
