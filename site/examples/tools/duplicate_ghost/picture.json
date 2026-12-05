@@ -1,0 +1,29 @@
+{
+	"alt": "Two wooden crates welded into a step on Meadow's concrete pad, a large one with a small one on top, and beside them a see-through ghost of the same two crates standing where the player aims, with the tool gun's Paste hint card at the bottom of the screen",
+	"with": [
+		"tools"
+	],
+	"camera": {
+		"position": [
+			-1.8,
+			2.0,
+			0.6
+		],
+		"lookAt": [
+			0.7,
+			0.6,
+			-3.0
+		],
+		"fieldOfView": 44
+	},
+	"player": {
+		"position": [
+			3,
+			1,
+			-0.5
+		],
+		"facing": 17,
+		"pitch": -30
+	},
+	"frames": 120
+}

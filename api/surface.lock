@@ -540,6 +540,7 @@ all           EntityRegistry.inRadius: (center: vector, radius: number) -> { E }
 all           EntityRegistry.ownedBy: (player: Player) -> { E }
 all           EntityRegistry.withTag: (tag: string) -> { E }
 server        export type EntityRestoreOptions = {...}
+server        read EntityRestoreOptions.freshGroups: boolean?
 server        read EntityRestoreOptions.owner: ServerPlayer?
 server        read EntityRestoreOptions.owners: boolean?
 server        read EntityRestoreOptions.position: vector?
@@ -999,6 +1000,10 @@ client        function ModelPreview:setPose(bones: Pose): ()
 client        function ModelPreview:stop(): ()
 client        export type ModelPreviewOptions = {...}
 client        read ModelPreviewOptions.rotation: vector?
+client        export type ModelPreviewPart = {...}
+client        read ModelPreviewPart.model: string
+client        read ModelPreviewPart.offset: vector?
+client        read ModelPreviewPart.rotation: vector?
 client        export type ModelPreviewPlayOptions = {...}
 client        read ModelPreviewPlayOptions.speed: number?
 client        read ModelPreviewPlayOptions.time: number?

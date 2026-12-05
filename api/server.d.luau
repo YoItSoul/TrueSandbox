@@ -737,6 +737,7 @@ export type EntityRestoreOptions = {
     read owners: boolean?,
     read values: (boolean | { string })?,
     read skipMissing: boolean?,
+    read freshGroups: boolean?,
 }
 
 export type RestoredEntities = {

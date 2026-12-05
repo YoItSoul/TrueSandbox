@@ -176,6 +176,16 @@ hdri_brightness = 0.6     # brighter or dimmer than the photo
 
 Use a "pure sky" picture (no ground). To line up the sun, start with `hdri_rotation = 0`, see which compass bearing the picture's sun lands on, and turn by that bearing minus `sun_bearing`. Foundry and Route 9 Motel do this, and bake with the same sky.
 
+A map's [grass](#grass) sways in its wind:
+
+```toml title="mod.toml"
+[sky]
+wind = 0.7            # how hard it blows, from 0 (still) to 1
+wind_bearing = 250    # the compass bearing it blows from, like a weather report: 0 north, 90 east
+```
+
+Without them it's a breeze of 0.5 from 294 degrees. A mod's own [shader](/start/shaders/) can sway with it too: `global uniform vec3 atmosphere_wind;` holds the way it blows in `x` and `z`, and how hard in `y`.
+
 <Aside>
 A server sends the sky to players who don't have the map, like every other file in it ([limits](/host/mods/#limits)). The game checks every row of the picture before reading it: Radiance `.hdr` stored the usual way (RGBE, like Poly Haven's), up to 8192 pixels a side. Anything else keeps the game's sky, and the log says why. `--check-mod` checks it too.
 </Aside>

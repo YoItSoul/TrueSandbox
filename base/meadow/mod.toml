@@ -21,6 +21,10 @@ sun_brightness = 1.7
 ground = "#4f6a34"
 fog_density = 0.0005
 fog_color = "#b9c9d8"
+# A steady westerly, a little stronger than the game's own breeze, for
+# the grass to lean in.
+wind = 0.6
+wind_bearing = 260
 exposure = 1.0
 ambient = 0.7
 auto_exposure = 0.3

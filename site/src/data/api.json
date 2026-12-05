@@ -7455,6 +7455,15 @@
 			"experimental": false
 		}
 	],
+	"EntityRestoreOptions.freshGroups": [
+		{
+			"declaration": "read EntityRestoreOptions.freshGroups: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"EntityRestoreOptions.owner": [
 		{
 			"declaration": "read EntityRestoreOptions.owner: ServerPlayer?",
@@ -11567,6 +11576,33 @@
 			"experimental": false
 		}
 	],
+	"ModelPreviewPart.model": [
+		{
+			"declaration": "read ModelPreviewPart.model: string",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"ModelPreviewPart.offset": [
+		{
+			"declaration": "read ModelPreviewPart.offset: vector?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"ModelPreviewPart.rotation": [
+		{
+			"declaration": "read ModelPreviewPart.rotation: vector?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"ModelPreviewPlayOptions.speed": [
 		{
 			"declaration": "read ModelPreviewPlayOptions.speed: number?",
@@ -11641,6 +11677,15 @@
 	"Models.preview": [
 		{
 			"declaration": "Models.preview: (name: string, position: vector, options: ModelPreviewOptions?) -> ModelPreview",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"Models.previewGroup": [
+		{
+			"declaration": "Models.previewGroup: (parts: { ModelPreviewPart }, position: vector, options: ModelPreviewOptions?) -> ModelPreview",
 			"realms": [
 				"client"
 			],
@@ -30809,6 +30854,15 @@
 	"type ModelPreviewOptions": [
 		{
 			"declaration": "export type ModelPreviewOptions = {...}",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"type ModelPreviewPart": [
+		{
+			"declaration": "export type ModelPreviewPart = {...}",
 			"realms": [
 				"client"
 			],

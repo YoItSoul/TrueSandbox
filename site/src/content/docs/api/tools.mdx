@@ -58,6 +58,14 @@ While Base's Precision tool holds a thing, three rings go round it and three arr
 
 The handles are drawn on each player's game from `Input.pointer` and [`Cameras.rayAt`](/api/cameras/ray-at/), and the server makes every move, checking the player may still change the thing. `base/tools/client/modules/precision_handles.luau` is a worked example of a drag handle.
 
+### Duplicate and Paste
+
+Choose **Duplicate** for a selection in the context menu (C), or for one thing in the interaction menu (G), and the tool gun picks **Paste**: a see-through ghost of the copy stands where you aim, and each left click puts a copy down there, as yours, with its joints, parts, colors, and values, and in collision groups of its own. A right click puts the copy away. Each paste is one step on your undo list, and only things you may change are offered Duplicate.
+
+<Example name="tools/duplicate_ghost" />
+
+It's made of [`Entities.save`](/api/entities/save/), [`Entities.restore`](/api/entities/restore/) with `freshGroups`, and a ghost from [`Models.previewGroup`](/api/models/preview-group/), in `base/tools/server/modules/duplicating.luau` and `client/modules/paste_view.luau`.
+
 ## Defining tools
 
 <Members area="tools" group="Defining tools" />

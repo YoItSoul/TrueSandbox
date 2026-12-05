@@ -36,13 +36,14 @@ Its options, `origin` and `owners`, are on [`Entities.save`](/api/entities/save/
 What's saved, for each entity:
 
 - its model, where it is and how it's turned, and how it's moving and spinning;
-- whether it's frozen, its mass and how well it floats, and its [soft settings](/api/entities/#soft-objects);
+- whether it's frozen, its mass and how well it floats, its gravity, damping, friction, bounce, and how hard it keeps upright, and its [soft settings](/api/entities/#soft-objects);
+- its [parts](/api/entities/#parts) and their colors, its [light](/api/lights/), its camera, its [collision group](/api/physics/#passing-through-each-other), a vehicle's flat wheels, and a ragdoll's bones;
 - its paint color and [material](/api/materials/), its tags, whether it's usable and its use text;
 - its [seats](/api/seats/), when a mod gave it its own (`entity.seats = { ... }`), so a restored bench still seats people;
 - its [values](/api/entities/#values), with who can see each (values the game keeps for itself aren't saved);
 - with `owners = true`, its owner.
 
-And every joint between two of the saved things: welds, hinges (where they swing and around what), ropes (length, tension, whether they collide, what they hang over), and pistons (their length), each with its strength. A joint to something that isn't in the list isn't saved.
+And every joint between two of the saved things, of every kind: welds, hinges (where they swing and around what), ropes (length, tension, whether they collide, what they hang over), pistons (their length), ball joints, sliders, springs, and no-collides, each with its strength. A joint to something that isn't in the list isn't saved.
 
 And what's [attached](/api/entities/#attaching-things) to another of the saved things, with its offset, turn, size, and whether it's solid. Something attached to what isn't saved (a player's hand, another build) is saved where it is, on its own, frozen or not as it was before it was attached.
 

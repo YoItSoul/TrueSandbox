@@ -32,6 +32,7 @@ Recreates a save anywhere, at any angle.
 | `owners` | `boolean` | Set it to `true` to give things back to the owners they were saved with. It's only for saves your own server made. If you also give `owner`, `owner` wins. |
 | `values` | `boolean \| { string }` | Which values come back. The default is all of them. Give `false` for none, or a list of key prefixes like `{ "my_mod:" }` for only those. |
 | `skipMissing` | `boolean` | Set it to `true` to skip things whose model is missing, instead of failing. |
+| `freshGroups` | `boolean` | Set it to `true` to give every [collision group](/api/physics/#passing-through-each-other) in the save a new name, so a copy doesn't pass through the things it was copied from. Things that shared a group still share one. |
 
 ## Returns
 

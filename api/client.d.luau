@@ -1519,6 +1519,13 @@ export type ModelPreviewOptions = {
     read rotation: vector?,
 }
 
+-- One model of a preview group, placed from the group's position and turned with it.
+export type ModelPreviewPart = {
+    read model: string,
+    read offset: vector?,
+    read rotation: vector?,
+}
+
 export type ModelPreviewPlayOptions = {
     read time: number?,
     read speed: number?,
@@ -1544,6 +1551,7 @@ declare Models: {
     get: (name: string) -> ModelDescriptor?,
     define: (name: string, definition: ModelDefinition) -> string, -- experimental
     preview: (name: string, position: vector, options: ModelPreviewOptions?) -> ModelPreview, -- experimental
+    previewGroup: (parts: { ModelPreviewPart }, position: vector, options: ModelPreviewOptions?) -> ModelPreview, -- experimental
     points: (model: string) -> { [string]: ModelPoint }, -- experimental
 }
 

@@ -33,6 +33,7 @@ local Winches = require("./modules/winches")
 local Hydraulics = require("./modules/hydraulics")
 local Hoverballs = require("./modules/hoverballs")
 local Precision = require("./modules/precision")
+local Duplicating = require("./modules/duplicating")
 local Posing = require("./modules/posing")
 local Cameras = require("./modules/cameras")
 local Softness = require("./modules/softness")
@@ -324,6 +325,28 @@ local function letGoOfPicks(player: ServerPlayer)
         pick.letGo(player)
     end
 end
+
+-- Duplicate (server/modules/duplicating.luau) picks Paste for you
+-- and takes the tool gun out, so the copy's ghost shows where you aim.
+local DUPLICATE_REACH = 6
+
+local function pickPaste(player: ServerPlayer)
+    local paste = Shared.toolNamed("tools:paste")
+    local index = if paste then table.find(Shared.allTools(), paste) else nil
+    if not index then
+        return
+    end
+    if player:hasWeapon(Shared.Weapon) then
+        player:equip(Shared.Weapon)
+    end
+    local state = stateOf(player)
+    state.tool = index
+    dropCaught(state)
+    letGoOfPicks(player)
+    share(player, state)
+end
+
+Duplicating.start(DUPLICATE_REACH, pickPaste)
 
 -- ============================================================
 -- 5b. Tools other mods define

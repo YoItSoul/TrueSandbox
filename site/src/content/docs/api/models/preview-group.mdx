@@ -1,0 +1,33 @@
+---
+title: Models.previewGroup
+description: Stands see-through copies of several models in the world as one preview, on your own screen only, like a ghost of a whole build.
+member: Models.previewGroup
+covers: [ModelPreviewPart]
+summary: Stands several models in the world as one preview, on your own screen only.
+group: Previews
+related: [Models.preview, ServerEntities.restore]
+guide: /api/models/#previews
+---
+
+Stands copies of several models in the world as one preview, on your own screen only, like the ghost of a build before it's pasted. Moving, turning, or fading the preview moves, turns, or fades every part together. Like any preview, it doesn't collide or replicate.
+
+```lua client
+local ghost = Models.previewGroup({
+    { model = "crates:crate_small" },
+    { model = "crates:crate_small", offset = vector.create(0, 0.5, 0), rotation = vector.create(0, 30, 0) },
+}, vector.create(0, 0.25, -3))
+ghost.seeThrough = 0.6
+ghost.rotation = vector.create(0, 90, 0)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `parts` | `{ ModelPreviewPart }` | From 1 to 256 parts. Each is a `model` by name, its `offset` from the group's position, and its own `rotation` in degrees. |
+| `position` | `vector` | Where the group's middle stands. |
+| `options` | `ModelPreviewOptions?` | `rotation` turns the whole group about its position, in degrees. |
+
+## Returns
+
+`ModelPreview`, the same as [`Models.preview`](/api/models/preview/) gives back, and it counts once toward the 32 previews a mod can have. Set its `position`, `rotation`, and `seeThrough` to move, turn, and fade the whole group, and `destroy()` it when you're done.
