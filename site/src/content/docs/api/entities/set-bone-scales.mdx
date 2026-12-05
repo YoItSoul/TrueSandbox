@@ -1,0 +1,36 @@
+---
+title: entity:setBoneScales()
+description: Draws a ragdoll's bones bigger or smaller, like a big head or long fingers.
+member: ServerEntity:setBoneScales
+summary: Draws a ragdoll's bones bigger or smaller.
+group: Ragdolls and bones
+related: [Entity:getBoneScales, ServerEntity:setPose]
+guide: /api/entities/#ragdolls
+---
+
+Draws a ragdoll's bones bigger or smaller: a big head, long fingers, a tiny hand. Only the drawing changes; the body's physics stays its own size.
+
+```lua server given="dummy: ServerEntity"
+dummy:setBoneScales({ head = 2, hand_r = 1.5 })
+dummy:setBoneScales({ head = 1 }) -- the head back to its own size; the hand stays big
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `scales` | `{ [string]: number }` | Bones by name, each with a scale from 0.1 to 5, where 1 is its own size. They're added to what's set: bones you leave out keep theirs, and 1 takes a scale off. |
+
+## Notes
+
+- A physics bone, like the head, is drawn at its scale where it is.
+- Any other bone (a hand's fingers, the jaw) is scaled from its rest, and the bones below it follow, so a big hand has big fingers.
+- Scales reach every player's game, and [`Entities.save`](/api/saving/) keeps them.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| A scale is outside 0.1 to 5. | `The bone "x" needs a scale from 0.1 to 5, where 1 is its own size.` |
+| The ragdoll has no bone by that name. | `This ragdoll has no bone named "x". Models.get lists its bones.` |
+| The entity isn't a ragdoll. | `Only ragdolls have bones to scale. Spawn the model with { ragdoll = true }.` |

@@ -19,6 +19,8 @@
 --                             step; its arm or leg bends to reach
 --                             (entity:reachLimb)
 --   Alt + middle mouse     -> drag the hand or foot with the mouse
+--   Alt + Home / Alt + End -> draw the bone a tenth bigger, or smaller
+--                             (entity:setBoneScales: only its look)
 --   End                    -> freeze or free the bone
 --   Shift + End            -> freeze or free the whole body
 --   M                      -> mirror the pose, left for right
@@ -50,6 +52,8 @@ local SMALLEST_ANGLE, LARGEST_ANGLE = 1, 90 -- degrees
 -- The mouse sends many small turns while you drag, never a big one.
 local MOST_DRAG = 30 -- degrees
 local MOST_REACH_DRAG = 0.5 -- meters a reach drag moves in one send
+local SCALE_STEP = 0.1
+local SMALLEST_SCALE, LARGEST_SCALE = 0.1, 5
 local MOST_TIP = 180 -- degrees
 local MOST_NAME = 40 -- letters of a pose's name on the undo list
 local undoable = PoseUndo.undoable
@@ -222,6 +226,16 @@ local ACTIONS: { [string]: (ServerPlayer, Held, Request) -> () } = {
         local offset = request.axis * request.degrees
         if vector.magnitude(offset) <= MOST_REACH_DRAG and isTurnAxis(request.axis) then
             reachTo(player, held, offset, true)
+        end
+    end,
+    scale = function(player, held, request)
+        local ragdoll, name = held.ragdoll, held.bone
+        local now = ragdoll:getBoneScales()[name] or 1
+        local scale = math.clamp(math.round((now + math.sign(request.degrees) * SCALE_STEP) * 10) / 10, SMALLEST_SCALE, LARGEST_SCALE)
+        if scale ~= now then
+            undoable(player, ragdoll, `scale {name}`, function()
+                ragdoll:setBoneScales({ [name] = scale })
+            end)
         end
     end,
     freeze = toggleBone,

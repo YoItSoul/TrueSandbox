@@ -80,6 +80,7 @@ declare extern type ServerEntity extends Entity with
     function getBone(self, name: string): ServerEntityBone?
     function setPose(self, pose: Pose, options: PoseOptions?): ()
     function reachLimb(self, bone: string, target: vector, options: ReachLimbOptions?): ()
+    function setBoneScales(self, scales: { [string]: number }): ()
     function setShapes(self, shapes: { [string]: number }): ()
     function setPart(self, part: string, choice: string): ()
     function setPartColor(self, part: string, color: Color?): ()
@@ -667,6 +668,7 @@ export type SavedEntity = {
     read parts: { read [string]: string }?,
     read partColors: { read [string]: Color }?,
     read shapes: { read [string]: number }?,
+    read boneScales: { read [string]: number }?,
     read camera: CameraLens?,
     read damping: number?, -- experimental
     read spinDamping: number?, -- experimental

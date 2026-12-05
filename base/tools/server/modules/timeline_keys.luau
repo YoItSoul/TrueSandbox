@@ -67,6 +67,8 @@ export type Key = {
     -- around its own axes, and the model's shape keys.
     drawn: Pose?,
     shapes: { [string]: number }?,
+    -- A ragdoll's bones drawn bigger or smaller (setBoneScales).
+    scales: { [string]: number }?,
     -- A "custom" easing's handles: x1, y1, x2, y2.
     handles: { number }?,
 }
@@ -112,7 +114,9 @@ local function keyNow(entity: ServerEntity, seconds: number): Key
         bones[bone.name] = { position = bone.position, rotation = bone.rotation }
     end
     local shapes = entity:getShapes()
+    local scales = if #entity.bones > 0 then entity:getBoneScales() else {}
     return {
+        scales = if next(scales) then scales else nil,
         drawn = drawnOf(entity, bones),
         shapes = if next(shapes) then shapes else nil,
         seconds = seconds,
@@ -315,6 +319,17 @@ local function showDrawn(entity: ServerEntity, before: Key, after: Key, share: n
     end
     if next(shapes) then
         pcall(entity.setShapes, entity, shapes)
+    end
+    -- Bone scales blend too; one a key leaves out is its own size, 1.
+    local scales: { [string]: number } = {}
+    for name, from in before.scales or {} do
+        scales[name] = lerp(from, (after.scales or {})[name] or 1, share)
+    end
+    for name, to in after.scales or {} do
+        scales[name] = scales[name] or lerp(1, to, share)
+    end
+    if next(scales) then
+        pcall(entity.setBoneScales, entity, scales)
     end
 end
 

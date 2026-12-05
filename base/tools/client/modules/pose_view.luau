@@ -239,14 +239,18 @@ local function start(isActive: () -> boolean)
         end))
     end
     poseAction("freeze", "End", "freeze or free the bone").pressed:connect(whenHolding(function()
-        send(if moving:isDown() then "freezeBody" else "freeze", UP)
+        if reaching:isDown() then
+            send("scale", UP, -1)
+        else
+            send(if moving:isDown() then "freezeBody" else "freeze", UP)
+        end
     end))
     poseAction("mirror", "M", "mirror the pose").pressed:connect(whenHolding(function()
         send("mirror", UP)
     end))
     local reset = poseAction("reset", "Home", "back to the model's own pose")
     reset.pressed:connect(whenHolding(function()
-        send("reset", UP)
+        send(if reaching:isDown() then "scale" else "reset", UP, 1)
     end))
     dragging.pressed:connect(whenHolding(startDrag))
     dragging.released:connect(stopDrag)

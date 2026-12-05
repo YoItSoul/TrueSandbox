@@ -1,0 +1,19 @@
+---
+title: entity:getBoneScales()
+description: Gives back the scale of each bone that's drawn bigger or smaller.
+member: Entity:getBoneScales
+summary: Gives back the scale of each bone that's drawn bigger or smaller.
+group: Ragdolls and bones
+related: [ServerEntity:setBoneScales]
+guide: /api/entities/#ragdolls
+---
+
+Gives back the scale of each bone that's drawn bigger or smaller, on the server and on players' games.
+
+```lua given="dummy: Entity"
+local head = dummy:getBoneScales().head or 1
+```
+
+## Returns
+
+`{ [string]: number }`, each scaled bone's name and its scale. Bones at their own size aren't in it, so a ragdoll with none gives back an empty table.

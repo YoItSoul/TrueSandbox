@@ -65,6 +65,7 @@ You hold "the caliper": a short dark body with a sand grip, a cream rail, and at
 - **Hold the middle mouse button** and move the mouse to turn it smoothly: across turns it around up, up and down tips it. The pointer shows while you hold it, so the view stays put.
 - **Shift** with the arrow keys or Page Up / Page Down moves the whole body one grid step instead.
 - **Alt** with the arrow keys or Page Up / Page Down moves a picked hand or foot one grid step, and **Alt** with the middle mouse button drags it: the arm or leg above it bends to reach (`entity:reachLimb`).
+- **Alt + Home** and **Alt + End** draw the picked bone a tenth bigger or smaller, from 0.1 to 5 times its size: a big head, long fingers (`entity:setBoneScales`, only its look; the body's physics stays the same).
 - **End** freezes or frees the bone, so it holds still or hangs. **Shift + End** freezes or frees the whole body.
 - **M** mirrors the pose, left for right. **Home** puts it back the way the model stands.
 - **P** opens your poses: put on one of the 28 built-in ones (`shared/pose_presets.luau`), or name the pose you made and save it. Saved poses stay on your computer, and go on any ragdoll whose bones have the same names.

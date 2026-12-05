@@ -6735,6 +6735,17 @@
 			"experimental": false
 		}
 	],
+	"Entity:getBoneScales": [
+		{
+			"declaration": "function Entity:getBoneScales(): { [string]: number }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"Entity:getEntity": [
 		{
 			"declaration": "function Entity:getEntity(key: string): Entity?",
@@ -16530,6 +16541,15 @@
 			"experimental": false
 		}
 	],
+	"SavedEntity.boneScales": [
+		{
+			"declaration": "read SavedEntity.boneScales: { read [string]: number }?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"SavedEntity.bones": [
 		{
 			"declaration": "read SavedEntity.bones: { SavedBone }?",
@@ -17934,6 +17954,15 @@
 	"ServerEntity:removeValue": [
 		{
 			"declaration": "function ServerEntity:removeValue(key: string): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerEntity:setBoneScales": [
+		{
+			"declaration": "function ServerEntity:setBoneScales(scales: { [string]: number }): ()",
 			"realms": [
 				"server"
 			],

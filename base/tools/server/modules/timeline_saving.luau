@@ -162,6 +162,7 @@ local function keyData(key: Key): JsonValue
         drawn = drawnData(key.drawn),
         handles = if key.handles then numbers(key.handles) else nil,
         shapes = key.shapes :: JsonValue?,
+        scales = key.scales :: JsonValue?,
     }
 end
 
@@ -333,6 +334,19 @@ local function shapesFrom(value: any): { [string]: number }?
     return if next(shapes) then shapes else nil
 end
 
+local function scalesFrom(value: any): { [string]: number }?
+    if type(value) ~= "table" then
+        return nil
+    end
+    local scales: { [string]: number } = {}
+    for name, scale in value do
+        if type(name) == "string" and isNumber(scale) then
+            scales[name] = math.clamp(scale, 0.1, 5)
+        end
+    end
+    return if next(scales) then scales else nil
+end
+
 local function keyFrom(value: any): Key?
     if type(value) ~= "table" or not isNumber(value.seconds) then
         return nil
@@ -352,6 +366,7 @@ local function keyFrom(value: any): Key?
         drawn = drawnFrom(value.drawn),
         handles = numbersFrom(value.handles, 4),
         shapes = shapesFrom(value.shapes),
+        scales = scalesFrom(value.scales),
     }
 end
 

@@ -20,6 +20,7 @@ type Before = {
     pose: Pose,
     frozen: { [string]: boolean },
     fingers: (JsonValue | Entity)?,
+    scales: { [string]: number },
 }
 
 local FINGERS = "tools:fingers"
@@ -37,6 +38,7 @@ local function noteOf(ragdoll: ServerEntity): Before
         pose = ragdoll:getPose() or {},
         frozen = frozen,
         fingers = ragdoll:getValue(FINGERS),
+        scales = ragdoll:getBoneScales(),
     }
 end
 
@@ -46,6 +48,17 @@ local function putBack(ragdoll: ServerEntity, before: Before)
     ragdoll:setPose(before.pose)
     for _, bone in ragdoll.bones do
         bone.frozen = before.frozen[bone.name] == true
+    end
+    -- Scales set since go back to 1, the rest to what they were.
+    local scales: { [string]: number } = {}
+    for name in ragdoll:getBoneScales() do
+        scales[name] = 1
+    end
+    for name, scale in before.scales do
+        scales[name] = scale
+    end
+    if next(scales) then
+        pcall(ragdoll.setBoneScales, ragdoll, scales)
     end
     if type(before.fingers) == "table" then
         ragdoll:setValue(FINGERS, before.fingers :: JsonValue)
