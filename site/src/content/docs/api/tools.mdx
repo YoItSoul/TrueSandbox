@@ -95,6 +95,12 @@ Messages.post("tools:timeline", { matchId = player.matchId, action = "play" })
 
 `action` is `"play"`, `"pause"`, `"seek"` with `seconds`, or `"key"` with a thing's `id`. A key is checked as a click is: only what the player may change. `base/tools/server/modules/timelines.luau` and `client/modules/timeline_view.luau` are worked examples.
 
+### Pose presets
+
+Base's **Pose** tool comes with 28 built-in poses, each named for what it shows: standing ones (at ease, hands on hips, arms crossed, arms out, arms raised, hands up), gestures (waving, saluting, pointing ahead, a hand to the chin, praying, shrugging, cheering, reaching forward), action (walking, running, jumping, kicking, punching, a fighting stance), and low ones (crouching, kneeling, on one knee, sitting on a chair or the floor, dozing, lying). Put one on with P while a ragdoll is picked, mirror it with M, and change it from there. They're plain data in `base/tools/shared/pose_presets.luau`, so a mod can read them, or put one on with `tools:pose`:
+
+<Example name="tools/pose_presets" />
+
 ### Finger
 
 Base's **Finger** tool poses a ragdoll's fingers. A left click picks the hand nearer where you aim. Up and Down curl the picked finger, Left and Right spread it, and Page Up and Page Down pick another finger, or all five. Home steps through 20 hand shapes (relaxed, fist, point, grip, open, peace, thumbs up, OK, horns, call me, finger gun, three, four, pinch, claw, flat, cupped, loose fist, holding a mug, holding a pencil), and a right click mirrors the hand onto the other one. Each change is a step on your undo list.

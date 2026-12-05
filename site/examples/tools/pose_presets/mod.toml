@@ -1,0 +1,6 @@
+id = "pose_presets"
+name = "Pose Presets"
+version = "0.1.0"
+api_version = "0.2"
+description = "People posed with five of the Pose tool's built-in poses, put on with tools:pose."
+authors = ["True Sandbox"]
