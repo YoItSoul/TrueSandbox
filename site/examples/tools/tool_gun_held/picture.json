@@ -1,0 +1,16 @@
+{
+	"alt": "Looking through a player's eyes over Meadow, holding the tool gun out in both hands, seen from behind: its dark body, with a cream rail along its top and a small amber light at the back of it",
+	"with": [
+		"basic_weapons",
+		"tools"
+	],
+	"camera": "player",
+	"frames": 60,
+	"crop": {
+		"x": 640,
+		"y": 360,
+		"width": 1280,
+		"height": 720
+	},
+	"width": 720
+}
