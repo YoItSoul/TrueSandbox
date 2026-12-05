@@ -15,8 +15,9 @@
 -- nobody else's view changes:
 --
 --   N                  look through the camera you hold, or the
---                      first one, with Camera out; N again goes
---                      back to your own eyes, whatever you hold
+--                      first one, with Camera out (in a replay,
+--                      with anything out); N again goes back to
+--                      your own eyes, whatever you hold
 --   Period / Comma     the next camera, or the one before. It
 --                      cuts, or glides there over the time picked
 --                      in the tool menu (rig:glideTo).
@@ -212,7 +213,7 @@ local function start(isFilming: () -> boolean)
         end
         lookOver()
         local camera = pickedCamera() or known[1]
-        if isFilming() and camera then
+        if (isFilming() or Session.isReplay()) and camera then
             lookThrough(camera, 0)
         end
     end)
