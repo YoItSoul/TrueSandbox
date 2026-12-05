@@ -1,0 +1,28 @@
+{
+	"alt": "Two wooden crates on Meadow's concrete pad, the big one lifted in mid-air and turned partway, and at the bottom of the screen the Timeline tool's card: its hint, then a dark strip with seconds 0 to 4 along the top, a row each for crate_large and crate_small with yellow dots for their keys at 0, 2, and 4 seconds, and a red playhead line at 1.2 seconds, labelled Paused 1.20 s",
+	"with": [
+		"tools"
+	],
+	"camera": {
+		"position": [
+			0,
+			2.0,
+			2.2
+		],
+		"lookAt": [
+			0,
+			0.9,
+			-3
+		],
+		"fieldOfView": 55
+	},
+	"player": {
+		"position": [
+			0,
+			1,
+			8
+		],
+		"facing": 0
+	},
+	"frames": 120
+}

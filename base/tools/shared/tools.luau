@@ -95,6 +95,8 @@ local TOOLS: { Tool } = {
     { name = "Pose", order = 14, category = "Filmmaking", kind = "pick", hint = "Pick a ragdoll's bone, then turn it with {pose_turns}, or hold {pose_drag} and move the mouse" },
     { name = "Camera", order = 15, category = "Filmmaking", kind = "pick", hint = "Click to place a camera looking where you look, or click a camera to set it up" },
     { name = "Camera path", order = 16, category = "Filmmaking", kind = "pick", hint = "Click to add a point where you are, looking where you look. {aim} plays the path", rightClick = true },
+    -- Last in the list, so adding it moved no other tool's number.
+    { name = "Timeline", order = 35, category = "Filmmaking", kind = "pick", hint = "Click a thing to key it at the playhead. {aim} plays or pauses, {timeline_back}/{timeline_forward} scrub", rightClick = true },
 }
 
 -- ============================================================
@@ -782,6 +784,13 @@ local CameraPathLoad: NetDescriptor<{ points: { number } }> = Net.define("tool_c
     points = "{number}",
 })
 
+-- Timeline: your game asks the server to "play", "pause", or "seek"
+-- to a time in seconds (the server checks it).
+local TimelineAct: NetDescriptor<{ action: string, seconds: number }> = Net.define("tool_timeline_act", {
+    action = "string",
+    seconds = "number",
+})
+
 local CameraSettings: NetDescriptor<{ fieldOfView: number }> = Net.define("tool_camera_settings", {
     fieldOfView = "number",
 })
@@ -869,6 +878,7 @@ return table.freeze({
     CameraSettings = CameraSettings,
     CameraPathPlay = CameraPathPlay,
     CameraPathLoad = CameraPathLoad,
+    TimelineAct = TimelineAct,
     ToolPicked = ToolPicked,
     PaintPicked = PaintPicked,
     DefinedSettings = DefinedSettings,

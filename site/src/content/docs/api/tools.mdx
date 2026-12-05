@@ -74,6 +74,25 @@ Base's **Camera path** tool makes a path for a camera to fly along. Each click a
 
 It's a camera rig moved every frame: `Cameras.rig({ position, lookAt })`, then `rig.position` and `rig.lookAt` set in `Events.Update` by distance along the curve, so the speed stays even however far apart the points are. `base/tools/client/modules/camera_path_view.luau` is a worked example.
 
+### Timeline
+
+Base's **Timeline** tool animates things by keys, like stop motion. A left click puts the thing under your crosshair on your timeline and keys it at the playhead: where it is and how it's turned, and for a ragdoll every bone. Pose it, move the playhead with Left and Right, and click again. A right click plays or pauses. While it's out, a strip in its card shows the seconds, a row for each thing with a dot for each key, and the playhead.
+
+<Example name="tools/timeline" />
+
+The server plays it on [`Events.FixedUpdate`](/api/events/fixed-update/), so everyone sees the same thing and a replay records it. Between two keys a thing eases out of one and into the next, moving by `vector.lerp` and turning by [`Rotation.blend`](/api/rotation/blend/), the shortest way, and a ragdoll's bones do the same through [`entity.bones`](/api/entities/get-bone/). Things on a timeline are frozen once it plays, so physics doesn't fight it. Adding a thing and each key are steps on your undo list.
+
+Another server mod can work a player's timeline, like a cinematic setting up its shot:
+
+```lua server given="player: ServerPlayer, crate: ServerEntity"
+-- Key the crate at 2 seconds, as a click on it would, then play from the start.
+Messages.post("tools:timeline", { matchId = player.matchId, action = "key", id = crate.id, seconds = 2 })
+Messages.post("tools:timeline", { matchId = player.matchId, action = "seek", seconds = 0 })
+Messages.post("tools:timeline", { matchId = player.matchId, action = "play" })
+```
+
+`action` is `"play"`, `"pause"`, `"seek"` with `seconds`, or `"key"` with a thing's `id`. A key is checked as a click is: only what the player may change. `base/tools/server/modules/timelines.luau` and `client/modules/timeline_view.luau` are worked examples.
+
 ## Defining tools
 
 <Members area="tools" group="Defining tools" />

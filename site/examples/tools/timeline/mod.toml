@@ -1,0 +1,6 @@
+id = "timeline"
+name = "Timeline"
+version = "0.1.0"
+api_version = "0.2"
+description = "Two crates keyed on a timeline, shown partway between their keys."
+authors = ["True Sandbox"]
