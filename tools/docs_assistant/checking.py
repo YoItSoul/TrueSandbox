@@ -45,6 +45,12 @@ FRAME_EVENT = re.compile(r"\bEvents\.Update\b")
 FRAME_EVENT_SAID = "`Events.Update` comes every frame, for what players see and hear. Game logic on the server goes in `Events.FixedUpdate`, on the game's fixed tick, or in `Timers.every`."
 TYPED_ONLY = re.compile(r"^\s*local\s+([A-Za-z_]\w*)\s*:[^=]*$")
 UNMADE_SAID = "`{name}` is given a type but never a value, so it's nil when the code runs. Make it, like `local guard = Characters.spawn(...)`, or get it from the API."
+# A value that may be nil, used as if it can't be: "Value of type 'Connection?' could be nil", and
+# its twin when it's passed on, "Expected this to be 'Connection', but got 'Connection?'". The
+# analyzer's words don't say what to do, and a small model rewrites the same line again.
+MAYBE_NIL = re.compile(r"^Value of type '(?P<type>[^'\n]+)\?' could be nil")
+MAYBE_NIL_PASSED = re.compile(r"^Expected this to be '(?P<type>[^'\n]+)', but got '(?P=type)\?'")
+MAYBE_NIL_SAID = "This value's type is `{type}?`, so it may be nil here and can't be used as it is. Check it first, like `if following then following:disconnect() end`, or declare it as `local following: {type}` (no `?`) and give it its value before anything uses it, as in `following = Timers.every(...)`."
 MODE_LINE = re.compile(r"^\s*--!\w+\s*$")
 CHECK_SECONDS = 20
 # A type spelled out in full can run to thousands of characters; its start says enough.
@@ -158,6 +164,9 @@ def said_plainly(message: str) -> str:
     unknown = UNKNOWN_GLOBAL.match(message)
     if unknown:
         return UNKNOWN_GLOBAL_SAID.format(name=unknown[1])
+    maybe_nil = MAYBE_NIL.match(message) or MAYBE_NIL_PASSED.match(message)
+    if maybe_nil:
+        return MAYBE_NIL_SAID.format(type=maybe_nil["type"])
     return shortened(message)
 
 

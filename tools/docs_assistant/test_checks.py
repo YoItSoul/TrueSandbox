@@ -149,6 +149,25 @@ class CodeChecks(unittest.TestCase):
         [problem] = code_problems(answer)["server/main.luau"]
         self.assertIn("`guard` is used here, but nothing in this file makes it", problem)
 
+    def test_a_value_that_may_be_nil_says_how_to_make_it_safe(self):
+        # A live answer to "NPC follows player" (2026-12-05): its timer's Connection was typed
+        # `Connection?`, and the rewrite repeated the same line when told only "could be nil".
+        answer = (
+            "```lua\n-- server/main.luau\nlocal function giveDog(player: ServerPlayer)\n"
+            "    local dog = Characters.spawn(player.position, { name = \"Dog\" })\n"
+            "    local following: Connection? = nil\n"
+            "    following = Timers.every(0.5, function()\n"
+            "        if not dog:isValid() then\n"
+            "            following:disconnect()\n"
+            "        end\n"
+            "    end)\n"
+            "end\n\nEvents.PlayerSpawned:connect(giveDog)\n```"
+        )
+        problems = code_problems(answer)["server/main.luau"]
+        self.assertTrue(problems)
+        self.assertTrue(all("may be nil here" in problem for problem in problems), problems)
+        self.assertIn("`local following: Connection`", problems[0])
+
     def test_a_typed_local_never_given_a_value_is_sent_back(self):
         unmade = checking.Block("local guard: Character -- made elsewhere\nguard:moveTo(vector.zero)\n", "server", "server/main.luau")
         made_later = checking.Block("local following: Connection\nfollowing = Timers.every(1, function() end)\n", "server", "server/main.luau")
