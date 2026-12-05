@@ -99,11 +99,30 @@ local LISTS: { [string]: ToolSettings } = {
         settings = {
             { id = "fieldOfView", label = "Field of view", kind = "number", default = 70, min = 10, max = 150, step = 5, unit = "degrees", help = "How wide new cameras see. Page Up and Page Down change a camera you hold." },
             { id = "shake", label = "Shake", kind = "number", default = 0, min = 0, max = 1, step = 0.05, help = "A handheld sway while you look through a camera, from still to shaky. It sets new cameras, and the one you hold." },
+            { id = "exposure", label = "Exposure", kind = "number", default = 0, min = -2, max = 2, step = 0.1, unit = "stops", help = "Lighter or darker, seen through the camera." },
+            { id = "contrast", label = "Contrast", kind = "number", default = 1, min = 0.5, max = 1.5, step = 0.05, help = "Flatter or punchier, seen through the camera." },
+            { id = "saturation", label = "Color", kind = "number", default = 1, min = 0, max = 2, step = 0.05, help = "From black and white to vivid, seen through the camera." },
+            { id = "warmth", label = "Warmth", kind = "number", default = 0, min = -1, max = 1, step = 0.05, help = "Cooler blue or warmer orange, seen through the camera." },
+            { id = "vignette", label = "Vignette", kind = "number", default = 0, min = 0, max = 1, step = 0.05, help = "How dark the corners get, seen through the camera." },
+            { id = "grain", label = "Grain", kind = "number", default = 0, min = 0, max = 1, step = 0.05, help = "Film grain, seen through the camera." },
+            { id = "bloom", label = "Bloom", kind = "number", default = 0, min = 0, max = 1, step = 0.05, help = "How much bright light glows, seen through the camera, with screen effects on." },
+            { id = "bars", label = "Black bars", kind = "choice", default = 1, options = { "None", "1.85 wide", "2.39 wide" }, help = "Bars above and below for a wider picture, seen through the camera." },
             { id = "glide", label = "Switching", kind = "choice", default = 1, options = { "Cut", "Glide 1 second", "Glide 2 seconds", "Glide 3 seconds", "Glide 5 seconds" }, help = "What the next and previous camera keys do while you look through a camera: cut straight there, or glide there." },
         },
         note = "Click to place a camera looking where you look. Hold one, then: {camera_zooms} zoom, {camera_aim} aims it from your view, {camera_focus} focuses on what it sees, and {camera_look} looks through it. Looking through, {camera_next} and {camera_previous} switch cameras.",
         send = function(values)
-            Net.send(Shared.CameraSettings, { fieldOfView = values.fieldOfView, shake = values.shake })
+            Net.send(Shared.CameraSettings, {
+                fieldOfView = values.fieldOfView,
+                shake = values.shake,
+                exposure = values.exposure,
+                contrast = values.contrast,
+                saturation = values.saturation,
+                warmth = values.warmth,
+                vignette = values.vignette,
+                grain = values.grain,
+                bloom = values.bloom,
+                bars = values.bars,
+            })
         end,
     },
     ["Camera path"] = {

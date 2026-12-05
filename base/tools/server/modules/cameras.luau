@@ -40,11 +40,11 @@ local NARROWEST, WIDEST = 10, 150
 local FARTHEST_FOCUS = 200 -- meters a camera looks for something to focus on
 local FORWARD = vector.create(0, 0, -1)
 
-type Settings = { fieldOfView: number, shake: number }
+type Settings = { fieldOfView: number, shake: number, look: ScreenLook? }
 type Held = { camera: ServerEntity }
 
 local playerSettings = PlayerSettings.new(function(): Settings
-    return { fieldOfView = 70, shake = 0 }
+    return { fieldOfView = 70, shake = 0, look = nil }
 end)
 local settingsOf = playerSettings.of
 local heldByPlayer: { [string]: Held } = {}
@@ -117,7 +117,7 @@ local function place(player: ServerPlayer)
         rotation = rotationFor(look),
         frozen = true,
         owner = player,
-        camera = { fieldOfView = settingsOf(player).fieldOfView, shake = settingsOf(player).shake },
+        camera = { fieldOfView = settingsOf(player).fieldOfView, shake = settingsOf(player).shake, look = settingsOf(player).look },
     })
     Undo.add(player, {
         text = "Camera",
@@ -240,23 +240,64 @@ Net.listen(Shared.CameraAct, function(player, request)
     doThis(player, camera, request)
 end)
 
--- The tool card's settings: for new cameras, and the shake goes on
--- the camera you hold too, as one step on your undo list.
+-- The card's look sliders as a camera's look (Looks.set's layers),
+-- or nil when every one is where it starts.
+local BARS = { 0, 1.85, 2.39 }
+
+local function lookOf(picked: any): ScreenLook?
+    local function number(value: any, low: number, high: number, start: number): number
+        return if type(value) == "number" and value == value then math.clamp(value, low, high) else start
+    end
+    local warmth = number(picked.warmth, -1, 1, 0)
+    local look: ScreenLook = {
+        exposure = number(picked.exposure, -2, 2, 0),
+        contrast = number(picked.contrast, 0.5, 1.5, 1),
+        saturation = number(picked.saturation, 0, 2, 1),
+        tint = { r = 1 - math.max(0, -warmth) * 0.25, g = 1 - math.abs(warmth) * 0.05, b = 1 - math.max(0, warmth) * 0.25 },
+        vignette = number(picked.vignette, 0, 1, 0),
+        grain = number(picked.grain, 0, 1, 0),
+        bloom = number(picked.bloom, 0, 1, 0),
+        letterbox = BARS[math.clamp(math.round(number(picked.bars, 1, 3, 1)), 1, 3)],
+    }
+    local isPlain = look.exposure == 0 and look.contrast == 1 and look.saturation == 1 and warmth == 0
+        and look.vignette == 0 and look.grain == 0 and look.bloom == 0 and look.letterbox == 0
+    return if isPlain then nil else look
+end
+
+-- Two looks the same, so moving another slider doesn't touch them.
+local function sameLook(a: ScreenLook?, b: ScreenLook?): boolean
+    if a == nil or b == nil then
+        return a == b
+    end
+    return Json.encode(a :: any) == Json.encode(b :: any)
+end
+
+-- The tool card's settings: for new cameras, and the shake and the
+-- look go on the camera you hold too, each one step on your undo list.
 Net.listen(Shared.CameraSettings, function(player, picked)
     local settings = settingsOf(player)
     settings.fieldOfView = math.clamp(picked.fieldOfView, NARROWEST, WIDEST)
     local asked = picked.shake
     local shake = if asked and asked == asked then math.clamp(asked, 0, 1) else settings.shake
+    local look = lookOf(picked)
     local held = heldByPlayer[player.matchId]
-    local camera = if held then held.camera else nil
-    if camera and camera:isValid() and camera:allows(player) and shake ~= settings.shake then
+    local camera = if held and held.camera:isValid() and held.camera:allows(player) then held.camera else nil
+    if camera and shake ~= settings.shake then
         undoable(player, camera, "shake", function()
             local lens = lensOf(camera)
             lens.shake = shake
             camera.camera = lens
         end)
     end
+    if camera and not sameLook(look, settings.look) then
+        undoable(player, camera, "look", function()
+            local lens = lensOf(camera)
+            lens.look = look
+            camera.camera = lens
+        end)
+    end
     settings.shake = shake
+    settings.look = look
 end)
 
 Events.PlayerLeft:connect(function(player)

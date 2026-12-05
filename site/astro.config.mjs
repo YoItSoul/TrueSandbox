@@ -103,6 +103,7 @@ export default defineConfig({
 					collapsed: true,
 					items: [
 						{ label: 'Join a server', slug: 'play' },
+						{ label: 'Make a film', slug: 'play/filmmaking' },
 						{ label: 'Replays', slug: 'play/replays' },
 					],
 				},

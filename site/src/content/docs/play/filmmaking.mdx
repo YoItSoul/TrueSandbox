@@ -1,0 +1,56 @@
+---
+title: Make a film
+description: Pose people, set up cameras, animate everything on a timeline with sound and lip sync, then record it and render it to a video or a poster.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Sandbox has what you need to make a short film or a poster without leaving the game: tools to pose bodies, hands, and faces, film cameras with their own looks, a timeline that animates anything, and replays you can render to a video. Everything here is on the tool gun (press **R** to step through tools, or **E** for the tool menu) and in the game console (the key under **Escape**).
+
+## 1. Set the scene
+
+Spawn your actors from the spawn menu as ragdolls, and the props around them. Then pose them.
+
+**Pose** picks the bone you aim at and holds the body still. The arrow keys turn the bone, **P** opens 28 ready-made poses (sitting, kneeling, running, waving, hands on hips, and more), and **M** mirrors the pose. Hold **Alt** to move a hand or foot instead, with the arrows or a middle-mouse drag, and the arm or leg bends to reach it. **Alt + Home** and **Alt + End** draw the bone bigger or smaller, for a cartoon head or long fingers.
+
+![Five bare grey human figures, each in one of the Pose tool's built-in poses: hands on hips, a hand to the chin, pointing ahead, running mid-stride, and both arms raised, cheering](../../../assets/api/tools/pose_presets.webp)
+
+**Finger** poses a hand: click near it, then **Up** and **Down** curl the fingers and **Home** steps through 20 shapes like a fist, pointing, thumbs up, or holding a mug. A right click copies the hand to the other one.
+
+**Face** opens the jaw, aims the eyes (a right click makes them look where you aim, or at you), and steps through 17 expressions with **Home**. Bodies made with face shape keys get the whole face; ours act with the mouth and the eyes.
+
+## 2. Set up cameras
+
+**Camera** places a film camera where you stand, looking where you look. Hold one to zoom, focus, and aim it, and press **N** to look through it. Its card in the tool menu sets how the camera sees: the field of view, a handheld **Shake**, and a look of its own: exposure, contrast, color, warmth, vignette, grain, bloom, and black bars for a wider picture. While you look through it, its look is what you see.
+
+**Camera path** makes a flight for a camera: click where it should pass, and a right click flies it smoothly through every point.
+
+## 3. Animate on the timeline
+
+**Timeline** animates things by keys, like stop motion. Click a thing to put it on the timeline with a key, pose or move it, move the playhead with **Left** and **Right**, and click again. A right click plays it. Things move smoothly between their keys, ragdolls' bones, fingers, and faces too, as do lights, colors, and cameras' settings.
+
+![Two wooden crates, the big one lifted partway with see-through ghosts at its keys before and after, and the Timeline's strip in the tool card: seconds along the top, a row of key marks for each crate, and the red playhead](../../../assets/api/tools/timeline.webp)
+
+- **End** changes how a key eases into the next: smooth, straight, hold, or a curve like ease in or overshoot. **B** lets you drag the curve's handles with the arrows.
+- Hold **Shift** while you scrub to drag keys, or **Alt** to copy them. **Delete** removes them.
+- **J** ties the thing you last keyed to what you aim at: it follows it, or aims at it, or stays where it is.
+- **O** shows ghosts of a thing at its keys either side, so you can see where it's going.
+- **Insert** makes a new shot, and **Page Up** and **Page Down** switch between them: up to 8 timelines of your own.
+
+Add sound from the console: `timeline_sound <sound>` puts a clip at the playhead. Aim at a ragdoll as you add it, and it speaks the line, its jaw moving with the sound. `timeline_unsound` takes clips off.
+
+Sandbox's autosave keeps your shots with the world, so they're there next time.
+
+## 4. Record and render
+
+Your game records everything from the moment you join a server. Play your timeline, then save the recording:
+
+1. Type `replay save` in the console. It says where the replay went.
+2. Watch it with `replay play`. **N** looks through your film cameras, a right click flies your camera path, **K** pauses, and **[** and **]** change the speed.
+3. Render it to a video by starting the game with the replay and Movie Maker, as [Making a video](/play/replays/#making-a-video) shows: every frame is drawn in full, however slow your computer is.
+
+For a still, pause where you want it and type `screenshot 4k` (or `2`, `3`, `4`, `8k`) for a picture bigger than your screen. Add `clear` for a see-through sky. See [Posters](/play/replays/#posters).
+
+<Aside>
+Everything a timeline does happens on the server, so everyone on it sees your film as you make it, and every player's replay holds it.
+</Aside>

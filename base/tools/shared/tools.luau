@@ -817,9 +817,31 @@ local TimelineHandle: NetDescriptor<{ handle: number, dx: number, dy: number }> 
     dy = "number",
 })
 
-local CameraSettings: NetDescriptor<{ fieldOfView: number, shake: number? }> = Net.define("tool_camera_settings", {
+-- The look fields are the Camera tool card's look sliders: exposure,
+-- contrast, saturation, warmth (-1 cool to 1 warm), vignette, grain,
+-- bloom, and bars (1 none, 2 for 1.85, 3 for 2.39).
+local CameraSettings: NetDescriptor<{
+    fieldOfView: number,
+    shake: number?,
+    exposure: number?,
+    contrast: number?,
+    saturation: number?,
+    warmth: number?,
+    vignette: number?,
+    grain: number?,
+    bloom: number?,
+    bars: number?,
+}> = Net.define("tool_camera_settings", {
     fieldOfView = "number",
     shake = "number?",
+    exposure = "number?",
+    contrast = "number?",
+    saturation = "number?",
+    warmth = "number?",
+    vignette = "number?",
+    grain = "number?",
+    bloom = "number?",
+    bars = "number?",
 })
 
 -- Soft body settings: everything Jolt uses to run a soft object
