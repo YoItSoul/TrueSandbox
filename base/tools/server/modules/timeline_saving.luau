@@ -43,6 +43,10 @@ local EASES: { [string]: Keys.Ease } = {
     ["strong out"] = "strong out",
     overshoot = "overshoot",
     anticipate = "anticipate",
+    ["strong in out"] = "strong in out",
+    ["anticipate overshoot"] = "anticipate overshoot",
+    ["slow middle"] = "slow middle",
+    snap = "snap",
     custom = "custom",
 }
 

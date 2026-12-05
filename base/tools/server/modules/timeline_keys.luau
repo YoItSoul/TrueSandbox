@@ -33,10 +33,28 @@ export type Ease =
     | "strong out"
     | "overshoot"
     | "anticipate"
+    | "strong in out"
+    | "anticipate overshoot"
+    | "slow middle"
+    | "snap"
     | "custom"
 
 -- The easings in the order a press of the easing key goes through.
-local EASES: { Ease } = { "smooth", "straight", "hold", "ease in", "ease out", "strong in", "strong out", "overshoot", "anticipate" }
+local EASES: { Ease } = {
+    "smooth",
+    "straight",
+    "hold",
+    "ease in",
+    "ease out",
+    "strong in",
+    "strong out",
+    "overshoot",
+    "anticipate",
+    "strong in out",
+    "anticipate overshoot",
+    "slow middle",
+    "snap",
+}
 
 -- The curve easings, as CSS's cubic-bezier: two handles, (x1, y1) and
 -- (x2, y2), between the key at (0, 0) and the next at (1, 1). A y
@@ -50,6 +68,14 @@ local HANDLES: { [string]: { number } } = {
     ["strong out"] = { 0.16, 1, 0.3, 1 },
     overshoot = { 0.34, 1.56, 0.64, 1 },
     anticipate = { 0.36, 0, 0.66, -0.56 },
+    -- Slow to leave, quick through the middle, slow to arrive: a big move.
+    ["strong in out"] = { 0.87, 0, 0.13, 1 },
+    -- Backs up first, then goes past and settles: a cartoon move.
+    ["anticipate overshoot"] = { 0.68, -0.6, 0.32, 1.6 },
+    -- Quick away, a hang in the middle, quick in: a jump's top, a toss.
+    ["slow middle"] = { 0.15, 0.85, 0.85, 0.15 },
+    -- Waits, then gets there all at once: a door slamming, a head turning.
+    snap = { 0.9, 0, 1, 0.3 },
 }
 
 -- Where a thing (or one of its bones) is, and how it's turned.

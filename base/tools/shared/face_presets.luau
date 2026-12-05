@@ -49,6 +49,8 @@ local FROWN = both("mouthFrownLeft", "mouthFrownRight", 0.8)
 local BROWS_DOWN = both("browDownLeft", "browDownRight", 0.8)
 local BLINK = both("eyeBlinkLeft", "eyeBlinkRight", 1)
 local WIDE = both("eyeWideLeft", "eyeWideRight", 1)
+local SQUINT = both("eyeSquintLeft", "eyeSquintRight", 0.5)
+local PRESS = both("mouthPressLeft", "mouthPressRight", 0.5)
 
 local PRESETS: { Preset } = {
     { name = "Neutral", jaw = 0, lids = 0 },
@@ -61,6 +63,42 @@ local PRESETS: { Preset } = {
     { name = "Frowning", jaw = 0, lids = 0.1, shapes = joined(FROWN, BROWS_DOWN) },
     { name = "Angry", jaw = 0.1, lids = 0.2, shapes = joined(BROWS_DOWN, both("noseSneerLeft", "noseSneerRight", 0.6), FROWN) },
     { name = "Sad", jaw = 0, lids = 0.25, eyes = vector.create(0, -0.4, 1), shapes = joined(FROWN, { browInnerUp = 0.8 }) },
+    {
+        name = "Laughing",
+        jaw = 0.55,
+        lids = 0.35,
+        shapes = joined(both("mouthSmileLeft", "mouthSmileRight", 1), both("cheekSquintLeft", "cheekSquintRight", 0.8), SQUINT),
+    },
+    {
+        name = "Scared",
+        jaw = 0.35,
+        lids = 0,
+        shapes = joined(WIDE, { browInnerUp = 1 }, both("browOuterUpLeft", "browOuterUpRight", 0.6), both("mouthStretchLeft", "mouthStretchRight", 0.7)),
+    },
+    {
+        name = "Disgusted",
+        jaw = 0.05,
+        lids = 0.3,
+        shapes = joined(both("noseSneerLeft", "noseSneerRight", 1), both("mouthUpperUpLeft", "mouthUpperUpRight", 0.7), both("browDownLeft", "browDownRight", 0.6)),
+    },
+    { name = "Worried", jaw = 0.05, lids = 0.1, eyes = vector.create(0, -0.2, 1), shapes = joined({ browInnerUp = 0.9 }, PRESS, both("mouthFrownLeft", "mouthFrownRight", 0.3)) },
+    { name = "Confused", jaw = 0.05, lids = 0, eyes = vector.create(0, 0.2, 1), shapes = { browOuterUpLeft = 0.9, browDownRight = 0.5, mouthLeft = 0.4 } },
+    { name = "Smirking", jaw = 0, lids = 0.15, shapes = { mouthSmileLeft = 0.7, mouthDimpleLeft = 0.4, cheekSquintLeft = 0.3 } },
+    { name = "Thinking", jaw = 0, lids = 0.1, eyes = vector.create(0.6, 0.5, 1), shapes = joined(PRESS, { mouthLeft = 0.3, browInnerUp = 0.3 }) },
+    { name = "Determined", jaw = 0, lids = 0.25, shapes = joined(both("browDownLeft", "browDownRight", 0.5), PRESS, SQUINT) },
+    { name = "Suspicious", jaw = 0, lids = 0.4, eyes = vector.create(-0.7, 0, 1), shapes = joined(SQUINT, PRESS, { browDownRight = 0.5 }) },
+    { name = "Bored", jaw = 0.05, lids = 0.45, eyes = vector.create(0.3, -0.1, 1), shapes = joined(both("eyeBlinkLeft", "eyeBlinkRight", 0.4), { mouthRollLower = 0.3 }) },
+    {
+        name = "Pained",
+        jaw = 0.25,
+        lids = 0.6,
+        shapes = joined(both("eyeSquintLeft", "eyeSquintRight", 1), { browInnerUp = 0.6 }, both("mouthStretchLeft", "mouthStretchRight", 0.6)),
+    },
+    { name = "Pouting", jaw = 0, lids = 0.1, shapes = joined({ mouthPucker = 0.8, browInnerUp = 0.4 }, both("mouthFrownLeft", "mouthFrownRight", 0.3)) },
+    { name = "Kissing", jaw = 0, lids = 0.6, shapes = joined({ mouthPucker = 1, mouthFunnel = 0.3 }, both("eyeBlinkLeft", "eyeBlinkRight", 0.6)) },
+    { name = "Puffed cheeks", jaw = 0, lids = 0, shapes = { cheekPuff = 1, mouthClose = 0.3 } },
+    { name = "Tongue out", jaw = 0.35, lids = 0.2, shapes = joined({ tongueOut = 1 }, both("mouthSmileLeft", "mouthSmileRight", 0.3)) },
+    { name = "Yawning", jaw = 1, lids = 0.7, shapes = joined(both("eyeBlinkLeft", "eyeBlinkRight", 0.7), { browInnerUp = 0.5 }, both("mouthStretchLeft", "mouthStretchRight", 0.3)) },
     { name = "Sleepy", jaw = 0.05, lids = 0.6, eyes = vector.create(0, -0.3, 1), shapes = both("eyeBlinkLeft", "eyeBlinkRight", 0.6) },
     { name = "Eyes closed", jaw = 0, lids = 1, shapes = BLINK },
     { name = "Winking", jaw = 0, lids = 0, shapes = joined(SMILE, { eyeBlinkLeft = 1 }) },
