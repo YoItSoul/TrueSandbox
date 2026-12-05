@@ -7,6 +7,8 @@ file = "models/robot.glb"
 kind = "rig"
 animations_from = "kinemation_weapons:role_player_body"
 grip_scale = 2.2
+# Its hands are about twice a person's, so what it holds is drawn 1.6 times as big.
+held_scale = 1.6
 ragdoll_mass = 110
 ragdoll = [
     { bone = "pelvis", radius = 0.17 },
