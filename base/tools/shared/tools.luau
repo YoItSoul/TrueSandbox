@@ -809,6 +809,14 @@ local FaceAct: NetDescriptor<{ action: string, steps: number }> = Net.define("to
     steps = "number",
 })
 
+-- Timeline: your game asks to move a curve handle (1 or 2) of the
+-- keys at the playhead a step: dx and dy are each -1, 0, or 1.
+local TimelineHandle: NetDescriptor<{ handle: number, dx: number, dy: number }> = Net.define("tool_timeline_handle", {
+    handle = "number",
+    dx = "number",
+    dy = "number",
+})
+
 local CameraSettings: NetDescriptor<{ fieldOfView: number }> = Net.define("tool_camera_settings", {
     fieldOfView = "number",
 })
@@ -897,6 +905,7 @@ return table.freeze({
     CameraPathPlay = CameraPathPlay,
     CameraPathLoad = CameraPathLoad,
     TimelineAct = TimelineAct,
+    TimelineHandle = TimelineHandle,
     FingerAct = FingerAct,
     FaceAct = FaceAct,
     ToolPicked = ToolPicked,

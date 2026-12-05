@@ -35,7 +35,7 @@
 -- server/modules/timeline_keys.luau.
 --
 -- You can have up to 8 shots, each a timeline of its own (section 6),
--- and they're kept with Sandbox's autosave (section 7, and
+-- and they're kept with Sandbox's autosave (section 8, and
 -- server/modules/timeline_saving.luau).
 --
 -- Things on your timeline are frozen once it plays or shows a time,
@@ -61,6 +61,7 @@
 local Shared = require("../../shared/tools")
 local Keys = require("./timeline_keys")
 local Saving = require("./timeline_saving")
+local Audio = require("./timeline_audio")
 
 type Key = Keys.Key
 type Thing = Keys.Thing
@@ -90,7 +91,8 @@ type Drag = { picked: { Picked }, isCopy: boolean, at: number, when: number }
 -- `isDue` says the things should be shown at the playhead on the
 -- next tick, after a seek or an edit.
 -- `focus` is the thing you last keyed or aimed an edit at.
-type Timeline = { things: { Thing }, playhead: number, isPlaying: boolean, isDue: boolean, drag: Drag?, focus: Thing? }
+-- `audio` is the shot's sound clips (server/modules/timeline_audio.luau).
+type Timeline = { things: { Thing }, playhead: number, isPlaying: boolean, isDue: boolean, drag: Drag?, focus: Thing?, audio: { Audio.Clip } }
 
 -- Each player's shots, and which one is out. Only that one plays and
 -- takes edits.
@@ -99,7 +101,7 @@ type Shots = { list: { Timeline }, current: number }
 local shotsByPlayer: { [ServerPlayer]: Shots } = {}
 
 local function newTimeline(): Timeline
-    return { things = {}, playhead = 0, isPlaying = false, isDue = false, drag = nil, focus = nil }
+    return { things = {}, playhead = 0, isPlaying = false, isDue = false, drag = nil, focus = nil, audio = {} }
 end
 
 local function shotsOf(player: ServerPlayer): Shots
@@ -132,8 +134,17 @@ local function thingFor(timeline: Timeline, entity: ServerEntity): Thing?
 end
 
 -- The last key's time: the timeline plays up to there.
+-- A shot with nothing on it: no things, and no sound clips.
+local function isEmpty(timeline: Timeline): boolean
+    return #timeline.things == 0 and #timeline.audio == 0
+end
+
+-- The shot plays up to its last key, or the end of its last clip.
 local function lengthOf(timeline: Timeline): number
     local length = 0
+    for _, clip in timeline.audio do
+        length = math.max(length, clip.start + clip.length)
+    end
     for _, thing in timeline.things do
         local last = thing.keys[#thing.keys]
         if last then
@@ -209,11 +220,15 @@ local function share(player: ServerPlayer)
     for _, thing in timeline.things do
         local seconds: { JsonValue } = {}
         local eases: { JsonValue } = {}
+        local handles: { JsonValue } = {}
         for _, key in thing.keys do
             table.insert(seconds, key.seconds)
             table.insert(eases, key.ease)
+            local own = Keys.handlesOf(key)
+            local listed: { JsonValue } = if own then { own[1], own[2], own[3], own[4] } else {}
+            table.insert(handles, listed)
         end
-        local row: JsonValue = { name = shortName(thing.entity), keys = seconds, eases = eases }
+        local row: JsonValue = { name = shortName(thing.entity), keys = seconds, eases = eases, handles = handles }
         table.insert(things, row)
     end
     local shots = shotsOf(player)
@@ -221,6 +236,7 @@ local function share(player: ServerPlayer)
         things = things,
         length = lengthOf(timeline),
         playing = timeline.isPlaying,
+        audio = Audio.shown(timeline.audio),
         shot = shots.current,
         shots = #shots.list,
     }
@@ -357,6 +373,9 @@ local function setPlaying(player: ServerPlayer, isPlaying: boolean)
     end
     timeline.isPlaying = isPlaying
     timeline.isDue = true
+    if not isPlaying then
+        Audio.stopAll(timeline.audio)
+    end
     share(player)
 end
 
@@ -369,6 +388,8 @@ local function seek(player: ServerPlayer, seconds: number)
     local timeline = timelineOf(player)
     timeline.playhead = math.clamp(seconds, 0, MOST_SECONDS)
     timeline.isDue = true
+    -- Clips playing start again from the new time on the next tick.
+    Audio.stopAll(timeline.audio)
     player:setValue("timelinePlayhead", timeline.playhead, { visibleTo = "owner" })
     shareOnion(player, timeline)
 end
@@ -576,7 +597,8 @@ local function switchTo(player: ServerPlayer, shots: Shots, target: Timeline)
     local leaving = shots.list[shots.current]
     leaving.isPlaying = false
     leaving.drag = nil
-    if #leaving.things == 0 and leaving ~= target then
+    Audio.stopAll(leaving.audio)
+    if isEmpty(leaving) and leaving ~= target then
         table.remove(shots.list, shots.current)
     end
     shots.current = table.find(shots.list, target) or 1
@@ -597,7 +619,7 @@ end
 local function newShot(player: ServerPlayer)
     local shots = shotsOf(player)
     local was = shots.list[shots.current]
-    if #was.things == 0 then
+    if isEmpty(was) then
         return
     elseif #shots.list >= MOST_SHOTS then
         Messages.post("chat:tell", { matchId = player.matchId, text = `You can have at most {MOST_SHOTS} shots.` })
@@ -626,6 +648,36 @@ local function newShot(player: ServerPlayer)
     end)
 end
 
+-- A curve handle of every key at the playhead moves a step, and the
+-- key's easing becomes "custom" with those handles: x stays from 0 to
+-- 1, and y from -1 to 2, so a curve can go back or on past its keys.
+local HANDLE_STEP = 0.05
+
+local function moveHandle(player: ServerPlayer, timeline: Timeline, handle: number, dx: number, dy: number)
+    local picked = keysAtPlayhead(player, timeline)
+    if #picked == 0 or (handle ~= 1 and handle ~= 2) then
+        return
+    end
+    local snapshot = snapshotOf(timeline)
+    for _, pick in picked do
+        local key = pick.key
+        local handles = table.clone(Keys.handlesOf(key) or { 0, 0, 1, 1 })
+        local xAt, yAt = handle * 2 - 1, handle * 2
+        handles[xAt] = math.clamp(handles[xAt] + dx * HANDLE_STEP, 0, 1)
+        handles[yAt] = math.clamp(handles[yAt] + dy * HANDLE_STEP, -1, 2)
+        key.ease = "custom"
+        key.handles = handles
+    end
+    edited(player, timeline, picked, `Timeline: curve handle {handle}`, snapshot)
+end
+
+Net.listen(Shared.TimelineHandle, function(player, request)
+    local dx, dy = math.clamp(math.round(request.dx), -1, 1), math.clamp(math.round(request.dy), -1, 1)
+    if dx == dx and dy == dy then
+        moveHandle(player, timelineOf(player), math.round(request.handle), dx, dy)
+    end
+end)
+
 -- What only your own game asks, besides playing and showing a time:
 -- the edits, which work on what you aim at.
 Net.listen(Shared.TimelineAct, function(player, request)
@@ -648,6 +700,8 @@ end)
 Messages.listen("tools:timeline", function(data: any)
     local player = if type(data) == "table" and type(data.matchId) == "string" then Players.get(data.matchId) else nil
     if not player then
+        return
+    elseif data.action == "sound" then
         return
     elseif data.action ~= "key" then
         act(player, data.action, data.seconds)
@@ -700,6 +754,7 @@ Events.FixedUpdate:connect(function(seconds)
             timeline.playhead = math.min(timeline.playhead + seconds, length)
             if timeline.playhead >= length then
                 timeline.isPlaying = false
+                Audio.stopAll(timeline.audio)
                 share(player)
             end
             player:setValue("timelinePlayhead", timeline.playhead, { visibleTo = "owner" })
@@ -708,11 +763,114 @@ Events.FixedUpdate:connect(function(seconds)
         for _, thing in timeline.things do
             Keys.show(thing, timeline.playhead)
         end
+        if timeline.isPlaying then
+            Audio.play(timeline.audio, timeline.playhead, seconds)
+        end
     end
 end)
 
 -- ============================================================
--- 7. Kept with the world
+-- 7. Sound clips
+-- ============================================================
+-- A clip goes on at the playhead, from the console or another mod.
+-- Aim at a ragdoll as you add one and it speaks the clip: its jaw
+-- moves with the sound (lip sync, server/modules/timeline_audio.luau).
+--
+--   timeline_sound <sound> [volume]   a clip at the playhead
+--   timeline_unsound                  take off the clips under it
+--
+-- Another server mod can add one with
+--
+--   Messages.post("tools:timeline", { matchId = player.matchId, action = "sound", sound = "line_01", seconds = 2, volume = 1, id = speaker.id })
+--
+-- where `seconds`, `volume`, and `id` (the speaker) can be left out.
+local MOST_CLIPS = 16
+
+local function tell(player: ServerPlayer, text: string)
+    Messages.post("chat:tell", { matchId = player.matchId, text = text })
+end
+
+local function addClip(player: ServerPlayer, sound: string, volume: number, speaker: ServerEntity?)
+    local timeline = timelineOf(player)
+    if #timeline.audio >= MOST_CLIPS then
+        tell(player, `A shot has at most {MOST_CLIPS} sound clips.`)
+        return
+    end
+    local clip, problem = Audio.clipFor(sound, timeline.playhead, volume, speaker)
+    if not clip then
+        tell(player, problem or `There's no sound named "{sound}".`)
+        return
+    end
+    table.insert(timeline.audio, clip)
+    undoable(player, if speaker then { speaker } else {}, `Timeline: sound {sound}`, function()
+        local index = table.find(timeline.audio, clip)
+        if index then
+            Audio.stopAll({ clip })
+            table.remove(timeline.audio, index)
+        end
+    end)
+    share(player)
+end
+
+local function removeClips(player: ServerPlayer)
+    local timeline = timelineOf(player)
+    local removed: { Audio.Clip } = {}
+    for index = #timeline.audio, 1, -1 do
+        local clip = timeline.audio[index]
+        if Audio.isAt(clip, timeline.playhead) then
+            Audio.stopAll({ clip })
+            table.remove(timeline.audio, index)
+            table.insert(removed, clip)
+        end
+    end
+    if #removed == 0 then
+        return
+    end
+    undoable(player, {}, `Timeline: remove {if #removed == 1 then "a sound" else `{#removed} sounds`}`, function()
+        for _, clip in removed do
+            table.insert(timeline.audio, clip)
+        end
+    end)
+    share(player)
+end
+
+-- The ragdoll you aim at, as a speaker, if you may change it.
+local function aimedSpeaker(player: ServerPlayer): ServerEntity?
+    local hit = Physics.raycast(player.eyePosition, player.lookDirection, { range = PICK_REACH, ignore = { player } })
+    local entity = if hit then hit.entity else nil
+    return if entity and #entity.bones > 0 and entity:allows(player) then entity else nil
+end
+
+Console.command("timeline_sound", { help = "timeline_sound <sound> [volume]: a sound clip on your timeline at the playhead. Aim at a ragdoll to have it speak the clip." }, function(caller, text)
+    local sound, volume = string.match(text, "^%s*(%S+)%s*(%S*)")
+    if caller and sound then
+        addClip(caller, sound, tonumber(volume) or 1, aimedSpeaker(caller))
+    elseif caller then
+        tell(caller, "timeline_sound takes a sound's name, and a volume if you like: timeline_sound door_open 0.8")
+    end
+end)
+
+Messages.listen("tools:timeline", function(data: any)
+    local player = if type(data) == "table" and type(data.matchId) == "string" then Players.get(data.matchId) else nil
+    if not player or data.action ~= "sound" or type(data.sound) ~= "string" then
+        return
+    end
+    if isTime(data.seconds) then
+        seek(player, data.seconds)
+    end
+    local speaker = if type(data.id) == "number" then Entities.get(data.id) else nil
+    local volume = if type(data.volume) == "number" and data.volume == data.volume then data.volume else 1
+    addClip(player, data.sound, volume, if speaker and speaker:allows(player) then speaker else nil)
+end)
+
+Console.command("timeline_unsound", { help = "timeline_unsound: takes the sound clips under the playhead off your timeline" }, function(caller)
+    if caller then
+        removeClips(caller)
+    end
+end)
+
+-- ============================================================
+-- 8. Kept with the world
 -- ============================================================
 -- Sandbox's autosave asks for our part and hands it back when the
 -- build is brought back (server/modules/timeline_saving.luau). Shots
@@ -730,11 +888,31 @@ end
 local function shotsData(shots: Shots): JsonValue?
     local saved: { JsonValue } = {}
     for _, timeline in shots.list do
-        if #timeline.things > 0 then
-            table.insert(saved, Saving.shotData(timeline.playhead, timeline.things))
+        if not isEmpty(timeline) then
+            local clips: { Saving.SavedClip } = {}
+            for _, clip in timeline.audio do
+                table.insert(clips, { sound = clip.sound, start = clip.start, volume = clip.volume, speaker = clip.speaker })
+            end
+            table.insert(saved, Saving.shotData(timeline.playhead, timeline.things, clips))
         end
     end
     return if #saved > 0 then { shots = saved } else nil
+end
+
+-- A shot read back, as a timeline: its things and its sound clips.
+local function timelineFrom(saved: Saving.SavedShot): Timeline
+    local timeline = newTimeline()
+    timeline.playhead = saved.playhead
+    for _, found in saved.things do
+        table.insert(timeline.things, { entity = found.entity, keys = found.keys, freezing = freezingOf(found.entity) })
+    end
+    for _, clip in saved.audio do
+        local made = Audio.clipFor(clip.sound, clip.start, clip.volume, clip.speaker)
+        if made then
+            table.insert(timeline.audio, made)
+        end
+    end
+    return timeline
 end
 
 -- Saved shots back on `player`'s timeline, after any of theirs with
@@ -747,20 +925,15 @@ local function restoreShots(player: ServerPlayer, data: any)
     dropLost(player, shots)
     local kept: { Timeline } = {}
     for _, timeline in shots.list do
-        if #timeline.things > 0 then
+        if not isEmpty(timeline) then
             table.insert(kept, timeline)
         end
     end
     shots.list = kept
     for _, value in data.shots do
         local saved = if #shots.list < MOST_SHOTS then Saving.shotFrom(player, value, MOST_THINGS, MOST_KEYS) else nil
-        if saved and #saved.things > 0 then
-            local timeline = newTimeline()
-            timeline.playhead = saved.playhead
-            for _, found in saved.things do
-                table.insert(timeline.things, { entity = found.entity, keys = found.keys, freezing = freezingOf(found.entity) })
-            end
-            table.insert(shots.list, timeline)
+        if saved and (#saved.things > 0 or #saved.audio > 0) then
+            table.insert(shots.list, timelineFrom(saved))
         end
     end
     if #shots.list == 0 then

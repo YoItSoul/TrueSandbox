@@ -24,6 +24,9 @@
 --   Home           back to the start
 --   Delete         take the keys at the playhead off
 --   End            change how they ease: smooth, straight, hold
+--   B              edit the curve of the keys at the playhead: the
+--                  first handle, the second, then back to scrubbing;
+--                  while editing, the arrows move the handle
 --   O              onion skin for every thing, or just the one
 --                  (client/modules/timeline_onion.luau)
 --   Page Up/Down   the shot before or after: each shot is a timeline
@@ -48,6 +51,7 @@ local SHORTEST = 5 -- seconds the strip always shows
 local AFTER_LAST = 1 -- seconds the strip shows past the last key
 local SAME_KEY = 1 / 120 -- seconds: a key this near the playhead is at it
 local MOST_ROWS = 8
+local MOST_CLIP_ROWS = 4
 
 local WIDTH = 820
 local NAMES = 170 -- pixels for the column of names
@@ -55,6 +59,13 @@ local RULER = 28 -- pixels for the seconds along the top
 local ROW = 24 -- pixels for each thing's row
 local HELP_LINE = 22
 local HELP = HELP_LINE * 2 + 4 -- pixels for the two lines of keys along the bottom
+local CURVE = 84 -- pixels for the curve of the key at the playhead
+local CURVE_BOX = 64 -- the curve's square, in pixels
+local CURVE_SAMPLES = 24
+
+-- Which curve handle the arrow keys move: 0 for none (they scrub and
+-- jump), 1 or 2. B goes round them.
+local editingHandle = 0
 local PAD = 8
 local DOT = 5
 local RING = 8
@@ -68,9 +79,11 @@ local DIM: Color = { r = 0.62, g = 0.66, b = 0.72, a = 1 }
 local KEY: Color = { r = 1, g = 0.78, b = 0.25, a = 1 }
 local PICKED: Color = { r = 1, g = 1, b = 1, a = 0.9 }
 local PLAYHEAD: Color = { r = 1, g = 0.35, b = 0.25, a = 1 }
+local CLIP: Color = { r = 0.35, g = 0.7, b = 1, a = 0.8 }
 
-type Row = { name: string, keys: { number }, eases: { string } }
-type Shown = { things: { Row }, length: number, playing: boolean, shot: number, shots: number }
+type Row = { name: string, keys: { number }, eases: { string }, handles: { { number } } }
+type Clip = { sound: string, start: number, length: number, speaks: boolean }
+type Shown = { things: { Row }, audio: { Clip }, length: number, playing: boolean, shot: number, shots: number }
 
 -- ============================================================
 -- 1. Reading the server's values
@@ -78,7 +91,7 @@ type Shown = { things: { Row }, length: number, playing: boolean, shot: number, 
 
 local function shownNow(): Shown
     local value = LocalPlayer:getValue("timeline", {} :: { [string]: JsonValue }) :: any
-    local shown: Shown = { things = {}, length = 0, playing = false, shot = 1, shots = 1 }
+    local shown: Shown = { things = {}, audio = {}, length = 0, playing = false, shot = 1, shots = 1 }
     if type(value) ~= "table" then
         return shown
     end
@@ -86,13 +99,19 @@ local function shownNow(): Shown
     shown.playing = value.playing == true
     shown.shot = if type(value.shot) == "number" then value.shot else 1
     shown.shots = if type(value.shots) == "number" then value.shots else 1
+    for _, clip in if type(value.audio) == "table" then value.audio else {} do
+        if type(clip) == "table" and type(clip.sound) == "string" and type(clip.start) == "number" and type(clip.length) == "number" then
+            table.insert(shown.audio, { sound = clip.sound, start = clip.start, length = clip.length, speaks = clip.speaks == true })
+        end
+    end
     if type(value.things) ~= "table" then
         return shown
     end
     for _, thing in value.things do
         if type(thing) == "table" and type(thing.name) == "string" and type(thing.keys) == "table" then
             local eases = if type(thing.eases) == "table" then thing.eases else {}
-            table.insert(shown.things, { name = thing.name, keys = thing.keys, eases = eases })
+            local handles = if type(thing.handles) == "table" then thing.handles else {}
+            table.insert(shown.things, { name = thing.name, keys = thing.keys, eases = eases, handles = handles })
         end
     end
     return shown
@@ -123,8 +142,68 @@ end
 -- 2. Drawing the strip
 -- ============================================================
 
-local function heightFor(rows: number): number
-    return PAD * 2 + RULER + math.max(rows, 1) * ROW + HELP
+-- The first key at the playhead, top row first: its easing, and its
+-- curve's handles (none for hold).
+local function keyAtPlayhead(): (string?, { number }?)
+    local playhead = playheadNow()
+    for _, thing in shownNow().things do
+        for at, seconds in thing.keys do
+            if math.abs(seconds - playhead) <= SAME_KEY then
+                local handles = thing.handles[at]
+                return thing.eases[at], if type(handles) == "table" and #handles == 4 then handles else nil
+            end
+        end
+    end
+    return nil, nil
+end
+
+local function rowCount(shown: Shown): number
+    return math.max(math.min(#shown.things, MOST_ROWS) + math.min(#shown.audio, MOST_CLIP_ROWS), 1)
+end
+
+local function heightFor(shown: Shown): number
+    local ease = keyAtPlayhead()
+    return PAD * 2 + RULER + rowCount(shown) * ROW + HELP + (if ease then CURVE else 0)
+end
+
+-- A cubic-bezier curve's point at t, as the server eases by
+-- (server/modules/timeline_keys.luau).
+local function curvePoint(handles: { number }, t: number): (number, number)
+    local u = 1 - t
+    local function along(a: number, b: number): number
+        return 3 * u * u * t * a + 3 * u * t * t * b + t * t * t
+    end
+    return along(handles[1], handles[3]), along(handles[2], handles[4])
+end
+
+-- The key at the playhead's easing, drawn in a square: from the key at
+-- the bottom left to the next at the top right, with its handles.
+local function drawCurve(paint: Painter, x: number, y: number, ease: string, handles: { number }?)
+    local editing = if editingHandle > 0 then ` · editing handle {editingHandle} with the arrows` else ""
+    paint:text({ text = `Easing: {ease}{editing}`, x = x + CURVE_BOX + PAD * 2, y = y + CURVE_BOX / 2 - 8, textSize = TEXT_SIZE - 2, color = TEXT })
+    paint:rect({ x = x, y = y, width = CURVE_BOX, height = CURVE_BOX, color = RULE })
+    local function at(cx: number, cy: number): Point2
+        return { x = x + cx * CURVE_BOX, y = y + CURVE_BOX - cy * CURVE_BOX }
+    end
+    if not handles then
+        paint:line({ from = at(0, 0), to = at(1, 0), color = KEY, width = 2 })
+        paint:line({ from = at(1, 0), to = at(1, 1), color = KEY, width = 2 })
+        return
+    end
+    local last = at(0, 0)
+    for step = 1, CURVE_SAMPLES do
+        local cx, cy = curvePoint(handles, step / CURVE_SAMPLES)
+        local point = at(cx, cy)
+        paint:line({ from = last, to = point, color = KEY, width = 2 })
+        last = point
+    end
+    for handle = 1, 2 do
+        local corner = if handle == 1 then at(0, 0) else at(1, 1)
+        local point = at(handles[handle * 2 - 1], handles[handle * 2])
+        local color = if editingHandle == handle then PLAYHEAD else PICKED
+        paint:line({ from = corner, to = point, color = color, width = 1 })
+        paint:circle({ x = point.x, y = point.y, radius = 4, color = color })
+    end
 end
 
 -- Every second has a tick, labelled, or every 5 or 10 on a long
@@ -133,7 +212,8 @@ local function labelEvery(span: number): number
     return if span <= 12 then 1 elseif span <= 60 then 5 else 10
 end
 
--- A key's mark, by how it eases into the next.
+-- A key's mark, by how it eases into the next: a dot for smooth, a
+-- diamond for straight, a square for hold, a triangle for a curve.
 local function drawKey(paint: Painter, x: number, y: number, ease: string?, isPicked: boolean)
     if isPicked then
         paint:circle({ x = x, y = y, radius = RING, color = PICKED, outline = 2 })
@@ -143,6 +223,9 @@ local function drawKey(paint: Painter, x: number, y: number, ease: string?, isPi
         paint:shape({ points = points, color = KEY })
     elseif ease == "hold" then
         paint:rect({ x = x - DOT, y = y - DOT, width = DOT * 2, height = DOT * 2, color = KEY })
+    elseif ease and ease ~= "smooth" then
+        local points: { Point2 } = { { x = x, y = y - DOT - 1 }, { x = x + DOT + 1, y = y + DOT }, { x = x - DOT - 1, y = y + DOT } }
+        paint:shape({ points = points, color = KEY })
     else
         paint:circle({ x = x, y = y, radius = DOT, color = KEY })
     end
@@ -154,7 +237,7 @@ local function keyText(name: string, fallback: string): string
 end
 
 local function helpLines(): (string, string)
-    local editing = `{keyText("drag", "Shift")} drags keys · {keyText("copy", "Alt")} copies · {keyText("remove", "Delete")} removes · {keyText("ease", "End")} easing`
+    local editing = `{keyText("drag", "Shift")} drags keys · {keyText("copy", "Alt")} copies · {keyText("remove", "Delete")} removes · {keyText("ease", "End")} easing · {keyText("handles", "B")} curve handles`
     local moving = `{keyText("previous", "Up")}/{keyText("next", "Down")} next key · {keyText("previous_shot", "PageUp")}/{keyText("next_shot", "PageDown")} shots · {keyText("new_shot", "Insert")} new shot · {keyText("onion", "O")} onion skin`
     return editing, moving
 end
@@ -164,7 +247,8 @@ local function draw(paint: Painter, width: number, height: number)
     local playhead = playheadNow()
     local span = math.max(SHORTEST, shown.length + AFTER_LAST)
     local left, right = NAMES, width - PAD
-    local bottom = height - PAD - HELP
+    local ease, handles = keyAtPlayhead()
+    local bottom = height - PAD - HELP - (if ease then CURVE else 0)
     local function xOf(seconds: number): number
         return left + (right - left) * math.clamp(seconds / span, 0, 1)
     end
@@ -190,8 +274,22 @@ local function draw(paint: Painter, width: number, height: number)
             drawKey(paint, xOf(seconds), y + ROW / 2, thing.eases[at], math.abs(seconds - playhead) <= SAME_KEY)
         end
     end
+    -- Each sound clip as a bar over the time it plays, after the things.
+    local clipsFrom = PAD + RULER + math.min(#shown.things, MOST_ROWS) * ROW
+    for index = 1, math.min(#shown.audio, MOST_CLIP_ROWS) do
+        local clip = shown.audio[index]
+        local y = clipsFrom + (index - 1) * ROW
+        local label = if clip.speaks then `Voice: {clip.sound}` else `Sound: {clip.sound}`
+        paint:text({ text = label, x = PAD, y = y, width = NAMES - PAD * 2, textSize = TEXT_SIZE - 2, color = DIM })
+        local from, to = xOf(clip.start), xOf(clip.start + clip.length)
+        paint:rect({ x = from, y = y + 6, width = math.max(to - from, 2), height = ROW - 12, color = CLIP, corners = 3 })
+    end
     local x = xOf(playhead)
     paint:line({ from = { x = x, y = PAD }, to = { x = x, y = bottom }, color = PLAYHEAD, width = 2 })
+    if ease then
+        drawCurve(paint, PAD, bottom + (CURVE - CURVE_BOX) / 2, ease, handles)
+        bottom += CURVE
+    end
     local editing, moving = helpLines()
     paint:text({ text = editing, x = PAD, y = bottom + 4, textSize = TEXT_SIZE - 2, color = DIM })
     paint:text({ text = moving, x = PAD, y = bottom + 4 + HELP_LINE, textSize = TEXT_SIZE - 2, color = DIM })
@@ -221,7 +319,7 @@ local function start(isOut: () -> boolean, card: UIPanel)
     local strip = UI.canvas({
         parent = card,
         width = WIDTH,
-        height = heightFor(1),
+        height = PAD * 2 + RULER + ROW + HELP,
         visible = false,
         everyFrame = true,
         draw = draw,
@@ -240,6 +338,17 @@ local function start(isOut: () -> boolean, card: UIPanel)
                 act()
             end
         end
+    end
+    timelineAction("handles", "B", "move a curve handle with the arrows: the first, the second, or none").pressed:connect(whenOut(function()
+        editingHandle = (editingHandle + 1) % 3
+    end))
+    -- While a handle is being edited, the arrows move it.
+    local function moveHandle(dx: number, dy: number): boolean
+        if editingHandle == 0 then
+            return false
+        end
+        Net.send(Shared.TimelineHandle, { handle = editingHandle, dx = dx, dy = dy })
+        return true
     end
     timelineAction("start", "Home", "back to the start").pressed:connect(whenOut(function()
         ask("seek", 0)
@@ -263,6 +372,9 @@ local function start(isOut: () -> boolean, card: UIPanel)
     for name, direction in JUMPS do
         local label = if direction < 0 then "jump to the key before" else "jump to the key after"
         timelineAction(name, if direction < 0 then "Up" else "Down", label).pressed:connect(whenOut(function()
+            if moveHandle(0, -direction) then
+                return
+            end
             local seconds = keyBeside(direction)
             if seconds then
                 ask("seek", seconds)
@@ -281,10 +393,14 @@ local function start(isOut: () -> boolean, card: UIPanel)
         ask(scrubVerb(), asked)
     end
     back.pressed:connect(whenOut(function()
-        tap(-1)
+        if not moveHandle(-1, 0) then
+            tap(-1)
+        end
     end))
     forward.pressed:connect(whenOut(function()
-        tap(1)
+        if not moveHandle(1, 0) then
+            tap(1)
+        end
     end))
     Events.Update:connect(function(seconds)
         local out = isOut()
@@ -292,9 +408,9 @@ local function start(isOut: () -> boolean, card: UIPanel)
         if not out then
             return
         end
-        strip.height = heightFor(math.min(#shownNow().things, MOST_ROWS))
+        strip.height = heightFor(shownNow())
         local direction = (if forward:isDown() then 1 else 0) - (if back:isDown() then 1 else 0)
-        if direction == 0 then
+        if direction == 0 or editingHandle > 0 then
             held = 0
             return
         end

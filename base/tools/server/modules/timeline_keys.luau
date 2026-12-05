@@ -23,10 +23,34 @@
 -- kind or whether it casts shadows, comes from the first key.
 -- ============================================================
 
-export type Ease = "smooth" | "straight" | "hold"
+export type Ease =
+    "smooth"
+    | "straight"
+    | "hold"
+    | "ease in"
+    | "ease out"
+    | "strong in"
+    | "strong out"
+    | "overshoot"
+    | "anticipate"
+    | "custom"
 
 -- The easings in the order a press of the easing key goes through.
-local EASES: { Ease } = { "smooth", "straight", "hold" }
+local EASES: { Ease } = { "smooth", "straight", "hold", "ease in", "ease out", "strong in", "strong out", "overshoot", "anticipate" }
+
+-- The curve easings, as CSS's cubic-bezier: two handles, (x1, y1) and
+-- (x2, y2), between the key at (0, 0) and the next at (1, 1). A y
+-- below 0 or above 1 goes back past the key, or on past the next.
+local HANDLES: { [string]: { number } } = {
+    smooth = { 0.42, 0, 0.58, 1 },
+    straight = { 0, 0, 1, 1 },
+    ["ease in"] = { 0.42, 0, 1, 1 },
+    ["ease out"] = { 0, 0, 0.58, 1 },
+    ["strong in"] = { 0.7, 0, 0.84, 0 },
+    ["strong out"] = { 0.16, 1, 0.3, 1 },
+    overshoot = { 0.34, 1.56, 0.64, 1 },
+    anticipate = { 0.36, 0, 0.66, -0.56 },
+}
 
 -- Where a thing (or one of its bones) is, and how it's turned.
 export type Place = { position: vector, rotation: vector }
@@ -39,6 +63,12 @@ export type Key = {
     color: Color?,
     light: EntityLight?,
     camera: CameraLens?,
+    -- A ragdoll's drawn bones (fingers, the jaw, eyelids), each a turn
+    -- around its own axes, and the model's shape keys.
+    drawn: Pose?,
+    shapes: { [string]: number }?,
+    -- A "custom" easing's handles: x1, y1, x2, y2.
+    handles: { number }?,
 }
 
 -- How a thing was frozen before it went on the timeline.
@@ -46,12 +76,31 @@ export type Freezing = { frozen: boolean, bones: { [string]: boolean } }
 
 export type Thing = { entity: ServerEntity, keys: { Key }, freezing: Freezing }
 
+-- A ragdoll's pose holds its physics bones too: the drawn ones are
+-- the rest.
+local function drawnOf(entity: ServerEntity, bones: { [string]: Place }): Pose?
+    local pose = if #entity.bones > 0 then entity:getPose() else nil
+    if not pose then
+        return nil
+    end
+    local drawn: Pose = {}
+    for name, turn in pose do
+        if not bones[name] then
+            drawn[name] = turn
+        end
+    end
+    return if next(drawn) then drawn else nil
+end
+
 local function keyNow(entity: ServerEntity, seconds: number): Key
     local bones: { [string]: Place } = {}
     for _, bone in entity.bones do
         bones[bone.name] = { position = bone.position, rotation = bone.rotation }
     end
+    local shapes = entity:getShapes()
     return {
+        drawn = drawnOf(entity, bones),
+        shapes = if next(shapes) then shapes else nil,
         seconds = seconds,
         ease = "smooth",
         place = { position = entity.position, rotation = entity.rotation },
@@ -84,13 +133,45 @@ local function lerpMaybe(from: number?, to: number?, share: number): number?
     return from or to
 end
 
-local function eased(ease: Ease, share: number): number
-    if ease == "hold" then
-        return 0
-    elseif ease == "straight" then
-        return share
+-- A key's handles: its own for "custom", the easing's otherwise, or
+-- nil for hold.
+local function handlesOf(key: Key): { number }?
+    if key.ease == "custom" then
+        return key.handles
     end
-    return share * share * (3 - 2 * share)
+    return HANDLES[key.ease]
+end
+
+-- How far along a cubic-bezier curve is at `x`: the curve's t for x
+-- by Newton's method, then its y.
+local function bezier(handles: { number }, x: number): number
+    local x1, y1, x2, y2 = handles[1], handles[2], handles[3], handles[4]
+    local function along(t: number, a: number, b: number): number
+        local u = 1 - t
+        return 3 * u * u * t * a + 3 * u * t * t * b + t * t * t
+    end
+    local t = x
+    for _ = 1, 8 do
+        local u = 1 - t
+        local slope = 3 * u * u * x1 + 6 * u * t * (x2 - x1) + 3 * t * t * (1 - x2)
+        if math.abs(slope) < 1e-6 then
+            break
+        end
+        t = math.clamp(t - (along(t, x1, x2) - x) / slope, 0, 1)
+    end
+    return along(t, y1, y2)
+end
+
+local function eased(key: Key, share: number): number
+    if key.ease == "hold" then
+        return 0
+    elseif key.ease == "straight" then
+        return share
+    elseif key.ease == "smooth" then
+        return share * share * (3 - 2 * share)
+    end
+    local handles = handlesOf(key)
+    return if handles then bezier(handles, share) else share
 end
 
 local function between(from: Place, to: Place, share: number): Place
@@ -168,7 +249,7 @@ local function keysAround(keys: { Key }, seconds: number): (Key, Key, number)
         if seconds <= after.seconds then
             local span = after.seconds - before.seconds
             local share = if span > 0 then (seconds - before.seconds) / span else 1
-            return before, after, eased(before.ease, share)
+            return before, after, eased(before, share)
         end
     end
     local last = keys[#keys]
@@ -195,6 +276,33 @@ local function showLooks(entity: ServerEntity, before: Key, after: Key, share: n
     end
 end
 
+-- Drawn bones turn the shortest way between their keys, and shape
+-- keys blend their weights; one a key leaves out counts as rest, or 0.
+local function showDrawn(entity: ServerEntity, before: Key, after: Key, share: number)
+    local pose: Pose = {}
+    for name, from in before.drawn or {} do
+        pose[name] = Rotation.blend(from, (after.drawn or {})[name] or vector.zero, share)
+    end
+    for name, to in after.drawn or {} do
+        if not pose[name] then
+            pose[name] = Rotation.blend(vector.zero, to, share)
+        end
+    end
+    if next(pose) then
+        pcall(entity.setPose, entity, pose, nil)
+    end
+    local shapes: { [string]: number } = {}
+    for name, from in before.shapes or {} do
+        shapes[name] = lerp(from, (after.shapes or {})[name] or 0, share)
+    end
+    for name, to in after.shapes or {} do
+        shapes[name] = shapes[name] or lerp(0, to, share)
+    end
+    if next(shapes) then
+        pcall(entity.setShapes, entity, shapes)
+    end
+end
+
 -- Puts the thing where its keys say it is at `seconds`, frozen.
 local function show(thing: Thing, seconds: number)
     if #thing.keys == 0 then
@@ -216,6 +324,7 @@ local function show(thing: Thing, seconds: number)
         end
     end
     showLooks(entity, before, after, share)
+    showDrawn(entity, before, after, share)
 end
 
 local function sortKeys(keys: { Key })
@@ -227,6 +336,7 @@ end
 return table.freeze({
     keyNow = keyNow,
     nextEase = nextEase,
+    handlesOf = handlesOf,
     show = show,
     sortKeys = sortKeys,
 })

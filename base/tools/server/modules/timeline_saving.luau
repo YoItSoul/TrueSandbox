@@ -33,11 +33,24 @@ type Place = Keys.Place
 
 local MARK = "tools:timeline_mark"
 local MOST_SECONDS = 600
-local EASES: { [string]: Keys.Ease } = { smooth = "smooth", straight = "straight", hold = "hold" }
+local EASES: { [string]: Keys.Ease } = {
+    smooth = "smooth",
+    straight = "straight",
+    hold = "hold",
+    ["ease in"] = "ease in",
+    ["ease out"] = "ease out",
+    ["strong in"] = "strong in",
+    ["strong out"] = "strong out",
+    overshoot = "overshoot",
+    anticipate = "anticipate",
+    custom = "custom",
+}
 
--- A shot read back: its playhead, and each thing found, with its keys.
+-- A shot read back: its playhead, each thing found with its keys, and
+-- its sound clips, each speaker found by its mark too.
 export type SavedThing = { entity: ServerEntity, keys: { Key } }
-export type SavedShot = { playhead: number, things: { SavedThing } }
+export type SavedClip = { sound: string, start: number, volume: number, speaker: ServerEntity? }
+export type SavedShot = { playhead: number, things: { SavedThing }, audio: { SavedClip } }
 
 -- ============================================================
 -- 1. Marks
@@ -120,6 +133,18 @@ local function lookData(look: ScreenLook?): JsonValue?
     return data
 end
 
+-- Drawn turns as three numbers each, by bone.
+local function drawnData(drawn: Pose?): JsonValue?
+    if not drawn then
+        return nil
+    end
+    local data: { [string]: JsonValue } = {}
+    for name, turn in drawn do
+        data[name] = numbers({ turn.x, turn.y, turn.z })
+    end
+    return data
+end
+
 local function keyData(key: Key): JsonValue
     local bones: { [string]: JsonValue } = {}
     for name, place in key.bones do
@@ -134,11 +159,24 @@ local function keyData(key: Key): JsonValue
         color = if key.color then colorData(key.color) else nil,
         light = if key.light then lightData(key.light) else nil,
         camera = if lens then { fieldOfView = lens.fieldOfView, focus = lens.focus, blur = lens.blur, look = lookData(lens.look) } else nil,
+        drawn = drawnData(key.drawn),
+        handles = if key.handles then numbers(key.handles) else nil,
+        shapes = key.shapes :: JsonValue?,
     }
 end
 
--- One shot: each thing by its mark, with its keys.
-local function shotData(playhead: number, things: { Keys.Thing }): JsonValue
+local function audioData(audio: { SavedClip }): JsonValue
+    local saved: { JsonValue } = {}
+    for _, clip in audio do
+        local speaker = if clip.speaker and clip.speaker:isValid() then markOf(clip.speaker) else nil
+        local row: JsonValue = { sound = clip.sound, start = clip.start, volume = clip.volume, speaker = speaker }
+        table.insert(saved, row)
+    end
+    return saved
+end
+
+-- One shot: each thing by its mark, with its keys, and its clips.
+local function shotData(playhead: number, things: { Keys.Thing }, audio: { SavedClip }): JsonValue
     local saved: { JsonValue } = {}
     for _, thing in things do
         if thing.entity:isValid() then
@@ -150,7 +188,7 @@ local function shotData(playhead: number, things: { Keys.Thing }): JsonValue
             table.insert(saved, row)
         end
     end
-    return { playhead = playhead, things = saved }
+    return { playhead = playhead, things = saved, audio = audioData(audio) }
 end
 
 -- ============================================================
@@ -250,6 +288,33 @@ local function bonesFrom(value: any): { [string]: Place }?
     return bones
 end
 
+local function drawnFrom(value: any): Pose?
+    if type(value) ~= "table" then
+        return nil
+    end
+    local drawn: Pose = {}
+    for name, data in value do
+        local n = numbersFrom(data, 3)
+        if type(name) == "string" and n then
+            drawn[name] = vector.create(n[1], n[2], n[3])
+        end
+    end
+    return if next(drawn) then drawn else nil
+end
+
+local function shapesFrom(value: any): { [string]: number }?
+    if type(value) ~= "table" then
+        return nil
+    end
+    local shapes: { [string]: number } = {}
+    for name, weight in value do
+        if type(name) == "string" and isNumber(weight) then
+            shapes[name] = math.clamp(weight, 0, 1)
+        end
+    end
+    return if next(shapes) then shapes else nil
+end
+
 local function keyFrom(value: any): Key?
     if type(value) ~= "table" or not isNumber(value.seconds) then
         return nil
@@ -266,6 +331,9 @@ local function keyFrom(value: any): Key?
         color = colorFrom(value.color),
         light = lightFrom(value.light),
         camera = lensFrom(value.camera),
+        drawn = drawnFrom(value.drawn),
+        handles = numbersFrom(value.handles, 4),
+        shapes = shapesFrom(value.shapes),
     }
 end
 
@@ -302,7 +370,15 @@ local function shotFrom(player: ServerPlayer, value: any, mostThings: number, mo
             table.insert(things, { entity = entity :: ServerEntity, keys = keys })
         end
     end
-    return { playhead = playhead, things = things }
+    local audio: { SavedClip } = {}
+    for _, data in if type(value.audio) == "table" then value.audio else {} do
+        if type(data) == "table" and type(data.sound) == "string" and isNumber(data.start) and isNumber(data.volume) then
+            local speaker = if type(data.speaker) == "string" then found[data.speaker] else nil
+            local spoken = if speaker and speaker:allows(player) then speaker :: ServerEntity else nil
+            table.insert(audio, { sound = data.sound, start = math.clamp(data.start, 0, MOST_SECONDS), volume = math.clamp(data.volume, 0, 2), speaker = spoken })
+        end
+    end
+    return { playhead = playhead, things = things, audio = audio }
 end
 
 return table.freeze({
