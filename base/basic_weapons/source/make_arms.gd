@@ -16,10 +16,10 @@ const MELEE_FEEL := "res://modding/base/basic_weapons/assets/feel/basic_melee.js
 ## a second in), on through to the lower left, and back. +X is the holder's left, +Z ahead.
 const SWING_KEYS := [
 	[0.0, Vector3(), Vector3()],
-	[0.22, Vector3(0.0, 0.25, -0.05), Vector3(-35, 0, -5)],
-	[0.3, Vector3(0.15, 0.22, 0.12), Vector3(75, 0, 25)],
-	[0.45, Vector3(0.28, -0.12, 0.1), Vector3(95, 0, 50)],
-	[0.7, Vector3(0.12, -0.05, 0.05), Vector3(40, 0, 20)],
+	[0.22, Vector3(-0.05, 0.22, -0.05), Vector3(25, 0, -5)],
+	[0.3, Vector3(0.0, 0.28, -0.35), Vector3(-130, 0, -10)],
+	[0.45, Vector3(0.4, -0.25, 0.1), Vector3(-130, 0, -10)],
+	[0.7, Vector3(0.12, -0.08, 0.05), Vector3(-50, 0, 0)],
 	[1.0, Vector3(), Vector3()],
 ]
 const SWING_SECONDS := 1.0
@@ -38,12 +38,15 @@ const WEAPON_TURN := Transform3D(Basis(Vector3.UP, PI), Vector3())
 ## Each hold: where the gun's grip is from the eyes, and where each wrist is from the grip, in
 ## the gun (its barrel along -Z, made with its grip at the origin, +X to the shooter's right). A
 ## cupped left hand wraps the right one, as on a pistol; otherwise it holds the handguard from below.
-## The melee hold takes a crowbar in both hands, the left just below the right. The grenade hold
-## keeps a grenade in the right hand, low to the right, and the left hand down out of sight.
+## The rifle's left wrist is on rifle_basic's hand_l point (assets/models.toml), so the clip and
+## the point agree. The melee hold swings a crowbar in the right hand, like the melee packs'
+## one-handed chop: the left hand stays low out of sight, and since the feel says isOneHanded, it
+## stays there while the swing moves the gun. The grenade hold keeps a grenade in the right hand,
+## low to the right, and the left hand down out of sight too.
 const HOLDS := {
-	"rifle": {"gun": Vector3(-0.085, -0.15, 0.30), "right": Vector3(0, -0.06, 0.08), "left": Vector3(-0.04, -0.07, -0.28), "cupped": false},
+	"rifle": {"gun": Vector3(-0.085, -0.15, 0.30), "right": Vector3(0, -0.06, 0.08), "left": Vector3(0, -0.015, -0.2), "cupped": false},
 	"pistol": {"gun": Vector3(-0.02, -0.15, 0.36), "right": Vector3(0, -0.05, 0.07), "left": Vector3(-0.05, -0.08, 0.05), "cupped": true},
-	"melee": {"gun": Vector3(-0.16, -0.24, 0.32), "right": Vector3(0, -0.03, 0.07), "left": Vector3(0, -0.11, 0.08), "cupped": true},
+	"melee": {"gun": Vector3(-0.16, -0.24, 0.32), "right": Vector3(0, -0.03, 0.07), "left": Vector3(0.3, -0.45, 0.1), "cupped": false},
 	"grenade": {"gun": Vector3(-0.14, -0.2, 0.34), "right": Vector3(0, -0.03, 0.03), "left": Vector3(0.3, -0.45, 0.1), "cupped": false},
 }
 
