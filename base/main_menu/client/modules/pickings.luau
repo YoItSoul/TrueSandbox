@@ -39,8 +39,10 @@ end
 
 type Fit = { group: number, mark: string, said: string, groupName: string }
 
-local function searchTextOf(name: string, authors: { string }): string
-    return string.lower(`{name} {table.concat(authors, " ")}`)
+-- What search looks through: the name, who made it, and a map's tags
+-- or a mode's category, so "night" finds Route 9 Motel.
+local function searchTextOf(name: string, authors: { string }, words: { string }): string
+    return string.lower(`{name} {table.concat(authors, " ")} {table.concat(words, " ")}`)
 end
 
 -- "By Little Lamp · Rated 16+": who made it, and its maker's rating.
@@ -54,6 +56,36 @@ end
 
 local function played(lastPlayed: number?): string
     return if lastPlayed then `Played {string.lower(Words.ago(lastPlayed))}` else "Not played yet"
+end
+
+-- Where a map came from, when it isn't the game's own.
+local SOURCE_NAMES: { [MapSource]: string } = {
+    installed = "Installed",
+    editor = "You made this",
+}
+
+-- "By Little Lamp · You made this": who made a map, and where it's from.
+local function mapMakers(map: MapDescriptor): string
+    local makers = madeBy(map.authors, map.rating)
+    local source = SOURCE_NAMES[map.source]
+    if not source then
+        return makers
+    end
+    return if makers == "" then source else `{makers} · {source}`
+end
+
+-- The size of game a map suits: "Best with 4 to 12", "Best with up
+-- to 32", or nothing when it doesn't say.
+local function bestWith(map: MapDescriptor): string
+    local players = map.players
+    if not players then
+        return ""
+    elseif players.min == players.max then
+        return ` · Best with {players.max}`
+    elseif players.min <= 1 then
+        return ` · Best with up to {players.max}`
+    end
+    return ` · Best with {players.min} to {players.max}`
 end
 
 local function mapFit(
@@ -115,16 +147,16 @@ local function mapEntry(
         isFavorite = library.isFavorite("map", map.id),
         isChosen = map.id == choice.map,
         authors = map.authors,
-        search = searchTextOf(map.name, map.authors),
+        search = searchTextOf(map.name, map.authors, map.tags),
         lastPlayed = lastPlayed,
         details = {
             id = map.id,
             name = map.name,
             look = { picture = map.picture, sky = map.sky, name = map.name } :: Picture.Look,
-            makers = madeBy(map.authors, map.rating),
+            makers = mapMakers(map),
             mark = fit.said,
             about = map.description,
-            played = played(lastPlayed),
+            played = `{played(lastPlayed)}{bestWith(map)}`,
             canPick = canPick,
             pickText = if canPick then `Pick {map.name}` else `Doesn't fit {modeName}`,
         },
@@ -256,7 +288,7 @@ local function modeEntry(
         isFavorite = library.isFavorite("mode", mode.id),
         isChosen = mode.id == choice.gameMode,
         authors = mode.authors,
-        search = searchTextOf(name, mode.authors),
+        search = searchTextOf(name, mode.authors, { mode.category or "" }),
         lastPlayed = lastPlayed,
         details = {
             id = mode.id,

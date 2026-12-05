@@ -8218,6 +8218,17 @@
 			"experimental": false
 		}
 	],
+	"GameModeDescriptor.category": [
+		{
+			"declaration": "read GameModeDescriptor.category: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"GameModeDescriptor.defaultMap": [
 		{
 			"declaration": "read GameModeDescriptor.defaultMap: string?",
@@ -8320,6 +8331,17 @@
 	"GameModeDescriptor.rating": [
 		{
 			"declaration": "read GameModeDescriptor.rating: AgeRating?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"GameModeDescriptor.settings": [
+		{
+			"declaration": "read GameModeDescriptor.settings: { ModeSetting }",
 			"realms": [
 				"server",
 				"client",
@@ -10546,6 +10568,17 @@
 			"experimental": false
 		}
 	],
+	"MapDescriptor.players": [
+		{
+			"declaration": "read MapDescriptor.players: MapPlayers?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"MapDescriptor.rating": [
 		{
 			"declaration": "read MapDescriptor.rating: AgeRating?",
@@ -10568,6 +10601,28 @@
 			"experimental": false
 		}
 	],
+	"MapDescriptor.source": [
+		{
+			"declaration": "read MapDescriptor.source: MapSource",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"MapDescriptor.tags": [
+		{
+			"declaration": "read MapDescriptor.tags: { string }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"MapFit.fit": [
 		{
 			"declaration": "read MapFit.fit: MapFitKind",
@@ -10582,6 +10637,28 @@
 	"MapFit.missing": [
 		{
 			"declaration": "read MapFit.missing: { string }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"MapPlayers.max": [
+		{
+			"declaration": "read MapPlayers.max: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"MapPlayers.min": [
+		{
+			"declaration": "read MapPlayers.min: number",
 			"realms": [
 				"server",
 				"client",
@@ -11136,6 +11213,94 @@
 	"ModProfileTiming.sources": [
 		{
 			"declaration": "read ModProfileTiming.sources: { ScriptSourceTiming }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ModeSetting.choices": [
+		{
+			"declaration": "read ModeSetting.choices: { string }?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ModeSetting.default": [
+		{
+			"declaration": "read ModeSetting.default: ModeSettingValue",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ModeSetting.kind": [
+		{
+			"declaration": "read ModeSetting.kind: ModeSettingKind",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ModeSetting.max": [
+		{
+			"declaration": "read ModeSetting.max: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ModeSetting.min": [
+		{
+			"declaration": "read ModeSetting.min: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ModeSetting.name": [
+		{
+			"declaration": "read ModeSetting.name: string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ModeSetting.step": [
+		{
+			"declaration": "read ModeSetting.step: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ModeSetting.text": [
+		{
+			"declaration": "read ModeSetting.text: string",
 			"realms": [
 				"server",
 				"client",
@@ -15206,6 +15371,15 @@
 			"experimental": false
 		}
 	],
+	"RecentGame.settings": [
+		{
+			"declaration": "read RecentGame.settings: { read [string]: ModeSettingValue }?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"RecentServer.address": [
 		{
 			"declaration": "read RecentServer.address: string",
@@ -19014,6 +19188,15 @@
 			"experimental": false
 		}
 	],
+	"Session.modeSettings": [
+		{
+			"declaration": "Session.modeSettings: () -> { read [string]: ModeSettingValue }",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"Session.next": [
 		{
 			"declaration": "Session.next: (options: NextMatchOptions?) -> ()",
@@ -19315,6 +19498,15 @@
 	"SessionStartOptions.rating": [
 		{
 			"declaration": "read SessionStartOptions.rating: AgeRating?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"SessionStartOptions.settings": [
+		{
+			"declaration": "read SessionStartOptions.settings: { read [string]: ModeSettingValue }?",
 			"realms": [
 				"client"
 			],
@@ -30632,6 +30824,17 @@
 			"experimental": false
 		}
 	],
+	"type MapPlayers": [
+		{
+			"declaration": "export type MapPlayers = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"type MapPoint": [
 		{
 			"declaration": "export type MapPoint = {...}",
@@ -30644,6 +30847,17 @@
 	"type MapSky": [
 		{
 			"declaration": "export type MapSky = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"type MapSource": [
+		{
+			"declaration": "export type MapSource = \"game\" | \"installed\" | \"editor\"",
 			"realms": [
 				"server",
 				"client",
@@ -30748,6 +30962,39 @@
 	"type ModProfileTiming": [
 		{
 			"declaration": "export type ModProfileTiming = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"type ModeSetting": [
+		{
+			"declaration": "export type ModeSetting = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"type ModeSettingKind": [
+		{
+			"declaration": "export type ModeSettingKind = \"number\" | \"switch\" | \"choice\"",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"type ModeSettingValue": [
+		{
+			"declaration": "export type ModeSettingValue = number | boolean | string",
 			"realms": [
 				"server",
 				"client",

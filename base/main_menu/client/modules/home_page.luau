@@ -8,6 +8,7 @@
 --   Your next game
 --   Sandbox on Training Yard, just you.
 --   [Game mode]  [Map]  [Who can play]
+--   > Traitor's settings
 --   [                 Play                 ]       Play again
 --
 -- The sentence says what Play will do, bots too ("Traitor on
@@ -15,6 +16,8 @@
 -- from last time (choices.luau), so most nights it's one press.
 -- When the text is big and the screen holds less (Layout.IS_SHORT),
 -- Play sits beside the sentence, so it's always in sight.
+-- A mode with settings of its own lists them under the tiles,
+-- folded away to start with (mode_settings.luau).
 -- Pressing a tile opens the picker; with five choices or fewer,
 -- its arrows step through them in place. If the game can't start
 -- that way, the reason shows in red under Play.
@@ -24,6 +27,7 @@ local Choices = require("./choices")
 local ChoiceTile = require("./choice_tile")
 local Layout = require("./layout")
 local Library = require("./library")
+local ModeSettings = require("./mode_settings")
 local PlayAgain = require("./play_again")
 local Picture = require("./picture")
 local WhoTile = require("./who_tile")
@@ -45,6 +49,7 @@ export type Home = {
     modeTile: ChoiceTile.Tile,
     mapTile: ChoiceTile.Tile,
     who: WhoTile.WhoTile,
+    settings: ModeSettings.ModeSettings,
     playAgain: PlayAgain.PlayAgain,
     refresh: () -> (),
     note: (text: string) -> (),
@@ -175,6 +180,7 @@ local function build(
         sentence.text = sentenceOf(choice, library)
         handlers.hostingChanged()
     end)
+    local settings = ModeSettings.build(left, choice, library)
     local play = UI.button({
         parent = heading,
         text = "Play",
@@ -198,6 +204,7 @@ local function build(
         modeTile.show(modeShown(choice, library))
         mapTile.show(mapShown(choice, library))
         who.show()
+        settings.show()
         play.enabled = choice.gameMode ~= nil and choice.map ~= nil
     end
     refresh()
@@ -208,6 +215,7 @@ local function build(
         modeTile = modeTile,
         mapTile = mapTile,
         who = who,
+        settings = settings,
         playAgain = playAgain,
         refresh = refresh,
         note = function(text)

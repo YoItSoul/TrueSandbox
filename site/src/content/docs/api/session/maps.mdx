@@ -2,7 +2,7 @@
 title: Session.maps
 description: Lists the maps, or only the ones a game mode fits.
 member: Session.maps
-covers: [MapDescriptor, MapSky]
+covers: [MapDescriptor, MapSky, MapPlayers, MapSource]
 summary: Lists the maps, or only the ones a game mode fits.
 group: The game being played
 related: [Session.gameModes, Session.mapFit]
@@ -36,6 +36,9 @@ end
 | `madeFor` | `{ string }` | The game modes it was made for (`made_for`). |
 | `offers` | `{ string }` | What it has for game modes (`offers`). |
 | `sky` | `MapSky` | The `top`, `horizon`, and `ground` colors of its `[sky]`, each a `Color`, or `nil` when it leaves them out. |
+| `tags` | `{ string }` | Up to 8 words to find it by (`tags`), like `{ "indoor", "night" }`. Empty when it has none. |
+| `players` | `MapPlayers?` | The size of game it suits (`players`): `min` and `max`, like `{ min = 4, max = 12 }`, or `nil` when it doesn't say. |
+| `source` | `MapSource` | Where it came from: `"game"` when it comes with the game, `"installed"` when it's in the player's mods folder, or `"editor"` when it was made in the [map editor](/api/session/open-map-editor/). |
 
 A picture is read in the background the first time it's shown, at most 640 by 360 pixels. Until it's ready it's clear, so paint the map's colors under it and a long list of maps never waits for a picture.
 

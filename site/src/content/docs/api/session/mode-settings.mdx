@@ -1,0 +1,24 @@
+---
+title: Session.modeSettings
+description: Gives back the running game mode's settings, as the host picked them or as their defaults.
+member: Session.modeSettings
+covers: [ModeSettingValue]
+summary: Gives back the running game mode's settings, as the host picked them.
+group: The game being played
+related: [Session.start, Session.gameModes, Session.bots]
+guide: /api/session/#mode-settings
+---
+
+Gives back every setting of the game mode playing, by name: what the host picked when the game started, or its default. Your mode lists its settings in its [mod.toml](/start/mod-format/#mode-settings), and reads them here as it loads.
+
+```lua
+local settings = Session.modeSettings()
+local roundSeconds = (settings.round_minutes :: number) * 60
+local warmsUp = settings.warm_up == true
+```
+
+## Returns
+
+`{ read [string]: ModeSettingValue }`, read-only. Each value is a number, `true` or `false`, or one of a choice's choices, always one the setting allows. It's empty for a mode without settings.
+
+It stays the same for the whole game: nothing can change it once the game starts, not even your own mod. A host picks the settings in the menu, which passes them to [`Session.start`](/api/session/start/) as `settings`, and a dedicated server reads them from [`[mode_settings]`](/host/make-it-yours/#mode-settings) in its `server.toml`. Players' games don't get them, so tell players yourself if they should know one, like the round's length.

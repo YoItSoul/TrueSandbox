@@ -629,6 +629,7 @@ all           read Game.apiVersion: string
 all           read Game.version: string
 all           export type GameModeDescriptor = {...}
 all           read GameModeDescriptor.authors: { string }
+all           read GameModeDescriptor.category: string?
 all           read GameModeDescriptor.defaultMap: string?
 all           read GameModeDescriptor.description: string
 all           read GameModeDescriptor.fillsWithBots: boolean
@@ -639,6 +640,7 @@ all           read GameModeDescriptor.needs: { string }
 all           read GameModeDescriptor.partOf: string?
 all           read GameModeDescriptor.picture: string?
 all           read GameModeDescriptor.rating: AgeRating?
+all           read GameModeDescriptor.settings: { ModeSetting }
 server        export type GiveWeaponOptions = {...}
 server        read GiveWeaponOptions.attachments: { read [string]: AttachmentDescriptor | string }?
 server        read GiveWeaponOptions.draw: boolean?
@@ -899,12 +901,18 @@ all           read MapDescriptor.madeFor: { string }
 all           read MapDescriptor.name: string
 all           read MapDescriptor.offers: { string }
 all           read MapDescriptor.picture: string?
+all           read MapDescriptor.players: MapPlayers?
 all           read MapDescriptor.rating: AgeRating?
 all           read MapDescriptor.sky: MapSky
+all           read MapDescriptor.source: MapSource
+all           read MapDescriptor.tags: { string }
 all           export type MapFit = {...}
 all           read MapFit.fit: MapFitKind
 all           read MapFit.missing: { string }
 all           export type MapFitKind = "made_for" | "works" | "doesnt_fit"
+all           export type MapPlayers = {...}
+all           read MapPlayers.max: number
+all           read MapPlayers.min: number
 server        export type MapPoint = {...}
 server        read MapPoint.facing: number
 server        read MapPoint.kind: string
@@ -915,6 +923,7 @@ all           export type MapSky = {...}
 all           read MapSky.ground: Color?
 all           read MapSky.horizon: Color?
 all           read MapSky.top: Color?
+all           export type MapSource = "game" | "installed" | "editor"
 server        declare Maps: {...}
 server        Maps.killHeight: () -> number
 server        Maps.points: (model: string) -> { MapPoint }
@@ -966,6 +975,17 @@ all           read ModProfileTiming.longestSeconds: number
 all           read ModProfileTiming.mod: string
 all           read ModProfileTiming.realm: "server" | "client"
 all           read ModProfileTiming.sources: { ScriptSourceTiming }
+all           export type ModeSetting = {...}
+all           read ModeSetting.choices: { string }?
+all           read ModeSetting.default: ModeSettingValue
+all           read ModeSetting.kind: ModeSettingKind
+all           read ModeSetting.max: number?
+all           read ModeSetting.min: number?
+all           read ModeSetting.name: string
+all           read ModeSetting.step: number?
+all           read ModeSetting.text: string
+all           export type ModeSettingKind = "number" | "switch" | "choice"
+all           export type ModeSettingValue = number | boolean | string
 all           export type ModelDescriptor = {...}
 client        read ModelDescriptor.bones: { BoneDescriptor }
 client        read ModelDescriptor.clips: { ClipDescriptor }
@@ -1343,6 +1363,7 @@ client        read RecentGame.listed: boolean
 client        read RecentGame.map: string
 client        read RecentGame.maxPlayers: number?
 client        read RecentGame.playedAt: number
+client        read RecentGame.settings: { read [string]: ModeSettingValue }?
 client        export type RecentServer = {...}
 client        read RecentServer.address: string
 client        read RecentServer.title: string
@@ -1730,6 +1751,7 @@ client        Session.join: (options: SessionJoinOptions) -> ()
 client        Session.leave: () -> ()
 server+client Session.mapFit: (gameMode: string, map: string) -> MapFit
 server+client Session.maps: (gameMode: string?) -> { MapDescriptor }
+server        Session.modeSettings: () -> { read [string]: ModeSettingValue }
 server        Session.next: (options: NextMatchOptions?) -> ()
 client        Session.openMapEditor: (map: string?) -> ()
 client        Session.playerName: () -> string?
@@ -1765,6 +1787,7 @@ client        read SessionStartOptions.maxPlayers: number?
 client        read SessionStartOptions.name: string?
 client        read SessionStartOptions.password: string?
 client        read SessionStartOptions.rating: AgeRating?
+client        read SessionStartOptions.settings: { read [string]: ModeSettingValue }?
 client        read SessionStartOptions.title: string?
 client        read SessionStartOptions.voiceQuality: VoiceQuality?
 all           export type SettingRange = {...}

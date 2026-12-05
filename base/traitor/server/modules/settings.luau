@@ -12,6 +12,12 @@
 -- where fillWithBots, fillTo, and botSkill start, and a setup still
 -- changes them.
 --
+-- The host picks a few more when the game starts: the round's length,
+-- how many are traitors, how many a round needs, how long to get
+-- ready, and whether to warm up. They're the [[setting]]s in mod.toml,
+-- read here with Session.modeSettings(), and a setup still changes
+-- them too.
+--
 -- Any left out stay as they were. A value that doesn't fit (a name
 -- that isn't here, the wrong kind, or out of range) is left as it was,
 -- and one line in the log names it. The rest of the mode reads them
@@ -60,6 +66,22 @@ if chosenBots then
     values.botSkill = chosenBots.skill
     values.fillTo = chosenBots.players or values.fillTo
 end
+
+-- Players for each traitor, for each of the "traitors" choices.
+local PLAYERS_PER_TRAITOR = table.freeze({
+    ["one in five"] = 5,
+    ["one in four"] = 4,
+    ["one in three"] = 3,
+} :: { [string]: number })
+
+local picked = Session.modeSettings()
+local roundMinutes, traitors = picked.round_minutes, picked.traitors
+local leastPlayers, gettingReady = picked.least_players, picked.getting_ready_seconds
+values.playingSeconds = if type(roundMinutes) == "number" then roundMinutes * 60 else values.playingSeconds
+values.playersPerTraitor = if type(traitors) == "string" then PLAYERS_PER_TRAITOR[traitors] or 4 else 4
+values.leastPlayers = if type(leastPlayers) == "number" then leastPlayers else values.leastPlayers
+values.preparingSeconds = if type(gettingReady) == "number" then gettingReady else values.preparingSeconds
+values.warmUp = picked.warm_up ~= false
 
 local ZERO_OR_MORE = table.freeze({ min = 0 } :: SettingRange)
 local ONE_OR_MORE = table.freeze({ min = 1 } :: SettingRange)

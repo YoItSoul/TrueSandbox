@@ -5,6 +5,9 @@ api_version = "0.2"
 kind = "map"
 picture = "assets/picture.webp"
 description = "A concrete lot with a half-pipe, a raised bowl, a fun box with ramps, and a rail."
+# The size of game it suits, and words a menu can find it by.
+players = [1, 12]
+tags = ["outdoor", "ramps", "concrete"]
 tips = [
     "Roll a ball into the bowl or the half-pipe and watch it go.",
 ]

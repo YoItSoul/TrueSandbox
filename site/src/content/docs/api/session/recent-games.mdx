@@ -28,6 +28,7 @@ end
 | `listed` | `boolean` | Whether it was on the public server list. |
 | `maxPlayers` | `number?` | The most players a hosted game let in, or `nil`. |
 | `bots` | `BotFill?` | The bots that filled it, like `{ skill = "normal", players = 8 }`, or `nil` for none. Only for a game mode that fills with bots. |
+| `settings` | `{ [string]: ModeSettingValue }?` | The mode's [settings](/api/session/#mode-settings) it was played with, to pass to [`Session.start`](/api/session/start/) again, or `nil` when it had none. A setting the mode has since dropped, or whose value it no longer allows, is left out. |
 | `playedAt` | `number` | When it started, in seconds since 1970, like `os.time()`. |
 
 Passwords are never kept. Give the same choices back to [`Session.start`](/api/session/start/) to play one again.

@@ -1122,6 +1122,23 @@ export type GameModeDescriptor = {
     read fillsWithBots: boolean,
     read defaultMap: string?,
     read partOf: string?,
+    read category: string?,
+    read settings: { ModeSetting },
+}
+
+export type ModeSettingKind = "number" | "switch" | "choice"
+export type ModeSettingValue = number | boolean | string
+
+-- One of a game mode's [[setting]]s, from its mod.toml, for a menu to show the host.
+export type ModeSetting = {
+    read name: string,
+    read text: string,
+    read kind: ModeSettingKind,
+    read default: ModeSettingValue,
+    read min: number?,
+    read max: number?,
+    read step: number?,
+    read choices: { string }?,
 }
 
 export type BotSkill = "easy" | "normal" | "hard"
@@ -1149,7 +1166,18 @@ export type MapDescriptor = {
     read madeFor: { string },
     read offers: { string },
     read sky: MapSky,
+    read tags: { string },
+    read players: MapPlayers?,
+    read source: MapSource,
 }
+
+-- The size of game a map suits, from players = [fewest, most] in its mod.toml.
+export type MapPlayers = {
+    read min: number,
+    read max: number,
+}
+
+export type MapSource = "game" | "installed" | "editor"
 
 export type MapFitKind = "made_for" | "works" | "doesnt_fit"
 

@@ -148,6 +148,19 @@ Players' turning, looking, and camera stay on their own game at their full frame
 
 `bot_players = 8` fills the game with bots while too few people play, for a game mode that can use them (its `mod.toml` says `fills_with_bots`, like Traitor). The server adds bots until 8 are playing, people included, and one leaves as each person joins. Usually 0, none; up to `max_players`. `bot_skill = "hard"` is how well they play: `"easy"`, `"normal"` (the usual), or `"hard"`. It's what **Fill the game with bots** picks when you host from the menu, and what the mode reads with [`Session.bots()`](/api/session/bots/).
 
+## Mode settings
+
+A game mode can have settings of its own, like Traitor's round length, which a host picks in the menu. On a dedicated server, set them in `[mode_settings]`, one line each:
+
+```toml title="server.toml"
+[mode_settings]
+round_minutes = 12
+traitors = "one in three"
+warm_up = false
+```
+
+The names and values are the game mode's own: its page, or the `[[setting]]`s in its `mod.toml`, say what it has. Any left out take the mode's default. A name the game mode playing doesn't have is skipped, so one table serves a [rotation](#rotations) of modes. A value the mode doesn't allow stops the server, with a message saying which and what it allows. The mode reads them with [`Session.modeSettings()`](/api/session/mode-settings/), and nothing changes them while it runs.
+
 ## Freedoms
 
 Freedoms are what players may do to themselves: fly through walls (noclip) and turn off damage (god), and any a mod adds. They aren't staff powers: using one needs no duty and isn't in the admin log, and everyone sees a light **noclip** or **god** over whoever uses one. Players press N for noclip (god has no key until they pick one on the Keys page), or type `/noclip` and `/god`.
@@ -226,6 +239,7 @@ It runs after Sandbox's scripts, so blood stays off. Start it by id (`game_mode 
 | `rating` | `--rating <age>` | `"13+"` or `"16+"`: the age you'd like players to be, shown on the server list. `""` (usual) for none. It never stops anyone joining. See [A rating](#a-rating). |
 | `data_folder` | `--data-folder <folder>` | Where your server keeps what its mods remember. `""` (usual): the `data` folder in the server folder. See [Your server's data](/host/your-data/#keep-it-somewhere-else). |
 | `freedom_marks` | | `true` (usual): everyone sees a light mark over a player using noclip or god as a [freedom](#freedoms). `false`: only that player knows. |
+| `[mode_settings]` | | The game mode's own settings, like `round_minutes = 12`. Empty (usual): the mode's defaults. See [Mode settings](#mode-settings). |
 | `[freedoms]` | | Who may use each [freedom](#freedoms), like `noclip = "everyone"`: `"everyone"`, `"staff"`, `"nobody"`, or a role. Empty (usual): the game mode decides. |
 | `[data_room]` | | More room for a mod's files and its own SQL, in MB, one line per mod, like `leaderboard = 500`. Empty (usual): 64 MB each. See [Give a mod more room](/host/your-data/#give-a-mod-more-room). |
 | `[http]` | | The websites each of your server's mods may reach, at the end of the file. Empty (usual): none. See [Web requests](/host/web-requests/). |

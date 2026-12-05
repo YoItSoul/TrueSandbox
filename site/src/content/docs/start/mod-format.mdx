@@ -67,11 +67,15 @@ That's all a mod needs ([Your first mod](/start/first-mod/) builds this one; the
 | `maps` | No | Game modes only. The map ids the mode works on. Leave it out for every map. |
 | `offers` | No | Maps only. What the map has for game modes, like `["team_spawns", "zones"]`. |
 | `made_for` | No | Maps only. The game modes the map was made for, like `["prop_hide"]`. Menus list it first for them, as long as it offers what they need. See [how a map fits a mode](/api/session/#how-a-map-fits-a-mode). |
+| `players` | No | Maps only. The fewest and most players the map suits, like `players = [4, 12]`: whole numbers from 1 to 1000. Menus can show it ("Best with 4 to 12"). |
+| `tags` | No | Maps only. Up to 8 words a menu can find the map by, like `tags = ["indoor", "night-city"]`: each up to 24 lowercase letters a to z and digits, with single hyphens between. |
 | `picture` | No | Maps and game modes. A picture in the mod, like `"assets/picture.webp"`: menus show it, and the loading screen shows the map's behind its card. See [a map's picture](#a-maps-picture). |
 | `tips` | No | Maps and game modes. Short sentences the loading screen shows one at a time, like `["Hold {spawn_menu} to spawn props."]`. See [loading screen tips](#loading-screen-tips). |
 | `needs` | No | Game modes only. What a map must offer for this mode to run on it (and be in `maps`, if the mode has that list). |
 | `default_map` | No | Game modes only. The map when the player doesn't pick one. Must be in `maps`, if you have that list. |
 | `fills_with_bots` | No | Game modes only. `true` when the mode can fill its empty places with bots: a menu offers them when the game starts, and the mode reads the choice with [`Session.bots()`](/api/session/bots/). |
+| `category` | No | Game modes only. One word a menu can group modes by, like `category = "party"`, with the same rule as a map's `tags`. |
+| `[[setting]]` | No | Game modes only. Up to 16 things the host picks when the game starts, like a round's length. See [mode settings](#mode-settings). |
 | `part_of` | No | Game modes only. The bigger mode this one belongs to, like `part_of = "heist"` for a deathmatch with Heist's rules. The server list shows both ("Heist · Deathmatch"), and the menu lists it under that mode. |
 | `sub_name` | No | Game modes only. For a mode others are part of: the name of its own way of playing, like `sub_name = "Classic"` for "Heist · Classic". |
 | `[permissions]` | No | Extra powers your mod asks for. |
@@ -305,6 +309,46 @@ drone:setValue("gun_spin", 0, { visibleTo = "everyone" })   -- barrels stopped
 ```
 
 Only the speed goes over the network; each player's game turns the part every frame.
+
+## Mode settings
+
+A game mode can let the host pick how it plays when the game starts. List up to 16 settings, each one a `[[setting]]`:
+
+```toml title="mod.toml"
+[[setting]]
+name = "round_minutes"
+text = "How many minutes is a round?"
+kind = "number"
+default = 8
+min = 3
+max = 30
+step = 1
+
+[[setting]]
+name = "traitors"
+text = "How many players are traitors?"
+kind = "choice"
+choices = ["one in five", "one in four", "one in three"]
+default = "one in four"
+
+[[setting]]
+name = "warm_up"
+text = "Warm up while waiting for players?"
+kind = "switch"
+default = true
+```
+
+| Key | What it is |
+| --- | --- |
+| `name` | What your mode calls it, up to 32 lowercase letters, digits, and `_`, and different from the mode's other settings. |
+| `text` | What the menu asks the host, up to 80 characters. Ask it as a question, talking to them. |
+| `kind` | `"number"`, `"switch"` (true or false), or `"choice"`. |
+| `default` | What it is when the host doesn't pick: a number in range, `true` or `false`, or one of the choices. |
+| `min`, `max` | A number's range, with `min` below `max`. |
+| `step` | Optional, for a number: the step it moves in from `min`, like `1` for whole numbers or `5` for 10, 15, 20. Leave it out for any number in the range. |
+| `choices` | A choice's choices, 2 to 12, each once. The menu shows them as they're written, so write them as the host should read them. |
+
+Your mode reads them on the server with [`Session.modeSettings()`](/api/session/mode-settings/) as it loads: what the host picked, or the default. A menu shows them from [`Session.gameModes()`](/api/session/game-modes/), and a dedicated server sets them in [`[mode_settings]`](/host/make-it-yours/#mode-settings). When a setting is wrong, the mod doesn't load, and the message says which setting and why. See [mode settings](/api/session/#mode-settings).
 
 ## Permissions
 

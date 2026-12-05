@@ -107,6 +107,7 @@ local function play()
         rating = if choice.hosted then choice.rating else nil,
         maxPlayers = if choice.hosted then choice.maxPlayers else nil,
         bots = Choices.chosenBots(choice, library),
+        settings = Choices.chosenSettings(choice, library),
         title = gameTitle(name),
         name = name,
     })

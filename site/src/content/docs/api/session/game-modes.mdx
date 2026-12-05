@@ -2,7 +2,7 @@
 title: Session.gameModes
 description: Lists every game mode.
 member: Session.gameModes
-covers: [GameModeDescriptor, AgeRating]
+covers: [GameModeDescriptor, AgeRating, ModeSetting, ModeSettingKind]
 summary: Lists every game mode.
 group: The game being played
 related: [Session.maps, Session.start]
@@ -32,3 +32,17 @@ end
 | `fillsWithBots` | `boolean` | Whether it can fill its empty places with bots (`fills_with_bots`), so a menu offers them. See [bots that fill a game](/api/session/#bots-that-fill-a-game). |
 | `defaultMap` | `string?` | The `default_map` from its `mod.toml`. |
 | `partOf` | `string?` | The `part_of` from its `mod.toml`, the id of the bigger mode it belongs to. |
+| `category` | `string?` | One word a menu can group modes by (`category`), like `"party"`, or `nil`. |
+| `settings` | `{ ModeSetting }` | What the host can pick when the game starts (its `[[setting]]`s), in order. Empty when it has none. See [mode settings](/api/session/#mode-settings). |
+
+Each `ModeSetting` is one `[[setting]]` from the mode's [mod.toml](/start/mod-format/#mode-settings):
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | What [`Session.start`](/api/session/start/) and [`Session.modeSettings()`](/api/session/mode-settings/) call it, like `"round_minutes"`. |
+| `text` | `string` | What the menu asks the host, like `"How many minutes is a round?"`. |
+| `kind` | `ModeSettingKind` | `"number"`, `"switch"` (true or false), or `"choice"`. |
+| `default` | `ModeSettingValue` | What it is when the host doesn't pick: a number, `true` or `false`, or one of the choices. |
+| `min`, `max` | `number?` | A number's range. `nil` for the other kinds. |
+| `step` | `number?` | A number's step, like `1` for whole numbers, counted from `min`. `nil` when any number in the range will do. |
+| `choices` | `{ string }?` | A choice's choices, 2 to 12. `nil` for the other kinds. |

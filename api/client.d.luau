@@ -1133,6 +1133,7 @@ export type SessionStartOptions = {
     read name: string?,
     read maxPlayers: number?,
     read bots: BotFill?,
+    read settings: { read [string]: ModeSettingValue }?,
 }
 
 export type SessionJoinOptions = {
@@ -1161,6 +1162,7 @@ export type RecentGame = {
     read maxPlayers: number?,
     read playedAt: number,
     read bots: BotFill?,
+    read settings: { read [string]: ModeSettingValue }?,
 }
 
 export type ListedServer = {

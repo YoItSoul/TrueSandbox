@@ -1474,6 +1474,7 @@ declare Session: {
     current: () -> SessionDescriptor?,
     next: (options: NextMatchOptions?) -> (),
     bots: () -> BotFill?,
+    modeSettings: () -> { read [string]: ModeSettingValue },
     gameModes: () -> { GameModeDescriptor },
     maps: (gameMode: string?) -> { MapDescriptor },
     mapFit: (gameMode: string, map: string) -> MapFit,

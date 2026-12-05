@@ -5,6 +5,9 @@ api_version = "0.2"
 kind = "map"
 picture = "assets/picture.webp"
 description = "A one-floor house of small rooms with doors between them, built from building blocks."
+# The size of game it suits, and words a menu can find it by.
+players = [2, 8]
+tags = ["indoor", "small", "rooms"]
 tips = [
     "Small rooms and doors everywhere: listen before you open one.",
 ]

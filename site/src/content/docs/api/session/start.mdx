@@ -30,6 +30,7 @@ Session.start({ gameMode = "sandbox", hosted = true, listed = true, title = "Sam
 | `name` | `string?` | What the player is called in the game. The game remembers it. |
 | `maxPlayers` | `number?` | With `hosted`, how many players can be in the game at once, a whole number from 1 to 1000. Without it, `max_players` from the host's `server.toml` is used (16 unless they changed it). |
 | `bots` | `BotFill?` | Bots fill the empty places, like `{ skill = "normal", players = 8 }`: how well they play (`"easy"`, `"normal"`, or `"hard"`), and how many players they fill the game up to, people included (a whole number from 2 to 1000; without it, the mode decides). Only for a game mode with `fills_with_bots = true`. It reads them with [`Session.bots()`](/api/session/bots/). Leave it out for none. |
+| `settings` | `{ [string]: ModeSettingValue }?` | The game mode's [settings](/api/session/#mode-settings) the host picked, by name, like `{ round_minutes = 12, traitors = "one in three" }`. Each must be one of the mode's `settings`, with a value it allows. Any left out take their default. The mode reads them with [`Session.modeSettings()`](/api/session/mode-settings/). |
 
 ## Errors
 
@@ -45,5 +46,9 @@ Session.start({ gameMode = "sandbox", hosted = true, listed = true, title = "Sam
 | `bots` isn't a table. | `bots is a table with a skill, like bots = { skill = "normal" }.` |
 | `bots` has no `skill`, or it isn't one of the three. | `bots needs a skill: easy, normal, or hard, like bots = { skill = "normal" }.` |
 | `bots.players` isn't a whole number from 2 to 1000. | `bots.players is how many players the bots fill the game up to, a whole number from 2 to 1000, like bots = { skill = "normal", players = 8 }.` |
+| `settings` isn't a table. | `settings is a table of the game mode's settings, like settings = { round_minutes = 10 }.` |
+| A value in `settings` isn't a number, `true` or `false`, or text. | `Each of settings is a number, true or false, or a choice's name.` |
+| The mode has no setting by that name. | `traitor has no setting named "round_length".` |
+| The value isn't one the setting allows. | `In traitor's settings, round_minutes is a number from 3 to 30 in steps of 1.` Or `... warm_up is true or false.`, or `... traitors is one of its choices.` |
 | Your mod isn't a menu. | The message says only mods with `kind = "menu"` can do it. |
 | It's called during a game. | `Session.start only works on the main menu, never during a game.` |

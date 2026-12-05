@@ -149,6 +149,18 @@ Session.start({ gameMode = "traitor", map = "foundry", bots = { skill = "normal"
 
 The base main menu shows **Fill the game with bots**, **How many** ("You and 7 bots" when you play alone, "8 players" when others can join; 8 to start with), and how well they play (Easy, Normal, or Hard) in Who can play for a mode that can use them, kept for each mode. It's on with Just me, so a mode like Traitor starts a round alone. With Let others join it's the host's choice, off to start with, under **More**.
 
+## Mode settings
+
+A game mode can let the host pick how it plays when the game starts, like how long a round is. It lists up to 16 settings in its [mod.toml](/start/mod-format/#mode-settings), and each is a number, a switch, or a choice. A menu reads them from [`Session.gameModes()`](/api/session/game-modes/) as `settings`, asks the host, and passes what they picked to `Session.start`:
+
+```lua client
+Session.start({ gameMode = "traitor", map = "foundry", settings = { round_minutes = 12, traitors = "one in three" } })
+```
+
+The mode reads them on the server with [`Session.modeSettings()`](/api/session/mode-settings/), with the defaults filled in for any the host didn't pick. They're fixed for the whole game, so there's nothing to watch for. A dedicated server sets them in [`[mode_settings]`](/host/make-it-yours/#mode-settings), and [recent games](/api/session/recent-games/) remember them, so playing one again starts it the same way.
+
+The base main menu shows the picked mode's settings under the tiles, folded away to start with, under its name ("Traitor's settings"). A number is a slider with its value beside it, a switch is a checkbox, and a choice is a dropdown. It keeps what you picked for each mode, and Play again brings back what a game was played with.
+
 ## Reach
 
 Every player is usually sent every person on the server, 30 times a second. That suits most maps, where everyone plays within sight of each other. A big world, like an MMO's with a few hundred players spread over a square kilometre, would send each player hundreds of people they can't see. A reach makes each player's game get only the people around them:

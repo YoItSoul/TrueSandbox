@@ -147,7 +147,7 @@ local function buildHeader(screen: UIPanel): Header
         parent = row,
         placeholder = "Search",
         width = Layout.PICKER_SEARCH_WIDTH,
-        tooltip = "Searches names and who made them. Typing anywhere here searches too.",
+        tooltip = "Searches names, who made them, and a map's tags. Typing anywhere here searches too.",
     })
     local sort = UI.dropdown({
         parent = row,

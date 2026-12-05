@@ -23,6 +23,50 @@ tips = [
 ]
 authors = ["True Sandbox"]
 rating = "16+"
+category = "party"
+
+# What a host picks when the game starts (the main menu shows them
+# under the tiles; a server sets them in [mode_settings]). The mode
+# reads them in server/modules/settings.luau.
+[[setting]]
+name = "round_minutes"
+text = "How many minutes is a round?"
+kind = "number"
+default = 8
+min = 3
+max = 30
+step = 1
+
+[[setting]]
+name = "traitors"
+text = "How many players are traitors?"
+kind = "choice"
+choices = ["one in five", "one in four", "one in three"]
+default = "one in four"
+
+[[setting]]
+name = "least_players"
+text = "How many players does a round need?"
+kind = "number"
+default = 3
+min = 2
+max = 16
+step = 1
+
+[[setting]]
+name = "getting_ready_seconds"
+text = "How many seconds to get ready before a round?"
+kind = "number"
+default = 25
+min = 10
+max = 60
+step = 5
+
+[[setting]]
+name = "warm_up"
+text = "Warm up while waiting for players?"
+kind = "switch"
+default = true
 # The quiet pistol is the basic pistol, so load after it when it is there.
 [dependencies]
 basic_weapons = { version = "0.1", optional = true }

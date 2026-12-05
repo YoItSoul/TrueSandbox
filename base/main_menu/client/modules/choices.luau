@@ -14,6 +14,11 @@
 -- Just me and once for Let others join, with how many players they
 -- fill it to and how well they play.
 --
+-- A mode with settings of its own ([[setting]] in its mod.toml, like
+-- Traitor's round length) keeps what you picked for each, by mode.
+-- Only values the mode still allows go to Session.start; the rest
+-- fall back to its default.
+--
 -- A mode and a map always fit each other here: picking a mode the
 -- map doesn't fit moves to a map it plays on, and says so.
 -- ============================================================
@@ -50,6 +55,7 @@ export type Choice = {
     voiceQuality: VoiceQuality,
     rating: AgeRating?,
     bots: { [string]: BotChoice },
+    settings: { [string]: { [string]: ModeSettingValue } },
 }
 
 local function usual(): Choice
@@ -62,6 +68,7 @@ local function usual(): Choice
         voiceQuality = "standard",
         rating = nil,
         bots = {},
+        settings = {},
     }
 end
 
@@ -99,6 +106,45 @@ local function readBots(saved: any): { [string]: BotChoice }
         end
     end
     return bots
+end
+
+-- What was kept for each mode's settings: names and plain values.
+-- Whether the mode still allows them is checked when they're used.
+local function readKept(entry: { [any]: any }): { [string]: ModeSettingValue }
+    local kept: { [string]: ModeSettingValue } = {}
+    for name, value in entry do
+        local kind = type(value)
+        if type(name) == "string" and (kind == "number" or kind == "boolean" or kind == "string") then
+            kept[name] = value
+        end
+    end
+    return kept
+end
+
+local function readSettings(saved: any): { [string]: { [string]: ModeSettingValue } }
+    local settings: { [string]: { [string]: ModeSettingValue } } = {}
+    if type(saved) ~= "table" then
+        return settings
+    end
+    for modeId, entry in saved do
+        if type(modeId) == "string" and type(entry) == "table" then
+            settings[modeId] = readKept(entry)
+        end
+    end
+    return settings
+end
+
+-- A game played again brings back the settings it was played with.
+local function rememberPlayedSettings(choice: Choice, game: RecentGame)
+    local played = game.settings
+    if not played then
+        return
+    end
+    local kept: { [string]: ModeSettingValue } = {}
+    for name, value in played do
+        kept[name] = value
+    end
+    choice.settings[game.gameMode] = kept
 end
 
 -- A game played with bots turns them on for its mode, that way.
@@ -151,6 +197,7 @@ local function readSaved(choice: Choice)
     end
     choice.rating = if saved.rating == "13+" or saved.rating == "16+" then saved.rating else nil
     choice.bots = readBots(saved.bots)
+    choice.settings = readSettings(saved.settings)
 end
 
 local function readLastGame(choice: Choice, library: Library.Library)
@@ -164,6 +211,7 @@ local function readLastGame(choice: Choice, library: Library.Library)
     choice.listed = last.listed or not last.hosted
     choice.maxPlayers = last.maxPlayers or USUAL_MAX_PLAYERS
     rememberPlayedBots(choice, last)
+    rememberPlayedSettings(choice, last)
 end
 
 -- Makes the choice one that can be played: an installed mode, and
@@ -198,6 +246,7 @@ local function save(choice: Choice)
         voiceQuality = choice.voiceQuality,
         rating = choice.rating,
         bots = choice.bots,
+        settings = choice.settings,
     })
 end
 
@@ -257,6 +306,64 @@ local function setBotPlayers(choice: Choice, players: number)
     end
 end
 
+-- Whether a mode's setting allows a value, the way Session.start
+-- checks it: a number in its range and on its step, true or false
+-- for a switch, one of a choice's choices.
+local STEP_SLACK = 1e-6
+
+local function allows(setting: ModeSetting, value: ModeSettingValue?): boolean
+    if setting.kind == "switch" then
+        return type(value) == "boolean"
+    elseif setting.kind == "choice" then
+        return type(value) == "string" and table.find(setting.choices or {}, value) ~= nil
+    end
+    local least, most, step = setting.min or 0, setting.max or 0, setting.step or 0
+    if type(value) ~= "number" or value < least or value > most then
+        return false
+    end
+    local steps = if step > 0 then (value - least) / step else 0
+    return math.abs(steps - math.round(steps)) < STEP_SLACK
+end
+
+-- The picked mode's settings, or none.
+local function modeSettings(choice: Choice, library: Library.Library): { ModeSetting }
+    local mode = if choice.gameMode then library.mode(choice.gameMode) else nil
+    return if mode then mode.settings else {}
+end
+
+-- What a setting of the picked mode is now: what you picked, while
+-- the mode still allows it, or its default.
+local function settingValue(choice: Choice, setting: ModeSetting): ModeSettingValue
+    local kept = if choice.gameMode then choice.settings[choice.gameMode] else nil
+    local value = if kept then kept[setting.name] else nil
+    return if value ~= nil and allows(setting, value) then value else setting.default
+end
+
+local function setSetting(choice: Choice, name: string, value: ModeSettingValue)
+    local modeId = choice.gameMode
+    if not modeId then
+        return
+    end
+    local kept = choice.settings[modeId] or {}
+    kept[name] = value
+    choice.settings[modeId] = kept
+    save(choice)
+end
+
+-- The settings Play asks for (Session.start's settings): every one
+-- of the picked mode's, or nil when it has none.
+local function chosenSettings(choice: Choice, library: Library.Library): { [string]: ModeSettingValue }?
+    local settings = modeSettings(choice, library)
+    if #settings == 0 then
+        return nil
+    end
+    local chosen: { [string]: ModeSettingValue } = {}
+    for _, setting in settings do
+        chosen[setting.name] = settingValue(choice, setting)
+    end
+    return chosen
+end
+
 -- Picks a mode. Gives back the map it moved to when the map you had
 -- doesn't fit it, or nil.
 local function pickMode(choice: Choice, library: Library.Library, modeId: string): string?
@@ -272,7 +379,8 @@ local function pickMap(choice: Choice, mapId: string)
     save(choice)
 end
 
--- A game played again: its mode, map, who could play, and its bots.
+-- A game played again: its mode, map, who could play, its bots, and
+-- its settings.
 local function pickGame(choice: Choice, library: Library.Library, game: RecentGame)
     choice.gameMode = game.gameMode
     choice.map = game.map
@@ -280,6 +388,7 @@ local function pickGame(choice: Choice, library: Library.Library, game: RecentGa
     choice.listed = game.listed or not game.hosted
     choice.maxPlayers = game.maxPlayers or choice.maxPlayers
     rememberPlayedBots(choice, game)
+    rememberPlayedSettings(choice, game)
     settle(choice, library)
     save(choice)
 end
@@ -297,6 +406,10 @@ return table.freeze({
     setBots = setBots,
     setBotSkill = setBotSkill,
     setBotPlayers = setBotPlayers,
+    modeSettings = modeSettings,
+    settingValue = settingValue,
+    setSetting = setSetting,
+    chosenSettings = chosenSettings,
     VOICE_QUALITIES = VOICE_QUALITIES,
     BOT_SKILLS = BOT_SKILLS,
     BOT_PLAYERS = BOT_PLAYERS,
