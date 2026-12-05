@@ -40,6 +40,7 @@ local Posing = require("./modules/posing")
 local Cameras = require("./modules/cameras")
 local CameraPaths = require("./modules/camera_paths")
 local Timelines = require("./modules/timelines")
+local Fingers = require("./modules/fingers")
 local Softness = require("./modules/softness")
 local Floating = require("./modules/floating")
 local Strengths = require("./modules/strengths")
@@ -341,6 +342,7 @@ local PICKS: { [string]: { read use: (ServerPlayer, number) -> boolean, read let
     Camera = Cameras,
     ["Camera path"] = CameraPaths,
     Timeline = Timelines,
+    Finger = Fingers,
 }
 
 local function letGoOfPicks(player: ServerPlayer)
@@ -686,6 +688,9 @@ local function useOpposite(player: ServerPlayer)
         return
     elseif tool.name == "Timeline" then
         Timelines.play(player)
+        return
+    elseif tool.name == "Finger" then
+        Fingers.mirror(player)
         return
     end
     local opposite = RIGHT_WHIPS[tool.name]

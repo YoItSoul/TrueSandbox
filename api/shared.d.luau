@@ -19,6 +19,8 @@ export type ModelDescriptor = {
     read health: number?,
     read pieces: { string },
     read parts: { ModelPartDescriptor },
+    read bones: { BoneDescriptor },
+    read clips: { ClipDescriptor },
 }
 
 export type ModelFacts = ModelDescriptor -- deprecated: use ModelDescriptor

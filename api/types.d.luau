@@ -122,9 +122,10 @@ export type CameraLens = {
     read blur: number?,
 }
 
--- A ragdoll's pose: each bone's turn in degrees, by the bone's name, measured from its first
--- bone. Where each bone is follows from the ragdoll's own skeleton, so a pose fits any ragdoll
--- with bones of those names.
+-- A ragdoll's pose: each bone's turn from rest in degrees, by the bone's name. A physics bone's turn
+-- is in the body's own space; any other bone (fingers, eyes, the jaw) turns around its own rest
+-- axes, from its parent. Where each bone is follows from the ragdoll's own skeleton, so a pose
+-- fits any ragdoll with bones of those names.
 export type Pose = { [string]: vector }
 
 -- A light on an entity: a lamp, a torch, a glowing crystal. offset and direction are in the
@@ -1239,3 +1240,7 @@ export type ProfileBlock = {
     read calls: number,
     read seconds: number,
 }
+
+-- A model's bone and its parent's name, and a clip and how long it runs, as Models.get lists them.
+export type BoneDescriptor = { read name: string, read parent: string? }
+export type ClipDescriptor = { read name: string, read duration: number }

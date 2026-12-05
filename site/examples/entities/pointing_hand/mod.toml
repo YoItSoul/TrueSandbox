@@ -1,0 +1,6 @@
+id = "pointing_hand"
+name = "Pointing Hand"
+version = "0.1.0"
+api_version = "0.2"
+description = "A mannequin ragdoll pointing, its fingers posed as drawn bones."
+authors = ["True Sandbox"]

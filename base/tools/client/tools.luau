@@ -32,6 +32,7 @@ local PasteView = require("./modules/paste_view")
 local CameraPathView = require("./modules/camera_path_view")
 local TimelineView = require("./modules/timeline_view")
 local TimelineOnion = require("./modules/timeline_onion")
+local FingerView = require("./modules/finger_view")
 local ToolPresets = require("./modules/tool_presets")
 local PoseView = require("./modules/pose_view")
 local PoseLibrary = require("./modules/pose_library")
@@ -190,6 +191,9 @@ local function isTimelineOut(): boolean
 end
 TimelineView.start(isTimelineOut, card)
 TimelineOnion.start(isTimelineOut)
+FingerView.start(function()
+    return isHoldingToolGun() and currentTool().name == "Finger"
+end, card)
 
 -- ============================================================
 -- 3. The flick

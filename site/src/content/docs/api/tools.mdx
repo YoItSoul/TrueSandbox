@@ -95,6 +95,12 @@ Messages.post("tools:timeline", { matchId = player.matchId, action = "play" })
 
 `action` is `"play"`, `"pause"`, `"seek"` with `seconds`, or `"key"` with a thing's `id`. A key is checked as a click is: only what the player may change. `base/tools/server/modules/timelines.luau` and `client/modules/timeline_view.luau` are worked examples.
 
+### Finger
+
+Base's **Finger** tool poses a ragdoll's fingers. A left click picks the hand nearer where you aim. Up and Down curl the picked finger, Left and Right spread it, and Page Up and Page Down pick another finger, or all five. Home puts on the next hand shape (relaxed, fist, point, grip, open, peace), and a right click mirrors the hand onto the other one. Each change is a step on your undo list.
+
+A hand is a curl and a spread for each finger, plain data in `base/tools/shared/finger_presets.luau` that a mod can read. The tool turns them into turns of the finger bones with [`setPose`](/api/entities/set-pose/). Finger bones are drawn bones, so each turns around its own axes and posing them never moves the body; see [Poses](/api/entities/#poses). `base/tools/server/modules/fingers.luau` is a worked example.
+
 ## Defining tools
 
 <Members area="tools" group="Defining tools" />

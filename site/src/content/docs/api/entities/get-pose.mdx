@@ -17,5 +17,5 @@ local pose = dummy:getPose()
 
 ## Returns
 
-`Pose?`, a `{ [string]: vector }` with every bone but the first. The turns are in degrees, in the body's own space, where x is left, y is up, and z is forward. It's `nil` if the entity isn't a ragdoll.
+`Pose?`, a `{ [string]: vector }` with every physics bone but the first, in degrees, in the body's own space, where x is left, y is up, and z is forward. It also has each drawn bone (fingers, eyes, the jaw) that has been given a turn, around the bone's own rest axes, as `setPose` takes them. It's `nil` if the entity isn't a ragdoll.
 

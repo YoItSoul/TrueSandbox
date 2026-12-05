@@ -19,7 +19,7 @@ dummy:setPose({ upperarm_r = vector.create(-10, 0, -80) }, { frozen = true, mirr
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `pose` | `Pose` | How far each bone turns from rest, in degrees, by bone name. Bones you leave out keep their place on their parent. Names the ragdoll doesn't have are skipped. |
+| `pose` | `Pose` | How far each bone turns from rest, in degrees, by bone name. A physics bone's turn is in the body's own space; any other bone (fingers, eyes, the jaw) turns around its own rest axes, from its parent. `(0, 0, 0)` puts a bone back at rest. Bones you leave out keep their turn. Names the ragdoll doesn't have are skipped. |
 | `options` | `PoseOptions?` |  |
 
 ## Options
@@ -31,11 +31,12 @@ dummy:setPose({ upperarm_r = vector.create(-10, 0, -80) }, { frozen = true, mirr
 
 ## Returns
 
-Nothing. The body itself doesn't move, because the first bone isn't posed.
+Nothing. The body itself doesn't move, because the first bone isn't posed. A pose of only drawn bones doesn't touch the physics bones at all.
 
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| The pose has a turn that isn't a vector, isn't a real number, or is over 1,000,000°. Or it has over 256 bones, a name over 128 bytes, or no bone the ragdoll has. | The message says which, and nothing changes. |
+| The pose has a turn that isn't a vector, isn't a real number, or is over 1,000,000°. Or it has over 256 bones, or a name over 128 bytes. | The message says which, and nothing changes. |
+| The pose has no bone the ragdoll has. | `None of the pose's bones are in this ragdoll. Its physics bones are …; Models.get lists the rest.` |

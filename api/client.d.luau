@@ -1502,8 +1502,6 @@ declare Console: {
     commands: () -> { ConsoleCommandDescriptor },
 }
 
-export type BoneDescriptor = { read name: string, read parent: string? }
-export type ClipDescriptor = { read name: string, read duration: number }
 export type ModelDescriptor = {
     read name: string,
     read kind: "prop" | "rig",

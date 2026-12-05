@@ -1,0 +1,28 @@
+{
+	"alt": "A blue mannequin ragdoll facing the camera with both forearms raised out to its sides: its right hand points, the index finger straight and the other three curled into the palm with the thumb tucked across them, and its left hand is a closed fist",
+	"camera": {
+		"position": [
+			0,
+			1.45,
+			-3.45
+		],
+		"lookAt": [
+			0,
+			1.4,
+			-2.4
+		],
+		"fieldOfView": 50
+	},
+	"player": {
+		"position": [
+			40,
+			1,
+			40
+		],
+		"facing": 0
+	},
+	"frames": 60,
+	"with": [
+		"bodies"
+	]
+}

@@ -455,6 +455,7 @@ declare Animation: SharedAnimation & { -- experimental
     playing: (target: Person | ServerEntity) -> { AnimationTrack }, -- experimental
     rigOf: (target: Person | ServerEntity | string) -> AnimationRig?, -- experimental
     turnHead: (person: Person, target: (vector | Entity | Person)?, options: TurnHeadOptions?) -> (), -- experimental
+    aimEyes: (target: Person | ServerEntity, at: (vector | Entity | Person)?) -> (), -- experimental
     reach: (person: Person, limb: "left" | "right" | "leftFoot" | "rightFoot", target: (vector | Entity | Person | ReachTarget | false)?, options: ReachOptions?) -> (), -- experimental
     setFootPlacement: (person: Person, options: FootPlacementOptions?) -> (), -- experimental
     setMoves: (person: Person, moves: string?) -> (), -- experimental
@@ -1284,6 +1285,8 @@ export type ModelDescriptor = {
     read health: number?,
     read pieces: { string },
     read parts: { ModelPartDescriptor },
+    read bones: { BoneDescriptor },
+    read clips: { ClipDescriptor },
 }
 
 export type ModelFacts = ModelDescriptor -- deprecated: use ModelDescriptor

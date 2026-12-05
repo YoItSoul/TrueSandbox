@@ -26,7 +26,7 @@ end
 
 ## Returns
 
-`ModelDescriptor?`, or `nil` when there's no such model. On the server, it gives everything but `bones` and `clips`. On a player's game that joined without some of a server's mods, it's `nil` for those mods' models.
+`ModelDescriptor?`, or `nil` when there's no such model. On a player's game that joined without some of a server's mods, it's `nil` for those mods' models.
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
@@ -35,5 +35,5 @@ end
 | `surface`, `mass`, `health` |  | From [models.toml](/start/mod-format/#modelstoml), or `nil` when it doesn't say. `health` is how much damage breaks it. |
 | `pieces` | `{ string }` | The models it breaks into. It's empty when it doesn't break, and for rigs. |
 | `parts` | `{ ModelPartDescriptor }` | Its [parts](/api/entities/#parts), each with `name`, `choices`, and `default`. |
-| `bones` | `{ BoneDescriptor }` | Players' games only. Each bone's `name` and `parent`, in skeleton order. The top bone's `parent` is `nil`. Props have none. |
-| `clips` | `{ ClipDescriptor }` | Players' games only. Each clip's `name` and `duration` in seconds. Props have none. |
+| `bones` | `{ BoneDescriptor }` | Each bone's `name` and `parent`, in skeleton order, every bone of the skeleton: the ragdoll's physics bones and the drawn ones, like fingers and eyes. The top bone's `parent` is `nil`. Props have none. |
+| `clips` | `{ ClipDescriptor }` | Each clip's `name` and `duration` in seconds. Props have none. |

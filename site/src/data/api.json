@@ -61,6 +61,15 @@
 			"experimental": true
 		}
 	],
+	"Animation.aimEyes": [
+		{
+			"declaration": "Animation.aimEyes: (target: Person | ServerEntity, at: (vector | Entity | Person)?) -> ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"Animation.clips": [
 		{
 			"declaration": "Animation.clips: (personOrModel: Player | string) -> { AnimationClip }",
@@ -1961,7 +1970,9 @@
 		{
 			"declaration": "read BoneDescriptor.name: string",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -1970,7 +1981,9 @@
 		{
 			"declaration": "read BoneDescriptor.parent: string?",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -3894,7 +3907,9 @@
 		{
 			"declaration": "read ClipDescriptor.duration: number",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -3903,7 +3918,9 @@
 		{
 			"declaration": "read ClipDescriptor.name: string",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -11397,7 +11414,9 @@
 		{
 			"declaration": "read ModelDescriptor.bones: { BoneDescriptor }",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -11406,7 +11425,9 @@
 		{
 			"declaration": "read ModelDescriptor.clips: { ClipDescriptor }",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -29691,7 +29712,9 @@
 		{
 			"declaration": "export type BoneDescriptor = {...}",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -29987,7 +30010,9 @@
 		{
 			"declaration": "export type ClipDescriptor = {...}",
 			"realms": [
-				"client"
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}

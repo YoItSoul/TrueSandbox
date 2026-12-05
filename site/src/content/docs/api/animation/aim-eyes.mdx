@@ -1,0 +1,39 @@
+---
+title: Animation.aimEyes
+description: Turns a person's or a ragdoll's eyes toward a point, a thing, or a person, and keeps them there as either moves.
+member: Animation.aimEyes
+summary: Turns a person's or a ragdoll's eyes toward a point, a thing, or a person.
+group: Turning heads
+related: [Animation.turnHead, ServerEntity:setPose]
+guide: /api/animation/#turning-heads-and-reaching
+---
+
+Turns a person's or a ragdoll's eyes toward a point, a thing, or a person, and follows it as either moves, until you let go with `nil`. Only the eyes turn: for the head, use [`Animation.turnHead`](/api/animation/turn-head/).
+
+```lua server given="dummy: ServerEntity, player: ServerPlayer"
+-- The posed ragdoll watches the player wherever they walk.
+Animation.aimEyes(dummy, player)
+
+-- Look straight ahead again.
+Animation.aimEyes(dummy, nil)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `target` | `Person \| ServerEntity` | The player, bot, or character, or the ragdoll, whose eyes turn. |
+| `at` | `(vector \| Entity \| Person)?` | Where to look: a point, or a thing or person to follow. `nil` lets the eyes go back to rest. |
+
+## Notes
+
+- It works on any rig with eyes: bones named `eye_l` and `eye_r`, or bones its [rig map](/api/animation/define-rig/) calls `LeftEye` and `RightEye`. Every body we ship has them.
+- Each eye turns at most 35 degrees to either side and 25 degrees up or down, a comfortable reach. Further than that, it looks as far as it can.
+- Every player's game is told once when the target changes, and turns the eyes itself as things move.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `target` isn't a person or a ragdoll. | `Animation plays on people …` and on ragdolls, saying what it was given. |
+| The body has no eyes. | `This body has no eyes to aim: no eye_l and eye_r, or bones the rig map calls LeftEye and RightEye.` |

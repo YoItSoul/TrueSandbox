@@ -47,6 +47,9 @@ local GROUPS: { [string]: { string } } = {
     pose_turns = { "pose_forward", "pose_left", "pose_back", "pose_right" },
     pose_rolls = { "pose_up", "pose_down" },
     camera_zooms = { "camera_zoom_in", "camera_zoom_out" },
+    finger_curls = { "finger_curl_in", "finger_curl_out" },
+    finger_spreads = { "finger_spread_out", "finger_spread_in" },
+    finger_picks = { "finger_previous", "finger_next" },
 }
 local GROUP_WORDS: { [string]: string } = {
     ["Up/Left/Down/Right"] = "the arrow keys",

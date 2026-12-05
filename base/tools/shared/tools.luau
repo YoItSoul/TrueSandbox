@@ -96,6 +96,7 @@ local TOOLS: { Tool } = {
     { name = "Camera", order = 15, category = "Filmmaking", kind = "pick", hint = "Click to place a camera looking where you look, or click a camera to set it up" },
     { name = "Camera path", order = 16, category = "Filmmaking", kind = "pick", hint = "Click to add a point where you are, looking where you look. {aim} plays the path", rightClick = true },
     -- Last in the list, so adding it moved no other tool's number.
+    { name = "Finger", order = 36, category = "Filmmaking", kind = "pick", hint = "Click a ragdoll's hand. {finger_curls} curl, {finger_spreads} spread, {finger_picks} pick a finger, {finger_preset} shapes. {aim} mirrors to the other hand", rightClick = true },
     { name = "Timeline", order = 35, category = "Filmmaking", kind = "pick", hint = "Click a thing to key it at the playhead. {aim} plays or pauses, {timeline_back}/{timeline_forward} scrub", rightClick = true },
 }
 
@@ -791,6 +792,14 @@ local TimelineAct: NetDescriptor<{ action: string, seconds: number }> = Net.defi
     seconds = "number",
 })
 
+-- Finger: your game asks to "curl" or "spread" the picked finger a
+-- step (steps 1 or -1), to pick the "finger" before or after, or for
+-- the next "preset" hand shape.
+local FingerAct: NetDescriptor<{ action: string, steps: number }> = Net.define("tool_finger_act", {
+    action = "string",
+    steps = "number",
+})
+
 local CameraSettings: NetDescriptor<{ fieldOfView: number }> = Net.define("tool_camera_settings", {
     fieldOfView = "number",
 })
@@ -879,6 +888,7 @@ return table.freeze({
     CameraPathPlay = CameraPathPlay,
     CameraPathLoad = CameraPathLoad,
     TimelineAct = TimelineAct,
+    FingerAct = FingerAct,
     ToolPicked = ToolPicked,
     PaintPicked = PaintPicked,
     DefinedSettings = DefinedSettings,

@@ -109,9 +109,9 @@ server        read BloodSettings.reach: number?
 server        read BloodSettings.splatter: string?
 server        read BloodSettings.style: ("blood" | "paint")?
 server        export type BodyPart = "head" | "neck" | "chest" | "stomach" | "arm" | "hand" | "leg" | "foot"
-client        export type BoneDescriptor = {...}
-client        read BoneDescriptor.name: string
-client        read BoneDescriptor.parent: string?
+all           export type BoneDescriptor = {...}
+all           read BoneDescriptor.name: string
+all           read BoneDescriptor.parent: string?
 client        export type BonePlace = {...}
 client        read BonePlace.position: vector
 client        read BonePlace.rotation: vector
@@ -225,9 +225,9 @@ client        ClientEvents.StatusRemoved: Signal<Entity, AppliedStatus>
 client        export type ClientNet = NetDefinitions & {...}
 client        ClientNet.listen: <T>(descriptor: NetDescriptor<T>, handler: (payload: T) -> ()) -> Connection
 client        ClientNet.send: <T>(descriptor: NetDescriptor<T>, payload: T) -> ()
-client        export type ClipDescriptor = {...}
-client        read ClipDescriptor.duration: number
-client        read ClipDescriptor.name: string
+all           export type ClipDescriptor = {...}
+all           read ClipDescriptor.duration: number
+all           read ClipDescriptor.name: string
 all           declare Color: {...}
 all           export type Color = {...}
 all           read Color.a: number?
@@ -991,8 +991,8 @@ all           read ModeSetting.text: string
 all           export type ModeSettingKind = "number" | "switch" | "choice"
 all           export type ModeSettingValue = number | boolean | string
 all           export type ModelDescriptor = {...}
-client        read ModelDescriptor.bones: { BoneDescriptor }
-client        read ModelDescriptor.clips: { ClipDescriptor }
+all           read ModelDescriptor.bones: { BoneDescriptor }
+all           read ModelDescriptor.clips: { ClipDescriptor }
 all           read ModelDescriptor.health: number?
 all           read ModelDescriptor.kind: "prop" | "rig"
 all           read ModelDescriptor.mass: number?
