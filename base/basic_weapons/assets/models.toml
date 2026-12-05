@@ -11,7 +11,7 @@ file = "models/rifle_basic.glb"
 collision = "box"
 mass = 3.4
 surface = "metal"
-points = { hand_l = { offset = [0, -0.015, -0.2] } }
+points = { hand_l = { offset = [-0.04, -0.05, -0.2] } }
 
 [[model]]
 name = "crowbar_basic"

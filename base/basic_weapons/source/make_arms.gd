@@ -44,7 +44,7 @@ const WEAPON_TURN := Transform3D(Basis(Vector3.UP, PI), Vector3())
 ## stays there while the swing moves the gun. The grenade hold keeps a grenade in the right hand,
 ## low to the right, and the left hand down out of sight too.
 const HOLDS := {
-	"rifle": {"gun": Vector3(-0.085, -0.15, 0.30), "right": Vector3(0, -0.06, 0.08), "left": Vector3(0, -0.015, -0.2), "cupped": false},
+	"rifle": {"gun": Vector3(-0.085, -0.15, 0.30), "right": Vector3(0, -0.06, 0.08), "left": Vector3(-0.04, -0.05, -0.2), "cupped": false},
 	"pistol": {"gun": Vector3(-0.02, -0.15, 0.36), "right": Vector3(0, -0.05, 0.07), "left": Vector3(-0.05, -0.08, 0.05), "cupped": true},
 	"melee": {"gun": Vector3(-0.16, -0.24, 0.32), "right": Vector3(0, -0.03, 0.07), "left": Vector3(0.3, -0.45, 0.1), "cupped": false},
 	"grenade": {"gun": Vector3(-0.14, -0.2, 0.34), "right": Vector3(0, -0.03, 0.03), "left": Vector3(0.3, -0.45, 0.1), "cupped": false},
