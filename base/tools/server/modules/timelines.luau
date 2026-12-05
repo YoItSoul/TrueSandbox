@@ -468,6 +468,21 @@ local function easeKeys(player: ServerPlayer, timeline: Timeline)
     edited(player, timeline, picked, `Timeline: ease {ease}`, snapshot)
 end
 
+-- Would a copy of each picked key take a thing past its most keys?
+-- A thing with two picked keys gets two copies.
+local function isAnyFull(picked: { Picked }): boolean
+    local adding: { [Thing]: number } = {}
+    for _, pick in picked do
+        adding[pick.thing] = (adding[pick.thing] or 0) + 1
+    end
+    for thing, count in adding do
+        if #thing.keys + count > MOST_KEYS then
+            return true
+        end
+    end
+    return false
+end
+
 -- The first step of a drag picks the keys at the playhead (copying
 -- them first for a copy) and is one step on the undo list for the
 -- whole drag.
@@ -476,12 +491,15 @@ local function startDrag(player: ServerPlayer, timeline: Timeline, isCopy: boole
     if #picked == 0 then
         return nil
     end
+    -- Every thing is checked before any copy goes in, so a full one
+    -- leaves the others as they were.
+    if isCopy and isAnyFull(picked) then
+        Messages.post("chat:tell", { matchId = player.matchId, text = `A thing has at most {MOST_KEYS} keys.` })
+        return nil
+    end
     local snapshot = snapshotOf(timeline)
     if isCopy then
         for _, pick in picked do
-            if #pick.thing.keys >= MOST_KEYS then
-                return nil
-            end
             pick.key = table.clone(pick.key)
             table.insert(pick.thing.keys, pick.key)
         end
