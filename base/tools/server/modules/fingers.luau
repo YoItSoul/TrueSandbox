@@ -31,7 +31,7 @@
 local Shared = require("../../shared/tools")
 local Presets = require("../../shared/finger_presets")
 local PoseUndo = require("./pose_undo")
-local FingerAxes = require("./finger_axes")
+local FingerAxes = require("./bone_axes")
 
 type Finger = Presets.Finger
 type Hand = Presets.Hand
@@ -51,7 +51,7 @@ local ALL = #Presets.FINGERS + 1 -- the "finger" that is all five
 -- (a finger curls around its own -z, the thumb around its own -y,
 -- site/examples/entities/pointing_hand). They're used only for a
 -- model whose rest doesn't say: the axes normally come from each
--- model's own rest (server/modules/finger_axes.luau).
+-- model's own rest (server/modules/bone_axes.luau).
 type Bend = { curl: vector, spread: vector, shares: { number }, fan: number }
 local BENDS: { [Finger]: Bend } = {
     thumb = { curl = vector.create(0, -1, 0), spread = vector.create(0, 0, 1), shares = { 0.35, 0.6, 0.8 }, fan = 1 },
@@ -86,7 +86,7 @@ local function handData(hand: Hand): JsonValue
 end
 
 -- Each finger bone's turn for one hand, by the bone's name. The axes
--- come from the model's own rest (server/modules/finger_axes.luau),
+-- come from the model's own rest (server/modules/bone_axes.luau),
 -- so a curl closes the hand on any body; BENDS is for a model whose
 -- rest doesn't say.
 local function poseOf(model: string, side: Side, hand: Hand): Pose

@@ -1,8 +1,12 @@
 --!strict
 
 -- ============================================================
--- The tool gun: which way each finger bends, on any body
+-- The tool gun: which way a bone turns, on any body
 -- ============================================================
+-- Finger (server/modules/fingers.luau) and Face
+-- (server/modules/faces.luau) turn drawn bones, each around its own
+-- axes, which every rig lays out its own way.
+--
 -- A finger bone turns around its own axes (a drawn bone), and every
 -- rig lays those axes out its own way. So instead of guessing, we
 -- work them out from the model's rest, which Models.get lists for
@@ -69,9 +73,10 @@ local function restsOf(model: string): { [string]: Rest }?
     return rests
 end
 
--- Where a bone is and how it's turned, from the hand: each bone on
--- the way down from the hand carries the ones below it.
-local function fromHand(rests: { [string]: Rest }, hand: string, name: string): (vector?, vector?)
+-- Where a bone is and how it's turned, from `hand` (or from the
+-- model's own origin, with nil): each bone on the way down carries
+-- the ones below it.
+local function fromHand(rests: { [string]: Rest }, hand: string?, name: string): (vector?, vector?)
     local chain: { Rest } = {}
     local at: string? = name
     while at and at ~= hand do
@@ -154,6 +159,30 @@ local function work(model: string, side: string): { [string]: Axes } | false
     return all
 end
 
+-- The body's own side-to-side line (its left, x in the model), in a
+-- bone's own space: a jaw opens and an eyelid closes around it. Nil
+-- when the model's rest doesn't reach the bone.
+local sideways: { [string]: { [string]: vector | false } } = {}
+
+local function sideToSideIn(model: string, bone: string): vector?
+    local byModel = sideways[model]
+    if not byModel then
+        byModel = {}
+        sideways[model] = byModel
+    end
+    if byModel[bone] == nil then
+        local rests = restsOf(model)
+        local rotation: vector? = nil
+        if rests then
+            local _, turned = fromHand(rests, nil, bone)
+            rotation = turned
+        end
+        byModel[bone] = if rotation then intoBone(rotation, vector.create(1, 0, 0)) else false
+    end
+    local found = byModel[bone]
+    return if found then found else nil
+end
+
 -- Each finger bone's axes for a model's hand, or nil when its rest
 -- doesn't tell us (Finger then uses the axes our bodies have).
 local function axesOf(model: string, side: string): { [string]: Axes }?
@@ -169,4 +198,4 @@ local function axesOf(model: string, side: string): { [string]: Axes }?
     return if found then found else nil
 end
 
-return table.freeze({ axesOf = axesOf, turnAround = turnAround })
+return table.freeze({ axesOf = axesOf, sideToSideIn = sideToSideIn, turnAround = turnAround })

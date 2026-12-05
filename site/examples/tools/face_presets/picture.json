@@ -1,0 +1,29 @@
+{
+	"alt": "Three bare grey human figures shown from the chest up, each with a different expression from the Face tool: on the right, surprised, the mouth open wide; in the middle, looking to their left with the eyes alone; on the left, talking, the mouth a little open",
+	"with": [
+		"tools",
+		"../../licensed/mods/kinemation_weapons"
+	],
+	"camera": {
+		"position": [
+			0,
+			1.62,
+			-3.4
+		],
+		"lookAt": [
+			0,
+			1.6,
+			-2.4
+		],
+		"fieldOfView": 40
+	},
+	"player": {
+		"position": [
+			1.5,
+			1,
+			-4
+		],
+		"facing": 0
+	},
+	"frames": 60
+}

@@ -1,0 +1,6 @@
+id = "face_presets"
+name = "Face Presets"
+version = "0.1.0"
+api_version = "0.2"
+description = "Three people, each with one of the Face tool's expressions, put on with tools:face."
+authors = ["True Sandbox"]

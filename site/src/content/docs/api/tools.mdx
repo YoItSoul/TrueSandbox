@@ -116,6 +116,14 @@ Messages.post("tools:fingers", { id = actor.id, preset = "Holding a mug", side =
 
 `side` is `"l"`, `"r"`, or left out for both hands. `base/tools/server/modules/fingers.luau` is a worked example.
 
+### Face
+
+Base's **Face** tool poses a ragdoll's face. A left click picks it. Its card lists rows: the jaw, the eyelids on a body with eyelid bones, and a row for each of the model's [shape keys](/api/entities/#shape-keys). Page Up and Page Down pick a row, and Up and Down set it. Home steps through 17 expressions (neutral, talking, mouth open, shouting, surprised, smiling, grinning, frowning, angry, sad, sleepy, eyes closed, winking, and looking left, right, up, and down). A right click makes the eyes look at what you aim at, or follow you when you aim at the face, and End has them look ahead again. Each change is a step on your undo list.
+
+<Example name="tools/face_presets" />
+
+The jaw and eyelids are drawn bones, turned around the body's own side-to-side line however the rig lays them out, the eyes aim with [`Animation.aimEyes`](/api/animation/aim-eyes/), and shape keys are weighed with [`setShapes`](/api/entities/set-shapes/). The expressions are plain data in `base/tools/shared/face_presets.luau`. Their shape keys use the names most face rigs share (Apple's ARKit set), so a body made with them gets the whole face, and our bodies, which have a jaw and eyes, get the mouth and the eyes. Another server mod can put one on with `Messages.post("tools:face", { id = ragdoll.id, preset = "Smiling" })`.
+
 ## Defining tools
 
 <Members area="tools" group="Defining tools" />

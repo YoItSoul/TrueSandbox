@@ -97,6 +97,7 @@ local TOOLS: { Tool } = {
     { name = "Camera path", order = 16, category = "Filmmaking", kind = "pick", hint = "Click to add a point where you are, looking where you look. {aim} plays the path", rightClick = true },
     -- Last in the list, so adding it moved no other tool's number.
     { name = "Finger", order = 36, category = "Filmmaking", kind = "pick", hint = "Click a ragdoll's hand. {finger_curls} curl, {finger_spreads} spread, {finger_picks} pick a finger, {finger_preset} shapes. {aim} mirrors to the other hand", rightClick = true },
+    { name = "Face", order = 37, category = "Filmmaking", kind = "pick", hint = "Click a ragdoll's face. {face_rows} pick a row, {face_adjusts} set it, {face_preset} expressions. {aim} aims the eyes, {face_ahead} looks ahead", rightClick = true },
     { name = "Timeline", order = 35, category = "Filmmaking", kind = "pick", hint = "Click a thing to key it at the playhead. {aim} plays or pauses, {timeline_back}/{timeline_forward} scrub", rightClick = true },
 }
 
@@ -800,6 +801,14 @@ local FingerAct: NetDescriptor<{ action: string, steps: number }> = Net.define("
     steps = "number",
 })
 
+-- Face: your game asks to "adjust" the picked row a step (steps 1 or
+-- -1), pick the "row" before or after, put on the next "preset", or
+-- have the eyes look "ahead" again.
+local FaceAct: NetDescriptor<{ action: string, steps: number }> = Net.define("tool_face_act", {
+    action = "string",
+    steps = "number",
+})
+
 local CameraSettings: NetDescriptor<{ fieldOfView: number }> = Net.define("tool_camera_settings", {
     fieldOfView = "number",
 })
@@ -889,6 +898,7 @@ return table.freeze({
     CameraPathLoad = CameraPathLoad,
     TimelineAct = TimelineAct,
     FingerAct = FingerAct,
+    FaceAct = FaceAct,
     ToolPicked = ToolPicked,
     PaintPicked = PaintPicked,
     DefinedSettings = DefinedSettings,
