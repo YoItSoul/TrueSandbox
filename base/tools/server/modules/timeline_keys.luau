@@ -248,6 +248,7 @@ local function blendCamera(from: CameraLens, to: CameraLens, share: number): Cam
         focus = lerpMaybe(from.focus, to.focus, share),
         blur = lerpMaybe(from.blur, to.blur, share),
         look = blendLook(from.look, to.look, share),
+        shake = lerpMaybe(from.shake, to.shake, share),
     }
 end
 

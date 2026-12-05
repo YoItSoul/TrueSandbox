@@ -2184,6 +2184,17 @@
 			"experimental": false
 		}
 	],
+	"CameraLens.shake": [
+		{
+			"declaration": "read CameraLens.shake: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"CameraOptions.fieldOfView": [
 		{
 			"declaration": "read CameraOptions.fieldOfView: number?",

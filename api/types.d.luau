@@ -142,6 +142,7 @@ export type CameraLens = {
     read focus: number?,
     read blur: number?,
     read look: ScreenLook?,
+    read shake: number?,
 }
 
 -- A ragdoll's pose: each bone's turn from rest in degrees, by the bone's name. A physics bone's turn

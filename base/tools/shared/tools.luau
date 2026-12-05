@@ -817,8 +817,9 @@ local TimelineHandle: NetDescriptor<{ handle: number, dx: number, dy: number }> 
     dy = "number",
 })
 
-local CameraSettings: NetDescriptor<{ fieldOfView: number }> = Net.define("tool_camera_settings", {
+local CameraSettings: NetDescriptor<{ fieldOfView: number, shake: number? }> = Net.define("tool_camera_settings", {
     fieldOfView = "number",
+    shake = "number?",
 })
 
 -- Soft body settings: everything Jolt uses to run a soft object

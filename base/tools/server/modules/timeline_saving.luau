@@ -158,7 +158,7 @@ local function keyData(key: Key): JsonValue
         bones = bones,
         color = if key.color then colorData(key.color) else nil,
         light = if key.light then lightData(key.light) else nil,
-        camera = if lens then { fieldOfView = lens.fieldOfView, focus = lens.focus, blur = lens.blur, look = lookData(lens.look) } else nil,
+        camera = if lens then { fieldOfView = lens.fieldOfView, focus = lens.focus, blur = lens.blur, look = lookData(lens.look), shake = lens.shake } else nil,
         drawn = drawnData(key.drawn),
         handles = if key.handles then numbers(key.handles) else nil,
         shapes = key.shapes :: JsonValue?,
@@ -282,7 +282,13 @@ local function lensFrom(value: any): CameraLens?
     local function number(field: any): number?
         return if isNumber(field) then field else nil
     end
-    return { fieldOfView = number(value.fieldOfView), focus = number(value.focus), blur = number(value.blur), look = lookFrom(value.look) }
+    return {
+        fieldOfView = number(value.fieldOfView),
+        focus = number(value.focus),
+        blur = number(value.blur),
+        look = lookFrom(value.look),
+        shake = if number(value.shake) then math.clamp(value.shake, 0, 1) else nil,
+    }
 end
 
 local function bonesFrom(value: any): { [string]: Place }?

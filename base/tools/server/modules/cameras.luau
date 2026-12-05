@@ -40,11 +40,11 @@ local NARROWEST, WIDEST = 10, 150
 local FARTHEST_FOCUS = 200 -- meters a camera looks for something to focus on
 local FORWARD = vector.create(0, 0, -1)
 
-type Settings = { fieldOfView: number }
+type Settings = { fieldOfView: number, shake: number }
 type Held = { camera: ServerEntity }
 
 local playerSettings = PlayerSettings.new(function(): Settings
-    return { fieldOfView = 70 }
+    return { fieldOfView = 70, shake = 0 }
 end)
 local settingsOf = playerSettings.of
 local heldByPlayer: { [string]: Held } = {}
@@ -117,7 +117,7 @@ local function place(player: ServerPlayer)
         rotation = rotationFor(look),
         frozen = true,
         owner = player,
-        camera = { fieldOfView = settingsOf(player).fieldOfView },
+        camera = { fieldOfView = settingsOf(player).fieldOfView, shake = settingsOf(player).shake },
     })
     Undo.add(player, {
         text = "Camera",
@@ -167,11 +167,11 @@ end
 -- game's starting values filled in.
 -- A camera's look (the layers drawn while you look through it) is
 -- carried through every change, so zooming never takes it off.
-type Lens = { fieldOfView: number, focus: number?, blur: number, look: ScreenLook? }
+type Lens = { fieldOfView: number, focus: number?, blur: number, look: ScreenLook?, shake: number? }
 
 local function lensOf(camera: ServerEntity): Lens
     local now: CameraLens = camera.camera or {}
-    return { fieldOfView = now.fieldOfView or 70, focus = now.focus, blur = now.blur or 0.1, look = now.look }
+    return { fieldOfView = now.fieldOfView or 70, focus = now.focus, blur = now.blur or 0.1, look = now.look, shake = now.shake }
 end
 
 local function zoom(player: ServerPlayer, camera: ServerEntity, steps: number)
@@ -240,8 +240,23 @@ Net.listen(Shared.CameraAct, function(player, request)
     doThis(player, camera, request)
 end)
 
+-- The tool card's settings: for new cameras, and the shake goes on
+-- the camera you hold too, as one step on your undo list.
 Net.listen(Shared.CameraSettings, function(player, picked)
-    settingsOf(player).fieldOfView = math.clamp(picked.fieldOfView, NARROWEST, WIDEST)
+    local settings = settingsOf(player)
+    settings.fieldOfView = math.clamp(picked.fieldOfView, NARROWEST, WIDEST)
+    local asked = picked.shake
+    local shake = if asked and asked == asked then math.clamp(asked, 0, 1) else settings.shake
+    local held = heldByPlayer[player.matchId]
+    local camera = if held then held.camera else nil
+    if camera and camera:isValid() and camera:allows(player) and shake ~= settings.shake then
+        undoable(player, camera, "shake", function()
+            local lens = lensOf(camera)
+            lens.shake = shake
+            camera.camera = lens
+        end)
+    end
+    settings.shake = shake
 end)
 
 Events.PlayerLeft:connect(function(player)

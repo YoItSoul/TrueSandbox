@@ -135,6 +135,7 @@ all           read CameraLens.blur: number?
 all           read CameraLens.fieldOfView: number?
 all           read CameraLens.focus: number?
 all           read CameraLens.look: ScreenLook?
+all           read CameraLens.shake: number?
 client        export type CameraMovement = "look" | "camera" | "world"
 client        export type CameraPickOptions = {...}
 client        read CameraPickOptions.at: Point2?

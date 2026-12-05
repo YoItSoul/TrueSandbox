@@ -98,11 +98,12 @@ local LISTS: { [string]: ToolSettings } = {
     Camera = {
         settings = {
             { id = "fieldOfView", label = "Field of view", kind = "number", default = 70, min = 10, max = 150, step = 5, unit = "degrees", help = "How wide new cameras see. Page Up and Page Down change a camera you hold." },
+            { id = "shake", label = "Shake", kind = "number", default = 0, min = 0, max = 1, step = 0.05, help = "A handheld sway while you look through a camera, from still to shaky. It sets new cameras, and the one you hold." },
             { id = "glide", label = "Switching", kind = "choice", default = 1, options = { "Cut", "Glide 1 second", "Glide 2 seconds", "Glide 3 seconds", "Glide 5 seconds" }, help = "What the next and previous camera keys do while you look through a camera: cut straight there, or glide there." },
         },
         note = "Click to place a camera looking where you look. Hold one, then: {camera_zooms} zoom, {camera_aim} aims it from your view, {camera_focus} focuses on what it sees, and {camera_look} looks through it. Looking through, {camera_next} and {camera_previous} switch cameras.",
         send = function(values)
-            Net.send(Shared.CameraSettings, { fieldOfView = values.fieldOfView })
+            Net.send(Shared.CameraSettings, { fieldOfView = values.fieldOfView, shake = values.shake })
         end,
     },
     ["Camera path"] = {
