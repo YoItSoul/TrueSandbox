@@ -1,0 +1,6 @@
+id = "scripted_shot"
+name = "Scripted Shot"
+version = "0.1.0"
+api_version = "0.2"
+description = "A short scene made from code with Base's filmmaking tools: two mannequins posed and keyed on the Timeline, a film camera moving between keys, and a camera path."
+authors = ["True Sandbox"]

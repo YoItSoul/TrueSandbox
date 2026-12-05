@@ -144,6 +144,7 @@ export default defineConfig({
 						{ label: 'Make a tool', slug: 'start/tool' },
 						{ label: 'Make a scripted entity', slug: 'start/scripted-entity' },
 						{ label: 'Make an NPC', slug: 'start/npc' },
+						{ label: 'Script a film', slug: 'start/scripted-film' },
 						{ label: 'Animate a body', slug: 'start/animation' },
 						{ label: 'Add an interaction', slug: 'start/interactions' },
 						{ label: 'Make a HUD', slug: 'start/hud' },

@@ -92,13 +92,13 @@ local TOOLS: { Tool } = {
     { name = "Unjoin", order = 11, category = "Joining", kind = "whip", hint = "Click an object to cut everything joining it, no-collides too" },
     { name = "Remove", order = 12, category = "Building", kind = "whip", hint = "Click an object to make it disappear" },
     { name = "Precision", order = 13, category = "Building", kind = "pick", hint = "Pick an object, then place it exactly with {precision_moves}" },
-    { name = "Pose", order = 14, category = "Filmmaking", kind = "pick", hint = "Pick a ragdoll's bone, then turn it with {pose_turns}, or hold {pose_drag} and move the mouse" },
-    { name = "Camera", order = 15, category = "Filmmaking", kind = "pick", hint = "Click to place a camera looking where you look, or click a camera to set it up" },
-    { name = "Camera path", order = 16, category = "Filmmaking", kind = "pick", hint = "Click to add a point where you are, looking where you look. {aim} plays the path", rightClick = true },
+    { name = "Pose", order = 14, category = "Filmmaking", kind = "pick", hint = "Click a ragdoll's arm, leg, or head to pick that bone, then turn it with {pose_turns}, or hold {pose_drag} and move the mouse" },
+    { name = "Camera", order = 15, category = "Filmmaking", kind = "pick", hint = "Click to place a camera looking where you look. Click a camera to hold it and set it up" },
+    { name = "Camera path", order = 16, category = "Filmmaking", kind = "pick", hint = "Click to add a point where you stand, looking where you look. {aim} flies a camera along the points", rightClick = true },
     -- Last in the list, so adding it moved no other tool's number.
-    { name = "Finger", order = 36, category = "Filmmaking", kind = "pick", hint = "Click a ragdoll's hand. {finger_curls} curl, {finger_spreads} spread, {finger_picks} pick a finger, {finger_preset} shapes. {aim} mirrors to the other hand", rightClick = true },
-    { name = "Face", order = 37, category = "Filmmaking", kind = "pick", hint = "Click a ragdoll's face. {face_rows} pick a row, {face_adjusts} set it, {face_preset} expressions. {aim} aims the eyes, {face_ahead} looks ahead", rightClick = true },
-    { name = "Timeline", order = 35, category = "Filmmaking", kind = "pick", hint = "Click a thing to key it at the playhead. {aim} plays or pauses, {timeline_back}/{timeline_forward} scrub", rightClick = true },
+    { name = "Finger", order = 36, category = "Filmmaking", kind = "pick", hint = "Click near a ragdoll's hand. {finger_curls} curl a finger, {finger_spreads} spread it, {finger_picks} pick another finger, {finger_preset} tries hand shapes. {aim} copies the hand to the other one", rightClick = true },
+    { name = "Face", order = 37, category = "Filmmaking", kind = "pick", hint = "Click a ragdoll's face. {face_adjusts} open the mouth, {face_rows} pick something else to change, {face_preset} tries expressions. {aim} makes the eyes look where you aim, {face_ahead} looks ahead again", rightClick = true },
+    { name = "Timeline", order = 35, category = "Filmmaking", kind = "pick", hint = "Click a thing to remember how it is now. Move it, go ahead in time with {timeline_forward}, and click it again. {aim} plays it", rightClick = true },
 }
 
 -- ============================================================

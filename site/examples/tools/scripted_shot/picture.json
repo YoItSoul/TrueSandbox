@@ -1,0 +1,29 @@
+{
+	"alt": "Two blue mannequins facing each other on Meadow's concrete pad, seen from above and to one side, partway through a scripted scene: the near one's arms half crossed, the far one's right arm partway up to a wave. Off to the right a film camera floats with a see-through ghost of it below, where it is at its next key. At the bottom, the Timeline tool's card: its hint, then a strip with seconds 0 to 4, a row each for two open_mannequins and the tool_camera with keys at 0, 2, and 4 seconds, and the red playhead at 1 second",
+	"with": [
+		"tools",
+		"bodies"
+	],
+	"camera": {
+		"position": [
+			-3.2,
+			2.6,
+			1.8
+		],
+		"lookAt": [
+			0.2,
+			1.0,
+			-2.6
+		],
+		"fieldOfView": 55
+	},
+	"player": {
+		"position": [
+			0,
+			1,
+			8
+		],
+		"facing": 0
+	},
+	"frames": 150
+}
