@@ -1,0 +1,6 @@
+id = "hand_shapes"
+name = "Hand Shapes"
+version = "0.1.0"
+api_version = "0.2"
+description = "Mannequins showing the Finger tool's hand shapes, put on with tools:fingers."
+authors = ["True Sandbox"]

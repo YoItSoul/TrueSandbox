@@ -97,9 +97,18 @@ Messages.post("tools:timeline", { matchId = player.matchId, action = "play" })
 
 ### Finger
 
-Base's **Finger** tool poses a ragdoll's fingers. A left click picks the hand nearer where you aim. Up and Down curl the picked finger, Left and Right spread it, and Page Up and Page Down pick another finger, or all five. Home puts on the next hand shape (relaxed, fist, point, grip, open, peace), and a right click mirrors the hand onto the other one. Each change is a step on your undo list.
+Base's **Finger** tool poses a ragdoll's fingers. A left click picks the hand nearer where you aim. Up and Down curl the picked finger, Left and Right spread it, and Page Up and Page Down pick another finger, or all five. Home steps through 20 hand shapes (relaxed, fist, point, grip, open, peace, thumbs up, OK, horns, call me, finger gun, three, four, pinch, claw, flat, cupped, loose fist, holding a mug, holding a pencil), and a right click mirrors the hand onto the other one. Each change is a step on your undo list.
 
-A hand is a curl and a spread for each finger, plain data in `base/tools/shared/finger_presets.luau` that a mod can read. The tool turns them into turns of the finger bones with [`setPose`](/api/entities/set-pose/). Finger bones are drawn bones, so each turns around its own axes and posing them never moves the body; see [Poses](/api/entities/#poses). `base/tools/server/modules/fingers.luau` is a worked example.
+<Example name="tools/hand_shapes" />
+
+A hand is a curl and a spread for each finger, plain data in `base/tools/shared/finger_presets.luau` that a mod can read. The tool turns them into turns of the finger bones with [`setPose`](/api/entities/set-pose/). Finger bones are drawn bones, so each turns around its own axes and posing them never moves the body; see [Poses](/api/entities/#poses). Another server mod can put a shape on a ragdoll's hand by its name, and a built-in pose on its body, without anyone's undo list:
+
+```lua server given="actor: ServerEntity"
+Messages.post("tools:pose", { id = actor.id, preset = "Sitting" })
+Messages.post("tools:fingers", { id = actor.id, preset = "Holding a mug", side = "r" })
+```
+
+`side` is `"l"`, `"r"`, or left out for both hands. `base/tools/server/modules/fingers.luau` is a worked example.
 
 ## Defining tools
 

@@ -33,6 +33,7 @@
 -- ============================================================
 
 local Shared = require("../../shared/tools")
+local Presets = require("../../shared/pose_presets")
 local PlayerSettings = require("./player_settings")
 local PoseUndo = require("./pose_undo")
 
@@ -251,6 +252,28 @@ Net.listen(Shared.PoseApply, function(player, request)
         ragdoll:setPose(pose)
         tipBack(ragdoll, request.tipsBack)
     end)
+end)
+
+-- Another server mod can put a built-in pose on a ragdoll by its
+-- name, frozen so it holds:
+--
+--   Messages.post("tools:pose", { id = ragdoll.id, preset = "Sitting" })
+--
+-- It's the mod's own doing, so it goes on nobody's undo list.
+Messages.listen("tools:pose", function(data: any)
+    local ragdoll = if type(data) == "table" and type(data.id) == "number" then Entities.get(data.id) else nil
+    if not ragdoll or #ragdoll.bones == 0 then
+        return
+    end
+    for _, preset in Presets.PRESETS do
+        if preset.name == data.preset then
+            pcall(function()
+                ragdoll:setPose(preset.bones, { frozen = true })
+                tipBack(ragdoll, preset.tipsBack or 0)
+            end)
+            return
+        end
+    end
 end)
 
 Net.listen(Shared.PoseSettings, function(player, picked)

@@ -1,0 +1,29 @@
+{
+	"alt": "A blue mannequin ragdoll facing the camera, both forearms raised out to its sides: its right hand makes the horns, index and little finger up and the middle two curled in under the thumb, and its left hand makes a peace sign, index and middle finger up and spread",
+	"with": [
+		"bodies",
+		"tools"
+	],
+	"camera": {
+		"position": [
+			0,
+			1.45,
+			-3.45
+		],
+		"lookAt": [
+			0,
+			1.4,
+			-2.4
+		],
+		"fieldOfView": 50
+	},
+	"player": {
+		"position": [
+			40,
+			1,
+			40
+		],
+		"facing": 0
+	},
+	"frames": 60
+}

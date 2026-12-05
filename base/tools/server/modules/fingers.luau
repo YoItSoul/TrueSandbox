@@ -107,20 +107,24 @@ local function hasHand(ragdoll: ServerEntity, side: Side): boolean
     return ragdoll:getBone(`hand_{side}`) ~= nil
 end
 
--- Sets both hands' numbers on the ragdoll, and its finger bones to
--- them, as one step on the undo list.
-local function setHands(player: ServerPlayer, ragdoll: ServerEntity, hands: Hands, text: string)
-    PoseUndo.undoable(player, ragdoll, text, function()
-        local pose: Pose = {}
-        for _, side: Side in { "l", "r" } do
-            if hasHand(ragdoll, side) then
-                for bone, turn in poseOf(side, hands[side]) do
-                    pose[bone] = turn
-                end
+-- Puts both hands' numbers on the ragdoll, and its finger bones to them.
+local function putOn(ragdoll: ServerEntity, hands: Hands)
+    local pose: Pose = {}
+    for _, side: Side in { "l", "r" } do
+        if hasHand(ragdoll, side) then
+            for bone, turn in poseOf(side, hands[side]) do
+                pose[bone] = turn
             end
         end
-        ragdoll:setPose(pose)
-        ragdoll:setValue(VALUE, { l = handData(hands.l), r = handData(hands.r) })
+    end
+    ragdoll:setPose(pose)
+    ragdoll:setValue(VALUE, { l = handData(hands.l), r = handData(hands.r) })
+end
+
+-- The same, as one step on the player's undo list.
+local function setHands(player: ServerPlayer, ragdoll: ServerEntity, hands: Hands, text: string)
+    PoseUndo.undoable(player, ragdoll, text, function()
+        putOn(ragdoll, hands)
     end, "Finger")
 end
 
@@ -245,6 +249,37 @@ Net.listen(Shared.FingerAct, function(player, request)
     elseif request.action == "preset" then
         nextPreset(player, held)
     end
+end)
+
+-- Another server mod can put a hand shape on a ragdoll by its name,
+-- like a scene setting up its actors:
+--
+--   Messages.post("tools:fingers", { id = ragdoll.id, preset = "Fist", side = "r" })
+--
+-- `side` is "l", "r", or left out for both hands. It's the mod's own
+-- doing, so it goes on nobody's undo list.
+local function presetNamed(name: unknown): Presets.Preset?
+    for _, preset in Presets.PRESETS do
+        if preset.name == name then
+            return preset
+        end
+    end
+    return nil
+end
+
+Messages.listen("tools:fingers", function(data: any)
+    local ragdoll = if type(data) == "table" and type(data.id) == "number" then Entities.get(data.id) else nil
+    local preset = if type(data) == "table" then presetNamed(data.preset) else nil
+    if not (ragdoll and preset and #ragdoll.bones > 0) then
+        return
+    end
+    local hands = handsOf(ragdoll)
+    for _, side: Side in { "l", "r" } do
+        if data.side == nil or data.side == side then
+            hands[side] = preset.hand
+        end
+    end
+    pcall(putOn, ragdoll, hands)
 end)
 
 Events.PlayerLeft:connect(function(player)

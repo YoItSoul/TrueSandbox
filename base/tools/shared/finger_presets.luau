@@ -14,7 +14,10 @@
 --            same number opens a hand on either side.
 --
 -- The thumb is a finger like the others: its curl takes it in
--- across the palm.
+-- across the palm, and its spread lifts it away from the hand.
+--
+-- The shapes below are a library to use as they are or start from:
+-- each is named for what it shows, so they're easy to find.
 --
 -- Each preset is plain data, so a mod can read these and make its
 -- own. The Finger tool (server/modules/fingers.luau) turns a hand's
@@ -46,6 +49,20 @@ local PRESETS: { Preset } = {
     { name = "Grip", hand = hand(shape(40, 5), shape(60), shape(62), shape(64), shape(66)) },
     { name = "Open", hand = hand(shape(0, 15), shape(0, 10), shape(0), shape(0, 8), shape(0, 15)) },
     { name = "Peace", hand = hand(shape(60), shape(0, 12), shape(0, 8), shape(95), shape(95)) },
+    { name = "Thumbs up", hand = hand(shape(0, 10), shape(95), shape(95), shape(95), shape(95)) },
+    { name = "OK", hand = hand(shape(55), shape(70), shape(10, 4), shape(15, 6), shape(20, 12)) },
+    { name = "Horns", hand = hand(shape(60), shape(0, 8), shape(95), shape(95), shape(0, 12)) },
+    { name = "Call me", hand = hand(shape(0, 15), shape(95), shape(95), shape(95), shape(0, 15)) },
+    { name = "Finger gun", hand = hand(shape(0, 10), shape(0), shape(0), shape(95), shape(95)) },
+    { name = "Three", hand = hand(shape(60), shape(0, 8), shape(0), shape(0, 6), shape(95)) },
+    { name = "Four", hand = hand(shape(70), shape(0, 8), shape(0), shape(0, 6), shape(0, 12)) },
+    { name = "Pinch", hand = hand(shape(55), shape(65), shape(25), shape(30), shape(35)) },
+    { name = "Claw", hand = hand(shape(30, 10), shape(50, 10), shape(50), shape(50, 8), shape(50, 15)) },
+    { name = "Flat", hand = hand(shape(0), shape(0), shape(0), shape(0), shape(0)) },
+    { name = "Cupped", hand = hand(shape(25), shape(30), shape(30), shape(30), shape(30)) },
+    { name = "Loose fist", hand = hand(shape(40), shape(70), shape(72), shape(74), shape(76)) },
+    { name = "Holding a mug", hand = hand(shape(30, 10), shape(55), shape(55), shape(57), shape(60)) },
+    { name = "Holding a pencil", hand = hand(shape(35), shape(45), shape(55), shape(75), shape(80)) },
 }
 
 -- A hand with every finger as `from` says, or straight where it
