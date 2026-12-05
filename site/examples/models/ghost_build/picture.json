@@ -1,0 +1,24 @@
+{
+	"alt": "A see-through gray arch on Meadow's concrete pad, two posts of stacked blocks with a long beam across their tops, turned a little, with the grass and hills showing through every part",
+	"camera": {
+		"position": [
+			0.8,
+			1.6,
+			0.4
+		],
+		"lookAt": [
+			0,
+			0.6,
+			-4
+		],
+		"fieldOfView": 50
+	},
+	"player": {
+		"position": [
+			40,
+			1,
+			40
+		],
+		"facing": 0
+	}
+}

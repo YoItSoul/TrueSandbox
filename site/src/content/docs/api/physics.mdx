@@ -105,6 +105,10 @@ Two ways let things pass through each other while they still bump into everythin
 - **`Physics.noCollide(a, b)`** for one pair. It's a joint, so saves keep it, and it counts toward the 32 joints an object can hold.
 - **`entity.collisionGroup`** for many things at once: every thing with the same group name passes through every other, up to 256 in a group, with no joints. A thing is in one group at a time, and setting a new name moves it. Saves keep it.
 
+Here the crate on the right shares a group with its shelf, so it falls straight through:
+
+<Example name="physics/passing_through" />
+
 A cart whose wheels, axles, and body would otherwise knock each other apart:
 
 ```lua server given="body: ServerEntity, wheels: { ServerEntity }"

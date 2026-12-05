@@ -1,0 +1,6 @@
+id = "passing_through"
+name = "Passing Through"
+version = "0.1.0"
+api_version = "0.2"
+description = "Two shelves with a crate dropped on each: the one sharing the shelf's collision group falls through it."
+authors = ["True Sandbox"]

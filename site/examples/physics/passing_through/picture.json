@@ -1,0 +1,30 @@
+{
+	"alt": "Two gray shelves on legs side by side on Meadow's concrete pad, and a small wooden crate drops onto each: the left crate lands and stays on its shelf, and the right crate falls straight through its shelf and lands on the ground underneath",
+	"camera": {
+		"position": [
+			0,
+			1.7,
+			1.2
+		],
+		"lookAt": [
+			0,
+			0.8,
+			-4
+		],
+		"fieldOfView": 50
+	},
+	"player": {
+		"position": [
+			40,
+			1,
+			40
+		],
+		"facing": 0
+	},
+	"frames": 20,
+	"clip": {
+		"seconds": 2.5,
+		"fps": 12
+	},
+	"width": 720
+}

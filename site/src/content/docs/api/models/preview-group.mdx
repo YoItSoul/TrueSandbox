@@ -9,7 +9,11 @@ related: [Models.preview, ServerEntities.restore]
 guide: /api/models/#previews
 ---
 
+import Example from '../../../../components/Example.astro';
+
 Stands copies of several models in the world as one preview, on your own screen only, like the ghost of a build before it's pasted. Moving, turning, or fading the preview moves, turns, or fades every part together. Like any preview, it doesn't collide or replicate.
+
+<Example name="models/ghost_build" />
 
 ```lua client
 local ghost = Models.previewGroup({

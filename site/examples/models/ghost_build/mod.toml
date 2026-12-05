@@ -1,0 +1,6 @@
+id = "ghost_build"
+name = "Ghost Build"
+version = "0.1.0"
+api_version = "0.2"
+description = "A see-through arch of blocks, shown as one preview group."
+authors = ["True Sandbox"]
