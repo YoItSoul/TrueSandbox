@@ -23,6 +23,10 @@ const SWING_KEYS := [
 	[1.0, Vector3(), Vector3()],
 ]
 const SWING_SECONDS := 1.0
+## The reload: how long it is, and when the left hand takes the magazine out and puts it back.
+const RELOAD_SECONDS := 2.1
+const RELOAD_TAKE := 0.45
+const RELOAD_PUT := 1.6
 const SWING_STEP := 1.0 / 60.0
 const ARM_BONES := ["upperarm", "lowerarm", "hand", "index", "middle", "ring", "pinky", "thumb", "weapon"]
 ## Where the game's first-person view sits on the head bone, in the bone's own axes: the same as
@@ -42,10 +46,12 @@ const WEAPON_TURN := Transform3D(Basis(Vector3.UP, PI), Vector3())
 ## the point agree. The melee hold swings a crowbar in the right hand, like the melee packs'
 ## one-handed chop: the left hand stays low out of sight, and since the feel says isOneHanded, it
 ## stays there while the swing moves the gun. The grenade hold keeps a grenade in the right hand,
-## low to the right, and the left hand down out of sight too.
+## low to the right, and the left hand down out of sight too. "magwell" is where the left wrist is
+## when the hand holds the gun's magazine (source/split_magazines.py makes it a node of its own):
+## just under the magazine's base, so the reload can take it out and put it back.
 const HOLDS := {
-	"rifle": {"gun": Vector3(-0.085, -0.15, 0.30), "right": Vector3(0, -0.06, 0.08), "left": Vector3(-0.04, -0.05, -0.2), "cupped": false},
-	"pistol": {"gun": Vector3(-0.02, -0.15, 0.36), "right": Vector3(0, -0.05, 0.07), "left": Vector3(-0.05, -0.08, 0.05), "cupped": true},
+	"rifle": {"gun": Vector3(-0.085, -0.15, 0.30), "right": Vector3(0, -0.06, 0.08), "left": Vector3(-0.04, -0.05, -0.2), "magwell": Vector3(-0.035, -0.18, -0.06), "cupped": false},
+	"pistol": {"gun": Vector3(-0.02, -0.15, 0.36), "right": Vector3(0, -0.05, 0.07), "left": Vector3(-0.05, -0.08, 0.05), "magwell": Vector3(-0.03, -0.15, 0.01), "cupped": true},
 	"melee": {"gun": Vector3(-0.16, -0.24, 0.32), "right": Vector3(0, -0.03, 0.07), "left": Vector3(0.3, -0.45, 0.1), "cupped": false},
 	"grenade": {"gun": Vector3(-0.14, -0.2, 0.34), "right": Vector3(0, -0.03, 0.03), "left": Vector3(0.3, -0.45, 0.1), "cupped": false},
 }
@@ -249,12 +255,26 @@ func add_clips(hold_name: String, hold: Dictionary) -> void:
 		return
 	var still := Vector3()
 	var low := Vector3(0, -0.35, -0.1)
-	var magazine: Vector3 = Vector3(0.04, -0.14, 0.2) - hold["left"]
+	var pouch: Vector3 = Vector3(0.04, -0.14, 0.2) - hold["left"]
+	var magwell: Vector3 = hold.get("magwell", hold["left"]) - hold["left"]
+	var tilted := Vector3(0, -0.04, 0)
 	add_clip(hold_name + "_idle", hold, [[0.0, still, 0.0, still], [1.0, still, 0.0, still]], true)
 	add_clip(hold_name + "_fire", hold, [[0.0, still, 0.0, still], [0.04, Vector3(0, 0.01, -0.035), -3.0, still], [0.2, still, 0.0, still]])
 	add_clip(hold_name + "_draw", hold, [[0.0, low, 60.0, still], [0.45, still, 0.0, still]])
 	add_clip(hold_name + "_holster", hold, [[0.0, still, 0.0, still], [0.4, low, 60.0, still]])
-	add_clip(hold_name + "_reload", hold, [[0.0, still, 0.0, still], [0.3, Vector3(0, -0.04, 0), 12.0, still], [0.8, Vector3(0, -0.04, 0), 12.0, magazine], [1.3, Vector3(0, -0.04, 0), 12.0, magazine], [1.8, Vector3(0, -0.04, 0), 12.0, still], [2.1, still, 0.0, still]])
+	# The left hand takes the magazine at RELOAD_TAKE, carries it down to the pouch and back, and
+	# puts it back in at RELOAD_PUT: Basic Weapons' holds carry it in the hand between the two
+	# (magazineInHand in shared/weapons.luau, the same times as shares of RELOAD_SECONDS).
+	add_clip(hold_name + "_reload", hold, [
+		[0.0, still, 0.0, still],
+		[0.3, tilted, 12.0, magwell],
+		[RELOAD_TAKE, tilted, 12.0, magwell],
+		[0.85, tilted, 12.0, pouch],
+		[1.25, tilted, 12.0, pouch],
+		[RELOAD_PUT, tilted, 12.0, magwell],
+		[1.85, tilted, 12.0, still],
+		[RELOAD_SECONDS, still, 0.0, still],
+	])
 
 
 ## The grenade's moments: the grenade leaves as fire is pressed, so the throw is the arm snapping

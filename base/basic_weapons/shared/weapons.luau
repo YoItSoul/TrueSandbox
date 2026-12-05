@@ -18,12 +18,17 @@ local function animationsFor(hold: string): { [string]: string }
     }
 end
 
+-- When the left hand has the magazine out in our reloads: it takes it
+-- 0.45 s into the 2.1 s clip and puts it back 1.6 s in
+-- (source/make_arms.gd), as shares of the clip.
+local MAGAZINE_OUT = table.freeze({ reload = { 0.45 / 2.1, 1.6 / 2.1 }, reloadEmpty = { 0.45 / 2.1, 1.6 / 2.1 } })
+
 -- The licensed packs' holds win while they're installed, whichever mod
 -- loads first.
 if Models.get("kinemation_weapons:operator_arms") == nil then
-    Weapons.defineHold({ name = "rifle", arms = "arms", animations = animationsFor("rifle") })
-    Weapons.defineHold({ name = "pistol", arms = "arms", animations = animationsFor("pistol") })
-    Weapons.defineHold({ name = "handgun", arms = "arms", animations = animationsFor("pistol") })
+    Weapons.defineHold({ name = "rifle", arms = "arms", animations = animationsFor("rifle"), magazineInHand = MAGAZINE_OUT })
+    Weapons.defineHold({ name = "pistol", arms = "arms", animations = animationsFor("pistol"), magazineInHand = MAGAZINE_OUT })
+    Weapons.defineHold({ name = "handgun", arms = "arms", animations = animationsFor("pistol"), magazineInHand = MAGAZINE_OUT })
     Weapons.defineHold({ name = "hand", arms = "arms", animations = { idle = "pistol_idle" } })
 end
 -- The licensed packs have no grenade hold, so this one is always ours.
@@ -44,6 +49,8 @@ local Pistol = Weapons.define({
     model = "pistol_basic",
     viewModel = "pistol_basic",
     hold = "pistol",
+    -- The reload carries this in the left hand (source/split_magazines.py).
+    magazineNode = "magazine",
     positions = {
         holdOffset = PISTOL_HOLD,
         aimPoint = vector.create(0, 0.068, 0.2),
@@ -74,6 +81,8 @@ local Rifle = Weapons.define({
     model = "rifle_basic",
     viewModel = "rifle_basic",
     hold = "rifle",
+    -- The reload carries this in the left hand (source/split_magazines.py).
+    magazineNode = "magazine",
     positions = {
         holdOffset = RIFLE_HOLD,
         aimPoint = vector.create(0, 0.118, 0.2),
