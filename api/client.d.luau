@@ -1529,6 +1529,12 @@ export type ModelPreviewPart = {
     read rotation: vector?,
 }
 
+-- Where a bone goes in the world, and how it's turned (ModelPreview:setBones).
+export type BonePlace = {
+    read position: vector,
+    read rotation: vector,
+}
+
 export type ModelPreviewPlayOptions = {
     read time: number?,
     read speed: number?,
@@ -1539,11 +1545,13 @@ declare extern type ModelPreview with
     position: vector
     rotation: vector
     seeThrough: number
+    color: Color?
     read time: number
     function isValid(self): boolean
     function play(self, clip: string, options: ModelPreviewPlayOptions?): ()
     function stop(self): ()
     function setPose(self, bones: Pose): ()
+    function setBones(self, bones: { [string]: BonePlace } | { EntityBone }): ()
     function bonePosition(self, bone: string): vector?
     function bonePositions(self): { [string]: vector }
     function destroy(self): ()

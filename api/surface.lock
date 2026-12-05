@@ -112,6 +112,9 @@ server        export type BodyPart = "head" | "neck" | "chest" | "stomach" | "ar
 client        export type BoneDescriptor = {...}
 client        read BoneDescriptor.name: string
 client        read BoneDescriptor.parent: string?
+client        export type BonePlace = {...}
+client        read BonePlace.position: vector
+client        read BonePlace.rotation: vector
 all           export type BotFill = {...}
 all           read BotFill.players: number?
 all           read BotFill.skill: BotSkill
@@ -1007,6 +1010,7 @@ all           read ModelPartDescriptor.choices: { string }
 all           read ModelPartDescriptor.default: string
 all           read ModelPartDescriptor.name: string
 client        declare extern type ModelPreview
+client        ModelPreview.color: Color?
 client        read ModelPreview.id: number
 client        ModelPreview.position: vector
 client        ModelPreview.rotation: vector
@@ -1017,6 +1021,7 @@ client        function ModelPreview:bonePositions(): { [string]: vector }
 client        function ModelPreview:destroy(): ()
 client        function ModelPreview:isValid(): boolean
 client        function ModelPreview:play(clip: string, options: ModelPreviewPlayOptions?): ()
+client        function ModelPreview:setBones(bones: { [string]: BonePlace } | { EntityBone }): ()
 client        function ModelPreview:setPose(bones: Pose): ()
 client        function ModelPreview:stop(): ()
 client        export type ModelPreviewOptions = {...}

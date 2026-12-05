@@ -1975,6 +1975,24 @@
 			"experimental": false
 		}
 	],
+	"BonePlace.position": [
+		{
+			"declaration": "read BonePlace.position: vector",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"BonePlace.rotation": [
+		{
+			"declaration": "read BonePlace.rotation: vector",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"BotFill.players": [
 		{
 			"declaration": "read BotFill.players: number?",
@@ -11635,6 +11653,15 @@
 			"experimental": true
 		}
 	],
+	"ModelPreview.color": [
+		{
+			"declaration": "ModelPreview.color: Color?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"ModelPreview.id": [
 		{
 			"declaration": "read ModelPreview.id: number",
@@ -11719,6 +11746,15 @@
 	"ModelPreview:play": [
 		{
 			"declaration": "function ModelPreview:play(clip: string, options: ModelPreviewPlayOptions?): ()",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"ModelPreview:setBones": [
+		{
+			"declaration": "function ModelPreview:setBones(bones: { [string]: BonePlace } | { EntityBone }): ()",
 			"realms": [
 				"client"
 			],
@@ -29654,6 +29690,15 @@
 	"type BoneDescriptor": [
 		{
 			"declaration": "export type BoneDescriptor = {...}",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"type BonePlace": [
+		{
+			"declaration": "export type BonePlace = {...}",
 			"realms": [
 				"client"
 			],

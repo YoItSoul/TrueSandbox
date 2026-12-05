@@ -33,3 +33,4 @@ Stands a posable copy of a model in the world, on your own screen only. Previews
 | `position`, `rotation` | `vector` | Where it is and how it's turned, in degrees. Set them to move it. |
 | `time` | `number` | Where the clip is, in seconds. It's read-only. |
 | `seeThrough` | `number` | 0 is solid and 1 is invisible. In between lets you see bones drawn inside. |
+| `color` | `Color?` | A see-through tint drawn over the model in this color, unlit, as strong as its alpha says. It works with `seeThrough`, to tell ghosts apart. `nil` takes it off. |

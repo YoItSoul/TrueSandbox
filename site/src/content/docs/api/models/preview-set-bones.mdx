@@ -1,0 +1,36 @@
+---
+title: preview:setBones()
+description: Places a preview's bones in the world, each where it goes and how it's turned.
+member: ModelPreview:setBones
+covers: [BonePlace]
+summary: Places a preview's bones in the world.
+group: Previews
+related: [ModelPreview:setPose, Entity:getBone]
+guide: /api/models/#previews
+---
+
+Places a preview's bones in the world, each at a position and a rotation, the way the server moves a ragdoll's bones. Give it a ragdoll's `bones` and the preview copies the ragdoll exactly, however it lies, so you can show a ghost of where a body was or will be.
+
+```lua client given="ragdoll: Entity"
+local ghost = Models.preview(ragdoll.model, ragdoll.position, { rotation = ragdoll.rotation })
+ghost.seeThrough = 0.6
+ghost:setBones(ragdoll.bones)
+```
+
+Calls add up: a bone you placed stays where you put it until you place it again, and the bones you leave out keep their pose, following a placed parent. Placed bones stay where they are in the world when you move the preview. [`setPose`](/api/models/preview-set-pose/) clears them.
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `bones` | `{ [string]: BonePlace } \| { EntityBone }` | Each bone by its name, with a `BonePlace`: its `position` and `rotation` (in degrees), both in world space. Or a ragdoll's `bones` as they are. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The model has no bone by that name. | `This model has no bone named "x". Models.get lists its bones.` |
+| A bone has no position or no rotation. | `Bone "x" needs a position and a rotation.` |
+| The model has no bones at all. | `This model has no bones to place.` |
+
+A call with an error changes nothing.
