@@ -24,6 +24,7 @@
 -- ============================================================
 
 local Shared = require("../../shared/tools")
+local Saving = require("./timeline_saving")
 
 local MOST_THINGS = 64
 local PASTE_SECONDS = 0.5 -- between copies
@@ -141,6 +142,11 @@ local function paste(player: ServerPlayer, catch: ToolCatch)
         return
     end
     local made = result.entities
+    -- A copy isn't the thing it was copied from, so it doesn't carry
+    -- its Timeline mark (server/modules/timeline_saving.luau).
+    for _, thing in made do
+        thing:removeValue(Saving.MARK)
+    end
     Undo.add(player, {
         text = "Paste",
         entities = made,

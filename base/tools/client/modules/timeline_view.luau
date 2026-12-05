@@ -26,6 +26,10 @@
 --   End            change how they ease: smooth, straight, hold
 --   O              onion skin for every thing, or just the one
 --                  (client/modules/timeline_onion.luau)
+--   Page Up/Down   the shot before or after: each shot is a timeline
+--                  of its own, and the strip says which one is out
+--   Insert         a new shot (an empty one goes away when you
+--                  switch off it)
 --
 -- An edit works on the thing you aim at, if it's on your timeline, or
 -- every thing on it if not. Your game only asks; the server checks
@@ -49,7 +53,8 @@ local WIDTH = 820
 local NAMES = 170 -- pixels for the column of names
 local RULER = 28 -- pixels for the seconds along the top
 local ROW = 24 -- pixels for each thing's row
-local HELP = 26 -- pixels for the line of keys along the bottom
+local HELP_LINE = 22
+local HELP = HELP_LINE * 2 + 4 -- pixels for the two lines of keys along the bottom
 local PAD = 8
 local DOT = 5
 local RING = 8
@@ -65,7 +70,7 @@ local PICKED: Color = { r = 1, g = 1, b = 1, a = 0.9 }
 local PLAYHEAD: Color = { r = 1, g = 0.35, b = 0.25, a = 1 }
 
 type Row = { name: string, keys: { number }, eases: { string } }
-type Shown = { things: { Row }, length: number, playing: boolean }
+type Shown = { things: { Row }, length: number, playing: boolean, shot: number, shots: number }
 
 -- ============================================================
 -- 1. Reading the server's values
@@ -73,12 +78,14 @@ type Shown = { things: { Row }, length: number, playing: boolean }
 
 local function shownNow(): Shown
     local value = LocalPlayer:getValue("timeline", {} :: { [string]: JsonValue }) :: any
-    local shown: Shown = { things = {}, length = 0, playing = false }
+    local shown: Shown = { things = {}, length = 0, playing = false, shot = 1, shots = 1 }
     if type(value) ~= "table" then
         return shown
     end
     shown.length = if type(value.length) == "number" then value.length else 0
     shown.playing = value.playing == true
+    shown.shot = if type(value.shot) == "number" then value.shot else 1
+    shown.shots = if type(value.shots) == "number" then value.shots else 1
     if type(value.things) ~= "table" then
         return shown
     end
@@ -146,8 +153,10 @@ local function keyText(name: string, fallback: string): string
     return if action and action.keyText then action.keyText else fallback
 end
 
-local function helpLine(): string
-    return `{keyText("drag", "Shift")} drags keys · {keyText("copy", "Alt")} copies · {keyText("previous", "Up")}/{keyText("next", "Down")} next key · {keyText("remove", "Delete")} removes · {keyText("ease", "End")} easing · {keyText("onion", "O")} onion skin`
+local function helpLines(): (string, string)
+    local editing = `{keyText("drag", "Shift")} drags keys · {keyText("copy", "Alt")} copies · {keyText("remove", "Delete")} removes · {keyText("ease", "End")} easing`
+    local moving = `{keyText("previous", "Up")}/{keyText("next", "Down")} next key · {keyText("previous_shot", "PageUp")}/{keyText("next_shot", "PageDown")} shots · {keyText("new_shot", "Insert")} new shot · {keyText("onion", "O")} onion skin`
+    return editing, moving
 end
 
 local function draw(paint: Painter, width: number, height: number)
@@ -168,8 +177,8 @@ local function draw(paint: Painter, width: number, height: number)
             paint:text({ text = `{second}`, x = x + 3, y = PAD, textSize = TEXT_SIZE, color = TEXT })
         end
     end
-    local state = if shown.playing then "Playing" else "Paused"
-    paint:text({ text = `{state} {string.format("%.2f", playhead)} s`, x = PAD, y = PAD, textSize = TEXT_SIZE, color = TEXT })
+    local said = `Shot {shown.shot}/{shown.shots} · {string.format("%.2f", playhead)} s`
+    paint:text({ text = said, x = PAD, y = PAD, width = NAMES - PAD, textSize = TEXT_SIZE, color = TEXT })
     if #shown.things == 0 then
         paint:text({ text = "Click a thing to put it on the timeline", x = left, y = PAD + RULER, textSize = TEXT_SIZE, color = TEXT })
     end
@@ -183,7 +192,9 @@ local function draw(paint: Painter, width: number, height: number)
     end
     local x = xOf(playhead)
     paint:line({ from = { x = x, y = PAD }, to = { x = x, y = bottom }, color = PLAYHEAD, width = 2 })
-    paint:text({ text = helpLine(), x = PAD, y = bottom + 4, textSize = TEXT_SIZE - 2, color = DIM })
+    local editing, moving = helpLines()
+    paint:text({ text = editing, x = PAD, y = bottom + 4, textSize = TEXT_SIZE - 2, color = DIM })
+    paint:text({ text = moving, x = PAD, y = bottom + 4 + HELP_LINE, textSize = TEXT_SIZE - 2, color = DIM })
 end
 
 -- ============================================================
@@ -238,6 +249,15 @@ local function start(isOut: () -> boolean, card: UIPanel)
     end))
     timelineAction("ease", "End", "change how the keys at the playhead ease").pressed:connect(whenOut(function()
         ask("ease")
+    end))
+    timelineAction("previous_shot", "PageUp", "the shot before").pressed:connect(whenOut(function()
+        ask("previousShot")
+    end))
+    timelineAction("next_shot", "PageDown", "the shot after").pressed:connect(whenOut(function()
+        ask("nextShot")
+    end))
+    timelineAction("new_shot", "Insert", "a new shot").pressed:connect(whenOut(function()
+        ask("newShot")
     end))
     local JUMPS: { [string]: number } = { previous = -1, next = 1 }
     for name, direction in JUMPS do

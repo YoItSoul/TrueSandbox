@@ -1,5 +1,5 @@
 {
-	"alt": "Two wooden crates on Meadow's concrete pad, the big one lifted partway and turning, with its onion skin: a see-through orange ghost on the floor where it was at its key before, and a see-through blue ghost higher up where it will be at its key after. At the bottom, the Timeline tool's card: its hint, then a dark strip with seconds 0 to 4 along the top, a row each for crate_large and crate_small with yellow dots for their keys at 0, 2, and 4 seconds, a red playhead line at 1.2 seconds labelled Paused 1.20 s, and a line of keys: Shift drags keys, Alt copies, Up/Down next key, Delete removes, End easing, O onion skin",
+	"alt": "Two wooden crates on Meadow's concrete pad, the big one lifted partway and turning, with its onion skin: a see-through orange ghost on the floor where it was at its key before, and a see-through blue ghost higher up where it will be at its key after. At the bottom, the Timeline tool's card: its hint, then a dark strip with seconds 0 to 4 along the top, a row each for crate_large and crate_small with yellow dots for their keys at 0, 2, and 4 seconds, a red playhead line at 1.2 seconds, Shot 1/1 · 1.20 s at the top left, and two lines of keys: Shift drags keys, Alt copies, Delete removes, End easing, then Up/Down next key, PageUp/PageDown shots, Insert new shot, O onion skin",
 	"with": [
 		"tools"
 	],

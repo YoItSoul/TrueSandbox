@@ -31,6 +31,18 @@
 -- The host can switch autosave off in Sandbox's settings when the
 -- game starts (the "autosave" setting in mod.toml). Servers and other
 -- mods can save at once with Messages.post("sandbox:save_now", nil).
+--
+-- Other mods keep their own part of the world in the same save, like
+-- the tool gun's Timeline keeping everyone's shots:
+--
+--   Messages.ask("sandbox:saving", { parts = {} })
+--                    asked right before each save: a mod puts its
+--                    part, plain data, in parts[its own id]
+--   "sandbox:brought_back"  { parts, matchId }, posted after the
+--                    build comes back, with who brought it back
+--
+-- Things come back as new entities, so a part names them by values
+-- it gave them (values come back with the things), never by id.
 -- ============================================================
 
 local Shared = require("../shared/autosave")
@@ -39,7 +51,7 @@ local EVERY_SECONDS = 120
 local KEPT_VERSIONS = 5
 local LEFT_OUT_TAGS = { "map", "unsaved" }
 
-type Waiting = { saved: JsonValue, things: number, savedAt: number }
+type Waiting = { saved: JsonValue, parts: JsonValue, things: number, savedAt: number }
 
 local isOn = Session.modeSettings().autosave ~= false
 local mapId: string? = nil
@@ -95,13 +107,16 @@ local function read(entry: FileEntry): JsonValue?
     return saved
 end
 
--- The newest save that reads, or nil.
+-- The newest save that reads, or nil. A save holds the world and
+-- other mods' parts; one from before parts is the world alone.
 local function newest(): Waiting?
     for _, entry in savesNewestFirst() do
-        local saved: any = read(entry)
+        local file: any = read(entry)
+        local saved = if type(file) == "table" and type(file.world) == "table" then file.world else file
         if type(saved) == "table" and type(saved.entities) == "table" then
             local savedAt = tonumber(string.match(entry.name, "^(%d+)")) or 0
-            return { saved = saved, things = #saved.entities, savedAt = savedAt }
+            local parts = if type(file.parts) == "table" then file.parts else {}
+            return { saved = saved, parts = parts, things = #saved.entities, savedAt = savedAt }
         end
     end
     return nil
@@ -137,7 +152,10 @@ local function save()
         return
     end
     local saved = Entities.save(things, { origin = vector.zero, owners = true })
-    local packed = Text.compress(Json.encode(saved :: any))
+    local asked = Messages.ask("sandbox:saving", { parts = {} })
+    local parts = if asked and type(asked.parts) == "table" then asked.parts else {}
+    local file: JsonValue = { world = saved :: any, parts = parts }
+    local packed = Text.compress(Json.encode(file))
     local change = Files.write(`{folder()}/{string.format("%012d", os.time())}.dat`, buffer.tostring(packed))
     if change.problem then
         Log.warn(`Sandbox couldn't autosave: {change.problem}`)
@@ -186,6 +204,7 @@ local function bringBack(player: ServerPlayer, save: Waiting)
             entity.owner = player
         end
     end
+    Messages.post("sandbox:brought_back", { parts = save.parts, matchId = player.matchId })
     local missing = if result.skipped > 0 then ` {result.skipped} were left out, since their mods aren't here.` else ""
     Messages.post("chat:tell", { matchId = player.matchId, text = `Brought back {#result.entities} things.{missing}` })
 end
