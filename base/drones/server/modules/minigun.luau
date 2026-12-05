@@ -22,7 +22,6 @@ local SPIN_UP_SECONDS = 1.0
 local SPIN_DOWN_SECONDS = 2.5
 local KEEP_SPINNING_SECONDS = 2.5
 local ROUNDS_PER_SECOND = 14
-local DAMAGE = 5
 local RANGE = 80
 local SPREAD_DEGREES = 2.0
 local ON_TARGET_DEGREES = 6 -- it only fires once the gun points about at the target
@@ -49,19 +48,19 @@ local function scattered(direction: vector, degrees: number): vector
     return vector.normalize(direction + sideways * math.cos(angle) * amount + upward * math.sin(angle) * amount)
 end
 
-local function hurt(hit: ServerRaycastHit, direction: vector)
+local function hurt(hit: ServerRaycastHit, direction: vector, damage: number)
     local entity = hit.entity
     if not entity then
         return
     end
     local player = Players.fromEntity(entity)
     if player then
-        player:damage(DAMAGE, { kind = "bullet", direction = direction })
+        player:damage(damage, { kind = "bullet", direction = direction })
         return
     end
     for _, character in Characters.all() do
         if character.entity.id == entity.id then
-            character:damage(DAMAGE)
+            character:damage(damage)
             return
         end
     end
@@ -95,7 +94,7 @@ local function fireRound(drone: Drone.Drone, target: Person)
     Sounds.play("drones:minigun_fire", { position = muzzle, pitch = 1.08, volume = 0.8, caption = "Drone gunfire" })
     if hit then
         playImpactEffect("bullet_impact", hit.point, { normal = hit.normal })
-        hurt(hit, direction)
+        hurt(hit, direction, drone.kind.gunDamage)
     end
 end
 

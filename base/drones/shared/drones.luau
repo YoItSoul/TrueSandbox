@@ -28,6 +28,7 @@ export type DroneKind = {
     armor: number, -- the share of body damage the armor stops while every fan is on
     speed: number, -- meters a second
     style: FlightStyle,
+    gunDamage: number, -- each minigun round that hits
     missilePods: { vector }?, -- where missiles leave from, left then right
 }
 
@@ -69,6 +70,7 @@ local function makeKind(id: string, name: string, from: Model, toughness: Toughn
         armor = toughness.armor,
         speed = speed,
         style = style,
+        gunDamage = 5,
     }
 end
 
@@ -78,6 +80,7 @@ local FAST = { body = 240, fans = 90, armor = 0.7 }
 
 -- The Raptor fires missiles from under each wing engine.
 local raptor = makeKind("raptor", "Drone: Raptor", DRONE_03, FAST, "dive", 18)
+raptor.gunDamage = 3 -- it dives close and has missiles too, so each round does less
 raptor.missilePods = { vector.create(-0.87, -0.58, -0.2), vector.create(0.87, -0.58, -0.2) }
 
 local KINDS: { DroneKind } = {
