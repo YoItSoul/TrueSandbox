@@ -1,0 +1,57 @@
+---
+title: Looks.set
+description: Draws layers over the world on your screen, like a film's grade, its bloom, grain, and black bars.
+member: Looks.set
+covers: [ScreenLook]
+summary: Draws layers over the world on your screen.
+group: Looks
+related: [Looks.get, Looks.apply]
+guide: /api/looks/#your-own-look
+---
+
+import Example from '../../../../components/Example.astro';
+
+Draws layers over the world on your screen: exposure and color, bloom, a vignette, grain, color fringing, sharpening, and black bars. Each layer is optional and does nothing when you leave it out.
+
+```lua client
+Looks.set({ contrast = 1.2, saturation = 0.8, tint = { r = 1, g = 0.95, b = 0.85 }, vignette = 0.4, letterbox = 2.39 })
+Looks.set(nil) -- every layer off
+```
+
+<Example name="looks/graded" />
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `settings` | `ScreenLook?` | The layers. It replaces the whole look, so layers you leave out go back to doing nothing. `nil` clears them all. |
+
+## Options
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `exposure` | `number?` | Lighter or darker in photographic stops, from -4 to 4. 0 by default. |
+| `brightness` | `number?` | Added to every color, from -1 to 1. 0 by default. |
+| `contrast` | `number?` | From 0 (flat gray) to 2. 1 by default. |
+| `saturation` | `number?` | From 0 (black and white) to 2. 1 by default. |
+| `tint` | `Color?` | Every color is multiplied by it. White by default. |
+| `bloom` | `number?` | How strongly bright light glows, from 0 to 1. 0 by default. It raises the map's own glow, so it shows only while the player's screen effects are on. |
+| `bloomThreshold` | `number?` | How bright something must be to glow, from 0 to 4. 1 by default. |
+| `vignette` | `number?` | How dark the corners get, from 0 to 1. 0 by default. |
+| `vignetteSoftness` | `number?` | How gently the vignette fades in, from 0 to 1. 0.5 by default. |
+| `grain` | `number?` | Film grain, from 0 to 1. 0 by default. |
+| `aberration` | `number?` | Color fringing toward the edges, from 0 to 1. 0 by default. |
+| `sharpen` | `number?` | From 0 to 1. 0 by default. |
+| `letterbox` | `number?` | Black bars for a wider picture, as its width-to-height ratio from 1 to 4, like 2.39. 0, the default, has none. |
+
+## Notes
+
+- The layers are one pass over the world, drawn after the profile from [`Looks.apply`](/api/looks/apply/), so the two stack: `cinematic` with a cooler tint on top.
+- Only your own screen changes, and your HUD stays sharp on top.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `letterbox` is neither 0 nor from 1 to 4. | `letterbox is a width-to-height ratio from 1 to 4, like 2.39, or 0 for none.` |
+| Another number is out of its range, or a field isn't one of these. | The message names the field and its range, or the fields there are. |

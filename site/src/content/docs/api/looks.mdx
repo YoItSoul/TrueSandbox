@@ -23,6 +23,12 @@ A look changes how the world is drawn on the player's screen. Your HUD stays sha
 
 <Example name="looks/cinematic" />
 
+## Your own look
+
+[`Looks.set`](/api/looks/set/) draws layers of your own over the world: exposure, brightness, contrast, saturation, and a tint, then bloom, a vignette, grain, color fringing, sharpening, and black bars of any width. They're drawn after the profile above, so a mod can grade `cinematic` further, or grade the normal look from scratch:
+
+<Example name="looks/graded" />
+
 A red flash, like the one when you're hurt:
 
 <Example name="looks/hurt_flash" />

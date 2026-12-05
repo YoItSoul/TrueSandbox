@@ -893,6 +893,8 @@ client        declare Looks: {...}
 client        Looks.apply: (profile: LookProfile) -> ()
 client        Looks.current: () -> LookProfile
 client        Looks.flash: (options: FlashOptions) -> ()
+client        Looks.get: () -> ScreenLook
+client        Looks.set: (settings: ScreenLook?) -> ()
 client        Looks.setBackdrop: (settings: BackdropSettings | false) -> ()
 client        Looks.setUnderwater: (settings: UnderwaterSettings | false) -> ()
 all           export type MagazineInHandSettings = {...}
@@ -1527,6 +1529,20 @@ server        read SavedSeat.usable: boolean?
 server        export type SavedValue = {...}
 server        read SavedValue.value: JsonValue
 server        read SavedValue.visibleTo: ("server" | "owner" | "everyone")?
+client        export type ScreenLook = {...}
+client        read ScreenLook.aberration: number?
+client        read ScreenLook.bloom: number?
+client        read ScreenLook.bloomThreshold: number?
+client        read ScreenLook.brightness: number?
+client        read ScreenLook.contrast: number?
+client        read ScreenLook.exposure: number?
+client        read ScreenLook.grain: number?
+client        read ScreenLook.letterbox: number?
+client        read ScreenLook.saturation: number?
+client        read ScreenLook.sharpen: number?
+client        read ScreenLook.tint: Color?
+client        read ScreenLook.vignette: number?
+client        read ScreenLook.vignetteSoftness: number?
 all           export type ScriptSourceTiming = {...}
 all           read ScriptSourceTiming.averageSeconds: number
 all           read ScriptSourceTiming.calls: number

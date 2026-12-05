@@ -1,0 +1,6 @@
+id = "graded"
+name = "Graded"
+version = "0.1.0"
+api_version = "0.2"
+description = "A warm, contrasty grade with bloom, grain, a vignette and 2.39 black bars, drawn over the normal look."
+authors = ["True Sandbox"]

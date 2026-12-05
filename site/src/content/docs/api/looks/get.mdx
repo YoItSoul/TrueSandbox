@@ -1,0 +1,20 @@
+---
+title: Looks.get
+description: Gives back the layers Looks.set draws over the world, every one of them.
+member: Looks.get
+summary: Gives back the layers drawn over the world.
+group: Looks
+related: [Looks.set]
+guide: /api/looks/#your-own-look
+---
+
+Gives back the layers [`Looks.set`](/api/looks/set/) draws over the world, with every field filled in: a layer that's off has its default, like `contrast = 1` and `letterbox = 0`.
+
+```lua client
+local look = Looks.get()
+Looks.set({ contrast = look.contrast, vignette = 0.5 }) -- darker corners, the same contrast
+```
+
+## Returns
+
+`ScreenLook`, with every field set.

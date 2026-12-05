@@ -1440,9 +1440,32 @@ export type FogOfWarSettings = { -- experimental
     read exploredBrightness: number?, -- experimental
 }
 
+-- Layers drawn over the world on your screen (Looks.set), each optional: exposure in stops (-4 to
+-- 4, 0), brightness (-1 to 1, 0), contrast and saturation (0 to 2, 1), a tint (white), bloom (0 to
+-- 1, 0) above bloomThreshold (0 to 4, 1), vignette (0 to 1, 0) and its softness (0 to 1, 0.5),
+-- grain, aberration and sharpen (0 to 1, 0), and letterbox: 0, or a width-to-height ratio from 1
+-- to 4, like 2.39.
+export type ScreenLook = {
+    read exposure: number?,
+    read brightness: number?,
+    read contrast: number?,
+    read saturation: number?,
+    read tint: Color?,
+    read bloom: number?,
+    read bloomThreshold: number?,
+    read vignette: number?,
+    read vignetteSoftness: number?,
+    read grain: number?,
+    read aberration: number?,
+    read sharpen: number?,
+    read letterbox: number?,
+}
+
 declare Looks: {
     apply: (profile: LookProfile) -> (),
     current: () -> LookProfile,
+    set: (settings: ScreenLook?) -> (),
+    get: () -> ScreenLook,
     flash: (options: FlashOptions) -> (),
     setUnderwater: (settings: UnderwaterSettings | false) -> (),
     setBackdrop: (settings: BackdropSettings | false) -> (),

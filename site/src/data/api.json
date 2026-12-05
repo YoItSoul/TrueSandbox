@@ -10490,6 +10490,15 @@
 			"experimental": false
 		}
 	],
+	"Looks.get": [
+		{
+			"declaration": "Looks.get: () -> ScreenLook",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"Looks.getFogOfWar": [
 		{
 			"declaration": "Looks.getFogOfWar: () -> FogOfWarSettings?",
@@ -10506,6 +10515,15 @@
 				"client"
 			],
 			"experimental": true
+		}
+	],
+	"Looks.set": [
+		{
+			"declaration": "Looks.set: (settings: ScreenLook?) -> ()",
+			"realms": [
+				"client"
+			],
+			"experimental": false
 		}
 	],
 	"Looks.setBackdrop": [
@@ -16986,6 +17004,123 @@
 			"declaration": "read SavedValue.visibleTo: (\"server\" | \"owner\" | \"everyone\")?",
 			"realms": [
 				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ScreenLook.aberration": [
+		{
+			"declaration": "read ScreenLook.aberration: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"ScreenLook.bloom": [
+		{
+			"declaration": "read ScreenLook.bloom: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"ScreenLook.bloomThreshold": [
+		{
+			"declaration": "read ScreenLook.bloomThreshold: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"ScreenLook.brightness": [
+		{
+			"declaration": "read ScreenLook.brightness: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"ScreenLook.contrast": [
+		{
+			"declaration": "read ScreenLook.contrast: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"ScreenLook.exposure": [
+		{
+			"declaration": "read ScreenLook.exposure: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"ScreenLook.grain": [
+		{
+			"declaration": "read ScreenLook.grain: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"ScreenLook.letterbox": [
+		{
+			"declaration": "read ScreenLook.letterbox: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"ScreenLook.saturation": [
+		{
+			"declaration": "read ScreenLook.saturation: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"ScreenLook.sharpen": [
+		{
+			"declaration": "read ScreenLook.sharpen: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"ScreenLook.tint": [
+		{
+			"declaration": "read ScreenLook.tint: Color?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"ScreenLook.vignette": [
+		{
+			"declaration": "read ScreenLook.vignette: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"ScreenLook.vignetteSoftness": [
+		{
+			"declaration": "read ScreenLook.vignetteSoftness: number?",
+			"realms": [
+				"client"
 			],
 			"experimental": false
 		}
@@ -32457,6 +32592,15 @@
 			"declaration": "export type SavedValue = {...}",
 			"realms": [
 				"server"
+			],
+			"experimental": false
+		}
+	],
+	"type ScreenLook": [
+		{
+			"declaration": "export type ScreenLook = {...}",
+			"realms": [
+				"client"
 			],
 			"experimental": false
 		}
