@@ -17,7 +17,8 @@
 --   Left click a surface    -> set it flush on that surface,
 --                              standing up from it
 --   Right click             -> let go
---   Middle mouse on a handle -> drag it along that world axis
+--   Middle mouse on a handle -> drag it along that world axis, or
+--                              on a ring, turn it about that axis
 --
 -- Your game (client/modules/precision_view.luau) turns key
 -- presses into "move", "turn", or "square" along a world axis and
@@ -43,7 +44,7 @@ end)
 local settingsOf = playerSettings.of
 local heldByPlayer: { [string]: Held } = {}
 -- Where the object stood when you began dragging a handle (section 5).
-local dragStarts: { [ServerPlayer]: vector } = {}
+local dragStarts: { [ServerPlayer]: { position: vector, rotation: vector } } = {}
 
 -- Your game draws a box around what you hold, so it needs to know
 -- which object that is. Only you can see this value.
@@ -154,53 +155,94 @@ end
 -- 5. Dragging a handle
 -- ============================================================
 -- Your game (client/modules/precision_handles.luau) sends how far
--- along an axis you've dragged, from where the drag began. We move
--- the object there, snapped to your grid, as long as you may still
--- change it, it stays within reach, and the drag isn't longer than
--- MOST_DRAG. Letting go puts the whole drag on your undo list as
--- one step.
+-- you've dragged since the drag began: along an axis for an arrow,
+-- in degrees about one for a ring. We put the object back where the
+-- drag began and move or turn it by that much, snapped to your grid
+-- or angle step, as long as you may still change it and it stays
+-- within reach. A ring turns it about its middle (its box's center),
+-- not its origin. Letting go puts the whole drag on your undo list
+-- as one step.
 
 local MOST_DRAG = 50 -- meters from where the drag began
+local MOST_TURN = 3600 -- degrees, ten times round
 local MOST_REACH = 60 -- meters from your eyes
 local AXES = { vector.create(1, 0, 0), vector.create(0, 1, 0), vector.create(0, 0, 1) }
 
-local function endDrag(player: ServerPlayer, object: ServerEntity)
-    local from = dragStarts[player]
+type Start = { position: vector, rotation: vector }
+
+local function startOf(player: ServerPlayer, object: ServerEntity): Start
+    local start = dragStarts[player] or { position = object.position, rotation = object.rotation }
+    dragStarts[player] = start
+    return start
+end
+
+local function endDrag(player: ServerPlayer, object: ServerEntity, text: string)
+    local start = dragStarts[player]
     dragStarts[player] = nil
-    if not from or vector.magnitude(object.position - from) < 0.0001 then
+    if not start then
+        return
+    end
+    local isMoved = vector.magnitude(object.position - start.position) > 0.0001
+    if not isMoved and vector.magnitude(object.rotation - start.rotation) < 0.01 then
         return
     end
     Undo.add(player, {
-        text = "Move",
+        text = text,
         entities = { object },
         undo = function()
             if object:isValid() then
-                object.position = from
+                object.rotation = start.rotation
+                object.position = start.position
             end
         end,
     })
 end
 
-local function drag(player: ServerPlayer, axis: number, distance: number, isDone: boolean)
+-- What you hold, while you may still change it, or nil.
+local function draggable(player: ServerPlayer, axis: number, amount: number): ServerEntity?
     local held = heldByPlayer[player.matchId]
-    local direction = AXES[axis]
-    if not held or not held.object:isValid() or not direction or distance ~= distance then
-        return
+    if not held or not held.object:isValid() or not AXES[axis] or amount ~= amount then
+        return nil
     end
-    local object = held.object
-    if not object:allows(player) then
+    if not held.object:allows(player) then
         dragStarts[player] = nil
+        return nil
+    end
+    return held.object
+end
+
+local function drag(player: ServerPlayer, axis: number, distance: number, isDone: boolean)
+    local object = draggable(player, axis, distance)
+    if not object then
         return
     end
-    local from = dragStarts[player] or object.position
-    dragStarts[player] = from
+    local start = startOf(player, object)
     local step = roundTo(math.clamp(distance, -MOST_DRAG, MOST_DRAG), settingsOf(player).grid)
-    local to = from + direction * step
+    local to = start.position + AXES[axis] * step
     if vector.magnitude(to - player.eyePosition) <= MOST_REACH then
         object.position = to
     end
     if isDone then
-        endDrag(player, object)
+        endDrag(player, object, "Move")
+    end
+end
+
+local function turnDrag(player: ServerPlayer, axis: number, degrees: number, isDone: boolean)
+    local object = draggable(player, axis, degrees)
+    if not object then
+        return
+    end
+    local start = startOf(player, object)
+    local step = roundTo(math.clamp(degrees, -MOST_TURN, MOST_TURN), settingsOf(player).angle)
+    object.rotation = start.rotation
+    object.position = start.position
+    local middle = object:toWorld(object.bounds.center)
+    if step ~= 0 then
+        object:turn(AXES[axis], step)
+        object.position += middle - object:toWorld(object.bounds.center)
+    end
+    if isDone then
+        endDrag(player, object, "Turn")
     end
 end
 
@@ -240,6 +282,10 @@ end)
 
 Net.listen(Shared.PrecisionDrag, function(player, request)
     drag(player, request.axis, request.distance, request.done)
+end)
+
+Net.listen(Shared.PrecisionTurnDrag, function(player, request)
+    turnDrag(player, request.axis, request.degrees, request.done)
 end)
 
 Net.listen(Shared.PrecisionSettings, function(player, picked)

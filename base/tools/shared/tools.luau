@@ -700,6 +700,14 @@ local PrecisionDrag: NetDescriptor<{ axis: number, distance: number, done: boole
     done = "boolean",
 })
 
+-- And while you drag one of its rings: which world axis, and how
+-- many degrees about it from where the drag began.
+local PrecisionTurnDrag: NetDescriptor<{ axis: number, degrees: number, done: boolean }> = Net.define("tool_precision_turn_drag", {
+    axis = "number",
+    degrees = "number",
+    done = "boolean",
+})
+
 local PrecisionSettings: NetDescriptor<{ grid: number, angle: number, leaveFrozen: boolean }> =
     Net.define("tool_precision_settings", {
         grid = "number",
@@ -818,6 +826,7 @@ return table.freeze({
     BuoyancySettings = BuoyancySettings,
     PrecisionAct = PrecisionAct,
     PrecisionDrag = PrecisionDrag,
+    PrecisionTurnDrag = PrecisionTurnDrag,
     PrecisionSettings = PrecisionSettings,
     PoseAct = PoseAct,
     PoseApply = PoseApply,
