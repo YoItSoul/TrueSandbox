@@ -102,45 +102,16 @@ Interactions.add("gravity_on", {
 -- No collide together: everything you picked at once (the context
 -- menu, C) passes through each other, and still bumps into
 -- everything else. The game runs an interaction once for each thing
--- picked, all in the same tick, so each run no-collides its thing
--- with the ones before it in that tick (Physics.noCollide, one joint
--- per pair). An object holds at most 32 joints, so a pair is skipped
--- once either side is full: 33 things all pass through each other,
--- and more than that only partly. Each run's joints go on your undo
--- list, and the game makes one run's entries one step, so Z takes
--- back the whole selection. It's offered only when two or more
+-- picked, all in the same tick, so each run puts its thing in that
+-- tick's collision group (entity.collisionGroup), named for you and
+-- the tick: up to 256 things, with no joints, and saves keep it. A
+-- thing is in one group at a time, so one already in another group
+-- moves to this one. Each thing's old group goes on your undo list,
+-- and the game makes one run's entries one step, so Z puts the whole
+-- selection back as it was. It's offered only when two or more
 -- things are picked (fewestTargets).
-local MOST_JOINTS = 32
-
-type Together = { tick: number, things: { ServerEntity } }
-local together: { [ServerPlayer]: Together } = {}
-
-local function hasRoom(thing: ServerEntity): boolean
-    return #Physics.jointsOf(thing) < MOST_JOINTS
-end
-
-local function batchOf(player: ServerPlayer): Together
-    local now = Timers.ticks()
-    local batch = together[player]
-    if not batch or batch.tick ~= now then
-        batch = { tick = now, things = {} }
-        together[player] = batch
-    end
-    return batch
-end
-
-local function undoJoints(player: ServerPlayer, joints: { ServerJoint })
-    Undo.add(player, {
-        text = "No collide together",
-        joints = joints,
-        undo = function()
-            for _, joint in joints do
-                if joint:isValid() then
-                    joint:destroy()
-                end
-            end
-        end,
-    })
+local function togetherGroup(player: ServerPlayer): string
+    return `tools_together_{player.id}_{Timers.ticks()}`
 end
 
 Interactions.add("no_collide_together", {
@@ -150,20 +121,17 @@ Interactions.add("no_collide_together", {
     range = REACH,
     fewestTargets = 2,
     run = function(player: ServerPlayer, target: ServerEntity)
-        local batch = batchOf(player)
-        local made: { ServerJoint } = {}
-        for _, other in batch.things do
-            if other:isValid() and hasRoom(other) and hasRoom(target) then
-                table.insert(made, Physics.noCollide(other, target))
-            end
-        end
-        table.insert(batch.things, target)
-        if #made > 0 then
-            undoJoints(player, made)
-        end
+        local group = togetherGroup(player)
+        local before = target.collisionGroup
+        target.collisionGroup = group
+        Undo.add(player, {
+            text = "No collide together",
+            entities = { target },
+            undo = function()
+                if target:isValid() and target.collisionGroup == group then
+                    target.collisionGroup = before
+                end
+            end,
+        })
     end,
 })
-
-Events.PlayerLeft:connect(function(player)
-    together[player] = nil
-end)
