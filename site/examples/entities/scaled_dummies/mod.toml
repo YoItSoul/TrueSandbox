@@ -1,0 +1,6 @@
+id = "scaled_dummies"
+name = "Scaled Dummies"
+version = "0.1.0"
+api_version = "0.2"
+description = "Three mannequin ragdolls drawn with bones bigger or smaller: as they are, with a big head and hands, and with a tiny head and big feet."
+authors = ["True Sandbox"]

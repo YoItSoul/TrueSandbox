@@ -1,0 +1,6 @@
+id = "reaching_dummy"
+name = "Reaching Dummy"
+version = "0.1.0"
+api_version = "0.2"
+description = "A mannequin ragdoll that rests a hand on a stack of blocks and steps a foot up onto another, with reachLimb."
+authors = ["True Sandbox"]

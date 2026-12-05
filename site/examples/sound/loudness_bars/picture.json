@@ -1,0 +1,28 @@
+{
+	"alt": "A row of thin bars standing on a grey floor, one for each thirtieth of a second of a rifle shot's echo: tall and red on the left where it's loudest, with a few spikes, then falling away into short green ones on the right as it fades",
+	"camera": {
+		"position": [
+			0,
+			1.3,
+			-8
+		],
+		"lookAt": [
+			0,
+			0.9,
+			-4
+		],
+		"fieldOfView": 55
+	},
+	"player": {
+		"position": [
+			40,
+			1,
+			40
+		],
+		"facing": 0
+	},
+	"frames": 60,
+	"with": [
+		"basic_weapons"
+	]
+}

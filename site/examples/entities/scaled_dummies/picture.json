@@ -1,0 +1,28 @@
+{
+	"alt": "Three blue mannequins standing in a row facing the camera: on the left one as it is, in the middle one with a big round head and big hands, and on the right one with a tiny head and big feet",
+	"camera": {
+		"position": [
+			0,
+			1.25,
+			-5.8
+		],
+		"lookAt": [
+			0,
+			1.0,
+			-2.4
+		],
+		"fieldOfView": 50
+	},
+	"player": {
+		"position": [
+			40,
+			1,
+			40
+		],
+		"facing": 0
+	},
+	"frames": 60,
+	"with": [
+		"bodies"
+	]
+}

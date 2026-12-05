@@ -9,12 +9,16 @@ related: [ServerEntity:setPose, ServerEntityBone:turn]
 guide: /api/entities/#ragdolls
 ---
 
+import Example from '../../../../components/Example.astro';
+
 Puts a ragdoll's hand or foot at a point, and bends the arm or leg above it to get there, the way you'd drag a limb in an animation program. The limb keeps its length; what hangs below the hand or foot comes along, and the rest of the body stays where it is.
 
 ```lua server given="dummy: ServerEntity, door: ServerEntity"
 -- The right hand on the door's handle, elbow out to the side.
 dummy:reachLimb("hand_r", door.position + vector.create(0, 1, 0), { pole = dummy.position + vector.create(-1, 1.2, 0), frozen = true })
 ```
+
+<Example name="entities/reaching_dummy" />
 
 ## Parameters
 

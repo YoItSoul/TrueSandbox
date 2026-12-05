@@ -7,6 +7,8 @@ related: [SoundPlayer.duration, SoundPlayer.play]
 guide: /api/sound/
 ---
 
+import Example from '../../../../components/Example.astro';
+
 Gives back how loud a sound is through its length: one number for each `step` of time, from 0 (silent) to 1, measured as its root mean square. Use it to open a jaw with a voice line, pulse a light with a beat, or find where a sound goes quiet.
 
 ```lua server given="talker: ServerEntity"
@@ -14,6 +16,8 @@ local step = 1 / 30
 local levels = Sounds.loudness("line_01", step)
 local jaw = levels[math.floor(1.2 / step) + 1] or 0 -- how loud it is 1.2 seconds in
 ```
+
+<Example name="sound/loudness_bars" />
 
 ## Parameters
 

@@ -1,0 +1,6 @@
+id = "loudness_bars"
+name = "Loudness Bars"
+version = "0.1.0"
+api_version = "0.2"
+description = "The echo after a rifle shot measured with Sounds.loudness and drawn as a row of bars, one for each step of time."
+authors = ["True Sandbox"]

@@ -93,22 +93,22 @@ local function build(parent: UIPanel, tool: string, look: Look)
     if not SHARING[tool] then
         return
     end
-    local row = UI.panel({ parent = parent, layout = "row", gap = sizes.gapSmall })
+    local line = UI.panel({ parent = parent, layout = "row", gap = sizes.gapSmall })
     UI.label({
-        parent = row,
+        parent = line,
         text = "Share",
         width = look.nameWidth,
         verticalAlign = "center",
         tooltip = "Copy what this tool has picked as a share code, or paste someone's code to put it on.",
     })
     local buttonWidth = 90
-    local copy = UI.button({ parent = row, text = "Copy code", width = buttonWidth, tooltip = "Copy what this tool has picked as a share code." })
+    local copy = UI.button({ parent = line, text = "Copy code", width = buttonWidth, tooltip = "Copy what this tool has picked as a share code." })
     local field = UI.textField({
-        parent = row,
+        parent = line,
         width = look.width - look.nameWidth - 2 * (buttonWidth + sizes.gapSmall) - sizes.gapSmall,
         placeholder = "Paste a code here",
     })
-    local put = UI.button({ parent = row, text = "Put on", width = buttonWidth })
+    local put = UI.button({ parent = line, text = "Put on", width = buttonWidth })
     local said = UI.label({ parent = parent, text = "", role = "small", width = look.width, visible = false })
     local row: Row = { field = field, copy = copy, said = said, code = nil }
     rows[tool] = row

@@ -1,0 +1,28 @@
+{
+	"alt": "A blue mannequin seen from the front and to one side, its right arm reaching forward to rest its hand on top of a pillar of three grey blocks, and its left knee raised with the foot set on top of a single block in front of it",
+	"camera": {
+		"position": [
+			-1.7,
+			1.75,
+			-4.7
+		],
+		"lookAt": [
+			0.1,
+			0.75,
+			-2.6
+		],
+		"fieldOfView": 50
+	},
+	"player": {
+		"position": [
+			40,
+			1,
+			40
+		],
+		"facing": 0
+	},
+	"frames": 60,
+	"with": [
+		"bodies"
+	]
+}
