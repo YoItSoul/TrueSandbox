@@ -179,6 +179,15 @@
 			"experimental": true
 		}
 	],
+	"Animation.setShapes": [
+		{
+			"declaration": "Animation.setShapes: (person: Person, shapes: { [string]: number }?) -> ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"Animation.stop": [
 		{
 			"declaration": "Animation.stop: (target: Person | ServerEntity, options: AnimationStopOptions?) -> ()",
@@ -6713,6 +6722,17 @@
 			"experimental": false
 		}
 	],
+	"Entity:getShapes": [
+		{
+			"declaration": "function Entity:getShapes(): { [string]: number }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"Entity:hasTag": [
 		{
 			"declaration": "function Entity:hasTag(tag: string): boolean",
@@ -11490,6 +11510,17 @@
 	"ModelDescriptor.pieces": [
 		{
 			"declaration": "read ModelDescriptor.pieces: { string }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ModelDescriptor.shapes": [
+		{
+			"declaration": "read ModelDescriptor.shapes: { string }",
 			"realms": [
 				"server",
 				"client",
@@ -16599,6 +16630,15 @@
 			"experimental": false
 		}
 	],
+	"SavedEntity.shapes": [
+		{
+			"declaration": "read SavedEntity.shapes: { read [string]: number }?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"SavedEntity.soft": [
 		{
 			"declaration": "read SavedEntity.soft: SoftSettings?",
@@ -17698,6 +17738,15 @@
 	"ServerEntity:setPose": [
 		{
 			"declaration": "function ServerEntity:setPose(pose: Pose, options: PoseOptions?): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerEntity:setShapes": [
+		{
+			"declaration": "function ServerEntity:setShapes(shapes: { [string]: number }): ()",
 			"realms": [
 				"server"
 			],

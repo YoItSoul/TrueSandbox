@@ -485,6 +485,7 @@ all           read Entity.velocity: vector
 all           function Entity:getBone(name: string): EntityBone?
 all           function Entity:getEntity(key: string): Entity?
 all           function Entity:getPose(): Pose?
+all           function Entity:getShapes(): { [string]: number }
 all           function Entity:hasTag(tag: string): boolean
 all           function Entity:isValid(): boolean
 client        function Entity:jiggle(bone: string, options: JiggleOptions?): ()
@@ -999,6 +1000,7 @@ all           read ModelDescriptor.mass: number?
 all           read ModelDescriptor.name: string
 all           read ModelDescriptor.parts: { ModelPartDescriptor }
 all           read ModelDescriptor.pieces: { string }
+all           read ModelDescriptor.shapes: { string }
 all           read ModelDescriptor.surface: string?
 client        export type ModelDetail = "low" | "high"
 all           export type ModelFacts = ModelDescriptor
@@ -1494,6 +1496,7 @@ server        read SavedEntity.position: { number }
 server        read SavedEntity.ragdoll: boolean?
 server        read SavedEntity.rotation: { number }?
 server        read SavedEntity.seats: { SavedSeat }?
+server        read SavedEntity.shapes: { read [string]: number }?
 server        read SavedEntity.soft: SoftSettings?
 server        read SavedEntity.spin: { number }?
 server        read SavedEntity.tags: { string }?
@@ -1597,6 +1600,7 @@ server        function ServerEntity:removeValue(key: string): ()
 server        function ServerEntity:setPart(part: string, choice: string): ()
 server        function ServerEntity:setPartColor(part: string, color: Color?): ()
 server        function ServerEntity:setPose(pose: Pose, options: PoseOptions?): ()
+server        function ServerEntity:setShapes(shapes: { [string]: number }): ()
 server        function ServerEntity:setValue(key: string, value: (JsonValue | Entity)?, options: ValueOptions?): ()
 server        function ServerEntity:turn(axis: vector, degrees: number): ()
 server        declare extern type ServerEntityBone extends EntityBone

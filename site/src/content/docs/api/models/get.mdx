@@ -37,3 +37,4 @@ end
 | `parts` | `{ ModelPartDescriptor }` | Its [parts](/api/entities/#parts), each with `name`, `choices`, and `default`. |
 | `bones` | `{ BoneDescriptor }` | Each bone's `name` and `parent`, in skeleton order, every bone of the skeleton: the ragdoll's physics bones and the drawn ones, like fingers and eyes. The top bone's `parent` is `nil`. Props have none. |
 | `clips` | `{ ClipDescriptor }` | Each clip's `name` and `duration` in seconds. Props have none. |
+| `shapes` | `{ string }` | The names of its shape keys (blend shapes), sorted, for [`setShapes`](/api/entities/set-shapes/). Most models have none. |

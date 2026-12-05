@@ -1,0 +1,19 @@
+---
+title: entity:getShapes()
+description: Gives back the weight of each shape key that's set on an entity.
+member: Entity:getShapes
+summary: Gives back the weight of each shape key that's set on an entity.
+group: Parts and poses
+related: [ServerEntity:setShapes, Models.get]
+guide: /api/entities/#shape-keys
+---
+
+Gives back the weight of each shape key that's set on an entity, on the server and on players' games.
+
+```lua given="head: Entity"
+local smiling = head:getShapes().smile or 0
+```
+
+## Returns
+
+`{ [string]: number }`, each shape key's name and its weight from 0 to 1. Shapes that aren't set aren't in it, so an entity with none gives back an empty table.

@@ -72,6 +72,7 @@ declare extern type ServerEntity extends Entity with
     read bones: { ServerEntityBone }
     function getBone(self, name: string): ServerEntityBone?
     function setPose(self, pose: Pose, options: PoseOptions?): ()
+    function setShapes(self, shapes: { [string]: number }): ()
     function setPart(self, part: string, choice: string): ()
     function setPartColor(self, part: string, color: Color?): ()
     function removeValue(self, key: string): ()
@@ -456,6 +457,7 @@ declare Animation: SharedAnimation & { -- experimental
     rigOf: (target: Person | ServerEntity | string) -> AnimationRig?, -- experimental
     turnHead: (person: Person, target: (vector | Entity | Person)?, options: TurnHeadOptions?) -> (), -- experimental
     aimEyes: (target: Person | ServerEntity, at: (vector | Entity | Person)?) -> (), -- experimental
+    setShapes: (person: Person, shapes: { [string]: number }?) -> (), -- experimental
     reach: (person: Person, limb: "left" | "right" | "leftFoot" | "rightFoot", target: (vector | Entity | Person | ReachTarget | false)?, options: ReachOptions?) -> (), -- experimental
     setFootPlacement: (person: Person, options: FootPlacementOptions?) -> (), -- experimental
     setMoves: (person: Person, moves: string?) -> (), -- experimental
@@ -656,6 +658,7 @@ export type SavedEntity = {
     read bones: { SavedBone }?,
     read parts: { read [string]: string }?,
     read partColors: { read [string]: Color }?,
+    read shapes: { read [string]: number }?,
     read camera: CameraLens?,
     read damping: number?, -- experimental
     read spinDamping: number?, -- experimental
@@ -1287,6 +1290,7 @@ export type ModelDescriptor = {
     read parts: { ModelPartDescriptor },
     read bones: { BoneDescriptor },
     read clips: { ClipDescriptor },
+    read shapes: { string },
 }
 
 export type ModelFacts = ModelDescriptor -- deprecated: use ModelDescriptor

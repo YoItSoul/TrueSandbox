@@ -195,6 +195,7 @@ declare extern type Entity with
     function pointPosition(self, name: string): vector -- experimental
     function getPose(self): Pose?
     function restPose(self): Pose?
+    function getShapes(self): { [string]: number }
     function hasTag(self, tag: string): boolean
     function toWorld(self, localPoint: vector): vector
     function toLocal(self, worldPoint: vector): vector

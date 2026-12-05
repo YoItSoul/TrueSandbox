@@ -1,0 +1,37 @@
+---
+title: Animation.setShapes
+description: Sets the shape keys of a person's body, like a smile or a blink, replacing the ones set before.
+member: Animation.setShapes
+summary: Sets the shape keys of a person's body.
+group: Turning heads
+related: [ServerEntity:setShapes, Animation.aimEyes]
+guide: /api/animation/#turning-heads-and-reaching
+---
+
+Sets the shape keys of a person's body (a player, bot, or character): each moves the mesh toward a shape the body was made with, like a smile or a blink, by its weight from 0 to 1.
+
+```lua server given="guard: Character"
+Animation.setShapes(guard, { frown = 0.8 })
+Animation.setShapes(guard, nil) -- back to the body's own face
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `person` | `Person` | The player, bot, or character. |
+| `shapes` | `{ [string]: number }?` | Shape keys by name, each with its weight from 0 to 1. `nil` clears them all. |
+
+## Notes
+
+- **It replaces the whole set**: shapes you leave out go back to 0. An entity's [`setShapes`](/api/entities/set-shapes/) adds to what's set instead.
+- [`Models.get`](/api/models/get/) lists a body's shape keys as `shapes`. None of the bodies we ship has any yet.
+- Shapes reach every player's game.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The body has no shape key by that name. | `This body has no shape key named "x". Models.get lists its shapes.` |
+| A weight isn't a number from 0 to 1. | `The shape "x" needs a weight from 0 to 1.` |
+| The table isn't names (at most 128 bytes) and weights. | `Shapes are each a shape key's name (at most 128 bytes) and its weight.` |

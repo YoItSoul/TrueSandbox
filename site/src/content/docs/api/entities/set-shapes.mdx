@@ -1,0 +1,38 @@
+---
+title: entity:setShapes()
+description: Weighs a model's shape keys, like a smile or a blink, on an entity or a ragdoll.
+member: ServerEntity:setShapes
+summary: Weighs a model's shape keys on an entity or a ragdoll.
+group: Parts and poses
+related: [Entity:getShapes, Animation.setShapes, Models.get]
+guide: /api/entities/#shape-keys
+---
+
+Weighs a model's shape keys (blend shapes): each one moves the mesh toward a shape the model was made with, like a smile, a blink, or a dent, by how much you say, from 0 to 1.
+
+```lua server given="head: ServerEntity"
+head:setShapes({ smile = 1, blink_l = 0.6 })
+head:setShapes({ blink_l = 0 }) -- the left eye opens again; the smile stays
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `shapes` | `{ [string]: number }` | Shape keys by name, each with its weight from 0 to 1. They're added to what's already set: shapes you leave out keep their weight, and 0 takes a shape off. |
+
+## Notes
+
+- [`Models.get`](/api/models/get/) lists a model's shape keys as `shapes`.
+- Shapes reach every player's game, and [`Entities.save`](/api/saving/) keeps them.
+- For a person (a player, bot, or character), use [`Animation.setShapes`](/api/animation/set-shapes/).
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The model has no shape key by that name. | `This model has no shape key named "x". Models.get lists its shapes.` |
+| A weight isn't a number from 0 to 1. | `The shape "x" needs a weight from 0 to 1.` |
+| The table isn't names (at most 128 bytes) and weights. | `Shapes are each a shape key's name (at most 128 bytes) and its weight.` |
+
+A call with an error changes nothing.

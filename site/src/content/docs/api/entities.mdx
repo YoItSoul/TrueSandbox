@@ -204,6 +204,16 @@ Here a mannequin points with its right hand and makes a fist with its left, each
 
 <Example name="entities/pointing_hand" />
 
+### Shape keys
+
+A model made with shape keys (blend shapes) can move its mesh toward each of them, like a face toward a smile or an eye closed, by a weight from 0 to 1. [`Models.get`](/api/models/get/) lists them, `setShapes` weighs them, and `getShapes` reads them back. A model with shape keys is never drawn as a lean prop.
+
+```lua server given="head: ServerEntity"
+head:setShapes({ smile = 1, blink_l = 0.6 })
+```
+
+Shapes reach every player's game, and saves keep them. For a person, use [`Animation.setShapes`](/api/animation/set-shapes/), which replaces the whole set. None of the bodies we ship has shape keys yet: faces act with the jaw, the eyes, and the eyelids, which are drawn bones.
+
 ## Parts
 
 A model can have parts, each a group of its own meshes that every entity shows one choice of: a hat that's a cap, a helmet, or nothing; a vest or none; a backpack or none. One model then makes any combination, and each thing wears its own. Garry's Mod calls them bodygroups. Its `models.toml` lists them as `parts` (see [Mod format](/start/mod-format/#modelstoml)), and a new entity wears each part's `default`.
