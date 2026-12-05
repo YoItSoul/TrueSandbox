@@ -1,0 +1,23 @@
+---
+title: entity:valueKeys()
+description: Lists the keys of the values this side can see on an entity, sorted.
+member: Entity:valueKeys
+summary: Lists the keys of the values this side can see, sorted.
+group: Values
+related: [Entity.getValue, ServerEntity:setValue]
+guide: /api/entities/#values
+---
+
+Lists the keys of an entity's values, sorted, so a tool can show every value without knowing the keys first. Read each one with [`getValue`](/api/entities/get-value/).
+
+```lua client given="entity: Entity"
+for _, key in entity:valueKeys() do
+    print(key, entity:getValue(key))
+end
+```
+
+On the server it lists every key. On a player's game it lists only the values that player can see: those set with `visibleTo = "everyone"`, and those set with `visibleTo = "owner"` when the entity is theirs. Values kept on the server, as values are unless you say otherwise, never show. Base's inspector lists them this way when you pin something (`inspector_pin`).
+
+## Returns
+
+`{ string }`, sorted. Empty when there are none this side can see.

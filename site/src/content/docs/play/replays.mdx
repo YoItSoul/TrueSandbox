@@ -1,0 +1,43 @@
+---
+title: Replays
+description: Keep what happened on a server since you joined, and watch it again later with no server, from the game console.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Your game keeps everything a server sends it from the moment you join. Save it as a replay, and you can watch that game again later, on your own, with no server running.
+
+## Saving and watching
+
+Open the game console (the key under **Escape**) and type:
+
+| Command | What it does |
+| --- | --- |
+| `replay save` | Keeps everything since you joined this server as a replay, in your replays folder, named for the server and the time, like `replays/my-server-1733400000.replay`. The console says where it went. |
+| `replay play` | Watches your newest replay again. |
+| `replay play <file>` | Watches that one, like `replay play my-server-1733400000`. A bare name is looked for in your replays folder. |
+| `replay pause` | Pauses the replay you're watching, or carries on. It says how far in you are. |
+
+Watching one opens it like joining a server, with **Watching a replay** on the loading screen. Then everything plays back at the times it happened. You're a viewer: nothing you do is sent anywhere, and the game in the replay carries on as it went.
+
+To open one straight from your desktop, start the game with `--play-replay <file>`.
+
+## What a replay holds
+
+- **Only what your game was sent.** A replay is what reached you, nothing more: the people and things near enough for the server to send, what they did, effects and sounds, and what mods showed you. What the server kept to itself (a mod's private values, other players' own screens) was never sent to you, so it's not in the replay either. That also makes a replay safe to pass on: it can't show more than you saw.
+- **From when you joined.** Recording starts as you join and runs until you leave. You can't keep only part of it yet, or start part-way through.
+- **Your own view.** You see it from where you were. A free camera is coming.
+
+## Watching needs the mods
+
+A replay plays back with the same mods the game used, from your game's cache of server downloads. If you've cleared that server's downloads since (**Mods > Server downloads**), or it sent mods you joined without, the replay can't show what those mods made. Keep the downloads of a server whose replays you want to watch.
+
+<Aside>
+Replays stay on your computer. The game never sends one anywhere, and mods and servers can't read, write, or open them.
+</Aside>
+
+## For modders
+
+A replay runs your mod's client scripts again, as they ran when it was recorded, so your HUD and effects show. There's no server, so your server scripts don't run, and anything your client sends goes nowhere.
+
+A replay can't tell your mod it's a replay yet. Telling it (`Session.isReplay()`) is planned, so a mod can hide what makes no sense while watching, like a shop that would wait for an answer. Until then, write client code that copes with a server that never answers.

@@ -101,7 +101,10 @@ export default defineConfig({
 				{
 					label: 'Play',
 					collapsed: true,
-					items: [{ label: 'Join a server', slug: 'play' }],
+					items: [
+						{ label: 'Join a server', slug: 'play' },
+						{ label: 'Replays', slug: 'play/replays' },
+					],
 				},
 				{
 					label: 'Host a server',

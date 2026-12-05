@@ -189,6 +189,7 @@ declare extern type Entity with
     -- (a table default takes any table). getEntity(key) gives the entity a value holds, or nil.
     read getValue: ((self: Entity, key: string) -> (JsonValue | Entity)?) & (<T>(self: Entity, key: string, default: T) -> T)
     function getEntity(self, key: string): Entity?
+    function valueKeys(self): { string }
     function getBone(self, name: string): EntityBone?
     function pointPosition(self, name: string): vector -- experimental
     function getPose(self): Pose?

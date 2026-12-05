@@ -27,13 +27,21 @@
 -- stay commands.
 --
 -- The card has no buttons on purpose: buttons free the mouse, and
--- you need the mouse to keep looking around.
+-- you need the mouse to keep looking around. To look closer,
+-- `inspector_pin` pins what you look at in a window, as a tree you
+-- open and close: what it is, where, its body, looks, tags, and
+-- joints, and opening a joint pins the thing at its other end
+-- (client/modules/pinned.luau). That window frees the mouse; Done
+-- or `inspector_pin` again closes it. It works with the card off
+-- too.
 --
 -- It's built only from the public API: Physics.raycast finds what
 -- you look at, Physics.jointsOf lists its joints, Lines.draw
 -- draws the lines, UI.copy copies, UI.openMods opens the Mods
 -- window.
 -- ============================================================
+
+local Pinned = require("./modules/pinned")
 
 -- ============================================================
 -- 1. Settings
@@ -52,7 +60,7 @@ local JOINT_COLORS = {
     hinge = { r = 0.3, g = 0.9, b = 1, a = 1 },
 }
 
-local isOn = false
+local isOn: boolean = false
 local cardText = ""
 local lookedAtMod: string? = nil
 
@@ -179,9 +187,14 @@ local CATEGORY = "Mod tools"
 local INSPECT = "inspector"
 local COPY = "inspector_copy"
 local SHOW_MOD = "inspector_mod"
+local PIN = "inspector_pin"
 
 local inspectKey = Input.action(INSPECT, {
     title = "Inspect what you look at",
+    category = CATEGORY,
+})
+local pinAction = Input.action(PIN, {
+    title = "Pin what you look at in the inspector",
     category = CATEGORY,
 })
 
@@ -190,9 +203,11 @@ local inspectKey = Input.action(INSPECT, {
 local function keyHelp(): string
     local copy = `{COPY} copies this card`
     local showMod = `{SHOW_MOD} shows its mod`
+    local pinKey = if pinAction.keyText then `<key={PIN}>` else PIN
+    local pin = `{pinKey} pins it`
     local key = if inspectKey.keyText then `<key={INSPECT}>` else INSPECT
     local turnOff = `{key} turns it off`
-    return table.concat({ copy, showMod, turnOff }, "  ·  ")
+    return table.concat({ copy, showMod, pin, turnOff }, "  ·  ")
 end
 
 local function toggle()
@@ -219,6 +234,39 @@ local function showMod()
     end
 end
 
+-- Pins what you look at, or closes the pinned window.
+local pinned = Pinned.build()
+
+local function lookedAt(): Entity?
+    local hit = Physics.raycast(LocalPlayer.eyePosition, LocalPlayer.lookDirection, { range = REACH, ignore = { LocalPlayer } })
+    return if hit then hit.entity else nil
+end
+
+local function pinOrClose()
+    if pinned.isOpen() then
+        pinned.close()
+        return
+    end
+    local entity = lookedAt()
+    if entity then
+        pinned.pin(entity)
+    else
+        Log.info("Look at something to pin it.")
+    end
+end
+
+-- Another mod can pin a thing too, like a tutorial showing what a
+-- contraption is made of: Messages.post("inspector:pin", { entity = thing }).
+Messages.listen("inspector:pin", function(data: any)
+    local entity = if type(data) == "table" then data.entity else nil
+    if typeof(entity) == "Entity" and (entity :: Entity):isValid() then
+        pinned.pin(entity :: Entity)
+    end
+end)
+
+pinAction.pressed:connect(pinOrClose)
+Console.command(PIN, { help = "inspector_pin: pins what you look at in a window, as a tree" }, pinOrClose)
+
 inspectKey.pressed:connect(toggle)
 Console.command(
     INSPECT,
@@ -231,7 +279,9 @@ Console.command(SHOW_MOD, {
 }, showMod)
 
 Events.Update:connect(function()
-    if not isOn then
+    pinned.draw()
+    card.visible = isOn and not pinned.isOpen()
+    if not isOn or pinned.isOpen() then
         return
     end
     local hit = Physics.raycast(

@@ -79,13 +79,17 @@ Base's own commands:
 
 | Command | From | What it does |
 | --- | --- | --- |
-| `inspector`, `inspector_copy`, `inspector_mod` | inspector | The inspector card, copying it, and the Mods window at the mod that made what you inspect. Copying and the Mods window are commands only: a key doesn't count as a click. |
+| `inspector`, `inspector_copy`, `inspector_mod`, `inspector_pin` | inspector | The inspector card, copying it, the Mods window at the mod that made what you inspect, and [pinning](#pinning-a-thing) what you look at in a window. Copying and the Mods window are commands only: a key doesn't count as a click. |
 | `pose_viewer` | pose_viewer | Opens or closes the [Pose Viewer](/api/models/). |
 | `weapon_lab` | weapon_lab | Opens or closes the Weapon Lab for the gun you hold. |
 | `profiler` | profiler | Shows or hides the [profiler](/start/debugging/#seeing-what-your-mod-costs). |
 | `admin` | admin | Opens or closes the [admin menu](/host/admins/), once you have a rank. |
 
 Only `admin` has a key to start with (F3), so the other F keys are free for your mods. Each is an action too, so players can give it a key in Settings, Keys.
+
+### Pinning a thing
+
+The inspector's card follows whatever you look at. `inspector_pin` pins it instead: a window holds it still while you look around, as a tree you open and close, with what it is, where it is, its body, looks, tags, the values your game can see ([`valueKeys`](/api/entities/value-keys/)), and its joints. Pick a joint and its line turns bold; open it (double click or Enter) and the window pins the thing at its other end, so you can walk along a contraption one joint at a time. **Copy** copies what the window shows. Another mod can pin something with `Messages.post("inspector:pin", { entity = thing })`.
 
 ## The game's console
 

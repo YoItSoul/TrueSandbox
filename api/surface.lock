@@ -491,6 +491,7 @@ all           function Entity:toLocal(worldPoint: vector): vector
 all           function Entity:toLocalDirection(worldDirection: vector): vector
 all           function Entity:toWorld(localPoint: vector): vector
 all           function Entity:toWorldDirection(localDirection: vector): vector
+all           function Entity:valueKeys(): { string }
 client        function Entity:wobble(part: string, options: WobbleOptions?): ()
 all           declare extern type EntityBone
 all           read EntityBone.entity: Entity

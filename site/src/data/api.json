@@ -6793,6 +6793,17 @@
 			"experimental": false
 		}
 	],
+	"Entity:valueKeys": [
+		{
+			"declaration": "function Entity:valueKeys(): { string }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"Entity:wobble": [
 		{
 			"declaration": "function Entity:wobble(part: string, options: WobbleOptions?): ()",
