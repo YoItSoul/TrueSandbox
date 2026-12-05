@@ -1,0 +1,6 @@
+id = "precision_handles"
+name = "Precision Handles"
+version = "0.1.0"
+api_version = "0.2"
+description = "The tool gun's Precision tool holding a crate, with its three handles to drag."
+authors = ["True Sandbox"]

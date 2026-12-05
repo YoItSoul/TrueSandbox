@@ -691,6 +691,15 @@ local PrecisionAct: NetDescriptor<{ action: string, direction: vector }> = Net.d
     direction = "vector",
 })
 
+-- Precision's handles: while you drag one, your game sends which
+-- world axis (1 is x, 2 is y, 3 is z) and how far along it from
+-- where the drag began, and `done` when you let go.
+local PrecisionDrag: NetDescriptor<{ axis: number, distance: number, done: boolean }> = Net.define("tool_precision_drag", {
+    axis = "number",
+    distance = "number",
+    done = "boolean",
+})
+
 local PrecisionSettings: NetDescriptor<{ grid: number, angle: number, leaveFrozen: boolean }> =
     Net.define("tool_precision_settings", {
         grid = "number",
@@ -808,6 +817,7 @@ return table.freeze({
     PressureSettings = PressureSettings,
     BuoyancySettings = BuoyancySettings,
     PrecisionAct = PrecisionAct,
+    PrecisionDrag = PrecisionDrag,
     PrecisionSettings = PrecisionSettings,
     PoseAct = PoseAct,
     PoseApply = PoseApply,

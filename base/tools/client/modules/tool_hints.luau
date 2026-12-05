@@ -40,6 +40,7 @@ local HINT_ACTIONS = {
     "precision_right",
     "precision_up",
     "precision_down",
+    "precision_drag",
     "pose_forward",
     "pose_left",
     "pose_back",
@@ -121,6 +122,7 @@ local function precisionKeys(words: KeyWords.Words): string
         { key = cap(words, "precision_square"), what = "squares up" },
     }, " ")
     local finishing = line({
+        { key = cap(words, "precision_drag"), what = "on a handle drags it" },
         { key = cap(words, "fire"), what = "on a surface sets it there" },
         { key = cap(words, "aim"), what = "lets go" },
     }, " ")

@@ -1,0 +1,33 @@
+{
+	"alt": "Seen from the side, a large wooden crate on Meadow's concrete pad, picked up with the tool gun's Precision tool: a yellow box around it, and three arrows standing out from its middle, red along x, green up along y, and blue along z, with Precision's hint card at the bottom of the screen",
+	"with": [
+		"basic_weapons",
+		"tools"
+	],
+	"camera": {
+		"position": [
+			2.0,
+			1.7,
+			-1.4
+		],
+		"lookAt": [
+			0,
+			0.7,
+			-3
+		],
+		"fieldOfView": 55
+	},
+	"player": {
+		"position": [
+			0,
+			1,
+			0.4
+		],
+		"facing": 0,
+		"pitch": -14
+	},
+	"hold": [
+		"fire"
+	],
+	"frames": 90
+}

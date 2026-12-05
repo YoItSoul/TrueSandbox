@@ -14,7 +14,8 @@
 --   - a crack when you whip something
 --   - paint and thruster flames, on every player's screen
 --   - a see-through ghost of what a tool will place, where it'll go
---   - Precision's box and keys (client/modules/precision_view.luau)
+--   - Precision's box and keys (client/modules/precision_view.luau),
+--     and its handles to drag (client/modules/precision_handles.luau)
 --   - Pose's mark on the bone you picked, its keys, and your poses
 --     (client/modules/pose_view.luau and pose_library.luau)
 --   - Camera's view lines and keys, and looking through cameras
@@ -24,6 +25,7 @@
 local Shared = require("../shared/tools")
 local KeyWords = require("./modules/key_words")
 local PrecisionView = require("./modules/precision_view")
+local PrecisionHandles = require("./modules/precision_handles")
 local PoseView = require("./modules/pose_view")
 local PoseLibrary = require("./modules/pose_library")
 local CameraView = require("./modules/camera_view")
@@ -149,9 +151,12 @@ local function showTool()
     hintLabel.visible = hint ~= ""
 end
 
-PrecisionView.start(function()
+local function isPrecisionOut(): boolean
     return isHoldingToolGun() and currentTool().name == "Precision"
-end)
+end
+
+PrecisionView.start(isPrecisionOut)
+PrecisionHandles.start(isPrecisionOut)
 
 -- Pose's keys wait while its poses window is open, since you may be
 -- typing a pose's name there.
