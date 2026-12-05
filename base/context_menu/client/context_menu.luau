@@ -282,11 +282,25 @@ local function openMenu(offer: InteractionOffer)
     addRows(list, offer.interactions)
 end
 
+-- The server answers at most one ask every 0.2 seconds. One that
+-- comes too soon, like a right click just after the selection
+-- changed, gets an empty offer with waitSeconds, so we ask once more
+-- after that long instead of showing an empty menu.
 local function askAboutSelected()
     if #selected == 0 then
         return
     end
-    Interactions.ask(openMenu, { targets = table.clone(selected) })
+    local options = { targets = table.clone(selected) }
+    Interactions.ask(function(offer)
+        local wait = offer.waitSeconds
+        if wait then
+            Timers.after(wait, function()
+                Interactions.ask(openMenu, options)
+            end)
+            return
+        end
+        openMenu(offer)
+    end, options)
 end
 
 -- ============================================================

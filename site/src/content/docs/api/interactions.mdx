@@ -121,7 +121,7 @@ The offer is `{ target, interactions }`. `target` is the [entity](/api/entities/
 <Example name="interactions/own_menu" />
 
 <Aside type="note">
-A player can ask at most five times a second of game time; faster asks are answered with an empty list, and the last real answer can still be run. At most 64 interactions are offered at once, in order.
+A player can ask at most five times a second of game time; faster asks are answered with an empty list, and the last real answer can still be run. An empty offer with `waitSeconds` means you asked too soon; ask again after that long. At most 64 interactions are offered at once, in order.
 </Aside>
 
 ## Not like Garry's Mod's properties

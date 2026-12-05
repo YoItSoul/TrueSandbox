@@ -9309,6 +9309,15 @@
 			"experimental": true
 		}
 	],
+	"InteractionOffer.waitSeconds": [
+		{
+			"declaration": "read InteractionOffer.waitSeconds: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"InteractionRequest.allowed": [
 		{
 			"declaration": "InteractionRequest.allowed: boolean",

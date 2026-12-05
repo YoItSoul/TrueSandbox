@@ -1056,6 +1056,7 @@ export type InteractionOffer = {
     read target: Entity?,
     read interactions: { OfferedInteraction },
     read targets: { Entity }?, -- experimental
+    read waitSeconds: number?,
 }
 
 export type InteractionAskOptions = { -- experimental

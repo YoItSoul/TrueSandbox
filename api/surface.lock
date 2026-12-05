@@ -756,6 +756,7 @@ server        read InteractionDescriptor.text: string
 client        export type InteractionOffer = {...}
 client        read InteractionOffer.interactions: { OfferedInteraction }
 client        read InteractionOffer.target: Entity?
+client        read InteractionOffer.waitSeconds: number?
 server        export type InteractionRequest = {...}
 server        InteractionRequest.allowed: boolean
 server        read InteractionRequest.interaction: string
