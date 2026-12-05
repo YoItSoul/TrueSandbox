@@ -1,0 +1,6 @@
+id = "wheel_by_script"
+name = "Wheel By Script"
+version = "0.1.0"
+api_version = "0.2"
+description = "Base's Wheel tool used from a script: a wheel on a plate's top and one on a crate's side, both driven."
+authors = ["True Sandbox"]

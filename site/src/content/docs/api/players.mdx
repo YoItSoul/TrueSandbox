@@ -49,6 +49,8 @@ Players.setMoveSounds({ walk = "boots_walk", run = "boots_run", jump = "jump", l
 
 <Members area="players" group="Finding players" />
 
+The same player is always the same value in your mod, however you reach them: `Players.all`, an event, an interaction's `run`. So a player can key a table, like `scores[player] = 10`.
+
 ### Everyone, now and later
 
 `Players.each(callback)` calls `callback` for every player here now, then for each player who joins, once each. It gives back a [connection](/api/types/#connection): `disconnect()` stops it.

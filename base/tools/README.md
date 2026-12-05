@@ -42,7 +42,7 @@ You hold "the caliper": a short dark body with a sand grip, a cream rail, and at
 - **Keep upright** makes it stand itself back up, like a punching bag; Strength sets how hard. Right click lets it fall over again.
 - **Light** makes it glow all around, and **Lamp** shines a beam out of the side you whip. Each has a color (the paint colors), brightness, range, and shadows, and Lamp a beam width. An object has one light, so each replaces the other. Right click puts it out.
 - The first time a tool changes an object's weight or physical properties, the object keeps how it was in a value (`tools_own_mass` and so on), so a right click puts it back even after a save. These tools are in `server/properties.luau`.
-- **Wheel** puts a tyre on the side you whip, on an axle that points out of that side. Hold your Forward and Back keys to drive it; Power sets how hard it turns. Four wheels on a crate make a cart. Remove takes one off.
+- **Wheel** puts a tyre on the side you whip, on an axle that points out of that side. Hold your Forward and Back keys to drive it; Power sets how hard it turns. Forward rolls it the way you faced when you put it on, so the wheels on both sides of a crate drive it the same way. Four wheels on a crate make a cart. Remove takes one off.
 - **Button** makes the object a button anyone can press (E): it works your Key for your thrusters, winches, and wheels, whoever presses it, held for a moment or toggled. Right click makes it a plain object again.
 - **Trails** leaves a glowing line behind the object, in a paint color, short, medium, or long. Right click takes it off.
 - **Emitter** makes sparks, debris, water, bubbles, or a flash come out of the side you whip, every so often. Right click stops it.

@@ -1,0 +1,9 @@
+{
+	"alt": "On Meadow's concrete pad, a small grey plate with a black tyre lying flat on it, its axle pointing up, and beside it a wooden crate with a tyre standing upright on its side, its axle pointing out; both tyres are spinning",
+	"with": ["tools"],
+	"camera": { "position": [-1.6, 1.8, -0.6], "lookAt": [0.2, 0.7, -3.1], "fieldOfView": 55 },
+	"frames": 60,
+	"player": { "position": [45, 1, 45], "facing": 0 },
+	"clip": { "seconds": 2, "fps": 12 },
+	"width": 720
+}

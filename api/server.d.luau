@@ -1705,6 +1705,7 @@ export type InteractionDefinition = {
     read on: InteractionTargets?,
     read anyone: boolean?,
     read permission: (string | PermissionDescriptor)?,
+    read fewestTargets: number?,
 }
 
 export type InteractionDescriptor = {

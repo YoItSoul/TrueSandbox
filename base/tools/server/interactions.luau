@@ -108,13 +108,12 @@ Interactions.add("gravity_on", {
 -- once either side is full: 33 things all pass through each other,
 -- and more than that only partly. Each run's joints go on your undo
 -- list, and the game makes one run's entries one step, so Z takes
--- back the whole selection. On one thing alone it does nothing.
+-- back the whole selection. It's offered only when two or more
+-- things are picked (fewestTargets).
 local MOST_JOINTS = 32
 
 type Together = { tick: number, things: { ServerEntity } }
--- By player id: each run is handed its own copy of the player, so
--- the player itself can't be a key.
-local together: { [number]: Together } = {}
+local together: { [ServerPlayer]: Together } = {}
 
 local function hasRoom(thing: ServerEntity): boolean
     return #Physics.jointsOf(thing) < MOST_JOINTS
@@ -122,10 +121,10 @@ end
 
 local function batchOf(player: ServerPlayer): Together
     local now = Timers.ticks()
-    local batch = together[player.id]
+    local batch = together[player]
     if not batch or batch.tick ~= now then
         batch = { tick = now, things = {} }
-        together[player.id] = batch
+        together[player] = batch
     end
     return batch
 end
@@ -149,6 +148,7 @@ Interactions.add("no_collide_together", {
     group = "Physics",
     order = 30,
     range = REACH,
+    fewestTargets = 2,
     run = function(player: ServerPlayer, target: ServerEntity)
         local batch = batchOf(player)
         local made: { ServerJoint } = {}
@@ -165,5 +165,5 @@ Interactions.add("no_collide_together", {
 })
 
 Events.PlayerLeft:connect(function(player)
-    together[player.id] = nil
+    together[player] = nil
 end)

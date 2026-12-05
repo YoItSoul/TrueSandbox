@@ -737,6 +737,7 @@ client        export type InputDevice = "keyboard_mouse" | "controller"
 server        export type InteractionDefinition = {...}
 server        read InteractionDefinition.anyone: boolean?
 server        read InteractionDefinition.canRun: ((player: ServerPlayer, target: ServerEntity) -> boolean)?
+server        read InteractionDefinition.fewestTargets: number?
 server        read InteractionDefinition.group: string?
 server        read InteractionDefinition.icon: string?
 server        read InteractionDefinition.on: InteractionTargets?

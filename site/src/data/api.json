@@ -9147,6 +9147,15 @@
 			"experimental": false
 		}
 	],
+	"InteractionDefinition.fewestTargets": [
+		{
+			"declaration": "read InteractionDefinition.fewestTargets: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"InteractionDefinition.group": [
 		{
 			"declaration": "read InteractionDefinition.group: string?",

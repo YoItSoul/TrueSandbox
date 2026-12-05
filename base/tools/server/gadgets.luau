@@ -51,6 +51,13 @@ end
 -- wheel whose key is held turns itself about its axle, and the hinge
 -- passes that on, so the object rolls along.
 --
+-- "Forward" rolls the way you faced when you put the wheel on. The
+-- wheels on a car's left and right sides have axles pointing
+-- opposite ways, so turning each the same way about its own axle
+-- would roll them in opposite directions, and the car would spin on
+-- the spot. Each wheel keeps a `direction`, 1 or -1, chosen so its
+-- forward key rolls it toward where you looked.
+--
 -- The tyre is True Content's. When that mod isn't loaded, defining
 -- the wheel fails; we try again at each use, and the Wheel tool says
 -- in the chat what it needs. Every other tool works without it.
@@ -83,7 +90,8 @@ local WHEEL: EntityDefinition = {
         local back = if wheel:getValue("backHeld", false) then 1 else 0
         if forward ~= back then
             local torque = wheel:getValue("torque", 150) :: number
-            wheel:applyTorque(wheel:toWorldDirection(FRONT) * torque * (forward - back))
+            local direction = wheel:getValue("direction", 1) :: number
+            wheel:applyTorque(wheel:toWorldDirection(FRONT) * torque * direction * (forward - back))
         end
     end,
 }
@@ -100,6 +108,15 @@ end
 
 defineWheel()
 
+-- Turning about `axle` one way rolls a wheel on the ground toward
+-- axle x up. If that's away from where the player looks, forward
+-- turns it the other way. A wheel lying flat rolls nowhere, so it
+-- keeps 1.
+local function rollingDirection(axle: vector, looking: vector): number
+    local rolls = vector.cross(axle, vector.create(0, 1, 0))
+    return if vector.dot(rolls, looking) < 0 then -1 else 1
+end
+
 local function fitWheel(player: ServerPlayer, catch: ToolCatch, chosen: Chosen)
     local kind = defineWheel()
     if not kind then
@@ -110,7 +127,12 @@ local function fitWheel(player: ServerPlayer, catch: ToolCatch, chosen: Chosen)
     local wheel = kind:spawn(catch.point + catch.normal * Shared.WHEEL_GAP, {
         owner = player,
         rotation = Shared.facingFront(catch.normal),
-        values = { forward = chosen.forward :: string, back = chosen.back :: string, torque = chosen.torque :: number },
+        values = {
+            forward = chosen.forward :: string,
+            back = chosen.back :: string,
+            torque = chosen.torque :: number,
+            direction = rollingDirection(catch.normal, player.lookDirection),
+        },
     })
     Physics.hinge(object, wheel, {
         axis = catch.normal,
