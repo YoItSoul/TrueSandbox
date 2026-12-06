@@ -38,16 +38,22 @@ local function propsLine(): string
     return if found and most < NO_LIMIT then `{count} of {most} props. ` else ""
 end
 
+-- The line starts a little in from the window's edge, like the
+-- boxes above it: a sliver of a spacer, and the row's own gap.
+local SPACER = 1
+
 local function build(parent: UIParent, isOpen: () -> boolean)
+    UI.panel({ parent = parent, width = SPACER, height = 1, box = "none" })
     local label = UI.label({
         parent = parent,
         text = "",
-        width = Layout.UNDO_WIDTH,
+        width = Layout.UNDO_WIDTH - SPACER - Layout.BOTTOM_GAP,
         height = Layout.STATUS_HEIGHT,
         verticalAlign = "center",
     })
     Layout.onRefresh(function()
         label.height = Layout.STATUS_HEIGHT
+        label.width = Layout.UNDO_WIDTH - SPACER - Layout.BOTTOM_GAP
     end)
 
     local undo = Input.action("undo", {

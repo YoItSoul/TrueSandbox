@@ -62,10 +62,15 @@ local field = UI.textField({ parent = card, width = WIDTH, visible = false })
 
 -- With hints off in the game's settings, or on a controller, the
 -- box drops its key help.
+-- The key help is left out too when it wouldn't fit in the box.
+local FIELD_PADDING = 32
+
 local function placeholderFor(toTeam: boolean): string
     local words = if toTeam then "Say something to your team" else "Say something"
     local isOnKeyboard = Input.lastDevice() ~= "controller"
-    return if Accessibility.current().hints and isOnKeyboard then `{words}, then press Enter. Escape closes chat.` else words
+    local withKeys = `{words}. Enter sends, Escape closes.`
+    local fits = UI.measure(withKeys, { textSize = UI.getTheme().sizes.bodyText }) <= WIDTH - FIELD_PADDING
+    return if Accessibility.current().hints and isOnKeyboard and fits then withKeys else words
 end
 
 local lines: { Line } = {}

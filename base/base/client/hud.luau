@@ -67,29 +67,40 @@ local coveredBy: { [string]: boolean } = {}
 -- ============================================================
 -- 1. Health
 -- ============================================================
--- The number on the left, and "Health" over a bar on the right.
+-- The number on the left, and "Health" over a bar on the right. A
+-- number too wide for its spot (a mode with thousands of health)
+-- pushes the label and bar along, and the card grows to fit.
 
 local health = { now = -1, max = -1 }
+local HEALTH_BAR_WIDTH = 140
 
-local function paintBar(paint: Painter, width: number, color: Color)
+-- Where the label and the bar start, after the number.
+local function healthBarLeft(): number
+    local sizes = UI.getTheme().sizes
+    local numberWidth = UI.measure(tostring(math.ceil(health.now)), { textSize = sizes.titleText, bold = true })
+    return math.max(BAR_LEFT, NUMBER_LEFT + numberWidth + sizes.gapLarge)
+end
+
+local function paintBar(paint: Painter, left: number, width: number, color: Color)
     local round = BAR_HEIGHT / 2
-    paint:rect({ x = BAR_LEFT, y = BAR_TOP, width = width, height = BAR_HEIGHT, color = color, corners = round })
+    paint:rect({ x = left, y = BAR_TOP, width = width, height = BAR_HEIGHT, color = color, corners = round })
 end
 
 local healthCanvas = UI.canvas({
     anchor = "bottom_left",
     offset = { x = EDGE, y = -EDGE },
-    width = 280,
+    width = BAR_LEFT + HEALTH_BAR_WIDTH + 28,
     height = CARD_HEIGHT,
     draw = function(paint, width, height)
         local theme = UI.getTheme()
         local share = if health.max > 0 then math.clamp(health.now / health.max, 0, 1) else 0
-        local barWidth = width - BAR_LEFT - theme.sizes.gapLarge
+        local left = healthBarLeft()
+        local barWidth = width - left - theme.sizes.gapLarge
         paint:rect({ width = width, height = height, color = cardColor(), corners = theme.sizes.corner })
         paintNumber(paint, tostring(math.ceil(health.now)), theme.colors.text)
-        paint:text({ text = "Health", x = BAR_LEFT, y = 8, textSize = theme.sizes.smallText, color = theme.colors.muted })
-        paintBar(paint, barWidth, theme.colors.sunken)
-        paintBar(paint, barWidth * share, healthFill(share))
+        paint:text({ text = "Health", x = left, y = 8, textSize = theme.sizes.smallText, color = theme.colors.muted })
+        paintBar(paint, left, barWidth, theme.colors.sunken)
+        paintBar(paint, left, barWidth * share, healthFill(share))
     end,
 })
 
@@ -191,6 +202,7 @@ Events.Update:connect(function()
     healthCanvas.visible = isPlaying and shown.health
     if healthCanvas.visible and (LocalPlayer.health ~= health.now or LocalPlayer.maxHealth ~= health.max) then
         health.now, health.max = LocalPlayer.health, LocalPlayer.maxHealth
+        healthCanvas.width = healthBarLeft() + HEALTH_BAR_WIDTH + UI.getTheme().sizes.gapLarge
         healthCanvas:redraw()
     end
 
