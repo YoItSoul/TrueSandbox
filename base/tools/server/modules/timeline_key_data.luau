@@ -1,29 +1,14 @@
 --!strict
 
 -- ============================================================
--- The tool gun: keeping timelines with the world
+-- The tool gun: Timeline's keys as plain data, and back
 -- ============================================================
--- Sandbox saves the world every two minutes and as the session ends
--- (base/sandbox/server/autosave.luau), and asks every mod for its own
--- part of the save first:
---
---   Messages.ask("sandbox:saving", { parts = {} })
---
--- We add each player's shots (server/modules/timelines.luau) as plain
--- data, under their accountId, so they come back to the same player
--- on any server. When the host brings the build back, Sandbox posts
--- "sandbox:brought_back" with the parts, and each player's shots go
--- back to them: at once if they're here, or when they join.
---
--- A saved key can't name an entity, since the things come back as
--- new entities. So each thing on a timeline carries a value,
--- "tools:timeline_mark", a short text of its own, which Entities.save
--- keeps and Entities.restore brings back. A restored shot finds its
--- things by their marks; a thing that didn't come back is left out.
+-- A shot code (server/modules/timelines.luau, section 8) carries each
+-- thing's keys as plain data, which Json can carry.
 --
 -- Everything read back is checked, as anything from outside is: a
--- number has to be a real number, an easing one of the three, and a
--- thing one the player may change.
+-- number has to be a real number, and an easing one the timeline
+-- knows.
 -- ============================================================
 
 local Keys = require("./timeline_keys")
@@ -31,7 +16,6 @@ local Keys = require("./timeline_keys")
 type Key = Keys.Key
 type Place = Keys.Place
 
-local MARK = "tools:timeline_mark"
 local MOST_SECONDS = 600
 local EASES: { [string]: Keys.Ease } = {
     smooth = "smooth",
@@ -50,45 +34,8 @@ local EASES: { [string]: Keys.Ease } = {
     custom = "custom",
 }
 
--- A shot read back: its playhead, each thing found with its keys, and
--- its sound clips, each speaker found by its mark too.
-export type SavedThing = { entity: ServerEntity, keys: { Key }, constraint: Keys.Constraint? }
-export type SavedClip = { sound: string, start: number, volume: number, speaker: ServerEntity? }
-export type SavedShot = { playhead: number, things: { SavedThing }, audio: { SavedClip } }
-
 -- ============================================================
--- 1. Marks
--- ============================================================
-
-local made = 0
-
--- The thing's mark, giving it one if it has none.
-local function markOf(entity: ServerEntity): string
-    local mark = entity:getValue(MARK)
-    if type(mark) == "string" then
-        return mark
-    end
-    made += 1
-    local fresh = `{os.time()}-{entity.id}-{made}`
-    entity:setValue(MARK, fresh, { visibleTo = "server" })
-    return fresh
-end
-
--- Every marked thing now in the world, by its mark. A mark two
--- things carry (a copy some other mod made) names neither: false.
-local function markedThings(): { [string]: ServerEntity | false }
-    local found: { [string]: ServerEntity | false } = {}
-    for _, entity in Entities.all() do
-        local mark = entity:getValue(MARK)
-        if type(mark) == "string" then
-            found[mark] = if found[mark] == nil then entity else false
-        end
-    end
-    return found
-end
-
--- ============================================================
--- 2. Writing
+-- 1. Writing
 -- ============================================================
 
 local function numbers(values: { number }): JsonValue
@@ -170,46 +117,8 @@ local function keyData(key: Key): JsonValue
     }
 end
 
-local function audioData(audio: { SavedClip }): JsonValue
-    local saved: { JsonValue } = {}
-    for _, clip in audio do
-        local speaker = if clip.speaker and clip.speaker:isValid() then markOf(clip.speaker) else nil
-        local row: JsonValue = { sound = clip.sound, start = clip.start, volume = clip.volume, speaker = speaker }
-        table.insert(saved, row)
-    end
-    return saved
-end
-
--- A constraint's target by its mark, and its numbers.
-local function constraintData(held: Keys.Constraint?): JsonValue?
-    if not held then
-        return nil
-    end
-    local target = if held.target and held.target:isValid() then markOf(held.target) else nil
-    local function three(v: vector?): JsonValue?
-        return if v then numbers({ v.x, v.y, v.z }) else nil
-    end
-    return { kind = held.kind, target = target, offset = three(held.offset), turn = three(held.turn), point = three(held.point) }
-end
-
--- One shot: each thing by its mark, with its keys, and its clips.
-local function shotData(playhead: number, things: { Keys.Thing }, audio: { SavedClip }): JsonValue
-    local saved: { JsonValue } = {}
-    for _, thing in things do
-        if thing.entity:isValid() then
-            local keys: { JsonValue } = {}
-            for _, key in thing.keys do
-                table.insert(keys, keyData(key))
-            end
-            local row: JsonValue = { mark = markOf(thing.entity), keys = keys, constraint = constraintData(thing.constraint) }
-            table.insert(saved, row)
-        end
-    end
-    return { playhead = playhead, things = saved, audio = audioData(audio) }
-end
-
 -- ============================================================
--- 3. Reading back
+-- 2. Reading back
 -- ============================================================
 
 local function isNumber(value: any): boolean
@@ -374,30 +283,6 @@ local function keyFrom(value: any): Key?
     }
 end
 
-local function vectorFrom(value: any): vector?
-    local n = numbersFrom(value, 3)
-    return if n then vector.create(n[1], n[2], n[3]) else nil
-end
-
--- A saved constraint, its target found by its mark. One whose target
--- didn't come back is left off.
-local function constraintFrom(value: any, found: { [string]: ServerEntity | false }): Keys.Constraint?
-    if type(value) ~= "table" then
-        return nil
-    end
-    local target = if type(value.target) == "string" then found[value.target] else nil
-    if value.kind == "stay" then
-        local point = vectorFrom(value.point)
-        return if point then { kind = "stay", point = point } else nil
-    elseif value.kind == "aim" and target then
-        return { kind = "aim", target = target :: ServerEntity }
-    elseif value.kind == "follow" and target then
-        local offset, turn = vectorFrom(value.offset), vectorFrom(value.turn)
-        return if offset and turn then { kind = "follow", target = target :: ServerEntity, offset = offset, turn = turn } else nil
-    end
-    return nil
-end
-
 local function keysFrom(value: any, mostKeys: number): { Key }?
     if type(value) ~= "table" or #value == 0 or #value > mostKeys then
         return nil
@@ -414,40 +299,7 @@ local function keysFrom(value: any, mostKeys: number): { Key }?
     return keys
 end
 
--- A shot read back for `player`: each thing found by its mark and one
--- they may change, with its keys. A thing that isn't, or whose keys
--- don't read, is left out.
-local function shotFrom(player: ServerPlayer, value: any, mostThings: number, mostKeys: number): SavedShot?
-    if type(value) ~= "table" or type(value.things) ~= "table" then
-        return nil
-    end
-    local playhead = if isNumber(value.playhead) then math.clamp(value.playhead, 0, MOST_SECONDS) else 0
-    local found = markedThings()
-    local things: { SavedThing } = {}
-    for _, data in value.things do
-        local entity = if type(data) == "table" and type(data.mark) == "string" then found[data.mark] else nil
-        local keys = if entity and entity:allows(player) then keysFrom(data.keys, mostKeys) else nil
-        if keys and #things < mostThings then
-            table.insert(things, { entity = entity :: ServerEntity, keys = keys, constraint = constraintFrom(data.constraint, found) })
-        end
-    end
-    local audio: { SavedClip } = {}
-    for _, data in if type(value.audio) == "table" then value.audio else {} do
-        if type(data) == "table" and type(data.sound) == "string" and isNumber(data.start) and isNumber(data.volume) then
-            local speaker = if type(data.speaker) == "string" then found[data.speaker] else nil
-            local spoken = if speaker and speaker:allows(player) then speaker :: ServerEntity else nil
-            table.insert(audio, { sound = data.sound, start = math.clamp(data.start, 0, MOST_SECONDS), volume = math.clamp(data.volume, 0, 2), speaker = spoken })
-        end
-    end
-    return { playhead = playhead, things = things, audio = audio }
-end
-
 return table.freeze({
-    MARK = MARK,
-    markOf = markOf,
-    markedThings = markedThings,
-    shotData = shotData,
-    shotFrom = shotFrom,
     keyData = keyData,
     keysFrom = keysFrom,
 })

@@ -34,9 +34,7 @@
 -- What a key holds and how things blend between keys are in
 -- server/modules/timeline_keys.luau.
 --
--- You can have up to 8 shots, each a timeline of its own (section 6),
--- and they're kept with Sandbox's autosave (section 8, and
--- server/modules/timeline_saving.luau).
+-- You can have up to 8 shots, each a timeline of its own (section 6).
 --
 -- Things on your timeline are frozen once it plays or shows a time,
 -- so physics doesn't fight it. They stay frozen where it left them;
@@ -60,7 +58,7 @@
 
 local Shared = require("../../shared/tools")
 local Keys = require("./timeline_keys")
-local Saving = require("./timeline_saving")
+local KeyData = require("./timeline_key_data")
 local Audio = require("./timeline_audio")
 
 type Key = Keys.Key
@@ -73,10 +71,6 @@ local MOST_SECONDS = 600 -- how far along the timeline a key may be
 local SAME_KEY = 1 / 120 -- seconds: a key this near the playhead is replaced
 local MOST_TEXT = 80 -- letters the undo list keeps of an entry's text
 local MOST_SHOTS = 8
--- Whose saved shots these are when the player has no accountId: the
--- host of a game nobody else can join yet, whose shots go back to
--- whoever brings the build back.
-local HOST = "host"
 local PICK_REACH = 300 -- meters, for the thing an edit works on
 local DRAG_GAP = 0.5 -- seconds without a step before a drag is over
 -- Things with onion skin at once when your game shows them all: two
@@ -303,7 +297,6 @@ end
 -- A new thing goes on with its first key at the playhead.
 local function addThing(player: ServerPlayer, timeline: Timeline, entity: ServerEntity)
     local thing: Thing = { entity = entity, keys = { Keys.keyNow(entity, timeline.playhead) }, freezing = freezingOf(entity), constraint = nil }
-    Saving.markOf(entity)
     table.insert(timeline.things, thing)
     timeline.focus = thing
     undoable(player, { entity }, `Timeline: add {shortName(entity)}`, function()
@@ -766,7 +759,7 @@ end)
 -- Things that are gone, or that you may no longer change, come off
 -- the timeline.
 -- Every shot's, not just the one that's out, so a shot you switch to
--- or save never names a thing that's gone.
+-- never names a thing that's gone.
 local function dropLost(player: ServerPlayer, shots: Shots): boolean
     local dropped = false
     for _, timeline in shots.list do
@@ -813,6 +806,11 @@ Events.FixedUpdate:connect(function(seconds)
             Audio.play(timeline.audio, timeline.playhead, seconds)
         end
     end
+end)
+
+-- A player's shots go when they leave.
+Events.PlayerLeft:connect(function(player)
+    shotsByPlayer[player] = nil
 end)
 
 -- ============================================================
@@ -916,145 +914,7 @@ Console.command("timeline_unsound", { help = "timeline_unsound: takes the sound 
 end)
 
 -- ============================================================
--- 8. Kept with the world
--- ============================================================
--- Sandbox's autosave asks for our part and hands it back when the
--- build is brought back (server/modules/timeline_saving.luau). Shots
--- are kept by the player's accountId, so they come back to the same
--- player; the shots of a player who left this session are kept the
--- same way until they're saved or the player comes back.
-
-local waiting: { [string]: JsonValue } = {}
-
-local function saveKeyOf(player: ServerPlayer): string?
-    return player.accountId or (if player.isHost then HOST else nil)
-end
-
--- A player's shots as plain data, or nil when nothing's on them.
-local function shotsData(shots: Shots): JsonValue?
-    local saved: { JsonValue } = {}
-    for _, timeline in shots.list do
-        if not isEmpty(timeline) then
-            local clips: { Saving.SavedClip } = {}
-            for _, clip in timeline.audio do
-                table.insert(clips, { sound = clip.sound, start = clip.start, volume = clip.volume, speaker = clip.speaker })
-            end
-            table.insert(saved, Saving.shotData(timeline.playhead, timeline.things, clips))
-        end
-    end
-    return if #saved > 0 then { shots = saved } else nil
-end
-
--- A shot read back, as a timeline: its things and its sound clips.
-local function timelineFrom(saved: Saving.SavedShot): Timeline
-    local timeline = newTimeline()
-    timeline.playhead = saved.playhead
-    for _, found in saved.things do
-        local thing: Thing = { entity = found.entity, keys = found.keys, freezing = freezingOf(found.entity), constraint = found.constraint }
-        table.insert(timeline.things, thing)
-    end
-    for _, clip in saved.audio do
-        local made = Audio.clipFor(clip.sound, clip.start, clip.volume, clip.speaker)
-        if made then
-            table.insert(timeline.audio, made)
-        end
-    end
-    return timeline
-end
-
--- Saved shots back on `player`'s timeline, after any of theirs with
--- something on them, up to MOST_SHOTS.
-local function restoreShots(player: ServerPlayer, data: any)
-    if type(data) ~= "table" or type(data.shots) ~= "table" then
-        return
-    end
-    local shots = shotsOf(player)
-    dropLost(player, shots)
-    local kept: { Timeline } = {}
-    for _, timeline in shots.list do
-        if not isEmpty(timeline) then
-            table.insert(kept, timeline)
-        end
-    end
-    shots.list = kept
-    for _, value in data.shots do
-        local saved = if #shots.list < MOST_SHOTS then Saving.shotFrom(player, value, MOST_THINGS, MOST_KEYS) else nil
-        if saved and (#saved.things > 0 or #saved.audio > 0) then
-            table.insert(shots.list, timelineFrom(saved))
-        end
-    end
-    if #shots.list == 0 then
-        table.insert(shots.list, newTimeline())
-    end
-    shots.current = 1
-    shots.list[1].isDue = true
-    share(player)
-end
-
-local function playerWithKey(key: string): ServerPlayer?
-    for _, player in Players.all() do
-        if player.accountId == key then
-            return player
-        end
-    end
-    return nil
-end
-
-Messages.listen("sandbox:saving", function(data: any)
-    if type(data) ~= "table" or type(data.parts) ~= "table" then
-        return
-    end
-    local byPlayer: { [string]: JsonValue } = table.clone(waiting)
-    for player, shots in shotsByPlayer do
-        local key = saveKeyOf(player)
-        local saved = if key then shotsData(shots) else nil
-        if key and saved then
-            byPlayer[key] = saved
-        end
-    end
-    if next(byPlayer) then
-        data.parts.tools = { timelines = byPlayer }
-    end
-end)
-
-Messages.listen("sandbox:brought_back", function(data: any)
-    local part = if type(data) == "table" and type(data.parts) == "table" then data.parts.tools else nil
-    local saved = if type(part) == "table" then part.timelines else nil
-    if type(saved) ~= "table" then
-        return
-    end
-    local bringer = if type(data.matchId) == "string" then Players.get(data.matchId) else nil
-    for key, value in saved do
-        local player = if key == HOST then bringer elseif type(key) == "string" then playerWithKey(key) else nil
-        if player then
-            restoreShots(player, value)
-        elseif type(key) == "string" and key ~= HOST then
-            waiting[key] = value
-        end
-    end
-end)
-
-Events.PlayerJoined:connect(function(player)
-    local key = player.accountId
-    local saved = if key then waiting[key] else nil
-    if key and saved then
-        waiting[key] = nil
-        restoreShots(player, saved)
-    end
-end)
-
-Events.PlayerLeft:connect(function(player)
-    local shots = shotsByPlayer[player]
-    local key = player.accountId
-    local saved = if shots and key then shotsData(shots) else nil
-    if key and saved then
-        waiting[key] = saved
-    end
-    shotsByPlayer[player] = nil
-end)
-
--- ============================================================
--- 9. Share codes (server/modules/sharing.luau)
+-- 8. Share codes (server/modules/sharing.luau)
 -- ============================================================
 -- A shot code is the shot you're on: each thing's model, where it is
 -- from the first thing and how it's turned, its keys from there too,
@@ -1087,7 +947,7 @@ local function shotCodeOf(player: ServerPlayer): JsonValue?
         local entity = thing.entity
         local keys: { JsonValue } = {}
         for _, key in thing.keys do
-            table.insert(keys, Saving.keyData(Keys.moved(key, -origin)))
+            table.insert(keys, KeyData.keyData(Keys.moved(key, -origin)))
         end
         local at, turn = entity.position - origin, entity.rotation
         local row: JsonValue = {
@@ -1126,7 +986,7 @@ end
 local function spawnFromCode(player: ServerPlayer, data: any, origin: vector): (Thing?, string?)
     local model = if type(data) == "table" and type(data.model) == "string" then data.model else nil
     local at, turn = numbersOf3(data.at), numbersOf3(data.rotation)
-    local keys = Saving.keysFrom(data.keys, MOST_KEYS)
+    local keys = KeyData.keysFrom(data.keys, MOST_KEYS)
     if not (model and at and turn and keys) then
         return nil, nil
     elseif not spawnItemFor(player, model) then
@@ -1140,7 +1000,6 @@ local function spawnFromCode(player: ServerPlayer, data: any, origin: vector): (
     for index, key in keys do
         keys[index] = Keys.moved(key, origin)
     end
-    Saving.markOf(entity)
     return { entity = entity, keys = keys, freezing = { frozen = false, bones = {} }, constraint = nil }, nil
 end
 

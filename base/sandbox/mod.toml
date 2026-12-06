@@ -17,9 +17,3 @@ description = "Build, push things around, and try out every mod you have."
 authors = ["True Sandbox"]
 rating = "16+"
 
-# What a host picks when the game starts (server/autosave.luau).
-[[setting]]
-name = "autosave"
-text = "Save what's built every two minutes, to bring back next time?"
-kind = "switch"
-default = true

@@ -669,6 +669,17 @@ Tools.define("paste", {
     order = 34,
 })
 
+-- Permanent keeps a prop on its map, so it comes back every time the
+-- map starts (server/modules/permanent_props.luau). It aims at
+-- anything, since a kept prop is part of the map and can't be caught.
+Tools.define("permanent", {
+    title = "Permanent",
+    category = "Building",
+    aims = "anything",
+    rightClick = true,
+    order = 38,
+})
+
 -- The server tells clients about things only clients can show.
 -- A whip crack is only drawn for the player who cracked it.
 
