@@ -77,6 +77,15 @@ Server.
 
 A door hangs on three hinges as about ninety fragments of wood (tag `door_part`). Shots and blasts break the fragments they reach and leave ragged holes you can see and shoot through. Pieces cut off from every hinge fall; with all three hinges shot out the whole door falls as one. Shooting out the lock by the handle unlocks it and swings it open. Doors that came with the map (no owner) are rebuilt after 10 minutes, shut and locked again if they were, once nobody stands in the doorway. Keep one door whole with `door:setValue("unbreakable", true)`, or every door with `doors:setup`.
 
+## Drones
+
+Server.
+
+| Topic | Sent by | Heard by | Data |
+| --- | --- | --- | --- |
+| `drones:sounds` | Your mod | drones | `whine`: a full sound id, like `my_mod:motor_whine`, that the minigun plays over and over while its barrels turn, higher and louder as they spin up. Drones have no whine of their own. |
+| `drones:ready` | drones | Your mod | Nothing. Drones have loaded and listen for `drones:sounds`. |
+
 ## Yells, stun grenades, and less-lethal
 
 Server.
