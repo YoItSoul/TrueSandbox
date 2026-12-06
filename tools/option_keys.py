@@ -2,9 +2,8 @@
 
 luau-analyze lets a table written inline in a call have keys its type doesn't name, so a key that
 was renamed or never existed, like `reach = 6` for an interaction's `range`, passes the type check
-and only fails when the game runs. This finds those, with the docs assistant's own check
-(docs_assistant/options.py), against the declarations in site/src/data/api.json and the types in
-the realm definitions check_api.sh builds.
+and only fails when the game runs. This finds those (option_check/options.py), against the
+declarations in site/src/data/api.json and the types in the realm definitions check_api.sh builds.
 
 Usage: python tools/option_keys.py <dist/api folder> <api.json>
 """
@@ -14,7 +13,7 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent / "docs_assistant"))
+sys.path.insert(0, str(Path(__file__).parent / "option_check"))
 
 import options  # noqa: E402
 from reference import reference_from  # noqa: E402
@@ -29,9 +28,9 @@ MEMBER = re.compile(r"^(\w+)([.:])(\w+)$")
 
 
 def declarations_from(members: dict[str, list[dict]]) -> dict[str, list[str]]:
-    """Each function and method's declarations by the names code calls it by, like
-    site/src/assistant-index.mjs writes them: under its type's name, under each global of that
-    type (ServerEntities.spawn as Entities.spawn), and a method under ":name" too."""
+    """Each function and method's declarations by the names code calls it by: under its type's
+    name, under each global of that type (ServerEntities.spawn as Entities.spawn), and a method
+    under ":name" too."""
     globals_of: dict[str, list[str]] = {}
     for name, forms in members.items():
         if "." in name or ":" in name:
