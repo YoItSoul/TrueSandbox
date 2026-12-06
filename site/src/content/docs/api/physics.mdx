@@ -151,7 +151,7 @@ Give a joint a `strength` and it snaps when it's pulled harder than that. Streng
 - **Explosions break joints too.** `Damage.explode` presses on every joint in reach, the same way it hurts objects: hardest within 0.6 m, then much less with distance. A joint behind a wall or a solid object is shielded. A rocket next to a weld pulls on it like about 4 tonnes; 3 m away like 160 kg. Only explosions with `damage` do this.
 - **What rests on a build counts.** A crate sitting on a welded shelf pulls on the shelf's welds with its weight, and a pile of crates with the whole pile's. Pressing counts too: in a welded tower, each weld holds up what's above it.
 - **Resting on the ground and falling don't pull.** A build sitting on the floor, or falling through the air in one piece, puts no load on its joints. Whatever touches something fixed (the map, a frozen object) holds the build up there.
-- Twisting isn't counted, only pulling and pressing.
+- **A weld that holds something out carries its twist too.** When one weld alone holds a thing out, like a beam welded to a wall by one end, the thing's turn about the weld counts as well, as weight half a metre out: a 20 kg beam whose middle is 1 m from the weld twists it like 40 kg would at half a metre. A thing held by two or more joints, or welded between others in a span, adds no twist. Other joints count only pulling and pressing.
 
 `joint.strength` can be read and changed on the server at any time (`joint.strength = 200`, or `nil` to make it unbreakable). `joint.load` is what it's carrying right now, in kilograms, smoothed the same way. Only joints with a strength are measured, so `load` is `nil` for unbreakable ones.
 
