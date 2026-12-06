@@ -1,0 +1,6 @@
+id = "welcome_back"
+name = "Welcome Back"
+version = "0.1.0"
+api_version = "0.2"
+description = "A greeting that remembers how many games you have played with it, and when the last one was."
+authors = ["True Sandbox"]

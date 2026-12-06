@@ -5,6 +5,7 @@ description: Save data that is still there next time.
 
 import Realms from '../../../components/Realms.astro';
 import Members from '../../../components/Members.astro';
+import Example from '../../../components/Example.astro';
 
 <Realms server client shared />
 
@@ -16,6 +17,8 @@ For a server's records (players' money, saved builds, leaderboards), with search
 local visits = Storage.get("visits", 0)
 Storage.set("visits", visits + 1)
 ```
+
+<Example name="storage/welcome_back" />
 
 <Members area="storage" />
 

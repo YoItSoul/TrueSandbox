@@ -1,0 +1,10 @@
+{
+	"alt": "The top middle of the screen: a dark rounded card reading Welcome! This is your first game with this mod.",
+	"frames": 60,
+	"crop": {
+		"x": 460,
+		"y": 0,
+		"width": 1000,
+		"height": 160
+	}
+}
