@@ -36,7 +36,7 @@ Interactions.add("lock", {
 | --- | --- | --- |
 | `text` | `string` | What the menu shows, like `"Freeze"`, up to 64 bytes. Each player's game translates it with your mod's [language files](/api/translations/). You have to give one. |
 | `run` | `(player, target) -> ()` | What happens. `target` is the thing's entity, and for a person, `Players.fromEntity(target)` gives the player. You have to give one. |
-| `canRun` | `((player, target) -> (boolean, ...string))?` | Gives back `true` when it should be offered. Give back `false, "It's jammed."` to offer it greyed with that reason, so the player knows why; `false` alone leaves it out. Keep it quick, since it runs each time someone opens the menu. If it errors, the answer is no. |
+| `canRun` | `((player, target) -> (boolean, ...(string | TranslationValues)))?` | Gives back `true` when it should be offered. Give back `false, "It's jammed."` to offer it greyed with that reason, so the player knows why; `false` alone leaves it out. The reason is a key in your `lang` files, translated on each player's game; names in braces are filled in from the third value, like `false, "That's {owner}'s.", { owner = name }`. Keep it quick, since it runs each time someone opens the menu. If it errors, the answer is no. |
 | `group` | `string?` | A heading it sits under, like `"Physics"`. It's translated like `text`. |
 | `order` | `number?` | Lower comes first. The default is 0, and ties go by when each was added. |
 | `icon` | `string?` | A picture inside your mod, like `"assets/icons/freeze.png"`, shown next to the text. |

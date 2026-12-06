@@ -1724,7 +1724,7 @@ export type InteractionTargets = "entities" | "people" | "everything"
 export type InteractionDefinition = {
     read text: string,
     read run: (player: ServerPlayer, target: ServerEntity) -> (),
-    read canRun: ((player: ServerPlayer, target: ServerEntity) -> (boolean, ...string))?,
+    read canRun: ((player: ServerPlayer, target: ServerEntity) -> (boolean, ...(string | TranslationValues)))?,
     read group: string?,
     read icon: string?,
     read order: number?,

@@ -9321,7 +9321,7 @@
 	],
 	"InteractionDefinition.canRun": [
 		{
-			"declaration": "read InteractionDefinition.canRun: ((player: ServerPlayer, target: ServerEntity) -> (boolean, ...string))?",
+			"declaration": "read InteractionDefinition.canRun: ((player: ServerPlayer, target: ServerEntity) -> (boolean, ... (string | TranslationValues)))?",
 			"realms": [
 				"server"
 			],
