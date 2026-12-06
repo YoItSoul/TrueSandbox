@@ -9312,7 +9312,7 @@
 	],
 	"InteractionDefinition.canRun": [
 		{
-			"declaration": "read InteractionDefinition.canRun: ((player: ServerPlayer, target: ServerEntity) -> boolean)?",
+			"declaration": "read InteractionDefinition.canRun: ((player: ServerPlayer, target: ServerEntity) -> (boolean, ...string))?",
 			"realms": [
 				"server"
 			],
@@ -12789,6 +12789,15 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"OfferedInteraction.refused": [
+		{
+			"declaration": "read OfferedInteraction.refused: string?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
 		}
 	],
 	"OfferedInteraction.text": [

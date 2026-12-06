@@ -1050,6 +1050,7 @@ export type OfferedInteraction = {
     read group: string?,
     read icon: string?,
     read count: number?, -- experimental
+    read refused: string?, -- experimental
 }
 
 export type InteractionOffer = {
