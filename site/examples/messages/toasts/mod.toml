@@ -1,0 +1,6 @@
+id = "toasts"
+name = "Toasts"
+version = "0.1.0"
+api_version = "0.2"
+description = "Small notes in the corner of the screen that any client mod can show by posting toasts:show."
+authors = ["True Sandbox"]

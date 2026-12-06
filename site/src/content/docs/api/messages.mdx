@@ -5,6 +5,7 @@ description: Let mods on the same side talk to each other.
 
 import Realms from '../../../components/Realms.astro';
 import Members from '../../../components/Members.astro';
+import Example from '../../../components/Example.astro';
 
 <Realms server client shared />
 
@@ -79,6 +80,10 @@ local MapSpawns: MessageDescriptor<MapSpawns> = Messages.define("map:spawns", {
 ```
 
 What `define` gives back holds the `topic`, the `shape` as written, and `validate(data)`, which says whether data fits it. See [`Messages.define`](/api/messages/define/).
+
+Here a mod shows a note in the corner for any client mod that posts `toasts:show`, with a shape that keeps out anything else:
+
+<Example name="messages/toasts" />
 
 ## Settings other mods change
 
