@@ -666,9 +666,20 @@ end
 
 -- R moves to the next tool, wrapping back to the first, and drops
 -- any half-finished lasso.
+local function mayUse(tool: Shared.Tool, player: ServerPlayer): boolean
+    local needs = Shared.permissionFor(tool)
+    return needs == nil or Permissions.has(player, needs)
+end
+
 local function nextTool(player: ServerPlayer)
     local state = stateOf(player)
-    state.tool = state.tool % #Shared.allTools() + 1
+    local tools = Shared.allTools()
+    for _ = 1, #tools do
+        state.tool = state.tool % #tools + 1
+        if mayUse(tools[state.tool], player) then
+            break
+        end
+    end
     dropCaught(state)
     letGoOfPicks(player)
     share(player, state)

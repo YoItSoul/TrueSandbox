@@ -286,9 +286,19 @@ local function presetNames(name: string): { JsonValue }
     return names
 end
 
+-- Whether this player may use a tool. Until the server has told
+-- this game the player's permissions, a tool that needs one is left out.
+local function mayUse(tool: Shared.Tool): boolean
+    local needs = Shared.permissionFor(tool)
+    return needs == nil or Permissions.has(LocalPlayer, needs)
+end
+
 local function postToolList()
     local tools: { JsonValue } = {}
     for index, tool in Shared.allTools() do
+        if not mayUse(tool) then
+            continue
+        end
         local list = Lists.listOf(tool.name)
         local entry: JsonValue = {
             index = index,
@@ -314,6 +324,8 @@ local function toolIndexIn(data: JsonValue?): number?
 end
 
 Messages.listen("tools:ask", postToolList)
+-- A player given or refused a tool's permission sees it come or go.
+Events.PermissionsChanged:connect(postToolList)
 
 Messages.listen("tools:pick", function(data)
     local index = toolIndexIn(data)

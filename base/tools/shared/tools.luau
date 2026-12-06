@@ -672,13 +672,25 @@ Tools.define("paste", {
 -- Permanent keeps a prop on its map, so it comes back every time the
 -- map starts (server/modules/permanent_props.luau). It aims at
 -- anything, since a kept prop is part of the map and can't be caught.
-Tools.define("permanent", {
+local PERMANENT = Tools.define("permanent", {
     title = "Permanent",
     category = "Building",
     aims = "anything",
     rightClick = true,
     order = 38,
 })
+
+-- Tools only some players may use, by the permission each needs
+-- (server/modules/permanent_props.luau defines "tools:permanent").
+-- Menus leave them out for everyone else (Permissions.has, which on
+-- a player's game answers only for that player), and R skips them.
+-- Each tool keeps its place in the list, so a tool's number means
+-- the same to every player and to the server.
+local NEEDS: { [string]: string } = { [PERMANENT] = "tools:permanent" }
+
+local function permissionFor(tool: Tool): string?
+    return NEEDS[tool.name]
+end
 
 -- The server tells clients about things only clients can show.
 -- A whip crack is only drawn for the player who cracked it.
@@ -930,6 +942,7 @@ return table.freeze({
     TOOLS = TOOLS,
     allTools = getAllTools,
     toolNamed = toolNamed,
+    permissionFor = permissionFor,
     titleOf = titleOf,
     onToolsChanged = onToolsChanged,
     PAINT_COLORS = PAINT_COLORS,

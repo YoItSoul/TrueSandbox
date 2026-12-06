@@ -91,6 +91,13 @@ local function byCategory(tools: { Shared.Tool }): { Group }
     return groups
 end
 
+-- Whether this player may use a tool. Until the server has told
+-- this game the player's permissions, a tool that needs one is left out.
+local function mayUse(tool: Shared.Tool): boolean
+    local needs = Shared.permissionFor(tool)
+    return needs == nil or Permissions.has(LocalPlayer, needs)
+end
+
 local function buildToolButtons(list: UIScroll): { UIButton }
     local tools = Shared.allTools()
     local buttons: { UIButton } = {}
@@ -102,6 +109,15 @@ local function buildToolButtons(list: UIScroll): { UIButton }
                 UI.button({ parent = grid, text = Shared.titleOf(tools[place]), style = "quiet", width = TOOL_WIDTH })
         end
     end
+    -- A tool only some players may use (Shared.permissionFor) shows only for
+    -- them, and comes or goes as their permissions change.
+    local function showAllowed()
+        for place, button in buttons do
+            button.visible = mayUse(tools[place])
+        end
+    end
+    showAllowed()
+    Events.PermissionsChanged:connect(showAllowed)
     return buttons
 end
 
