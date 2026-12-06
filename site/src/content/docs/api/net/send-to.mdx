@@ -14,6 +14,8 @@ Sends an event from the server to one player.
 Net.sendTo(Picked, player, { target = crate })
 ```
 
+If the player's game hasn't started listening yet (the mod is still loading there, or connects its `Net.listen` later), the event waits there and arrives once it does, in the order it was sent. It waits up to 10 seconds, and after that it's dropped with one warning in that game's log.
+
 ## Parameters
 
 | Parameter | Type | Description |
