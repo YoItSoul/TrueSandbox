@@ -21555,6 +21555,15 @@
 			"experimental": false
 		}
 	],
+	"SpawnRequest.isRestore": [
+		{
+			"declaration": "read SpawnRequest.isRestore: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"SpawnRequest.item": [
 		{
 			"declaration": "read SpawnRequest.item: SpawnItem",

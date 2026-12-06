@@ -1962,6 +1962,7 @@ all           read SpawnItemDefinition.tab: string?
 server        export type SpawnOptions = EntitySpawnOptions
 server        export type SpawnRequest = {...}
 server        SpawnRequest.allowed: boolean
+server        read SpawnRequest.isRestore: boolean
 server        read SpawnRequest.item: SpawnItem
 server        read SpawnRequest.player: Person
 server        SpawnRequest.reason: string?

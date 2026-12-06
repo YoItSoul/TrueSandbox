@@ -221,6 +221,7 @@ export type ExplosionOptions = {
 export type SpawnRequest = {
     read player: Person,
     read item: SpawnItem,
+    read isRestore: boolean,
     allowed: boolean,
     reason: string?,
 }

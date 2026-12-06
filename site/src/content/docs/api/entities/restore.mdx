@@ -36,5 +36,5 @@ Recreates a save anywhere, at any angle.
 
 ## Returns
 
-`{ entities, skipped, problem }`. `entities` are the new entities in save order, and `skipped` is how many were left out. `problem` says why nothing was made, or it's `nil`. A `nil` save gives back a problem too. `Events.EntitySpawned` fires for each new entity.
+`{ entities, skipped, problem }`. `entities` are the new entities in save order, and `skipped` is how many were left out: models that are missing with `skipMissing`, and, with an `owner`, things a mod refused in [`Events.SpawnRequested`](/api/events/spawn-requested/). `problem` says why nothing was made, or it's `nil`. A `nil` save gives back a problem too. `Events.EntitySpawned` fires for each new entity.
 

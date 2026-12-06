@@ -22,3 +22,5 @@ end)
 | `request` | `SpawnRequest` |  |
 
 A handler that throws an error stops it too.
+
+It also asks about each thing a player pastes: an [`Entities.restore`](/api/entities/restore/) with an `owner`, like the tool gun's Paste. Then `request.isRestore` is `true`, and `request.item` is the spawn list's item that spawns that model, or, when none does, a plain one whose `id` and `spawns` are the model. A thing you refuse is left out of the paste and counted in the restore's `skipped`. A restore with no `owner` asks nobody.
