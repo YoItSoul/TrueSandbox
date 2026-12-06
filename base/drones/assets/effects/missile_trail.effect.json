@@ -7,7 +7,7 @@
       "normalTexture": "smoke_puffs_normal.png",
       "columns": 4,
       "rows": 4,
-      "count": 600,
+      "count": 350,
       "lifetime": [
         2.0,
         3.6
