@@ -5,6 +5,7 @@ description: Run code later, or over and over, and read the game's clock.
 
 import Realms from '../../../components/Realms.astro';
 import Members from '../../../components/Members.astro';
+import Example from '../../../components/Example.astro';
 
 <Realms server client shared />
 
@@ -64,50 +65,9 @@ end)
 - **On the host's own game**, they're the server's own clock, exactly.
 - **On a game that joined a server**, they're what the server's clock said in its latest update, plus the ticks that game has played since. They run behind the server's own by about the time an update takes to arrive (half the ping), in whole ticks. Updates come at least twice a second. If they stop, the clock runs on for a second at most and then stands still. It never goes back: when it has run ahead of the server, it waits for the server to catch up. Before the first update arrives it reads 0.
 
-So players' games use it to show what the server decided, never to decide. Send when something ends, as the server's `Timers.now()`, and count down to it on the HUD:
+So players' games use it to show what the server decided, never to decide. Send when something ends, as the server's `Timers.now()`, and count down to it on the HUD. Here the player's game asks for the time once it's listening: a message sent to a game before its handler is connected is lost, which can happen when the server and the player's game start the mod at the same moment.
 
-```lua title="shared/round.luau"
-local RoundEnds: NetDescriptor<{ at: number }> = Net.define("round_ends", {
-    at = "number",
-})
-
-return table.freeze({ RoundEnds = RoundEnds })
-```
-
-```lua title="server/round.luau"
-local Round = require("../shared/round")
-
-local ROUND_SECONDS = 180
-local endsAt = Timers.now() + ROUND_SECONDS
-
-Net.broadcast(Round.RoundEnds, { at = endsAt })
-Events.PlayerJoined:connect(function(player)
-    Net.sendTo(Round.RoundEnds, player, { at = endsAt })
-end)
-Timers.after(ROUND_SECONDS, function()
-    Messages.post("my_mode:round_over")
-end)
-```
-
-```lua title="client/round.luau"
-local Round = require("../shared/round")
-
-local endsAt = 0
-local shownSeconds = -1
-local timeLeft = UI.label({ anchor = "top_center", text = "" })
-
-Net.listen(Round.RoundEnds, function(data)
-    endsAt = data.at
-end)
-
-Events.Update:connect(function()
-    local secondsLeft = math.max(0, math.ceil(endsAt - Timers.now()))
-    if secondsLeft ~= shownSeconds then
-        shownSeconds = secondsLeft
-        timeLeft.text = `{secondsLeft} s left`
-    end
-end)
-```
+<Example name="timers/round_clock" />
 
 The countdown reaches 0 about when the server's word that the round is over arrives, since both come the same way.
 

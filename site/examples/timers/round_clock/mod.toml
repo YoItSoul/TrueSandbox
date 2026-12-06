@@ -1,0 +1,6 @@
+id = "round_clock"
+name = "Round Clock"
+version = "0.1.0"
+api_version = "0.2"
+description = "A round that ends three minutes after the map starts, decided on the server, with a clock on every player's screen counting down to it."
+authors = ["True Sandbox"]

@@ -1,0 +1,10 @@
+{
+	"alt": "The top middle of the screen over the sky: a dark rounded box reading Round ends in, then 2:57 in big bold numbers",
+	"frames": 180,
+	"crop": {
+		"x": 560,
+		"y": 0,
+		"width": 800,
+		"height": 200
+	}
+}
