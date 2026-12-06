@@ -26,7 +26,11 @@ local RANGE = 80
 local SPREAD_DEGREES = 2.0
 local ON_TARGET_DEGREES = 6 -- it only fires once the gun points about at the target
 local LIMPING_SPREAD_DEGREES = 6.0
-local TRACER: BeamOptions = { style = "laser", width = 0.03, duration = 0.06, brightness = 5, color = Color.new(1, 0.78, 0.42) }
+-- A tracer is a short streak somewhere along the round's path, not a
+-- line all the way: drawn the whole way, 14 rounds a second read as
+-- one solid laser.
+local TRACER: BeamOptions = { style = "laser", width = 0.03, duration = 0.05, brightness = 2.5, color = Color.new(1, 0.78, 0.42) }
+local TRACER_LENGTH = 3 -- meters
 
 local function spinTo(drone: Drone.Drone, wanted: number, dt: number)
     local rate = FULL_SPIN / (if wanted > drone.gunSpin then SPIN_UP_SECONDS else SPIN_DOWN_SECONDS)
@@ -78,7 +82,7 @@ local function playImpactEffect(name: string, at: vector, options: EffectOptions
 end
 
 -- One round, fired the way the barrels point: a trace from the muzzle,
--- a tracer to wherever it stops.
+-- and a tracer streak somewhere between it and wherever it stops.
 -- A round sounds like what it hit, from the face's surface: wood,
 -- metal, a player.
 local function playImpactSound(hit: ServerRaycastHit)
@@ -98,7 +102,10 @@ local function fireRound(drone: Drone.Drone, target: Person)
     local direction = scattered(aim, spread + distance * 0.04)
     local hit = Physics.raycast(muzzle, direction, { range = RANGE, ignore = Drone.parts(drone) })
     local stop = if hit then hit.point else muzzle + direction * RANGE
-    Effects.beam(muzzle, stop, TRACER)
+    local length = vector.magnitude(stop - muzzle)
+    local streak = math.min(TRACER_LENGTH, length)
+    local from = muzzle + direction * (math.random() * (length - streak))
+    Effects.beam(from, from + direction * streak, TRACER)
     playImpactEffect("muzzle_flash", muzzle, { scale = 0.8 })
     Sounds.play("drones:minigun_fire", { position = muzzle, pitch = 1.08, volume = 0.8, caption = "Drone gunfire" })
     if hit then
