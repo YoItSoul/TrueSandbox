@@ -39,7 +39,7 @@ Spawnlist.add({
 | `parts`, `partColors` |  | With `spawns`, what it wears of its model's [parts](/api/entities/#parts), and their colors. One model can be several items this way, each an outfit. |
 | `gives` | `(WeaponDescriptor \| string)?` | A weapon, or a weapon's name. The player gets it and switches to it, and a second one tops up their reserve ammo. |
 | `attachments` |  | With `gives`, the attachments the weapon comes with, like `{ optic = RedDot }`. |
-| `previewModel` | `string?` | A model to draw on the item's tile instead of its own, like for a tool with no model. |
+| `previewModel` | `string?` | A model to draw on the item's tile instead of its own, like for a tool with no model. It may be a body (a rigged model), from this mod or another, like an NPC's tile showing what it looks like. |
 | `restrictTo` | `SpawnRestriction?` | Who may use it. Having any one of `accounts`, `permission`, or `values` is enough. |
 
 `restrictTo` takes:
