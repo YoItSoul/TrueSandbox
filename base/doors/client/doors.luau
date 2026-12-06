@@ -8,9 +8,10 @@ require("../shared/spawnlist")
 -- ============================================================
 -- The game's use key (E to start with) tries the handle: the
 -- server opens or closes the door you look at, or tells you it's
--- locked. This side only watches the key, to know when you let go,
--- and names it in the hint (its keyText: the key the player chose,
--- on the keyboard or the controller, whichever they play with).
+-- locked. This side only watches the key, to know when you let go.
+-- The first time a handle is locked, a toast names the key to hold
+-- (its keyText: the key the player chose, on the keyboard or the
+-- controller), since picking a lock is new to most players.
 
 local use = Input.action("use")
 
@@ -26,9 +27,7 @@ local use = Input.action("use")
 -- pixel box 90 pixels below the middle of the screen), so the two
 -- never cover each other, and it's painted the same way: the game's
 -- theme (UI.getTheme) on a solid card, with an edge round the bar when
--- high contrast is on. With hints off in the game's
--- settings, the "Hold E" line is left out; the card itself still
--- shows, since it tells you what happened, not what to press.
+-- high contrast is on. It tells you what happened, not what to press.
 
 local SHOWN_SECONDS = 1.5 -- How long "It's locked" and "You picked the lock" stay up.
 local PROMPT_BOTTOM = 90 + 56 / 2
@@ -49,7 +48,6 @@ local TITLES = table.freeze({
 local state: State = "hidden"
 local hideAt = 0
 local pickEndsAt = 0
-local hint = ""
 local isHighContrast = false
 -- How much of the bar is filled, in pixels, the last time it was painted.
 local shownFill = 0
@@ -126,9 +124,9 @@ local function textLeft(): number
     return PADDING + ICON_SIZE + UI.getTheme().sizes.gapSmall
 end
 
--- The line under the title: the hint, or the bar while picking.
+-- The line under the title: the bar, while picking and after.
 local function hasSecondLine(): boolean
-    return state ~= "locked" or hint ~= ""
+    return state ~= "locked"
 end
 
 local function smallLineHeight(): number
@@ -183,15 +181,7 @@ local function draw(paint: Painter, width: number, height: number)
         color = colors.text,
     })
     local secondTop = PADDING + ICON_SIZE
-    if state == "locked" and hint ~= "" then
-        paint:text({
-            text = hint,
-            x = textLeft(),
-            y = secondTop,
-            textSize = sizes.smallText,
-            color = colors.muted,
-        })
-    elseif state ~= "locked" then
+    if state ~= "locked" then
         paintBar(paint, secondTop, width - textLeft() - sizes.gapLarge)
     end
 end
@@ -199,7 +189,7 @@ end
 -- One width for every state, so the card doesn't jump as it changes.
 local function cardWidth(): number
     local sizes = UI.getTheme().sizes
-    local widest = math.max(BAR_WIDTH, UI.measure(hint, { textSize = sizes.smallText }))
+    local widest = BAR_WIDTH
     for _, title in TITLES do
         widest = math.max(widest, UI.measure(title, { textSize = sizes.bodyText }))
     end
@@ -219,7 +209,6 @@ local card = UI.canvas({
 local function layOut()
     local choices = Accessibility.current()
     isHighContrast = choices.highContrast
-    hint = if choices.hints then `Hold {use.keyText or "Use"} to pick the lock` else ""
     local height = PADDING * 2 + ICON_SIZE + if hasSecondLine() then smallLineHeight() else 0
     card.width = cardWidth()
     card.height = height
@@ -251,7 +240,13 @@ end
 -- clock, which this game reads too (Timers.now()). So the bar fills
 -- to the very moment the server opens it, at any frame rate.
 
+local toldAboutPicking = false
+
 Net.listen(Shared.Locked, function(data)
+    if not toldAboutPicking then
+        toldAboutPicking = true
+        Toasts.show(`Hold {use.keyText or "Use"} to pick the lock.`)
+    end
     pickEndsAt = data.endsAt
     show(if use:isDown() then "picking" else "locked", Timers.now())
 end)
@@ -293,8 +288,7 @@ Events.Update:connect(function()
         show("hidden", now)
         return
     end
-    local choices = Accessibility.current()
-    if choices.highContrast ~= isHighContrast or choices.hints ~= (hint ~= "") then
+    if Accessibility.current().highContrast ~= isHighContrast then
         layOut()
     end
 end)

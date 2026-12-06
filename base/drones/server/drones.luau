@@ -89,7 +89,24 @@ end
 -- Getting hit
 -- ============================================================
 
+-- The one thing about drones a player can't guess: the body shrugs
+-- off most of a hit while both fans spin. The first time a player
+-- hits that armor, a toast says so, once a game.
+local toldAboutFans: { [string]: boolean } = {}
+
+local function tellAboutFans(drone: Drone.Drone, part: ServerEntity, attacker: any)
+    local isArmorHit = part.id == drone.body.id or part.id == drone.gun.entity.id
+    if not attacker or typeof(attacker) == "Character" or not isArmorHit or not Drone.isArmored(drone) then
+        return
+    end
+    if not toldAboutFans[attacker.matchId] then
+        toldAboutFans[attacker.matchId] = true
+        Toasts.show("Its armor holds while both fans spin. Shoot the fans.", { to = attacker })
+    end
+end
+
 local function takeHit(drone: Drone.Drone, part: ServerEntity, hit: EntityHit)
+    tellAboutFans(drone, part, hit.attacker)
     local now = Timers.now()
     Hunting.provoke(drone, hit.attacker, now)
     drone.plan.shot = true

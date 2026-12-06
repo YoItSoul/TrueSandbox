@@ -27,7 +27,7 @@ Doors that swing open, lock, and break, plus a roll-up door. The Drill House, Wa
 - `server/modules/door_list.luau`: the doors in the world. `door_fragments.luau`: the fragments each door hangs as, and what falls when one goes. `door_locks.luau`: doors whose lock is shot out swing open. `door_repairs.luau` and `door_rebuilds.luau`: which broken map doors come back, and when.
 - `shared/door_layout.luau`: where each fragment sits, what it touches, and which hold the hinges and the lock. Written by `tools/blender/make_doors.py`.
 - `shared/doors.luau`: the two messages the server sends your game: the handle you tried is locked, and picking ended.
-- `client/doors.luau`: the lock card under the use prompt. It's painted with `UI.canvas` in the game's theme (`UI.getTheme`), like the use prompt, so the two match and never cover each other. It follows hints off (no "Hold E" line) and high contrast (a solid card), and says each state in words and by the lock's shape, not by color alone. Opening goes through the game's [Use](https://truedocs.studioblack.dev/api/use/): every door is `usable`, and the server listens to `Events.PlayerUsed`.
+- `client/doors.luau`: the lock card under the use prompt. It's painted with `UI.canvas` in the game's theme (`UI.getTheme`), like the use prompt, so the two match and never cover each other. The first locked handle brings a toast naming the key to hold (`Toasts.show`). It follows high contrast (a solid card), and says each state in words and by the lock's shape, not by color alone. Opening goes through the game's [Use](https://truedocs.studioblack.dev/api/use/): every door is `usable`, and the server listens to `Events.PlayerUsed`.
 - `server/rollup_doors.luau`: runs the roll-up door.
 
 ## Credits

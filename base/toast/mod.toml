@@ -1,0 +1,7 @@
+id = "toast"
+name = "Toast"
+version = "0.1.0"
+api_version = "0.2"
+kind = "addon"
+description = "One short line at a time in the bottom right corner, for the few tips worth showing. It fades on its own and stays out of the way."
+authors = ["True Sandbox"]
