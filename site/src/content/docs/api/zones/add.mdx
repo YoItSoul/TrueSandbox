@@ -37,6 +37,7 @@ end)
 | `barrier` | `boolean?` | Experimental. `true` makes it a [barrier](/api/zones/#barriers): it keeps out the players (and characters and props, if `kinds` has them) it isn't open for. It starts shut for everyone, and every player's game knows its shape. |
 | `drawn` | `boolean?` | Experimental. Whether players' games draw a barrier that's shut for them, as a faint amber wall. On by default; `false` leaves the drawing to you. |
 | `ladder` | `boolean?` | Experimental. `true` makes it a [ladder](/api/zones/#ladders): someone inside it who walks forward or back climbs along its up. Every player's game knows its shape. |
+| `touching` | `boolean?` | Experimental. `true` counts a thing while any part of it touches the zone, like a plank whose end reaches in. By default a thing counts only while its middle is inside. People count as they do anyway: by their feet, middle, or eyes, or their body touching it. |
 
 ## Returns
 

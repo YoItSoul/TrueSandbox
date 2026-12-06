@@ -29582,6 +29582,17 @@
 			"experimental": false
 		}
 	],
+	"Zone.touching": [
+		{
+			"declaration": "read Zone.touching: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"Zone.visibleTo": [
 		{
 			"declaration": "read Zone.visibleTo: ZoneVisibility",
@@ -29763,6 +29774,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"ZoneOptions.touching": [
+		{
+			"declaration": "read ZoneOptions.touching: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"ZoneOptions.visibleTo": [

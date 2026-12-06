@@ -31,11 +31,12 @@ end)
 | `barrier` | `boolean` | Experimental. Whether it's a [barrier](/api/zones/#barriers). |
 | `drawn` | `boolean` | Experimental. Whether players' games draw the barrier while it's shut for them. The server can change it. |
 | `ladder` | `boolean` | Experimental. Whether it's a [ladder](/api/zones/#ladders). |
+| `touching` | `boolean` | Experimental. Whether things count while any part of them touches it, not just their middle. |
 | `mod` | `string?` | The id of the mod that made it. |
 | `entered` | `Signal<ZoneMember>` | Fires with whatever came in: a player, a character, or an entity. |
 | `left` | `Signal<ZoneMember>` | Fires with whatever went out. When something inside is removed, it fires on that tick, and its `isValid()` is already `false`. |
 
-People are inside while their feet, middle, or eyes are, and things while the middle of their box is. The dead, spectators, ghosts, things attached without `collide`, and the entity carrying the zone don't count. Zones are checked at the end of each physics tick, after `Events.FixedUpdate`.
+People are inside while their feet, middle, or eyes are, and things while the middle of their box is, or, in a zone made with `touching = true`, while any part of them touches it. The dead, spectators, ghosts, things attached without `collide`, and the entity carrying the zone don't count. Zones are checked at the end of each physics tick, after `Events.FixedUpdate`.
 
 On players' games, `entered` and `left` are worked out from what that game knows of the world, so they can be a moment off from the server's. Anything that matters belongs on the server's zone.
 
