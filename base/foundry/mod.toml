@@ -8,6 +8,7 @@ description = "A one-storey warehouse with offices, a loading bay, and a yard, a
 # The size of game it suits, and words a menu can find it by.
 players = [4, 16]
 tags = ["indoor", "outdoor", "dusk", "close-quarters"]
+made_for = ["traitor"]
 authors = ["True Sandbox"]
 offers = ["spawns", "team_spawns", "zones"]
 

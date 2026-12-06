@@ -8,6 +8,7 @@ description = "A one-floor house of small rooms with doors between them, built f
 # The size of game it suits, and words a menu can find it by.
 players = [2, 8]
 tags = ["indoor", "small", "rooms"]
+made_for = ["sandbox"]
 authors = ["True Sandbox"]
 
 # The house stands on a floor that stops at its edge: a ground in
