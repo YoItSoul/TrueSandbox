@@ -11,9 +11,9 @@ guide: /api/looks/#accessibility
 
 Gives back the player's comfort and accessibility choices, from the Accessibility and Controls tabs of the game's settings window. Mods read them, but never change them. The game applies most of them itself, and the rest are for your mod to follow.
 
-```lua given="hint: UILabel"
-if Accessibility.current().hints then
-    hint.text = "Press E to open"
+```lua given="label: UILabel"
+if Accessibility.current().highContrast then
+    label.color = UI.getTheme().colors.text
 end
 ```
 
@@ -30,7 +30,7 @@ end
 | `calmerFlashes` | `boolean?` | The game turns `Looks.flash` dark. Don't fake flashes with bright UI. It's `nil` in mods a server sent. |
 | `cameraShake`, `viewBob` | `number` | How much of the picture's recoil shake and walking sway to keep, from 0 to 1. It never changes where you aim. |
 | `lessBlood` | `boolean?` | The game shrinks blood effects and leaves out drops, from any mod. Keep your own gore to a little. It's `nil` in mods a server sent. |
-| `hints` | `boolean` | Hide tips and key prompts when it's `false`. |
+| `hints` | `boolean` | **Tips from the game** in the settings. When it's `false`, the game drops the [toasts](/api/toasts/) of the mods it ships, so a toast needs no check. A tip of your own made another way should follow it. |
 | `streamerMode` | `boolean` | Hide other players' names and any addresses. [`player.shownName`](/api/players/fields/) and `Players.shownText` do it for you. |
 | `showFps`, `showPing` | `boolean` | The game shows a counter in the corner. |
 | `toggleCrouch`, `toggleRun`, `toggleAim` | `boolean` | The game makes those keys switch on and off with each press. |

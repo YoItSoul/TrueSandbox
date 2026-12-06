@@ -77,10 +77,10 @@ A first run picks a preset by timing a short test on the graphics card, behind t
 
 The player's comfort and accessibility choices, from the Accessibility and Controls tabs of the game's settings window. Mods read them, never change them. The game applies most of them itself, and the rest are for your mod to follow.
 
-```lua given="hint: UILabel"
+```lua given="label: UILabel"
 local choice = Accessibility.current()
-if choice.hints then
-    hint.text = "Press E to open"
+if choice.highContrast then
+    label.color = UI.getTheme().colors.text
 end
 ```
 
