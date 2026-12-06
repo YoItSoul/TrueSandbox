@@ -31,6 +31,8 @@ Sounds.setSurfaceSounds("metal", { walk = "steps_metal", impact = "hit_metal" })
 | `impact` | `string?` | A prop of this surface hitting something. |
 | `impactHeavy` | `string?` | A hard hit, about 400 joules and up. Without it, a hard hit plays `impact`. |
 | `breaking` | `string?` | Something made of it breaking. Base's breakables plays it. |
+| `scrape` | `string?` | A loop while something made of it slides along anything. It follows the thing, gets louder with speed (full at 4 m/s), and stops when it stops sliding. |
+| `roll` | `string?` | A loop while something made of it rolls, like a drum or a ball, in place of `scrape`. Its pitch rises with speed. |
 
 ## Returns
 
@@ -42,4 +44,4 @@ Nothing. Fields you leave out stay as they were, and `""` takes one away. The ga
 
 | When | Error |
 | --- | --- |
-| You give a field it doesn't have. | `Sounds.setSurfaceSounds has no field "step". It takes walk, run, jump, land, impact, impactHeavy, and breaking.` |
+| You give a field it doesn't have. | `Sounds.setSurfaceSounds has no field "step". It takes walk, run, jump, land, impact, impactHeavy, breaking, scrape, and roll.` |

@@ -22074,9 +22074,27 @@
 			"experimental": false
 		}
 	],
+	"SurfaceSoundSettings.roll": [
+		{
+			"declaration": "read SurfaceSoundSettings.roll: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"SurfaceSoundSettings.run": [
 		{
 			"declaration": "read SurfaceSoundSettings.run: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"SurfaceSoundSettings.scrape": [
+		{
+			"declaration": "read SurfaceSoundSettings.scrape: string?",
 			"realms": [
 				"server"
 			],

@@ -1282,6 +1282,8 @@ export type SurfaceSoundSettings = {
     read impact: string?,
     read impactHeavy: string?,
     read breaking: string?,
+    read scrape: string?,
+    read roll: string?,
 }
 
 export type SurfaceSoundSet = SurfaceSoundSettings -- deprecated: use SurfaceSoundSettings

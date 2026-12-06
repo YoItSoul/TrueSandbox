@@ -2026,7 +2026,9 @@ server        read SurfaceSoundSettings.impact: string?
 server        read SurfaceSoundSettings.impactHeavy: string?
 server        read SurfaceSoundSettings.jump: string?
 server        read SurfaceSoundSettings.land: string?
+server        read SurfaceSoundSettings.roll: string?
 server        read SurfaceSoundSettings.run: string?
+server        read SurfaceSoundSettings.scrape: string?
 server        read SurfaceSoundSettings.walk: string?
 all           export type TakeSettingsOptions = {...}
 all           read TakeSettingsOptions.changed: ((names: { string }) -> ())?
