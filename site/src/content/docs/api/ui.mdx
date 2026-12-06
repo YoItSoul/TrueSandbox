@@ -267,7 +267,7 @@ A canvas can hear the mouse too (experimental): `pointerPressed`, `pointerReleas
 
 ## Theme
 
-Every mod's UI shares one theme, so menus from different mods match the game's own windows. The standard look is `"soft"`: rounded solid dark panels, big readable text in Rubik (body text is 26 pixels on a 1920 by 1080 screen, titles and headings in Rubik Black), Sand highlights, and a thick Sand ring around whatever a keyboard or controller is on. Your menus get it without doing anything. These options pick the parts of it you want:
+Every mod's UI shares one theme, so menus from different mods match the game's own windows. The standard look is `"sharp"`: square corners, thin lines, dark panels with no shadows, compact text in Rubik (body text is 15 pixels on a 1920 by 1080 screen, titles in Rubik Black), and Sand highlights, so a lot fits on screen at once. Your menus get it without doing anything. These options pick the parts of it you want:
 
 | Option | Widgets | Values |
 | --- | --- | --- |
@@ -285,7 +285,7 @@ Checkboxes draw as on and off switches, sliders as a track with a round knob, an
 
 | Function | What it does |
 | --- | --- |
-| `UI.setTheme({ style?, accent?, scale? })` | `style` is `"sharp"`, `"soft"` (the default), `"dark"`, `"light"`, or `"glass"`. `accent` is the highlight color. `scale` sizes text and controls, from 0.5 to 3. Leave out what you don't want to change. It only changes how mods' menus look: the player's own settings, and the game's own windows, stay as the player set them. |
+| `UI.setTheme({ style?, accent?, scale? })` | `style` is `"sharp"` (the default), `"soft"`, `"dark"`, `"light"`, or `"glass"`. `accent` is the highlight color. `scale` sizes text and controls, from 0.5 to 3. Leave out what you don't want to change. It only changes how mods' menus look: the player's own settings, and the game's own windows, stay as the player set them. |
 | `UI.getTheme()` | The current `{ style, accent, scale, colors, sizes }`. |
 
 `colors` and `sizes` let a [canvas](#painting-your-own) match the theme. Sizes are in pixels, already multiplied by `scale`. Changing the tables you get back changes nothing.

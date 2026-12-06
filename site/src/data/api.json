@@ -27637,6 +27637,15 @@
 			"experimental": false
 		}
 	],
+	"UndoDefinition.action": [
+		{
+			"declaration": "read UndoDefinition.action: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"UndoDefinition.entities": [
 		{
 			"declaration": "read UndoDefinition.entities: { read Entity }?",
@@ -27669,6 +27678,17 @@
 			"declaration": "read UndoDefinition.undo: () -> ()",
 			"realms": [
 				"server"
+			],
+			"experimental": false
+		}
+	],
+	"UndoEntry.action": [
+		{
+			"declaration": "read UndoEntry.action: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
 			],
 			"experimental": false
 		}
@@ -33890,7 +33910,7 @@
 	],
 	"type UIBox": [
 		{
-			"declaration": "export type UIBox = \"window\" | \"card\" | \"inset\" | \"side\" | \"none\" | \"shade\"",
+			"declaration": "export type UIBox = \"window\" | \"card\" | \"inset\" | \"side\" | \"none\" | \"shade\" | \"line\" | \"accent\" | \"panel\"",
 			"realms": [
 				"client"
 			],
@@ -33962,7 +33982,7 @@
 	],
 	"type UICardStyle": [
 		{
-			"declaration": "export type UICardStyle = \"normal\" | \"quiet\"",
+			"declaration": "export type UICardStyle = \"normal\" | \"quiet\" | \"tile\" | \"marked\"",
 			"realms": [
 				"client"
 			],
@@ -34313,7 +34333,7 @@
 	],
 	"type UIStyle": [
 		{
-			"declaration": "export type UIStyle = \"soft\" | \"dark\" | \"light\" | \"glass\"",
+			"declaration": "export type UIStyle = \"sharp\" | \"soft\" | \"dark\" | \"light\" | \"glass\"",
 			"realms": [
 				"client"
 			],
@@ -34403,7 +34423,7 @@
 	],
 	"type UITextRole": [
 		{
-			"declaration": "export type UITextRole = \"title\" | \"heading\" | \"body\" | \"small\" | \"caption\"",
+			"declaration": "export type UITextRole = \"title\" | \"heading\" | \"body\" | \"small\" | \"caption\" | \"label\" | \"number\"",
 			"realms": [
 				"client"
 			],
