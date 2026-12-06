@@ -237,6 +237,8 @@ In chat with a `/` (`/kick bea griefing`, unseen by others), or in the server wi
 | `noclip [player]` / `god [player]` | [Noclip or god](#noclip-god-and-slay), on yourself or someone you outrank, on or off. Everyone sees both. On yourself, where the server lets everyone, it's your own [freedom](/host/make-it-yours/#freedoms) instead. |
 | `freedom [name] [who]` | Who may use a [freedom](/host/make-it-yours/#freedoms): `freedom noclip everyone`, `staff`, `nobody`, or a role. `freedom` lists them. Needs the map power; logged. |
 | `slay <player>` | Kills them on the spot. |
+| `sv_cheats [0 or 1]` | Allows cheats like `thirdperson` for everyone (1), or stops them (0, as every server starts). Only the host's own console and admins can change it; anyone can see what it is. |
+| `thirdperson` | Anyone, while `sv_cheats` is 1: watch yourself from behind, and again to go back. When `sv_cheats` goes back to 0, everyone is in first person again. |
 | `silent <command>` | Runs a command without the line in everyone's chat, for ranks allowed to ([`silent_ranks`](#accountability)). Still logged, marked (silent). |
 | `adminlog` | The newest lines of the [public admin log](#the-admin-log-everyone-reads), and opens its page. Anyone. |
 | `map <map> [game mode]` | Plays that map (and mode) next. `maps` lists them. |

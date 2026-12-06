@@ -17,6 +17,7 @@ You get all of this without doing anything. Your mode's own scripts load after B
 - **Protection**: let everyone grab, carry, tool, and remove anyone's things with `Messages.post("base:protection", { on = false })` on the server, and `{ on = true }` to stop. People and the map stay off limits either way.
 - **Escape**: to use Escape in a window of your own (to close it, or to step back inside it), post `Messages.post("base:escape_taken", { by = "my_window" })` on the client in the same press, and the pause menu stays shut for that press. The spawn menu does this.
 - **Freedoms**: what the server lets players do to themselves, like flying through walls (noclip) and turning off damage (god). N switches noclip, the Keys page gives god a key, and `/noclip` and `/god` work in chat (Base's admin mod's own commands take them when it's on). Chat says why when one is off or taken away. The host switches them on the spawn menu's Server tab. The engine decides who may ([`Freedoms`](https://truedocs.studioblack.dev/api/freedoms/)).
+- **sv_cheats and thirdperson**: `sv_cheats 1` in the console allows cheats for everyone on the server, and `sv_cheats 0` (how every server starts) stops them. Only the host's own console and admins (the `sv_cheats` permission) can change it. Every player's game hears it in a value only they see, `sv_cheats`, so a cheat of your own can check it. `thirdperson` is one: a chase camera behind and above you, looking where you look, while cheats are on.
 - **The pause menu**: "Taking a break?", with Let others join, Settings, Mods, and Leave this game. Escape, Start, or B closes it. At the top is the game's own hosting card ([`UI.hostingCard`](https://truedocs.studioblack.dev/api/ui/hosting-card/)): in a game you play alone it's **Let others join**, which opens the game you're in to friends with everything you built still there; while others can join it shows what they type, on your network and over the internet, with Copy buttons and **Stop letting people join**. The game fills it in, so no mod sees your address.
 - **Talking and seeing who's here**: chat (T), the scoreboard (hold Tab), name tags over other players, and the kill feed in the top right.
 - **Start from nothing**: `derives_from = "none"`.
@@ -28,5 +29,6 @@ You get all of this without doing anything. Your mode's own scripts load after B
 - `server/respawn.luau`, `client/death.luau`: coming back after death.
 - `client/pause_menu.luau`: the pause menu.
 - `server/freedoms.luau`, `client/freedoms.luau`: noclip, god, and the other freedoms.
+- `server/cheats.luau`, `client/thirdperson.luau`: `sv_cheats`, and the `thirdperson` cheat.
 - `server/body_clips.luau`: how bodies move when things happen to them.
 - `server/protection.luau`: who may touch whose things.
