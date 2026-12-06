@@ -7,8 +7,9 @@ Point at anything and see what it is: type `inspector` in the console and look a
 - How to use it:
   1. Open the console (the key under **Escape**), type `inspector`, and press **Enter**. Then look at an object or a player.
   2. A card on the right shows what it is in big letters, then:
-     - Objects: which mod made it, tags, mass, frozen or not, position, turn, speed, distance, and everything it's joined to.
+     - Objects: which mod made it, tags, mass, frozen or not, the surface of the face you look at (like wood or metal), position, turn, speed, distance, and everything it's joined to.
      - Players: health, what they're holding, walk/run/jump numbers, position.
+     - The map: the surface you look at, and how far it is.
   3. On the object you'll see its own axes (red X, green Y, blue Z) and a line to each thing it's welded (white), roped (yellow), or hinged (cyan) to.
   4. `inspector_copy` in the console copies the card.
   5. `inspector_mod` opens the game's Mods window at the mod that made it: what it does, where its files are, its guide, and **Make a new mod** for a mod of your own.

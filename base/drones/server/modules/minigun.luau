@@ -79,6 +79,15 @@ end
 
 -- One round, fired the way the barrels point: a trace from the muzzle,
 -- a tracer to wherever it stops.
+-- A round sounds like what it hit, from the face's surface: wood,
+-- metal, a player.
+local function playImpactSound(hit: ServerRaycastHit)
+    local sound = if hit.surface then Sounds.getSurfaceSounds(hit.surface).impact else nil
+    if sound then
+        Sounds.play(sound, { position = hit.point, volume = 0.5 })
+    end
+end
+
 local function fireRound(drone: Drone.Drone, target: Person)
     local muzzle = Drone.muzzle(drone)
     local gun = drone.gun.entity
@@ -94,6 +103,7 @@ local function fireRound(drone: Drone.Drone, target: Person)
     Sounds.play("drones:minigun_fire", { position = muzzle, pitch = 1.08, volume = 0.8, caption = "Drone gunfire" })
     if hit then
         playImpactEffect("bullet_impact", hit.point, { normal = hit.normal })
+        playImpactSound(hit)
         hurt(hit, direction, drone.kind.gunDamage)
     end
 end

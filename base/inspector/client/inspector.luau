@@ -5,9 +5,10 @@
 -- ============================================================
 -- Type `inspector` in the console (the key under Escape), then
 -- look at anything. A card shows what it is:
--- its model and id, which mod made it, its tags, mass, position,
--- turn, speed, and what it's welded, roped, or hinged to. Players
--- show their name, health, and weapon instead.
+-- its model and id, which mod made it, its tags, mass, the surface
+-- of the face you look at, position, turn, speed, and what it's
+-- welded, roped, or hinged to. Players show their name, health, and
+-- weapon instead, and the map the surface you look at.
 --
 -- On the thing itself you'll see its own axes (red X, green Y,
 -- blue Z) and a line to everything it's joined to.
@@ -94,13 +95,17 @@ local function jointLines(entity: Entity): { string }
     return lines
 end
 
-local function propCard(entity: Entity, distance: number): { string }
+local function surfaceText(surface: string?): string
+    return surface or "none named"
+end
+
+local function propCard(entity: Entity, distance: number, surface: string?): { string }
     local tags = entity.tags
     local lines = {
         `{entity.model}   #{entity.id}`,
         `From: {entity.mod or "the game"}{if entity.owner then `, spawned by {entity.owner.shownName}` else ""}`,
         `Tags: {if #tags == 0 then "none" else table.concat(tags, ", ")}`,
-        `Mass: {round(entity.mass, 1)} kg   Frozen: {if entity.frozen then "yes" else "no"}`,
+        `Mass: {round(entity.mass, 1)} kg   Frozen: {if entity.frozen then "yes" else "no"}   Surface: {surfaceText(surface)}`,
         `Position: {describeVector(entity.position, 2)}`,
         `Turned: {describeVector(entity.rotation, 0)} degrees`,
         `Speed: {round(vector.magnitude(entity.velocity), 1)} m/s   Distance: {round(distance, 1)} m`,
@@ -292,15 +297,20 @@ Events.Update:connect(function()
     )
     local entity = if hit then hit.entity else nil
     lookedAtMod = if entity then entity.mod else nil
-    if not hit or not entity then
+    if not hit then
         cardText = ""
         showCard({ "Look at something." })
+        return
+    elseif not entity then
+        local lines = { "The map", `Surface: {surfaceText(hit.surface)}   Distance: {round(hit.distance, 1)} m` }
+        cardText = table.concat(lines, "\n")
+        showCard(lines)
         return
     end
     local player = playerFor(entity)
     local lines = if player
         then playerCard(player, hit.distance)
-        else propCard(entity, hit.distance)
+        else propCard(entity, hit.distance, hit.surface)
     cardText = table.concat(lines, "\n")
     showCard(lines)
     drawAxes(entity)
