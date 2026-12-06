@@ -1,0 +1,6 @@
+id = "palm_bolt"
+name = "Palm Bolt"
+version = "0.1.0"
+api_version = "0.2"
+description = "Your own left hand comes up into view, palm up, with a bolt of lightning from the palm out where you look."
+authors = ["True Sandbox"]

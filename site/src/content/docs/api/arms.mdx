@@ -6,6 +6,7 @@ description: Pose and animate your own first-person arms.
 import Realms from '../../../components/Realms.astro';
 import Experimental from '../../../components/Experimental.astro';
 import Members from '../../../components/Members.astro';
+import Example from '../../../components/Example.astro';
 
 <Realms client />
 <Experimental />
@@ -33,6 +34,30 @@ Besides the arms model's own clips, `Arms.pose` and `Arms.play` take any animati
 The hold's `idle` clip can be the arms' rest pose. Godot leaves out a track that only holds a bone at rest when it reads a model, so a still idle often has no tracks at all; every other clip still plays.
 
 Bone names follow the usual humanoid rig: `upperarm_l`, `lowerarm_r`, `hand_r`, `thumb_01_r`, `index_02_l`, and so on. Each bone's axes point their own way, so expect to tune the numbers by eye.
+
+Here the left hand comes up into view while you hold the hand, with a bolt of lightning from the palm. The bolt's foot is tied to the hand with [`beam:tieToArms`](/api/effects/beam/), so the game moves it after the arms are posed each frame and it never trails behind them:
+
+<Example name="arms/palm_bolt" />
+
+## Finding the numbers
+
+Rather than change one number and look again, try many in one game. Put each candidate on with `Arms.pose` and a `blendSeconds` of 0, a moment apart, and log where the bone you care about ends up from your eyes. Then keep the one nearest where you want it:
+
+```luau
+for index, y in { -60, -30, 0, 30, 60 } do
+    Timers.after(index * 0.15, function()
+        Arms.pose("probe", { upperarm_l = vector.create(0, y, 0) }, { blendSeconds = 0 })
+    end)
+    Timers.after(index * 0.15 + 0.12, function()
+        local hand = Arms.bonePosition("hand_l")
+        if hand then
+            print(y, hand - LocalPlayer.eyePosition)
+        end
+    end)
+end
+```
+
+`Arms.bonePosition` gives where the arms were drawn last frame, which is close enough for this, and for anything that's out in the world rather than on the arms.
 
 Turns go on top of what the arms are already doing, so the same numbers move a hand differently for each hold: on Basic Weapons' arms, a negative y turn on `upperarm_l` swings the left hand out to the left while they hold the pistol, but mostly lifts it while they hold the bare hand. Tune a pose for the hold it's for. Rather than one guess a run, try several turns in a row and print where the hand ends up from your eyes, then pick the nearest:
 

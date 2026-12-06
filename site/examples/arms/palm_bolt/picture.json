@@ -1,0 +1,9 @@
+{
+	"alt": "Looking through a player's eyes over Meadow while holding Base's hand: the left arm, blue, comes up from the lower left into view with the hand at chest height, and a pale blue bolt of lightning runs from the palm out ahead into the grass; the right hand rests at the lower right",
+	"with": [
+		"basic_weapons",
+		"hand"
+	],
+	"camera": "player",
+	"frames": 90
+}
