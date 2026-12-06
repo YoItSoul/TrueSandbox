@@ -20,10 +20,14 @@
 --   Record:     records where your game's scripts spend their
 --               time (Profiler.startRecording), and shows the
 --               busiest functions and lines as a share of the
---               samples, with their mod, file, and line. Press it
---               again to stop; what it found stays until the next
---               recording. It records this game's own scripts: a
---               server records its own.
+--               samples, with their mod, file, and line. "Engine
+--               calls" swaps those for the engine functions the
+--               scripts called and the blocks they timed with
+--               Profiler.measure, by time in all and how many
+--               times, and "Lines" swaps back. Press Stop to stop;
+--               what it found stays until the next recording. It
+--               records this game's own scripts: a server records
+--               its own.
 --
 -- It's a small window in the game's soft look, in the top left
 -- corner. It never frees the mouse, so you can keep playing while
@@ -31,11 +35,13 @@
 -- type `profiler_record`. Another mod can show it and record with
 -- Messages.post("profiler:show", nil) and
 -- Messages.post("profiler:record", { on = true }). The tables are
--- in client/modules/timing_table.luau and samples_table.luau.
+-- in client/modules/timing_table.luau, samples_table.luau, and
+-- calls_table.luau.
 -- ============================================================
 
 local TimingTable = require("./modules/timing_table")
 local SamplesTable = require("./modules/samples_table")
+local CallsTable = require("./modules/calls_table")
 
 local REFRESH_SECONDS = 0.5
 local TABLE_WIDTH = 540
@@ -62,6 +68,7 @@ local engineTable = TimingTable.build(tables, "Engine, per tick", TABLE_WIDTH)
 local modTable = TimingTable.build(tables, "Mods, per frame", TABLE_WIDTH)
 local recordRow = UI.panel({ parent = window, layout = "row", gap = sizes.gapMedium })
 local recordButton = UI.button({ parent = recordRow, text = "Record", style = "quiet" })
+local viewButton = UI.button({ parent = recordRow, text = "Engine calls", style = "quiet", visible = false })
 local recordLine = UI.label({
     parent = recordRow,
     text = "Record to see which lines of your game's scripts take the time.",
@@ -71,6 +78,10 @@ local recordLine = UI.label({
 local found = UI.panel({ parent = window, layout = "row", gap = sizes.gapHuge, visible = false })
 local functionTable = SamplesTable.build(found, "Functions, with what they call", TABLE_WIDTH)
 local lineTable = SamplesTable.build(found, "Lines", TABLE_WIDTH)
+local timed = UI.panel({ parent = window, layout = "row", gap = sizes.gapHuge, visible = false })
+local isShowingCalls = false
+local callTable = CallsTable.build(timed, "Engine calls", TABLE_WIDTH)
+local blockTable = CallsTable.build(timed, "Measured blocks", TABLE_WIDTH)
 
 -- ============================================================
 -- 2. Showing a report
@@ -142,7 +153,9 @@ local function showSamples()
     if recorded.samples == 0 and not recorded.recording then
         return
     end
-    found.visible = true
+    found.visible = not isShowingCalls
+    timed.visible = isShowingCalls
+    viewButton.visible = true
     local doing = if recorded.recording then "Recording" else "Recorded"
     recordLine.text = string.format("%s: %d samples over %.1f seconds.", doing, recorded.samples, recorded.seconds)
     local functions: { ProfileLine } = recorded.functions :: any
@@ -152,6 +165,8 @@ local function showSamples()
     lineTable.show(rowsOf(recorded.lines, function(place)
         return place.self
     end, recorded.samples))
+    callTable.show(recorded.calls)
+    blockTable.show(recorded.blocks)
 end
 
 local function record(isOn: boolean)
@@ -163,6 +178,12 @@ local function record(isOn: boolean)
     recordButton.text = if isOn then "Stop" else "Record"
     showSamples()
 end
+
+viewButton.pressed:connect(function()
+    isShowingCalls = not isShowingCalls
+    viewButton.text = if isShowingCalls then "Lines" else "Engine calls"
+    showSamples()
+end)
 
 recordButton.pressed:connect(function()
     record(not Profiler.samples().recording)

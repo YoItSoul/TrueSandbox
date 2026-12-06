@@ -54,7 +54,7 @@ Timers.after(5, function()
 end)
 ```
 
-Luau checks in when a function is called and at each turn of a loop, so the samples of a busy loop land on the loop's first line. Each side records its own scripts: a player's game its own, the server its own. The profiler window (`profiler` in the console) has a **Record** button for your own game's scripts, and lists what it finds as a share of the samples. Here a slow function runs every frame, and the window finds it and its loop:
+Luau checks in when a function is called and at each turn of a loop, so the samples of a busy loop land on the loop's first line. Each side records its own scripts: a player's game its own, the server its own. The profiler window (`profiler` in the console) has a **Record** button for your own game's scripts, and lists what it finds as a share of the samples. Its **Engine calls** button swaps the lists for the engine functions your scripts called and the blocks they timed with [`Profiler.measure`](/api/timers/profiler-measure/), each with its time in all and how many times it ran. Here a slow function runs every frame, and the window finds it and its loop:
 
 <Example name="profiler/recording" />
 
