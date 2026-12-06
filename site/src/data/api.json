@@ -15704,6 +15704,17 @@
 			"experimental": false
 		}
 	],
+	"RaycastHit.surface": [
+		{
+			"declaration": "read RaycastHit.surface: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"RaycastHit.wheel": [
 		{
 			"declaration": "read RaycastHit.wheel: number?",

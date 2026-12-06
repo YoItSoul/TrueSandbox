@@ -45,6 +45,7 @@ end
 | `normal` | `vector` | The direction the surface faces there. |
 | `distance` | `number` | How far the hit is from `origin`, in meters. |
 | `bone` | `string?` | The ragdoll bone it hit, like `"lowerarm_r"`. Pass it to [`entity:getBone`](/api/entities/get-bone/). |
+| `surface` | `string?` | What the hit face is made of, like `"metal"` or `"wood"`: the surface of the face's texture on a map or a model with several, else the model's own, and `"flesh"` for a player. It's `nil` when nothing names one. Pass it to [`Sounds.setSurfaceSounds`](/api/sound/set-surface-sounds/)'s names to play your own impacts. |
 
 `ServerHit` is an old name for `ServerRaycastHit`. It still works, but it's deprecated.
 

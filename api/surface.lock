@@ -1395,6 +1395,7 @@ all           read RaycastHit.distance: number
 all           read RaycastHit.entity: E?
 all           read RaycastHit.normal: vector
 all           read RaycastHit.point: vector
+all           read RaycastHit.surface: string?
 all           export type RaycastOptions = {...}
 all           read RaycastOptions.ignore: { read Entity | Player }?
 all           read RaycastOptions.range: number?

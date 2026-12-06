@@ -711,6 +711,7 @@ export type RaycastHit<E = Entity> = {
     read distance: number,
     read bone: string?,
     read wheel: number?, -- experimental
+    read surface: string?,
 }
 
 --- One of a vehicle's wheels (entity.wheels): where it's mounted, in the vehicle's own space, how
