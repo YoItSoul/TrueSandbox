@@ -128,6 +128,14 @@ local function putAway(player: ServerPlayer)
     Net.sendTo(Shared.PasteGhost, player, { models = none, offsets = nowhere, rotations = nowhere })
 end
 
+-- "1 thing wasn't allowed here." or "3 things weren't allowed here."
+local function leftOut(count: number): string
+    if count == 1 then
+        return "1 thing wasn't allowed here."
+    end
+    return `{count} things weren't allowed here.`
+end
+
 local function paste(player: ServerPlayer, catch: ToolCatch)
     local saved = copies[player]
     local now = Timers.now()
@@ -140,7 +148,16 @@ local function paste(player: ServerPlayer, catch: ToolCatch)
         Messages.post("chat:tell", { matchId = player.matchId, text = result.problem })
         return
     end
+    -- The server's spawn rules (Events.SpawnRequested) hear about each
+    -- thing a paste puts down, and may leave some out, like past a
+    -- prop limit: the player is told how many.
+    if result.skipped > 0 then
+        Messages.post("chat:tell", { matchId = player.matchId, text = leftOut(result.skipped) })
+    end
     local made = result.entities
+    if #made == 0 then
+        return
+    end
     Undo.add(player, {
         text = "Paste",
         entities = made,
