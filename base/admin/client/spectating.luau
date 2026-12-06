@@ -8,8 +8,7 @@
 -- only their own game is sent):
 --
 --             Watching Bea, through her eyes
---     Right next · Left back · Space behind her · Down free
---       camera · Backspace stop · only admins hear you
+--                 Only admins hear you
 --
 -- The engine already puts the camera in the watched player's eyes
 -- (LocalPlayer.watching says whom). "From behind" is this file: a
@@ -34,7 +33,7 @@ local BEHIND = table.freeze({
 } :: CameraRigOptions)
 local CATEGORY = "Admin"
 
-type Key = { name: string, key: KeyName, label: string, action: string, help: string }
+type Key = { name: string, key: KeyName, label: string, action: string }
 
 local KEYS: { Key } = table.freeze({
     {
@@ -42,28 +41,24 @@ local KEYS: { Key } = table.freeze({
         key = "Right",
         label = Translations.text("Spectate: next player"),
         action = "next",
-        help = Translations.text("next"),
     },
     {
         name = "admin_spectate_previous",
         key = "Left",
         label = Translations.text("Spectate: previous player"),
         action = "previous",
-        help = Translations.text("previous"),
     },
     {
         name = "admin_spectate_free",
         key = "Down",
         label = Translations.text("Spectate: free camera"),
         action = "free",
-        help = Translations.text("free camera"),
     },
     {
         name = "admin_spectate_stop",
         key = "Backspace",
         label = Translations.text("Stop spectating"),
         action = "stop",
-        help = Translations.text("stop"),
     },
 } :: { Key })
 local VIEW_KEY: { name: string, key: KeyName, label: string } =
@@ -95,18 +90,9 @@ end
 -- ============================================================
 -- So players who never spectate don't see them in their settings.
 
+-- Under whom you watch: that the living can't hear you.
 local function showHelp()
-    local parts = {}
-    for _, key in KEYS do
-        table.insert(parts, `{Input.action(key.name).keyText or key.key} {key.help}`)
-    end
-    local watched = LocalPlayer:isValid() and LocalPlayer.watching
-    if watched then
-        local view = if isBehind then Translations.text("eyes") else Translations.text("behind")
-        table.insert(parts, 3, `{Input.action(VIEW_KEY.name).keyText or VIEW_KEY.key} {view}`)
-    end
-    help.text = Translations.text("{keys} · only admins hear you", { keys = table.concat(parts, " · ") })
-    help.visible = Accessibility.current().hints
+    help.text = Translations.text("Only admins hear you")
 end
 
 local function addKeys()
@@ -134,8 +120,6 @@ local function addKeys()
             showHelp()
         end
     end)
-    Events.SettingsClosed:connect(showHelp)
-    Events.InputDeviceChanged:connect(showHelp)
 end
 
 -- ============================================================

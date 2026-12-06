@@ -12,21 +12,20 @@ How to use it:
 | Click a tab | Shows that kind of thing. Mods put items on their own tabs with `tab` in `Spawnlist.add`. |
 | Click a tile | It spawns resting on whatever you look at, so bottles and vases arrive whole (weapons go in your hands). If the server says no (a game mode that stops spawning during a round, say), a note over the tiles says why. |
 | Scroll to the end of the tiles | With more than 100 things, they come 100 to a page: **Next** and **Previous** under the tiles turn the pages, and the line above the tiles says which ones you're looking at ("101–200 of 2400"). A new tab, search, or side-list pick starts again at the first page. |
-| Rest the pointer on a tile | A card says what it is, where it's from, and what you can press. It sits over the other half of the tiles, so it never hides the one you're on. |
+| Rest the pointer on a tile | A card says what it is and where it's from. It sits over the other half of the tiles, so it never hides the one you're on. |
 | Point at a tile and press **F** (**X** on a controller) | It's a favorite: the tile says "Favorite" under its name. |
 | Right-click a tile | A menu: spawn, favorite, hide its mod, copy its name, or **Change how this works**, which opens the game's Mods window at the mod it came from: its guide, its files, and how to change it with a mod of your own. |
 | Home, Categories, Sources | What you spawned lately, your favorites, and new things; one category on this tab; or everything from one mod. Each row says how many things it holds. Click a title to fold it away. Right-click a source to hide it; right-click again to bring it back. |
-| Tools on the right | Grouped by what they do. Click a tool to pick it, and its settings open right under it: drag a slider or type a number, flip a switch, pick from a list, or click a key box and press a key. Rest the pointer on a setting to see what it does. Right-click a tool to pin it to the top. |
+| Tools on the right | Grouped by what they do. Rest the pointer on a tool to see what it does, and click it to pick it. Its settings open right under it: drag a slider or type a number, flip a switch, pick from a list, or click a key box and press a key. Rest the pointer on a setting to see what it does. Right-click a tool to pin it to the top. |
 | **Z** | Undoes the last thing you spawned or made, like a weld. The menu shows what Z will take back next. You can only undo your own things. |
 | **What you've done** | In the side list: your newest steps, newest first, with how long ago. Click one to undo it and everything after it. |
 | Server | For the host, or with Base's admin mod anyone with the map power. A switch for each freedom (**Noclip**, **God**, and any a mod adds): on lets everyone, off lets nobody. A game mode's lock greys one out. With the admin mod, each change is logged. (`client/modules/server_options.luau`, `server/server_tab.luau`) |
 | Options | Soft (the standard look), Dark, Light, or Glass; the highlight color; text size; and whether Q is held or tapped. Every mod's menus follow the same look. |
 
-- A controller or the arrow keys start on the tabs; down moves into the tiles, and from there to the side list and the tools. On a controller, **LB** and **RB** go to the previous and next tab, **Y** opens a tile's menu, and the tips and the card over a tile name the controller's buttons instead of the mouse's. On a controller, **A** spawns the tile you're on. Every key is one the player can change in the settings window, and the tips name it where it is.
+- A controller or the arrow keys start on the tabs; down moves into the tiles, and from there to the side list and the tools. On a controller, **LB** and **RB** go to the previous and next tab, and **Y** opens a tile's menu. On a controller, **A** spawns the tile you're on. Every key is one the player can change in the settings window.
 - While the menu is open, the world behind it is blurred and a little darker (`Looks.setBackdrop`), so the tiles stand out. The blur needs screen effects on in the graphics settings; without them it only darkens.
 - With **hold Q**, the menu closes when you let go, unless you typed in the search box or a key box is waiting for a key.
 - **Escape**, or **B** on a controller, steps back one thing at a time: with something typed in the search, it clears the search and the menu stays open; with nothing typed, it closes the menu. Escape never opens the pause menu in the same press (the menu tells Base's pause menu with `"base:escape_taken"`). While a key box waits for a key, Escape keeps the old key.
-- Turn hints off in the game's settings and the menu drops its tips and key help, keeping only the names of things.
 - Your favorites, recent things, hidden sources, and options are saved on your computer. Tool settings are saved by the tool gun.
 - Sources show each mod's own name, from its `mod.toml` (`Mod.nameOf`). Things the game itself adds say "Game".
 
@@ -36,7 +35,7 @@ What your mod can do with it:
 - Don't edit this folder (it's replaced when the game updates), and don't copy it. Without touching it, your mod can:
   - Add things to it, on tabs of their own: `Spawnlist.add`, with `tab` (see [Spawnlist](https://truedocs.studioblack.dev/api/spawnlist/)). On the server, lock items with `restrictTo`, take them off with `Spawnlist.remove` (they leave every player's open menu within a second), or stop a spawn with `Events.SpawnRequested` (the `reason` you give shows on the menu's note).
   - Put its own tools in the tools column: post `"tools:list"` and answer `"tools:ask"`, `"tools:pick"`, and `"tools:set"`, like the tool gun.
-  - Know when it opens and closes: `"spawn_menu:opened"` and `"spawn_menu:closed"`, on the client (`Messages`). Sandbox's first-game card goes away for good the first time it opens.
+  - Know when it opens and closes: `"spawn_menu:opened"` and `"spawn_menu:closed"`, on the client (`Messages`).
 - For a different spawn menu, make an addon of your own and a game mode that uses it. Press **Make a new mod** in the game's **Mods** window (Escape, then **Mods**) for each: the spawn menu (`kind = "addon"`, taking what you need from these files), and the game mode, built on Sandbox, that leaves this one out and includes yours:
 
   ```toml
@@ -79,7 +78,7 @@ The same idea works for any list in your own mod: keep a table of rows, let each
 - `client/modules/pacing.luau`: refills the grid at most every tenth of a second while you type.
 - `client/modules/tools_column.luau`: lists tools from any mod that answers `"tools:list"` (`Messages`; checked in `tool_list.luau`), so it works with the base tool gun or yours. `tool_settings.luau` draws the picked tool's settings on a raised card (sliders, switches, `UI.dropdown`, key boxes), changing them with `"tools:set"`.
 - `client/modules/options_panel.luau`: sets the theme for every mod (`UI.setTheme`) with dropdowns, a slider, and a switch.
-- `client/modules/menu_keys.luau`: names the favorite and tab actions (`Input.action`) and what to call each key for the player's keyboard or controller (`keyText`, `Input.lastDevice`); `undo_line.luau` sends Z and says what it will undo, after "12 of 150 props." in Sandbox (its `sandbox:propsOut` value and `LocalPlayer:limit("sandbox:props")`).
+- `client/modules/menu_keys.luau`: names the favorite and tab actions (`Input.action`); `undo_line.luau` sends Z and says what it will undo, after "12 of 150 props." in Sandbox (its `sandbox:propsOut` value and `LocalPlayer:limit("sandbox:props")`).
 - `client/modules/memory.luau`: saves what you like (`Storage`).
 - `client/modules/server_options.luau`: the Server tab's switches, with the host's choices kept on their computer (`Storage`, `hostFreedoms`) and set again in the next game they host, except where the game mode locks one; `server/server_tab.luau` says who sees it (the host, or with the admin mod `admin:map`) and makes the change, through the admin mod's log when it's on (`Messages.ask("spawn_menu:choose_freedom", ...)`, which it marks `handled`).
 - `client/modules/undo_list.luau`: the "What you've done" section (rows from `list_row.luau`), from `Undo.entriesOf(LocalPlayer)` twice a second, sending the step's `id`; `server/undo.luau` checks it's one of the player's 10 newest and calls `Undo.undoLast` until it's gone.

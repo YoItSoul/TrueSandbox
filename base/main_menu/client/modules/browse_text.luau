@@ -18,7 +18,6 @@
 -- ============================================================
 
 local ListMessage = require("./list_message")
-local MenuKeys = require("./menu_keys")
 local ServerRows = require("./server_rows")
 
 local FINDING = "Finding servers…"
@@ -41,8 +40,7 @@ local function hasFavorites(list: ServerList): boolean
 end
 
 local function howToAdd(): string
-    local how = MenuKeys.markOn("a server")
-    return if how then `{how} on Every server to add it here. {STAY}` else STAY
+    return STAY
 end
 
 local function messageFor(

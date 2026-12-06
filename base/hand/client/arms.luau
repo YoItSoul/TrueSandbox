@@ -210,8 +210,7 @@ end
 -- (`handTurning`), and a count of shoves (`handShoves`) into
 -- player values that only you can see. We read the first three
 -- every frame, and wait for the shove count to change. The mode
--- comes through modules/hand_state.luau, which client/hints.luau
--- reads too.
+-- comes through modules/hand_state.luau.
 
 local function heldObject(): Entity?
     return LocalPlayer:getEntity("handHeld")

@@ -25,7 +25,6 @@
 local WINDOW_WIDTH = 1500
 local SIDE_WIDTH = 280
 local BODY_HEIGHT = 780
-local KEYS_WIDTH = 640
 local DUTY_WIDTH = 300
 
 local PAGE_NAMES = table.freeze({ "Players", "Bans", "Ranks", "Reports", "Server", "Log" })
@@ -37,7 +36,6 @@ export type Window = {
     pageButtons: { UIButton },
     pages: { UIPanel },
     status: UILabel,
-    keys: UILabel,
     pageWidth: number,
     pageHeight: number,
 }
@@ -101,20 +99,11 @@ local function build(): Window
         }))
     end
 
-    local bottom = UI.panel({ parent = window, layout = "row", gap = sizes.gapLarge })
     local status = UI.label({
-        parent = bottom,
+        parent = window,
         text = "",
         role = "small",
-        width = inside - KEYS_WIDTH - sizes.gapLarge,
-    })
-    local keys = UI.label({
-        parent = bottom,
-        text = "",
-        rich = true,
-        role = "small",
-        align = "end",
-        width = KEYS_WIDTH,
+        width = inside,
     })
     return {
         window = window,
@@ -123,7 +112,6 @@ local function build(): Window
         pageButtons = pageButtons,
         pages = pages,
         status = status,
-        keys = keys,
         pageWidth = pageWidth,
         pageHeight = BODY_HEIGHT,
     }

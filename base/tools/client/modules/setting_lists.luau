@@ -80,7 +80,6 @@ local LISTS: { [string]: ToolSettings } = {
             { id = "angle", label = "Angle step", kind = "choice", default = 2, options = { "5 degrees", "15 degrees", "45 degrees", "90 degrees" }, help = "How far one turn goes." },
             { id = "leaveFrozen", label = "Stays frozen when you let go", kind = "switch", default = true, help = "Off: it falls when you let go." },
         },
-        note = "Hold an object, then: {precision_moves} and {precision_heights} move it, {precision_turn} turns it, {precision_square} squares it up.",
         send = function(values)
             Net.send(Shared.PrecisionSettings, { grid = GRIDS[values.grid], angle = ANGLES[values.angle], leaveFrozen = values.leaveFrozen })
         end,
@@ -90,7 +89,6 @@ local LISTS: { [string]: ToolSettings } = {
             { id = "angle", label = "Angle step", kind = "choice", default = 2, options = { "5 degrees", "15 degrees", "45 degrees", "90 degrees" }, help = "How far one press of an arrow key turns the bone." },
             { id = "grid", label = "Move step", kind = "choice", default = 3, options = { "5 cm", "10 cm", "25 cm", "50 cm", "1 m" }, help = "How far Shift and an arrow key move the whole body." },
         },
-        note = "Click a bone, then: {pose_turns} and {pose_rolls} turn it, or hold {pose_drag} and move the mouse. {pose_library} opens ready-made poses and your own. {pose_freeze} freezes or frees the bone, {pose_mirror} copies the pose to the other side, and {pose_reset} puts the body back. Hold {pose_move} to move the whole body, or {pose_reach} to move a hand or foot (its arm or leg bends to follow); {pose_reach} with {pose_reset} or {pose_freeze} draws the bone bigger or smaller.",
         send = function(values)
             Net.send(Shared.PoseSettings, { angle = ANGLES[values.angle], grid = GRIDS[values.grid] })
         end,
@@ -109,7 +107,6 @@ local LISTS: { [string]: ToolSettings } = {
             { id = "bars", label = "Black bars", kind = "choice", default = 1, options = { "None", "1.85 wide", "2.39 wide" }, help = "Bars above and below for a wider picture, seen through the camera." },
             { id = "glide", label = "Switching", kind = "choice", default = 1, options = { "Cut", "Glide 1 second", "Glide 2 seconds", "Glide 3 seconds", "Glide 5 seconds" }, help = "What the next and previous camera keys do while you look through a camera: cut straight there, or glide there." },
         },
-        note = "Click to place a camera looking where you look. Hold one, then: {camera_zooms} zoom, {camera_aim} aims it from your view, {camera_focus} focuses on what it sees, and {camera_look} looks through it. Looking through, {camera_next} and {camera_previous} switch cameras.",
         send = function(values)
             Net.send(Shared.CameraSettings, {
                 fieldOfView = values.fieldOfView,
@@ -130,7 +127,6 @@ local LISTS: { [string]: ToolSettings } = {
             { id = "speed", label = "Speed", kind = "number", default = 3, min = 0.25, max = 30, step = 0.25, unit = "m/s", help = "How fast the camera flies along the path." },
             { id = "looks", label = "Looks", kind = "choice", default = 1, options = { "Along the path", "At what you aim at", "As each point looked" }, help = "Where the camera looks as it flies. With \"At what you aim at\", it looks at what's under your crosshair when you play the path." },
         },
-        note = "Click to add a point where you are, looking where you look, and undo to take the last one back. {aim} plays the path, or stops it. Saving a preset keeps the path too.",
         send = function() end,
     },
     ["Soft body"] = {
@@ -148,14 +144,12 @@ local LISTS: { [string]: ToolSettings } = {
         settings = {
             { id = "pump", label = "Each pump", kind = "number", default = 5, min = 1, max = 50, step = 1, unit = "kPa", help = "How much air one click adds or lets out." },
         },
-        note = "{fire} pumps air in, {aim} lets it out.",
         send = sendAs(Shared.PressureSettings),
     },
     Buoyancy = {
         settings = {
             { id = "buoyancy", label = "Floats", kind = "number", default = 1, min = 0, max = 10, step = 0.25, unit = "x", help = "0 sinks like a stone, 1 is what the object's own mass and size give it." },
         },
-        note = "{aim} puts an object back to real.",
         send = sendAs(Shared.BuoyancySettings),
     },
 }

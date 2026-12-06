@@ -140,14 +140,6 @@ local function keys(): {
     }
 end
 
-local function markOn(thing: string): string?
-    if not isController() then
-        return `Right-click {thing}`
-    end
-    local key = more.keyText
-    return if key then `Press {key} on {thing}` else nil
-end
-
 -- Adds a hint when its key has something to show here.
 local function add(hints: { Hint }, shown: Keys?, does: string)
     if shown then
@@ -155,4 +147,4 @@ local function add(hints: { Hint }, shown: Keys?, does: string)
     end
 end
 
-return table.freeze({ bind = bind, keys = keys, add = add, isController = isController, markOn = markOn })
+return table.freeze({ bind = bind, keys = keys, add = add, isController = isController })

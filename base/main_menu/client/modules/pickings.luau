@@ -20,7 +20,6 @@
 
 local Choices = require("./choices")
 local Library = require("./library")
-local MenuKeys = require("./menu_keys")
 local Picker = require("./picker")
 local Picture = require("./picture")
 local Words = require("./words")
@@ -33,8 +32,7 @@ export type Handlers = {
 -- `mark` is short, for under a tile; `said` is the whole sentence,
 -- for the details beside the grid.
 local function favoritesEmpty(): string
-    local how = MenuKeys.markOn("one")
-    return if how then `No favorites yet. {how} to make it a favorite.` else "No favorites yet."
+    return "No favorites yet."
 end
 
 type Fit = { group: number, mark: string, said: string, groupName: string }

@@ -8,9 +8,6 @@ description = "A grassy plain with gentle hills, a hollow, and a few bumps to ra
 # The size of game it suits, and words a menu can find it by.
 players = [1, 32]
 tags = ["outdoor", "grass", "hills", "day"]
-tips = [
-    "The bumps around the middle are for ramping off: get some speed first.",
-]
 authors = ["True Sandbox"]
 offers = ["spawns", "team_spawns", "zones"]
 

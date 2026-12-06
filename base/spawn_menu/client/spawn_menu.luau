@@ -48,7 +48,6 @@
 
 local Catalog = require("./modules/catalog")
 local HoverCard = require("./modules/hover_card")
-local KeyHints = require("./modules/key_hints")
 local Layout = require("./modules/layout")
 local Memory = require("./modules/memory")
 local MenuKeys = require("./modules/menu_keys")
@@ -86,11 +85,6 @@ local pointedMiddle: number? = nil
 local typedThisTime = false
 local searchText = ""
 
--- Whether the player wants tips and key help (the game's settings).
-local function hintsOn(): boolean
-    return Accessibility.current().hints
-end
-
 -- ============================================================
 -- 1. The window
 -- ============================================================
@@ -116,33 +110,6 @@ local function isOpen(): boolean
 end
 
 UndoLine.build(parts.status, isOpen)
-local hint = UI.label({
-    parent = parts.status,
-    text = "",
-    rich = true,
-    role = "small",
-    width = Layout.HINT_WIDTH,
-    height = Layout.STATUS_HEIGHT,
-    align = "end",
-    verticalAlign = "center",
-})
-Layout.onRefresh(function()
-    hint.width = Layout.HINT_WIDTH
-    hint.height = Layout.STATUS_HEIGHT
-end)
--- The keys line takes the hint's place when there's nothing else to
--- say (modules/key_hints.luau).
-local keyHints = KeyHints.build(parts.status)
-keyHints.panel.visible = false
-
--- Words in the hint's place, like what a tool or a tile does. It's
--- rich text, so keys are drawn (<key=spawn_favorite>), and what a
--- mod named goes through UI.escape first.
-local function say(text: string)
-    hint.text = text
-    hint.visible = true
-    keyHints.panel.visible = false
-end
 local hoverCard = HoverCard.build(isOpen)
 local note = Note.build()
 
@@ -210,7 +177,7 @@ local tileMenu = TileMenu.build({
     changed = function()
         refreshGrid()
     end,
-    say = say,
+    say = note.say,
 })
 
 local handlers: Tiles.Handlers = {
@@ -252,7 +219,7 @@ local function sideState(): string
 end
 
 local function gridState(side: string): string
-    return `{side}|{searchText}|{tostring(hintsOn())}`
+    return `{side}|{searchText}`
 end
 
 -- What the side list has picked, in words: a mod's readable name
@@ -379,25 +346,7 @@ search.changed:connect(function(text)
     refillWhileTyping()
 end)
 
--- The tip line under the tiles: what a tool does while you point
--- at it, otherwise the keys for tiles, drawn for what the player
--- plays with (modules/menu_keys.luau). Empty with hints off.
-local tipText = ""
-
-local function showTip(text: string)
-    tipText = text
-    if not hintsOn() then
-        say("")
-    elseif text ~= "" then
-        say(text)
-    else
-        hint.visible = false
-        keyHints.show(MenuKeys.hints())
-        keyHints.panel.visible = true
-    end
-end
-
-local tools = ToolsColumn.build(toolsPanel, showTip)
+local tools = ToolsColumn.build(toolsPanel)
 
 optionsButton.pressed:connect(function()
     leaveServerTab()
@@ -453,7 +402,6 @@ end)
 -- names the other keys at once.
 Events.InputDeviceChanged:connect(function()
     if isOpen() then
-        showTip(tipText)
         describe(pointedAt, pointedMiddle)
     end
 end)
@@ -473,18 +421,14 @@ end)
 -- needs screen effects on in the player's graphics settings.
 --
 -- Opening and closing post "spawn_menu:opened" and
--- "spawn_menu:closed", so other mods can tell: Sandbox's first-game
--- card, for one, knows you've found the menu.
+-- "spawn_menu:closed", so other mods can tell.
 
 local checkListIfChanged: () -> ()
 
 local BACKDROP = table.freeze({ blur = 1, shade = 0.3 })
 
 local function opened()
-    local isHinting = hintsOn()
-    showTip("")
     search.placeholder = Window.SEARCH_HELP
-    search.tooltip = if isHinting then Window.SEARCH_TIP else ""
     tools.refresh()
     serverOptions.ask()
     checkListIfChanged()

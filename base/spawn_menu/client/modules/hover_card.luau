@@ -6,17 +6,15 @@
 -- Rest the pointer on a tile, or move onto it with the arrow keys
 -- or the d-pad, and a raised card (box = "card") appears: the
 -- thing's name, what sort it is and which mod it's from, whether
--- it's locked, and what you can press. It sits over the half of
+-- it's locked. It sits over the half of
 -- the tiles that tile isn't on, so it never hides the side list,
 -- the tools, or the tile you're on. It draws over the menu
 -- (level = "popup") and lets the pointer through (clickThrough),
--- so it can never block a click either. With hints off in the
--- game's settings, the keys are left out.
+-- so it can never block a click either.
 -- ============================================================
 
 local Catalog = require("./catalog")
 local Layout = require("./layout")
-local MenuKeys = require("./menu_keys")
 
 local POINTER_GAP = 24
 local LIKELY_HEIGHT = 360
@@ -25,24 +23,6 @@ export type HoverCard = {
     show: (entry: Catalog.Entry?, isFavorite: boolean, tileMiddle: number?) -> (),
     hide: () -> (),
 }
-
--- One line of the key help: the key, drawn as the player sees it
--- (rich text from MenuKeys.marked), then what it does.
-type KeyRow = { key: UILabel, does: UILabel }
-
-local function keyRow(grid: UIPanel, does: string): KeyRow
-    return {
-        key = UI.label({ parent = grid, text = "", rich = true, role = "caption" }),
-        does = UI.label({ parent = grid, text = does, role = "small" }),
-    }
-end
-
--- A row shows only when its key is there to press.
-local function nameKey(row: KeyRow, key: string?)
-    row.key.text = key or ""
-    row.key.visible = key ~= nil
-    row.does.visible = key ~= nil
-end
 
 local function build(isOpen: () -> boolean): HoverCard
     local textWidth = Layout.HOVER_CARD_WIDTH - 2 * Layout.GAP
@@ -59,10 +39,6 @@ local function build(isOpen: () -> boolean): HoverCard
     local details = UI.label({ parent = card, text = "", role = "small", width = textWidth })
     local favorite = UI.label({ parent = card, text = "One of your favorites", role = "small" })
     local locked = UI.label({ parent = card, text = "Locked in this game", role = "small" })
-    local keys = UI.panel({ parent = card, layout = "grid", columns = 2, gap = Layout.SMALL_GAP })
-    local pickRow = keyRow(keys, "Spawn")
-    local favoriteRow = keyRow(keys, "Add to favorites")
-    local moreRow = keyRow(keys, "More")
 
     -- Where the tile is across the screen.
     local besideX: number? = nil
@@ -81,12 +57,6 @@ local function build(isOpen: () -> boolean): HoverCard
         local sort = if entry.kind == "weapon" then "Weapon" else "Prop"
         details.text = `{sort} · {entry.category} · from {entry.sourceName}`
         locked.visible = entry.isLocked
-        favoriteRow.does.text = if isFavorite then "Remove from favorites" else "Add to favorites"
-        local said = MenuKeys.marked()
-        nameKey(pickRow, said.pick)
-        nameKey(favoriteRow, said.favorite)
-        nameKey(moreRow, said.more)
-        keys.visible = Accessibility.current().hints
     end
 
     -- On the other half of the tiles from the tile, at the

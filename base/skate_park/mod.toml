@@ -8,8 +8,5 @@ description = "A concrete lot with a half-pipe, a raised bowl, a fun box with ra
 # The size of game it suits, and words a menu can find it by.
 players = [1, 12]
 tags = ["outdoor", "ramps", "concrete"]
-tips = [
-    "Roll a ball into the bowl or the half-pipe and watch it go.",
-]
 authors = ["True Sandbox"]
 offers = ["spawns", "team_spawns", "zones"]

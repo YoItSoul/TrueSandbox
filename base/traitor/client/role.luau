@@ -6,7 +6,7 @@
 -- When play starts, a card in the middle of the screen says what you
 -- are. Then a card above your health keeps saying it, with your fellow
 -- traitors (for traitors) or your marks (for traitors and the
--- inspector), and for traitors the radio key ("Hold X for the radio"). When
+-- inspector). When
 -- the round is over, everyone sees who the traitors and the inspector
 -- were.
 --
@@ -16,7 +16,7 @@
 -- The cards follow the player's choices in the game's settings: solid
 -- backs with high contrast, colour-blind role colors
 -- (client/modules/role_colors.luau), "Player 3" for names in streamer
--- mode (Players.shownNameOf), and no key help with hints off.
+-- mode (Players.shownNameOf).
 -- ============================================================
 
 local Shared = require("../shared/traitor")
@@ -69,7 +69,7 @@ local function marks(): number
 end
 
 -- The line under your role: who's with you and your marks for
--- traitors, your marks and the gear key for the inspector.
+-- traitors, your marks for the inspector.
 local function roleLine(role: string): string
     if role == "crew" then
         return "Watch who you trust"
@@ -79,20 +79,7 @@ local function roleLine(role: string): string
     if role == "traitor" and with ~= "" then
         return `{with}  ·  {markCount}`
     end
-    local gearKey = Input.action("traitor_gear").keyText or "C"
-    return if Accessibility.current().hints then `{markCount}  ·  {gearKey} for gear` else markCount
-end
-
--- Traitors' radio key, on the key the player chose for it
--- (client/radio.luau), held or pressed as their toggle talk setting
--- says. Nothing for the others, or with hints off.
-local function radioHint(role: string): string
-    local choices = Accessibility.current()
-    if role ~= "traitor" or not choices.hints then
-        return ""
-    end
-    local radioKey = Input.action("traitor_radio").keyText or "X"
-    return if choices.toggleTalk then `{radioKey} for the radio` else `Hold {radioKey} for the radio`
+    return markCount
 end
 
 -- A bar in the role's color, so the card's color matches the role's
@@ -125,8 +112,7 @@ end
 -- Your role, above the health card
 -- ============================================================
 -- The role in its color, and one line under it, in the theme's body
--- and small text sizes. A traitor's radio key sits at the right end
--- of the role's own line. Painted again only when something on it
+-- and small text sizes. Painted again only when something on it
 -- changes (see "Keeping up" below).
 
 local roleCard = UI.canvas({
@@ -154,19 +140,6 @@ local roleCard = UI.canvas({
             bold = true,
             color = RoleColors.forText(role),
         })
-        local radio = radioHint(role)
-        if radio ~= "" then
-            local titleHeight = HudCard.lineHeight(sizes.bodyText)
-            paint:text({
-                text = radio,
-                x = textLeft,
-                y = PADDING + (titleHeight - HudCard.lineHeight(sizes.smallText)) / 2,
-                width = width - textLeft - PADDING,
-                align = "end",
-                textSize = sizes.smallText,
-                color = theme.colors.muted,
-            })
-        end
         paint:text({ text = roleLine(role), x = textLeft, y = lineY, textSize = sizes.smallText, color = theme.colors.muted })
     end,
 })
@@ -261,6 +234,3 @@ Events.SettingsClosed:connect(function()
     banner:redraw()
 end)
 
--- The gear and radio keys are named for what the player holds, so
--- picking up the other device paints them again.
-Events.InputDeviceChanged:connect(repaintRole)

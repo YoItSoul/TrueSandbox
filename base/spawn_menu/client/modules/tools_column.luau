@@ -6,8 +6,8 @@
 -- Tools on the right, grouped by category in sections you can
 -- fold away. Click a tool to pick it, and its settings open right
 -- under it (tool_settings.luau). Right-click a tool to pin it to
--- the top. With hints off in the game's settings, the tools' tips
--- and key help stay hidden.
+-- the top. Pointing at a tool shows what it does (its hint), as a
+-- tooltip.
 --
 -- This module doesn't know the tool gun's code. It talks to it
 -- through Messages:
@@ -40,15 +40,10 @@ local tools: { Tool } = {}
 local pickedIndex = 0
 local searchText = ""
 
--- Whether the player wants tips and key help (the game's settings).
-local function hintsOn(): boolean
-    return Accessibility.current().hints
-end
-
 -- What the column's shape depends on. When only values changed,
 -- the settings already shown just take the new values.
 local function shape(): string
-    local parts = { tostring(pickedIndex), searchText, tostring(hintsOn()) }
+    local parts = { tostring(pickedIndex), searchText }
     for _, tool in tools do
         local pin = if ToolList.isPinned(tool) then "*" else ""
         table.insert(parts, `{tool.index}{tool.name}{tool.category}{#tool.settings}{pin}`)
@@ -65,21 +60,18 @@ local function pickedTool(): Tool?
     return nil
 end
 
-local function toolRow(group: UISection, tool: Tool, onHint: (string) -> ()): UICard
+local function toolRow(group: UISection, tool: Tool): UICard
     local isPicked = tool.index == pickedIndex
     local row = ListRow.build({
         parent = group,
         text = tool.name,
         width = Layout.TOOLS_ROW_WIDTH,
         isPicked = isPicked,
-        tooltip = if hintsOn() then tool.hint else nil,
+        tooltip = if tool.hint ~= "" then tool.hint else nil,
     }).card
     row.pressed:connect(function()
         ToolSettings.stopWaiting()
         Messages.post("tools:pick", { tool = tool.index })
-    end)
-    row.hoverChanged:connect(function(isPointing)
-        onHint(if isPointing then `{UI.escape(tool.name)}: {tool.richHint}   Right-click pins it.` else "")
     end)
     return row
 end
@@ -88,7 +80,7 @@ end
 -- The column
 -- ============================================================
 
-local function build(parent: UIParent, onHint: (string) -> ()): ToolsColumn
+local function build(parent: UIParent): ToolsColumn
     local header = UI.panel({ parent = parent, layout = "row", gap = Layout.GAP })
     UI.label({ parent = header, text = "Tools", role = "heading" })
     local search =
@@ -129,7 +121,7 @@ local function build(parent: UIParent, onHint: (string) -> ()): ToolsColumn
             expanded[name] = isOpen
         end)
         for _, tool in members do
-            local row = toolRow(group, tool, onHint)
+            local row = toolRow(group, tool)
             row.secondaryPressed:connect(function()
                 Memory.toggleFavorite("tool:" .. tool.name)
                 refresh()

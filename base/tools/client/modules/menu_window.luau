@@ -7,10 +7,7 @@
 --
 --   Tool gun
 --   the tools by category  |  the picked tool's card
---   the keys .................................... Done
---
--- The keys line draws each key as the player sees it (UI.keyIcon):
--- "[R] picks the next tool  ·  [E] or Done closes this".
+--                                                  Done
 --
 -- Every tool is a quiet button (style = "quiet"), two to a line
 -- under its category's caption, in the order the spawn menu lists
@@ -24,8 +21,8 @@
 -- pointer. Picking a tool with the arrow keys scrolls the list to
 -- it. The settings are as wide as the screen has room for too, up
 -- to SETTINGS_WIDTH, and client/tool_menu.luau makes the window
--- again when the screen changes size. The keys line grows, so Done
--- sits at the right edge however wide the tools came out. A scroll keeps room for
+-- again when the screen changes size. An empty panel that grows
+-- keeps Done at the right edge however wide the tools came out. A scroll keeps room for
 -- the focus ring inside each edge, and its bar takes gapMedium, so
 -- a card in it is LIST_ROOM narrower than the scroll. Each tool's
 -- card comes from settings_view.luau. Tools other mods define come
@@ -37,7 +34,6 @@
 -- ============================================================
 
 local Shared = require("../../shared/tools")
-local KeyWords = require("./key_words")
 local SettingsView = require("./settings_view")
 
 local TOOL_COLUMNS = 2
@@ -53,15 +49,7 @@ export type Window = {
     panel: UIPanel,
     toolButtons: { UIButton },
     cardFor: (tool: Shared.Tool) -> SettingsView.View,
-    keys: KeyLine,
     done: UIButton,
-}
-
--- The keys line: the panel, and `refresh`, which shows the keys the
--- player has now.
-export type KeyLine = {
-    panel: UIPanel,
-    refresh: () -> (),
 }
 
 local sizes = UI.getTheme().sizes
@@ -82,37 +70,6 @@ local function settingsWidth(): number
     local width = UI.screenSize()
     local room = math.floor(width - TOOLS_WIDTH - sizes.gapLarge - EDGE_ROOM)
     return math.clamp(room, LEAST_SETTINGS_WIDTH, SETTINGS_WIDTH)
-end
-
-local function small(parent: UIParent, text: string): UILabel
-    return UI.label({ parent = parent, text = text, role = "small", verticalAlign = "center" })
-end
-
--- "[R] picks the next tool  ·  [E] [B] or Done closes this", with
--- the keys the player has now (key_words.luau). On a controller the
--- last icon is the button on ui_cancel, the menus' back action; on
--- a keyboard that's Escape, which opens the pause menu instead, so
--- it's left out. Without a key on reload, the first half goes.
-local function buildKeyLine(parent: UIParent): KeyLine
-    local panel = UI.panel({ parent = parent, layout = "row", gap = sizes.gapTiny, grow = true })
-    local nextIcon = UI.keyIcon({ parent = panel, action = "reload" })
-    local nextWords = small(panel, "picks the next tool  ·  ")
-    local useIcon = UI.keyIcon({ parent = panel, action = "use" })
-    local backIcon = UI.keyIcon({ parent = panel, action = "ui_cancel" })
-    local closeWords = small(panel, "")
-
-    local function refresh()
-        local words = KeyWords.current({ "use", "reload" })
-        local isController = Input.lastDevice() == "controller"
-        nextIcon.visible = words.reload ~= nil
-        nextWords.visible = words.reload ~= nil
-        useIcon.visible = words.use ~= nil
-        backIcon.visible = isController
-        local hasIcon = words.use ~= nil or (isController and backIcon.keyText ~= nil)
-        closeWords.text = if hasIcon then "or Done closes this" else "Done closes this"
-    end
-
-    return { panel = panel, refresh = refresh }
 end
 
 -- Each category's tools, as places in `tools`, with the categories
@@ -176,7 +133,7 @@ local function build(): Window
     local toolButtons = buildToolButtons(list)
     local cardFor = cardMaker(settings)
     local bottom = UI.panel({ parent = panel, layout = "row", gap = sizes.gapLarge })
-    local keys = buildKeyLine(bottom)
+    UI.panel({ parent = bottom, box = "none", grow = true })
     local done = UI.button({
         parent = bottom,
         text = "Done",
@@ -188,7 +145,6 @@ local function build(): Window
         panel = panel,
         toolButtons = toolButtons,
         cardFor = cardFor,
-        keys = keys,
         done = done,
     }
 end

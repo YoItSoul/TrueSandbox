@@ -28,7 +28,6 @@
 -- ============================================================
 
 local Shared = require("../../shared/tools")
-local KeyWords = require("./key_words")
 local Pad = require("./pad")
 local Values = require("./tool_values")
 
@@ -110,7 +109,6 @@ local card = UI.panel({
     visible = false,
 })
 local nameLabel = UI.label({ parent = card, text = "" })
-local keysLabel = UI.label({ parent = card, text = "", role = "small" })
 
 local function placeOf(camera: Entity): number
     for index, other in known do
@@ -123,16 +121,6 @@ end
 
 local function showCard(camera: Entity)
     nameLabel.text = `Camera {placeOf(camera)} of {#known}`
-    local words = KeyWords.current({ "camera_previous", "camera_next", "camera_look" })
-    local keys = {}
-    if words.camera_previous and words.camera_next then
-        table.insert(keys, `{words.camera_previous} and {words.camera_next} switch`)
-    end
-    if words.camera_look then
-        table.insert(keys, `{words.camera_look} goes back`)
-    end
-    keysLabel.text = table.concat(keys, ", ")
-    keysLabel.visible = Accessibility.current().hints and #keys > 0
     card:showFor(CARD_SECONDS)
 end
 

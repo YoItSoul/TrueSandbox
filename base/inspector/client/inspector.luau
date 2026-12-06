@@ -149,7 +149,7 @@ local function drawJoints(entity: Entity)
 end
 
 -- ============================================================
--- 4. The card and the keys
+-- 4. The card
 -- ============================================================
 -- A window on the right in the game's soft look. Its first line
 -- (what it is, and its id) is the heading; the rest is the
@@ -179,7 +179,6 @@ local details = UI.label({
     color = theme.colors.text,
     width = inside,
 })
-local keys = UI.label({ parent = card, text = "", rich = true, role = "small", width = inside })
 
 local function showCard(lines: { string })
     heading.text = lines[1] or ""
@@ -203,23 +202,9 @@ local pinAction = Input.action(PIN, {
     category = CATEGORY,
 })
 
--- The commands to type, and the key that turns it off, drawn as the
--- player sees it (rich text). With no key there, the command.
-local function keyHelp(): string
-    local copy = `{COPY} copies this card`
-    local showMod = `{SHOW_MOD} shows its mod`
-    local pinKey = if pinAction.keyText then `<key={PIN}>` else PIN
-    local pin = `{pinKey} pins it`
-    local key = if inspectKey.keyText then `<key={INSPECT}>` else INSPECT
-    local turnOff = `{key} turns it off`
-    return table.concat({ copy, showMod, pin, turnOff }, "  ·  ")
-end
-
 local function toggle()
     isOn = not isOn
     card.visible = isOn
-    keys.text = keyHelp()
-    keys.visible = Accessibility.current().hints
 end
 
 local function copyCard()

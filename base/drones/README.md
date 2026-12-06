@@ -51,7 +51,6 @@ Before, the Raptor fired its first salvo the moment it saw you, all six missiles
 - `server/modules/minigun.luau`: spins the barrels, fires, and draws tracers.
 - `server/modules/wrecking.luau`: the damage: armor, fans blowing off, falling, exploding.
 - `server/modules/missiles.luau`: the Raptor's salvo: projectiles with a `target`, `steerAfterSeconds`, and a smoke `trail` (see Projectiles in the [Weapons API](https://truedocs.studioblack.dev/api/weapons/)).
-- `client/hints.luau`: the card the first time a drone comes near you in a game: shoot the fans first. It finds drones by their `drone_body` tag, and leaves itself out with hints off in the game's settings.
 - `assets/effects/missile_trail.effect.json`: the smoke and motor glow. `source/make_smoke_puffs.py` draws the smoke puffs and `source/make_missile.py` builds the missile model.
 - `assets/sounds/minigun_fire.sound.json`: the minigun's shots, layered close and far.
 

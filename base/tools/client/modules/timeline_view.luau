@@ -60,8 +60,6 @@ local WIDTH = 820
 local NAMES = 170 -- pixels for the column of names
 local RULER = 28 -- pixels for the seconds along the top
 local ROW = 24 -- pixels for each thing's row
-local HELP_LINE = 22
-local HELP = HELP_LINE * 2 + 4 -- pixels for the two lines of keys along the bottom
 local CURVE = 84 -- pixels for the curve of the key at the playhead
 local CURVE_BOX = 64 -- the curve's square, in pixels
 local CURVE_SAMPLES = 24
@@ -166,7 +164,7 @@ end
 
 local function heightFor(shown: Shown): number
     local ease = keyAtPlayhead()
-    return PAD * 2 + RULER + rowCount(shown) * ROW + HELP + (if ease then CURVE else 0)
+    return PAD * 2 + RULER + rowCount(shown) * ROW + (if ease then CURVE else 0)
 end
 
 -- A cubic-bezier curve's point at t, as the server eases by
@@ -234,57 +232,13 @@ local function drawKey(paint: Painter, x: number, y: number, ease: string?, isPi
     end
 end
 
--- What the strip's help says about some keys, like "Up/Down next
--- key", or nil when the device in use has no key for one of them (a
--- controller has buttons for only some), so the help leaves it out.
-local function said(names: { string }, words: string): string?
-    local keys = {}
-    for _, name in names do
-        local action = Input.getAction(`timeline_{name}`)
-        if not (action and action.keyText) then
-            return nil
-        end
-        table.insert(keys, action.keyText)
-    end
-    return `{table.concat(keys, "/")} {words}`
-end
-
-local function helpLine(parts: { { any } }): string
-    local shown = {}
-    for _, part in parts do
-        local text = said(part[1], part[2])
-        if text then
-            table.insert(shown, text)
-        end
-    end
-    return table.concat(shown, " · ")
-end
-
-local function helpLines(): (string, string)
-    local editing = helpLine({
-        { { "drag" }, "drags keys" },
-        { { "copy" }, "copies" },
-        { { "remove" }, "removes" },
-        { { "ease" }, "easing" },
-        { { "handles" }, "curve handles" },
-    })
-    local moving = helpLine({
-        { { "previous", "next" }, "next key" },
-        { { "previous_shot", "next_shot" }, "shots" },
-        { { "new_shot" }, "new shot" },
-        { { "onion" }, "onion skin" },
-        { { "constrain" }, "constraint" },
-    })
-    return editing, moving
-end
-
 local function draw(paint: Painter, width: number, height: number)
     local shown = shownNow()
     local playhead = playheadNow()
     local span = math.max(SHORTEST, shown.length + AFTER_LAST)
     local left, right = NAMES, width - PAD
     local ease, handles = keyAtPlayhead()
-    local bottom = height - PAD - HELP - (if ease then CURVE else 0)
+    local bottom = height - PAD - (if ease then CURVE else 0)
     local function xOf(seconds: number): number
         return left + (right - left) * math.clamp(seconds / span, 0, 1)
     end
@@ -299,9 +253,6 @@ local function draw(paint: Painter, width: number, height: number)
     end
     local said = `Shot {shown.shot}/{shown.shots} · {string.format("%.2f", playhead)} s`
     paint:text({ text = said, x = PAD, y = PAD, width = NAMES - PAD, textSize = TEXT_SIZE, color = TEXT })
-    if #shown.things == 0 then
-        paint:text({ text = "Click a thing to put it on the timeline", x = left, y = PAD + RULER, textSize = TEXT_SIZE, color = TEXT })
-    end
     for index = 1, math.min(#shown.things, MOST_ROWS) do
         local thing = shown.things[index]
         local y = PAD + RULER + (index - 1) * ROW
@@ -324,11 +275,7 @@ local function draw(paint: Painter, width: number, height: number)
     paint:line({ from = { x = x, y = PAD }, to = { x = x, y = bottom }, color = PLAYHEAD, width = 2 })
     if ease then
         drawCurve(paint, PAD, bottom + (CURVE - CURVE_BOX) / 2, ease, handles)
-        bottom += CURVE
     end
-    local editing, moving = helpLines()
-    paint:text({ text = editing, x = PAD, y = bottom + 4, textSize = TEXT_SIZE - 2, color = DIM })
-    paint:text({ text = moving, x = PAD, y = bottom + 4 + HELP_LINE, textSize = TEXT_SIZE - 2, color = DIM })
 end
 
 -- ============================================================
@@ -359,7 +306,7 @@ local function start(isOut: () -> boolean, card: UIPanel)
     local strip = UI.canvas({
         parent = card,
         width = WIDTH,
-        height = PAD * 2 + RULER + ROW + HELP,
+        height = PAD * 2 + RULER + ROW,
         visible = false,
         everyFrame = true,
         draw = draw,

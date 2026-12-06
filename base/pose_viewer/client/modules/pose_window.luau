@@ -55,7 +55,6 @@ export type Window = {
     bone: BoneCard,
     copyPose: UIButton,
     copyNames: UIButton,
-    keys: UILabel,
     look: UIDropdown,
     boneList: UIScroll,
     boneWidth: number,
@@ -191,7 +190,6 @@ local function build(choices: Choices): Window
     local copies = row(left)
     local copyPose = UI.button({ parent = copies, text = "Copy as code" })
     local copyNames = UI.button({ parent = copies, text = "Copy bone names" })
-    local keys = UI.label({ parent = left, text = "", role = "small", width = LEFT_WIDTH })
     local bonesWindow, look, boneList = buildBonesWindow(choices.look)
     return {
         window = window,
@@ -201,7 +199,6 @@ local function build(choices: Choices): Window
         bone = bone,
         copyPose = copyPose,
         copyNames = copyNames,
-        keys = keys,
         look = look,
         boneList = boneList,
         boneWidth = RIGHT_WIDTH - 2 * sizes.gapMedium - SCROLL_BAR_ROOM,

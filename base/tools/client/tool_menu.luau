@@ -16,8 +16,7 @@
 --     (Tools.define), with their settings. When mods change them,
 --     the window is made again (section 6).
 --
--- E, Done, or B on a controller closes it, and the window's key
--- line names the keys the player picked. The arrow keys and the
+-- E, Done, or B on a controller closes it. The arrow keys and the
 -- d-pad move between the tools and the settings.
 --
 -- This file also passes on the keys your contraptions use
@@ -157,8 +156,6 @@ function setOpen(isOpening: boolean)
     -- this is open, like it does for the pause menu (tools.luau).
     Messages.post("base:hud_covered", { by = "tool_menu", covered = isOpening })
     if isOpening then
-        shown.keys.refresh()
-        shown.keys.panel.visible = Accessibility.current().hints
         showWindow()
         focusPicked()
     end

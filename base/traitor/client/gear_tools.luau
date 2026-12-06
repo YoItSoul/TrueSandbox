@@ -14,12 +14,12 @@
 --     ring faces you, with a cross in the middle. Rings and cross are
 --     drawn over everything. The fading follows the clock, not the
 --     frame rate.
---   * A slim note near the bottom of the screen says what a click
---     does, or that you need to get closer (unless hints are off).
+--   * A slim note near the bottom of the screen says when you need
+--     to get closer.
 --     It sits on a card, so it's easy to read over the game, and the
 --     mouse goes straight through it.
 --   * When the server says it didn't work, the note says why for a
---     moment, hints or not.
+--     moment.
 --
 -- All of it is only on your own screen. The server decides where
 -- things really go (server/gear_tools.luau).
@@ -61,19 +61,8 @@ local LEAST_SIDEWAYS = 0.01
 local ANSWER_SECONDS = 2.5
 local FROM_BOTTOM = -200
 
--- What fire does with each piece of gear, after fire's key: its
--- keyText, like "Left click" or "RT", wherever the player put it.
-local HINTS: { [string]: string } = {
-    wall_charge = "%s to stick the charge here",
-    decoy = "%s to set the decoy down",
-    med_kit = "%s to set the med kit down",
-    tracker_dart = "Shoot a player to see where they are for 60 seconds",
-}
-local fire = Input.action("fire")
-
-local function hintFor(tool: string): string
-    return string.format(HINTS[tool], fire.keyText or "Fire")
-end
+-- The gear this file watches for.
+local GEAR: { [string]: boolean } = { wall_charge = true, decoy = true, med_kit = true, tracker_dart = true }
 
 local note = UI.panel({
     anchor = "bottom_center",
@@ -92,20 +81,15 @@ local noteWords = UI.label({ parent = note, text = "", role = "body" })
 -- case a mod took the weapon away as soon as it heard the news.
 
 local function gearName(weapon: Weapon?): string?
-    return if weapon and weapon:isValid() and HINTS[weapon.name] then weapon.name else nil
+    return if weapon and weapon:isValid() and GEAR[weapon.name] then weapon.name else nil
 end
 
 local heldGear = if LocalPlayer:isValid() then gearName(LocalPlayer.activeWeapon) else nil
-local showsHints = Accessibility.current().hints
 
 Events.ActiveWeaponChanged:connect(function(player, weapon)
     if LocalPlayer:isValid() and player.matchId == LocalPlayer.matchId then
         heldGear = gearName(weapon)
     end
-end)
-
-Events.SettingsClosed:connect(function()
-    showsHints = Accessibility.current().hints
 end)
 
 -- ============================================================
@@ -236,7 +220,7 @@ local function showGhost(tool: string, spot: vector?)
 end
 
 -- ============================================================
--- 3. The note of help
+-- 3. The note: why not
 -- ============================================================
 
 local answerUntil = 0
@@ -251,10 +235,9 @@ local function showHint(text: string?)
     if os.clock() < answerUntil then
         return
     end
-    local wanted = if showsHints then text else nil
-    note.visible = wanted ~= nil
-    if wanted then
-        noteWords.text = wanted
+    note.visible = text ~= nil
+    if text then
+        noteWords.text = text
     end
 end
 
@@ -272,10 +255,10 @@ Events.Update:connect(function()
     end
     if not placed then
         removeGhost()
-        showHint(hintFor(tool))
+        showHint(nil)
         return
     end
     local spot = Placing.spotFor(tool, LocalPlayer)
     showGhost(tool, spot)
-    showHint(if spot then hintFor(tool) else Placing.OUT_OF_REACH)
+    showHint(if spot then nil else Placing.OUT_OF_REACH)
 end)

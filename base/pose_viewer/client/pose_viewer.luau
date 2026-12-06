@@ -39,7 +39,6 @@ local STEPS = { 5, 15, 45 } -- degrees per press
 local STEP_NAMES = { "5 degrees", "15 degrees", "45 degrees" }
 local SEE_THROUGH = { 0.7, 0, 1 }
 local SEE_THROUGH_NAMES = { "See-through", "Solid", "Bones only" }
-local KEY_HELP = "B closes it and takes the model away"
 
 local colors = UI.getTheme().colors
 local BONE_COLOR = colors.blue
@@ -272,7 +271,6 @@ local function open()
     showModel()
     rebuildBoneList()
     refreshText()
-    view.keys.text = if Accessibility.current().hints then KEY_HELP else ""
     view.clip.play:focus()
 end
 

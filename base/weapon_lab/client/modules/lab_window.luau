@@ -12,7 +12,7 @@
 --   where it is now, and X- X+ Y- Y+ Z- Z+ to nudge it
 --   how far each press moves it
 --   the code to paste, and Copy as code (the one main button)
---   the keys, and Stop the Lab
+--   Stop the Lab
 --
 -- This file only makes the widgets. What they do is up to
 -- client/weapon_lab.luau.
@@ -21,8 +21,6 @@
 local WINDOW_WIDTH = 560
 local TARGET_COLUMNS = 2
 local NUDGE_COLUMNS = 6
-local KEY_HELP = "The arrow keys and Page Up and Page Down nudge it while the window is "
-    .. "closed. weapon_lab in the console opens and closes the window."
 
 local sizes = UI.getTheme().sizes
 local INSIDE = WINDOW_WIDTH - 2 * sizes.gapHuge
@@ -38,7 +36,6 @@ export type Window = {
     step: UIDropdown,
     code: UITextField,
     copy: UIButton,
-    keys: UILabel,
     stop: UIButton,
 }
 
@@ -119,7 +116,6 @@ local function build(targetNames: { string }, stepNames: { string }): Window
     local code = UI.textField({ parent = window, text = "", placeholder = "Press Copy as code" })
     local copy =
         UI.button({ parent = window, text = "Copy as code", style = "primary", align = "center" })
-    local keys = UI.label({ parent = window, text = KEY_HELP, role = "small", width = INSIDE })
     local stop = UI.button({ parent = window, text = "Stop the Lab", align = "center" })
     return {
         window = window,
@@ -130,7 +126,6 @@ local function build(targetNames: { string }, stepNames: { string }): Window
         step = step,
         code = code,
         copy = copy,
-        keys = keys,
         stop = stop,
     }
 end

@@ -8,7 +8,6 @@ Get in and drive: look at a vehicle and press **Use** (E) to get in, in the free
 
 - **1** to **9** move you to another seat. Forward and back are the throttle, left and right steer, jump brakes, and holding run drops a gear for more pull. Only the driver's seat drives.
 - The camera circles the vehicle with your mouse; crouch (Ctrl) switches to your own eyes in the seat and back.
-- While you ride, a card at the bottom of the screen lists these keys, as you've set them or as your controller's buttons.
 
 **Changing it** (see [Vehicles](https://truedocs.studioblack.dev/api/vehicles/) and [Base mod contracts](https://truedocs.studioblack.dev/start/base-mod-contracts/))
 
@@ -44,6 +43,6 @@ Get in and drive: look at a vehicle and press **Use** (E) to get in, in the free
 It's a teaching mod: each file is in sections that say what they do and why, in plain words.
 
 - `server/vehicles.luau`: who sits where and the driving. Getting in picks the free seat nearest you (`player:sit`), the number keys ask the server for a seat, and every physics step the driver's keys (`player.moveInput`) become `vehicle:drive`. It asks every other mod before anyone takes a seat (`Messages.ask`), ends a ride, braking, when something else stands the rider up, and takes on a ride another mod starts with `player:sit`.
-- `client/vehicles.luau`: sends the number keys, shows why a seat said no on a small card, says what your keys do while you ride (the keys the player picked, or the controller's buttons; none with hints off), and is the camera: a `Cameras.rig` that follows the vehicle and turns with your look.
+- `client/vehicles.luau`: sends the number keys, shows why a seat said no on a small card and is the camera: a `Cameras.rig` that follows the vehicle and turns with your look.
 - `shared/vehicles.luau`: the two network messages: asking for a seat, and the server's reason when the answer is no.
 - `assets/sounds/engine.wav`: a stand-in engine loop any vehicle can use, built from tones by `tools/vehicles/make_engine_tone.py` in the game's source, until there's a recorded engine.

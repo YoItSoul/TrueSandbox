@@ -36,11 +36,6 @@ local WAITING_TEXT = "Press a key..."
 -- The key setting waiting for you to press a key, if any.
 local waitingKey: { tool: number, id: string }? = nil
 
--- Whether the player wants tips and key help (the game's settings).
-local function hintsOn(): boolean
-    return Accessibility.current().hints
-end
-
 local function set(tool: Tool, id: string, value: any)
     Messages.post("tools:set", { tool = tool.index, id = id, value = value })
 end
@@ -169,9 +164,6 @@ local function keySetting(parent: UIParent, tool: Tool, setting: Setting): Updat
         parent = row,
         width = CHOICE_WIDTH,
         text = keyText(tool, setting),
-        tooltip = if hintsOn()
-            then "Click, then press a key. Backspace clears it, and Escape keeps the old one."
-            else nil,
     })
     button.pressed:connect(function()
         waitingKey = { tool = tool.index, id = setting.id }
@@ -200,9 +192,6 @@ local function build(parent: UIParent, tool: Tool): Updates
         gap = Layout.SMALL_GAP,
         width = Layout.TOOLS_ROW_WIDTH,
     })
-    if tool.hint ~= "" and hintsOn() then
-        UI.label({ parent = card, text = tool.hint, role = "small", width = SETTINGS_WIDTH })
-    end
     local updates: Updates = {}
     for _, setting in tool.settings do
         local make = SETTINGS[setting.kind]

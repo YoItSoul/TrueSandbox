@@ -12,7 +12,7 @@ A plain pair of hands: pick up loose things and drag bodies, nothing more. Trait
   - `tossSpeed`: 0 to 50 meters a second, 5. How hard right click tosses.
   - `dragBodies`: `true` to start with; `false` leaves bodies where they fell.
 
-  Any you leave out stay as they were. A value that doesn't fit is ignored, and one line in the log says which and why. The line under the middle of the screen follows them too.
+  Any you leave out stay as they were. A value that doesn't fit is ignored, and one line in the log says which and why.
 - **Protection**: `Messages.post("base:protection", { on = false })`, on the server, lets everyone carry anyone's things.
 - **Body clips**: others see what you carry: your arms held out in front while you hold a thing, and an overhand throw when you toss it. Base plays them (`base:body_clip`), and `base:body_clips` changes or turns them off (Base's README).
 - **Who gets it**: game modes decide. Traitor gives it by name (`Weapons.get("carry")` in `server/round.luau`), and anyone can take it from the spawn menu.
@@ -28,5 +28,4 @@ A plain pair of hands: pick up loose things and drag bodies, nothing more. Trait
 
 - `shared/carry.luau`: describes the tool (`kind = "tool"`, so it never shoots).
 - `server/carry.luau`: everything it does, in sections: numbers to tune (and `carry:setup`, the message that changes them), what each player carries, finding what they look at (`Physics.raycast` for things, a look cone for bodies), picking up and putting down (`player:grab`, `player:release`, `player:throw`, `player.bodyAnchor`), buttons (`Weapons.onAction`), and cleaning up.
-- `client/carry.luau`: shows what a click would do, under the middle of the screen, unless hints are off in the game's settings. How far the hands reach comes from the server, in values only you can see (`carry:reach`, `carry:bodyReach`).
 - `tools/blender/make_carry_handle.py`: builds the handle, a small box nobody sees.

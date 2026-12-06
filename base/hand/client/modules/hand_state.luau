@@ -4,9 +4,8 @@
 -- The hand: what it's doing, as your own game sees it
 -- ============================================================
 -- The server decides what the hand does (server/hand.luau) and
--- writes its mode into a player value only you can see. Both
--- client files read it from here: client/arms.luau to pose your
--- arms, and client/hints.luau to say what your keys do.
+-- writes its mode into a player value only you can see.
+-- client/arms.luau reads it from here to pose your arms.
 --
 -- A file in a modules folder never runs on its own; it only runs
 -- when another file asks for it with require.

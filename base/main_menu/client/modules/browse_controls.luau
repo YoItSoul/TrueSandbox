@@ -19,7 +19,6 @@
 -- ============================================================
 
 local Layout = require("./layout")
-local MenuKeys = require("./menu_keys")
 local ServerChoice = require("./server_choice")
 
 local EVERY_MODE = "Every mode"
@@ -52,8 +51,7 @@ export type Controls = {
 }
 
 local function viewHelp(): string
-    local how = MenuKeys.markOn("a server")
-    return if how then `{VIEW_HELP} {how} to add it.` else VIEW_HELP
+    return VIEW_HELP
 end
 
 local function buildSortTabs(row: UIPanel): UITabs

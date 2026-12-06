@@ -23,7 +23,6 @@ export type PickerOptions = {
 }
 
 local WAITING_TEXT = "Press a key..."
-local HELP = "Click, then press a key. Backspace clears it, and Escape keeps the old one."
 
 local waitingFor: ((key: string) -> ())? = nil
 
@@ -32,7 +31,6 @@ local function make(options: PickerOptions): Picker
         parent = options.parent,
         text = "",
         width = options.width,
-        tooltip = HELP,
     })
     local function onKey(key: string)
         if key ~= "Escape" then

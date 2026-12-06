@@ -18,8 +18,7 @@ local Library = require("./library")
 local Picture = require("./picture")
 local Words = require("./words")
 
-local EMPTY_NOTE = "Games you play show up here, so you can start one again with one press."
-local FULL_NOTE = "Press one to start it again, the way you played it."
+local EMPTY_NOTE = "No games played yet."
 
 export type Handlers = {
     play: (game: RecentGame) -> (),
@@ -169,7 +168,7 @@ local function build(parent: UIParent, library: Library.Library, handlers: Handl
         for index, row in rows do
             showGame(row, games[index], library, textWidth)
         end
-        note.text = if #games == 0 then EMPTY_NOTE else FULL_NOTE
+        note.visible = #games == 0
     end
     fill()
 

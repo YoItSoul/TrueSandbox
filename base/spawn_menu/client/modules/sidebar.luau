@@ -71,20 +71,11 @@ type Context = {
     current: Catalog.View,
 }
 
-local HIDE_TIP = "Right-click to hide or show everything from it"
 local MOST_ROWS = 40
-local HOME_ROWS: { { text: string, view: Catalog.View, help: string } } = {
-    { text = "Recent", view = { section = "recent" }, help = "What you spawned lately" },
-    {
-        text = "Favorites",
-        view = { section = "favorites" },
-        help = "Point at a tile and press F to add it here",
-    },
-    {
-        text = "New",
-        view = { section = "new" },
-        help = "Things you haven't seen in this menu yet",
-    },
+local HOME_ROWS: { { text: string, view: Catalog.View } } = {
+    { text = "Recent", view = { section = "recent" } },
+    { text = "Favorites", view = { section = "favorites" } },
+    { text = "New", view = { section = "new" } },
 }
 
 local function sameView(first: Catalog.View, second: Catalog.View): boolean
@@ -243,13 +234,13 @@ local function build(parent: UIParent, callbacks: Callbacks, afterHome: ((column
     end)
     local home = addGroup(column, callbacks, "Home", true)
     for _, line in HOME_ROWS do
-        addSlot(home, line.help)
+        addSlot(home)
     end
     if afterHome then
         afterHome(column)
     end
     local categories = addGroup(column, callbacks, "Categories", true)
-    local sources = addGroup(column, callbacks, "Sources", false, HIDE_TIP)
+    local sources = addGroup(column, callbacks, "Sources", false)
     sources.onRightClick = function(slot)
         Memory.toggleHidden(slot.view.value or "")
         callbacks.onChanged()

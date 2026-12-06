@@ -27,9 +27,6 @@
 -- a server that changes them with "traitor:setup" is told right. Only
 -- whoever hosts the game is told how to let friends in: on someone
 -- else's server, the pause menu has no such button.
---
--- It follows the player's choices: the keys they picked, the buttons
--- on a controller, and no key help with hints off.
 -- ============================================================
 
 local Shared = require("../shared/traitor")
@@ -54,17 +51,11 @@ local function countLine(facts: Facts): string
 end
 
 local function gunsLine(): string
-    if not Accessibility.current().hints then
-        return "Take a gun from the map to practice. Nothing counts yet."
-    end
-    return `Look at a gun and press {Input.action("use").keyText or "E"} to take it. Nothing counts yet.`
+    return "Take a gun from the map to practice. Nothing counts yet."
 end
 
 local function inviteLine(): string
-    if not Accessibility.current().hints then
-        return "Bring friends in from the pause menu."
-    end
-    return `Bring friends in: press {Input.action("pause").keyText or "Escape"}, then Let others join.`
+    return "Bring friends in from the pause menu."
 end
 
 -- ============================================================
@@ -153,12 +144,11 @@ local function isCarryingAGun(): boolean
     return false
 end
 
--- Keys, hints, the text size and the device can all change.
+-- The text size can change.
 Events.SettingsClosed:connect(function()
     card.offset = { x = EDGE, y = belowRoundCard() }
     write()
 end)
-Events.InputDeviceChanged:connect(write)
 
 Events.Update:connect(function()
     local isAlive = LocalPlayer.isAlive

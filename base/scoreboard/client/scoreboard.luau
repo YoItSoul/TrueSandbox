@@ -60,7 +60,6 @@ local adminLine = UI.label({ parent = window, role = "small", text = "", visible
 local headings = UI.panel({ parent = window, layout = "row" })
 PlayerList.create(window)
 local nobody = UI.label({ parent = window, role = "small", text = "", visible = false })
-local footer = UI.label({ parent = window, role = "small", text = "" })
 local headingShape = ""
 local searchText = ""
 -- Typing in the search keeps the scoreboard open after Tab is let go.
@@ -69,12 +68,6 @@ local isPinned = false
 local scoreboard =
     Input.action(ACTION, { keys = { "Tab" }, title = "Scoreboard", category = "Communication" })
 
-local KNOWN_HELP: { [string]: string } = {
-    ["scoreboard:kills"] = "How many players they've taken down",
-    ["scoreboard:deaths"] = "How many times they've died",
-    ["scoreboard:ping"] = "How long their game takes to hear back from the server, in milliseconds. Lower is better.",
-}
-local NAME_HELP = "What each player is called here"
 
 local function makeHeadings(board: Rows.Board)
     headings:destroyChildren()
@@ -82,13 +75,13 @@ local function makeHeadings(board: Rows.Board)
     headings.gap = geometry.gap
     local lead = geometry.listInset + geometry.edge - geometry.gap
     UI.panel({ parent = headings, width = lead })
-    UI.label({ parent = headings, role = "caption", text = "Name", width = geometry.nameWidth, tooltip = NAME_HELP })
+    UI.label({ parent = headings, role = "caption", text = "Name", width = geometry.nameWidth })
     for index, column in board.columns do
         UI.label({
             parent = headings,
             role = "caption",
             text = column.label,
-            tooltip = column.help or KNOWN_HELP[column.value],
+            tooltip = column.help,
             width = geometry.cells[index].width,
             align = if board.textColumns[index] then "start" else "end",
         })
@@ -121,29 +114,6 @@ local function boardNow(players: { Player }): Rows.Board
     }
 end
 
--- What the keys do here, for what the player holds, each named by
--- its keyText: where the player put it. On a controller a player's
--- menu is on menu_secondary (Y), and the scoreboard has no button
--- until the player gives it one.
-local more = Input.action("menu_secondary")
-local pause = Input.action("pause")
-
-local function footerText(): string
-    local key = scoreboard.keyText
-    local isController = Input.lastDevice() == "controller"
-    local moreKey = if isController then more.keyText else nil
-    local parts = { if moreKey then `{moreKey} on a player for more` else "Right-click a player for more" }
-    if isPinned then
-        table.insert(parts, `{pause.keyText or "Escape"} clears the search, then closes`)
-    elseif not isController then
-        table.insert(parts, "Type in the search to keep it open")
-    end
-    if key then
-        table.insert(parts, if isPinned then `{key} closes` else `Let go of {key} to close`)
-    end
-    return table.concat(parts, "  ·  ")
-end
-
 local function showWindow(board: Rows.Board, playerCount: number)
     local sizes = board.look.sizes
     window.width = board.geometry.windowWidth
@@ -153,8 +123,6 @@ local function showWindow(board: Rows.Board, playerCount: number)
     line.text = GameLine.line(playerCount)
     adminLine.text = Buttons.adminLine()
     adminLine.visible = adminLine.text ~= ""
-    footer.visible = Accessibility.current().hints
-    footer.text = footerText()
 end
 
 local function showNobody(groups: { PlayerGroups.Group })

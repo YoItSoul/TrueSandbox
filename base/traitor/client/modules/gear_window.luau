@@ -36,7 +36,6 @@ local LEAST_WIDTH = 1000
 local MARKS_WIDTH = 420
 local BUY_WIDTH = 320
 local CLOSE_WIDTH = 160
-local KEYS_WIDTH = 440
 -- The screen the game's UI is laid out on, and the room kept round
 -- the window: its own edges and a margin.
 local ROOM_AROUND = 160
@@ -72,7 +71,6 @@ type Details = {
 
 type Footer = {
     bought: UILabel,
-    keys: UILabel,
 }
 
 -- The widest the inside can be at the player's text size.
@@ -197,51 +195,9 @@ end
 -- ============================================================
 -- 4. The bottom
 -- ============================================================
--- Key help draws the keys the player has chosen (rich text), leaves
--- out a key with nothing on the device in use, and goes away when
--- they turn hints off in the game's settings.
-
-local function hasKey(action: string): boolean
-    return Input.action(action).keyText ~= nil
-end
-
-local function keyHelp(count: number): string
-    if not Accessibility.current().hints or count == 0 then
-        return ""
-    end
-    local last = `traitor_gear_{count}`
-    local parts = {}
-    if count == 1 and hasKey(last) then
-        table.insert(parts, `<key={last}> buys`)
-    elseif hasKey("traitor_gear_1") and hasKey(last) then
-        table.insert(parts, `<key=traitor_gear_1> to <key={last}> buy`)
-    end
-    if hasKey("traitor_gear") then
-        table.insert(parts, "<key=traitor_gear> closes")
-    end
-    return table.concat(parts, "  ·  ")
-end
-
 local function buildFooter(root: UIPanel, width: number): Footer
-    local theme = UI.getTheme()
-    local sizes = theme.sizes
-    local keysWidth = KEYS_WIDTH * theme.scale
-    local row = UI.panel({ parent = root, layout = "row", gap = sizes.gapMedium })
-    local bought = UI.label({
-        parent = row,
-        text = "",
-        role = "small",
-        width = width - keysWidth - sizes.gapMedium,
-    })
-    local keys = UI.label({
-        parent = row,
-        text = "",
-        rich = true,
-        role = "small",
-        align = "end",
-        width = keysWidth,
-    })
-    return { bought = bought, keys = keys }
+    local bought = UI.label({ parent = root, text = "", role = "small", width = width })
+    return { bought = bought }
 end
 
 -- "the decoy and the med kit", from the titles "Decoy" and "Med kit".
@@ -260,7 +216,6 @@ local function showFooter(footer: Footer, view: View)
     footer.bought.text = if #view.bought > 0
         then `You've bought {boughtList(view.bought)} this round.`
         else "You haven't bought anything this round."
-    footer.keys.text = keyHelp(#view.items)
 end
 
 -- ============================================================

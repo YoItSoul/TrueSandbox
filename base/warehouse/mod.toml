@@ -8,9 +8,5 @@ description = "Two halls joined by a door, with lamps, crates, team spawns, and 
 # The size of game it suits, and words a menu can find it by.
 players = [2, 12]
 tags = ["indoor", "small", "close-quarters"]
-tips = [
-    "One door joins the two halls.",
-    "Guns and ammo turn up at the same spots each round.",
-]
 authors = ["True Sandbox"]
 offers = ["spawns", "team_spawns", "zones"]

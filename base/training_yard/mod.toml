@@ -8,10 +8,6 @@ description = "A flat 32 by 32 meter grid floor with ramps, steps, walls, and cr
 # The size of game it suits, and words a menu can find it by.
 players = [1, 16]
 tags = ["outdoor", "flat", "small", "testing"]
-tips = [
-    "The steps go from 25 cm to 1 m, so you can see how high you can climb and jump.",
-    "Push the crates and props around to try out physics.",
-]
 authors = ["True Sandbox"]
 offers = ["spawns", "team_spawns", "zones"]
 

@@ -13,14 +13,6 @@ fills_with_bots = true
 excludes = ["kill_feed", "teams"]
 optional_includes = ["kinemation_weapons"]
 description = "A few of you are traitors. The rest have to work out who before it's too late. Search the bodies, watch who you trust, and don't shoot your own side."
-tips = [
-    "Look at a body and press {use} to search it.",
-    "If your role has gear, press {traitor_gear} to buy some.",
-    "Traitors talk on {traitor_radio}, and only traitors hear it.",
-    "Hurting your own side lowers your Standing, and low Standing makes your shots softer.",
-    "The dead can't talk to the living.",
-    "Someone missing may already be dead. Find the body.",
-]
 authors = ["True Sandbox"]
 rating = "16+"
 category = "party"

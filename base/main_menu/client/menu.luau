@@ -303,9 +303,16 @@ end
 -- 4. Keys, and what the hint bar says
 -- ============================================================
 
+-- Only on a controller: with a keyboard and mouse, every button is
+-- there to click, and the keys go without saying.
 showHints = function()
     local said = MenuKeys.keys()
     local shown: { MenuKeys.Hint } = {}
+    if Input.lastDevice() ~= "controller" then
+        hints.show(shown)
+        top.showKeys()
+        return
+    end
     MenuKeys.add(shown, said.move, "Move")
     if quitCard.isOpen() then
         MenuKeys.add(shown, said.choose, "Choose")

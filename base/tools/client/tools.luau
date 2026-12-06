@@ -25,7 +25,6 @@
 -- ============================================================
 
 local Shared = require("../shared/tools")
-local KeyWords = require("./modules/key_words")
 local PrecisionView = require("./modules/precision_view")
 local PrecisionHandles = require("./modules/precision_handles")
 local PasteView = require("./modules/paste_view")
@@ -38,7 +37,6 @@ local ToolPresets = require("./modules/tool_presets")
 local PoseView = require("./modules/pose_view")
 local PoseLibrary = require("./modules/pose_library")
 local CameraView = require("./modules/camera_view")
-local ToolHints = require("./modules/tool_hints")
 local ToolValues = require("./modules/tool_values")
 
 -- ============================================================
@@ -84,11 +82,9 @@ end
 -- 2. Which tool you have
 -- ============================================================
 -- A light card at the bottom of the screen, only while the tool gun
--- is out: the tool's name, and under it, in smaller grey text, what
--- it does and its keys (client/modules/tool_hints.luau writes those
--- lines). With hints turned off in the game's settings, just the
--- name. The hint is a rich label, so its keys are drawn as caps.
--- The card never catches the pointer (clickThrough).
+-- is out: the tool's name. What a tool does is in its tooltip in the
+-- spawn menu's tool list. The card never catches the pointer
+-- (clickThrough).
 
 local card = UI.panel({
     anchor = "bottom_center",
@@ -99,40 +95,7 @@ local card = UI.panel({
     visible = false,
 })
 local nameLabel = UI.label({ parent = card, text = "", role = "heading" })
-local hintLabel = UI.label({ parent = card, text = "", rich = true, role = "small" })
-
-
--- The keys and the hints switch only change in the settings
--- window, so they're read when the words are first needed and
--- again after it closes, or when the player picks up a controller
--- or goes back to the keyboard. Every frame only checks which tool
--- it is and whether Precision holds something.
-local words: KeyWords.Words? = nil
-local showsHints = Accessibility.current().hints
 local shownTool: Shared.Tool? = nil
-local shownHolding = false
-
-Events.SettingsClosed:connect(function()
-    words = nil
-    showsHints = Accessibility.current().hints
-    shownTool = nil
-end)
-Events.InputDeviceChanged:connect(function()
-    words = nil
-    shownTool = nil
-end)
-
-local function hintFor(tool: Shared.Tool, isHolding: boolean): string
-    if not showsHints then
-        return ""
-    end
-    local named = words or KeyWords.current(ToolHints.HINT_ACTIONS)
-    words = named
-    if not isHolding then
-        return ToolHints.toolKeys(tool, named)
-    end
-    return ToolHints.holdingKeys(tool.name, named)
-end
 
 -- Whatever covers the middle of the screen (the pause menu, the
 -- scoreboard, a menu) says so with "base:hud_covered"; the card
@@ -149,15 +112,11 @@ local function showTool()
     -- you're dead, or a menu has the mouse, the card steps aside.
     card.visible = isHoldingToolGun() and not LocalPlayer.seat and LocalPlayer.isAlive and not Input.isMouseFree() and next(coveredBy) == nil
     local tool = currentTool()
-    local isHolding = tool.kind == "pick" and LocalPlayer:getValue("toolPicked") ~= nil
-    if tool == shownTool and isHolding == shownHolding then
+    if tool == shownTool then
         return
     end
-    shownTool, shownHolding = tool, isHolding
-    local hint = hintFor(tool, isHolding)
+    shownTool = tool
     nameLabel.text = Shared.titleOf(tool)
-    hintLabel.text = hint
-    hintLabel.visible = hint ~= ""
 end
 
 local function isPrecisionOut(): boolean

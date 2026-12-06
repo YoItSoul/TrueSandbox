@@ -9,8 +9,8 @@
 -- per frame to move it. Space
 -- (change it in the settings window) moves on to the next one. When
 -- you come back, the rig is destroyed and the camera is yours again. The line
--- saying who you watch drops the key help with hints off, and shows
--- "Player 3" in streamer mode (both in the game's settings).
+-- saying who you watch shows "Player 3" in streamer mode (in the game's
+-- settings).
 
 local Shared = require("../shared/traitor")
 
@@ -26,8 +26,7 @@ local BEHIND = table.freeze({
 } :: CameraRigOptions)
 
 local nextAction = Input.action("traitor_watch_next", { keys = { "Space" }, title = "Watch the next player", category = "Traitor" })
--- A light card at the bottom: who you watch, and under it in smaller
--- grey text the key that moves on (the one set in the settings).
+-- A light card at the bottom: who you watch.
 local card = UI.panel({
     anchor = "bottom_center",
     offset = { x = 0, y = -32 },
@@ -37,18 +36,6 @@ local card = UI.panel({
     visible = false,
 })
 local caption = UI.label({ parent = card, text = "", align = "center" })
-local help = UI.label({ parent = card, text = "", role = "small", align = "center" })
-
--- The key changes in the settings window, or when the player picks
--- up the other device, so the help is worked out then, not every
--- frame (see below).
-local function showHelp()
-    local hints = Accessibility.current().hints
-    help.visible = hints
-    help.text = `{Input.action("traitor_watch_next").keyText or "Space"} for the next player`
-end
-
-showHelp()
 
 local phase = Shared.WAITING
 local watched: string? = nil
@@ -115,12 +102,9 @@ local function watch(target: Player)
     card.visible = true
 end
 
-Events.InputDeviceChanged:connect(showHelp)
-
 -- Streamer mode can change in the settings window: say the name again
 -- the way it shows now.
 Events.SettingsClosed:connect(function()
-    showHelp()
     local target = if behind and watched then Players.get(watched) else nil
     if target then
         caption.text = `Watching {target.shownName}`

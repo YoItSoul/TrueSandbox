@@ -3,10 +3,10 @@
 -- ============================================================
 -- The main menu: the hint bar
 -- ============================================================
--- A line along the bottom of the screen that always says what each
--- key does on the screen you're on ("A Choose  B Back  LB RB
--- Pages"), for the keyboard and mouse or the controller, whichever
--- you last used. Each key is drawn as the player sees it, with
+-- A line along the bottom of the screen that says what each
+-- button does on the screen you're on ("A Choose  B Back  LB RB
+-- Pages"), while you play with a controller (client/menu.luau leaves
+-- it empty for the keyboard and mouse). Each key is drawn as the player sees it, with
 -- UI.keyIcon: a key cap, or the controller's own button. Your name
 -- sits at its right end (top_bar.luau).
 --

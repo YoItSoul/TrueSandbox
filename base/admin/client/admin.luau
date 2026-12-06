@@ -47,15 +47,6 @@ local Shared = require("../shared/admin")
 local Told = require("../shared/told")
 
 local MENU_ACTION = "admin_menu"
-local backAction = Input.action("ui_cancel")
-
--- What closes the menu, drawn as the player sees it in rich text:
--- Escape on a keyboard, B on a controller, or wherever they moved
--- the key. With no key there, only the commands are named.
-local function keyHelp(): string
-    local commands = Translations.text("Type /help in chat for the commands")
-    return if backAction.keyText then `<key=ui_cancel> {Translations.text("closes this")}  ·  {commands}` else commands
-end
 
 local rank = ""
 local title = ""
@@ -212,7 +203,6 @@ local function setOpen(isOpen: boolean)
     Messages.post("base:hud_covered", { by = "admin", covered = view.window.visible })
     if view.window.visible then
         showDuty()
-        view.keys.text = if Accessibility.current().hints then keyHelp() else ""
         view.pageButtons[1]:focus()
         ask("Players")
     end
