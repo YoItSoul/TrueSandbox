@@ -309,6 +309,7 @@ export type MeleeSettings = {
     read push: number?,
     read blowSeconds: number?,
     read missSeconds: number?,
+    read hitKick: number?,
     read animation: string?,
 }
 
@@ -461,6 +462,7 @@ export type WeaponDescriptor = {
         read push: number?,
         read blowSeconds: number,
         read missSeconds: number,
+        read hitKick: number,
         read animation: string?,
     }?,
     read sounds: { [string]: string },

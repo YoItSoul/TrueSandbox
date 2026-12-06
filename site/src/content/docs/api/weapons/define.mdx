@@ -45,7 +45,7 @@ return table.freeze({ Rifle = Rifle })
 | `charge` | `ChargeSettings?` | Makes the weapon charge, as `{ seconds, minCharge, whenFull }`. It fires when you let go, or when it's full. |
 | `recoil` | `RecoilSettings?` | The aim kick, as `{ kick, sideways, recovery, recoveryDelay }`. It changes where shots go. |
 | `gunRecoil` | `GunRecoilSettings?` | How the gun moves in your hands, as `{ pitch, yaw, roll, kickback, rise, whileAiming, speed }`. It's only for show. |
-| `melee` | `MeleeSettings?` | Makes the weapon swing by itself, as `{ range, arc, damage, push, blowSeconds, missSeconds, animation }`. `animation` is the swing bodies play: a rigged model's clip, or an animation pack's clip like `"ual:Sword_Attack"`. |
+| `melee` | `MeleeSettings?` | Makes the weapon swing by itself, as `{ range, arc, damage, push, blowSeconds, missSeconds, hitKick, animation }`. `hitKick` is how many degrees the swinger's view jolts when the blow lands on something, 1.5 unless given, and 0 for none. `animation` is the swing bodies play: a rigged model's clip, or an animation pack's clip like `"ual:Sword_Attack"`. |
 | `sounds`, `animations` | `{ [string]: string }?` | A sound or clip for each moment, like `fire`, `reload`, `reloadEmpty`, `draw`, and `holster`. Animations also have `idle`, `quickDraw`, `inspect`, `equip`, and more. |
 | `aimZoom` | `number?` | How much aiming zooms the view. The default is 1.25. |
 | `attachmentSlots`, `mounts` |  | The weapon's attachment slots, and where each one mounts on the model. |

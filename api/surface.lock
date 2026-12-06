@@ -956,6 +956,7 @@ all           read MeleeSettings.animation: string?
 all           read MeleeSettings.arc: number?
 all           read MeleeSettings.blowSeconds: number?
 all           read MeleeSettings.damage: number?
+all           read MeleeSettings.hitKick: number?
 all           read MeleeSettings.missSeconds: number?
 all           read MeleeSettings.push: number?
 all           read MeleeSettings.range: number?
@@ -2724,7 +2725,7 @@ all           read WeaponDescriptor.gunRecoil: { read pitch: number, read yaw: n
 all           read WeaponDescriptor.holsterSeconds: number
 all           read WeaponDescriptor.id: string
 all           read WeaponDescriptor.magazineSize: number
-all           read WeaponDescriptor.melee: { read range: number, read arc: number, read damage: number, read push: number?, read blowSeconds: number, read missSeconds: number, read animation: string? }?
+all           read WeaponDescriptor.melee: { read range: number, read arc: number, read damage: number, read push: number?, read blowSeconds: number, read missSeconds: number, read hitKick: number, read animation: string? }?
 all           read WeaponDescriptor.model: string?
 all           read WeaponDescriptor.name: string
 all           read WeaponDescriptor.priority: number

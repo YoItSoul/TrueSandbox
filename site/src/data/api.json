@@ -11063,6 +11063,17 @@
 			"experimental": false
 		}
 	],
+	"MeleeSettings.hitKick": [
+		{
+			"declaration": "read MeleeSettings.hitKick: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"MeleeSettings.missSeconds": [
 		{
 			"declaration": "read MeleeSettings.missSeconds: number?",
@@ -28734,7 +28745,7 @@
 	],
 	"WeaponDescriptor.melee": [
 		{
-			"declaration": "read WeaponDescriptor.melee: { read range: number, read arc: number, read damage: number, read push: number?, read blowSeconds: number, read missSeconds: number, read animation: string? }?",
+			"declaration": "read WeaponDescriptor.melee: { read range: number, read arc: number, read damage: number, read push: number?, read blowSeconds: number, read missSeconds: number, read hitKick: number, read animation: string? }?",
 			"realms": [
 				"server",
 				"client",
