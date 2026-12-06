@@ -2120,7 +2120,7 @@ client        read UIBarOptions.color: Color?
 client        read UIBarOptions.max: number | Binding<number>
 client        read UIBarOptions.value: number | Binding<number>
 client        export type UIBillboard = boolean | "upright"
-client        export type UIBox = "window" | "card" | "inset" | "side" | "none" | "shade"
+client        export type UIBox = "window" | "card" | "inset" | "side" | "none" | "shade" | "line" | "accent" | "panel"
 client        declare extern type UIButton extends UIWidget
 client        UIButton.align: UIAlign
 client        UIButton.enabled: boolean
@@ -2174,7 +2174,7 @@ client        read UICardOptions.gap: number?
 client        read UICardOptions.layout: UILayout?
 client        read UICardOptions.selected: boolean?
 client        read UICardOptions.style: UICardStyle?
-client        export type UICardStyle = "normal" | "quiet"
+client        export type UICardStyle = "normal" | "quiet" | "tile" | "marked"
 client        declare extern type UICheckbox extends UIWidget
 client        read UICheckbox.changed: Signal<boolean>
 client        UICheckbox.checked: boolean
@@ -2393,7 +2393,7 @@ client        read UISliderOptions.max: number?
 client        read UISliderOptions.min: number?
 client        read UISliderOptions.step: number?
 client        read UISliderOptions.value: number?
-client        export type UIStyle = "soft" | "dark" | "light" | "glass"
+client        export type UIStyle = "sharp" | "soft" | "dark" | "light" | "glass"
 client        declare extern type UITable extends UIWidget
 client        UITable.columns: { UITableColumn }
 client        UITable.dragKind: string?
@@ -2466,7 +2466,7 @@ client        read UITextFieldOptions.placeholder: string?
 client        read UITextFieldOptions.secret: boolean?
 client        read UITextFieldOptions.text: string?
 client        read UITextFieldOptions.textSize: number?
-client        export type UITextRole = "title" | "heading" | "body" | "small" | "caption"
+client        export type UITextRole = "title" | "heading" | "body" | "small" | "caption" | "label" | "number"
 client        export type UITheme = {...}
 client        UITheme.accent: Color
 client        UITheme.colors: UIThemeColors
@@ -2605,11 +2605,13 @@ server        Undo.add: (player: ServerPlayer, entry: UndoDefinition) -> Connect
 server+client Undo.entriesOf: (player: Player) -> { UndoEntry }
 server        Undo.undoLast: (player: ServerPlayer) -> boolean
 server        export type UndoDefinition = {...}
+server        read UndoDefinition.action: string?
 server        read UndoDefinition.entities: { read Entity }?
 server        read UndoDefinition.joints: { read Joint }?
 server        read UndoDefinition.text: string
 server        read UndoDefinition.undo: () -> ()
 all           export type UndoEntry = {...}
+all           read UndoEntry.action: string?
 all           read UndoEntry.addedAt: number
 all           read UndoEntry.id: number
 all           read UndoEntry.text: string

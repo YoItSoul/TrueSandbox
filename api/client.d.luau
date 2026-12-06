@@ -12,16 +12,16 @@ export type UILayout = "column" | "row" | "grid"
 
 export type UIAlign = "start" | "center" | "end"
 
-export type UIStyle = "soft" | "dark" | "light" | "glass"
+export type UIStyle = "sharp" | "soft" | "dark" | "light" | "glass"
 
-export type UITextRole = "title" | "heading" | "body" | "small" | "caption"
+export type UITextRole = "title" | "heading" | "body" | "small" | "caption" | "label" | "number"
 
 export type UIBox = "window" | "card" | "inset" | "side" | "none"
-    | "shade"
+    | "shade" | "line" | "accent" | "panel"
 
 export type UIButtonStyle = "normal" | "primary" | "quiet"
 
-export type UICardStyle = "normal" | "quiet"
+export type UICardStyle = "normal" | "quiet" | "tile" | "marked"
 
 -- What a card, image, or table's dropped signal gives: the widget that was dragged (the same
 -- handle you made it with), its dragKind, the row dragged when it's a table, and the row it was

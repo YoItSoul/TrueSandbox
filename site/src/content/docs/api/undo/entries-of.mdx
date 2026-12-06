@@ -31,5 +31,6 @@ end
 | Field | Type | Description |
 | --- | --- | --- |
 | `text` | `string` | What the step was, like `"Weld"`. |
+| `action` | `string?` | What was done, when the step gave one, like `"Weld"`. Spawning gives `"Spawn"`. |
 | `id` | `number` | The step's own number, the same on the server and the player's game for the whole session. A menu sends it to the server to say which step it means. |
 | `addedAt` | `number` | When it was added, on the game's clock, like [`Timers.now()`](/api/timers/now/): `Timers.now() - entry.addedAt` is how many seconds ago. |

@@ -1110,6 +1110,7 @@ export type StatusDescriptor = {
 
 export type UndoEntry = {
     read text: string,
+    read action: string?,
     read id: number,
     read addedAt: number,
 }

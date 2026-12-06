@@ -23,7 +23,7 @@ It also takes [every widget's options](/api/ui/widget-options/).
 | --- | --- | --- |
 | `layout`, `columns`, `gap` |  | They work like a [panel's](/api/ui/panel/). |
 | `box` | `UIBox` | What it sits on. The default is the card look, with small edges. |
-| `style` | `UICardStyle` | `normal` is a tile, and `quiet` is a row of a list. A quiet card ignores `box`. |
+| `style` | `UICardStyle` | `normal` is a tile, and `quiet` is a row of a list. `tile` is a cell of a picture grid with no edge room: thin lines on its right and bottom, and a thick highlight outline inside it when pointed at, focused, or `selected`. `marked` is a row of a list with room on its sides only; `selected` gives it a raised fill and a highlight bar on its left edge. Quiet, tile and marked cards ignore `box`. |
 | `selected` | `boolean` | Shows a highlight outline, or the pill on a quiet card. |
 | `dragKind` | `string?` | A name for what the card carries, like `"item"`, so the player can [drag it](/api/ui/drag-and-drop/). `nil` means it can't be picked up. |
 | `dropKinds` | `{ string }?` | The kinds the player can drop on the card. |

@@ -763,6 +763,7 @@ export type RestoredEntities = {
 
 export type UndoDefinition = {
     read text: string,
+    read action: string?,
     read undo: () -> (),
     read entities: { read Entity }?,
     read joints: { read Joint }?,

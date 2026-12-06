@@ -36,6 +36,7 @@ Undo.add(player, {
 | Option | Type | Description |
 | --- | --- | --- |
 | `text` | `string` | What it takes back, for menus, like `"Weld"`, up to 80 letters. You have to give one. |
+| `action` | `string?` | What was done, up to 40 letters, like `"Weld"`, so a menu can show it apart from `text` (`"Wooden crate + Beam 1 m"`). |
 | `undo` | `() -> ()` | The function that takes it back. It runs once on the server, in your mod, even if it errors. You have to give one. |
 | `entities`, `joints` |  | What the entry is about. Once none of them is left, the entry goes away by itself, so the key always takes back something that's there. |
 

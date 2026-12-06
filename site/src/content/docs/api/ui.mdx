@@ -285,7 +285,7 @@ Checkboxes draw as on and off switches, sliders as a track with a round knob, an
 
 | Function | What it does |
 | --- | --- |
-| `UI.setTheme({ style?, accent?, scale? })` | `style` is `"soft"` (the default), `"dark"`, `"light"`, or `"glass"`. `accent` is the highlight color. `scale` sizes text and controls, from 0.5 to 3. Leave out what you don't want to change. It only changes how mods' menus look: the player's own settings, and the game's own windows, stay as the player set them. |
+| `UI.setTheme({ style?, accent?, scale? })` | `style` is `"sharp"`, `"soft"` (the default), `"dark"`, `"light"`, or `"glass"`. `accent` is the highlight color. `scale` sizes text and controls, from 0.5 to 3. Leave out what you don't want to change. It only changes how mods' menus look: the player's own settings, and the game's own windows, stay as the player set them. |
 | `UI.getTheme()` | The current `{ style, accent, scale, colors, sizes }`. |
 
 `colors` and `sizes` let a [canvas](#painting-your-own) match the theme. Sizes are in pixels, already multiplied by `scale`. Changing the tables you get back changes nothing.
