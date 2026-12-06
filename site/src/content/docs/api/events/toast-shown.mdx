@@ -1,0 +1,30 @@
+---
+title: Events.ToastShown
+description: Fires on a player's game for each toast a mod shows there, for the mod that draws them.
+member: ClientEvents.ToastShown
+covers: [Toast]
+summary: Fires for each toast to draw.
+group: Players
+related: [Toasts.show]
+guide: /api/toasts/
+---
+
+Experimental. Fires on a player's game for each toast to draw, from [`Toasts.show`](/api/toasts/show/) on this game or the server. Listen to it to draw toasts your own way.
+
+```lua client
+Events.ToastShown:connect(function(toast)
+    Log.info(`{toast.mod}: {toast.text} for {toast.seconds} s`)
+end)
+```
+
+## Handler gets
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `text` | `string` | The line, already in the player's language. |
+| `seconds` | `number` | How long to show it. |
+| `mod` | `string` | The mod that showed it. |
+| `key` | `string?` | Its key: a toast with the same mod and key should replace the one showing. |
+| `isFromServer` | `boolean` | Whether the server sent it. |
+
+Toasts from the mods that ship with the game don't fire when the player has turned off **Tips from the game**.

@@ -1788,6 +1788,10 @@ server        read ServerProfileReport.network: ServerTraffic
 server        read ServerProfileReport.sections: { ProfileTiming }
 server        read ServerProfileReport.ticks: ProfileTicks
 server        export type ServerRaycastHit = RaycastHit<ServerEntity>
+server        export type ServerToastOptions = {...}
+server        read ServerToastOptions.key: string?
+server        read ServerToastOptions.seconds: number?
+server        read ServerToastOptions.to: ServerPlayer?
 server        export type ServerTraffic = {...}
 server        read ServerTraffic.players: { PlayerTraffic }
 server        read ServerTraffic.receivedBytes: number
@@ -2053,6 +2057,15 @@ all           Timers.every: (seconds: number, callback: () -> ()) -> Connection
 all           Timers.now: () -> number
 all           Timers.ticks: () -> number
 all           Timers.ticksPerSecond: () -> number
+client        export type Toast = {...}
+client        read Toast.isFromServer: boolean
+client        read Toast.key: string?
+client        read Toast.mod: string
+client        read Toast.seconds: number
+client        read Toast.text: string
+client        export type ToastOptions = {...}
+client        read ToastOptions.key: string?
+client        read ToastOptions.seconds: number?
 all           export type TranslationValues = {...}
 all           read TranslationValues[string]: string | number
 all           declare Translations: {...}

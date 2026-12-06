@@ -1,15 +1,15 @@
 ---
 title: UI.font
-description: Loads a font file from your mod.
+description: Loads a font file from your mod or another one.
 member: UI.font
 covers: [Font]
-summary: Loads a font file from your mod.
+summary: Loads a font file from your mod or another one.
 group: Text
 related: [UI.measure, Painter:text]
 guide: /api/ui/#painting-your-own
 ---
 
-Loads a font file from your mod.
+Loads a font file from your mod, or from another mod in the game by its full name, like `"base:assets/fonts/stencil.ttf"`.
 
 ```lua
 local stencil = UI.font({ file = "assets/fonts/stencil.ttf" })
@@ -20,7 +20,7 @@ UI.label({ anchor = "top_center", text = "WANTED", textSize = 64, font = stencil
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `file` | `string` | A TTF, OTF, or WOFF file in your mod. Paths follow the rules of [`Files`](/api/files/#paths). |
+| `file` | `string` | A TTF, OTF, or WOFF file in your mod, or `"other_mod:path"` for another mod's. Paths follow the rules of [`Files`](/api/files/#paths). |
 
 ## Returns
 
@@ -30,5 +30,6 @@ UI.label({ anchor = "top_center", text = "WANTED", textSize = 64, font = stencil
 
 | When | Error |
 | --- | --- |
-| There's no file at that path. | `There's no font at ... in your mod.` |
+| There's no file at that path. | `There's no font at ....` |
+| The full name names a mod that isn't in the game. | `No mod in this game is called ...` |
 | The file isn't a font. | `... couldn't be read as a font. Use TTF, OTF, or WOFF.` |

@@ -928,6 +928,7 @@ export type ClientEvents = CommonEvents & {
     ServerListChanged: Signal<>,
     InputDeviceChanged: Signal<InputDevice>,
     ScreenResized: Signal<number, number>,
+    ToastShown: Signal<Toast>, -- experimental
     PermissionsChanged: Signal<Player>,
     RolesChanged: Signal<Player, { string }, { string }>,
     StatusAdded: Signal<Entity, AppliedStatus>,
@@ -1050,7 +1051,7 @@ export type OfferedInteraction = {
     read group: string?,
     read icon: string?,
     read count: number?, -- experimental
-    read refused: string?, -- experimental
+    read refusal: string?, -- experimental
 }
 
 export type InteractionOffer = {
@@ -1068,6 +1069,25 @@ declare Interactions: {
     read range: number,
     ask: (answer: (offer: InteractionOffer) -> (), options: InteractionAskOptions?) -> (),
     run: (name: string, answer: ((answer: RequestAnswer) -> ())?) -> (),
+}
+
+export type ToastOptions = {
+    read seconds: number?,
+    read key: string?,
+}
+
+-- A toast as the drawer gets it (Events.ToastShown): its text in the player's language, how
+-- long to show it, the mod that made it, its key if it has one, and whether the server sent it.
+export type Toast = {
+    read text: string,
+    read seconds: number,
+    read mod: string,
+    read key: string?,
+    read isFromServer: boolean,
+}
+
+declare Toasts: { -- experimental
+    show: (text: string, options: ToastOptions?) -> (), -- experimental
 }
 
 declare LocalPlayer: Player

@@ -1,0 +1,25 @@
+---
+title: Toasts
+description: Show a short line in the corner, out of the way, that fades on its own.
+---
+
+import Realms from '../../../components/Realms.astro';
+import Members from '../../../components/Members.astro';
+
+<Realms server client />
+
+Experimental. A toast is one short line that shows for a few seconds and fades, for something a player wouldn't otherwise know, like "Shoot its fans first." Keep them rare: players come knowing how a sandbox works.
+
+```lua client
+Toasts.show("Saved.")
+```
+
+```lua server
+Toasts.show("The round starts in 10 seconds.", { seconds = 6 })
+```
+
+The engine only passes toasts on. A mod draws them by listening to [`Events.ToastShown`](/api/events/toast-shown/); in Sandbox, Base's `toast` mod does, and its look (corner, size, colours, timing) is set in its settings. Replace it with your own drawer to change everything.
+
+A player who turns off **Tips from the game** in the settings doesn't get toasts from the mods that ship with the game. A server's own mods' toasts still come through.
+
+<Members area="toasts" />

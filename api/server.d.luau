@@ -1753,6 +1753,16 @@ export type InteractionRequest = {
     reason: string?,
 }
 
+export type ServerToastOptions = {
+    read seconds: number?,
+    read key: string?,
+    read to: ServerPlayer?,
+}
+
+declare Toasts: { -- experimental
+    show: (text: string, options: ServerToastOptions?) -> (), -- experimental
+}
+
 declare Interactions: {
     read range: number,
     add: (name: string, definition: InteractionDefinition) -> Connection,

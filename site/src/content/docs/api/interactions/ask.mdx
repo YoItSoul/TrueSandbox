@@ -31,7 +31,7 @@ The offer:
 | Field or signal | Type | Description |
 | --- | --- | --- |
 | `target` | `Entity?` | The entity looked at, or `nil` when there's nothing to do. |
-| `interactions` | `{ OfferedInteraction }` | What the player can do, in order, at most 64. Each has `name`, `text`, `group`, and `icon`, with `text` and `group` already translated. `icon` is a picture's full name, which `UI.image({ file = icon })` shows. One the server refused with a reason has `refused`, the reason, translated: show it greyed with the reason, since running it is refused. |
+| `interactions` | `{ OfferedInteraction }` | What the player can do, in order, at most 64. Each has `name`, `text`, `group`, and `icon`, with `text` and `group` already translated. `icon` is a picture's full name, which `UI.image({ file = icon })` shows. One the server refused with a reason has `refusal`, the reason, translated: show it greyed with the reason, since running it is refused. |
 | `waitSeconds` | `number?` | Only on an empty offer to an ask that came too soon: how long to wait, at most 0.2 seconds, before asking again. |
 | `targets` | `{ Entity }?` | Only when you asked with `targets`: the ones at least one interaction is offered for. Leave the rest out of your menu, or grey them. |
 

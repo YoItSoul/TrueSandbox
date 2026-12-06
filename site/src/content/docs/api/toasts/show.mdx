@@ -1,0 +1,40 @@
+---
+title: Toasts.show
+description: Shows a short line that fades on its own, on this player's game or on players' games from the server.
+member: Toasts.show
+covers: [ToastOptions, ServerToastOptions]
+summary: Shows a short line that fades on its own.
+group: Toasts
+related: [ClientEvents.ToastShown]
+guide: /api/toasts/
+---
+
+Experimental. Shows a short line that fades on its own. On a player's game it shows there; on the server it goes to every player, or to one with `to`.
+
+```lua client
+Toasts.show("Shoot its fans first.", { key = "drone_fans" })
+```
+
+```lua server
+Toasts.show("You're in the lead.", { to = player, seconds = 5 })
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `text` | `string` | The line, 1 to 200 bytes. It's translated into the player's language from your mod's translations. |
+| `options` | `ToastOptions?` | How long, and which earlier toast it replaces. |
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `seconds` | `number?` | How long it shows, 1 to 15. The default is 4. |
+| `key` | `string?` | A name, up to 64 bytes. A toast with the same key from your mod replaces the one showing, like a counter, instead of adding another. |
+| `to` | `ServerPlayer?` | Server only: the one player to show it to. Without it, everyone. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `text` is empty or longer than 200 bytes. | The message says how long it can be. |
+| `seconds` is outside 1 to 15. | The message gives the range. |

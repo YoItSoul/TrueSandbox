@@ -3949,6 +3949,15 @@
 			"experimental": false
 		}
 	],
+	"ClientEvents.ToastShown": [
+		{
+			"declaration": "ClientEvents.ToastShown: Signal<Toast>",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"ClientNet.listen": [
 		{
 			"declaration": "ClientNet.listen: <T>(descriptor: NetDescriptor<T>, handler: (payload: T) -> ()) -> Connection",
@@ -12791,9 +12800,9 @@
 			"experimental": false
 		}
 	],
-	"OfferedInteraction.refused": [
+	"OfferedInteraction.refusal": [
 		{
-			"declaration": "read OfferedInteraction.refused: string?",
+			"declaration": "read OfferedInteraction.refusal: string?",
 			"realms": [
 				"client"
 			],
@@ -19596,6 +19605,33 @@
 			"experimental": true
 		}
 	],
+	"ServerToastOptions.key": [
+		{
+			"declaration": "read ServerToastOptions.key: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerToastOptions.seconds": [
+		{
+			"declaration": "read ServerToastOptions.seconds: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerToastOptions.to": [
+		{
+			"declaration": "read ServerToastOptions.to: ServerPlayer?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"ServerTraffic.players": [
 		{
 			"declaration": "read ServerTraffic.players: { PlayerTraffic }",
@@ -22432,6 +22468,95 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"Toast.isFromServer": [
+		{
+			"declaration": "read Toast.isFromServer: boolean",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"Toast.key": [
+		{
+			"declaration": "read Toast.key: string?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"Toast.mod": [
+		{
+			"declaration": "read Toast.mod: string",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"Toast.seconds": [
+		{
+			"declaration": "read Toast.seconds: number",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"Toast.text": [
+		{
+			"declaration": "read Toast.text: string",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"ToastOptions.key": [
+		{
+			"declaration": "read ToastOptions.key: string?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"ToastOptions.seconds": [
+		{
+			"declaration": "read ToastOptions.seconds: number?",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"Toasts": [
+		{
+			"declaration": "declare Toasts: {...}",
+			"realms": [
+				"server",
+				"client"
+			],
+			"experimental": true
+		}
+	],
+	"Toasts.show": [
+		{
+			"declaration": "Toasts.show: (text: string, options: ServerToastOptions?) -> ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		},
+		{
+			"declaration": "Toasts.show: (text: string, options: ToastOptions?) -> ()",
+			"realms": [
+				"client"
+			],
+			"experimental": true
 		}
 	],
 	"ToolCatch.bone": [
@@ -33114,6 +33239,15 @@
 			"experimental": false
 		}
 	],
+	"type ServerToastOptions": [
+		{
+			"declaration": "export type ServerToastOptions = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"type ServerTraffic": [
 		{
 			"declaration": "export type ServerTraffic = {...}",
@@ -33606,6 +33740,24 @@
 			"declaration": "export type ThrowOptions = {...}",
 			"realms": [
 				"server"
+			],
+			"experimental": false
+		}
+	],
+	"type Toast": [
+		{
+			"declaration": "export type Toast = {...}",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"type ToastOptions": [
+		{
+			"declaration": "export type ToastOptions = {...}",
+			"realms": [
+				"client"
 			],
 			"experimental": false
 		}
