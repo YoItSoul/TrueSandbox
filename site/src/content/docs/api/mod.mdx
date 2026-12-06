@@ -5,6 +5,7 @@ description: Information about your own mod.
 
 import Realms from '../../../components/Realms.astro';
 import Members from '../../../components/Members.astro';
+import Example from '../../../components/Example.astro';
 
 <Realms server client shared />
 
@@ -15,6 +16,10 @@ Log.info(`{Mod.id} version {Mod.version}`)
 <Members area="mod" group="Your mod" />
 
 <Members area="mod" group="Other mods" />
+
+A card with this mod's version, the game's, and which mods it can use are on this server:
+
+<Example name="mod/about_card" />
 
 ## The game
 

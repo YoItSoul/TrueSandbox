@@ -1,0 +1,13 @@
+{
+	"alt": "The top left corner of the screen: a dark card headed About Card 1.2.0, a small grey line saying it was made for API 0.2 and runs on the game's 0.2.0, then Impacts: here, so it's used, and Explosions: not on this server",
+	"with": [
+		"impacts"
+	],
+	"frames": 60,
+	"crop": {
+		"x": 0,
+		"y": 0,
+		"width": 900,
+		"height": 300
+	}
+}

@@ -1,0 +1,6 @@
+id = "about_card"
+name = "About Card"
+version = "1.2.0"
+api_version = "0.2"
+description = "A card saying which version of this mod is running, on which game, and which mods it works with are here too."
+authors = ["True Sandbox"]
