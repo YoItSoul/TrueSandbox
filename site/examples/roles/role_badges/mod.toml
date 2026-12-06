@@ -1,0 +1,6 @@
+id = "role_badges"
+name = "Role Badges"
+version = "0.1.0"
+api_version = "0.2"
+description = "A Police role given for an hour, and a card on your screen with a badge for each role you hold and how long it lasts."
+authors = ["True Sandbox"]

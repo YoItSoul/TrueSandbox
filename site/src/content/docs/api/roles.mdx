@@ -5,6 +5,7 @@ description: Say what someone is (VIP, builder, police) beside their rank, and c
 
 import Realms from '../../../components/Realms.astro';
 import Members from '../../../components/Members.astro';
+import Example from '../../../components/Example.astro';
 
 <Realms server client />
 
@@ -47,6 +48,10 @@ A role's `permissions` are added to what the player's rank gives, and its `deny`
 <Realms client />
 
 A role with `public = true` reaches every player's game, for badges, nameplates, and doors that open only for the police. Other roles reach only the holder's game and the server. `player.roles`, `player:hasRole`, and `Events.RolesChanged` work on players' games with what that game can see, and `LocalPlayer:can(permission)` reads its own permissions, for menus. The server still checks every request.
+
+Here the server gives everyone a public Police role for an hour, and each player's game shows a badge for every role they hold:
+
+<Example name="roles/role_badges" />
 
 ## Ranks
 

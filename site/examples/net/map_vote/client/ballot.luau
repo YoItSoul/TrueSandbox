@@ -4,7 +4,7 @@
 -- vote; the counts change only when the server's totals arrive.
 local Shared = require("../shared/vote")
 
-local window = UI.window({ title = "Next map", anchor = "center" })
+local window = UI.window({ title = "Vote for the next map", anchor = "center" })
 local buttons: { UIButton } = {}
 
 for index, name in Shared.CHOICES do
