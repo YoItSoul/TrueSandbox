@@ -162,6 +162,8 @@ local note: UIPanel? = nil
 
 -- A line of small words in a window of its own, at the top of the
 -- screen, under the HUD's own top line.
+-- A line of text in a box, below the weapon slots along the top, and
+-- clear of the tool gun's card at the bottom.
 local function boxedLine(y: number, text: string): (UIPanel, UILabel)
     local box = UI.panel({ anchor = "top_center", offset = { x = 0, y = y }, box = "window" })
     return box, UI.label({ parent = box, text = text, role = "small" })
@@ -174,7 +176,7 @@ local function sayHow()
     if barText then
         (barText :: UILabel).text = text
     else
-        bar, barText = boxedLine(90, text)
+        bar, barText = boxedLine(170, text)
     end
 end
 
@@ -193,7 +195,7 @@ local function tell(text: string)
     if note then
         note:destroy()
     end
-    local shown = boxedLine(140, text)
+    local shown = boxedLine(220, text)
     note = shown
     Timers.after(NOTE_SECONDS, function()
         if note == shown then
@@ -397,7 +399,11 @@ end
 local DRAG_START = 6
 
 local dragFrom: Point2? = nil
-local dragBox: UIPanel? = nil
+-- The box is drawn as a thin edge round a faint fill, so you see what's
+-- inside it as you drag.
+local dragBox: UICanvas? = nil
+local FILL = Color.new(1, 1, 1, 0.08)
+local EDGE = Color.new(1, 1, 1, 0.85)
 
 local function corners(from: Point2, to: Point2): (number, number, number, number)
     return math.min(from.x, to.x), math.min(from.y, to.y), math.max(from.x, to.x), math.max(from.y, to.y)
@@ -421,15 +427,56 @@ local function insideBox(from: Point2, to: Point2): { Entity }
     return inside
 end
 
+local function paintBox(paint: Painter, width: number, height: number)
+    paint:rect({ x = 0, y = 0, width = width, height = height, color = FILL })
+    paint:rect({ x = 0, y = 0, width = width, height = height, color = EDGE, outline = 1.5 })
+end
+
 local function drawBox(from: Point2, to: Point2)
     local left, top, right, bottom = corners(from, to)
     if not dragBox then
-        dragBox = UI.panel({ anchor = "top_left", box = "inset", clickThrough = true })
+        dragBox = UI.canvas({ anchor = "top_left", width = 1, height = 1, draw = paintBox })
     end
-    local box = dragBox :: UIPanel
+    local box = dragBox :: UICanvas
     box.offset = { x = left, y = top }
     box.width = math.max(right - left, 1)
     box.height = math.max(bottom - top, 1)
+    box:redraw()
+end
+
+-- While you drag, what the box would select is outlined as if the
+-- pointer were on it, a few times a second (each check looks along a
+-- ray, so not every frame).
+local PREVIEW_SECONDS = 0.1
+local previewed: { Entity } = {}
+local nextPreview = 0
+
+local function clearPreview()
+    for _, entity in previewed do
+        if entity:isValid() and not isSelected(entity) and entity ~= hovered then
+            unmark(entity)
+        end
+    end
+    table.clear(previewed)
+end
+
+local function preview(from: Point2, to: Point2)
+    if Timers.now() < nextPreview then
+        return
+    end
+    nextPreview = Timers.now() + PREVIEW_SECONDS
+    local inside = insideBox(from, to)
+    for _, entity in previewed do
+        if entity:isValid() and not table.find(inside, entity) and not isSelected(entity) and entity ~= hovered then
+            unmark(entity)
+        end
+    end
+    for _, entity in inside do
+        if not isSelected(entity) then
+            mark(entity, HOVERED)
+        end
+    end
+    previewed = inside
 end
 
 function endDrag()
@@ -438,6 +485,7 @@ function endDrag()
     end
     dragBox = nil
     dragFrom = nil
+    clearPreview()
 end
 
 local function isDragged(from: Point2, to: Point2): boolean
@@ -525,9 +573,13 @@ Events.Update:connect(function()
     local from = dragFrom
     if from and isDragged(from, UI.mouse()) then
         drawBox(from, UI.mouse())
+        preview(from, UI.mouse())
     end
+    -- Pieces of the map aren't things to pick: pressing on the floor
+    -- starts a box, and right clicking it keeps what you've selected.
     local hit = Cameras.pick({ range = settings.pickRange })
-    hover(if hit then hit.entity else nil)
+    local entity = if hit then hit.entity else nil
+    hover(if entity and not entity:hasTag("map") then entity else nil)
 end)
 
 Events.LocalPlayerDied:connect(putAway)

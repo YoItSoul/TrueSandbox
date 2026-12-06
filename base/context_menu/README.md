@@ -5,8 +5,8 @@ Tap **C** (or hold it) for a pointer, and pick things with it:
 - The thing under the pointer gets a thin white outline.
 - **Left click** selects it, and only it. Left click on nothing clears what you've selected.
 - **Ctrl + left click** adds it to what you've selected, or takes it off again. You can select up to 64 things.
-- **Press on nothing and drag** a box to select everything you can see whose middle is inside it (Ctrl adds them to what you have). Things hidden behind others are left out.
-- **Right click** shows what you can do with everything selected, like **Freeze (5)**. Pick one and it happens to each of them. Things nothing on the list works on are greyed out.
+- **Press on nothing and drag** a box to select everything you can see whose middle is inside it (Ctrl adds them to what you have). The floor and the rest of the map count as nothing, and what the box will take is outlined as you drag. Things hidden behind others are left out.
+- **Right click** shows what you can do with everything selected, like **Freeze (5)**. On a thing you haven't selected, it selects that thing first; on the floor, it keeps what you have. Pick one and it happens to each of them. Things nothing on the list works on are greyed out.
 - Hold C, select, and let go to see the list straight away.
 - Tap C again, or press Escape, to put the pointer away. You can keep walking while it's out.
 
