@@ -160,11 +160,11 @@ local Railgun = Weapons.define({
     spread = 0,
 })
 
--- The Melee Pack (licensed builds) brings a crowbar model and a
--- one-handed hold for the KINEMATION arms. Without it, Basic Weapons'
--- plain crowbar is held in Basic Weapons' own one-handed hold. Either
--- way, bodies swing it with the Universal Animation Library's sword
--- attack.
+-- The Melee Pack (licensed builds) brings a crowbar model, the overhead
+-- swing other players see, and a one-handed hold for the KINEMATION arms.
+-- Without it, Basic Weapons' plain crowbar is held in Basic Weapons' own
+-- one-handed hold, and bodies swing it with the Universal Animation
+-- Library's sword attack.
 local HAS_MELEE_PACK = Models.get("licensed_melee:crowbar") ~= nil
 local CROWBAR_MODEL = if HAS_MELEE_PACK then "licensed_melee:crowbar" else "crowbar_basic"
 -- Arms hold it at its grip, turned back over the right shoulder; on its
@@ -190,9 +190,9 @@ local Crowbar = Weapons.define({
     melee = {
         range = 2,
         arc = 60,
-        blowSeconds = 0.3, -- the swing's blow lands 0.3 s in
+        blowSeconds = 0.3, -- the overhead swing's blow lands 0.3 s in
         missSeconds = 1.2, -- a miss swings on through and takes longer to recover
-        animation = "ual:Sword_Attack",
+        animation = if HAS_MELEE_PACK then "licensed_melee:overhead_swing" else "ual:Sword_Attack",
     },
     effects = { impact = "melee_impact" },
 })
