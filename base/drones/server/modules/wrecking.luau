@@ -2,6 +2,7 @@
 
 local Kinds = require("../../shared/drones")
 local Drone = require("./drone")
+local Whine = require("./whine")
 
 -- ============================================================
 -- Damage and wrecks
@@ -47,6 +48,7 @@ end
 
 -- The body blows up, and every fan with it.
 function Wrecking.explode(drone: Drone.Drone)
+    Whine.stop(drone)
     while #drone.fans > 0 do
         blowFan(drone, 1, false)
     end
@@ -63,6 +65,7 @@ end
 local function startFalling(drone: Drone.Drone, now: number)
     drone.fallingSince = now
     drone.body:setValue("falling", true)
+    Whine.stop(drone)
     if drone.gun.entity:isValid() then
         drone.gun.entity:setValue(Kinds.GUN_SPIN, 0, { visibleTo = "everyone" })
     end

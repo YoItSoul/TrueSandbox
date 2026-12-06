@@ -4,6 +4,7 @@ local Kinds = require("../../shared/drones")
 local Drone = require("./drone")
 local Hunting = require("./hunting")
 local Turret = require("./turret")
+local Whine = require("./whine")
 
 -- ============================================================
 -- The minigun
@@ -36,6 +37,7 @@ local function spinTo(drone: Drone.Drone, wanted: number, dt: number)
     local rate = FULL_SPIN / (if wanted > drone.gunSpin then SPIN_UP_SECONDS else SPIN_DOWN_SECONDS)
     local before = drone.gunSpin
     drone.gunSpin = math.clamp(wanted, before - rate * dt, before + rate * dt)
+    Whine.update(drone, drone.gunSpin / FULL_SPIN)
     if math.abs(drone.gunSpin - before) > 0.01 or (wanted == 0 and before ~= 0) then
         if drone.gun.entity:isValid() then
             drone.gun.entity:setValue(Kinds.GUN_SPIN, drone.gunSpin, { visibleTo = "everyone" })
