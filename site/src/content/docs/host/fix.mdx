@@ -20,7 +20,7 @@ These show on the loading screen when joining a server doesn't work. The screen 
 Nothing came back from that address for 20 seconds. Go down this list:
 
 1. **The address.** Is it typed right, with the port after a colon if the server isn't on 27020 (`203.0.113.7:27025`)? Copy it from the [server list](https://true.studioblack.dev/servers/) or the host's screen if you can.
-2. **The server is running.** A game hosted from the menu needs **Let others join** ticked. A dedicated server must have printed `Hosting on port`.
+2. **The server is running.** A game hosted from the menu needs **Players** set to **Let others join**. A dedicated server must have printed `Hosting on port`.
 3. **Same network or not.** At the host's house, use the host's [computer address](/host/ports/#your-computers-address) (like `192.168.1.20`), not the public one: [joining your own public address from home often fails](/host/ports/#check-it-worked).
 4. **Over the internet,** the host has to [forward UDP 27020](/host/ports/#forward-the-ports) and [allow it through the firewall](/host/ports/#the-firewall). If the host's internet is behind [CGNAT](/host/ports/#it-still-doesnt-work-cgnat), forwarding can't work.
 5. **Your own network** might block games (school, work, some public Wi-Fi). Try from home or a phone hotspot.
@@ -51,7 +51,7 @@ Passwords are case-sensitive. Server owners: it's `password` in [server.toml](/h
 
 > This server needs a password.
 
-Type it in the **Password** box on **Join a game**, then press **Join**. Servers with a password show a lock on the server list, and on **Find a server** picking one asks for its password first.
+Servers with a password show a lock on **Servers**. Pick one and type its password in the box beside **JOIN**, then press **JOIN**. Joining by address, the server asks for it as you join.
 
 ### The server is full
 
@@ -123,7 +123,7 @@ Your game waits about 20 seconds with no answer before it decides the server is 
 
 > The server is shutting down. If it's restarting, you can rejoin in a moment.
 
-Its host stopped or restarted it, and it told your game why, sometimes with a few words of their own after "The host says:". Join it again in a minute: it's in **Recent servers**. "The host left, so the game ended." means the player hosting it quit or went back to the menu.
+Its host stopped or restarted it, and it told your game why, sometimes with a few words of their own after "The host says:". Join it again in a minute: it's under **Played on**. "The host left, so the game ended." means the player hosting it quit or went back to the menu.
 
 ### A download stops on a file
 

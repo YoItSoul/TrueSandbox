@@ -46,6 +46,10 @@ local function build(): Backdrop
         end,
     })
 
+    Layout.onRefresh(function()
+        canvas.width = Layout.SCREEN_WIDTH
+        canvas.height = Layout.SCREEN_HEIGHT
+    end)
     local function show(map: MapDescriptor?)
         canvas.draw = function(paint, width, height)
             if map then

@@ -56,7 +56,7 @@ On Linux, the same settings follow `./TrueSandbox.x86_64 --headless --`. Games h
 
 ## Tags
 
-`tags = ["build", "chill", "eu"]` show on your row in **Find a server**, are searched, and fill the **Every tag** filter. Up to 5, each up to 16 characters: a to z, digits, and hyphens between words, like `"build-night"` (capitals are shown lower case).
+`tags = ["build", "chill", "eu"]` show on **Servers** when your server is picked, and a search finds them. Up to 5, each up to 16 characters: a to z, digits, and hyphens between words, like `"build-night"` (capitals are shown lower case).
 
 Common tags:
 
@@ -76,7 +76,7 @@ Plain text only: nothing on the loading screen can be clicked, play sound, or lo
 
 ## Password
 
-`password = "open sesame"` (case-sensitive) lets in only players who type it on **Join a game**; the list shows a lock. A listed server without one says so in its ready banner. Hosting from the game, use the **Password** box on the Hosting card or in **Let others join**.
+`password = "open sesame"` (case-sensitive) lets in only players who type it as they join; the list shows a lock. A listed server without one says so in its ready banner. Hosting from the game, use the **Password** box on the Hosting card or in **Let others join**.
 
 The password never crosses the network: the player's game proves it knows it. Five wrong guesses in a minute make that address wait a minute.
 
@@ -180,7 +180,7 @@ A role or rank that lists `freedom:noclip` in `admin.toml` lets its holders fly 
 
 ## The server list
 
-A dedicated server with a `title`, or a game hosted with **Show it on the public server list** ticked, is on [true.studioblack.dev/servers](https://true.studioblack.dev/servers/) within a minute: title, description, tags, rating, mode, map, players, and the address to join. Players can star it in **Find a server**; their game then asks your server directly, even when the list is down. A mode built on another shows both names, like **Heist · Deathmatch**.
+A dedicated server with a `title`, or a game hosted with **Public list** on, is on [true.studioblack.dev/servers](https://true.studioblack.dev/servers/) within a minute: title, description, tags, rating, mode, map, players, and the address to join. Players can star it on **Servers**; their game then asks your server directly, even when the list is down. A mode built on another shows both names, like **Heist · Deathmatch**.
 
 - **Stay off it:** `listed = false` (or `--unlisted`). Friends still join by address.
 - **It needs a title.** Until then it stays off, and its ready banner says so.
@@ -249,7 +249,7 @@ These only work on the command line:
 | Setting | What it does |
 | --- | --- |
 | `--server` | Runs a dedicated server: no window of its own, no player of its own. Add Godot's `--headless` before the `--`. |
-| `--host` | Plays and hosts at the same time, like ticking **Let others join** in the menu. Reads `server.toml` too. |
+| `--host` | Plays and hosts at the same time, like picking **Let others join** in the menu. Reads `server.toml` too. |
 | `--server-folder <folder>` | Where the server keeps `server.toml`, `admin.toml`, `bans.txt`, and its logs. Usually the [game's data folder](/host/admins/#the-server-folder); start-server.bat uses the `server` folder next to it. |
 | `--bans <file>` | Where this server's bans are kept. Usually `bans.txt` in the server folder. See [the ban file](/host/admins/#the-ban-file). |
 | `--no-console` | Don't read commands typed into the server window (only needed if something else is feeding it text). |

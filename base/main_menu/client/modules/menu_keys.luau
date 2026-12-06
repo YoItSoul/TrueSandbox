@@ -46,18 +46,6 @@ local search = Input.action("main_menu_search", {
     title = "Search a list",
     category = CATEGORY,
 })
-local pageUp = Input.action("main_menu_page_up", {
-    keys = { "PageUp" },
-    buttons = { "LeftTrigger" },
-    title = "A screen up in a list",
-    category = CATEGORY,
-})
-local pageDown = Input.action("main_menu_page_down", {
-    keys = { "PageDown" },
-    buttons = { "RightTrigger" },
-    title = "A screen down in a list",
-    category = CATEGORY,
-})
 local choose = Input.action("ui_accept")
 local back = Input.action("ui_cancel")
 local more = Input.action("menu_secondary")
@@ -72,8 +60,6 @@ export type Actions = {
     following: () -> (),
     play: () -> (),
     search: () -> (),
-    pageUp: () -> (),
-    pageDown: () -> (),
 }
 
 local function bind(actions: Actions)
@@ -81,8 +67,6 @@ local function bind(actions: Actions)
     following.pressed:connect(actions.following)
     play.pressed:connect(actions.play)
     search.pressed:connect(actions.search)
-    pageUp.pressed:connect(actions.pageUp)
-    pageDown.pressed:connect(actions.pageDown)
 end
 
 local function isController(): boolean

@@ -43,15 +43,15 @@ local function build(parent: UIParent, actions: Actions): ListMessage
     local box = UI.panel({
         parent = parent,
         gap = Layout.GAP,
-        width = Layout.PAGE_WIDTH,
+        width = Layout.ROW_WIDTH,
         visible = false,
     })
-    local text = UI.label({ parent = box, text = "", width = Layout.PAGE_WIDTH, align = "center" })
+    local text = UI.label({ parent = box, text = "", width = Layout.ROW_WIDTH, align = "center" })
     local note = UI.label({
         parent = box,
         text = "",
         role = "small",
-        width = Layout.PAGE_WIDTH,
+        width = Layout.ROW_WIDTH,
         align = "center",
     })
     -- Empty panels that grow on both sides keep the buttons in the middle.

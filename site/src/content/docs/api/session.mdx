@@ -152,7 +152,7 @@ Session.start({ gameMode = "traitor", map = "foundry", bots = { skill = "normal"
 
 `players` is how many players the bots fill the game up to, people included. The mode reads the host's choice on the server with [`Session.bots()`](/api/session/bots/) as it loads, and adds the [bots](/api/players/#bots) itself: Traitor fills the game up to `players` (never fewer than a round needs), and sends one away as each person joins. Without `players`, the mode decides how many. Only the host's own menu picks bots, so a player's game never can.
 
-The base main menu shows **Fill the game with bots**, **How many** ("You and 7 bots" when you play alone, "8 players" when others can join; 8 to start with), and how well they play (Easy, Normal, or Hard) in Who can play for a mode that can use them, kept for each mode. It's on with Just me, so a mode like Traitor starts a round alone. With Let others join it's the host's choice, off to start with, under **More**.
+The base main menu shows **Fill with bots**, **How many** ("You and 7 bots" when you play alone, "8 players" when others can join; 8 to start with), and **They play on** (Easy, Normal, or Hard) under **Bots** for a mode that can use them, kept for each mode. It's on with Just me, so a mode like Traitor starts a round alone, and off to start with when others can join.
 
 ## Mode settings
 
@@ -164,7 +164,7 @@ Session.start({ gameMode = "traitor", map = "foundry", settings = { round_minute
 
 The mode reads them on the server with [`Session.modeSettings()`](/api/session/mode-settings/), with the defaults filled in for any the host didn't pick. They're fixed for the whole game, so there's nothing to watch for. A dedicated server sets them in [`[mode_settings]`](/host/make-it-yours/#mode-settings), and [recent games](/api/session/recent-games/) remember them, so playing one again starts it the same way.
 
-The base main menu shows the picked mode's settings under the tiles, folded away to start with, under its name ("Traitor's settings"). A number is a slider with its value beside it, a switch is a checkbox, and a choice is a dropdown. It keeps what you picked for each mode, and Play again brings back what a game was played with.
+The base main menu shows the picked mode's settings under its name, in the right column of Play. A number is a slider with its value beside it, a switch is On and Off, and a choice is a dropdown. It keeps what you picked for each mode.
 
 ## Reach
 
