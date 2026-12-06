@@ -161,7 +161,7 @@ Every server proves which server it is with a key, and your game remembers the k
 
 > This server can't tell that you meant to join it: your game reached it at *address*, which isn't its own address. If another server sent you here, it may be trying to sign in here as you.
 
-Your game signs the address it really connected to, and the server checks it's one of its own, so no other server can pass your sign-in on. The server knows this computer's addresses and the one the server list reached it at.
+Your game signs the address it really connected to, and the server checks it's one of its own, so no other server can pass your sign-in on. The server knows this computer's addresses, the one the server list reached it at, and what `join_address` names.
 
 - **If another server sent you here** (you joined one server and got this message), leave it: that server passed your sign-in on to this one.
 - **If you joined this server yourself**, its owner needs to add the address in the message to `addresses` in [server.toml](/host/make-it-yours/#all-settings), like `addresses = ["203.0.113.7:27100"]`, then restart it. That's needed when a router or Docker sends players to the server from another port, or the server has a second public address.

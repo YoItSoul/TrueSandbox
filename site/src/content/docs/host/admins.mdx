@@ -324,7 +324,7 @@ Each copy of the game makes an identity on first start (`identity.key` in the [g
 - **Lost it?** A new key is made, and returning players see "The server at ... has a new key" once and choose **Join anyway**. What your mods saved on their computers stays with the old key, so they start with empty saves. An unreadable file is kept as `server.key.broken`.
 - **Never share it.** Only its public half is sent.
 
-The server also checks each player's game reached one of its own addresses (this computer's, its adapters', the one the server list reached, and, for a game hosted at home, the internet address its router gives when asked over UPnP on the home network). A rented server has no home router to ask, so list it, or write its address in `addresses`. If a router or Docker forwards players from another port, add that address to [`addresses`](/host/make-it-yours/#all-settings), or they're told [the server doesn't know that address](/host/fix/#the-server-doesnt-know-that-address).
+The server also checks each player's game reached one of its own addresses (this computer's, its adapters', the one the server list reached, and, for a game hosted at home, the internet address its router gives when asked over UPnP on the home network). A rented server has no home router to ask, so list it, or write its address or name in `join_address`. If a router or Docker forwards players from another port, add that address to [`addresses`](/host/make-it-yours/#all-settings), or they're told [the server doesn't know that address](/host/fix/#the-server-doesnt-know-that-address).
 
 ## The admin log everyone reads
 
