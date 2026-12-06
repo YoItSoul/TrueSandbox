@@ -1288,6 +1288,11 @@ all           read ProfileBlock.calls: number
 all           read ProfileBlock.mod: string
 all           read ProfileBlock.name: string
 all           read ProfileBlock.seconds: number
+all           export type ProfileCall = {...}
+all           read ProfileCall.calls: number
+all           read ProfileCall.mod: string
+all           read ProfileCall.name: string
+all           read ProfileCall.seconds: number
 all           export type ProfileFunction = ProfileLine & {...}
 all           read ProfileFunction.total: number
 all           export type ProfileLine = {...}
@@ -1306,6 +1311,7 @@ all           read ProfileReport.mods: { ModProfileTiming }
 all           read ProfileReport.sections: { ProfileTiming }
 all           export type ProfileSamples = {...}
 all           read ProfileSamples.blocks: { ProfileBlock }
+all           read ProfileSamples.calls: { ProfileCall }
 all           read ProfileSamples.functions: { ProfileFunction }
 all           read ProfileSamples.lines: { ProfileLine }
 all           read ProfileSamples.recording: boolean

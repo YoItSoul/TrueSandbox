@@ -2,7 +2,7 @@
 title: Profiler.samples
 description: Lists the busiest lines and functions a recording found this side's scripts in, with their mod, file, and line.
 member: Profiler.samples
-covers: [ProfileSamples, ProfileLine, ProfileFunction, ProfileBlock]
+covers: [ProfileSamples, ProfileLine, ProfileFunction, ProfileBlock, ProfileCall]
 summary: Lists the busiest lines and functions a recording found.
 group: Profiler
 related: [Profiler.startRecording, Profiler.stopRecording]
@@ -32,6 +32,7 @@ end
 | `lines` | `{ ProfileLine }` | The busiest lines, most samples first, 200 at most. |
 | `functions` | `{ ProfileFunction }` | The busiest functions, by `total`, most first, 200 at most. |
 | `blocks` | `{ ProfileBlock }` | The blocks of work timed with [`Profiler.measure`](/api/timers/profiler-measure/) while it recorded, most seconds first: each with its `mod`, `name`, how many `calls`, and the `seconds` they took in all. |
+| `calls` | `{ ProfileCall }` | The engine functions the scripts called while it recorded, most seconds first, 200 at most: each with the `mod` that called it, its `name` (like `"Entities.spawn"`, or just the method's name for a method), how many `calls`, and the `seconds` they took in all, counting any script they ran. |
 
 Each line or function says:
 
@@ -43,5 +44,13 @@ Each line or function says:
 | `line` | `number` | The line, or for a function, the line it starts on. |
 | `self` | `number` | Samples on this line, or in this function's own code. |
 | `total` | `number` | Functions only: samples in it and in everything it called. |
+
+To find which engine calls cost a mod the most:
+
+```lua
+for _, call in Profiler.samples().calls do
+    print(`{call.mod} called {call.name} {call.calls} times, {math.round(call.seconds * 1000)} ms in all`)
+end
+```
 
 A share of the time is `self` or `total` over `samples`. Luau checks in when a function is called and at each turn of a loop, so a busy loop's samples land on the loop's first line, not spread across its body: look at that line and the ones under it.

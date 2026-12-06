@@ -14617,6 +14617,50 @@
 			"experimental": false
 		}
 	],
+	"ProfileCall.calls": [
+		{
+			"declaration": "read ProfileCall.calls: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ProfileCall.mod": [
+		{
+			"declaration": "read ProfileCall.mod: string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ProfileCall.name": [
+		{
+			"declaration": "read ProfileCall.name: string",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ProfileCall.seconds": [
+		{
+			"declaration": "read ProfileCall.seconds: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"ProfileFunction.total": [
 		{
 			"declaration": "read ProfileFunction.total: number",
@@ -14774,6 +14818,17 @@
 	"ProfileSamples.blocks": [
 		{
 			"declaration": "read ProfileSamples.blocks: { ProfileBlock }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ProfileSamples.calls": [
+		{
+			"declaration": "read ProfileSamples.calls: { ProfileCall }",
 			"realms": [
 				"server",
 				"client",
@@ -32379,6 +32434,17 @@
 	"type ProfileBlock": [
 		{
 			"declaration": "export type ProfileBlock = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"type ProfileCall": [
+		{
+			"declaration": "export type ProfileCall = {...}",
 			"realms": [
 				"server",
 				"client",

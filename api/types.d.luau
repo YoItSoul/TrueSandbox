@@ -1257,6 +1257,16 @@ export type ProfileSamples = {
     read lines: { ProfileLine },
     read functions: { ProfileFunction },
     read blocks: { ProfileBlock },
+    read calls: { ProfileCall },
+}
+
+-- An engine function called while recording: whose mod called it, its name, like
+-- "Entities.spawn", how many times, and the seconds they took in all.
+export type ProfileCall = {
+    read mod: string,
+    read name: string,
+    read calls: number,
+    read seconds: number,
 }
 
 -- A block of work timed with Profiler.measure while recording: whose mod, its name, how many
