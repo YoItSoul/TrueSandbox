@@ -127,12 +127,17 @@ type_check() {
         echo "luau-analyze not found. Set LUAU_ANALYZE to its path. See docs/TOOLING.md."
         return 1
     fi
-    "$ROOT/tools/build_definitions.sh" > /dev/null
+    local definitions="${API_DEFINITIONS:-}"
+    if [[ -z "$definitions" ]]; then
+        definitions="$(mktemp -d)"
+        "$ROOT/tools/build_definitions.sh" "$ROOT/api" "$definitions" > /dev/null
+    fi
     for realm in "${REALMS[@]}"; do
         mapfile -t files < <(find "$EXAMPLES" -path "*/$realm/*.luau" | LC_ALL=C sort)
         [[ ${#files[@]} -gt 0 ]] || continue
-        "$analyzer" --mode=strict "--definitions=$ROOT/dist/api/$realm.d.luau" "${files[@]}" || status=1
+        "$analyzer" --mode=strict "--definitions=$definitions/$realm.d.luau" "${files[@]}" || status=1
     done
+    [[ -n "${API_DEFINITIONS:-}" ]] || rm -rf "$definitions"
     [[ "$status" -eq 0 ]] && echo "Every example's code passes the type check"
     return "$status"
 }

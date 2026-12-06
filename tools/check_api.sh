@@ -4,7 +4,11 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly ROOT
 readonly ANALYZER="${LUAU_ANALYZE:-luau-analyze}"
-readonly DIST_DIR="$ROOT/dist/api"
+# Each run builds the definitions in a folder of its own, so two checks run at once (two
+# sessions, or a check while the docs build) never read each other's half-written files.
+DIST_DIR="$(mktemp -d)"
+readonly DIST_DIR
+trap 'rm -rf "$DIST_DIR"' EXIT
 readonly REALMS=(shared server client tests)
 readonly SURFACE_LOCK="$ROOT/api/surface.lock"
 readonly VIOLATIONS_DIR="$ROOT/tests/realm_violations"
@@ -243,7 +247,7 @@ main() {
 
     require_analyzer
     require_python
-    "$ROOT/tools/build_definitions.sh"
+    "$ROOT/tools/build_definitions.sh" "$ROOT/api" "$DIST_DIR"
     check_examples || status=1
     check_game_time || status=1
     check_realm_violations || status=1
@@ -255,7 +259,7 @@ main() {
     check_front_matter || status=1
     check_option_keys || status=1
     check_the_checks || status=1
-    "$ROOT/tools/doc_pictures.sh" check || status=1
+    API_DEFINITIONS="$DIST_DIR" "$ROOT/tools/doc_pictures.sh" check || status=1
 
     if [[ "$status" -eq 0 ]]; then
         echo "All API checks passed"
