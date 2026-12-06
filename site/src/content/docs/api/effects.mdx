@@ -103,6 +103,10 @@ Effects belong to their mod, like weapons and sounds. A plain name plays your ow
 
 If a file has a mistake, the mod doesn't load and the error says which layer and what is wrong.
 
+### A fire that keeps burning
+
+A flipbook plays once, so for a fire that burns on (a barrel, a torch, a campfire), render a short loop of real flame and play the effect again before it ends, with [`attachTo`](#effects-in-luau) so it stays on the thing that burns. Blender's own fire simulation (Quick Smoke, as fire) makes good flame. Base's red barrel does this: `base/true/source/make_barrel_fire.py` has Blender simulate fire over a barrel-sized disc and render 16 frames on black from the front, then lays them out 4 by 4. Its effect plays them at 24 frames a second with `blend` `add`, so the black is see-through, and `server/barrels.luau` plays it again every 0.6 seconds while the barrel burns. A fireball's flipbook, like an explosion's, rises and fades, so it reads as a puff of smoke instead.
+
 ## Effects in Luau
 
 [`Effects.define`](/api/effects/define/) builds an effect from a Luau table with the same layers, in `shared/`, so you can make one from numbers: sparks in a player's team color, or a puff sized to what made it. Colors are `Color`s and directions are vectors there.
