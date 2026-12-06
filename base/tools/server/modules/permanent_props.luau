@@ -11,7 +11,9 @@
 --   Right click  -> stops keeping it; it stays for now, as yours
 --
 -- Only players with the "tools:permanent" permission may use it:
--- admins, unless admin.toml gives it to another rank. A kept prop
+-- admins, unless admin.toml gives it to another rank. The tool says
+-- so (Tools.define's permission), so the engine refuses anyone else
+-- before it gets here, and menus leave it out for them. A kept prop
 -- belongs to nobody and carries the "map" tag, so nobody can grab,
 -- tool, or remove it until someone with the permission stops
 -- keeping it.
@@ -28,7 +30,8 @@ local PAGE = 1000
 -- How far either side of a caught surface we look for a kept prop.
 local SURFACE_GAP = 0.05
 
-local KEEPING = Permissions.define("permanent", {
+-- The tool needs it (shared/tools.luau).
+Permissions.define("permanent", {
     description = "Keep props on a map, so they come back every time it starts",
     default = "admin",
 })
@@ -43,14 +46,6 @@ end
 
 local function tell(player: ServerPlayer, text: string)
     Messages.post("chat:tell", { matchId = player.matchId, text = text })
-end
-
-local function mayKeep(player: ServerPlayer): boolean
-    if Permissions.has(player, KEEPING) then
-        return true
-    end
-    tell(player, "You can't make things permanent here.")
-    return false
 end
 
 -- ============================================================
@@ -102,14 +97,14 @@ end
 
 Tools.onUse("permanent", function(player, catches)
     local prop = catches[1].entity
-    if prop and mayKeep(player) then
+    if prop then
         keep(player, prop)
     end
 end)
 
 Tools.onRightUse("permanent", function(player, catch)
     local prop = keptAt(catch)
-    if prop and mayKeep(player) then
+    if prop then
         stopKeeping(player, prop)
     end
 end)

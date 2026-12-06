@@ -82,6 +82,7 @@ export type Tool = {
     aims: ("entities" | "anything")?,
     settings: { ToolSetting }?,
     note: string?,
+    permission: string?,
 }
 
 local TOOLS: { Tool } = {
@@ -386,6 +387,7 @@ local function fromInfo(info: ToolDescriptor): Tool
         settings = info.settings,
         note = info.note,
         order = info.order,
+        permission = info.permission,
         defined = true,
     }
 end
@@ -672,24 +674,25 @@ Tools.define("paste", {
 -- Permanent keeps a prop on its map, so it comes back every time the
 -- map starts (server/modules/permanent_props.luau). It aims at
 -- anything, since a kept prop is part of the map and can't be caught.
-local PERMANENT = Tools.define("permanent", {
+-- Only players with "tools:permanent" may use it (it's defined in
+-- server/modules/permanent_props.luau): the server refuses anyone
+-- else, and menus leave it out for them.
+Tools.define("permanent", {
     title = "Permanent",
     category = "Building",
     aims = "anything",
     rightClick = true,
     order = 38,
+    permission = "permanent",
 })
 
--- Tools only some players may use, by the permission each needs
--- (server/modules/permanent_props.luau defines "tools:permanent").
--- Menus leave them out for everyone else (Permissions.has, which on
--- a player's game answers only for that player), and R skips them.
--- Each tool keeps its place in the list, so a tool's number means
--- the same to every player and to the server.
-local NEEDS: { [string]: string } = { [PERMANENT] = "tools:permanent" }
-
+-- The permission a tool needs, in full ("tools:permanent"), or nil.
+-- Menus leave the tool out for players without it (Permissions.has,
+-- which on a player's game answers only for that player), and R
+-- skips it. Each tool keeps its place in the list, so a tool's
+-- number means the same to every player and to the server.
 local function permissionFor(tool: Tool): string?
-    return NEEDS[tool.name]
+    return tool.permission
 end
 
 -- The server tells clients about things only clients can show.
