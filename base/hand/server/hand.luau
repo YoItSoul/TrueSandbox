@@ -127,8 +127,12 @@ local function setMode(player: ServerPlayer, mode: Mode)
     end
     modes[player.matchId] = mode
     waitingNotches[player.matchId] = nil
+    local bone = heldBones[player.matchId]
     player:setValue("handMode", mode, { visibleTo = "owner" })
     player:setValue("handHeld", player.held, { visibleTo = "owner" })
+    -- A ragdoll is held by a bone, so the beam ends there, not at the
+    -- ragdoll's own position (its first bone, the hips).
+    player:setValue("handHeldBone", if bone then bone.name else nil, { visibleTo = "owner" })
     Body.show(player, mode)
 end
 

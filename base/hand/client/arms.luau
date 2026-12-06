@@ -453,7 +453,11 @@ end
 local function beamEnd(): vector?
     local held = heldObject()
     if held then
-        return held.position
+        -- A ragdoll is held by the bone you aimed at, which the server
+        -- names; anything else by its middle.
+        local boneName = LocalPlayer:getValue("handHeldBone")
+        local bone = if type(boneName) == "string" then held:getBone(boneName) else nil
+        return if bone then bone.position else held.position
     end
     local reach = beamReach()
     local hit = Physics.raycast(LocalPlayer.eyePosition, LocalPlayer.lookDirection, {
