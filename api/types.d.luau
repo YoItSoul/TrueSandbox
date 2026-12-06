@@ -1261,7 +1261,8 @@ export type ProfileSamples = {
 }
 
 -- An engine function called while recording: whose mod called it, its name, like
--- "Entities.spawn", how many times, and the seconds they took in all.
+-- "Entities.spawn" or "ServerEntity.position =" for a field set, how many times, and the
+-- seconds they took in all.
 export type ProfileCall = {
     read mod: string,
     read name: string,
