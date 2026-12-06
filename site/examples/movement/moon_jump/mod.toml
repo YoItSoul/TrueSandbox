@@ -1,0 +1,6 @@
+id = "moon_jump"
+name = "Moon Jump"
+version = "0.1.0"
+api_version = "0.2"
+description = "Low gravity for everyone: a Moon movement mode with a sixth of the gravity, higher jumps, and one more jump in the air."
+authors = ["True Sandbox"]

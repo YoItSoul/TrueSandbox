@@ -1,0 +1,28 @@
+{
+	"alt": "A blue mannequin player floating in the air above Meadow's grass, well off the ground, drifting slowly down in Moon mode's low gravity",
+	"camera": {
+		"position": [
+			3.5,
+			2.2,
+			-2
+		],
+		"lookAt": [
+			0,
+			2,
+			-6
+		],
+		"fieldOfView": 55
+	},
+	"player": {
+		"position": [
+			0,
+			1,
+			-6
+		],
+		"facing": 90
+	},
+	"frames": 150,
+	"with": [
+		"bodies"
+	]
+}
