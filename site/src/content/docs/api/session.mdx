@@ -5,6 +5,7 @@ description: List the game modes, maps, and public servers, and start, join, or 
 
 import Realms from '../../../components/Realms.astro';
 import Members from '../../../components/Members.astro';
+import Example from '../../../components/Example.astro';
 
 <Realms client server />
 
@@ -20,6 +21,10 @@ end
 
 Session.start({ gameMode = "sandbox", map = "training_yard" })
 ```
+
+A window that lists them, and starts the one you pick:
+
+<Example name="session/game_picker" />
 
 ## Functions
 

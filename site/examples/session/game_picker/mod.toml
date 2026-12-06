@@ -1,0 +1,6 @@
+id = "game_picker"
+name = "Game Picker"
+version = "0.1.0"
+api_version = "0.2"
+description = "A window listing every installed game mode with a button for each map it fits; a button starts that game."
+authors = ["True Sandbox"]
