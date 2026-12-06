@@ -11,7 +11,7 @@ Nothing in it has writing on it, so it fits any map in any language.
 - **Materials**: paint a TrenchBroom face with `true/<name>`, or name a material in Blender `true/<name>`, and the game uses the shared picture (with its bumps and shine) instead of one inside your map. Any mod's textures work the same way: `<mod>/<name>` is `assets/textures/<name>` in that mod.
 - **Props**: place a `prop` in TrenchBroom and pick one from its list (TrenchBroom shows it in 3D). Base puts it in on every map. After adding props here, run `tools/trenchbroom/list_shared_props.py` to update the list.
 - **In scripts**: `Entities.spawn("true:oil_drum", position)`.
-- **The red barrel** (`true:barrel_red`) is a fuel barrel. Shots, melee hits, and blasts hurt it (60 health, kept in its `barrel_health` value so a saved barrel comes back as hurt as it was). Below a tenth it catches fire and burns down 2 a second; at none it blows up with the explosions mod's rocket blast and is gone. A blast that reaches a barrel without finishing it sets it on fire, so a row of barrels goes off one after another. `server/barrels.luau`; the flame is `assets/effects/barrel_fire.effect.json`, drawn by `source/make_barrel_fire.py`.
+- **The red barrel** (`true:barrel_red`) is a fuel barrel. Shots, melee hits, and blasts hurt it (60 health, kept in its `barrel_health` value so a saved barrel comes back as hurt as it was). Below a tenth it catches fire and burns down 2 a second; at none it blows up with the explosions mod's rocket blast and is gone. A blast that reaches a barrel without finishing it sets it on fire, so a row of barrels goes off one after another. `server/barrels.luau`; the flame is `assets/effects/barrel_fire.effect.json`: Blender's own fire simulation, rendered into a flipbook by `source/make_barrel_fire.py`.
 - See [Make a map in TrenchBroom](https://truedocs.studioblack.dev/start/maps-trenchbroom/) and [Make a map in Blender](https://truedocs.studioblack.dev/start/maps-blender/).
 
 **Materials (123)**
@@ -40,4 +40,4 @@ Props come in with the Poly Haven importer (`tools/polyhaven/`), which cuts pict
 
 See [CREDITS.md](CREDITS.md).
 
-- Everything here is from [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com) (both CC0), but for the monkey head, which we made in Blender, and the barrel's flame and sparks, which we drew (the flame with `source/make_barrel_fire.py`, the sparks from Base's explosions mod); `CREDITS.md` names the authors.
+- Everything here is from [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com) (both CC0), but for the monkey head, which we made in Blender, and the barrel's flame, which we rendered from Blender's fire simulation (`source/make_barrel_fire.py`), with sparks from Base's explosions mod; `CREDITS.md` names the authors.

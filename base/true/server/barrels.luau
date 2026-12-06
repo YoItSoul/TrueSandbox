@@ -19,7 +19,7 @@ local HEALTH = 60
 local BURNS_BELOW = HEALTH * 0.1
 local BURN_PER_SECOND = 2
 local FIRE = "true:barrel_fire"
-local FIRE_EVERY = 1.2 -- seconds: the flame (a 1.3 s loop) is played again this often while it burns
+local FIRE_EVERY = 0.6 -- seconds: the flame (a 0.67 s loop) is played again this often while it burns
 local FIRE_AT = vector.create(0, 0.44, 0) -- the barrel's lid, from its middle
 local BLAST_DELAY = 0.1 -- a blast set off by a blast waits a moment, so a chain goes off in turn
 

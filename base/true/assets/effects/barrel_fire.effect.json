@@ -1,16 +1,16 @@
 {
-  "duration": 1.4,
+  "duration": 0.75,
   "layers": [
     {
       "kind": "flipbook",
       "texture": "barrel_fire.webp",
       "columns": 4,
       "rows": 4,
-      "framesPerSecond": 12,
-      "size": 0.8,
+      "framesPerSecond": 24,
+      "size": 0.9,
       "baseHeight": 0.0,
       "blend": "add",
-      "brightness": 1.3
+      "brightness": 1.4
     },
     {
       "kind": "sparks",
