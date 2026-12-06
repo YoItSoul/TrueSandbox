@@ -35,6 +35,22 @@ local function slowestFirst(rows: { Row })
     end)
 end
 
+-- `text`, cut short with "…" when it's wider than `width`.
+local function fitted(text: string, width: number, textSize: number, bold: boolean): string
+    if UI.measure(text, { textSize = textSize, bold = bold }) <= width then
+        return text
+    end
+    local letters = utf8.len(text) or #text
+    while letters > 1 do
+        letters -= 1
+        local cut = `{string.sub(text, 1, (utf8.offset(text, letters + 1) or 1) - 1)}…`
+        if UI.measure(cut, { textSize = textSize, bold = bold }) <= width then
+            return cut
+        end
+    end
+    return "…"
+end
+
 local function build(parent: UIParent, title: string, width: number): Table
     local theme = UI.getTheme()
     local sizes, colors = theme.sizes, theme.colors
@@ -65,7 +81,7 @@ local function build(parent: UIParent, title: string, width: number): Table
             })
         end
         paint:text({
-            text = cells[3],
+            text = fitted(cells[3], width - nameLeft, look.textSize, look.bold),
             x = nameLeft,
             y = look.y,
             width = width - nameLeft,
