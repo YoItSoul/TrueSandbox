@@ -6,6 +6,7 @@ description: Send your own data between the server and players.
 import { Steps, Aside } from '@astrojs/starlight/components';
 import Realms from '../../../components/Realms.astro';
 import Members from '../../../components/Members.astro';
+import Example from '../../../components/Example.astro';
 
 <Realms server client shared />
 
@@ -53,6 +54,10 @@ It's also how a player asks for something. Their game can't change the world its
     ```
 
 </Steps>
+
+Both ways at once: a vote for the next map. A player's game sends its vote, the server checks and counts it, and sends everyone the totals.
+
+<Example name="net/map_vote" />
 
 ## Functions
 

@@ -1,0 +1,6 @@
+id = "map_vote"
+name = "Map Vote"
+version = "0.1.0"
+api_version = "0.2"
+description = "Players vote for the next map: their games send a vote, the server counts it, and everyone sees the totals."
+authors = ["True Sandbox"]

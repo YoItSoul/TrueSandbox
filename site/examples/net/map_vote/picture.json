@@ -1,0 +1,10 @@
+{
+	"alt": "A dark window titled Next map over Meadow, with a button for each map and its votes so far: Meadow 0 votes, Foundry 1 vote, and Warehouse 0 votes",
+	"frames": 60,
+	"crop": {
+		"x": 560,
+		"y": 300,
+		"width": 800,
+		"height": 460
+	}
+}
