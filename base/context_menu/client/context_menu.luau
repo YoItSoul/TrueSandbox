@@ -169,10 +169,17 @@ local function boxedLine(y: number, text: string): (UIPanel, UILabel)
     return box, UI.label({ parent = box, text = text, role = "small" })
 end
 
+-- How many things are selected, while any are.
 local function sayHow()
     local count = #selected
-    local what = if count == 0 then "Click something to select it" else `{count} selected`
-    local text = `{what}  ·  {addKey.keyText or "Ctrl"} + click adds  ·  {actionsKey.keyText or "Right click"} for what you can do`
+    if count == 0 then
+        if bar then
+            bar:destroy()
+        end
+        bar, barText = nil, nil
+        return
+    end
+    local text = `{count} selected`
     if barText then
         (barText :: UILabel).text = text
     else
@@ -225,9 +232,9 @@ local function addRow(list: UIParent, interaction: OfferedInteraction)
     local label = UI.label({ parent = row, text = text })
     -- One the server refuses for now (its canRun said why) is greyed,
     -- with the reason on hover; pressing it says the reason too.
-    if interaction.refused then
+    if interaction.refusal then
         label.color = UI.getTheme().colors.muted
-        row.tooltip = interaction.refused
+        row.tooltip = interaction.refusal
     end
     row.pressed:connect(function()
         run(interaction)
