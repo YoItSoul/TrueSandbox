@@ -123,7 +123,13 @@ local function addRow(list: UIParent, interaction: OfferedInteraction, hasIcons:
     elseif hasIcons then
         UI.panel({ parent = row, width = ICON_SIZE, height = ICON_SIZE, clickThrough = true })
     end
-    UI.label({ parent = row, text = interaction.text })
+    local label = UI.label({ parent = row, text = interaction.text })
+    -- One the server refuses for now (its canRun said why) is greyed,
+    -- with the reason on hover; picking it says the reason too.
+    if interaction.refused then
+        label.color = UI.getTheme().colors.muted
+        row.tooltip = interaction.refused
+    end
     row.pressed:connect(function()
         pick(interaction.name)
     end)

@@ -222,7 +222,13 @@ local function addRow(list: UIParent, interaction: OfferedInteraction)
     local count = interaction.count or 1
     local text = if #selected > 1 then `{interaction.text} ({count})` else interaction.text
     local row = UI.card({ parent = list, style = "quiet", layout = "row", gap = 12, width = ROW_WIDTH })
-    UI.label({ parent = row, text = text })
+    local label = UI.label({ parent = row, text = text })
+    -- One the server refuses for now (its canRun said why) is greyed,
+    -- with the reason on hover; pressing it says the reason too.
+    if interaction.refused then
+        label.color = UI.getTheme().colors.muted
+        row.tooltip = interaction.refused
+    end
     row.pressed:connect(function()
         run(interaction)
     end)
