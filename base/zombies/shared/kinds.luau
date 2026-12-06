@@ -56,9 +56,25 @@ local function isKind(name: string?): boolean
     return name ~= nil and MENU_NAMES[name :: any] ~= nil
 end
 
+-- The menu's tile shows a body a zombie wears: one of the people
+-- bodies, or the open
+-- mannequin without that mod, rather than a plain cube.
+local PICTURES = { "people_bodies:male_adult_01", "bodies:open_mannequin" }
+
+local function picture(): string?
+    for _, model in PICTURES do
+        local mod = string.match(model, "^([%w_]+):")
+        if mod and Mod.isLoaded(mod) then
+            return model
+        end
+    end
+    return nil
+end
+
 local function listInSpawnMenu()
+    local previewModel = picture()
     for _, kind in KINDS do
-        Spawnlist.add({ id = kind, category = "NPCs", name = MENU_NAMES[kind], spawns = kind })
+        Spawnlist.add({ id = kind, category = "NPCs", name = MENU_NAMES[kind], spawns = kind, previewModel = previewModel })
     end
 end
 

@@ -30,9 +30,25 @@ local function isTactic(name: string?): boolean
     return name ~= nil and MENU_NAMES[name :: any] ~= nil
 end
 
+-- The menu's tile shows the body a soldier wears: Soldier 03, or the open
+-- mannequin without that mod, rather than the rifle
+-- that stands in while one arrives.
+local PICTURES = { "soldier_03:soldier", "bodies:open_mannequin" }
+
+local function picture(): string?
+    for _, model in PICTURES do
+        local mod = string.match(model, "^([%w_]+):")
+        if mod and Mod.isLoaded(mod) then
+            return model
+        end
+    end
+    return nil
+end
+
 local function listInSpawnMenu()
+    local previewModel = picture()
     for _, tactic in TACTICS do
-        Spawnlist.add({ id = tactic, category = "NPCs", name = MENU_NAMES[tactic], spawns = tactic })
+        Spawnlist.add({ id = tactic, category = "NPCs", name = MENU_NAMES[tactic], spawns = tactic, previewModel = previewModel })
     end
 end
 
