@@ -27,10 +27,10 @@ local STORAGE_KEY = "spawn_menu"
 local MOST_RECENT = 24
 local MOST_SEEN = 10000
 local SEEN_LETTERS = 400000
--- Saves from before the soft look have the old default, "dark",
--- which most players never picked, so they move to "soft" once.
-local LOOK_VERSION = 2
-local STYLES: { UIStyle } = { "soft", "dark", "light", "glass" }
+-- Saves from before the sharp look have an older default, which most
+-- players never picked, so they move to "sharp" once.
+local LOOK_VERSION = 3
+local STYLES: { UIStyle } = { "sharp", "soft", "dark", "light", "glass" }
 
 export type Options = {
     style: UIStyle,
@@ -54,7 +54,7 @@ local function defaults(): Memory
         recent = {},
         hidden = {},
         seen = {},
-        options = { style = "soft", accent = 1, scale = 1, holdToOpen = true, lookVersion = LOOK_VERSION },
+        options = { style = "sharp", accent = 1, scale = 1, holdToOpen = true, lookVersion = LOOK_VERSION },
     }
 end
 
@@ -85,7 +85,7 @@ local function load(): Memory
     if type(options) == "table" then
         local style = table.find(STYLES, options.style)
         local isOldLook = options.lookVersion ~= LOOK_VERSION
-        memory.options.style = if style and not isOldLook then STYLES[style] else "soft"
+        memory.options.style = if style and not isOldLook then STYLES[style] else "sharp"
         memory.options.accent = if type(options.accent) == "number" then options.accent else 1
         memory.options.scale = if type(options.scale) == "number" then math.clamp(options.scale, 0.8, 1.6) else 1
         memory.options.holdToOpen = options.holdToOpen ~= false

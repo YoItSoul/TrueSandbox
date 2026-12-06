@@ -46,6 +46,8 @@ end
 export type ServerOptions = {
     -- Asks the server again, as the menu opens.
     ask: () -> (),
+    -- Shows or hides the page, as the Server tab is picked or left.
+    setShown: (isShown: boolean) -> (),
 }
 
 local function capitalized(name: string): string
@@ -61,17 +63,13 @@ local function lineFor(name: string, who: string): string
 end
 
 local function build(page: UIPanel, onMay: (may: boolean) -> ()): ServerOptions
-    UI.label({ parent = page, text = "Freedoms", role = "heading" })
-    UI.label({
-        parent = page,
-        text = "What players may do to themselves. On lets everyone, off lets nobody.",
-        role = "small",
-    })
+    local holder = UI.panel({ parent = page, gap = Layout.SMALL_GAP, visible = false })
+    UI.label({ parent = holder, text = "FREEDOMS", role = "heading" })
     local card = UI.panel({
-        parent = page,
+        parent = holder,
         box = "card",
         gap = Layout.SMALL_GAP,
-        width = Layout.TOOLS_ROW_WIDTH,
+        width = Layout.PAGE_ROW_WIDTH,
     })
     local shownNames = ""
     local switches: { UICheckbox } = {}
@@ -142,7 +140,11 @@ local function build(page: UIPanel, onMay: (may: boolean) -> ()): ServerOptions
         end
     end)
 
-    return { ask = ask }
+    local function setShown(isShown: boolean)
+        holder.visible = isShown
+    end
+
+    return { ask = ask, setShown = setShown }
 end
 
 return table.freeze({ build = build })

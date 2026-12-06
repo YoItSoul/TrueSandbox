@@ -3,39 +3,35 @@
 -- ============================================================
 -- The spawn menu
 -- ============================================================
--- Hold Q. Tabs along the top for kinds of things (Spawn, Weapons,
--- Vehicles, NPCs, and any tab a mod adds with an item's `tab`),
--- things to spawn in the middle, and tools always on the right,
--- with the picked tool's settings open right under it. The things
--- players install addons to get are built in:
+-- Hold Q. Dense, everything at once: a search and kind tabs along
+-- the top (Props, Weapons, Vehicles, NPCs, any tab a mod adds with
+-- an item's `tab`, then Server for the host and Options), a flat
+-- index on the left, one continuous grid of pictures in the middle,
+-- and the tools always on the right with the picked tool's settings
+-- beside them and History under them. The things players install
+-- addons to get are built in:
 --
---   * One search for everything, across every tab. Letters only
---     have to appear in order, so typos are forgiven. @mod and
---     #category narrow it.
---   * Recent, Favorites, and New, and browsing by category or by
---     the mod things came from, in sections that fold away. Each
---     row says how many things it holds.
---   * Rest the pointer on a tile, or move onto it with the arrow
---     keys or the d-pad, for a card that says what it is and what
---     you can do. F favorites it, and right-click opens a menu
---     of everything else. On a controller it's A, X, and Y, LB and
---     RB change tabs, and the tips name the controller's buttons.
---   * Z undoes the last thing you spawned or made, and the menu
---     shows what Z will take back next (server/undo.luau).
+--   * One search for everything, across every tab and the tools.
+--     Letters only have to appear in order, so typos are forgiven.
+--     @mod and #category narrow it. "/" puts the keyboard in it.
+--   * Favorites and Recent, and browsing by category or by the mod
+--     things came from. Each index row says how many it holds.
+--   * The grid comes in sections, by category (or by mod, when a
+--     category is picked), each headed with its name and count. A
+--     tile is only its picture; the name shows under the tile you
+--     point at. F favorites it, right-click opens a menu of
+--     everything else. On a controller: A spawns, Y opens the menu,
+--     B steps back, LB and RB change tabs, and the d-pad goes
+--     everywhere.
+--   * Z undoes the last thing you spawned or made, and History
+--     lists your newest steps: click one to go back to before it.
 --   * Any number of things: the grid shows a page of 100 at a
 --     time, and a thing the server takes off the list leaves the
 --     menu at once, even while it's open. When the server says no
 --     to a spawn, a note says why.
 --   * Right-click a body in Ragdolls to wear it yourself.
---   * Options: soft, dark, light, or glass; highlight color; text
---     size; hold or tap Q.
---   * With hints off in the game's settings, the menu drops its
---     tips and key help and keeps only what names things.
 --
--- It uses the game's shared look ("soft"): one window panel, a
--- round search box, pill tabs, big text (nothing under 22 pixels),
--- and the theme's spacing (modules/layout.luau). It asks the theme
--- for parts of the look with `role`, `box`, and `look` instead of
+-- It asks the theme for its look with `role` and `box` instead of
 -- picking its own colors, so it follows whatever look the player
 -- picks in Options.
 --
@@ -47,7 +43,8 @@
 -- ============================================================
 
 local Catalog = require("./modules/catalog")
-local HoverCard = require("./modules/hover_card")
+local Grid = require("./modules/grid")
+local Index = require("./modules/index")
 local Layout = require("./modules/layout")
 local Memory = require("./modules/memory")
 local MenuKeys = require("./modules/menu_keys")
@@ -56,34 +53,46 @@ local OptionsPanel = require("./modules/options_panel")
 local Pacing = require("./modules/pacing")
 local Pager = require("./modules/pager")
 local ServerOptions = require("./modules/server_options")
-local Sidebar = require("./modules/sidebar")
 local TileMenu = require("./modules/tile_menu")
-local Tiles = require("./modules/tiles")
 local ToolsColumn = require("./modules/tools_column")
-local UndoLine = require("./modules/undo_line")
 local UndoList = require("./modules/undo_list")
 local Window = require("./modules/window")
 
-local NOTHING_FOUND = 'Nothing matches. Letters only need to come in order: "smll crt" finds '
-    .. "Small crate."
 local REFUSED = "The server didn't allow it."
-local SECTION_TITLES =
-    { recent = "Recent", favorites = "Favorites", new = "New", all = "Everything" }
 -- Seconds between refills while you type in the search box.
 local SEARCH_WAIT = 0.1
 
 local SERVER_TAB = "Server"
+local OPTIONS_TAB = "Options"
+-- The tab most things go on is "Spawn" to mods (an item's `tab`);
+-- the menu calls it Props.
+local SHOWN_NAMES: { [string]: string } = { Spawn = "Props" }
 
 local entries = Catalog.all()
 local catalogTabs = Catalog.tabsOf(entries)
-local tabNames = catalogTabs
+local tabNames: { string } = {}
 local mayChangeServer = false
-local tab = tabNames[1]
+local tab = catalogTabs[1]
 local view: Catalog.View = { section = "all" }
 local pointedAt: Catalog.Entry? = nil
-local pointedMiddle: number? = nil
 local typedThisTime = false
 local searchText = ""
+
+-- The tabs as the player sees them: the kinds of things, then Server
+-- for those who may change it, then Options.
+local function shownTabs(): { string }
+    local names = {}
+    for _, name in catalogTabs do
+        table.insert(names, SHOWN_NAMES[name] or name)
+    end
+    if mayChangeServer then
+        table.insert(names, SERVER_TAB)
+    end
+    table.insert(names, OPTIONS_TAB)
+    return names
+end
+
+tabNames = shownTabs()
 
 -- ============================================================
 -- 1. The window
@@ -95,12 +104,9 @@ local parts = Window.build(tabNames)
 local window = parts.window
 local search = parts.search
 local tabs = parts.tabs
-local optionsButton = parts.optionsButton
-local where = parts.where
-local toolsPanel = parts.toolsPanel
-local optionsPanel = OptionsPanel.build(parts.right)
+local optionsPanel = OptionsPanel.build(parts.page)
 local showTabNames: () -> ()
-local serverOptions = ServerOptions.build(parts.serverPage, function(may: boolean)
+local serverOptions = ServerOptions.build(parts.page, function(may: boolean)
     mayChangeServer = may
     showTabNames()
 end)
@@ -109,8 +115,7 @@ local function isOpen(): boolean
     return window.visible
 end
 
-UndoLine.build(parts.status, isOpen)
-local hoverCard = HoverCard.build(isOpen)
+UndoList.build(parts.history, isOpen)
 local note = Note.build()
 
 -- ============================================================
@@ -118,15 +123,7 @@ local note = Note.build()
 -- ============================================================
 
 local refreshGrid: () -> ()
-local sidebar: Sidebar.Sidebar
-
-local function isFavorite(entry: Catalog.Entry): boolean
-    return table.find(Memory.current().favorites, entry.id) ~= nil
-end
-
-local function describe(entry: Catalog.Entry?, tileMiddle: number?)
-    hoverCard.show(entry, if entry then isFavorite(entry) else false, tileMiddle)
-end
+local index: Index.Index
 
 -- Clicking a tile asks the server for it. The server checks again
 -- and has the last word (the game mode may stop spawns, or the
@@ -180,34 +177,33 @@ local tileMenu = TileMenu.build({
     say = note.say,
 })
 
-local handlers: Tiles.Handlers = {
+local grid = Grid.build(parts.grid, {
     pick = spawn,
-    point = function(entry, tileMiddle)
+    point = function(entry)
         pointedAt = entry
-        pointedMiddle = tileMiddle
-        describe(entry, tileMiddle)
     end,
     select = tileMenu.open,
-}
+}, isOpen)
 
-local tiles = Tiles.build(parts.gridScroll, handlers, isOpen)
-
--- What the grid lists, all of it, and the page of it on show. The
--- page row goes in the scroll after the tiles, so it's made after
--- them (modules/pager.luau). Turning a page gives the first tile
--- the keyboard, which also scrolls back to the top.
+-- What the grid lists, all of it, sorted into its sections, and the
+-- page of it on show. The page buttons go in the scroll after the
+-- sections (modules/pager.luau). Turning a page gives the first
+-- tile the keyboard, which also scrolls back to the top.
 local listed: { Catalog.Entry } = {}
+local sectionOf: (Catalog.Entry) -> string = function(entry)
+    return entry.category
+end
 local showPage: (page: Pager.Page) -> ()
-local pager = Pager.build(parts.gridScroll, function(page)
+local pager = Pager.build(parts.grid, function(page)
     showPage(page)
-    tiles.focusFirst()
+    grid.focusFirst()
 end)
 
 -- Opening the menu only fills the grid again when what it shows
--- has changed since it was last filled (Catalog.stateOf). The side
--- list's counts don't depend on the search, so it has a state of
--- its own, and typing never touches it. `listVersion` goes up
--- each time the spawn list changes (section 6).
+-- has changed since it was last filled (Catalog.stateOf). The
+-- index's counts don't depend on the search, so it has a state of
+-- its own, and typing never touches it. `listVersion` goes up each
+-- time the spawn list changes (section 6).
 local builtFor = ""
 local sideBuiltFor = ""
 local listedFor = ""
@@ -222,51 +218,69 @@ local function gridState(side: string): string
     return `{side}|{searchText}`
 end
 
--- What the side list has picked, in words: a mod's readable name
--- rather than its id.
-local function viewTitle(): string
-    if view.section == "source" then
-        for _, entry in entries do
-            if entry.source == view.value then
-                return entry.sourceName
-            end
+-- Sections by category; by mod when a category is picked, since
+-- they'd all be one category then.
+local function sectionsBy(): (Catalog.Entry) -> string
+    if view.section == "category" then
+        return function(entry)
+            return entry.sourceName
         end
     end
-    return view.value or SECTION_TITLES[view.section] or ""
+    return function(entry)
+        return entry.category
+    end
 end
 
--- The line above the tiles: what's listed, and how many. With more
--- than one page, which of them are on this one ("101–200 of 2400").
-local function whereText(page: Pager.Page): string
-    local isSearching = string.find(searchText, "%S") ~= nil
-    if isSearching and page.total == 0 then
-        return NOTHING_FOUND
+-- The list in section order (sections by name, things by name in
+-- each), so a page holds whole runs of sections, and how many each
+-- section holds in the whole list.
+local function sorted(found: { Catalog.Entry }): ({ Catalog.Entry }, { [string]: number })
+    local totals: { [string]: number } = {}
+    for _, entry in found do
+        local name = sectionOf(entry)
+        totals[name] = (totals[name] or 0) + 1
     end
-    local title = if isSearching then "Searching every tab" else `{tab} · {viewTitle()}`
-    if page.count > 1 then
-        return `{title} · {page.first}–{page.last} of {page.total}`
-    end
-    return `{title} · {page.total} shown`
+    table.sort(found, function(first, second)
+        local a, b = sectionOf(first), sectionOf(second)
+        if a ~= b then
+            return a < b
+        end
+        return first.name < second.name
+    end)
+    return found, totals
 end
+
+local sectionTotals: { [string]: number } = {}
 
 showPage = function(page: Pager.Page)
-    where.text = whereText(page)
-    tiles.show(table.move(listed, page.first, page.last, 1, {}), Memory.current())
+    local groups: { Grid.Group } = {}
+    for at = page.first, page.last do
+        local entry = listed[at]
+        local name = sectionOf(entry)
+        local last = groups[#groups]
+        if not last or last.name ~= name then
+            last = { name = name, total = sectionTotals[name] or 0, entries = {} }
+            table.insert(groups, last)
+        end
+        table.insert(last.entries, entry)
+    end
+    grid.show(groups)
 end
 
--- A new tab, search, or side-list pick starts again at page 1. A
--- refill of the same list (a favorite, a lock, a thing the server
--- took away) keeps the page you're on.
+-- A new tab, search, or index pick starts again at page 1. A refill
+-- of the same list (a favorite, a lock, a thing the server took
+-- away) keeps the page you're on.
 refreshGrid = function()
     local side = sideState()
     builtFor = gridState(side)
     local listing = table.concat({ tab, view.section, view.value or "", searchText }, "|")
-    listed = Catalog.show(entries, tab, view, searchText, Memory.current())
+    sectionOf = sectionsBy()
+    listed, sectionTotals = sorted(Catalog.show(entries, tab, view, searchText, Memory.current()))
     showPage(pager.show(#listed, listing ~= listedFor))
     listedFor = listing
     if side ~= sideBuiltFor then
         sideBuiltFor = side
-        sidebar.update(entries, tab, view)
+        index.update(entries, tab, view)
     end
 end
 
@@ -274,7 +288,7 @@ local function isStale(): boolean
     return gridState(sideState()) ~= builtFor
 end
 
-sidebar = Sidebar.build(parts.left, {
+index = Index.build(parts.index, {
     onView = function(newView)
         view = newView
         refreshGrid()
@@ -282,32 +296,35 @@ sidebar = Sidebar.build(parts.left, {
     onChanged = function()
         refreshGrid()
     end,
-}, function(column)
-    UndoList.build(column, isOpen)
-end)
+})
 
 -- ============================================================
--- 3. Tabs, buttons, and typing
+-- 3. Tabs and typing
 -- ============================================================
+-- Server and Options are pages in the body's place; every other tab
+-- is a kind of thing.
 
 local function pickTab(picked: number)
     local name = tabNames[picked]
     local isServer = name == SERVER_TAB
-    parts.body.visible = not isServer
-    parts.serverPage.visible = isServer
-    if isServer then
+    local isOptions = name == OPTIONS_TAB
+    parts.body.visible = not (isServer or isOptions)
+    parts.page.visible = isServer or isOptions
+    optionsPanel.visible = isOptions
+    serverOptions.setShown(isServer)
+    if isServer or isOptions then
         return
     end
-    tab = name
+    tab = catalogTabs[picked]
     view = { section = "all" }
     refreshGrid()
 end
 
 tabs.changed:connect(pickTab)
 
-local function leaveServerTab()
-    if parts.serverPage.visible then
-        local back = table.find(tabNames, tab) or 1
+local function leavePage()
+    if parts.page.visible then
+        local back = table.find(catalogTabs, tab) or 1
         tabs.selected = back
         pickTab(back)
     end
@@ -315,10 +332,7 @@ end
 
 showTabNames = function()
     local selectedName = tabNames[tabs.selected]
-    local names = table.clone(catalogTabs)
-    if mayChangeServer then
-        table.insert(names, SERVER_TAB)
-    end
+    local names = shownTabs()
     if table.concat(names, "|") == table.concat(tabNames, "|") then
         return
     end
@@ -329,37 +343,33 @@ showTabNames = function()
         tabs.selected = at
         return
     end
-    local back = table.find(names, tab) or 1
+    local back = table.find(catalogTabs, tab) or 1
     tabs.selected = back
     pickTab(back)
 end
 
+local tools = ToolsColumn.build(parts.tools)
+
 -- Typing fills the grid at once, then at most every SEARCH_WAIT
 -- seconds while you keep typing (modules/pacing.luau), so a fast
--- typist doesn't get a refill for every letter.
+-- typist doesn't get a refill for every letter. The tools follow
+-- the same search.
 local refillWhileTyping = Pacing.atMostEvery(SEARCH_WAIT, refreshGrid, isStale)
 
 search.changed:connect(function(text)
-    leaveServerTab()
+    leavePage()
     searchText = text
     typedThisTime = true
     refillWhileTyping()
-end)
-
-local tools = ToolsColumn.build(toolsPanel)
-
-optionsButton.pressed:connect(function()
-    leaveServerTab()
-    optionsPanel.visible = not optionsPanel.visible
-    toolsPanel.visible = not optionsPanel.visible
-    optionsButton.text = if optionsPanel.visible then "Tools" else "Options"
+    tools.search(text)
 end)
 
 -- ============================================================
--- 4. Keys: F favorites the tile you point at; LB and RB change tabs
+-- 4. Keys: F favorites the tile you point at; LB and RB change
+-- tabs; "/" goes to the search
 -- ============================================================
--- modules/menu_keys.luau names the action, so players can change
--- the key in the settings window. It only does anything while the
+-- modules/menu_keys.luau names the actions, so players can change
+-- the keys in the settings window. They only do anything while the
 -- menu is open.
 
 local function isListening(): boolean
@@ -369,7 +379,6 @@ end
 local function favoritePointedAt()
     if isListening() and pointedAt then
         Memory.toggleFavorite(pointedAt.id)
-        describe(pointedAt, pointedMiddle)
         refreshGrid()
     end
 end
@@ -392,18 +401,16 @@ MenuKeys.bind({
     nextTab = function()
         stepTab(1)
     end,
+    search = function()
+        if isListening() then
+            search:focus()
+            typedThisTime = true
+        end
+    end,
 })
 
 Layout.onRefresh(function()
     refreshGrid()
-end)
-
--- Picking up a controller, or going back to the keyboard and mouse,
--- names the other keys at once.
-Events.InputDeviceChanged:connect(function()
-    if isOpen() then
-        describe(pointedAt, pointedMiddle)
-    end
 end)
 
 -- ============================================================
@@ -414,11 +421,10 @@ end)
 -- toggles it. The search box doesn't take the keyboard on its
 -- own, so the Q you're holding never ends up typed into it; the
 -- tabs do, so a controller's d-pad or the arrow keys can move from
--- there into the side list, the tiles, and the tools.
--- "New" stops counting things as new once the menu has shown
--- them to you. While it's open the world behind it is blurred and
--- darkened (Looks.setBackdrop), so the tiles stand out; the blur
--- needs screen effects on in the player's graphics settings.
+-- there into the index, the grid, and the tools.
+-- While it's open the world behind it is blurred and darkened
+-- (Looks.setBackdrop), so the pictures stand out; the blur needs
+-- screen effects on in the player's graphics settings.
 --
 -- Opening and closing post "spawn_menu:opened" and
 -- "spawn_menu:closed", so other mods can tell.
@@ -441,7 +447,6 @@ end
 
 local function closed()
     Looks.setBackdrop(false)
-    hoverCard.hide()
     pointedAt = nil
     local ids = {}
     for _, entry in entries do
@@ -465,22 +470,25 @@ local function setOpen(shouldOpen: boolean)
 end
 
 -- Escape, or B on a controller, steps back one thing at a time:
--- with something typed in the search, it clears the search and the
--- menu stays; with nothing typed, it closes the menu. An Escape
--- press is ours alone: "base:escape_taken" tells Base's pause menu
--- not to open with it. B is the menus' back key, which the
--- window hears as backPressed; Escape is the back key too, but
--- backPressed leaves it to "pause", so one Escape steps back once.
--- While a tool's key setting waits for a key, Escape means "keep
--- the old key" there.
+-- from the Server or Options page back to the things; with
+-- something typed in the search, it clears the search and the menu
+-- stays; otherwise it closes the menu. An Escape press is ours
+-- alone: "base:escape_taken" tells Base's pause menu not to open
+-- with it. B is the menus' back key, which the window hears as
+-- backPressed; Escape is the back key too, but backPressed leaves
+-- it to "pause", so one Escape steps back once. While a tool's key
+-- setting waits for a key, Escape means "keep the old key" there.
 local function canStepBack(): boolean
     return window.visible and not tools.isWaitingForKey()
 end
 
 local function stepBack()
-    if searchText ~= "" then
+    if parts.page.visible then
+        leavePage()
+    elseif searchText ~= "" then
         search.text = ""
         searchText = ""
+        tools.search("")
         refreshGrid()
     else
         setOpen(false)
@@ -566,7 +574,7 @@ end)
 -- ============================================================
 -- What you may spawn depends on who you are, and you only exist
 -- once you've spawned, so the hidden menu fills the first time
--- you spawn, a few tiles a frame (modules/tiles.luau). By the
+-- you spawn, a few tiles a frame (modules/grid.luau). By the
 -- first Q there are no tiles left to make, and their pictures are
 -- drawn. The saved look goes on first: the tiles take their sizes
 -- from it.

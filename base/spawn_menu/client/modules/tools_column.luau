@@ -3,11 +3,12 @@
 -- ============================================================
 -- The spawn menu: tools
 -- ============================================================
--- Tools on the right, grouped by category in sections you can
--- fold away. Click a tool to pick it, and its settings open right
--- under it (tool_settings.luau). Right-click a tool to pin it to
--- the top. Pointing at a tool shows what it does (its hint), as a
--- tooltip.
+-- Tools on the right, in one column under their group headings
+-- (JOIN, BUILD, LOOK, POSE, ...), the picked one marked; beside the
+-- column, that tool's name in big caps and its settings
+-- (tool_settings.luau). Rest the pointer on a tool to see what it
+-- does. Right-click a tool to pin it to the top. The menu's search
+-- finds tools too.
 --
 -- This module doesn't know the tool gun's code. It talks to it
 -- through Messages:
@@ -21,8 +22,8 @@
 -- different tool gun can replace the base one.
 -- ============================================================
 
+local Inset = require("./inset")
 local Layout = require("./layout")
-local ListRow = require("./list_row")
 local Memory = require("./memory")
 local ToolList = require("./tool_list")
 local ToolSettings = require("./tool_settings")
@@ -31,17 +32,16 @@ type Tool = ToolList.Tool
 
 export type ToolsColumn = {
     refresh: () -> (),
+    search: (text: string) -> (),
     isWaitingForKey: () -> boolean,
 }
-
-local SEARCH_WIDTH = Layout.TOOLS_WIDTH - 120
 
 local tools: { Tool } = {}
 local pickedIndex = 0
 local searchText = ""
 
--- What the column's shape depends on. When only values changed,
--- the settings already shown just take the new values.
+-- What the list's shape depends on. When only values changed, the
+-- settings already shown just take the new values.
 local function shape(): string
     local parts = { tostring(pickedIndex), searchText }
     for _, tool in tools do
@@ -60,20 +60,34 @@ local function pickedTool(): Tool?
     return nil
 end
 
-local function toolRow(group: UISection, tool: Tool): UICard
-    local isPicked = tool.index == pickedIndex
-    local row = ListRow.build({
-        parent = group,
-        text = tool.name,
-        width = Layout.TOOLS_ROW_WIDTH,
-        isPicked = isPicked,
+local function toolRow(parent: UIParent, tool: Tool, refresh: () -> ())
+    local height = Layout.ROW
+    -- The picked tool is filled in the accent color.
+    local card = UI.card({
+        parent = parent,
+        style = "marked",
+        box = if tool.index == pickedIndex then "accent" else nil,
+        selected = tool.index == pickedIndex,
+        width = Layout.TOOL_ROW_WIDTH,
+        height = height,
         tooltip = if tool.hint ~= "" then tool.hint else nil,
-    }).card
-    row.pressed:connect(function()
+    })
+    local nameWidth = Layout.TOOL_ROW_WIDTH - 2 * Layout.CARD_EDGE
+    UI.label({
+        parent = card,
+        text = UI.fit(tool.name, nameWidth, { textSize = UI.getTheme().sizes.bodyText }),
+        verticalAlign = "center",
+        width = nameWidth,
+        height = height,
+    })
+    card.pressed:connect(function()
         ToolSettings.stopWaiting()
         Messages.post("tools:pick", { tool = tool.index })
     end)
-    return row
+    card.secondaryPressed:connect(function()
+        Memory.toggleFavorite("tool:" .. tool.name)
+        refresh()
+    end)
 end
 
 -- ============================================================
@@ -81,22 +95,31 @@ end
 -- ============================================================
 
 local function build(parent: UIParent): ToolsColumn
-    local header = UI.panel({ parent = parent, layout = "row", gap = Layout.GAP })
-    UI.label({ parent = header, text = "Tools", role = "heading" })
-    local search =
-        UI.textField({ parent = header, placeholder = "Find a tool", width = SEARCH_WIDTH })
     local list = UI.scroll({
         parent = parent,
-        width = Layout.TOOLS_WIDTH,
-        height = Layout.TOOLS_LIST_HEIGHT,
+        width = Layout.TOOL_LIST_WIDTH,
+        height = Layout.TOOLS_HEIGHT,
+        gap = 0,
+    })
+    local side = UI.scroll({
+        parent = parent,
+        width = Layout.SETTINGS_WIDTH,
+        height = Layout.TOOLS_HEIGHT,
         gap = Layout.SMALL_GAP,
     })
-    Layout.onRefresh(function()
-        list.height = Layout.TOOLS_LIST_HEIGHT
-    end)
-    local expanded: { [string]: boolean } = {}
     local updates: ToolSettings.Updates = {}
     local builtFor = ""
+    local refresh: () -> ()
+    -- A new screen size makes the list and the settings again at
+    -- their new widths.
+    Layout.onRefresh(function()
+        list.width = Layout.TOOL_LIST_WIDTH
+        list.height = Layout.TOOLS_HEIGHT
+        side.width = Layout.SETTINGS_WIDTH
+        side.height = Layout.TOOLS_HEIGHT
+        builtFor = ""
+        refresh()
+    end)
 
     local function showValues()
         local tool = pickedTool()
@@ -108,27 +131,17 @@ local function build(parent: UIParent): ToolsColumn
         end
     end
 
-    local refresh: () -> ()
-
-    local function addGroup(name: string, members: { Tool })
-        local group = UI.section({
-            parent = list,
-            title = name,
-            expanded = expanded[name] ~= false,
-            gap = Layout.TINY_GAP,
-        })
-        group.toggled:connect(function(isOpen)
-            expanded[name] = isOpen
-        end)
-        for _, tool in members do
-            local row = toolRow(group, tool)
-            row.secondaryPressed:connect(function()
-                Memory.toggleFavorite("tool:" .. tool.name)
-                refresh()
-            end)
-            if tool.index == pickedIndex and (#tool.settings > 0 or tool.note) then
-                updates = ToolSettings.build(group, tool)
-            end
+    local function showSettings()
+        side:destroyChildren()
+        updates = {}
+        local tool = pickedTool()
+        if not tool then
+            return
+        end
+        local inside = Inset.column(side, Layout.SMALL_GAP)
+        UI.label({ parent = inside, text = string.upper(tool.name), role = "title" })
+        if #tool.settings > 0 or tool.note then
+            updates = ToolSettings.build(inside, tool)
         end
     end
 
@@ -140,17 +153,16 @@ local function build(parent: UIParent): ToolsColumn
         end
         builtFor = now
         list:destroyChildren()
-        updates = {}
         local order, byGroup = ToolList.groups(tools, searchText)
         for _, name in order do
-            addGroup(name, byGroup[name])
+            Inset.heading(list, name, Layout.TOOL_ROW_WIDTH)
+            for _, tool in byGroup[name] do
+                toolRow(list, tool, refresh)
+            end
         end
+        showSettings()
     end
 
-    search.changed:connect(function(text)
-        searchText = text
-        refresh()
-    end)
     Messages.listen("tools:list", function(data, fromMod)
         local received = ToolList.read(data, fromMod)
         if received then
@@ -168,8 +180,13 @@ local function build(parent: UIParent): ToolsColumn
         end
     end)
 
+    local function search(text: string)
+        searchText = text
+        refresh()
+    end
+
     Messages.post("tools:ask")
-    return { refresh = refresh, isWaitingForKey = ToolSettings.isWaitingForKey }
+    return { refresh = refresh, search = search, isWaitingForKey = ToolSettings.isWaitingForKey }
 end
 
 return table.freeze({ build = build })

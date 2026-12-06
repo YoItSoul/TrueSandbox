@@ -2,8 +2,8 @@
 
 local Memory = require("./memory")
 
-local STYLES: { UIStyle } = { "soft", "dark", "light", "glass" }
-local STYLE_NAMES = { "Soft", "Dark", "Light", "Glass" }
+local STYLES: { UIStyle } = { "sharp", "soft", "dark", "light", "glass" }
+local STYLE_NAMES = { "Sharp", "Soft", "Dark", "Light", "Glass" }
 local ACCENTS = {
     { name = "Amber", color = { r = 1, g = 0.765, b = 0.361, a = 1 } },
     { name = "Teal", color = { r = 0.18, g = 0.72, b = 0.62, a = 1 } },

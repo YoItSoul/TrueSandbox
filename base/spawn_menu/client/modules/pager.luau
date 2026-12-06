@@ -56,12 +56,12 @@ local function build(parent: UIParent, turned: (Page) -> ()): Pager
         text = "",
         align = "center",
         verticalAlign = "center",
-        width = Layout.GRID_WIDTH - 2 * (BUTTON_WIDTH + Layout.GAP),
+        width = Layout.SECTION_WIDTH - 2 * (BUTTON_WIDTH + Layout.GAP),
         height = Layout.ROW_HEIGHT,
     })
     local nextButton = UI.button({ parent = row, text = "Next", width = BUTTON_WIDTH })
     Layout.onRefresh(function()
-        where.width = Layout.GRID_WIDTH - 2 * (BUTTON_WIDTH + Layout.GAP)
+        where.width = Layout.SECTION_WIDTH - 2 * (BUTTON_WIDTH + Layout.GAP)
         where.height = Layout.ROW_HEIGHT
     end)
     local pageNumber = 1

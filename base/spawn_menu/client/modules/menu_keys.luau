@@ -3,8 +3,9 @@
 -- ============================================================
 -- The spawn menu: its keys
 -- ============================================================
--- F (X on a controller) favorites the tile you point at, and on a
--- controller LB and RB go to the previous and next tab. They're
+-- F (X on a controller) favorites the tile you point at, "/" puts
+-- the keyboard in the search, and LB and RB (on a controller) go to
+-- the previous and next tab. They're
 -- named actions (Input.action), so players can change them in the
 -- game's settings window. The menu decides what they do, and they
 -- only do anything while it's open.
@@ -16,6 +17,11 @@ local favorite = Input.action("spawn_favorite", {
     keys = { "F" },
     buttons = { "X" },
     title = "Favorite what you point at",
+    category = CATEGORY,
+})
+local searchKey = Input.action("spawn_search", {
+    keys = { "Slash" },
+    title = "Search the spawn menu",
     category = CATEGORY,
 })
 local previousTab = Input.action("spawn_previous_tab", {
@@ -33,12 +39,14 @@ export type KeyActions = {
     favorite: () -> (),
     previousTab: () -> (),
     nextTab: () -> (),
+    search: () -> (),
 }
 
 local function bind(actions: KeyActions)
     favorite.pressed:connect(actions.favorite)
     previousTab.pressed:connect(actions.previousTab)
     nextTab.pressed:connect(actions.nextTab)
+    searchKey.pressed:connect(actions.search)
 end
 
 return table.freeze({ bind = bind })

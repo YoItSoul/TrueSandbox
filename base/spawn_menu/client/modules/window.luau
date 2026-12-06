@@ -3,14 +3,14 @@
 -- ============================================================
 -- The spawn menu: the window and its parts
 -- ============================================================
--- A panel on its own gets the "window" box: the panel color, round
--- corners, and a soft shadow. Panels inside it have no box, so they
+-- One window panel, its parts with no box of their own, so they
 -- only arrange what's in them:
 --
---   top     the round search box, the pill tabs, Options
---   body    side list | caption and tiles | tools (or options),
---           or the Server tab's page in its place
---   bottom  what Z undoes | tips, on one line
+--   top     the search box (as wide as the index), LB, the kind
+--           tabs, RB, and "TOOLS" over the tools column
+--   body    index | the picture grid | tools and settings over
+--           History
+--   page    in the body's place for the Server and Options tabs
 --
 -- This file only makes the empty parts. The other modules fill
 -- them in, and client/spawn_menu.luau wires them together.
@@ -18,7 +18,7 @@
 
 local Layout = require("./layout")
 
-local SEARCH_HELP = "Search props, weapons, tools"
+local SEARCH_HELP = "search"
 local SEARCH_TIP = 'Searches every tab. Letters only need to come in order: "smll crt" finds '
     .. 'Small crate. Start with @ for one mod or # for one category, like "#props".'
 
@@ -26,121 +26,140 @@ export type Window = {
     window: UIPanel,
     search: UITextField,
     tabs: UITabs,
-    tabsGap: UIPanel,
-    optionsButton: UIButton,
-    left: UIPanel,
-    where: UILabel,
-    gridScroll: UIScroll,
-    right: UIPanel,
-    toolsPanel: UIPanel,
+    toolsTitle: UILabel,
     body: UIPanel,
-    serverPage: UIPanel,
-    status: UIPanel,
+    index: UIPanel,
+    grid: UIScroll,
+    tools: UIPanel,
+    history: UIPanel,
+    page: UIPanel,
 }
 
--- The tabs take only the room they need (UI.measure), so the d-pad
--- goes down from them into the tiles. A gap after them keeps
--- Options at the far right.
-local function tabsWidth(tabNames: { string }): number
+-- The tabs take only the room they need (UI.measure), with LB at
+-- their left and RB at their right; what's left of the row goes
+-- before TOOLS. On a narrow screen their text gets smaller, down to
+-- the theme's small text, until they fit between the search and
+-- TOOLS.
+local KEY_ROOM = 64 -- each of LB and RB, with its gap
+
+local function tabsWidth(tabNames: { string }, textSize: number): number
     local sizes = UI.getTheme().sizes
     local total = 0
     for _, name in tabNames do
-        local textWidth = UI.measure(name, { textSize = sizes.bodyText })
+        local textWidth = UI.measure(name, { textSize = textSize })
         total += textWidth + 2 * sizes.gapLarge + sizes.gapTiny
     end
     return total
 end
 
+local function fittingTextSize(tabNames: { string }): number
+    local sizes = UI.getTheme().sizes
+    local room = Layout.INSIDE_WIDTH - Layout.SEARCH_WIDTH - Layout.TOOLS_WIDTH - 2 * KEY_ROOM
+    local size = sizes.bodyText
+    while size > sizes.smallText and tabsWidth(tabNames, size) > room do
+        size -= 1
+    end
+    return size
+end
+
+local function sizeTabs(tabs: UITabs, tabNames: { string })
+    local size = fittingTextSize(tabNames)
+    tabs.textSize = size
+    tabs.width = tabsWidth(tabNames, size)
+end
+
 local function buildTop(window: UIPanel, tabNames: { string })
-    local row = UI.panel({ parent = window, layout = "row", gap = Layout.GAP })
+    local row = UI.panel({ parent = window, layout = "row", gap = 0, height = Layout.TOP_HEIGHT })
     local search = UI.textField({
         parent = row,
         placeholder = SEARCH_HELP,
         width = Layout.SEARCH_WIDTH,
         tooltip = SEARCH_TIP,
     })
-    local tabs = UI.tabs({ parent = row, tabs = tabNames, width = tabsWidth(tabNames) })
-    local tabsGap =
-        UI.panel({ parent = row, width = math.max(0, Layout.TABS_WIDTH - tabs.width - Layout.GAP) })
-    local optionsButton = UI.button({
+    local kinds = UI.panel({ parent = row, layout = "row", gap = Layout.SMALL_GAP, grow = true })
+    UI.keyIcon({ parent = kinds, action = "spawn_previous_tab" })
+    local tabs = UI.tabs({ parent = kinds, tabs = tabNames })
+    sizeTabs(tabs, tabNames)
+    UI.keyIcon({ parent = kinds, action = "spawn_next_tab" })
+    -- TOOLS keeps in from the line above the tools column.
+    UI.panel({ parent = row, box = "none", width = Layout.TEXT_EDGE, height = 1 })
+    local toolsTitle = UI.label({
         parent = row,
-        text = "Options",
-        width = Layout.OPTIONS_BUTTON_WIDTH,
-        tooltip = "Look, highlight color, text size, and whether you hold or tap to open it",
+        text = "Tools",
+        role = "label",
+        verticalAlign = "center",
+        width = Layout.TOOLS_WIDTH - Layout.TEXT_EDGE,
+        height = Layout.TOP_HEIGHT,
     })
-    return search, tabs, tabsGap, optionsButton
+    return search, tabs, toolsTitle
 end
 
 local function build(tabNames: { string }): Window
+    -- "line": a one-pixel edge and no room inside it, so the columns
+    -- get the whole width.
     local window = UI.panel({
         anchor = "center",
-        gap = Layout.GAP,
+        box = "line",
+        gap = Layout.LINE,
         width = Layout.WINDOW_WIDTH,
+        height = Layout.WINDOW_HEIGHT,
         visible = false,
     })
-    local search, tabs, tabsGap, optionsButton = buildTop(window, tabNames)
+    local search, tabs, toolsTitle = buildTop(window, tabNames)
 
-    local body = UI.panel({ parent = window, layout = "row", gap = Layout.COLUMN_GAP })
-    local left = UI.panel({ parent = body })
-    local middle = UI.panel({ parent = body, gap = Layout.SMALL_GAP, width = Layout.MIDDLE_WIDTH })
-    local where =
-        UI.label({ parent = middle, text = "", role = "small", width = Layout.MIDDLE_WIDTH })
-    local gridScroll = UI.scroll({
-        parent = middle,
-        width = Layout.MIDDLE_WIDTH,
-        height = Layout.GRID_HEIGHT,
-    })
-    local right = UI.panel({ parent = body, gap = Layout.SMALL_GAP, width = Layout.TOOLS_WIDTH })
-    local serverPage = UI.panel({
+    local body = UI.panel({ parent = window, layout = "row", gap = Layout.LINE, height = Layout.BODY_HEIGHT })
+    local index = UI.panel({ parent = body, width = Layout.INDEX_WIDTH, height = Layout.BODY_HEIGHT })
+    local grid = UI.scroll({ parent = body, width = Layout.GRID_WIDTH, height = Layout.BODY_HEIGHT, gap = 0 })
+    local right = UI.panel({ parent = body, gap = Layout.LINE, width = Layout.TOOLS_WIDTH })
+    local tools = UI.panel({ parent = right, layout = "row", gap = Layout.LINE, height = Layout.TOOLS_HEIGHT })
+    local history = UI.panel({ parent = right, height = Layout.HISTORY_HEIGHT })
+    local page = UI.panel({
         parent = window,
         gap = Layout.SMALL_GAP,
         height = Layout.BODY_HEIGHT,
         visible = false,
     })
 
-    local status = UI.panel({ parent = window, layout = "row", gap = Layout.BOTTOM_GAP })
     Layout.onRefresh(function()
         window.width = Layout.WINDOW_WIDTH
+        window.height = Layout.WINDOW_HEIGHT
         search.width = Layout.SEARCH_WIDTH
-        left.width = Layout.SIDE_WIDTH
+        sizeTabs(tabs, tabs.tabs)
+        toolsTitle.width = Layout.TOOLS_WIDTH - Layout.TEXT_EDGE
+        body.height = Layout.BODY_HEIGHT
+        index.width = Layout.INDEX_WIDTH
+        index.height = Layout.BODY_HEIGHT
         right.width = Layout.TOOLS_WIDTH
-        middle.width = Layout.MIDDLE_WIDTH
-        where.width = Layout.MIDDLE_WIDTH
-        gridScroll.width = Layout.MIDDLE_WIDTH
-        gridScroll.height = Layout.GRID_HEIGHT
-        serverPage.height = Layout.BODY_HEIGHT
-        tabsGap.width = math.max(0, Layout.TABS_WIDTH - tabs.width - Layout.GAP)
+        grid.width = Layout.GRID_WIDTH
+        grid.height = Layout.BODY_HEIGHT
+        tools.height = Layout.TOOLS_HEIGHT
+        history.height = Layout.HISTORY_HEIGHT
+        page.height = Layout.BODY_HEIGHT
     end)
     return {
         window = window,
         search = search,
         tabs = tabs,
-        tabsGap = tabsGap,
-        optionsButton = optionsButton,
-        left = left,
-        where = where,
-        gridScroll = gridScroll,
-        right = right,
-        toolsPanel = UI.panel({ parent = right, gap = Layout.SMALL_GAP }),
+        toolsTitle = toolsTitle,
         body = body,
-        serverPage = serverPage,
-        status = status,
+        index = index,
+        grid = grid,
+        tools = tools,
+        history = history,
+        page = page,
     }
 end
 
 -- New tabs, when the things on the spawn list change during a game
 -- (a tab whose last thing the server took away goes, a mod's new
--- one comes). The gap after them changes too, so Options stays at
--- the far right.
+-- one comes), or the Server tab comes or goes.
 local function showTabs(parts: Window, tabNames: { string })
     parts.tabs.tabs = tabNames
-    parts.tabs.width = tabsWidth(tabNames)
-    parts.tabsGap.width = math.max(0, Layout.TABS_WIDTH - parts.tabs.width - Layout.GAP)
+    sizeTabs(parts.tabs, tabNames)
 end
 
 return table.freeze({
     build = build,
     showTabs = showTabs,
     SEARCH_HELP = SEARCH_HELP,
-    SEARCH_TIP = SEARCH_TIP,
 })

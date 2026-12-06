@@ -22,7 +22,7 @@ local function change(update: (Memory.Options) -> ())
 end
 
 local NAME_WIDTH = 180
-local CONTROL_WIDTH = Layout.TOOLS_ROW_WIDTH - 2 * Layout.GAP - NAME_WIDTH - Layout.SMALL_GAP
+local CONTROL_WIDTH = Layout.PAGE_ROW_WIDTH - 2 * Layout.GAP - NAME_WIDTH - Layout.SMALL_GAP
 
 local function labelled(parent: UIParent, text: string, help: string): UIPanel
     local row = UI.panel({ parent = parent, layout = "row", gap = Layout.SMALL_GAP })
@@ -38,7 +38,7 @@ local function build(parent: UIParent): UIPanel
         parent = panel,
         box = "card",
         gap = Layout.SMALL_GAP,
-        width = Layout.TOOLS_ROW_WIDTH,
+        width = Layout.PAGE_ROW_WIDTH,
     })
 
     local accentNames = {}

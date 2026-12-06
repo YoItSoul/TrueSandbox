@@ -3,118 +3,135 @@
 -- ============================================================
 -- The spawn menu: where things sit
 -- ============================================================
--- Every size in the menu, in UI pixels (UI.screenSize). The
--- spaces between things come from the game's theme
--- (UI.getTheme().sizes), so the menu keeps the same rhythm as
--- every other menu. The window fills the screen with a margin:
+-- Every size in the menu, in UI pixels (UI.screenSize). The window
+-- fills the screen with a margin, square, in three columns under one
+-- top bar:
 --
---   search ........... tabs ........................ Options
---   side list | tiles, 5 across (fewer with big text) | tools and settings
---   what Z undoes ........................................ tips
+--   search | LB  kind tabs .......................... RB | TOOLS
+--   index  | the picture grid, in sections            | tools  settings
+--          |                                          | History
 --
--- A scroll keeps room for the focus ring inside each edge
--- (RING_ROOM), and its scroll bar takes gapMedium, so what fills
--- a scroll is LIST_ROOM narrower than the scroll.
+-- It fits any screen. The window fills the screen with a margin. The
+-- index and the tools column take a share of its width, kept between
+-- a least and a most, so they stay usable on a small screen and don't
+-- sprawl on a big one; the grid takes the rest, and as many 72-pixel
+-- tiles fit across it as will, so a bigger screen shows more at once.
+-- History takes as many rows as the height leaves room for. Tiles
+-- sit with no gap, a one-pixel line between them. Colors and type come
+-- from the game's theme (UI.getTheme()), so the menu follows the
+-- look the player picks.
 --
 -- The saved look goes on first, so the sizes fit the player's text
--- size and the screen: the window, its columns, and how many tiles go
--- across fit it. `refresh` works it out again when either changes
--- (Events.ScreenResized), and whatever `onRefresh` was given resizes
--- to match.
+-- size and the screen. `refresh` works it out again when either
+-- changes (Events.ScreenResized), and whatever `onRefresh` was given
+-- resizes to match.
 -- ============================================================
 
 local Screen = require("./screen")
 local Theme = require("./theme")
 
-local MOST_WINDOW_WIDTH = 1840
-local MOST_SIDE_WIDTH = 320
-local MOST_TOOLS_WIDTH = 520
-local MOST_SEARCH_WIDTH = 620
-local SIDE_SHARE = 0.18
-local TOOLS_SHARE = 0.29
-local SEARCH_SHARE = 0.34
-local MOST_BODY_HEIGHT = 820
-local OPTIONS_BUTTON_WIDTH = 160
-local UNDO_WIDTH = 720
-local HOVER_CARD_WIDTH = 400
+local SCREEN_MARGIN = 28
+local TOP_HEIGHT = 44
+-- Each side column's share of the window's width, and the least and
+-- most it takes.
+local INDEX_SHARE, LEAST_INDEX, MOST_INDEX = 0.11, 170, 260
+local TOOLS_SHARE, LEAST_TOOLS, MOST_TOOLS = 0.26, 380, 560
+local TOOL_LIST_SHARE = 0.34 -- of the tools column
+-- History: about a fifth of the height, 3 to 10 rows.
+local HISTORY_SHARE, FEWEST_HISTORY, MOST_HISTORY = 0.2, 3, 10
+local HISTORY_ROW = 26
+local HEADING_ROW = 30
+local TILE = 72 -- the picture square
+local LINE = 1 -- pixels between tiles
+local SECTION_HEADING = 30
+local MARKED_EDGE = 10
 local NOTE_WIDTH = 720
-local SCREEN_MARGIN = 12
-local MOST_COLUMNS = 5
-local LEAST_COLUMNS = 2
-local TILE_PER_TEXT = 5.5
-local STATUS_PER_TEXT = 1.6
-local CAPTION_PER_TEXT = 1.8
+local PAGE_WIDTH = 640
 
 local function compute()
-    local theme = UI.getTheme()
-    local sizes = theme.sizes
+    local sizes = UI.getTheme().sizes
     local screenWidth, screenHeight = Screen.size()
-    local windowWidth = Screen.fitWidth(MOST_WINDOW_WIDTH, SCREEN_MARGIN)
-    local sideWidth = math.min(MOST_SIDE_WIDTH, math.floor(windowWidth * SIDE_SHARE))
-    local toolsWidth = math.min(MOST_TOOLS_WIDTH, math.floor(windowWidth * TOOLS_SHARE))
-    local searchWidth = math.min(MOST_SEARCH_WIDTH, math.floor(windowWidth * SEARCH_SHARE))
-    local ringRoom = sizes.focusRing + sizes.focusGap
-    local listRoom = sizes.gapMedium + 2 * ringRoom
-    local insideWidth = windowWidth - 2 * sizes.gapHuge
-    local middleWidth = insideWidth - sideWidth - toolsWidth - 2 * sizes.gapLarge
-    local leastTile = sizes.smallText * TILE_PER_TEXT
-    local columns = Screen.columns(middleWidth - listRoom, leastTile, sizes.gapMedium, LEAST_COLUMNS, MOST_COLUMNS)
-    local tileWidth = math.floor((middleWidth - listRoom - (columns - 1) * sizes.gapMedium) / columns)
-    local statusHeight = math.ceil(sizes.smallText * STATUS_PER_TEXT)
-    local captionHeight = math.ceil(sizes.smallText * CAPTION_PER_TEXT)
-    local chrome = 2 * sizes.gapHuge + sizes.control + statusHeight + 2 * sizes.gapMedium
-    local bodyHeight = Screen.fitHeight(MOST_BODY_HEIGHT + chrome, SCREEN_MARGIN) - chrome
-    local windowHeight = chrome + bodyHeight
-    local middleLeft = (screenWidth - windowWidth) / 2 + sizes.gapHuge + sideWidth + sizes.gapLarge
-    local bodyTop = (screenHeight - windowHeight) / 2 + sizes.gapHuge + sizes.control + sizes.gapMedium
-    local bodyBottom = bodyTop + bodyHeight
+    local windowWidth = Screen.fitWidth(math.huge, SCREEN_MARGIN)
+    local windowHeight = Screen.fitHeight(math.huge, SCREEN_MARGIN)
+    local isSharp = UI.getTheme().style == "sharp"
+    -- The window is a "line" box: a one-pixel edge and no room inside.
+    local edge = LINE
+    local insideWidth = windowWidth - 2 * edge
+    local bodyHeight = windowHeight - 2 * edge - TOP_HEIGHT - LINE
+    local indexWidth = math.clamp(math.floor(insideWidth * INDEX_SHARE), LEAST_INDEX, MOST_INDEX)
+    local toolsWidth = math.clamp(math.floor(insideWidth * TOOLS_SHARE), LEAST_TOOLS, MOST_TOOLS)
+    local toolListWidth = math.floor(toolsWidth * TOOL_LIST_SHARE)
+    local gridWidth = insideWidth - indexWidth - toolsWidth - 2 * LINE
+    -- The grid scroll keeps room for its bar on the right.
+    local gridRoom = gridWidth - sizes.gapMedium
+    -- A tile is a card of the "tile" style: no room inside, and it
+    -- draws its own lines on its right and bottom, so tiles sit with
+    -- no gap and the step from one to the next is the tile.
+    local card = TILE
+    local step = TILE
+    local columns = math.max(1, math.floor((gridRoom + LINE) / step))
+    local historyRows = math.clamp(math.floor(bodyHeight * HISTORY_SHARE / HISTORY_ROW), FEWEST_HISTORY, MOST_HISTORY)
+    local historyHeight = HEADING_ROW + historyRows * HISTORY_ROW
+    -- What fits across inside a scroll: its bar takes gapMedium, and
+    -- it keeps room for the focus ring inside each edge.
+    local listRoom = sizes.gapMedium + 2 * (sizes.focusRing + sizes.focusGap)
+    local left = (screenWidth - windowWidth) / 2 + edge
+    local top = (screenHeight - windowHeight) / 2 + edge
     return {
         WINDOW_WIDTH = windowWidth,
+        WINDOW_HEIGHT = windowHeight,
+        INSIDE_WIDTH = insideWidth,
+        TOP_HEIGHT = TOP_HEIGHT,
+        BODY_HEIGHT = bodyHeight,
+        LINE = LINE,
         GAP = sizes.gapMedium,
         SMALL_GAP = sizes.gapSmall,
         TINY_GAP = sizes.gapTiny,
-        COLUMN_GAP = sizes.gapLarge,
-        BOTTOM_GAP = sizes.gapHuge,
         ROW_HEIGHT = sizes.control,
 
-        SEARCH_WIDTH = searchWidth,
-        OPTIONS_BUTTON_WIDTH = OPTIONS_BUTTON_WIDTH,
-        TABS_WIDTH = insideWidth - searchWidth - OPTIONS_BUTTON_WIDTH - 2 * sizes.gapMedium,
+        -- The Server and Options pages, in the body's place.
+        PAGE_ROW_WIDTH = math.min(PAGE_WIDTH, insideWidth),
 
-        SIDE_WIDTH = sideWidth,
-        SIDE_ROW_WIDTH = sideWidth - listRoom,
-        TOOLS_WIDTH = toolsWidth,
-        TOOLS_ROW_WIDTH = toolsWidth - listRoom,
-        MIDDLE_WIDTH = middleWidth,
-        BODY_HEIGHT = bodyHeight,
-        GRID_HEIGHT = bodyHeight - captionHeight - sizes.gapSmall,
-        TOOLS_LIST_HEIGHT = bodyHeight - sizes.control - sizes.gapSmall,
+        INDEX_WIDTH = indexWidth,
+        INDEX_ROW_WIDTH = indexWidth - listRoom,
+        -- A row card ("marked") keeps this much room inside each end.
+        CARD_EDGE = if isSharp then MARKED_EDGE else sizes.gapLarge,
+        ROW = sizes.row,
+        -- The least room between any text and a column's edge.
+        TEXT_EDGE = if isSharp then MARKED_EDGE else sizes.gapLarge,
+        SEARCH_WIDTH = indexWidth,
 
+        GRID_WIDTH = gridWidth,
         GRID_COLUMNS = columns,
-        GRID_GAP = sizes.gapMedium,
-        GRID_WIDTH = columns * tileWidth + (columns - 1) * sizes.gapMedium,
-        TILE_WIDTH = tileWidth,
-        TILE_EDGE = sizes.gapTiny,
-        RING_ROOM = ringRoom,
-        PICTURE_SIZE = tileWidth - 2 * sizes.gapTiny,
+        TILE = TILE,
+        TILE_CARD = card,
+        TILE_STEP = step,
+        SECTION_HEADING = SECTION_HEADING,
+        SECTION_WIDTH = columns * step,
 
-        STATUS_HEIGHT = statusHeight,
-        UNDO_WIDTH = math.min(UNDO_WIDTH, math.floor(insideWidth / 2)),
-        HINT_WIDTH = insideWidth - math.min(UNDO_WIDTH, math.floor(insideWidth / 2)) - sizes.gapHuge,
+        TOOLS_WIDTH = toolsWidth,
+        TOOL_LIST_WIDTH = toolListWidth,
+        TOOL_ROW_WIDTH = toolListWidth - listRoom,
+        SETTINGS_WIDTH = toolsWidth - toolListWidth - LINE,
+        SETTINGS_INSIDE = toolsWidth - toolListWidth - LINE - listRoom - 2 * (if isSharp then MARKED_EDGE else sizes.gapLarge),
+        TOOLS_HEIGHT = bodyHeight - historyHeight - LINE,
+        HISTORY_HEIGHT = historyHeight,
+        HISTORY_ROWS = historyRows,
+        HISTORY_MOST = MOST_HISTORY,
+        HISTORY_ROW = HISTORY_ROW,
+        HEADING_ROW = HEADING_ROW,
 
-        HOVER_CARD_WIDTH = HOVER_CARD_WIDTH,
-        MIDDLE_LEFT = middleLeft,
-        MIDDLE_RIGHT = middleLeft + middleWidth,
-        BODY_TOP = bodyTop,
-        BODY_BOTTOM = bodyBottom,
+        -- Where the grid starts on screen, for the name label under a
+        -- tile (grid.luau).
+        GRID_LEFT = left + indexWidth + LINE,
+        GRID_TOP = top + TOP_HEIGHT + LINE,
 
         -- The note that says why something didn't spawn: over the
-        -- middle of the tiles, near their bottom, measured from the
-        -- middle of the screen so it stays there on taller screens.
-        NOTE_WIDTH = NOTE_WIDTH,
+        -- middle of the grid, near its bottom.
+        NOTE_WIDTH = math.min(NOTE_WIDTH, gridWidth - 2 * sizes.gapLarge),
         NOTE_OFFSET = {
-            x = middleLeft + middleWidth / 2 - screenWidth / 2,
-            y = bodyBottom - sizes.gapMedium - sizes.control - screenHeight / 2,
+            x = left + indexWidth + gridWidth / 2 - screenWidth / 2,
+            y = top + windowHeight - sizes.gapLarge - sizes.control - screenHeight / 2,
         },
     }
 end

@@ -3,13 +3,14 @@
 -- ============================================================
 -- The spawn menu: a tool's settings
 -- ============================================================
--- The picked tool's settings sit on a raised card (box = "card")
--- right under it. Each kind of setting is drawn its own way:
+-- The picked tool's settings sit beside the tool list, one row each:
+-- the setting's name, its control, and its value.
 --
---   number   its name, a box you can type into, Reset, a slider
+--   number   a slider, and the number (or its word, like
+--            Strength's "Unbreakable") at the end
 --   switch   an on and off switch
---   choice   its name and a dropdown
---   key      its name and a box: click it, then press a key
+--   choice   a dropdown
+--   key      a box: click it, then press a key
 --
 -- Rest the pointer on a setting to see what it does. Changing one
 -- sends "tools:set" to the tool gun, which answers with the new
@@ -26,10 +27,22 @@ type Tool = ToolList.Tool
 type Update = (setting: Setting) -> ()
 export type Updates = { [string]: Update }
 
-local SETTINGS_WIDTH = Layout.TOOLS_ROW_WIDTH - 2 * Layout.GAP
-local NAME_WIDTH = 200
-local NUMBER_WIDTH = 120
-local CHOICE_WIDTH = SETTINGS_WIDTH - NAME_WIDTH - Layout.SMALL_GAP
+local NAME_WIDTH = 110
+local VALUE_WIDTH = 64
+
+-- Widths follow the screen (layout.luau), so they're read each time
+-- the settings are made.
+local function settingsWidth(): number
+    return Layout.SETTINGS_INSIDE
+end
+
+local function choiceWidth(): number
+    return settingsWidth() - NAME_WIDTH - Layout.SMALL_GAP
+end
+
+local function sliderWidth(): number
+    return choiceWidth() - VALUE_WIDTH - Layout.SMALL_GAP
+end
 local SAME_NUMBER = 1e-6
 local WAITING_TEXT = "Press a key..."
 
@@ -73,48 +86,28 @@ end
 
 local function numberSetting(parent: UIParent, tool: Tool, setting: Setting): Update
     local row = settingRow(parent, setting)
-    local typed = UI.textField({
-        parent = row,
-        text = shown(setting, setting.value),
-        width = NUMBER_WIDTH,
-        tooltip = "Type a number and press Enter",
-    })
-    local reset = UI.button({
-        parent = row,
-        text = "Reset",
-        role = "small",
-        tooltip = `Back to {shown(setting, setting.default)}`,
-        enabled = setting.value ~= setting.default,
-    })
     local slider = UI.slider({
-        parent = parent,
+        parent = row,
         min = setting.min,
         max = setting.max,
         step = setting.step,
         value = setting.value,
-        width = SETTINGS_WIDTH,
+        width = sliderWidth(),
         tooltip = setting.help,
     })
-    slider.changed:connect(function(value)
-        set(tool, setting.id, value)
-    end)
-    typed.submitted:connect(function(text)
-        local topWord = setting.maxText
-        if topWord and setting.max and string.lower(text) == string.lower(topWord) then
-            set(tool, setting.id, setting.max)
-            return
-        end
-        local number = tonumber((string.match(text, "^%s*([%-%d%.]+)")))
-        if number then
-            set(tool, setting.id, number)
-        end
-    end)
-    reset.pressed:connect(function()
-        set(tool, setting.id, setting.default)
+    local value = UI.label({
+        parent = row,
+        text = shown(setting, setting.value),
+        role = "small",
+        align = "end",
+        verticalAlign = "center",
+        width = VALUE_WIDTH,
+    })
+    slider.changed:connect(function(picked)
+        set(tool, setting.id, picked)
     end)
     return function(now)
-        typed.text = shown(now, now.value)
-        reset.enabled = now.value ~= now.default
+        value.text = shown(now, now.value)
         if type(now.value) == "number" and math.abs(slider.value - now.value) > SAME_NUMBER then
             slider.value = now.value
         end
@@ -146,7 +139,7 @@ local function choiceSetting(parent: UIParent, tool: Tool, setting: Setting): Up
         parent = row,
         options = options,
         selected = picked,
-        width = CHOICE_WIDTH,
+        width = choiceWidth(),
     })
     dropdown.changed:connect(function(index)
         set(tool, setting.id, index)
@@ -162,7 +155,7 @@ local function keySetting(parent: UIParent, tool: Tool, setting: Setting): Updat
     local row = settingRow(parent, setting)
     local button = UI.button({
         parent = row,
-        width = CHOICE_WIDTH,
+        width = choiceWidth(),
         text = keyText(tool, setting),
     })
     button.pressed:connect(function()
@@ -188,9 +181,8 @@ local SETTINGS: { [string]: (UIParent, Tool, Setting) -> Update } = {
 local function build(parent: UIParent, tool: Tool): Updates
     local card = UI.panel({
         parent = parent,
-        box = "card",
         gap = Layout.SMALL_GAP,
-        width = Layout.TOOLS_ROW_WIDTH,
+        width = settingsWidth(),
     })
     local updates: Updates = {}
     for _, setting in tool.settings do
@@ -200,7 +192,7 @@ local function build(parent: UIParent, tool: Tool): Updates
         end
     end
     if tool.note then
-        UI.label({ parent = card, text = tool.note, role = "small", width = SETTINGS_WIDTH })
+        UI.label({ parent = card, text = tool.note, role = "small", width = settingsWidth() })
     end
     return updates
 end
