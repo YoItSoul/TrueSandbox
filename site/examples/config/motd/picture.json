@@ -1,0 +1,10 @@
+{
+	"alt": "The top middle of the screen: a dark rounded banner headed Welcome to the server, then Be kind, build big, and ask an admin if you need a hand.",
+	"frames": 60,
+	"crop": {
+		"x": 360,
+		"y": 0,
+		"width": 1200,
+		"height": 200
+	}
+}

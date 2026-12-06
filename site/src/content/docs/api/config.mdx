@@ -5,6 +5,7 @@ description: A settings file for your mod that the server's host edits.
 
 import Realms from '../../../components/Realms.astro';
 import Members from '../../../components/Members.astro';
+import Example from '../../../components/Example.astro';
 
 <Realms server />
 
@@ -25,6 +26,10 @@ local roundSeconds = if type(values.round_seconds) == "number" then values.round
 ```
 
 <Members area="config" />
+
+A message of the day the host writes, read again for each player who joins:
+
+<Example name="config/motd" />
 
 It gives back where the file is, its `values`, and a `problem` when the file has a mistake. They're on [`Config.load`](/api/config/load/). To read TOML you already have, like a file the host drops in your [own folder](/api/files/), use [`Config.parse`](/api/config/parse/).
 

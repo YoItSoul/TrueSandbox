@@ -1,0 +1,6 @@
+id = "motd"
+name = "Message of the Day"
+version = "0.1.0"
+api_version = "0.2"
+description = "A message of the day the server's host writes in motd.toml, shown to everyone who joins."
+authors = ["True Sandbox"]
