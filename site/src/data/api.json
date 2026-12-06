@@ -22707,6 +22707,17 @@
 			"experimental": true
 		}
 	],
+	"ToolDefinition.permission": [
+		{
+			"declaration": "read ToolDefinition.permission: string?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"ToolDefinition.rightClick": [
 		{
 			"declaration": "read ToolDefinition.rightClick: boolean?",
@@ -22820,6 +22831,17 @@
 	"ToolDescriptor.order": [
 		{
 			"declaration": "read ToolDescriptor.order: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"ToolDescriptor.permission": [
+		{
+			"declaration": "read ToolDescriptor.permission: string?",
 			"realms": [
 				"server",
 				"client",

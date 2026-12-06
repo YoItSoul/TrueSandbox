@@ -891,6 +891,7 @@ export type ToolDescriptor = { -- experimental
     read hasRightClick: boolean, -- experimental
     read settings: { ToolSetting }, -- experimental
     read note: string?, -- experimental
+    read permission: string?, -- experimental
     read order: number, -- experimental
 }
 
@@ -906,6 +907,7 @@ export type ToolDefinition = { -- experimental
     read rightClick: boolean?, -- experimental
     read settings: { ToolSetting }?, -- experimental
     read note: string?, -- experimental
+    read permission: string?, -- experimental
     read order: number?, -- experimental
 }
 

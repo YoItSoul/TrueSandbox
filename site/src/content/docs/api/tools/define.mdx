@@ -46,6 +46,7 @@ print(SPRING) -- "my_mod:spring"
 | `rightClick` | `boolean?` | Whether a right click uses it, with [`Tools.onRightUse`](/api/tools/on-right-use/). Without it, a right click lets go of a half-finished lasso. |
 | `settings` | `{ ToolSetting }?` | Up to 32 settings, shown on the tool's card in the tool menu, in this order. |
 | `note` | `string?` | A line on the tool's card under its settings, like `"The arm starts at the gap between the two objects."` |
+| `permission` | `string?` | A permission a player needs to use it, from [`Permissions.define`](/api/permissions/define/): your own by its short name, or another mod's as `"mod:name"`. The server refuses the tool to anyone without it ("You can't use this tool here."), and [`Tools.all`](/api/tools/all/) gives it back as `permission`, so a menu can leave the tool out for them. |
 | `order` | `number?` | Where it's listed: lowest first, and tools with the same order in the order they were defined. 1000 when you leave it out, so a mod's tools come after Base's own (1 to 18).
 
 `ToolSetting`:
