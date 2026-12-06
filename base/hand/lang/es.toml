@@ -1,3 +1,6 @@
 Freeze = "Congelar"
 Unfreeze = "Descongelar"
 Physics = "Física"
+"The map can't be changed." = "El mapa no se puede cambiar."
+"That's a person, not a thing." = "Eso es una persona, no una cosa."
+"That isn't yours to change." = "No te toca cambiar eso."

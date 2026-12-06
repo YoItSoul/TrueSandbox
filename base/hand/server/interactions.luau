@@ -17,6 +17,8 @@
 -- lang/de.toml is "Einfrieren", for players who picked German.
 -- ============================================================
 
+local Whose = require("./modules/whose")
+
 -- How far away you can freeze something from the menu, in meters.
 local REACH = 6
 
@@ -53,20 +55,35 @@ Events.PlayerLeft:connect(function(player)
     batches[player] = nil
 end)
 
--- Before offering either one, the game checks that the player may
+-- canRun says whether it's frozen, then whether the player may
 -- change the thing, with the same rule as the hand (entity:allows):
 -- their own things, things shared with them, and things nobody
--- owns, never people or the map. A game mode that opens everything
--- up with Messages.post("base:protection", { on = false }) opens
--- these up too. So canRun only has to say whether it's frozen.
+-- owns, never people or the map. With anyone = true the game leaves
+-- that check to canRun, so on someone else's thing the menu shows
+-- the line greyed with why ("That's Alex's.") instead of leaving it
+-- out. A game mode that opens everything up with
+-- Messages.post("base:protection", { on = false }) opens these up
+-- too.
+
+local function mayChange(player: ServerPlayer, target: ServerEntity): (boolean, ...string)
+    local refused = Whose.whyNot(player, target)
+    if refused then
+        return false, refused
+    end
+    return true
+end
 
 Interactions.add("freeze", {
     text = "Freeze",
     group = "Physics",
     order = 10,
     range = REACH,
-    canRun = function(_player: ServerPlayer, target: ServerEntity)
-        return not target.frozen
+    anyone = true,
+    canRun = function(player: ServerPlayer, target: ServerEntity)
+        if target.frozen then
+            return false
+        end
+        return mayChange(player, target)
     end,
     run = function(player: ServerPlayer, target: ServerEntity)
         undoable(player, "Freeze", target)
@@ -79,8 +96,12 @@ Interactions.add("unfreeze", {
     group = "Physics",
     order = 10,
     range = REACH,
-    canRun = function(_player: ServerPlayer, target: ServerEntity)
-        return target.frozen
+    anyone = true,
+    canRun = function(player: ServerPlayer, target: ServerEntity)
+        if not target.frozen then
+            return false
+        end
+        return mayChange(player, target)
     end,
     run = function(player: ServerPlayer, target: ServerEntity)
         undoable(player, "Unfreeze", target)

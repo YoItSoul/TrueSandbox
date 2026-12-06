@@ -9,13 +9,17 @@
 -- the tool gun out.
 --
 -- The game checks everything before offering one and again before
--- it runs: you may change the thing (your own, shared with you, or
--- nobody's, never the map or a person), it's in reach, and canRun
--- says yes. Each one goes on your undo list, so Z takes it back.
+-- it runs: it's in reach, and canRun says yes. canRun checks you may
+-- change the thing (your own, shared with you, or nobody's, never
+-- the map or a person) itself, with anyone = true, so on someone
+-- else's thing the menu shows the line greyed with why ("That's
+-- Alex's.") instead of leaving it out. Each one goes on your undo
+-- list, so Z takes it back.
 -- The words are translated on each player's own game (lang/).
 -- ============================================================
 
 local Rejoining = require("./modules/rejoining")
+local Whose = require("./modules/whose")
 
 -- How far away, in meters.
 local REACH = 6
@@ -28,10 +32,22 @@ local OWN_GRAVITY = "tools_own_gravity"
 -- Removing saves the object first, so Z brings it back as it was:
 -- where it stood, its owner, its values, its parts, and its joints
 -- to whatever is still there (modules/rejoining.luau).
+-- Whether `player` may change `target`, and why not when they may
+-- not: canRun gives that back as is, so the menu greys the line.
+local function mayChange(player: ServerPlayer, target: ServerEntity): (boolean, ...string)
+    local refused = Whose.whyNot(player, target)
+    if refused then
+        return false, refused
+    end
+    return true
+end
+
 Interactions.add("remove", {
     text = "Remove",
     order = 100,
     range = REACH,
+    anyone = true,
+    canRun = mayChange,
     run = function(player: ServerPlayer, target: ServerEntity)
         Rejoining.remove(player, target, "Remove")
     end,
@@ -65,8 +81,12 @@ Interactions.add("gravity_off", {
     group = "Physics",
     order = 20,
     range = REACH,
-    canRun = function(_player: ServerPlayer, target: ServerEntity)
-        return target.gravityScale ~= 0
+    anyone = true,
+    canRun = function(player: ServerPlayer, target: ServerEntity)
+        if not (target.gravityScale ~= 0) then
+            return false
+        end
+        return mayChange(player, target)
     end,
     run = function(player: ServerPlayer, target: ServerEntity)
         local addUndo = undoableGravity(player, target, "Gravity off")
@@ -83,8 +103,12 @@ Interactions.add("gravity_on", {
     group = "Physics",
     order = 20,
     range = REACH,
-    canRun = function(_player: ServerPlayer, target: ServerEntity)
-        return target.gravityScale == 0
+    anyone = true,
+    canRun = function(player: ServerPlayer, target: ServerEntity)
+        if not (target.gravityScale == 0) then
+            return false
+        end
+        return mayChange(player, target)
     end,
     run = function(player: ServerPlayer, target: ServerEntity)
         local addUndo = undoableGravity(player, target, "Gravity on")

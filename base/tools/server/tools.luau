@@ -49,6 +49,7 @@ local Strengths = require("./modules/strengths")
 local Sticking = require("./modules/sticking")
 local PlayerSettings = require("./modules/player_settings")
 local SettingFit = require("../shared/setting_fit")
+local Whose = require("./modules/whose")
 
 -- ============================================================
 -- 1. Numbers you can tune
@@ -175,7 +176,10 @@ local function catchInSight(player: ServerPlayer): Catch?
         return nil
     end
     local object = hit.entity
-    if not object or not object:allows(player) then
+    local refused = Whose.whyNot(player, object)
+    if refused then
+        -- A click on something you may not change says why, in chat.
+        Messages.post("chat:tell", { matchId = player.matchId, text = refused })
         return nil
     end
     return { object = object, point = hit.point, normal = hit.normal }

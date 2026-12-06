@@ -31,6 +31,7 @@ local Hand = require("../shared/hand")
 local WheelTurned = require("../shared/wheel")
 local SnapTurn = require("../shared/snap")
 local Body = require("./modules/body")
+local Whose = require("./modules/whose")
 
 -- ============================================================
 -- 1. Numbers you can tune
@@ -174,6 +175,24 @@ local function objectInSight(player: ServerPlayer, reach: number): (ServerEntity
     return hit.entity, hit.distance
 end
 
+-- When the first press of a grab finds something the player may not
+-- change, chat says why ("That's Alex's."), once: the beam keeps
+-- trying while the button is held, and that stays quiet. The map is
+-- left out, since a grab that misses lands on the floor.
+local function sayWhyNot(player: ServerPlayer)
+    if player.held then
+        return
+    end
+    local hit = Physics.raycast(player.eyePosition, player.lookDirection, {
+        range = settings.reach,
+        ignore = { player },
+    })
+    local refused = if hit and hit.entity and not hit.entity:hasTag("map") then Whose.whyNot(player, hit.entity) else nil
+    if refused then
+        Messages.post("chat:tell", { matchId = player.matchId, text = refused })
+    end
+end
+
 -- A ragdoll is held by one bone: the game takes the bone nearest
 -- the line you look along (player:grab). We find the same bone, so
 -- the hand frees and freezes just that bone, the way you pin a
@@ -243,6 +262,7 @@ end
 local function startReaching(player: ServerPlayer)
     setMode(player, "reaching")
     pickUp(player)
+    sayWhyNot(player)
 end
 
 -- Right click with nothing held: pull a loose object in.
