@@ -16,7 +16,6 @@ Net.listen(Round.RoundEnds, function(data)
     endsAt = data.at
     card.visible = true
 end)
-Net.send(Round.AskRound, {})
 
 Events.Update:connect(function()
     local secondsLeft = math.max(0, math.ceil(endsAt - Timers.now()))

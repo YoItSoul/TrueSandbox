@@ -65,7 +65,7 @@ end)
 - **On the host's own game**, they're the server's own clock, exactly.
 - **On a game that joined a server**, they're what the server's clock said in its latest update, plus the ticks that game has played since. They run behind the server's own by about the time an update takes to arrive (half the ping), in whole ticks. Updates come at least twice a second. If they stop, the clock runs on for a second at most and then stands still. It never goes back: when it has run ahead of the server, it waits for the server to catch up. Before the first update arrives it reads 0.
 
-So players' games use it to show what the server decided, never to decide. Send when something ends, as the server's `Timers.now()`, and count down to it on the HUD. Here the player's game asks for the time once it's listening: a message sent to a game before its handler is connected is lost, which can happen when the server and the player's game start the mod at the same moment.
+So players' games use it to show what the server decided, never to decide. Send when something ends, as the server's `Timers.now()`, and count down to it on the HUD:
 
 <Example name="timers/round_clock" />
 
