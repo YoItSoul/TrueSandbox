@@ -38,22 +38,6 @@ local Reveal: NetDescriptor<{
     inspector = "string",
 })
 
--- To each player while there are too few for a round: how many players
--- a round needs, how many more it's waiting for, how many seconds
--- someone killed in the warm-up stays out (0 with the warm-up off), and
--- whether they can let others join (only whoever hosts the game can).
-local WarmUp: NetDescriptor<{
-    leastPlayers: number,
-    missing: number,
-    backAfter: number,
-    canInvite: boolean,
-}> = Net.define("traitor_warm_up", {
-    leastPlayers = "number",
-    missing = "number",
-    backAfter = "number",
-    canInvite = "boolean",
-})
-
 -- To each player once the round is over, never before: how it went.
 -- winner is "crew", "traitor", or "" when a mod ended the round, and
 -- seconds is how long play lasted. Each line happened times[i] seconds
@@ -105,7 +89,6 @@ return table.freeze({
     Radio = Radio,
     Allies = Allies,
     Reveal = Reveal,
-    WarmUp = WarmUp,
     Story = Story,
     Bodies = Bodies,
     Clue = Clue,

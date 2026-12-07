@@ -219,23 +219,11 @@ local function startWarmUp(why: string)
     enter(Shared.WARM_UP, 0, why)
 end
 
--- Each player's warm-up card (client/warm_up.luau): how many a round
--- needs, how many more it waits for, how soon the dead are back, and,
--- for whoever hosts the game, the way to let friends in.
-local function tellWarmUp(missing: number)
-    local backAfter = if settings.warmUp then settings.warmUpRespawnSeconds else 0
-    for _, player in Players.all() do
-        Net.sendTo(Shared.WarmUp, player, {
-            leastPlayers = settings.leastPlayers,
-            missing = missing,
-            backAfter = backAfter,
-            canInvite = player.isHost,
-        })
-    end
-end
-
+-- The round's card says how many more players it waits for. The count
+-- can pass the number a round needs for a moment, as people join just
+-- as the round starts, so it never says "0 more".
 local function waitForPlayers()
-    local missing = settings.leastPlayers - Players.count()
+    local missing = math.max(1, settings.leastPlayers - Players.count())
     local players = if missing == 1 then "player" else "players"
     local why = `{missing} more {players} to start`
     local wanted = if settings.warmUp then Shared.WARM_UP else Shared.WAITING
@@ -247,7 +235,6 @@ local function waitForPlayers()
     else
         enter(Shared.WAITING, 0, why)
     end
-    tellWarmUp(missing)
 end
 
 Messages.listen(Topics.EndRound, function(data: Topics.EndRound)
