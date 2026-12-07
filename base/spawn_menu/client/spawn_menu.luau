@@ -5,7 +5,7 @@
 -- ============================================================
 -- Hold Q. Dense, everything at once: a search and kind tabs along
 -- the top (Props, Weapons, Vehicles, NPCs, any tab a mod adds with
--- an item's `tab`, then Saves, Server for the host, and Options), a flat
+-- an item's `tab`, then Saves and Server for the host, and Options), a flat
 -- index on the left, one continuous grid of pictures in the middle,
 -- and the tools always on the right with the picked tool's settings
 -- beside them and History under them. The things players install
@@ -30,8 +30,8 @@
 --     menu at once, even while it's open. When the server says no
 --     to a spawn, a note says why.
 --   * Right-click a body in Ragdolls to wear it yourself.
---   * Saves keeps what you've built on your own computer, and loads
---     it again on any map or server (modules/saves_page.luau).
+--   * Saves keeps the whole map as it is, for the host to come back
+--     to later (modules/saves_page.luau).
 --
 -- It asks the theme for its look with `role` and `box` instead of
 -- picking its own colors, so it follows whatever look the player
@@ -82,15 +82,15 @@ local pointedAt: Catalog.Entry? = nil
 local typedThisTime = false
 local searchText = ""
 
--- The tabs as the player sees them: the kinds of things, then Saves,
--- Server for those who may change it, then Options.
+-- The tabs as the player sees them: the kinds of things, then Saves
+-- and Server for those who may change the server, then Options.
 local function shownTabs(): { string }
     local names = {}
     for _, name in catalogTabs do
         table.insert(names, SHOWN_NAMES[name] or name)
     end
-    table.insert(names, SAVES_TAB)
     if mayChangeServer then
+        table.insert(names, SAVES_TAB)
         table.insert(names, SERVER_TAB)
     end
     table.insert(names, OPTIONS_TAB)

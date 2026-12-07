@@ -4,115 +4,66 @@
 -- The Saves tab's messages
 -- ============================================================
 -- (server/saves.luau answers them, client/modules/saves_page.luau
--- asks.) A save is kept on the player's own computer, so it goes
--- from the server to the player when it's made, and back when it's
--- loaded. One message carries at most 16 KB of text, and a big
--- build is more, so a save travels as its JSON cut into PART_BYTES
--- pieces, each numbered, with the count, under one `ask` number the
--- player's game picked.
+-- asks.) A save is the whole map as it is: everything in the world
+-- that isn't the map's own, from everyone, with its joints, colors,
+-- text, and settings. Saves live on the server, so a save that knows
+-- whose each thing is never leaves it, and only those who may change
+-- the server (the host, or with Base's admin mod anyone with its map
+-- power) see the tab, save, load, or delete. The server checks that
+-- every time.
 --
--- The player's game only asks. "Save what's mine" names nothing:
--- the server saves what that player owns. A load sends a save, and
--- the server checks every field of it (Entities.restore) and puts
--- each thing down as the player's, through the spawn rules.
+-- Loading starts the save's map again for everyone, and puts
+-- everything back as the new game starts.
 -- ============================================================
 
--- Room for each piece, under Net's 16 KB a text.
-local PART_BYTES = 15000
+-- "What saves are there?", sent as the tab opens.
+local AskSaves: NetDescriptor<{}> = Net.define("spawn_menu_ask_saves", {})
 
--- "Save what's mine": `ask` numbers the answer.
-local SaveMine: NetDescriptor<{ ask: number }> = Net.define("spawn_menu_save_mine", { ask = "number" })
-
--- What the save holds, sent before its pieces: how many things and
--- joints, the mods its things come from, the model of its biggest
--- thing (its card's picture), and the number of pieces. `problem`
--- says why nothing was saved ("" when something was).
-export type SaveMade = {
-    ask: number,
-    things: number,
-    joints: number,
+-- Every save, newest first, as lists side by side: its id, name, map
+-- (id and name), when it was made (os.time), how many things and
+-- joints it holds, its card's picture (its biggest things and where
+-- they are, as JSON), and the mods its things come from, with ", "
+-- between.
+export type SavesList = {
+    ids: { string },
+    names: { string },
+    maps: { string },
+    mapNames: { string },
+    made: { number },
+    things: { number },
+    joints: { number },
+    pictures: { string },
     needs: { string },
-    picture: string,
-    parts: number,
-    problem: string,
 }
 
-local SaveMade: NetDescriptor<SaveMade> = Net.define("spawn_menu_save_made", {
-    ask = "number",
-    things = "number",
-    joints = "number",
+local SavesList: NetDescriptor<SavesList> = Net.define("spawn_menu_saves", {
+    ids = "{string}",
+    names = "{string}",
+    maps = "{string}",
+    mapNames = "{string}",
+    made = "{number}",
+    things = "{number}",
+    joints = "{number}",
+    pictures = "{string}",
     needs = "{string}",
-    picture = "string",
-    parts = "number",
-    problem = "string",
 })
 
--- One piece of a save, either way: piece `part` of `parts`.
-export type SavePart = { ask: number, part: number, parts: number, text: string }
+-- Save the map as it is now, under `name`.
+local SaveMap: NetDescriptor<{ name: string }> = Net.define("spawn_menu_save_map", { name = "string" })
 
-local SavePart: NetDescriptor<SavePart> = Net.define("spawn_menu_save_part", {
-    ask = "number",
-    part = "number",
-    parts = "number",
-    text = "string",
-})
+-- Load a save: its map starts again, with everything put back.
+local LoadSave: NetDescriptor<{ id: string }> = Net.define("spawn_menu_load_save", { id = "string" })
 
-local LoadPart: NetDescriptor<SavePart> = Net.define("spawn_menu_load_part", {
-    ask = "number",
-    part = "number",
-    parts = "number",
-    text = "string",
-})
+local DeleteSave: NetDescriptor<{ id: string }> = Net.define("spawn_menu_delete_save", { id = "string" })
 
--- After its pieces: load the save where it was, or where the player
--- is aiming. `name` is what the player's undo list calls it.
-export type Load = { ask: number, atCrosshair: boolean, name: string }
-
-local Load: NetDescriptor<Load> = Net.define("spawn_menu_load", {
-    ask = "number",
-    atCrosshair = "boolean",
-    name = "string",
-})
-
--- What a load put down, and how many things were left out (models
--- the server doesn't have, or things its rules refused). `problem`
--- says why nothing was put down ("" when something was).
-export type Loaded = { ask: number, things: number, skipped: number, problem: string }
-
-local Loaded: NetDescriptor<Loaded> = Net.define("spawn_menu_loaded", {
-    ask = "number",
-    things = "number",
-    skipped = "number",
-    problem = "string",
-})
-
--- Cuts `text` into pieces of at most PART_BYTES bytes, never inside
--- a letter that takes more than one byte.
-local function cut(text: string): { string }
-    local pieces = {}
-    local from = 1
-    while from <= #text do
-        local to = math.min(from + PART_BYTES - 1, #text)
-        while to < #text and to > from do
-            local nextByte = string.byte(text, to + 1)
-            if nextByte < 0x80 or nextByte >= 0xC0 then
-                break
-            end
-            to -= 1
-        end
-        table.insert(pieces, string.sub(text, from, to))
-        from = to + 1
-    end
-    return pieces
-end
+-- What happened, for the menu's note: "Saved ...", or why not.
+local SavesNote: NetDescriptor<{ text: string }> = Net.define("spawn_menu_saves_note", { text = "string" })
 
 return table.freeze({
-    PART_BYTES = PART_BYTES,
-    SaveMine = SaveMine,
-    SaveMade = SaveMade,
-    SavePart = SavePart,
-    LoadPart = LoadPart,
-    Load = Load,
-    Loaded = Loaded,
-    cut = cut,
+    AskSaves = AskSaves,
+    SavesList = SavesList,
+    SaveMap = SaveMap,
+    LoadSave = LoadSave,
+    DeleteSave = DeleteSave,
+    SavesNote = SavesNote,
 })

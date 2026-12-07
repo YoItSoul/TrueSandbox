@@ -18,6 +18,7 @@
 -- ============================================================
 
 local Shared = require("../shared/server_tab")
+local WhoMay = require("./modules/who_may")
 
 -- player is the chooser's match id.
 type Choosing = { player: string, name: string, who: string, handled: boolean }
@@ -29,13 +30,7 @@ local Choosing: MessageDescriptor<Choosing> = Messages.define("spawn_menu:choose
     handled = "boolean",
 })
 
-local function mayChange(player: ServerPlayer): boolean
-    if Mod.isLoaded("admin") then
-        local known, has = pcall(Permissions.has, player, "admin:map", nil)
-        return known and has
-    end
-    return player.isHost
-end
+local mayChange = WhoMay.mayChange
 
 local lastMay: { [string]: boolean } = {}
 

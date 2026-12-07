@@ -3,23 +3,22 @@
 -- ============================================================
 -- The spawn menu: the Saves tab
 -- ============================================================
--- Your builds, kept on your own computer, in three columns like the
--- other tabs:
+-- Whole-map saves, for the host (or with Base's admin mod, anyone
+-- with its map power), in three columns like the other tabs:
 --
---   index   This map and Every map, then each map you've saved on
+--   index   This map and Every map, then each map saved on
 --   cards   one card a save: its picture, name, how many things,
---           and when you made it, newest first
+--           and when it was made, newest first
 --   side    the picked save: its name, what it holds, where and when
---           it was made, and the mods it needs; Load where it was,
---           Load at crosshair, and Delete; then a name box and
---           Save what's mine
+--           it was made, and the mods it needs; Load and Delete; then
+--           a name box and Save this map
 --
--- Save what's mine asks the server to save everything you own in
--- the world (server/saves.luau). Loading sends the save back, and the
--- server puts it down as yours, through its spawn rules, like a
--- paste. Load where it was is only for saves made on this map. Delete
--- asks once more before a save is gone for good. The search box
--- finds saves by name while this tab is open.
+-- Save this map saves everything in the world that isn't the map's
+-- own, from everyone (server/saves.luau). Load starts the save's map
+-- again for everyone and puts it all back. The saves live on the
+-- server; this tab only sees their cards. Delete asks once more
+-- before a save is gone for good. The search box finds saves by name
+-- while this tab is open.
 --
 -- On a controller the d-pad goes from the index to the cards and on
 -- to the buttons, and back the same way.
@@ -27,7 +26,6 @@
 
 local Inset = require("./inset")
 local Layout = require("./layout")
-local SavesStore = require("./saves_store")
 local Shared = require("../../shared/saves")
 
 local CARD_WIDTH = 180
@@ -40,6 +38,19 @@ local DELETE_AGAIN = "Press again to delete"
 
 type View = { section: "map" | "all" | "other", map: string? }
 
+-- A save as the server lists it.
+type Card = {
+    id: string,
+    name: string,
+    map: string,
+    mapName: string,
+    made: number,
+    things: number,
+    joints: number,
+    picture: string,
+    needs: string,
+}
+
 export type SavesPage = {
     panel: UIPanel,
     show: () -> (),
@@ -47,7 +58,7 @@ export type SavesPage = {
 }
 
 type IndexRow = { card: UICard, name: UILabel, count: UILabel, view: View }
-type SaveCard = { card: UICard, picture: UIImage, letter: UILabel, name: UILabel, about: UILabel, save: SavesStore.Card? }
+type SaveCard = { card: UICard, picture: UIImage, letter: UILabel, name: UILabel, about: UILabel, save: Card? }
 
 -- ============================================================
 -- 1. Words
@@ -77,6 +88,29 @@ local function trimmed(text: string): string
     return (string.gsub(text, "^%s*(.-)%s*$", "%1"))
 end
 
+-- A card's picture: the save's biggest things as the server listed
+-- them (JSON), for UI.image's `group`, leaving out models this game
+-- doesn't have.
+local function groupOf(picture: string): { ModelPreviewPart }
+    local parts: { ModelPreviewPart } = {}
+    local listed = if picture ~= "" then Json.decode(picture) else nil
+    if type(listed) ~= "table" then
+        return parts
+    end
+    for _, part: any in listed :: { any } do
+        if type(part) == "table" and type(part.m) == "string" and Models.get(part.m) ~= nil then
+            local o = if type(part.o) == "table" then part.o else {}
+            local r = if type(part.r) == "table" then part.r else {}
+            table.insert(parts, {
+                model = part.m,
+                offset = vector.create(tonumber(o[1]) or 0, tonumber(o[2]) or 0, tonumber(o[3]) or 0),
+                rotation = vector.create(tonumber(r[1]) or 0, tonumber(r[2]) or 0, tonumber(r[3]) or 0),
+            })
+        end
+    end
+    return parts
+end
+
 local function currentMap(): (string, string)
     local session = Session.current()
     if session then
@@ -90,11 +124,12 @@ end
 -- ============================================================
 
 local function build(parent: UIParent, say: (text: string) -> ()): SavesPage
-    local cards: { SavesStore.Card } = {}
+    local cards: { Card } = {}
     local view: View = { section = "map" }
-    local picked: SavesStore.Card? = nil
+    local picked: Card? = nil
     local searchText = ""
     local isDeleteArmed = false
+    local wasSaving = false
 
     local panel = UI.panel({ parent = parent, layout = "row", gap = Layout.LINE, height = Layout.BODY_HEIGHT, visible = false })
     local indexColumn = UI.scroll({ parent = panel, width = Layout.INDEX_WIDTH, height = Layout.BODY_HEIGHT, gap = Layout.SMALL_GAP })
@@ -147,21 +182,21 @@ local function build(parent: UIParent, say: (text: string) -> ()): SavesPage
     local sideWidth = Layout.TOOLS_WIDTH - 2 * Layout.TEXT_EDGE
     local title = UI.label({ parent = sideColumn, text = "", role = "heading", width = sideWidth })
     local facts = UI.label({ parent = sideColumn, text = "", role = "body", width = sideWidth })
-    local loadHere = UI.button({ parent = sideColumn, text = "Load where it was", style = "primary", width = sideWidth })
     local twoButtons = UI.panel({ parent = sideColumn, layout = "row", gap = Layout.SMALL_GAP })
     local halfWidth = (sideWidth - Layout.SMALL_GAP) / 2
-    local loadAim = UI.button({ parent = twoButtons, text = "Load at crosshair", width = halfWidth })
+    local load = UI.button({ parent = twoButtons, text = "Load", style = "primary", width = halfWidth })
     local delete = UI.button({ parent = twoButtons, text = "Delete", style = "quiet", width = halfWidth })
+    local loadNote = UI.label({ parent = sideColumn, text = "Loading starts its map again for everyone.", role = "small", width = sideWidth })
     UI.panel({ parent = sideColumn, box = "none", width = sideWidth, height = Layout.GAP })
     UI.label({ parent = sideColumn, text = "Save", role = "label", width = sideWidth })
-    local nameField = UI.textField({ parent = sideColumn, placeholder = "name this build", width = sideWidth })
-    local saveMine = UI.button({ parent = sideColumn, text = "Save what's mine", width = sideWidth })
+    local nameField = UI.textField({ parent = sideColumn, placeholder = "name this save", width = sideWidth })
+    local saveMap = UI.button({ parent = sideColumn, text = "Save this map", width = sideWidth })
 
     -- ============================================================
     -- 3. Showing the saves
     -- ============================================================
 
-    local function isShown(save: SavesStore.Card, mapId: string): boolean
+    local function isShown(save: Card, mapId: string): boolean
         local onView = view.section == "all"
             or (view.section == "map" and save.map == mapId)
             or (view.section == "other" and save.map == view.map)
@@ -197,12 +232,13 @@ local function build(parent: UIParent, say: (text: string) -> ()): SavesPage
         return saveCard
     end
 
-    local function showCard(saveCard: SaveCard, save: SavesStore.Card)
+    local function showCard(saveCard: SaveCard, save: Card)
         saveCard.save = save
-        local hasModel = save.picture ~= "" and Models.get(save.picture) ~= nil
+        local parts = groupOf(save.picture)
+        local hasModel = #parts > 0
         saveCard.picture.visible = hasModel
         if hasModel then
-            saveCard.picture.model = save.picture
+            saveCard.picture.group = parts
         end
         saveCard.letter.visible = not hasModel
         saveCard.letter.text = string.upper(string.sub(save.name, 1, 1))
@@ -255,13 +291,13 @@ local function build(parent: UIParent, say: (text: string) -> ()): SavesPage
         end
     end
 
-    local function showSide(mapId: string)
+    local function showSide()
         local save = picked
-        loadHere.visible = save ~= nil
         twoButtons.visible = save ~= nil
+        loadNote.visible = save ~= nil
         if not save then
             title.text = "No save picked"
-            facts.text = "Pick a save to load it, or name what you've built and save it."
+            facts.text = "Pick a save to load it, or name this map as it is and save it."
             return
         end
         title.text = UI.fit(save.name, sideWidth, { textSize = UI.getTheme().sizes.headingText })
@@ -269,18 +305,17 @@ local function build(parent: UIParent, say: (text: string) -> ()): SavesPage
             `{count(save.things, "thing", "things")}, {count(save.joints, "joint", "joints")}`,
             `{save.mapName}, made {whenText(save.made)}`,
         }
-        if #save.needs > 0 then
-            table.insert(lines, `Needs: {table.concat(save.needs, ", ")}`)
+        if save.needs ~= "" then
+            table.insert(lines, `Needs: {save.needs}`)
         end
         facts.text = table.concat(lines, "\n")
-        loadHere.enabled = save.map == mapId
         delete.text = if isDeleteArmed then DELETE_AGAIN else "Delete"
     end
 
     -- Right from the end of each row of cards goes to the side's first
     -- button; Left from the side goes back to the picked card.
     local function linkFocus(shown: { SaveCard }, columns: number)
-        local sideFirst: UIWidget = if picked and loadHere.enabled then loadHere else if picked then loadAim else nameField
+        local sideFirst: UIWidget = if picked then load else nameField
         local pickedCard: UIWidget? = nil
         for place, saveCard in shown do
             if place % columns == 0 or place == #shown then
@@ -291,11 +326,11 @@ local function build(parent: UIParent, say: (text: string) -> ()): SavesPage
             end
         end
         local back: UIWidget = pickedCard or (if shown[1] then shown[1].card else thisMapRow.card)
-        for _, widget in { loadHere, loadAim, nameField, saveMine } :: { UIWidget } do
+        for _, widget in { load, nameField, saveMap } :: { UIWidget } do
             widget:setFocusNext("left", back)
         end
-        loadAim:setFocusNext("right", delete)
-        delete:setFocusNext("left", loadAim)
+        load:setFocusNext("right", delete)
+        delete:setFocusNext("left", load)
         local first: UIWidget = if shown[1] then shown[1].card else sideFirst
         for _, row in indexRows do
             row.card:setFocusNext("right", first)
@@ -307,7 +342,7 @@ local function build(parent: UIParent, say: (text: string) -> ()): SavesPage
         if picked then
             local stillThere = false
             for _, save in cards do
-                stillThere = stillThere or save.id == (picked :: SavesStore.Card).id
+                stillThere = stillThere or save.id == (picked :: Card).id
             end
             picked = if stillThere then picked else nil
         end
@@ -330,145 +365,60 @@ local function build(parent: UIParent, say: (text: string) -> ()): SavesPage
         nothing.text = if searchText ~= "" then "No save has that name."
             elseif view.section == "map" then "Nothing saved on this map yet."
             else "Nothing saved yet."
-        showSide(mapId)
+        showSide()
         linkFocus(shown, columns)
     end
 
     -- ============================================================
-    -- 4. Saving
+    -- 4. Saving, loading, and deleting
     -- ============================================================
-    -- Each save or load is numbered, so an answer to an older one is
-    -- never taken for the newest.
+    -- The server does each and answers with the list and a note.
 
-    local nextAsk = 0
-    type Saving = { ask: number, name: string, made: Shared.SaveMade?, pieces: { [number]: string }, count: number }
-    local saving: Saving? = nil
-
-    local function keep(state: Saving, made: Shared.SaveMade)
-        local pieces = {}
-        for part = 1, made.parts do
-            table.insert(pieces, state.pieces[part])
+    Net.listen(Shared.SavesList, function(list: Shared.SavesList)
+        local fresh: { Card } = {}
+        for place, id in list.ids do
+            table.insert(fresh, {
+                id = id,
+                name = list.names[place] or "",
+                map = list.maps[place] or "",
+                mapName = list.mapNames[place] or "",
+                made = list.made[place] or 0,
+                things = list.things[place] or 0,
+                joints = list.joints[place] or 0,
+                picture = list.pictures[place] or "",
+                needs = list.needs[place] or "",
+            })
         end
-        local mapId, mapName = currentMap()
-        local card, problem = SavesStore.put({
-            id = "",
-            name = state.name,
-            map = mapId,
-            mapName = mapName,
-            made = os.time(),
-            things = made.things,
-            joints = made.joints,
-            needs = made.needs,
-            picture = made.picture,
-        }, table.concat(pieces))
-        saving = nil
-        if not card then
-            say(problem or "The save couldn't be kept.")
-            return
+        local newest = fresh[1]
+        local isNew = newest ~= nil and (cards[1] == nil or cards[1].id ~= newest.id)
+        cards = fresh
+        if isNew and newest and wasSaving then
+            picked = newest
+            view = { section = "map" }
+            nameField.text = ""
         end
-        cards = SavesStore.all()
-        picked = card
-        view = { section = "map" }
-        nameField.text = ""
-        refresh()
-        say(`Saved {card.name}: {count(card.things, "thing", "things")}.`)
-    end
-
-    local function isWhole(state: Saving)
-        local made = state.made
-        if made and state.count == made.parts then
-            keep(state, made)
+        wasSaving = false
+        if panel.visible then
+            refresh()
         end
-    end
-
-    Net.listen(Shared.SaveMade, function(made: Shared.SaveMade)
-        local state = saving
-        if not state or state.ask ~= made.ask then
-            return
-        end
-        if made.problem ~= "" then
-            saving = nil
-            say(made.problem)
-            return
-        end
-        state.made = made
-        isWhole(state)
     end)
 
-    Net.listen(Shared.SavePart, function(piece: Shared.SavePart)
-        local state = saving
-        if not state or state.ask ~= piece.ask then
-            return
-        end
-        if state.pieces[piece.part] == nil then
-            state.count += 1
-        end
-        state.pieces[piece.part] = piece.text
-        isWhole(state)
+    Net.listen(Shared.SavesNote, function(note: { text: string })
+        say(note.text)
     end)
 
-    saveMine.pressed:connect(function()
-        local _, mapName = currentMap()
-        local name = string.sub(trimmed(nameField.text), 1, NAME_LETTERS)
-        nextAsk += 1
-        saving = {
-            ask = nextAsk,
-            name = if name ~= "" then name else `{if mapName ~= "" then mapName else "Build"} {os.date("%H:%M")}`,
-            made = nil,
-            pieces = {},
-            count = 0,
-        }
-        Net.send(Shared.SaveMine, { ask = nextAsk })
+    saveMap.pressed:connect(function()
+        wasSaving = true
+        Net.send(Shared.SaveMap, { name = string.sub(trimmed(nameField.text), 1, NAME_LETTERS * 4) })
     end)
 
-    -- ============================================================
-    -- 5. Loading and deleting
-    -- ============================================================
-
-    local loading: { ask: number, name: string }? = nil
-
-    local function load(atCrosshair: boolean)
+    load.pressed:connect(function()
         local save = picked
-        if not save then
-            return
+        if save then
+            Net.send(Shared.LoadSave, { id = save.id })
         end
-        local text = SavesStore.textOf(save.id)
-        if not text then
-            say("That save is gone.")
-            return
-        end
-        nextAsk += 1
-        local pieces = Shared.cut(text)
-        for part, piece in pieces do
-            Net.send(Shared.LoadPart, { ask = nextAsk, part = part, parts = #pieces, text = piece })
-        end
-        loading = { ask = nextAsk, name = save.name }
-        Net.send(Shared.Load, { ask = nextAsk, atCrosshair = atCrosshair, name = save.name })
-    end
-
-    Net.listen(Shared.Loaded, function(loaded: Shared.Loaded)
-        local state = loading
-        if not state or state.ask ~= loaded.ask then
-            return
-        end
-        loading = nil
-        if loaded.problem ~= "" then
-            say(loaded.problem)
-            return
-        end
-        local text = `Loaded {state.name}: {count(loaded.things, "thing", "things")}.`
-        if loaded.skipped > 0 then
-            text ..= ` {count(loaded.skipped, "thing was", "things were")} left out: this server doesn't have its mod or didn't allow it.`
-        end
-        say(text)
     end)
 
-    loadHere.pressed:connect(function()
-        load(false)
-    end)
-    loadAim.pressed:connect(function()
-        load(true)
-    end)
     delete.pressed:connect(function()
         local save = picked
         if not save then
@@ -480,11 +430,8 @@ local function build(parent: UIParent, say: (text: string) -> ()): SavesPage
             return
         end
         isDeleteArmed = false
-        SavesStore.remove(save.id)
         picked = nil
-        cards = SavesStore.all()
-        refresh()
-        say(`Deleted {save.name}.`)
+        Net.send(Shared.DeleteSave, { id = save.id })
     end)
 
     Layout.onRefresh(function()
@@ -498,10 +445,10 @@ local function build(parent: UIParent, say: (text: string) -> ()): SavesPage
         nothing.width = Layout.GRID_WIDTH - 2 * Layout.TEXT_EDGE
         sideWidth = Layout.TOOLS_WIDTH - 2 * Layout.TEXT_EDGE
         halfWidth = (sideWidth - Layout.SMALL_GAP) / 2
-        for _, widget in { title, facts, loadHere, nameField, saveMine } :: { any } do
+        for _, widget in { title, facts, loadNote, nameField, saveMap } :: { any } do
             widget.width = sideWidth
         end
-        loadAim.width = halfWidth
+        load.width = halfWidth
         delete.width = halfWidth
         if panel.visible then
             refresh()
@@ -509,9 +456,9 @@ local function build(parent: UIParent, say: (text: string) -> ()): SavesPage
     end)
 
     local function show()
-        cards = SavesStore.all()
         isDeleteArmed = false
         refresh()
+        Net.send(Shared.AskSaves, {})
     end
 
     local function search(text: string)
