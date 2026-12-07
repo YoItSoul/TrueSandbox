@@ -60,19 +60,32 @@ function StandingStore.load(key: string): number?
     return if type(value) == "number" then value else nil
 end
 
--- Keeps each key's standing, all at once.
-function StandingStore.save(values: { [string]: number })
-    if not next(values) or not ready() then
-        return
+-- Keeps each key's standing, all at once. Gives back the keys it
+-- couldn't keep (another server writing the same file at that moment
+-- answers "busy"), for the next save to try again.
+function StandingStore.save(values: { [string]: number }): { string }
+    local failed: { string } = {}
+    if not next(values) then
+        return failed
+    end
+    if not ready() then
+        for key in values do
+            table.insert(failed, key)
+        end
+        return failed
     end
     Sql.transaction(function()
         for key, value in values do
-            Sql.run(
+            local saved = Sql.run(
                 "INSERT INTO standing (player, value) VALUES (?, ?) ON CONFLICT(player) DO UPDATE SET value = excluded.value",
                 { key, value }
             )
+            if saved.problem then
+                table.insert(failed, key)
+            end
         end
     end)
+    return failed
 end
 
 return StandingStore

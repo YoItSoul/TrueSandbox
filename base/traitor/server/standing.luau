@@ -123,7 +123,9 @@ local function keepChanged()
         end
     end
     table.clear(unsaved)
-    StandingStore.save(changed)
+    for _, key in StandingStore.save(changed) do
+        unsaved[key] = true
+    end
 end
 
 Events.PlayerJoined:connect(function(player)
