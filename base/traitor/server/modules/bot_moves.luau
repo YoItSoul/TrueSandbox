@@ -163,13 +163,21 @@ local function randomSpot(bot: ServerPlayer): vector
     return bot.position + vector.create(math.cos(angle), 0, math.sin(angle)) * reach
 end
 
--- Somewhere new to walk to, when it has nothing better to do.
+-- Somewhere new to walk to, when it has nothing better to do. A spot
+-- picked at random may have no way to it (a roof, a shut-off room), so
+-- after three of those it tries the map's own spots, which people are
+-- meant to reach.
 function BotMoves.roam(mind: Mind, bot: ServerPlayer)
     if mind.goalKind == "roam" and bot.isMoving then
         return
     end
     for _ = 1, 3 do
         if BotMoves.go(mind, bot, randomSpot(bot), "roam") then
+            return
+        end
+    end
+    for _ = 1, math.min(3, #spots) do
+        if BotMoves.go(mind, bot, spots[math.random(1, #spots)], "roam") then
             return
         end
     end
