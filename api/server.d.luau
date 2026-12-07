@@ -612,6 +612,7 @@ export type Person = ServerPlayer | Character
 declare extern type ServerJoint extends Joint with
     length: number?
     strength: number?
+    motor: HingeMotor? -- experimental
     read load: number?
     function destroy(self): ()
 end

@@ -18617,6 +18617,15 @@
 			"experimental": false
 		}
 	],
+	"ServerJoint.motor": [
+		{
+			"declaration": "ServerJoint.motor: HingeMotor?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"ServerJoint.strength": [
 		{
 			"declaration": "ServerJoint.strength: number?",

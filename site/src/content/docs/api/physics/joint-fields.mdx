@@ -27,6 +27,7 @@ print(rope.kind, rope.load)
 | `firstBone`, `secondBone` | `EntityBone?` | The bones it holds on them, or `nil` when it holds the whole object. |
 | `length` | `number?` | How long a rope or piston is, in meters. The server can change it. Welds and hinges have none. |
 | `strength` | `number?` | The most it holds up, in kilograms, before it snaps. It's `nil` for a joint that never breaks. Only the server can read it, and it can change it at any time. |
+| `motor` | `HingeMotor?` | A hinge's motor, on the server: read it, or set `{ speed, torque }` to spin, `{ speed, torque, angle }` to turn to an angle and hold, or `nil` to let it swing free, at any time. Setting the same motor again does nothing. Other joints have none, and setting one is an error. |
 | `load` | `number?` | What the joint carries right now, in kilograms, smoothed over a tenth of a second. Only the server can read it. It's `nil` for joints without a `strength`. |
 
 ## Errors
