@@ -18,7 +18,7 @@ Toasts.show("Saved.")
 Toasts.show("The round starts in 10 seconds.", { seconds = 6 })
 ```
 
-The engine only passes toasts on. A mod draws them by listening to [`Events.ToastShown`](/api/events/toast-shown/). In every game mode built on Base, Base's `toast` mod does: one line of small text on a small dark box in the bottom right corner, above the ammo, at most three stacked, the newest at the bottom. A toast with a `key` takes the place of the one showing with the same key.
+The engine only passes toasts on. A mod draws them by listening to [`Events.ToastShown`](/api/events/toast-shown/). In every game mode built on Base, Base's `toast` mod does: one line of the game's HUD text (the `hud` role, which follows the screen's height) on a dark box in the bottom right corner, above the ammo, at most three stacked, the newest at the bottom. A toast with a `key` takes the place of the one showing with the same key.
 
 Its look is one table of settings: the corner and how far in from it, how many show at once, the width, text size and bold, the text and box colours, the corner radius, padding and gap, how long one stays, and how long it fades.
 

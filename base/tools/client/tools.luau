@@ -94,7 +94,21 @@ local card = UI.panel({
     clickThrough = true,
     visible = false,
 })
-local nameLabel = UI.label({ parent = card, text = "", role = "heading" })
+-- The name is the game's HUD text, which grows with the screen, so it
+-- reads at a glance at any size. Its sides grow with it: three
+-- quarters of the text's size, like the toasts, less the card's own.
+local nameRow = UI.panel({ parent = card, layout = "row", gap = 0, clickThrough = true })
+local nameLeft = UI.panel({ parent = nameRow, box = "none", width = 0, height = 1 })
+local nameLabel = UI.label({ parent = nameRow, text = "", role = "hud" })
+local nameRight = UI.panel({ parent = nameRow, box = "none", width = 0, height = 1 })
+
+local function fitSides()
+    local sizes = UI.getTheme().sizes
+    local side = math.max(0, math.round(sizes.hudText * 0.75) - sizes.gapMedium)
+    nameLeft.width, nameRight.width = side, side
+end
+fitSides()
+Events.ScreenResized:connect(fitSides)
 local shownTool: Shared.Tool? = nil
 
 -- Whatever covers the middle of the screen (the pause menu, the

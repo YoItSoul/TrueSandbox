@@ -14,14 +14,18 @@
 --                 "top_right", "top_left", "bottom_center", "top_center"
 --   x, y          how far in from that corner, in pixels
 --   mostShown     how many show at once (a new one pushes the oldest out)
---   width         the widest a toast gets; longer words are cut with "…"
---   textSize      in pixels, or 0 for the theme's small text
+--   width         the widest a toast gets, in pixels, or 0 for 30 times
+--                 the text's size; longer words are cut with "…"
+--   textSize      in pixels, or 0 for the game's HUD text, which
+--                 follows the screen's height (21 at 1080 high)
 --   bold          bold text
 --   textColor     "#rrggbb" or "#rrggbbaa" ("" for the theme's text)
 --   boxColor      the same ("" for the theme's panel, a little see-through)
 --   corners       the box's corner radius, in pixels, or -1 for the theme's
 --                 (square in the sharp look)
---   padX, padY    room round the words, in pixels
+--   padX, padY    room round the words, in pixels, or -1 to go with
+--                 the text: three quarters of its size across, and a
+--                 quarter above and below, like Garry's Mod's notices
 --   gap           room between toasts, in pixels
 --   seconds       how long one stays, unless its maker says
 --   fadeSeconds   how long it takes to fade in, and to fade out
@@ -52,14 +56,14 @@ local LOOK: Look = {
     x = 32,
     y = 116,
     mostShown = 3,
-    width = 420,
+    width = 0,
     textSize = 0,
     bold = false,
     textColor = "",
     boxColor = "",
     corners = -1,
-    padX = 12,
-    padY = 6,
+    padX = -1,
+    padY = -1,
     gap = 6,
     seconds = 4,
     fadeSeconds = 0.3,
@@ -69,11 +73,11 @@ local RANGES: { [string]: SettingRange } = {
     x = { min = 0, max = 4000 },
     y = { min = 0, max = 4000 },
     mostShown = { min = 1, max = 10 },
-    width = { min = 80, max = 2000 },
+    width = { min = 0, max = 4000 },
     textSize = { min = 0, max = 200 },
     corners = { min = -1, max = 100 },
-    padX = { min = 0, max = 200 },
-    padY = { min = 0, max = 200 },
+    padX = { min = -1, max = 200 },
+    padY = { min = -1, max = 200 },
     gap = { min = 0, max = 200 },
     seconds = { min = 1, max = 60 },
     fadeSeconds = { min = 0, max = 5 },

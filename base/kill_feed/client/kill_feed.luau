@@ -44,8 +44,9 @@ local function isYou(person: Person): boolean
     return LocalPlayer:isValid() and person.matchId == LocalPlayer.matchId
 end
 
--- Names and the weapon are the theme's small text (22 pixels): enough
--- to read at a glance, small enough to keep the feed out of the way.
+-- Names and the weapon are the game's HUD text, which follows the
+-- screen's height (21 pixels at 1080 high), so the feed reads at a
+-- glance on any screen. The words between the names are quieter.
 local function nameLabel(parent: UIParent, person: Person)
     local colors = UI.getTheme().colors
     UI.label({
@@ -54,17 +55,33 @@ local function nameLabel(parent: UIParent, person: Person)
             then "You"
             elseif person.matchId ~= "" then Players.shownNameOf(person.matchId, person.name)
             else person.name,
-        role = "small",
+        role = "hud",
         color = if isYou(person) then colors.accent else colors.text,
     })
 end
 
 local function quietLabel(parent: UIParent, text: string)
-    UI.label({ parent = parent, text = text, role = "small" })
+    UI.label({ parent = parent, text = text, role = "hud", color = UI.getTheme().colors.muted })
+end
+
+-- The room between words, and at each line's ends, grows with the
+-- text: half its size between words, and three quarters at the ends,
+-- like the toasts. The card gives some of that, and a filler at each
+-- end the rest; the row's gap sits between the filler and the words,
+-- so the filler is only what the card and the gap leave.
+local function wordGap(): number
+    return math.round(UI.getTheme().sizes.hudText * 0.5)
+end
+
+local function endFiller(parent: UIParent)
+    local sizes = UI.getTheme().sizes
+    local left = math.round(sizes.hudText * 0.75) - sizes.gapMedium - wordGap()
+    UI.panel({ parent = parent, box = "none", width = math.max(1, left), height = 1 })
 end
 
 local function addRow(killer: Person, victim: Person, weapon: string, isHeadshot: boolean): UIPanel
-    local row = UI.panel({ parent = feed, layout = "row", gap = 12 })
+    local row = UI.panel({ parent = feed, layout = "row", gap = wordGap() })
+    endFiller(row)
     if killer.name == "" then
         nameLabel(row, victim)
         quietLabel(row, "died")
@@ -76,6 +93,7 @@ local function addRow(killer: Person, victim: Person, weapon: string, isHeadshot
     if isHeadshot then
         quietLabel(row, "· headshot")
     end
+    endFiller(row)
     return row
 end
 

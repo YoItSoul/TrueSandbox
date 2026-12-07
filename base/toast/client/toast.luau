@@ -4,8 +4,8 @@
 -- Toast: one short line at a time
 -- ============================================================
 -- Base shows almost no help: players know how a sandbox works. The
--- few tips worth showing go here, as a toast: one short line of
--- small text on a small dark box in the bottom right corner, above
+-- few tips worth showing go here, as a toast: one short line of the
+-- game's HUD text on a dark box in the bottom right corner, above
 -- the ammo, that fades in, stays a few seconds, and fades out. At
 -- most three show at once, the newest at the bottom; another pushes
 -- the oldest out, and the same words again just start their time
@@ -79,8 +79,23 @@ local function faded(color: Color, alpha: number): Color
     return Color.new(color.r, color.g, color.b, (color.a or 1) * alpha)
 end
 
+-- The game's HUD text follows the screen's height, like Garry's Mod's
+-- notices, and the box goes with it: a quarter of the text's size
+-- above and below, and three quarters at the sides.
 local function textSize(): number
-    return if look.textSize > 0 then look.textSize else UI.getTheme().sizes.smallText
+    return if look.textSize > 0 then look.textSize else UI.getTheme().sizes.hudText
+end
+
+local function padX(): number
+    return if look.padX >= 0 then look.padX else math.round(textSize() * 0.75)
+end
+
+local function padY(): number
+    return if look.padY >= 0 then look.padY else math.round(textSize() * 0.25)
+end
+
+local function widest(): number
+    return if look.width > 0 then look.width else textSize() * 30
 end
 
 -- How see-through a toast is now: it fades in, then out at the end.
@@ -100,16 +115,16 @@ end
 -- middle), only as wide as its words.
 
 local function make(text: string, key: string?, seconds: number): Shown
-    local size = textSize()
-    local fitted = UI.fit(text, look.width - 2 * look.padX, { textSize = size, bold = look.bold })
+    local size, across, down, width = textSize(), padX(), padY(), widest()
+    local fitted = UI.fit(text, width - 2 * across, { textSize = size, bold = look.bold })
     local wordsWidth, wordsHeight = UI.measure(fitted, { textSize = size, bold = look.bold })
-    local boxWidth = wordsWidth + 2 * look.padX
+    local boxWidth = wordsWidth + 2 * across
     local corner = cornerNow()
     local toast: Shown
     local canvas = UI.canvas({
         parent = stack,
-        width = look.width,
-        height = wordsHeight + 2 * look.padY,
+        width = width,
+        height = wordsHeight + 2 * down,
         everyFrame = true,
         draw = function(paint, width, height)
             local colors = UI.getTheme().colors
@@ -122,10 +137,11 @@ local function make(text: string, key: string?, seconds: number): Shown
             paint:rect({ x = left, width = boxWidth, height = height, color = faded(box, alpha), corners = if look.corners < 0 then UI.getTheme().sizes.corner else look.corners })
             paint:text({
                 text = fitted,
-                x = left + look.padX,
-                y = look.padY,
+                x = left + across,
+                y = down,
                 textSize = size,
                 bold = look.bold,
+                shadow = true,
                 color = faded(colorOr(look.textColor, colors.text), alpha),
             })
         end,

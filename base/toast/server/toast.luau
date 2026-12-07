@@ -25,11 +25,13 @@ local TEMPLATE = [[
 # x = 32
 # y = 116
 
-# How many show at once, and the widest one gets, in pixels.
+# How many show at once, and the widest one gets, in pixels (0 is 30
+# times the text size).
 # mostShown = 3
-# width = 420
+# width = 0
 
-# Text size in pixels (0 is the theme's small text), and bold.
+# Text size in pixels (0 is the game's HUD text, which follows the
+# screen's height), and bold.
 # textSize = 0
 # bold = false
 
@@ -37,11 +39,12 @@ local TEMPLATE = [[
 # textColor = ""
 # boxColor = ""
 
-# The box: its corner radius, the room round the words, and the room
-# between toasts, in pixels.
-# corners = 6
-# padX = 12
-# padY = 6
+# The box: its corner radius (-1 is the theme's), the room round the
+# words (-1 goes with the text size), and the room between toasts, in
+# pixels.
+# corners = -1
+# padX = -1
+# padY = -1
 # gap = 6
 
 # How long one stays, and how long it fades in and out, in seconds.

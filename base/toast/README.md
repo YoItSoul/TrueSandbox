@@ -1,6 +1,6 @@
 # Toast
 
-One short line of small text in the bottom right corner, above the ammo, for the few tips worth showing: it fades in, stays a few seconds, and fades out. At most three show at once, newest at the bottom. Toasts stay out of the middle of the screen, let the pointer through, and take no keys.
+One short line in the bottom right corner, above the ammo, in the game's HUD text, which grows with the screen (21 pixels at 1080 high), for the few tips worth showing: it fades in, stays a few seconds, and fades out. At most three show at once, newest at the bottom. Toasts stay out of the middle of the screen, let the pointer through, and take no keys.
 
 Base keeps help to a minimum, since players know how a sandbox works. When a tip truly matters (something a player couldn't guess, like a new mechanic), show it as a toast instead of making a hint panel of your own.
 
