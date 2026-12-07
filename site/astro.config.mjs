@@ -128,6 +128,7 @@ export default defineConfig({
 					label: 'Make a mod',
 					collapsed: true,
 					items: [
+						{ label: 'Never programmed before?', slug: 'start/programming' },
 						{ label: 'Change a mod', slug: 'start/change-a-mod' },
 						{ label: 'Your first mod', slug: 'start/first-mod' },
 						{ label: 'Realms', slug: 'start/realms' },

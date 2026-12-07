@@ -1,0 +1,122 @@
+---
+title: Never programmed before?
+description: The few words a first mod needs, each with a tiny example, and what to put on your computer.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+A mod is a few text files. The game reads them and does what they say. They're written in a language called Luau, and a first mod needs only the words on this page.
+
+## The words
+
+A **variable** is a name for a thing. `local` makes a new one. `--` starts a note for you, and the game skips it.
+
+```lua shared
+local score = 10
+score = score + 1 -- now it's 11
+```
+
+**Text** goes in quotes. Two dots join two pieces of text.
+
+```lua shared
+local name = "Bob"
+local hello = "Hi, " .. name -- "Hi, Bob"
+```
+
+A **number** is a plain number. You can add (`+`), take away (`-`), times (`*`), and divide (`/`).
+
+```lua shared
+local apples = 3
+local cost = apples * 2 -- 6
+```
+
+**true** and **false** mean yes and no.
+
+```lua shared
+local isOpen = true
+local isLocked = false
+```
+
+**if** does something only when it's true. Every `if` closes with `end`.
+
+```lua shared
+local health = 20
+if health < 25 then
+    Log.info("Low health!")
+end
+```
+
+A **function** is a few lines with a name. You write it once, then run it whenever you want by writing its name and `()`. Here, `: string` says the name it's given must be text.
+
+```lua shared
+local function sayHi(name: string)
+    Log.info("Hi, " .. name)
+end
+sayHi("Bob")
+```
+
+A **table** holds many things at once. A list keeps them in order and counts from 1. A table can also keep things under names.
+
+```lua shared
+local fruit = { "apple", "pear" }
+local first = fruit[1] -- "apple"
+local bob = { name = "Bob", age = 80 }
+```
+
+A **loop** does the same thing for each thing in a list. The `_` is the place number, which you don't need here.
+
+```lua shared
+for _, name in { "Ann", "Bob" } do
+    Log.info("Hi, " .. name)
+end
+```
+
+## Talking to the game
+
+The game has its own words. `Log.info` writes a line in the console, which opens with the key under **Escape**. **Events** tell you when something happens. You give an event a function, and the game runs it every time.
+
+```lua title="server/hello.luau"
+Events.PlayerJoined:connect(function(player)
+    Log.info(player.name .. " joined")
+end)
+```
+
+The folder decides where a file runs. Files in `server/` run once, on the server, for everyone. Files in `client/` run on each player's computer.
+
+## What to install
+
+You need one program, VS Code, for writing mods. It's free, and it shows your mistakes as you type. Its pages may look a little different from these pictures.
+
+<Steps>
+
+1. Go to the [VS Code download page](https://code.visualstudio.com/download) and click **Download** under Windows. On Linux, pick the one for your kind of Linux.
+
+    ![The VS Code download page, with three boxes: Windows, macOS, and Linux. The blue Download button under Windows, x64 User Installer, is marked.](../../../assets/start/programming-download.webp)
+
+2. Open the file you downloaded. Pick **I accept the agreement**, then click **Next** until you see **Install**, click it, then click **Finish**.
+
+3. Start True Sandbox and click **Mods** at the top.
+
+    ![The True Sandbox main menu, with the maps in the middle and PLAY on the right. Mods, at the top right, is marked.](../../../assets/start/programming-menu.webp)
+
+4. Click **Make a new mod**. The game makes a mod called `my_mod` and opens its folder.
+
+    ![The Mods window, listing every mod in the game. Make a new mod, at the bottom right, is marked.](../../../assets/start/programming-mods.webp)
+
+5. In VS Code, click **File**, then **Open Folder...**, and pick the `my_mod` folder the game opened.
+
+    ![VS Code's File menu, open. Open Folder... is marked.](../../../assets/start/programming-open-folder.webp)
+
+6. VS Code asks if you trust the folder. Click **Yes, I trust the authors**. You made it, so you do.
+
+    ![VS Code asking: Do you trust the authors of the files in this folder? Yes, I trust the authors is marked.](../../../assets/start/programming-trust.webp)
+
+7. Click the four squares on the left (Extensions), type `luau-lsp`, and click **Install** beside **Luau Language Server** by JohnnyMorganz. It teaches VS Code the game's words. Its page is [on the Marketplace](https://marketplace.visualstudio.com/items?itemName=JohnnyMorganz.luau-lsp).
+
+    ![VS Code's Extensions list after typing luau-lsp. The Extensions button on the left and the Install button beside Luau Language Server are marked.](../../../assets/start/programming-extension.webp)
+
+</Steps>
+
+That's all. [Editor setup](/start/editor-setup/) explains the rest, if you're curious.
+
+**[Now make your first mod →](/start/first-mod/)**
