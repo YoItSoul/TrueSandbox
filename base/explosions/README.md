@@ -12,6 +12,7 @@ What frag grenades, rockets, and bombs look and sound like. Part of Base, so eve
 | `rocket` | `explosion_rocket`: a fireball with a white-hot core that turns into black smoke | `explosion_rocket`: a heavier bang with more body |
 | `bomb` | `explosion_bomb`: a huge rolling fireball and a smoke column | `explosion_bomb`: a deep boom that rolls on for seconds |
 
+- In mid-air, give `effect = "explosion_frag_air"` or `"explosion_rocket_air"`. They're the same blasts with their bottoms faded out, so they have no flat bottom where nothing hides it.
 - To change one, give `sound` (or `effect`) to `Damage.explode`, or put your own `explosion_frag.sound.json` in your mod: your mod's own sound plays first for your explosions.
 - Each fireball burns white-hot in its middle for its first moments (`core` and `coreSeconds` in the effect file), with yellow pockets deep inside and dark, sooty edges. The fire dies to red embers inside black smoke, which then rises, spreads, and lingers for a few seconds (`riseSpeed`, `swell`, and `slowdown`). See [Effects](https://truedocs.studioblack.dev/api/effects/).
 - When many explosions go off at once, the game draws the extra smoke more simply and trims lights and sparks, so a pile of them stays smooth on a weak computer.

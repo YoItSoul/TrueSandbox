@@ -29,7 +29,7 @@ local function blowFan(drone: Drone.Drone, index: number, falls: boolean)
     if not entity:isValid() then
         return
     end
-    Damage.explode({ preset = "frag", position = entity.position, radius = 2.5, damage = 15, push = 4 })
+    Damage.explode({ preset = "frag", effect = "explosion_frag_air", position = entity.position, radius = 2.5, damage = 15, push = 4 })
     entity:setValue(Kinds.FAN_SPIN, 4, { visibleTo = "everyone" })
     if not falls then
         entity:destroy()
@@ -56,7 +56,8 @@ function Wrecking.explode(drone: Drone.Drone)
         drone.gun.entity:destroy()
     end
     if drone.body:isValid() then
-        Damage.explode({ preset = "rocket", position = drone.body.position, radius = 5, damage = 70, push = 8 })
+        local effect = if drone.fallingSince then "explosion_rocket" else "explosion_rocket_air"
+        Damage.explode({ preset = "rocket", effect = effect, position = drone.body.position, radius = 5, damage = 70, push = 8 })
         drone.body:destroy()
     end
 end

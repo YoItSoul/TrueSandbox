@@ -142,6 +142,7 @@ export type EffectLayerDefinition = { -- experimental
     read size: number?, -- experimental
     read height: number?, -- experimental
     read baseHeight: number?, -- experimental
+    read inAir: boolean?, -- experimental
     read blend: ("add" | "alpha")?, -- experimental
     read brightness: number?, -- experimental
     read color: Color?, -- experimental
