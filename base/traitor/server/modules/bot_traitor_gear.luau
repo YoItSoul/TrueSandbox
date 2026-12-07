@@ -17,6 +17,7 @@
 
 local BotFight = require("./bot_fight")
 local BotGear = require("./bot_gear")
+local BotHearing = require("./bot_hearing")
 local BotMind = require("./bot_mind")
 local BotMoves = require("./bot_moves")
 local BotRound = require("./bot_round")
@@ -30,6 +31,10 @@ local CHARGE_NEAR_METERS = 7
 local CHARGE_PASSED_SECONDS = 40
 local PARTNER_CLEAR_METERS = 12
 local WALK_OFF_METERS = 18
+-- How far its own charge reaches, and how long until it has gone off
+-- (20 seconds of beeping, and a moment more).
+local OWN_CHARGE_METERS = 9
+local OWN_CHARGE_SECONDS = 22
 local FEET_BELOW_MIDDLE = vector.create(0, 0.9, 0)
 
 local BotTraitorGear = {}
@@ -53,10 +58,16 @@ local function floorAhead(bot: ServerPlayer): vector
     return bot.position + ahead * 1.4 - FEET_BELOW_MIDDLE
 end
 
+-- Its own charge is somewhere to keep away from until it has gone
+-- off, as anyone who set one would.
 local function setDown(mind: Mind, bot: ServerPlayer, tool: string, moment: Moment)
     BotMoves.stop(mind, bot)
     BotMoves.doing(mind, "place")
-    if BotGear.place(bot, tool, floorAhead(bot), moment.seconds) then
+    local spot = floorAhead(bot)
+    if BotGear.place(bot, tool, spot, moment.seconds) then
+        if tool == "wall_charge" then
+            BotHearing.addHazard(mind, spot, OWN_CHARGE_METERS, OWN_CHARGE_SECONDS)
+        end
         BotMoves.flee(mind, bot, bot.position, WALK_OFF_METERS)
         BotMoves.doing(mind, "leave")
     end
