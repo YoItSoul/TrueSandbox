@@ -24,6 +24,10 @@ local CLOSE_WITNESS_METERS = 14
 local WITNESS_METERS = 45
 local LOOKING_COSINE = math.cos(math.rad(50))
 local NEARBY_METERS = 12
+-- Someone last seen right by the prey is taken to be there still for
+-- a while, even when the prey's own body hides them now.
+local WITH_PREY_SECONDS = 15
+local WITH_PREY_METERS = 4
 local STEPS_WITNESS_METERS = 9
 -- Nobody may have been seen this recently for it to take gear out.
 local QUIET_SECONDS = 8
@@ -68,13 +72,18 @@ end
 -- strike.
 function BotWitnesses.count(mind: Mind, bot: ServerPlayer, prey: string?, now: number): number
     local memory = 5 - 2 * BotSkill.current().boldness
+    local preySighting = if prey then mind.sightings[prey] else nil
     local count = 0
     for matchId, sighting in mind.sightings do
         local isOther = matchId ~= prey and not BotWitnesses.isPartner(mind, matchId) and mind.bodies[matchId] == nil
         local meters = vector.magnitude(sighting.position - bot.position)
         local isSeen = mind.inView[matchId] and couldNotice(bot, matchId, meters)
         local isLikelyNear = not mind.inView[matchId] and now - sighting.at < memory and meters < NEARBY_METERS
-        if isOther and (isSeen or isLikelyNear) then
+        local wasWithPrey = preySighting ~= nil
+            and not mind.inView[matchId]
+            and now - sighting.at < WITH_PREY_SECONDS
+            and vector.magnitude(sighting.position - preySighting.position) < WITH_PREY_METERS
+        if isOther and (isSeen or isLikelyNear or wasWithPrey) then
             count += 1
         end
     end
