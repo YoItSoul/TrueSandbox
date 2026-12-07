@@ -26,6 +26,8 @@ Server.
 | `people:disarmed` | people | Nobody | `entity`, `weapon` (the full weapon id, like `basic_weapons:pistol_basic`). One per weapon, when someone gives up or gets cuffed. |
 | `people:tune` | Your mod | people | `reaction`, `aim` (numbers, 0.25 to 4): multipliers on the settings file. |
 
+People are kept in [map saves](#map-saves): everyone still up, with their place, facing, role, personality, name, morale, weapon, and health. A hostage comes back with their hostage-taker.
+
 ## Soldiers
 
 Server.
@@ -35,6 +37,8 @@ Server.
 | `soldiers:spawn` | Your mod | soldiers | `x`, `y`, `z` (numbers). `tactic`: `friendly`, `assault`, `flanker`, `sneaker`, or `rifleman`; anything else counts as assault. Optional: `leader` (a player, whom a friendly soldier follows), `squad` (text: a squad of its own instead of its side's), `facing` (degrees), `name` (text). |
 | `soldiers:spawned` | soldiers | Nobody | `entity`, `tactic`. |
 | `soldiers:order` | Your mod | soldiers | `entity`, `order`: `follow` (a friendly soldier follows `player`), `hold` (it holds where it stands, or at `x`, `y`, `z`), or a tactic, which an enemy soldier fights with from then on. Optional: `player`, `x`, `y`, `z`. |
+
+Soldiers are kept in [map saves](#map-saves), with their place, facing, tactic, name, squad, and health, and a friendly one's order: where it holds, or whom it follows, once they're back in.
 
 Friendly soldiers are on the side `allied_soldiers` and enemies on `enemy_soldiers`, for [`Characters.setRelation`](/api/characters/set-relation/). Each soldier's entity has the value `soldiers:side`, `friendly` or `enemy`, which everyone can read. Friendly soldiers are tagged `officer`, so People's suspects react to them as they do to players.
 
@@ -50,6 +54,8 @@ Server.
 | --- | --- | --- | --- |
 | `zombies:spawn` | Your mod | zombies | `x`, `y`, `z` (numbers). `kind`: `walker` or `runner`; anything else counts as walker. Optional: `facing` (degrees). |
 | `zombies:spawned` | zombies | Nobody | `entity`, `kind`. |
+
+Zombies are kept in [map saves](#map-saves), with their place, facing, kind, body, and health; a zombie loaded back is up already, not climbing out of the ground.
 
 Zombies are on the side `zombies`, enemies of players, and go for anyone alive who isn't a zombie. Each one's entity is tagged `zombie`. They move on their own moves, `zombies:walker` and `zombies:runner` ([`Animation.setMoves`](/api/animation/set-moves/)).
 
@@ -290,6 +296,40 @@ Client. The tool gun lists every tool by its `order`, its own and the tools mods
 | `drill:setup` | Your game mode | drill_house | `door`: the kind of door in every doorway, like `"my_doors:door"`, default `"doors:door"`. The house is built again with it. A kind that can't be spawned is named in the log, and `doors:door` is used. |
 | `map:spawns` | every base map | base, traitor | `points`: a list of `{ x, y, z, facing?, team? }`. Base brings players back at a random one, spots without a team first, with their view turned the way it faces. |
 | `map:pickup_spots` | Maps built from scripts | traitor | `spots`: a list of `{ x, y, z, kind, facing?, weapon?, chance? }`, `kind` being `weapon` or `ammo` (a spot of another kind is skipped). Maps from TrenchBroom or Blender don't need it: their `weapon_spot` and `ammo_spot` entities are found by themselves. |
+
+## Map saves
+
+Server. The spawn menu's Saves tab keeps the whole map for the host, and can't save people or characters itself: only the mod that made an NPC knows how it thinks. So a mod keeps its own.
+
+| Topic | Sent by | Heard by | Data |
+| --- | --- | --- | --- |
+| `saves:collect` | spawn_menu, with [`Messages.ask`](/api/messages/#asking-every-mod) | Your mod | `mods`, a table. Set `mods[your mod's id]` to a table of plain values: your NPCs' places, names, health, roles, and anything else you want kept. |
+| `saves:restore` | spawn_menu | Your mod | `mod` (a mod's id) and `state` (what it gave). Posted once for each mod that answered, after a load has put the map's things back and before anyone plays. If `mod` is yours, spawn your NPCs again and start them thinking. |
+
+A mod that doesn't answer isn't kept: its NPCs are gone after a load. The save is plain data kept on the server, so keep players by `accountId` (or `isHost` for a host with none), never by `matchId`, which is new every match. Base's zombies, soldiers, and people keep theirs.
+
+```lua server given="guards: { Character }, spawnGuard: (at: vector, name: string) -> Character"
+Messages.listen("saves:collect", function(asked: any)
+    local kept = {}
+    for _, guard in guards do
+        if guard:isValid() and guard.isAlive then
+            local at = guard.position
+            table.insert(kept, { x = at.x, y = at.y, z = at.z, name = guard.name, health = guard.health })
+        end
+    end
+    asked.mods.my_guards = { guards = kept }
+end)
+
+Messages.listen("saves:restore", function(restoring: any)
+    if restoring.mod ~= "my_guards" then
+        return
+    end
+    for _, kept in restoring.state.guards do
+        local guard = spawnGuard(vector.create(kept.x, kept.y, kept.z), kept.name)
+        guard.health = kept.health
+    end
+end)
+```
 
 ## Undo
 

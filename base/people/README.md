@@ -38,6 +38,7 @@ Messages.post("people:spawn", {
 - `people:tune { reaction, aim }` makes people quicker or slower while the game runs. Both multiply the settings file: 2 is twice as slow to react or twice as loose a first aim, 0.5 twice as sharp.
 - A yell is the message `compliance:yell` with `{ player, x, y, z }`. Send it from a key, a voice command, or anything else.
 - Every number is in `server/modules/settings.luau`, with a note on what it does.
+- **Kept in map saves.** The spawn menu's map saves ask every mod for what it keeps (`"saves:collect"`) and give it back after a load (`"saves:restore"`). People keep everyone still up: place, facing, role, personality, name, morale, whether they're armed or fake giving up, and health. A hostage isn't kept alone; their hostage-taker brings a new one. People loaded back start unaware. See Map saves on the [base mod contracts](https://truedocs.studioblack.dev/start/base-mod-contracts/#map-saves) page.
 
 ## Files
 

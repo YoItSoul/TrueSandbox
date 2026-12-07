@@ -96,7 +96,7 @@ local function takeHostage(taker: Person, facing: number)
     Messages.post("people:spawned", { entity = character.entity.id, role = "civilian", extra = true })
 end
 
-local function spawnPerson(data: Topics.PeopleSpawn)
+local function spawnPerson(data: Topics.PeopleSpawn): Person
     local position = vector.create(data.x, data.y, data.z)
     local role: Role = if data.role == "suspect" then "suspect" else "civilian"
     local asked = data.personality
@@ -120,9 +120,12 @@ local function spawnPerson(data: Topics.PeopleSpawn)
     if isTaker then
         takeHostage(person, data.facing or 0)
     end
+    return person
 end
 
-Messages.listen(Topics.PeopleSpawn, spawnPerson)
+Messages.listen(Topics.PeopleSpawn, function(data: Topics.PeopleSpawn)
+    spawnPerson(data)
+end)
 
 -- ============================================================
 -- 2. Thinking
@@ -267,5 +270,89 @@ Events.CharacterDied:connect(function(character)
     local person = personOf(character)
     if person then
         Minds.down(person)
+    end
+end)
+
+-- ============================================================
+-- 5. Kept in map saves
+-- ============================================================
+-- The spawn menu's map saves ask every mod for what it keeps
+-- ("saves:collect") and give it back after a load ("saves:restore"),
+-- since only we know what a person is. We keep everyone still up:
+-- where they stand and face, their role, personality, name, morale,
+-- whether they're armed or fake giving up, and their health. A
+-- hostage isn't kept on their own: their hostage-taker brings a new
+-- one when loaded back. People loaded back start unaware, as they did
+-- the first time.
+
+type Kept = {
+    x: number,
+    y: number,
+    z: number,
+    facing: number,
+    role: string,
+    personality: string,
+    name: string,
+    morale: number,
+    armed: boolean,
+    fakes: boolean,
+    health: number,
+}
+
+local function facingOf(direction: vector): number
+    return math.deg(math.atan2(-direction.x, -direction.z))
+end
+
+Messages.listen("saves:collect", function(asked: any)
+    if type(asked) ~= "table" or type(asked.mods) ~= "table" then
+        return
+    end
+    local kept: { Kept } = {}
+    for _, person in people do
+        local character = person.character
+        if character:isValid() and character.isAlive and person.state ~= "down" and person.heldBy == nil then
+            local at = character.position
+            table.insert(kept, {
+                x = at.x,
+                y = at.y,
+                z = at.z,
+                facing = facingOf(character.lookDirection),
+                role = person.role,
+                personality = person.personality,
+                name = character.name,
+                morale = person.morale,
+                armed = #character.inventory > 0,
+                fakes = person.fakeChance >= 1,
+                health = character.health,
+            })
+        end
+    end
+    asked.mods.people = { people = kept }
+end)
+
+Messages.listen("saves:restore", function(restoring: any)
+    if type(restoring) ~= "table" or restoring.mod ~= "people" or type(restoring.state) ~= "table" then
+        return
+    end
+    for _, kept: any in restoring.state.people or {} do
+        local x, y, z = tonumber(kept.x), tonumber(kept.y), tonumber(kept.z)
+        if x and y and z then
+            local person = spawnPerson({
+                x = x,
+                y = y,
+                z = z,
+                role = if type(kept.role) == "string" then kept.role else nil,
+                personality = if type(kept.personality) == "string" then kept.personality else nil,
+                name = if type(kept.name) == "string" then kept.name else nil,
+                facing = tonumber(kept.facing),
+                morale = tonumber(kept.morale),
+                armed = kept.armed == true,
+                fakes = kept.fakes == true,
+            })
+            local health = tonumber(kept.health)
+            if health and health > 0 then
+                person.character.health = math.min(health, person.character.maxHealth)
+            end
+        end
     end
 end)

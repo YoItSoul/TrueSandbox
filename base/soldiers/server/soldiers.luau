@@ -263,3 +263,124 @@ Events.CharacterDied:connect(function(character)
         soldiers[character.entity.id] = nil
     end
 end)
+
+-- ============================================================
+-- 6. Kept in map saves
+-- ============================================================
+-- The spawn menu's map saves ask every mod for what it keeps
+-- ("saves:collect") and give it back after a load ("saves:restore"),
+-- since only we know what a soldier is. We keep each living
+-- soldier's place, which way it faces, its tactic, name, squad, and
+-- health, and a friendly one's order: where it holds, or whom it
+-- follows (by account, or "host"). A soldier loaded back goes on as
+-- it was; a friendly one follows its leader again once they're in.
+
+local HOST = "host"
+
+type Kept = {
+    x: number,
+    y: number,
+    z: number,
+    facing: number,
+    tactic: string,
+    name: string,
+    squad: string,
+    health: number,
+    hold: { number }?,
+    leader: string?,
+}
+
+local function facingOf(direction: vector): number
+    return math.deg(math.atan2(-direction.x, -direction.z))
+end
+
+local function whoIs(player: ServerPlayer?): string?
+    if not player then
+        return nil
+    end
+    return player.accountId or (if player.isHost then HOST else nil)
+end
+
+local function isWho(player: ServerPlayer, who: string): boolean
+    return (player.accountId ~= nil and player.accountId == who) or (who == HOST and player.isHost)
+end
+
+-- Friendly soldiers loaded back whose leader isn't in yet.
+local waitingLeaders: { [Soldier]: string } = {}
+
+Messages.listen("saves:collect", function(asked: any)
+    if type(asked) ~= "table" or type(asked.mods) ~= "table" then
+        return
+    end
+    local kept: { Kept } = {}
+    for _, soldier in soldiers do
+        local character = soldier.character
+        if character:isValid() and character.isAlive then
+            local at = character.position
+            local hold = soldier.holdAt
+            table.insert(kept, {
+                x = at.x,
+                y = at.y,
+                z = at.z,
+                facing = facingOf(character.lookDirection),
+                tactic = soldier.tactic,
+                name = character.name,
+                squad = character.squad or "",
+                health = character.health,
+                hold = if hold then { hold.x, hold.y, hold.z } else nil,
+                leader = whoIs(soldier.leader),
+            })
+        end
+    end
+    asked.mods.soldiers = { soldiers = kept }
+end)
+
+-- A friendly soldier loaded back follows its leader again once
+-- they're in.
+local function findLeader(player: ServerPlayer)
+    for soldier, who in waitingLeaders do
+        if not soldier.character:isValid() then
+            waitingLeaders[soldier] = nil
+        elseif isWho(player, who) then
+            order(soldier, "follow", player, nil)
+            waitingLeaders[soldier] = nil
+        end
+    end
+end
+
+Events.PlayerJoined:connect(findLeader)
+
+Messages.listen("saves:restore", function(restoring: any)
+    if type(restoring) ~= "table" or restoring.mod ~= "soldiers" or type(restoring.state) ~= "table" then
+        return
+    end
+    for _, kept: any in restoring.state.soldiers or {} do
+        local x, y, z = tonumber(kept.x), tonumber(kept.y), tonumber(kept.z)
+        if x and y and z then
+            local tactic: Tactic = if Kinds.isTactic(kept.tactic) then kept.tactic else "assault"
+            local soldier = spawnSoldier(vector.create(x, y, z), tactic, {
+                x = x,
+                y = y,
+                z = z,
+                name = if type(kept.name) == "string" then kept.name else nil,
+                squad = if type(kept.squad) == "string" and kept.squad ~= "" then kept.squad else nil,
+                facing = tonumber(kept.facing),
+            })
+            local health = tonumber(kept.health)
+            if health and health > 0 then
+                soldier.character.health = math.min(health, soldier.character.maxHealth)
+            end
+            local hold = kept.hold
+            if type(hold) == "table" and tonumber(hold[1]) and tonumber(hold[2]) and tonumber(hold[3]) then
+                order(soldier, "hold", nil, vector.create(tonumber(hold[1]) :: number, tonumber(hold[2]) :: number, tonumber(hold[3]) :: number))
+            elseif type(kept.leader) == "string" then
+                waitingLeaders[soldier] = kept.leader
+            end
+        end
+    end
+    for _, player in Players.all() do
+        findLeader(player)
+    end
+end)
+
+

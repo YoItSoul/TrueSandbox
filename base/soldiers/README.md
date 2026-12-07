@@ -43,6 +43,7 @@ Messages.post("soldiers:spawn", {
 - The sides are `allied_soldiers` and `enemy_soldiers`, for [`Characters.setRelation`](https://truedocs.studioblack.dev/api/characters/set-relation/): a mod with its own characters can make them friends or enemies of either.
 - Base's open mannequin has one part, `body`, so it can be tinted.
 - Every number is in `server/modules/settings.luau`, with a note on what it does.
+- **Kept in map saves.** The spawn menu's map saves ask every mod for what it keeps (`"saves:collect"`) and give it back after a load (`"saves:restore"`). Soldiers keep each living soldier's place, facing, tactic, name, squad, and health, and a friendly one's order: where it holds, or whom it follows (by account, or the host), which it follows again once they're in. See Map saves on the [base mod contracts](https://truedocs.studioblack.dev/start/base-mod-contracts/#map-saves) page.
 
 ## Files
 

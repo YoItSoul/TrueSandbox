@@ -36,12 +36,12 @@ local function pickBody(): string?
     return if isModelLoaded(Settings.FALLBACK_BODY) then Settings.FALLBACK_BODY else nil
 end
 
-local function spawnZombie(position: vector, kind: Kind): Zombie?
+local function spawnZombie(position: vector, kind: Kind, body: string?, isRisen: boolean?): Zombie?
     if count >= Settings.MOST_ZOMBIES then
         Log.warn(`zombies: at most {Settings.MOST_ZOMBIES} at once, so this one wasn't spawned.`)
         return nil
     end
-    local zombie = Zombie.spawn(position, kind, pickBody(), Timers.now())
+    local zombie = Zombie.spawn(position, kind, body or pickBody(), Timers.now(), isRisen)
     zombies[zombie.character.entity.id] = zombie
     count += 1
     return zombie
@@ -133,4 +133,68 @@ end)
 
 Events.CharacterDied:connect(function(character)
     forget(character.entity.id)
+end)
+
+-- ============================================================
+-- 4. Kept in map saves
+-- ============================================================
+-- The spawn menu's map saves ask every mod for what it keeps
+-- ("saves:collect") and give it back after a load ("saves:restore"),
+-- since only we know what a zombie is. We keep each living zombie's
+-- place, which way it faces, its kind, body, and health; a zombie
+-- loaded back stands up already and goes on hunting.
+
+type Kept = { x: number, y: number, z: number, facing: number, kind: string, body: string, health: number }
+
+local function facingOf(direction: vector): number
+    return math.deg(math.atan2(-direction.x, -direction.z))
+end
+
+Messages.listen("saves:collect", function(asked: any)
+    if type(asked) ~= "table" or type(asked.mods) ~= "table" then
+        return
+    end
+    local kept: { Kept } = {}
+    for _, zombie in zombies do
+        local character = zombie.character
+        if character:isValid() and character.isAlive then
+            local at = character.position
+            table.insert(kept, {
+                x = at.x,
+                y = at.y,
+                z = at.z,
+                facing = facingOf(character.lookDirection),
+                kind = zombie.kind,
+                body = character.entity.model,
+                health = character.health,
+            })
+        end
+    end
+    asked.mods.zombies = { zombies = kept }
+end)
+
+Messages.listen("saves:restore", function(restoring: any)
+    if type(restoring) ~= "table" or restoring.mod ~= "zombies" or type(restoring.state) ~= "table" then
+        return
+    end
+    for _, kept: any in restoring.state.zombies or {} do
+        local x, y, z = tonumber(kept.x), tonumber(kept.y), tonumber(kept.z)
+        if x and y and z then
+            local kind: Kind = if Kinds.isKind(kept.kind) then kept.kind else "walker"
+            -- A body from a mod (like "true:zombie"); the game's own
+            -- default body is picked again.
+            local isModBody = type(kept.body) == "string" and string.find(kept.body, ":", 1, true) ~= nil
+            local body = if isModBody and isModelLoaded(kept.body) then kept.body else nil
+            local at = vector.create(x, y, z)
+            local zombie = spawnZombie(at, kind, body, true)
+            if zombie then
+                local radians = math.rad(tonumber(kept.facing) or 0)
+                zombie.character:lookAt(at + vector.create(-math.sin(radians), 0, -math.cos(radians)) * 5)
+                local health = tonumber(kept.health)
+                if health and health > 0 then
+                    zombie.character.health = math.min(health, zombie.character.maxHealth)
+                end
+            end
+        end
+    end
 end)

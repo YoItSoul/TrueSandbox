@@ -7,10 +7,28 @@
 -- layout (which it tags "map"), from everyone, with its joints,
 -- colors, text, values, and frozen or moving. That includes the
 -- props the map put out, as they are now: moved, knocked over, or
--- gone. Whose each thing is goes beside it (section 3).
+-- gone. Whose each thing is goes beside it (section 3), and so does
+-- each player: where they stand and face, their health, and their
+-- weapons with their ammo (sections 2 and 3).
+--
+-- People and characters can't be in Entities.save, and only the mod
+-- that made an NPC knows how it thinks, so NPCs are their mods' to
+-- keep, through two messages (sections 2 and 3):
+--
+--   "saves:collect"  asked as the map is saved, with { mods = {} }.
+--                    A mod that keeps state sets mods[its id] to a
+--                    table of plain values (its NPCs' places, names,
+--                    health, roles, anything else), and the save
+--                    keeps it.
+--   "saves:restore"  posted after a load has put the things back,
+--                    once for each mod that answered, with
+--                    { mod = its id, state = what it gave }. The mod
+--                    spawns its NPCs again and starts them thinking.
+--
+-- A mod without the contract isn't kept: its NPCs are gone after a
+-- load. Base's zombies, soldiers, and people keep theirs.
 -- It's a situation to come back to, not one build: copying a build
--- is the duplicator's job. People and characters can't be saved yet,
--- so players come back where the map puts them.
+-- is the duplicator's job.
 --
 -- Saves live in this mod's Storage on the server: a list of cards
 -- (SAVES) and each save under "map_save_" and its id. The spawn menu
@@ -250,6 +268,53 @@ local function placeKey(model: string, position: vector): string
     return string.format("%s@%.2f,%.2f,%.2f", model, position.x, position.y, position.z)
 end
 
+-- Who a player is, the same in the next game: their account, or
+-- "host" for a host with none. Nil for anyone else.
+local function whoIs(player: ServerPlayer?): string?
+    if not player then
+        return nil
+    end
+    return player.accountId or (if player.isHost then HOST else nil)
+end
+
+local function listOf(direction: vector): { number }
+    return { direction.x, direction.y, direction.z }
+end
+
+-- Each player in the world, by who they are: where they stand and
+-- look, their health, and their weapons with their ammo, the one in
+-- hand marked.
+local function playersNow(): { [string]: any }
+    local players: { [string]: any } = {}
+    for _, player in Players.all() do
+        local who = whoIs(player)
+        if who and player.isAlive and not player.isSpectating then
+            local weapons = {}
+            for _, weapon in player.inventory do
+                table.insert(weapons, {
+                    id = weapon.id,
+                    ammo = weapon.ammo,
+                    reserve = weapon.reserveAmmo,
+                    held = player.activeWeapon == weapon,
+                })
+            end
+            players[who] = {
+                at = listOf(player.position),
+                look = listOf(player.lookDirection),
+                health = player.health,
+                weapons = weapons,
+            }
+        end
+    end
+    return players
+end
+
+-- What each mod with the save contract keeps ("saves:collect").
+local function modsNow(): { [string]: any }
+    local answer: any = Messages.ask("saves:collect", { mods = {} })
+    return if type(answer) == "table" and type(answer.mods) == "table" then answer.mods else {}
+end
+
 Net.listen(Shared.SaveMap, function(player, asked)
     if not mayAct(player) then
         return
@@ -292,7 +357,8 @@ Net.listen(Shared.SaveMap, function(player, asked)
         picture = pictureOf(things),
         needs = modsOf(saved),
     }
-    local problem = keep(PREFIX .. card.id, { save = saved, owners = owners } :: any)
+    local record = { save = saved, owners = owners, players = playersNow(), mods = modsNow() }
+    local problem = keep(PREFIX .. card.id, record :: any)
     if not problem then
         table.insert(list, 1, card)
         problem = keep(SAVES, list :: any)
@@ -314,6 +380,9 @@ end)
 -- Things loaded whose owner hasn't joined yet, and who that is.
 
 local waiting: { [ServerEntity]: string } = {}
+-- Players loaded back who haven't spawned yet, by who they are.
+local waitingPlayers: { [string]: any } = {}
+local PUT_BACK_SECONDS = 0.1
 
 Net.listen(Shared.LoadSave, function(player, asked)
     if not mayAct(player) then
@@ -333,6 +402,90 @@ Net.listen(Shared.LoadSave, function(player, asked)
     end
     Toasts.show(`Loading {card.name}. The map starts again.`)
 end)
+
+local function isTheirs(player: ServerPlayer, who: string): boolean
+    return (player.accountId ~= nil and player.accountId == who) or (who == HOST and player.isHost)
+end
+
+local function vectorOf(list: any): vector?
+    if type(list) ~= "table" then
+        return nil
+    end
+    local x, y, z = tonumber(list[1]), tonumber(list[2]), tonumber(list[3])
+    return if x and y and z then vector.create(x, y, z) else nil
+end
+
+-- A player loaded back spawns where they stood, facing the same way,
+-- with their health, and with the weapons and ammo they had instead
+-- of the ones a game gives at the start.
+local function putBack(player: ServerPlayer, kept: any)
+    local at = vectorOf(kept.at)
+    if at then
+        local look = vectorOf(kept.look) or vector.create(0, 0, -1)
+        player:teleport(at, { rotation = vector.create(0, math.deg(math.atan2(-look.x, -look.z)), 0) })
+    end
+    local health = tonumber(kept.health)
+    if health and health > 0 then
+        player.health = math.min(health, player.maxHealth)
+    end
+    if type(kept.weapons) ~= "table" then
+        return
+    end
+    for _, weapon in table.clone(player.inventory) do
+        player:removeWeapon(weapon)
+    end
+    local held: ServerWeapon? = nil
+    for _, saved: any in kept.weapons do
+        if type(saved) == "table" and type(saved.id) == "string" and Weapons.get(saved.id) then
+            local id: string = saved.id
+            local ok, weapon = pcall(function(): ServerWeapon
+                return player:giveWeapon(id, { draw = false })
+            end)
+            if ok and weapon then
+                weapon.ammo = tonumber(saved.ammo) or weapon.ammo
+                weapon.reserveAmmo = tonumber(saved.reserve) or weapon.reserveAmmo
+                if saved.held == true then
+                    held = weapon
+                end
+            end
+        end
+    end
+    if held then
+        player:equip(held)
+    end
+end
+
+-- After the game mode's own spawn handlers, which hand out starting
+-- weapons.
+local function putBackSoon(player: ServerPlayer)
+    local who = whoIs(player)
+    local kept = if who then waitingPlayers[who] else nil
+    if who and kept then
+        waitingPlayers[who] = nil
+        Timers.after(PUT_BACK_SECONDS, function()
+            if player:isValid() then
+                putBack(player, kept)
+            end
+        end)
+    end
+end
+
+Events.PlayerSpawned:connect(putBackSoon)
+
+-- Things loaded back become their owner's as they join.
+local function handBack(player: ServerPlayer)
+    for thing, who in waiting do
+        if not thing:isValid() then
+            waiting[thing] = nil
+        elseif isTheirs(player, who) then
+            thing.owner = player
+            waiting[thing] = nil
+        end
+    end
+end
+
+Events.PlayerJoined:connect(handBack)
+
 
 -- The new game has started, before anyone plays: put the waiting
 -- save back, on the map it was made on.
@@ -369,23 +522,22 @@ Events.SessionStarted:connect(function()
             waiting[thing] = who
         end
     end
-    Log.info(text)
-    Toasts.show(text)
-end)
-
-local function isTheirs(player: ServerPlayer, who: string): boolean
-    return (player.accountId ~= nil and player.accountId == who) or (who == HOST and player.isHost)
-end
-
-Events.PlayerJoined:connect(function(player)
-    for thing, who in waiting do
-        if not thing:isValid() then
-            waiting[thing] = nil
-        elseif isTheirs(player, who) then
-            thing.owner = player
-            waiting[thing] = nil
+    if type(record.mods) == "table" then
+        for mod, state in record.mods do
+            if type(mod) == "string" and type(state) == "table" then
+                Messages.post("saves:restore", { mod = mod, state = state })
+            end
         end
     end
+    waitingPlayers = if type(record.players) == "table" then record.players else {}
+    for _, player in Players.all() do
+        handBack(player)
+        if player.isAlive then
+            putBackSoon(player)
+        end
+    end
+    Log.info(text)
+    Toasts.show(text)
 end)
 
 -- ============================================================

@@ -17,6 +17,7 @@ They move on the Universal Animation Library's zombie clips (the `ual` base mod)
 
   `zombies:spawned` answers with `{ entity, kind }`. Each zombie's entity is tagged `zombie`, and zombies are on the side `zombies` for [`Characters.setRelation`](https://truedocs.studioblack.dev/api/characters/set-relation/).
 - Every number, each kind's health, speeds, attack, damage and reach among them, is in `server/modules/settings.luau`.
+- **Kept in map saves.** The spawn menu's map saves ask every mod for what it keeps (`"saves:collect"`) and give it back after a load (`"saves:restore"`). Zombies keep each living zombie's place, facing, kind, body, and health; one loaded back is up already and goes on hunting. Your own NPC mod can do the same: see Map saves on the [base mod contracts](https://truedocs.studioblack.dev/start/base-mod-contracts/#map-saves) page.
 
 ## Files
 

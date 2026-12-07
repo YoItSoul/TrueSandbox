@@ -175,8 +175,9 @@ local function think(zombie: Zombie, now: number)
 end
 
 -- A new zombie: its body, senses and moves, then the climb out of the
--- ground, during which it does nothing else.
-local function spawn(position: vector, kind: Kind, body: string?, now: number): Zombie
+-- ground, during which it does nothing else. One coming back from a
+-- save (`isRisen`) is up already.
+local function spawn(position: vector, kind: Kind, body: string?, now: number, isRisen: boolean?): Zombie
     local rules = Settings.KINDS[kind]
     local character = Characters.spawn(position, {
         name = "Zombie",
@@ -196,8 +197,10 @@ local function spawn(position: vector, kind: Kind, body: string?, now: number): 
     character.runSpeed = rules.runSpeed
     character.entity:addTag("zombie")
     Animation.setMoves(character, Kinds.MOVES[kind])
-    local rising = durationOf(character, Settings.RISE_CLIP)
-    Animation.play(character, Settings.RISE_CLIP, { layer = ATTACK_LAYER, blendSeconds = 0 })
+    local rising = if isRisen then 0 else durationOf(character, Settings.RISE_CLIP)
+    if not isRisen then
+        Animation.play(character, Settings.RISE_CLIP, { layer = ATTACK_LAYER, blendSeconds = 0 })
+    end
     return {
         character = character,
         kind = kind,
