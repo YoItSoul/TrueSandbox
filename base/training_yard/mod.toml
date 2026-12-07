@@ -16,3 +16,9 @@ offers = ["spawns", "team_spawns", "zones"]
 # carries it to the horizon, instead of a dark band under the sky.
 [sky]
 ground = "#aeb9c4"
+
+[dependencies]
+building_blocks = { version = "0.1" }
+crates = { version = "0.1" }
+toys = { version = "0.1" }
+true = { version = "0.1" }
