@@ -118,9 +118,9 @@ Events.Update:connect(function()
     local body = if Accessibility.current().hints then bodyInSight() else nil
     if body then
         local whose = if body.name ~= "" then `{Players.shownNameOf(body.matchId, body.name)}'s body` else "the body"
-        KeyPrompt.show(use.keyText or "Use", `to search {whose}`)
+        KeyPrompt.show(use.keyText or "Use", `to search {whose}`, "bodies")
     else
-        KeyPrompt.hide()
+        KeyPrompt.hide("bodies")
     end
     local eye = if LocalPlayer:isValid() then LocalPlayer.eyePosition else vector.zero
     for index, found in bodies do

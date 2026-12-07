@@ -1,0 +1,350 @@
+--!strict
+
+-- ============================================================
+-- Traitor: evidence where it happens
+-- ============================================================
+-- During a round, what happens leaves marks on the floor:
+--
+--   blood    where someone was hurt, and a trail of drops behind
+--            them while they're badly hurt
+--   casing   where a gun was fired, from that gun
+--   wiped    a faint patch where someone cleaned up blood
+--
+-- A player's game is told of a mark (and draws it) only once that
+-- player could see the spot: close enough, with nothing in the way,
+-- so a cheat can't map every fight. The inspector also learns when a
+-- casing's shot was fired.
+--
+-- Anyone can clean up: press use looking at a casing to pick it up, or
+-- hold use looking at blood for a few seconds to wipe it, which leaves
+-- a wiped patch. "traitor:wiping" { player, x, y, z } is posted when
+-- someone starts wiping, for mods (and bots) that care who was seen
+-- cleaning, and "traitor:evidence_added" { id, kind, x, y, z } and
+-- "traitor:evidence_removed" { id, kind } as marks come and go.
+-- Everything is cleared when the round ends.
+-- ============================================================
+
+local Shared = require("../shared/traitor")
+local Evidence = require("../shared/evidence")
+local Roles = require("./modules/roles")
+
+-- ============================================================
+-- 1. Numbers you can change
+-- ============================================================
+-- Meters, seconds, and counts.
+
+local MOST_MARKS = 300
+local SEEN_FROM_METERS = 14
+local LOOK_EVERY_SECONDS = 0.5
+local RAYS_PER_LOOK = 48
+local TRAIL_STEP_METERS = 1.5
+local BLEEDING_SECONDS = 20
+-- Below this share of their health, a hurt player leaves a trail.
+local TRAIL_BELOW_HEALTH = 0.6
+local WIPE_METERS = 1
+local EYES_TO_FLOOR = 3
+-- Guns that leave no casing.
+local NO_CASING: { [string]: boolean } = { tracker_dart = true }
+
+local BLOOD = Color.new(0.37, 0.1, 0.09, 0.9)
+local BRASS = Color.new(0.79, 0.64, 0.29)
+local WIPED = Color.new(0.35, 0.31, 0.26, 0.45)
+
+-- ============================================================
+-- 2. The marks
+-- ============================================================
+
+type Mark = {
+    id: number,
+    kind: string,
+    position: vector,
+    radius: number,
+    facing: number,
+    at: number,
+    gun: string,
+    seenBy: { [string]: Decal },
+}
+
+local marks: { [number]: Mark } = {}
+local order: { number } = {}
+local nextId = 0
+local isPlaying = false
+
+local function decalFor(mark: Mark, viewer: ServerPlayer): Decal
+    local options: ServerDecalOptions = if mark.kind == "casing"
+        then { shape = "box", position = mark.position, width = 0.03, length = 0.08, facing = mark.facing, color = BRASS, viewers = { viewer } }
+        else { shape = "circle", position = mark.position, radius = mark.radius, color = if mark.kind == "wiped" then WIPED else BLOOD, viewers = { viewer } }
+    return Decals.add(options)
+end
+
+local function show(mark: Mark, viewer: ServerPlayer)
+    mark.seenBy[viewer.matchId] = decalFor(mark, viewer)
+    local isInspector = Roles.of(viewer.matchId) == Roles.INSPECTOR
+    Net.sendTo(Evidence.Seen, viewer, {
+        id = mark.id,
+        kind = mark.kind,
+        position = mark.position,
+        gun = mark.gun,
+        at = if isInspector and mark.kind == "casing" then mark.at else 0,
+    })
+end
+
+local function remove(mark: Mark)
+    for matchId, decal in mark.seenBy do
+        decal:destroy()
+        local viewer = Players.get(matchId)
+        if viewer then
+            Net.sendTo(Evidence.Gone, viewer, { id = mark.id })
+        end
+    end
+    marks[mark.id] = nil
+    Messages.post("traitor:evidence_removed", { id = mark.id, kind = mark.kind })
+    local index = table.find(order, mark.id)
+    if index then
+        table.remove(order, index)
+    end
+end
+
+-- Whether the player could see the spot now: close, with nothing but
+-- people in the way.
+local function canSee(viewer: ServerPlayer, spot: vector): boolean
+    local from = viewer.eyePosition
+    local toward = spot + vector.create(0, 0.1, 0) - from
+    local meters = vector.magnitude(toward)
+    if meters > SEEN_FROM_METERS or meters < 0.1 then
+        return meters < 0.1
+    end
+    local hit = Physics.raycast(from, toward / meters, { range = meters, ignore = { viewer } })
+    if hit == nil or hit.distance >= meters - 0.3 then
+        return true
+    end
+    return hit.entity ~= nil and Players.fromEntity(hit.entity) ~= nil
+end
+
+local function floorUnder(position: vector): vector
+    local hit = Physics.raycast(position + vector.create(0, 0.5, 0), vector.create(0, -1, 0), { range = EYES_TO_FLOOR })
+    return if hit then hit.point else position
+end
+
+local function add(kind: string, position: vector, radius: number, gun: string): Mark
+    if #order >= MOST_MARKS then
+        local oldest = marks[order[1]]
+        if oldest then
+            remove(oldest)
+        end
+    end
+    nextId += 1
+    local mark: Mark = {
+        id = nextId,
+        kind = kind,
+        position = floorUnder(position),
+        radius = radius,
+        facing = math.random(-180, 180),
+        at = Timers.now(),
+        gun = gun,
+        seenBy = {},
+    }
+    marks[mark.id] = mark
+    table.insert(order, mark.id)
+    local at = mark.position
+    Messages.post("traitor:evidence_added", { id = mark.id, kind = kind, x = at.x, y = at.y, z = at.z })
+    for _, viewer in Players.all() do
+        if viewer.isAlive and canSee(viewer, mark.position) then
+            show(mark, viewer)
+        end
+    end
+    return mark
+end
+
+local function clearAll()
+    for _, id in table.clone(order) do
+        local mark = marks[id]
+        if mark then
+            remove(mark)
+        end
+    end
+end
+
+-- ============================================================
+-- 3. What leaves marks
+-- ============================================================
+
+-- Who is bleeding, until when, and where their last drop fell.
+local bleeding: { [string]: { untilAt: number, last: vector } } = {}
+
+Events.WeaponFired:connect(function(shooter, weapon)
+    if not isPlaying or weapon.magazineSize <= 0 or NO_CASING[weapon.name] then
+        return
+    end
+    local look = shooter.lookDirection
+    local right = vector.normalize(vector.create(-look.z, 0, look.x) + vector.create(1e-3, 0, 0))
+    add("casing", shooter.position + right * (0.4 + math.random() * 0.5), 0, weapon.title)
+end)
+
+Events.PlayerDamaged:connect(function(victim, amount)
+    if not isPlaying or amount <= 0 then
+        return
+    end
+    add("blood", victim.position, math.clamp(0.12 + amount / 200, 0.12, 0.35), "")
+    bleeding[victim.matchId] = { untilAt = Timers.now() + BLEEDING_SECONDS, last = victim.position }
+end)
+
+local function dripTrails(now: number)
+    for matchId, bleed in bleeding do
+        local player = Players.get(matchId)
+        local isHurt = player ~= nil and player.isAlive and player.health < player.maxHealth * TRAIL_BELOW_HEALTH
+        if not player or not isHurt or now > bleed.untilAt then
+            bleeding[matchId] = nil
+        elseif vector.magnitude(player.position - bleed.last) >= TRAIL_STEP_METERS then
+            bleed.last = player.position
+            add("blood", player.position, 0.08, "")
+        end
+    end
+end
+
+-- ============================================================
+-- 4. Seeing marks
+-- ============================================================
+-- Every half second, each living player may come to see marks close by
+-- that they haven't seen yet, the closest first, within a budget of
+-- rays shared by everyone.
+
+-- Looks for one viewer; gives back the rays left.
+local function lookFor(viewer: ServerPlayer, rays: number): number
+    local eyes = viewer.eyePosition
+    for _, id in order do
+        local mark = marks[id]
+        local isNew = mark ~= nil and mark.seenBy[viewer.matchId] == nil
+        if rays <= 0 then
+            break
+        elseif isNew and vector.magnitude(mark.position - eyes) <= SEEN_FROM_METERS then
+            rays -= 1
+            if canSee(viewer, mark.position) then
+                show(mark, viewer)
+            end
+        end
+    end
+    return rays
+end
+
+local function lookAround()
+    local rays = RAYS_PER_LOOK
+    for _, viewer in Players.all() do
+        if viewer.isAlive and rays > 0 then
+            rays = lookFor(viewer, rays)
+        end
+    end
+end
+
+-- ============================================================
+-- 5. Cleaning up
+-- ============================================================
+
+local cone = math.cos(math.rad(Evidence.CONE_DEGREES))
+
+-- The mark of this kind the player looks at, close enough to reach,
+-- among the ones they've seen.
+local function markInReach(player: ServerPlayer, kind: string): Mark?
+    local eyes = player.eyePosition
+    local best: Mark? = nil
+    local bestDot = cone
+    for _, id in order do
+        local mark = marks[id]
+        if mark and mark.kind == kind and mark.seenBy[player.matchId] then
+            local toward = mark.position - eyes
+            local flat = vector.magnitude(vector.create(toward.x, 0, toward.z))
+            local dot = vector.dot(vector.normalize(toward), player.lookDirection)
+            if flat <= Evidence.REACH and dot >= bestDot then
+                best, bestDot = mark, dot
+            end
+        end
+    end
+    return best
+end
+
+Events.PlayerUsed:connect(function(player, used)
+    if used or not isPlaying or not player.isAlive then
+        return
+    end
+    local casing = markInReach(player, "casing")
+    if casing then
+        remove(casing)
+    end
+end)
+
+-- Who is wiping, which mark, and since when.
+local wiping: { [string]: { mark: number, since: number } } = {}
+
+local function stopWiping(player: ServerPlayer)
+    if wiping[player.matchId] then
+        wiping[player.matchId] = nil
+        Net.sendTo(Evidence.Wiping, player, { progress = 0 })
+    end
+end
+
+local function finishWiping(player: ServerPlayer, mark: Mark)
+    local spot = mark.position
+    for _, id in table.clone(order) do
+        local near = marks[id]
+        if near and near.kind == "blood" and vector.magnitude(near.position - spot) <= WIPE_METERS then
+            remove(near)
+        end
+    end
+    add("wiped", spot, 0.45, "")
+    stopWiping(player)
+end
+
+local function keepWiping(player: ServerPlayer, now: number)
+    local blood = if player.isAlive and player.using then markInReach(player, "blood") else nil
+    local job = wiping[player.matchId]
+    if not blood then
+        stopWiping(player)
+        return
+    end
+    if not job or job.mark ~= blood.id then
+        wiping[player.matchId] = { mark = blood.id, since = now }
+        local at = blood.position
+        Messages.post("traitor:wiping", { player = player.matchId, x = at.x, y = at.y, z = at.z })
+        return
+    end
+    local progress = (now - job.since) / Evidence.WIPE_SECONDS
+    if progress >= 1 then
+        finishWiping(player, blood)
+    else
+        Net.sendTo(Evidence.Wiping, player, { progress = progress })
+    end
+end
+
+-- ============================================================
+-- 6. The round
+-- ============================================================
+
+Messages.listen("traitor:phase", function(data: any)
+    isPlaying = data.phase == Shared.PLAYING
+    if not isPlaying then
+        clearAll()
+        table.clear(bleeding)
+        table.clear(wiping)
+    end
+end)
+
+local lookedAt = 0
+local wipedAt = 0
+
+Events.FixedUpdate:connect(function()
+    if not isPlaying then
+        return
+    end
+    local now = Timers.now()
+    dripTrails(now)
+    if now - lookedAt >= LOOK_EVERY_SECONDS then
+        lookedAt = now
+        lookAround()
+    end
+    if now - wipedAt >= 0.25 then
+        wipedAt = now
+        for _, player in Players.all() do
+            keepWiping(player, now)
+        end
+    end
+end)

@@ -104,7 +104,12 @@ local function made(): UICanvas
     return shown
 end
 
-local function show(key: string, text: string)
+-- Who shows the prompt now ("bodies", "evidence"), so one part of the
+-- mode hiding its prompt never hides another's.
+local shownBy = ""
+
+local function show(key: string, text: string, owner: string?)
+    shownBy = owner or ""
     local shown = made()
     shown.visible = true
     local isOnController = Input.lastDevice() == "controller"
@@ -115,7 +120,10 @@ local function show(key: string, text: string)
     fit(shown)
 end
 
-local function hide()
+local function hide(owner: string?)
+    if owner and owner ~= shownBy then
+        return
+    end
     if canvas then
         canvas.visible = false
     end
@@ -132,4 +140,8 @@ end
 -- A new screen size changes the HUD text, so the card fits again.
 Events.ScreenResized:connect(repaint)
 
-return table.freeze({ show = show, hide = hide, repaint = repaint })
+local function owner(): string
+    return if canvas and canvas.visible then shownBy else ""
+end
+
+return table.freeze({ show = show, hide = hide, repaint = repaint, owner = owner })

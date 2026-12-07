@@ -69,6 +69,12 @@ When a round is over, everyone sees a card that tells what just happened:
 - Nobody is told who died. Your game only hears of a death once you could see the body, so not even a cheat can list the dead. A body lies where its player fell; look at it and press use to search it, and everyone is told who it was, their role, and how they died. The inspector also learns how long ago and with what. Found bodies show their name and role above them.
 - The scoreboard groups everyone instead of showing kills and deaths: Alive (until someone finds your body), Confirmed dead, and Watching (joined mid-round), with Standing and Ping. Once you're dead you also see Missing: the dead nobody has found yet, which the dead already know. A role shows beside a name only once your game may know it: found bodies, the inspector, your own, your fellow traitors if you're one, and everyone's when the round is over.
 
+**Evidence**
+
+- During a round, what happens leaves marks on the floor: blood where someone was hurt (and a trail of drops while they're badly hurt), a casing where a gun was fired, and a faint patch where someone wiped up blood. Your game is told of a mark, and draws it, only once you could see the spot (close, with nothing in the way), so a cheat can't map every fight.
+- Anyone can clean up: look at a casing and press use to pick it up, or look at blood and hold use for 3 seconds to wipe it; the wiped patch stays. The inspector also reads when a casing's shot was fired ("to pick up the shotgun casing, fired about 40 seconds ago").
+- Other mods hear `traitor:evidence_added` { id, kind, x, y, z }, `traitor:evidence_removed` { id, kind }, and `traitor:wiping` { player, x, y, z } when someone starts wiping (`server/evidence.luau`, `client/evidence.luau`).
+
 **Talking**
 
 - Living players hear each other close by. The dead hear everyone, but only the dead hear them, in voice and in chat. Traitors hold X to talk on their radio, which only other traitors hear, and their team chat (Y) reaches only the traitors. Their role card says so ("Hold X for the radio"), with the key they chose. The radio isn't on B, the fire mode key, so talking never switches your gun to single shots.
