@@ -12,13 +12,16 @@
 --
 -- With streamer mode on in the game's settings, any player's name in
 -- the words shows the way the settings say (Players.shownText).
+--
+-- Nothing is looked at on a timer: a label is drawn when a thing with
+-- words reaches this game (Events.EntityStreamedIn) or its words
+-- change (entity.valueChanged), and goes when the thing leaves or its
+-- words are taken off. So a world with 500 signs costs nothing a frame.
 -- ============================================================
 
 local PaintColors = require("../../shared/modules/paint_colors")
 
-local TAG = "tools_text"
 local VALUE = "tools_text"
-local LOOK_EVERY = 0.2 -- seconds between looks for words that came, changed, or went
 -- How far off the side the words float, so they never flicker into it.
 local OFF_THE_SIDE = 0.003
 
@@ -79,30 +82,46 @@ local function forget(id: number)
     end
 end
 
-local function look()
-    local seen: { [number]: boolean } = {}
-    for _, thing in Entities.withTag(TAG) do
-        local words = thing:getValue(VALUE)
-        if type(words) == "table" then
-            seen[thing.id] = true
-            local each = shown[thing.id]
-            if not each or each.said ~= said(words) or not each.label:isValid() then
-                forget(thing.id)
-                draw(thing, words)
-            end
-        end
+-- Draws the thing's words as they are now, or takes them away.
+local function refresh(thing: Entity)
+    local words = thing:getValue(VALUE)
+    if type(words) ~= "table" then
+        forget(thing.id)
+        return
     end
-    for id in shown do
-        if not seen[id] then
-            forget(id)
-        end
+    local each = shown[thing.id]
+    if not each or each.said ~= said(words) or not each.label:isValid() then
+        forget(thing.id)
+        draw(thing, words)
     end
 end
 
--- Each look also notices streamer mode going on or off: the words as
--- they'd show now are part of what's compared (said).
+-- Any thing can be written on later, so each one that reaches this
+-- game is listened to for its words.
+local function watch(thing: Entity)
+    thing.valueChanged:connect(function(key)
+        if key == VALUE then
+            refresh(thing)
+        end
+    end)
+    refresh(thing)
+end
+
 local function start()
-    Timers.every(LOOK_EVERY, look)
+    for _, thing in Entities.all() do
+        watch(thing)
+    end
+    Events.EntityStreamedIn:connect(watch)
+    Events.EntityStreamedOut:connect(forget)
+    -- Streamer mode may have changed: draw every name the way it says now.
+    Events.SettingsClosed:connect(function()
+        for id in shown do
+            forget(id)
+        end
+        for _, thing in Entities.all() do
+            refresh(thing)
+        end
+    end)
 end
 
 return table.freeze({ start = start })
