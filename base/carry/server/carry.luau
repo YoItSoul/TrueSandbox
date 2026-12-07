@@ -54,10 +54,10 @@ local BODY_CONE = math.cos(math.rad(45))
 local BODY_BELOW_MIDDLE = 0.75
 local HANDLE = "carry:carry_handle"
 
--- What a click would do is shown by each player's own game
--- (client/carry.luau), so it needs to know how far the hands reach.
--- Player values only that player can see tell it. A body reach of 0
--- means bodies can't be dragged.
+-- How far the hands reach, in player values only that player can
+-- see, for a mod on their game that wants to show what a click would
+-- do (see the README). A body reach of 0 means bodies can't be
+-- dragged.
 local function shareReach(player: ServerPlayer)
     player:setValue("carry:reach", settings.reach, { visibleTo = "owner" })
     local bodyReach = if settings.dragBodies then settings.bodyReach else 0

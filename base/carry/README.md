@@ -27,5 +27,6 @@ A plain pair of hands: pick up loose things and drag bodies, nothing more. Trait
 ## Files
 
 - `shared/carry.luau`: describes the tool (`kind = "tool"`, so it never shoots).
+- `client/carry.luau`: requires the shared file, so each player's game knows the tool too: it can hold it, draw it, and list it in the spawn menu.
 - `server/carry.luau`: everything it does, in sections: numbers to tune (and `carry:setup`, the message that changes them), what each player carries, finding what they look at (`Physics.raycast` for things, a look cone for bodies), picking up and putting down (`player:grab`, `player:release`, `player:throw`, `player.bodyAnchor`), buttons (`Weapons.onAction`), and cleaning up.
 - `tools/blender/make_carry_handle.py`: builds the handle, a small box nobody sees.
