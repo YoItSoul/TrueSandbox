@@ -32,10 +32,13 @@ local ABOVE_TOP = vector.create(0, 0.15, 0)
 -- (sizes.hudText, which grows with the screen's height): 18 pixels at
 -- 1080 high, so ten names over a crowd stay out of each other's way.
 -- The pill and the room round the name grow with it.
+-- Never under 13 pixels, the smallest the game's text gets.
+local LEAST_TEXT = 13
+
 type Sizes = { text: number, pill: number, sides: number, label: number }
 
 local function sized(): Sizes
-    local text = math.round(UI.getTheme().sizes.hudText * 0.85)
+    local text = math.max(LEAST_TEXT, math.round(UI.getTheme().sizes.hudText * 0.85))
     return { text = text, pill = math.round(text * 1.45), sides = math.round(text * 0.6), label = text * 18 }
 end
 

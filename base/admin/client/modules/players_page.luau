@@ -34,7 +34,8 @@
 local Pager = require("./pager")
 local Shared = require("../../shared/admin")
 
-local LIST_WIDTH = 400
+local LIST_WIDTH = 400 -- at most: narrower on a narrow page
+local LEAST_LIST_WIDTH = 240
 local BUTTON_WIDTH = 180
 local BUTTON_COLUMNS = 3
 local PICK_WIDTH = 210
@@ -116,17 +117,22 @@ end
 
 local function build(parent: UIPanel, width: number, height: number, handlers: Handlers): Page
     local sizes = UI.getTheme().sizes
+    -- The actions card needs its widest row (three buttons, or two
+    -- picks and a button) and its padding; the list takes what's left.
+    local widestRow = math.max(BUTTON_COLUMNS * BUTTON_WIDTH, 2 * PICK_WIDTH + BUTTON_WIDTH) + 2 * sizes.gapSmall
+    local cardNeeds = widestRow + 2 * sizes.gapLarge
+    local listWidth = math.clamp(width - cardNeeds - sizes.gapLarge, LEAST_LIST_WIDTH, LIST_WIDTH)
     local row = UI.panel({ parent = parent, layout = "row", gap = sizes.gapLarge })
-    local left = UI.panel({ parent = row, gap = sizes.gapSmall, width = LIST_WIDTH })
-    local pager = Pager.build(left, LIST_WIDTH, Shared.PLAYERS_PER_PAGE, handlers.browse)
+    local left = UI.panel({ parent = row, gap = sizes.gapSmall, width = listWidth })
+    local pager = Pager.build(left, listWidth, Shared.PLAYERS_PER_PAGE, handlers.browse)
     local list = UI.scroll({
         parent = left,
-        width = LIST_WIDTH,
+        width = listWidth,
         height = height - 2 * sizes.control - 2 * sizes.gapSmall,
         gap = sizes.gapTiny,
     })
     local nobody = UI.label({ parent = list, text = "", role = "small", visible = false })
-    local panelWidth = width - LIST_WIDTH - sizes.gapLarge
+    local panelWidth = width - listWidth - sizes.gapLarge
     local actions = UI.panel({
         parent = row,
         box = "card",
@@ -275,7 +281,7 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
         handlers.pick(matchId)
     end
 
-    local cardWidth = LIST_WIDTH - 2 * (sizes.focusRing + sizes.focusGap) - sizes.gapMedium
+    local cardWidth = listWidth - 2 * (sizes.focusRing + sizes.focusGap) - sizes.gapMedium
     for _ = 1, Shared.PLAYERS_PER_PAGE do
         local card = UI.card({ parent = list, style = "quiet", width = cardWidth, gap = 2, visible = false })
         local each: Card = {

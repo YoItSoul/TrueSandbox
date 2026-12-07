@@ -82,13 +82,19 @@ local function write(paint: Painter, words: Words, look: Look)
     })
 end
 
+-- Pills and bars are round in a look with rounded corners, and square
+-- in the sharp look.
+local function rounded(look: Look, radius: number): number
+    return if look.sizes.corner > 0 then radius else 0
+end
+
 local function paintYouMark(paint: Painter, width: number, height: number, look: Look)
     local colors, sizes = look.colors, look.sizes
     paint:rect({ width = width, height = height, color = colors.accentSoft, corners = sizes.smallCorner })
     local inset = YOU_BAR_INSET * look.scale
     local barWidth = YOU_BAR_WIDTH * look.scale
     local barHeight = height - 2 * inset
-    paint:rect({ y = inset, width = barWidth, height = barHeight, color = colors.accent, corners = barWidth / 2 })
+    paint:rect({ y = inset, width = barWidth, height = barHeight, color = colors.accent, corners = rounded(look, barWidth / 2) })
 end
 
 local function paintAvatar(paint: Painter, row: Row, x: number, middle: number, look: Look): number
@@ -117,7 +123,7 @@ local function paintTag(paint: Painter, tag: Tag, x: number, middle: number, loo
         width = tag.width,
         height = tall,
         color = tag.color,
-        corners = tall / 2,
+        corners = rounded(look, tall / 2),
         outline = TAG_EDGE * look.scale,
     })
     write(paint, {
@@ -148,7 +154,7 @@ local function paintPingBars(paint: Painter, ping: number, right: number, middle
     for index, share in PING_BAR_SHARES do
         local height = tall * share
         local fill = if index <= lit then color else colors.lineStrong
-        paint:rect({ x = x, y = bottom - height, width = width, height = height, color = fill, corners = 1 })
+        paint:rect({ x = x, y = bottom - height, width = width, height = height, color = fill, corners = rounded(look, 1) })
         x += width + gap
     end
 end
@@ -157,7 +163,7 @@ local function paintMeter(paint: Painter, fill: number, right: number, middle: n
     local colors = look.colors
     local width, height = METER_WIDTH * look.scale, METER_HEIGHT * look.scale
     local x, y = right - width, middle - height / 2
-    local round = height / 2
+    local round = rounded(look, height / 2)
     paint:rect({ x = x, y = y, width = width, height = height, color = colors.sunken, corners = round })
     local filled = width * math.clamp(fill, 0, 1)
     paint:rect({ x = x, y = y, width = filled, height = height, color = colors.muted, corners = round })

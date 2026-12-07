@@ -39,7 +39,7 @@ local function draw(paint: Painter, width: number, height: number)
     local theme = UI.getTheme()
     local text = badgeText()
     local _, textHeight = UI.measure(text, { textSize = theme.sizes.smallText, bold = true })
-    paint:rect({ width = width, height = height, color = theme.colors.raised, corners = height / 2 })
+    paint:rect({ width = width, height = height, color = theme.colors.raised, corners = theme.sizes.corner })
     paint:circle({ x = PADDING + DOT_RADIUS, y = height / 2, radius = DOT_RADIUS, color = colorOf(shownTeam) })
     paint:text({
         text = text,

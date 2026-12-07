@@ -20,6 +20,9 @@ local RowPainting = require("./row_painting")
 
 local AVATAR_SHARE = 0.6
 local TAG_TALL = 1.5
+-- A tag's room round its words, across both sides, for each pixel of
+-- text size: about 10 pixels a side, so the words stay clear of its edge.
+local TAG_ROOM = 1.5
 local CONTRAST_OUTLINE = 5
 local MOST_KEPT_WIDTHS = 1024
 local MOST_TAG_WIDTH = 220
@@ -112,7 +115,7 @@ end
 local function tag(text: string, color: Requests.TagColor, look: RowPainting.Look): RowPainting.Tag
     local size = look.sizes.smallText
     local shown = fitted(text, { textSize = size, bold = false }, MOST_TAG_WIDTH * look.scale)
-    return { text = shown, color = colorOf(color, look.colors), width = widthOf(shown, size) + size }
+    return { text = shown, color = colorOf(color, look.colors), width = widthOf(shown, size) + math.round(size * TAG_ROOM) }
 end
 
 -- A freedom someone is using now, like Noclip, shows as a tag by their

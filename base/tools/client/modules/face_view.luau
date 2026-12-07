@@ -65,7 +65,7 @@ end
 
 local function draw(paint: Painter, width: number, height: number)
     local shown = shownNow()
-    paint:rect({ width = width, height = height, color = BACKGROUND, corners = 6 })
+    paint:rect({ width = width, height = height, color = BACKGROUND, corners = UI.getTheme().sizes.corner })
     if not shown then
         paint:text({ text = "Click a ragdoll's face", x = PAD, y = PAD, textSize = TEXT_SIZE, color = TEXT })
         return
@@ -79,8 +79,8 @@ local function draw(paint: Painter, width: number, height: number)
         local y = PAD + ROW * (index - first + 1)
         local isLit = index == shown.picked
         paint:text({ text = row.name, x = PAD, y = y, width = NAME - PAD, textSize = TEXT_SIZE, color = if isLit then TEXT else DIM })
-        paint:rect({ x = left, y = y + 6, width = right - left, height = ROW - 12, color = TRACK, corners = 3 })
-        paint:rect({ x = left, y = y + 6, width = (right - left) * math.clamp(row.value, 0, 1), height = ROW - 12, color = if isLit then FILL else DIM, corners = 3 })
+        paint:rect({ x = left, y = y + 6, width = right - left, height = ROW - 12, color = TRACK, corners = UI.getTheme().sizes.smallCorner })
+        paint:rect({ x = left, y = y + 6, width = (right - left) * math.clamp(row.value, 0, 1), height = ROW - 12, color = if isLit then FILL else DIM, corners = UI.getTheme().sizes.smallCorner })
     end
 end
 

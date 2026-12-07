@@ -69,7 +69,7 @@ end
 
 local function draw(paint: Painter, width: number, height: number)
     local picked = pickedNow()
-    paint:rect({ width = width, height = height, color = BACKGROUND, corners = 6 })
+    paint:rect({ width = width, height = height, color = BACKGROUND, corners = UI.getTheme().sizes.corner })
     if not picked then
         paint:text({ text = "Click a ragdoll's hand", x = PAD, y = PAD, textSize = TEXT_SIZE, color = TEXT })
         return
@@ -85,9 +85,9 @@ local function draw(paint: Painter, width: number, height: number)
         local isLit = isAll or picked.finger == index
         local shape = hand[finger]
         paint:text({ text = NAMES[finger], x = PAD, y = y, textSize = TEXT_SIZE, color = if isLit then TEXT else DIM })
-        paint:rect({ x = left, y = y + 6, width = right - left, height = ROW - 12, color = TRACK, corners = 3 })
+        paint:rect({ x = left, y = y + 6, width = right - left, height = ROW - 12, color = TRACK, corners = UI.getTheme().sizes.smallCorner })
         local share = shape.curl / Presets.CURL_RANGE[2]
-        paint:rect({ x = left, y = y + 6, width = (right - left) * share, height = ROW - 12, color = if isLit then CURL else DIM, corners = 3 })
+        paint:rect({ x = left, y = y + 6, width = (right - left) * share, height = ROW - 12, color = if isLit then CURL else DIM, corners = UI.getTheme().sizes.smallCorner })
         local middle = (left + right) / 2
         local spreadShare = shape.spread / Presets.SPREAD_RANGE[2]
         paint:rect({ x = middle + (right - left) / 2 * spreadShare - 1, y = y + 2, width = 3, height = ROW - 4, color = SPREAD })

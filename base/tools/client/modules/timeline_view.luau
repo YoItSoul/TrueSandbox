@@ -242,7 +242,7 @@ local function draw(paint: Painter, width: number, height: number)
     local function xOf(seconds: number): number
         return left + (right - left) * math.clamp(seconds / span, 0, 1)
     end
-    paint:rect({ width = width, height = height, color = BACKGROUND, corners = 6 })
+    paint:rect({ width = width, height = height, color = BACKGROUND, corners = UI.getTheme().sizes.corner })
     for second = 0, math.floor(span), labelEvery(span) do
         local x = xOf(second)
         paint:line({ from = { x = x, y = PAD + RULER - 4 }, to = { x = x, y = bottom }, color = RULE, width = 1 })
@@ -269,7 +269,7 @@ local function draw(paint: Painter, width: number, height: number)
         local label = if clip.speaks then `Voice: {clip.sound}` else `Sound: {clip.sound}`
         paint:text({ text = label, x = PAD, y = y, width = NAMES - PAD * 2, textSize = TEXT_SIZE - 2, color = DIM })
         local from, to = xOf(clip.start), xOf(clip.start + clip.length)
-        paint:rect({ x = from, y = y + 6, width = math.max(to - from, 2), height = ROW - 12, color = CLIP, corners = 3 })
+        paint:rect({ x = from, y = y + 6, width = math.max(to - from, 2), height = ROW - 12, color = CLIP, corners = UI.getTheme().sizes.smallCorner })
     end
     local x = xOf(playhead)
     paint:line({ from = { x = x, y = PAD }, to = { x = x, y = bottom }, color = PLAYHEAD, width = 2 })

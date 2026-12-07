@@ -25,7 +25,8 @@
 
 local Shared = require("../shared/accountability")
 
-local WINDOW_WIDTH = 1400
+local WINDOW_WIDTH = 1400 -- at most: on a smaller screen it keeps SCREEN_EDGE from its sides
+local SCREEN_EDGE = 32
 local BUTTON_WIDTH = 180
 local PICK_WIDTH = 520
 
@@ -34,9 +35,11 @@ local function allOpen(): string
 end
 
 local sizes = UI.getTheme().sizes
-local inside = WINDOW_WIDTH - 2 * sizes.gapHuge
+local screenWidth = UI.screenSize()
+local windowWidth = math.min(WINDOW_WIDTH, math.floor(screenWidth - 2 * SCREEN_EDGE))
+local inside = windowWidth - 2 * sizes.gapHuge
 
-local window = UI.panel({ anchor = "center", gap = sizes.gapMedium, width = WINDOW_WIDTH, visible = false })
+local window = UI.panel({ anchor = "center", gap = sizes.gapMedium, width = windowWidth, visible = false })
 local top = UI.panel({ parent = window, layout = "row", gap = sizes.gapLarge })
 UI.label({ parent = top, text = Translations.text("Admin log"), role = "title", grow = true })
 local close = UI.button({ parent = top, text = Translations.text("Close"), width = BUTTON_WIDTH })
@@ -50,7 +53,7 @@ local rules = UI.label({ parent = window, text = "", role = "small", width = ins
 local counts = UI.label({ parent = window, text = "", role = "small", width = inside })
 local pickRow = UI.panel({ parent = window, layout = "row", gap = sizes.gapSmall, visible = false })
 UI.label({ parent = pickRow, text = Translations.text("Whose:"), role = "small", verticalAlign = "center" })
-local pick = UI.dropdown({ parent = pickRow, options = { Translations.text("Everyone") }, width = PICK_WIDTH })
+local pick = UI.dropdown({ parent = pickRow, options = { Translations.text("Everyone") }, width = math.min(PICK_WIDTH, math.floor(inside / 2)) })
 local list = UI.panel({ parent = window, gap = sizes.gapTiny, width = inside })
 local lines: { UILabel } = {}
 for _ = 1, Shared.LINES_PER_PAGE do

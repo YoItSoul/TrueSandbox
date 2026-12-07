@@ -75,6 +75,9 @@ local function initialsOf(name: string): string
     return string.sub(letters, 1, 2)
 end
 
+-- Room each side of the name under a tile, on top of the accent box's own.
+local NAME_SIDES = 4
+
 local function build(parent: UIScroll, handlers: Handlers, isShown: () -> boolean): Grid
     local sections: { Section } = {}
     local making: Connection? = nil
@@ -86,14 +89,20 @@ local function build(parent: UIScroll, handlers: Handlers, isShown: () -> boolea
     -- The name under the tile you're on: one label for the whole
     -- grid, above everything (level "popup"), that lets the pointer
     -- through.
+    -- The accent box keeps only a few pixels round its words, so a
+    -- filler at each end keeps the name NAME_SIDES from its sides.
     local nameBox = UI.panel({
         anchor = "top_left",
         box = "accent",
         level = "popup",
+        layout = "row",
+        gap = 0,
         clickThrough = true,
         visible = false,
     })
+    UI.panel({ parent = nameBox, box = "none", width = NAME_SIDES, height = 1 })
     local nameLabel = UI.label({ parent = nameBox, text = "", role = "small" })
+    UI.panel({ parent = nameBox, box = "none", width = NAME_SIDES, height = 1 })
 
     -- Where tile `place` of section `index` is on screen: below every
     -- section before it, under its own heading, less how far the grid
