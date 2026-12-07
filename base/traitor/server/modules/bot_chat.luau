@@ -76,8 +76,9 @@ function BotChat.say(mind: Mind, text: string, toTeam: boolean?): boolean
     mind.said[text] = now
     local line = { player = mind.matchId, text = text, toTeam = toTeam == true }
     local typedIn = phaseCount
+    local startedAt = now
     Timers.after(typing, function()
-        if phaseCount == typedIn then
+        if phaseCount == typedIn and not BotChat.wasSaidSince(mind, text, startedAt) then
             Messages.post("chat:speak", line)
         end
     end)
@@ -186,6 +187,17 @@ local function tell(heardBy: { string }, speaker: string, claim: Claim)
             hearer(mind, speaker, claim)
         end
     end
+end
+
+-- Whether someone else said what this line would while the bot was
+-- still typing it: then it doesn't send it.
+function BotChat.wasSaidSince(mind: Mind, text: string, since: number): boolean
+    local claim = claimIn(text, mind.matchId, false)
+    if not claim or claim.kind == "denial" then
+        return false
+    end
+    local heardAt = mind.heardClaims[keyOf(claim)]
+    return heardAt ~= nil and heardAt >= since
 end
 
 -- Whether someone else just said what this line would: a person
