@@ -14,7 +14,7 @@ export type UIAlign = "start" | "center" | "end"
 
 export type UIStyle = "sharp" | "soft" | "dark" | "light" | "glass"
 
-export type UITextRole = "title" | "heading" | "body" | "small" | "caption" | "label" | "number"
+export type UITextRole = "title" | "heading" | "body" | "small" | "caption" | "label" | "number" | "hud"
 
 export type UIBox = "window" | "card" | "inset" | "side" | "none"
     | "shade" | "line" | "accent" | "panel"
@@ -887,6 +887,7 @@ export type UIThemeSizes = {
     gapLarge: number,
     gapHuge: number,
     gapGiant: number,
+    hudText: number,
 }
 
 export type UITheme = {

@@ -2467,7 +2467,7 @@ client        read UITextFieldOptions.placeholder: string?
 client        read UITextFieldOptions.secret: boolean?
 client        read UITextFieldOptions.text: string?
 client        read UITextFieldOptions.textSize: number?
-client        export type UITextRole = "title" | "heading" | "body" | "small" | "caption" | "label" | "number"
+client        export type UITextRole = "title" | "heading" | "body" | "small" | "caption" | "label" | "number" | "hud"
 client        export type UITheme = {...}
 client        UITheme.accent: Color
 client        UITheme.colors: UIThemeColors
@@ -2515,6 +2515,7 @@ client        UIThemeSizes.gapMedium: number
 client        UIThemeSizes.gapSmall: number
 client        UIThemeSizes.gapTiny: number
 client        UIThemeSizes.headingText: number
+client        UIThemeSizes.hudText: number
 client        UIThemeSizes.knob: number
 client        UIThemeSizes.row: number
 client        UIThemeSizes.smallCorner: number

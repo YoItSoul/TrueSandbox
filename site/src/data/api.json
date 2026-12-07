@@ -26705,6 +26705,15 @@
 			"experimental": false
 		}
 	],
+	"UIThemeSizes.hudText": [
+		{
+			"declaration": "UIThemeSizes.hudText: number",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"UIThemeSizes.knob": [
 		{
 			"declaration": "UIThemeSizes.knob: number",
@@ -34454,7 +34463,7 @@
 	],
 	"type UITextRole": [
 		{
-			"declaration": "export type UITextRole = \"title\" | \"heading\" | \"body\" | \"small\" | \"caption\" | \"label\" | \"number\"",
+			"declaration": "export type UITextRole = \"title\" | \"heading\" | \"body\" | \"small\" | \"caption\" | \"label\" | \"number\" | \"hud\"",
 			"realms": [
 				"client"
 			],
