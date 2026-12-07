@@ -634,6 +634,21 @@ Tools.define("lamp", {
     note = "An object has one light, so a Lamp replaces Light on it.",
 })
 
+-- Color tints a thing any color you pick, and with alpha below full
+-- the thing shows see-through. A right click takes the tint off. Paint
+-- stays the quick way to the eight paint colors.
+Tools.define("color", {
+    title = "Color",
+    category = "Looks",
+    hint = "Click a thing to tint it the color you picked. {aim} takes the tint off",
+    aims = "entities",
+    order = 42,
+    rightClick = true,
+    settings = {
+        { id = "color", title = "Color", kind = "color", alpha = true, default = "#4fa3e0ff", help = "The tint, and how see-through: lower alpha shows more through it." },
+    },
+})
+
 -- Text writes up to three lines on the side you click: of a thing, or,
 -- on the world, of a plain sign it puts there. Each line is at most
 -- TEXT_LETTERS letters; the server runs them through the word filter.

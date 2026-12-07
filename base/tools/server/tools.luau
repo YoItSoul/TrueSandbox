@@ -279,6 +279,30 @@ Tools.onUse("thruster", function(player, catches, chosen)
     end
 end)
 
+-- Color tints a thing the color picked, see-through below full alpha;
+-- a right click takes the tint off. Undo puts back the color that was
+-- there.
+local COLOR_TOUCHES: PutBack.Touches = { fields = { "color" } }
+
+Tools.onUse("color", function(player, catches, chosen)
+    local object = catches[1].entity :: ServerEntity?
+    local ok, tint = pcall(Color.fromHex, chosen.color :: string)
+    if object and ok then
+        PutBack.change(player, "Color", object, COLOR_TOUCHES, function()
+            object.color = tint
+        end)
+    end
+end)
+
+Tools.onRightUse("color", function(player, catch)
+    local object = catch.entity :: ServerEntity?
+    if object and object.color then
+        PutBack.change(player, "Color: taken off", object, COLOR_TOUCHES, function()
+            object.color = nil
+        end)
+    end
+end)
+
 -- Text writes on a side of a thing, or puts up a sign on the world
 -- (server/modules/text_signs.luau).
 TextSigns.start()

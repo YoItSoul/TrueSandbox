@@ -173,12 +173,44 @@ local function textRow(card: Card, setting: Lists.Setting): () -> ()
     end
 end
 
+-- A color, kept as "#rrggbb" (or "#rrggbbaa" with alpha), picked with
+-- the game's color picker under the setting's name.
+local function hexOf(color: Color, withAlpha: boolean): string
+    local function byte(part: number): string
+        return string.format("%02x", math.clamp(math.round(part * 255), 0, 255))
+    end
+    local hex = `#{byte(color.r)}{byte(color.g)}{byte(color.b)}`
+    return if withAlpha then hex .. byte(color.a or 1) else hex
+end
+
+local function colorRow(card: Card, setting: Lists.Setting): () -> ()
+    local tool = card.tool
+    namedRow(card, setting)
+    local withAlpha = setting.alpha == true
+    local picker = UI.colorPicker({ parent = card.panel, alpha = withAlpha, tooltip = setting.help })
+    picker.changed:connect(function(color)
+        Values.set(tool, setting.id, hexOf(color, withAlpha))
+    end)
+    local lastShown: string? = nil
+    return function()
+        local value = Values.get(tool, setting.id) or "#ffffff"
+        if value ~= lastShown then
+            lastShown = value
+            local ok, color = pcall(Color.fromHex, value)
+            if ok then
+                picker.color = color
+            end
+        end
+    end
+end
+
 local ROWS: { [Lists.SettingKind]: Row } = {
     number = numberRow,
     switch = switchRow,
     choice = choiceRow,
     key = keyRow,
     text = textRow,
+    color = colorRow,
 }
 
 -- ============================================================

@@ -28,7 +28,7 @@
 local Shared = require("../../shared/tools")
 local SettingFit = require("../../shared/setting_fit")
 
-export type SettingKind = "number" | "switch" | "choice" | "key" | "text"
+export type SettingKind = "number" | "switch" | "choice" | "key" | "text" | "color"
 export type Setting = {
     id: string,
     label: string,
@@ -40,6 +40,7 @@ export type Setting = {
     unit: string?,
     maxText: string?,
     options: { string }?,
+    alpha: boolean?,
     help: string?,
 }
 export type ToolSettings = {
@@ -173,6 +174,7 @@ local function settingFrom(setting: ToolSetting): Setting
         step = setting.step,
         unit = setting.unit,
         options = setting.options,
+        alpha = setting.alpha,
         help = setting.help,
         maxText = setting.maxTitle,
     }
@@ -182,7 +184,7 @@ end
 local function definedValue(setting: Setting, value: any): Shared.DefinedValue
     if setting.kind == "switch" then
         return { id = setting.id, isOn = value == true }
-    elseif setting.kind == "key" or setting.kind == "text" then
+    elseif setting.kind == "key" or setting.kind == "text" or setting.kind == "color" then
         return { id = setting.id, text = if type(value) == "string" then value else "" }
     end
     return { id = setting.id, number = if type(value) == "number" then value else 0 }

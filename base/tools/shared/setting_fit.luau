@@ -10,7 +10,8 @@
 -- their step (counted from min, as Tools.use counts them), choices
 -- stay in their list, switches are true or false, keys are short
 -- words ("" for none), and text is one line, cut to its max letters
--- (60 when it gives none). A setting with no kind is a number.
+-- (60 when it gives none), and a color is "#rrggbb", or "#rrggbbaa"
+-- when the setting takes alpha. A setting with no kind is a number.
 -- ============================================================
 
 export type FitSetting = {
@@ -20,6 +21,7 @@ export type FitSetting = {
     read max: number?,
     read step: number?,
     read options: { string }?,
+    read alpha: boolean?,
 }
 
 local LONGEST_KEY = 32
@@ -58,13 +60,17 @@ local function fitted(setting: FitSetting, value: any): any
         return value
     elseif kind == "text" and type(value) == "string" then
         return oneLine(value, setting.max or LONGEST_TEXT)
+    elseif kind == "color" and type(value) == "string" then
+        local isPlain = string.match(value, "^#%x%x%x%x%x%x$") ~= nil
+        local isSeeThrough = setting.alpha == true and string.match(value, "^#%x%x%x%x%x%x%x%x$") ~= nil
+        return if isPlain or isSeeThrough then string.lower(value) else nil
     end
     return nil
 end
 
 -- What a setting starts at: its default if that fits, or else the
 -- plainest value of its kind (a number is pulled into its range).
-local PLAINEST: { [string]: any } = { number = 0, switch = false, choice = 1, key = "", text = "" }
+local PLAINEST: { [string]: any } = { number = 0, switch = false, choice = 1, key = "", text = "", color = "#ffffff" }
 
 local function defaultOf(setting: FitSetting): any
     local kept = fitted(setting, setting.default)
