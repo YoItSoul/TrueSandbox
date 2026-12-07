@@ -178,6 +178,11 @@ export type EntityLightOptions = {
     read direction: vector?,
 }
 
+-- Entity:getValue. It's a type of its own because VS Code's Luau extension can't read a
+-- generic function written inside a declared type.
+export type EntityGetValue = ((self: Entity, key: string) -> (JsonValue | Entity)?)
+    & (<T>(self: Entity, key: string, default: T) -> T)
+
 declare extern type Entity with
     read id: number
     read model: string
@@ -213,7 +218,7 @@ declare extern type Entity with
     function isValid(self): boolean
     -- getValue(key, default) gives default when nothing is there or the value is another type
     -- (a table default takes any table). getEntity(key) gives the entity a value holds, or nil.
-    read getValue: ((self: Entity, key: string) -> (JsonValue | Entity)?) & (<T>(self: Entity, key: string, default: T) -> T)
+    read getValue: EntityGetValue
     function getEntity(self, key: string): Entity?
     function valueKeys(self): { string }
     function getBone(self, name: string): EntityBone?

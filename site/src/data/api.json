@@ -6036,6 +6036,17 @@
 			"experimental": true
 		}
 	],
+	"EffectLayerDefinition.inAir": [
+		{
+			"declaration": "read EffectLayerDefinition.inAir: boolean?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"EffectLayerDefinition.kind": [
 		{
 			"declaration": "read EffectLayerDefinition.kind: \"flipbook\" | \"flash\" | \"decal\" | \"volume\" | \"sparks\" | \"debris\" | \"dust\" | \"light\" | \"trail\" | \"shake\"",
@@ -6504,7 +6515,7 @@
 	],
 	"Entity.getValue": [
 		{
-			"declaration": "read Entity.getValue: ((self: Entity, key: string) -> (JsonValue | Entity)?) & (<T>(self: Entity, key: string, default: T) -> T)",
+			"declaration": "read Entity.getValue: EntityGetValue",
 			"realms": [
 				"server",
 				"client",
@@ -31258,6 +31269,17 @@
 				"server"
 			],
 			"experimental": true
+		}
+	],
+	"type EntityGetValue": [
+		{
+			"declaration": "export type EntityGetValue = ((self: Entity, key: string) -> (JsonValue | Entity)?) & (<T>(self: Entity, key: string, default: T) -> T)",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
 		}
 	],
 	"type EntityHit": [

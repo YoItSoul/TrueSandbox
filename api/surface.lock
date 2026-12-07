@@ -466,7 +466,7 @@ all           read Entity.buoyancy: number
 all           read Entity.camera: CameraLens?
 all           read Entity.color: Color?
 all           read Entity.frozen: boolean
-all           read Entity.getValue: ((self: Entity, key: string) -> (JsonValue | Entity)?) & (<T>(self: Entity, key: string, default: T) -> T)
+all           read Entity.getValue: EntityGetValue
 all           read Entity.ghost: boolean
 all           read Entity.id: number
 all           read Entity.isRagdoll: boolean
@@ -513,6 +513,7 @@ all           read EntityBone.parent: EntityBone?
 all           read EntityBone.position: vector
 all           read EntityBone.rotation: vector
 all           function EntityBone:isValid(): boolean
+all           export type EntityGetValue = ((self: Entity, key: string) -> (JsonValue | Entity)?) & (<T>(self: Entity, key: string, default: T) -> T)
 server        export type EntityHit = {...}
 server        read EntityHit.attacker: Person?
 server        read EntityHit.damage: number
