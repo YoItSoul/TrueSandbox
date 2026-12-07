@@ -37,7 +37,7 @@ crate.color = Color.fromHex("#e05555")
 | `upright` | `number` | How hard it rights itself to stand up, from 0 (off, the default) to 100, like a buoy or a punching bag. It still turns freely about up. The server can change it. |
 | `sleeping` | `boolean` | Whether physics has let it rest. The server can wake it (`false`) or let it rest (`true`). |
 | `centerOfMass` | `vector` | Where its weight sits, in the world. |
-| `color` | `Color?` | The server can change it. |
+| `color` | `Color?` | A tint that multiplies the model's own colours. With `a` below 1, the thing is drawn see-through, `a` being how much shows, on every player's game, and saves keep it. `nil` takes the tint off. The server can change it. |
 | `light` | `EntityLight?` | Its [light](/api/lights/), or `nil`. The server can set it, or set it to `nil` to put it out. |
 | `material` | `string?` | A [Look preset](/api/materials/). The server can change it. |
 | `camera` | `{ fieldOfView, focus, blur }?` | The server can change it. |
