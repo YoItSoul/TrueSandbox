@@ -95,7 +95,11 @@ function BotTraitorTalk.heard(mind: Mind, speaker: string, claim: BotChat.Claim)
     end
     local subject = claim.subject
     local isAccusation = claim.kind == "killed" or claim.kind == "traitor"
-    if subject and isAccusation and isPartner(mind, subject) and math.random() < BotSkill.current().lying * 0.5 then
+    -- Only a partner still alive is worth covering for: vouching for a
+    -- dead traitor (its role tells it when one dies) gives itself away.
+    local partner = if subject then Players.get(subject) else nil
+    local isAlivePartner = partner ~= nil and partner.isAlive and isPartner(mind, partner.matchId)
+    if subject and isAccusation and isAlivePartner and math.random() < BotSkill.current().lying * 0.5 then
         BotChat.say(mind, `{nameOf(subject)} was with me.`)
     end
 end
