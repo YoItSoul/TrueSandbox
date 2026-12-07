@@ -30,8 +30,10 @@ local Values = require("./tool_values")
 export type View = { panel: UIPanel, refresh: () -> () }
 
 -- How wide the card's inside is, and its setting names, so every
--- row lines up.
-export type Look = { width: number, nameWidth: number }
+-- row lines up. A flat card (in the spawn menu's tools column) has no
+-- box of its own and the menu's big name, so it sits in the column
+-- like the menu's own parts.
+export type Look = { width: number, nameWidth: number, isFlat: boolean? }
 
 -- Where a row goes: the card, the tool's name, and its look.
 type Card = { panel: UIPanel, tool: string, look: Look }
@@ -218,8 +220,18 @@ local ROWS: { [Lists.SettingKind]: Row } = {
 -- ============================================================
 
 local function build(parent: UIParent, tool: Shared.Tool, look: Look): View
-    local panel = UI.panel({ parent = parent, box = "card", gap = sizes.gapSmall, visible = false })
-    UI.label({ parent = panel, text = Shared.titleOf(tool), role = "heading" })
+    local panel = UI.panel({
+        parent = parent,
+        box = if look.isFlat then "none" else "card",
+        gap = sizes.gapSmall,
+        width = if look.isFlat then look.width else nil,
+        visible = false,
+    })
+    if look.isFlat then
+        UI.label({ parent = panel, text = string.upper(Shared.titleOf(tool)), role = "title" })
+    else
+        UI.label({ parent = panel, text = Shared.titleOf(tool), role = "heading" })
+    end
     local card: Card = { panel = panel, tool = tool.name, look = look }
     local list = Lists.listOf(tool.name)
     local refreshes: { () -> () } = {}

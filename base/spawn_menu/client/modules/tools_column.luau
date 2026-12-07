@@ -34,10 +34,16 @@ export type ToolsColumn = {
     refresh: () -> (),
     search: (text: string) -> (),
     isWaitingForKey: () -> boolean,
+    focusPicked: () -> (),
 }
 
 local tools: { Tool } = {}
 local pickedIndex = 0
+local hostsSettings = false
+local pickedCard: UICard? = nil
+-- A tool picked with the keyboard or a controller keeps the focus once
+-- the list is made again around it.
+local isFocusWanted = false
 local searchText = ""
 
 -- What the list's shape depends on. When only values changed, the
@@ -80,7 +86,11 @@ local function toolRow(parent: UIParent, tool: Tool, refresh: () -> ())
         width = nameWidth,
         height = height,
     })
+    if tool.index == pickedIndex then
+        pickedCard = card
+    end
     card.pressed:connect(function()
+        isFocusWanted = true
         ToolSettings.stopWaiting()
         Messages.post("tools:pick", { tool = tool.index })
     end)
@@ -110,6 +120,7 @@ local function build(parent: UIParent): ToolsColumn
     local updates: ToolSettings.Updates = {}
     local builtFor = ""
     local refresh: () -> ()
+    local focusPicked: () -> ()
     -- A new screen size makes the list and the settings again at
     -- their new widths.
     Layout.onRefresh(function()
@@ -135,7 +146,8 @@ local function build(parent: UIParent): ToolsColumn
         side:destroyChildren()
         updates = {}
         local tool = pickedTool()
-        if not tool then
+        -- A tool gun that draws its own cards there gets the area empty.
+        if not tool or hostsSettings then
             return
         end
         local inside = Inset.column(side, Layout.SMALL_GAP)
@@ -153,6 +165,7 @@ local function build(parent: UIParent): ToolsColumn
         end
         builtFor = now
         list:destroyChildren()
+        pickedCard = nil
         local order, byGroup = ToolList.groups(tools, searchText)
         for _, name in order do
             Inset.heading(list, name, Layout.TOOL_ROW_WIDTH)
@@ -161,6 +174,10 @@ local function build(parent: UIParent): ToolsColumn
             end
         end
         showSettings()
+        if isFocusWanted and pickedCard then
+            isFocusWanted = false
+            focusPicked()
+        end
     end
 
     Messages.listen("tools:list", function(data, fromMod)
@@ -168,6 +185,7 @@ local function build(parent: UIParent): ToolsColumn
         if received then
             tools = received.tools
             pickedIndex = received.picked
+            hostsSettings = received.hostsSettings
             refresh()
         end
     end)
@@ -186,7 +204,22 @@ local function build(parent: UIParent): ToolsColumn
     end
 
     Messages.post("tools:ask")
-    return { refresh = refresh, search = search, isWaitingForKey = ToolSettings.isWaitingForKey }
+    -- The picked tool's row takes the focus, a frame later, once the
+    -- list is laid out and can scroll to it.
+    function focusPicked()
+        Timers.after(0, function()
+            if pickedCard then
+                (pickedCard :: UICard):focus()
+            end
+        end)
+    end
+
+    return {
+        refresh = refresh,
+        search = search,
+        isWaitingForKey = ToolSettings.isWaitingForKey,
+        focusPicked = focusPicked,
+    }
 end
 
 return table.freeze({ build = build })

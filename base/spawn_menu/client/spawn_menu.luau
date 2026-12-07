@@ -120,6 +120,22 @@ local function isOpen(): boolean
     return window.visible
 end
 
+-- The tool gun draws each tool's card in the tools column's settings
+-- area itself, since a mod can't put widgets in another mod's window:
+-- we tell it where the area is on the screen, and whether it shows
+-- ("spawn_menu:tool_area"; the tools mod's client/modules/
+-- hosted_settings.luau). It shows while the menu is open on a tab of
+-- things.
+local function postToolArea()
+    Messages.post("spawn_menu:tool_area", {
+        shown = window.visible and parts.body.visible,
+        x = Layout.GRID_LEFT + Layout.GRID_WIDTH + Layout.LINE + Layout.TOOL_LIST_WIDTH + Layout.LINE,
+        y = Layout.GRID_TOP,
+        width = Layout.SETTINGS_WIDTH,
+        height = Layout.TOOLS_HEIGHT,
+    })
+end
+
 UndoList.build(parts.history, isOpen)
 local note = Note.build()
 local savesPage = SavesPage.build(parts.page, note.say)
@@ -325,6 +341,7 @@ local function pickTab(picked: number)
     optionsPanel.visible = isOptions
     savesPage.panel.visible = isSaves
     parts.toolsTitle.text = if isPage then "" else "Tools"
+    postToolArea()
     serverOptions.setShown(isServer)
     if isSaves then
         savesPage.search(searchText)
@@ -438,6 +455,7 @@ MenuKeys.bind({
 
 Layout.onRefresh(function()
     refreshGrid()
+    postToolArea()
 end)
 
 -- ============================================================
@@ -493,6 +511,7 @@ local function setOpen(shouldOpen: boolean)
     else
         closed()
     end
+    postToolArea()
     Messages.post(if shouldOpen then "spawn_menu:opened" else "spawn_menu:closed")
     Messages.post("base:hud_covered", { by = "spawn_menu", covered = shouldOpen })
 end
@@ -543,6 +562,14 @@ menuAction.released:connect(function()
         setOpen(false)
     end
 end)
+-- The tool gun's E (RB) opens the menu at the tools column, on a tab of
+-- things, with the picked tool focused: tools have one home.
+Messages.listen("spawn_menu:show_tools", function()
+    setOpen(true)
+    leavePage()
+    tools.focusPicked()
+end)
+
 local pause = Input.action("pause")
 pause.pressed:connect(function()
     if canStepBack() then

@@ -3,8 +3,12 @@
 -- ============================================================
 -- The tool gun: the tool menu
 -- ============================================================
--- Press E with the tool gun out to open a window in the game's
--- soft look:
+-- Tools have one home, the spawn menu's tools column: E (RB on a
+-- controller) with the tool gun out opens the spawn menu there, and
+-- each tool's card is drawn in the menu's settings area
+-- (client/modules/hosted_settings.luau). The window below is only
+-- for games without the spawn menu. Press E with the tool gun out
+-- in one of those to open a window in the game's soft look:
 --
 --   - every tool, two to a line, so you can pick one directly
 --     instead of pressing R until you reach it. The tool you have
@@ -32,6 +36,7 @@ local Lists = require("./modules/setting_lists")
 local MenuWindow = require("./modules/menu_window")
 local Presets = require("./modules/tool_presets")
 local Values = require("./modules/tool_values")
+local HostedSettings = require("./modules/hosted_settings")
 
 -- ============================================================
 -- 1. The window
@@ -172,6 +177,15 @@ end
 -- spawn menu's next tab too.
 local coveredBy: { [string]: boolean } = {}
 
+-- The spawn menu's tools column, or this window without it.
+local function openTools()
+    if HostedSettings.isHosted() then
+        Messages.post("spawn_menu:show_tools")
+    else
+        setOpen(true)
+    end
+end
+
 Input.action("use").pressed:connect(function()
     if KeyPicker.isWaiting() then
         return
@@ -179,7 +193,7 @@ Input.action("use").pressed:connect(function()
         setOpen(false)
     elseif next(coveredBy) == nil and isHoldingToolGun() and not Use.targetOf(LocalPlayer) and not LocalPlayer.seat then
         -- Use on a door or a vehicle uses it instead of opening this.
-        setOpen(true)
+        openTools()
     end
 end)
 
@@ -234,8 +248,12 @@ end)
 -- pass it on. Other keys stay on your own game. While the menu is
 -- waiting for a key, that key is taken as the new setting instead.
 
+-- Keys pressed before you've spawned aren't anyone's yet.
 local function isBound(key: string): boolean
-    return table.find(LocalPlayer:getValue("toolKeys", {} :: { JsonValue }), key) ~= nil
+    local ok, keys = pcall(function(): { JsonValue }
+        return LocalPlayer:getValue("toolKeys", {} :: { JsonValue })
+    end)
+    return ok and table.find(keys, key) ~= nil
 end
 
 Events.KeyPressed:connect(function(key)
@@ -274,7 +292,7 @@ end)
 --                     a setting (we check it, so a wrong value is
 --                     just ignored)
 --   "tools:settings"  { tool = 3 } picks it and opens its settings
---                     here in the tool menu
+--                     in the spawn menu (or the window without it)
 
 local function settingsFor(name: string): { any }?
     local list = Lists.listOf(name)
@@ -329,7 +347,9 @@ local function postToolList()
         }
         table.insert(tools, entry)
     end
-    local list: JsonValue = { tools = tools, picked = pickedTool() }
+    -- hostsSettings: we draw each tool's card in the spawn menu's
+    -- settings area ourselves (modules/hosted_settings.luau).
+    local list: JsonValue = { tools = tools, picked = pickedTool(), hostsSettings = true }
     Messages.post("tools:list", list)
 end
 
@@ -364,7 +384,7 @@ Messages.listen("tools:settings", function(data)
     local index = toolIndexIn(data)
     if index then
         Net.send(Shared.ToolPicked, { tool = index, equip = true })
-        setOpen(true)
+        openTools()
     end
 end)
 

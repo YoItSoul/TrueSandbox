@@ -40,9 +40,12 @@ export type Tool = {
     source: string,
 }
 
+-- hostsSettings: the mod draws each tool's settings in our settings
+-- area itself ("spawn_menu:tool_area"), so we leave it empty.
 export type List = {
     tools: { Tool },
     picked: number,
+    hostsSettings: boolean,
 }
 
 local PINNED = "Pinned"
@@ -111,7 +114,11 @@ local function read(data: JsonValue?, fromMod: string): List?
             table.insert(tools, readTool(tool, fromMod))
         end
     end
-    return { tools = tools, picked = if type(list.picked) == "number" then list.picked else 0 }
+    return {
+        tools = tools,
+        picked = if type(list.picked) == "number" then list.picked else 0,
+        hostsSettings = list.hostsSettings == true,
+    }
 end
 
 local function isPinned(tool: Tool): boolean

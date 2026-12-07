@@ -8,7 +8,7 @@ You hold "the caliper": a short dark body with a sand grip, a cream rail, and at
 
 **Playing it**
 
-- Starting keys: **R** switches to the next tool. **E** opens the tool menu: every tool, two to a line, and a card with the picked tool's settings; E, Done, or B on a controller closes it. **Left click** uses the tool on what you look at. **Right click** lets go of a half-finished lasso.
+- Starting keys: **R** switches to the next tool. **E** (RB on a controller) opens the tool menu, which is the spawn menu's tools column: tools have one home. The tool gun draws each tool's whole card there, in the menu's settings area (`client/modules/hosted_settings.luau`, told where by `"spawn_menu:tool_area"`). In a game without the spawn menu, E opens the tool gun's own window instead; E, Done, or B on a controller closes it. **Left click** uses the tool on what you look at. **Right click** lets go of a half-finished lasso.
 - The card at the bottom of the screen names the tool you have. What a tool does is in its tooltip in the spawn menu's tool list. The card steps aside while you sit in a vehicle.
 
 **Lasso tools** join two objects. Lasso the first one, then the one to connect it to; a line runs from your fingertips to the first object until you catch the second.
