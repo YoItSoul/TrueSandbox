@@ -59,7 +59,7 @@ local ONE_ATTACK_SECONDS = 3
 -- might have been picked up off a body.
 local SAW_GEAR = 70
 -- Dragging off a body nobody has searched yet: hiding it, most likely.
-local SAW_DRAGGING = 60
+local SAW_DRAGGING = 80
 -- Someone who said aloud that their target is a traitor, then shot
 -- them, isn't trusted for it, but isn't damned either until the body
 -- says which of them was right.
