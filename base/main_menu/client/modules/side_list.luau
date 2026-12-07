@@ -37,6 +37,7 @@ export type Group = {
     hideFrom: (index: number) -> (),
     setVisible: (isVisible: boolean) -> (),
     first: () -> UICard?,
+    leadRightTo: (target: UIWidget) -> (),
 }
 
 local function nameWidth(): number
@@ -94,6 +95,9 @@ local function group(parent: UIParent, title: string): Group
     local holder = UI.panel({ parent = parent, gap = 0 })
     heading(holder, title)
     local rows: { Row } = {}
+    -- Where Right goes from a row (`leadRightTo`), when the widget
+    -- level with it isn't the right one.
+    local rightTarget: UIWidget? = nil
     Layout.onRefresh(function()
         for _, row in rows do
             row.card.width = Layout.LEFT_ROW_WIDTH
@@ -106,6 +110,9 @@ local function group(parent: UIParent, title: string): Group
         if not row then
             row = newRow(holder)
             rows[index] = row
+            if rightTarget then
+                row.card:setFocusNext("right", rightTarget)
+            end
         end
         row.shown = shown
         row.name.text = UI.fit(shown.text, nameWidth(), { textSize = UI.getTheme().sizes.bodyText })
@@ -131,6 +138,12 @@ local function group(parent: UIParent, title: string): Group
         first = function()
             local row = rows[1]
             return if row and row.card.visible then row.card else nil
+        end,
+        leadRightTo = function(target)
+            rightTarget = target
+            for _, row in rows do
+                row.card:setFocusNext("right", target)
+            end
         end,
     }
 end

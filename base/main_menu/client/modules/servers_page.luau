@@ -217,10 +217,19 @@ local function buildTools(middle: UIPanel): Tools
         typed = text
         address.text = text
     end)
+    -- Right from Sort goes on to the address box that shows, and Left
+    -- from either box comes back to Sort, not down into the list.
+    address:setFocusNext("left", sort)
+    hiddenAddress:setFocusNext("left", sort)
+    local linkedHidden: boolean? = nil
     Events.Update:connect(function()
         local isHidden = Accessibility.current().streamerMode
         hiddenAddress.visible = isHidden
         address.visible = not isHidden
+        if linkedHidden ~= isHidden then
+            linkedHidden = isHidden
+            sort:setFocusNext("right", if isHidden then hiddenAddress else address)
+        end
     end)
     Layout.onRefresh(function()
         search.width = math.floor(Layout.MIDDLE_WIDTH * 0.34)
@@ -292,6 +301,11 @@ local function build(body: UIPanel, library: Library.Library): ServersPage
         height = Layout.LIST_HEIGHT - Layout.ROW - Layout.LINE,
         gap = 0,
     })
+    -- Right from the side list goes into the list (its first server,
+    -- or Try again), not up to the search box.
+    for _, group in { lists, modes, hide } do
+        group.leadRightTo(listArea)
+    end
     local panel = ServerPanel.build(body, library)
     local show: () -> ()
     local message: ListMessage.ListMessage
@@ -470,6 +484,10 @@ local function build(body: UIPanel, library: Library.Library): ServersPage
             local first = rows.first()
             if first then
                 first:focus()
+            elseif Input.lastDevice() == "controller" then
+                -- A controller can't type in the search, so it starts
+                -- on the lists.
+                left:focus()
             else
                 tools.search:focus()
             end
