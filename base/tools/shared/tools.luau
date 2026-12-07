@@ -718,6 +718,24 @@ Tools.define("button", {
     note = "A button works your keys, whoever presses it.",
 })
 
+-- Fading door makes an object a door your key opens: open, it's
+-- see-through and everything passes through it
+-- (server/modules/fading_doors.luau). Last in the list, so adding it
+-- moved no other tool's number.
+Tools.define("fading_door", {
+    title = "Fading door",
+    category = "Building",
+    hint = "Click an object to make it a door your key fades open. {aim} makes it a plain object again",
+    aims = "entities",
+    rightClick = true,
+    order = 43,
+    settings = {
+        { id = "key", title = "Key", kind = "key", default = "", help = "The key that opens it." },
+        { id = "toggles", title = "Key toggles", kind = "switch", default = false, help = "On: a press opens it and the next shuts it. Off: it's open while you hold the key." },
+    },
+    note = "Open, it's see-through and everything passes through it.",
+})
+
 Tools.define("trail", {
     title = "Trails",
     category = "Looks",
