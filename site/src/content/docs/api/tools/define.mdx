@@ -55,7 +55,8 @@ print(SPRING) -- "my_mod:spring"
 | --- | --- | --- |
 | `id` | `string` | Its name in the settings your hooks get. |
 | `title` | `string` | What the card calls it. |
-| `kind` | `("number" \| "switch" \| "choice" \| "key" \| "text")?` | A number (the default), on and off, one of `options`, a key (a key's name, `""` for none), or a line of text. A text setting holds up to `max` letters (1 to 200, 60 when left out), counted as letters, not bytes; control letters and new lines are taken out. |
+| `kind` | `("number" \| "switch" \| "choice" \| "key" \| "text" \| "color")?` | A number (the default), on and off, one of `options`, a key (a key's name, `""` for none), a line of text, or a colour. A text setting holds up to `max` letters (1 to 200, 60 when left out), counted as letters, not bytes; control letters and new lines are taken out. A colour is a hex string, `"#rrggbb"` (white when left out), kept in lower case. |
+| `alpha` | `boolean?` | For a colour: also allow `"#rrggbbaa"`, with see-through. Off unless given. |
 | `min`, `max` | `number?` | A number's range, 0 to 1 unless you say. |
 | `step` | `number?` | A number moves in steps of this from `min`. 0, the default, takes any number. |
 | `unit` | `string?` | Shown after a number, like `"m/s"`. |

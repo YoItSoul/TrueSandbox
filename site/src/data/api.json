@@ -22937,6 +22937,17 @@
 			"experimental": true
 		}
 	],
+	"ToolSetting.alpha": [
+		{
+			"declaration": "read ToolSetting.alpha: boolean?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"ToolSetting.default": [
 		{
 			"declaration": "read ToolSetting.default: (number | boolean | string)?",
@@ -22972,7 +22983,7 @@
 	],
 	"ToolSetting.kind": [
 		{
-			"declaration": "read ToolSetting.kind: (\"number\" | \"switch\" | \"choice\" | \"key\" | \"text\")?",
+			"declaration": "read ToolSetting.kind: (\"number\" | \"switch\" | \"choice\" | \"key\" | \"text\" | \"color\")?",
 			"realms": [
 				"server",
 				"client",
