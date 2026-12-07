@@ -32,6 +32,7 @@ Traitor is a game mode built on Base. It leaves out Base's kill feed and teams, 
 
 - After a number of rounds on a map (`rounds_per_map` in `[mode_settings]`, 6 to start with; 0 stays on the same map), the server moves on when the round is over, and everyone comes along: their games reconnect by themselves. Everyone is told where to ("Next map: Route 9 Motel."), and `traitor:next_map` { map, name } is posted on the server.
 - `maps` lists where it moves: map ids, where `*` stands for anything, like `maps = ["traitor_*", "foundry"]` (all of Traitor's maps, `["*"]`, to start with). They're matched against the maps installed for Traitor that it can be played on, in the order listed; the next map is the one after this map in that list (`server/map_cycle.luau`).
+- With two or more maps to go to, everyone votes. When the map's last round is over and its story told, a card takes the middle of the screen for 15 seconds with up to four of the listed maps (never this one): each with its picture, name, and the players it suits. Press 1 to 4, or click one, to vote; again to change. Votes show as they come in. The most votes wins; a tie, or no votes, goes to the one listed first. Bots don't vote. The server counts the votes; a player's game only sends the one they pick (`shared/map_vote.luau`, `client/map_vote.luau`). The maps are sent when the last round starts, so their pictures are loaded before the card shows.
 
 **On Discord**
 

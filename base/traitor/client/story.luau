@@ -29,6 +29,7 @@
 -- ============================================================
 
 local Shared = require("../shared/traitor")
+local MapVote = require("../shared/map_vote")
 local RoleColors = require("./modules/role_colors")
 
 local FROM_TOP = 200 -- pixels, under the row of weapon slots
@@ -238,10 +239,19 @@ local function showDue()
     end
 end
 
+-- The next-map vote (client/map_vote.luau) takes the middle of the
+-- screen once the story is told, so the story steps aside for it.
+local isVoting = false
+
 local function show()
     local hasSomething = story ~= nil or reveal ~= nil
-    card.visible = phase == Shared.OVER and hasSomething
+    card.visible = phase == Shared.OVER and hasSomething and not isVoting
 end
+
+Net.listen(MapVote.Open, function()
+    isVoting = true
+    show()
+end)
 
 -- ============================================================
 -- 4. Keeping up
@@ -249,6 +259,9 @@ end
 
 Net.listen(Shared.Round, function(data)
     phase = data.phase
+    if phase ~= Shared.OVER then
+        isVoting = false
+    end
     if phase ~= Shared.OVER and (story or reveal) then
         story, reveal = nil, nil
         write()
