@@ -17,12 +17,13 @@ Shows a model's thumbnail, a picture file, or a camera's live view.
 
 ## Options
 
-It also takes [every widget's options](/api/ui/widget-options/). Give it one of `model`, `file`, or `camera`. It's 96 by 96 pixels by default.
+It also takes [every widget's options](/api/ui/widget-options/). Give it one of `model`, `group`, `file`, or `camera`. It's 96 by 96 pixels by default.
 
 | Option | Type | Description |
 | --- | --- | --- |
 | `model` | `string` | A model id, like `crates:crate_small`. The game draws the whole model in the middle of the picture, with a little room at each edge, and keeps the picture for the next time it runs. |
 | `parts`, `partColors` |  | Which choice each of the model's [parts](/api/entities/#parts) shows, and their colors. |
+| `group` | `{ ModelPreviewPart }?` | Several models in their places, like a saved build: the same parts as [`Models.previewGroup`](/api/models/preview-group/) (`model`, `offset`, `rotation`), 1 to 256. The game draws them together, framed like one model, and keeps the picture while the game runs. |
 | `file` | `string` | A PNG, WebP, or JPG in your mod, or another mod's as `mod:path`. Paths follow the rules of [`Files`](/api/files/#paths). A map's or game mode's `picture` from [`Session`](/api/session/maps/) works too, read in the background: it's clear until it's ready. |
 | `camera` | `Camera` | Shows this camera's live view. |
 | `dragKind` | `string?` | A name for what the picture carries, like `"item"`, so the player can [drag it](/api/ui/drag-and-drop/). |
@@ -30,7 +31,7 @@ It also takes [every widget's options](/api/ui/widget-options/). Give it one of 
 
 ## Returns
 
-`UIImage`. You can change `model`, `parts`, `partColors`, `camera`, `dragKind`, and `dropKinds` later. `camera` and `model` read `nil` when the image isn't showing one.
+`UIImage`. You can change `model`, `group`, `parts`, `partColors`, `camera`, `dragKind`, and `dropKinds` later. `camera` and `model` read `nil` when the image isn't showing one.
 
 | Field or signal | Type | Description |
 | --- | --- | --- |

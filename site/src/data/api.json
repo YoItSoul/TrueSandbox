@@ -24571,6 +24571,15 @@
 			"experimental": false
 		}
 	],
+	"UIImage.group": [
+		{
+			"declaration": "UIImage.group: { ModelPreviewPart }",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"UIImage.model": [
 		{
 			"declaration": "read UIImage.model: string?",
@@ -24639,6 +24648,15 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"UIImageOptions.group": [
+		{
+			"declaration": "read UIImageOptions.group: { ModelPreviewPart }?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
 		}
 	],
 	"UIImageOptions.model": [

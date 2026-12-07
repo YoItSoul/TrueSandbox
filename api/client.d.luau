@@ -203,6 +203,7 @@ declare extern type UIImage extends UIWidget with
     write model: string
     parts: { read [string]: string }
     partColors: { read [string]: Color }
+    group: { ModelPreviewPart } -- experimental
     read camera: Camera?
     write camera: Camera
     dragKind: string?
@@ -830,6 +831,7 @@ export type UIImageOptions = UIPlacement & {
     read model: string?,
     read parts: { read [string]: string }?,
     read partColors: { read [string]: Color }?,
+    read group: { ModelPreviewPart }?, -- experimental
     read file: string?,
     read camera: Camera?,
     read dragKind: string?,
