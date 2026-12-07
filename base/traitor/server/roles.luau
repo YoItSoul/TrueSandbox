@@ -93,11 +93,14 @@ local function deal(players: { string })
     Messages.post("traitor:roles_dealt", { roles = dealt })
 end
 
+-- Between rounds nobody has a role, and nobody is sent anyone's place
+-- through walls any more.
 local function clearAll()
     Roles.clear()
     for _, player in Players.all() do
         player:setValue("traitor:role", nil)
         player:setValue("traitor:inspector", nil)
+        player:showPositionTo({})
     end
 end
 
@@ -137,7 +140,7 @@ Messages.listen("traitor:phase", function(data: any)
         deal(data.players)
     elseif data.phase == Shared.OVER then
         reveal()
-    elseif data.phase == Shared.PREPARING or data.phase == Shared.WAITING then
+    elseif data.phase == Shared.PREPARING or data.phase == Shared.WAITING or data.phase == Shared.WARM_UP then
         clearAll()
     end
 end)

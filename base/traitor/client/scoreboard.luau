@@ -116,7 +116,7 @@ Net.listen(Shared.Round, function(data)
     if phase == nil or isWarmingUp ~= (phase == Shared.WARM_UP) then
         showColumnsAndGroups(isWarmingUp)
     end
-    if data.phase == Shared.PREPARING or data.phase == Shared.WAITING then
+    if data.phase == Shared.PREPARING or data.phase == Shared.WAITING or data.phase == Shared.WARM_UP then
         startOver()
     end
     phase = data.phase

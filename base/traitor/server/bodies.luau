@@ -80,7 +80,7 @@ end
 
 Messages.listen("traitor:phase", function(data: any)
     isPlaying = data.phase == Shared.PLAYING
-    if data.phase == Shared.PREPARING or data.phase == Shared.WAITING then
+    if data.phase == Shared.PREPARING or data.phase == Shared.WAITING or data.phase == Shared.WARM_UP then
         bodies = {}
         publish()
         for _, player in Players.all() do
