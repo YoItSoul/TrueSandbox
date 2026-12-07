@@ -8,11 +8,13 @@
 --   blood    where someone was hurt, and a trail of drops behind
 --            them while they're badly hurt
 --   casing   where a gun was fired, from that gun
+--   hole     where a shot landed on a wall, floor, or thing
 --   wiped    a faint patch where someone cleaned up blood
 --
 -- A player's game is told of a mark (and draws it) only once that
 -- player could see the spot: close enough, with nothing in the way,
--- so a cheat can't map every fight. The inspector also learns when a
+-- so a cheat can't map every fight. Each mark is one decal that more
+-- players come to see (ServerDecal:showTo). The inspector also learns when a
 -- casing's shot was fired.
 --
 -- Anyone can clean up: press use looking at a casing to pick it up, or
@@ -49,6 +51,8 @@ local NO_CASING: { [string]: boolean } = { tracker_dart = true }
 local BLOOD = Color.new(0.37, 0.1, 0.09, 0.9)
 local BRASS = Color.new(0.79, 0.64, 0.29)
 local WIPED = Color.new(0.35, 0.31, 0.26, 0.45)
+local HOLE = Color.new(0.06, 0.05, 0.05, 0.95)
+local HOLE_RADIUS = 0.025
 
 -- ============================================================
 -- 2. The marks
@@ -58,11 +62,15 @@ type Mark = {
     id: number,
     kind: string,
     position: vector,
+    -- Which way the surface faces: up for the floor, out of a wall for
+    -- a bullet hole.
+    normal: vector,
     radius: number,
     facing: number,
     at: number,
     gun: string,
-    seenBy: { [string]: Decal },
+    decal: ServerDecal,
+    seenBy: { [string]: boolean },
 }
 
 local marks: { [number]: Mark } = {}
@@ -70,15 +78,27 @@ local order: { number } = {}
 local nextId = 0
 local isPlaying = false
 
-local function decalFor(mark: Mark, viewer: ServerPlayer): Decal
-    local options: ServerDecalOptions = if mark.kind == "casing"
-        then { shape = "box", position = mark.position, width = 0.03, length = 0.08, facing = mark.facing, color = BRASS, viewers = { viewer } }
-        else { shape = "circle", position = mark.position, radius = mark.radius, color = if mark.kind == "wiped" then WIPED else BLOOD, viewers = { viewer } }
-    return Decals.add(options)
+local COLORS: { [string]: Color } = { blood = BLOOD, wiped = WIPED, casing = BRASS, hole = HOLE }
+
+-- One mark for everyone who comes to see it, seen by nobody at first.
+local function decalFor(kind: string, position: vector, normal: vector, radius: number, facing: number): ServerDecal
+    local isCasing = kind == "casing"
+    return Decals.add({
+        shape = if isCasing then "box" else "circle",
+        position = position,
+        normal = normal,
+        radius = radius,
+        width = if isCasing then 0.03 else nil,
+        length = if isCasing then 0.08 else nil,
+        facing = facing,
+        color = COLORS[kind],
+        viewers = {},
+    })
 end
 
 local function show(mark: Mark, viewer: ServerPlayer)
-    mark.seenBy[viewer.matchId] = decalFor(mark, viewer)
+    mark.seenBy[viewer.matchId] = true
+    mark.decal:showTo(viewer)
     local isInspector = Roles.of(viewer.matchId) == Roles.INSPECTOR
     Net.sendTo(Evidence.Seen, viewer, {
         id = mark.id,
@@ -90,8 +110,8 @@ local function show(mark: Mark, viewer: ServerPlayer)
 end
 
 local function remove(mark: Mark)
-    for matchId, decal in mark.seenBy do
-        decal:destroy()
+    mark.decal:destroy()
+    for matchId in mark.seenBy do
         local viewer = Players.get(matchId)
         if viewer then
             Net.sendTo(Evidence.Gone, viewer, { id = mark.id })
@@ -109,7 +129,7 @@ end
 -- people in the way.
 local function canSee(viewer: ServerPlayer, spot: vector): boolean
     local from = viewer.eyePosition
-    local toward = spot + vector.create(0, 0.1, 0) - from
+    local toward = spot - from
     local meters = vector.magnitude(toward)
     if meters > SEEN_FROM_METERS or meters < 0.1 then
         return meters < 0.1
@@ -121,12 +141,21 @@ local function canSee(viewer: ServerPlayer, spot: vector): boolean
     return hit.entity ~= nil and Players.fromEntity(hit.entity) ~= nil
 end
 
+-- Where to look at a mark from: a hand's breadth off its surface.
+local function seenSpot(mark: Mark): vector
+    return mark.position + mark.normal * 0.1
+end
+
 local function floorUnder(position: vector): vector
     local hit = Physics.raycast(position + vector.create(0, 0.5, 0), vector.create(0, -1, 0), { range = EYES_TO_FLOOR })
     return if hit then hit.point else position
 end
 
-local function add(kind: string, position: vector, radius: number, gun: string): Mark
+local UP = vector.create(0, 1, 0)
+
+-- Lays a mark: on the floor under position, or, given a normal, right
+-- where position is, on the surface facing that way.
+local function add(kind: string, position: vector, radius: number, gun: string, normal: vector?): Mark
     if #order >= MOST_MARKS then
         local oldest = marks[order[1]]
         if oldest then
@@ -134,14 +163,18 @@ local function add(kind: string, position: vector, radius: number, gun: string):
         end
     end
     nextId += 1
+    local spot = if normal then position else floorUnder(position)
+    local facing = math.random(-180, 180)
     local mark: Mark = {
         id = nextId,
         kind = kind,
-        position = floorUnder(position),
+        position = spot,
+        normal = normal or UP,
         radius = radius,
-        facing = math.random(-180, 180),
+        facing = facing,
         at = Timers.now(),
         gun = gun,
+        decal = decalFor(kind, spot, normal or UP, radius, facing),
         seenBy = {},
     }
     marks[mark.id] = mark
@@ -149,7 +182,7 @@ local function add(kind: string, position: vector, radius: number, gun: string):
     local at = mark.position
     Messages.post("traitor:evidence_added", { id = mark.id, kind = kind, x = at.x, y = at.y, z = at.z })
     for _, viewer in Players.all() do
-        if viewer.isAlive and canSee(viewer, mark.position) then
+        if viewer.isAlive and canSee(viewer, seenSpot(mark)) then
             show(mark, viewer)
         end
     end
@@ -172,13 +205,18 @@ end
 -- Who is bleeding, until when, and where their last drop fell.
 local bleeding: { [string]: { untilAt: number, last: vector } } = {}
 
-Events.WeaponFired:connect(function(shooter, weapon)
+Events.WeaponFired:connect(function(shooter, weapon, hit)
     if not isPlaying or weapon.magazineSize <= 0 or NO_CASING[weapon.name] then
         return
     end
     local look = shooter.lookDirection
     local right = vector.normalize(vector.create(-look.z, 0, look.x) + vector.create(1e-3, 0, 0))
     add("casing", shooter.position + right * (0.4 + math.random() * 0.5), 0, weapon.title)
+    -- A hole where the shot landed on something that stays, not a person.
+    local isOnPerson = hit ~= nil and hit.entity ~= nil and Players.fromEntity(hit.entity) ~= nil
+    if hit and not isOnPerson then
+        add("hole", hit.point, HOLE_RADIUS, weapon.title, hit.normal)
+    end
 end)
 
 Events.PlayerDamaged:connect(function(victim, amount)
@@ -219,7 +257,7 @@ local function lookFor(viewer: ServerPlayer, rays: number): number
             break
         elseif isNew and vector.magnitude(mark.position - eyes) <= SEEN_FROM_METERS then
             rays -= 1
-            if canSee(viewer, mark.position) then
+            if canSee(viewer, seenSpot(mark)) then
                 show(mark, viewer)
             end
         end

@@ -82,7 +82,8 @@ local function markInReach(): Mark?
         local toward = mark.position - eyes
         local flat = vector.magnitude(vector.create(toward.x, 0, toward.z))
         local dot = vector.dot(vector.normalize(toward), LocalPlayer.lookDirection)
-        if mark.kind ~= "wiped" and flat <= Evidence.REACH and dot >= bestDot then
+        local isCleanable = mark.kind == "blood" or mark.kind == "casing"
+        if isCleanable and flat <= Evidence.REACH and dot >= bestDot then
             best, bestDot = mark, dot
         end
     end

@@ -10,7 +10,7 @@
 -- ============================================================
 
 -- To one player: a mark they can now see. kind is "blood", "casing",
--- or "wiped"; gun is a casing's weapon title ("" otherwise); at is when
+-- "hole", or "wiped"; gun is a casing's weapon title ("" otherwise); at is when
 -- the shot was fired, on the game's clock, for the inspector only (0
 -- for everyone else).
 local Seen: NetDescriptor<{ id: number, kind: string, position: vector, gun: string, at: number }> =
