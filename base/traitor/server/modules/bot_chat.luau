@@ -53,6 +53,14 @@ local KINDS: { { kind: string, words: { string } } } = {
 
 local BotChat = {}
 
+-- Counts the round's phases, so a line still being typed when the
+-- round moves on is dropped: last round's "Bea is a traitor!" means
+-- nothing in the next, where Bea may be the inspector.
+local phaseCount = 0
+Messages.listen("traitor:phase", function()
+    phaseCount += 1
+end)
+
 -- Starts typing a line, unless the bot spoke a moment ago or said
 -- this same line lately. Gives back whether it started.
 function BotChat.say(mind: Mind, text: string, toTeam: boolean?): boolean
@@ -67,8 +75,11 @@ function BotChat.say(mind: Mind, text: string, toTeam: boolean?): boolean
     mind.saidAt = now + typing
     mind.said[text] = now
     local line = { player = mind.matchId, text = text, toTeam = toTeam == true }
+    local typedIn = phaseCount
     Timers.after(typing, function()
-        Messages.post("chat:speak", line)
+        if phaseCount == typedIn then
+            Messages.post("chat:speak", line)
+        end
     end)
     return true
 end
