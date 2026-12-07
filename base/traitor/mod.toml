@@ -61,6 +61,21 @@ kind = "switch"
 default = true
 
 [[setting]]
+name = "rounds_per_map"
+text = "How many rounds on a map before moving on? (0 stays)"
+kind = "number"
+default = 6
+min = 0
+max = 50
+step = 1
+
+[[setting]]
+name = "maps"
+text = "Which maps should the server move through? (* matches anything)"
+kind = "words"
+default = ["*"]
+
+[[setting]]
 name = "kick_below_standing"
 text = "Kick anyone whose standing falls below this? (0 never kicks)"
 kind = "number"

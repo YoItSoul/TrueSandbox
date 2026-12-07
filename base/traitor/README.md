@@ -28,6 +28,11 @@ Traitor is a game mode built on Base. It leaves out Base's kill feed and teams, 
 - Nobody may noclip or use god unless the host lets them, and never while a round is getting ready or playing: Traitor locks both for its rules, and anyone flying is brought down and told why (`server/freedoms.luau`, `Freedoms.lock`).
 - With fewer than 3 players, everyone warms up instead of waiting: a free for all with guns and ammo on the map, back a few seconds after dying, and kills and deaths on the scoreboard. The round's card in the corner says how many more players a round needs. As soon as there are enough, everyone is brought back with only the starting kit and a real round starts. Someone who joins while a round gets ready plays it; someone who joins later watches until the next one.
 
+**Moving on to the next map**
+
+- After a number of rounds on a map (`rounds_per_map` in `[mode_settings]`, 6 to start with; 0 stays on the same map), the server moves on when the round is over, and everyone comes along: their games reconnect by themselves. Everyone is told where to ("Next map: Route 9 Motel."), and `traitor:next_map` { map, name } is posted on the server.
+- `maps` lists where it moves: map ids, where `*` stands for anything, like `maps = ["traitor_*", "foundry"]` (all of Traitor's maps, `["*"]`, to start with). They're matched against the maps installed for Traitor that it can be played on, in the order listed; the next map is the one after this map in that list (`server/map_cycle.luau`).
+
 **On Discord**
 
 - Under the game's own "Traitor on Foundry", Discord friends see how the round is going: "Round 3 · 4 alive", "Round 4 is about to start", "Round 4 is over", or "Warming up for the next round" (`client/presence.luau`, with `Session.setPresence`). Alive counts everyone whose body hasn't been found, which every player knows, so it never gives away a death the living haven't seen. Whether Discord shows anything at all is the player's choice, in the game's settings.

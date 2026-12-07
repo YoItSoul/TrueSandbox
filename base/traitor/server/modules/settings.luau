@@ -59,6 +59,11 @@ local values = {
     -- A player whose standing is below this when a round ends is kicked,
     -- for a server that wants it (0, the start, never kicks anyone).
     kickBelow = 0,
+    -- How many rounds are played on a map before the server moves on
+    -- (0 stays on the same map), and which maps it moves through: map
+    -- ids, where * stands for anything, like "traitor_*" (map_cycle.luau).
+    roundsPerMap = 6,
+    maps = { "*" },
 }
 
 export type Values = typeof(values)
@@ -87,6 +92,9 @@ values.preparingSeconds = if type(gettingReady) == "number" then gettingReady el
 values.warmUp = picked.warm_up ~= false
 local kickBelow = picked.kick_below_standing
 values.kickBelow = if type(kickBelow) == "number" then kickBelow else values.kickBelow
+local roundsPerMap, maps = picked.rounds_per_map, picked.maps
+values.roundsPerMap = if type(roundsPerMap) == "number" then roundsPerMap else values.roundsPerMap
+values.maps = if type(maps) == "table" and #maps > 0 then table.clone(maps :: any) else values.maps
 
 local ZERO_OR_MORE = table.freeze({ min = 0 } :: SettingRange)
 local ONE_OR_MORE = table.freeze({ min = 1 } :: SettingRange)
@@ -109,6 +117,7 @@ local RANGES = table.freeze({
     fullDamageFrom = ZERO_OR_MORE,
     leastDamageShare = table.freeze({ min = 0, max = 1 } :: SettingRange),
     kickBelow = table.freeze({ min = 0, max = 100 } :: SettingRange),
+    roundsPerMap = ZERO_OR_MORE,
 } :: { [string]: SettingRange })
 
 local watchers: { (names: { string }) -> () } = {}
