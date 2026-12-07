@@ -316,6 +316,8 @@ end)
 -- 4. Joining, and damage outside the round
 -- ============================================================
 
+-- Someone joining while a round gets ready plays it, from a spot of
+-- their own with the starting weapons, like everyone already there.
 -- Someone joining mid-round watches until the next one. They're moved
 -- far out of sight first, so they leave no body anyone could mistake
 -- for one of the round's. The next round brings them back at a spot,
@@ -332,7 +334,7 @@ end)
 
 Events.PlayerJoined:connect(function(player)
     tell(player)
-    if phase == Shared.WARM_UP then
+    if phase == Shared.WARM_UP or phase == Shared.PREPARING then
         inRound[player.matchId] = true
         bringBack(player, freeSpotFor(player))
     end
