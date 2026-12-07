@@ -63,6 +63,8 @@ local function watchersOf(mind: Mind, now: number): { vector }
     return spots
 end
 
+-- Whether something that stays put is in the way: people and bodies
+-- move, so they don't count as cover.
 local function isBlocked(from: vector, to: vector): boolean
     local toward = to - from
     local meters = vector.magnitude(toward)
@@ -70,7 +72,10 @@ local function isBlocked(from: vector, to: vector): boolean
         return false
     end
     local hit = Physics.raycast(from, toward / meters, { range = meters })
-    return hit ~= nil and hit.distance < meters - 0.5
+    if hit == nil or hit.distance >= meters - 0.5 then
+        return false
+    end
+    return hit.entity == nil or Players.fromEntity(hit.entity) == nil
 end
 
 local function wallsBeside(point: vector): number
@@ -131,7 +136,8 @@ end
 
 -- Whether a body already lies out of the way: beside a wall, and out
 -- of sight of everyone it saw lately.
-local function isOutOfTheWay(mind: Mind, spot: vector, now: number): boolean
+local function isOutOfTheWay(mind: Mind, body: vector, now: number): boolean
+    local spot = Navigation.closestPoint(body) or body
     if wallsBeside(spot) == 0 then
         return false
     end
