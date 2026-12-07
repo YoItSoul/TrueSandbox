@@ -15,7 +15,8 @@
 --      and a look behind it first. Then it lines up the shot. If the
 --      moment never comes, it lets them go and tries again later.
 --      After a kill it drags the body out of sight when nobody's
---      about (bot_traitor_bodies.luau), or walks away from it.
+--      about (bot_traitor_bodies.luau), wipes up the blood
+--      (bot_traitor_clean.luau), or walks away from it.
 --   3. Use its gear when nobody's around (bot_traitor_gear.luau).
 --   4. Otherwise blend in: stay with others, keep off bodies, pick up
 --      guns like anyone.
@@ -34,6 +35,7 @@ local BotMoves = require("./bot_moves")
 local BotRound = require("./bot_round")
 local BotSkill = require("./bot_skill")
 local BotTraitorBodies = require("./bot_traitor_bodies")
+local BotTraitorClean = require("./bot_traitor_clean")
 local BotTraitorGear = require("./bot_traitor_gear")
 local BotTraitorTalk = require("./bot_traitor_talk")
 local BotWitnesses = require("./bot_witnesses")
@@ -257,6 +259,9 @@ local function leaveBody(mind: Mind, bot: ServerPlayer, now: number)
     if preyId and BotTraitorBodies.start(mind, bot, preyId, now) then
         return
     end
+    if BotTraitorClean.start(mind, bot, now) then
+        return
+    end
     if body then
         BotFight.calmDown(mind, bot)
         BotMoves.flee(mind, bot, body.position, LEAVE_BODY_METERS)
@@ -374,11 +379,12 @@ function BotTraitor.think(mind: Mind, bot: ServerPlayer, moment: Moment)
     local threat = threatTo(mind, bot, moment)
     if threat then
         mind.hiding = nil
+        mind.cleaning = nil
         if BotFight.fight(mind, bot, threat, moment) then
             return
         end
     end
-    if BotTraitorBodies.think(mind, bot, moment) then
+    if BotTraitorBodies.think(mind, bot, moment) or BotTraitorClean.think(mind, bot, moment) then
         return
     end
     BotMoves.lookAround(mind, bot, moment.now, moment.seconds)

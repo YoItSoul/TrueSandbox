@@ -19,6 +19,7 @@ local BotMoves = require("./bot_moves")
 local BotRound = require("./bot_round")
 local BotSenses = require("./bot_senses")
 local BotSkill = require("./bot_skill")
+local BotTraitorClean = require("./bot_traitor_clean")
 local BotWitnesses = require("./bot_witnesses")
 
 type Mind = BotMind.Mind
@@ -128,6 +129,10 @@ local function finish(mind: Mind, bot: ServerPlayer)
     if gun then
         bot:equip(gun)
     end
+    -- Then the blood where it fell, if nobody's about.
+    if job and BotTraitorClean.start(mind, bot, Timers.now(), job.from) then
+        return
+    end
     if job then
         BotMoves.flee(mind, bot, job.spot or bot.position, LEAVE_METERS)
         BotMoves.doing(mind, "leave")
@@ -162,7 +167,7 @@ function BotTraitorBodies.start(mind: Mind, bot: ServerPlayer, body: string, now
     if not isQuiet or isOutOfTheWay(mind, BotSenses.bodySpot(dead), now) then
         return false
     end
-    mind.hiding = { body = body, since = now, spot = nil }
+    mind.hiding = { body = body, since = now, spot = nil, from = BotSenses.bodySpot(dead) }
     return true
 end
 

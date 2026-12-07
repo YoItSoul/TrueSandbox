@@ -22,7 +22,9 @@
 -- a wiped patch. "traitor:wiping" { player, x, y, z } is posted when
 -- someone starts wiping, for mods (and bots) that care who was seen
 -- cleaning, and "traitor:evidence_added" { id, kind, x, y, z } and
--- "traitor:evidence_removed" { id, kind } as marks come and go.
+-- "traitor:evidence_removed" { id, kind } as marks come and go, and
+-- "traitor:evidence_seen" { player, id, kind, x, y, z } when a bot
+-- comes to see one (a bot has no game to be told).
 -- Everything is cleared when the round ends.
 -- ============================================================
 
@@ -99,6 +101,11 @@ end
 local function show(mark: Mark, viewer: ServerPlayer)
     mark.seenBy[viewer.matchId] = true
     mark.decal:showTo(viewer)
+    if viewer.isBot then
+        -- A bot has no game to tell; its mind hears it here instead.
+        local at = mark.position
+        Messages.post("traitor:evidence_seen", { player = viewer.matchId, id = mark.id, kind = mark.kind, x = at.x, y = at.y, z = at.z })
+    end
     local isInspector = Roles.of(viewer.matchId) == Roles.INSPECTOR
     Net.sendTo(Evidence.Seen, viewer, {
         id = mark.id,

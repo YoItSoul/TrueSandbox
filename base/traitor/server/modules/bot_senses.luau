@@ -319,6 +319,21 @@ Messages.listen("traitor:phase", function()
     table.clear(dead)
 end)
 
+-- The marks a bot comes to see (server/evidence.luau decides when),
+-- and forgets once they're gone.
+Messages.listen("traitor:evidence_seen", function(data: any)
+    local mind = if type(data) == "table" then BotMind.get(data.player) else nil
+    if mind then
+        mind.evidence[data.id] = { kind = data.kind, position = vector.create(data.x, data.y, data.z) }
+    end
+end)
+
+Messages.listen("traitor:evidence_removed", function(data: any)
+    for _, mind in BotMind.all() do
+        mind.evidence[data.id] = nil
+    end
+end)
+
 -- Someone starting to wipe up blood, seen by the bots who have them
 -- in view right then.
 Messages.listen("traitor:wiping", function(data: any)

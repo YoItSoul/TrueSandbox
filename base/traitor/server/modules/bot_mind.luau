@@ -128,8 +128,13 @@ export type Mind = {
     seenAttackingBy: { [string]: number },
     rivals: { [string]: boolean },
     hasBoughtCharge: boolean,
-    -- The body it's dragging out of sight, since when, and where to.
-    hiding: { body: string, since: number, spot: vector? }?,
+    -- The body it's dragging out of sight, since when, where to, and
+    -- where it lay.
+    hiding: { body: string, since: number, spot: vector?, from: vector }?,
+    -- The marks it has seen (blood, casings...), by id, and the ones
+    -- it's cleaning up after itself.
+    evidence: { [number]: { kind: string, position: vector } },
+    cleaning: { marks: { number }, since: number }?,
     -- A partner who called for help on the team chat, and when.
     helpFrom: string?,
     helpAt: number,
@@ -204,6 +209,8 @@ local function fresh(matchId: string): Mind
         rivals = {},
         hasBoughtCharge = false,
         hiding = nil,
+        evidence = {},
+        cleaning = nil,
         helpFrom = nil,
         helpAt = -math.huge,
         hasShopped = false,
