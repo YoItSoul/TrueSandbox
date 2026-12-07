@@ -415,6 +415,23 @@ local function vectorOf(list: any): vector?
     return if x and y and z then vector.create(x, y, z) else nil
 end
 
+-- One kept weapon, with its ammo, or nil if this server lacks it.
+local function giveBack(player: ServerPlayer, saved: any): ServerWeapon?
+    if type(saved) ~= "table" or type(saved.id) ~= "string" or not Weapons.get(saved.id) then
+        return nil
+    end
+    local id: string = saved.id
+    local ok, weapon = pcall(function(): ServerWeapon
+        return player:giveWeapon(id, { draw = false })
+    end)
+    if not ok or not weapon then
+        return nil
+    end
+    weapon.ammo = tonumber(saved.ammo) or weapon.ammo
+    weapon.reserveAmmo = tonumber(saved.reserve) or weapon.reserveAmmo
+    return weapon
+end
+
 -- A player loaded back spawns where they stood, facing the same way,
 -- with their health, and with the weapons and ammo they had instead
 -- of the ones a game gives at the start.
@@ -436,18 +453,9 @@ local function putBack(player: ServerPlayer, kept: any)
     end
     local held: ServerWeapon? = nil
     for _, saved: any in kept.weapons do
-        if type(saved) == "table" and type(saved.id) == "string" and Weapons.get(saved.id) then
-            local id: string = saved.id
-            local ok, weapon = pcall(function(): ServerWeapon
-                return player:giveWeapon(id, { draw = false })
-            end)
-            if ok and weapon then
-                weapon.ammo = tonumber(saved.ammo) or weapon.ammo
-                weapon.reserveAmmo = tonumber(saved.reserve) or weapon.reserveAmmo
-                if saved.held == true then
-                    held = weapon
-                end
-            end
+        local weapon = giveBack(player, saved)
+        if weapon and saved.held == true then
+            held = weapon
         end
     end
     if held then

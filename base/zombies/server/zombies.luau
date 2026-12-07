@@ -173,28 +173,35 @@ Messages.listen("saves:collect", function(asked: any)
     asked.mods.zombies = { zombies = kept }
 end)
 
+-- One kept zombie, up already, facing and as hurt as it was.
+local function bringBack(kept: any)
+    local x, y, z = tonumber(kept.x), tonumber(kept.y), tonumber(kept.z)
+    if not (x and y and z) then
+        return
+    end
+    local kind: Kind = if Kinds.isKind(kept.kind) then kept.kind else "walker"
+    -- A body from a mod (like "true:zombie"); the game's own default
+    -- body is picked again.
+    local isModBody = type(kept.body) == "string" and string.find(kept.body, ":", 1, true) ~= nil
+    local body = if isModBody and isModelLoaded(kept.body) then kept.body else nil
+    local at = vector.create(x, y, z)
+    local zombie = spawnZombie(at, kind, body, true)
+    if not zombie then
+        return
+    end
+    local radians = math.rad(tonumber(kept.facing) or 0)
+    zombie.character:lookAt(at + vector.create(-math.sin(radians), 0, -math.cos(radians)) * 5)
+    local health = tonumber(kept.health)
+    if health and health > 0 then
+        zombie.character.health = math.min(health, zombie.character.maxHealth)
+    end
+end
+
 Messages.listen("saves:restore", function(restoring: any)
     if type(restoring) ~= "table" or restoring.mod ~= "zombies" or type(restoring.state) ~= "table" then
         return
     end
     for _, kept: any in restoring.state.zombies or {} do
-        local x, y, z = tonumber(kept.x), tonumber(kept.y), tonumber(kept.z)
-        if x and y and z then
-            local kind: Kind = if Kinds.isKind(kept.kind) then kept.kind else "walker"
-            -- A body from a mod (like "true:zombie"); the game's own
-            -- default body is picked again.
-            local isModBody = type(kept.body) == "string" and string.find(kept.body, ":", 1, true) ~= nil
-            local body = if isModBody and isModelLoaded(kept.body) then kept.body else nil
-            local at = vector.create(x, y, z)
-            local zombie = spawnZombie(at, kind, body, true)
-            if zombie then
-                local radians = math.rad(tonumber(kept.facing) or 0)
-                zombie.character:lookAt(at + vector.create(-math.sin(radians), 0, -math.cos(radians)) * 5)
-                local health = tonumber(kept.health)
-                if health and health > 0 then
-                    zombie.character.health = math.min(health, zombie.character.maxHealth)
-                end
-            end
-        end
+        bringBack(kept)
     end
 end)
