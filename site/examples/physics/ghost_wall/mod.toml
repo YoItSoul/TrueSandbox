@@ -1,0 +1,6 @@
+id = "ghost_wall"
+name = "Ghost Wall"
+version = "0.1.0"
+api_version = "0.2"
+description = "Two door-sized walls with a block slid at each: the ghost one lets its block straight through."
+authors = ["True Sandbox"]

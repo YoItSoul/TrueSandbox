@@ -28,6 +28,10 @@ The same, drawn: a route around a wall of frozen crates, laid on the ground with
 
 The walkable ground comes from everything frozen in the world, like the map and frozen props. Loose props don't count, since they can be pushed aside, and neither do frozen things tagged `door` or `passable`, since doors open: tag the parts of anything that opens, or that walkers should go through, `passable`. A character walking with `character:moveTo` opens a closed Base door it reaches by itself; a locked one stops it and posts `doors:blocked`, and at another mod's door your script decides what to do. It's worked out as the game starts, on the loading screen, and again at your first route if anything frozen changed since. After that, call `Navigation.rebuild()` when the map changes.
 
+```lua server given="gate: ServerEntity"
+gate:addTag("passable")
+```
+
 ## Big worlds
 
 The walkable ground is worked out in squares of 128 m, on every core at once, and each square is saved on the server's disk under what's in it. The next time the server starts the same map, every square that hasn't changed is read back instead of worked out again, so a world of several square kilometres is ready in about a second after its first start. `Navigation.rebuild()` works the same way: after a dungeon floor appears or changes, only the squares it covers are worked out again. The server's console says how long it took when it's more than a second, and how many squares came from the saved copy. On a big map, `Navigation.rebuild({ background = true })` (experimental) works the squares out on other cores without holding up the game, and [`Events.NavigationRebuilt`](/api/events/navigation-rebuilt/) says when routes use them ([In the background](/api/navigation/rebuild/#in-the-background)).

@@ -1,0 +1,30 @@
+{
+	"alt": "Two gray door-sized walls on Meadow's concrete pad, seen from one side, with a small gray block slid at each: the far block stops against its wall, and the near block slides straight through the ghost wall and on across the pad",
+	"camera": {
+		"position": [
+			5.5,
+			3.4,
+			-0.6
+		],
+		"lookAt": [
+			0,
+			0.4,
+			-2.8
+		],
+		"fieldOfView": 55
+	},
+	"player": {
+		"position": [
+			40,
+			1,
+			40
+		],
+		"facing": 0
+	},
+	"frames": 20,
+	"clip": {
+		"seconds": 2.5,
+		"fps": 12
+	},
+	"width": 720
+}

@@ -1,0 +1,6 @@
+id = "see_through_crates"
+name = "See-through Crates"
+version = "0.1.0"
+api_version = "0.2"
+description = "A row of crates tinted blue and half see-through, in front of a row of plain ones."
+authors = ["True Sandbox"]

@@ -9,12 +9,22 @@ related: [ServerEntities.spawn, Entity:isValid]
 guide: /api/entities/#what-an-entity-has
 ---
 
+import Example from '../../../../components/Example.astro';
+
 The fields every entity has, and which ones the server can change.
 
 ```lua server given="crate: ServerEntity"
 crate.position = vector.create(0, 3, 0)
 crate.color = Color.fromHex("#e05555")
 ```
+
+A `color` with alpha below 1 draws the thing see-through. Here a row of crates is tinted blue and half see-through, in front of plain ones:
+
+<Example name="entities/see_through_crates" />
+
+A frozen thing that's a `ghost` lets everything through, and can stop being one later, like a door that fades. Here one wall is a ghost, and the block slid at it goes straight through:
+
+<Example name="physics/ghost_wall" />
 
 ## Returns
 

@@ -116,7 +116,31 @@ A Magnet for Base's tool gun: click an object to pull the things near it in, rig
 
 ## Settings
 
-Each setting is a number (a slider), a switch, a `choice` from `options` (its value counts from 1), or a key. Players change them on the tool's card in the tool menu, and the tool gun keeps each player's values between games. Your hooks get every setting by its `id`, already fitted to the list. All the fields are on [`Tools.define`](/api/tools/define/).
+Each setting is a number (a slider), a switch, a `choice` from `options` (its value counts from 1), a key, a line of `text`, or a `color`. Players change them on the tool's card in the tool menu, and the tool gun keeps each player's values between games. Your hooks get every setting by its `id`, already fitted to the list. All the fields are on [`Tools.define`](/api/tools/define/).
+
+A text setting comes to your hook as a string of up to `max` letters. A colour comes as a hex string, with see-through too when you give `alpha = true`:
+
+```lua server
+Tools.define("tag", {
+    title = "Tag",
+    category = "Looks",
+    hint = "Click an object to tint it and name it",
+    catches = 1,
+    aims = "entities",
+    settings = {
+        { id = "name", title = "Name", kind = "text", default = "Crate", max = 24 },
+        { id = "tint", title = "Tint", kind = "color", alpha = true, default = "#4fa3e080" },
+    },
+})
+
+Tools.onUse("tag", function(player, catches, settings)
+    local thing = catches[1].entity
+    if thing then
+        thing.color = Color.fromHex(settings.tint :: string)
+        print(player.name, "named it", settings.name :: string)
+    end
+end)
+```
 
 ## What's checked for you
 

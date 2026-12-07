@@ -1,0 +1,26 @@
+{
+	"alt": "Three small wooden crates tinted blue and half see-through, in front of three plain crates, whose edges and planks show through the blue ones",
+	"camera": {
+		"position": [
+			0.6,
+			0.95,
+			-1.0
+		],
+		"lookAt": [
+			0.1,
+			0.35,
+			-3.8
+		],
+		"fieldOfView": 50
+	},
+	"player": {
+		"position": [
+			40,
+			1,
+			40
+		],
+		"facing": 0
+	},
+	"frames": 20,
+	"width": 720
+}
