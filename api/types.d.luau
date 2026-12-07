@@ -1164,8 +1164,8 @@ export type GameModeDescriptor = {
     read settings: { ModeSetting },
 }
 
-export type ModeSettingKind = "number" | "switch" | "choice"
-export type ModeSettingValue = number | boolean | string
+export type ModeSettingKind = "number" | "switch" | "choice" | "words"
+export type ModeSettingValue = number | boolean | string | { string }
 
 -- One of a game mode's [[setting]]s, from its mod.toml, for a menu to show the host.
 export type ModeSetting = {

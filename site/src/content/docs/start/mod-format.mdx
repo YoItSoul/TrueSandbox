@@ -342,8 +342,8 @@ default = true
 | --- | --- |
 | `name` | What your mode calls it, up to 32 lowercase letters, digits, and `_`, and different from the mode's other settings. |
 | `text` | What the menu asks the host, up to 80 characters. Ask it as a question, talking to them. |
-| `kind` | `"number"`, `"switch"` (true or false), or `"choice"`. |
-| `default` | What it is when the host doesn't pick: a number in range, `true` or `false`, or one of the choices. |
+| `kind` | `"number"`, `"switch"` (true or false), `"choice"`, or `"words"` (a list of up to 32 words, each up to 64 characters, like the maps a mode cycles through). |
+| `default` | What it is when the host doesn't pick: a number in range, `true` or `false`, one of the choices, or a list of words, like `default = ["traitor_*"]`. |
 | `min`, `max` | A number's range, with `min` below `max`. |
 | `step` | Optional, for a number: the step it moves in from `min`, like `1` for whole numbers or `5` for 10, 15, 20. Leave it out for any number in the range. |
 | `choices` | A choice's choices, 2 to 12, each once. The menu shows them as they're written, so write them as the host should read them. |

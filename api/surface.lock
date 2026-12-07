@@ -1004,8 +1004,8 @@ all           read ModeSetting.min: number?
 all           read ModeSetting.name: string
 all           read ModeSetting.step: number?
 all           read ModeSetting.text: string
-all           export type ModeSettingKind = "number" | "switch" | "choice"
-all           export type ModeSettingValue = number | boolean | string
+all           export type ModeSettingKind = "number" | "switch" | "choice" | "words"
+all           export type ModeSettingValue = number | boolean | string | { string }
 all           export type ModelDescriptor = {...}
 all           read ModelDescriptor.bones: { BoneDescriptor }
 all           read ModelDescriptor.clips: { ClipDescriptor }

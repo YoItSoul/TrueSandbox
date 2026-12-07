@@ -32116,7 +32116,7 @@
 	],
 	"type ModeSettingKind": [
 		{
-			"declaration": "export type ModeSettingKind = \"number\" | \"switch\" | \"choice\"",
+			"declaration": "export type ModeSettingKind = \"number\" | \"switch\" | \"choice\" | \"words\"",
 			"realms": [
 				"server",
 				"client",
@@ -32127,7 +32127,7 @@
 	],
 	"type ModeSettingValue": [
 		{
-			"declaration": "export type ModeSettingValue = number | boolean | string",
+			"declaration": "export type ModeSettingValue = number | boolean | string | { string }",
 			"realms": [
 				"server",
 				"client",

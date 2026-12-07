@@ -157,9 +157,10 @@ A game mode can have settings of its own, like Traitor's round length, which a h
 round_minutes = 12
 traitors = "one in three"
 warm_up = false
+maps = ["route9_motel", "traitor_*"]
 ```
 
-The names and values are the game mode's own: its page, or the `[[setting]]`s in its `mod.toml`, say what it has. Any left out take the mode's default. A name the game mode playing doesn't have is skipped, so one table serves a [rotation](#rotations) of modes. A value the mode doesn't allow stops the server, with a message saying which and what it allows. The mode reads them with [`Session.modeSettings()`](/api/session/mode-settings/), and nothing changes them while it runs.
+A setting of kind `"words"` takes a list, like `maps` above. The names and values are the game mode's own: its page, or the `[[setting]]`s in its `mod.toml`, say what it has. Any left out take the mode's default. A name the game mode playing doesn't have is skipped, so one table serves a [rotation](#rotations) of modes. A value the mode doesn't allow stops the server, with a message saying which and what it allows. The mode reads them with [`Session.modeSettings()`](/api/session/mode-settings/), and nothing changes them while it runs.
 
 ## Freedoms
 
