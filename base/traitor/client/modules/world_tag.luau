@@ -24,7 +24,7 @@ local RoleColors = require("./role_colors")
 type Sizes = { text: number, height: number, sides: number }
 
 local function sized(): Sizes
-    local text = math.round(UI.getTheme().sizes.hudText * 0.85)
+    local text = math.max(13, math.round(UI.getTheme().sizes.hudText * 0.85)) -- never under the game's smallest text
     return { text = text, height = math.round(text * 1.45), sides = math.round(text * 0.6) }
 end
 

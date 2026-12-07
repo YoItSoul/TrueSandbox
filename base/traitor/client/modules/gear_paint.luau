@@ -65,7 +65,7 @@ local function tag(paint: Painter, look: Tag)
         width = tagWidth(look.text),
         height = height,
         color = look.color,
-        corners = height / 2,
+        corners = if theme.sizes.corner > 0 then height / 2 else 0, -- square in the sharp look
         outline = if look.isFilled then nil else TAG_LINE,
     })
     local _, textHeight = UI.measure(look.text, { textSize = theme.sizes.smallText })

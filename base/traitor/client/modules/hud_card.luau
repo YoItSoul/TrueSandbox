@@ -44,7 +44,7 @@ local function sizes(): Sizes
     local text = UI.getTheme().sizes.hudText
     return {
         text = text,
-        small = math.round(text * 0.85),
+        small = math.max(13, math.round(text * 0.85)), -- never under the game's smallest text
         big = math.round(text * 1.5),
         pad = math.round(text * 0.75),
     }
