@@ -3,13 +3,13 @@
 -- ============================================================
 -- The tool gun: the tool menu's window
 -- ============================================================
--- A window in the game's soft look:
+-- A window in the game's sharp look:
 --
 --   Tool gun
 --   the tools by category  |  the picked tool's card
 --                                                  Done
 --
--- Every tool is a quiet button (style = "quiet"), two to a line
+-- Every tool is a quiet button (style = "quiet"), three to a line
 -- under its category's caption, in the order the spawn menu lists
 -- them: each category where its first tool comes. client/tool_menu.luau
 -- makes the picked one the highlight pill.
@@ -36,11 +36,14 @@
 local Shared = require("../../shared/tools")
 local SettingsView = require("./settings_view")
 
-local TOOL_COLUMNS = 2
-local TOOL_WIDTH = 290
+-- Three narrow columns keep the list dense: every tool fits without
+-- scrolling at 1920 x 1080, and the longest name ("Physical
+-- properties") still fits its button.
+local TOOL_COLUMNS = 3
+local TOOL_WIDTH = 196
 local SETTINGS_WIDTH = 620
 local LEAST_SETTINGS_WIDTH = 420
-local MOST_BODY_HEIGHT = 640
+local MOST_BODY_HEIGHT = 720
 local LEAST_BODY_HEIGHT = 240
 local SETTING_NAME_WIDTH = 220
 local DONE_WIDTH = 200
@@ -56,8 +59,8 @@ local sizes = UI.getTheme().sizes
 local LIST_ROOM = sizes.gapMedium + 2 * (sizes.focusRing + sizes.focusGap)
 local TOOLS_WIDTH = TOOL_COLUMNS * TOOL_WIDTH + (TOOL_COLUMNS - 1) * sizes.gapTiny + LIST_ROOM
 -- What the window needs around its two scrolls: above and below,
--- the heading, the keys line, and the gaps between them; on every
--- side, the window's own edge and a margin to the screen's.
+-- the heading, Done, and the gaps between them; on every side, the
+-- window's own edge and a margin to the screen's.
 local EDGE_ROOM = 4 * sizes.gapHuge
 local OUTSIDE_ROOM = 2 * sizes.control + 2 * sizes.gapMedium + EDGE_ROOM
 
