@@ -48,6 +48,8 @@ local COMPANY_METERS = 30
 local COMPANY_CLOSE_METERS = 4
 local COMPANY_MEMORY_SECONDS = 15
 local TRUSTED_ENOUGH = 30
+-- Someone it suspects this much who accuses it gets accused back.
+local ACCUSER_SUSPECT = 60
 local NOISE_FRESH_SECONDS = 6
 local INVESTIGATE_METERS = 40
 local INVESTIGATE_SECONDS = 15
@@ -84,6 +86,12 @@ local LINES: { [string]: string } = {
 
 local function lineFor(mind: Mind, news: BotMind.News): string?
     local subject, victim = nameOf(news.subject), nameOf(news.victim)
+    -- Accused by someone it already believes is a traitor, it doesn't
+    -- plead: it says it again.
+    local isAccuserSuspect = news.subject ~= nil and BotEvidence.suspicionOf(mind, news.subject) >= ACCUSER_SUSPECT
+    if news.kind == "accused" and isAccuserSuspect then
+        return `No, {subject} is the traitor!`
+    end
     local line = LINES[news.kind]
     if line then
         return string.format(line, subject, victim)
