@@ -27,12 +27,27 @@
 -- Colors and sizes come from the game's theme (UI.getTheme), so the
 -- cards match every menu. A card is the theme's raised color, solid,
 -- so it reads the same over a bright sky or a dark room.
+--
+-- Every size follows the game's HUD text (sizes.hudText), which grows
+-- with the screen's height (21 pixels at 1080 high), so the cards,
+-- the toasts, the kill feed and the slots read as one family. The
+-- big numbers are 1.75 times it, and a card 3.2 times it is tall.
 local EDGE = 32 -- pixels from the screen's edges
-local CARD_HEIGHT = 72
-local NUMBER_LEFT = 20
-local BAR_LEFT = 112
-local BAR_TOP = 46
-local BAR_HEIGHT = 10
+
+type Sizes = { text: number, number: number, card: number, pad: number, numberLeft: number, bar: number, barWidth: number }
+
+local function sized(): Sizes
+    local text = UI.getTheme().sizes.hudText
+    return {
+        text = text,
+        number = math.round(text * 1.75),
+        card = math.round(text * 3.2),
+        pad = math.round(text * 0.45),
+        numberLeft = math.round(text * 0.9),
+        bar = math.max(4, math.round(text * 0.45)),
+        barWidth = math.round(text * 6.7),
+    }
+end
 local HEALTHY_COLOR_BLIND = Color.new(0.0, 0.45, 0.7)
 local HURT_COLOR_BLIND = Color.new(0.9, 0.6, 0.0)
 
@@ -53,9 +68,9 @@ end
 
 -- A big bold number, centred up and down in a card.
 local function paintNumber(paint: Painter, text: string, color: Color): number
-    local size = UI.getTheme().sizes.titleText
-    local width, height = UI.measure(text, { textSize = size, bold = true })
-    paint:text({ text = text, x = NUMBER_LEFT, y = (CARD_HEIGHT - height) / 2, textSize = size, bold = true, color = color })
+    local size = sized()
+    local width, height = UI.measure(text, { textSize = size.number, bold = true })
+    paint:text({ text = text, x = size.numberLeft, y = (size.card - height) / 2, textSize = size.number, bold = true, color = color })
     return width
 end
 
@@ -72,33 +87,43 @@ local coveredBy: { [string]: boolean } = {}
 -- pushes the label and bar along, and the card grows to fit.
 
 local health = { now = -1, max = -1 }
-local HEALTH_BAR_WIDTH = 140
 
--- Where the label and the bar start, after the number.
+-- Where the label and the bar start, after the number: past a
+-- three-figure number, so 100 and 99 line up, or further for more.
 local function healthBarLeft(): number
-    local sizes = UI.getTheme().sizes
-    local numberWidth = UI.measure(tostring(math.ceil(health.now)), { textSize = sizes.titleText, bold = true })
-    return math.max(BAR_LEFT, NUMBER_LEFT + numberWidth + sizes.gapLarge)
+    local size = sized()
+    local function after(text: string): number
+        return size.numberLeft + UI.measure(text, { textSize = size.number, bold = true }) + size.numberLeft
+    end
+    return math.max(after("100"), after(tostring(math.ceil(health.now))))
 end
 
+local function healthWidth(): number
+    local size = sized()
+    return healthBarLeft() + size.barWidth + size.numberLeft
+end
+
+-- The bar sits at the bottom of the card, the label at the top.
 local function paintBar(paint: Painter, left: number, width: number, color: Color)
-    local round = if UI.getTheme().sizes.corner > 0 then BAR_HEIGHT / 2 else 0
-    paint:rect({ x = left, y = BAR_TOP, width = width, height = BAR_HEIGHT, color = color, corners = round })
+    local size = sized()
+    local round = if UI.getTheme().sizes.corner > 0 then size.bar / 2 else 0
+    paint:rect({ x = left, y = size.card - size.pad - size.bar, width = width, height = size.bar, color = color, corners = round })
 end
 
 local healthCanvas = UI.canvas({
     anchor = "bottom_left",
     offset = { x = EDGE, y = -EDGE },
-    width = BAR_LEFT + HEALTH_BAR_WIDTH + 28,
-    height = CARD_HEIGHT,
+    width = 200,
+    height = 64,
     draw = function(paint, width, height)
         local theme = UI.getTheme()
+        local size = sized()
         local share = if health.max > 0 then math.clamp(health.now / health.max, 0, 1) else 0
         local left = healthBarLeft()
-        local barWidth = width - left - theme.sizes.gapLarge
+        local barWidth = width - left - size.numberLeft
         paint:rect({ width = width, height = height, color = cardColor(), corners = theme.sizes.corner })
         paintNumber(paint, tostring(math.ceil(health.now)), theme.colors.text)
-        paint:text({ text = "Health", x = left, y = 8, textSize = theme.sizes.smallText, color = theme.colors.muted })
+        paint:text({ text = "Health", x = left, y = size.pad, textSize = size.text, color = theme.colors.muted })
         paintBar(paint, left, barWidth, theme.colors.sunken)
         paintBar(paint, left, barWidth * share, healthFill(share))
     end,
@@ -117,25 +142,30 @@ local function reserveText(): string
 end
 
 local function ammoWidth(): number
-    local sizes = UI.getTheme().sizes
-    local magazineWidth = UI.measure(tostring(ammo.inMagazine), { textSize = sizes.titleText, bold = true })
-    local reserveWidth = UI.measure(reserveText(), { textSize = sizes.bodyText })
-    return NUMBER_LEFT + magazineWidth + sizes.gapSmall + reserveWidth + sizes.gapLarge
+    local size = sized()
+    local magazineWidth = UI.measure(tostring(ammo.inMagazine), { textSize = size.number, bold = true })
+    local reserveWidth = UI.measure(reserveText(), { textSize = size.text })
+    return size.numberLeft + magazineWidth + size.pad + reserveWidth + size.numberLeft
 end
 
 local ammoCanvas = UI.canvas({
     anchor = "bottom_right",
     offset = { x = -EDGE, y = -EDGE },
     width = 200,
-    height = CARD_HEIGHT,
+    height = 64,
     draw = function(paint, width, height)
         local theme = UI.getTheme()
+        local size = sized()
         paint:rect({ width = width, height = height, color = cardColor(), corners = theme.sizes.corner })
-        local colors, sizes = theme.colors, theme.sizes
+        local colors = theme.colors
         local magazineColor = if ammo.inMagazine == 0 then colors.red else colors.text
         local magazineWidth = paintNumber(paint, tostring(ammo.inMagazine), magazineColor)
-        local reserveX = NUMBER_LEFT + magazineWidth + sizes.gapSmall
-        paint:text({ text = reserveText(), x = reserveX, y = 26, textSize = sizes.bodyText, color = colors.muted })
+        local reserveX = size.numberLeft + magazineWidth + size.pad
+        -- What's left sits low, near the big number's foot.
+        local _, numberHeight = UI.measure("0", { textSize = size.number, bold = true })
+        local _, reserveHeight = UI.measure(reserveText(), { textSize = size.text })
+        local foot = (size.card + numberHeight) / 2
+        paint:text({ text = reserveText(), x = reserveX, y = foot - reserveHeight - size.pad / 3, textSize = size.text, color = colors.muted })
     end,
 })
 
@@ -191,6 +221,12 @@ Events.SettingsClosed:connect(function()
     ammoCanvas:redraw()
 end)
 
+-- A new screen size means a new HUD text size: size the cards again.
+local resized = { health = true, ammo = true }
+Events.ScreenResized:connect(function()
+    resized.health, resized.ammo = true, true
+end)
+
 Messages.listen("base:hud_covered", function(data: any)
     if type(data) == "table" and type(data.by) == "string" then
         coveredBy[data.by] = if data.covered == true then true else nil
@@ -200,18 +236,22 @@ end)
 Events.Update:connect(function()
     local isPlaying = LocalPlayer.isAlive
     healthCanvas.visible = isPlaying and shown.health
-    if healthCanvas.visible and (LocalPlayer.health ~= health.now or LocalPlayer.maxHealth ~= health.max) then
+    if healthCanvas.visible and (LocalPlayer.health ~= health.now or LocalPlayer.maxHealth ~= health.max or resized.health) then
         health.now, health.max = LocalPlayer.health, LocalPlayer.maxHealth
-        healthCanvas.width = healthBarLeft() + HEALTH_BAR_WIDTH + UI.getTheme().sizes.gapLarge
+        resized.health = false
+        healthCanvas.width = healthWidth()
+        healthCanvas.height = sized().card
         healthCanvas:redraw()
     end
 
     local weapon = if isPlaying then LocalPlayer.activeWeapon else nil
     local usesAmmo = weapon ~= nil and weapon.magazineSize > 0
     ammoCanvas.visible = usesAmmo and shown.ammo
-    if weapon and usesAmmo and (weapon.ammo ~= ammo.inMagazine or weapon.reserveAmmo ~= ammo.reserve) then
+    if weapon and usesAmmo and (weapon.ammo ~= ammo.inMagazine or weapon.reserveAmmo ~= ammo.reserve or resized.ammo) then
         ammo.inMagazine, ammo.reserve = weapon.ammo, weapon.reserveAmmo
+        resized.ammo = false
         ammoCanvas.width = ammoWidth()
+        ammoCanvas.height = sized().card
         ammoCanvas:redraw()
     end
 

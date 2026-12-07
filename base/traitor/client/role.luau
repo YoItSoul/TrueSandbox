@@ -25,8 +25,12 @@ local HudCard = require("./modules/hud_card")
 local RoleColors = require("./modules/role_colors")
 
 local EDGE = 32 -- pixels from the screen's left edge
--- Above Base's health card (72 pixels tall, 32 from the bottom).
-local ABOVE_HEALTH = 116
+-- Above Base's health card: 32 pixels from the bottom, and 3.2 times
+-- the game's HUD text tall, which grows with the screen's height.
+local function aboveHealth(): number
+    local text = UI.getTheme().sizes.hudText
+    return 32 + math.round(text * 3.2) + math.round(text * 0.6)
+end
 local BANNER_SECONDS = 4
 local PADDING = 16
 local EDGE_BAR = 6 -- a bar in the role's color
@@ -117,7 +121,7 @@ end
 
 local roleCard = UI.canvas({
     anchor = "bottom_left",
-    offset = { x = EDGE, y = -ABOVE_HEALTH },
+    offset = { x = EDGE, y = -aboveHealth() },
     width = 420,
     height = ROLE_CARD_HEIGHT,
     visible = false,
@@ -229,6 +233,11 @@ end)
 
 -- Hints, keys, toggle talk, high contrast, and colour-blind colors can
 -- all change in the game's settings.
+-- A new screen size changes the health card's height, so move up or down with it.
+Events.ScreenResized:connect(function()
+    roleCard.offset = { x = EDGE, y = -aboveHealth() }
+end)
+
 Events.SettingsClosed:connect(function()
     repaintRole()
     banner:redraw()

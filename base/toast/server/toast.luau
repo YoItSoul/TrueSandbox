@@ -20,10 +20,11 @@ local TEMPLATE = [[
 # still change their look on their own game.
 
 # Where they sit: bottom_right, bottom_left, top_right, top_left,
-# bottom_center, or top_center, and how far in from there, in pixels.
+# bottom_center, or top_center, and how far in from there, in pixels
+# (y = -1 is just above the ammo card, which grows with the screen).
 # corner = "bottom_right"
 # x = 32
-# y = 116
+# y = -1
 
 # How many show at once, and the widest one gets, in pixels (0 is 30
 # times the text size).

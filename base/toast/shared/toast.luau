@@ -12,7 +12,8 @@
 --
 --   corner        where the stack sits: "bottom_right", "bottom_left",
 --                 "top_right", "top_left", "bottom_center", "top_center"
---   x, y          how far in from that corner, in pixels
+--   x, y          how far in from that corner, in pixels; y = -1 is just
+--                 above Base's ammo card, which grows with the HUD text
 --   mostShown     how many show at once (a new one pushes the oldest out)
 --   width         the widest a toast gets, in pixels, or 0 for 30 times
 --                 the text's size; longer words are cut with "…"
@@ -50,11 +51,11 @@ export type Look = {
 }
 
 -- In the bottom right corner, just above Base's ammo card (32 pixels
--- from the edges, 72 tall), stacking upward.
+-- from the edges, 3.2 times the HUD text tall), stacking upward.
 local LOOK: Look = {
     corner = "bottom_right",
     x = 32,
-    y = 116,
+    y = -1,
     mostShown = 3,
     width = 0,
     textSize = 0,
@@ -71,7 +72,7 @@ local LOOK: Look = {
 
 local RANGES: { [string]: SettingRange } = {
     x = { min = 0, max = 4000 },
-    y = { min = 0, max = 4000 },
+    y = { min = -1, max = 4000 },
     mostShown = { min = 1, max = 10 },
     width = { min = 0, max = 4000 },
     textSize = { min = 0, max = 200 },

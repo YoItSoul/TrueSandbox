@@ -39,13 +39,7 @@ local BUILT_IN: { WeaponSlot } = { "primary", "secondary", "melee", "tool", "uti
 local NUMBERS: { Slot } = { numbered(1), numbered(2), numbered(3), numbered(4), numbered(5), numbered(6) }
 
 local FROM_TOP = 18
-local EDGE = 8 -- the row's dark frame round the cells
-local CELL_HEIGHT = 28
-local SIDES = 14 -- room on each side of a cell's text
-local NAME_GAP = 8 -- between the number and the name
 local GAP = 1 -- between cells
-local LINE = 2 -- the accent line under the slot in your hands
-local LINE_INSET = 6
 local SHOW_SECONDS = 3
 local FADE_SECONDS = 0.4
 
@@ -93,30 +87,53 @@ end
 -- ============================================================
 -- Sizes
 -- ============================================================
+-- Everything follows the game's HUD text (sizes.hudText), which grows
+-- with the screen's height (21 pixels at 1080 high), so the row reads
+-- like the toasts and the kill feed. A cell is 1.4 times as tall as
+-- the text.
+
+type Sizes = { text: number, cell: number, sides: number, nameGap: number, edge: number, line: number, lineInset: number }
+
+local function sized(): Sizes
+    local text = UI.getTheme().sizes.hudText
+    return {
+        text = text,
+        cell = math.round(text * 1.4),
+        sides = math.round(text * 0.67), -- room on each side of a cell's text
+        nameGap = math.round(text * 0.4), -- between the number and the name
+        edge = math.round(text * 0.4), -- the row's dark frame round the cells
+        line = math.max(2, math.round(text * 0.1)), -- the accent line under the slot in your hands
+        lineInset = math.round(text * 0.3),
+    }
+end
 
 local function measured(text: string): number
-    local width = UI.measure(text, { textSize = UI.getTheme().sizes.smallText })
+    local width = UI.measure(text, { textSize = UI.getTheme().sizes.hudText })
     return width
 end
 
 local function cellWidth(info: Slot): number
-    local width = SIDES * 2 + measured(tostring(info.key))
+    local size = sized()
+    local width = size.sides * 2 + measured(tostring(info.key))
     local name = nameOf(info)
     if name then
-        width += NAME_GAP + measured(name)
+        width += size.nameGap + measured(name)
     end
     return width
 end
 
 local function rowWidth(slots: { Slot }): number
-    local width = EDGE * 2 + (#slots - 1) * GAP
+    local width = sized().edge * 2 + (#slots - 1) * GAP
     for _, info in slots do
         width += cellWidth(info)
     end
     return width
 end
 
-local ROW_HEIGHT = EDGE * 2 + CELL_HEIGHT + LINE
+local function rowHeight(): number
+    local size = sized()
+    return size.edge * 2 + size.cell + size.line
+end
 
 -- ============================================================
 -- Drawing
@@ -129,24 +146,25 @@ local function faded(color: Color): Color
 end
 
 local function drawCell(paint: Painter, x: number, info: Slot)
-    local theme = UI.getTheme()
-    local colors, size = theme.colors, theme.sizes.smallText
+    local colors = UI.getTheme().colors
+    local size = sized()
     local width = cellWidth(info)
     local name = nameOf(info)
     local isHeld = name ~= nil
     local color = if isHeld then colors.accent elseif isEmpty(info) then colors.muted else colors.text
-    paint:rect({ x = x, y = EDGE, width = width, height = CELL_HEIGHT + LINE, color = faded(colors.raised) })
+    paint:rect({ x = x, y = size.edge, width = width, height = size.cell + size.line, color = faded(colors.raised) })
     local number = tostring(info.key)
-    local _, textHeight = UI.measure(number, { textSize = size })
-    local textTop = EDGE + (CELL_HEIGHT - textHeight) / 2
-    paint:text({ text = number, x = x + SIDES, y = textTop, textSize = size, color = faded(color) })
+    local _, textHeight = UI.measure(number, { textSize = size.text })
+    local textTop = size.edge + (size.cell - textHeight) / 2
+    paint:text({ text = number, x = x + size.sides, y = textTop, textSize = size.text, color = faded(color) })
     if name then
-        local nameLeft = x + SIDES + measured(number) + NAME_GAP
-        paint:text({ text = name, x = nameLeft, y = textTop, textSize = size, color = faded(color) })
+        local nameLeft = x + size.sides + measured(number) + size.nameGap
+        paint:text({ text = name, x = nameLeft, y = textTop, textSize = size.text, color = faded(color) })
     end
     if isHeld then
-        local lineTop = EDGE + CELL_HEIGHT
-        paint:rect({ x = x + LINE_INSET, y = lineTop, width = width - LINE_INSET * 2, height = LINE, color = faded(colors.accent) })
+        local lineTop = size.edge + size.cell
+        local inset = size.lineInset
+        paint:rect({ x = x + inset, y = lineTop, width = width - inset * 2, height = size.line, color = faded(colors.accent) })
     end
 end
 
@@ -154,11 +172,11 @@ local canvas = UI.canvas({
     anchor = "top_center",
     offset = { x = 0, y = FROM_TOP },
     width = 200,
-    height = ROW_HEIGHT,
+    height = 40,
     visible = false,
     draw = function(paint, width, height)
         paint:rect({ width = width, height = height, color = faded(UI.getTheme().colors.panel) })
-        local x = EDGE
+        local x = sized().edge
         for _, info in slotsNow() do
             drawCell(paint, x, info)
             x += cellWidth(info) + GAP
@@ -206,6 +224,7 @@ Events.Update:connect(function(dt)
     if wanted ~= fade or hasChanged then
         fade = wanted
         canvas.width = rowWidth(slotsNow())
+        canvas.height = rowHeight()
         canvas:redraw()
     end
     canvas.visible = fade > 0

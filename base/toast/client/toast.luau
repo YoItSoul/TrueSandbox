@@ -54,6 +54,16 @@ local function cornerNow(): UIAnchor
     return (if CORNERS[look.corner] then look.corner else Shared.LOOK.corner) :: UIAnchor
 end
 
+-- Base's ammo card is 32 pixels from the bottom and 3.2 times the
+-- HUD text tall (base/base/client/hud.luau); y = -1 sits just above it.
+local function yNow(): number
+    if look.y >= 0 then
+        return look.y
+    end
+    local text = UI.getTheme().sizes.hudText
+    return 32 + math.round(text * 3.2) + math.round(text * 0.6)
+end
+
 -- In from the corner: leftward from a right corner, upward from a
 -- bottom one.
 local function place()
@@ -62,8 +72,9 @@ local function place()
     local isCenter = string.find(corner, "center", 1, true) ~= nil
     local isBottom = string.find(corner, "bottom", 1, true) ~= nil
     local x = if isCenter then 0 elseif isRight then -look.x else look.x
+    local y = yNow()
     stack.anchor = corner
-    stack.offset = { x = x, y = if isBottom then -look.y else look.y }
+    stack.offset = { x = x, y = if isBottom then -y else y }
     stack.gap = look.gap
 end
 
@@ -198,6 +209,7 @@ place()
 Messages.takeSettings("toast:look", look, { ranges = Shared.RANGES, changed = restyle })
 
 Events.ToastShown:connect(show)
+Events.ScreenResized:connect(place)
 
 -- The host's look comes as JSON, and goes in like any other post.
 Net.listen(Shared.LookSent, function(sent)
