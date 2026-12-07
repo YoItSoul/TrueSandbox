@@ -99,6 +99,9 @@ end
 
 -- Walks toward a point, unless it's already on its way there.
 function BotMoves.go(mind: Mind, bot: ServerPlayer, point: vector, kind: string): boolean
+    if BotMoves.isBackingOff(mind) then
+        return false
+    end
     local goal = mind.goal
     local isSameGoal = goal ~= nil and vector.magnitude(goal - point) < SAME_GOAL_METERS
     if goal == nil or vector.magnitude(goal - point) > 3 then
@@ -276,6 +279,24 @@ function BotMoves.lookAround(mind: Mind, bot: ServerPlayer, now: number, seconds
     end
 end
 
+-- Caught on a door or a corner, a person steps back and to one side
+-- before trying again. Walking resumes once the step is done.
+local BACK_OFF_SECONDS = 0.5
+
+local function backOff(bot: ServerPlayer)
+    local step: MoveInput = { forward = -1, right = if math.random() < 0.5 then -1 else 1, jump = false, run = false, crouch = false }
+    bot.moveInput = step
+    Timers.after(BACK_OFF_SECONDS, function()
+        if bot:isValid() and bot.moveInput == step then
+            bot.moveInput = STILL
+        end
+    end)
+end
+
+function BotMoves.isBackingOff(mind: Mind): boolean
+    return Timers.now() - mind.stuckAt < BACK_OFF_SECONDS
+end
+
 -- Opens a closed door in its way, and goes another way when stuck.
 function BotMoves.keepUp(mind: Mind, bot: ServerPlayer, now: number)
     if not bot.isMoving then
@@ -293,6 +314,7 @@ function BotMoves.keepUp(mind: Mind, bot: ServerPlayer, now: number)
         mind.stuckAt = now
         BotMoves.stop(mind, bot)
         mind.goalKind = "stuck"
+        backOff(bot)
     end
 end
 
