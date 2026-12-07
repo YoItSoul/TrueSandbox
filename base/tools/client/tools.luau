@@ -326,6 +326,54 @@ Entities.define("thruster", {
     onRemoved = putOut,
 })
 
+-- A lit stick of dynamite (server/modules/dynamite.luau) hisses and
+-- throws sparks from its fuse until it goes off. The hiss is a loop
+-- that follows the stick (source/make_fuse_hiss.py makes it).
+
+local FUSE_SPARKS = Effects.define("fuse_sparks", {
+    duration = 0.3,
+    layers = {
+        { kind = "sparks", count = { 5, 8 }, speed = { 0.1, 0.35 }, lifetime = { 0.1, 0.25 }, particleSize = { 0.01, 0.02 }, gravity = 0.2, spread = 90, color = Color.new(1, 0.7, 0.3), brightness = 6 },
+    },
+})
+local SPARKS_EVERY = 0.08 -- seconds between bursts of sparks
+local SPARKS_SCALE = 2.5 -- the bursts are drawn this much bigger, so a fuse reads from a few meters
+local HISS_VOLUME = 0.7
+
+type Fuse = { hiss: SoundHandle, nextSparks: number }
+local fuses: { [number]: Fuse } = {}
+
+local function snuff(stick: Entity)
+    local fuse = fuses[stick.id]
+    if fuse then
+        fuse.hiss:stop()
+        fuses[stick.id] = nil
+    end
+end
+
+local function burnFuse(stick: Entity)
+    if not stick:getValue("lit", false) then
+        snuff(stick)
+        return
+    end
+    local now = os.clock()
+    local fuse = fuses[stick.id]
+    if not fuse then
+        fuse = { hiss = Sounds.play("fuse_hiss", { follow = stick, looping = true, volume = HISS_VOLUME }), nextSparks = now }
+        fuses[stick.id] = fuse
+    end
+    if now >= fuse.nextSparks then
+        fuse.nextSparks = now + SPARKS_EVERY
+        Effects.play(FUSE_SPARKS, stick:toWorld(Shared.FUSE_TIP), { scale = SPARKS_SCALE })
+    end
+end
+
+Entities.define("dynamite", {
+    model = "tool_dynamite",
+    onStep = burnFuse,
+    onRemoved = snuff,
+})
+
 -- ============================================================
 -- 7. Ghosts
 -- ============================================================
@@ -352,6 +400,10 @@ end)
 
 Tools.onPreview("thruster", function(catch)
     return { model = "tools:tool_thruster", position = catch.point, rotation = Shared.facing(catch.normal) }
+end)
+
+Tools.onPreview("dynamite", function(catch)
+    return { model = "tools:tool_dynamite", position = catch.point + catch.normal * Shared.DYNAMITE_GAP, rotation = Shared.facing(catch.normal) }
 end)
 
 Tools.onPreview("wheel", function(catch)

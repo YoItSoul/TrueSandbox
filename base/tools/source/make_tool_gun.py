@@ -132,8 +132,10 @@ def parts() -> dict[str, Mesh]:
     return meshes
 
 
-def write_glb(path: Path, name: str):
-    meshes = parts()
+def write_glb(path: Path, name: str, meshes: dict[str, Mesh] | None = None, looks: dict | None = None, prefix: str = "caliper"):
+    """Writes the meshes, one material per look, as a .glb. With none given, the caliper's."""
+    looks = looks or LOOKS
+    meshes = meshes if meshes is not None else parts()
     data = bytearray()
     views, accessors, primitives, materials = [], [], [], []
 
@@ -149,8 +151,8 @@ def write_glb(path: Path, name: str):
         return len(accessors) - 1
 
     for look, mesh in meshes.items():
-        color, roughness, metal, glow = LOOKS[look]
-        material = {"name": f"caliper_{look}", "pbrMetallicRoughness": {"baseColorFactor": linear(color) + [1.0], "metallicFactor": metal, "roughnessFactor": roughness}}
+        color, roughness, metal, glow = looks[look]
+        material = {"name": f"{prefix}_{look}", "pbrMetallicRoughness": {"baseColorFactor": linear(color) + [1.0], "metallicFactor": metal, "roughnessFactor": roughness}}
         if glow:
             material["emissiveFactor"] = [c * min(glow, 1.0) for c in linear(color)]
             if glow > 1.0:
@@ -165,7 +167,7 @@ def write_glb(path: Path, name: str):
         primitives.append({"attributes": {"POSITION": position, "NORMAL": normal}, "indices": indices, "material": len(materials) - 1})
 
     gltf = {
-        "asset": {"version": "2.0", "generator": "make_tool_gun.py"},
+        "asset": {"version": "2.0", "generator": Path(__file__).name},
         "extensionsUsed": ["KHR_materials_emissive_strength"],
         "scene": 0,
         "scenes": [{"nodes": [0]}],

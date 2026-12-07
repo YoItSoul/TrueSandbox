@@ -356,6 +356,30 @@ Tools.define("thruster", {
     },
 })
 
+-- Dynamite places a bundle of sticks on what you click, lying flat on
+-- its surface: welded to a thing, or held still on the world. Its key
+-- lights the fuse, and it goes off when the fuse has burned. With no
+-- key, it's lit the moment you place it.
+Tools.define("dynamite", {
+    title = "Dynamite",
+    category = "Building",
+    hint = "Click to place dynamite; its key lights the fuse",
+    aims = "anything",
+    order = 40,
+    settings = {
+        { id = "damage", title = "Power", kind = "number", default = 80, min = 10, max = 300, step = 10, help = "How much it hurts at its middle; less farther out." },
+        { id = "radius", title = "Reach", kind = "number", default = 5, min = 1, max = 12, step = 0.5, unit = "m", help = "How far the blast reaches." },
+        { id = "fuse", title = "Fuse", kind = "number", default = 2, min = 0, max = 10, step = 0.5, unit = "s", help = "How long it burns once lit. 0 goes off at once." },
+        { id = "key", title = "Key", kind = "key", default = "", help = "The key that lights it. With no key it's lit when you place it." },
+    },
+})
+
+-- Where the fuse comes out of the bundle, in its own space
+-- (source/make_dynamite.py), for the sparks, and how far its middle
+-- sits off the surface it lies on.
+local FUSE_TIP = vector.create(0, 0.018, 0.155)
+local DYNAMITE_GAP = 0.026
+
 -- ============================================================
 -- Tools other mods define
 -- ============================================================
@@ -955,6 +979,8 @@ return table.freeze({
     ToolEffects = ToolEffects,
     BALLOON_STRING = BALLOON_STRING,
     HOVERBALL_GAP = HOVERBALL_GAP,
+    FUSE_TIP = FUSE_TIP,
+    DYNAMITE_GAP = DYNAMITE_GAP,
     facing = facing,
     Whipped = Whipped,
     WhippedAt = WhippedAt,

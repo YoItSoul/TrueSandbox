@@ -31,6 +31,7 @@ local Shared = require("../shared/tools")
 local Contraptions = require("./modules/contraptions")
 local Winches = require("./modules/winches")
 local Hydraulics = require("./modules/hydraulics")
+local Dynamite = require("./modules/dynamite")
 local Hoverballs = require("./modules/hoverballs")
 local Precision = require("./modules/precision")
 local Duplicating = require("./modules/duplicating")
@@ -274,6 +275,12 @@ Tools.onUse("thruster", function(player, catches, chosen)
     if catch.entity then
         undoableThing(player, "Thruster", Contraptions.fitThruster(player, catch.entity, catch.point, catch.normal, chosen))
     end
+end)
+
+-- Dynamite lies flat on whatever you click, a thing or the world
+-- (server/modules/dynamite.luau). Undo takes it away unlit.
+Tools.onUse("dynamite", function(player, catches, chosen)
+    undoableThing(player, "Dynamite", Dynamite.placeDynamite(player, catches[1], chosen))
 end)
 
 -- Unjoin cuts every joint holding the object, no-collides too, but

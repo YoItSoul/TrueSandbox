@@ -41,3 +41,10 @@ file = "models/tool_gun.glb"
 collision = "box"
 mass = 1.0
 surface = "plastic"
+
+[[model]]
+name = "tool_dynamite"
+surface = "cardboard"
+file = "models/dynamite.glb"
+collision = "convex"
+mass = 0.6
