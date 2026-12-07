@@ -244,11 +244,12 @@ function BotSenses.bodySpot(player: ServerPlayer): vector
 end
 
 local function discoverBody(mind: Mind, matchId: string, spot: vector, now: number)
-    local body = {
+    local body: BotMind.KnownBody = {
         matchId = matchId,
         position = spot,
         seenAt = now,
         isFound = BotRound.foundRoleOf(matchId) ~= nil,
+        foundBy = nil,
     }
     mind.bodies[matchId] = body
     BotEvidence.sawBody(mind, body, now)
