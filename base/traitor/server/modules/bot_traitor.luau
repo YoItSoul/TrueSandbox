@@ -68,6 +68,8 @@ local APART_METERS = 8
 local LEAVE_BODY_METERS = 18
 local AVOID_BODY_METERS = 9
 local CHECK_BEHIND_SECONDS = 0.8
+-- A look behind counts for the strike only this soon before it.
+local CHECKED_BEHIND_FRESH_SECONDS = 1.5
 local HURT_RECENTLY_SECONDS = 8
 local DESPERATE_METERS = 25
 local COMPANY_METERS = 30
@@ -203,7 +205,7 @@ end
 -- Turns round once before striking, the way a person checks nobody
 -- is behind them. Gives back true once it has looked.
 local function hasCheckedBehind(mind: Mind, bot: ServerPlayer, prey: ServerPlayer, now: number): boolean
-    if now - mind.checkedBehindAt < 3 then
+    if now - mind.checkedBehindAt < CHECKED_BEHIND_FRESH_SECONDS then
         return now >= mind.glanceUntil
     end
     mind.checkedBehindAt = now

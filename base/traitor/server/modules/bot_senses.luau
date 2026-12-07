@@ -31,8 +31,9 @@ local MOST_SAVED_RAYS = 150
 -- Something sudden (a shot, a hit) may borrow this many from later.
 local BORROWED_RAYS = 60
 local LOOK_RAYS = 6
--- Anyone this close is noticed whichever way the bot looks.
-local NOTICE_METERS = 1.5
+-- Anyone this close is noticed whichever way the bot looks, the way a
+-- person hears or glimpses someone a step or two behind them.
+local NOTICE_METERS = 3
 local CHEST_BELOW_EYES = vector.create(0, 0.45, 0)
 local BODY_BELOW_MIDDLE = vector.create(0, 0.75, 0)
 local ABOVE_THE_FLOOR = vector.create(0, 0.25, 0)
