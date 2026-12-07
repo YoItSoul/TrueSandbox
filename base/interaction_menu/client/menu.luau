@@ -163,6 +163,23 @@ local function addRows(list: UIParent, interactions: { OfferedInteraction }): UI
     return first
 end
 
+-- On a controller, a last row starts picking several things with the
+-- crosshair, this one first (the context menu does the picking:
+-- "context_menu:pick" { id }). With a mouse, C does that.
+local PICK_MORE = "Pick more…"
+
+local function addPickMore(parent: UIParent, target: Entity?)
+    if not target or Input.lastDevice() ~= "controller" then
+        return
+    end
+    local row = UI.card({ parent = parent, style = "quiet", layout = "row", gap = 12, width = ROW_WIDTH })
+    UI.label({ parent = row, text = PICK_MORE })
+    row.pressed:connect(function()
+        close()
+        Messages.post("context_menu:pick", { id = target.id })
+    end)
+end
+
 local function listHeight(interactions: { OfferedInteraction }): number
     local sizes = UI.getTheme().sizes
     return math.min(#interactions, settings.mostRows) * (sizes.control + sizes.gapTiny) + sizes.gapLarge
@@ -187,6 +204,7 @@ local function open(offer: InteractionOffer)
         then UI.scroll({ parent = opened, height = listHeight(offer.interactions), gap = 4 })
         else UI.panel({ parent = opened, gap = 4 })
     local first = addRows(list, offer.interactions)
+    addPickMore(opened, offer.target)
     if first then
         first:focus()
     end

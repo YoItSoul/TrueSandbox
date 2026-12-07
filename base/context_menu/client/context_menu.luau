@@ -159,6 +159,10 @@ local barText: UILabel? = nil
 local menu: UIPanel? = nil
 local hoveredRow: string? = nil
 local note: UIPanel? = nil
+-- Picking with a controller (section 9).
+local isPicking = false
+local focusPickBar: () -> ()
+local screenMiddle: () -> Point2
 
 -- A line of small words in a window of its own, at the top of the
 -- screen, under the HUD's own top line.
@@ -223,9 +227,10 @@ local function run(interaction: OfferedInteraction)
         end
     end)
     closeMenu()
+    focusPickBar()
 end
 
-local function addRow(list: UIParent, interaction: OfferedInteraction)
+local function addRow(list: UIParent, interaction: OfferedInteraction): UICard
     local count = interaction.count or 1
     local text = if #selected > 1 then `{interaction.text} ({count})` else interaction.text
     local row = UI.card({ parent = list, style = "quiet", layout = "row", gap = 12, width = ROW_WIDTH })
@@ -246,19 +251,23 @@ local function addRow(list: UIParent, interaction: OfferedInteraction)
             hoveredRow = nil
         end
     end)
+    return row
 end
 
 -- Rows that share a group sit together under its name, in the order
 -- the server sent them.
-local function addRows(list: UIParent, interactions: { OfferedInteraction })
+local function addRows(list: UIParent, interactions: { OfferedInteraction }): UICard?
     local lastGroup: string? = nil
+    local first: UICard? = nil
     for _, interaction in interactions do
         if interaction.group and interaction.group ~= lastGroup then
             UI.label({ parent = list, text = interaction.group, role = "caption" })
         end
         lastGroup = interaction.group
-        addRow(list, interaction)
+        local row = addRow(list, interaction)
+        first = first or row
     end
+    return first
 end
 
 -- What nothing on the list can be done with is greyed out.
@@ -269,14 +278,15 @@ local function greyLeftOut(offered: { Entity }?)
     end
 end
 
+
 local function openMenu(offer: InteractionOffer)
     closeMenu()
-    if not isOut then
+    if not isOut and not isPicking then
         return
     end
     greyLeftOut(offer.targets)
     local width, height = UI.screenSize()
-    local at = UI.mouse()
+    local at = if isPicking then { x = width / 2 + 40, y = height / 2 - 160 } else UI.mouse()
     local shown = UI.panel({
         anchor = "top_left",
         offset = { x = math.min(at.x + 12, width - ROW_WIDTH - 40), y = math.min(at.y + 12, height - 200) },
@@ -284,7 +294,10 @@ local function openMenu(offer: InteractionOffer)
         gap = 4,
     })
     menu = shown
-    shown.backPressed:connect(closeMenu)
+    shown.backPressed:connect(function()
+        closeMenu()
+        focusPickBar()
+    end)
     if #offer.interactions == 0 then
         local words = if #selected > 1 then "You can't do anything with these." else "You can't do anything with this."
         UI.label({ parent = shown, text = words, role = "small" })
@@ -294,7 +307,10 @@ local function openMenu(offer: InteractionOffer)
     local list: UIParent = if #offer.interactions > settings.mostRows
         then UI.scroll({ parent = shown, height = settings.mostRows * (sizes.control + sizes.gapTiny), gap = 4 })
         else UI.panel({ parent = shown, gap = 4 })
-    addRows(list, offer.interactions)
+    local first = addRows(list, offer.interactions)
+    if isPicking and first then
+        first:focus()
+    end
 end
 
 -- The server answers at most one ask every 0.2 seconds. One that
@@ -576,6 +592,15 @@ end)
 -- ============================================================
 
 Events.Update:connect(function()
+    if isPicking then
+        prune()
+        if not menu then
+            local hit = Cameras.pick({ at = screenMiddle(), range = settings.pickRange })
+            local entity = if hit then hit.entity else nil
+            hover(if entity and not entity:hasTag("map") then entity else nil)
+        end
+        return
+    end
     if not isOut then
         return
     end
@@ -596,3 +621,89 @@ Events.Update:connect(function()
 end)
 
 Events.LocalPlayerDied:connect(putAway)
+
+-- ============================================================
+-- 9. Picking with a controller
+-- ============================================================
+-- A controller has no pointer, so the crosshair is one. The
+-- interaction menu's last row, "Pick more…", starts this with the
+-- thing you looked at picked ("context_menu:pick" { id }). A small bar
+-- in the corner takes the controller's buttons while you pick: A on
+-- Pick picks or unpicks what the crosshair is on, What to do opens the
+-- menu for everything picked, and Done (or B) stops. You keep walking
+-- and looking while you pick.
+
+local PickAsked = Messages.define("context_menu:pick", { id = "number" })
+local PICK_BAR_OFFSET = { x = -32, y = -150 }
+
+local pickBar: UIPanel? = nil
+local pickCount: UILabel? = nil
+local pickButton: UIButton? = nil
+
+function screenMiddle(): Point2
+    local width, height = UI.screenSize()
+    return { x = width / 2, y = height / 2 }
+end
+
+local function countPicked()
+    if pickCount then
+        (pickCount :: UILabel).text = `{#selected} picked`
+    end
+end
+
+function focusPickBar()
+    if isPicking and pickButton then
+        (pickButton :: UIButton):focus()
+    end
+end
+
+local function stopPicking()
+    if not isPicking then
+        return
+    end
+    isPicking = false
+    closeMenu()
+    clearSelection()
+    hover(nil)
+    if pickBar then
+        pickBar:destroy()
+    end
+    pickBar, pickCount, pickButton = nil, nil, nil
+end
+
+local function startPicking(first: Entity?)
+    if isOut or isPicking or not LocalPlayer.isAlive then
+        return
+    end
+    isPicking = true
+    clearSelection()
+    if first and first:isValid() then
+        table.insert(selected, first)
+        mark(first, SELECTED)
+    end
+    local bar = UI.panel({ anchor = "bottom_right", offset = PICK_BAR_OFFSET, box = "window", layout = "row", gap = 8 })
+    pickBar = bar
+    pickCount = UI.label({ parent = bar, text = "", verticalAlign = "center" })
+    local pickIt = UI.button({ parent = bar, text = "Pick", style = "primary" })
+    local actions = UI.button({ parent = bar, text = "What to do" })
+    local done = UI.button({ parent = bar, text = "Done" })
+    pickButton = pickIt
+    pickIt.pressed:connect(function()
+        local entity = hovered
+        if entity then
+            toggle(entity)
+            countPicked()
+        end
+    end)
+    actions.pressed:connect(askAboutSelected)
+    done.pressed:connect(stopPicking)
+    bar.backPressed:connect(stopPicking)
+    countPicked()
+    pickIt:focus()
+end
+
+Messages.listen(PickAsked, function(asked: { id: number })
+    startPicking(Entities.get(asked.id))
+end)
+
+Events.LocalPlayerDied:connect(stopPicking)

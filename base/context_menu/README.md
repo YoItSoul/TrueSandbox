@@ -10,6 +10,8 @@ Tap **C** (or hold it) for a pointer, and pick things with it:
 - Hold C, select, and let go to see the list straight away.
 - Tap C again, or press Escape, to put the pointer away. You can keep walking while it's out.
 
+On a controller, which has no pointer, the crosshair is one: **Pick more…** in the interaction menu (LB) starts picking with what you looked at. A small bar in the corner takes the buttons while you pick: **A** on Pick picks or unpicks what the crosshair is on, **What to do** opens the menu for everything picked, and **Done** (or B) stops. You keep walking and looking while you pick.
+
 ## For modders
 
 - This mod only draws and asks. What's in the menu is the same list as the interaction menu's (G): interactions other mods add on the server with `Interactions.add`. It asks with `Interactions.ask(callback, { targets = selected })`, and the server checks each thing as if you were looking at it (its kind, the interaction's reach, whose it is, permissions, `canRun`) and that you can see it, offers only what passes, and checks everything again before running it. So the pointer reaches farther than any interaction does, but nothing happens out of reach or through a wall. See [Interactions](https://truedocs.studioblack.dev/api/interactions/).
