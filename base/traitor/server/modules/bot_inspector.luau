@@ -153,16 +153,38 @@ local function holdersOf(mind: Mind, weapon: string, victim: string): { string }
     local holders: { string } = {}
     for matchId, sighting in mind.sightings do
         local isRecent = now - sighting.at < CLUE_MEMORY_SECONDS
-        if isRecent and sighting.looks == looks and matchId ~= victim then
+        local isAlive = mind.bodies[matchId] == nil
+        if isRecent and isAlive and sighting.looks == looks and matchId ~= victim then
             table.insert(holders, matchId)
         end
     end
     return holders
 end
 
+-- Who each bot killed itself this round, by bot then victim.
+local ownKills: { [string]: { [string]: boolean } } = {}
+
+Messages.listen("traitor:phase", function()
+    table.clear(ownKills)
+end)
+
+Events.PlayerDied:connect(function(player, hit)
+    local attacker: any = if hit then hit.attacker else nil
+    if attacker and typeof(attacker) ~= "Character" and BotMind.get(attacker.matchId) then
+        local kills = ownKills[attacker.matchId] or {}
+        kills[player.matchId] = true
+        ownKills[attacker.matchId] = kills
+    end
+end)
+
+-- A clue says nothing new when it already knows who did it (it saw
+-- the killing, or did it itself), and nothing against anyone when the
+-- body was a traitor's: whoever shot them is likely on its side.
 local function weighClue(mind: Mind, weapon: string, victim: string)
     local aWeapon = WeaponWords.aWeapon(weapon)
-    if not aWeapon then
+    local mine = ownKills[mind.matchId]
+    local isKnown = mind.killers[victim] ~= nil or (mine ~= nil and mine[victim] == true)
+    if not aWeapon or isKnown or BotRound.foundRoleOf(victim) == Roles.TRAITOR then
         return
     end
     local holders = holdersOf(mind, weapon, victim)

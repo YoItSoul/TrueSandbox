@@ -169,21 +169,21 @@ local function search(player: ServerPlayer)
     if not body then
         return
     end
+    -- Who it was comes first, then what only the inspector learns.
+    if not body.found then
+        body.found = true
+        local dead = Players.get(body.matchId)
+        if dead then
+            setStatus(dead, "Dead")
+            dead:revealDeath()
+        end
+        publish()
+        Messages.post("chat:say", { text = `{player.name} found {body.name}'s body: {ROLE_WORDS[body.role] or body.role}, {body.how}.` })
+        Messages.post("traitor:body_found", { matchId = body.matchId, finder = player.matchId })
+    end
     if Roles.of(player.matchId) == Roles.INSPECTOR then
         tellInspector(player, body)
     end
-    if body.found then
-        return
-    end
-    body.found = true
-    local dead = Players.get(body.matchId)
-    if dead then
-        setStatus(dead, "Dead")
-        dead:revealDeath()
-    end
-    publish()
-    Messages.post("chat:say", { text = `{player.name} found {body.name}'s body: {ROLE_WORDS[body.role] or body.role}, {body.how}.` })
-    Messages.post("traitor:body_found", { matchId = body.matchId, finder = player.matchId })
 end
 
 Events.PlayerUsed:connect(function(player, used)
