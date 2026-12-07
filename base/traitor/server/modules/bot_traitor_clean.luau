@@ -15,6 +15,7 @@ local BotAim = require("./bot_aim")
 local BotFight = require("./bot_fight")
 local BotMind = require("./bot_mind")
 local BotMoves = require("./bot_moves")
+local BotSenses = require("./bot_senses")
 local BotSkill = require("./bot_skill")
 local BotWitnesses = require("./bot_witnesses")
 
@@ -25,10 +26,27 @@ type Moment = BotFight.Moment
 local NEAR_METERS = 6
 local REACH_METERS = 1.2
 local GIVE_UP_SECONDS = 20
+-- Farther than a search reaches (3 m), with room to spare.
+local BODY_METERS = 4
 -- Easy bots (boldness 0.3) leave the blood.
 local CAREFUL_BOLDNESS = 0.5
 
 local BotTraitorClean = {}
+
+-- Blood lying by a body nobody has searched stays: pressing use there
+-- would search the body and tell everyone (server/bodies.luau), so a
+-- careful traitor drags the body off first. Where a body lies now is
+-- known to the one who moved it, and is where it was seen otherwise.
+local function isByABody(mind: Mind, spot: vector): boolean
+    for matchId, body in mind.bodies do
+        local dead = Players.get(matchId)
+        local lies = if dead then BotSenses.bodySpot(dead) else body.position
+        if not body.isFound and vector.magnitude(lies - spot) <= BODY_METERS then
+            return true
+        end
+    end
+    return false
+end
 
 local function stop(mind: Mind, bot: ServerPlayer)
     mind.cleaning = nil
@@ -44,7 +62,8 @@ function BotTraitorClean.start(mind: Mind, bot: ServerPlayer, now: number, aroun
     end
     local near: { number } = {}
     for id, mark in mind.evidence do
-        if mark.kind == "blood" and vector.magnitude(mark.position - center) <= NEAR_METERS then
+        local isNear = vector.magnitude(mark.position - center) <= NEAR_METERS
+        if mark.kind == "blood" and isNear and not isByABody(mind, mark.position) then
             table.insert(near, id)
         end
     end
