@@ -8701,7 +8701,7 @@
 			"realms": [
 				"server"
 			],
-			"experimental": true
+			"experimental": false
 		}
 	],
 	"HingeMotor.speed": [
@@ -8710,7 +8710,7 @@
 			"realms": [
 				"server"
 			],
-			"experimental": true
+			"experimental": false
 		}
 	],
 	"HingeMotor.torque": [
@@ -8719,7 +8719,7 @@
 			"realms": [
 				"server"
 			],
-			"experimental": true
+			"experimental": false
 		}
 	],
 	"HingeOptions.axis": [
@@ -8737,7 +8737,7 @@
 			"realms": [
 				"server"
 			],
-			"experimental": true
+			"experimental": false
 		}
 	],
 	"HingeOptions.pivot": [
@@ -17033,7 +17033,7 @@
 			"realms": [
 				"server"
 			],
-			"experimental": true
+			"experimental": false
 		}
 	],
 	"SavedJoint.motorSpeed": [
@@ -17042,7 +17042,7 @@
 			"realms": [
 				"server"
 			],
-			"experimental": true
+			"experimental": false
 		}
 	],
 	"SavedJoint.motorTorque": [
@@ -17051,7 +17051,7 @@
 			"realms": [
 				"server"
 			],
-			"experimental": true
+			"experimental": false
 		}
 	],
 	"SavedJoint.over": [
@@ -18623,7 +18623,7 @@
 			"realms": [
 				"server"
 			],
-			"experimental": true
+			"experimental": false
 		}
 	],
 	"ServerJoint.strength": [
@@ -31476,7 +31476,7 @@
 			"realms": [
 				"server"
 			],
-			"experimental": true
+			"experimental": false
 		}
 	],
 	"type HingeOptions": [

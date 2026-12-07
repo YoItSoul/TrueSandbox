@@ -672,8 +672,13 @@ all           read GunRecoilSettings.roll: number?
 all           read GunRecoilSettings.speed: number?
 all           read GunRecoilSettings.whileAiming: number?
 all           read GunRecoilSettings.yaw: number?
+server        export type HingeMotor = {...}
+server        read HingeMotor.angle: number?
+server        read HingeMotor.speed: number?
+server        read HingeMotor.torque: number?
 server        export type HingeOptions = {...}
 server        read HingeOptions.axis: vector
+server        read HingeOptions.motor: HingeMotor?
 server        read HingeOptions.pivot: vector?
 server        read HingeOptions.strength: (number | false)?
 server        export type Hit = PlayerHit
@@ -1532,6 +1537,9 @@ server        read SavedJoint.first: number
 server        read SavedJoint.firstBone: string?
 server        read SavedJoint.kind: JointKind
 server        read SavedJoint.length: number?
+server        read SavedJoint.motorAngle: number?
+server        read SavedJoint.motorSpeed: number?
+server        read SavedJoint.motorTorque: number?
 server        read SavedJoint.over: number?
 server        read SavedJoint.point: { number }?
 server        read SavedJoint.second: number
@@ -1685,6 +1693,7 @@ server        export type ServerHit = ServerRaycastHit
 server        declare extern type ServerJoint extends Joint
 server        ServerJoint.length: number?
 server        read ServerJoint.load: number?
+server        ServerJoint.motor: HingeMotor?
 server        ServerJoint.strength: number?
 server        function ServerJoint:destroy(): ()
 client        export type ServerList = {...}

@@ -31,7 +31,7 @@
 -- gun lists them with these, by `order` (see "Tools other mods
 -- define" below). The joining tools (Weld, Rope, Pulley, Winch,
 -- Hinge, Hydraulic, No collide, Ball joint, Slider, Elastic, Easy
--- weld) and the tools that place something (Balloon,
+-- weld, Motor) and the tools that place something (Balloon,
 -- Hoverball, Thruster) are defined that way too, as worked examples
 -- (see "The tool gun's own defined tools" below).
 -- ============================================================
@@ -296,6 +296,32 @@ Tools.define("easy_weld", {
     aims = "entities",
     order = 23,
     settings = { strengthSetting() },
+})
+
+-- Motor is a hinge that turns by itself: the second object spins
+-- about the way the second surface faces, at Speed, pushing with up
+-- to Torque. Forward and Back spin it either way while held (or flip
+-- it on and off, with Key toggles); with neither key it always runs.
+-- Back and forth makes it a muscle: it swings out by Swing and back,
+-- over and over, while it runs. Off, it swings free like a hinge.
+Tools.define("motor", {
+    title = "Motor",
+    category = "Joining",
+    hint = "Click two objects; the second turns by itself about the way its surface faces",
+    catches = 2,
+    aims = "entities",
+    order = 39,
+    settings = {
+        { id = "speed", title = "Speed", kind = "number", default = 90, min = 10, max = 720, step = 10, unit = "degrees/s", help = "How fast it turns." },
+        { id = "torque", title = "Torque", kind = "number", default = 1000, min = 100, max = 20000, step = 100, unit = "N m", help = "How hard it can push. A heavy load needs more." },
+        { id = "forward", title = "Forward", kind = "key", default = "", help = "Turns it one way. With no keys at all it always turns." },
+        { id = "back", title = "Back", kind = "key", default = "", help = "Turns it the other way." },
+        { id = "toggles", title = "Key toggles", kind = "switch", default = false, help = "On: a press switches it on or off. Off: it turns while you hold the key." },
+        { id = "backAndForth", title = "Back and forth", kind = "switch", default = false, help = "On: it swings out by Swing and back again, over and over, like a muscle." },
+        { id = "swing", title = "Swing", kind = "number", default = 90, min = 10, max = 180, step = 10, unit = "degrees", help = "How far it swings out, when it goes back and forth." },
+        strengthSetting(),
+    },
+    note = "It turns about the way the second surface you click faces.",
 })
 
 -- ============================================================

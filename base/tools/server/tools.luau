@@ -32,6 +32,7 @@ local Contraptions = require("./modules/contraptions")
 local Winches = require("./modules/winches")
 local Hydraulics = require("./modules/hydraulics")
 local Dynamite = require("./modules/dynamite")
+local Motors = require("./modules/motors")
 local Hoverballs = require("./modules/hoverballs")
 local Precision = require("./modules/precision")
 local Duplicating = require("./modules/duplicating")
@@ -497,7 +498,7 @@ end
 -- 5d. The joining tools
 -- ============================================================
 -- Weld, Rope, Pulley, Winch, Hinge, Hydraulic, No collide, Ball
--- joint, Slider, Elastic, and Easy weld are defined with
+-- joint, Slider, Elastic, Easy weld, and Motor are defined with
 -- Tools.define (shared/tools.luau), so Tools.use runs them with the
 -- player's settings for each, fitted to its list. Each aims only at
 -- things, so every catch has one. Each joint takes the tool's
@@ -629,6 +630,21 @@ Tools.onUse("easy_weld", function(player, catches, chosen)
     local first, second = catches[1], catches[2]
     Sticking.stickOn(first.entity :: ServerEntity, first, second)
     undoable(player, "Easy weld", Physics.weld(holdOf(first), holdOf(second), { strength = strengthOf(chosen, first, second) }))
+end)
+
+-- A motor is a hinge that turns by itself, about the way the second
+-- surface faces (server/modules/motors.luau).
+Tools.onUse("motor", function(player, catches, chosen)
+    local first, second = catches[1], catches[2]
+    undoable(player, "Motor", Motors.fitMotor(player, holdOf(first), holdOf(second), second.normal, strengthOf(chosen, first, second), {
+        speed = chosen.speed :: number,
+        torque = chosen.torque :: number,
+        forward = chosen.forward :: string,
+        back = chosen.back :: string,
+        toggles = chosen.toggles :: boolean,
+        backAndForth = chosen.backAndForth :: boolean,
+        swing = chosen.swing :: number,
+    }))
 end)
 
 Tools.onUse("hydraulic", function(player, catches, chosen)

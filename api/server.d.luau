@@ -612,7 +612,7 @@ export type Person = ServerPlayer | Character
 declare extern type ServerJoint extends Joint with
     length: number?
     strength: number?
-    motor: HingeMotor? -- experimental
+    motor: HingeMotor?
     read load: number?
     function destroy(self): ()
 end
@@ -713,9 +713,9 @@ export type SavedJoint = {
     read tension: number?,
     read collide: boolean?,
     read over: number?,
-    read motorSpeed: number?, -- experimental
-    read motorTorque: number?, -- experimental
-    read motorAngle: number?, -- experimental
+    read motorSpeed: number?,
+    read motorTorque: number?,
+    read motorAngle: number?,
     read angle: number?, -- experimental
     read swing: number?, -- experimental
     read twist: number?, -- experimental
@@ -912,17 +912,17 @@ export type RopeOptions = {
 --- A hinge's motor: it turns the hinge at speed degrees a second, pushing with up to torque
 --- newton-metres. With angle, degrees from where the hinge was made, it turns the hinge to that
 --- angle at up to speed and holds it there, instead of spinning.
-export type HingeMotor = { -- experimental
-    read speed: number?, -- experimental
-    read torque: number?, -- experimental
-    read angle: number?, -- experimental
+export type HingeMotor = {
+    read speed: number?,
+    read torque: number?,
+    read angle: number?,
 }
 
 export type HingeOptions = {
     read axis: vector,
     read pivot: vector?,
     read strength: (number | false)?,
-    read motor: HingeMotor?, -- experimental
+    read motor: HingeMotor?,
 }
 
 --- A ball joint (Physics.ball): it turns any way about pivot (the middle by default), up to swing

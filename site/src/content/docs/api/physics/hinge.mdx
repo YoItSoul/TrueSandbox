@@ -36,6 +36,8 @@ Physics.hinge(door, frame, {
 
 A positive angle or speed turns right-handed about the axis: point your right thumb along the axis, and your fingers curl the positive way. Saves keep how far a hinge has turned, and its motor.
 
+A hinge's `motor` can change while it lives, on the server (see [Joint fields](/api/physics/joint-fields/)): set it to start, stop, or turn it the other way. Base's Motor tool is built on that: its keys set the motor, and its Back and forth swings it out to an `angle` and back.
+
 ## Returns
 
 `ServerJoint`. A hinge has no length. See [every joint's fields](/api/physics/joint-fields/).
