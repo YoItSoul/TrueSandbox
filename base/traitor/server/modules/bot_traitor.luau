@@ -52,7 +52,10 @@ local STRIKE_METERS: { [string]: number } = { quiet_pistol = 8, secondary = 9, p
 -- this, the way a friend would.
 local FACING_COSINE = 0.6
 local POINT_BLANK_METERS = 3
-local LOSE_PREY_SECONDS = 6
+-- Out of sight, it goes to where it last saw them, round the corner,
+-- and lets them go only once they've been gone a while.
+local FOLLOW_METERS = 1.5
+local LOSE_PREY_SECONDS = 12
 -- How long it follows someone waiting for its moment, how close it
 -- keeps meanwhile (like someone walking along with them), and how far
 -- from anyone else they must be to be worth following.
@@ -66,6 +69,10 @@ local HURT_RECENTLY_SECONDS = 8
 local DESPERATE_METERS = 25
 local COMPANY_METERS = 30
 local COMPANY_MEMORY_SECONDS = 15
+local SEEK_MEMORY_SECONDS = 60
+-- Where it last saw someone, once it's this close and they're not
+-- there, is no longer worth walking to.
+local ARRIVED_METERS = 6
 
 local BotTraitor = {}
 
@@ -263,7 +270,8 @@ local function hunt(mind: Mind, bot: ServerPlayer, moment: Moment): boolean
         strike(mind, bot, prey, moment)
     else
         local isWalkingUp = isUnseen and isWatched and meters <= reach
-        closeIn(mind, bot, sighting, moment, if isWalkingUp then POINT_BLANK_METERS - 0.8 else STALK_METERS)
+        local keep = if not isInView then FOLLOW_METERS elseif isWalkingUp then POINT_BLANK_METERS - 0.8 else STALK_METERS
+        closeIn(mind, bot, sighting, moment, keep)
     end
     return true
 end
@@ -295,11 +303,18 @@ local function blendIn(mind: Mind, bot: ServerPlayer, moment: Moment)
         BotGear.take(mind, bot, pickup, moment.seconds)
         return
     end
+    -- Once it's ready to strike, it goes looking for people: anyone it
+    -- saw in the last minute, however far.
+    local isLooking = canHunt(mind, moment.now)
+    local memory = if isLooking then SEEK_MEMORY_SECONDS else COMPANY_MEMORY_SECONDS
     local closest: vector? = nil
-    local closestMeters = COMPANY_METERS
+    local closestMeters = if isLooking then math.huge else COMPANY_METERS
     for id, sighting in mind.sightings do
         local meters = vector.magnitude(sighting.position - bot.position)
-        if not isPartner(mind, id) and moment.now - sighting.at < COMPANY_MEMORY_SECONDS and meters < closestMeters then
+        local isAlive = mind.bodies[id] == nil
+        local isGoneFromThere = meters < ARRIVED_METERS and not mind.inView[id]
+        local isWorthIt = isAlive and not isGoneFromThere and not isPartner(mind, id)
+        if isWorthIt and moment.now - sighting.at < memory and meters < closestMeters then
             closest, closestMeters = sighting.position, meters
         end
     end
