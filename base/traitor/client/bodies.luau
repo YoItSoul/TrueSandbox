@@ -21,11 +21,10 @@
 local Shared = require("../shared/traitor")
 local KeyPrompt = require("./modules/key_prompt")
 local WorldTag = require("./modules/world_tag")
+local BodySearch = require("../shared/body_search")
 
-local SEARCH_REACH = 3
 -- A person's position is the middle of their body; a body lies this far below it.
 local BODY_BELOW_MIDDLE = 0.75
-local SEARCH_CONE = math.cos(math.rad(45))
 local LABEL_METERS = 12
 local CLUE_SECONDS = 6
 
@@ -96,12 +95,11 @@ local function bodyInSight(): Body?
         return nil
     end
     local nearest: Body? = nil
-    local nearestDistance = SEARCH_REACH
+    local nearestDistance = BodySearch.REACH
     for _, body in knownBodies() do
-        local toward = body.position - LocalPlayer.eyePosition
-        local distance = vector.magnitude(toward)
-        local isAhead = distance > 0 and vector.dot(toward / distance, LocalPlayer.lookDirection) >= SEARCH_CONE
-        if isAhead and distance < nearestDistance then
+        local dead = Players.get(body.matchId)
+        local distance = BodySearch.distance(LocalPlayer, body.position, if dead and not dead.isAlive then dead else nil)
+        if distance and distance < nearestDistance then
             nearest, nearestDistance = body, distance
         end
     end

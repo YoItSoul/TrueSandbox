@@ -21,11 +21,10 @@
 
 local Shared = require("../shared/traitor")
 local Roles = require("./modules/roles")
+local BodySearch = require("../shared/body_search")
 
-local SEARCH_REACH = 3
 -- A person's position is the middle of their body; a body lies this far below it.
 local BODY_BELOW_MIDDLE = 0.75
-local SEARCH_CONE = math.cos(math.rad(45))
 local EVERYONE: ValueOptions = { visibleTo = "everyone" }
 
 local ROLE_WORDS = { crew = "crew", traitor = "a traitor", inspector = "the inspector" }
@@ -122,15 +121,15 @@ Events.PlayerDied:connect(function(player, hit)
     table.insert(bodies, body)
 end)
 
--- The body the player looks at, close enough to reach.
+-- The body the player looks at, close enough to reach, with nothing
+-- solid in between (shared/body_search.luau).
 local function bodyInSight(player: ServerPlayer): Body?
     local nearest: Body? = nil
-    local nearestDistance = SEARCH_REACH
+    local nearestDistance = BodySearch.REACH
     for _, body in bodies do
-        local toward = spotOf(body) - player.eyePosition
-        local distance = vector.magnitude(toward)
-        local isAhead = distance > 0 and vector.dot(toward / distance, player.lookDirection) >= SEARCH_CONE
-        if isAhead and distance < nearestDistance then
+        local dead = Players.get(body.matchId)
+        local distance = BodySearch.distance(player, spotOf(body), if dead and not dead.isAlive then dead else nil)
+        if distance and distance < nearestDistance then
             nearest, nearestDistance = body, distance
         end
     end
