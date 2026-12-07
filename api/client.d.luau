@@ -10,6 +10,8 @@ export type UILevel = "world" | "hud" | "menu" | "popup"
 
 export type UILayout = "column" | "row" | "grid"
 
+export type UIFocusSide = "up" | "down" | "left" | "right" -- experimental
+
 export type UIAlign = "start" | "center" | "end"
 
 export type UIStyle = "sharp" | "soft" | "dark" | "light" | "glass"
@@ -54,6 +56,7 @@ declare extern type UIWidget with
     function destroy(self): ()
     function isValid(self): boolean
     function focus(self): ()
+    function setFocusNext(self, side: UIFocusSide, next: UIWidget?): () -- experimental
     function showFor(self, seconds: number): ()
 end
 

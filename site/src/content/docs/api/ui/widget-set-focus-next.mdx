@@ -1,0 +1,33 @@
+---
+title: widget:setFocusNext()
+description: Says which widget the focus moves to from this one, up, down, left or right.
+member: UIWidget:setFocusNext
+summary: Says which widget the focus moves to from this one, up, down, left or right.
+group: Every widget
+covers: [UIFocusSide]
+related: [UIWidget:focus]
+guide: /api/ui/#a-small-menu
+---
+
+Says which widget the focus moves to from this one when the player presses up, down, left or right, on a controller or the arrow keys. Without it, the focus goes to the nearest widget that way, which in a menu with columns isn't always the one a player expects.
+
+```lua
+local menu = UI.panel({ anchor = "center", layout = "row", gap = 24 })
+local maps = UI.panel({ parent = menu, gap = 8 })
+local lastMap = UI.button({ parent = maps, text = "Meadow" })
+local play = UI.button({ parent = menu, text = "Play", style = "primary" })
+lastMap:setFocusNext("right", play)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `side` | `UIFocusSide` | `"up"`, `"down"`, `"left"`, or `"right"`. |
+| `next` | `UIWidget?` | Where the focus goes. On a panel, the first control in it that shows. `nil` gives the usual choice back. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `side` isn't one of the four. | `A side is "up", "down", "left", or "right", not "sideways".` |
