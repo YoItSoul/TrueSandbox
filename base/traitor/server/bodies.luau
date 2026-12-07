@@ -22,6 +22,7 @@
 local Shared = require("../shared/traitor")
 local Roles = require("./modules/roles")
 local BodySearch = require("../shared/body_search")
+local WeaponWords = require("./modules/weapon_words")
 
 -- A person's position is the middle of their body; a body lies this far below it.
 local BODY_BELOW_MIDDLE = 0.75
@@ -138,10 +139,20 @@ end
 
 -- The inspector's game is told; "traitor:clue" says the same on the
 -- server, for a bot inspector, which has no game.
+-- "4 seconds", "1 minute": how long ago, the way a person says it.
+local function agoText(seconds: number): string
+    local count, unit = seconds, "second"
+    if seconds >= 60 then
+        count, unit = math.floor(seconds / 60), "minute"
+    end
+    return if count == 1 then `1 {unit}` else `{count} {unit}s`
+end
+
 local function tellInspector(inspector: ServerPlayer, body: Body)
     local seconds = math.floor(Timers.now() - body.diedAt)
-    local with = if body.weapon ~= "" then ` by {body.weapon}` else ""
-    Net.sendTo(Shared.Clue, inspector, { text = `{body.name} died {seconds} seconds ago{with}.` })
+    local weapon = WeaponWords.aWeapon(body.weapon)
+    local with = if weapon then `, by {weapon}` else ""
+    Net.sendTo(Shared.Clue, inspector, { text = `{body.name} died {agoText(seconds)} ago{with}.` })
     Messages.post("traitor:clue", {
         player = inspector.matchId,
         matchId = body.matchId,

@@ -24,6 +24,7 @@ local BotMoves = require("./bot_moves")
 local BotRound = require("./bot_round")
 local BotSenses = require("./bot_senses")
 local Roles = require("./roles")
+local WeaponWords = require("./weapon_words")
 
 type Mind = BotMind.Mind
 type Moment = BotFight.Moment
@@ -160,8 +161,8 @@ local function holdersOf(mind: Mind, weapon: string, victim: string): { string }
 end
 
 local function weighClue(mind: Mind, weapon: string, victim: string)
-    local descriptor = Weapons.get(weapon)
-    if not descriptor then
+    local aWeapon = WeaponWords.aWeapon(weapon)
+    if not aWeapon then
         return
     end
     local holders = holdersOf(mind, weapon, victim)
@@ -170,7 +171,7 @@ local function weighClue(mind: Mind, weapon: string, victim: string)
         BotEvidence.add(mind, holder, (if #holders == 1 then 50 else 25) * (if isTraitorGun then 1.5 else 1))
     end
     local dead = Players.get(victim)
-    local died = `{if dead then dead.name else "They"} died to a {string.lower(descriptor.title)}.`
+    local died = `{if dead then dead.name else "They"} died to {aWeapon}.`
     local only = if #holders == 1 then Players.get(holders[1]) else nil
     BotChat.say(mind, if only then `Watch {only.name}. {died}` else died)
 end
