@@ -71,7 +71,6 @@ local function draw(paint: Painter, width: number, height: number)
     local picked = pickedNow()
     paint:rect({ width = width, height = height, color = BACKGROUND, corners = UI.getTheme().sizes.corner })
     if not picked then
-        paint:text({ text = "Click a ragdoll's hand", x = PAD, y = PAD, textSize = TEXT_SIZE, color = TEXT })
         return
     end
     local hand = handNow(picked.side)
@@ -148,8 +147,10 @@ local function start(isOut: () -> boolean, card: UIPanel)
             Pad.layered(`finger_{entry.name}`, slot, isPicked, act)
         end
     end
+    -- The strip shows only once a hand is picked: the tool's own name
+    -- on the card says what it's for.
     Events.Update:connect(function()
-        strip.visible = isOut()
+        strip.visible = isOut() and pickedNow() ~= nil
     end)
 end
 

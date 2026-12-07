@@ -67,7 +67,6 @@ local function draw(paint: Painter, width: number, height: number)
     local shown = shownNow()
     paint:rect({ width = width, height = height, color = BACKGROUND, corners = UI.getTheme().sizes.corner })
     if not shown then
-        paint:text({ text = "Click a ragdoll's face", x = PAD, y = PAD, textSize = TEXT_SIZE, color = TEXT })
         return
     end
     local title = if shown.preset then `{shown.preset} · {shown.eyes}` else shown.eyes
@@ -133,8 +132,10 @@ local function start(isOut: () -> boolean, card: UIPanel)
             Pad.layered(`face_{entry.name}`, slot, isPicked, act)
         end
     end
+    -- The strip shows only once a face is picked: the tool's own name
+    -- on the card says what it's for.
     Events.Update:connect(function()
-        local out = isOut()
+        local out = isOut() and shownNow() ~= nil
         strip.visible = out
         if out then
             strip.height = heightFor(shownNow())
