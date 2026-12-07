@@ -168,16 +168,17 @@ end
 -- "context_menu:pick" { id }). With a mouse, C does that.
 local PICK_MORE = "Pick more…"
 
-local function addPickMore(parent: UIParent, target: Entity?)
-    if not target or Input.lastDevice() ~= "controller" then
-        return
+local function addPickMore(parent: UIParent, target: Entity?): UICard?
+    if Input.lastDevice() ~= "controller" then
+        return nil
     end
     local row = UI.card({ parent = parent, style = "quiet", layout = "row", gap = 12, width = ROW_WIDTH })
     UI.label({ parent = row, text = PICK_MORE })
     row.pressed:connect(function()
         close()
-        Messages.post("context_menu:pick", { id = target.id })
+        Messages.post("context_menu:pick", { id = if target then target.id else nil })
     end)
+    return row
 end
 
 local function listHeight(interactions: { OfferedInteraction }): number
@@ -193,6 +194,13 @@ local function open(offer: InteractionOffer)
     if #offer.interactions == 0 then
         local words = if offer.target then NOTHING_HERE else NOTHING_IN_REACH
         UI.label({ parent = opened, text = Translations.text(words), role = "small" })
+        -- On a controller, picking can start from here too, aiming at
+        -- nothing, so the menu stays until B or a choice shuts it.
+        local pickMore = addPickMore(opened, offer.target)
+        if pickMore then
+            pickMore:focus()
+            return
+        end
         Timers.after(settings.emptySeconds, function()
             if window == opened then
                 close()

@@ -1,6 +1,6 @@
 # Interaction Menu
 
-Look at something and hold **G** (the left shoulder button on a controller) to see a small menu of what you can do with it, like **Freeze** or **Unfreeze**. Let go of G with the pointer over one, or click it, and it happens; tap G instead of holding it and the menu stays open until you pick one, tap G again, or press Escape (B on a controller). On a controller the last row, **Pick more…**, starts picking several things with the crosshair, this one first (the context menu does the picking, on `"context_menu:pick"` { id }).
+Look at something and hold **G** (the left shoulder button on a controller) to see a small menu of what you can do with it, like **Freeze** or **Unfreeze**. Let go of G with the pointer over one, or click it, and it happens; tap G instead of holding it and the menu stays open until you pick one, tap G again, or press Escape (B on a controller). On a controller the last row, **Pick more…**, starts picking several things with the crosshair, this one first. It shows even when you aim at nothing, so picking can start anywhere (the context menu does the picking, on `"context_menu:pick"` { id? }).
 
 ## For modders
 

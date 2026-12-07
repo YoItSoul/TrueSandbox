@@ -633,7 +633,7 @@ Events.LocalPlayerDied:connect(putAway)
 -- menu for everything picked, and Done (or B) stops. You keep walking
 -- and looking while you pick.
 
-local PickAsked = Messages.define("context_menu:pick", { id = "number" })
+local PickAsked = Messages.define("context_menu:pick", { id = "number?" })
 local PICK_BAR_OFFSET = { x = -32, y = -150 }
 
 local pickBar: UIPanel? = nil
@@ -702,8 +702,8 @@ local function startPicking(first: Entity?)
     pickIt:focus()
 end
 
-Messages.listen(PickAsked, function(asked: { id: number })
-    startPicking(Entities.get(asked.id))
+Messages.listen(PickAsked, function(asked: { id: number? })
+    startPicking(if asked.id then Entities.get(asked.id) else nil)
 end)
 
 Events.LocalPlayerDied:connect(stopPicking)

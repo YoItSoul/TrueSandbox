@@ -10,7 +10,7 @@ Tap **C** (or hold it) for a pointer, and pick things with it:
 - Hold C, select, and let go to see the list straight away.
 - Tap C again, or press Escape, to put the pointer away. You can keep walking while it's out.
 
-On a controller, which has no pointer, the crosshair is one: **Pick more…** in the interaction menu (LB) starts picking with what you looked at. A small bar in the corner takes the buttons while you pick: **A** on Pick picks or unpicks what the crosshair is on, **What to do** opens the menu for everything picked, and **Done** (or B) stops. You keep walking and looking while you pick.
+On a controller, which has no pointer, the crosshair is one: **Pick more…** in the interaction menu (LB) starts picking, with what you looked at already picked if there was something. A small bar in the corner takes the buttons while you pick: **A** on Pick picks or unpicks what the crosshair is on, **What to do** opens the menu for everything picked, and **Done** (or B) stops. You keep walking and looking while you pick.
 
 ## For modders
 
