@@ -19215,6 +19215,15 @@
 			"experimental": false
 		}
 	],
+	"ServerPlayer.weaponsAway": [
+		{
+			"declaration": "ServerPlayer.weaponsAway: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"ServerPlayer.worn": [
 		{
 			"declaration": "read ServerPlayer.worn: { string }",

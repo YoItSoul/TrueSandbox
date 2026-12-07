@@ -5,14 +5,15 @@
 -- ============================================================
 -- Use (E) gets you into the vehicle you're looking at, or out of the
 -- one you're in; the server handles that (see server/vehicles.luau).
--- The number keys change seats.
+-- Crouch (Ctrl) and a seat's number change seats; the number keys on
+-- their own still change weapons, so passengers keep theirs.
 -- While you ride, the camera circles the vehicle with your mouse: a
 -- camera rig on the "tool" layer that follows the vehicle and turns
 -- with your look (turnWith = "look"), so it sits behind where you
 -- look, a little above. The engine moves it every frame, eased, and
 -- stops it in front of walls. Your look turns with the vehicle, so
--- with the mouse still it stays behind as you drive. Crouch (Ctrl)
--- switches to your own eyes in the seat and back.
+-- with the mouse still it stays behind as you drive. Tapping crouch
+-- (Ctrl) on its own switches to your own eyes in the seat and back.
 -- ============================================================
 
 local Shared = require("../shared/vehicles")
@@ -32,16 +33,26 @@ local CHASE = table.freeze({
 -- ============================================================
 -- 1. Changing seats
 -- ============================================================
--- The number keys ask the server for that seat (seat 1 is usually the
--- driver's). We only ask for a seat the vehicle has and that isn't
--- yours already. Whether you may move is the server's call alone: the
--- game mode may have turned seat switching off, a mod may keep you out
--- of that seat, or someone may have just sat there.
+-- Holding crouch (Ctrl), a number key asks the server for that seat
+-- (seat 1 is usually the driver's). Without crouch, the number keys are
+-- the weapon keys as always: while you sit, the game leaves a number
+-- pressed with crouch held to us and picks no weapon with it. We only
+-- ask for a seat the vehicle has and that isn't yours already. Whether
+-- you may move is the server's call alone: the game mode may have
+-- turned seat switching off, a mod may keep you out of that seat, or
+-- someone may have just sat there.
+
+local crouch = Input.action("crouch")
+local pickedSeat = false -- Whether a number went with this press of crouch.
 
 Events.KeyPressed:connect(function(key)
     local seat = tonumber(key)
     local vehicle = if LocalPlayer:isValid() then LocalPlayer.seat else nil
-    if seat and vehicle and vehicle.seats[seat] and LocalPlayer.seatNumber ~= seat then
+    if not seat or not vehicle or not crouch:isDown() then
+        return
+    end
+    pickedSeat = true
+    if vehicle.seats[seat] and LocalPlayer.seatNumber ~= seat then
         Net.send(Shared.ChangeSeat, { seat = seat })
     end
 end)
@@ -96,8 +107,14 @@ end)
 local chase: CameraRig? = nil
 local inFirstPerson = false
 
-Input.action("crouch").pressed:connect(function()
-    if LocalPlayer:isValid() and LocalPlayer.seat then
+-- Crouch switches the camera when it's let go without a seat's number,
+-- so changing seats leaves the camera as it was.
+crouch.pressed:connect(function()
+    pickedSeat = false
+end)
+
+crouch.released:connect(function()
+    if LocalPlayer:isValid() and LocalPlayer.seat and not pickedSeat then
         inFirstPerson = not inFirstPerson
     end
 end)

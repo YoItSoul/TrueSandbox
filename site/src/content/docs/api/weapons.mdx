@@ -340,9 +340,18 @@ player:removeWeapon({ slot = "melee" })   -- everything in the melee slot
 
 A name no mod defined is an error, except in `hasWeapon`, which answers `false`. `equip`, `quickSwitch`, and `removeWeapon` used to read text as a slot name. A slot name that isn't also a weapon's name still works that way until API 1.0, with a warning in the log.
 
+### Putting weapons away
+
+`player.weaponsAway = true` puts the weapon in the player's hands away, with its holster animation, and keeps every weapon away: firing, aiming, reloading, the fire mode key, and the weapon keys do nothing. A weapon you give or `equip` meanwhile waits. `false` draws the one that was out, or the one you equipped. The vehicles mod does this for drivers, so their hands are on the wheel.
+
+```lua given="player: ServerPlayer"
+player.weaponsAway = true  -- hands busy: climbing, carrying, driving
+player.weaponsAway = false -- the same weapon comes back out
+```
+
 ### Slots
 
-Players carry weapons in slots. Each slot holds a list, in the order the weapons were given, and the inventory runs through the slots in order. The number keys pick a slot, and pressing the same number again goes to the next weapon in it.
+Players carry weapons in slots. Each slot holds a list, in the order the weapons were given, and the inventory runs through the slots in order. The number keys pick a slot, and pressing the same number again goes to the next weapon in it. While a player sits in a seat, a number pressed with crouch held picks no weapon: it's left to mods, and the vehicles mod changes seats with it.
 
 The built-in slots are `primary` (1), `secondary` (2), `melee` (3), `tool` (4), and `utility` (5), and each holds up to 9 weapons. The number keys follow that order, so a mode that lists its own slots moves the keys with them. A game mode can change that with `Weapons.setSlots` on the server, which lists the slots in order with how many each holds:
 

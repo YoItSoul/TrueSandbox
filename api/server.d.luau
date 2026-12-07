@@ -530,6 +530,9 @@ declare extern type ServerPlayer extends Player with
     read weapons: ServerWeaponSlots -- deprecated: use inventory or weaponsIn(slot)
     read inventory: { ServerWeapon }
     read activeWeapon: ServerWeapon?
+    -- true puts the weapon in hand away and keeps every weapon away: no firing, reloading, or
+    -- changing weapons. false brings back the one that was out.
+    weaponsAway: boolean
     function weaponsIn(self, slot: WeaponSlot): { ServerWeapon }
     function setValue(self, key: string, value: (JsonValue | Entity)?, options: ValueOptions?): ()
     function getEntity(self, key: string): ServerEntity?

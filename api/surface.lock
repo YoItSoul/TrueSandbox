@@ -1756,6 +1756,7 @@ server        ServerPlayer.voiceMuted: boolean
 server        ServerPlayer.walkSpeed: number
 server        read ServerPlayer.watching: ServerPlayer?
 server        read ServerPlayer.weapons: ServerWeaponSlots
+server        ServerPlayer.weaponsAway: boolean
 server        function ServerPlayer:ban(reason: string, options: BanOptions?): ()
 server        function ServerPlayer:damage(amount: number, options: DamageOptions?): ()
 server        function ServerPlayer:equip(weapon: ServerWeapon | WeaponDescriptor | string | WeaponInSlot): ()

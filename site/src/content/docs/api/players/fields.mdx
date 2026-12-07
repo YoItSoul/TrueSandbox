@@ -59,5 +59,6 @@ print(player.name, player.health, player.isAlive)
 | `held`, `holdDistance`, `turningHeld`, `turnStep` |  | Only on the server. See [`grab`](/api/players/grab/). |
 | `seat`, `seatNumber` |  | See [Seats](/api/seats/). |
 | `activeWeapon`, `inventory` |  | See [Weapons](/api/weapons/). The old `weapons` field still works, but it's deprecated. |
+| `weaponsAway` | `boolean` | Only on the server, which can change it. `true` puts the weapon in hand away and keeps every weapon away. See [Putting weapons away](/api/weapons/#putting-weapons-away). |
 
 On a client, `LocalPlayer` is this game's player. Before you join, `isAlive`, `isSpectating`, and `isValid()` are all `false`. Reading anything else gives an error until `Events.LocalPlayerSpawned` fires.

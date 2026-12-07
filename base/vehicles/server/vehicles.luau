@@ -8,13 +8,14 @@
 -- whether it's the driver's. A person sits with player:sit(vehicle,
 -- seatNumber), and every physics step the server turns the driver's
 -- movement keys (player.moveInput) into vehicle:drive({ throttle, steer,
--- brake }). Passengers just ride. Someone another mod seats with
+-- brake }). The driver's hands are on the wheel, so their weapons are
+-- put away; passengers keep theirs. Someone another mod seats with
 -- player:sit drives and gets out the same way (section 2).
 --
 -- Other server mods change how it works with messages, so nobody needs
 -- a vehicles mod of their own:
 --   post "vehicles:setup"        { seatSwitching, steerSpeed, stepOut,
---                                lowGear }: section 1
+--                                lowGear, armedDrivers }: section 1
 --   listen "vehicles:taking_seat"  { player, vehicle, seat, from?,
 --                                driver, allowed } before anyone gets
 --                                in or changes seats, asked with
@@ -38,7 +39,8 @@ local Shared = require("../shared/vehicles")
 -- make every car undrivable.
 
 local settings = {
-    seatSwitching = true, -- Whether the number keys move you to another seat.
+    seatSwitching = true, -- Whether crouch and a seat's number move you to that seat.
+    armedDrivers = false, -- Whether drivers keep their weapons out while they drive.
     steerSpeed = 3, -- How fast the wheel turns from straight to full lock, per second (0.1 to 20).
     stepOut = 1.6, -- How far out from your seat's side you land getting out, in meters (0 to 5).
     lowGear = 1.6, -- How hard the engine pulls while you hold run, like a lower gear (0 to 2).
@@ -59,8 +61,15 @@ Messages.takeSettings("vehicles:setup", settings, {
 -- 2. Who sits where
 -- ============================================================
 
--- feetOn is the seat whose pedals the rider's feet are on, if any.
-type Ride = { vehicle: ServerEntity, seat: number, steer: number, feetOn: number? }
+-- feetOn is the seat whose pedals the rider's feet are on, if any, and
+-- handsOnWheel whether we put the rider's weapons away to drive.
+type Ride = {
+    vehicle: ServerEntity,
+    seat: number,
+    steer: number,
+    feetOn: number?,
+    handsOnWheel: boolean?,
+}
 
 local rides: { [string]: Ride } = {}
 
@@ -91,10 +100,19 @@ local function freeSeatsNearestFirst(vehicle: ServerEntity, from: vector): { num
 end
 
 -- Another mod may have sat someone in that seat itself, and sit says
--- no then, so we only note a ride that really started.
+-- no then, so we only note a ride that really started. Someone moving
+-- to another seat keeps where their hands and feet were, so the next
+-- step can take them off the wheel and the pedals.
 local function seatIn(player: ServerPlayer, vehicle: ServerEntity, seat: number)
     if player:sit(vehicle, seat) then
-        rides[player.matchId] = { vehicle = vehicle, seat = seat, steer = 0 }
+        local was = rides[player.matchId]
+        rides[player.matchId] = {
+            vehicle = vehicle,
+            seat = seat,
+            steer = 0,
+            feetOn = if was then was.feetOn else nil,
+            handsOnWheel = if was then was.handsOnWheel else nil,
+        }
     end
 end
 
@@ -125,12 +143,35 @@ local function keepFeetOnPedals(player: ServerPlayer, ride: Ride)
     footOnPedals(player, ride, if drives and hasPedals(ride.vehicle) then ride.seat else nil)
 end
 
+-- ------------------------------------------------------------
+-- Hands on the wheel
+-- ------------------------------------------------------------
+-- The driver puts their weapons away (player.weaponsAway): no firing,
+-- reloading, or changing weapons while they drive. Moving to a
+-- passenger's seat or getting out brings back the weapon they had out.
+-- Passengers keep theirs. A game mode that wants armed drivers says so
+-- with armedDrivers in "vehicles:setup".
+
+local function handsOnWheel(player: ServerPlayer, ride: Ride, isOnWheel: boolean)
+    if (ride.handsOnWheel == true) == isOnWheel then
+        return
+    end
+    ride.handsOnWheel = isOnWheel
+    player.weaponsAway = isOnWheel
+end
+
+local function keepHandsOnWheel(player: ServerPlayer, ride: Ride)
+    local drives = ride.vehicle.seats[ride.seat].drives == true
+    handsOnWheel(player, ride, drives and not settings.armedDrivers)
+end
+
 -- A driver who's gone leaves the car braking, not rolling on.
 local function endRide(matchId: string, ride: Ride)
     rides[matchId] = nil
     local player = Players.get(matchId)
     if player and player:isValid() then
         footOnPedals(player, ride, nil)
+        handsOnWheel(player, ride, false)
     end
     if ride.vehicle:isValid() and ride.vehicle.seats[ride.seat].drives then
         ride.vehicle:drive({ brake = 1 })
@@ -159,7 +200,12 @@ local function noteRidesFromElsewhere()
             continue
         end
         if ride == nil or ride.vehicle.id ~= vehicle.id then
-            rides[player.matchId] = { vehicle = vehicle :: ServerEntity, seat = seat, steer = 0 }
+            rides[player.matchId] = {
+                vehicle = vehicle :: ServerEntity,
+                seat = seat,
+                steer = 0,
+                handsOnWheel = if ride then ride.handsOnWheel else nil,
+            }
         elseif ride.seat ~= seat then
             if vehicle.seats[ride.seat].drives then
                 ride.vehicle:drive({ brake = 1 })
@@ -273,10 +319,10 @@ local function getIn(player: ServerPlayer, vehicle: ServerEntity)
     end
 end
 
--- Changing seats. The number keys only ask (client/vehicles.luau), and
--- the server decides. With seatSwitching off, nothing happens, and
--- nobody is asked. A seat that's taken or doesn't exist does nothing
--- either: you can see why.
+-- Changing seats. Crouch and a seat's number only ask
+-- (client/vehicles.luau), and the server decides. With seatSwitching
+-- off, nothing happens, and nobody is asked. A seat that's taken or
+-- doesn't exist does nothing either: you can see why.
 Net.listen(Shared.ChangeSeat, function(player, request)
     local ride = rides[player.matchId]
     local seat = math.floor(request.seat)
@@ -308,6 +354,9 @@ local function getOut(player: ServerPlayer)
     local ride = rides[player.matchId]
     rides[player.matchId] = nil
     player:stand()
+    if ride then
+        handsOnWheel(player, ride, false)
+    end
     if not ride or not ride.vehicle:isValid() then
         return
     end
@@ -360,6 +409,7 @@ Events.FixedUpdate:connect(function(deltaSeconds: number)
             continue
         end
         keepFeetOnPedals(player, ride)
+        keepHandsOnWheel(player, ride)
         if not ride.vehicle.seats[ride.seat].drives then
             continue
         end

@@ -57,16 +57,17 @@ Shots and [raycasts](/api/physics/raycast/) hit a vehicle's wheels: the hit land
 
 Everyone's game shows a vehicle from how it moves, with nothing more sent for it: its wheels turn and spin, and a part marked `steers = true` in [models.toml](/start/mod-format/#vehicles), like the steering wheel, turns with the steering. It shows the steering the wheels have while the vehicle moves, so a steering wheel turned while standing still stays where it was until the vehicle moves.
 
-A vehicle with an `engine_sound` hums at the vehicle while someone sits in the driver's seat, and falls quiet when they get out. Its pitch rises and it gets louder as the engine revs: with speed, more so when `power` is above 1 (a low gear), and with the throttle while standing still. `engine_pitch` and `engine_top_speed` tune it; the vehicles mod has a stand-in engine loop, `vehicles:engine`.
+A vehicle with an `engine_sound` hums at the vehicle while someone sits in the driver's seat, and falls quiet when they get out. It keeps its full volume out to 10 m, so the driver hears it well from the camera behind the vehicle. Its pitch rises and it gets louder as the engine revs: with speed, more so when `power` is above 1 (a low gear), and with the throttle while standing still. `engine_pitch` and `engine_top_speed` tune it; the vehicles mod has a stand-in engine loop, `vehicles:engine`.
 
 ## The vehicles mod
 
 The base vehicles mod is the usual way in and out, and a good one to learn from.
 
 - **Use** (E, unless you changed it) on a vehicle gets you in, in the free seat nearest you, and again gets you out, beside your seat. It goes through [Use](/api/use/): every vehicle is `usable` with the prompt "Get in".
-- **1** to **9** move you to that seat, if it's free and the server allows it.
+- **Crouch** (Ctrl) and **1** to **9** move you to that seat, if it's free and the server allows it. The number keys on their own still change weapons.
+- The driver puts their weapons away while they drive ([`player.weaponsAway`](/api/weapons/#putting-weapons-away)), and gets the one they had out back when they get out or move to a passenger's seat. Passengers keep theirs.
 - Forward and back are the throttle, left and right steer, and jump brakes. Holding run drops a gear for more pull. Only the driver's seat drives.
-- The camera circles the vehicle with your mouse. Crouch (Ctrl) switches to your own eyes in the seat, and back.
+- The camera circles the vehicle with your mouse. Tapping crouch (Ctrl) on its own switches to your own eyes in the seat, and back.
 - When a mod keeps you out of a seat, a small card low in the middle of the screen says why, for a few seconds.
 
 ### Changing it from your mod
@@ -75,7 +76,7 @@ Don't edit or copy the vehicles mod. Send it messages from a mod of your own, on
 
 | Topic | What it does |
 | --- | --- |
-| `vehicles:setup` | Post it. `seatSwitching` (on to start with): `false` keeps everyone in the seat they got into, and the number keys do nothing. `steerSpeed` (0.1 to 20, default 3): how fast the wheel turns to full lock, per second. `lowGear` (0 to 2, default 1.6): how hard the engine pulls while you hold run. `stepOut` (0 to 5 m, default 1.6): how far beside your seat you land when you get out. Any you leave out stay as they were. A value that doesn't fit is ignored, and a warning in the log names it and its range. |
+| `vehicles:setup` | Post it. `seatSwitching` (on to start with): `false` keeps everyone in the seat they got into, and crouch with a number does nothing. `armedDrivers` (off to start with): `true` lets drivers keep their weapons out. `steerSpeed` (0.1 to 20, default 3): how fast the wheel turns to full lock, per second. `lowGear` (0 to 2, default 1.6): how hard the engine pulls while you hold run. `stepOut` (0 to 5 m, default 1.6): how far beside your seat you land when you get out. Any you leave out stay as they were. A value that doesn't fit is ignored, and a warning in the log names it and its range. |
 | `vehicles:taking_seat` | Asked with [`Messages.ask`](/api/messages/#asking-every-mod) before anyone gets in or changes seats: `player` (their match id), `vehicle` (its id), `seat` (the seat they'd take), `from` (the seat they're in now; left out when they're getting in), `driver` (whether that seat drives), and `allowed` (`true`). Set `allowed = false` to keep them out of it, with `reason`, a line they're told on screen. A listener that errors keeps them out too. |
 
 ```lua server

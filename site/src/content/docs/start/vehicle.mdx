@@ -160,7 +160,7 @@ Drive it and change one number at a time:
 | --- | --- |
 | Pulls too weakly or too hard | `engine_force`, which is per driven wheel, so four driven wheels push four times as hard. |
 | Spins round at full lock | Less `steering_degrees`, or more `grip` on the back wheels. |
-| Rolls over in a hard turn | Lower its `center_of_mass`, below the wheels' middles. |
+| Rolls over in a hard turn | Lower its `center_of_mass`, below the wheels' middles, or less `roll_influence` on the wheels. |
 | Bounces, or its body hits the ground | `suspension_stiffness` and `suspension_travel` on the wheels. |
 | Stops too slowly | More `brake_force`. |
 
