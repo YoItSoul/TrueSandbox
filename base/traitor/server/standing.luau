@@ -17,13 +17,16 @@
 -- own row): a number that dropped mid-round for everyone to see would
 -- give away who just hurt their own side.
 --
--- It lasts the session, and leaving doesn't reset it: it's kept by
--- serverId (matchId for players with no account, like bots), so
+-- It's remembered by who the player is (modules/standing_store.luau):
+-- leaving, a new map, or the server restarting doesn't reset it, so
 -- someone who comes back, even mid-round, has what they left with.
+-- Players who can't be remembered, like bots, are kept by matchId for
+-- this match only.
 -- ============================================================
 
 local Shared = require("../shared/traitor")
 local Roles = require("./modules/roles")
+local StandingStore = require("./modules/standing_store")
 -- penaltyPerDamage, killPenalty, roundRecovery, fullDamageFrom, and
 -- leastDamageShare, changed with "traitor:setup".
 local settings = require("./modules/settings").values
@@ -36,6 +39,8 @@ local FULL = 100
 local standing: { [string]: number } = {}
 -- That key for each matchId, kept after they leave.
 local keys: { [string]: string } = {}
+-- Keys whose standing changed since it was last kept.
+local unsaved: { [string]: boolean } = {}
 -- How hard each player hits this round, from the standing it started with.
 local damageShare: { [string]: number } = {}
 local isPlaying = false
@@ -70,7 +75,9 @@ local function showNext(matchId: string)
 end
 
 local function setStanding(matchId: string, value: number)
-    standing[keyOf(matchId)] = math.clamp(value, 0, FULL)
+    local key = keyOf(matchId)
+    standing[key] = math.clamp(value, 0, FULL)
+    unsaved[key] = true
     if isPlaying then
         showNext(matchId)
     else
@@ -107,8 +114,24 @@ end
 
 -- Someone joining mid-round has what they left with, in effect until
 -- the round is over.
+-- Keeps every changed standing that can be kept.
+local function keepChanged()
+    local changed: { [string]: number } = {}
+    for key in unsaved do
+        if standing[key] ~= nil and StandingStore.canKeep(key) then
+            changed[key] = standing[key]
+        end
+    end
+    table.clear(unsaved)
+    StandingStore.save(changed)
+end
+
 Events.PlayerJoined:connect(function(player)
-    keys[player.matchId] = player.serverId or player.matchId
+    local stored = StandingStore.keyOf(player)
+    keys[player.matchId] = stored or player.matchId
+    if stored and standing[stored] == nil then
+        standing[stored] = StandingStore.load(stored)
+    end
     if isPlaying then
         damageShare[player.matchId] = shareFor(player.matchId)
     end
@@ -131,6 +154,7 @@ Messages.listen("traitor:phase", function(data: any)
         for _, player in Players.all() do
             show(player.matchId)
         end
+        keepChanged()
         kickTheWorst()
     end
 end)
@@ -170,4 +194,9 @@ Events.PlayerDied:connect(function(player, hit)
     if isPlaying and attacker and attacker.matchId ~= player.matchId and sameSide(attacker.matchId, player.matchId) then
         setStanding(attacker.matchId, standingOf(attacker.matchId) - settings.killPenalty)
     end
+end)
+
+-- Someone leaving keeps what they had, for when they come back.
+Events.PlayerLeft:connect(function()
+    keepChanged()
 end)
