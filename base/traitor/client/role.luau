@@ -32,13 +32,22 @@ local function aboveHealth(): number
     return 32 + math.round(text * 3.2) + math.round(text * 0.6)
 end
 local BANNER_SECONDS = 4
-local PADDING = 16
-local EDGE_BAR = 6 -- a bar in the role's color
 
--- How tall each card is, from the theme's text sizes.
-local themeSizes = UI.getTheme().sizes
-local ROLE_CARD_HEIGHT = PADDING * 2 + HudCard.linesHeight(themeSizes.bodyText, themeSizes.smallText)
-local BANNER_HEIGHT = PADDING * 3 + HudCard.linesHeight(themeSizes.titleText, themeSizes.bodyText) + EDGE_BAR
+-- Every size follows the game's HUD text (HudCard.sizes), so the
+-- cards grow with the screen like Base's health card under them.
+local function edgeBar(): number -- a bar in the role's color
+    return math.max(4, math.round(HudCard.sizes().text * 0.3))
+end
+
+local function roleCardHeight(): number
+    local size = HudCard.sizes()
+    return size.pad * 2 + HudCard.linesHeight(size.text, size.small)
+end
+
+local function bannerHeight(): number
+    local size = HudCard.sizes()
+    return size.pad * 3 + HudCard.linesHeight(size.big, size.text) + edgeBar()
+end
 
 type Look = { title: string, banner: string, line: string }
 local LOOKS: { [string]: Look } = {
@@ -95,7 +104,7 @@ local function paintBar(paint: Painter, area: { x: number, y: number, width: num
         width = area.width,
         height = area.height,
         color = RoleColors.of(role),
-        corners = EDGE_BAR / 2,
+        corners = if UI.getTheme().sizes.corner > 0 then area.width / 2 else 0,
     })
 end
 
@@ -115,36 +124,50 @@ end
 -- ============================================================
 -- Your role, above the health card
 -- ============================================================
--- The role in its color, and one line under it, in the theme's body
--- and small text sizes. Painted again only when something on it
--- changes (see "Keeping up" below).
+-- The role in its color, and one line under it, in the HUD text and a
+-- little smaller. Painted again only when something on it changes
+-- (see "Keeping up" below).
+
+local function roleTextLeft(): number
+    local size = HudCard.sizes()
+    return math.round(size.pad / 2) + edgeBar() + size.pad
+end
+
+-- Wide enough for its line, and at least 20 times the text.
+local function roleCardWidth(): number
+    local size = HudCard.sizes()
+    local role = shownRole
+    local lineWidth = if role then UI.measure(roleLine(role), { textSize = size.small }) else 0
+    return math.max(size.text * 20, roleTextLeft() + lineWidth + size.pad)
+end
 
 local roleCard = UI.canvas({
     anchor = "bottom_left",
     offset = { x = EDGE, y = -aboveHealth() },
     width = 420,
-    height = ROLE_CARD_HEIGHT,
+    height = roleCardHeight(),
     visible = false,
     draw = function(paint, width, height)
         local role, mine = shownRole, look()
         if not role or not mine then
             return
         end
-        local theme = UI.getTheme()
-        local sizes = theme.sizes
-        local textLeft = EDGE_BAR + PADDING * 1.5
-        local lineY = PADDING + HudCard.lineHeight(sizes.bodyText)
+        local size = HudCard.sizes()
+        local pad = size.pad
+        local textLeft = roleTextLeft()
+        local lineY = pad + HudCard.lineHeight(size.text)
         HudCard.paint(paint, width, height)
-        paintBar(paint, { x = PADDING / 2 + 4, y = PADDING, width = EDGE_BAR, height = height - PADDING * 2 }, role)
+        paintBar(paint, { x = math.round(pad / 2), y = pad, width = edgeBar(), height = height - pad * 2 }, role)
         paint:text({
             text = mine.title,
             x = textLeft,
-            y = PADDING,
-            textSize = sizes.bodyText,
+            y = pad,
+            textSize = size.text,
             bold = true,
             color = RoleColors.forText(role),
         })
-        paint:text({ text = roleLine(role), x = textLeft, y = lineY, textSize = sizes.smallText, color = theme.colors.muted })
+        local muted = UI.getTheme().colors.muted
+        paint:text({ text = roleLine(role), x = textLeft, y = lineY, textSize = size.small, color = muted })
     end,
 })
 
@@ -152,31 +175,43 @@ local roleCard = UI.canvas({
 -- "You are a traitor", in the middle for a few seconds
 -- ============================================================
 
+-- As wide as its words, and at least 32 times the text; it sits well
+-- above the crosshair.
+local function bannerWidth(): number
+    local size = HudCard.sizes()
+    local mine = look()
+    local widest = 0
+    if mine then
+        widest = math.max(UI.measure(mine.banner, { textSize = size.big, bold = true }), UI.measure(mine.line, { textSize = size.text }))
+    end
+    return math.max(size.text * 32, widest + size.pad * 2)
+end
+
 local banner = UI.canvas({
     anchor = "center",
     offset = { x = 0, y = -160 },
     width = 680,
-    height = BANNER_HEIGHT,
+    height = bannerHeight(),
     visible = false,
     draw = function(paint, width, height)
         local role, mine = shownRole, look()
         if not role or not mine then
             return
         end
-        local theme = UI.getTheme()
-        local sizes = theme.sizes
-        local lineY = PADDING + HudCard.lineHeight(sizes.titleText)
+        local size = HudCard.sizes()
+        local pad = size.pad
+        local lineY = pad + HudCard.lineHeight(size.big)
         HudCard.paint(paint, width, height)
-        local barY = height - PADDING - EDGE_BAR
+        local bar = edgeBar()
         paintCentred(paint, width, {
             text = mine.banner,
-            y = PADDING,
-            textSize = sizes.titleText,
+            y = pad,
+            textSize = size.big,
             bold = true,
             color = RoleColors.forText(role),
         })
-        paintCentred(paint, width, { text = mine.line, y = lineY, textSize = sizes.bodyText, color = theme.colors.text })
-        paintBar(paint, { x = PADDING, y = barY, width = width - PADDING * 2, height = EDGE_BAR }, role)
+        paintCentred(paint, width, { text = mine.line, y = lineY, textSize = size.text, color = UI.getTheme().colors.text })
+        paintBar(paint, { x = pad, y = height - pad - bar, width = width - pad * 2, height = bar }, role)
     end,
 })
 
@@ -186,7 +221,17 @@ local banner = UI.canvas({
 
 local function repaintRole()
     roleCard.visible = shownRole ~= nil
+    roleCard.width = roleCardWidth()
+    roleCard.height = roleCardHeight()
     roleCard:redraw()
+end
+
+local function repaintBanner()
+    local text = HudCard.sizes().text
+    banner.width = bannerWidth()
+    banner.height = bannerHeight()
+    banner.offset = { x = 0, y = -math.round(text * 7.6) }
+    banner:redraw()
 end
 
 Net.listen(Shared.Allies, function(data)
@@ -218,7 +263,7 @@ Events.Update:connect(function()
             banner.visible = false
         end
         repaintRole()
-        banner:redraw()
+        repaintBanner()
     end
 end)
 
@@ -233,13 +278,16 @@ end)
 
 -- Hints, keys, toggle talk, high contrast, and colour-blind colors can
 -- all change in the game's settings.
--- A new screen size changes the health card's height, so move up or down with it.
-Events.ScreenResized:connect(function()
-    roleCard.offset = { x = EDGE, y = -aboveHealth() }
-end)
-
 Events.SettingsClosed:connect(function()
     repaintRole()
-    banner:redraw()
+    repaintBanner()
+end)
+
+-- A new screen size changes the HUD text, and the health card's height
+-- with it, so the cards resize and move up or down with it.
+Events.ScreenResized:connect(function()
+    roleCard.offset = { x = EDGE, y = -aboveHealth() }
+    repaintRole()
+    repaintBanner()
 end)
 

@@ -4,7 +4,7 @@
 -- The scoreboard: painting one player's row
 -- ============================================================
 -- Each row is painted on a canvas, so everything sits in the middle
--- of its 60 pixel row and lines up with the headings: a round picture
+-- of its row (60 pixels on a 1920 x 1080 screen) and lines up with the headings: a round picture
 -- with the name's first letter, the name, its tags ("You", "Muted",
 -- a role), then each column. Words go left, numbers go right. Ping is
 -- bars and a number, and a number with a top (like Standing out of

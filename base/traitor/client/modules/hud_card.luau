@@ -33,4 +33,36 @@ local function linesHeight(...: number): number
     return total
 end
 
-return table.freeze({ color = color, paint = paint, lineHeight = lineHeight, linesHeight = linesHeight })
+-- Every card's sizes follow the game's HUD text (sizes.hudText), which
+-- grows with the screen's height (21 pixels at 1080 high), like Base's
+-- health card, toasts and kill feed: the main line is that size, a
+-- second line a little smaller, a banner's title bigger, and the room
+-- round the words three quarters of it.
+export type Sizes = { text: number, small: number, big: number, pad: number }
+
+local function sizes(): Sizes
+    local text = UI.getTheme().sizes.hudText
+    return {
+        text = text,
+        small = math.round(text * 0.85),
+        big = math.round(text * 1.5),
+        pad = math.round(text * 0.75),
+    }
+end
+
+-- The round's card at the top left: a line, and a note under it when
+-- there is one. Here so what sits under it knows how tall it is.
+local function roundHeight(hasNote: boolean): number
+    local size = sizes()
+    local height = size.pad * 2 + lineHeight(size.text)
+    return if hasNote then height + lineHeight(size.small) else height
+end
+
+return table.freeze({
+    color = color,
+    paint = paint,
+    lineHeight = lineHeight,
+    linesHeight = linesHeight,
+    sizes = sizes,
+    roundHeight = roundHeight,
+})

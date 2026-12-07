@@ -13,51 +13,78 @@
 
 local HudCard = require("./hud_card")
 
-local HEIGHT = 56
-local PADDING = 10
-local CAP_HEIGHT = 36
-local CAP_SIDES = 10
 local BELOW_MIDDLE = 90
+
+-- Every size follows the game's HUD text (HudCard.sizes), so the card
+-- grows with the screen like the rest of the HUD: the words are that
+-- size, the key's name a little smaller in a cap 1.7 times as tall.
+type Sizes = { height: number, pad: number, cap: number, capSides: number, key: number, words: number, gap: number }
+
+local function sized(): Sizes
+    local size = HudCard.sizes()
+    return {
+        height = math.round(size.text * 2.6),
+        pad = math.round(size.text * 0.5),
+        cap = math.round(size.text * 1.7),
+        capSides = math.round(size.text * 0.5),
+        key = size.small,
+        words = size.text,
+        gap = math.round(size.text * 0.5),
+    }
+end
 
 local shownKey, shownText = "", ""
 local isShownOnController = false
 
--- The key's name is bold small text.
+-- The key's name is bold, a little smaller than the words.
 local function measureKey(): (number, number)
-    return UI.measure(shownKey, { textSize = UI.getTheme().sizes.smallText, bold = true })
+    return UI.measure(shownKey, { textSize = sized().key, bold = true })
 end
 
 local function capWidth(): number
-    return math.max(CAP_HEIGHT, measureKey() + CAP_SIDES * 2)
+    local size = sized()
+    return math.max(size.cap, measureKey() + size.capSides * 2)
 end
 
 local function draw(paint: Painter, width: number, height: number)
     local theme = UI.getTheme()
-    local colors, sizes = theme.colors, theme.sizes
+    local colors = theme.colors
+    local size = sized()
     local keyWidth = capWidth()
     local _, keyHeight = measureKey()
-    local _, textHeight = UI.measure(shownText, { textSize = sizes.bodyText })
+    local _, textHeight = UI.measure(shownText, { textSize = size.words })
     HudCard.paint(paint, width, height)
-    local capTop = (height - CAP_HEIGHT) / 2
-    local corners = if isShownOnController then CAP_HEIGHT / 2 else 8
-    paint:rect({ x = PADDING, y = capTop, width = keyWidth, height = CAP_HEIGHT, color = colors.text, corners = corners })
+    local capTop = (height - size.cap) / 2
+    -- A controller's button is round and a key's corners small, in a look with rounded corners;
+    -- both are square in the sharp look.
+    local isRound = theme.sizes.corner > 0
+    local corners = if not isRound then 0 elseif isShownOnController then size.cap / 2 else theme.sizes.smallCorner
+    paint:rect({ x = size.pad, y = capTop, width = keyWidth, height = size.cap, color = colors.text, corners = corners })
     paint:text({
         text = shownKey,
-        x = PADDING,
+        x = size.pad,
         y = (height - keyHeight) / 2,
         width = keyWidth,
         align = "center",
-        textSize = sizes.smallText,
+        textSize = size.key,
         bold = true,
         color = colors.onAccent,
     })
     paint:text({
         text = shownText,
-        x = PADDING + keyWidth + sizes.gapSmall,
+        x = size.pad + keyWidth + size.gap,
         y = (height - textHeight) / 2,
-        textSize = sizes.bodyText,
+        textSize = size.words,
         color = colors.text,
     })
+end
+
+-- As wide as the key and its words, with room at the ends.
+local function fit(shown: UICanvas)
+    local size = sized()
+    shown.width = size.pad + capWidth() + size.gap + UI.measure(shownText, { textSize = size.words }) + size.pad * 2
+    shown.height = size.height
+    shown:redraw()
 end
 
 -- Made the first time it's needed.
@@ -68,8 +95,8 @@ local function made(): UICanvas
         or UI.canvas({
             anchor = "center",
             offset = { x = 0, y = BELOW_MIDDLE },
-            width = HEIGHT,
-            height = HEIGHT,
+            width = 56,
+            height = 56,
             visible = false,
             draw = draw,
         })
@@ -85,9 +112,7 @@ local function show(key: string, text: string)
         return
     end
     shownKey, shownText, isShownOnController = key, text, isOnController
-    local sizes = UI.getTheme().sizes
-    shown.width = PADDING + capWidth() + sizes.gapSmall + UI.measure(text, { textSize = sizes.bodyText }) + sizes.gapLarge
-    shown:redraw()
+    fit(shown)
 end
 
 local function hide()
@@ -100,8 +125,11 @@ end
 -- high contrast in the game's settings.
 local function repaint()
     if canvas then
-        canvas:redraw()
+        fit(canvas)
     end
 end
+
+-- A new screen size changes the HUD text, so the card fits again.
+Events.ScreenResized:connect(repaint)
 
 return table.freeze({ show = show, hide = hide, repaint = repaint })

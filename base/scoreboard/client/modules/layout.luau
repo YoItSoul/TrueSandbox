@@ -4,7 +4,10 @@
 -- The scoreboard: sizes, and where each column goes
 -- ============================================================
 -- Sizes are pixels on a 1920 x 1080 screen, grown with the theme's
--- scale. The heading row and every player row work out their columns
+-- scale. The window never takes more than two thirds of the screen's
+-- width or height (SCREEN_SHARE), so the game stays in view round it:
+-- on a smaller screen it gets narrower, rows get shorter (never under
+-- LEAST_ROW_HEIGHT), and the list scrolls sooner. The heading row and every player row work out their columns
 -- here, so names and numbers always line up under their headings.
 --
 -- A row is: some room, the name (with its picture and tags), then
@@ -24,6 +27,11 @@ local COLUMN_WIDTH = 170
 local PING_COLUMN_WIDTH = 140
 local PING = "scoreboard:ping"
 local SCROLL_BAR_ROOM = 16
+local SCREEN_SHARE = 2 / 3
+local LEAST_ROW_HEIGHT = 44
+-- What the window holds over its list: the title, the line under it,
+-- the headings, and its own padding, about.
+local ABOVE_LIST = 200
 
 export type Column = {
     label: string,
@@ -54,7 +62,11 @@ end
 -- Where everything goes for these columns, at the theme's size.
 local function measure(columns: { Column }, theme: UITheme): Geometry
     local sizes = theme.sizes
-    local windowWidth = scaled(WINDOW_WIDTH, theme.scale)
+    local screenWidth, screenHeight = UI.screenSize()
+    local windowWidth = math.min(scaled(WINDOW_WIDTH, theme.scale), math.floor(screenWidth * SCREEN_SHARE))
+    local shorter = math.min(1, screenHeight / 1080)
+    local rowHeight = math.max(scaled(LEAST_ROW_HEIGHT, theme.scale), scaled(ROW_HEIGHT * shorter, theme.scale))
+    local listRoom = math.floor(screenHeight * SCREEN_SHARE - scaled(ABOVE_LIST, theme.scale))
     local listInset = sizes.focusRing + sizes.focusGap
     local rowWidth = windowWidth
         - 2 * sizes.gapHuge
@@ -74,8 +86,8 @@ local function measure(columns: { Column }, theme: UITheme): Geometry
     return {
         windowWidth = windowWidth,
         rowWidth = rowWidth,
-        rowHeight = scaled(ROW_HEIGHT, theme.scale),
-        listMostHeight = scaled(LIST_MOST_HEIGHT, theme.scale),
+        rowHeight = rowHeight,
+        listMostHeight = math.max(rowHeight, math.min(scaled(LIST_MOST_HEIGHT, theme.scale), listRoom)),
         listInset = listInset,
         edge = edge,
         gap = gap,

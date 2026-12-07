@@ -26,12 +26,20 @@ local RANGE = 25 -- meters
 local ABOVE_HEAD = vector.create(0, 0.35, 0)
 -- How far above the top of the head (the body's head_top point) a tag sits.
 local ABOVE_TOP = vector.create(0, 0.15, 0)
--- Each tag is the name, in the theme's small text (22 pixels), on a
--- small dark pill so it reads against a bright sky or a white wall.
--- The pill is a solid canvas under the label.
-local LABEL_WIDTH = 320
-local PILL_HEIGHT = 26
-local PILL_SIDES = 12
+-- Each tag is the name on a small dark pill, so it reads against a
+-- bright sky or a white wall. The pill is a solid canvas under the
+-- label. The name is a little smaller than the game's HUD text
+-- (sizes.hudText, which grows with the screen's height): 18 pixels at
+-- 1080 high, so ten names over a crowd stay out of each other's way.
+-- The pill and the room round the name grow with it.
+type Sizes = { text: number, pill: number, sides: number, label: number }
+
+local function sized(): Sizes
+    local text = math.round(UI.getTheme().sizes.hudText * 0.85)
+    return { text = text, pill = math.round(text * 1.45), sides = math.round(text * 0.6), label = text * 18 }
+end
+
+local size = sized()
 
 -- ============================================================
 -- In a crowd
@@ -96,7 +104,7 @@ local function pillWidthOf(text: string): number
         table.clear(widths)
         widthCount = 0
     end
-    local width = UI.measure(text, { textSize = UI.getTheme().sizes.smallText }) + PILL_SIDES * 2
+    local width = UI.measure(text, { textSize = size.text }) + size.sides * 2
     widths[text] = width
     widthCount += 1
     return width
@@ -107,8 +115,8 @@ local function newTag(): Tag
         pill = UI.canvas({
             anchor = "top_left",
             level = "world",
-            width = PILL_HEIGHT,
-            height = PILL_HEIGHT,
+            width = size.pill,
+            height = size.pill,
             visible = false,
             draw = function() end,
         }),
@@ -117,15 +125,16 @@ local function newTag(): Tag
             level = "world",
             text = "",
             role = "small",
+            textSize = size.text,
             color = UI.getTheme().colors.text,
             align = "center",
             verticalAlign = "center",
-            width = LABEL_WIDTH,
-            height = PILL_HEIGHT,
+            width = size.label,
+            height = size.pill,
             visible = false,
         }),
         shownText = "",
-        pillWidth = PILL_HEIGHT,
+        pillWidth = size.pill,
         alpha = 1,
         matchId = nil :: string?,
     }
@@ -164,7 +173,7 @@ end
 
 local function place(tag: Tag, box: Box)
     tag.pill.offset = { x = box.x, y = box.y }
-    tag.name.offset = { x = box.x + box.width / 2 - LABEL_WIDTH / 2, y = box.y }
+    tag.name.offset = { x = box.x + box.width / 2 - size.label / 2, y = box.y }
     tag.pill.visible = true
     tag.name.visible = true
 end
@@ -279,7 +288,7 @@ local function overlaps(box: Box, placed: { Box }): boolean
     for _, other in placed do
         local apartX = math.abs((box.x + box.width / 2) - (other.x + other.width / 2))
         local isApartX = apartX >= (box.width + other.width) / 2 + GAP_BETWEEN
-        if not isApartX and math.abs(box.y - other.y) < PILL_HEIGHT + GAP_BETWEEN then
+        if not isApartX and math.abs(box.y - other.y) < size.pill + GAP_BETWEEN then
             return true
         end
     end
@@ -309,7 +318,7 @@ local function tagsToShow(eyes: vector): { Showing }
         end
         local text = seen.player.shownName
         local width = pillWidthOf(text)
-        local box = { x = spot.x - width / 2, y = spot.y - PILL_HEIGHT, width = width }
+        local box = { x = spot.x - width / 2, y = spot.y - size.pill, width = width }
         if not overlaps(box, placed) and canSee(seen.player, eyes, seen) then
             table.insert(placed, box)
             local alpha = if #showing < CLEAR then 1 else FADED_ALPHA
@@ -370,6 +379,23 @@ Events.SettingsClosed:connect(function()
             tag.shownText = ""
             tag.name.text = ""
         end
+        tag.pill:redraw()
+    end
+end)
+
+-- A new screen size means a new HUD text size: every tag takes the new
+-- size, and is measured again when it next shows.
+Events.ScreenResized:connect(function()
+    size = sized()
+    table.clear(widths)
+    widthCount = 0
+    for _, tag in tags do
+        tag.name.textSize = size.text
+        tag.name.width = size.label
+        tag.name.height = size.pill
+        tag.pill.height = size.pill
+        tag.shownText = ""
+        tag.name.text = ""
         tag.pill:redraw()
     end
 end)

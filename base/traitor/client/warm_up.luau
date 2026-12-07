@@ -34,9 +34,6 @@ local HudCard = require("./modules/hud_card")
 
 local EDGE = 32 -- pixels from the screen's edges, like the round's card
 local WIDTH = 460
--- The round's card (client/round.luau) is its padding, a line of
--- body text and a line of small text tall.
-local ROUND_CARD_PADDING = 16
 
 -- ============================================================
 -- 1. The words
@@ -69,9 +66,7 @@ end
 local inside = WIDTH - 2 * UI.getTheme().sizes.gapMedium
 
 local function belowRoundCard(): number
-    local sizes = UI.getTheme().sizes
-    local roundCard = ROUND_CARD_PADDING * 2 + HudCard.linesHeight(sizes.bodyText, sizes.smallText)
-    return EDGE + roundCard + sizes.gapMedium
+    return EDGE + HudCard.roundHeight(true) + UI.getTheme().sizes.gapMedium
 end
 
 local card = UI.panel({
@@ -148,6 +143,11 @@ end
 Events.SettingsClosed:connect(function()
     card.offset = { x = EDGE, y = belowRoundCard() }
     write()
+end)
+
+-- The round's card grows with the screen's height (HudCard.roundHeight).
+Events.ScreenResized:connect(function()
+    card.offset = { x = EDGE, y = belowRoundCard() }
 end)
 
 Events.Update:connect(function()

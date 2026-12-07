@@ -19,9 +19,11 @@ local Shared = require("../shared/traitor")
 local HudCard = require("./modules/hud_card")
 
 local EDGE = 32 -- pixels from the screen's edges
-local WIDTH = 340
-local PADDING = 16
-local DOT_RADIUS = 7
+-- The card's sizes follow the game's HUD text (HudCard.sizes): it's
+-- at least 16 times the text wide, and the dot a third of it across.
+local function dotRadius(): number
+    return math.round(HudCard.sizes().text / 3)
+end
 
 -- Each phase's dot, from the theme's status colors.
 local function dotColor(phase: string): Color
@@ -59,52 +61,52 @@ local function secondsLeft(): number
 end
 
 local function textLeft(): number
-    return PADDING + DOT_RADIUS * 2 + UI.getTheme().sizes.gapSmall
+    local size = HudCard.sizes()
+    return size.pad + dotRadius() * 2 + math.round(size.text / 2)
 end
 
--- Wide enough for the note, and never narrower than WIDTH.
+-- Wide enough for the note, and never narrower than 16 times the text.
 local function cardWidth(): number
-    local noteWidth = UI.measure(note, { textSize = UI.getTheme().sizes.smallText })
-    return math.max(WIDTH, textLeft() + noteWidth + PADDING)
+    local size = HudCard.sizes()
+    local noteWidth = UI.measure(note, { textSize = size.small })
+    return math.max(size.text * 16, textLeft() + noteWidth + size.pad)
 end
 
 local function cardHeight(): number
-    local sizes = UI.getTheme().sizes
-    local height = PADDING * 2 + HudCard.lineHeight(sizes.bodyText)
-    return if note ~= "" then height + HudCard.lineHeight(sizes.smallText) else height
+    return HudCard.roundHeight(note ~= "")
 end
 
 local function draw(paint: Painter, width: number, height: number)
-    local theme = UI.getTheme()
-    local colors, sizes = theme.colors, theme.sizes
-    local titleHeight = HudCard.lineHeight(sizes.bodyText)
+    local colors = UI.getTheme().colors
+    local size = HudCard.sizes()
+    local pad = size.pad
+    local titleHeight = HudCard.lineHeight(size.text)
     local left = textLeft()
+    local radius = dotRadius()
     HudCard.paint(paint, width, height)
-    local dotY = PADDING + titleHeight / 2
-    paint:circle({ x = PADDING + DOT_RADIUS, y = dotY, radius = DOT_RADIUS, color = dotColor(phase) })
+    paint:circle({ x = pad + radius, y = pad + titleHeight / 2, radius = radius, color = dotColor(phase) })
     local name = Shared.PHASE_NAMES[phase] or phase
-    paint:text({ text = name, x = left, y = PADDING, textSize = sizes.bodyText, bold = true, color = colors.text })
+    paint:text({ text = name, x = left, y = pad, textSize = size.text, bold = true, color = colors.text })
     if endsAt > 0 then
-        local clockWidth = width - left - PADDING
         paint:text({
             text = Shared.clock(shownLeft),
             x = left,
-            y = PADDING,
-            width = clockWidth,
+            y = pad,
+            width = width - left - pad,
             align = "end",
-            textSize = sizes.bodyText,
+            textSize = size.text,
             color = colors.text,
         })
     end
     if note ~= "" then
-        paint:text({ text = note, x = left, y = PADDING + titleHeight, textSize = sizes.smallText, color = colors.muted })
+        paint:text({ text = note, x = left, y = pad + titleHeight, textSize = size.small, color = colors.muted })
     end
 end
 
 local card = UI.canvas({
     anchor = "top_left",
     offset = { x = EDGE, y = EDGE },
-    width = WIDTH,
+    width = 340,
     height = cardHeight(),
     draw = draw,
 })
@@ -133,3 +135,4 @@ Events.Update:connect(function()
 end)
 
 Events.SettingsClosed:connect(repaint)
+Events.ScreenResized:connect(repaint)

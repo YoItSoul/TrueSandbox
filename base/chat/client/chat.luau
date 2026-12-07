@@ -31,11 +31,25 @@
 
 local Shared = require("../shared/chat")
 
-local WIDTH = 600
 local EDGE = 32 -- pixels from the screen's left edge
--- Above the health card, and above a game mode's card on top of it
--- (like Traitor's role), so they never overlap.
-local FROM_BOTTOM = 232
+
+-- Lines and the box are the game's HUD text (the "hud" role), which
+-- grows with the screen's height (21 pixels at 1080 high), and so does
+-- everything here: the chat is 28 times the text wide. It sits above
+-- Base's health card and a game mode's card on top of it, like
+-- Traitor's role, which grow the same way (8.4 times the text, plus
+-- the 32 pixels under the health card), so they never overlap.
+local function width(): number
+    return math.round(UI.getTheme().sizes.hudText * 28)
+end
+
+local function fromBottom(): number
+    return EDGE + math.round(UI.getTheme().sizes.hudText * 8.4)
+end
+
+local function gapOf(share: number): number
+    return math.round(UI.getTheme().sizes.hudText * share)
+end
 local SHOWN_LINES = 8
 local KEPT_LINES = 50
 local FADE_SECONDS = 12
@@ -49,16 +63,32 @@ type Line = { label: UILabel, at: number, said: Said }
 -- It's the theme's light "card" box (solid, so lines read over the
 -- game) and shrinks to the lines on show. It lets the pointer through
 -- while you aren't typing, so it never blocks a menu behind it.
+-- The words keep three quarters of the text's size from the card's
+-- sides, like the toasts: the card gives some, and a filler at each
+-- side the rest.
+local function sideWidth(): number
+    return math.max(1, gapOf(0.75) - UI.getTheme().sizes.gapMedium)
+end
+
 local card = UI.panel({
     anchor = "bottom_left",
-    offset = { x = EDGE, y = -FROM_BOTTOM },
+    offset = { x = EDGE, y = -fromBottom() },
     box = "card",
-    gap = 12,
+    layout = "row",
+    gap = 0,
     clickThrough = true,
     visible = false,
 })
-local log = UI.panel({ parent = card, gap = 4, visible = false })
-local field = UI.textField({ parent = card, width = WIDTH, visible = false })
+local leftSide = UI.panel({ parent = card, box = "none", width = sideWidth(), height = 1 })
+local inside = UI.panel({ parent = card, gap = gapOf(0.5) })
+local rightSide = UI.panel({ parent = card, box = "none", width = sideWidth(), height = 1 })
+local log = UI.panel({ parent = inside, gap = gapOf(0.2), visible = false })
+local field = UI.textField({
+    parent = inside,
+    width = width(),
+    textSize = UI.getTheme().sizes.hudText,
+    visible = false,
+})
 
 -- The empty box says who hears you: everyone, or your team.
 local function placeholderFor(toTeam: boolean): string
@@ -90,6 +120,16 @@ local savedMuted = savedMutes()
 -- with a saved mute, and anyone muted this match, saved or not.
 local mutedNow: { [string]: boolean } = {}
 
+-- Whatever covers the screen (the scoreboard, the pause menu) says so
+-- with "base:hud_covered"; the lines step aside until it's gone, so
+-- they never show through behind it. Chat's own post is left out.
+local coveredBy: { [string]: boolean } = {}
+Messages.listen("base:hud_covered", function(data: any)
+    if type(data) == "table" and type(data.by) == "string" and data.by ~= "chat" then
+        coveredBy[data.by] = if data.covered == true then true else nil
+    end
+end)
+
 -- Only the newest lines show; older ones stay in memory up to a point.
 local function showLines()
     local now = os.clock()
@@ -100,7 +140,7 @@ local function showLines()
         anyShown = anyShown or line.label.visible
     end
     log.visible = anyShown
-    card.visible = anyShown or isTyping
+    card.visible = (anyShown or isTyping) and (isTyping or next(coveredBy) == nil)
 end
 
 -- What a line says, with names shown the way the player's settings want.
@@ -121,8 +161,8 @@ local function add(said: Said)
     local label = UI.label({
         parent = log,
         text = lineText(said),
-        role = "small",
-        width = WIDTH,
+        role = "hud",
+        width = width(),
         color = if isSystem then colors.blue elseif said.team ~= "" then colors.green else colors.text,
     })
     table.insert(lines, { label = label, at = os.clock(), said = said })
@@ -147,6 +187,19 @@ Messages.listen("chat:show", function(data: any)
     local text = if type(data) == "table" and type(data.text) == "string" then data.text else ""
     if text ~= "" then
         add({ name = "", matchId = "", text = text, team = "" })
+    end
+end)
+
+-- A new screen size means a new HUD text size: fit everything to it.
+Events.ScreenResized:connect(function()
+    card.offset = { x = EDGE, y = -fromBottom() }
+    leftSide.width, rightSide.width = sideWidth(), sideWidth()
+    inside.gap = gapOf(0.5)
+    log.gap = gapOf(0.2)
+    field.width = width()
+    field.textSize = UI.getTheme().sizes.hudText
+    for _, line in lines do
+        line.label.width = width()
     end
 end)
 

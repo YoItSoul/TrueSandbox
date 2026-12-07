@@ -153,6 +153,7 @@ end
 Requests.listen(refreshIfOpen)
 PlayerMenu.listen(refreshIfOpen)
 Events.InputDeviceChanged:connect(refreshIfOpen)
+Events.ScreenResized:connect(refreshIfOpen)
 
 local function setOpen(isOpen: boolean)
     if isOpen == window.visible then
