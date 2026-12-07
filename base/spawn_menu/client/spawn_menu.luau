@@ -5,7 +5,7 @@
 -- ============================================================
 -- Hold Q. Dense, everything at once: a search and kind tabs along
 -- the top (Props, Weapons, Vehicles, NPCs, any tab a mod adds with
--- an item's `tab`, then Server for the host and Options), a flat
+-- an item's `tab`, then Saves, Server for the host, and Options), a flat
 -- index on the left, one continuous grid of pictures in the middle,
 -- and the tools always on the right with the picked tool's settings
 -- beside them and History under them. The things players install
@@ -30,6 +30,8 @@
 --     menu at once, even while it's open. When the server says no
 --     to a spawn, a note says why.
 --   * Right-click a body in Ragdolls to wear it yourself.
+--   * Saves keeps what you've built on your own computer, and loads
+--     it again on any map or server (modules/saves_page.luau).
 --
 -- It asks the theme for its look with `role` and `box` instead of
 -- picking its own colors, so it follows whatever look the player
@@ -54,6 +56,7 @@ local Pacing = require("./modules/pacing")
 local Pager = require("./modules/pager")
 local ServerOptions = require("./modules/server_options")
 local TileMenu = require("./modules/tile_menu")
+local SavesPage = require("./modules/saves_page")
 local ToolsColumn = require("./modules/tools_column")
 local UndoList = require("./modules/undo_list")
 local Window = require("./modules/window")
@@ -62,6 +65,7 @@ local REFUSED = "The server didn't allow it."
 -- Seconds between refills while you type in the search box.
 local SEARCH_WAIT = 0.1
 
+local SAVES_TAB = "Saves"
 local SERVER_TAB = "Server"
 local OPTIONS_TAB = "Options"
 -- The tab most things go on is "Spawn" to mods (an item's `tab`);
@@ -78,13 +82,14 @@ local pointedAt: Catalog.Entry? = nil
 local typedThisTime = false
 local searchText = ""
 
--- The tabs as the player sees them: the kinds of things, then Server
--- for those who may change it, then Options.
+-- The tabs as the player sees them: the kinds of things, then Saves,
+-- Server for those who may change it, then Options.
 local function shownTabs(): { string }
     local names = {}
     for _, name in catalogTabs do
         table.insert(names, SHOWN_NAMES[name] or name)
     end
+    table.insert(names, SAVES_TAB)
     if mayChangeServer then
         table.insert(names, SERVER_TAB)
     end
@@ -117,6 +122,7 @@ end
 
 UndoList.build(parts.history, isOpen)
 local note = Note.build()
+local savesPage = SavesPage.build(parts.page, note.say)
 
 -- ============================================================
 -- 2. Showing things
@@ -301,18 +307,30 @@ index = Index.build(parts.index, {
 -- ============================================================
 -- 3. Tabs and typing
 -- ============================================================
--- Server and Options are pages in the body's place; every other tab
--- is a kind of thing.
+-- Saves, Server, and Options are pages in the body's place; every
+-- other tab is a kind of thing. On Saves the search finds saves.
+
+local function isOnSaves(): boolean
+    return tabNames[tabs.selected] == SAVES_TAB
+end
 
 local function pickTab(picked: number)
     local name = tabNames[picked]
+    local isSaves = name == SAVES_TAB
     local isServer = name == SERVER_TAB
     local isOptions = name == OPTIONS_TAB
-    parts.body.visible = not (isServer or isOptions)
-    parts.page.visible = isServer or isOptions
+    local isPage = isSaves or isServer or isOptions
+    parts.body.visible = not isPage
+    parts.page.visible = isPage
     optionsPanel.visible = isOptions
+    savesPage.panel.visible = isSaves
+    parts.toolsTitle.text = if isPage then "" else "Tools"
     serverOptions.setShown(isServer)
-    if isServer or isOptions then
+    if isSaves then
+        savesPage.search(searchText)
+        savesPage.show()
+    end
+    if isPage then
         return
     end
     tab = catalogTabs[picked]
@@ -357,6 +375,12 @@ local tools = ToolsColumn.build(parts.tools)
 local refillWhileTyping = Pacing.atMostEvery(SEARCH_WAIT, refreshGrid, isStale)
 
 search.changed:connect(function(text)
+    if isOnSaves() then
+        searchText = text
+        typedThisTime = true
+        savesPage.search(text)
+        return
+    end
     leavePage()
     searchText = text
     typedThisTime = true
@@ -487,7 +511,11 @@ local function canStepBack(): boolean
 end
 
 local function stepBack()
-    if parts.page.visible then
+    if isOnSaves() and searchText ~= "" then
+        search.text = ""
+        searchText = ""
+        savesPage.search("")
+    elseif parts.page.visible then
         leavePage()
     elseif searchText ~= "" then
         search.text = ""
