@@ -82,7 +82,7 @@ local function healthBarLeft(): number
 end
 
 local function paintBar(paint: Painter, left: number, width: number, color: Color)
-    local round = BAR_HEIGHT / 2
+    local round = if UI.getTheme().sizes.corner > 0 then BAR_HEIGHT / 2 else 0
     paint:rect({ x = left, y = BAR_TOP, width = width, height = BAR_HEIGHT, color = color, corners = round })
 end
 

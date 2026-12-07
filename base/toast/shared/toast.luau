@@ -19,7 +19,8 @@
 --   bold          bold text
 --   textColor     "#rrggbb" or "#rrggbbaa" ("" for the theme's text)
 --   boxColor      the same ("" for the theme's panel, a little see-through)
---   corners       the box's corner radius, in pixels
+--   corners       the box's corner radius, in pixels, or -1 for the theme's
+--                 (square in the sharp look)
 --   padX, padY    room round the words, in pixels
 --   gap           room between toasts, in pixels
 --   seconds       how long one stays, unless its maker says
@@ -56,7 +57,7 @@ local LOOK: Look = {
     bold = false,
     textColor = "",
     boxColor = "",
-    corners = 6,
+    corners = -1,
     padX = 12,
     padY = 6,
     gap = 6,
@@ -70,7 +71,7 @@ local RANGES: { [string]: SettingRange } = {
     mostShown = { min = 1, max = 10 },
     width = { min = 80, max = 2000 },
     textSize = { min = 0, max = 200 },
-    corners = { min = 0, max = 100 },
+    corners = { min = -1, max = 100 },
     padX = { min = 0, max = 200 },
     padY = { min = 0, max = 200 },
     gap = { min = 0, max = 200 },

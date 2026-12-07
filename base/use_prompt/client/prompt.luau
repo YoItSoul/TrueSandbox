@@ -65,7 +65,10 @@ local function draw(paint: Painter, width: number, height: number)
     local _, keyHeight = UI.measure(shownKey, { textSize = sizes.smallText, bold = true })
     local _, textHeight = UI.measure(shownText, { textSize = sizes.bodyText })
     paint:rect({ width = width, height = height, color = colors.raised, corners = sizes.corner })
-    local corners = if isShownOnController then CAP_HEIGHT / 2 else 8
+    -- A controller's button is round and a key's corners small, in a look with rounded corners;
+    -- both are square in the sharp look.
+    local isRound = sizes.corner > 0
+    local corners = if not isRound then 0 elseif isShownOnController then CAP_HEIGHT / 2 else sizes.smallCorner
     paint:rect({ x = PADDING, y = capTop, width = keyWidth, height = CAP_HEIGHT, color = colors.text, corners = corners })
     paint:text({
         text = shownKey,

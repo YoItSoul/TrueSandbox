@@ -30,7 +30,7 @@ local ABOVE_TOP = vector.create(0, 0.15, 0)
 -- small dark pill so it reads against a bright sky or a white wall.
 -- The pill is a solid canvas under the label.
 local LABEL_WIDTH = 320
-local PILL_HEIGHT = 36
+local PILL_HEIGHT = 26
 local PILL_SIDES = 12
 
 -- ============================================================
@@ -119,7 +119,9 @@ local function newTag(): Tag
             role = "small",
             color = UI.getTheme().colors.text,
             align = "center",
+            verticalAlign = "center",
             width = LABEL_WIDTH,
+            height = PILL_HEIGHT,
             visible = false,
         }),
         shownText = "",
@@ -130,7 +132,9 @@ local function newTag(): Tag
     tag.pill.draw = function(paint: Painter, width: number, height: number)
         local raised = UI.getTheme().colors.raised
         local color = Color.new(raised.r, raised.g, raised.b, (raised.a or 1) * tag.alpha)
-        paint:rect({ width = width, height = height, color = color, corners = height / 2 })
+        -- A pill in a look with rounded corners, square in the sharp look.
+        local round = if UI.getTheme().sizes.corner > 0 then height / 2 else 0
+        paint:rect({ width = width, height = height, color = color, corners = round })
     end
     return tag
 end
@@ -160,7 +164,7 @@ end
 
 local function place(tag: Tag, box: Box)
     tag.pill.offset = { x = box.x, y = box.y }
-    tag.name.offset = { x = box.x + box.width / 2 - LABEL_WIDTH / 2, y = box.y + 3 }
+    tag.name.offset = { x = box.x + box.width / 2 - LABEL_WIDTH / 2, y = box.y }
     tag.pill.visible = true
     tag.name.visible = true
 end

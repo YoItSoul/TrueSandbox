@@ -127,7 +127,7 @@ local function drawKey(paint: Painter, x: number, key: number, isHeld: boolean)
     local size = theme.sizes.smallText
     local textWidth, textHeight = UI.measure(text, { textSize = size, bold = true })
     local cap = if isHeld then theme.colors.accent else theme.colors.sunken
-    paint:rect({ x = x + PADDING, y = PADDING, width = KEY_SIZE, height = KEY_SIZE, color = faded(cap), corners = 8 })
+    paint:rect({ x = x + PADDING, y = PADDING, width = KEY_SIZE, height = KEY_SIZE, color = faded(cap), corners = theme.sizes.smallCorner })
     paint:text({
         text = text,
         x = x + PADDING + (KEY_SIZE - textWidth) / 2,

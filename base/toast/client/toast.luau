@@ -119,7 +119,7 @@ local function make(text: string, key: string?, seconds: number): Shown
                 elseif string.find(corner, "center", 1, true) then (width - boxWidth) / 2
                 else 0
             local box = colorOr(look.boxColor, faded(colors.panel, 0.85))
-            paint:rect({ x = left, width = boxWidth, height = height, color = faded(box, alpha), corners = look.corners })
+            paint:rect({ x = left, width = boxWidth, height = height, color = faded(box, alpha), corners = if look.corners < 0 then UI.getTheme().sizes.corner else look.corners })
             paint:text({
                 text = fitted,
                 x = left + look.padX,
