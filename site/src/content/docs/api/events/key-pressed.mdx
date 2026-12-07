@@ -20,4 +20,4 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `key` | `KeyName` | The key, or a mouse button or the wheel (`"MouseLeft"`, `"WheelDown"`). A key or click a widget takes, like typing in a text field or pressing a button, isn't heard. |
+| `key` | `KeyName` | The key, a mouse button or the wheel (`"MouseLeft"`, `"WheelDown"`), or a controller button, trigger or stick push: its [controller name](/api/input/) with `Pad` before it (`"PadY"`, `"PadRightTrigger"`, `"PadLeftStickUp"`), so it never mixes with a key. A trigger or stick counts once it's pushed past halfway. A key or click a widget takes, like typing in a text field or pressing a button, isn't heard. |

@@ -1272,8 +1272,17 @@ export type ControllerButton =
     | "LeftStickUp" | "LeftStickDown" | "LeftStickLeft" | "LeftStickRight"
     | "RightStickUp" | "RightStickDown" | "RightStickLeft" | "RightStickRight"
 
--- The game's names for keys and mouse buttons. The key under Escape opens the console, so it
--- has no name here.
+-- A controller's buttons, triggers and stick pushes as keys (Events.KeyPressed and key settings):
+-- the button's name with "Pad" before it, so "PadY" is never the keyboard's "Y".
+export type PadKeyName =
+    "PadA" | "PadB" | "PadX" | "PadY" | "PadLeftShoulder" | "PadRightShoulder" | "PadLeftStick"
+    | "PadRightStick" | "PadBack" | "PadStart" | "PadDpadUp" | "PadDpadDown" | "PadDpadLeft"
+    | "PadDpadRight" | "PadLeftTrigger" | "PadRightTrigger"
+    | "PadLeftStickUp" | "PadLeftStickDown" | "PadLeftStickLeft" | "PadLeftStickRight"
+    | "PadRightStickUp" | "PadRightStickDown" | "PadRightStickLeft" | "PadRightStickRight"
+
+-- The game's names for keys, mouse buttons and a controller's buttons as keys. The key under
+-- Escape opens the console, so it has no name here.
 export type KeyName =
     "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M"
     | "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z"
@@ -1292,6 +1301,7 @@ export type KeyName =
     | "NumpadDivide" | "NumpadPeriod" | "NumpadEnter"
     | "MouseLeft" | "MouseRight" | "MouseMiddle" | "WheelUp" | "WheelDown" | "MouseBack"
     | "MouseForward"
+    | PadKeyName
 
 -- pushToTalk = true makes it a talk key: Voice.startTalking() works while it's held. Its keys and
 -- buttons must be ones no other action has.

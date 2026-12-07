@@ -2,7 +2,7 @@
 title: Input.setDefaultKeys
 description: Changes an action's default keys for the game being played.
 member: Input.setDefaultKeys
-covers: [DefaultKeySettings, KeyChoice, KeyName, ControllerButton]
+covers: [DefaultKeySettings, KeyChoice, KeyName, ControllerButton, PadKeyName]
 summary: Changes an action's default keys for the game being played.
 group: Actions
 related: [Input.action]
@@ -28,6 +28,8 @@ Input.action("lean_right", { keys = { "E" } })
 Nothing. The defaults last for the game they're set in, and the next game starts without them, so set them every time your game mode starts, at the top of a client script. The settings window's Reset puts a key back on the game mode's default while it's played.
 
 `KeyChoice` is an old name for `DefaultKeySettings`.
+
+A controller's buttons are `ControllerButton` names here, in `buttons`. Where a single name stands for a key, like in [Events.KeyPressed](/api/events/key-pressed/) or a tool's key setting, they're `PadKeyName`s instead: the button's name with `Pad` before it (`"PadY"`, `"PadRightTrigger"`), so they never mix with the keyboard's.
 
 ## Errors
 

@@ -31783,7 +31783,7 @@
 	],
 	"type KeyName": [
 		{
-			"declaration": "export type KeyName = \"A\" | \"B\" | \"C\" | \"D\" | \"E\" | \"F\" | \"G\" | \"H\" | \"I\" | \"J\" | \"K\" | \"L\" | \"M\" | \"N\" | \"O\" | \"P\" | \"Q\" | \"R\" | \"S\" | \"T\" | \"U\" | \"V\" | \"W\" | \"X\" | \"Y\" | \"Z\" | \"0\" | \"1\" | \"2\" | \"3\" | \"4\" | \"5\" | \"6\" | \"7\" | \"8\" | \"9\" | \"F1\" | \"F2\" | \"F3\" | \"F4\" | \"F5\" | \"F6\" | \"F7\" | \"F8\" | \"F9\" | \"F10\" | \"F11\" | \"F12\" | \"F13\" | \"F14\" | \"F15\" | \"F16\" | \"F17\" | \"F18\" | \"F19\" | \"F20\" | \"F21\" | \"F22\" | \"F23\" | \"F24\" | \"Space\" | \"Enter\" | \"Escape\" | \"Tab\" | \"Backspace\" | \"Insert\" | \"Delete\" | \"Home\" | \"End\" | \"PageUp\" | \"PageDown\" | \"Up\" | \"Down\" | \"Left\" | \"Right\" | \"Shift\" | \"Ctrl\" | \"Alt\" | \"Meta\" | \"CapsLock\" | \"NumLock\" | \"ScrollLock\" | \"Pause\" | \"PrintScreen\" | \"Menu\" | \"Minus\" | \"Equal\" | \"BracketLeft\" | \"BracketRight\" | \"Backslash\" | \"Semicolon\" | \"Apostrophe\" | \"Comma\" | \"Period\" | \"Slash\" | \"Numpad0\" | \"Numpad1\" | \"Numpad2\" | \"Numpad3\" | \"Numpad4\" | \"Numpad5\" | \"Numpad6\" | \"Numpad7\" | \"Numpad8\" | \"Numpad9\" | \"NumpadAdd\" | \"NumpadSubtract\" | \"NumpadMultiply\" | \"NumpadDivide\" | \"NumpadPeriod\" | \"NumpadEnter\" | \"MouseLeft\" | \"MouseRight\" | \"MouseMiddle\" | \"WheelUp\" | \"WheelDown\" | \"MouseBack\" | \"MouseForward\"",
+			"declaration": "export type KeyName = \"A\" | \"B\" | \"C\" | \"D\" | \"E\" | \"F\" | \"G\" | \"H\" | \"I\" | \"J\" | \"K\" | \"L\" | \"M\" | \"N\" | \"O\" | \"P\" | \"Q\" | \"R\" | \"S\" | \"T\" | \"U\" | \"V\" | \"W\" | \"X\" | \"Y\" | \"Z\" | \"0\" | \"1\" | \"2\" | \"3\" | \"4\" | \"5\" | \"6\" | \"7\" | \"8\" | \"9\" | \"F1\" | \"F2\" | \"F3\" | \"F4\" | \"F5\" | \"F6\" | \"F7\" | \"F8\" | \"F9\" | \"F10\" | \"F11\" | \"F12\" | \"F13\" | \"F14\" | \"F15\" | \"F16\" | \"F17\" | \"F18\" | \"F19\" | \"F20\" | \"F21\" | \"F22\" | \"F23\" | \"F24\" | \"Space\" | \"Enter\" | \"Escape\" | \"Tab\" | \"Backspace\" | \"Insert\" | \"Delete\" | \"Home\" | \"End\" | \"PageUp\" | \"PageDown\" | \"Up\" | \"Down\" | \"Left\" | \"Right\" | \"Shift\" | \"Ctrl\" | \"Alt\" | \"Meta\" | \"CapsLock\" | \"NumLock\" | \"ScrollLock\" | \"Pause\" | \"PrintScreen\" | \"Menu\" | \"Minus\" | \"Equal\" | \"BracketLeft\" | \"BracketRight\" | \"Backslash\" | \"Semicolon\" | \"Apostrophe\" | \"Comma\" | \"Period\" | \"Slash\" | \"Numpad0\" | \"Numpad1\" | \"Numpad2\" | \"Numpad3\" | \"Numpad4\" | \"Numpad5\" | \"Numpad6\" | \"Numpad7\" | \"Numpad8\" | \"Numpad9\" | \"NumpadAdd\" | \"NumpadSubtract\" | \"NumpadMultiply\" | \"NumpadDivide\" | \"NumpadPeriod\" | \"NumpadEnter\" | \"MouseLeft\" | \"MouseRight\" | \"MouseMiddle\" | \"WheelUp\" | \"WheelDown\" | \"MouseBack\" | \"MouseForward\" | PadKeyName",
 			"realms": [
 				"client"
 			],
@@ -32425,6 +32425,15 @@
 	"type OwnFreedom": [
 		{
 			"declaration": "export type OwnFreedom = {...}",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
+	"type PadKeyName": [
+		{
+			"declaration": "export type PadKeyName = \"PadA\" | \"PadB\" | \"PadX\" | \"PadY\" | \"PadLeftShoulder\" | \"PadRightShoulder\" | \"PadLeftStick\" | \"PadRightStick\" | \"PadBack\" | \"PadStart\" | \"PadDpadUp\" | \"PadDpadDown\" | \"PadDpadLeft\" | \"PadDpadRight\" | \"PadLeftTrigger\" | \"PadRightTrigger\" | \"PadLeftStickUp\" | \"PadLeftStickDown\" | \"PadLeftStickLeft\" | \"PadLeftStickRight\" | \"PadRightStickUp\" | \"PadRightStickDown\" | \"PadRightStickLeft\" | \"PadRightStickRight\"",
 			"realms": [
 				"client"
 			],
