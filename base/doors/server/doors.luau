@@ -181,6 +181,9 @@ Events.FixedUpdate:connect(function(deltaSeconds)
             local difference = door.target - door.angle
             door.angle += math.clamp(difference, -step, step)
             DoorList.place(door)
+            if door.angle == door.target and door.target ~= 0 then
+                Fragments.setOpen(door.entity, door.fragments, true)
+            end
             -- The latch clicks shut the moment the door gets there.
             if door.angle == 0 then
                 Sounds.play(sounds.close, { position = door.entity.position })
@@ -236,6 +239,7 @@ end
 -- character opening it on its own. `sound` plays as it starts to swing;
 -- a closing door sounds when it shuts (section 3).
 local function swing(door: Door, target: number, speed: number, sound: string?, who: string)
+    Fragments.setOpen(door.entity, door.fragments, false)
     door.target = target
     door.speed = speed
     door.entity.useText = if target == 0 then "Open" else "Close"

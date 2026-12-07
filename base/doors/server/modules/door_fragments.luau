@@ -87,6 +87,27 @@ function Fragments.setUseText(hanging: Hanging, text: string)
     end
 end
 
+-- A door standing open is in the way where it stands, so it's tagged
+-- "open" with its fragments, and routes go round it instead of through.
+local function tagOpen(entity: ServerEntity, isOpen: boolean)
+    if isOpen then
+        entity:addTag("open")
+    else
+        entity:removeTag("open")
+    end
+end
+
+function Fragments.setOpen(frame: ServerEntity, hanging: Hanging, isOpen: boolean)
+    if frame:hasTag("open") == isOpen then
+        return
+    end
+    tagOpen(frame, isOpen)
+    for _, fragment in hanging do
+        tagOpen(fragment, isOpen)
+    end
+    Navigation.rebuild({ background = true })
+end
+
 function Fragments.setUnbreakable(frame: ServerEntity, hanging: Hanging, isUnbreakable: boolean)
     local value = if isUnbreakable then true else nil
     frame:setValue(UNBREAKABLE, value)
