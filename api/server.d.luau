@@ -30,6 +30,7 @@ declare extern type ServerEntity extends Entity with
     rotation: vector
     velocity: vector
     frozen: boolean
+    ghost: boolean
     model: string
     color: Color?
     material: MaterialPreset?

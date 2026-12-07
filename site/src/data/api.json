@@ -6502,6 +6502,17 @@
 			"experimental": false
 		}
 	],
+	"Entity.ghost": [
+		{
+			"declaration": "read Entity.ghost: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"Entity.id": [
 		{
 			"declaration": "read Entity.id: number",
@@ -17715,6 +17726,15 @@
 	"ServerEntity.frozen": [
 		{
 			"declaration": "ServerEntity.frozen: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerEntity.ghost": [
+		{
+			"declaration": "ServerEntity.ghost: boolean",
 			"realms": [
 				"server"
 			],

@@ -24,6 +24,7 @@ crate.color = Color.fromHex("#e05555")
 | `model` | `string` | The model's full id. The server can change it, which swaps the model. |
 | `position`, `rotation`, `velocity` | `vector` | Rotation is in degrees. The server can change all three. |
 | `frozen` | `boolean` | The server can change it. |
+| `ghost` | `boolean` | Passes through everything: people, props, and shots. The server can change it on a prop, so a door can fade and come back. A ghost that isn't frozen falls through the floor. |
 | `mass` | `number` | In kilograms, from 0.01 to 100,000. It's 0 for things that aren't loose. The server can change it. |
 | `soft` | `SoftSettings?` | [Soft body](/api/entities/#soft-objects) settings. The server can set it to `true`, `false`, or your own settings. |
 | `buoyancy` | `number` | From 0 to 10, where 1 is realistic. The server can change it. |

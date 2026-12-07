@@ -186,6 +186,7 @@ declare extern type Entity with
     read velocity: vector
     read tags: { string }
     read frozen: boolean
+    read ghost: boolean
     read mass: number
     read soft: SoftSettings?
     read isRagdoll: boolean

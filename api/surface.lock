@@ -467,6 +467,7 @@ all           read Entity.camera: CameraLens?
 all           read Entity.color: Color?
 all           read Entity.frozen: boolean
 all           read Entity.getValue: ((self: Entity, key: string) -> (JsonValue | Entity)?) & (<T>(self: Entity, key: string, default: T) -> T)
+all           read Entity.ghost: boolean
 all           read Entity.id: number
 all           read Entity.isRagdoll: boolean
 all           read Entity.isVehicle: boolean
@@ -1601,6 +1602,7 @@ server        ServerEntity.buoyancy: number
 server        ServerEntity.camera: CameraLens?
 server        ServerEntity.color: Color?
 server        ServerEntity.frozen: boolean
+server        ServerEntity.ghost: boolean
 server        read ServerEntity.light: EntityLight?
 server        write ServerEntity.light: EntityLightOptions?
 server        ServerEntity.mass: number
