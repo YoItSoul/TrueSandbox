@@ -40,7 +40,7 @@ function Fragments.attach(frame: ServerEntity): Hanging
             rotation = frame.rotation,
             frozen = true,
             owner = owner,
-            tags = { "door_part" },
+            tags = { "door_part", "passable" },
         })
         fragment.usable = true
         fragment.useText = frame.useText
