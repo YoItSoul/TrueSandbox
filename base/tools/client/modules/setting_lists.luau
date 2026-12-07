@@ -106,6 +106,8 @@ local LISTS: { [string]: ToolSettings } = {
             { id = "bloom", label = "Bloom", kind = "number", default = 0, min = 0, max = 1, step = 0.05, help = "How much bright light glows, seen through the camera, with screen effects on." },
             { id = "bars", label = "Black bars", kind = "choice", default = 1, options = { "None", "1.85 wide", "2.39 wide" }, help = "Bars above and below for a wider picture, seen through the camera." },
             { id = "glide", label = "Switching", kind = "choice", default = 1, options = { "Cut", "Glide 1 second", "Glide 2 seconds", "Glide 3 seconds", "Glide 5 seconds" }, help = "What the next and previous camera keys do while you look through a camera: cut straight there, or glide there." },
+            { id = "key", label = "Key", kind = "key", default = "", help = "A key that shows you this camera's view, whatever you hold. Each new camera keeps the key it was made with." },
+            { id = "toggles", label = "Key toggles", kind = "switch", default = false, help = "On: a press shows the view and another brings your eyes back. Off: you see through it while you hold the key." },
         },
         send = function(values)
             Net.send(Shared.CameraSettings, {
@@ -119,6 +121,8 @@ local LISTS: { [string]: ToolSettings } = {
                 grain = values.grain,
                 bloom = values.bloom,
                 bars = values.bars,
+                key = values.key,
+                toggles = values.toggles,
             })
         end,
     },

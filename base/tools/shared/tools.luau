@@ -951,6 +951,8 @@ local CameraSettings: NetDescriptor<{
     grain: number?,
     bloom: number?,
     bars: number?,
+    key: string?,
+    toggles: boolean?,
 }> = Net.define("tool_camera_settings", {
     fieldOfView = "number",
     shake = "number?",
@@ -962,6 +964,8 @@ local CameraSettings: NetDescriptor<{
     grain = "number?",
     bloom = "number?",
     bars = "number?",
+    key = "string?",
+    toggles = "boolean?",
 })
 
 -- Soft body settings: everything Jolt uses to run a soft object

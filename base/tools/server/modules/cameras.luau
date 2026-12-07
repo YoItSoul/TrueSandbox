@@ -28,6 +28,7 @@
 
 local Shared = require("../../shared/tools")
 local PlayerSettings = require("./player_settings")
+local KeyBinds = require("./key_binds")
 
 -- ============================================================
 -- 1. Settings and who holds what
@@ -40,11 +41,11 @@ local NARROWEST, WIDEST = 10, 150
 local FARTHEST_FOCUS = 200 -- meters a camera looks for something to focus on
 local FORWARD = vector.create(0, 0, -1)
 
-type Settings = { fieldOfView: number, shake: number, look: ScreenLook? }
+type Settings = { fieldOfView: number, shake: number, look: ScreenLook?, key: string, toggles: boolean }
 type Held = { camera: ServerEntity }
 
 local playerSettings = PlayerSettings.new(function(): Settings
-    return { fieldOfView = 70, shake = 0, look = nil }
+    return { fieldOfView = 70, shake = 0, look = nil, key = "", toggles = false }
 end)
 local settingsOf = playerSettings.of
 local heldByPlayer: { [string]: Held } = {}
@@ -111,12 +112,58 @@ local function hold(player: ServerPlayer, camera: ServerEntity)
     share(player)
 end
 
+-- ============================================================
+-- A camera's own key
+-- ============================================================
+-- A camera keeps the key its maker picked (its server-only values
+-- KEY and TOGGLES), so it comes back from a save or a paste with it.
+-- Its owner's key shows them the view through it, whatever they hold:
+-- the server says which camera in WATCHING, a value only they see,
+-- and their game looks through it (client/modules/camera_view.luau).
+-- Letting go, or pressing again when the key toggles, says none. The
+-- server decides: only the camera's owner's key works it, and nobody
+-- is ever moved.
+
+local KEY, TOGGLES, WATCHING = "tools:cameraKey", "tools:cameraToggles", "tools:watching"
+local LONGEST_KEY = 32
+
+local function watch(owner: ServerPlayer, camera: ServerEntity, isOn: boolean)
+    local now = owner:getEntity(WATCHING)
+    if isOn then
+        owner:setValue(WATCHING, camera, { visibleTo = "owner" })
+    elseif now == camera then
+        owner:setValue(WATCHING, nil, { visibleTo = "owner" })
+    end
+end
+
+local function bindCamera(camera: ServerEntity)
+    local key = camera:getValue(KEY, "")
+    local owner = camera.owner
+    if key == "" or not owner then
+        return
+    end
+    KeyBinds.bind(owner, key, camera:getValue(TOGGLES, false), function()
+        return camera:isValid()
+    end, function(isOn)
+        watch(owner, camera, isOn)
+    end)
+end
+
+-- New cameras, and ones back from a save or a paste.
+Events.EntitySpawned:connect(function(entity)
+    if entity.model == `tools:{MODEL}` then
+        bindCamera(entity)
+    end
+end)
+
 local function place(player: ServerPlayer)
     local look = player.lookDirection
+    local settings = settingsOf(player)
     local camera = Entities.spawn(MODEL, player.eyePosition + look * AHEAD, {
         rotation = rotationFor(look),
         frozen = true,
         owner = player,
+        values = { [KEY] = settings.key, [TOGGLES] = settings.toggles },
         camera = { fieldOfView = settingsOf(player).fieldOfView, shake = settingsOf(player).shake, look = settingsOf(player).look },
     })
     Undo.add(player, {
@@ -277,6 +324,9 @@ end
 Net.listen(Shared.CameraSettings, function(player, picked)
     local settings = settingsOf(player)
     settings.fieldOfView = math.clamp(picked.fieldOfView, NARROWEST, WIDEST)
+    local key = picked.key
+    settings.key = if type(key) == "string" and #key <= LONGEST_KEY then key else ""
+    settings.toggles = picked.toggles == true
     local asked = picked.shake
     local shake = if asked and asked == asked then math.clamp(asked, 0, 1) else settings.shake
     local look = lookOf(picked)

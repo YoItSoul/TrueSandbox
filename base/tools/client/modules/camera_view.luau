@@ -124,6 +124,8 @@ local function showCard(camera: Entity)
     card:showFor(CARD_SECONDS)
 end
 
+local WATCHING = "tools:watching"
+
 local function lookingThrough(): Entity?
     local rig = view
     if not (rig and rig:isValid()) then
@@ -216,6 +218,25 @@ local function start(isFilming: () -> boolean)
         if (isFilming() or Session.isReplay()) and camera then
             lookThrough(camera, 0)
         end
+    end)
+    -- A camera's own key (server/modules/cameras.luau): the server says
+    -- which camera to look through, in a value only you can see, and
+    -- none when you let go. A camera you were shown another way stays.
+    local watched: Entity? = nil
+    local function follow(key: string)
+        if key ~= WATCHING then
+            return
+        end
+        local camera = LocalPlayer:getEntity(WATCHING)
+        if camera then
+            lookThrough(camera, 0)
+        elseif watched and lookingThrough() == watched then
+            stopLooking()
+        end
+        watched = camera
+    end
+    Events.LocalPlayerSpawned:once(function()
+        LocalPlayer.valueChanged:connect(follow)
     end)
     cameraAction("next", "Period", "next camera", "DpadRight").pressed:connect(function()
         switchBy(1)
