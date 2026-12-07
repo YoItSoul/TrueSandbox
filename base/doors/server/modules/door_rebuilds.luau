@@ -72,6 +72,8 @@ Events.FixedUpdate:connect(function()
             door.entity.useText = "Open"
             Fragments.setUseText(door.fragments, "Open")
             DoorList.place(door)
+            -- Shut, it's a way through again for routes.
+            Fragments.setOpen(door.entity, door.fragments, false)
         end
     end
 end)
