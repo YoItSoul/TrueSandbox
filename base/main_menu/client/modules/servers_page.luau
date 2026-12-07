@@ -417,6 +417,8 @@ local function build(body: UIPanel, library: Library.Library): ServersPage
         showLeft({ favorites = favorites, played = #Session.recentServers(), all = all })
         local picked = state.picked
         rows.show(sections, if picked then picked.key else nil, state.list.isAsking)
+        -- Left from JOIN goes back to the server it joins.
+        panel.join:setFocusNext("left", if picked then rows.cardOf(picked.key) else nil)
         local said = BrowseText.messageFor(state.list, matched + #playedOn(state, search), state.view == "favorites")
         message.show(said)
         scroll.visible = said == nil

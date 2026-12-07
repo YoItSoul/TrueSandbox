@@ -53,6 +53,7 @@ export type Table = {
     show: (sections: { Section }, picked: string?, isAsking: boolean) -> (),
     first: () -> UICard?,
     focusKey: (key: string) -> boolean,
+    cardOf: (key: string) -> UICard?,
     pointed: () -> Entry?,
 }
 
@@ -315,6 +316,17 @@ local function build(parent: UIScroll, handlers: Handlers): Table
                 end
                 return false
             end)
+        end,
+        cardOf = function(key)
+            local found: UICard? = nil
+            each(function(row)
+                if row.entry and row.entry.key == key then
+                    found = row.card
+                    return true
+                end
+                return false
+            end)
+            return found
         end,
         pointed = function()
             local row = pointedRow
