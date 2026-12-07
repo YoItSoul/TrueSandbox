@@ -17,6 +17,7 @@
 local Gear = require("../../shared/gear")
 local Placing = require("../../shared/gear_placing")
 local Noises = require("./noises")
+local Shared = require("../../shared/traitor")
 
 -- ============================================================
 -- 1. Numbers you can change
@@ -235,6 +236,28 @@ local function track(shooter: ServerPlayer, target: ServerPlayer)
     end
     report()
 end
+
+-- ============================================================
+-- 6. When the round is over
+-- ============================================================
+-- Gear belongs to its round. Once the round stops playing, darts stop
+-- reporting (where people are is secret again in the next round, and
+-- the shooter may be a traitor by then), and charges, decoys and med
+-- kits are taken away before they go off or fire in the next round.
+
+local PLACED_TAGS = { "traitor_wall_charge", "traitor_decoy", "traitor_med_kit" }
+
+Messages.listen("traitor:phase", function(data: any)
+    if data.phase == Shared.PLAYING then
+        return
+    end
+    table.clear(newestDart)
+    for _, tag in PLACED_TAGS do
+        for _, placed in Entities.withTag(tag) do
+            placed:destroy()
+        end
+    end
+end)
 
 return table.freeze({
     stickCharge = stickCharge,

@@ -78,7 +78,7 @@ When a round is over, everyone sees a card that tells what just happened:
 - **Med kit** (Inspector, 1 mark): take it out and click to set it down; anyone who uses it heals 10 at a time, 100 in all.
 - **Tracker dart** (Inspector, 1 mark): a dart gun with two darts. Hit a player and you see where they are for 60 seconds.
 - While you hold the wall charge, the decoy, or the med kit, a see-through copy shows where it will go. It slowly fades in and out, with a ring in the highlight color round it (on the floor under the decoy and med kit, facing you round the charge), so it's easy to spot on busy walls and floors. Only you see it. A slim note near the bottom of the screen says what a click does (unless hints are off). If there's nothing close enough to stick the charge to, you keep it and the line says to get closer.
-- The wall charge, the decoy, and the med kit are used up when you put them down, and the dart gun once both darts are gone. Gear lies on the ground when its owner dies, like guns, and anyone can take it.
+- The wall charge, the decoy, and the med kit are used up when you put them down, and the dart gun once both darts are gone. Gear lies on the ground when its owner dies, like guns, and anyone can take it. Gear belongs to its round: when the round is over, charges, decoys and med kits that were put down are taken away, and a dart stops showing its mark.
 - The sounds (the quiet shots, the charge's beep, the med kit's chime) are made for this mod, in `assets/sounds`.
 
 **Standing**
