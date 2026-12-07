@@ -319,6 +319,19 @@ Messages.listen("traitor:phase", function()
     table.clear(dead)
 end)
 
+-- Someone starting to wipe up blood, seen by the bots who have them
+-- in view right then.
+Messages.listen("traitor:wiping", function(data: any)
+    if type(data) ~= "table" or type(data.player) ~= "string" then
+        return
+    end
+    for _, mind in BotMind.all() do
+        if mind.inView[data.player] and mind.matchId ~= data.player then
+            BotEvidence.sawCleaning(mind, data.player)
+        end
+    end
+end)
+
 -- A searched body is shown to everyone, with where it lies.
 Messages.listen("traitor:body_found", function(data: any)
     local player = Players.get(data.matchId)

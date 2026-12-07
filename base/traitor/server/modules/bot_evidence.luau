@@ -60,6 +60,8 @@ local ONE_ATTACK_SECONDS = 3
 local SAW_GEAR = 70
 -- Dragging off a body nobody has searched yet: hiding it, most likely.
 local SAW_DRAGGING = 80
+-- Wiping up blood: cleaning up after something, most likely.
+local SAW_CLEANING = 60
 -- Someone who said aloud that their target is a traitor, then shot
 -- them, isn't trusted for it, but isn't damned either until the body
 -- says which of them was right.
@@ -211,6 +213,16 @@ function BotEvidence.sawDragging(mind: Mind, dragger: string)
     end
     BotEvidence.add(mind, dragger, SAW_DRAGGING)
     push(mind, "drag", dragger, nil)
+end
+
+-- Someone wiping up blood is cleaning up after something, as far as
+-- anyone can tell, though they might be tidying for someone else.
+function BotEvidence.sawCleaning(mind: Mind, cleaner: string)
+    if mind.proven[cleaner] or BotEvidence.suspicionOf(mind, cleaner) >= SAW_CLEANING then
+        return
+    end
+    BotEvidence.add(mind, cleaner, SAW_CLEANING)
+    push(mind, "clean", cleaner, nil)
 end
 
 -- Whoever it saw near a fresh body is under a cloud: more if right

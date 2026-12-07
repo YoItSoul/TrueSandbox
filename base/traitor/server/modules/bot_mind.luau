@@ -36,7 +36,8 @@ export type Hazard = { position: vector, radius: number, untilAt: number }
 -- say: kind is "kill" or "attack" (it saw subject hurt victim for no
 -- reason it knows of), "hurt" (subject hurt the bot), "gear" (it saw
 -- subject with traitor gear), "drag" (it saw subject drag off a body
--- nobody has searched), "quiet" (it saw subject fire a quiet
+-- nobody has searched), "clean" (it saw subject wipe up blood),
+-- "quiet" (it saw subject fire a quiet
 -- pistol, which only a traitor buys), "body" (it
 -- found victim's body, and subject, if any, was close by), "proven"
 -- (victim's body showed subject is a traitor), or "accused" (subject
