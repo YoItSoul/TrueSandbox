@@ -1,79 +1,125 @@
 ---
 title: Never programmed before?
-description: The few words a first mod needs, each with a tiny example, and what to put on your computer.
+description: The parts of Luau a first mod needs, what each one is for, and what to install.
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-A mod is a few text files. The game reads them and does what they say. They're written in a language called Luau, and a first mod needs only the words on this page.
+A mod is a folder of files. The ones that make things happen are **scripts**: text files the game reads from top to bottom, running each line in order. Scripts are written in **Luau**, a programming language based on Lua. This page covers the parts nearly every mod uses, with what each one is for.
 
-## The words
+## The basics
 
-A **variable** is a name for a thing. `local` makes a new one. `--` starts a note for you, and the game skips it.
+### Comments
+
+A **comment** is text the game ignores. It starts with `--` and runs to the end of the line. Write comments to explain why your code does something, for whoever reads it later, which is often you.
 
 ```lua shared
-local score = 10
-score = score + 1 -- now it's 11
+-- Building takes a while on this map, so rounds are longer.
+local roundMinutes = 15 -- the usual is 10
 ```
 
-**Text** goes in quotes. Two dots join two pieces of text.
+The game's scripts, and the ones **Make a new mod** writes, start with `--!strict`. It's a special comment that turns on strict checking, so the editor catches mistakes like a misspelled name before you ever run the game.
+
+### Variables
+
+A **variable** is a name that holds a value. Use one whenever your script needs to remember something, like a score, a player, or how many crates are left. `local` creates a variable, and `=` gives it a new value later.
+
+```lua shared
+local score = 0
+score = score + 1 -- someone scored, so now it's 1
+```
+
+Pick names that say what the value means: `score` is clearer than `s`.
+
+### Strings
+
+A **string** is text, written between quotes. Use strings for anything a person reads, like messages, names, and labels on the screen. Two dots (`..`) join strings into one. This is called **concatenation**.
 
 ```lua shared
 local name = "Bob"
-local hello = "Hi, " .. name -- "Hi, Bob"
+local greeting = "Welcome, " .. name .. "!" -- "Welcome, Bob!"
 ```
 
-A **number** is a plain number. You can add (`+`), take away (`-`), times (`*`), and divide (`/`).
+### Numbers
+
+A **number** is any number, whole or with a decimal point. Use numbers for amounts and measurements, like health, damage, speed, or seconds. You can do maths with `+`, `-`, `*` (multiply), and `/` (divide).
 
 ```lua shared
-local apples = 3
-local cost = apples * 2 -- 6
+local damage = 25
+local health = 100 - damage * 2 -- 50, because multiplying happens first
 ```
 
-**true** and **false** mean yes and no.
+### Booleans
+
+A **boolean** is a value that's either `true` or `false`. Use one to remember a yes-or-no fact, like whether a door is open or a round is over. A **comparison** also gives a boolean: `<` and `>` compare sizes, `==` asks "is it equal?", and `~=` asks "is it different?". One `=` sets a variable, and two compare.
 
 ```lua shared
-local isOpen = true
-local isLocked = false
+local isRoundOver = false
+local health = 20
+local isLow = health < 25 -- true
 ```
 
-**if** does something only when it's true. Every `if` closes with `end`.
+### If statements
+
+An **if statement** runs some code only when a condition is true. It's how a script makes decisions, like giving a prize only to the winner or warning a player only when their health is low. `else` holds what to do otherwise, and every `if` ends with `end`.
 
 ```lua shared
 local health = 20
 if health < 25 then
     Log.info("Low health!")
+else
+    Log.info("You're fine.")
 end
 ```
 
-A **function** is a few lines with a name. You write it once, then run it whenever you want by writing its name and `()`. Here, `: string` says the name it's given must be text.
+### Functions
+
+A **function** is a named block of code that runs whenever you ask. Write one when you'd otherwise copy the same lines twice, or to give a job a clear name. Running a function is called **calling** it: you write its name and brackets. The values you put in the brackets are **arguments**, and inside the function they arrive as **parameters**. `return` hands a value back to the caller.
 
 ```lua shared
-local function sayHi(name: string)
-    Log.info("Hi, " .. name)
+local function greet(name: string): string
+    return "Hi, " .. name
 end
-sayHi("Bob")
+
+local message = greet("Bob") -- "Hi, Bob"
 ```
 
-A **table** holds many things at once. A list keeps them in order and counts from 1. A table can also keep things under names.
+`name: string` is a **type annotation**. It says `name` must be a string, so the editor warns you if you pass a number by mistake. The `: string` after the brackets says what the function returns.
+
+### Tables
+
+A **table** holds many values in one variable. Tables do two jobs.
+
+Used as a **list** (also called an **array**), a table keeps values in order, numbered from 1. Use a list for several things of the same kind, like the players on a team or the spawn points on a map. The number of an item is its **index**, and `list[1]` gets the first one.
+
+Used as a **dictionary**, a table stores each value under a name, called a **key**. Use one to keep the facts about one thing together, and read a value with a dot.
 
 ```lua shared
-local fruit = { "apple", "pear" }
-local first = fruit[1] -- "apple"
-local bob = { name = "Bob", age = 80 }
+local spawns = { "north", "south" }
+local first = spawns[1] -- "north"
+
+local crate = { size = 2, isFrozen = false }
+local size = crate.size -- 2
 ```
 
-A **loop** does the same thing for each thing in a list. The `_` is the place number, which you don't need here.
+### Loops
+
+A **loop** runs the same code more than once. A `for` loop goes through a table and runs once for each item. Use it to do something to every player, every prop, or every item in a list. Each time round, the first name holds the index and the second holds the value. `_` is the usual name for one you don't need.
 
 ```lua shared
-for _, name in { "Ann", "Bob" } do
+local names = { "Ann", "Bob" }
+for _, name in names do
     Log.info("Hi, " .. name)
 end
 ```
 
 ## Talking to the game
 
-The game has its own words. `Log.info` writes a line in the console, which opens with the key under **Escape**. **Events** tell you when something happens. You give an event a function, and the game runs it every time.
+The game gives every script some ready-made variables, called **globals**, such as `Log`, `Events`, and `UI`. Each one holds the functions for one part of the game. The [API reference](/api/) lists them all.
+
+`Log.info` prints a message in the **console**, which opens with the key under **Escape**. Use it while you build, to check what your script is doing and what its variables hold.
+
+An **event** is the game telling your script that something happened, like a player joining, someone dying, or a prop breaking. You give an event a function with `:connect`, and the game calls that function every time the event happens. A function you hand over to be called later is a **callback**. The game passes it arguments: here, the player who joined.
 
 ```lua title="server/hello.luau"
 Events.PlayerJoined:connect(function(player)
@@ -81,11 +127,21 @@ Events.PlayerJoined:connect(function(player)
 end)
 ```
 
-The folder decides where a file runs. Files in `server/` run once, on the server, for everyone. Files in `client/` run on each player's computer.
+That function has no name, because it's written right where it's used. The colon in `:connect` calls a **method**, which is a function that belongs to a value: `connect` belongs to the `PlayerJoined` event.
+
+## Where a script runs
+
+The folder a script is in decides which computer runs it. In a game with friends, one computer is the **server**, and everyone playing is a **client**.
+
+- Scripts in `server/` run on the server. It decides what really happens, like damage, scores, and what spawns, so players can't cheat.
+- Scripts in `client/` run on each player's computer. They handle what that player sees and does, like the HUD, menus, and sounds.
+- Scripts in `shared/` hold things both sides need, like a list of settings. They run when a server or client script asks for them with `require`.
+
+[Realms](/start/realms/) explains this in more depth.
 
 ## What to install
 
-You need one program, VS Code, for writing mods. It's free, and it shows your mistakes as you type. Its pages may look a little different from these pictures.
+You write scripts in a **code editor**, a program for writing code. VS Code is a free one. With the Luau extension in step 7, it suggests the game's names as you type and marks mistakes before you run anything. The pages may look a little different from these pictures.
 
 <Steps>
 
@@ -111,7 +167,7 @@ You need one program, VS Code, for writing mods. It's free, and it shows your mi
 
     ![VS Code asking: Do you trust the authors of the files in this folder? Yes, I trust the authors is marked.](../../../assets/start/programming-trust.webp)
 
-7. Click the four squares on the left (Extensions), type `luau-lsp`, and click **Install** beside **Luau Language Server** by JohnnyMorganz. It teaches VS Code the game's words. Its page is [on the Marketplace](https://marketplace.visualstudio.com/items?itemName=JohnnyMorganz.luau-lsp).
+7. Click the **Extensions** button on the left, type `luau-lsp`, and click **Install** beside **Luau Language Server** by JohnnyMorganz. An **extension** adds a feature to VS Code. This one teaches it Luau and the game's API, so it can check your scripts. Its page is [on the Marketplace](https://marketplace.visualstudio.com/items?itemName=JohnnyMorganz.luau-lsp).
 
     ![VS Code's Extensions list after typing luau-lsp. The Extensions button on the left and the Install button beside Luau Language Server are marked.](../../../assets/start/programming-extension.webp)
 
