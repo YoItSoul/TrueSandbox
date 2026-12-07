@@ -114,7 +114,14 @@ local function showPicked(picked: number)
     for index, button in shown.toolButtons do
         button.selected = index == picked
     end
-    shown.cardFor(toolAt(picked)).panel.visible = true
+    local card = shown.cardFor(toolAt(picked)).panel
+    card.visible = true
+    -- A frame later, once a card made just now has its controls in place.
+    Timers.after(0, function()
+        if card.visible then
+            shown.leadRightTo(card)
+        end
+    end)
 end
 
 -- The tool list scrolls to the button that has focus, but only once

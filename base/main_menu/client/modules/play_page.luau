@@ -233,6 +233,7 @@ local function build(body: UIPanel, choice: Choices.Choice, library: Library.Lib
     })
     local panel = GamePanel.build(body, choice, library, handlers.changed)
     panel.play.pressed:connect(handlers.play)
+    grid.leadRightTo(panel.first)
 
     show = function()
         local counts = madeForCounts(library)

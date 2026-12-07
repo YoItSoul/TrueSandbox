@@ -65,6 +65,7 @@ export type MapGrid = {
     show: (groups: { MapGroup }) -> (),
     focusPicked: () -> boolean,
     pointed: () -> MapDescriptor?,
+    leadRightTo: (target: UIWidget) -> (),
 }
 
 type Tile = {
@@ -197,15 +198,29 @@ local function build(parent: UIScroll, handlers: Handlers): MapGrid
         return section
     end
 
+    -- Right from the last tile in a row goes to `rightTarget` (the
+    -- game panel), not up to the window's top bar.
+    local rightTarget: UIWidget? = nil
+    local function linkRowEnds(section: Section)
+        for place, tile in section.tiles do
+            local isRowEnd = place % Layout.COLUMNS == 0 or place == #section.wanted
+            tile.card:setFocusNext("right", if isRowEnd then rightTarget else nil)
+        end
+    end
+
     -- Makes up to `budget` of the tiles still wanted, first section
     -- first; gives back how many it made.
     local function make(budget: number): number
         local made = 0
         for _, section in sections do
+            local before = made
             while #section.tiles < #section.wanted and made < budget do
                 local place = #section.tiles + 1
                 fill(newTile(section), section.wanted[place], section.modeId)
                 made += 1
+            end
+            if made > before then
+                linkRowEnds(section)
             end
         end
         return made
@@ -241,6 +256,9 @@ local function build(parent: UIScroll, handlers: Handlers): MapGrid
         for index = #groups + 1, #sections do
             sections[index].holder.visible = false
             sections[index].wanted = {}
+        end
+        for _, section in sections do
+            linkRowEnds(section)
         end
         make(FIRST_TILES)
         if not making then
@@ -287,6 +305,7 @@ local function build(parent: UIScroll, handlers: Handlers): MapGrid
         for _, section in sections do
             section.heading.width = Layout.SECTION_WIDTH
             section.grid.columns = Layout.COLUMNS
+            linkRowEnds(section)
             for _, tile in section.tiles do
                 tile.card.width = Layout.TILE_WIDTH
                 tile.card.height = Layout.TILE_HEIGHT
@@ -303,6 +322,12 @@ local function build(parent: UIScroll, handlers: Handlers): MapGrid
         pointed = function()
             local tile = pointedTile
             return if tile and tile.shown then tile.shown.map else nil
+        end,
+        leadRightTo = function(target)
+            rightTarget = target
+            for _, section in sections do
+                linkRowEnds(section)
+            end
         end,
     }
 end

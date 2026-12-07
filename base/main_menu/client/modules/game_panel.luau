@@ -59,6 +59,7 @@ export type GamePanel = {
     show: () -> (),
     problem: (text: string?) -> (),
     play: UIButton,
+    first: UIButton,
     password: () -> string,
 }
 
@@ -356,6 +357,7 @@ local function build(parent: UIParent, choice: Choices.Choice, library: Library.
             problem.visible = text ~= nil
         end,
         play = play,
+        first = hosting.players.buttons[1],
         password = function()
             return hosting.password.text
         end,

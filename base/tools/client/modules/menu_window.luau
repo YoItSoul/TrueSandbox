@@ -51,6 +51,7 @@ local DONE_WIDTH = 200
 export type Window = {
     panel: UIPanel,
     toolButtons: { UIButton },
+    leadRightTo: (target: UIWidget) -> (),
     cardFor: (tool: Shared.Tool) -> SettingsView.View,
     done: UIButton,
 }
@@ -101,10 +102,32 @@ local function mayUse(tool: Shared.Tool): boolean
     return needs == nil or Permissions.has(LocalPlayer, needs)
 end
 
-local function buildToolButtons(list: UIScroll): { UIButton }
+-- Right from the last tool shown in a row goes to the picked tool's
+-- card (`leadRightTo`), not to whichever setting is level with it.
+type ToolList = { buttons: { UIButton }, leadRightTo: (target: UIWidget) -> () }
+
+local function buildToolButtons(list: UIScroll): ToolList
     local tools = Shared.allTools()
     local buttons: { UIButton } = {}
-    for _, group in byCategory(tools) do
+    local groups = byCategory(tools)
+    local rightTarget: UIWidget? = nil
+    local function linkRowEnds()
+        for _, group in groups do
+            local shown = 0
+            local visiblePlaces = {}
+            for _, place in group.places do
+                if buttons[place].visible then
+                    table.insert(visiblePlaces, place)
+                end
+            end
+            for _, place in visiblePlaces do
+                shown += 1
+                local isRowEnd = shown % TOOL_COLUMNS == 0 or shown == #visiblePlaces
+                buttons[place]:setFocusNext("right", if isRowEnd then rightTarget else nil)
+            end
+        end
+    end
+    for _, group in groups do
         UI.label({ parent = list, text = group.name, role = "caption" })
         local grid = UI.panel({ parent = list, layout = "grid", columns = TOOL_COLUMNS, gap = sizes.gapTiny })
         for _, place in group.places do
@@ -118,10 +141,17 @@ local function buildToolButtons(list: UIScroll): { UIButton }
         for place, button in buttons do
             button.visible = mayUse(tools[place])
         end
+        linkRowEnds()
     end
     showAllowed()
     Events.PermissionsChanged:connect(showAllowed)
-    return buttons
+    return {
+        buttons = buttons,
+        leadRightTo = function(target)
+            rightTarget = target
+            linkRowEnds()
+        end,
+    }
 end
 
 -- The scroll the cards go in, and what makes a tool's card the
@@ -149,7 +179,7 @@ local function build(): Window
     local height = bodyHeight()
     local list = UI.scroll({ parent = body, width = TOOLS_WIDTH, height = height, gap = sizes.gapSmall })
     local settings = UI.scroll({ parent = body, width = settingsWidth(), height = height })
-    local toolButtons = buildToolButtons(list)
+    local toolList = buildToolButtons(list)
     local cardFor = cardMaker(settings)
     local bottom = UI.panel({ parent = panel, layout = "row", gap = sizes.gapLarge })
     UI.panel({ parent = bottom, box = "none", grow = true })
@@ -162,7 +192,8 @@ local function build(): Window
     })
     return {
         panel = panel,
-        toolButtons = toolButtons,
+        toolButtons = toolList.buttons,
+        leadRightTo = toolList.leadRightTo,
         cardFor = cardFor,
         done = done,
     }
