@@ -869,7 +869,7 @@ export type AnimationRig = { -- experimental
 export type ToolSetting = { -- experimental
     read id: string, -- experimental
     read title: string, -- experimental
-    read kind: ("number" | "switch" | "choice" | "key")?, -- experimental
+    read kind: ("number" | "switch" | "choice" | "key" | "text")?, -- experimental
     read min: number?, -- experimental
     read max: number?, -- experimental
     read step: number?, -- experimental

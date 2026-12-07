@@ -22972,7 +22972,7 @@
 	],
 	"ToolSetting.kind": [
 		{
-			"declaration": "read ToolSetting.kind: (\"number\" | \"switch\" | \"choice\" | \"key\")?",
+			"declaration": "read ToolSetting.kind: (\"number\" | \"switch\" | \"choice\" | \"key\" | \"text\")?",
 			"realms": [
 				"server",
 				"client",
