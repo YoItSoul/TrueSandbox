@@ -27157,6 +27157,15 @@
 			"experimental": false
 		}
 	],
+	"UIWidget:setFocusNext": [
+		{
+			"declaration": "function UIWidget:setFocusNext(side: UIFocusSide, next: UIWidget?): ()",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"UIWidget:showFor": [
 		{
 			"declaration": "function UIWidget:showFor(seconds: number): ()",
@@ -34148,6 +34157,15 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"type UIFocusSide": [
+		{
+			"declaration": "export type UIFocusSide = \"up\" | \"down\" | \"left\" | \"right\"",
+			"realms": [
+				"client"
+			],
+			"experimental": true
 		}
 	],
 	"type UIHostingCard": [
