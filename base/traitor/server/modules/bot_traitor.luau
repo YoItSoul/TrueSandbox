@@ -56,6 +56,9 @@ local POINT_BLANK_METERS = 3
 -- and lets them go only once they've been gone a while.
 local FOLLOW_METERS = 1.5
 local LOSE_PREY_SECONDS = 12
+-- A strike that hasn't worked by now (shots that can't reach, a prey
+-- behind glass) is called off, and it tries again later.
+local STRIKE_GIVE_UP_SECONDS = 8
 -- How long it follows someone waiting for its moment, how close it
 -- keeps meanwhile (like someone walking along with them), and how far
 -- from anyone else they must be to be worth following.
@@ -151,6 +154,21 @@ local function isApart(mind: Mind, prey: ServerPlayer, moment: Moment): boolean
     return true
 end
 
+-- Someone seen through glass or across a drop may have no way to them.
+-- Such a one is left alone for a while, by this bot.
+local UNREACHABLE_SECONDS = 20
+local unreachableAt: { [string]: number } = {}
+
+Messages.listen("traitor:phase", function()
+    table.clear(unreachableAt)
+end)
+
+local function canWalkTo(bot: ServerPlayer, other: ServerPlayer): boolean
+    local from = Navigation.closestPoint(bot.position)
+    local to = Navigation.closestPoint(other.position)
+    return from ~= nil and to ~= nil and Navigation.path(from, to) ~= nil
+end
+
 -- Someone it sees on their own, that no partner is after. The
 -- inspector, and anyone who accused it, come first.
 local function choosePrey(mind: Mind, bot: ServerPlayer, moment: Moment): ServerPlayer?
@@ -163,9 +181,14 @@ local function choosePrey(mind: Mind, bot: ServerPlayer, moment: Moment): Server
         end
         local isWanted = BotRound.isInspector(id) or mind.rivals[id] == true
         local score = vector.magnitude(other.position - bot.position) * (if isWanted then 0.6 else 1)
-        if score < bestScore and isApart(mind, other, moment) then
+        local isOutOfReach = moment.now - (unreachableAt[`{bot.matchId}:{id}`] or -math.huge) < UNREACHABLE_SECONDS
+        if score < bestScore and not isOutOfReach and isApart(mind, other, moment) then
             best, bestScore = other, score
         end
+    end
+    if best and not canWalkTo(bot, best) then
+        unreachableAt[`{bot.matchId}:{best.matchId}`] = moment.now
+        return nil
     end
     return best
 end
@@ -256,6 +279,10 @@ local function hunt(mind: Mind, bot: ServerPlayer, moment: Moment): boolean
         return false
     end
     local isStriking = mind.strikeAt > 0
+    if isStriking and moment.now - mind.strikeAt > STRIKE_GIVE_UP_SECONDS then
+        stopHunting(mind, BotSkill.current().retrySeconds)
+        return false
+    end
     if not isStriking and moment.now - mind.preySince > STALK_SECONDS then
         stopHunting(mind, BotSkill.current().retrySeconds * (0.7 + math.random() * 0.6))
         return false

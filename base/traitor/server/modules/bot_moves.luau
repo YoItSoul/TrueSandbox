@@ -179,10 +179,23 @@ local function turned(direction: vector, degrees: number): vector
 end
 
 -- Walks `meters` away from a point, straight away or off to a side.
+-- Just after getting stuck it tries the sides and back first, starting
+-- from one at random, so it doesn't walk into the same wall again.
+local FLEE_TURNS = { 0, 40, -40, 80, -80 }
+local UNSTUCK_TURNS = { 80, -80, 130, -130, 180, 40, -40 }
+local STUCK_MEMORY_SECONDS = 10
+
 function BotMoves.flee(mind: Mind, bot: ServerPlayer, from: vector, meters: number): boolean
     local away = flat(bot.position - from)
     away = if vector.magnitude(away) < 0.1 then vector.create(1, 0, 0) else vector.normalize(away)
-    for _, degrees in { 0, 40, -40, 80, -80 } do
+    local isUnsticking = Timers.now() - mind.stuckAt < STUCK_MEMORY_SECONDS
+    if isUnsticking and mind.goalKind == "flee" and bot.isMoving then
+        return true
+    end
+    local turns = if isUnsticking then UNSTUCK_TURNS else FLEE_TURNS
+    local first = if isUnsticking then math.random(1, #turns) else 1
+    for step = 0, #turns - 1 do
+        local degrees = turns[(first + step - 1) % #turns + 1]
         if BotMoves.go(mind, bot, bot.position + turned(away, degrees) * meters, "flee") then
             return true
         end
