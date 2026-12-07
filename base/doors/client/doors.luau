@@ -23,14 +23,14 @@ local use = Input.action("use")
 -- once the server says the lock is open. The words and the shape of
 -- the lock say what's happening, so nobody has to tell colors apart.
 --
--- It sits just under the use prompt (base/use_prompt puts its 56
--- pixel box 90 pixels below the middle of the screen), so the two
--- never cover each other, and it's painted the same way: the game's
--- theme (UI.getTheme) on a solid card, with an edge round the bar when
+-- Its top sits 118 pixels below the middle of the screen, clear of
+-- the use prompt's corners round the crosshair (base/use_prompt) and
+-- of what you aim at. It's painted in the game's theme
+-- (UI.getTheme) on a solid card, with an edge round the bar when
 -- high contrast is on. It tells you what happened, not what to press.
 
 local SHOWN_SECONDS = 1.5 -- How long "It's locked" and "You picked the lock" stay up.
-local PROMPT_BOTTOM = 90 + 56 / 2
+local CARD_TOP = 118
 local PADDING = 10
 local ICON_SIZE = 36
 local BAR_HEIGHT = 8
@@ -198,21 +198,21 @@ end
 
 local card = UI.canvas({
     anchor = "center",
-    offset = { x = 0, y = PROMPT_BOTTOM },
+    offset = { x = 0, y = CARD_TOP },
     width = BAR_WIDTH,
     height = ICON_SIZE,
     visible = false,
     draw = draw,
 })
 
--- The card's top stays put just under the prompt; it grows downward.
+-- The card's top stays put; it grows downward.
 local function layOut()
     local choices = Accessibility.current()
     isHighContrast = choices.highContrast
     local height = PADDING * 2 + ICON_SIZE + if hasSecondLine() then smallLineHeight() else 0
     card.width = cardWidth()
     card.height = height
-    card.offset = { x = 0, y = PROMPT_BOTTOM + UI.getTheme().sizes.gapTiny + height / 2 }
+    card.offset = { x = 0, y = CARD_TOP + UI.getTheme().sizes.gapTiny + height / 2 }
     card:redraw()
 end
 

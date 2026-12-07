@@ -38,7 +38,7 @@ To change what one does, don't edit it here (these folders are replaced when the
 | `route9_motel` | Map: a roadside motel, diner, and fuel stop at night |
 | `sandbox` | Game mode (13+): play freely, with a spawn menu on Q |
 | `weapon_light` | Addon: L switches the light on your gun, and everyone sees it |
-| `weapon_slots` | Addon: shows which weapons you carry in which slot, for a few seconds when you switch |
+| `weapon_slots` | Addon: a thin row of numbered slots along the top, naming the weapon in your hands, for a few seconds when you switch |
 | `map_props` | Addon: puts in the props a map places with `prop` markers, on every map |
 | `breakables` | Addon: props with health break into pieces when shot, blown up, or dropped hard, with the sound of their material breaking; the pieces fade away |
 | `fall_damage` | Addon: landing hard hurts, for game modes that want it |
@@ -46,7 +46,7 @@ To change what one does, don't edit it here (these folders are replaced when the
 | `voice` | Addon: hold V to talk, who's talking on screen, and mute anyone's voice from the scoreboard |
 | `sharing` | Addon: your things are yours; others can't grab, tool, or remove them unless you share them from the scoreboard |
 | `admin` | Addon: the host can kick or ban players from the scoreboard's menu; a ban picks its reason from a short list |
-| `use_prompt` | Addon: shows what pressing use does when you look at something usable |
+| `use_prompt` | Addon: corners close round the crosshair when you look at something usable |
 | `spawn_menu` | Addon: hold Q to spawn props, weapons, and tools |
 | `interaction_menu` | Addon: hold G on something to see what you can do with it, like Freeze; any mod can add to the list (Sandbox) |
 | `context_menu` | Addon: tap C for a pointer, select several things, and right click to do the same to all of them, from the same list as G (Sandbox) |

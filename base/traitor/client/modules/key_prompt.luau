@@ -3,9 +3,10 @@
 -- ============================================================
 -- Traitor: a key prompt under the middle of the screen
 -- ============================================================
--- "E to search Bea's body": a key cap and what it does, on a card in
--- the same place and look as the use prompt (base/use_prompt), so
--- prompts feel the same everywhere. On a controller the key is a round
+-- "E to search Bea's body": a key cap and what it does, on a card
+-- under the crosshair. Searching a body is Traitor's own, so it says
+-- what it does in words, where Base's use prompt only shows corners
+-- round the crosshair. On a controller the key is a round
 -- button glyph instead of a cap, like the controller's own. The card
 -- is painted again only when the key, the words, or the device change.
 -- ============================================================

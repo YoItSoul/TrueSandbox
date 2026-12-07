@@ -25,14 +25,14 @@ The server decides what was used: it looks from the player's eyes the way they f
 
 Things can also be usable from the start, with `usable = true` and `use_text = "Open"` on the model in [models.toml](/start/mod-format/).
 
-Being usable only shows the prompt: what happens is up to your code, in `used` or [`Events.PlayerUsed`](#on-the-server). For a door, Base's doors mod already has one that opens and closes with use, locks, and breaks: `Entities.spawn("doors:door", spot, { frozen = true })`, with your mod depending on `doors`. That's all: the doors mod makes it usable and swings it open when it's used, so your code doesn't set `usable` or listen for `used` on it. Its [README](https://github.com/YoItSoul/TrueSandbox/blob/dev/base/doors/README.md) says how to lock one and what it tells your code. For a thing of your own that keeps its state, like a switch that stays on, see [Make a scripted entity](/start/scripted-entity/).
+Being usable only marks it: Base closes four corners round the crosshair when a player looks at it. What happens is up to your code, in `used` or [`Events.PlayerUsed`](#on-the-server). For a door, Base's doors mod already has one that opens and closes with use, locks, and breaks: `Entities.spawn("doors:door", spot, { frozen = true })`, with your mod depending on `doors`. That's all: the doors mod makes it usable and swings it open when it's used, so your code doesn't set `usable` or listen for `used` on it. Its [README](https://github.com/YoItSoul/TrueSandbox/blob/dev/base/doors/README.md) says how to lock one and what it tells your code. For a thing of your own that keeps its state, like a switch that stays on, see [Make a scripted entity](/start/scripted-entity/).
 
 ## On the server
 
 | | What it does |
 | --- | --- |
 | `entity.usable` | `true` lets players use it. Setting it to `false` or `nil` stops that. |
-| `entity.useText` | What using it does, as a short phrase starting with a capital, like `"Open"`, `"Get in"`, or `"Take the ammo"`, up to 64 characters. Base's use prompt puts the key and "to" before it: E to open. |
+| `entity.useText` | What using it does, as a short phrase starting with a capital, like `"Open"`, `"Get in"`, or `"Take the ammo"`, up to 64 characters. Base's use prompt shows no words, only corners round the crosshair; a mode that words its own prompt reads it, like "E to open". |
 | `entity.used` | A signal with the player who pressed use on it. |
 | `Events.PlayerUsed` | Fires on every press of use, with the player and the usable thing they used, or `nil` when there was nothing. Use it for things that aren't one entity, like getting out of a vehicle or an open doorway. |
 | `player.isUsing` | Whether the player is still holding use, for things you hold, like picking a lock. Holding counts as one press. |
@@ -51,6 +51,6 @@ A chest to open, and a prompt for whatever you'd use:
 
 <Example name="use/open_prompt" />
 
-The base **use_prompt** addon does this for every game mode that includes it.
+The base **use_prompt** addon shows no words: it closes four corners round the crosshair whenever `Use.targetOf` has something. A mode that wants a worded prompt like this one leaves it out with `excludes = ["use_prompt"]`.
 
 Keys starting with `engine.` in `setValue` belong to the game (it keeps `usable` and `useText` there), so mods can't set them directly.

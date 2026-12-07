@@ -3,11 +3,12 @@
 -- ============================================================
 -- Weapon slots
 -- ============================================================
--- A row along the top of the screen: one box per slot, with the
--- key that picks it and the weapons in it. An empty slot is only its
--- key, in a small box, so a row of mostly empty slots stays short. The slot in your hands
--- gets an outline and the weapon you're holding is lit up. The row
--- shows whenever what you carry or hold changes, then fades away.
+-- One thin row along the top of the screen: a cell per slot, each
+-- only the number of the key that picks it. The slot in your hands
+-- also names the weapon you're holding, in the theme's accent, with
+-- an accent line under it. A slot with something in it has a white
+-- number, an empty one a grey number. The row shows whenever what you
+-- carry or hold changes, then fades away.
 --
 -- Game modes sort weapons one of two ways (Weapons.getSlotStyle()):
 --   "categories": keys pick the slots in order: Primary, Secondary,
@@ -17,7 +18,7 @@
 --   "numbers":    each weapon picks its own key with slotNumber, like
 --                 the hand on 1 in Sandbox.
 --
--- It's all one canvas: the draw function below paints the boxes,
+-- It's all one canvas: the draw function below paints the cells,
 -- and the canvas only paints again when we ask it to (redraw).
 
 type Slot = { key: number, holds: (weapon: Weapon) -> boolean }
@@ -37,27 +38,20 @@ end
 local BUILT_IN: { WeaponSlot } = { "primary", "secondary", "melee", "tool", "utility" }
 local NUMBERS: { Slot } = { numbered(1), numbered(2), numbered(3), numbered(4), numbered(5), numbered(6) }
 
-local BOX_WIDTH = 184
-local GAP = 12
-local PADDING = 16
-local KEY_SIZE = 32 -- the key cap's width and height
-local LINE_HEIGHT = 30 -- one weapon's line, at the theme's small text size
-local MOST_LINES = 4
-local FROM_TOP = 56 -- under the game's status icons at the top
+local FROM_TOP = 18
+local EDGE = 8 -- the row's dark frame round the cells
+local CELL_HEIGHT = 28
+local SIDES = 14 -- room on each side of a cell's text
+local NAME_GAP = 8 -- between the number and the name
+local GAP = 1 -- between cells
+local LINE = 2 -- the accent line under the slot in your hands
+local LINE_INSET = 6
 local SHOW_SECONDS = 3
 local FADE_SECONDS = 0.4
--- Over the game the boxes are the theme's raised color, solid.
-local HELD_OUTLINE = 3
 
 -- ============================================================
--- Drawing
+-- Which slots there are, and what's in them
 -- ============================================================
-
-local fade = 0 -- 1 is fully shown, 0 is gone
-
-local function faded(color: Color, alpha: number?): Color
-    return Color.new(color.r, color.g, color.b, (alpha or color.a or 1) * fade)
-end
 
 local function categories(): { Slot }
     local slots: { Slot } = {}
@@ -77,8 +71,6 @@ local function slotsNow(): { Slot }
     return if Weapons.getSlotStyle() == "numbers" then NUMBERS else categories()
 end
 
-local EMPTY_WIDTH = KEY_SIZE + PADDING * 2
-
 local function isEmpty(info: Slot): boolean
     for _, weapon in LocalPlayer.inventory do
         if info.holds(weapon) then
@@ -88,110 +80,88 @@ local function isEmpty(info: Slot): boolean
     return true
 end
 
-local function slotWidth(info: Slot): number
-    return if isEmpty(info) then EMPTY_WIDTH else BOX_WIDTH
+-- The name the slot shows: the weapon in your hands, in capitals, and
+-- nothing for the other slots.
+local function nameOf(info: Slot): string?
+    local active = LocalPlayer.activeWeapon
+    if active == nil or not info.holds(active) then
+        return nil
+    end
+    return string.upper(active.title)
 end
 
-local function rowWidth(slots: { Slot }): number
-    local width = (#slots - 1) * GAP
-    for _, info in slots do
-        width += slotWidth(info)
+-- ============================================================
+-- Sizes
+-- ============================================================
+
+local function measured(text: string): number
+    local width = UI.measure(text, { textSize = UI.getTheme().sizes.smallText })
+    return width
+end
+
+local function cellWidth(info: Slot): number
+    local width = SIDES * 2 + measured(tostring(info.key))
+    local name = nameOf(info)
+    if name then
+        width += NAME_GAP + measured(name)
     end
     return width
 end
 
-local function heightFor(lines: number): number
-    return PADDING + KEY_SIZE + 8 + lines * LINE_HEIGHT + PADDING / 2
-end
-
--- Tall enough for the slot holding the most weapons, up to a limit.
-local function boxHeight(): number
-    local most = 1
-    for _, info in slotsNow() do
-        local count = 0
-        for _, weapon in LocalPlayer.inventory do
-            if info.holds(weapon) then
-                count += 1
-            end
-        end
-        most = math.max(most, count)
+local function rowWidth(slots: { Slot }): number
+    local width = EDGE * 2 + (#slots - 1) * GAP
+    for _, info in slots do
+        width += cellWidth(info)
     end
-    return heightFor(math.min(most, MOST_LINES))
+    return width
 end
 
--- The key that picks the slot, as a little key cap: filled with the
--- highlight for the slot in your hands, which also gets an outline.
-local function drawKey(paint: Painter, x: number, key: number, isHeld: boolean)
-    local theme = UI.getTheme()
-    local text = tostring(key)
-    local size = theme.sizes.smallText
-    local textWidth, textHeight = UI.measure(text, { textSize = size, bold = true })
-    local cap = if isHeld then theme.colors.accent else theme.colors.sunken
-    paint:rect({ x = x + PADDING, y = PADDING, width = KEY_SIZE, height = KEY_SIZE, color = faded(cap), corners = theme.sizes.smallCorner })
-    paint:text({
-        text = text,
-        x = x + PADDING + (KEY_SIZE - textWidth) / 2,
-        y = PADDING + (KEY_SIZE - textHeight) / 2,
-        textSize = size,
-        bold = true,
-        color = faded(if isHeld then theme.colors.onAccent else theme.colors.text),
-    })
+local ROW_HEIGHT = EDGE * 2 + CELL_HEIGHT + LINE
+
+-- ============================================================
+-- Drawing
+-- ============================================================
+
+local fade = 0 -- 1 is fully shown, 0 is gone
+
+local function faded(color: Color): Color
+    return Color.new(color.r, color.g, color.b, (color.a or 1) * fade)
 end
 
-local function drawWeapons(paint: Painter, x: number, info: Slot)
+local function drawCell(paint: Painter, x: number, info: Slot)
     local theme = UI.getTheme()
-    local active = LocalPlayer.activeWeapon
-    local y = PADDING + KEY_SIZE + 8
-    local shownLines = 0
-    for _, weapon in LocalPlayer.inventory do
-        if not info.holds(weapon) or shownLines >= MOST_LINES then
-            continue
-        end
-        local isThisOne = active ~= nil and weapon.id == active.id
-        paint:text({
-            text = weapon.title,
-            x = x + PADDING,
-            y = y,
-            textSize = theme.sizes.smallText,
-            bold = isThisOne,
-            color = faded(if isThisOne then theme.colors.accent else theme.colors.text),
-            width = BOX_WIDTH - PADDING * 2,
-        })
-        y += LINE_HEIGHT
-        shownLines += 1
+    local colors, size = theme.colors, theme.sizes.smallText
+    local width = cellWidth(info)
+    local name = nameOf(info)
+    local isHeld = name ~= nil
+    local color = if isHeld then colors.accent elseif isEmpty(info) then colors.muted else colors.text
+    paint:rect({ x = x, y = EDGE, width = width, height = CELL_HEIGHT + LINE, color = faded(colors.raised) })
+    local number = tostring(info.key)
+    local _, textHeight = UI.measure(number, { textSize = size })
+    local textTop = EDGE + (CELL_HEIGHT - textHeight) / 2
+    paint:text({ text = number, x = x + SIDES, y = textTop, textSize = size, color = faded(color) })
+    if name then
+        local nameLeft = x + SIDES + measured(number) + NAME_GAP
+        paint:text({ text = name, x = nameLeft, y = textTop, textSize = size, color = faded(color) })
     end
-end
-
-local function drawSlot(paint: Painter, x: number, height: number, info: Slot)
-    local theme = UI.getTheme()
-    local active = LocalPlayer.activeWeapon
-    local isHeld = active ~= nil and info.holds(active)
-    local corner = theme.sizes.corner
-    local fill = faded(theme.colors.raised)
-    local width = slotWidth(info)
-    if isEmpty(info) then
-        height = PADDING * 2 + KEY_SIZE
-    end
-    paint:rect({ x = x, width = width, height = height, color = fill, corners = corner })
     if isHeld then
-        local edge = faded(theme.colors.accent)
-        paint:rect({ x = x, width = width, height = height, color = edge, corners = corner, outline = HELD_OUTLINE })
+        local lineTop = EDGE + CELL_HEIGHT
+        paint:rect({ x = x + LINE_INSET, y = lineTop, width = width - LINE_INSET * 2, height = LINE, color = faded(colors.accent) })
     end
-    drawKey(paint, x, info.key, isHeld)
-    drawWeapons(paint, x, info)
 end
 
 local canvas = UI.canvas({
     anchor = "top_center",
     offset = { x = 0, y = FROM_TOP },
-    width = BOX_WIDTH,
-    height = heightFor(1),
+    width = 200,
+    height = ROW_HEIGHT,
     visible = false,
-    draw = function(paint, _width, height)
-        local x = 0
+    draw = function(paint, width, height)
+        paint:rect({ width = width, height = height, color = faded(UI.getTheme().colors.panel) })
+        local x = EDGE
         for _, info in slotsNow() do
-            drawSlot(paint, x, height, info)
-            x += slotWidth(info) + GAP
+            drawCell(paint, x, info)
+            x += cellWidth(info) + GAP
         end
     end,
 })
@@ -236,7 +206,6 @@ Events.Update:connect(function(dt)
     if wanted ~= fade or hasChanged then
         fade = wanted
         canvas.width = rowWidth(slotsNow())
-        canvas.height = boxHeight()
         canvas:redraw()
     end
     canvas.visible = fade > 0
