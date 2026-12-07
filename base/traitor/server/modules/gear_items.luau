@@ -105,10 +105,15 @@ local function countDown(charge: ServerEntity, owner: ServerPlayer, secondsLeft:
     end)
 end
 
+-- "traitor:charge_stuck" { player, x, y, z, seconds } tells the rest
+-- of the server where a charge went and how long until it goes off,
+-- for a bot that set it to keep clear.
 local function stickCharge(owner: ServerPlayer, at: vector): boolean
     local charge = spawnFor("wall_charge", at, owner, true)
     if charge then
         countDown(charge, owner, CHARGE_SECONDS)
+        local spot = charge.position
+        Messages.post("traitor:charge_stuck", { player = owner.matchId, x = spot.x, y = spot.y, z = spot.z, seconds = CHARGE_SECONDS })
     end
     return charge ~= nil
 end
