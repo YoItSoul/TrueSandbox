@@ -313,7 +313,7 @@ Tools.define("motor", {
     order = 39,
     settings = {
         { id = "speed", title = "Speed", kind = "number", default = 90, min = 10, max = 720, step = 10, unit = "degrees/s", help = "How fast it turns." },
-        { id = "torque", title = "Torque", kind = "number", default = 1000, min = 100, max = 20000, step = 100, unit = "N m", help = "How hard it can push. A heavy load needs more." },
+        { id = "torque", title = "Torque", kind = "number", default = 300, min = 100, max = 20000, step = 100, unit = "N m", help = "How hard it can push. A heavy load needs more." },
         { id = "forward", title = "Forward", kind = "key", default = "", help = "Turns it one way. With no keys at all it always turns." },
         { id = "back", title = "Back", kind = "key", default = "", help = "Turns it the other way." },
         { id = "toggles", title = "Key toggles", kind = "switch", default = false, help = "On: a press switches it on or off. Off: it turns while you hold the key." },
