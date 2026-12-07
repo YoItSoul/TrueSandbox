@@ -383,7 +383,9 @@ local function favoritePointedAt()
     end
 end
 
--- LB and RB go round the tabs, from the last back to the first.
+-- LB and RB go round the tabs, from the last back to the first. The
+-- tabs take the focus, as when the menu opens, since the tile that
+-- had it is gone with the old tab; the d-pad goes on from there.
 local function stepTab(step: number)
     if not isListening() or #tabNames < 2 then
         return
@@ -391,6 +393,7 @@ local function stepTab(step: number)
     local picked = (tabs.selected - 1 + step) % #tabNames + 1
     tabs.selected = picked
     pickTab(picked)
+    tabs:focus()
 end
 
 MenuKeys.bind({
@@ -467,6 +470,7 @@ local function setOpen(shouldOpen: boolean)
         closed()
     end
     Messages.post(if shouldOpen then "spawn_menu:opened" else "spawn_menu:closed")
+    Messages.post("base:hud_covered", { by = "spawn_menu", covered = shouldOpen })
 end
 
 -- Escape, or B on a controller, steps back one thing at a time:
@@ -495,14 +499,19 @@ local function stepBack()
     end
 end
 
+-- On a controller the menu's button always toggles: Back sits under
+-- the same thumb as the d-pad, so nobody can hold one and steer with
+-- the other.
+local function isHeldOpen(): boolean
+    return Memory.current().options.holdToOpen and Input.lastDevice() ~= "controller"
+end
+
 local menuAction = Input.action("spawn_menu")
 menuAction.pressed:connect(function()
-    local isHold = Memory.current().options.holdToOpen
-    setOpen(if isHold then true else not window.visible)
+    setOpen(if isHeldOpen() then true else not window.visible)
 end)
 menuAction.released:connect(function()
-    local options = Memory.current().options
-    if options.holdToOpen and not typedThisTime and not tools.isWaitingForKey() then
+    if isHeldOpen() and not typedThisTime and not tools.isWaitingForKey() then
         setOpen(false)
     end
 end)

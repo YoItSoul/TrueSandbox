@@ -63,9 +63,13 @@ local function window(): MenuWindow.Window
     end)
     -- B, the menus' back key, closes the menu (backPressed). Escape
     -- is the back key too, but backPressed leaves it to the pause
-    -- key, which section 3 answers while the menu is open.
+    -- key, which section 3 answers while the menu is open. While a
+    -- key setting waits, B keeps its old key, as Escape does: a
+    -- controller has no other way out.
     made.panel.backPressed:connect(function()
-        if not KeyPicker.isWaiting() then
+        if KeyPicker.isWaiting() then
+            KeyPicker.take("Escape")
+        else
             setOpen(false)
         end
     end)
@@ -161,12 +165,17 @@ function setOpen(isOpening: boolean)
     end
 end
 
+-- Which other windows cover the screen ("base:hud_covered"). While
+-- one does, Use doesn't open this: on a controller RB is Use and the
+-- spawn menu's next tab too.
+local coveredBy: { [string]: boolean } = {}
+
 Input.action("use").pressed:connect(function()
     if KeyPicker.isWaiting() then
         return
     elseif isOpen() then
         setOpen(false)
-    elseif isHoldingToolGun() and not Use.targetOf(LocalPlayer) and not LocalPlayer.seat then
+    elseif next(coveredBy) == nil and isHoldingToolGun() and not Use.targetOf(LocalPlayer) and not LocalPlayer.seat then
         -- Use on a door or a vehicle uses it instead of opening this.
         setOpen(true)
     end
@@ -190,7 +199,11 @@ end)
 -- chat while you type: "base:hud_covered") takes its place, so two
 -- windows never stack.
 Messages.listen("base:hud_covered", function(data: any)
-    if type(data) == "table" and data.by ~= "tool_menu" and data.covered == true and isOpen() then
+    if type(data) ~= "table" or type(data.by) ~= "string" or data.by == "tool_menu" then
+        return
+    end
+    coveredBy[data.by] = if data.covered == true then true else nil
+    if data.covered == true and isOpen() then
         setOpen(false)
         KeyPicker.stopWaiting()
     end

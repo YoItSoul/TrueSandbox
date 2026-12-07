@@ -199,12 +199,22 @@ end
 -- The answer comes back a moment later; if you've let go by then
 -- after a long hold, it's not shown at all.
 
+-- While another window covers the screen ("base:hud_covered") the
+-- key does nothing here: on a controller LB is this and the spawn
+-- menu's previous tab too.
+local coveredBy: { [string]: boolean } = {}
+Messages.listen("base:hud_covered", function(data: any)
+    if type(data) == "table" and type(data.by) == "string" then
+        coveredBy[data.by] = if data.covered == true then true else nil
+    end
+end)
+
 menuKey.pressed:connect(function()
     if window and isTapped then
         close()
         return
     end
-    if not LocalPlayer.isAlive or LocalPlayer.isSpectating then
+    if not LocalPlayer.isAlive or LocalPlayer.isSpectating or next(coveredBy) ~= nil then
         return
     end
     isHolding = true

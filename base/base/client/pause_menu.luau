@@ -81,12 +81,16 @@ local function leavingText(): string
     return `Leave this game? If you're hosting it, it ends for {people} too.`
 end
 
-local function showConfirm(isShown: boolean)
+-- `backTo` is the button a controller goes back to, the one that
+-- opened what just closed.
+local function showConfirm(isShown: boolean, backTo: UIButton?)
     confirm.visible = isShown
     buttons.visible = not isShown
     if isShown then
         confirmText.text = leavingText()
         stay:focus()
+    elseif backTo then
+        backTo:focus()
     else
         -- Focusing a panel focuses the first button in it that
         -- shows: Let others join when the card has it, else Settings.
@@ -142,6 +146,7 @@ end)
 Messages.listen("settings:closed", function()
     isSettingsOpen = false
     setOpen(true)
+    settings:focus()
 end)
 
 -- ============================================================
@@ -200,7 +205,7 @@ end)
 
 menu.backPressed:connect(function()
     if confirm.visible then
-        showConfirm(false)
+        showConfirm(false, leave)
     else
         setOpen(false)
     end
@@ -211,7 +216,7 @@ leave.pressed:connect(function()
 end)
 
 stay.pressed:connect(function()
-    showConfirm(false)
+    showConfirm(false, leave)
 end)
 
 leaveNow.pressed:connect(function()

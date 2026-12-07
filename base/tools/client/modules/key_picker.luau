@@ -4,8 +4,8 @@
 -- The tool gun: picking a key
 -- ============================================================
 -- A button that shows a key, like "M", or "None". Click it, then
--- press the key you want. Backspace means no key, and Escape keeps
--- the old one. Any tool's settings can use as many as they like.
+-- press the key you want. Backspace means no key, and Escape (or B
+-- on a controller) keeps the old one. Any tool's settings can use as many as they like.
 --
 -- Only one picker waits at a time, so this module remembers which
 -- one is waiting. client/tool_menu.luau hands it each key that goes
