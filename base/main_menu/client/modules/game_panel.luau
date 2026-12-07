@@ -259,8 +259,9 @@ end
 -- ============================================================
 -- A game mode can list settings for the host ([[setting]] in its
 -- mod.toml), like Traitor's round length: a number is a slider, a
--- switch is On and Off, and a choice is a dropdown. What you pick
--- is kept for the mode and goes to Session.start.
+-- switch is On and Off, a choice is a dropdown, and words (like the
+-- maps a mode goes round) are typed with commas between them. What
+-- you pick is kept for the mode and goes to Session.start.
 
 local function addSetting(parent: UIParent, choice: Choices.Choice, setting: ModeSetting)
     local value = Choices.settingValue(choice, setting)
@@ -275,6 +276,11 @@ local function addSetting(parent: UIParent, choice: Choices.Choice, setting: Mod
         local choices = setting.choices or {}
         OptionRows.dropdown(line, choices, table.find(choices, value) or 1, function(index)
             picked(choices[index])
+        end)
+    elseif setting.kind == "words" and type(value) == "table" then
+        local field = OptionRows.textField(line, { placeholder = "words, with commas between", text = table.concat(value, ", ") })
+        field.changed:connect(function(text)
+            picked(Choices.wordsFrom(text))
         end)
     elseif type(value) == "boolean" then
         OptionRows.buttons(line, { "On", "Off" }, if value then 1 else 2, function(index)

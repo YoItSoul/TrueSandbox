@@ -108,13 +108,51 @@ local function readBots(saved: any): { [string]: BotChoice }
     return bots
 end
 
--- What was kept for each mode's settings: names and plain values.
--- Whether the mode still allows them is checked when they're used.
+-- A words setting's list: at most MOST_WORDS words, each at most
+-- WORD_LETTERS letters, the way Session.start takes it.
+local MOST_WORDS = 32
+local WORD_LETTERS = 64
+
+local function isWords(value: any): boolean
+    if type(value) ~= "table" or #value > MOST_WORDS then
+        return false
+    end
+    for _, word in value do
+        if type(word) ~= "string" or word == "" or utf8.len(word) == nil or (utf8.len(word) :: number) > WORD_LETTERS then
+            return false
+        end
+    end
+    return true
+end
+
+-- Words typed with commas between them, each trimmed, the empty ones
+-- left out, cut to MOST_WORDS words of WORD_LETTERS letters.
+local function wordsFrom(text: string): { string }
+    local words: { string } = {}
+    for piece in string.gmatch(text, "[^,]+") do
+        local word = string.match(piece, "^%s*(.-)%s*$") or ""
+        if utf8.len(word) == nil then
+            continue
+        end
+        if (utf8.len(word) :: number) > WORD_LETTERS then
+            word = string.sub(word, 1, (utf8.offset(word, WORD_LETTERS + 1) :: number) - 1)
+        end
+        if word ~= "" and #words < MOST_WORDS then
+            table.insert(words, word)
+        end
+    end
+    return words
+end
+
+-- What was kept for each mode's settings: names and plain values,
+-- and lists of words. Whether the mode still allows them is checked
+-- when they're used.
 local function readKept(entry: { [any]: any }): { [string]: ModeSettingValue }
     local kept: { [string]: ModeSettingValue } = {}
     for name, value in entry do
         local kind = type(value)
-        if type(name) == "string" and (kind == "number" or kind == "boolean" or kind == "string") then
+        local isPlain = kind == "number" or kind == "boolean" or kind == "string"
+        if type(name) == "string" and (isPlain or isWords(value)) then
             kept[name] = value
         end
     end
@@ -308,7 +346,7 @@ end
 
 -- Whether a mode's setting allows a value, the way Session.start
 -- checks it: a number in its range and on its step, true or false
--- for a switch, one of a choice's choices.
+-- for a switch, one of a choice's choices, a list of words for words.
 local STEP_SLACK = 1e-6
 
 local function allows(setting: ModeSetting, value: ModeSettingValue?): boolean
@@ -316,6 +354,8 @@ local function allows(setting: ModeSetting, value: ModeSettingValue?): boolean
         return type(value) == "boolean"
     elseif setting.kind == "choice" then
         return type(value) == "string" and table.find(setting.choices or {}, value) ~= nil
+    elseif setting.kind == "words" then
+        return isWords(value)
     end
     local least, most, step = setting.min or 0, setting.max or 0, setting.step or 0
     if type(value) ~= "number" or value < least or value > most then
@@ -410,6 +450,7 @@ return table.freeze({
     settingValue = settingValue,
     setSetting = setSetting,
     chosenSettings = chosenSettings,
+    wordsFrom = wordsFrom,
     VOICE_QUALITIES = VOICE_QUALITIES,
     BOT_SKILLS = BOT_SKILLS,
     BOT_PLAYERS = BOT_PLAYERS,
