@@ -313,8 +313,9 @@ Messages.listen("traitor:body_found", function(data: any)
         local body = mind.bodies[data.matchId]
         if body then
             body.isFound = true
+            body.foundBy = data.finder
         else
-            mind.bodies[data.matchId] = { matchId = data.matchId, position = spot, seenAt = Timers.now(), isFound = true }
+            mind.bodies[data.matchId] = { matchId = data.matchId, position = spot, seenAt = Timers.now(), isFound = true, foundBy = data.finder }
         end
     end
 end)

@@ -37,6 +37,8 @@ local GAP_SECONDS = 1.2
 local REPEAT_SECONDS = 40
 local TYPING_START_SECONDS = 0.8
 local TYPING_SECONDS_PER_LETTER = 0.06
+-- A claim read in chat this recently isn't said again.
+local ALREADY_SAID_SECONDS = 15
 
 -- Words that make a line one kind of claim, checked in this order.
 local KINDS: { { kind: string, words: { string } } } = {
@@ -158,16 +160,33 @@ function BotChat.onClaim(hearer: (mind: Mind, speaker: string, claim: Claim) -> 
     table.insert(hearers, hearer)
 end
 
+local function keyOf(claim: Claim): string
+    return `{claim.kind}:{claim.subject or ""}`
+end
+
 local function tell(heardBy: { string }, speaker: string, claim: Claim)
     for _, matchId in heardBy do
         local mind = if matchId ~= speaker then BotMind.get(matchId) else nil
         if not mind then
             continue
         end
+        mind.heardClaims[keyOf(claim)] = Timers.now()
         for _, hearer in hearers do
             hearer(mind, speaker, claim)
         end
     end
+end
+
+-- Whether someone else just said what this line would: a person
+-- doesn't repeat a callout everyone has read. Denials always count,
+-- since only the accused can say theirs.
+function BotChat.wasJustSaid(mind: Mind, text: string): boolean
+    local claim = claimIn(text, mind.matchId, false)
+    if not claim or claim.kind == "denial" then
+        return false
+    end
+    local heardAt = mind.heardClaims[keyOf(claim)]
+    return heardAt ~= nil and Timers.now() - heardAt < ALREADY_SAID_SECONDS
 end
 
 Messages.listen("chat:said", function(data: any)

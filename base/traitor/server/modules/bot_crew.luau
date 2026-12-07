@@ -105,9 +105,25 @@ local function isOvertaken(mind: Mind, news: BotMind.News): boolean
     return false
 end
 
+-- News nobody needs any more: about someone whose body everyone has
+-- seen searched, that the one who searched a body was by it, or what
+-- someone else just said in chat.
+local function isStale(mind: Mind, news: BotMind.News): boolean
+    local body = if news.subject and news.kind ~= "accused" then mind.bodies[news.subject] else nil
+    if body and body.isFound then
+        return true
+    end
+    local searched = if news.kind == "body" and news.victim then mind.bodies[news.victim] else nil
+    if searched and searched.foundBy ~= nil and searched.foundBy == news.subject then
+        return true
+    end
+    local line = lineFor(mind, news)
+    return line ~= nil and BotChat.wasJustSaid(mind, line)
+end
+
 -- Lines it couldn't say yet (it spoke a moment ago) wait their turn.
 local function sayNews(mind: Mind)
-    while mind.news[1] and isOvertaken(mind, mind.news[1]) do
+    while mind.news[1] and (isOvertaken(mind, mind.news[1]) or isStale(mind, mind.news[1])) do
         table.remove(mind.news, 1)
     end
     local news = mind.news[1]
@@ -145,8 +161,10 @@ local function fightOrHide(mind: Mind, bot: ServerPlayer, moment: Moment): boole
         if not BotFight.fight(mind, bot, threat, moment) then
             BotMoves.takeCover(mind, bot, threat.position)
         end
-        if BotEvidence.suspicionOf(mind, threat.matchId) >= BotEvidence.SURE and #mind.news == 0 then
-            BotChat.say(mind, `{threat.name} is a traitor!`)
+        local line = `{threat.name} is a traitor!`
+        local isNew = #mind.news == 0 and not BotChat.wasJustSaid(mind, line)
+        if BotEvidence.suspicionOf(mind, threat.matchId) >= BotEvidence.SURE and isNew then
+            BotChat.say(mind, line)
         end
         return true
     end

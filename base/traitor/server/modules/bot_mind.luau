@@ -25,6 +25,8 @@ export type KnownBody = {
     position: vector,
     seenAt: number,
     isFound: boolean,
+    -- Who searched it, as the chat told everyone.
+    foundBy: string?,
 }
 
 export type Noise = { kind: string, position: vector, at: number }
@@ -82,6 +84,9 @@ export type Mind = {
     toldKillers: { [string]: { [string]: boolean } },
     firedAt: { [string]: number },
     news: { News },
+    -- When it last read each claim in chat, by kind and subject
+    -- ("killed:user_3"), so it doesn't say what was just said.
+    heardClaims: { [string]: number },
     -- When it was last hurt, and roughly where from.
     hurtAt: number,
     threatSpot: vector?,
@@ -164,6 +169,7 @@ local function fresh(matchId: string): Mind
         toldKillers = {},
         firedAt = {},
         news = {},
+        heardClaims = {},
         hurtAt = -math.huge,
         threatSpot = nil,
         target = nil,
