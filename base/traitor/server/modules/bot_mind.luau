@@ -134,6 +134,9 @@ export type Mind = {
     -- The marks it has seen (blood, casings...), by id, and the ones
     -- it's cleaning up after itself.
     evidence: { [number]: { kind: string, position: vector } },
+    -- The sightings it went to and found nobody at, by who and when
+    -- they were seen there.
+    checkedSpots: { [string]: number },
     cleaning: { marks: { number }, since: number }?,
     -- A partner who called for help on the team chat, and when.
     helpFrom: string?,
@@ -210,6 +213,7 @@ local function fresh(matchId: string): Mind
         hasBoughtCharge = false,
         hiding = nil,
         evidence = {},
+        checkedSpots = {},
         cleaning = nil,
         helpFrom = nil,
         helpAt = -math.huge,

@@ -76,7 +76,6 @@ local HURT_RECENTLY_SECONDS = 8
 local DESPERATE_METERS = 25
 local COMPANY_METERS = 30
 local COMPANY_MEMORY_SECONDS = 15
-local SEEK_MEMORY_SECONDS = 60
 -- Where it last saw someone, once it's this close and they're not
 -- there, is no longer worth walking to.
 local ARRIVED_METERS = 6
@@ -323,6 +322,40 @@ local function nearBody(mind: Mind, bot: ServerPlayer): vector?
     return nil
 end
 
+-- Someone it saw lately and close, to stay near, as anyone would.
+local function companyNear(mind: Mind, bot: ServerPlayer, now: number): vector?
+    local closest: vector? = nil
+    local closestMeters = COMPANY_METERS
+    for id, sighting in mind.sightings do
+        local meters = vector.magnitude(sighting.position - bot.position)
+        local isRecent = now - sighting.at < COMPANY_MEMORY_SECONDS
+        if isRecent and mind.bodies[id] == nil and not isPartner(mind, id) and meters < closestMeters then
+            closest, closestMeters = sighting.position, meters
+        end
+    end
+    return closest
+end
+
+-- Where it last saw someone alive, the most recent first, leaving out
+-- spots it already found empty (crossed off when it gets there and
+-- they're gone).
+local function lastSeenSpot(mind: Mind, bot: ServerPlayer, now: number): vector?
+    local best: BotMind.Sighting? = nil
+    for id, sighting in mind.sightings do
+        local meters = vector.magnitude(sighting.position - bot.position)
+        local isChecked = mind.checkedSpots[id] == sighting.at
+        if meters < ARRIVED_METERS and not mind.inView[id] then
+            mind.checkedSpots[id] = sighting.at
+            isChecked = true
+        end
+        local isWorthIt = mind.bodies[id] == nil and not isPartner(mind, id) and not isChecked
+        if isWorthIt and (best == nil or sighting.at > best.at) then
+            best = sighting
+        end
+    end
+    return if best then best.position else nil
+end
+
 local function blendIn(mind: Mind, bot: ServerPlayer, moment: Moment)
     if mind.goalKind == "leave" and bot.isMoving then
         return
@@ -337,24 +370,14 @@ local function blendIn(mind: Mind, bot: ServerPlayer, moment: Moment)
         BotGear.take(mind, bot, pickup, moment.seconds)
         return
     end
-    -- Once it's ready to strike, it goes looking for people: anyone it
-    -- saw in the last minute, however far.
+    -- Once it's ready to strike, it goes looking for people: where it
+    -- last saw each of them, however long ago, the most recent first,
+    -- and never twice to a spot it found empty.
     local isLooking = canHunt(mind, moment.now)
-    local memory = if isLooking then SEEK_MEMORY_SECONDS else COMPANY_MEMORY_SECONDS
-    local closest: vector? = nil
-    local closestMeters = if isLooking then math.huge else COMPANY_METERS
-    for id, sighting in mind.sightings do
-        local meters = vector.magnitude(sighting.position - bot.position)
-        local isAlive = mind.bodies[id] == nil
-        local isGoneFromThere = meters < ARRIVED_METERS and not mind.inView[id]
-        local isWorthIt = isAlive and not isGoneFromThere and not isPartner(mind, id)
-        if isWorthIt and moment.now - sighting.at < memory and meters < closestMeters then
-            closest, closestMeters = sighting.position, meters
-        end
-    end
-    if closest then
-        BotMoves.near(mind, bot, closest, 5, "company")
-    else
+    local closest = if isLooking then lastSeenSpot(mind, bot, moment.now) else companyNear(mind, bot, moment.now)
+    local isThere = closest ~= nil and BotMoves.near(mind, bot, closest, 5, "company")
+    -- No way to them (a window, a drop): wander instead of standing.
+    if not closest or (not isThere and not bot.isMoving) then
         BotMoves.roam(mind, bot)
     end
 end
