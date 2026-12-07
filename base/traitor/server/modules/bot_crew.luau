@@ -77,6 +77,7 @@ local LINES: { [string]: string } = {
     attack = "%s shot %s!",
     hurt = "%s is shooting me!",
     gear = "%s has traitor gear!",
+    drag = "%s is hiding a body!",
     quiet = "%s is a traitor!",
     accused = "It wasn't me.",
 }

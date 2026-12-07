@@ -35,7 +35,8 @@ export type Hazard = { position: vector, radius: number, untilAt: number }
 -- Something the bot just found out that it may want to act on or
 -- say: kind is "kill" or "attack" (it saw subject hurt victim for no
 -- reason it knows of), "hurt" (subject hurt the bot), "gear" (it saw
--- subject with traitor gear), "quiet" (it saw subject fire a quiet
+-- subject with traitor gear), "drag" (it saw subject drag off a body
+-- nobody has searched), "quiet" (it saw subject fire a quiet
 -- pistol, which only a traitor buys), "body" (it
 -- found victim's body, and subject, if any, was close by), "proven"
 -- (victim's body showed subject is a traitor), or "accused" (subject
@@ -126,6 +127,8 @@ export type Mind = {
     seenAttackingBy: { [string]: number },
     rivals: { [string]: boolean },
     hasBoughtCharge: boolean,
+    -- The body it's dragging out of sight, since when, and where to.
+    hiding: { body: string, since: number, spot: vector? }?,
     -- A partner who called for help on the team chat, and when.
     helpFrom: string?,
     helpAt: number,
@@ -199,6 +202,7 @@ local function fresh(matchId: string): Mind
         seenAttackingBy = {},
         rivals = {},
         hasBoughtCharge = false,
+        hiding = nil,
         helpFrom = nil,
         helpAt = -math.huge,
         hasShopped = false,

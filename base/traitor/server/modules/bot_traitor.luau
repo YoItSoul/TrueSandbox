@@ -14,7 +14,8 @@
 --      who could see it (bot_witnesses.luau), the prey looking away,
 --      and a look behind it first. Then it lines up the shot. If the
 --      moment never comes, it lets them go and tries again later.
---      After a kill it walks away from the body.
+--      After a kill it drags the body out of sight when nobody's
+--      about (bot_traitor_bodies.luau), or walks away from it.
 --   3. Use its gear when nobody's around (bot_traitor_gear.luau).
 --   4. Otherwise blend in: stay with others, keep off bodies, pick up
 --      guns like anyone.
@@ -32,6 +33,7 @@ local BotMind = require("./bot_mind")
 local BotMoves = require("./bot_moves")
 local BotRound = require("./bot_round")
 local BotSkill = require("./bot_skill")
+local BotTraitorBodies = require("./bot_traitor_bodies")
 local BotTraitorGear = require("./bot_traitor_gear")
 local BotTraitorTalk = require("./bot_traitor_talk")
 local BotWitnesses = require("./bot_witnesses")
@@ -214,10 +216,15 @@ local function closeIn(mind: Mind, bot: ServerPlayer, sighting: BotMind.Sighting
     end
 end
 
--- The prey it knows is dead: walk off from the body.
-local function leaveBody(mind: Mind, bot: ServerPlayer)
-    local body = if mind.prey then mind.bodies[mind.prey] else nil
+-- The prey it knows is dead: drag the body out of sight when nobody's
+-- about (bot_traitor_bodies.luau), or else walk off from it.
+local function leaveBody(mind: Mind, bot: ServerPlayer, now: number)
+    local preyId = mind.prey
+    local body = if preyId then mind.bodies[preyId] else nil
     stopHunting(mind, BotSkill.current().retrySeconds * 0.5)
+    if preyId and BotTraitorBodies.start(mind, bot, preyId, now) then
+        return
+    end
     if body then
         BotFight.calmDown(mind, bot)
         BotMoves.flee(mind, bot, body.position, LEAVE_BODY_METERS)
@@ -233,7 +240,7 @@ local function hunt(mind: Mind, bot: ServerPlayer, moment: Moment): boolean
         return false
     end
     if mind.bodies[preyId] then
-        leaveBody(mind, bot)
+        leaveBody(mind, bot, moment.now)
         return true
     end
     local isInView = mind.inView[preyId] == true
@@ -321,7 +328,13 @@ function BotTraitor.think(mind: Mind, bot: ServerPlayer, moment: Moment)
     end
     BotTraitorTalk.callForHelp(mind, moment.now)
     local threat = threatTo(mind, bot, moment)
-    if threat and BotFight.fight(mind, bot, threat, moment) then
+    if threat then
+        mind.hiding = nil
+        if BotFight.fight(mind, bot, threat, moment) then
+            return
+        end
+    end
+    if BotTraitorBodies.think(mind, bot, moment) then
         return
     end
     BotMoves.lookAround(mind, bot, moment.now, moment.seconds)

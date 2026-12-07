@@ -58,6 +58,8 @@ local ONE_ATTACK_SECONDS = 3
 -- Traitor gear in someone's hands is a strong sign, not proof: it
 -- might have been picked up off a body.
 local SAW_GEAR = 70
+-- Dragging off a body nobody has searched yet: hiding it, most likely.
+local SAW_DRAGGING = 60
 -- Someone who said aloud that their target is a traitor, then shot
 -- them, isn't trusted for it, but isn't damned either until the body
 -- says which of them was right.
@@ -199,6 +201,16 @@ function BotEvidence.sawTraitorGear(mind: Mind, holder: string)
     end
     BotEvidence.add(mind, holder, SAW_GEAR)
     push(mind, "gear", holder, nil)
+end
+
+-- Someone dragging off a body nobody has searched yet is hiding it, as
+-- far as anyone can tell.
+function BotEvidence.sawDragging(mind: Mind, dragger: string)
+    if mind.proven[dragger] or BotEvidence.suspicionOf(mind, dragger) >= SAW_DRAGGING then
+        return
+    end
+    BotEvidence.add(mind, dragger, SAW_DRAGGING)
+    push(mind, "drag", dragger, nil)
 end
 
 -- Whoever it saw near a fresh body is under a cloud: more if right

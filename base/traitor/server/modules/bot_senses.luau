@@ -151,6 +151,18 @@ local function flatSpeed(velocity: vector): number
     return vector.magnitude(vector.create(velocity.x, 0, velocity.z))
 end
 
+-- Whether what they hold is a body nobody has searched yet: the carry
+-- tool drags a body by its handle (player.bodyAnchor).
+local function isDraggingUnsearchedBody(other: ServerPlayer): boolean
+    local held = other.held
+    for _, dead in Players.all() do
+        if dead.bodyAnchor ~= nil and dead.bodyAnchor == held and not dead.isAlive then
+            return BotRound.foundRoleOf(dead.matchId) == nil
+        end
+    end
+    return false
+end
+
 local function note(mind: Mind, other: ServerPlayer, now: number)
     mind.inView[other.matchId] = true
     local held = other.activeWeapon
@@ -166,6 +178,9 @@ local function note(mind: Mind, other: ServerPlayer, now: number)
     sighting.isMoving = flatSpeed(other.velocity) > RUN_SPEED
     if isTraitorGear(name) then
         BotEvidence.sawTraitorGear(mind, other.matchId)
+    end
+    if other.held and isDraggingUnsearchedBody(other) then
+        BotEvidence.sawDragging(mind, other.matchId)
     end
 end
 
