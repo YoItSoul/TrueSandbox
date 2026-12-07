@@ -601,8 +601,14 @@ declare Materials: { -- experimental
 } -- experimental
 
 --- Marks on the ground, like where an attack will land.
+--- A mark the server made: showTo and hideFrom change who sees one made with viewers.
+declare extern type ServerDecal extends Decal with -- experimental
+    function showTo(self, player: ServerPlayer): () -- experimental
+    function hideFrom(self, player: ServerPlayer): () -- experimental
+end
+
 declare Decals: { -- experimental
-    add: (options: ServerDecalOptions) -> Decal, -- experimental
+    add: (options: ServerDecalOptions) -> ServerDecal, -- experimental
 } -- experimental
 
 -- A player or a character. Characters are experimental: code that takes a Person keeps working,

@@ -2,7 +2,7 @@
 title: Decals.add
 description: Lays a mark on the ground, a circle, ring, cone, box, or line, that can fill up over time and remove itself.
 member: Decals.add
-covers: [DecalOptions, ServerDecalOptions, Decal, Decal:destroy, Decal:isValid]
+covers: [DecalOptions, ServerDecalOptions, Decal, Decal:destroy, Decal:isValid, ServerDecal, ServerDecal:showTo, ServerDecal:hideFrom]
 summary: Lays a mark on the ground.
 group: Decals
 related: [Effects.beam]
@@ -23,11 +23,12 @@ mark:destroy()
 | --- | --- | --- |
 | `shape` | `("circle" \| "ring" \| "cone" \| "box" \| "line")?` | `"circle"` by default. |
 | `position` | `vector` | Where it lies: the middle of a circle, ring, or box, or where a cone or line starts. It lies on anything within 3 m above or below. You have to give it. |
+| `normal` | `vector?` | The way the surface faces, for a mark on a wall or a ceiling, like a bullet hole: `vector.create(1, 0, 0)` for a wall facing +x. Up by default. A mark with a normal other than up lies on anything within 10 cm of its surface, so it doesn't paint through the wall. |
 | `radius` | `number?` | A circle's, ring's, or cone's size, from 0 to 100 meters. 2 by default. |
 | `width` | `number?` | A ring's band (a fifth of `radius` by default), or a box's or line's width (1 by default), from 0 to 100 meters. |
 | `length` | `number?` | A box's or line's length, from 0 to 100 meters. 4 by default. |
 | `spread` | `number?` | How wide a cone is, from 0 to 360 degrees. 60 by default. |
-| `facing` | `number?` | Which way a cone, box, or line points: degrees about up, from -360 to 360, with 0 toward -z. |
+| `facing` | `number?` | Which way a cone, box, or line points: degrees about its normal, from -360 to 360, with 0 toward -z on the ground. |
 | `color` | `Color?` | White by default. |
 | `fillSeconds` | `number?` | A brighter fill grows across it over these seconds, at the same moment on every screen, up to 3600. None by default. |
 | `duration` | `number?` | It removes itself after these seconds, up to 3600. It stays until `destroy` by default. |
@@ -36,6 +37,13 @@ mark:destroy()
 ## Returns
 
 `Decal`: its `id`, `destroy()` to take it away, and `isValid()`, false once it's gone. A mark stays as it was made: to change one, destroy it and add another.
+
+On the server it's a `ServerDecal`, and who sees a mark made with `viewers` can change: `mark:showTo(player)` and `mark:hideFrom(player)`. One mark shown to many players costs less than a mark for each.
+
+```lua server given="spot: vector, witness: ServerPlayer"
+local blood = Decals.add({ position = spot, radius = 0.3, color = Color.new(0.4, 0, 0), viewers = {} })
+blood:showTo(witness)
+```
 
 ## Errors
 
@@ -48,5 +56,8 @@ mark:destroy()
 | An option it doesn't have. | `Decals.add doesn't take "size".` |
 | `viewers` on a player's game. | `viewers is for the server, which decides who sees a mark. A player's game's marks are only ever seen there.` |
 | 512 marks already. | `A game can have at most 512 marks at once. Destroy some, or give them a duration.` |
-| Reading a field a decal doesn't have. | `Decals have no "position". They have id, destroy, and isValid.` |
+| A zero `normal`. | `normal is the way the surface faces, like vector.create(0, 0, 1), not a zero vector.` |
+| `showTo` or `hideFrom` on a mark made without `viewers`. | `This mark is shown to everyone. Give Decals.add a viewers list to choose who sees it.` |
+| `showTo` or `hideFrom` on a player's game. | `Only the server decides who sees a mark.` |
+| Reading a field a decal doesn't have. | `Decals have no "position". They have id, destroy, isValid, showTo, and hideFrom.` |
 | Setting a field. | `A decal can't be changed. Destroy it and add another.` |

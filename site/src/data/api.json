@@ -5615,6 +5615,17 @@
 			"experimental": true
 		}
 	],
+	"DecalOptions.normal": [
+		{
+			"declaration": "read DecalOptions.normal: vector?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"DecalOptions.position": [
 		{
 			"declaration": "read DecalOptions.position: vector",
@@ -5689,7 +5700,7 @@
 			"experimental": true
 		},
 		{
-			"declaration": "Decals.add: (options: ServerDecalOptions) -> Decal",
+			"declaration": "Decals.add: (options: ServerDecalOptions) -> ServerDecal",
 			"realms": [
 				"server"
 			],
@@ -17559,6 +17570,24 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"ServerDecal:hideFrom": [
+		{
+			"declaration": "function ServerDecal:hideFrom(player: ServerPlayer): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"ServerDecal:showTo": [
+		{
+			"declaration": "function ServerDecal:showTo(player: ServerPlayer): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"ServerDecalOptions.viewers": [
@@ -33238,6 +33267,15 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"type ServerDecal": [
+		{
+			"declaration": "declare extern type ServerDecal extends Decal",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"type ServerDecalOptions": [

@@ -258,6 +258,7 @@ export type FadeOptions = { -- experimental
 export type DecalOptions = { -- experimental
     read shape: ("circle" | "ring" | "cone" | "box" | "line")?, -- experimental
     read position: vector, -- experimental
+    read normal: vector?, -- experimental
     read radius: number?, -- experimental
     read width: number?, -- experimental
     read length: number?, -- experimental
