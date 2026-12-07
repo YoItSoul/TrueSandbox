@@ -151,11 +151,34 @@ local function keyRow(card: Card, setting: Lists.Setting): () -> ()
     return picker.refresh
 end
 
+-- A line of text, kept as it's typed. A value cut to its letters shows
+-- cut, so the field never says more than the tool will use.
+local function textRow(card: Card, setting: Lists.Setting): () -> ()
+    local tool = card.tool
+    local field = UI.textField({
+        parent = namedRow(card, setting),
+        width = controlWidth(card.look),
+        tooltip = setting.help,
+    })
+    field.changed:connect(function(text)
+        Values.set(tool, setting.id, text)
+    end)
+    local lastShown: string? = nil
+    return function()
+        local value = Values.get(tool, setting.id) or ""
+        if value ~= lastShown then
+            lastShown = value
+            field.text = value
+        end
+    end
+end
+
 local ROWS: { [Lists.SettingKind]: Row } = {
     number = numberRow,
     switch = switchRow,
     choice = choiceRow,
     key = keyRow,
+    text = textRow,
 }
 
 -- ============================================================

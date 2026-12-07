@@ -48,3 +48,10 @@ surface = "cardboard"
 file = "models/dynamite.glb"
 collision = "convex"
 mass = 0.6
+
+[[model]]
+name = "tool_sign"
+surface = "wood"
+file = "models/sign.glb"
+collision = "box"
+mass = 6.0

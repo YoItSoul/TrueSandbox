@@ -38,6 +38,7 @@ local PoseView = require("./modules/pose_view")
 local PoseLibrary = require("./modules/pose_library")
 local CameraView = require("./modules/camera_view")
 local ToolValues = require("./modules/tool_values")
+local TextView = require("./modules/text_view")
 
 -- ============================================================
 -- 1. Knowing what the tool gun is doing
@@ -373,6 +374,9 @@ Entities.define("dynamite", {
     onStep = burnFuse,
     onRemoved = snuff,
 })
+
+-- Words the Text tool wrote on things (client/modules/text_view.luau).
+TextView.start()
 
 -- ============================================================
 -- 7. Ghosts

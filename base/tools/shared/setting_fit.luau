@@ -8,8 +8,9 @@
 -- before it keeps what your game sent for a tool another mod
 -- defined (server/tools.luau). Numbers stay in range and snap to
 -- their step (counted from min, as Tools.use counts them), choices
--- stay in their list, switches are true or false, and keys are short
--- words ("" for none). A setting with no kind is a number.
+-- stay in their list, switches are true or false, keys are short
+-- words ("" for none), and text is one line, cut to its max letters
+-- (60 when it gives none). A setting with no kind is a number.
 -- ============================================================
 
 export type FitSetting = {
@@ -22,6 +23,21 @@ export type FitSetting = {
 }
 
 local LONGEST_KEY = 32
+local LONGEST_TEXT = 60
+
+-- One line, without control characters, at most `most` letters
+-- (counted as letters, not bytes). Nil for text that isn't UTF-8.
+local function oneLine(text: string, most: number): string?
+    if not utf8.len(text) then
+        return nil
+    end
+    local plain = string.gsub(text, "%c", "")
+    if (utf8.len(plain) or 0) <= most then
+        return plain
+    end
+    local cut = utf8.offset(plain, most + 1) or (#plain + 1)
+    return string.sub(plain, 1, cut - 1)
+end
 
 -- A value the setting can take, or nil if it can't take this one.
 local function fitted(setting: FitSetting, value: any): any
@@ -40,13 +56,15 @@ local function fitted(setting: FitSetting, value: any): any
         return if index >= 1 and index <= #setting.options then index else nil
     elseif kind == "key" and type(value) == "string" and #value <= LONGEST_KEY then
         return value
+    elseif kind == "text" and type(value) == "string" then
+        return oneLine(value, setting.max or LONGEST_TEXT)
     end
     return nil
 end
 
 -- What a setting starts at: its default if that fits, or else the
 -- plainest value of its kind (a number is pulled into its range).
-local PLAINEST: { [string]: any } = { number = 0, switch = false, choice = 1, key = "" }
+local PLAINEST: { [string]: any } = { number = 0, switch = false, choice = 1, key = "", text = "" }
 
 local function defaultOf(setting: FitSetting): any
     local kept = fitted(setting, setting.default)

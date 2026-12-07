@@ -33,6 +33,7 @@ local Winches = require("./modules/winches")
 local Hydraulics = require("./modules/hydraulics")
 local Dynamite = require("./modules/dynamite")
 local Motors = require("./modules/motors")
+local TextSigns = require("./modules/text_signs")
 local Hoverballs = require("./modules/hoverballs")
 local Precision = require("./modules/precision")
 local Duplicating = require("./modules/duplicating")
@@ -277,6 +278,10 @@ Tools.onUse("thruster", function(player, catches, chosen)
         undoableThing(player, "Thruster", Contraptions.fitThruster(player, catch.entity, catch.point, catch.normal, chosen))
     end
 end)
+
+-- Text writes on a side of a thing, or puts up a sign on the world
+-- (server/modules/text_signs.luau).
+TextSigns.start()
 
 -- Dynamite lies flat on whatever you click, a thing or the world
 -- (server/modules/dynamite.luau). Undo takes it away unlit.

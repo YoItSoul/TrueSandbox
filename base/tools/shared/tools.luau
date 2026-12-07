@@ -634,6 +634,28 @@ Tools.define("lamp", {
     note = "An object has one light, so a Lamp replaces Light on it.",
 })
 
+-- Text writes up to three lines on the side you click: of a thing, or,
+-- on the world, of a plain sign it puts there. Each line is at most
+-- TEXT_LETTERS letters; the server runs them through the word filter.
+local TEXT_LETTERS = 40
+
+Tools.define("text", {
+    title = "Text",
+    category = "Looks",
+    hint = "Click a side of a thing to write on it, or the world to put up a sign. {aim} takes the words off",
+    aims = "anything",
+    order = 41,
+    rightClick = true,
+    settings = {
+        { id = "line1", title = "Line 1", kind = "text", default = "Hello", max = TEXT_LETTERS, help = "The top line." },
+        { id = "line2", title = "Line 2", kind = "text", default = "", max = TEXT_LETTERS, help = "The second line, if any." },
+        { id = "line3", title = "Line 3", kind = "text", default = "", max = TEXT_LETTERS, help = "The third line, if any." },
+        { id = "size", title = "Size", kind = "number", default = 10, min = 2, max = 60, step = 1, unit = "cm", help = "How tall the letters are." },
+        { id = "color", title = "Color", kind = "choice", default = WHITE, options = colorTitles() },
+    },
+    note = "Everyone sees the words, through the game's word filter.",
+})
+
 -- ============================================================
 -- Tools that add something that works on its own
 -- ============================================================
