@@ -8,7 +8,7 @@ Traitor is a game mode built on Base. It leaves out Base's kill feed and teams, 
 
 **Messages and values**
 
-- Change the rules with `Messages.post("traitor:setup", { leastPlayers, preparingSeconds, playingSeconds, overSeconds, warmUpRespawnSeconds, warmUp, fillWithBots, fillTo, botSkill, playersPerTraitor, inspectorFrom, pickupsPerPlayer, leastPickups, ammoPerGun, penaltyPerDamage, killPenalty, roundRecovery, fullDamageFrom, leastDamageShare })`. They all live in `server/modules/settings.luau`, with what each starts at. A new `preparingSeconds`, `playingSeconds`, or `overSeconds` counts at once for the phase under way. A value that doesn't fit (a name that isn't there, the wrong kind, or out of range) is ignored, and one line in the log names it.
+- Change the rules with `Messages.post("traitor:setup", { leastPlayers, preparingSeconds, playingSeconds, overSeconds, warmUpRespawnSeconds, warmUp, fillWithBots, fillTo, botSkill, playersPerTraitor, inspectorFrom, pickupsPerPlayer, leastPickups, ammoPerGun, penaltyPerDamage, killPenalty, roundRecovery, fullDamageFrom, leastDamageShare, kickBelow })`. They all live in `server/modules/settings.luau`, with what each starts at. A new `preparingSeconds`, `playingSeconds`, or `overSeconds` counts at once for the phase under way. A value that doesn't fit (a name that isn't there, the wrong kind, or out of range) is ignored, and one line in the log names it.
 - `traitor:roles_dealt` { roles = { [matchId] = "crew" | "traitor" | "inspector" } } and `traitor:won` { winner = "crew" | "traitor", why } are posted on the server.
 - Follow the round with `traitor:phase` { phase, seconds, players }: `phase` is `waiting`, `warm_up`, `preparing`, `playing`, or `over`, and `players` lists the round's user ids.
 - End a round early with `traitor:end_round` { why }.
@@ -86,6 +86,7 @@ When a round is over, everyone sees a card that tells what just happened:
 - Everyone starts with a standing of 100, shown on the scoreboard. Hurting your own side lowers it (a quarter of the damage, and 15 more for a kill), and each round you play raises it by 5, up to 100.
 - Like TTT's karma, the standing a round starts with is the one in effect all round: it sets how hard you hit (full damage from 90 up, down to half at 0), and it's the number everyone sees on the scoreboard. What you gain or lose during a round counts from the next round on. Until then only you see it, as a tag on your own row ("55 next round"), so a number dropping mid-round can't give away who hurt their own side; when the round ends, everyone's catches up.
 - It lasts the session, and leaving doesn't reset it: someone who comes back, even mid-round, has the standing they left with. Change the numbers with `traitor:setup` (`penaltyPerDamage`, `killPenalty`, `roundRecovery`, `fullDamageFrom`, `leastDamageShare`).
+- A server can kick players whose standing is below a number when a round ends: `kick_below_standing` in `[mode_settings]` (or `kickBelow` with `traitor:setup`). It's 0 to start with, which never kicks anyone. Bots and whoever hosts the game are never kicked, and everyone is told who was kicked and why. Standing isn't reset by leaving, so someone kicked comes back with what they left with.
 
 **Bots**
 

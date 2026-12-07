@@ -87,6 +87,24 @@ local function shareFor(matchId: string): number
     return least + (1 - least) * value / settings.fullDamageFrom
 end
 
+-- A server can set a standing below which a player is kicked when a
+-- round ends (kickBelow, 0 by default, which never kicks). Bots and
+-- whoever hosts the game are never kicked. Coming back doesn't reset
+-- standing, so someone kicked comes back with what they left with.
+local function kickTheWorst()
+    local limit = settings.kickBelow
+    if limit <= 0 then
+        return
+    end
+    for _, player in Players.all() do
+        local value = rounded(standingOf(player.matchId))
+        if value < limit and not player.isBot and not player.isHost then
+            Messages.post("chat:say", { text = `{player.name} was kicked for hurting their own side (standing {value}).` })
+            player:kick(`You hurt your own side too often: your standing fell to {value}, and this server kicks below {limit}.`)
+        end
+    end
+end
+
 -- Someone joining mid-round has what they left with, in effect until
 -- the round is over.
 Events.PlayerJoined:connect(function(player)
@@ -113,6 +131,7 @@ Messages.listen("traitor:phase", function(data: any)
         for _, player in Players.all() do
             show(player.matchId)
         end
+        kickTheWorst()
     end
 end)
 

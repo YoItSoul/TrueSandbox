@@ -56,6 +56,9 @@ local values = {
     roundRecovery = 5,
     fullDamageFrom = 90,
     leastDamageShare = 0.5,
+    -- A player whose standing is below this when a round ends is kicked,
+    -- for a server that wants it (0, the start, never kicks anyone).
+    kickBelow = 0,
 }
 
 export type Values = typeof(values)
@@ -82,6 +85,8 @@ values.playersPerTraitor = if type(traitors) == "string" then PLAYERS_PER_TRAITO
 values.leastPlayers = if type(leastPlayers) == "number" then leastPlayers else values.leastPlayers
 values.preparingSeconds = if type(gettingReady) == "number" then gettingReady else values.preparingSeconds
 values.warmUp = picked.warm_up ~= false
+local kickBelow = picked.kick_below_standing
+values.kickBelow = if type(kickBelow) == "number" then kickBelow else values.kickBelow
 
 local ZERO_OR_MORE = table.freeze({ min = 0 } :: SettingRange)
 local ONE_OR_MORE = table.freeze({ min = 1 } :: SettingRange)
@@ -103,6 +108,7 @@ local RANGES = table.freeze({
     roundRecovery = ZERO_OR_MORE,
     fullDamageFrom = ZERO_OR_MORE,
     leastDamageShare = table.freeze({ min = 0, max = 1 } :: SettingRange),
+    kickBelow = table.freeze({ min = 0, max = 100 } :: SettingRange),
 } :: { [string]: SettingRange })
 
 local watchers: { (names: { string }) -> () } = {}

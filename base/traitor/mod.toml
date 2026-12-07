@@ -59,6 +59,15 @@ name = "warm_up"
 text = "Warm up while waiting for players?"
 kind = "switch"
 default = true
+
+[[setting]]
+name = "kick_below_standing"
+text = "Kick anyone whose standing falls below this? (0 never kicks)"
+kind = "number"
+default = 0
+min = 0
+max = 90
+step = 5
 # The quiet pistol is the basic pistol, so load after it when it is there.
 [dependencies]
 basic_weapons = { version = "0.1", optional = true }
