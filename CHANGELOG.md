@@ -5,6 +5,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 ## Unreleased
 
 ### New in 0.2
+- **`player:teleport` takes a `velocity`.** The player lands in the new spot already moving at that speed, so getting out of a moving car can keep you going. Docs: [Players, Moving on](https://truedocs.studioblack.dev/api/players/#moving-on).
 - **`Arms.boneOffset(bone, point)`** gives where a point in the world is from a bone of your arms, in the bone's own space: the offset `beam:tieToArms` takes. Docs: [Arms.boneOffset](https://truedocs.studioblack.dev/api/arms/bone-offset/).
 - **Vehicles: a driver's readout.** While you drive, a card in the bottom right shows your speed in km/h and a bar of the vehicle's `vehicle_health` (0 to 1), which vehicle_damage now keeps on every vehicle for everyone to read. `readout = false` in `vehicles:setup` hides it.
 - **Vehicles: flip back and horn.** A vehicle on its side or roof that has nearly stopped flips back over when someone uses it on foot (its prompt says "Flip over") or holds jump for a second inside. The driver holds J (right stick) for the horn, played from the vehicle; a vehicle's own mod can ship a `horn` sound. `flipBack` and `horn` in `vehicles:setup` turn them off.

@@ -906,6 +906,7 @@ export type RespawnOptions = {
 
 export type TeleportOptions = {
     read rotation: vector?,
+    read velocity: vector?,
 }
 
 export type RopeOptions = {

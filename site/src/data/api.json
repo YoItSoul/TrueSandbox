@@ -22568,6 +22568,15 @@
 			"experimental": false
 		}
 	],
+	"TeleportOptions.velocity": [
+		{
+			"declaration": "read TeleportOptions.velocity: vector?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"TestCase:after": [
 		{
 			"declaration": "function TestCase:after(seconds: number, callback: () -> ()): ()",

@@ -2063,6 +2063,7 @@ all           read TakeSettingsOptions.changed: ((names: { string }) -> ())?
 all           read TakeSettingsOptions.ranges: { read [string]: SettingRange }?
 server        export type TeleportOptions = {...}
 server        read TeleportOptions.rotation: vector?
+server        read TeleportOptions.velocity: vector?
 all           declare Text: {...}
 all           Text.addFilteredWords: (words: { read string }) -> ()
 all           Text.censor: (text: string) -> string

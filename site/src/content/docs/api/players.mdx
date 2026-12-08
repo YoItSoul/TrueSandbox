@@ -199,6 +199,15 @@ player:respawn({ position = vector.create(0, 1, -8), rotation = vector.create(0,
 
 The turn reaches the player's game a moment later, so any look their game sent in between is from before it, and the server leaves it out. Only the player's own game is told the turn.
 
+### Moving on
+
+A `velocity` on `teleport` sets the player moving at that speed, in meters a second, as they land in the new spot. In the air they carry it until they land; on the ground they slow as if they'd run there. That's how someone getting out of a moving car keeps going.
+
+```lua given="player: ServerPlayer, car: ServerEntity, door: vector"
+player:stand()
+player:teleport(door, { velocity = car.velocity })
+```
+
 [`player:kickView()`](/api/players/kick-view/) throws their aim for a moment instead, like a gun's recoil, and eases it back, for a blast or a hard hit. Where they turned in the meantime is kept.
 
 ### Secret deaths
