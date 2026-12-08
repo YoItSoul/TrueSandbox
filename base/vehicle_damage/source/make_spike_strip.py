@@ -21,7 +21,7 @@ OUT = Path(__file__).resolve().parent.parent / "assets" / "models"
 
 # name: (color, roughness, metal, glow)
 LOOKS = {
-    "plate": ("#2B2E33", 0.7, 0.4, 0.0),
+    "plate": ("#2B2E33", 0.9, 0.0, 0.0),
     "spike": ("#B9BFC7", 0.35, 0.9, 0.0),
     "pin": ("#6E737A", 0.5, 0.8, 0.0),
 }
