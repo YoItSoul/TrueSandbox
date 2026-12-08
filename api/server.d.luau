@@ -53,6 +53,7 @@ declare extern type ServerEntity extends Entity with
     bounce: number -- experimental
     sleeping: boolean -- experimental
     read centerOfMass: vector -- experimental
+    read controls: DriveControls? -- experimental
     upright: number -- experimental
     collisionGroup: string? -- experimental
     usable: boolean

@@ -18116,6 +18116,15 @@
 			"experimental": false
 		}
 	],
+	"ServerEntity.controls": [
+		{
+			"declaration": "read ServerEntity.controls: DriveControls?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"ServerEntity.damping": [
 		{
 			"declaration": "ServerEntity.damping: number",
