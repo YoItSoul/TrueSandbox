@@ -1,0 +1,6 @@
+id = "vehicle_lights"
+name = "Vehicle Lights"
+version = "0.1.0"
+api_version = "0.2"
+description = "Headlights on L, blinkers on , and . that cancel after the turn, hazards on Z, and brake and reverse lights that come on by themselves, on any vehicle whose model names its lights."
+authors = ["True Sandbox"]

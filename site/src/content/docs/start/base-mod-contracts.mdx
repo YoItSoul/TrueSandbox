@@ -175,6 +175,17 @@ Server. Vehicles burn fuel while they're driven, more the harder the driver pres
 | --- | --- | --- | --- |
 | `vehicle_fuel:setup` | Your game mode | vehicle_fuel | `on` (`false`): whether vehicles burn fuel. `tankSeconds` (10 to 36000, 600): how long a full tank lasts at full throttle. `idleShare` (0 to 1, 0.1): how much an idling engine burns, as a share of full throttle. `canShare` (0.05 to 1, 0.5): how much of a tank one jerrycan holds. Any you leave out stay as they were. A value that doesn't fit is ignored, and a warning in the log names it. |
 
+## Vehicle lights
+
+Both sides. The driver's keys switch a vehicle's lights: L for the headlights, comma and period for the blinkers, and Z for the hazards, all in the key settings under Vehicles. Brake lights come on while the driver presses against the way the vehicle rolls or holds the handbrake, and reverse lights while it backs up. A blinker cancels itself once the vehicle has turned and the steering's let go. Sandbox includes it.
+
+- It switches the [lights](/api/vehicles/#lights) named `head`, `tail` (on with the headlights), `brake`, `reverse`, `blink_l` and `blink_r` in a vehicle's models.toml. A vehicle without one of those names just doesn't have that light.
+- It sets them with `vehicle:setLights` only when they change, so your mod can set lights of its own names freely. Set one of its names yourself and it may set it back on the next step.
+
+| Topic | Sent by | Heard by | Data |
+| --- | --- | --- | --- |
+| `vehicle_lights:setup` | Your game mode | vehicle_lights | `blinkSeconds` (0.1 to 2, 0.4): how long a blinker stays lit, and then dark, each flash. `cancelDegrees` (0 to 180, 45): how far the vehicle turns before a blinker can cancel; 0 never cancels it. Any you leave out stay as they were. A value that doesn't fit is ignored, and a warning in the log names it. |
+
 ## The hand, carry, and the tool gun
 
 Server.
