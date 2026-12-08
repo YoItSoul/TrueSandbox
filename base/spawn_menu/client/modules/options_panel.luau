@@ -67,8 +67,9 @@ local function build(parent: UIParent): UIPanel
         value = options.scale,
         width = NAME_WIDTH + Layout.SMALL_GAP + CONTROL_WIDTH,
     })
+    local holdRow = UI.panel({ parent = card, layout = "row", gap = 0 })
     local hold = UI.checkbox({
-        parent = card,
+        parent = holdRow,
         text = "Hold the spawn menu's key to keep it open",
         checked = options.holdToOpen,
         tooltip = "Off: tap the key to open it, and tap it again to close it",

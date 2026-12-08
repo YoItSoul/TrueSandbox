@@ -92,7 +92,10 @@ local function build(page: UIPanel, onMay: (may: boolean) -> ()): ServerOptions
         card:destroyChildren()
         switches = {}
         for _, name in names do
-            local switch = UI.checkbox({ parent = card, text = capitalized(name) })
+            -- Each switch sits in a row of its own, so its focus ring
+            -- goes round the switch and its words, not the whole page.
+            local row = UI.panel({ parent = card, layout = "row", gap = 0 })
+            local switch = UI.checkbox({ parent = row, text = capitalized(name) })
             switch.changed:connect(function(on: boolean)
                 local who = if on then "everyone" else "nobody"
                 if isHost then

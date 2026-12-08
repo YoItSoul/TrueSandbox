@@ -165,6 +165,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 - **Servers without a screen log what they're loading**, each step with its progress, like `Loading doors (18 of 51)`, at most every 5 seconds a step, so a long map load never looks frozen. Every game, with a screen or not, also writes each loading step to its log with the seconds since it started.
 
 ### Fixed in 0.2
+- **Spawn menu: switch focus rings.** On the Server and Options pages, the focus ring goes round a switch and its words instead of across the whole window.
 - **Preset blasts look right off the ground.** `Damage.explode`'s frag and rocket presets sit on the ground when it's within 1.5 m below, and take their mid-air look when it isn't, so the bottom of a blast no longer ends in a flat cut. Naming an `effect` plays that one where you say. Docs: [Damage.explode](https://truedocs.studioblack.dev/api/damage/explode/).
 - **The hand's beams stay on the fingers.** The point where the five finger beams meet is tied to the hand with the new `Arms.boneOffset`, so it no longer trails a frame behind when you turn. Docs: [Arms.boneOffset](https://truedocs.studioblack.dev/api/arms/bone-offset/).
 - **A wrecked vehicle blows up where it is.** vehicle_damage used the vehicle's own-space middle as a world point, so the blast went off near the world's origin and parts flew the wrong way. Breakables' break sound had the same mistake.
