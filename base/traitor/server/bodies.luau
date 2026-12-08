@@ -106,10 +106,11 @@ end)
 -- A body goes with its player when they leave: their ragdoll does, so
 -- nobody searches an empty floor and no name hangs over nothing.
 Events.PlayerLeft:connect(function(player)
-    for index = #bodies, 1, -1 do
-        if bodies[index].matchId == player.matchId then
+    for index, body in bodies do
+        if body.matchId == player.matchId then
             table.remove(bodies, index)
             publish()
+            return
         end
     end
 end)

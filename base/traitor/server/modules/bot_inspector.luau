@@ -154,12 +154,6 @@ local function isAnyoneUnaccounted(mind: Mind, bot: ServerPlayer, now: number): 
     return false
 end
 
--- Walks the map, from spot to spot.
-local function roam(mind: Mind, bot: ServerPlayer): boolean
-    BotMoves.roam(mind, bot)
-    return true
-end
-
 -- With nothing else to do, it goes looking for someone it hasn't
 -- seen in a while, to where it last saw them, as a player wonders
 -- where Bea went, or walks the map when it has nowhere to look.
@@ -186,7 +180,11 @@ function BotInspector.lookForMissing(mind: Mind, bot: ServerPlayer, moment: Mome
         end
     end
     if not missing then
-        return isAnyoneUnaccounted(mind, bot, moment.now) and roam(mind, bot)
+        if not isAnyoneUnaccounted(mind, bot, moment.now) then
+            return false
+        end
+        BotMoves.roam(mind, bot)
+        return true
     end
     mind.lookedFor[missingId] = missing.at
     return BotMoves.go(mind, bot, missing.position, "look_for")
