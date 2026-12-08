@@ -52,6 +52,8 @@ local TRUSTED_ENOUGH = 30
 local ACCUSER_SUSPECT = 60
 -- Someone who shot at it this lately is accused back too.
 local HURT_LATELY_SECONDS = 20
+-- "X is shooting me!" is only worth saying this soon after.
+local HURT_NEWS_SECONDS = 4
 local NOISE_FRESH_SECONDS = 6
 local INVESTIGATE_METERS = 40
 local INVESTIGATE_SECONDS = 15
@@ -120,11 +122,15 @@ local function isOvertaken(mind: Mind, news: BotMind.News): boolean
 end
 
 -- News nobody needs any more: about someone whose body everyone has
--- seen searched, that the one who searched a body was by it, or what
--- someone else just said in chat.
+-- seen searched, that the one who searched a body was by it, that
+-- someone is shooting it once they're down or it's been a moment, or
+-- what someone else just said in chat.
 local function isStale(mind: Mind, news: BotMind.News): boolean
     local body = if news.subject and news.kind ~= "accused" then mind.bodies[news.subject] else nil
     if body and body.isFound then
+        return true
+    end
+    if news.kind == "hurt" and (body ~= nil or Timers.now() - news.at > HURT_NEWS_SECONDS) then
         return true
     end
     local searched = if news.kind == "body" and news.victim then mind.bodies[news.victim] else nil
