@@ -2,14 +2,13 @@
 title: entity:setWheelFlat()
 description: Lets a vehicle's wheel down, or blows it back up.
 member: ServerEntity:setWheelFlat
-covers: [VehicleWheelState]
 summary: Lets a vehicle's wheel down, or blows it back up.
 group: Changing an entity
-related: [ServerEntity:drive, ServerEvents.EntityHit]
+related: [ServerEntity:setWheelTyre, ServerEntity:drive, ServerEvents.EntityHit]
 guide: /api/vehicles/#wheels
 ---
 
-Lets one of a vehicle's wheels down, or blows it back up. A flat wheel rides on a little over half its radius, so its corner sits low; it doesn't drive and has little grip. Every player's game draws it squashed onto the ground. The wheel stays on.
+Lets one of a vehicle's wheels down, or blows it back up: the same as [`setWheelTyre`](/api/entities/set-wheel-tyre/) with `"flat"` or `"whole"`. Letting down a wheel that's already on its rim leaves it on its rim.
 
 ```lua server given="buggy: ServerEntity"
 Events.EntityHit:connect(function(hit)
@@ -26,7 +25,6 @@ end)
 | `wheel` | `number` | Which wheel, from 1, in the order its models.toml lists them. |
 | `isFlat` | `boolean` | `true` lets it down, `false` blows it back up. |
 
-`entity.wheels` reads them, on the server and on players' games: a `VehicleWheelState` for each wheel, `{ position, radius, isFlat }`, with `position` where it's mounted in the vehicle's own space and `radius` its size now, smaller while flat. It's `nil` for an entity that isn't a vehicle. A save keeps flat wheels, as `flatWheels`.
 
 ## Errors
 

@@ -17165,6 +17165,15 @@
 			"experimental": false
 		}
 	],
+	"SavedEntity.tyres": [
+		{
+			"declaration": "read SavedEntity.tyres: { VehicleTyre }?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"SavedEntity.upright": [
 		{
 			"declaration": "read SavedEntity.upright: number?",
@@ -18443,6 +18452,15 @@
 	"ServerEntity:setWheelFlat": [
 		{
 			"declaration": "function ServerEntity:setWheelFlat(wheel: number, isFlat: boolean): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"ServerEntity:setWheelTyre": [
+		{
+			"declaration": "function ServerEntity:setWheelTyre(wheel: number, tyre: VehicleTyre): ()",
 			"realms": [
 				"server"
 			],
@@ -28275,6 +28293,17 @@
 			"experimental": true
 		}
 	],
+	"VehicleWheelState.tyre": [
+		{
+			"declaration": "read VehicleWheelState.tyre: VehicleTyre",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"ViewMotionSettings.aimPosition": [
 		{
 			"declaration": "read ViewMotionSettings.aimPosition: vector?",
@@ -35222,6 +35251,17 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"type VehicleTyre": [
+		{
+			"declaration": "export type VehicleTyre = \"whole\" | \"flat\" | \"rim\"",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"type VehicleWheelState": [

@@ -67,6 +67,7 @@ declare extern type ServerEntity extends Entity with
     function getHighlight(self): ServerHighlightOptions? -- experimental
     function drive(self, controls: DriveControls): ()
     function setWheelFlat(self, wheel: number, isFlat: boolean): () -- experimental
+    function setWheelTyre(self, wheel: number, tyre: VehicleTyre): () -- experimental
     function turn(self, axis: vector, degrees: number): ()
     read seats: { Seat<Person> }
     write seats: { SeatDefinition }?
@@ -674,7 +675,8 @@ export type SavedEntity = {
     read useText: string?,
     read values: { read [string]: SavedValue }?,
     read seats: { SavedSeat }?,
-    read flatWheels: { boolean }?, -- experimental
+    read flatWheels: { boolean }?, -- experimental, deprecated: use tyres
+    read tyres: { VehicleTyre }?, -- experimental
     read owner: string?,
     read ragdoll: boolean?,
     read bones: { SavedBone }?,

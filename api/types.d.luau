@@ -750,12 +750,16 @@ export type RaycastHit<E = Entity> = {
     read surface: string?,
 }
 
+--- A wheel's tyre: whole, flat (let down, riding just above its rim), or rim (the tyre gone).
+export type VehicleTyre = "whole" | "flat" | "rim" -- experimental
+
 --- One of a vehicle's wheels (entity.wheels): where it's mounted, in the vehicle's own space, how
---- big it is now (smaller when flat), and whether it's flat.
+--- big it is now (smaller when flat), its tyre, and whether that tyre is anything but whole.
 export type VehicleWheelState = { -- experimental
     read position: vector, -- experimental
     read radius: number, -- experimental
     read isFlat: boolean, -- experimental
+    read tyre: VehicleTyre, -- experimental
 }
 
 --- A shape for Physics.cast and Physics.overlap: a box of that size, a sphere of that radius, or a

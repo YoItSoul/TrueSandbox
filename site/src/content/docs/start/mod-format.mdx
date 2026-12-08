@@ -515,7 +515,7 @@ wheels = [
 
 | Field | What it does |
 | --- | --- |
-| `wheels` | Needed, 1 to 16. Each has a `model` and a `position` (where it is with the vehicle resting on the ground; the springs are made just long enough for that), and can set `radius` (0.4 m), `steers` (`false`), `drives` (`true`: the engine turns it), `suspension_travel` (0.3 m), `suspension_stiffness` (40), `grip` (3), and `roll_influence` (0.1, from 0 to 1: how far the wheel's grip tips the body over in a turn; less keeps it upright). |
+| `wheels` | Needed, 1 to 16. Each has a `model` and a `position` (where it is with the vehicle resting on the ground; the springs are made just long enough for that), and can set `radius` (0.4 m), `rim_radius` (half the radius: what a tyre down to its rim rides on), `steers` (`false`), `drives` (`true`: the engine turns it), `suspension_travel` (0.3 m), `suspension_stiffness` (40), `grip` (3), and `roll_influence` (0.1, from 0 to 1: how far the wheel's grip tips the body over in a turn; less keeps it upright). |
 | `seats` | Up to 16, each a `position` and whether it `drives`. With none marked, the first seat drives. For a driver only, `seat = [x, y, z]` does the same. |
 | `engine_force` | How hard the engine pushes each wheel that `drives`, in newtons, so four driven wheels push four times as hard. Default 4000. |
 | `brake_force` | How hard the brakes hold. Default 60. |

@@ -1,0 +1,47 @@
+---
+title: entity:setWheelTyre()
+description: Sets a vehicle's tyre whole, flat, or down to the rim.
+member: ServerEntity:setWheelTyre
+covers: [VehicleWheelState, VehicleTyre]
+summary: Sets a vehicle's tyre whole, flat, or down to the rim.
+group: Changing an entity
+related: [ServerEntity:setWheelFlat, ServerEntity:drive, ServerEvents.EntityHit]
+guide: /api/vehicles/#wheels
+---
+
+Sets one of a vehicle's tyres. Every player's game draws it the same, and the vehicle drives on it:
+
+| Tyre | Rides on | Grip | Drive | Drag |
+| --- | --- | --- | --- | --- |
+| `"whole"` | its whole radius | all of it | yes | none |
+| `"flat"` | just above its rim, the sidewall squashed onto the ground | half | no | a tenth of the brake, so the vehicle pulls toward it and slows |
+| `"rim"` | its rim | a quarter | no | a quarter of the brake |
+
+The rim is half the wheel's radius unless its models.toml gives a `rim_radius`. The wheel stays on.
+
+```lua server given="buggy: ServerEntity"
+-- A shot lets the tyre down, and a second one takes it to the rim.
+Events.EntityHit:connect(function(hit)
+    if hit.entity == buggy and hit.wheel then
+        local now = (buggy.wheels :: { VehicleWheelState })[hit.wheel].tyre
+        buggy:setWheelTyre(hit.wheel, if now == "whole" then "flat" else "rim")
+    end
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `wheel` | `number` | Which wheel, from 1, in the order its models.toml lists them. |
+| `tyre` | `VehicleTyre` | `"whole"`, `"flat"` or `"rim"`. |
+
+`entity.wheels` reads them, on the server and on players' games: a `VehicleWheelState` for each wheel, `{ position, radius, tyre, isFlat }`. `position` is where it's mounted in the vehicle's own space, `radius` its size now, and `isFlat` is `true` for any tyre but `"whole"`. It's `nil` for an entity that isn't a vehicle. A save keeps the tyres, as `tyres`; a save that lists `flatWheels` still loads.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The entity isn't a vehicle. | `setWheelTyre is for vehicles: this entity has no wheels.` |
+| `wheel` isn't one of its wheels. | `setWheelTyre's wheel is a number from 1 to 4, in models.toml's order.` |
+| `tyre` isn't one of the three. | `setWheelTyre's tyre is "whole", "flat" or "rim".` |
