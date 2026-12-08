@@ -413,7 +413,7 @@ end)
 -- without running into the map or anything but the vehicle, and fits
 -- there without touching anything, the vehicle too. With no room
 -- anywhere, use leaves you seated and says why; dying still gets you
--- out.
+-- out. Getting out of a moving vehicle, you go on at its speed.
 
 local PERSON: PhysicsShape = { capsule = 0.35, height = 1.8 } -- The same as the engine's standing person.
 local ABOVE_FEET = 0.95 -- From a spot on the floor up to where a person's middle goes.
@@ -478,7 +478,7 @@ local function getOut(player: ServerPlayer, spot: vector?)
         ride.vehicle:drive({ brake = 1 })
     end
     if spot then
-        player:teleport(spot)
+        player:teleport(spot, { velocity = ride.vehicle.velocity })
     end
 end
 
