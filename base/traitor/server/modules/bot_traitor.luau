@@ -33,6 +33,7 @@ local BotGear = require("./bot_gear")
 local BotMind = require("./bot_mind")
 local BotMoves = require("./bot_moves")
 local BotRound = require("./bot_round")
+local BotSenses = require("./bot_senses")
 local BotSkill = require("./bot_skill")
 local BotTraitorBodies = require("./bot_traitor_bodies")
 local BotTraitorClean = require("./bot_traitor_clean")
@@ -77,6 +78,8 @@ local DESPERATE_METERS = 25
 local COMPANY_METERS = 30
 local COMPANY_MEMORY_SECONDS = 15
 local SEEK_MEMORY_SECONDS = 60
+-- How far its last look before striking reaches.
+local LAST_LOOK_METERS = 10
 -- Where it last saw someone, once it's this close and they're not
 -- there, is no longer worth walking to.
 local ARRIVED_METERS = 6
@@ -216,6 +219,19 @@ local function hasCheckedBehind(mind: Mind, bot: ServerPlayer, prey: ServerPlaye
     return false
 end
 
+-- The last look before it strikes: anyone close with a clear line to
+-- it, whom its glances may have missed, would see.
+local function isAnyoneClose(mind: Mind, bot: ServerPlayer, prey: ServerPlayer, people: { ServerPlayer }): boolean
+    for _, other in people do
+        local isOther = other ~= bot and other ~= prey and other.isAlive and not isPartner(mind, other.matchId)
+        local isClose = isOther and vector.magnitude(other.position - bot.position) < LAST_LOOK_METERS
+        if isClose and BotSenses.seesAround(bot, other) then
+            return true
+        end
+    end
+    return false
+end
+
 -- Whether the prey faces it, as anyone can see which way someone looks.
 local function isWatchedBy(prey: ServerPlayer, bot: ServerPlayer, meters: number): boolean
     local toward = bot.position - prey.position
@@ -300,7 +316,8 @@ local function hunt(mind: Mind, bot: ServerPlayer, moment: Moment): boolean
     local meters = vector.magnitude(sighting.position - bot.position)
     local isWatched = isInView and isWatchedBy(prey, bot, meters)
     local isReady = isUnseen and meters <= reach and not isWatched
-    if isInView and (isStriking or (isReady and hasCheckedBehind(mind, bot, prey, moment.now))) then
+    local isClear = isReady and hasCheckedBehind(mind, bot, prey, moment.now) and not isAnyoneClose(mind, bot, prey, moment.people)
+    if isInView and (isStriking or isClear) then
         strike(mind, bot, prey, moment)
     else
         local isWalkingUp = isUnseen and isWatched and meters <= reach
