@@ -37,7 +37,7 @@ local TEXT_EDGE = 10
 
 local area: Area = { shown = false, x = 0, y = 0, width = 0, height = 0 }
 local panel: UIPanel? = nil
-local scroll: UIScroll? = nil
+local holder: UIPanel? = nil
 local cards: { [string]: SettingsView.View } = {}
 local shownCard: SettingsView.View? = nil
 local madeFor = ""
@@ -67,14 +67,17 @@ local function make()
     panel = made
     local row = UI.panel({ parent = made, layout = "row", gap = 0 })
     UI.panel({ parent = row, box = "none", width = TEXT_EDGE, height = 1 })
-    scroll = UI.scroll({ parent = row, width = area.width - TEXT_EDGE, height = area.height, gap = 0 })
+    local scroll = UI.scroll({ parent = row, width = area.width - TEXT_EDGE, height = area.height, gap = 0 })
+    -- Cards sit in a row in the scroll, so each keeps its own width
+    -- instead of stretching to the scroll's, up to the window's edge.
+    holder = UI.panel({ parent = scroll, layout = "row", box = "none", gap = 0 })
     madeFor = `{area.width}x{area.height}`
 end
 
 local function cardFor(tool: Shared.Tool): SettingsView.View
     local card = cards[tool.name]
     if not card then
-        card = SettingsView.build(scroll :: UIScroll, tool, {
+        card = SettingsView.build(holder :: UIPanel, tool, {
             width = area.width - TEXT_EDGE - LIST_ROOM - TEXT_EDGE,
             nameWidth = SETTING_NAME_WIDTH,
             isFlat = true,

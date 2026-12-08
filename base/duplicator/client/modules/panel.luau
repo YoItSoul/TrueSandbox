@@ -339,7 +339,12 @@ local function make()
     end
     local width = area.width - 3 * TEXT_EDGE
     local panel = UI.panel({ anchor = "top_left", offset = { x = area.x + TEXT_EDGE, y = area.y }, box = "none", visible = false })
-    local column = UI.scroll({ parent = panel, width = area.width - TEXT_EDGE, height = area.height })
+    local scroll = UI.scroll({ parent = panel, width = area.width - TEXT_EDGE, height = area.height })
+    -- A column straight in a scroll is stretched to the scroll's width,
+    -- and its sliders with it, up to the window's edge. In a row it
+    -- keeps the width we give its parts, with room for the scroll bar.
+    local holder = UI.panel({ parent = scroll, layout = "row", box = "none", gap = 0 })
+    local column = UI.panel({ parent = holder, box = "none", gap = UI.getTheme().sizes.gapSmall })
     heading(column, "DUPLICATOR")
     local saveRow = UI.panel({ parent = column, layout = "row", box = "none" })
     local save = UI.button({ parent = saveRow, text = "Save" })
