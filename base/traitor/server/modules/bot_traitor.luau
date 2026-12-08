@@ -78,8 +78,10 @@ local DESPERATE_METERS = 25
 local COMPANY_METERS = 30
 local COMPANY_MEMORY_SECONDS = 15
 local SEEK_MEMORY_SECONDS = 60
--- How far its last look before striking reaches.
+-- Its last look before striking counts anyone this close, and anyone
+-- farther off looking right at it (within 25 degrees).
 local LAST_LOOK_METERS = 10
+local FACING_ITS_WAY_COSINE = math.cos(math.rad(25))
 -- Where it last saw someone, once it's this close and they're not
 -- there, is no longer worth walking to.
 local ARRIVED_METERS = 6
@@ -219,13 +221,24 @@ local function hasCheckedBehind(mind: Mind, bot: ServerPlayer, prey: ServerPlaye
     return false
 end
 
--- The last look before it strikes: anyone close with a clear line to
--- it, whom its glances may have missed, would see.
+-- Whether someone could see it strike: close by, or farther off and
+-- facing its way.
+local function couldSee(bot: ServerPlayer, other: ServerPlayer): boolean
+    local toward = bot.position - other.position
+    local meters = vector.magnitude(toward)
+    if meters < LAST_LOOK_METERS then
+        return true
+    end
+    local facing = vector.dot(vector.normalize(other.lookDirection), toward / meters)
+    return meters < BotWitnesses.WITNESS_METERS and facing > FACING_ITS_WAY_COSINE
+end
+
+-- The last look before it strikes: anyone with a clear line to it who
+-- could see, whom its glances may have missed.
 local function isAnyoneClose(mind: Mind, bot: ServerPlayer, prey: ServerPlayer, people: { ServerPlayer }): boolean
     for _, other in people do
         local isOther = other ~= bot and other ~= prey and other.isAlive and not isPartner(mind, other.matchId)
-        local isClose = isOther and vector.magnitude(other.position - bot.position) < LAST_LOOK_METERS
-        if isClose and BotSenses.seesAround(bot, other) then
+        if isOther and couldSee(bot, other) and BotSenses.seesAround(bot, other) then
             return true
         end
     end
