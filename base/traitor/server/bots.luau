@@ -83,8 +83,22 @@ local function botsOnServer(): number
     return count
 end
 
+-- A bot to send away: mid-round only one that's dead, so a bot leaving
+-- never decides the round (leaving counts as dying); the rest go when
+-- the round is over, and whoever joined watches until then anyway.
+local function botToSendAway(): string?
+    local isMidRound = BotRound.isPlaying()
+    for matchId in BotMind.all() do
+        local bot = Players.get(matchId)
+        if not isMidRound or (bot ~= nil and not bot.isAlive) then
+            return matchId
+        end
+    end
+    return nil
+end
+
 local function sendOneAway()
-    local matchId = next(BotMind.all())
+    local matchId = botToSendAway()
     if matchId == nil then
         return
     end
@@ -117,6 +131,13 @@ end
 local function fillSoon()
     Timers.after(0, fill)
 end
+
+-- Bots that waited for the round to be over go now.
+Messages.listen("traitor:phase", function(data: any)
+    if data.phase ~= Shared.PLAYING then
+        fillSoon()
+    end
+end)
 
 Settings.watch(function(names)
     local isFilling = table.find(names, "fillWithBots") or table.find(names, "fillTo")
