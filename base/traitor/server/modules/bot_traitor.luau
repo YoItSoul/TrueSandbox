@@ -372,7 +372,10 @@ function BotTraitor.think(mind: Mind, bot: ServerPlayer, moment: Moment)
     end
     local hazard = BotMoves.hazardAt(mind, bot.position)
     if hazard then
-        BotMoves.flee(mind, bot, hazard, 10)
+        -- Cornered, any way out beats standing by a charge.
+        if not BotMoves.flee(mind, bot, hazard, 10) then
+            BotMoves.roam(mind, bot)
+        end
         return
     end
     BotTraitorTalk.callForHelp(mind, moment.now)
