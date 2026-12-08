@@ -6,7 +6,7 @@ Get in and drive: look at a vehicle and press **Use** (E) to get in, in the free
 
 **Playing it**
 
-- **Crouch** (Ctrl) and **1** to **9** move you to another seat; the number keys on their own still change weapons. The driver's weapons are put away while they drive, and passengers keep theirs. Forward and back are the throttle, left and right steer, jump brakes, and holding run drops a gear for more pull. Only the driver's seat drives.
+- **Crouch** (Ctrl) and **1** to **9** move you to another seat; the number keys on their own still change weapons. The driver's weapons are put away while they drive, and passengers keep theirs. Forward and back are the throttle, and back brakes before it reverses. Left and right steer, jump pulls the handbrake, which locks the back wheels for a slide, and holding run drops a gear for more pull. Only the driver's seat drives.
 - The camera circles the vehicle with your mouse; tapping crouch (Ctrl) on its own switches to your own eyes in the seat and back.
 - The driver holds **J** (the right stick on a controller) to sound the horn. It's an action of its own, so players can move it in their key settings.
 - While you drive, a card in the bottom right shows your speed in km/h, and a bar of the vehicle's health when it has a `vehicle_health` value (0 to 1, which Base's vehicle_damage keeps up to date; a damage mod of yours can set it too).

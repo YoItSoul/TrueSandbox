@@ -8,7 +8,7 @@
 -- whether it's the driver's. A person sits with player:sit(vehicle,
 -- seatNumber), and every physics step the server turns the driver's
 -- movement keys (player.moveInput) into vehicle:drive({ throttle, steer,
--- brake }). The driver's hands are on the wheel, so their weapons are
+-- handbrake }). The driver's hands are on the wheel, so their weapons are
 -- put away; passengers keep theirs. Someone another mod seats with
 -- player:sit drives and gets out the same way (section 2). A vehicle on
 -- its side or roof can be flipped back over (section 5), and the driver
@@ -582,8 +582,9 @@ end)
 -- ============================================================
 -- 4. Driving
 -- ============================================================
--- Forward and back are the throttle (back is reverse), left and right
--- steer, jump brakes, and holding run drops a gear for more pull. The
+-- Forward and back are the throttle (back brakes, then reverses), left
+-- and right steer, jump pulls the handbrake for a slide, and holding run
+-- drops a gear for more pull. The
 -- steering eases toward where your keys point, like turning a real
 -- wheel. Only a driver's seat drives.
 
@@ -624,7 +625,7 @@ Events.FixedUpdate:connect(function(deltaSeconds: number)
         ride.vehicle:drive({
             throttle = input.forward,
             steer = ride.steer,
-            brake = if input.jump then 1 else 0,
+            handbrake = input.jump,
             power = if input.run then settings.lowGear else 1,
         })
     end
