@@ -572,6 +572,14 @@ Messages.listen("spawn_menu:show_tools", function()
     tools.focusPicked()
 end)
 
+-- E again shuts it, if E opened it (the tools mod tells us): unless a
+-- tool's key setting is waiting for a key.
+Messages.listen("spawn_menu:close_tools", function()
+    if canStepBack() then
+        setOpen(false)
+    end
+end)
+
 local pause = Input.action("pause")
 pause.pressed:connect(function()
     if canStepBack() then

@@ -177,9 +177,13 @@ end
 -- spawn menu's next tab too.
 local coveredBy: { [string]: boolean } = {}
 
+-- Whether our E opened the spawn menu, so E can shut it again.
+local hasOpenedSpawnMenu = false
+
 -- The spawn menu's tools column, or this window without it.
 local function openTools()
     if HostedSettings.isHosted() then
+        hasOpenedSpawnMenu = true
         Messages.post("spawn_menu:show_tools")
     else
         setOpen(true)
@@ -191,6 +195,10 @@ Input.action("use").pressed:connect(function()
         return
     elseif isOpen() then
         setOpen(false)
+    elseif hasOpenedSpawnMenu and coveredBy.spawn_menu and Input.lastDevice() ~= "controller" then
+        -- E shuts the spawn menu it opened. On a controller RB is Use
+        -- and the menu's next tab, and B shuts it.
+        Messages.post("spawn_menu:close_tools")
     elseif next(coveredBy) == nil and isHoldingToolGun() and not Use.targetOf(LocalPlayer) and not LocalPlayer.seat then
         -- Use on a door or a vehicle uses it instead of opening this.
         openTools()
@@ -219,6 +227,9 @@ Messages.listen("base:hud_covered", function(data: any)
         return
     end
     coveredBy[data.by] = if data.covered == true then true else nil
+    if data.by == "spawn_menu" and data.covered ~= true then
+        hasOpenedSpawnMenu = false
+    end
     if data.covered == true and isOpen() then
         setOpen(false)
         KeyPicker.stopWaiting()
