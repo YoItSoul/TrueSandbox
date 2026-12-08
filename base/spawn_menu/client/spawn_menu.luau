@@ -54,6 +54,7 @@ local Note = require("./modules/note")
 local OptionsPanel = require("./modules/options_panel")
 local Pacing = require("./modules/pacing")
 local Pager = require("./modules/pager")
+local PicturesAhead = require("./modules/pictures_ahead")
 local ServerOptions = require("./modules/server_options")
 local TileMenu = require("./modules/tile_menu")
 local SavesPage = require("./modules/saves_page")
@@ -107,6 +108,7 @@ tabNames = shownTabs()
 
 local parts = Window.build(tabNames)
 local window = parts.window
+local picturesAhead = PicturesAhead.build(window)
 local search = parts.search
 local tabs = parts.tabs
 local optionsPanel = OptionsPanel.build(parts.page)
@@ -608,6 +610,7 @@ local function checkList()
     end
     entries = fresh
     listVersion += 1
+    picturesAhead.walk(entries, catalogTabs)
     local names = Catalog.tabsOf(entries)
     if table.concat(names, "|") ~= table.concat(catalogTabs, "|") then
         catalogTabs = names
@@ -641,7 +644,9 @@ end)
 -- you spawn, a few tiles a frame (modules/grid.luau). By the
 -- first Q there are no tiles left to make, and their pictures are
 -- drawn. The saved look goes on first: the tiles take their sizes
--- from it.
+-- from it. Then every other tab's pictures are drawn too, one
+-- after another (modules/pictures_ahead.luau), and again for
+-- what's new whenever the list changes.
 --
 -- It catches up with the spawn list first (section 6): mods that
 -- load after this one add their things after it first looked, and
@@ -653,4 +658,5 @@ Events.LocalPlayerSpawned:once(function()
     if isStale() then
         refreshGrid()
     end
+    picturesAhead.walk(entries, catalogTabs)
 end)
