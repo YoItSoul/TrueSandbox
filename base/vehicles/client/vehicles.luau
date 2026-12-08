@@ -15,7 +15,8 @@
 -- with the mouse still it stays behind as you drive. Tapping crouch
 -- (Ctrl) on its own switches to your own eyes in the seat and back.
 -- Holding the horn key (J, or the right stick on a controller)
--- sounds the horn. While you drive, a card in the bottom right shows
+-- sounds the horn, and the cruise key (Semicolon, or down on the
+-- D-pad) holds your speed. While you drive, a card in the bottom right shows
 -- your speed, and the vehicle's health when it has any. When a mod
 -- keeps you out of a seat, the server tells you why with a toast.
 -- ============================================================
@@ -133,7 +134,27 @@ horn.released:connect(function()
 end)
 
 -- ============================================================
--- 4. The driver's readout
+-- 4. Cruise control
+-- ============================================================
+-- Another action of our own. Pressing it while you drive asks the
+-- server to hold your speed, or to stop; the server decides, and does
+-- the holding on the game's tick (server/vehicles.luau, section 4).
+
+local cruise = Input.action("vehicles_cruise", {
+    keys = { "Semicolon" },
+    buttons = { "DpadDown" },
+    title = "Cruise control",
+    category = "Vehicles",
+})
+
+cruise.pressed:connect(function()
+    if LocalPlayer:isValid() and LocalPlayer.seat then
+        Net.send(Shared.Cruise, {})
+    end
+end)
+
+-- ============================================================
+-- 5. The driver's readout
 -- ============================================================
 -- While you're in a driver's seat, a card in the bottom right corner
 -- shows your speed in km/h, big, and a bar of the vehicle's health

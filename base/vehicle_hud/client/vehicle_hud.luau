@@ -6,7 +6,7 @@
 -- While you sit in a driver's seat, one small card in the bottom right
 -- corner shows, from left to right:
 --   1. your speed in km/h, with LOW under it while you hold run (the
---      vehicles mod's low gear),
+--      vehicles mod's low gear), or SET while cruise control holds it,
 --   2. the vehicle's health and fuel as bars, each only when a mod
 --      publishes it (vehicle_damage and vehicle_fuel do),
 --   3. the vehicle from above with each of its wheels: whole, half
@@ -23,6 +23,8 @@ local EDGE = 32 -- pixels from the screen's edges, like Base's cards
 local METERS_A_SECOND_IN_KMH = 3.6
 local SPEED_UNIT = "km/h"
 local LOW_GEAR = "LOW"
+local CRUISING = "SET"
+local CRUISE_VALUE = "vehicles_cruise"
 local HEALTH_VALUE = "vehicle_health"
 local FUEL_VALUE = "vehicle_fuel"
 local EMERGENCY_VALUE = "emergency_lights_stage"
@@ -44,6 +46,7 @@ type Wheel = { x: number, z: number, tyre: string }
 type Shown = {
     speed: number,
     low: boolean,
+    cruise: boolean,
     health: number?, -- 0 to 1, or nil without a value
     fuel: number?,
     wheels: { Wheel },
@@ -53,7 +56,7 @@ type Shown = {
     emergency: number?, -- the emergency lights' stage, nil when off
 }
 
-local shown: Shown = { speed = 0, low = false, wheels = {} }
+local shown: Shown = { speed = 0, low = false, cruise = false, wheels = {} }
 local shownKey = ""
 local isResized = true
 
@@ -81,6 +84,7 @@ local function read(vehicle: Entity): Shown
     return {
         speed = math.min(999, math.round(vector.magnitude(vehicle.velocity) * METERS_A_SECOND_IN_KMH)),
         low = LocalPlayer.moveInput.run,
+        cruise = vehicle:getValue(CRUISE_VALUE) ~= nil,
         health = share(vehicle, HEALTH_VALUE),
         fuel = share(vehicle, FUEL_VALUE),
         wheels = wheels,
@@ -98,7 +102,7 @@ local function keyOf(now: Shown): string
         table.insert(tyres, wheel.tyre)
     end
     return table.concat({
-        tostring(now.speed), tostring(now.low), tostring(now.health), tostring(now.fuel),
+        tostring(now.speed), tostring(now.low), tostring(now.cruise), tostring(now.health), tostring(now.fuel),
         table.concat(tyres, ","), tostring(now.left), tostring(now.right), tostring(now.head), tostring(now.emergency),
     }, " ")
 end
@@ -156,9 +160,10 @@ local function paintSpeed(paint: Painter, left: number, size: Sizes): number
     paint:text({ text = speed, x = left, y = (size.card - numberHeight) / 2, width = digits, align = "end", textSize = size.number, bold = true, color = colors.text })
     local unitLeft = left + digits + size.pad
     paint:text({ text = SPEED_UNIT, x = unitLeft, y = size.pad, textSize = size.text, color = colors.muted })
-    if shown.low then
-        local _, lowHeight = UI.measure(LOW_GEAR, { textSize = size.small, bold = true })
-        paint:text({ text = LOW_GEAR, x = unitLeft, y = size.card - size.pad - lowHeight, textSize = size.small, bold = true, color = colors.accent })
+    local mark = if shown.low then LOW_GEAR elseif shown.cruise then CRUISING else nil
+    if mark then
+        local _, markHeight = UI.measure(mark, { textSize = size.small, bold = true })
+        paint:text({ text = mark, x = unitLeft, y = size.card - size.pad - markHeight, textSize = size.small, bold = true, color = colors.accent })
     end
     return unitLeft + UI.measure(SPEED_UNIT, { textSize = size.text }) + size.gap
 end

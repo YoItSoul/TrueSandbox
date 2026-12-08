@@ -2,7 +2,7 @@
 
 A small card in the bottom right corner while you drive. It shows, from left to right:
 
-- **Speed** in km/h, with **LOW** under it while you hold run for the vehicles mod's low gear.
+- **Speed** in km/h, with **LOW** under it while you hold run for the vehicles mod's low gear, or **SET** while its cruise control holds the speed.
 - **Body** and **Fuel** bars, green while there's plenty and red when it's low. Each shows only when a mod gives the vehicle that value: vehicle_damage gives health, and vehicle_fuel gives fuel.
 - **The vehicle from above**, front up, with each wheel where it sits. A whole tyre is a white bar, a flat one is a short red bar, and one down to the rim is a red outline.
 - **The blinkers and the headlights**, lit green while they shine, for the lights the vehicle has.

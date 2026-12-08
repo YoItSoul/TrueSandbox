@@ -23,6 +23,10 @@ local Horn: NetDescriptor<{ down: boolean }> = Net.define("vehicles_horn", {
     down = "boolean",
 })
 
+-- The cruise key: the server turns cruise control on at the speed the
+-- driver is going, or off.
+local Cruise: NetDescriptor<{}> = Net.define("vehicles_cruise", {})
+
 -- Whether drivers see the speed readout: a game mode can turn it off
 -- on the server, and the server tells every player's game.
 local Readout: NetDescriptor<{ shown: boolean }> = Net.define("vehicles_readout", {
@@ -32,5 +36,6 @@ local Readout: NetDescriptor<{ shown: boolean }> = Net.define("vehicles_readout"
 return table.freeze({
     ChangeSeat = ChangeSeat,
     Horn = Horn,
+    Cruise = Cruise,
     Readout = Readout,
 })

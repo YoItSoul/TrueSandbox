@@ -12,13 +12,13 @@
 -- put away; passengers keep theirs. Someone another mod seats with
 -- player:sit drives and gets out the same way (section 2). A vehicle on
 -- its side or roof can be flipped back over (section 5), and the driver
--- has a horn (section 6).
+-- has a horn (section 6) and cruise control (section 4).
 --
 -- Other server mods change how it works with messages, so nobody needs
 -- a vehicles mod of their own:
 --   post "vehicles:setup"        { seatSwitching, steerSpeed, stepOut,
 --                                lowGear, armedDrivers, flipBack,
---                                horn, readout }: section 1
+--                                horn, readout, cruise }: section 1
 --   listen "vehicles:taking_seat"  { player, vehicle, seat, from?,
 --                                driver, allowed } before anyone gets
 --                                in or changes seats, asked with
@@ -49,6 +49,7 @@ local settings = {
     lowGear = 1.6, -- How hard the engine pulls while you hold run, like a lower gear (0 to 2).
     flipBack = true, -- Whether a vehicle on its side or roof can be flipped back over.
     horn = true, -- Whether drivers can sound the horn.
+    cruise = true, -- Whether drivers can hold their speed with cruise control.
     readout = true, -- Whether drivers see their speed, and the vehicle's health (client/vehicles.luau).
 }
 
@@ -82,8 +83,9 @@ end)
 
 -- feetOn is the seat whose pedals the rider's feet are on, if any,
 -- handsOnWheel whether we put the rider's weapons away to drive,
--- flipHeld how long they've held jump in a vehicle on its side, and
--- horn the horn they're sounding.
+-- flipHeld how long they've held jump in a vehicle on its side, horn
+-- the horn they're sounding, and cruise the speed cruise control holds,
+-- in meters a second.
 type Ride = {
     vehicle: ServerEntity,
     seat: number,
@@ -92,6 +94,7 @@ type Ride = {
     handsOnWheel: boolean?,
     flipHeld: number?,
     horn: SoundHandle?,
+    cruise: number?,
 }
 
 local rides: { [string]: Ride } = {}
@@ -214,6 +217,9 @@ end
 local function endRide(matchId: string, ride: Ride)
     rides[matchId] = nil
     stopHorn(ride)
+    if ride.cruise and ride.vehicle:isValid() then
+        ride.vehicle:setValue("vehicles_cruise", nil)
+    end
     local player = Players.get(matchId)
     if player and player:isValid() then
         placeFeet(player, ride, nil)
@@ -618,6 +624,74 @@ local function holdToFlip(player: ServerPlayer, ride: Ride, deltaSeconds: number
     end
 end
 
+-- Cruise control. The driver presses the cruise key (client/vehicles.luau,
+-- section 4), and the server holds the speed they're going: every tick
+-- it works the throttle, and the brake downhill. Braking (back), the handbrake
+-- (jump), or turning the wheel hard lets go, and so does the key again.
+-- Holding forward speeds you up as usual, and letting go comes back to
+-- the speed you set. While it's on, the vehicle's "vehicles_cruise"
+-- value is that speed in km/h, for a HUD to show. A game mode turns it
+-- off with cruise in "vehicles:setup".
+local CRUISE_VALUE = "vehicles_cruise"
+local SLOWEST_CRUISE = 2 -- Meters a second: slower than this, there's nothing to hold.
+local HARD_STEER = 0.6 -- How far toward full lock lets go of it.
+local THROTTLE_PER_SHORT = 2 -- Throttle for each meter a second too slow.
+local BRAKE_PER_OVER = 0.3 -- Brake for each meter a second too fast...
+local BRAKE_SLACK = 1 -- ...past this much, so it never fights the throttle.
+local KMH = 3.6
+
+local function forwardSpeed(vehicle: ServerEntity): number
+    return vector.dot(vehicle.velocity, vehicle:toWorldDirection(vector.create(0, 0, 1)))
+end
+
+local function setCruise(player: ServerPlayer, ride: Ride, speed: number?)
+    ride.cruise = speed
+    ride.vehicle:setValue(CRUISE_VALUE, if speed then math.round(speed * KMH) else nil, { visibleTo = "everyone" })
+    local text = if speed then `Cruise control: {math.round(speed * KMH)} km/h.` else "Cruise control off."
+    Toasts.show(text, { to = player, key = CRUISE_VALUE })
+end
+
+local function lettingGo(ride: Ride, input: MoveInput): boolean
+    return not settings.cruise or input.forward < 0 or input.jump or math.abs(ride.steer) > HARD_STEER or isTipped(ride.vehicle)
+end
+
+-- The throttle and brake that hold the speed.
+local function holdSpeed(player: ServerPlayer, ride: Ride, input: MoveInput): (number, number?)
+    local wanted = ride.cruise
+    if not wanted then
+        return input.forward, nil
+    end
+    if lettingGo(ride, input) then
+        setCruise(player, ride, nil)
+        return input.forward, nil
+    end
+    if input.forward > 0 then
+        return input.forward, 0
+    end
+    local short = wanted - forwardSpeed(ride.vehicle)
+    return math.clamp(short * THROTTLE_PER_SHORT, 0, 1), math.clamp((-short - BRAKE_SLACK) * BRAKE_PER_OVER, 0, 1)
+end
+
+Net.listen(Shared.Cruise, function(player)
+    local ride = rides[player.matchId]
+    if not ride or not ride.vehicle:isValid() or not ride.vehicle.seats[ride.seat].drives then
+        return
+    end
+    if ride.cruise then
+        setCruise(player, ride, nil)
+        return
+    end
+    if not settings.cruise then
+        return
+    end
+    local speed = forwardSpeed(ride.vehicle)
+    if speed < SLOWEST_CRUISE then
+        Toasts.show("Too slow for cruise control.", { to = player, key = CRUISE_VALUE })
+        return
+    end
+    setCruise(player, ride, speed)
+end)
+
 Events.FixedUpdate:connect(function(deltaSeconds: number)
     noteRidesFromElsewhere()
     keepFlipping(deltaSeconds)
@@ -636,8 +710,10 @@ Events.FixedUpdate:connect(function(deltaSeconds: number)
         local input = player.moveInput
         local change = settings.steerSpeed * deltaSeconds
         ride.steer = math.clamp(input.right, ride.steer - change, ride.steer + change)
+        local throttle, brake = holdSpeed(player, ride, input)
         ride.vehicle:drive({
-            throttle = input.forward,
+            throttle = throttle,
+            brake = brake,
             steer = ride.steer,
             handbrake = input.jump,
             power = if input.run then settings.lowGear else 1,
@@ -677,7 +753,7 @@ end)
 -- ============================================================
 -- 6. The horn
 -- ============================================================
--- The driver holds the horn key (client/vehicles.luau, section 4), and
+-- The driver holds the horn key (client/vehicles.luau, section 3), and
 -- the server plays the horn from the vehicle while it's held, so
 -- everyone near hears it and it moves with the car. A vehicle's own mod
 -- can give it its own horn: a sound named horn in that mod (for
