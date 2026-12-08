@@ -45,7 +45,7 @@ local SEARCH_NEW_TRY_SECONDS = 2
 local PICKUP_METERS = 40
 local SUSPECT_METERS = 9
 local COMPANY_METERS = 30
-local COMPANY_CLOSE_METERS = 6
+local COMPANY_CLOSE_METERS = 4
 local COMPANY_MEMORY_SECONDS = 15
 local TRUSTED_ENOUGH = 30
 -- Someone it suspects this much who accuses it gets accused back.
@@ -61,8 +61,6 @@ local HEALTHY_ENOUGH = 50
 -- Between these many seconds, a bot decides again whether it feels
 -- like company or wandering off alone.
 local MOOD_SECONDS = 20
--- How often it wants company rather than to wander, when its mood turns.
-local WANTS_COMPANY = 0.55
 
 local BotCrew = {}
 
@@ -303,13 +301,13 @@ end
 
 local function stayTogether(mind: Mind, bot: ServerPlayer, moment: Moment)
     if moment.now >= mind.moodUntil then
-        mind.wantsCompany = math.random() < WANTS_COMPANY
+        mind.wantsCompany = math.random() < 0.65
         mind.moodUntil = moment.now + MOOD_SECONDS * (0.5 + math.random())
     end
     local friend = if mind.wantsCompany then company(mind, bot, moment.now) else nil
-    local isThere = friend ~= nil and BotMoves.near(mind, bot, friend, COMPANY_CLOSE_METERS, "company")
-    -- No way to them (a window, a drop): wander instead of standing.
-    if not friend or (not isThere and not bot.isMoving) then
+    if friend then
+        BotMoves.near(mind, bot, friend, COMPANY_CLOSE_METERS, "company")
+    else
         BotMoves.roam(mind, bot)
     end
 end
