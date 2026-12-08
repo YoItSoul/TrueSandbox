@@ -165,6 +165,12 @@ local function moveOn(map: MapDescriptor, delay: number)
         local ok, problem = pcall(Session.next, { gameMode = "traitor", map = nextId })
         if not ok then
             Log.warn(`Traitor couldn't move on to {nextId}: {problem}`)
+            -- Players hear it, and the map plays a full set of rounds
+            -- again instead of voting after every one.
+            local current = Session.current()
+            local here = if current then ` We'll stay on {current.map.name}.` else ""
+            Messages.post("chat:say", { text = `{map.name} wouldn't load.{here}` })
+            roundsHere = 0
             if overBefore > 0 then
                 Messages.post("traitor:setup", { overSeconds = overBefore })
             end
