@@ -123,14 +123,19 @@ end
 
 -- News nobody needs any more: about someone whose body everyone has
 -- seen searched, that the one who searched a body was by it, that
--- someone is shooting it once they're down or it's been a moment, or
--- what someone else just said in chat.
+-- someone is shooting it once they're down or it's been a moment, who
+-- was by a body or shot at someone once they're dead too, or what
+-- someone else just said in chat.
 local function isStale(mind: Mind, news: BotMind.News): boolean
     local body = if news.subject and news.kind ~= "accused" then mind.bodies[news.subject] else nil
     if body and body.isFound then
         return true
     end
     if news.kind == "hurt" and (body ~= nil or Timers.now() - news.at > HURT_NEWS_SECONDS) then
+        return true
+    end
+    -- Pointing at someone it knows is dead says nothing.
+    if body and (news.kind == "body" or news.kind == "attack") then
         return true
     end
     local searched = if news.kind == "body" and news.victim then mind.bodies[news.victim] else nil
