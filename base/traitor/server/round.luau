@@ -40,10 +40,16 @@ local SPOT_TAKEN_METERS = 1
 
 -- Gives the phase under way its new length (section 3).
 local changeLength: (key: string) -> ()
+local hasteChanged: () -> ()
 
 Settings.watch(function(names)
     for _, name in names do
         changeLength(name)
+    end
+    if table.find(names, "haste") then
+        -- Haste turned off mid-round gives the round its whole length;
+        -- turned on, it only counts from the next round.
+        hasteChanged()
     end
     if table.find(names, "warmUp") then
         -- Applied right away when nothing is under way (see section 3).
@@ -202,6 +208,13 @@ end
 -- deaths add to (section 4); without, the whole round.
 local function playingStart(): number
     return if settings.haste then math.min(settings.hasteStartSeconds, settings.playingSeconds) else settings.playingSeconds
+end
+
+hasteChanged = function()
+    if phase == Shared.PLAYING and endsAt > 0 and not settings.haste then
+        endsAt = startedAt + settings.playingSeconds
+        tell(nil)
+    end
 end
 
 local function startPreparing()
