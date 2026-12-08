@@ -305,9 +305,9 @@ local function stayTogether(mind: Mind, bot: ServerPlayer, moment: Moment)
         mind.moodUntil = moment.now + MOOD_SECONDS * (0.5 + math.random())
     end
     local friend = if mind.wantsCompany then company(mind, bot, moment.now) else nil
-    if friend then
-        BotMoves.near(mind, bot, friend, COMPANY_CLOSE_METERS, "company")
-    else
+    local isThere = friend ~= nil and BotMoves.near(mind, bot, friend, COMPANY_CLOSE_METERS, "company")
+    -- No way to them (a window, a drop): wander instead of standing.
+    if not friend or (not isThere and not bot.isMoving) then
         BotMoves.roam(mind, bot)
     end
 end

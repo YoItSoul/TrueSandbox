@@ -352,9 +352,9 @@ local function blendIn(mind: Mind, bot: ServerPlayer, moment: Moment)
             closest, closestMeters = sighting.position, meters
         end
     end
-    if closest then
-        BotMoves.near(mind, bot, closest, 5, "company")
-    else
+    local isThere = closest ~= nil and BotMoves.near(mind, bot, closest, 5, "company")
+    -- No way to them (a window, a drop): wander instead of standing.
+    if not closest or (not isThere and not bot.isMoving) then
         BotMoves.roam(mind, bot)
     end
 end
