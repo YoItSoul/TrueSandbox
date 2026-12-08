@@ -456,8 +456,12 @@ end)
 Events.Update:connect(show)
 Files.onChanged(refreshFiles)
 
-local function setCopyName(name: string)
-    copyName = name
+-- A copy only has a name once it's saved or opened from a file; until
+-- then the panel says what's in it.
+local function setCopy(name: string, things: number, joints: number)
+    local thingWords = if things == 1 then "1 thing" else `{things} things`
+    local jointWords = if joints == 1 then "1 joint" else `{joints} joints`
+    copyName = if name ~= "" then name else `{thingWords}, {jointWords}`
 end
 
-return table.freeze({ setCopyName = setCopyName })
+return table.freeze({ setCopy = setCopy })

@@ -28,7 +28,7 @@ local Files = require("./modules/files")
 Net.listen(Shared.Copied, function(copy)
     Ghost.setCopy(copy.models, copy.offsets, copy.rotations, copy.origin)
     Ghost.outline(copy.things)
-    Panel.setCopyName(copy.name)
+    Panel.setCopy(copy.name, #copy.models, copy.joints)
 end)
 
 -- ============================================================
