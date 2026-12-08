@@ -62,8 +62,10 @@ Messages.listen("traitor:phase", function()
 end)
 
 -- Starts typing a line, unless the bot spoke a moment ago or said
--- this same line lately. Gives back whether it started.
-function BotChat.say(mind: Mind, text: string, toTeam: boolean?): boolean
+-- this same line lately. Gives back whether it started. A line that
+-- can stop being true while it's typed ("Bea was with me", and Bea
+-- dies) passes isStillTrue, asked again before it's sent.
+function BotChat.say(mind: Mind, text: string, toTeam: boolean?, isStillTrue: (() -> boolean)?): boolean
     local now = Timers.now()
     local last = mind.said[text]
     local bot = Players.get(mind.matchId)
@@ -78,7 +80,8 @@ function BotChat.say(mind: Mind, text: string, toTeam: boolean?): boolean
     local typedIn = phaseCount
     local startedAt = now
     Timers.after(typing, function()
-        if phaseCount == typedIn and not BotChat.wasSaidSince(mind, text, startedAt) then
+        local isTrue = isStillTrue == nil or isStillTrue()
+        if phaseCount == typedIn and isTrue and not BotChat.wasSaidSince(mind, text, startedAt) then
             Messages.post("chat:speak", line)
         end
     end)

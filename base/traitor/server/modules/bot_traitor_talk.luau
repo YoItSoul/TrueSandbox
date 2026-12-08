@@ -101,7 +101,10 @@ function BotTraitorTalk.heard(mind: Mind, speaker: string, claim: BotChat.Claim)
     local partner = if subject then Players.get(subject) else nil
     local isAlivePartner = partner ~= nil and partner.isAlive and isPartner(mind, partner.matchId)
     if subject and isAccusation and isAlivePartner and math.random() < BotSkill.current().lying * 0.5 then
-        BotChat.say(mind, `{nameOf(subject)} was with me.`)
+        BotChat.say(mind, `{nameOf(subject)} was with me.`, false, function(): boolean
+            local partnerNow = Players.get(subject)
+            return partnerNow ~= nil and partnerNow.isAlive
+        end)
     end
 end
 
