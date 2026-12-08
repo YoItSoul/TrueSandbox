@@ -1,7 +1,7 @@
 --!strict
 
 -- ============================================================
--- Vehicles: changing seats, the camera, and why a seat said no
+-- Vehicles: changing seats, the camera, the horn, and the readout
 -- ============================================================
 -- Use (E) gets you into the vehicle you're looking at, or out of the
 -- one you're in; the server handles that (see server/vehicles.luau).
@@ -16,7 +16,8 @@
 -- (Ctrl) on its own switches to your own eyes in the seat and back.
 -- Holding the horn key (J, or the right stick on a controller)
 -- sounds the horn. While you drive, a card in the bottom right shows
--- your speed, and the vehicle's health when it has any.
+-- your speed, and the vehicle's health when it has any. When a mod
+-- keeps you out of a seat, the server tells you why with a toast.
 -- ============================================================
 
 local Shared = require("../shared/vehicles")
@@ -61,50 +62,7 @@ Events.KeyPressed:connect(function(key)
 end)
 
 -- ============================================================
--- 2. Why you didn't get that seat
--- ============================================================
--- When a mod keeps you out of a seat, getting in or changing seats, the
--- server sends its reason, and a small card low in the middle of the
--- screen shows it for a few seconds. It
--- lets the pointer through (clickThrough), so it never blocks a click.
--- A newer reason takes the old one's place. Timers count the game's
--- own time, so the card stays up just as long at any frame rate.
-
-local SHOWN_SECONDS = 4
-local NOTE_WIDTH = 560
-local FROM_BOTTOM = -140
-
-local sizes = UI.getTheme().sizes
-local note = UI.panel({
-    anchor = "bottom_center",
-    offset = { x = 0, y = FROM_BOTTOM },
-    width = NOTE_WIDTH,
-    box = "card",
-    visible = false,
-    clickThrough = true,
-})
-local noteText = UI.label({
-    parent = note,
-    text = "",
-    align = "center",
-    width = NOTE_WIDTH - 2 * sizes.gapMedium,
-})
-local hiding: Connection? = nil
-
-Net.listen(Shared.SeatRefused, function(refused)
-    noteText.text = refused.reason
-    note.visible = true
-    if hiding then
-        hiding:disconnect()
-    end
-    hiding = Timers.after(SHOWN_SECONDS, function()
-        note.visible = false
-        hiding = nil
-    end)
-end)
-
--- ============================================================
--- 3. The camera
+-- 2. The camera
 -- ============================================================
 
 local chase: CameraRig? = nil
@@ -143,7 +101,7 @@ Events.Update:connect(function()
 end)
 
 -- ============================================================
--- 4. The horn
+-- 3. The horn
 -- ============================================================
 -- An action of our own, so players can move it in their key settings.
 -- Pressing it in a vehicle asks the server to sound the horn, and
@@ -175,7 +133,7 @@ horn.released:connect(function()
 end)
 
 -- ============================================================
--- 5. The driver's readout
+-- 4. The driver's readout
 -- ============================================================
 -- While you're in a driver's seat, a card in the bottom right corner
 -- shows your speed in km/h, big, and a bar of the vehicle's health

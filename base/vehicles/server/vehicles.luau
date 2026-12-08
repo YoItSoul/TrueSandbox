@@ -296,7 +296,8 @@ end)
 
 local CANT_GET_IN = "You can't get in: a mod on this server stopped it."
 local CANT_MOVE = "You can't move to that seat: a mod on this server stopped it."
-local LONGEST_REASON = 120 -- Letters. The reason is one line on a small card.
+local LONGEST_REASON = 120 -- Letters. The reason is one line in a toast.
+local MOST_BYTES = 200 -- The longest line a toast takes.
 
 type Answer = { [string]: JsonValue }
 
@@ -320,20 +321,33 @@ local function askToTake(
     return answer ~= nil and answer.allowed == true, answer
 end
 
--- One line, cut to fit the card. Counting letters, not bytes, never
--- cuts an accented letter in half.
+-- One line, cut to fit a toast: at most LONGEST_REASON letters and
+-- MOST_BYTES bytes. Cutting where a letter starts never cuts an
+-- accented letter in half.
 local function oneLine(text: string): string
     local flat = string.gsub(string.gsub(text, "%c", " "), "%s+", " ")
     local trimmed = string.match(flat, "^%s*(.-)%s*$") or ""
     local past = utf8.offset(trimmed, LONGEST_REASON + 1)
-    return if past then string.sub(trimmed, 1, past - 1) else trimmed
+    local cut = if past then string.sub(trimmed, 1, past - 1) else trimmed
+    if #cut <= MOST_BYTES then
+        return cut
+    end
+    local starts = utf8.offset(cut, 0, MOST_BYTES + 1) or (MOST_BYTES + 1)
+    return string.sub(cut, 1, starts - 1)
 end
 
--- The player's game shows the reason (client/vehicles.luau, section 2).
+-- The player sees the reason as a toast, the one way Base tells a
+-- player something short. A newer reason takes the old one's place.
+local REFUSED_KEY = "vehicles_refused"
+
+local function tellPlayer(player: ServerPlayer, text: string)
+    Toasts.show(text, { to = player, key = REFUSED_KEY })
+end
+
 local function tellWhy(player: ServerPlayer, answer: Answer?, otherwise: string)
     local reason = if answer then answer.reason else nil
     local said = if type(reason) == "string" then oneLine(reason) else ""
-    Net.sendTo(Shared.SeatRefused, player, { reason = if said ~= "" then said else otherwise })
+    tellPlayer(player, if said ~= "" then said else otherwise)
 end
 
 -- A listener may remove the vehicle, or seat or kill the player, while
@@ -487,7 +501,7 @@ local function tryToGetOut(player: ServerPlayer)
     local ride = rides[player.matchId]
     local spot = if ride then roomToGetOut(ride) else nil
     if ride and ride.vehicle:isValid() and not spot then
-        Net.sendTo(Shared.SeatRefused, player, { reason = NO_ROOM })
+        tellPlayer(player, NO_ROOM)
         return
     end
     getOut(player, spot)

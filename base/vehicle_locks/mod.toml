@@ -1,0 +1,9 @@
+id = "vehicle_locks"
+name = "Vehicle Locks"
+version = "0.1.0"
+api_version = "0.2"
+description = "Lock and Unlock in the interaction menus: a locked vehicle lets in only its owner and whoever they share their things with."
+authors = ["True Sandbox"]
+
+[dependencies]
+vehicles = { version = "0.1", optional = true }
