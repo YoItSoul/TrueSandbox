@@ -117,30 +117,44 @@ local function seatIn(player: ServerPlayer, vehicle: ServerEntity, seat: number)
 end
 
 -- ------------------------------------------------------------
--- Feet on the pedals
+-- Feet on the pedals and the floor
 -- ------------------------------------------------------------
 -- A vehicle model with "pedal_l" and "pedal_r" points (points in its
 -- models.toml) gets its driver's feet put on them, on every player's
--- game, and they follow the car (Animation.reach). Passengers' feet
--- stay as the sitting clip has them.
+-- game, and they follow the car (Animation.reach). Any seat can have
+-- its own: "seat2_foot_l" and "seat2_foot_r" are where the feet of
+-- whoever sits in seat 2 go, so a passenger's feet rest on the floor
+-- instead of the sitting clip's. A seat without them keeps the clip's.
 
-local function hasPedals(vehicle: ServerEntity): boolean
+local function feetPointsOf(vehicle: ServerEntity, seat: number): (string?, string?)
     local points = Models.points(vehicle.model)
-    return points.pedal_l ~= nil and points.pedal_r ~= nil
+    local left, right = `seat{seat}_foot_l`, `seat{seat}_foot_r`
+    if points[left] ~= nil and points[right] ~= nil then
+        return left, right
+    end
+    local drives = vehicle.seats[seat].drives == true
+    if drives and points.pedal_l ~= nil and points.pedal_r ~= nil then
+        return "pedal_l", "pedal_r"
+    end
+    return nil, nil
 end
 
-local function footOnPedals(player: ServerPlayer, ride: Ride, seat: number?)
+local function placeFeet(player: ServerPlayer, ride: Ride, seat: number?)
     if ride.feetOn == seat then
         return
     end
     ride.feetOn = seat
-    Animation.reach(player, "leftFoot", if seat then { entity = ride.vehicle, point = "pedal_l" } else nil)
-    Animation.reach(player, "rightFoot", if seat then { entity = ride.vehicle, point = "pedal_r" } else nil)
+    local left, right = nil, nil
+    if seat then
+        left, right = feetPointsOf(ride.vehicle, seat)
+    end
+    Animation.reach(player, "leftFoot", if left then { entity = ride.vehicle, point = left } else nil)
+    Animation.reach(player, "rightFoot", if right then { entity = ride.vehicle, point = right } else nil)
 end
 
-local function keepFeetOnPedals(player: ServerPlayer, ride: Ride)
-    local drives = ride.vehicle.seats[ride.seat].drives == true
-    footOnPedals(player, ride, if drives and hasPedals(ride.vehicle) then ride.seat else nil)
+local function keepFeetPlaced(player: ServerPlayer, ride: Ride)
+    local left = feetPointsOf(ride.vehicle, ride.seat)
+    placeFeet(player, ride, if left then ride.seat else nil)
 end
 
 -- ------------------------------------------------------------
@@ -170,7 +184,7 @@ local function endRide(matchId: string, ride: Ride)
     rides[matchId] = nil
     local player = Players.get(matchId)
     if player and player:isValid() then
-        footOnPedals(player, ride, nil)
+        placeFeet(player, ride, nil)
         handsOnWheel(player, ride, false)
     end
     if ride.vehicle:isValid() and ride.vehicle.seats[ride.seat].drives then
@@ -408,7 +422,7 @@ Events.FixedUpdate:connect(function(deltaSeconds: number)
             endRide(matchId, ride)
             continue
         end
-        keepFeetOnPedals(player, ride)
+        keepFeetPlaced(player, ride)
         keepHandsOnWheel(player, ride)
         if not ride.vehicle.seats[ride.seat].drives then
             continue
