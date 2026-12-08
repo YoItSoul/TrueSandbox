@@ -11,7 +11,8 @@
 -- messages, in server/vehicles.luau). When it does, the server tells
 -- your game why, and your game shows it. The horn key asks the server
 -- to sound the horn while it's held, and the server plays it from the
--- vehicle, so everyone near hears it.
+-- vehicle, so everyone near hears it. The server also tells your game
+-- whether to show the driver's speed readout.
 -- ============================================================
 
 local ChangeSeat: NetDescriptor<{ seat: number }> = Net.define("vehicles_change_seat", {
@@ -26,8 +27,15 @@ local Horn: NetDescriptor<{ down: boolean }> = Net.define("vehicles_horn", {
     down = "boolean",
 })
 
+-- Whether drivers see the speed readout: a game mode can turn it off
+-- on the server, and the server tells every player's game.
+local Readout: NetDescriptor<{ shown: boolean }> = Net.define("vehicles_readout", {
+    shown = "boolean",
+})
+
 return table.freeze({
     ChangeSeat = ChangeSeat,
     SeatRefused = SeatRefused,
     Horn = Horn,
+    Readout = Readout,
 })

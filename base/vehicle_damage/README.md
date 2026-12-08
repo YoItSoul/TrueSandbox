@@ -47,6 +47,7 @@ Messages.post("vehicle_damage:setup", { wreckSeconds = 0, crashShare = 0.05 })
 ```
 
 - When a vehicle is wrecked, it posts `vehicle_damage:wrecked` on the server, with `vehicle` (its id) and `model` (its full id), for a game mode that counts them.
+- Each vehicle has the entity value `vehicle_health`, how much health it has left from 0 to 1, to a whole percent, which everyone can read. The vehicles mod's driver readout shows it as a bar.
 - A wreck has the entity value `vehicle_damage_wrecked` set to `true`, no seats, and a dark `color`. Repair's right click takes all three away.
 - Sandbox turns it on with `includes = ["vehicle_damage"]`.
 - Don't edit the files in this folder (they're replaced when the game updates). To make your own, make a mod that does it its own way, and a game mode that includes yours instead of this one.

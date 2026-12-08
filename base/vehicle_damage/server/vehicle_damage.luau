@@ -33,6 +33,9 @@
 --   })
 -- It tells other mods when a vehicle is wrecked:
 --   "vehicle_damage:wrecked" { vehicle = its id, model = its model }
+-- and keeps each vehicle's "vehicle_health" value (0 to 1, for
+-- everyone to read) up to date, so the vehicles mod's readout, or any
+-- HUD, can show it.
 -- ============================================================
 
 require("../shared/repair")
@@ -181,6 +184,26 @@ local function stateOf(vehicle: ServerEntity): State
     end
     return state
 end
+
+-- What share of its health it has left, to a whole percent, so a
+-- graze doesn't send a new value to every player.
+local HEALTH_VALUE = "vehicle_health"
+
+local function publishHealth(vehicle: ServerEntity, state: State)
+    local share = if state.most > 0 then math.clamp(state.health / state.most, 0, 1) else 0
+    local rounded = math.round(share * 100) / 100
+    if vehicle:isValid() and vehicle:getValue(HEALTH_VALUE) ~= rounded then
+        vehicle:setValue(HEALTH_VALUE, rounded, { visibleTo = "everyone" })
+    end
+end
+
+-- A new vehicle starts at full health. Another mod may have removed it
+-- the moment it spawned.
+Events.EntitySpawned:connect(function(entity)
+    if entity:isValid() and entity.isVehicle then
+        publishHealth(entity, stateOf(entity))
+    end
+end)
 
 Events.EntityRemoved:connect(function(entity)
     states[entity.id] = nil
@@ -335,6 +358,7 @@ Events.EntityHit:connect(function(hit)
         hitPart(vehicle, state, hit)
     end
     state.health -= damage
+    publishHealth(vehicle, state)
     if state.health <= 0 then
         -- Blown up once this hit is done with, not from inside it.
         Timers.after(0, function()
@@ -399,6 +423,7 @@ Tools.onUse("repair", function(_player, catches)
     else
         return
     end
+    publishHealth(vehicle, state)
     playFixed(at)
 end)
 
@@ -410,6 +435,7 @@ Tools.onRightUse("repair", function(_player, catch)
     end
     local state = fullState(vehicle)
     states[vehicle.id] = state
+    publishHealth(vehicle, state)
     for part, default in state.defaults do
         vehicle:setPart(part, default)
     end

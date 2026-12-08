@@ -18,7 +18,7 @@
 -- a vehicles mod of their own:
 --   post "vehicles:setup"        { seatSwitching, steerSpeed, stepOut,
 --                                lowGear, armedDrivers, flipBack,
---                                horn }: section 1
+--                                horn, readout }: section 1
 --   listen "vehicles:taking_seat"  { player, vehicle, seat, from?,
 --                                driver, allowed } before anyone gets
 --                                in or changes seats, asked with
@@ -49,6 +49,7 @@ local settings = {
     lowGear = 1.6, -- How hard the engine pulls while you hold run, like a lower gear (0 to 2).
     flipBack = true, -- Whether a vehicle on its side or roof can be flipped back over.
     horn = true, -- Whether drivers can sound the horn.
+    readout = true, -- Whether drivers see their speed, and the vehicle's health (client/vehicles.luau).
 }
 
 -- Each value is taken only if it fits: the same kind, and inside its
@@ -60,7 +61,20 @@ Messages.takeSettings("vehicles:setup", settings, {
         stepOut = { min = 0, max = 5 },
         lowGear = { min = 0, max = 2 },
     },
+    changed = function(names)
+        if table.find(names, "readout") then
+            Net.broadcast(Shared.Readout, { shown = settings.readout })
+        end
+    end,
 })
+
+-- The readout is drawn on each player's game, so whoever joins after
+-- a game mode turned it off is told too. Shown is what they start with.
+Events.PlayerJoined:connect(function(player)
+    if not settings.readout then
+        Net.sendTo(Shared.Readout, player, { shown = false })
+    end
+end)
 
 -- ============================================================
 -- 2. Who sits where
