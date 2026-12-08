@@ -81,5 +81,10 @@
       ]
     },
     "duration": 5.333
+  },
+  "dustCloud": {
+    "texture": "dust_cloud.png",
+    "columns": 4,
+    "rows": 4
   }
 }

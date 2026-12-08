@@ -1,12 +1,21 @@
 {
-  "duration": 11.0,
+  "duration": 12.0,
   "layers": [
-    {"kind": "flipbook", "texture": "bomb_smoke_positive.webp", "negativeTexture": "bomb_smoke_negative.webp", "columns": 8, "rows": 8, "framesPerSecond": 12, "slowdown": 0.25, "size": 44, "baseHeight": 0.12, "color": [0.33, 0.31, 0.29], "glow": 6, "glowColor": [1.0, 0.45, 0.14], "riseSpeed": 1.2, "swell": 0.04},
-    {"kind": "flipbook", "texture": "bomb_fire.webp", "columns": 8, "rows": 8, "framesPerSecond": 12, "slowdown": 0.25, "size": 44, "baseHeight": 0.12, "blend": "add", "brightness": 0.8, "core": 1, "coreSeconds": 0.5},
+    {"kind": "glow", "size": 18.06, "lifetime": 0.35, "color": [1.0, 0.85, 0.6], "brightness": 3},
+    {"kind": "glow", "size": 45.15, "lifetime": [0.85, 1.13], "color": [1.0, 0.5, 0.2], "brightness": 1.2},
+    {"kind": "shockwave", "size": 76.8, "lifetime": 0.8, "strength": 2.56, "brightness": 0.09},
+    {"kind": "flipbook", "texture": "bomb_smoke_positive.webp", "negativeTexture": "bomb_smoke_negative.webp", "columns": 8, "rows": 8, "framesPerSecond": 12, "slowdown": 0.25, "size": 38.4, "baseHeight": 0.15, "color": [0.33, 0.31, 0.29], "glow": 5, "glowColor": [1.0, 0.45, 0.15], "riseSpeed": 1.6, "swell": 0.06},
+    {"kind": "flipbook", "texture": "bomb_fire.webp", "columns": 8, "rows": 8, "framesPerSecond": 12, "slowdown": 0.25, "size": 38.4, "baseHeight": 0.15, "blend": "add", "brightness": 0.8, "core": 1, "coreSeconds": 0.6},
+    {"kind": "flipbook", "texture": "bomb_smoke_positive.webp", "negativeTexture": "bomb_smoke_negative.webp", "columns": 8, "rows": 8, "framesPerSecond": 10, "slowdown": 0.25, "size": [16.0, 25.6], "baseHeight": 0.15, "copies": 3, "scatter": 11.2, "delay": [0.1, 0.6], "color": [0.27, 0.26, 0.25], "glow": 3, "glowColor": [1.0, 0.45, 0.15], "riseSpeed": 2.56, "swell": 0.08},
+    {"kind": "flipbook", "texture": "bomb_fire.webp", "columns": 8, "rows": 8, "framesPerSecond": 14, "slowdown": 0.25, "size": [11.2, 17.6], "baseHeight": 0.15, "copies": 3, "scatter": 9.6, "delay": [0.0, 0.24], "blend": "add", "brightness": 0.88, "core": 1, "coreSeconds": 0.4},
+    {"kind": "light", "color": [1.0, 0.7, 0.4], "energy": 30, "range": 70, "size": 6.4, "fadeSeconds": 1.0, "shadows": true},
+    {"kind": "dust", "texture": "dust_cloud.png", "columns": 4, "rows": 4, "flat": true, "grow": 1.8, "drag": 0.35, "count": 60, "speed": [27.1, 40.6], "lifetime": [5.0, 8.0], "particleSize": [11.2, 16.0], "gravity": -0.02, "spreadRadius": 4.8, "color": [0.72, 0.67, 0.6, 0.8]},
+    {"kind": "dust", "texture": "dust_cloud.png", "columns": 4, "rows": 4, "grow": 2, "drag": 0.3, "count": 10, "speed": [3.2, 8.0], "direction": [0, 1, 0], "spread": 25, "lifetime": [8.0, 12.0], "particleSize": [6.4, 11.2], "gravity": -0.05, "spreadRadius": 6.4, "delay": 0.8, "color": [0.24, 0.23, 0.22, 0.5]},
+    {"kind": "sparks", "count": 160, "speed": [16.1, 52.2], "lifetime": [0.4, 2.4], "particleSize": [0.4, 0.8], "gravity": 1.0, "spreadRadius": 1.6, "color": [1.0, 0.72, 0.35], "brightness": 1.4},
+    {"kind": "sparks", "count": 50, "speed": [6.0, 20.1], "lifetime": [4.0, 9.0], "particleSize": [0.14, 0.27], "gravity": 0.15, "spreadRadius": 3.2, "color": [1.0, 0.55, 0.2], "brightness": 2},
+    {"kind": "debris", "count": 10, "speed": [24.1, 40.2], "lifetime": [2.8, 4.4], "particleSize": [0.21, 0.39], "gravity": 1.0, "spreadRadius": 1.6, "color": [0.2, 0.18, 0.16], "direction": [0, 1, 0], "spread": 55, "smoke": {"count": 1100, "lifetime": [2.4, 4.4], "particleSize": [2.56, 4.48], "color": [0.3, 0.29, 0.28, 0.6]}},
+    {"kind": "debris", "count": 120, "speed": [16.1, 44.2], "lifetime": [0.8, 4.4], "particleSize": [0.07, 0.32], "gravity": 1.0, "spreadRadius": 1.6, "color": [0.2, 0.18, 0.16]},
     {"kind": "volume", "size": 30, "height": 6, "baseHeight": 0.0, "shape": "ball", "density": 0.6, "growthSeconds": 0.6, "riseSpeed": 0.0, "fireSeconds": 0.2, "glow": 0, "color": [0.55, 0.5, 0.44], "detail": 4.0},
-    {"kind": "light", "color": [1.0, 0.7, 0.42], "energy": 30, "range": 70, "size": 6, "fadeSeconds": 1.4, "shadows": true},
-    {"kind": "sparks", "count": 160, "speed": [15, 45], "lifetime": [0.6, 1.8], "particleSize": [0.6, 1.2], "gravity": 1.0, "spreadRadius": 2, "color": [1.0, 0.72, 0.35], "brightness": 1.4},
-    {"kind": "debris", "count": 120, "speed": [10, 32], "lifetime": [1.5, 3.5], "particleSize": [0.08, 0.4], "gravity": 1.0, "spreadRadius": 2, "color": [0.18, 0.16, 0.14]},
     {"kind": "shake", "strength": 6, "range": 120}
   ]
 }

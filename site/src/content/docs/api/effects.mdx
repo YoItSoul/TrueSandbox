@@ -37,7 +37,7 @@ laser:stop()
 
 Every bullet hit plays the base game's `bullet_impact` effect: a bullet hole with sparks and chips. Set a weapon's `effects.impact` to your own effect, or to `""` for none. At most 2,000 effects play at once; the oldest make room.
 
-Many effects at once stay cheap enough for weak computers. Every effect still plays its fire and flashes, but at most 6 lit smokes draw at a time; smoke past that is lit more simply, and smoke that would sit right on top of a newer one of its kind (within a fifth of its size, in its first half second) is left out. A spot gets at most 4 effect lights reaching it, 24 in all, and 2 of them cast shadows. At most 2,000 sparks, chunks, and dust puffs fly at once, so the effects after that get fewer. Extras go first: at most 4 extra flipbook copies, smoke trails behind debris, and shockwaves draw near one spot (within 20 m), and 16 in all.
+Many effects at once stay cheap enough for weak computers. Every effect still plays its fire and flashes, but at most 6 lit smokes draw at a time; smoke past that is lit more simply, and smoke that would sit right on top of a newer one of its kind (within a fifth of its size, in its first half second) is left out. A spot gets at most 4 effect lights reaching it, 24 in all, and 2 of them cast shadows. At most 2,000 sparks, chunks, and dust puffs fly at once, so the effects after that get fewer. Extras go first: only 4 effects near one spot (within 20 m), and 16 in all, draw their glows, extra flipbook copies, smoke trails behind debris, and shockwaves.
 
 The base game has `explosion_frag`, `explosion_rocket`, and `explosion_bomb`. [Explosion presets](/api/damage/#explosions) play them for you.
 
@@ -88,7 +88,7 @@ Effects belong to their mod, like weapons and sounds. A plain name plays your ow
 | `columns`, `rows` | flipbook, dust, trail | How many frames across and down |
 | `framesPerSecond` | flipbook | How fast the frames play |
 | `size` | flipbook, glow, shockwave, light | Width in meters. A pair like `[8, 12]` picks a size between them each time (a flipbook given one number varies by a tenth). For a glow or a shockwave, the size it grows to. For a light, how high above the spot it sits |
-| `copies`, `scatter` | flipbook | How many to draw (1 by default, at most 16), and how far apart in meters: each copy goes somewhere within `scatter` across and up to `scatter` above the spot, never below it. Each copy picks its own size from a `size` pair, its own start from a `delay` pair, and its own flip and frame speed |
+| `copies`, `scatter` | flipbook | How many to draw (1 by default, at most 16), and how far apart in meters: each copy goes somewhere within `scatter` around the spot, on the ground, or also up to `scatter` above it with `inAir`. Each copy picks its own size from a `size` pair, its own start from a `delay` pair, and its own flip and frame speed |
 | `baseHeight` | flipbook | Where the spot sits in the picture, from 0 (bottom) to 1 (top) |
 | `inAir` | flipbook | `true` fades the picture out over the last part above its spot, so a blast made sitting on the ground has no flat bottom in mid-air |
 | `blend` | flipbook | `add` for things that glow, like fire. `alpha` (the default) for smoke and dust |
@@ -97,7 +97,7 @@ Effects belong to their mod, like weapons and sounds. A plain name plays your ow
 | `count`, `speed`, `lifetime`, `particleSize` | sparks, debris, dust, trail | How many, how fast (meters per second), how long, and how big. A pair like `[2, 5]` picks a random value between them |
 | `lifetime` | glow, shockwave | How long it lasts in seconds, or a pair to pick between |
 | `strength` | shockwave | How far it bends what's behind it at the ring, in meters (0.3 by default). `color` and `brightness` set its edge |
-| `flat`, `grow`, `drag` | dust | `true` throws the puffs out level along the ground, all round in a ring, whatever `direction` and `spread` say. How many times bigger a puff gets by the end of its life (1 by default). How quickly puffs slow down: at 1 even the fastest stops within a second, at 2 within half a second (0 by default) |
+| `flat`, `grow`, `drag` | dust | `true` throws the puffs out level along the ground, all round in a ring, whatever `direction` and `spread` say, each resting on the ground. How many times bigger a puff gets by the end of its life (1 by default). How quickly puffs slow down: at 1 even the fastest stops within a second, at 2 within half a second (0 by default) |
 | `smoke` | debris | A table with a trail layer's fields, like `{ "texture": "puff.png", "count": 200, "lifetime": 1, "particleSize": [0.3, 0.6] }`. Each chunk leaves a trail of these puffs as it flies, so thrown chunks draw arcs of smoke. `count` is how many puffs there are at most, shared by all the chunks, and `gravity` is 0 unless you set it. The Compatibility renderer leaves the smoke out |
 | `gravity`, `spreadRadius` | sparks, debris, dust | How much they fall (negative rises), as a share of the world's gravity, so they follow [`Session.setGravity`](/api/session/set-gravity/), and how wide they start |
 | `direction`, `spread` | sparks, debris, dust | Which way they fly, as `[x, y, z]` (`[0, 0, 1]` is along the `normal` the effect was played with), and how wide the cone is in degrees |
