@@ -1,0 +1,9 @@
+id = "emergency_lights"
+name = "Emergency Lights"
+version = "0.1.0"
+api_version = "0.2"
+description = "Light bars and sirens: stages the driver steps through, siren tones made by us, a manual siren and an air horn. Any vehicle with lights named emergency_a and emergency_b has them, and a vehicle's mod can define its own."
+authors = ["True Sandbox"]
+
+[dependencies]
+vehicle_damage = { version = "0.1", optional = true }

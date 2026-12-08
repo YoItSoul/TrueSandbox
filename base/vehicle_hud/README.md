@@ -6,6 +6,7 @@ A small card in the bottom right corner while you drive. It shows, from left to 
 - **Body** and **Fuel** bars, green while there's plenty and red when it's low. Each shows only when a mod gives the vehicle that value: vehicle_damage gives health, and vehicle_fuel gives fuel.
 - **The vehicle from above**, front up, with each wheel where it sits. A whole tyre is a white bar, a flat one is a short red bar, and one down to the rim is a red outline.
 - **The blinkers and the headlights**, lit green while they shine, for the lights the vehicle has.
+- **The emergency lights' stage**, like E2, while emergency_lights has them on.
 
 Passengers and people on foot don't see it. It takes the place of the vehicles mod's own speed card, which it switches off.
 
@@ -17,6 +18,7 @@ The card reads only what every player's game already knows, so it costs nothing 
 | --- | --- |
 | `vehicle_health` | The vehicle's health, 0 to 1 |
 | `vehicle_fuel` | How full its tank is, 0 to 1 |
+| `emergency_lights_stage` | The emergency lights' stage, from 1, or none when they're off |
 
 The lights are the vehicle's `blink_l`, `blink_r` and `head` lights from its models.toml, the same names vehicle_lights uses.
 

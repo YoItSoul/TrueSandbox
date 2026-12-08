@@ -11,7 +11,7 @@ default_map = "training_yard"
 # interaction menu (hold G on something), the context menu (C: pick
 # several things with the pointer), and vehicle damage (wheels shot
 # flat, parts shot off, wrecks, and the Repair tool).
-includes = ["spawn_menu", "interaction_menu", "context_menu", "emotes", "vehicle_damage", "vehicle_fuel", "vehicle_lights", "vehicle_hud"]
+includes = ["spawn_menu", "interaction_menu", "context_menu", "emotes", "vehicle_damage", "vehicle_fuel", "vehicle_lights", "vehicle_hud", "emergency_lights"]
 optional_includes = ["kinemation_weapons"]
 description = "Build, push things around, and try out every mod you have."
 authors = ["True Sandbox"]

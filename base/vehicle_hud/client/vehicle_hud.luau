@@ -12,7 +12,8 @@
 --   3. the vehicle from above with each of its wheels: whole, half
 --      height when flat, or just an outline when it's down to the rim,
 --   4. the blinkers and the headlights, lit when they are, for the
---      lights the vehicle has.
+--      lights the vehicle has,
+--   5. the emergency lights' stage, like E2, while they're on.
 -- It reads only what every player's game already knows, so it costs
 -- nothing on the network, and it only paints when something on it
 -- changes. Everything follows the game's theme and HUD text size.
@@ -24,6 +25,7 @@ local SPEED_UNIT = "km/h"
 local LOW_GEAR = "LOW"
 local HEALTH_VALUE = "vehicle_health"
 local FUEL_VALUE = "vehicle_fuel"
+local EMERGENCY_VALUE = "emergency_lights_stage"
 local HEALTH_LABEL = "Body"
 local FUEL_LABEL = "Fuel"
 local FRONT_UP = 1 -- Vehicles face +Z, drawn toward the top.
@@ -48,6 +50,7 @@ type Shown = {
     left: boolean?, -- nil when the vehicle has no such light
     right: boolean?,
     head: boolean?,
+    emergency: number?, -- the emergency lights' stage, nil when off
 }
 
 local shown: Shown = { speed = 0, low = false, wheels = {} }
@@ -65,6 +68,11 @@ local function lamp(vehicle: Entity, name: string): boolean?
     return if light then light.lit else nil
 end
 
+local function stageOf(vehicle: Entity): number?
+    local value = vehicle:getValue(EMERGENCY_VALUE)
+    return if type(value) == "number" and value > 0 then math.floor(value) else nil
+end
+
 local function read(vehicle: Entity): Shown
     local wheels = {}
     for _, wheel in vehicle.wheels or {} do
@@ -79,6 +87,7 @@ local function read(vehicle: Entity): Shown
         left = lamp(vehicle, "blink_l"),
         right = lamp(vehicle, "blink_r"),
         head = lamp(vehicle, "head"),
+        emergency = stageOf(vehicle),
     }
 end
 
@@ -90,7 +99,7 @@ local function keyOf(now: Shown): string
     end
     return table.concat({
         tostring(now.speed), tostring(now.low), tostring(now.health), tostring(now.fuel),
-        table.concat(tyres, ","), tostring(now.left), tostring(now.right), tostring(now.head),
+        table.concat(tyres, ","), tostring(now.left), tostring(now.right), tostring(now.head), tostring(now.emergency),
     }, " ")
 end
 
@@ -261,6 +270,20 @@ local function paintLamps(paint: Painter, left: number, size: Sizes): number
     return if x > left then x - size.pad + size.gap else left
 end
 
+-- The emergency lights' stage, like "E2", while they're on.
+local function emergencyText(): string
+    return `E{shown.emergency or 0}`
+end
+
+local function paintEmergency(paint: Painter, left: number, size: Sizes)
+    if not shown.emergency then
+        return
+    end
+    local text = emergencyText()
+    local _, height = UI.measure(text, { textSize = size.text, bold = true })
+    paint:text({ text = text, x = left, y = (size.card - height) / 2, textSize = size.text, bold = true, color = bad() })
+end
+
 -- How wide the card is for what it shows now, the same sum the
 -- painting above makes.
 local function cardWidth(): number
@@ -277,6 +300,9 @@ local function cardWidth(): number
     if lamps > 0 then
         width += lamps * (size.lamp + size.pad) - size.pad + size.gap
     end
+    if shown.emergency then
+        width += UI.measure(emergencyText(), { textSize = size.text, bold = true }) + size.gap
+    end
     return width
 end
 
@@ -285,7 +311,8 @@ local function paintAll(paint: Painter)
     local left = paintSpeed(paint, size.gap, size)
     left = paintBars(paint, left, size)
     left = paintWheels(paint, left, size)
-    paintLamps(paint, left, size)
+    left = paintLamps(paint, left, size)
+    paintEmergency(paint, left, size)
 end
 
 local card = UI.canvas({
