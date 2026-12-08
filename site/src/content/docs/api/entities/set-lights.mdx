@@ -1,0 +1,38 @@
+---
+title: entity:setLights()
+description: Turns a vehicle's lights on or off, or sets them flashing.
+member: ServerEntity:setLights
+covers: [VehicleLightState]
+summary: Turns a vehicle's lights on or off, or sets them flashing.
+group: Changing an entity
+related: [ServerEntity:setLightBroken, ServerEntity:drive]
+guide: /api/vehicles/#lights
+---
+
+Turns lights from the vehicle's models.toml on or off by name, and leaves the ones you don't name as they are. Every lamp and lens with that name follows it. A light set to a list of seconds flashes: on for the first, off for the second, and so on round. Every player's game flashes it in time from the same clock, and nothing more is sent while it flashes, so blinkers set together blink together.
+
+```lua server given="car: ServerEntity"
+car:setLights({ head = true, tail = true })
+-- Hazards: both blinkers, in step.
+car:setLights({ blink_l = { 0.4, 0.4 }, blink_r = { 0.4, 0.4 } })
+car:setLights({ blink_l = false, blink_r = false })
+```
+
+Setting a light to the same flash it already has keeps it in step, so a mod can set its lights every physics step.
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `lights` | `{ [string]: boolean \| { number } }` | Each light's name and `true`, `false`, or its flash: 2 to 16 times from 0.02 to 10 seconds. |
+
+`entity.lights` reads them, on the server and on players' games: a `VehicleLightState` for each light name, `{ on, broken, flash }`. It's `nil` for an entity that isn't a vehicle. A save keeps them, as `lights`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The entity isn't a vehicle. | `setLights is for vehicles: this entity has no lights.` |
+| A name isn't one of its lights. | `"fog" isn't one of this vehicle's lights in models.toml: head, tail.` |
+| A flash has too few or too many times. | `A light's flash is a list of 2 to 16 times in seconds, on then off.` |
+| A time is out of range. | `Each time in a light's flash is from 0.02 to 10 seconds.` |

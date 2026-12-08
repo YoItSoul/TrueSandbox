@@ -208,6 +208,7 @@ declare extern type Entity with
     read isVehicle: boolean
     read seats: { Seat }
     read wheels: { VehicleWheelState }? -- experimental
+    read lights: { [string]: VehicleLightState }? -- experimental
     read attachedTo: Entity?
     read attachedBone: string?
     read mod: string?
@@ -763,6 +764,14 @@ export type VehicleWheelState = { -- experimental
     read radius: number, -- experimental
     read isFlat: boolean, -- experimental
     read tyre: VehicleTyre, -- experimental
+}
+
+--- One of a vehicle's lights, by its name in models.toml: whether it's on, whether it's broken
+--- (dark even when on), and its flash, the seconds it spends on then off, if it flashes.
+export type VehicleLightState = { -- experimental
+    read on: boolean, -- experimental
+    read broken: boolean, -- experimental
+    read flash: { number }?, -- experimental
 }
 
 --- A shape for Physics.cast and Physics.overlap: a box of that size, a sphere of that radius, or a

@@ -5,6 +5,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 ## Unreleased
 
 ### New in 0.2
+- **Vehicle lights.** `lights` in a vehicle's models.toml gives it lamps and glowing lenses by name. `vehicle:setLights({ head = true, blink_l = { 0.4, 0.4 } })` turns them on, off or flashing, in step on every screen, and `vehicle:setLightBroken(name)` breaks one. Saves keep them. Docs: [Lights](https://truedocs.studioblack.dev/api/vehicles/#lights).
 - **Anti-roll bars and a handbrake.** `anti_roll` in a vehicle's models.toml keeps each axle level, so it leans less and rolls over less. `drive({ handbrake = true })` locks the wheels that don't steer and halves their grip. Docs: [models.toml](https://truedocs.studioblack.dev/start/mod-format/#vehicles), [Vehicles](https://truedocs.studioblack.dev/api/vehicles/).
 - **`vehicle.enginePower` and `vehicle.engineOn`.** `drive`'s power is multiplied by `enginePower` (0 to 1), and with `engineOn` false the throttle does nothing and the engine sound stops. Damage, fuel or a key can limit the engine without fighting the driving mod. Saves keep both. Docs: [Entity fields](https://truedocs.studioblack.dev/api/entities/fields/).
 - **`entity.scorch`**, from 0 to 1: patches of soot that spread and darken over everything the entity draws, wheels and parts included, on top of its paint, so paint comes back at 0. Saves keep it. Docs: [Entity fields](https://truedocs.studioblack.dev/api/entities/fields/).

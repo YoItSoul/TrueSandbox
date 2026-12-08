@@ -54,6 +54,18 @@ end)
 
 Shots and [raycasts](/api/physics/raycast/) hit a vehicle's wheels: the hit lands on the vehicle, with `wheel`, which wheel from 1, in [`Events.EntityHit`](/api/events/entity-hit/), damage rules, and the raycast's result. [`entity:setWheelTyre()`](/api/entities/set-wheel-tyre/) sets its tyre `"whole"`, `"flat"` or down to the `"rim"`: a flat corner sits low, grips at half, doesn't drive, and drags, so the vehicle pulls toward it; a rim sits lower, grips less, and drags more. `entity.wheels` says where each is and what its tyre is.
 
+## Lights
+
+A vehicle's models.toml can give it [`lights`](/start/mod-format/#vehicles): lamps that shine on the world, lenses on its body that glow, or both, each with a name such as `head`, `tail`, `brake`, `reverse`, `blink_l` or `blink_r`. Two lamps with one name, like a pair of headlights, work as one light.
+
+| Function or field | What it does |
+| --- | --- |
+| [`vehicle:setLights({ [name] = on })`](/api/entities/set-lights/) | Turns lights on (`true`) or off (`false`), or sets them flashing (a list of seconds on then off, like `{ 0.4, 0.4 }`). Lights you don't name stay as they are. |
+| [`vehicle:setLightBroken(name, broken?)`](/api/entities/set-light-broken/) | Breaks a light, so it stays dark while on, or mends it with `false`. |
+| `vehicle.lights` | Each light by name: `{ on, broken, flash }`. |
+
+Every player's game draws them, and flashing lights flash in step on every screen with nothing more sent. Saves keep them. Nothing turns lights on by itself: a mod decides when the brake lights come on or the blinkers flash.
+
 ## How it looks and sounds
 
 Everyone's game shows a vehicle from how it moves, with nothing more sent for it: its wheels turn and spin, and a part marked `steers = true` in [models.toml](/start/mod-format/#vehicles), like the steering wheel, turns with the steering. It shows the steering the wheels have while the vehicle moves, so a steering wheel turned while standing still stays where it was until the vehicle moves.

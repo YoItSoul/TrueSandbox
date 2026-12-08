@@ -1,0 +1,33 @@
+---
+title: entity:setLightBroken()
+description: Breaks one of a vehicle's lights, or mends it.
+member: ServerEntity:setLightBroken
+summary: Breaks one of a vehicle's lights, or mends it.
+group: Changing an entity
+related: [ServerEntity:setLights]
+guide: /api/vehicles/#lights
+---
+
+Breaks a light by name, so its lamps and lens stay dark even while it's on. `false` mends it, and it shines again if it's on. A save keeps it.
+
+```lua server given="car: ServerEntity"
+Events.EntityHit:connect(function(hit)
+    if hit.entity == car and car:toLocal(hit.point).z > 1.5 then
+        car:setLightBroken("head")
+    end
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | `string` | The light's name in models.toml. |
+| `broken` | `boolean?` | `true` (the default) breaks it, `false` mends it. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The entity isn't a vehicle. | `setLightBroken is for vehicles: this entity has no lights.` |
+| `name` isn't one of its lights. | `"fog" isn't one of this vehicle's lights in models.toml: head, tail.` |

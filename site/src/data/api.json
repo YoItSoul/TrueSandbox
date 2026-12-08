@@ -6839,6 +6839,17 @@
 			"experimental": false
 		}
 	],
+	"Entity.lights": [
+		{
+			"declaration": "read Entity.lights: { [string]: VehicleLightState }?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"Entity.mass": [
 		{
 			"declaration": "read Entity.mass: number",
@@ -17090,6 +17101,15 @@
 			"experimental": true
 		}
 	],
+	"SavedEntity.lights": [
+		{
+			"declaration": "read SavedEntity.lights: { [string]: VehicleLightState }?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"SavedEntity.mass": [
 		{
 			"declaration": "read SavedEntity.mass: number?",
@@ -18494,6 +18514,24 @@
 	"ServerEntity:setHighlight": [
 		{
 			"declaration": "function ServerEntity:setHighlight(options: ServerHighlightOptions?): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"ServerEntity:setLightBroken": [
+		{
+			"declaration": "function ServerEntity:setLightBroken(name: string, broken: boolean?): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"ServerEntity:setLights": [
+		{
+			"declaration": "function ServerEntity:setLights(lights: { [string]: boolean | { number } }): ()",
 			"realms": [
 				"server"
 			],
@@ -28356,6 +28394,39 @@
 			"experimental": false
 		}
 	],
+	"VehicleLightState.broken": [
+		{
+			"declaration": "read VehicleLightState.broken: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"VehicleLightState.flash": [
+		{
+			"declaration": "read VehicleLightState.flash: { number }?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"VehicleLightState.on": [
+		{
+			"declaration": "read VehicleLightState.on: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"VehicleWheelState.isFlat": [
 		{
 			"declaration": "read VehicleWheelState.isFlat: boolean",
@@ -35336,6 +35407,17 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"type VehicleLightState": [
+		{
+			"declaration": "export type VehicleLightState = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"type VehicleSeat": [

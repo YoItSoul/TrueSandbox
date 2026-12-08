@@ -51,6 +51,7 @@ A frozen thing that's a `ghost` lets everything through, and can stop being one 
 | `scorch` | `number` | How burnt it looks, from 0 (not at all) to 1 (black all over): patches of soot that spread and darken as it rises, on every mesh, wheels and parts included, over its paint, so paint comes back when it goes to 0. Every player's game draws it, and saves keep it. The server can change it. |
 | `enginePower` | `number` | A vehicle's engine, from 0 to 1 (the default): [`drive`](/api/entities/drive/)'s power is multiplied by it, so damage or a mode can weaken the engine without fighting the driving mod. Saves keep it. The server can change it on a vehicle. |
 | `engineOn` | `boolean` | Whether a vehicle's engine runs (`true` by default). Off, `drive`'s throttle does nothing, though it still steers and brakes, and the engine sound stops: for an empty tank, a key, or a wreck. Saves keep it. The server can change it on a vehicle. |
+| `lights` | `{ [string]: VehicleLightState }?` | A vehicle's lights by name: `{ on, broken, flash }`. Change them with [`setLights`](/api/entities/set-lights/) and [`setLightBroken`](/api/entities/set-light-broken/). `nil` for an entity that isn't a vehicle. |
 | `light` | `EntityLight?` | Its [light](/api/lights/), or `nil`. The server can set it, or set it to `nil` to put it out. |
 | `material` | `string?` | A [Look preset](/api/materials/). The server can change it. |
 | `camera` | `{ fieldOfView, focus, blur }?` | The server can change it. |
