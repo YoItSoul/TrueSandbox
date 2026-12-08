@@ -166,6 +166,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 - **Servers without a screen log what they're loading**, each step with its progress, like `Loading doors (18 of 51)`, at most every 5 seconds a step, so a long map load never looks frozen. Every game, with a screen or not, also writes each loading step to its log with the seconds since it started.
 
 ### Fixed in 0.2
+- **A dropdown keeps its width.** A `UI.dropdown` given a `width` keeps it and cuts a longer option short with "…", so a long preset name no longer pushes its card past its column. Without a `width`, it still grows to fit its longest option. Docs: [UI.dropdown](https://truedocs.studioblack.dev/api/ui/dropdown/).
 - **E shuts the spawn menu that E opened.** With the tool gun out, E opens the spawn menu at the tools; E again now shuts it, as it shuts the tool gun's own window. On a controller, B does.
 - **The duplicator's panel says what you copied.** A fresh copy has no name until it's saved, so the panel said "Nothing copied yet"; it now says what's in it, like "2 things, 1 joint".
 - **Tool cards keep clear of the spawn menu's edge.** A tool's card, and the duplicator's panel, kept to the scroll's width instead of the width they were given, so sliders ran up to the window's right edge.
