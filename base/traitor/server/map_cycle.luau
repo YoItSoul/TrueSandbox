@@ -45,8 +45,14 @@ local function patternOf(entry: string): string
 end
 
 -- The maps the server moves through, in order, each once.
+-- None when the game has no Traitor mode to switch to (Traitor loaded
+-- some other way, as in a test), so it stays on this map.
 local function cycle(): { MapDescriptor }
-    local installed = Session.maps("traitor")
+    local ok, found = pcall(Session.maps, "traitor")
+    if not ok then
+        return {}
+    end
+    local installed: { MapDescriptor } = found
     table.sort(installed, function(first: MapDescriptor, second: MapDescriptor): boolean
         return first.id < second.id
     end)
