@@ -91,7 +91,7 @@ local function breakApart(prop: ServerEntity, hit: EntityHit)
     if not info then
         return
     end
-    local middle = prop.bounds.center
+    local middle = prop:toWorld(prop.bounds.center)
     local id = prop.id
     local position, rotation, velocity = prop.position, prop.rotation, prop.velocity
     local owner = if prop.owner then Players.get(prop.owner.matchId) else nil
@@ -100,7 +100,7 @@ local function breakApart(prop: ServerEntity, hit: EntityHit)
     prop:destroy()
     for _, name in info.pieces do
         local piece = Entities.spawn(name, position, { rotation = rotation, owner = owner })
-        local away = piece.bounds.center - middle
+        local away = piece:toWorld(piece.bounds.center) - middle
         local outward = if vector.magnitude(away) > 0.001 then vector.normalize(away) else vector.create(0, 1, 0)
         piece.velocity = velocity + outward * SPREAD_SPEED + push
         keepTrack(piece)

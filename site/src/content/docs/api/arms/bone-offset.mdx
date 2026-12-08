@@ -1,0 +1,34 @@
+---
+title: Arms.boneOffset
+description: Gives back where a point is from a bone of your arms, in the bone's own space.
+member: Arms.boneOffset
+summary: Gives back where a point is from a bone of your arms, in the bone's own space.
+group: Arms
+related: [Arms.bonePosition, Effects.beam]
+guide: /api/arms/
+---
+
+Gives back where a point is from a bone of your arms, in the bone's own space. That's the offset [`beam:tieToArms`](/api/effects/beam/) takes, so a point you work out in the world stays on the arms as they move and your view turns.
+
+```lua
+local tip = Arms.bonePosition("index_03_r")
+if tip then
+    local ahead = tip + LocalPlayer.lookDirection * 0.1
+    local beam = Effects.beam(ahead, ahead + LocalPlayer.lookDirection * 10)
+    local offset = Arms.boneOffset("hand_r", ahead)
+    if offset then
+        beam:tieToArms("from", "hand_r", offset)
+    end
+end
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `bone` | `string` | The bone's name. |
+| `point` | `vector` | A point in the world. |
+
+## Returns
+
+`vector?`, or `nil` without arms. It uses where the arms were drawn last frame, like `Arms.bonePosition`.

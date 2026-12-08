@@ -57,7 +57,7 @@ for index, y in { -60, -30, 0, 30, 60 } do
 end
 ```
 
-`Arms.bonePosition` gives where the arms were drawn last frame, which is close enough for this, and for anything that's out in the world rather than on the arms.
+`Arms.bonePosition` gives where the arms were drawn last frame, which is close enough for this, and for anything that's out in the world rather than on the arms. For a point that should stay with the arms, like where the hand's five finger beams meet, turn it into a spot on a bone with [`Arms.boneOffset`](/api/arms/bone-offset/) and tie the beam's end there.
 
 Turns go on top of what the arms are already doing, so the same numbers move a hand differently for each hold: on Basic Weapons' arms, a negative y turn on `upperarm_l` swings the left hand out to the left while they hold the pistol, but mostly lifts it while they hold the bare hand. Tune a pose for the hold it's for. Rather than one guess a run, try several turns in a row and print where the hand ends up from your eyes, then pick the nearest:
 

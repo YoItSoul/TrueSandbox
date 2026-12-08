@@ -361,9 +361,13 @@ end
 -- tieToArms: the game moves that end itself once your arms are posed
 -- each frame, so it stays on the finger however the hand moves. (An
 -- arms pack's finger bones don't all point along the same axis, so
--- the beam starts at the knuckle, in the fingertip, not past it.) The other ends
--- we move each frame, from Arms.bonePosition, which is where the
--- arms were last frame: near enough for a point out in front.
+-- the beam starts at the knuckle, in the fingertip, not past it.)
+--
+-- The point where the beams meet is tied to the hand the same way.
+-- We work it out from Arms.bonePosition, which is where the arms
+-- were last frame, and Arms.boneOffset turns it into a spot on the
+-- hand. If we placed it in the world instead, it would trail a frame
+-- behind every turn of your view.
 
 local FINGER_BEAM: BeamOptions = {
     style = "laser",
@@ -436,6 +440,20 @@ local function beamStarts(target: vector): ({ [string]: vector }, vector?)
     return tips, meeting
 end
 
+local HAND = "hand_r"
+
+-- Keeps a beam's end at `meeting`, tied to the hand when there is one.
+local function holdAtMeeting(handle: BeamHandle, beamEnd: "from" | "to", meeting: vector)
+    local offset = Arms.boneOffset(HAND, meeting)
+    if offset then
+        handle:tieToArms(beamEnd, HAND, offset)
+    elseif beamEnd == "from" then
+        handle.from = meeting
+    else
+        handle.to = meeting
+    end
+end
+
 local fingerBeams: { [string]: BeamHandle } = {}
 local beam: BeamHandle? = nil
 
@@ -466,10 +484,9 @@ local function beamEnd(): vector?
     return if hit then hit.point else LocalPlayer.eyePosition + LocalPlayer.lookDirection * reach
 end
 
--- Moves a beam's ends, or starts it if it isn't there.
+-- Moves a beam's far end, or starts it if it isn't there.
 local function placed(handle: BeamHandle?, from: vector, to: vector, options: BeamOptions): BeamHandle
     if handle and handle:isValid() then
-        handle.from = from
         handle.to = to
         return handle
     end
@@ -488,17 +505,20 @@ local function drawBeam()
     for _, finger in FINGERS do
         local tip, shown = tips[finger], fingerBeams[finger]
         if tip and shown and shown:isValid() then
-            shown.to = meeting
+            holdAtMeeting(shown, "to", meeting)
         elseif tip then
             local made = Effects.beam(tip, meeting, FINGER_BEAM)
             made:tieToArms("from", `{finger}_03_r`)
+            holdAtMeeting(made, "to", meeting)
             fingerBeams[finger] = made
         elseif shown then
             shown:stop()
             fingerBeams[finger] = nil
         end
     end
-    beam = placed(beam, meeting, target, BEAM)
+    local shown = placed(beam, meeting, target, BEAM)
+    holdAtMeeting(shown, "from", meeting)
+    beam = shown
 end
 
 local function stopBeam()

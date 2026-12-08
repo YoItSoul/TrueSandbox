@@ -1532,6 +1532,7 @@ declare Arms: {
     clear: (name: string, options: { read blendSeconds: number? }?) -> (), -- experimental
     play: (clip: string, options: ArmsPlayOptions?) -> (), -- experimental
     bonePosition: (bone: string) -> vector?, -- experimental
+    boneOffset: (bone: string, point: vector) -> vector?, -- experimental
 }
 
 declare Console: {

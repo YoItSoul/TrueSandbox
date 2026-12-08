@@ -1054,6 +1054,15 @@
 			"experimental": false
 		}
 	],
+	"Arms.boneOffset": [
+		{
+			"declaration": "Arms.boneOffset: (bone: string, point: vector) -> vector?",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"Arms.bonePosition": [
 		{
 			"declaration": "Arms.bonePosition: (bone: string) -> vector?",

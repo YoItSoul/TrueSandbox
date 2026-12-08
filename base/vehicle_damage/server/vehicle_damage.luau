@@ -294,7 +294,7 @@ local function wreck(vehicle: ServerEntity, attacker: Person?)
     end
     vehicle:setValue(WRECKED, true)
     local state = stateOf(vehicle)
-    local middle = vehicle.bounds.center
+    local middle = vehicle:toWorld(vehicle.bounds.center)
     for name in state.defaults do
         if isOn(vehicle, name) then
             knockOff(vehicle, name, vector.normalize(vehicle:pointPosition(name) - middle + vector.create(0, 0.5, 0)))

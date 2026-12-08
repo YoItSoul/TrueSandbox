@@ -5,6 +5,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 ## Unreleased
 
 ### New in 0.2
+- **`Arms.boneOffset(bone, point)`** gives where a point in the world is from a bone of your arms, in the bone's own space: the offset `beam:tieToArms` takes. Docs: [Arms.boneOffset](https://truedocs.studioblack.dev/api/arms/bone-offset/).
 - **Vehicles: a driver's readout.** While you drive, a card in the bottom right shows your speed in km/h and a bar of the vehicle's `vehicle_health` (0 to 1), which vehicle_damage now keeps on every vehicle for everyone to read. `readout = false` in `vehicles:setup` hides it.
 - **Vehicles: flip back and horn.** A vehicle on its side or roof that has nearly stopped flips back over when someone uses it on foot (its prompt says "Flip over") or holds jump for a second inside. The driver holds J (right stick) for the horn, played from the vehicle; a vehicle's own mod can ship a `horn` sound. `flipBack` and `horn` in `vehicles:setup` turn them off.
 - **The spawn menu draws every tab's pictures ahead.** After you spawn, one hidden picture asks for each thing's picture in turn, so a tab opens with its pictures already there.
@@ -152,6 +153,8 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 - **Servers without a screen log what they're loading**, each step with its progress, like `Loading doors (18 of 51)`, at most every 5 seconds a step, so a long map load never looks frozen. Every game, with a screen or not, also writes each loading step to its log with the seconds since it started.
 
 ### Fixed in 0.2
+- **The hand's beams stay on the fingers.** The point where the five finger beams meet is tied to the hand with the new `Arms.boneOffset`, so it no longer trails a frame behind when you turn. Docs: [Arms.boneOffset](https://truedocs.studioblack.dev/api/arms/bone-offset/).
+- **A wrecked vehicle blows up where it is.** vehicle_damage used the vehicle's own-space middle as a world point, so the blast went off near the world's origin and parts flew the wrong way. Breakables' break sound had the same mistake.
 - **Walks and runs from animation packs keep their feet planted.** The game measures how fast each clip's feet sweep while they're down, on the body that plays it, and plays it at that pace, so zombies no longer glide. Footsteps keep time with those feet. `walkStepSeconds` and `runStepSeconds` now time steps only on a body's own clips.
 - **`Arms.pose`'s turns go on top of a clip posed on the same bones, whatever the poses are called.** Before, a turn whose name sorted before the clip's was wiped out by it. The hand's one-hand cast uses it to bring the casting hand into view.
 - **A server's saved data on your computer follows the server's key**, not its address, so another server at the same address can't read it, and a server that moves keeps it. What was kept under the address moves to the key the first time the server proves it (decision 0043).
