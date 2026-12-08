@@ -5,6 +5,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 ## Unreleased
 
 ### New in 0.2
+- **Inspecting a gun.** `Weapons.inspect()` (client) plays the held gun's inspect animation in first person; a shot, a reload or aiming stops it.
 - **Holding the look.** `Input.holdLook` keeps the view still while your mod turns something with the mouse, and `Events.HeldLookMoved` gives it the turn. `player.switchesWeapons = false` keeps the wheel for a tool. Docs: [Input.holdLook](https://truedocs.studioblack.dev/api/input/hold-look/), [Events.HeldLookMoved](https://truedocs.studioblack.dev/api/events/held-look-moved/).
 - **Reading a vehicle's controls.** On the server, `entity.controls` says what a vehicle is driven with now (throttle, steer, brake, power and handbrake), so a trailer can brake with the vehicle towing it. Docs: [entity:drive()](https://truedocs.studioblack.dev/api/entities/drive/).
 - **Wheel spin.** Each of `vehicle.wheels` says how fast it turns, `turnsPerSecond`, on the server and on players' games, for tyre flapping and rim grinding in step with the wheel. Docs: [entity:setWheelTyre()](https://truedocs.studioblack.dev/api/entities/set-wheel-tyre/).

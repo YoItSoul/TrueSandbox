@@ -1,0 +1,21 @@
+---
+title: Weapons.inspect
+description: Plays the held gun's inspect animation in first person.
+member: Weapons.inspect
+summary: Plays the held gun's inspect animation in first person.
+group: Carried weapons
+related: [Weapons.viewModelPoint]
+---
+
+Plays the held gun's inspect animation in first person, if its `animations` have an `inspect`. It does nothing while the gun is drawn, put away, reloaded or aimed. A shot, a reload or aiming stops it. Only you see it.
+
+```lua
+Input.action("weapon_inspect", { keys = { "I" }, title = "Inspect weapon", category = "Weapons" })
+    .pressed:connect(function()
+        Weapons.inspect()
+    end)
+```
+
+## Returns
+
+Nothing.

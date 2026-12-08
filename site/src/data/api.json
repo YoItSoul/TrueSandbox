@@ -30221,6 +30221,15 @@
 			"experimental": false
 		}
 	],
+	"Weapons.inspect": [
+		{
+			"declaration": "Weapons.inspect: () -> ()",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"Weapons.onAction": [
 		{
 			"declaration": "Weapons.onAction: (weapon: WeaponDescriptor | string, handler: (person: Person, action: WeaponAction, isDown: boolean) -> ()) -> Connection",

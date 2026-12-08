@@ -1510,6 +1510,7 @@ declare Weapons: WeaponsService & {
     tune: (weapon: WeaponDescriptor | string, positions: WeaponPositions) -> CurrentWeaponPositions, -- experimental
     positionsOf: (weapon: WeaponDescriptor | string) -> CurrentWeaponPositions, -- experimental
     viewModelPoint: (point: vector) -> vector?, -- experimental
+    inspect: () -> (), -- experimental
 }
 
 --- How Arms.pose eases in, and, for an animation pack's clip, whether it goes round, how fast, and
