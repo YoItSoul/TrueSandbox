@@ -2,7 +2,7 @@ id = "vehicle_damage"
 name = "Vehicle Damage"
 version = "0.1.0"
 api_version = "0.2"
-description = "Vehicles take damage: wheels shot flat, parts shot off, and a vehicle that runs out of health blows up into a wreck. The tool gun's Repair tool fixes them."
+description = "Vehicles take damage: tyres shot flat and down to the rim, parts shot off, smoke and fire, and a vehicle that runs out of health blows up into a wreck. Spike strips let tyres down, and the tool gun's Repair tool fixes it all."
 authors = ["True Sandbox"]
 # The Repair tool is listed by the tool gun, and a wreck's blast uses the
 # explosions mod's look, so load after both when they're there.

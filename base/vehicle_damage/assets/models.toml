@@ -1,0 +1,8 @@
+# The spike strip (source/make_spike_strip.py): 3 m of hinged plates with steel spikes, laid
+# across a road. server/spike_strip.luau lets down the tyres that roll over it.
+[[model]]
+name = "spike_strip"
+file = "models/spike_strip.glb"
+collision = "box"
+mass = 8.0
+surface = "metal"

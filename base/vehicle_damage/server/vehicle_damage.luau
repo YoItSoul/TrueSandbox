@@ -5,7 +5,8 @@
 -- ============================================================
 -- Every vehicle takes damage from bullets, blasts, and blows:
 --   * a wheel shot enough goes flat: it stays on, its corner sits
---     low, and it doesn't drive any more,
+--     low, it drags and doesn't drive any more, and shot again or
+--     driven on too long it's down to the rim,
 --   * a part shot enough comes off, and the piece falls away and
 --     fades,
 --   * and the vehicle as a whole has health. Below half of it the
@@ -72,6 +73,9 @@ local settings = {
     -- burns down, and how long that last tenth burns (1 to 120 s).
     fire = true,
     fireSeconds = 10,
+    -- How far a flat tyre can be driven before it's down to the rim,
+    -- in meters (1 to 10000).
+    rimMeters = 200,
     -- Whether a vehicle that runs out of health blows up. Without the
     -- blast it's still a wreck.
     explode = true,
@@ -88,6 +92,7 @@ Messages.takeSettings("vehicle_damage:setup", settings, {
         pieceSeconds = { min = 0, max = 600 },
         wreckSeconds = { min = 0, max = 600 },
         fireSeconds = { min = 1, max = 120 },
+        rimMeters = { min = 1, max = 10000 },
     },
 })
 
@@ -162,6 +167,7 @@ type State = {
     parts: { [string]: number },
     defaults: { [string]: string },
     wheels: { number },
+    flatMeters: { [number]: number },
     health: number,
     most: number,
     attacker: Person?,
@@ -177,7 +183,7 @@ end
 local function fullState(vehicle: ServerEntity): State
     local given = defined[vehicle.model]
     local defaults = partsThatComeOff(vehicle.model)
-    local state: State = { vehicle = vehicle, parts = {}, defaults = defaults, wheels = {}, health = 0, most = 0 }
+    local state: State = { vehicle = vehicle, parts = {}, defaults = defaults, wheels = {}, flatMeters = {}, health = 0, most = 0 }
     local sum = 0
     for name in defaults do
         state.parts[name] = if given and given.parts[name] then given.parts[name] else settings.partHealth
@@ -298,16 +304,47 @@ local function partAt(vehicle: ServerEntity, state: State, at: vector, reach: nu
 end
 
 -- ============================================================
--- 5. Flat wheels
+-- 5. Flat tyres and rims
 -- ============================================================
+-- A tyre shot enough goes flat. Shot again, or driven on for
+-- rimMeters, it's down to the rim, which throws sparks.
+
+local RIM_SPARKS = "rim_sparks"
+
+local function tyreOf(vehicle: ServerEntity, index: number): VehicleTyre?
+    local wheels = vehicle.wheels
+    return if wheels and wheels[index] then wheels[index].tyre else nil
+end
 
 local function flatten(vehicle: ServerEntity, index: number)
-    local wheels = vehicle.wheels
-    if not wheels or wheels[index].isFlat then
+    if tyreOf(vehicle, index) ~= "whole" then
         return
     end
-    vehicle:setWheelFlat(index, true)
-    playBreak("rubber", vehicle:toWorld(wheels[index].position), "A tyre bursts")
+    vehicle:setWheelTyre(index, "flat")
+    playBreak("rubber", vehicle:toWorld((vehicle.wheels :: { VehicleWheelState })[index].position), "A tyre bursts")
+end
+
+local function downToRim(vehicle: ServerEntity, index: number)
+    if tyreOf(vehicle, index) ~= "flat" then
+        return
+    end
+    vehicle:setWheelTyre(index, "rim")
+    local at = vehicle:toWorld((vehicle.wheels :: { VehicleWheelState })[index].position)
+    Effects.play(RIM_SPARKS, at)
+    playBreak("metal", at, "A rim grinds")
+end
+
+-- Every step a flat tyre goes as far as the vehicle does.
+local function wearFlats(vehicle: ServerEntity, state: State, seconds: number)
+    local travelled = vector.magnitude(vehicle.velocity) * seconds
+    for index, wheel in vehicle.wheels or {} do
+        if wheel.tyre == "flat" then
+            state.flatMeters[index] = (state.flatMeters[index] or 0) + travelled
+            if state.flatMeters[index] >= settings.rimMeters then
+                downToRim(vehicle, index)
+            end
+        end
+    end
 end
 
 -- ============================================================
@@ -334,6 +371,7 @@ local function wreck(vehicle: ServerEntity, attacker: Person?)
     end
     for index = 1, wheelCount(vehicle) do
         flatten(vehicle, index)
+        downToRim(vehicle, index)
     end
     vehicle.color = WRECK_COLOR
     if settings.explode then
@@ -367,7 +405,10 @@ local function hitPart(vehicle: ServerEntity, state: State, hit: EntityHit)
 end
 
 local function hitWheel(vehicle: ServerEntity, state: State, index: number, damage: number)
-    if not state.wheels[index] or state.wheels[index] <= 0 then
+    if not state.wheels[index] then
+        return
+    elseif state.wheels[index] <= 0 then
+        downToRim(vehicle, index)
         return
     end
     state.wheels[index] -= damage
@@ -490,6 +531,7 @@ Events.FixedUpdate:connect(function(seconds: number)
             stopShowing(id)
             continue
         end
+        wearFlats(vehicle, state, seconds)
         local share = if state.most > 0 then state.health / state.most else 1
         keepSmoking(vehicle, smokeFor(share), now)
         if settings.fire and share < FIRE_BELOW and share > 0 then
@@ -513,9 +555,10 @@ end
 
 local function fixWheel(vehicle: ServerEntity, state: State, index: number)
     local full = fullState(vehicle)
-    vehicle:setWheelFlat(index, false)
+    vehicle:setWheelTyre(index, "whole")
     state.health = math.min(state.most, state.health + full.wheels[index] - math.max(state.wheels[index], 0))
     state.wheels[index] = full.wheels[index]
+    state.flatMeters[index] = nil
 end
 
 -- The flat wheel nearest `at`, within reach.
@@ -573,7 +616,7 @@ Tools.onRightUse("repair", function(_player, catch)
         vehicle:setPart(part, default)
     end
     for index = 1, wheelCount(vehicle) do
-        vehicle:setWheelFlat(index, false)
+        vehicle:setWheelTyre(index, "whole")
     end
     if isWrecked(vehicle) then
         vehicle:setValue(WRECKED, nil)

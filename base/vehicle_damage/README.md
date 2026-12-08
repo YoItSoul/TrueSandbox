@@ -2,7 +2,8 @@
 
 Vehicles take damage from bullets, blasts, and blows:
 
-- **Wheels** shot enough go flat. A flat wheel stays on, its corner sits low, and it doesn't drive any more.
+- **Tyres** shot enough go flat. A flat tyre stays on, its corner sits low, it drags, and it doesn't drive any more. Shot again, or driven on for `rimMeters`, it's down to the rim, which throws sparks.
+- **Spike strips** (in the spawn menu, under Props) let down every tyre that rolls over them.
 - **Parts** shot enough come off, like a kart's nose or engine. The piece falls away and fades after a few seconds.
 - **The whole vehicle** has health too. Below half of it the engine smokes, and below a quarter the smoke turns black. Below a tenth it catches fire, which burns the rest of its health away in 10 seconds, time enough to get out. When it runs out, every part still on is blown off, the wheels go flat, and it blows up, hurting whoever is in it and near it. What's left is a burnt wreck nobody can get in, which fades after a minute.
 
@@ -44,6 +45,7 @@ vehicle_damage = { version = "0.1", optional = true }
 | `wreckSeconds` | 0 to 600 | 60 | How long a wreck stays before it fades. 0 keeps wrecks. |
 | `fire` | true or false | true | Whether a vehicle below a tenth of its health catches fire and burns down. With `false`, it only smokes. |
 | `fireSeconds` | 1 to 120 | 10 | How long the fire takes to burn that last tenth away. |
+| `rimMeters` | 1 to 10000 | 200 | How far a flat tyre can be driven before it's down to the rim. |
 | `explode` | true or false | true | Whether a vehicle that runs out of health blows up. Without the blast, it's still a wreck. |
 
 ```lua
@@ -53,7 +55,7 @@ Messages.post("vehicle_damage:setup", { wreckSeconds = 0, crashShare = 0.05 })
 - A vehicle that burns down is blown up by whoever hurt it last.
 - When a vehicle is wrecked, it posts `vehicle_damage:wrecked` on the server, with `vehicle` (its id) and `model` (its full id), for a game mode that counts them.
 - Each vehicle has the entity value `vehicle_health`, how much health it has left from 0 to 1, to a whole percent, which everyone can read. The vehicles mod's driver readout shows it as a bar.
-- A wreck has the entity value `vehicle_damage_wrecked` set to `true`, no seats, and a dark `color`. Repair's right click takes all three away.
+- A wreck sits on its rims, and has the entity value `vehicle_damage_wrecked` set to `true`, no seats, and a dark `color`. Repair's right click takes all three away.
 - Sandbox turns it on with `includes = ["vehicle_damage"]`.
 - Don't edit the files in this folder (they're replaced when the game updates). To make your own, make a mod that does it its own way, and a game mode that includes yours instead of this one.
 
@@ -62,4 +64,6 @@ Messages.post("vehicle_damage:setup", { wreckSeconds = 0, crashShare = 0.05 })
 - `shared/repair.luau`: the Repair tool, for the tool gun's list.
 - `client/repair.luau`: loads the tool on players' games.
 - `server/vehicle_damage.luau`: health, flat wheels, parts coming off, wrecks, smoke and fire, and repairing.
-- `assets/effects/`: the engine's smoke, black smoke, and fire. The smoke puffs are drawn by `base/drones/source/make_smoke_puffs.py`, and the flame by `base/true/source/make_barrel_fire.py`.
+- `server/spike_strip.luau` and `shared/spike_strip.luau`: the spike strip, and its place in the spawn menu.
+- `source/make_spike_strip.py`: builds the spike strip's model, `assets/models/spike_strip.glb`.
+- `assets/effects/`: the engine's smoke, black smoke, fire, and a rim's sparks. The smoke puffs are drawn by `base/drones/source/make_smoke_puffs.py`, and the flame by `base/true/source/make_barrel_fire.py`.
