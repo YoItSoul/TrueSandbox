@@ -103,6 +103,17 @@ Events.PlayerJoined:connect(function(player)
     publish()
 end)
 
+-- A body goes with its player when they leave: their ragdoll does, so
+-- nobody searches an empty floor and no name hangs over nothing.
+Events.PlayerLeft:connect(function(player)
+    for index = #bodies, 1, -1 do
+        if bodies[index].matchId == player.matchId then
+            table.remove(bodies, index)
+            publish()
+        end
+    end
+end)
+
 Events.PlayerDied:connect(function(player, hit)
     local role = Roles.of(player.matchId)
     if not isPlaying or not role then
