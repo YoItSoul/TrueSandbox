@@ -764,6 +764,9 @@ export type VehicleWheelState = { -- experimental
     read radius: number, -- experimental
     read isFlat: boolean, -- experimental
     read tyre: VehicleTyre, -- experimental
+    read inContact: boolean?, -- experimental
+    read slip: number?, -- experimental
+    read surface: string?, -- experimental
 }
 
 --- One of a vehicle's lights, by its name in models.toml: whether it's on, whether it's broken

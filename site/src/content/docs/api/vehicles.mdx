@@ -52,7 +52,7 @@ end)
 
 ## Wheels
 
-Shots and [raycasts](/api/physics/raycast/) hit a vehicle's wheels: the hit lands on the vehicle, with `wheel`, which wheel from 1, in [`Events.EntityHit`](/api/events/entity-hit/), damage rules, and the raycast's result. [`entity:setWheelTyre()`](/api/entities/set-wheel-tyre/) sets its tyre `"whole"`, `"flat"` or down to the `"rim"`: a flat corner sits low, grips at half, doesn't drive, and drags, so the vehicle pulls toward it; a rim sits lower, grips less, and drags more. `entity.wheels` says where each is and what its tyre is.
+Shots and [raycasts](/api/physics/raycast/) hit a vehicle's wheels: the hit lands on the vehicle, with `wheel`, which wheel from 1, in [`Events.EntityHit`](/api/events/entity-hit/), damage rules, and the raycast's result. [`entity:setWheelTyre()`](/api/entities/set-wheel-tyre/) sets its tyre `"whole"`, `"flat"` or down to the `"rim"`: a flat corner sits low, grips at half, doesn't drive, and drags, so the vehicle pulls toward it; a rim sits lower, grips less, and drags more. `entity.wheels` says where each is and what its tyre is, and on the server whether it touches the ground, how much it slides, and on what surface.
 
 ## Lights
 

@@ -28427,6 +28427,17 @@
 			"experimental": true
 		}
 	],
+	"VehicleWheelState.inContact": [
+		{
+			"declaration": "read VehicleWheelState.inContact: boolean?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"VehicleWheelState.isFlat": [
 		{
 			"declaration": "read VehicleWheelState.isFlat: boolean",
@@ -28452,6 +28463,28 @@
 	"VehicleWheelState.radius": [
 		{
 			"declaration": "read VehicleWheelState.radius: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"VehicleWheelState.slip": [
+		{
+			"declaration": "read VehicleWheelState.slip: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"VehicleWheelState.surface": [
+		{
+			"declaration": "read VehicleWheelState.surface: string?",
 			"realms": [
 				"server",
 				"client",
