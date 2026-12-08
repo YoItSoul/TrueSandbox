@@ -23,6 +23,6 @@ Gives back what a player would use if they pressed use now, like to show a promp
 
 ## Returns
 
-`Entity?`, or `nil` when there's nothing usable in reach. The server looks from the player's eyes the way they face, up to `Use.range`, and takes the first thing it hits if that thing is usable. On the server it gives back a server entity.
+`Entity?`, or `nil` when there's nothing usable in reach. The server looks from the player's eyes the way they face, up to `Use.range`, and takes the first thing it hits if that thing is usable. If it isn't, a usable thing within 20 cm of that line still counts, as long as it's closer than what the line hit. That way a roll cage or a thin rail can be used even when the look passes between its bars. On the server it gives back a server entity.
 
 `Use.target()` is the older name on players' games. It still works until API 1.0, with a warning in the log.

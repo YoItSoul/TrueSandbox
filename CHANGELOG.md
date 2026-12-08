@@ -166,6 +166,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 - **Servers without a screen log what they're loading**, each step with its progress, like `Loading doors (18 of 51)`, at most every 5 seconds a step, so a long map load never looks frozen. Every game, with a screen or not, also writes each loading step to its log with the seconds since it started.
 
 ### Fixed in 0.2
+- **Using thin things.** E now counts a usable thing within 20 cm of where the player looks, as long as nothing is in front of it, so a buggy can be got into through its roll cage. Docs: [Use.targetOf](https://truedocs.studioblack.dev/api/use/target-of/).
 - **A dropdown keeps its width.** A `UI.dropdown` given a `width` keeps it and cuts a longer option short with "…", so a long preset name no longer pushes its card past its column. Without a `width`, it still grows to fit its longest option. Docs: [UI.dropdown](https://truedocs.studioblack.dev/api/ui/dropdown/).
 - **E shuts the spawn menu that E opened.** With the tool gun out, E opens the spawn menu at the tools; E again now shuts it, as it shuts the tool gun's own window. On a controller, B does.
 - **The duplicator's panel says what you copied.** A fresh copy has no name until it's saved, so the panel said "Nothing copied yet"; it now says what's in it, like "2 things, 1 joint".
