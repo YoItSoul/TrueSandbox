@@ -27,7 +27,9 @@
 -- comes back hitched.
 --
 -- A vehicle with no seat, like the trailer, has its brake on while
--- nothing tows it, so it stays where it's left.
+-- nothing tows it, so it stays where it's left. A towed vehicle with
+-- nobody at its wheel has surge brakes: every tick it brakes as hard
+-- as its tower does, and pulls its handbrake with it.
 -- ============================================================
 
 require("../shared/spawnlist")
@@ -180,10 +182,85 @@ Interactions.add("unhitch", {
     end,
 })
 
+-- ============================================================
+-- Surge brakes
+-- ============================================================
+-- Which vehicle tows which is found again four times a second, from
+-- the joints, so it holds for hitches made by the tool gun or brought
+-- back from a save too. The tower is the one whose hitch meets the
+-- other's tongue. Back on the throttle while rolling forward brakes,
+-- so it counts as braking.
+
+local FIND_EVERY = 0.25 -- Seconds.
+local ROLLING = 0.5 -- Meters a second forward, past which back brakes.
+
+type Tow = { tower: ServerEntity, towed: ServerEntity }
+
+local vehicles: { [number]: ServerEntity } = {}
+local tows: { Tow } = {}
+
+local function towerOf(vehicle: ServerEntity): ServerEntity?
+    for _, partner in hitchedTo(vehicle) do
+        local asTowed = vector.magnitude(tongueOf(vehicle) - hitchOf(partner))
+        local asTower = vector.magnitude(hitchOf(vehicle) - tongueOf(partner))
+        if asTowed < asTower then
+            return partner
+        end
+    end
+    return nil
+end
+
+local function hasDriver(vehicle: ServerEntity): boolean
+    for _, seat in vehicle.seats or {} do
+        if seat.drives and seat.occupant then
+            return true
+        end
+    end
+    return false
+end
+
+Timers.every(FIND_EVERY, function()
+    tows = {}
+    for id, vehicle in vehicles do
+        if not vehicle:isValid() then
+            vehicles[id] = nil
+            continue
+        end
+        local tower = if hasDriver(vehicle) then nil else towerOf(vehicle)
+        if tower then
+            table.insert(tows, { tower = tower, towed = vehicle })
+        end
+    end
+end)
+
+local function brakingOf(tower: ServerEntity): (number, boolean)
+    local controls = tower.controls
+    if not controls then
+        return 0, false
+    end
+    local brake = controls.brake or 0
+    local throttle = controls.throttle or 0
+    local forward = vector.dot(tower.velocity, tower:toWorldDirection(vector.create(0, 0, 1)))
+    if throttle < 0 and forward > ROLLING then
+        brake = math.max(brake, -throttle)
+    end
+    return brake, controls.handbrake == true
+end
+
+Events.FixedUpdate:connect(function()
+    for _, tow in tows do
+        if tow.tower:isValid() and tow.towed:isValid() then
+            local brake, handbrake = brakingOf(tow.tower)
+            tow.towed:drive({ brake = brake, handbrake = handbrake })
+        end
+    end
+end)
+
 -- A trailer left on its own keeps its brake on: one just spawned or
 -- brought back, and one whose hitch snapped.
 Events.EntitySpawned:connect(function(entity)
     if entity.isVehicle then
+        vehicles[entity.id] = entity
         Timers.after(0, function()
             setParked(entity)
         end)

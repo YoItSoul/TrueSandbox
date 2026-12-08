@@ -220,6 +220,7 @@ Server. A trailer in the spawn menu's Vehicles, and **Hitch** and **Unhitch** in
 - A vehicle model's point `hitch` is where it tows from, and `tongue` where it's towed by ([points in models.toml](/api/models/points/#where-points-come-from)). Without them, it's just past the back or front wheels.
 - Any ball joint between two vehicles counts as a hitch, so the tool gun's Ball joint makes one too. Joints save with the entities, so a saved pair comes back hitched.
 - A vehicle with no seat has its brake on while nothing tows it.
+- A towed vehicle with nobody at its wheel brakes, and pulls its handbrake, with its tower, read from the tower's [`controls`](/api/entities/drive/).
 
 ## The hand, carry, and the tool gun
 

@@ -8,6 +8,7 @@ A small open trailer to spawn (Vehicles in the spawn menu), and **Hitch** and **
 - A vehicle more than three times heavier than what tows it can't be hitched to it: "That's too heavy to tow with this."
 - A hard crash snaps the hitch, like any joint.
 - A trailer nothing tows keeps its brake on, so it stays where it's left.
+- A towed vehicle with nobody at its wheel has surge brakes: it brakes, and pulls its handbrake, with whatever tows it.
 - **Unhitch** on either one separates them.
 - A saved situation or a duplicated build brings a hitched pair back hitched.
 - You need to be allowed to change both (they're yours, shared with you, or nobody's).
@@ -21,7 +22,7 @@ A small open trailer to spawn (Vehicles in the spawn menu), and **Hitch** and **
 
 ## Files
 
-- `server/trailers.luau`: Hitch and Unhitch, where vehicles meet, and the trailer's brake.
+- `server/trailers.luau`: Hitch and Unhitch, where vehicles meet, the trailer's brake, and surge brakes.
 - `shared/spawnlist.luau`: the trailer in the spawn menu, required by `server/` and `client/spawnlist.luau`.
 - `assets/models.toml`: the trailer, a vehicle with two free wheels and no seat.
 - `assets/models/`: made by `source/make_trailer.py`. `assets/sounds/hitch.wav`: made by `source/make_hitch_sound.py`.
