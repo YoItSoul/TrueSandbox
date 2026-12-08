@@ -168,6 +168,7 @@ type State = {
     defaults: { [string]: string },
     wheels: { number },
     flatMeters: { [number]: number },
+    sparkAt: { [number]: number }, -- When each scraping rim next throws sparks.
     health: number,
     most: number,
     attacker: Person?,
@@ -183,7 +184,7 @@ end
 local function fullState(vehicle: ServerEntity): State
     local given = defined[vehicle.model]
     local defaults = partsThatComeOff(vehicle.model)
-    local state: State = { vehicle = vehicle, parts = {}, defaults = defaults, wheels = {}, flatMeters = {}, health = 0, most = 0 }
+    local state: State = { vehicle = vehicle, parts = {}, defaults = defaults, wheels = {}, flatMeters = {}, sparkAt = {}, health = 0, most = 0 }
     local sum = 0
     for name in defaults do
         state.parts[name] = if given and given.parts[name] then given.parts[name] else settings.partHealth
@@ -331,6 +332,7 @@ end
 -- rimMeters, it's down to the rim, which throws sparks.
 
 local RIM_SPARKS = "rim_sparks"
+local RIM_SCRAPE = "rim_scrape" -- A few sparks at a time, while a rim rolls.
 
 local function tyreOf(vehicle: ServerEntity, index: number): VehicleTyre?
     local wheels = vehicle.wheels
@@ -355,15 +357,36 @@ local function downToRim(vehicle: ServerEntity, index: number)
     playBreak("metal", at, "A rim grinds")
 end
 
--- Every step a flat tyre goes as far as the vehicle does.
+-- A rim rolling on hard ground throws sparks from where it touches,
+-- every SPARK_EVERY seconds while the vehicle moves faster than a walk.
+-- Grass, dirt and the like give none.
+local SPARK_EVERY = 0.12
+local SPARKS_ABOVE = 2 -- Meters a second.
+local SOFT = { grass = true, dirt = true, sand = true, mud = true, snow = true, water = true, fabric = true, flesh = true, cardboard = true, rubber = true }
+local DOWN = vector.create(0, -1, 0)
+
+local function scrapeRim(vehicle: ServerEntity, state: State, index: number, wheel: VehicleWheelState, now: number)
+    if not wheel.inContact or SOFT[wheel.surface or ""] or now < (state.sparkAt[index] or 0) then
+        return
+    end
+    state.sparkAt[index] = now + SPARK_EVERY
+    local down = vehicle:toWorldDirection(DOWN)
+    Effects.play(RIM_SCRAPE, vehicle:toWorld(wheel.position) + down * wheel.radius, { normal = -down })
+end
+
+-- Every step a flat tyre goes as far as the vehicle does, and a rim
+-- on hard ground sparks.
 local function wearFlats(vehicle: ServerEntity, state: State, seconds: number)
-    local travelled = vector.magnitude(vehicle.velocity) * seconds
+    local speed = vector.magnitude(vehicle.velocity)
+    local now = Timers.now()
     for index, wheel in vehicle.wheels or {} do
         if wheel.tyre == "flat" then
-            state.flatMeters[index] = (state.flatMeters[index] or 0) + travelled
+            state.flatMeters[index] = (state.flatMeters[index] or 0) + speed * seconds
             if state.flatMeters[index] >= settings.rimMeters then
                 downToRim(vehicle, index)
             end
+        elseif wheel.tyre == "rim" and speed > SPARKS_ABOVE then
+            scrapeRim(vehicle, state, index, wheel, now)
         end
     end
 end
