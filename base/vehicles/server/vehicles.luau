@@ -409,6 +409,7 @@ local function getOut(player: ServerPlayer)
     rides[player.matchId] = nil
     player:stand()
     if ride then
+        placeFeet(player, ride, nil)
         handsOnWheel(player, ride, false)
         stopHorn(ride)
     end
