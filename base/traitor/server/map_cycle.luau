@@ -157,7 +157,12 @@ end
 
 -- Tells everyone and moves on, a moment later, so the card can show
 -- where to.
+-- Set once it's moving on, so a round ending before the switch doesn't
+-- move on again; cleared if the switch fails.
+local isMovingOn = false
+
 local function moveOn(map: MapDescriptor, delay: number)
+    isMovingOn = true
     Messages.post("chat:say", { text = `Next map: {map.name}.` })
     Messages.post("traitor:next_map", { map = map.id, name = map.name })
     local nextId = map.id
@@ -165,6 +170,7 @@ local function moveOn(map: MapDescriptor, delay: number)
         local ok, problem = pcall(Session.next, { gameMode = "traitor", map = nextId })
         if not ok then
             Log.warn(`Traitor couldn't move on to {nextId}: {problem}`)
+            isMovingOn = false
             -- Players hear it, and the map plays a full set of rounds
             -- again instead of voting after every one.
             local current = Session.current()
@@ -208,6 +214,9 @@ local function openVote()
 end
 
 Messages.listen("traitor:phase", function(data: any)
+    if isMovingOn then
+        return
+    end
     if data.phase == Shared.PLAYING and isLastRound() then
         offered = pickOffered()
         if #offered >= 2 then
