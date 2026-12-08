@@ -51,7 +51,7 @@ Animation.setMoveClips({
 
 ## AnimationMoveDirections
 
-`walk`, `run`, and `crouchWalk` take one clip for every direction, or a table with any of `forward`, `forwardLeft`, `left`, `backLeft`, `back`, `backRight`, `right`, and `forwardRight`. Walks, runs, and climbs play at the player's pace.
+`walk`, `run`, and `crouchWalk` take one clip for every direction, or a table with any of `forward`, `forwardLeft`, `left`, `backLeft`, `back`, `backRight`, `right`, and `forwardRight`. Walks, runs, and climbs play at the player's pace. For walks and runs, the game measures how fast each clip's feet sweep back while they're down, so a foot on the floor stays put whatever the clip's stride.
 
 A body's own clip for a move always plays instead. `sit` and `drive` move only the back, arms, and head: the game still bends the legs onto the seat and puts a driver's hands on the wheel. A body that isn't humanoid, or a game without the clip's mod, plays nothing for these.
 

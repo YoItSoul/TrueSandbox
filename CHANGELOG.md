@@ -151,6 +151,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 - **Servers without a screen log what they're loading**, each step with its progress, like `Loading doors (18 of 51)`, at most every 5 seconds a step, so a long map load never looks frozen. Every game, with a screen or not, also writes each loading step to its log with the seconds since it started.
 
 ### Fixed in 0.2
+- **Walks and runs from animation packs keep their feet planted.** The game measures how fast each clip's feet sweep while they're down, on the body that plays it, and plays it at that pace, so zombies no longer glide. Footsteps keep time with those feet. `walkStepSeconds` and `runStepSeconds` now time steps only on a body's own clips.
 - **`Arms.pose`'s turns go on top of a clip posed on the same bones, whatever the poses are called.** Before, a turn whose name sorted before the clip's was wiped out by it. The hand's one-hand cast uses it to bring the casting hand into view.
 - **A server's saved data on your computer follows the server's key**, not its address, so another server at the same address can't read it, and a server that moves keeps it. What was kept under the address moves to the key the first time the server proves it (decision 0043).
 - **A model with convex collision can no longer freeze the game while its shape is worked out.** Some models made of flat, nearly parallel pieces never finished, so a server could freeze every player's game with one. Now they load in a moment.

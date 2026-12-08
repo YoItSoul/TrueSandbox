@@ -70,7 +70,7 @@ Make a humanoid model and it moves. Any humanoid body (its rig is [known or your
 | Talking on voice, standing still | `Idle_Talking_Loop` |
 | Climbing a [ladder](/api/zones/#ladders): hanging still, up, down, left, right | `Climb_Idle_Loop`, `Climb_Up_Loop`, `Climb_Down_Loop`, `Climb_Left_Loop`, `Climb_Right_Loop` |
 
-A body with a clip of its own by the move's name (`idle`, `walk_fwd`, `jog_fwd`, `crouch_idle`, `jump`, `fall`, `land`, `swim`, `talk`, `climb_up`, ...) plays that instead. Each player's game plays these under every layer, so nothing is sent and your own body moves the moment you do. Walks and runs are sped up to the player's speed.
+A body with a clip of its own by the move's name (`idle`, `walk_fwd`, `jog_fwd`, `crouch_idle`, `jump`, `fall`, `land`, `swim`, `talk`, `climb_up`, ...) plays that instead. Each player's game plays these under every layer, so nothing is sent and your own body moves the moment you do. Walks and runs play as fast as the person moves. The game measures how fast each clip's feet sweep back while they're down, so a foot on the floor stays put, and footsteps keep time with the feet.
 
 [`Animation.setMoveClips`](/api/animation/set-move-clips/), on the client, changes them or turns them off:
 
