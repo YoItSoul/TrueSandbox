@@ -10216,6 +10216,28 @@
 			"experimental": false
 		}
 	],
+	"LightFlash.phase": [
+		{
+			"declaration": "LightFlash.phase: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"LightFlash[number]": [
+		{
+			"declaration": "LightFlash[number]: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"LightHandle.brightness": [
 		{
 			"declaration": "LightHandle.brightness: number",
@@ -18531,7 +18553,7 @@
 	],
 	"ServerEntity:setLights": [
 		{
-			"declaration": "function ServerEntity:setLights(lights: { [string]: boolean | { number } }): ()",
+			"declaration": "function ServerEntity:setLights(lights: { [string]: boolean | { number } | LightFlash }): ()",
 			"realms": [
 				"server"
 			],
@@ -28449,6 +28471,17 @@
 			"experimental": true
 		}
 	],
+	"VehicleLightState.phase": [
+		{
+			"declaration": "read VehicleLightState.phase: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"VehicleWheelState.inContact": [
 		{
 			"declaration": "read VehicleWheelState.inContact: boolean?",
@@ -32507,6 +32540,17 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"type LightFlash": [
+		{
+			"declaration": "export type LightFlash = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"type LightHandle": [

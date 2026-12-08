@@ -771,11 +771,14 @@ export type VehicleWheelState = { -- experimental
 
 --- One of a vehicle's lights, by its name in models.toml: whether it's on, whether it's broken
 --- (dark even when on), and its flash, the seconds it spends on then off, if it flashes.
+export type LightFlash = { [number]: number, phase: number? } -- experimental
+
 export type VehicleLightState = { -- experimental
     read on: boolean, -- experimental
     read broken: boolean, -- experimental
     read flash: { number }?, -- experimental
     read flashSeconds: number?, -- experimental
+    read phase: number?, -- experimental
     read lit: boolean, -- experimental
 }
 

@@ -2,7 +2,7 @@
 title: entity:setLights()
 description: Turns a vehicle's lights on or off, or sets them flashing.
 member: ServerEntity:setLights
-covers: [VehicleLightState]
+covers: [VehicleLightState, LightFlash]
 summary: Turns a vehicle's lights on or off, or sets them flashing.
 group: Changing an entity
 related: [ServerEntity:setLightBroken, ServerEntity:drive]
@@ -16,17 +16,21 @@ car:setLights({ head = true, tail = true })
 -- Hazards: both blinkers, in step.
 car:setLights({ blink_l = { 0.4, 0.4 }, blink_r = { 0.4, 0.4 } })
 car:setLights({ blink_l = false, blink_r = false })
+-- A light bar: red and blue take turns.
+car:setLights({ red = { 0.3, 0.3 }, blue = { 0.3, 0.3, phase = 0.3 } })
 ```
 
 Setting a light to the same flash it already has keeps it in step, so a mod can set its lights every physics step.
+
+A flash with a `phase` keeps time with the game's clock instead of starting when it's set: `phase` is how many seconds into the flash it is when the clock reads 0. Lights with the same flash and phase flash together whenever they were set, on any vehicle, and setting them again changes nothing. Shift one by half the flash to make two lights take turns.
 
 ## Parameters
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `lights` | `{ [string]: boolean \| { number } }` | Each light's name and `true`, `false`, or its flash: 2 to 16 times from 0.02 to 10 seconds. |
+| `lights` | `{ [string]: boolean \| { number } \| LightFlash }` | Each light's name and `true`, `false`, or its flash: 2 to 16 times from 0.02 to 10 seconds, and an optional `phase` from 0 to 160 seconds. |
 
-`entity.lights` reads them, on the server and on players' games: a `VehicleLightState` for each light name, `{ on, broken, flash }`. A flashing light also has `flashSeconds`, how long ago its flash started, and every light has `lit`, whether it shines right now: on, not broken, and in the on part of its flash. Both come from the clock every player's game shares with the server, so a blinker's click that follows `lit` is in step with the lamp. It's `nil` for an entity that isn't a vehicle. A save keeps them, as `lights`.
+`entity.lights` reads them, on the server and on players' games: a `VehicleLightState` for each light name, `{ on, broken, flash }`. A flashing light also has `flashSeconds`, how long ago its flash started, and its `phase` if it was given one, and every light has `lit`, whether it shines right now: on, not broken, and in the on part of its flash. Both come from the clock every player's game shares with the server, so a blinker's click that follows `lit` is in step with the lamp. It's `nil` for an entity that isn't a vehicle. A save keeps them, as `lights`.
 
 ## Errors
 
@@ -36,3 +40,4 @@ Setting a light to the same flash it already has keeps it in step, so a mod can 
 | A name isn't one of its lights. | `"fog" isn't one of this vehicle's lights in models.toml: head, tail.` |
 | A flash has too few or too many times. | `A light's flash is a list of 2 to 16 times in seconds, on then off.` |
 | A time is out of range. | `Each time in a light's flash is from 0.02 to 10 seconds.` |
+| A phase is out of range. | `A light's phase is from 0 to 160 seconds into its flash.` |
