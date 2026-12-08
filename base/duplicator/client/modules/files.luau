@@ -20,6 +20,17 @@
 
 local Shared = require("../../shared/duplicator")
 
+export type Public = {
+    id: string,
+    name: string,
+    author: string,
+    things: number,
+    joints: number,
+    bytes: number,
+    date: string,
+    mayDelete: boolean,
+}
+
 export type Entry = {
     id: string,
     name: string,
@@ -42,6 +53,8 @@ local outgoing: { string } = {}
 local sendWait = 0
 local changed: { () -> () } = {}
 local made = 0
+local publicOn = false
+local publicFiles: { Public } = {}
 
 local function tellChanged()
     for _, listener in changed do
@@ -182,7 +195,9 @@ end)
 -- 3. Opening: pieces to the server
 -- ============================================================
 
-local function open(id: string)
+-- Opening sends the file to the server, to put it in your duplicator.
+-- Sharing sends it the same way, for the server's public folder.
+local function send(id: string, isShare: boolean)
     local text = textOf(id)
     if not text then
         Toasts.show("That file is missing.")
@@ -193,7 +208,7 @@ local function open(id: string)
         return
     end
     outgoing = Shared.piecesOf(text)
-    Net.send(Shared.OpenStarted, { bytes = #text, count = #outgoing })
+    Net.send(Shared.OpenStarted, { bytes = #text, count = #outgoing, share = isShare })
     sendWait = 0
 end
 
@@ -214,6 +229,50 @@ Events.Update:connect(function(delta: number)
         outgoing = {}
     end
 end)
+
+local function open(id: string)
+    send(id, false)
+end
+
+local function share(id: string)
+    send(id, true)
+end
+
+-- ============================================================
+-- 4. The server's public folder
+-- ============================================================
+-- Its files stay on the server: we only hear their names and sizes.
+
+Net.listen(Shared.PublicList, function(list)
+    publicOn = list.isOn
+    publicFiles = list.files
+    tellChanged()
+end)
+
+local function isPublicOn(): boolean
+    return publicOn
+end
+
+local function public(): { Public }
+    return publicFiles
+end
+
+local function findPublic(id: string): Public?
+    for _, file in publicFiles do
+        if file.id == id then
+            return file
+        end
+    end
+    return nil
+end
+
+local function openPublic(id: string)
+    Net.send(Shared.PublicAsked, { id = id, action = "open" })
+end
+
+local function deletePublic(id: string)
+    Net.send(Shared.PublicAsked, { id = id, action = "delete" })
+end
 
 -- What a file's ghost or picture is made of: each thing's model,
 -- place, and turn.
@@ -241,6 +300,12 @@ return table.freeze({
     move = move,
     delete = delete,
     open = open,
+    share = share,
+    isPublicOn = isPublicOn,
+    public = public,
+    findPublic = findPublic,
+    openPublic = openPublic,
+    deletePublic = deletePublic,
     partsOf = partsOf,
     onChanged = onChanged,
 })

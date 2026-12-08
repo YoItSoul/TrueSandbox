@@ -229,8 +229,11 @@ Server and client. The tool gun's **Duplicator** (`duplicator:duplicator`), and 
 | Topic | Sent by | Heard by | Data |
 | --- | --- | --- | --- |
 | `duplicator:safe_values` | A server mod | duplicator | `prefix`: values whose keys start with it come back in a paste from a file. Without this, a paste from a file brings back only the tool gun's values (`tools_` and `tools:`), since anyone can write a file. A copy made in the game keeps every value. |
+| `duplicator:setup` | Your game mode | duplicator | Any of `duplicator.toml`'s settings by name, like `{ publicFolder = true, mostSpawners = 2 }`. What it doesn't name keeps its value. |
 | `duplicator:save` | A client mod | duplicator | None. Saves the player's copy as a file on their computer. |
-| `duplicator:open` | A client mod | duplicator | `name` (optional): opens the player's newest file with that name, or their newest file. |
+| `duplicator:open` | A client mod | duplicator | `name` (optional): opens the player's newest file with that name, or their newest file. `public = true` opens one from the server's public folder instead. |
+| `duplicator:share` | A client mod | duplicator | `name` (optional): shares the player's newest file with that name to the public folder. |
+| `duplicator:delete` | A client mod | duplicator | `name` (optional) and `public`: deletes the player's file, or a public one they may delete. |
 | `tools:give` | A server mod | tools | `player` (a `matchId`) and `tool` (a tool's full name): picks that tool for the player and takes the tool gun out, if they have it. |
 | `tools:own_reload` | A server mod | tools | `tool` (a tool's full name): R with that tool picked posts `tools:reloaded` instead of moving to the next tool. The duplicator takes R for its contraption spawner. |
 | `tools:reloaded` | tools | The mod that took R | `player` (a `matchId`), `tool`, and `settings`: the player's settings for that tool, fitted like a click's. |
@@ -240,7 +243,9 @@ Server and client. The tool gun's **Duplicator** (`duplicator:duplicator`), and 
 
 Reload (R) with something copied makes a contraption spawner where the player aims. Its key spawns a fresh copy on it, after its spawn delay, and its undo delay takes the copy away again.
 
-The server's `duplicator.toml` sets `mostThings` (500), `pasteSpeed` (20 things a tick), `biggestFileMB` (8), `fileSeconds` (2), `mostSpawners` (5 a player), and `spawnerThings` (50).
+With a public folder (off unless `publicFolder` is on), players share files to the server and anyone there opens them. Whoever shared a file may delete it, as may players with the `duplicator:public_files` permission (admins, to start with).
+
+The server's `duplicator.toml` sets `mostThings` (500), `pasteSpeed` (20 things a tick), `biggestFileMB` (8), `fileSeconds` (2), `mostSpawners` (5 a player), `spawnerThings` (50), `publicFolder` (`false`), `publicFiles` (100), and `publicEach` (10 a player).
 
 ## The hand, carry, and the tool gun
 

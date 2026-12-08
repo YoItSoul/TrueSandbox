@@ -12,6 +12,7 @@
 --   Left click                  paste: modules/pasting.luau
 --   Save, Open                  files: modules/files.luau
 --   Reload                      a contraption spawner: modules/spawners.luau
+--   Share to Public             the public folder: modules/public_files.luau
 --
 -- The tool is defined in shared/duplicator.luau with Tools.define, so
 -- the tool gun runs it with Tools.use: a game mode can say no with
@@ -23,6 +24,7 @@ local Copying = require("./modules/copying")
 local Pasting = require("./modules/pasting")
 local Files = require("./modules/files")
 local Spawners = require("./modules/spawners")
+local PublicFiles = require("./modules/public_files")
 
 type Copy = Copying.Copy
 
@@ -53,6 +55,13 @@ local TEMPLATE = [[
 
 # The most things a contraption spawner's copy may have.
 # spawnerThings = 50
+
+# A public folder of files anyone here may open, which players share to.
+# publicFolder = false
+
+# The most files in the public folder, and the most each player may share.
+# publicFiles = 100
+# publicEach = 10
 ]]
 
 local function numberIn(values: { [string]: JsonValue }, key: string, default: number, low: number, high: number): number
@@ -60,22 +69,47 @@ local function numberIn(values: { [string]: JsonValue }, key: string, default: n
     return if type(value) == "number" then math.clamp(value, low, high) else default
 end
 
+local mostThings = 500
+
+-- Reads every setting from `values`, the file's or a game mode's.
+local function apply(values: { [string]: JsonValue })
+    mostThings = numberIn(values, "mostThings", 500, 1, 5000)
+    Pasting.setSpeed(numberIn(values, "pasteSpeed", 20, 1, 500))
+    Spawners.setUp({
+        mostSpawners = numberIn(values, "mostSpawners", 5, 0, 100),
+        spawnerThings = numberIn(values, "spawnerThings", 50, 1, 500),
+    })
+    Files.setUp({
+        mostThings = mostThings,
+        biggestFile = numberIn(values, "biggestFileMB", 8, 0.1, 64) * 1024 * 1024,
+        fileSeconds = numberIn(values, "fileSeconds", 2, 0, 60),
+    })
+    PublicFiles.setUp({
+        isOn = values.publicFolder == true,
+        mostFiles = numberIn(values, "publicFiles", 100, 1, 1000),
+        mostEach = numberIn(values, "publicEach", 10, 1, 100),
+    })
+end
+
 local loaded = Config.load(TEMPLATE)
 if loaded.problem then
     Log.warn(`duplicator.toml: {loaded.problem}`)
 end
-local values: { [string]: JsonValue } = loaded.values or {}
-local mostThings = numberIn(values, "mostThings", 500, 1, 5000)
-Pasting.setSpeed(numberIn(values, "pasteSpeed", 20, 1, 500))
-Spawners.setUp({
-    mostSpawners = numberIn(values, "mostSpawners", 5, 0, 100),
-    spawnerThings = numberIn(values, "spawnerThings", 50, 1, 500),
-})
-Files.setUp({
-    mostThings = mostThings,
-    biggestFile = numberIn(values, "biggestFileMB", 8, 0.1, 64) * 1024 * 1024,
-    fileSeconds = numberIn(values, "fileSeconds", 2, 0, 60),
-})
+local values: { [string]: JsonValue } = table.clone(loaded.values or {})
+apply(values)
+
+-- A game mode can change any of them too, with the same names:
+--   Messages.post("duplicator:setup", { publicFolder = true, mostSpawners = 2 })
+-- What it doesn't name keeps its value.
+Messages.listen("duplicator:setup", function(data: JsonValue?, _from: string)
+    if type(data) ~= "table" then
+        return
+    end
+    for key, value in data :: { [string]: JsonValue } do
+        values[key] = value
+    end
+    apply(values)
+end)
 
 -- ============================================================
 -- 2. Copying
@@ -220,15 +254,32 @@ Net.listen(Shared.SaveAsked, function(player)
 end)
 
 Net.listen(Shared.OpenStarted, function(player, asked)
-    Files.startOpening(player, asked.bytes, asked.count)
+    Files.startOpening(player, asked.bytes, asked.count, asked.share)
 end)
 
+local function opened(player: ServerPlayer, copy: Copy)
+    copies[player] = copy
+    sendCopy(player, copy)
+    Toasts.show(`Opened {copy.name}: {Copying.describe(copy.things, copy.joints)}.`, { to = player, key = "duplicator" })
+end
+
 Net.listen(Shared.FileIn, function(player, piece)
-    local copy = Files.takePiece(player, piece.index, piece.text)
+    local copy, text, isShare = Files.takePiece(player, piece.index, piece.text)
+    if copy and isShare then
+        PublicFiles.share(player, copy, text)
+    elseif copy then
+        opened(player, copy)
+    end
+end)
+
+Net.listen(Shared.PublicAsked, function(player, asked)
+    if asked.action == "delete" then
+        PublicFiles.delete(player, asked.id)
+        return
+    end
+    local copy = PublicFiles.open(player, asked.id, Files.copyFrom)
     if copy then
-        copies[player] = copy
-        sendCopy(player, copy)
-        Toasts.show(`Opened {copy.name}: {Copying.describe(copy.things, copy.joints)}.`, { to = player, key = "duplicator" })
+        opened(player, copy)
     end
 end)
 

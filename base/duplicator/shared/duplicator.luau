@@ -99,9 +99,26 @@ local FileOut: NetDescriptor<{ id: number, index: number, count: number, text: s
 
 -- Opening a file: your game says how big it is, then sends its pieces.
 -- The server says no to a file too big, or too soon after the last.
-local OpenStarted: NetDescriptor<{ bytes: number, count: number }> = Net.define("duplicator_open_started", {
+-- Sharing a file to the public folder sends it the same way, with
+-- share set.
+local OpenStarted: NetDescriptor<{ bytes: number, count: number, share: boolean }> = Net.define("duplicator_open_started", {
     bytes = "number",
     count = "number",
+    share = "boolean",
+})
+
+-- The server's public folder, when it has one: each file's id, name,
+-- who shared it, its size and date, and whether you may delete it.
+-- isOn is false on a server without one.
+local PublicList: NetDescriptor<{ isOn: boolean, files: { { id: string, name: string, author: string, things: number, joints: number, bytes: number, date: string, mayDelete: boolean } } }> = Net.define("duplicator_public_list", {
+    isOn = "boolean",
+    files = { { id = "string", name = "string", author = "string", things = "number", joints = "number", bytes = "number", date = "string", mayDelete = "boolean" } },
+})
+
+-- Open a public file into your duplicator, or delete one.
+local PublicAsked: NetDescriptor<{ id: string, action: string }> = Net.define("duplicator_public_asked", {
+    id = "string",
+    action = "string",
 })
 
 local QUICK: NetOptions = { maxPerSecond = 120 }
@@ -121,5 +138,7 @@ return table.freeze({
     SaveAsked = SaveAsked,
     FileOut = FileOut,
     OpenStarted = OpenStarted,
+    PublicList = PublicList,
+    PublicAsked = PublicAsked,
     FileIn = FileIn,
 })

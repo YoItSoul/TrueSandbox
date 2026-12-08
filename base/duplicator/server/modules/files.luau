@@ -35,7 +35,7 @@ local GIVE_UP_SECONDS = 30 -- an open that stops part way is dropped after this
 type Settings = { mostThings: number, biggestFile: number, fileSeconds: number }
 
 type Sending = { player: ServerPlayer, id: number, pieces: { string }, next: number }
-type Receiving = { count: number, bytes: number, pieces: { [number]: string }, got: number, started: number }
+type Receiving = { count: number, bytes: number, pieces: { [number]: string }, got: number, started: number, isShare: boolean }
 
 local settings: Settings = { mostThings = 500, biggestFile = 8 * 1024 * 1024, fileSeconds = 2 }
 local safeValues: { string } = { "tools_", "tools:" }
@@ -145,7 +145,7 @@ local function copyFrom(text: string): (Copy?, string?)
     return { saved = saved, name = name, things = #saved.entities, joints = joints, fromFile = true }, nil
 end
 
-local function startOpening(player: ServerPlayer, bytes: number, count: number)
+local function startOpening(player: ServerPlayer, bytes: number, count: number, isShare: boolean)
     if bytes > settings.biggestFile then
         tell(player, `That file is too big: this server takes up to {math.floor(settings.biggestFile / 1024 / 1024)} MB.`)
         return
@@ -153,27 +153,30 @@ local function startOpening(player: ServerPlayer, bytes: number, count: number)
     if count < 1 or count > math.ceil(settings.biggestFile / Shared.PIECE_BYTES) + 1 or not mayAct(player) then
         return
     end
-    receiving[player] = { count = count, bytes = bytes, pieces = {}, got = 0, started = Timers.now() }
+    receiving[player] = { count = count, bytes = bytes, pieces = {}, got = 0, started = Timers.now(), isShare = isShare }
 end
 
--- Gives back the opened copy once the last piece is in.
-local function takePiece(player: ServerPlayer, index: number, text: string): Copy?
+-- Gives back the opened copy once the last piece is in, with the
+-- file's text and whether it's being shared.
+local function takePiece(player: ServerPlayer, index: number, text: string): (Copy?, string, boolean)
     local open = receiving[player]
     if not open or index < 1 or index > open.count or open.pieces[index] then
-        return nil
+        return nil, "", false
     end
     open.pieces[index] = text
     open.got += 1
-    Net.sendTo(Shared.Progress, player, { label = "Opening", share = open.got / open.count, done = open.got == open.count })
+    local label = if open.isShare then "Sharing" else "Opening"
+    Net.sendTo(Shared.Progress, player, { label = label, share = open.got / open.count, done = open.got == open.count })
     if open.got < open.count then
-        return nil
+        return nil, "", false
     end
     receiving[player] = nil
-    local copy, why = copyFrom(table.concat(open.pieces))
+    local whole = table.concat(open.pieces)
+    local copy, why = copyFrom(whole)
     if not copy then
         tell(player, why or "That file couldn't be opened.")
     end
-    return copy
+    return copy, whole, open.isShare
 end
 
 local function forget(player: ServerPlayer)
@@ -190,6 +193,7 @@ local function valuesFor(copy: Copy): boolean | { string }
 end
 
 return table.freeze({
+    copyFrom = copyFrom,
     save = save,
     startOpening = startOpening,
     takePiece = takePiece,

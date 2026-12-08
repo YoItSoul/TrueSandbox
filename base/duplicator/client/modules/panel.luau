@@ -11,7 +11,9 @@
 --   Save           keeps what you copied as a file, in one click
 --   FILES          your files, in folders. Click one to pick it, Open
 --                  to put it in the duplicator, and right click (Y
---                  on a controller) for Preview, Rename, Move, Delete
+--                  on a controller) for Preview, Rename, Move, Share
+--                  to Public, and Delete. On a server with a public
+--                  folder, its files are under Public
 --   PASTE          the paste options: the tool's own settings,
 --                  changed through the tool gun ("tools:set")
 --   SPAWNER        the key and delays a contraption spawner gets
@@ -29,7 +31,10 @@ local TEXT_EDGE = 10
 local ROW = 28
 local PREVIEW = 150
 local KB = 1024
-local ACTIONS = { "Preview", "Rename", "Move", "Delete" }
+local MINE = { "Preview", "Rename", "Move", "Delete" }
+local MINE_SHARED = { "Preview", "Rename", "Move", "Share to Public", "Delete" }
+local PUBLIC_PREFIX = "public:"
+local PUBLIC_FOLDER = "public_folder"
 
 local area: Area = { shown = false, x = 0, y = 0, width = 0, height = 0 }
 local madeFor = ""
@@ -60,7 +65,7 @@ type Widgets = {
 local widgets: Widgets? = nil
 local isPickingKey = false
 local applied: { [string]: any } = {} -- the values the option widgets were last set to
-local actions = UI.menu({ items = ACTIONS })
+local actions = UI.menu({ items = MINE })
 
 -- ============================================================
 -- 1. The files
@@ -73,10 +78,31 @@ local function sizeOf(bytes: number): string
     return string.format("%.1f MB", bytes / KB / KB)
 end
 
-local function describe(entry: Files.Entry): string
+type Described = { things: number, joints: number, date: string, bytes: number }
+
+local function describe(entry: Described): string
     local things = if entry.things == 1 then "1 thing" else `{entry.things} things`
     local joints = if entry.joints == 1 then "1 joint" else `{entry.joints} joints`
     return `{things}, {joints} · {entry.date} · {sizeOf(entry.bytes)}`
+end
+
+-- A public file's id in the tree is "public:" and the server's id.
+local function publicId(id: string?): string?
+    if id and string.sub(id, 1, #PUBLIC_PREFIX) == PUBLIC_PREFIX then
+        return string.sub(id, #PUBLIC_PREFIX + 1)
+    end
+    return nil
+end
+
+local function publicItem(): UITreeItem?
+    if not Files.isPublicOn() then
+        return nil
+    end
+    local children: { UITreeItem } = {}
+    for _, file in Files.public() do
+        table.insert(children, { id = PUBLIC_PREFIX .. file.id, text = `{file.name} ({file.author})` })
+    end
+    return { id = PUBLIC_FOLDER, text = "Public", children = children, open = false }
 end
 
 -- The tree: files outside folders first, then each folder.
@@ -104,7 +130,22 @@ local function treeItems(): { UITreeItem }
     for _, item in loose do
         table.insert(items, item)
     end
+    local public = publicItem()
+    if public then
+        table.insert(items, public)
+    end
     return items
+end
+
+-- What the info line says about the picked file, and whether it opens.
+local function infoOf(id: string?): (string?, boolean)
+    local shared = publicId(id)
+    local file = if shared then Files.findPublic(shared) else nil
+    if file then
+        return `By {file.author} · {describe(file)}`, true
+    end
+    local entry = if id then Files.find(id) else nil
+    return if entry then describe(entry) else nil, entry ~= nil
 end
 
 local function refreshFiles()
@@ -113,9 +154,9 @@ local function refreshFiles()
         return
     end
     shown.tree.items = treeItems()
-    local entry = if selected then Files.find(selected) else nil
-    shown.info.text = if entry then describe(entry) else "Save a copy to keep it here."
-    shown.open.enabled = entry ~= nil
+    local info, opens = infoOf(selected)
+    shown.info.text = info or "Save a copy to keep it here."
+    shown.open.enabled = opens
 end
 
 local function showPreview(id: string?)
@@ -154,11 +195,20 @@ local function finishEditing(text: string)
 end
 
 actions.chosen:connect(function(choice: number)
-    local action = ACTIONS[choice]
+    local action = actions.items[choice]
+    local shared = publicId(selected)
     if not selected then
         return
     end
-    if action == "Preview" then
+    if shared then
+        if action == "Delete" then
+            Files.deletePublic(shared)
+        end
+        return
+    end
+    if action == "Share to Public" then
+        Files.share(selected :: string)
+    elseif action == "Preview" then
         showPreview(selected)
     elseif action == "Rename" then
         startEditing("rename")
@@ -182,23 +232,38 @@ end
 local function makeFiles(column: UIParent, width: number): (UITree, UILabel, UIButton)
     heading(column, "FILES")
     local tree = UI.tree({ parent = column, items = {}, width = width, height = math.max(ROW * 3, area.height * 0.3) })
+    local function isFile(id: string): boolean
+        local shared = publicId(id)
+        return Files.find(id) ~= nil or (shared ~= nil and Files.findPublic(shared) ~= nil)
+    end
     tree.itemPressed:connect(function(id: string)
-        if Files.find(id) then
+        if isFile(id) then
             selected = id
             refreshFiles()
         end
     end)
     tree.itemSecondaryPressed:connect(function(id: string)
-        if Files.find(id) then
-            selected = id
-            refreshFiles()
-            actions:open()
+        if not isFile(id) then
+            return
         end
+        selected = id
+        refreshFiles()
+        local shared = publicId(id)
+        local file = if shared then Files.findPublic(shared) else nil
+        if shared and not (file and file.mayDelete) then
+            return
+        end
+        actions.items = if shared then { "Delete" } elseif Files.isPublicOn() then MINE_SHARED else MINE
+        actions:open()
     end)
     local info = UI.label({ parent = column, text = "", width = width, role = "caption" })
     local open = UI.button({ parent = column, text = "Open", enabled = false })
     open.pressed:connect(function()
-        if selected then
+        local shared = publicId(selected)
+        if shared then
+            Files.openPublic(shared)
+            Tool.pick()
+        elseif selected then
             Files.open(selected)
             Tool.pick()
         end

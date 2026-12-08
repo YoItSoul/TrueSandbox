@@ -168,21 +168,63 @@ local function bindPad()
     end
 end
 
--- Other mods on your game can save and open files without the panel:
+-- Other mods on your game can save, open, and share files without the
+-- panel:
 --
---   Messages.post("duplicator:save")                    saves your copy
---   Messages.post("duplicator:open", { name = "Tower" })  opens your newest
---                                     file of that name, or without a
---                                     name, your newest file
+--   Messages.post("duplicator:save")                     saves your copy
+--   Messages.post("duplicator:open", { name = "Tower" })   opens your newest
+--                                      file of that name, or without a
+--                                      name, your newest file; with
+--                                      public = true, the server's
+--   Messages.post("duplicator:share", { name = "Tower" })  shares it to Public
+--   Messages.post("duplicator:delete", { name = "Tower" }) deletes it (with
+--                                      public = true, the server's, if
+--                                      you may)
 Messages.listen("duplicator:save", function()
     Net.send(Shared.SaveAsked, {})
 end)
 
+local function wanted(data: JsonValue?): (string?, boolean)
+    local asked = if type(data) == "table" then data :: any else {}
+    return if type(asked.name) == "string" then asked.name else nil, asked.public == true
+end
+
 Messages.listen("duplicator:open", function(data: JsonValue?, _from: string)
-    local name = if type(data) == "table" then (data :: any).name else nil
+    local name, isPublic = wanted(data)
+    local files: { any } = if isPublic then Files.public() else Files.all()
+    for _, file in files do
+        if name == nil or file.name == name then
+            if isPublic then
+                Files.openPublic(file.id)
+            else
+                Files.open(file.id)
+            end
+            return
+        end
+    end
+    Toasts.show("There's no file like that.")
+end)
+
+Messages.listen("duplicator:delete", function(data: JsonValue?, _from: string)
+    local name, isPublic = wanted(data)
+    local files: { any } = if isPublic then Files.public() else Files.all()
+    for _, file in files do
+        if name == nil or file.name == name then
+            if isPublic then
+                Files.deletePublic(file.id)
+            else
+                Files.delete(file.id)
+            end
+            return
+        end
+    end
+end)
+
+Messages.listen("duplicator:share", function(data: JsonValue?, _from: string)
+    local name = wanted(data)
     for _, entry in Files.all() do
         if name == nil or entry.name == name then
-            Files.open(entry.id)
+            Files.share(entry.id)
             return
         end
     end
