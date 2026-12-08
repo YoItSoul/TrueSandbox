@@ -1,0 +1,39 @@
+{
+  "duration": 4,
+  "layers": [
+    {
+      "kind": "trail",
+      "texture": "smoke_puffs.png",
+      "normalTexture": "smoke_puffs_normal.png",
+      "columns": 4,
+      "rows": 4,
+      "count": 60,
+      "lifetime": [
+        2.0,
+        3.5
+      ],
+      "particleSize": [
+        0.5,
+        1.4
+      ],
+      "speed": [
+        0.6,
+        1.4
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "spread": 25,
+      "gravity": -0.25,
+      "color": [
+        0.82,
+        0.82,
+        0.84,
+        0.45
+      ],
+      "spreadRadius": 0.2
+    }
+  ]
+}

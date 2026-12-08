@@ -8,10 +8,12 @@
 --     low, and it doesn't drive any more,
 --   * a part shot enough comes off, and the piece falls away and
 --     fades,
---   * and the vehicle as a whole has health. When it runs out, every
---     part still on is blown off, the wheels go flat, it blows up,
---     hurting whoever is in it and near it, and what's left is a
---     burnt wreck nobody can get in.
+--   * and the vehicle as a whole has health. Below half of it the
+--     engine smokes, below a quarter the smoke turns black, and below
+--     a tenth it catches fire and burns the rest away. When it runs
+--     out, every part still on is blown off, the wheels go flat, it
+--     blows up, hurting whoever is in it and near it, and what's left
+--     is a burnt wreck nobody can get in.
 -- The Repair tool (shared/repair.luau) puts parts back, pumps wheels
 -- up, and right click fixes the whole vehicle, a wreck too.
 --
@@ -66,6 +68,13 @@ local settings = {
     -- this long (0 keeps wrecks).
     pieceSeconds = 6,
     wreckSeconds = 60,
+    -- Whether a vehicle below a tenth of its health catches fire and
+    -- burns down, and how long that last tenth burns (1 to 120 s).
+    fire = true,
+    fireSeconds = 10,
+    -- Whether a vehicle that runs out of health blows up. Without the
+    -- blast it's still a wreck.
+    explode = true,
 }
 
 Messages.takeSettings("vehicle_damage:setup", settings, {
@@ -78,6 +87,7 @@ Messages.takeSettings("vehicle_damage:setup", settings, {
         knockSpeed = { min = 0, max = 30 },
         pieceSeconds = { min = 0, max = 600 },
         wreckSeconds = { min = 0, max = 600 },
+        fireSeconds = { min = 1, max = 120 },
     },
 })
 
@@ -148,11 +158,13 @@ end
 -- ============================================================
 
 type State = {
+    vehicle: ServerEntity,
     parts: { [string]: number },
     defaults: { [string]: string },
     wheels: { number },
     health: number,
     most: number,
+    attacker: Person?,
 }
 
 local states: { [number]: State } = {}
@@ -165,7 +177,7 @@ end
 local function fullState(vehicle: ServerEntity): State
     local given = defined[vehicle.model]
     local defaults = partsThatComeOff(vehicle.model)
-    local state: State = { parts = {}, defaults = defaults, wheels = {}, health = 0, most = 0 }
+    local state: State = { vehicle = vehicle, parts = {}, defaults = defaults, wheels = {}, health = 0, most = 0 }
     local sum = 0
     for name in defaults do
         state.parts[name] = if given and given.parts[name] then given.parts[name] else settings.partHealth
@@ -210,8 +222,12 @@ Events.EntitySpawned:connect(function(entity)
     end
 end)
 
+-- Section 8 fills this in: a removed vehicle's smoke stops.
+local stopShowing: (id: number) -> ()
+
 Events.EntityRemoved:connect(function(entity)
     states[entity.id] = nil
+    stopShowing(entity.id)
 end)
 
 -- Only an unhurt vehicle starts over, so a define never heals one.
@@ -320,7 +336,9 @@ local function wreck(vehicle: ServerEntity, attacker: Person?)
         flatten(vehicle, index)
     end
     vehicle.color = WRECK_COLOR
-    Damage.explode({ position = middle, preset = "rocket", owner = attacker })
+    if settings.explode then
+        Damage.explode({ position = middle, preset = "rocket", owner = attacker })
+    end
     vehicle.seats = {}
     Messages.post("vehicle_damage:wrecked", { vehicle = vehicle.id, model = vehicle.model })
     if settings.wreckSeconds > 0 then
@@ -368,6 +386,7 @@ Events.EntityHit:connect(function(hit)
         return
     end
     local state = stateOf(vehicle)
+    state.attacker = hit.attacker or state.attacker
     if hit.wheel then
         hitWheel(vehicle, state, hit.wheel, damage)
     elseif hit.kind ~= "prop" then
@@ -384,7 +403,105 @@ Events.EntityHit:connect(function(hit)
 end)
 
 -- ============================================================
--- 8. Repairing
+-- 8. Smoke and fire
+-- ============================================================
+-- A hurt vehicle shows it: smoke from its engine below half health,
+-- black smoke below a quarter, and below a tenth a fire that burns the
+-- rest of its health away over fireSeconds, so whoever is in it has
+-- time to get out before the blast. Whoever hurt it last is the one
+-- who blew it up. The smoke and fire come from the model's "engine"
+-- point, or the middle of its roof without one, and play again while
+-- they last, like Base's burning barrel.
+
+local SMOKE_BELOW = 0.5
+local BLACK_SMOKE_BELOW = 0.25
+local FIRE_BELOW = 0.1
+local SMOKE = "engine_smoke"
+local BLACK_SMOKE = "engine_smoke_black"
+local FIRE = "engine_fire"
+local SMOKE_EVERY = 3 -- Seconds: the smoke plays for 4.
+local FIRE_EVERY = 0.6 -- Seconds: the flame plays for 0.75.
+
+type Showing = { name: string, handle: EffectHandle, nextAt: number }
+
+local smoking: { [number]: Showing } = {}
+local burning: { [number]: number } = {}
+
+local function engineSpot(vehicle: ServerEntity): vector
+    if Models.points(vehicle.model).engine ~= nil then
+        return vehicle:pointPosition("engine")
+    end
+    local box = vehicle.bounds
+    return vehicle:toWorld(box.center + vector.create(0, box.size.y / 2, 0))
+end
+
+local function smokeFor(share: number): string?
+    if share < BLACK_SMOKE_BELOW then
+        return BLACK_SMOKE
+    elseif share < SMOKE_BELOW then
+        return SMOKE
+    end
+    return nil
+end
+
+local function stopSmoke(id: number)
+    local showing = smoking[id]
+    if showing then
+        showing.handle:stop()
+        smoking[id] = nil
+    end
+end
+
+local function keepSmoking(vehicle: ServerEntity, name: string?, now: number)
+    local showing = smoking[vehicle.id]
+    if showing and showing.name == name and now < showing.nextAt then
+        return
+    end
+    stopSmoke(vehicle.id)
+    if name then
+        local handle = Effects.play(name, engineSpot(vehicle), { attachTo = vehicle })
+        smoking[vehicle.id] = { name = name, handle = handle, nextAt = now + SMOKE_EVERY }
+    end
+end
+
+local function keepBurning(vehicle: ServerEntity, state: State, seconds: number, now: number)
+    state.health -= state.most * FIRE_BELOW / settings.fireSeconds * seconds
+    publishHealth(vehicle, state)
+    if now >= (burning[vehicle.id] or 0) then
+        burning[vehicle.id] = now + FIRE_EVERY
+        Effects.play(FIRE, engineSpot(vehicle), { attachTo = vehicle })
+    end
+    if state.health <= 0 then
+        burning[vehicle.id] = nil
+        wreck(vehicle, state.attacker)
+    end
+end
+
+stopShowing = function(id: number)
+    stopSmoke(id)
+    burning[id] = nil
+end
+
+Events.FixedUpdate:connect(function(seconds: number)
+    local now = Timers.now()
+    for id, state in states do
+        local vehicle = state.vehicle
+        if not vehicle:isValid() or isWrecked(vehicle) then
+            stopShowing(id)
+            continue
+        end
+        local share = if state.most > 0 then state.health / state.most else 1
+        keepSmoking(vehicle, smokeFor(share), now)
+        if settings.fire and share < FIRE_BELOW and share > 0 then
+            keepBurning(vehicle, state, seconds, now)
+        else
+            burning[id] = nil
+        end
+    end
+end)
+
+-- ============================================================
+-- 9. Repairing
 -- ============================================================
 
 local function fixPart(vehicle: ServerEntity, state: State, part: string)

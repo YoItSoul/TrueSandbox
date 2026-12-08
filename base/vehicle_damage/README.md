@@ -4,7 +4,7 @@ Vehicles take damage from bullets, blasts, and blows:
 
 - **Wheels** shot enough go flat. A flat wheel stays on, its corner sits low, and it doesn't drive any more.
 - **Parts** shot enough come off, like a kart's nose or engine. The piece falls away and fades after a few seconds.
-- **The whole vehicle** has health too. When it runs out, every part still on is blown off, the wheels go flat, and it blows up, hurting whoever is in it and near it. What's left is a burnt wreck nobody can get in, which fades after a minute.
+- **The whole vehicle** has health too. Below half of it the engine smokes, and below a quarter the smoke turns black. Below a tenth it catches fire, which burns the rest of its health away in 10 seconds, time enough to get out. When it runs out, every part still on is blown off, the wheels go flat, and it blows up, hurting whoever is in it and near it. What's left is a burnt wreck nobody can get in, which fades after a minute.
 
 The tool gun's **Repair** tool (under Building) fixes them. Click where a missing part goes, or on a flat wheel, to fix that. Right click fixes the whole vehicle, a wreck too.
 
@@ -13,6 +13,7 @@ The tool gun's **Repair** tool (under Building) fixes them. Click where a missin
 - Parts that come off are a vehicle model's own `parts` in its models.toml that have a `"none"` choice, and a point with the same name in `points`, marking where the part is. A hit within `partReach` of the point is a hit on that part.
 - A model named after the vehicle and the part, in the vehicle's mod, is the piece that falls: the kart's `nose` falls as `kart_nose`. Make it from the part's meshes, with its origin on the part's point. Without one, the part just goes.
 - Wheels need nothing: every vehicle's wheels can go flat.
+- Smoke and fire come from the model's `engine` point, or from the middle of its roof when it has none.
 - models.toml's `health` is the whole vehicle's health. Without it, the vehicle's health is what its parts and wheels add up to. A hit on a part or wheel takes health off both it and the whole vehicle. Explosions and hits elsewhere take it off the whole vehicle only.
 - Say what each part and wheel takes from a server script of your vehicle's mod, with `vehicle_damage:define`. Give your mod an optional dependency on `vehicle_damage`, so it loads after this one hears it:
 
@@ -41,11 +42,15 @@ vehicle_damage = { version = "0.1", optional = true }
 | `knockSpeed` | 0 to 30 m/s | 4 | How fast a part flies off. |
 | `pieceSeconds` | 0 to 600 | 6 | How long pieces lie before they fade. |
 | `wreckSeconds` | 0 to 600 | 60 | How long a wreck stays before it fades. 0 keeps wrecks. |
+| `fire` | true or false | true | Whether a vehicle below a tenth of its health catches fire and burns down. With `false`, it only smokes. |
+| `fireSeconds` | 1 to 120 | 10 | How long the fire takes to burn that last tenth away. |
+| `explode` | true or false | true | Whether a vehicle that runs out of health blows up. Without the blast, it's still a wreck. |
 
 ```lua
 Messages.post("vehicle_damage:setup", { wreckSeconds = 0, crashShare = 0.05 })
 ```
 
+- A vehicle that burns down is blown up by whoever hurt it last.
 - When a vehicle is wrecked, it posts `vehicle_damage:wrecked` on the server, with `vehicle` (its id) and `model` (its full id), for a game mode that counts them.
 - Each vehicle has the entity value `vehicle_health`, how much health it has left from 0 to 1, to a whole percent, which everyone can read. The vehicles mod's driver readout shows it as a bar.
 - A wreck has the entity value `vehicle_damage_wrecked` set to `true`, no seats, and a dark `color`. Repair's right click takes all three away.
@@ -56,4 +61,5 @@ Messages.post("vehicle_damage:setup", { wreckSeconds = 0, crashShare = 0.05 })
 
 - `shared/repair.luau`: the Repair tool, for the tool gun's list.
 - `client/repair.luau`: loads the tool on players' games.
-- `server/vehicle_damage.luau`: health, flat wheels, parts coming off, wrecks, and repairing.
+- `server/vehicle_damage.luau`: health, flat wheels, parts coming off, wrecks, smoke and fire, and repairing.
+- `assets/effects/`: the engine's smoke, black smoke, and fire. The smoke puffs are drawn by `base/drones/source/make_smoke_puffs.py`, and the flame by `base/true/source/make_barrel_fire.py`.
