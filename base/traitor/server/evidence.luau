@@ -342,7 +342,10 @@ local function finishWiping(player: ServerPlayer, mark: Mark)
 end
 
 local function keepWiping(player: ServerPlayer, now: number)
-    local blood = if player.isAlive and player.using then markInReach(player, "blood") else nil
+    -- Use held on something else (a door, a gun lying in the blood)
+    -- isn't wiping.
+    local isFree = player.isAlive and player.using and Use.targetOf(player) == nil
+    local blood = if isFree then markInReach(player, "blood") else nil
     local job = wiping[player.matchId]
     if not blood then
         stopWiping(player)
