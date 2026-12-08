@@ -60,5 +60,6 @@ print(player.name, player.health, player.isAlive)
 | `seat`, `seatNumber` |  | See [Seats](/api/seats/). |
 | `activeWeapon`, `inventory` |  | See [Weapons](/api/weapons/). The old `weapons` field still works, but it's deprecated. |
 | `weaponsAway` | `boolean` | Only on the server, which can change it. `true` puts the weapon in hand away and keeps every weapon away. See [Putting weapons away](/api/weapons/#putting-weapons-away). |
+| `switchesWeapons` | `boolean` | Only on the server, which can change it. `false` keeps the mouse wheel and the next and previous weapon keys from changing weapons, so a tool can use them; slot keys still work. It's `true` until changed. |
 
 On a client, `LocalPlayer` is this game's player. Before you join, `isAlive`, `isSpectating`, and `isValid()` are all `false`. Reading anything else gives an error until `Events.LocalPlayerSpawned` fires.

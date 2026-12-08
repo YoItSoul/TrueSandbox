@@ -1,0 +1,29 @@
+---
+title: Input.holdLook
+description: Keeps the view still while your mod turns something with the mouse.
+member: Input.holdLook
+summary: Keeps the view still while your mod turns something with the mouse.
+group: The mouse
+related: [ClientEvents.HeldLookMoved, Input.captureMouse]
+guide: /api/input/#turning-something-with-the-look
+---
+
+Keeps the view still while your mod turns something with the mouse or the right stick. `Input.holdLook(false)` lets the view turn again.
+
+```lua client
+local turning = Input.action("my_tool_turn", { keys = { "R" } })
+turning.pressed:connect(function()
+    Input.holdLook(true)
+end)
+turning.released:connect(function()
+    Input.holdLook(false)
+end)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `isHeld` | `boolean` | `true` holds the view still for your mod, and `false` lets it go. |
+
+While any mod holds it, the turns the view would have made go to [`Events.HeldLookMoved`](/api/events/held-look-moved/), for each mod that holds it. The hold ends when your mod lets go or is unloaded. Holding it changes nothing on the server and no setting.

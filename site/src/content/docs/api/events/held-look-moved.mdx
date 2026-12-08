@@ -1,0 +1,25 @@
+---
+title: Events.HeldLookMoved
+description: Fires each frame the player moves the mouse or the right stick while your mod holds the look.
+member: ClientEvents.HeldLookMoved
+summary: Fires each frame the player moves the mouse or the right stick while your mod holds the look.
+group: Input and menus
+related: [Input.holdLook]
+guide: /api/input/#turning-something-with-the-look
+---
+
+Fires each frame the player moves the mouse or the right stick while your mod holds the look with [`Input.holdLook(true)`](/api/input/hold-look/). It carries the turn the view would have made, so a ghost or a held thing can turn by it.
+
+```lua client
+local yaw = 0
+Events.HeldLookMoved:connect(function(right, up)
+    yaw += right
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `right` | `number` | Degrees to the right, after the player's sensitivity. |
+| `up` | `number` | Degrees up, after the player's sensitivity and their choice of inverted look. |

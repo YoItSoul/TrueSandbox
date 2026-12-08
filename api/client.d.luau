@@ -935,6 +935,7 @@ export type ClientEvents = CommonEvents & {
     InputDeviceChanged: Signal<InputDevice>,
     ScreenResized: Signal<number, number>,
     ToastShown: Signal<Toast>, -- experimental
+    HeldLookMoved: Signal<number, number>, -- experimental
     PermissionsChanged: Signal<Player>,
     RolesChanged: Signal<Player, { string }, { string }>,
     StatusAdded: Signal<Entity, AppliedStatus>,
@@ -1357,6 +1358,7 @@ declare Input: {
     captureMouse: () -> (),
     setMouseFree: (isFree: boolean) -> (), -- deprecated: use freeMouse or captureMouse
     isMouseFree: () -> boolean,
+    holdLook: (isHeld: boolean) -> (), -- experimental
     pointer: () -> Point2?, -- experimental
 }
 

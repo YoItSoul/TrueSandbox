@@ -148,6 +148,23 @@ menu.backPressed:connect(function()
 end)
 ```
 
+## Turning something with the look
+
+A tool that turns a ghost or a held thing with the mouse holds the look while its key is down: `Input.holdLook(true)` keeps the view still, and [`Events.HeldLookMoved`](/api/events/held-look-moved/) gets the degrees right and up the view would have turned. `Input.holdLook(false)` lets go. On the server, [`player.switchesWeapons = false`](/api/players/fields/) keeps the mouse wheel for a tool in the same way.
+
+```lua client
+local turn = Input.action("my_tool_turn", { keys = { "R" } })
+turn.pressed:connect(function()
+    Input.holdLook(true)
+end)
+turn.released:connect(function()
+    Input.holdLook(false)
+end)
+Events.HeldLookMoved:connect(function(right, up)
+    -- turn the ghost by right and up degrees
+end)
+```
+
 ## The game's keys
 
 A few keys and windows belong to the game, not to any mod:

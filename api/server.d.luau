@@ -540,6 +540,9 @@ declare extern type ServerPlayer extends Player with
     -- true puts the weapon in hand away and keeps every weapon away: no firing, reloading, or
     -- changing weapons. false brings back the one that was out.
     weaponsAway: boolean
+    -- false keeps the mouse wheel and the next and previous weapon keys from changing weapons, so
+    -- a tool can use them. Slot keys still work.
+    switchesWeapons: boolean -- experimental
     function weaponsIn(self, slot: WeaponSlot): { ServerWeapon }
     function setValue(self, key: string, value: (JsonValue | Entity)?, options: ValueOptions?): ()
     function getEntity(self, key: string): ServerEntity?

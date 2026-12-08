@@ -3796,6 +3796,15 @@
 			"experimental": false
 		}
 	],
+	"ClientEvents.HeldLookMoved": [
+		{
+			"declaration": "ClientEvents.HeldLookMoved: Signal<number, number>",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"ClientEvents.InputDeviceChanged": [
 		{
 			"declaration": "ClientEvents.InputDeviceChanged: Signal<InputDevice>",
@@ -9387,6 +9396,15 @@
 				"client"
 			],
 			"experimental": false
+		}
+	],
+	"Input.holdLook": [
+		{
+			"declaration": "Input.holdLook: (isHeld: boolean) -> ()",
+			"realms": [
+				"client"
+			],
+			"experimental": true
 		}
 	],
 	"Input.isMouseFree": [
@@ -19575,6 +19593,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"ServerPlayer.switchesWeapons": [
+		{
+			"declaration": "ServerPlayer.switchesWeapons: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"ServerPlayer.triggerDown": [
