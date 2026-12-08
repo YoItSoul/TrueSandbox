@@ -321,6 +321,24 @@ export type MeleeSettings = {
     read animation: string?,
 }
 
+-- Reload times for the cases a gun's animations play. Shells win, then lowAmmo, then byMissing.
+-- byMissing lists the seconds with 1, 2, 3, ... rounds missing. lowAmmo is a reload with rounds
+-- left but fewer than below.
+export type ReloadCaseSettings = {
+    read byMissing: { number }?,
+    read lowAmmo: { read below: number, read seconds: number }?,
+    read shells: ShellReloadSettings?,
+}
+
+-- A reload that loads one round per loop: the start (startSeconds, or emptyStartSeconds when the
+-- gun is empty, which loads the first round), a loop for each round after, then the finish.
+export type ShellReloadSettings = {
+    read startSeconds: number,
+    read emptyStartSeconds: number,
+    read loopSeconds: number,
+    read finishSeconds: number,
+}
+
 export type WeaponDefinition = {
     read name: string,
     read title: string?,
@@ -344,7 +362,10 @@ export type WeaponDefinition = {
     read spread: number?,
     read reloadSeconds: number?,
     read emptyReloadSeconds: number?,
+    read reloadCases: ReloadCaseSettings?,
+    read cycleSeconds: number?,
     read drawSeconds: number?,
+    read equipSeconds: number?,
     read holsterSeconds: number?,
     read quickSwitchSeconds: number?,
     read aimZoom: number?,
@@ -449,7 +470,14 @@ export type WeaponDescriptor = {
     read spread: number,
     read reloadSeconds: number,
     read emptyReloadSeconds: number,
+    read reloadCases: {
+        read byMissing: { number },
+        read lowAmmo: { read below: number, read seconds: number }?,
+        read shells: ShellReloadSettings?,
+    }?,
+    read cycleSeconds: number,
     read drawSeconds: number,
+    read equipSeconds: number?,
     read holsterSeconds: number,
     read quickSwitchSeconds: number,
     read aimZoom: number,

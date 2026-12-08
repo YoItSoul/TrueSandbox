@@ -1430,6 +1430,10 @@ all           read RecoilSettings.recovery: number?
 all           read RecoilSettings.recoveryDelay: number?
 all           read RecoilSettings.sideways: number?
 client        export type Reflections = "off" | "half" | "full"
+all           export type ReloadCaseSettings = {...}
+all           read ReloadCaseSettings.byMissing: { number }?
+all           read ReloadCaseSettings.lowAmmo: { read below: number, read seconds: number }?
+all           read ReloadCaseSettings.shells: ShellReloadSettings?
 all           export type RequestAnswer = {...}
 all           read RequestAnswer.allowed: boolean
 all           read RequestAnswer.reason: string?
@@ -1893,6 +1897,11 @@ client        export type ShadowQuality = "low" | "medium" | "high" | "ultra"
 all           export type SharedSpawnlist = {...}
 all           SharedSpawnlist.add: (item: SpawnItemDefinition) -> SpawnItem
 all           SharedSpawnlist.all: () -> { SpawnItem }
+all           export type ShellReloadSettings = {...}
+all           read ShellReloadSettings.emptyStartSeconds: number
+all           read ShellReloadSettings.finishSeconds: number
+all           read ShellReloadSettings.loopSeconds: number
+all           read ShellReloadSettings.startSeconds: number
 server        export type Shot = {...}
 server        Shot.beam: (self: Shot, options: BeamShotOptions?) -> ServerRaycastHit?
 server        read Shot.charge: number
@@ -2714,10 +2723,12 @@ all           read WeaponDefinition.arms: string?
 all           read WeaponDefinition.attachmentSlots: { string }?
 all           read WeaponDefinition.burstRounds: number?
 all           read WeaponDefinition.charge: ChargeSettings?
+all           read WeaponDefinition.cycleSeconds: number?
 all           read WeaponDefinition.damage: number?
 all           read WeaponDefinition.drawSeconds: number?
 all           read WeaponDefinition.effects: WeaponEffectSettings?
 all           read WeaponDefinition.emptyReloadSeconds: number?
+all           read WeaponDefinition.equipSeconds: number?
 all           read WeaponDefinition.feel: string?
 all           read WeaponDefinition.fireMode: FireMode?
 all           read WeaponDefinition.fireModes: { FireMode }?
@@ -2737,6 +2748,7 @@ all           read WeaponDefinition.priority: number?
 all           read WeaponDefinition.quickSwitchSeconds: number?
 all           read WeaponDefinition.range: number?
 all           read WeaponDefinition.recoil: RecoilSettings?
+all           read WeaponDefinition.reloadCases: ReloadCaseSettings?
 all           read WeaponDefinition.reloadSeconds: number?
 all           read WeaponDefinition.reserveAmmo: number?
 all           read WeaponDefinition.roundsPerMinute: number?
@@ -2755,9 +2767,11 @@ all           read WeaponDescriptor.arms: string?
 all           read WeaponDescriptor.attachmentSlots: { string }
 all           read WeaponDescriptor.burstRounds: number
 all           read WeaponDescriptor.charge: { read seconds: number, read minCharge: number, read whenFull: boolean }?
+all           read WeaponDescriptor.cycleSeconds: number
 all           read WeaponDescriptor.damage: number
 all           read WeaponDescriptor.drawSeconds: number
 all           read WeaponDescriptor.emptyReloadSeconds: number
+all           read WeaponDescriptor.equipSeconds: number?
 all           read WeaponDescriptor.feel: string?
 all           read WeaponDescriptor.fireMode: FireMode
 all           read WeaponDescriptor.fireModes: { FireMode }
@@ -2772,6 +2786,7 @@ all           read WeaponDescriptor.priority: number
 all           read WeaponDescriptor.quickSwitchSeconds: number
 all           read WeaponDescriptor.range: number
 all           read WeaponDescriptor.recoil: { read kick: number, read sideways: number, read recovery: number, read recoveryDelay: number }
+all           read WeaponDescriptor.reloadCases: { read byMissing: { number }, read lowAmmo: { read below: number, read seconds: number }?, read shells: ShellReloadSettings? }?
 all           read WeaponDescriptor.reloadSeconds: number
 all           read WeaponDescriptor.reserveAmmo: number
 all           read WeaponDescriptor.roundsPerMinute: number

@@ -15998,6 +15998,39 @@
 			"experimental": false
 		}
 	],
+	"ReloadCaseSettings.byMissing": [
+		{
+			"declaration": "read ReloadCaseSettings.byMissing: { number }?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ReloadCaseSettings.lowAmmo": [
+		{
+			"declaration": "read ReloadCaseSettings.lowAmmo: { read below: number, read seconds: number }?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ReloadCaseSettings.shells": [
+		{
+			"declaration": "read ReloadCaseSettings.shells: ShellReloadSettings?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"RequestAnswer.allowed": [
 		{
 			"declaration": "read RequestAnswer.allowed: boolean",
@@ -20634,6 +20667,50 @@
 				"shared"
 			],
 			"experimental": true
+		}
+	],
+	"ShellReloadSettings.emptyStartSeconds": [
+		{
+			"declaration": "read ShellReloadSettings.emptyStartSeconds: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ShellReloadSettings.finishSeconds": [
+		{
+			"declaration": "read ShellReloadSettings.finishSeconds: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ShellReloadSettings.loopSeconds": [
+		{
+			"declaration": "read ShellReloadSettings.loopSeconds: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"ShellReloadSettings.startSeconds": [
+		{
+			"declaration": "read ShellReloadSettings.startSeconds: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
 		}
 	],
 	"Shot.beam": [
@@ -28587,6 +28664,17 @@
 			"experimental": false
 		}
 	],
+	"WeaponDefinition.cycleSeconds": [
+		{
+			"declaration": "read WeaponDefinition.cycleSeconds: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"WeaponDefinition.damage": [
 		{
 			"declaration": "read WeaponDefinition.damage: number?",
@@ -28623,6 +28711,17 @@
 	"WeaponDefinition.emptyReloadSeconds": [
 		{
 			"declaration": "read WeaponDefinition.emptyReloadSeconds: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"WeaponDefinition.equipSeconds": [
+		{
+			"declaration": "read WeaponDefinition.equipSeconds: number?",
 			"realms": [
 				"server",
 				"client",
@@ -28840,6 +28939,17 @@
 			"experimental": false
 		}
 	],
+	"WeaponDefinition.reloadCases": [
+		{
+			"declaration": "read WeaponDefinition.reloadCases: ReloadCaseSettings?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"WeaponDefinition.reloadSeconds": [
 		{
 			"declaration": "read WeaponDefinition.reloadSeconds: number?",
@@ -29027,6 +29137,17 @@
 			"experimental": false
 		}
 	],
+	"WeaponDescriptor.cycleSeconds": [
+		{
+			"declaration": "read WeaponDescriptor.cycleSeconds: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"WeaponDescriptor.damage": [
 		{
 			"declaration": "read WeaponDescriptor.damage: number",
@@ -29052,6 +29173,17 @@
 	"WeaponDescriptor.emptyReloadSeconds": [
 		{
 			"declaration": "read WeaponDescriptor.emptyReloadSeconds: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"WeaponDescriptor.equipSeconds": [
+		{
+			"declaration": "read WeaponDescriptor.equipSeconds: number?",
 			"realms": [
 				"server",
 				"client",
@@ -29206,6 +29338,17 @@
 	"WeaponDescriptor.recoil": [
 		{
 			"declaration": "read WeaponDescriptor.recoil: { read kick: number, read sideways: number, read recovery: number, read recoveryDelay: number }",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"WeaponDescriptor.reloadCases": [
+		{
+			"declaration": "read WeaponDescriptor.reloadCases: { read byMissing: { number }, read lowAmmo: { read below: number, read seconds: number }?, read shells: ShellReloadSettings? }?",
 			"realms": [
 				"server",
 				"client",
@@ -33101,6 +33244,17 @@
 			"experimental": false
 		}
 	],
+	"type ReloadCaseSettings": [
+		{
+			"declaration": "export type ReloadCaseSettings = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"type RequestAnswer": [
 		{
 			"declaration": "export type RequestAnswer = {...}",
@@ -33622,6 +33776,17 @@
 				"shared"
 			],
 			"experimental": true
+		}
+	],
+	"type ShellReloadSettings": [
+		{
+			"declaration": "export type ShellReloadSettings = {...}",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
 		}
 	],
 	"type Shot": [

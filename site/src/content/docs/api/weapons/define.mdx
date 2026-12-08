@@ -2,7 +2,7 @@
 title: Weapons.define
 description: Defines a weapon. Call it in shared/ so both sides know it.
 member: WeaponsService.define
-covers: [WeaponDefinition, WeaponDescriptor, WeaponEffectSettings, WeaponPositionSettings, FireMode, ChargeSettings, RecoilSettings, GunRecoilSettings, MeleeSettings, ViewMotionSettings]
+covers: [WeaponDefinition, WeaponDescriptor, WeaponEffectSettings, WeaponPositionSettings, FireMode, ChargeSettings, RecoilSettings, GunRecoilSettings, MeleeSettings, ViewMotionSettings, ReloadCaseSettings, ShellReloadSettings]
 summary: Defines a weapon. Call it in shared/ so both sides know it.
 group: Defining
 related: [WeaponsService.get, Weapons.onFire, ServerPlayer:giveWeapon]
@@ -40,7 +40,10 @@ return table.freeze({ Rifle = Rifle })
 | `burstRounds` | `number?` | How many rounds a burst fires. The default is 3. |
 | `roundsPerMinute`, `damage`, `range`, `spread` | `number?` | They default to 600, 25, 300 m, and 0.5°. |
 | `reloadSeconds`, `emptyReloadSeconds` | `number?` | They default to 2 and 2.5. |
+| `reloadCases` | `ReloadCaseSettings?` | Reload times for the cases your animations play, which win over `reloadSeconds`. `byMissing` lists the seconds with 1, 2, 3, ... rounds missing. `lowAmmo = { below, seconds }` is a reload with rounds left but fewer than `below`. `shells = { startSeconds, emptyStartSeconds, loopSeconds, finishSeconds }` loads one round per loop, as a pump shotgun does: an empty gun's start loads the first one. Shells win, then `lowAmmo`, then `byMissing`. |
+| `cycleSeconds` | `number?` | The least time from one shot to the next, like a bolt or pump being worked. It wins over `roundsPerMinute` when it's longer. The default is 0. |
 | `drawSeconds`, `holsterSeconds`, `quickSwitchSeconds` | `number?` | They default to 0.5, 0.4, and 0.25. |
+| `equipSeconds` | `number?` | How long a player's first draw of the weapon takes, while its `equip` animation plays. Later draws take `drawSeconds`. |
 | `kind` | `"weapon" \| "tool"` | A tool never fires. Use [`onAction`](/api/weapons/on-action/) to handle its buttons. |
 | `charge` | `ChargeSettings?` | Makes the weapon charge, as `{ seconds, minCharge, whenFull }`. It fires when you let go, or when it's full. |
 | `recoil` | `RecoilSettings?` | The aim kick, as `{ kick, sideways, recovery, recoveryDelay }`. It changes where shots go. |
