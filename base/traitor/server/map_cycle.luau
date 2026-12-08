@@ -185,15 +185,18 @@ local function closeVote()
     moveOn(offered[best], WINNER_SECONDS)
 end
 
-local function openVote()
+local voteEndsAt = 0
+
+local function openData(): { endsAt: number, rounds: number, mapName: string }
     local current = Session.current()
+    return { endsAt = voteEndsAt, rounds = roundsHere, mapName = if current then current.map.name else "" }
+end
+
+local function openVote()
     isVoting = true
     table.clear(votes)
-    Net.broadcast(MapVote.Open, {
-        endsAt = Timers.now() + MapVote.SECONDS,
-        rounds = roundsHere,
-        mapName = if current then current.map.name else "",
-    })
+    voteEndsAt = Timers.now() + MapVote.SECONDS
+    Net.broadcast(MapVote.Open, openData())
     sendTally()
     Timers.after(MapVote.SECONDS, closeVote)
 end
@@ -239,9 +242,16 @@ Net.listen(MapVote.Cast, function(player, data)
     sendTally()
 end)
 
+-- Someone joining gets the maps, and, while the vote is open, the vote
+-- too, so they can have their say.
 Events.PlayerJoined:connect(function(player)
-    if #offered >= 2 then
-        sendMaps(player)
+    if #offered < 2 then
+        return
+    end
+    sendMaps(player)
+    if isVoting then
+        Net.sendTo(MapVote.Open, player, openData())
+        sendTally()
     end
 end)
 
