@@ -36,7 +36,7 @@ end)
 | `wheel` | `number` | Which wheel, from 1, in the order its models.toml lists them. |
 | `tyre` | `VehicleTyre` | `"whole"`, `"flat"` or `"rim"`. |
 
-`entity.wheels` reads them, on the server and on players' games: a `VehicleWheelState` for each wheel, `{ position, radius, tyre, isFlat }`. `position` is where it's mounted in the vehicle's own space, `radius` its size now, and `isFlat` is `true` for any tyre but `"whole"`. On the server each also says whether it touches the ground (`inContact`), and while it does, how much it slides (`slip`, from 0 gripping to 1 sliding freely) and the `surface` under it (`""` when its model names none), for skid marks, tyre squeal or rim sparks. It's `nil` for an entity that isn't a vehicle. A save keeps the tyres, as `tyres`; a save that lists `flatWheels` still loads.
+`entity.wheels` reads them, on the server and on players' games: a `VehicleWheelState` for each wheel, `{ position, radius, tyre, isFlat }`. `position` is where it's mounted in the vehicle's own space, `radius` its size now, and `isFlat` is `true` for any tyre but `"whole"`. Each says how fast it turns, `turnsPerSecond` (forward is positive), for a flat's flapping or a rim's grind: the server reads the wheel itself, and players' games use the speed they show it rolling at. On the server each also says whether it touches the ground (`inContact`), and while it does, how much it slides (`slip`, from 0 gripping to 1 sliding freely) and the `surface` under it (`""` when its model names none), for skid marks, tyre squeal or rim sparks. It's `nil` for an entity that isn't a vehicle. A save keeps the tyres, as `tyres`; a save that lists `flatWheels` still loads.
 
 ## Errors
 

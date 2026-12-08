@@ -28548,6 +28548,17 @@
 			"experimental": true
 		}
 	],
+	"VehicleWheelState.turnsPerSecond": [
+		{
+			"declaration": "read VehicleWheelState.turnsPerSecond: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"VehicleWheelState.tyre": [
 		{
 			"declaration": "read VehicleWheelState.tyre: VehicleTyre",
