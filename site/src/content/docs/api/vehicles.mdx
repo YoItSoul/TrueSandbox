@@ -62,7 +62,7 @@ A vehicle's models.toml can give it [`lights`](/start/mod-format/#vehicles): lam
 | --- | --- |
 | [`vehicle:setLights({ [name] = on })`](/api/entities/set-lights/) | Turns lights on (`true`) or off (`false`), or sets them flashing (a list of seconds on then off, like `{ 0.4, 0.4 }`). Lights you don't name stay as they are. |
 | [`vehicle:setLightBroken(name, broken?)`](/api/entities/set-light-broken/) | Breaks a light, so it stays dark while on, or mends it with `false`. |
-| `vehicle.lights` | Each light by name: `{ on, broken, flash }`. |
+| `vehicle.lights` | Each light by name: `{ on, broken, flash, flashSeconds, lit }`. `lit` says whether it shines right now, so a blinker's click can follow it. |
 
 Every player's game draws them, and flashing lights flash in step on every screen with nothing more sent. Saves keep them. Nothing turns lights on by itself: a mod decides when the brake lights come on or the blinkers flash. Base's vehicle_lights mod does that for lights with the usual names, like `head`, `brake` and `blink_l`: see [Base mod contracts](/start/base-mod-contracts/#vehicle-lights).
 

@@ -5,6 +5,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 ## Unreleased
 
 ### New in 0.2
+- **Lit lights.** `vehicle.lights` adds `lit`, whether a light shines right now, flash included, and `flashSeconds`, how long ago its flash started, both on the shared clock. Docs: [entity:setLights()](https://truedocs.studioblack.dev/api/entities/set-lights/).
 - **Wheel contact.** On the server, each of `vehicle.wheels` says whether it touches the ground (`inContact`), how much it slides (`slip`, 0 to 1) and the `surface` under it, for skid marks, tyre squeal and rim sparks. Docs: [entity:setWheelTyre()](https://truedocs.studioblack.dev/api/entities/set-wheel-tyre/).
 - **Vehicle lights.** `lights` in a vehicle's models.toml gives it lamps and glowing lenses by name. `vehicle:setLights({ head = true, blink_l = { 0.4, 0.4 } })` turns them on, off or flashing, in step on every screen, and `vehicle:setLightBroken(name)` breaks one. Saves keep them. Docs: [Lights](https://truedocs.studioblack.dev/api/vehicles/#lights).
 - **Anti-roll bars and a handbrake.** `anti_roll` in a vehicle's models.toml keeps each axle level, so it leans less and rolls over less. `drive({ handbrake = true })` locks the wheels that don't steer and halves their grip. Docs: [models.toml](https://truedocs.studioblack.dev/start/mod-format/#vehicles), [Vehicles](https://truedocs.studioblack.dev/api/vehicles/).

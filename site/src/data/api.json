@@ -28416,6 +28416,28 @@
 			"experimental": true
 		}
 	],
+	"VehicleLightState.flashSeconds": [
+		{
+			"declaration": "read VehicleLightState.flashSeconds: number?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"VehicleLightState.lit": [
+		{
+			"declaration": "read VehicleLightState.lit: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"VehicleLightState.on": [
 		{
 			"declaration": "read VehicleLightState.on: boolean",

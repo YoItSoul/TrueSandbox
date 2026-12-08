@@ -26,7 +26,7 @@ Setting a light to the same flash it already has keeps it in step, so a mod can 
 | --- | --- | --- |
 | `lights` | `{ [string]: boolean \| { number } }` | Each light's name and `true`, `false`, or its flash: 2 to 16 times from 0.02 to 10 seconds. |
 
-`entity.lights` reads them, on the server and on players' games: a `VehicleLightState` for each light name, `{ on, broken, flash }`. It's `nil` for an entity that isn't a vehicle. A save keeps them, as `lights`.
+`entity.lights` reads them, on the server and on players' games: a `VehicleLightState` for each light name, `{ on, broken, flash }`. A flashing light also has `flashSeconds`, how long ago its flash started, and every light has `lit`, whether it shines right now: on, not broken, and in the on part of its flash. Both come from the clock every player's game shares with the server, so a blinker's click that follows `lit` is in step with the lamp. It's `nil` for an entity that isn't a vehicle. A save keeps them, as `lights`.
 
 ## Errors
 

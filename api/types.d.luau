@@ -775,6 +775,8 @@ export type VehicleLightState = { -- experimental
     read on: boolean, -- experimental
     read broken: boolean, -- experimental
     read flash: { number }?, -- experimental
+    read flashSeconds: number?, -- experimental
+    read lit: boolean, -- experimental
 }
 
 --- A shape for Physics.cast and Physics.overlap: a box of that size, a sphere of that radius, or a
