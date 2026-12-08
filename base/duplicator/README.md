@@ -9,6 +9,7 @@ One tool gun tool, **Duplicator**, under Building, for copying builds. Copy a bu
 - Each pasted thing goes through the server's spawn rules, like Sandbox's prop limit. The toast says how many were left out. Things from mods the server doesn't have are skipped.
 - **Save** at the top of the Duplicator's panel (in the spawn menu's tools column) keeps what you copied, named after the map and the time. Click a file and **Open** to put it in the duplicator. Right click a file (Y) for **Preview**, **Rename**, **Move** (to a folder), and **Delete**.
 - **Paste options:** **Where it was** pastes it exactly where it was copied. **Frozen after** is As copied, Frozen, or Unfrozen. **Ghost** sets how strongly the ghost shows. **Turn** and **Height** are what the keys change.
+- **Contraption spawner:** with something copied, **Reload** (R) makes a spawner where you aim: a steel block holding your copy. Its key spawns a fresh copy on its glowing pad, turned the way the spawner is, as yours, and a Button wired to that key works it too. Set the key, a **Spawn delay** (how long after the key the copy appears) and an **Undo delay** (how long each copy stays, 0 for good) under SPAWNER in the panel before you make it. A spawner spawns one copy at a time. You can have 5, each holding up to 50 things. Undo or Remove takes a spawner away.
 - Sandbox turns it on with `includes = ["duplicator"]`.
 
 ## Server settings
@@ -21,13 +22,16 @@ The first time it runs, the game writes `duplicator.toml` in the server's folder
 | `pasteSpeed` | 20 | Things a paste puts down each tick, shared by everyone pasting. |
 | `biggestFileMB` | 8 | The biggest file a player may open. |
 | `fileSeconds` | 2 | Seconds a player waits between saving or opening files. |
+| `mostSpawners` | 5 | Contraption spawners each player may have. |
+| `spawnerThings` | 50 | The most things a contraption spawner's copy may have. |
 
 ## For modders
 
 - Files are kept on each player's computer, in this mod's Storage (`file_storage`, 64 MB), never on the server. The server writes a file as JSON and sends it in pieces of 12 KB. Opening one sends it back a piece at a time, and the server checks it again.
 - A file could be made up by anyone, so a paste from a file brings back only the tool gun's values (`tools_...` and `tools:...`). A server mod whose values are safe to paste from a file says so: `Messages.post("duplicator:safe_values", { prefix = "my_mod_" })`. A copy made in the game keeps every value.
 - On a player's game, `Messages.post("duplicator:save")` saves their copy, and `Messages.post("duplicator:open", { name = "Tower" })` opens their newest file with that name (or, with no name, their newest file).
-- It uses two of the tool gun's messages: `"tools:give"` on the server, which Duplicate uses to hand you the tool, and `"tools:own_card"` on your game, so the panel in the spawn menu is this mod's own.
+- It uses the tool gun's messages: `"tools:give"` on the server, which Duplicate uses to hand you the tool; `"tools:own_card"` on your game, so the panel in the spawn menu is this mod's own; `"tools:own_reload"` and `"tools:reloaded"`, so R makes a spawner; and `"tools:bind_key"` and `"tools:key_changed"`, so a spawner's key works like a thruster's.
+- A spawner keeps its copy and settings in values (`duplicator_dupe`, `duplicator_key`, `duplicator_delay`, `duplicator_undo`), so it comes back from a map save or an in-game copy. A paste from a file leaves them out, so a spawner from a file holds nothing.
 - Don't edit the files in this folder (they're replaced when the game updates). To make your own, make a mod with its own id, and a game mode that includes it instead of this one.
 
 ## Files
@@ -37,6 +41,8 @@ The first time it runs, the game writes `duplicator.toml` in the server's folder
 - `server/modules/copying.luau`: what a copy takes, and where its origin is.
 - `server/modules/pasting.luau`: the paste queue, joints, attachments, and the undo step.
 - `server/modules/files.luau`: files in pieces, both ways, and checking a file that's opened.
+- `server/modules/spawners.luau`: contraption spawners, a kind of entity (`Entities.define`), and their keys.
+- `assets/models/spawner.glb`: made by `source/make_spawner.py`.
 - `client/duplicator.luau`: the keys that turn and raise a paste, and the progress bar.
 - `client/modules/tool.luau`: talking to the tool gun (`tools:list`, `tools:set`, `tools:pick`).
 - `client/modules/ghost.luau`: the ghost, and the outline of what you copied.

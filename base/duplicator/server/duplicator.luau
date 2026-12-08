@@ -11,6 +11,7 @@
 --   Duplicate (C and G menus)   the same, then hands you the duplicator
 --   Left click                  paste: modules/pasting.luau
 --   Save, Open                  files: modules/files.luau
+--   Reload                      a contraption spawner: modules/spawners.luau
 --
 -- The tool is defined in shared/duplicator.luau with Tools.define, so
 -- the tool gun runs it with Tools.use: a game mode can say no with
@@ -21,6 +22,7 @@ local Shared = require("../shared/duplicator")
 local Copying = require("./modules/copying")
 local Pasting = require("./modules/pasting")
 local Files = require("./modules/files")
+local Spawners = require("./modules/spawners")
 
 type Copy = Copying.Copy
 
@@ -45,6 +47,12 @@ local TEMPLATE = [[
 
 # Seconds a player waits between saving or opening files.
 # fileSeconds = 2
+
+# How many contraption spawners each player may have.
+# mostSpawners = 5
+
+# The most things a contraption spawner's copy may have.
+# spawnerThings = 50
 ]]
 
 local function numberIn(values: { [string]: JsonValue }, key: string, default: number, low: number, high: number): number
@@ -59,6 +67,10 @@ end
 local values: { [string]: JsonValue } = loaded.values or {}
 local mostThings = numberIn(values, "mostThings", 500, 1, 5000)
 Pasting.setSpeed(numberIn(values, "pasteSpeed", 20, 1, 500))
+Spawners.setUp({
+    mostSpawners = numberIn(values, "mostSpawners", 5, 0, 100),
+    spawnerThings = numberIn(values, "spawnerThings", 50, 1, 500),
+})
 Files.setUp({
     mostThings = mostThings,
     biggestFile = numberIn(values, "biggestFileMB", 8, 0.1, 64) * 1024 * 1024,
@@ -177,6 +189,24 @@ end)
 
 Net.listen(Shared.Holding, function(player, holding)
     player.switchesWeapons = not holding.isOut
+end)
+
+-- Reload with the duplicator picked makes a contraption spawner. The
+-- tool gun hands us Reload, with the player's settings for the tool,
+-- instead of moving to the next tool.
+Messages.post("tools:own_reload", { tool = Shared.TOOL })
+
+Messages.listen("tools:reloaded", function(data: JsonValue?, _from: string)
+    local asked = if type(data) == "table" then data :: any else nil
+    local player = if asked and asked.tool == Shared.TOOL and type(asked.player) == "string" then Players.get(asked.player) else nil
+    if not player or type(asked.settings) ~= "table" then
+        return
+    end
+    local settings = asked.settings
+    local key = if type(settings.spawnKey) == "string" then settings.spawnKey else ""
+    local delay = if type(settings.spawnDelay) == "number" then settings.spawnDelay else 0
+    local undo = if type(settings.undoDelay) == "number" then settings.undoDelay else 0
+    Spawners.place(player, copies[player], key, delay, undo)
 end)
 
 Net.listen(Shared.SaveAsked, function(player)

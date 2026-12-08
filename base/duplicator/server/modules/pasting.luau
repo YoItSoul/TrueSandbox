@@ -37,6 +37,8 @@ export type Paste = {
     rotation: vector,
     frozen: number, -- 1 as copied, 2 frozen, 3 unfrozen
     values: boolean | { string },
+    quiet: boolean?, -- no progress or toast, unless something was left out
+    onDone: (({ ServerEntity }) -> ())?, -- what it made, once it's all down
 }
 
 type Job = Paste & {
@@ -84,7 +86,7 @@ local function regroup(job: Job, thing: ServerEntity)
 end
 
 local function tell(job: Job, share: number, done: boolean)
-    if job.player:isValid() then
+    if job.player:isValid() and not job.quiet then
         Net.sendTo(Shared.Progress, job.player, { label = "Pasting", share = share, done = done })
     end
 end
@@ -211,7 +213,12 @@ local function finish(job: Job)
     local made = job.madeList
     local title = if job.copy.name ~= "" then job.copy.name else "Paste"
     local said = if #made == 0 then "Nothing was pasted." else `Pasted {Copying.describe(#made, joined)}.`
-    Toasts.show(said .. (if job.skipped > 0 then leftOut(job.skipped) else ""), { to = job.player, key = "duplicator" })
+    if not job.quiet or job.skipped > 0 then
+        Toasts.show(said .. (if job.skipped > 0 then leftOut(job.skipped) else ""), { to = job.player, key = "duplicator" })
+    end
+    if job.onDone then
+        job.onDone(made)
+    end
     if #made == 0 then
         return
     end

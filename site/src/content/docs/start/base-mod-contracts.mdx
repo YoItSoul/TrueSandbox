@@ -232,9 +232,15 @@ Server and client. The tool gun's **Duplicator** (`duplicator:duplicator`), and 
 | `duplicator:save` | A client mod | duplicator | None. Saves the player's copy as a file on their computer. |
 | `duplicator:open` | A client mod | duplicator | `name` (optional): opens the player's newest file with that name, or their newest file. |
 | `tools:give` | A server mod | tools | `player` (a `matchId`) and `tool` (a tool's full name): picks that tool for the player and takes the tool gun out, if they have it. |
+| `tools:own_reload` | A server mod | tools | `tool` (a tool's full name): R with that tool picked posts `tools:reloaded` instead of moving to the next tool. The duplicator takes R for its contraption spawner. |
+| `tools:reloaded` | tools | The mod that took R | `player` (a `matchId`), `tool`, and `settings`: the player's settings for that tool, fitted like a click's. |
+| `tools:bind_key` | A server mod | tools | `thing` (an entity id), `key` (a key name, or `""` to unbind), and `toggles` (boolean). The thing's owner's key, or a Button wired to it, then works it, like a thruster. Binding it again replaces the key. |
+| `tools:key_changed` | tools | The mod that bound it | `thing` and `active`: the key went down (or toggled on), or up. |
 | `tools:own_card` | A client mod | tools | `tool` (a tool's full name): the tool gun leaves the spawn menu's settings area empty while that tool is picked, so the mod draws its own card there from `spawn_menu:tool_area`. |
 
-The server's `duplicator.toml` sets `mostThings` (500), `pasteSpeed` (20 things a tick), `biggestFileMB` (8), and `fileSeconds` (2).
+Reload (R) with something copied makes a contraption spawner where the player aims. Its key spawns a fresh copy on it, after its spawn delay, and its undo delay takes the copy away again.
+
+The server's `duplicator.toml` sets `mostThings` (500), `pasteSpeed` (20 things a tick), `biggestFileMB` (8), `fileSeconds` (2), `mostSpawners` (5 a player), and `spawnerThings` (50).
 
 ## The hand, carry, and the tool gun
 

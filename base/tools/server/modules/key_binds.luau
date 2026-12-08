@@ -114,6 +114,48 @@ end)
 
 Events.PlayerJoined:connect(shareKeys)
 
+-- ============================================================
+-- 4. Other mods' things
+-- ============================================================
+-- Another server mod's thing can be worked by its owner's keys too,
+-- and by a Button, like the duplicator's contraption spawner:
+--
+--   Messages.post("tools:bind_key", { thing = entity.id, key = "N", toggles = false })
+--
+-- Each change is posted back as "tools:key_changed" { thing, active }.
+-- Binding a thing again replaces its key, and a key of "" unbinds it.
+
+local MOST_KEY_LETTERS = 32
+local others: { [number]: Binding } = {}
+
+local function bindOther(thing: ServerEntity, key: string, toggles: boolean)
+    local before = others[thing.id]
+    if before then
+        before.isAlive = function()
+            return false
+        end
+        others[thing.id] = nil
+    end
+    local owner = thing.owner
+    if key == "" or not owner then
+        return
+    end
+    local id = thing.id
+    others[id] = bind(owner, key, toggles, function()
+        return thing:isValid()
+    end, function(active)
+        Messages.post("tools:key_changed", { thing = id, active = active })
+    end)
+end
+
+Messages.listen("tools:bind_key", function(data: JsonValue?, _from: string)
+    local asked = if type(data) == "table" then data :: any else nil
+    local thing = if asked and type(asked.thing) == "number" then Entities.get(asked.thing) else nil
+    if thing and type(asked.key) == "string" and #asked.key <= MOST_KEY_LETTERS then
+        bindOther(thing, asked.key, asked.toggles == true)
+    end
+end)
+
 return table.freeze({
     bind = bind,
     shareKeys = shareKeys,

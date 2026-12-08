@@ -3,7 +3,8 @@
 -- ============================================================
 -- The tool gun: how it works
 -- ============================================================
---   R            -> switch to the next tool
+--   R            -> switch to the next tool (or the picked tool's own
+--                   R, for a tool another mod defined and took R for)
 --   E            -> the tool menu (client/tool_menu.luau)
 --   Left click   -> use the tool on what you look at
 --   Right click  -> let go of a half-finished lasso, or for whips
@@ -802,10 +803,37 @@ end
 -- presses or lets go of a button. We only care about players'
 -- presses: the tools work on what a player looks at.
 
+-- A mod that defines a tool can take R for it, instead of R moving
+-- to the next tool, like the duplicator's contraption spawner:
+--
+--   Messages.post("tools:own_reload", { tool = "duplicator:duplicator" })
+--
+-- Then R with that tool picked posts "tools:reloaded" with the
+-- player's matchId, the tool's full name, and the player's settings
+-- for it, fitted like a click's.
+local ownReloads: { [string]: boolean } = {}
+
+Messages.listen("tools:own_reload", function(data: JsonValue?, _from: string)
+    local tool = if type(data) == "table" then (data :: any).tool else nil
+    if type(tool) == "string" then
+        ownReloads[tool] = true
+    end
+end)
+
+local function reload(player: ServerPlayer)
+    local tool = toolOf(stateOf(player))
+    if not (tool.defined and ownReloads[tool.name]) then
+        nextTool(player)
+        return
+    end
+    local settings: JsonValue = settingsFor(player, tool) :: any
+    Messages.post("tools:reloaded", { player = player.matchId, tool = tool.name, settings = settings })
+end
+
 local ON_PRESS: { [string]: (ServerPlayer) -> () } = {
     fire = use,
     aim = useOpposite,
-    reload = nextTool,
+    reload = reload,
 }
 
 Weapons.onAction(Shared.Weapon, function(person, action, isDown)

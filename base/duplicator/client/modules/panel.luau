@@ -14,6 +14,8 @@
 --                  on a controller) for Preview, Rename, Move, Delete
 --   PASTE          the paste options: the tool's own settings,
 --                  changed through the tool gun ("tools:set")
+--   SPAWNER        the key and delays a contraption spawner gets
+--                  when Reload makes one
 -- ============================================================
 
 local Shared = require("../../shared/duplicator")
@@ -50,9 +52,13 @@ type Widgets = {
     ghost: UISlider,
     turn: UISlider,
     height: UISlider,
+    spawnKey: UIButton,
+    spawnDelay: UISlider,
+    undoDelay: UISlider,
 }
 
 local widgets: Widgets? = nil
+local isPickingKey = false
 local applied: { [string]: any } = {} -- the values the option widgets were last set to
 local actions = UI.menu({ items = ACTIONS })
 
@@ -222,6 +228,46 @@ local function makeOptions(column: UIParent, width: number)
     return where, frozen, slider("Ghost", "ghost", 0, 100, 5), slider("Turn", "turn", -180, 180, 1), slider("Height", "height", -5, 10, 0.25)
 end
 
+-- The spawner's key: click the button, then press a key. Backspace
+-- means no key, and Escape keeps the old one.
+local function keyText(key: string): string
+    return if key ~= "" then key else "None"
+end
+
+Events.KeyPressed:connect(function(key: string)
+    local shown = widgets
+    if not isPickingKey or not shown then
+        return
+    end
+    isPickingKey = false
+    if key == "Backspace" then
+        Tool.set("spawnKey", "")
+    elseif key ~= "Escape" then
+        Tool.set("spawnKey", key)
+    end
+    shown.spawnKey.text = keyText(if key == "Escape" then Tool.get("spawnKey", "") else (if key == "Backspace" then "" else key))
+end)
+
+local function makeSpawner(column: UIParent, width: number): (UIButton, UISlider, UISlider)
+    heading(column, "SPAWNER")
+    UI.label({ parent = column, text = "Reload makes a spawner of your copy." })
+    UI.label({ parent = column, text = "Spawner key" })
+    local key = UI.button({ parent = column, text = keyText(Tool.get("spawnKey", "")) })
+    key.pressed:connect(function()
+        isPickingKey = true
+        key.text = "Press a key..."
+    end)
+    local function slider(title: string, id: string, high: number, step: number): UISlider
+        UI.label({ parent = column, text = title })
+        local made = UI.slider({ parent = column, min = 0, max = high, step = step, width = width })
+        made.changed:connect(function(value: number)
+            Tool.set(id, value)
+        end)
+        return made
+    end
+    return key, slider("Spawn delay (s)", "spawnDelay", 60, 0.5), slider("Undo delay (s, 0 keeps it)", "undoDelay", 600, 1)
+end
+
 local function make()
     if widgets then
         (widgets :: Widgets).panel:destroy()
@@ -246,10 +292,12 @@ local function make()
     end)
     local previewRow = UI.panel({ parent = column, box = "none", visible = false })
     local where, frozen, ghost, turn, height = makeOptions(column, width)
+    local spawnKey, spawnDelay, undoDelay = makeSpawner(column, width)
     widgets = {
         panel = panel, copyName = name, tree = tree, info = info, open = open,
         editRow = editRow, editField = editField, preview = nil, previewRow = previewRow,
         where = where, frozen = frozen, ghost = ghost, turn = turn, height = height,
+        spawnKey = spawnKey, spawnDelay = spawnDelay, undoDelay = undoDelay,
     }
     madeFor = `{area.width}x{area.height}`
     applied = {}
@@ -288,6 +336,17 @@ local function follow(shown: Widgets)
     end)
     apply("height", 0, function(value)
         shown.height.value = value
+    end)
+    apply("spawnKey", "", function(value)
+        if not isPickingKey then
+            shown.spawnKey.text = keyText(value)
+        end
+    end)
+    apply("spawnDelay", 0, function(value)
+        shown.spawnDelay.value = value
+    end)
+    apply("undoDelay", 0, function(value)
+        shown.undoDelay.value = value
     end)
 end
 

@@ -16,7 +16,7 @@
 Tools.define("duplicator", {
     title = "Duplicator",
     category = "Building",
-    hint = "Click to paste what you copied. {aim} on a build copies it and everything joined to it",
+    hint = "Click to paste what you copied. {aim} on a build copies it and everything joined to it. {reload} makes a contraption spawner",
     aims = "anything",
     rightClick = true,
     order = 34,
@@ -26,6 +26,9 @@ Tools.define("duplicator", {
         { id = "ghost", title = "Ghost", kind = "number", default = 100, min = 0, max = 100, step = 5, unit = "%", help = "How strongly the copy shows where you aim." },
         { id = "turn", title = "Turn", kind = "number", default = 0, min = -180, max = 180, step = 1, unit = "°", help = "How far the paste turns around its middle." },
         { id = "height", title = "Height", kind = "number", default = 0, min = -5, max = 10, step = 0.25, unit = "m", help = "How far above where you aim the paste goes." },
+        { id = "spawnKey", title = "Spawner key", kind = "key", default = "", help = "The key that makes a spawner spawn its copy." },
+        { id = "spawnDelay", title = "Spawn delay", kind = "number", default = 0, min = 0, max = 60, step = 0.5, unit = "s", help = "How long after its key a spawner's copy appears." },
+        { id = "undoDelay", title = "Undo delay", kind = "number", default = 0, min = 0, max = 600, step = 1, unit = "s", help = "How long a spawned copy stays. 0 keeps it." },
     },
 })
 

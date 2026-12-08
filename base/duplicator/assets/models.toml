@@ -1,0 +1,7 @@
+# The contraption spawner: a steel block whose key spawns a copy on its
+# glowing pad. source/make_spawner.py builds the model.
+[[model]]
+name = "spawner"
+file = "models/spawner.glb"
+collision = "box"
+mass = 25
