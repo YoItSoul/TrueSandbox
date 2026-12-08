@@ -2,7 +2,7 @@
 title: Effects.define
 description: Builds an effect in Luau, with the same layers as an .effect.json file, to play like any other.
 member: Effects.define
-covers: [EffectDefinition, EffectLayerDefinition, EffectRange]
+covers: [EffectDefinition, EffectLayerDefinition, EffectRange, EffectSmokeDefinition]
 summary: Builds an effect in Luau, to play like any other.
 group: Effects
 related: [Effects.play]
@@ -46,7 +46,7 @@ Effects.play("my_mod:sparks", grinder.position, { normal = vector.create(0, 1, 0
 | `name` | `string` | Lowercase letters, digits, and `_`. Named for your mod: `"sparks"` becomes `"my_mod:sparks"`. |
 | `definition` | `EffectDefinition` | `duration` in seconds, and `layers`. |
 
-Each layer takes the fields of a [layer in an effect file](/api/effects/#making-an-effect), with three changes for Luau: `color` and `glowColor` are a `Color`, `direction` is a `vector`, and `count`, `speed`, `lifetime`, and `particleSize` take a number or a pair `{ low, high }` (an `EffectRange`). A `texture` is a path from your mod's `assets/effects/`, as in the files.
+Each layer takes the fields of a [layer in an effect file](/api/effects/#making-an-effect), with three changes for Luau: `color` and `glowColor` are a `Color`, `direction` is a `vector`, and `count`, `speed`, `lifetime`, `particleSize`, `size`, and `delay` take a number or a pair `{ low, high }` (an `EffectRange`). A debris layer's `smoke` is a table of a trail layer's fields (an `EffectSmokeDefinition`). A `texture` is a path from your mod's `assets/effects/`, as in the files.
 
 ## Returns
 

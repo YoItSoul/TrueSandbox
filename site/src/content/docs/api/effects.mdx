@@ -37,7 +37,7 @@ laser:stop()
 
 Every bullet hit plays the base game's `bullet_impact` effect: a bullet hole with sparks and chips. Set a weapon's `effects.impact` to your own effect, or to `""` for none. At most 2,000 effects play at once; the oldest make room.
 
-Many effects at once stay cheap enough for weak computers. Every effect still plays its fire and flashes, but at most 6 lit smokes draw at a time; smoke past that is lit more simply, and smoke that would sit right on top of a newer one of its kind (within a fifth of its size, in its first half second) is left out. A spot gets at most 4 effect lights reaching it, 24 in all, and 2 of them cast shadows. At most 2,000 sparks, chunks, and dust puffs fly at once, so the effects after that get fewer.
+Many effects at once stay cheap enough for weak computers. Every effect still plays its fire and flashes, but at most 6 lit smokes draw at a time; smoke past that is lit more simply, and smoke that would sit right on top of a newer one of its kind (within a fifth of its size, in its first half second) is left out. A spot gets at most 4 effect lights reaching it, 24 in all, and 2 of them cast shadows. At most 2,000 sparks, chunks, and dust puffs fly at once, so the effects after that get fewer. Extras go first: at most 4 extra flipbook copies, smoke trails behind debris, and shockwaves draw near one spot (within 20 m), and 16 in all.
 
 The base game has `explosion_frag`, `explosion_rocket`, and `explosion_bomb`. [Explosion presets](/api/damage/#explosions) play them for you.
 
@@ -63,12 +63,14 @@ Effects belong to their mod, like weapons and sounds. A plain name plays your ow
 
 | Layer kind | What it is |
 | --- | --- |
-| `flipbook` | An animated picture that always faces the camera and stays upright, like fire or smoke. The texture is a grid of frames, read left to right, top to bottom. Frames blend smoothly, and it fades softly where it meets the ground, a wall, or a prop, even seen from low down. When the picture is empty below its spot, like smoke made resting on the ground, its flat bottom fades too, so rising smoke shows no hard line |
+| `flipbook` | An animated picture that always faces the camera and stays upright, like fire or smoke. The texture is a grid of frames, read left to right, top to bottom. Frames blend smoothly, and it fades softly where it meets the ground, a wall, or a prop, even seen from low down. When the picture is empty below its spot, like smoke made resting on the ground, its flat bottom fades too, and once rising smoke (`riseSpeed`) lifts off its spot, its bottom fades the way `inAir` does, so smoke in the air never ends in a hard line |
 | `flash` | A bright star-shaped flash that faces the camera and dies out fast, like a muzzle flash |
+| `glow` | A soft round glow that faces the camera, with no texture. It swells to its `size` early in its `lifetime` and fades out, so a blast lights the air around it and blooms |
+| `shockwave` | A ring that grows to its `size` over its `lifetime`, bending what's behind it like a wave of heat, with a faint bright edge. It fades as it grows. Things in front of it, like your own weapon, aren't bent |
 | `decal` | A bullet hole that looks deep from every angle, with soot around it. It lies flat on the surface that was hit (pass `normal`), sticks to moving objects (pass `attachTo`), and fades out at the end |
 | `volume` | Real volumetric smoke and fire that fills space, lit and shaded by the sun. Shaped as a `ball` or a mushroom `column` |
 | `sparks` | Glowing streaks that fly out and fade |
-| `debris` | Small chunks that fly out, spin, and fall |
+| `debris` | Small chunks that fly out, spin, and fall. With `smoke`, each chunk leaves a trail of puffs |
 | `dust` | Soft puffs that spread and drift. The texture is a small grid of frames |
 | `light` | A flash of light that lights up the area and fades |
 | `trail` | Puffs that keep coming while the effect plays, for smoke behind a missile. Played with `attachTo`, it follows the object and its smoke stays behind in the air, filling in the gaps when the object moves fast; when the object is gone the smoke drifts and fades. With `leavesTrail = false` the puffs ride along instead, like the glow of a rocket motor. Without a texture each puff is a soft dot; with `columns` and `rows` each puff picks a random picture from the grid. Smoke trails are lit by the scene (`normalTexture` adds bumps); `blend` `add` makes a glow |
@@ -85,13 +87,18 @@ Effects belong to their mod, like weapons and sounds. A plain name plays your ow
 | `riseSpeed`, `swell`, `slowdown` | flipbook | How fast it rises in meters per second, and how much bigger it gets each second (0.1 adds a tenth of its size). `slowdown` makes the frames play slower as it ages, so smoke lingers: at 1 they play at half speed after a second and a third after two. Give a fire and its smoke the same `slowdown` so they stay together. All three are 0 by default |
 | `columns`, `rows` | flipbook, dust, trail | How many frames across and down |
 | `framesPerSecond` | flipbook | How fast the frames play |
-| `size` | flipbook, light | Width in meters. For a light, how high above the spot it sits |
+| `size` | flipbook, glow, shockwave, light | Width in meters. A pair like `[8, 12]` picks a size between them each time (a flipbook given one number varies by a tenth). For a glow or a shockwave, the size it grows to. For a light, how high above the spot it sits |
+| `copies`, `scatter` | flipbook | How many to draw (1 by default, at most 16), and how far apart in meters: each copy goes somewhere within `scatter` across and up to `scatter` above the spot, never below it. Each copy picks its own size from a `size` pair, its own start from a `delay` pair, and its own flip and frame speed |
 | `baseHeight` | flipbook | Where the spot sits in the picture, from 0 (bottom) to 1 (top) |
 | `inAir` | flipbook | `true` fades the picture out over the last part above its spot, so a blast made sitting on the ground has no flat bottom in mid-air |
 | `blend` | flipbook | `add` for things that glow, like fire. `alpha` (the default) for smoke and dust |
 | `brightness`, `color` | all but shake | How bright, and a color as `[red, green, blue]` from 0 to 1 |
-| `delay` | all but shake | Seconds to wait before this layer starts |
+| `delay` | all but shake | Seconds to wait before this layer starts. A pair like `[0, 0.3]` picks a wait between them |
 | `count`, `speed`, `lifetime`, `particleSize` | sparks, debris, dust, trail | How many, how fast (meters per second), how long, and how big. A pair like `[2, 5]` picks a random value between them |
+| `lifetime` | glow, shockwave | How long it lasts in seconds, or a pair to pick between |
+| `strength` | shockwave | How far it bends what's behind it at the ring, in meters (0.3 by default). `color` and `brightness` set its edge |
+| `flat`, `grow`, `drag` | dust | `true` throws the puffs out level along the ground, all round in a ring, whatever `direction` and `spread` say. How many times bigger a puff gets by the end of its life (1 by default). How quickly puffs slow down: at 1 even the fastest stops within a second, at 2 within half a second (0 by default) |
+| `smoke` | debris | A table with a trail layer's fields, like `{ "texture": "puff.png", "count": 200, "lifetime": 1, "particleSize": [0.3, 0.6] }`. Each chunk leaves a trail of these puffs as it flies, so thrown chunks draw arcs of smoke. `count` is how many puffs there are at most, shared by all the chunks, and `gravity` is 0 unless you set it. The Compatibility renderer leaves the smoke out |
 | `gravity`, `spreadRadius` | sparks, debris, dust | How much they fall (negative rises), as a share of the world's gravity, so they follow [`Session.setGravity`](/api/session/set-gravity/), and how wide they start |
 | `direction`, `spread` | sparks, debris, dust | Which way they fly, as `[x, y, z]` (`[0, 0, 1]` is along the `normal` the effect was played with), and how wide the cone is in degrees |
 | `shape` | debris | `casing` makes brass casings instead of chunks |

@@ -117,14 +117,14 @@ declare extern type BeamHandle extends EffectHandle with
 end
 
 --- A number, or a pair { low, high } to pick a random value between, for an effect layer's count,
---- speed, lifetime, and particleSize.
+--- speed, lifetime, particleSize, size, and delay.
 export type EffectRange = number | { number } -- experimental
 
 --- One layer of an effect built in Luau (Effects.define): the same fields as a layer of an
 --- .effect.json file, with colors as Colors and directions as vectors. Textures are paths from the
 --- mod's assets/effects.
 export type EffectLayerDefinition = { -- experimental
-    read kind: "flipbook" | "flash" | "decal" | "volume" | "sparks" | "debris" | "dust" | "light" | "trail" | "shake", -- experimental
+    read kind: "flipbook" | "flash" | "glow" | "shockwave" | "decal" | "volume" | "sparks" | "debris" | "dust" | "light" | "trail" | "shake", -- experimental
     read texture: string?, -- experimental
     read normalTexture: string?, -- experimental
     read negativeTexture: string?, -- experimental
@@ -139,14 +139,16 @@ export type EffectLayerDefinition = { -- experimental
     read columns: number?, -- experimental
     read rows: number?, -- experimental
     read framesPerSecond: number?, -- experimental
-    read size: number?, -- experimental
+    read size: EffectRange?, -- experimental
+    read copies: number?, -- experimental
+    read scatter: number?, -- experimental
     read height: number?, -- experimental
     read baseHeight: number?, -- experimental
     read inAir: boolean?, -- experimental
     read blend: ("add" | "alpha")?, -- experimental
     read brightness: number?, -- experimental
     read color: Color?, -- experimental
-    read delay: number?, -- experimental
+    read delay: EffectRange?, -- experimental
     read count: EffectRange?, -- experimental
     read speed: EffectRange?, -- experimental
     read lifetime: EffectRange?, -- experimental
@@ -167,6 +169,27 @@ export type EffectLayerDefinition = { -- experimental
     read fireSeconds: number?, -- experimental
     read detail: number?, -- experimental
     read strength: number?, -- experimental
+    read flat: boolean?, -- experimental
+    read grow: number?, -- experimental
+    read drag: number?, -- experimental
+    read smoke: EffectSmokeDefinition?, -- experimental
+}
+
+--- The smoke a debris layer's chunks leave behind them: a trail layer's fields, without its kind.
+export type EffectSmokeDefinition = { -- experimental
+    read texture: string?, -- experimental
+    read normalTexture: string?, -- experimental
+    read columns: number?, -- experimental
+    read rows: number?, -- experimental
+    read count: number?, -- experimental
+    read speed: EffectRange?, -- experimental
+    read lifetime: EffectRange?, -- experimental
+    read particleSize: EffectRange?, -- experimental
+    read gravity: number?, -- experimental
+    read spread: number?, -- experimental
+    read blend: ("add" | "alpha")?, -- experimental
+    read brightness: number?, -- experimental
+    read color: Color?, -- experimental
 }
 
 --- An effect built in Luau (Effects.define): how long it lasts in seconds, and its layers.
