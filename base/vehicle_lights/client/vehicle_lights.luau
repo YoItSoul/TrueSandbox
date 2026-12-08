@@ -39,25 +39,18 @@ end
 -- ============================================================
 -- 2. The click
 -- ============================================================
--- A flash starts lit the moment the server sets it, and runs on the
--- game's clock, which every player shares. We start counting when we
--- first see the flash, so the click keeps in step with the light (as
--- close as the time the news took to reach us).
+-- The engine flashes a light on the game's clock, which every player
+-- shares, and says whether it shines right now (lit). We click each
+-- time a blinker's lit changes, so the click lands with the light.
 
 local TICK = "vehicle_lights:blinker_tick"
 local TOCK = "vehicle_lights:blinker_tock"
 local VOLUME = 0.6
 
 local wasLit: boolean? = nil
-local started = 0 -- When we first saw this flash, on the game's clock.
 
--- Whether a flashing light is in the lit part of its flash now.
-local function isLitNow(flash: { number }): boolean
-    local on, off = flash[1], flash[2]
-    return (Timers.now() - started) % (on + off) < on
-end
-
-local function blinking(vehicle: Entity): { number }?
+-- The flashing blinker of the vehicle you're in, if one flashes.
+local function blinker(vehicle: Entity): VehicleLightState?
     local lights = vehicle.lights
     if not lights then
         return nil
@@ -65,7 +58,7 @@ local function blinking(vehicle: Entity): { number }?
     for _, name in { Names.left, Names.right } do
         local light = lights[name]
         if light and light.on and light.flash then
-            return light.flash
+            return light
         end
     end
     return nil
@@ -73,19 +66,15 @@ end
 
 Events.Update:connect(function()
     local vehicle = if LocalPlayer:isValid() then LocalPlayer.seat else nil
-    local flash = if vehicle then blinking(vehicle) else nil
-    if not flash then
+    local light = if vehicle then blinker(vehicle) else nil
+    if not light then
         wasLit = nil
         return
     end
-    if wasLit == nil then
-        started = Timers.now()
+    if light.lit ~= wasLit then
+        Sounds.play(if light.lit then TICK else TOCK, { volume = VOLUME, channel = "effects" })
     end
-    local lit = isLitNow(flash)
-    if lit ~= wasLit then
-        Sounds.play(if lit then TICK else TOCK, { volume = VOLUME, channel = "effects" })
-    end
-    wasLit = lit
+    wasLit = light.lit
 end)
 
 return {}
