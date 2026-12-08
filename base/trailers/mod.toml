@@ -1,0 +1,9 @@
+id = "trailers"
+name = "Trailers"
+version = "0.1.0"
+api_version = "0.2"
+description = "A trailer to spawn, and Hitch and Unhitch in the interaction menus: any vehicle tows a trailer, or another vehicle, on a ball joint."
+authors = ["True Sandbox"]
+
+[dependencies]
+vehicles = { version = "0.1", optional = true }

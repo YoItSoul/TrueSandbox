@@ -213,6 +213,14 @@ Server. **Lock** and **Unlock** are lines in the interaction menu (G) and the co
 - It answers `vehicles:taking_seat` (see [Vehicles](#vehicles)), so a game mode's own answer still counts too.
 - Each vehicle's `vehicle_locks_locked` value is `true` while it's locked (see [Values on entities](#values-on-entities)).
 
+## Trailers
+
+Server. A trailer in the spawn menu's Vehicles, and **Hitch** and **Unhitch** in the interaction menu (G) and the context menu (C) on a vehicle. Hitch joins the vehicle you look at to the nearest one whose back meets its front, or whose front meets its back, with a ball joint, and they don't collide with each other. A vehicle more than three times heavier than its tower isn't hitched.
+
+- A vehicle model's point `hitch` is where it tows from, and `tongue` where it's towed by ([points in models.toml](/api/models/points/#where-points-come-from)). Without them, it's just past the back or front wheels.
+- Any ball joint between two vehicles counts as a hitch, so the tool gun's Ball joint makes one too. Joints save with the entities, so a saved pair comes back hitched.
+- A vehicle with no seat has its brake on while nothing tows it.
+
 ## The hand, carry, and the tool gun
 
 Server.

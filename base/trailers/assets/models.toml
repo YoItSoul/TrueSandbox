@@ -1,0 +1,22 @@
+# The trailer: two wheels that roll freely and no seat, so it only goes where
+# it's towed. source/make_trailer.py builds the models.
+[[model]]
+name = "trailer"
+kind = "vehicle"
+file = "models/trailer.glb"
+collision = "convex"
+mass = 120
+# The coupler's middle, at the end of the tongue: hitch it here.
+points = { tongue = { offset = [0.0, 0.42, 1.65] } }
+engine_force = 0
+brake_force = 15
+steering_degrees = 0
+wheels = [
+    { model = "trailer_wheel", position = [0.72, 0.25, 0.0], radius = 0.25, drives = false },
+    { model = "trailer_wheel", position = [-0.72, 0.25, 0.0], radius = 0.25, drives = false },
+]
+
+[[model]]
+name = "trailer_wheel"
+file = "models/trailer_wheel.glb"
+mass = 8
