@@ -192,6 +192,9 @@ declare extern type Entity with
     read tags: { string }
     read frozen: boolean
     read ghost: boolean
+    read scorch: number -- experimental
+    read enginePower: number -- experimental
+    read engineOn: boolean -- experimental
     read mass: number
     read soft: SoftSettings?
     read isRagdoll: boolean

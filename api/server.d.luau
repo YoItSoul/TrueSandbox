@@ -33,6 +33,9 @@ declare extern type ServerEntity extends Entity with
     ghost: boolean
     model: string
     color: Color?
+    scorch: number -- experimental
+    enginePower: number -- experimental
+    engineOn: boolean -- experimental
     material: MaterialPreset?
     owner: ServerPlayer?
     read soft: SoftSettings?
@@ -677,6 +680,9 @@ export type SavedEntity = {
     read seats: { SavedSeat }?,
     read flatWheels: { boolean }?, -- experimental, deprecated: use tyres
     read tyres: { VehicleTyre }?, -- experimental
+    read scorch: number?, -- experimental
+    read enginePower: number?, -- experimental
+    read engineOn: boolean?, -- experimental
     read owner: string?,
     read ragdoll: boolean?,
     read bones: { SavedBone }?,

@@ -6720,6 +6720,28 @@
 			"experimental": false
 		}
 	],
+	"Entity.engineOn": [
+		{
+			"declaration": "read Entity.engineOn: boolean",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
+	"Entity.enginePower": [
+		{
+			"declaration": "read Entity.enginePower: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
+		}
+	],
 	"Entity.frozen": [
 		{
 			"declaration": "read Entity.frozen: boolean",
@@ -6905,6 +6927,17 @@
 				"shared"
 			],
 			"experimental": false
+		}
+	],
+	"Entity.scorch": [
+		{
+			"declaration": "read Entity.scorch: number",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": true
 		}
 	],
 	"Entity.seats": [
@@ -16994,6 +17027,24 @@
 			"experimental": true
 		}
 	],
+	"SavedEntity.engineOn": [
+		{
+			"declaration": "read SavedEntity.engineOn: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"SavedEntity.enginePower": [
+		{
+			"declaration": "read SavedEntity.enginePower: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"SavedEntity.flatWheels": [
 		{
 			"declaration": "read SavedEntity.flatWheels: { boolean }?",
@@ -17109,6 +17160,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"SavedEntity.scorch": [
+		{
+			"declaration": "read SavedEntity.scorch: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"SavedEntity.seats": [
@@ -18014,6 +18074,24 @@
 			"experimental": true
 		}
 	],
+	"ServerEntity.engineOn": [
+		{
+			"declaration": "ServerEntity.engineOn: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"ServerEntity.enginePower": [
+		{
+			"declaration": "ServerEntity.enginePower: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"ServerEntity.friction": [
 		{
 			"declaration": "ServerEntity.friction: number",
@@ -18118,6 +18196,15 @@
 				"server"
 			],
 			"experimental": false
+		}
+	],
+	"ServerEntity.scorch": [
+		{
+			"declaration": "ServerEntity.scorch: number",
+			"realms": [
+				"server"
+			],
+			"experimental": true
 		}
 	],
 	"ServerEntity.seatFreed": [
