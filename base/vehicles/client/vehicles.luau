@@ -14,6 +14,8 @@
 -- stops it in front of walls. Your look turns with the vehicle, so
 -- with the mouse still it stays behind as you drive. Tapping crouch
 -- (Ctrl) on its own switches to your own eyes in the seat and back.
+-- Holding the horn key (J, or the right stick on a controller)
+-- sounds the horn.
 -- ============================================================
 
 local Shared = require("../shared/vehicles")
@@ -136,5 +138,37 @@ Events.Update:connect(function()
     local rig = chase :: CameraRig
     if rig.follow ~= vehicle then
         rig.follow = vehicle
+    end
+end)
+
+-- ============================================================
+-- 4. The horn
+-- ============================================================
+-- An action of our own, so players can move it in their key settings.
+-- Pressing it in a vehicle asks the server to sound the horn, and
+-- letting go asks it to stop; the server plays it from the vehicle,
+-- so everyone near hears it, and only a driver's horn sounds. We only
+-- say "stop" after a "start", so walking around pressing it sends
+-- nothing.
+
+local horn = Input.action("vehicles_horn", {
+    keys = { "J" },
+    buttons = { "RightStick" },
+    title = "Horn",
+    category = "Vehicles",
+})
+local isHonking = false
+
+horn.pressed:connect(function()
+    if LocalPlayer:isValid() and LocalPlayer.seat then
+        isHonking = true
+        Net.send(Shared.Horn, { down = true })
+    end
+end)
+
+horn.released:connect(function()
+    if isHonking then
+        isHonking = false
+        Net.send(Shared.Horn, { down = false })
     end
 end)

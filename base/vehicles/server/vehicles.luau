@@ -10,12 +10,15 @@
 -- movement keys (player.moveInput) into vehicle:drive({ throttle, steer,
 -- brake }). The driver's hands are on the wheel, so their weapons are
 -- put away; passengers keep theirs. Someone another mod seats with
--- player:sit drives and gets out the same way (section 2).
+-- player:sit drives and gets out the same way (section 2). A vehicle on
+-- its side or roof can be flipped back over (section 5), and the driver
+-- has a horn (section 6).
 --
 -- Other server mods change how it works with messages, so nobody needs
 -- a vehicles mod of their own:
 --   post "vehicles:setup"        { seatSwitching, steerSpeed, stepOut,
---                                lowGear, armedDrivers }: section 1
+--                                lowGear, armedDrivers, flipBack,
+--                                horn }: section 1
 --   listen "vehicles:taking_seat"  { player, vehicle, seat, from?,
 --                                driver, allowed } before anyone gets
 --                                in or changes seats, asked with
@@ -44,6 +47,8 @@ local settings = {
     steerSpeed = 3, -- How fast the wheel turns from straight to full lock, per second (0.1 to 20).
     stepOut = 1.6, -- How far out from your seat's side you land getting out, in meters (0 to 5).
     lowGear = 1.6, -- How hard the engine pulls while you hold run, like a lower gear (0 to 2).
+    flipBack = true, -- Whether a vehicle on its side or roof can be flipped back over.
+    horn = true, -- Whether drivers can sound the horn.
 }
 
 -- Each value is taken only if it fits: the same kind, and inside its
@@ -61,14 +66,18 @@ Messages.takeSettings("vehicles:setup", settings, {
 -- 2. Who sits where
 -- ============================================================
 
--- feetOn is the seat whose pedals the rider's feet are on, if any, and
--- handsOnWheel whether we put the rider's weapons away to drive.
+-- feetOn is the seat whose pedals the rider's feet are on, if any,
+-- handsOnWheel whether we put the rider's weapons away to drive,
+-- flipHeld how long they've held jump in a vehicle on its side, and
+-- horn the horn they're sounding.
 type Ride = {
     vehicle: ServerEntity,
     seat: number,
     steer: number,
     feetOn: number?,
     handsOnWheel: boolean?,
+    flipHeld: number?,
+    horn: SoundHandle?,
 }
 
 local rides: { [string]: Ride } = {}
@@ -179,9 +188,18 @@ local function keepHandsOnWheel(player: ServerPlayer, ride: Ride)
     handsOnWheel(player, ride, drives and not settings.armedDrivers)
 end
 
+-- A horn stops when its driver lets go, gets out, or moves seats.
+local function stopHorn(ride: Ride)
+    if ride.horn then
+        ride.horn:stop()
+        ride.horn = nil
+    end
+end
+
 -- A driver who's gone leaves the car braking, not rolling on.
 local function endRide(matchId: string, ride: Ride)
     rides[matchId] = nil
+    stopHorn(ride)
     local player = Players.get(matchId)
     if player and player:isValid() then
         placeFeet(player, ride, nil)
@@ -221,6 +239,7 @@ local function noteRidesFromElsewhere()
                 handsOnWheel = if ride then ride.handsOnWheel else nil,
             }
         elseif ride.seat ~= seat then
+            stopHorn(ride)
             if vehicle.seats[ride.seat].drives then
                 ride.vehicle:drive({ brake = 1 })
             end
@@ -236,10 +255,16 @@ end
 -- Every vehicle can be used: use one you look at to get in, in the
 -- nearest free seat you're allowed. Another mod may have destroyed
 -- one the moment it spawned.
+local GET_IN = "Get in"
+local FLIP_OVER = "Flip over"
+
+local vehicles: { [number]: ServerEntity } = {}
+
 Events.EntitySpawned:connect(function(entity)
     if entity:isValid() and entity.isVehicle then
         entity.usable = true
-        entity.useText = "Get in"
+        entity.useText = GET_IN
+        vehicles[entity.id] = entity
     end
 end)
 
@@ -360,6 +385,7 @@ Net.listen(Shared.ChangeSeat, function(player, request)
     if vehicle.seats[ride.seat].drives then
         vehicle:drive({ brake = 1 })
     end
+    stopHorn(ride)
     seatIn(player, vehicle, seat)
 end)
 
@@ -370,6 +396,7 @@ local function getOut(player: ServerPlayer)
     player:stand()
     if ride then
         handsOnWheel(player, ride, false)
+        stopHorn(ride)
     end
     if not ride or not ride.vehicle:isValid() then
         return
@@ -383,11 +410,73 @@ local function getOut(player: ServerPlayer)
     player:teleport(ride.vehicle:toWorld(seat.position + beside))
 end
 
+-- ------------------------------------------------------------
+-- On its side or roof
+-- ------------------------------------------------------------
+-- A vehicle is tipped over when its up points less than 60 degrees
+-- above level, and it has nearly stopped. Flipping it back gives it a
+-- small hop off the ground and turns on the engine's own righting
+-- (entity.upright: it turns a thing to stand up, and still lets it
+-- turn freely about up) until it's back on its wheels, or a few
+-- seconds have gone by. Then it's put back as it was. Section 5 says
+-- who can.
+
+local TIPPED = 0.5 -- How far up its up still points, at most (0.5 is 60 degrees over).
+local BACK_ON_WHEELS = 0.95 -- Up points this far up again: about 18 degrees from level.
+local NEARLY_STOPPED = 2 -- Meters a second.
+local RIGHTING = 60 -- How hard entity.upright turns it back (0 to 100).
+local HOP = 3 -- Meters a second, straight up, to lift its roof off the ground.
+local MOST_RIGHTING_SECONDS = 3
+
+type Flip = { vehicle: ServerEntity, upright: number, secondsLeft: number }
+
+local flips: { [number]: Flip } = {}
+
+local function upOf(vehicle: ServerEntity): vector
+    return vehicle:toWorld(vector.create(0, 1, 0)) - vehicle.position
+end
+
+local function isTipped(vehicle: ServerEntity): boolean
+    return upOf(vehicle).y < TIPPED and vector.magnitude(vehicle.velocity) < NEARLY_STOPPED
+end
+
+local function flipBack(vehicle: ServerEntity)
+    if flips[vehicle.id] or not settings.flipBack or not isTipped(vehicle) then
+        return
+    end
+    flips[vehicle.id] = { vehicle = vehicle, upright = vehicle.upright, secondsLeft = MOST_RIGHTING_SECONDS }
+    vehicle.upright = RIGHTING
+    vehicle:push(vector.create(0, vehicle.mass * HOP, 0))
+end
+
+-- It's back once it's upright and has stopped turning, so it doesn't
+-- roll on over the other way.
+local STILL = 1 -- Radians a second.
+
+local function keepFlipping(deltaSeconds: number)
+    for id, flip in flips do
+        local vehicle = flip.vehicle
+        flip.secondsLeft -= deltaSeconds
+        if not vehicle:isValid() then
+            flips[id] = nil
+            continue
+        end
+        local isBack = upOf(vehicle).y > BACK_ON_WHEELS and vector.magnitude(vehicle.spin) < STILL
+        if isBack or flip.secondsLeft <= 0 then
+            vehicle.upright = flip.upright
+            flips[id] = nil
+        end
+    end
+end
+
 -- Use while seated gets you out, wherever you look. Otherwise use on
--- a vehicle gets you in.
+-- a vehicle gets you in, or flips it back over if it's on its side or
+-- roof.
 Events.PlayerUsed:connect(function(player, used)
     if rides[player.matchId] then
         getOut(player)
+    elseif used and used.isVehicle and settings.flipBack and isTipped(used) then
+        flipBack(used)
     elseif used and used.isVehicle then
         getIn(player, used)
     end
@@ -414,8 +503,25 @@ end)
 -- steering eases toward where your keys point, like turning a real
 -- wheel. Only a driver's seat drives.
 
+-- Riders on their side or roof hold jump to flip back over (section 5).
+local HOLD_TO_FLIP = 1 -- Seconds.
+
+local function holdToFlip(player: ServerPlayer, ride: Ride, deltaSeconds: number)
+    if not (player.moveInput.jump and isTipped(ride.vehicle)) then
+        ride.flipHeld = nil
+        return
+    end
+    local held = (ride.flipHeld or 0) + deltaSeconds
+    ride.flipHeld = held
+    if held >= HOLD_TO_FLIP then
+        ride.flipHeld = nil
+        flipBack(ride.vehicle)
+    end
+end
+
 Events.FixedUpdate:connect(function(deltaSeconds: number)
     noteRidesFromElsewhere()
+    keepFlipping(deltaSeconds)
     for matchId, ride in rides do
         local player = Players.get(matchId)
         if not player or not ride.vehicle:isValid() or hasLeftSeat(player, ride) then
@@ -424,6 +530,7 @@ Events.FixedUpdate:connect(function(deltaSeconds: number)
         end
         keepFeetPlaced(player, ride)
         keepHandsOnWheel(player, ride)
+        holdToFlip(player, ride, deltaSeconds)
         if not ride.vehicle.seats[ride.seat].drives then
             continue
         end
@@ -436,5 +543,78 @@ Events.FixedUpdate:connect(function(deltaSeconds: number)
             brake = if input.jump then 1 else 0,
             power = if input.run then settings.lowGear else 1,
         })
+    end
+end)
+
+-- ============================================================
+-- 5. Flipping back over
+-- ============================================================
+-- A vehicle that ends up on its side or roof is no use to anyone, so
+-- it can be put back on its wheels: by anyone on foot, with use, or by
+-- anyone inside, holding jump for a second. Only once it has nearly
+-- stopped, so it can't be flipped mid-roll. While it's tipped over,
+-- its use prompt says so. A game mode that wants a rollover to stay a
+-- rollover turns it off with flipBack in "vehicles:setup".
+
+local PROMPT_EVERY = 0.25 -- Seconds between looks at which vehicles are tipped over.
+
+local function promptFor(vehicle: ServerEntity): string
+    return if settings.flipBack and isTipped(vehicle) then FLIP_OVER else GET_IN
+end
+
+Timers.every(PROMPT_EVERY, function()
+    for id, vehicle in vehicles do
+        if not vehicle:isValid() then
+            vehicles[id] = nil
+            continue
+        end
+        local prompt = promptFor(vehicle)
+        if vehicle.useText ~= prompt and (vehicle.useText == GET_IN or vehicle.useText == FLIP_OVER) then
+            vehicle.useText = prompt
+        end
+    end
+end)
+
+-- ============================================================
+-- 6. The horn
+-- ============================================================
+-- The driver holds the horn key (client/vehicles.luau, section 4), and
+-- the server plays the horn from the vehicle while it's held, so
+-- everyone near hears it and it moves with the car. A vehicle's own mod
+-- can give it its own horn: a sound named horn in that mod (for
+-- "dune_hopper:dune_hopper", "dune_hopper:horn"). Otherwise it's ours,
+-- a stand-in two-note horn. A game mode turns horns off with horn in
+-- "vehicles:setup".
+
+local STAND_IN_HORN = "vehicles:horn"
+
+local hornSounds: { [string]: string } = {}
+
+-- Sounds.duration says there's no such sound with an error, so asking
+-- through pcall tells us whether the vehicle's mod has a horn. Each
+-- model is looked up once.
+local function hornSoundOf(vehicle: ServerEntity): string
+    local model = vehicle.model
+    local known = hornSounds[model]
+    if known then
+        return known
+    end
+    local modId = string.match(model, "^([^:]+):")
+    local own = if modId then `{modId}:horn` else nil
+    local sound = if own and pcall(Sounds.duration, own) then own else STAND_IN_HORN
+    hornSounds[model] = sound
+    return sound
+end
+
+Net.listen(Shared.Horn, function(player, request)
+    local ride = rides[player.matchId]
+    if not ride or not ride.vehicle:isValid() then
+        return
+    end
+    local drives = ride.vehicle.seats[ride.seat].drives == true
+    if not request.down or not drives or not settings.horn then
+        stopHorn(ride)
+    elseif not ride.horn then
+        ride.horn = Sounds.play(hornSoundOf(ride.vehicle), { follow = ride.vehicle, looping = true })
     end
 end)
