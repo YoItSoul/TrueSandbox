@@ -39,7 +39,8 @@ Two people only share a seat when a mod asks for it with `evenIfTaken`, so check
 
 | Function or field | What it does |
 | --- | --- |
-| `vehicle:drive({ throttle?, steer?, brake?, power? })` | Sets the controls until you set them again. `throttle` from -1 (full reverse) to 1, `steer` from -1 (left) to 1 (right), `brake` from 0 to 1; leaving one out sets it to 0. `power` is how much of the engine's force a full throttle uses, from 0 to 2 (1 if left out), like changing gear. |
+| `vehicle:drive({ throttle?, steer?, brake?, power?, handbrake? })` | Sets the controls until you set them again. `throttle` from -1 (full reverse) to 1, `steer` from -1 (left) to 1 (right), `brake` from 0 to 1; leaving one out sets it to 0. `power` is how much of the engine's force a full throttle uses, from 0 to 2 (1 if left out), like changing gear. `handbrake = true` locks the wheels that don't steer and halves their grip, for a slide. |
+| `vehicle.enginePower`, `vehicle.engineOn` | The engine: `drive`'s power is multiplied by `enginePower` (0 to 1), and while `engineOn` is false the throttle does nothing and the engine is quiet. See [Entity fields](/api/entities/fields/). |
 | `player.moveInput` | The player's movement keys right now: `forward` and `right` from -1 to 1, and `jump`, `run`, and `crouch`. Read it every physics step to drive with them. A [spectator](/api/players/#spectating)'s keys only fly their camera, so for them it reads as no keys pressed. |
 
 ```lua given="driver: ServerPlayer, buggy: ServerEntity"

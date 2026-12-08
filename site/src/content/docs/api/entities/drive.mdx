@@ -19,4 +19,4 @@ buggy:drive({ throttle = 1, steer = -0.5 })
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `controls` | `DriveControls` | `throttle` and `steer` go from -1 to 1. `brake` goes from 0 to 1, and it's 0 if you leave it out. `power` goes from 0 to 2, and the default is 1; it's multiplied by the vehicle's `enginePower`, and with `engineOn` false the throttle does nothing. |
+| `controls` | `DriveControls` | `throttle` and `steer` go from -1 to 1. `brake` goes from 0 to 1, and it's 0 if you leave it out. `handbrake = true` locks the wheels that don't steer and halves their grip. `power` goes from 0 to 2, and the default is 1; it's multiplied by the vehicle's `enginePower`, and with `engineOn` false the throttle does nothing. |

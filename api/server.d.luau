@@ -1085,6 +1085,7 @@ export type DriveControls = {
     read steer: number?,
     read brake: number?,
     read power: number?,
+    read handbrake: boolean?, -- experimental
 }
 
 -- A box of water: its top is the surface. Density in kilograms per cubic

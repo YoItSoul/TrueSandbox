@@ -5743,6 +5743,15 @@
 			"experimental": false
 		}
 	],
+	"DriveControls.handbrake": [
+		{
+			"declaration": "read DriveControls.handbrake: boolean?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"DriveControls.power": [
 		{
 			"declaration": "read DriveControls.power: number?",
