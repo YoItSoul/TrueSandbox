@@ -2,5 +2,5 @@ id = "vehicles"
 name = "Vehicles"
 version = "0.1.0"
 api_version = "0.2"
-description = "Get in and drive: the use key to get in or out of a vehicle you're looking at, your movement keys to drive, jump to brake, and a camera that follows from behind."
+description = "Get in and drive: the use key to get in or out of a vehicle you're looking at, your movement keys to drive, jump for the handbrake, and a camera that follows from behind."
 authors = ["True Sandbox"]
