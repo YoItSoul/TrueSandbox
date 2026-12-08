@@ -93,6 +93,10 @@ type Defined = { parts: { [string]: number }, wheels: number? }
 
 local defined: { [string]: Defined } = {}
 
+-- Section 3 fills this in: vehicles of a model defined after they
+-- spawned take the new numbers.
+local startOver: (model: string) -> ()
+
 local function warnDefine()
     Log.warn("vehicle_damage:define needs a model, like { model = \"my_cars:buggy\", parts = { door_l = 40 }, wheels = 30 }")
 end
@@ -119,6 +123,7 @@ Messages.listen("vehicle_damage:define", function(data: JsonValue?, _from: strin
         end
     end
     defined[model] = { parts = parts, wheels = healthOf(fields.wheels) }
+    startOver(model)
 end)
 
 -- The parts of a vehicle's model that can come off: each has a "none"
@@ -208,6 +213,17 @@ end)
 Events.EntityRemoved:connect(function(entity)
     states[entity.id] = nil
 end)
+
+-- Only an unhurt vehicle starts over, so a define never heals one.
+startOver = function(model: string)
+    for _, entity in Entities.all() do
+        local state = states[entity.id]
+        if entity.model == model and state and state.health >= state.most then
+            states[entity.id] = nil
+            publishHealth(entity, stateOf(entity))
+        end
+    end
+end
 
 -- ============================================================
 -- 4. Parts coming off
