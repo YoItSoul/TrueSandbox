@@ -2,7 +2,7 @@
 
 Vehicles take damage from bullets, blasts, and blows:
 
-- **Tyres** shot enough go flat. A flat tyre stays on, its corner sits low, it drags, and it doesn't drive any more. Shot again, or driven on for `rimMeters`, it's down to the rim, which throws sparks, and keeps throwing a few while it rolls on hard ground faster than a walk.
+- **Tyres** shot enough go flat. A flat tyre stays on, its corner sits low, it drags, and it doesn't drive any more. Shot again, or driven on for `rimMeters`, it's down to the rim, which throws sparks, and keeps throwing a few while it rolls on hard ground faster than a walk. A flat tyre flaps as it turns, as fast as the wheel goes round, and a rim grinds. Each player's game makes those sounds from what it already knows, so they cost nothing on the network.
 - **Spike strips** (in the spawn menu, under Props) let down every tyre that rolls over them.
 - **Parts** shot enough come off, like a kart's nose or engine. The piece falls away and fades after a few seconds. A part named `engine` loses power as it's hit, down to 30% just before it comes off, and without it the vehicle won't go.
 - **The whole vehicle** has health too. Below half of it the engine smokes, and below a quarter the smoke turns black. Below a tenth it catches fire, which burns the rest of its health away in 10 seconds, time enough to get out. When it runs out, every part still on is blown off, the wheels go flat, and it blows up, hurting whoever is in it and near it. What's left is a burnt wreck nobody can get in, which fades after a minute.
@@ -66,4 +66,6 @@ Messages.post("vehicle_damage:setup", { wreckSeconds = 0, crashShare = 0.05 })
 - `server/vehicle_damage.luau`: health, flat wheels, parts coming off, wrecks, smoke and fire, and repairing.
 - `server/spike_strip.luau` and `shared/spike_strip.luau`: the spike strip, and its place in the spawn menu.
 - `source/make_spike_strip.py`: builds the spike strip's model, `assets/models/spike_strip.glb`.
+- `client/tyre_sounds.luau`: a flat tyre's flap and a rim's grind, on each player's game.
+- `assets/sounds/`: those two loops, made by `source/make_tyre_sounds.py` with no recording.
 - `assets/effects/`: the engine's smoke, black smoke, fire, a rim's sparks as it goes, and the few it throws as it rolls. The smoke puffs are drawn by `base/drones/source/make_smoke_puffs.py`, and the flame by `base/true/source/make_barrel_fire.py`.
