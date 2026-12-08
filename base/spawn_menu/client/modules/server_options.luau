@@ -25,6 +25,7 @@ local Layout = require("./layout")
 local Shared = require("../../shared/server_tab")
 
 local STORAGE_KEY = "hostFreedoms"
+local SWITCH_WIDTH = 360
 
 -- What the host chose, by freedom name: "everyone" or "nobody".
 local function remembered(): { [string]: string }
@@ -62,6 +63,7 @@ local function lineFor(name: string, who: string): string
     return `{capitalized(name)} ({who})`
 end
 
+
 local function build(page: UIPanel, onMay: (may: boolean) -> ()): ServerOptions
     local holder = UI.panel({ parent = page, gap = Layout.SMALL_GAP, visible = false })
     UI.label({ parent = holder, text = "FREEDOMS", role = "heading" })
@@ -93,9 +95,10 @@ local function build(page: UIPanel, onMay: (may: boolean) -> ()): ServerOptions
         switches = {}
         for _, name in names do
             -- Each switch sits in a row of its own, so its focus ring
-            -- goes round the switch and its words, not the whole page.
+            -- isn't as wide as the page. They're all one width, so the
+            -- D-pad goes down them in order.
             local row = UI.panel({ parent = card, layout = "row", gap = 0 })
-            local switch = UI.checkbox({ parent = row, text = capitalized(name) })
+            local switch = UI.checkbox({ parent = row, text = capitalized(name), width = SWITCH_WIDTH })
             switch.changed:connect(function(on: boolean)
                 local who = if on then "everyone" else "nobody"
                 if isHost then

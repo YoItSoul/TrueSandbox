@@ -60,7 +60,7 @@ local function build(parent: UIParent): UIPanel
     local sizeRow = labelled(card, "Text size", "Bigger text for big screens or far-away couches")
     local sizeLabel = UI.label({ parent = sizeRow, text = `{math.round(options.scale * 100)}%` })
     local size = UI.slider({
-        parent = card,
+        parent = UI.panel({ parent = card, layout = "row", gap = 0 }),
         min = 0.8,
         max = 1.6,
         step = 0.1,
