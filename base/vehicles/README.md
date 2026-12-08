@@ -1,6 +1,6 @@
 # Vehicles
 
-Get in and drive: look at a vehicle and press **Use** (E) to get in, in the free seat nearest you, and press it again to get out, beside your seat. It's a content mod, so it plays in every game, and any model with `kind = "vehicle"` in its `models.toml` works with it.
+Get in and drive: look at a vehicle and press **Use** (E) to get in, in the free seat nearest you, and press it again to get out. You get out at the first place with room for you: your seat's `exits` from `models.toml`, then beside your seat, then the other side, then the roof. With no room anywhere you stay in, and you're told why. It's a content mod, so it plays in every game, and any model with `kind = "vehicle"` in its `models.toml` works with it.
 
 ## For modders
 

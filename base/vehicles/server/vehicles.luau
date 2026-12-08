@@ -403,8 +403,66 @@ Net.listen(Shared.ChangeSeat, function(player, request)
     seatIn(player, vehicle, seat)
 end)
 
--- You land beside your own seat, on its side of the vehicle.
-local function getOut(player: ServerPlayer)
+-- ------------------------------------------------------------
+-- Getting out where there's room
+-- ------------------------------------------------------------
+-- You get out at the first of these spots with room for you: the
+-- seat's own exits (exits in models.toml), then beside your seat on
+-- its side of the vehicle, then the other side, then on the roof. A
+-- spot has room when a standing person could move there from the seat
+-- without running into the map or anything but the vehicle, and fits
+-- there without touching anything, the vehicle too. With no room
+-- anywhere, use leaves you seated and says why; dying still gets you
+-- out.
+
+local PERSON: PhysicsShape = { capsule = 0.35, height = 1.8 } -- The same as the engine's standing person.
+local ABOVE_FEET = 0.95 -- From a spot on the floor up to where a person's middle goes.
+local NO_ROOM = "There's no room to get out here."
+
+-- It's asked while you're still seated, when your own body touches
+-- nothing, so it can't get in its own way.
+local function hasRoom(vehicle: ServerEntity, from: vector, middle: vector): boolean
+    if Physics.cast(PERSON, from, middle, { ignore = { vehicle } }) then
+        return false
+    end
+    return #Physics.overlap(PERSON, middle) == 0
+end
+
+-- Each spot is where a person's middle goes, in the vehicle's own space.
+local function exitSpotsOf(vehicle: ServerEntity, seat: { read position: vector, read exits: { vector } }): { vector }
+    local spots = {}
+    for _, exit in seat.exits do
+        table.insert(spots, exit + vector.create(0, ABOVE_FEET, 0))
+    end
+    local side = if seat.position.x >= 0 then 1 else -1
+    local at = seat.position
+    table.insert(spots, vector.create(at.x + side * settings.stepOut, at.y, at.z))
+    table.insert(spots, vector.create(-at.x - side * settings.stepOut, at.y, at.z))
+    local box = vehicle.bounds
+    local roof = box.center.y + box.size.y / 2
+    table.insert(spots, vector.create(at.x, roof + ABOVE_FEET, at.z))
+    return spots
+end
+
+-- You climb out from your seat at the spot's height, so a wall or a
+-- ceiling between you and the spot keeps you from it.
+local function roomToGetOut(ride: Ride): vector?
+    local vehicle = ride.vehicle
+    if not vehicle:isValid() then
+        return nil
+    end
+    local seat = vehicle.seats[ride.seat]
+    for _, spot in exitSpotsOf(vehicle, seat) do
+        local from = vehicle:toWorld(vector.create(seat.position.x, spot.y, seat.position.z))
+        local middle = vehicle:toWorld(spot)
+        if hasRoom(vehicle, from, middle) then
+            return middle
+        end
+    end
+    return nil
+end
+
+local function getOut(player: ServerPlayer, spot: vector?)
     local ride = rides[player.matchId]
     rides[player.matchId] = nil
     player:stand()
@@ -416,13 +474,23 @@ local function getOut(player: ServerPlayer)
     if not ride or not ride.vehicle:isValid() then
         return
     end
-    local seat = ride.vehicle.seats[ride.seat]
-    if seat.drives then
+    if ride.vehicle.seats[ride.seat].drives then
         ride.vehicle:drive({ brake = 1 })
     end
-    local side = if seat.position.x >= 0 then 1 else -1
-    local beside = vector.create(side * settings.stepOut, 0, 0)
-    player:teleport(ride.vehicle:toWorld(seat.position + beside))
+    if spot then
+        player:teleport(spot)
+    end
+end
+
+-- Use gets you out only where there's room.
+local function tryToGetOut(player: ServerPlayer)
+    local ride = rides[player.matchId]
+    local spot = if ride then roomToGetOut(ride) else nil
+    if ride and ride.vehicle:isValid() and not spot then
+        Net.sendTo(Shared.SeatRefused, player, { reason = NO_ROOM })
+        return
+    end
+    getOut(player, spot)
 end
 
 -- ------------------------------------------------------------
@@ -489,7 +557,7 @@ end
 -- roof.
 Events.PlayerUsed:connect(function(player, used)
     if rides[player.matchId] then
-        getOut(player)
+        tryToGetOut(player)
     elseif used and used.isVehicle and settings.flipBack and isTipped(used) then
         flipBack(used)
     elseif used and used.isVehicle then
@@ -498,8 +566,9 @@ Events.PlayerUsed:connect(function(player, used)
 end)
 
 Events.PlayerDied:connect(function(player)
-    if rides[player.matchId] then
-        getOut(player)
+    local ride = rides[player.matchId]
+    if ride then
+        getOut(player, roomToGetOut(ride))
     end
 end)
 

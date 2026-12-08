@@ -63,7 +63,7 @@ A vehicle with an `engine_sound` hums at the vehicle while someone sits in the d
 
 The base vehicles mod is the usual way in and out, and a good one to learn from.
 
-- **Use** (E, unless you changed it) on a vehicle gets you in, in the free seat nearest you, and again gets you out, beside your seat. It goes through [Use](/api/use/): every vehicle is `usable` with the prompt "Get in".
+- **Use** (E, unless you changed it) on a vehicle gets you in, in the free seat nearest you, and again gets you out, at the first place with room for you: the seat's `exits`, then beside your seat, then the other side, then the roof. With no room anywhere you stay in, and you're told why. It goes through [Use](/api/use/): every vehicle is `usable` with the prompt "Get in".
 - **Crouch** (Ctrl) and **1** to **9** move you to that seat, if it's free and the server allows it. The number keys on their own still change weapons.
 - The driver puts their weapons away while they drive ([`player.weaponsAway`](/api/weapons/#putting-weapons-away)), and gets the one they had out back when they get out or move to a passenger's seat. Passengers keep theirs.
 - Forward and back are the throttle, left and right steer, and jump brakes. Holding run drops a gear for more pull. Only the driver's seat drives.
