@@ -5,6 +5,8 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 ## Unreleased
 
 ### New in 0.2
+- **Vehicles: flip back and horn.** A vehicle on its side or roof that has nearly stopped flips back over when someone uses it on foot (its prompt says "Flip over") or holds jump for a second inside. The driver holds J (right stick) for the horn, played from the vehicle; a vehicle's own mod can ship a `horn` sound. `flipBack` and `horn` in `vehicles:setup` turn them off.
+- **The spawn menu draws every tab's pictures ahead.** After you spawn, one hidden picture asks for each thing's picture in turn, so a tab opens with its pictures already there.
 - **Weapons can be put away.** `player.weaponsAway = true` (server) holsters the weapon in hand and keeps every weapon away: no firing, aiming, reloading, or switching, and a weapon given or equipped meanwhile waits. `false` draws the one that was out. Docs: [Putting weapons away](https://truedocs.studioblack.dev/api/weapons/#putting-weapons-away).
 - **Vehicles: drivers drive, passengers shoot.** The vehicles mod puts the driver's weapons away and brings them back on getting out or moving to a passenger's seat; `armedDrivers` in `vehicles:setup` turns that off. Seats change with crouch (Ctrl) and a seat's number, so the number keys alone stay weapon keys; while seated, the game picks no weapon for a number pressed with crouch held. Tapping crouch alone still switches the camera.
 - **`roll_influence` on vehicle wheels** (0 to 1, default 0.1): how far a wheel's grip tips the body in a turn. Less keeps a tall vehicle upright. The engine loop keeps its full volume out to 10 m. Docs: [models.toml](https://truedocs.studioblack.dev/start/mod-format/).
