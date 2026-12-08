@@ -4,7 +4,7 @@ Vehicles take damage from bullets, blasts, and blows:
 
 - **Tyres** shot enough go flat. A flat tyre stays on, its corner sits low, it drags, and it doesn't drive any more. Shot again, or driven on for `rimMeters`, it's down to the rim, which throws sparks.
 - **Spike strips** (in the spawn menu, under Props) let down every tyre that rolls over them.
-- **Parts** shot enough come off, like a kart's nose or engine. The piece falls away and fades after a few seconds.
+- **Parts** shot enough come off, like a kart's nose or engine. The piece falls away and fades after a few seconds. A part named `engine` loses power as it's hit, down to 30% just before it comes off, and without it the vehicle won't go.
 - **The whole vehicle** has health too. Below half of it the engine smokes, and below a quarter the smoke turns black. Below a tenth it catches fire, which burns the rest of its health away in 10 seconds, time enough to get out. When it runs out, every part still on is blown off, the wheels go flat, and it blows up, hurting whoever is in it and near it. What's left is a burnt wreck nobody can get in, which fades after a minute.
 
 The tool gun's **Repair** tool (under Building) fixes them. Click where a missing part goes, or on a flat wheel, to fix that. Right click fixes the whole vehicle, a wreck too.
@@ -55,7 +55,7 @@ Messages.post("vehicle_damage:setup", { wreckSeconds = 0, crashShare = 0.05 })
 - A vehicle that burns down is blown up by whoever hurt it last.
 - When a vehicle is wrecked, it posts `vehicle_damage:wrecked` on the server, with `vehicle` (its id) and `model` (its full id), for a game mode that counts them.
 - Each vehicle has the entity value `vehicle_health`, how much health it has left from 0 to 1, to a whole percent, which everyone can read. The vehicles mod's driver readout shows it as a bar.
-- A wreck sits on its rims, and has the entity value `vehicle_damage_wrecked` set to `true`, no seats, and a dark `color`. Repair's right click takes all three away.
+- A fire blackens the vehicle as it burns (its `scorch`), and a wreck and the pieces blown off it are fully scorched. A wreck sits on its rims, and has the entity value `vehicle_damage_wrecked` set to `true` and no seats. Repair's right click takes all of that away, and gives the engine its full power back.
 - Sandbox turns it on with `includes = ["vehicle_damage"]`.
 - Don't edit the files in this folder (they're replaced when the game updates). To make your own, make a mod that does it its own way, and a game mode that includes yours instead of this one.
 

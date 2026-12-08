@@ -97,7 +97,7 @@ Messages.takeSettings("vehicle_damage:setup", settings, {
 })
 
 local FADE_SECONDS = 2
-local WRECK_COLOR = Color.new(0.12, 0.11, 0.1)
+local SCORCHED_BY_FIRE = 0.6 -- How black the fire leaves it, just before the blast.
 local WRECKED = "vehicle_damage_wrecked"
 
 -- ============================================================
@@ -267,11 +267,31 @@ local function fadeLater(piece: ServerEntity, seconds: number)
     end)
 end
 
+-- A part named "engine" is the vehicle's engine: the more it's hurt,
+-- the less it pulls (vehicle.enginePower), from all of it at full
+-- health down to WEAKEST just before it comes off, and with it off the
+-- engine stops (vehicle.engineOn). Repair puts both back.
+local ENGINE = "engine"
+local WEAKEST = 0.3
+
+local function weakenEngine(vehicle: ServerEntity, health: number, full: number)
+    local share = if full > 0 then math.clamp(health / full, 0, 1) else 1
+    vehicle.enginePower = WEAKEST + (1 - WEAKEST) * share
+end
+
+local function restoreEngine(vehicle: ServerEntity)
+    vehicle.enginePower = 1
+    vehicle.engineOn = true
+end
+
 -- Takes a part off, and throws its piece (when the model has one)
 -- along `away`, from where it was.
 local function knockOff(vehicle: ServerEntity, part: string, away: vector)
     local at = vehicle:pointPosition(part)
     vehicle:setPart(part, "none")
+    if part == ENGINE then
+        vehicle.engineOn = false
+    end
     playBreak("metal", at, "Metal tears")
     local pieceModel = vehicle.model .. "_" .. part
     if not Models.get(pieceModel) then
@@ -281,6 +301,7 @@ local function knockOff(vehicle: ServerEntity, part: string, away: vector)
     -- It starts inside the vehicle's shape, so it mustn't catch on it.
     Physics.noCollide(piece, vehicle)
     piece.velocity = vehicle.velocity + away * settings.knockSpeed
+    piece.scorch = vehicle.scorch
     fadeLater(piece, settings.pieceSeconds)
 end
 
@@ -362,6 +383,7 @@ local function wreck(vehicle: ServerEntity, attacker: Person?)
         return
     end
     vehicle:setValue(WRECKED, true)
+    vehicle.scorch = 1
     local state = stateOf(vehicle)
     local middle = vehicle:toWorld(vehicle.bounds.center)
     for name in state.defaults do
@@ -373,7 +395,6 @@ local function wreck(vehicle: ServerEntity, attacker: Person?)
         flatten(vehicle, index)
         downToRim(vehicle, index)
     end
-    vehicle.color = WRECK_COLOR
     if settings.explode then
         Damage.explode({ position = middle, preset = "rocket", owner = attacker })
     end
@@ -399,6 +420,9 @@ local function hitPart(vehicle: ServerEntity, state: State, hit: EntityHit)
         return
     end
     state.parts[part] -= hit.damage
+    if part == ENGINE then
+        weakenEngine(vehicle, state.parts[part], fullState(vehicle).parts[part])
+    end
     if state.parts[part] <= 0 then
         knockOff(vehicle, part, hit.direction)
     end
@@ -462,6 +486,7 @@ local BLACK_SMOKE = "engine_smoke_black"
 local FIRE = "engine_fire"
 local SMOKE_EVERY = 3 -- Seconds: the smoke plays for 4.
 local FIRE_EVERY = 0.6 -- Seconds: the flame plays for 0.75.
+local SEEN_FROM = 300 -- Meters: smoke and fire show from farther than a bullet hole's 100.
 
 type Showing = { name: string, handle: EffectHandle, nextAt: number }
 
@@ -500,7 +525,7 @@ local function keepSmoking(vehicle: ServerEntity, name: string?, now: number)
     end
     stopSmoke(vehicle.id)
     if name then
-        local handle = Effects.play(name, engineSpot(vehicle), { attachTo = vehicle })
+        local handle = Effects.play(name, engineSpot(vehicle), { attachTo = vehicle, reach = SEEN_FROM })
         smoking[vehicle.id] = { name = name, handle = handle, nextAt = now + SMOKE_EVERY }
     end
 end
@@ -508,9 +533,15 @@ end
 local function keepBurning(vehicle: ServerEntity, state: State, seconds: number, now: number)
     state.health -= state.most * FIRE_BELOW / settings.fireSeconds * seconds
     publishHealth(vehicle, state)
+    -- It blackens in tenths as it burns, so the field changes only now and then.
+    local burnt = 1 - math.max(state.health, 0) / (state.most * FIRE_BELOW)
+    local scorch = math.floor(burnt * 10) / 10 * SCORCHED_BY_FIRE
+    if scorch > vehicle.scorch then
+        vehicle.scorch = scorch
+    end
     if now >= (burning[vehicle.id] or 0) then
         burning[vehicle.id] = now + FIRE_EVERY
-        Effects.play(FIRE, engineSpot(vehicle), { attachTo = vehicle })
+        Effects.play(FIRE, engineSpot(vehicle), { attachTo = vehicle, reach = SEEN_FROM })
     end
     if state.health <= 0 then
         burning[vehicle.id] = nil
@@ -532,6 +563,10 @@ Events.FixedUpdate:connect(function(seconds: number)
             continue
         end
         wearFlats(vehicle, state, seconds)
+        -- Another mod (like vehicle_fuel) may start it; with no engine, it won't run.
+        if state.defaults[ENGINE] and not isOn(vehicle, ENGINE) and vehicle.engineOn then
+            vehicle.engineOn = false
+        end
         local share = if state.most > 0 then state.health / state.most else 1
         keepSmoking(vehicle, smokeFor(share), now)
         if settings.fire and share < FIRE_BELOW and share > 0 then
@@ -551,6 +586,9 @@ local function fixPart(vehicle: ServerEntity, state: State, part: string)
     vehicle:setPart(part, state.defaults[part])
     state.health = math.min(state.most, state.health + full.parts[part] - math.max(state.parts[part], 0))
     state.parts[part] = full.parts[part]
+    if part == ENGINE then
+        restoreEngine(vehicle)
+    end
 end
 
 local function fixWheel(vehicle: ServerEntity, state: State, index: number)
@@ -615,12 +653,13 @@ Tools.onRightUse("repair", function(_player, catch)
     for part, default in state.defaults do
         vehicle:setPart(part, default)
     end
+    restoreEngine(vehicle)
+    vehicle.scorch = 0
     for index = 1, wheelCount(vehicle) do
         vehicle:setWheelTyre(index, "whole")
     end
     if isWrecked(vehicle) then
         vehicle:setValue(WRECKED, nil)
-        vehicle.color = nil
         vehicle.seats = nil
     end
     playFixed(catch.point)

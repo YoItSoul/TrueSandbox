@@ -1,0 +1,9 @@
+id = "vehicle_fuel"
+name = "Vehicle Fuel"
+version = "0.1.0"
+api_version = "0.2"
+description = "Vehicles burn fuel while they're driven and stop when the tank runs dry. A jerrycan fills them up again. It stays off unless the server's host or the game mode turns it on."
+authors = ["True Sandbox"]
+# The jerrycan is Base's shared prop, from the true mod.
+[dependencies]
+true = { version = "0.1", optional = true }
