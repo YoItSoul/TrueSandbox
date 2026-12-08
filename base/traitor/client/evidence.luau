@@ -99,11 +99,19 @@ local function ago(at: number): string
     return if minutes == 1 then "about a minute ago" else `about {minutes} minutes ago`
 end
 
+-- A gun's title in a sentence: lowered, except words written in
+-- capitals ("AK-74" stays, "Basic pistol" reads "basic pistol").
+local function lowered(title: string): string
+    return (string.gsub(title, "%a+", function(word: string): string
+        return if string.find(word, "%u", 2) then word else string.lower(word)
+    end))
+end
+
 local function words(mark: Mark): string
     if mark.kind == "blood" then
         return "Hold to wipe up the blood"
     end
-    local gun = if mark.gun ~= "" then `{string.lower(mark.gun)} ` else ""
+    local gun = if mark.gun ~= "" then `{lowered(mark.gun)} ` else ""
     local when = if mark.at > 0 then `, fired {ago(mark.at)}` else ""
     return `to pick up the {gun}casing{when}`
 end

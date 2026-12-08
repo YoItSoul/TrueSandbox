@@ -227,7 +227,9 @@ Events.WeaponFired:connect(function(shooter, weapon, hit)
 end)
 
 Events.PlayerDamaged:connect(function(victim, amount)
-    if not isPlaying or amount <= 0 then
+    -- Only someone in the round bleeds: not a newcomer the round sets
+    -- aside to watch.
+    if not isPlaying or amount <= 0 or not Roles.of(victim.matchId) then
         return
     end
     add("blood", victim.position, math.clamp(0.12 + amount / 200, 0.12, 0.35), "")
@@ -371,6 +373,11 @@ Messages.listen("traitor:phase", function(data: any)
         table.clear(bleeding)
         table.clear(wiping)
     end
+end)
+
+Events.PlayerLeft:connect(function(player)
+    bleeding[player.matchId] = nil
+    wiping[player.matchId] = nil
 end)
 
 local lookedAt = 0
