@@ -1,0 +1,9 @@
+id = "vehicle_hud"
+name = "Vehicle HUD"
+version = "0.1.0"
+api_version = "0.2"
+description = "A small card for the driver: speed, low gear, the vehicle's health and fuel, each tyre, the blinkers and the headlights. It takes the place of the vehicles mod's speed card."
+authors = ["True Sandbox"]
+
+[dependencies]
+vehicles = { version = "0.1", optional = true }

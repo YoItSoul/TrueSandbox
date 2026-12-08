@@ -186,6 +186,13 @@ Both sides. The driver's keys switch a vehicle's lights: L for the headlights, c
 | --- | --- | --- | --- |
 | `vehicle_lights:setup` | Your game mode | vehicle_lights | `blinkSeconds` (0.1 to 2, 0.4): how long a blinker stays lit, and then dark, each flash. `cancelDegrees` (0 to 180, 45): how far the vehicle turns before a blinker can cancel; 0 never cancels it. Any you leave out stay as they were. A value that doesn't fit is ignored, and a warning in the log names it. |
 
+## Vehicle HUD
+
+Client. While a player drives, a small card in the bottom right shows their speed (with LOW in low gear), the vehicle's health and fuel bars, each wheel's tyre seen from above, and the blinkers and headlights. It switches off the vehicles mod's own speed card. Sandbox includes it. It has no settings and no topics. Your mod feeds it through values and lights:
+
+- `vehicle_health` and `vehicle_fuel` on the vehicle, from 0 to 1 and visible to everyone, each show as a bar (see [Values on entities](#values-on-entities)). vehicle_damage and vehicle_fuel set them, and the bar is left out on a vehicle without the value.
+- The tyres come from [`entity.wheels`](/api/vehicles/), and the lamps from the vehicle's `blink_l`, `blink_r` and `head` [lights](/api/vehicles/#lights).
+
 ## The hand, carry, and the tool gun
 
 Server.
@@ -379,8 +386,8 @@ The spawn menu has the undo key, Z: it asks its server half, which calls [`Undo.
 | `people:state` | people. Your mod can set `cuffed`. | people | `unaware`, `alerted`, `fighting`, `fleeing`, `complying`, `cuffed`, `down`, or `held` (a hostage). Everyone can see it. Set it to `cuffed` on someone `complying`, and they drop what they carry and put their hands behind their back. |
 | `people:role` | people | Nobody | `suspect` or `civilian`. Only the server can read it. |
 | `soldiers:side` | soldiers | Your mod | `friendly` or `enemy`, on each soldier. Everyone can see it. |
-| `vehicle_health` | vehicle_damage, or your damage mod | vehicles | How much health a vehicle has left, from 0 to 1, to a whole percent. The driver's readout shows it as a bar; without it, there's no bar. Everyone can see it. |
-| `vehicle_fuel` | vehicle_fuel | Your mod | How full a vehicle's tank is, from 0 to 1, to a whole percent. Set only while vehicle_fuel is on. Everyone can see it. |
+| `vehicle_health` | vehicle_damage, or your damage mod | vehicles, vehicle_hud | How much health a vehicle has left, from 0 to 1, to a whole percent. The driver's readout shows it as a bar; without it, there's no bar. Everyone can see it. |
+| `vehicle_fuel` | vehicle_fuel | vehicle_hud, your mod | How full a vehicle's tank is, from 0 to 1, to a whole percent. Set only while vehicle_fuel is on. Everyone can see it. |
 | `locked` | warehouse, or your mod: `true`, or nothing | doors, people | The door is locked. Doors clears it when a lock is picked or shot out. People stop at a locked door. Only the server can read it. |
 
 Values on players (`hand…`, `carry:…`, `tool…`) each belong to one mod and its own client. No other mod reads them, except these, which everyone can read:
