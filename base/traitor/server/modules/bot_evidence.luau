@@ -316,7 +316,7 @@ function BotEvidence.heard(mind: Mind, speaker: string, claim: Claim)
     if subject == mind.matchId then
         if worth > 0 then
             BotEvidence.add(mind, speaker, 12)
-            push(mind, "accused", speaker, nil)
+            push(mind, "accused", speaker, claim.victim)
         end
         return
     end

@@ -40,10 +40,11 @@ local function nameOf(matchId: string): string
     return if player then player.name else "someone"
 end
 
--- Someone else it saw lately, to point at.
-local function scapegoat(mind: Mind, accuser: string): string?
+-- Someone else it saw lately, to point at: never the one it's said to
+-- have shot, who knows better.
+local function scapegoat(mind: Mind, accuser: string, victim: string?): string?
     for id, sighting in mind.sightings do
-        local isFree = id ~= accuser and not isPartner(mind, id) and not BotRound.isInspector(id)
+        local isFree = id ~= accuser and id ~= victim and not isPartner(mind, id) and not BotRound.isInspector(id)
         if isFree and mind.bodies[id] == nil and Timers.now() - sighting.at < SCAPEGOAT_MEMORY_SECONDS then
             return id
         end
@@ -53,10 +54,10 @@ end
 
 -- Accused: it denies it, and sometimes points somewhere else. The
 -- accuser becomes someone it would rather see gone.
-local function answer(mind: Mind, accuser: string)
+local function answer(mind: Mind, accuser: string, victim: string?)
     local lying = BotSkill.current().lying
     local roll = math.random()
-    local other = scapegoat(mind, accuser)
+    local other = scapegoat(mind, accuser, victim)
     mind.rivals[accuser] = true
     if other and roll < lying * 0.5 then
         BotChat.say(mind, `It was {nameOf(other)}!`)
@@ -75,7 +76,7 @@ function BotTraitorTalk.sayNews(mind: Mind)
     end
     local subject = news.subject
     if news.kind == "accused" then
-        answer(mind, subject)
+        answer(mind, subject, news.victim)
     elseif isPartner(mind, subject) then
         return
     elseif news.kind == "kill" and news.victim then
