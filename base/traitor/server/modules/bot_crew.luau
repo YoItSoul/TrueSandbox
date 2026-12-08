@@ -336,6 +336,7 @@ function BotCrew.think(mind: Mind, bot: ServerPlayer, moment: Moment)
         or keepAway(mind, bot, moment)
         or investigate(mind, bot, moment)
         or BotInspector.follow(mind, bot, moment)
+        or BotInspector.lookForMissing(mind, bot, moment)
     if not busy then
         stayTogether(mind, bot, moment)
     end

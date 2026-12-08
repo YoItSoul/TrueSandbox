@@ -139,11 +139,13 @@ export type Mind = {
     helpFrom: string?,
     helpAt: number,
     -- The inspector's tools: whether it has shopped, who the dart
-    -- marked and until when, and the med kit it set down.
+    -- marked and until when, and the med kit it set down. And the
+    -- people it went looking for, by when it last saw them there.
     hasShopped: boolean,
     tracking: string?,
     trackingUntil: number,
     medKit: number?,
+    lookedFor: { [string]: number },
 }
 
 local minds: { [string]: Mind } = {}
@@ -217,6 +219,7 @@ local function fresh(matchId: string): Mind
         tracking = nil,
         trackingUntil = 0,
         medKit = nil,
+        lookedFor = {},
     }
 end
 

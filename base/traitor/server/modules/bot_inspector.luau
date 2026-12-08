@@ -28,6 +28,7 @@ local WeaponWords = require("./weapon_words")
 
 type Mind = BotMind.Mind
 type Moment = BotFight.Moment
+type Sighting = BotMind.Sighting
 
 local DART_METERS = 25
 local DART_SUSPICION = 25
@@ -39,6 +40,11 @@ local FOLLOW_METERS = 12
 -- How long it remembers what someone held, for a clue.
 local CLUE_MEMORY_SECONDS = 120
 local SHOPPING = { "tracker_dart", "med_kit" }
+-- Someone unseen this long is worth looking for, for so long, until
+-- it's this close to where it last saw them.
+local MISSING_SECONDS = 60
+local LOOK_GIVE_UP_SECONDS = 30
+local LOOKED_METERS = 3
 
 local BotInspector = {}
 
@@ -133,6 +139,57 @@ function BotInspector.follow(mind: Mind, bot: ServerPlayer, moment: Moment): boo
     end
     BotMoves.near(mind, bot, marked.position, FOLLOW_METERS, "follow")
     return true
+end
+
+-- Whether someone in the game hasn't been seen lately, never seen
+-- included, and isn't a body it knows of.
+local function isAnyoneUnaccounted(mind: Mind, bot: ServerPlayer, now: number): boolean
+    for _, player in Players.all() do
+        local sighting = mind.sightings[player.matchId]
+        local isUnseen = sighting == nil or now - sighting.at > MISSING_SECONDS
+        if player ~= bot and isUnseen and mind.bodies[player.matchId] == nil then
+            return true
+        end
+    end
+    return false
+end
+
+-- Walks the map, from spot to spot.
+local function roam(mind: Mind, bot: ServerPlayer): boolean
+    BotMoves.roam(mind, bot)
+    return true
+end
+
+-- With nothing else to do, it goes looking for someone it hasn't
+-- seen in a while, to where it last saw them, as a player wonders
+-- where Bea went, or walks the map when it has nowhere to look.
+-- Bodies it passes on the way, it finds.
+function BotInspector.lookForMissing(mind: Mind, bot: ServerPlayer, moment: Moment): boolean
+    if not isInspector(bot) then
+        return false
+    end
+    local goal = mind.goal
+    if mind.goalKind == "look_for" and goal then
+        if moment.now - mind.goalSince > LOOK_GIVE_UP_SECONDS then
+            BotMoves.stop(mind, bot)
+            return false
+        end
+        return not BotMoves.near(mind, bot, goal, LOOKED_METERS, "look_for")
+    end
+    local missing: Sighting? = nil
+    local missingId = ""
+    for matchId, sighting in mind.sightings do
+        local isLong = moment.now - sighting.at > MISSING_SECONDS and mind.bodies[matchId] == nil
+        local isNew = mind.lookedFor[matchId] ~= sighting.at
+        if isLong and isNew and (not missing or sighting.at > missing.at) then
+            missing, missingId = sighting, matchId
+        end
+    end
+    if not missing then
+        return isAnyoneUnaccounted(mind, bot, moment.now) and roam(mind, bot)
+    end
+    mind.lookedFor[missingId] = missing.at
+    return BotMoves.go(mind, bot, missing.position, "look_for")
 end
 
 Messages.listen("traitor:tracking", function(data: any)
