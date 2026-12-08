@@ -464,10 +464,44 @@ local function hitWheel(vehicle: ServerEntity, state: State, index: number, dama
     end
 end
 
+-- A crash is heard by how hard it was. The engine measures a vehicle's
+-- crashes like any loose object's, as "prop" hits whose damage grows
+-- with the crash's energy, and plays the impact sound of the vehicle's
+-- surface. A vehicle whose surface has none gets our knock, or our
+-- crash for a hard hit, louder the harder it was.
+local CRASH_LIGHT = "vehicle_damage:crash_light"
+local CRASH_HEAVY = "vehicle_damage:crash_heavy"
+local HEAVY_CRASH = 40 -- damage, a crash of about 400 joules
+local hasOwnImpact: { [string]: boolean } = {}
+
+local function surfaceHasImpact(vehicle: ServerEntity): boolean
+    local model = vehicle.model
+    local known = hasOwnImpact[model]
+    if known == nil then
+        local info = Models.get(model)
+        local sounds = Sounds.getSurfaceSounds(if info and info.surface then info.surface else "default")
+        known = sounds.impact ~= nil or sounds.impactHeavy ~= nil
+        hasOwnImpact[model] = known
+    end
+    return known
+end
+
+local function soundCrash(vehicle: ServerEntity, damage: number)
+    if surfaceHasImpact(vehicle) then
+        return
+    end
+    local volume = math.clamp(0.3 + 0.3 * math.log10(1 + damage), 0.3, 1)
+    local sound = if damage >= HEAVY_CRASH then CRASH_HEAVY else CRASH_LIGHT
+    Sounds.play(sound, { position = vehicle.position, volume = volume, caption = "A vehicle crashes" })
+end
+
 Events.EntityHit:connect(function(hit)
     local vehicle = hit.entity
     if not vehicle.isVehicle or isWrecked(vehicle) then
         return
+    end
+    if hit.kind == "prop" then
+        soundCrash(vehicle, hit.damage)
     end
     local damage = if hit.kind == "prop" then hit.damage * settings.crashShare else hit.damage
     if damage <= 0 then
