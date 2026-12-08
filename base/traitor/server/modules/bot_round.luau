@@ -32,6 +32,13 @@ Messages.listen("traitor:phase", function(data: any)
     end
 end)
 
+-- Haste moves the round's end as people die.
+Messages.listen("traitor:round_ends", function(data: any)
+    if type(data) == "table" and type(data.endsAt) == "number" then
+        BotRound.endsAt = data.endsAt
+    end
+end)
+
 Messages.listen("traitor:body_found", function(data: any)
     local role = Roles.of(data.matchId)
     if role then

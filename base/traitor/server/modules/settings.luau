@@ -64,6 +64,13 @@ local values = {
     -- ids, where * stands for anything, like "traitor_*" (map_cycle.luau).
     roundsPerMap = 6,
     maps = { "*" },
+    -- Haste: a round starts this long (never longer than playingSeconds)
+    -- and each death adds this much, up to playingSeconds, so a quiet
+    -- round ends sooner and a busy one runs on. Off, a round always
+    -- lasts playingSeconds.
+    haste = true,
+    hasteStartSeconds = 5 * 60,
+    hasteSecondsPerDeath = 30,
 }
 
 export type Values = typeof(values)
@@ -95,6 +102,7 @@ values.kickBelow = if type(kickBelow) == "number" then kickBelow else values.kic
 local roundsPerMap, maps = picked.rounds_per_map, picked.maps
 values.roundsPerMap = if type(roundsPerMap) == "number" then roundsPerMap else values.roundsPerMap
 values.maps = if type(maps) == "table" and #maps > 0 then table.clone(maps :: any) else values.maps
+values.haste = picked.haste ~= false
 
 local ZERO_OR_MORE = table.freeze({ min = 0 } :: SettingRange)
 local ONE_OR_MORE = table.freeze({ min = 1 } :: SettingRange)
@@ -118,6 +126,8 @@ local RANGES = table.freeze({
     leastDamageShare = table.freeze({ min = 0, max = 1 } :: SettingRange),
     kickBelow = table.freeze({ min = 0, max = 100 } :: SettingRange),
     roundsPerMap = ZERO_OR_MORE,
+    hasteStartSeconds = ONE_OR_MORE,
+    hasteSecondsPerDeath = ZERO_OR_MORE,
 } :: { [string]: SettingRange })
 
 local watchers: { (names: { string }) -> () } = {}

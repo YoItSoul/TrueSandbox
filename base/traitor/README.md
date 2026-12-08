@@ -23,7 +23,7 @@ Traitor is a game mode built on Base. It leaves out Base's kill feed and teams, 
 **Rounds**
 
 - **Getting ready** (25 seconds): everyone comes back with only a crowbar and the carry tool (pick up loose things, drag bodies out of sight), and nobody can be hurt. Guns and ammo have to be found.
-- **Playing** (8 minutes): whoever dies stays dead until the next round.
+- **Playing**: whoever dies stays dead until the next round. With haste (on to start with; `haste` in `[mode_settings]`), a round starts at 5 minutes and each death adds 30 seconds, never past the round's whole length (8 minutes to start with), so a quiet round ends sooner and a busy one runs on. Without haste, a round always lasts its whole length. Other mods hear `traitor:round_ends` { endsAt } on the server whenever the end moves (`hasteStartSeconds` and `hasteSecondsPerDeath` with `traitor:setup`).
 - **Over** (12 seconds): the round's story, then a new round starts.
 - Nobody may noclip or use god unless the host lets them, and never while a round is getting ready or playing: Traitor locks both for its rules, and anyone flying is brought down and told why (`server/freedoms.luau`, `Freedoms.lock`).
 - With fewer than 3 players, everyone warms up instead of waiting: a free for all with guns and ammo on the map, back a few seconds after dying, and kills and deaths on the scoreboard. The round's card in the corner says how many more players a round needs. As soon as there are enough, everyone is brought back with only the starting kit and a real round starts. Someone who joins while a round gets ready plays it; someone who joins later watches until the next one.

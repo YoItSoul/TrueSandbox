@@ -61,6 +61,12 @@ kind = "switch"
 default = true
 
 [[setting]]
+name = "haste"
+text = "Start rounds short and add time for each death?"
+kind = "switch"
+default = true
+
+[[setting]]
 name = "rounds_per_map"
 text = "How many rounds on a map before moving on? (0 stays)"
 kind = "number"

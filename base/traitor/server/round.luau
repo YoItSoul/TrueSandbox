@@ -147,6 +147,9 @@ local function tell(player: ServerPlayer?)
         Net.sendTo(Shared.Round, player, data)
     else
         Net.broadcast(Shared.Round, data)
+        -- For the rest of the server (bots), which also needs to know
+        -- when the end moves.
+        Messages.post("traitor:round_ends", { endsAt = endsAt })
     end
 end
 
@@ -190,8 +193,15 @@ changeLength = function(key: string)
         return
     end
     local seconds = lengthOf(key)
-    endsAt = if seconds > 0 then startedAt + seconds else 0
+    local isHasty = key == "playingSeconds" and settings.haste
+    endsAt = if seconds <= 0 then 0 elseif isHasty then math.min(endsAt, startedAt + seconds) else startedAt + seconds
     tell(nil)
+end
+
+-- How long a round lasts at first: with haste, a short start that
+-- deaths add to (section 4); without, the whole round.
+local function playingStart(): number
+    return if settings.haste then math.min(settings.hasteStartSeconds, settings.playingSeconds) else settings.playingSeconds
 end
 
 local function startPreparing()
@@ -275,7 +285,7 @@ Events.FixedUpdate:connect(function()
         if not isEnoughForRound() then
             waitForPlayers()
         else
-            enter(Shared.PLAYING, settings.playingSeconds)
+            enter(Shared.PLAYING, playingStart())
         end
     elseif phase == Shared.PLAYING then
         Messages.post("traitor:time_up", nil)
@@ -348,6 +358,16 @@ Messages.listen("map:spawns", function()
             bringBack(player, index)
         end
     end
+end)
+
+-- Haste: each death in a round adds time, never past the round's
+-- whole length.
+Events.PlayerDied:connect(function(player)
+    if phase ~= Shared.PLAYING or not settings.haste or not inRound[player.matchId] or endsAt == 0 then
+        return
+    end
+    endsAt = math.min(endsAt + settings.hasteSecondsPerDeath, startedAt + settings.playingSeconds)
+    tell(nil)
 end)
 
 -- While warming up, the dead are back at a random spot after a moment.
