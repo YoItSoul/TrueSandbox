@@ -1,0 +1,13 @@
+id = "duplicator"
+name = "Duplicator"
+version = "0.1.0"
+api_version = "0.2"
+description = "Copy a build with everything joined to it, paste it as often as you like, and keep it in files on your computer."
+authors = ["True Sandbox"]
+
+[dependencies]
+tools = { version = "0.1", optional = true }
+spawn_menu = { version = "0.1", optional = true }
+
+[permissions]
+file_storage = true

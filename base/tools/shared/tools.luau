@@ -763,19 +763,6 @@ Tools.define("emitter", {
     },
 })
 
--- Paste puts down a copy of what you picked and chose Duplicate for
--- in the context menu (C) or the interaction menu (G). Duplicate
--- picks this tool for you; its ghost follows where you aim
--- (client/modules/paste_view.luau, server/modules/duplicating.luau).
-Tools.define("paste", {
-    title = "Paste",
-    category = "Building",
-    hint = "Click to put down a copy of what you chose Duplicate for. {aim} puts the copy away",
-    aims = "anything",
-    rightClick = true,
-    order = 34,
-})
-
 -- Permanent keeps a prop on its map, so it comes back every time the
 -- map starts (server/modules/permanent_props.luau). It aims at
 -- anything, since a kept prop is part of the map and can't be caught.
@@ -805,15 +792,6 @@ end
 
 local Whipped: NetDescriptor<{ entity: Entity? }> = Net.define("tool_whipped", {
     entity = "entity",
-})
-
--- What Paste will put down, for its ghost: each thing's model, where
--- it is from the copy's origin (the middle of its bottom), and how
--- it's turned. Empty lists put the ghost away.
-local PasteGhost: NetDescriptor<{ models: { string }, offsets: { vector }, rotations: { vector } }> = Net.define("tool_paste_ghost", {
-    models = "{string}",
-    offsets = "{vector}",
-    rotations = "{vector}",
 })
 
 -- A defined tool can catch the world too: then the crack goes to
@@ -1057,6 +1035,7 @@ return table.freeze({
     permissionFor = permissionFor,
     titleOf = titleOf,
     onToolsChanged = onToolsChanged,
+    readDefinedTools = readDefinedTools,
     PAINT_COLORS = PAINT_COLORS,
     LOOKS = LOOKS,
     WHEEL_GAP = WHEEL_GAP,
@@ -1076,7 +1055,6 @@ return table.freeze({
     PressureSettings = PressureSettings,
     BuoyancySettings = BuoyancySettings,
     PrecisionAct = PrecisionAct,
-    PasteGhost = PasteGhost,
     PrecisionDrag = PrecisionDrag,
     PrecisionTurnDrag = PrecisionTurnDrag,
     PrecisionSettings = PrecisionSettings,

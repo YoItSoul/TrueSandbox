@@ -16,8 +16,6 @@
 --   - a see-through ghost of what a tool will place, where it'll go
 --   - Precision's box and keys (client/modules/precision_view.luau),
 --     and its handles to drag (client/modules/precision_handles.luau)
---   - Paste's ghost of the copy you made with Duplicate
---     (client/modules/paste_view.luau)
 --   - Pose's mark on the bone you picked, its keys, and your poses
 --     (client/modules/pose_view.luau and pose_library.luau)
 --   - Camera's view lines and keys, and looking through cameras
@@ -27,7 +25,6 @@
 local Shared = require("../shared/tools")
 local PrecisionView = require("./modules/precision_view")
 local PrecisionHandles = require("./modules/precision_handles")
-local PasteView = require("./modules/paste_view")
 local CameraPathView = require("./modules/camera_path_view")
 local TimelineView = require("./modules/timeline_view")
 local TimelineOnion = require("./modules/timeline_onion")
@@ -140,9 +137,6 @@ end
 
 PrecisionView.start(isPrecisionOut)
 PrecisionHandles.start(isPrecisionOut)
-PasteView.start(function()
-    return isHoldingToolGun() and currentTool().name == "tools:paste"
-end)
 
 -- Pose's keys wait while its poses window is open, since you may be
 -- typing a pose's name there.

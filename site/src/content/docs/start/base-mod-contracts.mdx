@@ -222,6 +222,20 @@ Server. A trailer in the spawn menu's Vehicles, and **Hitch** and **Unhitch** in
 - A vehicle with no seat has its brake on while nothing tows it.
 - A towed vehicle with nobody at its wheel brakes, and pulls its handbrake, with its tower, read from the tower's [`controls`](/api/entities/drive/).
 
+## Duplicator
+
+Server and client. The tool gun's **Duplicator** (`duplicator:duplicator`), and **Duplicate** in the interaction menu (G) and the context menu (C). A right click copies a build and everything joined or attached to it that the player may change. A left click pastes it, a few things each tick, as one undo step. Each thing goes through [`Events.SpawnRequested`](/api/events/spawn-requested/) with `isRestore` set.
+
+| Topic | Sent by | Heard by | Data |
+| --- | --- | --- | --- |
+| `duplicator:safe_values` | A server mod | duplicator | `prefix`: values whose keys start with it come back in a paste from a file. Without this, a paste from a file brings back only the tool gun's values (`tools_` and `tools:`), since anyone can write a file. A copy made in the game keeps every value. |
+| `duplicator:save` | A client mod | duplicator | None. Saves the player's copy as a file on their computer. |
+| `duplicator:open` | A client mod | duplicator | `name` (optional): opens the player's newest file with that name, or their newest file. |
+| `tools:give` | A server mod | tools | `player` (a `matchId`) and `tool` (a tool's full name): picks that tool for the player and takes the tool gun out, if they have it. |
+| `tools:own_card` | A client mod | tools | `tool` (a tool's full name): the tool gun leaves the spawn menu's settings area empty while that tool is picked, so the mod draws its own card there from `spawn_menu:tool_area`. |
+
+The server's `duplicator.toml` sets `mostThings` (500), `pasteSpeed` (20 things a tick), `biggestFileMB` (8), and `fileSeconds` (2).
+
 ## The hand, carry, and the tool gun
 
 Server.

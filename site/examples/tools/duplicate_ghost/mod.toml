@@ -2,5 +2,5 @@ id = "duplicate_ghost"
 name = "Duplicate Ghost"
 version = "0.1.0"
 api_version = "0.2"
-description = "A small build copied with Duplicate, and Paste's ghost of the copy where you aim."
+description = "A small build copied with Duplicate, and the Duplicator's ghost of the copy where you aim."
 authors = ["True Sandbox"]

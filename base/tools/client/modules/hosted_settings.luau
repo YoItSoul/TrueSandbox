@@ -14,6 +14,10 @@
 --
 -- and we keep a panel of our own exactly there. While it's hidden
 -- (the menu is shut, or on Saves, Server, or Options) ours is too.
+--
+-- A mod that defines a tool can draw that tool's card itself, from the
+-- same message: it posts "tools:own_card" { tool = "<full name>" },
+-- and while that tool is picked we leave the area empty for it.
 -- Without the spawn menu, E opens the tool gun's own window instead
 -- (client/tool_menu.luau).
 -- ============================================================
@@ -37,6 +41,14 @@ local scroll: UIScroll? = nil
 local cards: { [string]: SettingsView.View } = {}
 local shownCard: SettingsView.View? = nil
 local madeFor = ""
+local ownCards: { [string]: boolean } = {}
+
+Messages.listen("tools:own_card", function(data: JsonValue?, _from: string)
+    local tool = if type(data) == "table" then (data :: any).tool else nil
+    if type(tool) == "string" then
+        ownCards[tool] = true
+    end
+end)
 
 local function pickedTool(): Shared.Tool
     local picked = if LocalPlayer:isValid() then LocalPlayer:getValue("tool", 1) else 1
@@ -83,9 +95,13 @@ local function show()
         make()
     end
     local shownPanel = panel :: UIPanel
+    local tool = pickedTool()
     shownPanel.offset = { x = area.x, y = area.y }
-    shownPanel.visible = true
-    local card = cardFor(pickedTool())
+    shownPanel.visible = not ownCards[tool.name]
+    if ownCards[tool.name] then
+        return
+    end
+    local card = cardFor(tool)
     if card ~= shownCard then
         if shownCard then
             shownCard.panel.visible = false

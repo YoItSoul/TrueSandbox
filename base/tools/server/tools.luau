@@ -36,7 +36,6 @@ local Motors = require("./modules/motors")
 local TextSigns = require("./modules/text_signs")
 local Hoverballs = require("./modules/hoverballs")
 local Precision = require("./modules/precision")
-local Duplicating = require("./modules/duplicating")
 local PutBack = require("./modules/put_back")
 local Rejoining = require("./modules/rejoining")
 local Posing = require("./modules/posing")
@@ -397,13 +396,17 @@ local function letGoOfPicks(player: ServerPlayer)
     end
 end
 
--- Duplicate (server/modules/duplicating.luau) picks Paste for you
--- and takes the tool gun out, so the copy's ghost shows where you aim.
-local DUPLICATE_REACH = 6
-
-local function pickPaste(player: ServerPlayer)
-    local paste = Shared.toolNamed("tools:paste")
-    local index = if paste then table.find(Shared.allTools(), paste) else nil
+-- Another server mod can hand a player one of the tools, picked and
+-- with the tool gun out, like the duplicator's Duplicate in the menus:
+--
+--   Messages.post("tools:give", { player = player.matchId, tool = "duplicator:duplicator" })
+--
+-- `tool` is a tool's full name. A player without the tool gun only
+-- gets the tool picked for when they take it out.
+local function give(player: ServerPlayer, name: string)
+    Shared.readDefinedTools()
+    local tool = Shared.toolNamed(name)
+    local index = if tool then table.find(Shared.allTools(), tool) else nil
     if not index then
         return
     end
@@ -417,7 +420,13 @@ local function pickPaste(player: ServerPlayer)
     share(player, state)
 end
 
-Duplicating.start(DUPLICATE_REACH, pickPaste)
+Messages.listen("tools:give", function(data: JsonValue?, _from: string)
+    local asked = if type(data) == "table" then data :: any else nil
+    local player = if asked and type(asked.player) == "string" then Players.get(asked.player) else nil
+    if player and type(asked.tool) == "string" then
+        give(player, asked.tool)
+    end
+end)
 
 -- ============================================================
 -- 5b. Tools other mods define

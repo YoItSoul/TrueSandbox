@@ -74,7 +74,7 @@ local MOST_SHOTS = 8
 local PICK_REACH = 300 -- meters, for the thing an edit works on
 local DRAG_GAP = 0.5 -- seconds without a step before a drag is over
 -- Things with onion skin at once when your game shows them all: two
--- ghosts each, and a mod has 32 previews, which Paste's ghost shares.
+-- ghosts each, and a mod has 32 previews.
 local MOST_ONION = 12
 
 -- A drag in progress: the keys it carries, where the playhead was

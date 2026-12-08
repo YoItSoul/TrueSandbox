@@ -1,7 +1,8 @@
 {
-	"alt": "Two wooden crates welded into a step on Meadow's concrete pad, a large one with a small one on top, and beside them a see-through ghost of the same two crates standing where the player aims, with the tool gun's Paste hint card at the bottom of the screen",
+	"alt": "Two wooden crates welded into a step on Meadow's concrete pad, a large one with a small one on top, and beside them a see-through ghost of the same two crates standing where the player aims, with the tool gun's Duplicator hint card at the bottom of the screen",
 	"with": [
-		"tools"
+		"tools",
+		"duplicator"
 	],
 	"camera": {
 		"position": [
