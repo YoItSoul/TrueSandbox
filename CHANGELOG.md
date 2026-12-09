@@ -166,6 +166,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 - **Servers without a screen log what they're loading**, each step with its progress, like `Loading doors (18 of 51)`, at most every 5 seconds a step, so a long map load never looks frozen. Every game, with a screen or not, also writes each loading step to its log with the seconds since it started.
 
 ### Fixed in 0.2
+- **One B goes back one step.** When the window holding the focus listens to `backPressed`, only that window hears the press. Before, every listening widget on screen did, so B in the C menu's "What to do" also ended the whole pick. Docs: [Widget options](https://truedocs.studioblack.dev/api/ui/widget-options/).
 - **The main menu keeps a controller where it is.** Right from PLAY stays on it, and Down from Try again on an empty server list stays put. Before, they jumped across the screen to the top bar and the filters.
 - **B puts the chat box away.** On a controller, B closes the chat box without sending, as Escape does. Before, it stayed open.
 - **Down from the spawn menu's tabs goes to the first tile.** Before, it went to whichever tile sat nearest the middle of the tabs, which on NPCs was the sixth.

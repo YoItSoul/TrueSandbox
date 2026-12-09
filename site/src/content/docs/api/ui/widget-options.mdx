@@ -35,7 +35,7 @@ hint.visible = false
 | Field or signal | Type | Description |
 | --- | --- | --- |
 | Every option but `parent` |  | You can read and change it. Setting it to the value it already has costs nothing. |
-| `backPressed` | `Signal<>` | Fires on the menus' back key (B) while the widget is on screen. Escape doesn't fire it. |
+| `backPressed` | `Signal<>` | Fires on the menus' back key (B) while the widget is on screen. If the window holding the focus has a widget listening, only that window hears it, so one press goes back one step. Escape doesn't fire it. |
 
 ## Errors
 

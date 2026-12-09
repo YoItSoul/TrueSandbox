@@ -40,7 +40,8 @@ export type UIDrop = {
 declare Log: LogService
 
 -- backPressed fires on the menus' back key (ui_cancel: B on a controller) while the widget is on
--- screen, but not on Escape, which opens the pause menu. showFor shows it, then hides it after
+-- screen, but not on Escape, which opens the pause menu. When the window holding the focus has a
+-- widget listening, only that window hears it, so one press goes back one step. showFor shows it, then hides it after
 -- that many seconds; showing it again starts over, and setting visible stops the wait.
 declare extern type UIWidget with
     visible: boolean
