@@ -204,10 +204,8 @@ local shownFor = math.huge
 local hasSpawned = false
 
 -- Frames run only while the row shows or fades. A change to what you
--- carry or hold starts them: drawing a weapon at once
--- (ActiveWeaponChanged), and being given or losing one, which sends no
--- event, within LOOK_AGAIN seconds.
-local LOOK_AGAIN = 0.25
+-- carry or hold starts them: drawing a weapon (ActiveWeaponChanged),
+-- and being given or losing one (LocalPlayer.inventoryChanged).
 local frameListener: Connection? = nil
 
 local function everyFrame(dt: number)
@@ -244,8 +242,19 @@ local function showChanges()
     end
 end
 
+-- Your player only exists once you spawn, so we start listening then.
+local isListening = false
+local function listenToInventory()
+    if LocalPlayer:isValid() and not isListening then
+        isListening = true
+        LocalPlayer.inventoryChanged:connect(showChanges)
+    end
+end
+listenToInventory()
+
 Events.LocalPlayerSpawned:connect(function()
     hasSpawned = true
+    listenToInventory()
     showChanges()
 end)
 Events.LocalPlayerDied:connect(showChanges)
@@ -255,9 +264,3 @@ Events.ActiveWeaponChanged:connect(function(player)
     end
 end)
 
-Timers.every(LOOK_AGAIN, function()
-    local player = LocalPlayer
-    if not frameListener and hasSpawned and player.isAlive and summary(player) ~= lastSummary then
-        showChanges()
-    end
-end)

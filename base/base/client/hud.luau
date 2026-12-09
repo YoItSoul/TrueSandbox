@@ -207,35 +207,23 @@ local crosshair = UI.canvas({
 -- ============================================================
 -- 4. Keeping them up to date
 -- ============================================================
+-- Each part changes when something happens, so each is shown again
+-- then: health as it changes (healthChanged), everything as you spawn
+-- or die, the ammo card as you draw a weapon, and the crosshair as you
+-- aim, sit down or stand up, or something covers the screen. Only the
+-- ammo in your weapon, a menu freeing the mouse, and a mod changing
+-- your most health send no event, so those are looked at each frame,
+-- and only while you're alive with a weapon out.
 
 local aim = Input.action("aim")
-
--- "base:hud" { health, ammo, crosshair }: false hides that part. A
--- part you leave out stays as it was.
-Messages.takeSettings("base:hud", shown)
-
--- The cards only paint when what they show changes, so paint them
--- again when the player may have changed how they look.
-Events.SettingsClosed:connect(function()
-    healthCanvas:redraw()
-    ammoCanvas:redraw()
-end)
-
--- A new screen size means a new HUD text size: size the cards again.
 local resized = { health = true, ammo = true }
-Events.ScreenResized:connect(function()
-    resized.health, resized.ammo = true, true
-end)
 
-Messages.listen("base:hud_covered", function(data: any)
-    if type(data) == "table" and type(data.by) == "string" then
-        coveredBy[data.by] = if data.covered == true then true else nil
-    end
-end)
+local function isPlaying(): boolean
+    return LocalPlayer:isValid() and LocalPlayer.isAlive
+end
 
-Events.Update:connect(function()
-    local isPlaying = LocalPlayer.isAlive
-    healthCanvas.visible = isPlaying and shown.health
+local function showHealth()
+    healthCanvas.visible = isPlaying() and shown.health
     if healthCanvas.visible and (LocalPlayer.health ~= health.now or LocalPlayer.maxHealth ~= health.max or resized.health) then
         health.now, health.max = LocalPlayer.health, LocalPlayer.maxHealth
         resized.health = false
@@ -243,8 +231,10 @@ Events.Update:connect(function()
         healthCanvas.height = sized().card
         healthCanvas:redraw()
     end
+end
 
-    local weapon = if isPlaying then LocalPlayer.activeWeapon else nil
+local function showAmmo()
+    local weapon = if isPlaying() then LocalPlayer.activeWeapon else nil
     local usesAmmo = weapon ~= nil and weapon.magazineSize > 0
     ammoCanvas.visible = usesAmmo and shown.ammo
     if weapon and usesAmmo and (weapon.ammo ~= ammo.inMagazine or weapon.reserveAmmo ~= ammo.reserve or resized.ammo) then
@@ -254,7 +244,81 @@ Events.Update:connect(function()
         ammoCanvas.height = sized().card
         ammoCanvas:redraw()
     end
+end
 
-    crosshair.visible = isPlaying and shown.crosshair and not aim:isDown() and not Input.isMouseFree()
+local function showCrosshair()
+    crosshair.visible = isPlaying() and shown.crosshair and not aim:isDown() and not Input.isMouseFree()
         and LocalPlayer.seat == nil and next(coveredBy) == nil
+end
+
+local frameListener: Connection? = nil
+
+local function everyFrame()
+    showAmmo()
+    showCrosshair()
+    if LocalPlayer.maxHealth ~= health.max then
+        showHealth()
+    end
+    if not (isPlaying() and LocalPlayer.activeWeapon) and frameListener then
+        frameListener:disconnect()
+        frameListener = nil
+    end
+end
+
+local function showAll()
+    showHealth()
+    showAmmo()
+    showCrosshair()
+    if isPlaying() and LocalPlayer.activeWeapon and not frameListener then
+        frameListener = Events.Update:connect(everyFrame)
+    end
+end
+
+-- "base:hud" { health, ammo, crosshair }: false hides that part. A
+-- part you leave out stays as it was.
+Messages.takeSettings("base:hud", shown, { changed = showAll })
+
+-- The cards only paint when what they show changes, so paint them
+-- again when the player may have changed how they look.
+Events.SettingsClosed:connect(function()
+    healthCanvas:redraw()
+    ammoCanvas:redraw()
 end)
+
+-- A new screen size means a new HUD text size: size the cards again.
+Events.ScreenResized:connect(function()
+    resized.health, resized.ammo = true, true
+    showAll()
+end)
+
+Messages.listen("base:hud_covered", function(data: any)
+    if type(data) == "table" and type(data.by) == "string" then
+        coveredBy[data.by] = if data.covered == true then true else nil
+        showCrosshair()
+    end
+end)
+
+aim.pressed:connect(showCrosshair)
+aim.released:connect(showCrosshair)
+Events.LocalPlayerSpawned:connect(showAll)
+Events.LocalPlayerDied:connect(showAll)
+Events.ActiveWeaponChanged:connect(function(player)
+    if LocalPlayer:isValid() and player.matchId == LocalPlayer.matchId then
+        showAll()
+    end
+end)
+
+-- Your player only exists once you spawn, so we start listening then.
+local isListening = false
+local function listenToPlayer()
+    if LocalPlayer:isValid() and not isListening then
+        isListening = true
+        LocalPlayer.healthChanged:connect(showHealth)
+        LocalPlayer.seatChanged:connect(showCrosshair)
+        LocalPlayer.inventoryChanged:connect(showAll)
+    end
+end
+Events.LocalPlayerSpawned:connect(listenToPlayer)
+-- Joining, or this mod reloading, mid-game.
+listenToPlayer()
+showAll()

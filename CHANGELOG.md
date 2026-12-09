@@ -168,6 +168,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 - **Servers without a screen log what they're loading**, each step with its progress, like `Loading doors (18 of 51)`, at most every 5 seconds a step, so a long map load never looks frozen. Every game, with a screen or not, also writes each loading step to its log with the seconds since it started.
 
 ### Fixed in 0.2
+- **The HUD rests too.** Base's HUD shows health, the weapon, aiming, dying and sitting down as they happen, and looks at ammo and the mouse each frame only while a weapon is out. The vehicle HUD runs only while you drive, and the weapon slots row hears a weapon given or taken at once.
 - **Less work each frame.** The hand's arms and the tool gun's card run each frame only while you hold them, the death card only while you're dead, the admin's spectating card only while they spectate, and the weapon slots row only while it shows or fades.
 - **Parked vehicles cost nothing.** vehicle_damage looks at a vehicle on every step only while it smokes, burns, has a flat or a rim, or has lost its engine, and plays tyre sounds only for vehicles with a hurt tyre. A tyre, engine or part another mod changes is noticed within half a second.
 - **Doors standing still cost the server nothing.** The doors mod listens to the physics step only while a door swings, a shutter rolls, doors shut after doors:reset, or someone picks a lock. Before, it looked at every door on every step.

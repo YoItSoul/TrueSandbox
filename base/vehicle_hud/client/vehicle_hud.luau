@@ -352,10 +352,18 @@ local function drivenVehicle(): Entity?
     return if seat and seat.drives then vehicle else nil
 end
 
-Events.Update:connect(function()
+-- Frames run only while you drive: sitting down, moving seats or
+-- standing up (seatChanged), dying and coming back start or stop them.
+local frameListener: Connection? = nil
+
+local function everyFrame()
     local vehicle = drivenVehicle()
     card.visible = vehicle ~= nil
     if not vehicle then
+        if frameListener then
+            frameListener:disconnect()
+            frameListener = nil
+        end
         return
     end
     local now = read(vehicle)
@@ -367,6 +375,28 @@ Events.Update:connect(function()
     card.width = cardWidth()
     card.height = sized().card
     card:redraw()
-end)
+end
+
+local function followSeat()
+    if drivenVehicle() and not frameListener then
+        frameListener = Events.Update:connect(everyFrame)
+    elseif not frameListener then
+        card.visible = false
+    end
+end
+
+-- Your player only exists once you spawn, so we start listening then.
+local isListening = false
+local function listenToSeat()
+    if LocalPlayer:isValid() and not isListening then
+        isListening = true
+        LocalPlayer.seatChanged:connect(followSeat)
+    end
+    followSeat()
+end
+Events.LocalPlayerSpawned:connect(listenToSeat)
+Events.LocalPlayerDied:connect(followSeat)
+-- Joining, or this mod reloading, while driving.
+listenToSeat()
 
 return {}
