@@ -514,6 +514,8 @@ includes = [
 my_people = "0.1"
 ```
 
+With `content = "included"`, only the content mods you list load, so leaving one out takes it away. Sandbox's full set is in its [`mod.toml`](https://github.com/YoItSoul/TrueSandbox/blob/dev/base/sandbox/mod.toml), to copy from.
+
 `content` only picks content mods, so Sandbox's spawn menu and Base's addons still load, and Sandbox stays as it is.
 
 To swap an addon, like `spawn_menu` or `settings`, leave the old one out with `excludes` and list yours in `includes`. Addons only load when a mode lists them:
