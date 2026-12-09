@@ -88,3 +88,24 @@ surface = "flesh"
 file = "models/blood_large_3.glb"
 collision = "none"
 mass = 0.1
+
+[[model]]
+name = "casing_pistol"
+surface = "metal"
+file = "models/casing_pistol.glb"
+collision = "none"
+mass = 0.01
+
+[[model]]
+name = "casing_rifle"
+surface = "metal"
+file = "models/casing_rifle.glb"
+collision = "none"
+mass = 0.01
+
+[[model]]
+name = "casing_shell"
+surface = "metal"
+file = "models/casing_shell.glb"
+collision = "none"
+mass = 0.01

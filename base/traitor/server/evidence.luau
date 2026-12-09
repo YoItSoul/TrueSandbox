@@ -13,9 +13,9 @@
 --
 -- A player's game is told of a mark (and draws it) only once that
 -- player could see the spot: close enough, with nothing in the way,
--- so a cheat can't map every fight. Each mark is one decal that more
--- players come to see (ServerDecal:showTo). The inspector also learns when a
--- casing's shot was fired.
+-- so a cheat can't map every fight. Blood and casings are models lying
+-- on the floor, holes and wiped patches decals; either way each is one
+-- thing more players come to see (showTo).
 --
 -- Only traitors can clean up: press use looking at a casing to pick it up, or
 -- hold use looking at blood for a few seconds to wipe it, which leaves
@@ -50,7 +50,6 @@ local EYES_TO_FLOOR = 3
 -- Guns that leave no casing.
 local NO_CASING: { [string]: boolean } = { tracker_dart = true }
 
-local BRASS = Color.new(0.79, 0.64, 0.29)
 local WIPED = Color.new(0.35, 0.31, 0.26, 0.45)
 local HOLE = Color.new(0.06, 0.05, 0.05, 0.95)
 local HOLE_RADIUS = 0.025
@@ -70,10 +69,10 @@ type Mark = {
     facing: number,
     at: number,
     gun: string,
-    -- What people see: blood is a splatter lying on the floor, the rest
-    -- marks drawn on surfaces. Either way only those who saw it get it.
+    -- What people see: blood and casings are models lying on the floor,
+    -- the rest marks drawn on surfaces. Only those who saw it get it.
     decal: ServerDecal?,
-    splatter: ServerEntity?,
+    model: ServerEntity?,
     seenBy: { [string]: boolean },
 }
 
@@ -82,18 +81,15 @@ local order: { number } = {}
 local nextId = 0
 local isPlaying = false
 
-local COLORS: { [string]: Color } = { wiped = WIPED, casing = BRASS, hole = HOLE }
+local COLORS: { [string]: Color } = { wiped = WIPED, hole = HOLE }
 
 -- One mark for everyone who comes to see it, seen by nobody at first.
 local function decalFor(kind: string, position: vector, normal: vector, radius: number, facing: number): ServerDecal
-    local isCasing = kind == "casing"
     return Decals.add({
-        shape = if isCasing then "box" else "circle",
+        shape = "circle",
         position = position,
         normal = normal,
         radius = radius,
-        width = if isCasing then 0.03 else nil,
-        length = if isCasing then 0.08 else nil,
         facing = facing,
         color = COLORS[kind],
         viewers = {},
@@ -111,24 +107,37 @@ local SPLATTERS: { { size: string, reach: number } } = {
 }
 local SPLATTER_LOOKS = 3
 
-local function splatterFor(position: vector, radius: number, facing: number): ServerEntity
+local function splatterFor(radius: number): string
     local nearest = SPLATTERS[1]
     for _, splatter in SPLATTERS do
         if math.abs(splatter.reach - radius) < math.abs(nearest.reach - radius) then
             nearest = splatter
         end
     end
-    local model = `traitor:blood_{nearest.size}_{math.random(1, SPLATTER_LOOKS)}`
+    return `traitor:blood_{nearest.size}_{math.random(1, SPLATTER_LOOKS)}`
+end
+
+-- The casing a gun throws: a shell from a shotgun, a long casing from
+-- any other long gun, a short one from the rest (make_traitor_casings.py).
+local function casingOf(weapon: ServerWeapon): string
+    if string.find(weapon.name, "shotgun") then
+        return "traitor:casing_shell"
+    end
+    return if weapon.slot == "primary" then "traitor:casing_rifle" else "traitor:casing_pistol"
+end
+
+-- One model lying on the floor, seen by nobody at first.
+local function modelAt(model: string, position: vector, facing: number): ServerEntity
     return Entities.spawn(model, position, { frozen = true, ghost = true, rotation = vector.create(0, facing, 0), viewers = {} })
 end
 
 local function show(mark: Mark, viewer: ServerPlayer)
     mark.seenBy[viewer.matchId] = true
-    local decal, splatter = mark.decal, mark.splatter
+    local decal, model = mark.decal, mark.model
     if decal then
         decal:showTo(viewer)
-    elseif splatter and splatter:isValid() then
-        splatter:showTo(viewer)
+    elseif model and model:isValid() then
+        model:showTo(viewer)
     end
     if viewer.isBot then
         -- A bot has no game to tell; its mind hears it here instead.
@@ -144,12 +153,12 @@ local function show(mark: Mark, viewer: ServerPlayer)
 end
 
 local function remove(mark: Mark)
-    local decal, splatter = mark.decal, mark.splatter
+    local decal, model = mark.decal, mark.model
     if decal then
         decal:destroy()
     end
-    if splatter and splatter:isValid() then
-        splatter:destroy()
+    if model and model:isValid() then
+        model:destroy()
     end
     for matchId in mark.seenBy do
         local viewer = Players.get(matchId)
@@ -195,7 +204,9 @@ local UP = vector.create(0, 1, 0)
 
 -- Lays a mark: on the floor under position, or, given a normal, right
 -- where position is, on the surface facing that way.
-local function add(kind: string, position: vector, radius: number, gun: string, normal: vector?): Mark
+-- model is what lies there, for blood and casings; other marks are
+-- drawn on the surface.
+local function add(kind: string, position: vector, radius: number, gun: string, normal: vector?, model: string?): Mark
     if #order >= MOST_MARKS then
         local oldest = marks[order[1]]
         if oldest then
@@ -214,8 +225,8 @@ local function add(kind: string, position: vector, radius: number, gun: string, 
         facing = facing,
         at = Timers.now(),
         gun = gun,
-        decal = if kind == "blood" then nil else decalFor(kind, spot, normal or UP, radius, facing),
-        splatter = if kind == "blood" then splatterFor(spot, radius, facing) else nil,
+        decal = if model then nil else decalFor(kind, spot, normal or UP, radius, facing),
+        model = if model then modelAt(model, spot, facing) else nil,
         seenBy = {},
     }
     marks[mark.id] = mark
@@ -252,7 +263,7 @@ Events.WeaponFired:connect(function(shooter, weapon, hit)
     end
     local look = shooter.lookDirection
     local right = vector.normalize(vector.create(-look.z, 0, look.x) + vector.create(1e-3, 0, 0))
-    add("casing", shooter.position + right * (0.4 + math.random() * 0.5), 0, weapon.title)
+    add("casing", shooter.position + right * (0.4 + math.random() * 0.5), 0, weapon.title, nil, casingOf(weapon))
     -- A hole where the shot landed on something that stays, not a person.
     local isOnPerson = hit ~= nil and hit.entity ~= nil and Players.fromEntity(hit.entity) ~= nil
     if hit and not isOnPerson then
@@ -266,7 +277,8 @@ Events.PlayerDamaged:connect(function(victim, amount)
     if not isPlaying or amount <= 0 or not Roles.of(victim.matchId) then
         return
     end
-    add("blood", victim.position, math.clamp(0.12 + amount / 200, 0.12, 0.35), "")
+    local size = math.clamp(0.12 + amount / 200, 0.12, 0.35)
+    add("blood", victim.position, size, "", nil, splatterFor(size))
     bleeding[victim.matchId] = { untilAt = Timers.now() + BLEEDING_SECONDS, last = victim.position }
 end)
 
@@ -278,7 +290,7 @@ local function dripTrails(now: number)
             bleeding[matchId] = nil
         elseif vector.magnitude(player.position - bleed.last) >= TRAIL_STEP_METERS then
             bleed.last = player.position
-            add("blood", player.position, 0.08, "")
+            add("blood", player.position, 0.08, "", nil, splatterFor(0.08))
         end
     end
 end
