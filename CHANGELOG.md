@@ -5,6 +5,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 ## Unreleased
 
 ### New in 0.2
+- **Events.TalkingChanged.** A player's game hears when anyone it hears, or the player themselves, starts or stops talking. Docs: [Events.TalkingChanged](https://truedocs.studioblack.dev/api/events/talking-changed/).
 - **Events.MouseFreeChanged.** It fires when the mouse is freed or captured again, so a crosshair can follow menus without checking `Input.isMouseFree()` every frame. Docs: [Events.MouseFreeChanged](https://truedocs.studioblack.dev/api/events/mouse-free-changed/).
 - **Inventory and seat signals.** `player.inventoryChanged` fires when a weapon is given or taken, and `player.seatChanged` when they sit, stand, or change seat, so a HUD no longer needs to check every frame. Docs: [Player fields](https://truedocs.studioblack.dev/api/players/fields/).
 - **The server's slow ticks.** `Profiler.report().ticks.slowestPercentSeconds` is the length 99 of every 100 ticks stayed under, so a hitch that repeats shows apart from one long tick. Docs: [Profiler.report()](https://truedocs.studioblack.dev/api/timers/profiler-report/).

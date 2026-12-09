@@ -1,0 +1,23 @@
+---
+title: Events.TalkingChanged
+description: Fires when someone this game hears starts or stops talking, the player themselves included.
+member: ClientEvents.TalkingChanged
+summary: Fires when someone this game hears starts or stops talking, the player themselves included.
+group: Voice
+guide: /api/voice/
+---
+
+Fires when someone this game hears starts or stops talking, and when the player starts or stops sending their own voice. It's what [`Voice.isTalking`](/api/voice/) says, as it changes: use it for a list of who's talking or a sign over a head, without checking every player every frame.
+
+```lua client
+Events.TalkingChanged:connect(function(player, isTalking)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `Player` | Who started or stopped. |
+| `isTalking` | `boolean` | `true` once they're heard, `false` a moment after they go quiet. |

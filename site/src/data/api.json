@@ -3976,6 +3976,15 @@
 			"experimental": false
 		}
 	],
+	"ClientEvents.TalkingChanged": [
+		{
+			"declaration": "ClientEvents.TalkingChanged: Signal<Player, boolean>",
+			"realms": [
+				"client"
+			],
+			"experimental": false
+		}
+	],
 	"ClientEvents.ToastShown": [
 		{
 			"declaration": "ClientEvents.ToastShown: Signal<Toast>",

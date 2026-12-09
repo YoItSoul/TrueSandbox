@@ -228,6 +228,7 @@ client        ClientEvents.SettingsOpened: Signal<>
 client        ClientEvents.StatusAdded: Signal<Entity, AppliedStatus>
 client        ClientEvents.StatusChanged: Signal<Entity, AppliedStatus>
 client        ClientEvents.StatusRemoved: Signal<Entity, AppliedStatus>
+client        ClientEvents.TalkingChanged: Signal<Player, boolean>
 client        export type ClientNet = NetDefinitions & {...}
 client        ClientNet.listen: <T>(descriptor: NetDescriptor<T>, handler: (payload: T) -> ()) -> Connection
 client        ClientNet.send: <T>(descriptor: NetDescriptor<T>, payload: T) -> ()
