@@ -10,7 +10,7 @@ import Members from '../../../components/Members.astro';
 
 For mods that want SQL, each server mod can have an [SQLite](https://sqlite.org/lang.html) database of its own: `data/<your mod id>-sql.sqlite` in the server's [data folder](/host/your-data/). Your mod makes the tables it wants and runs its own SQL on them. The host can open the same file with their own tools. It's all on the host's computer, and nothing is sent anywhere.
 
-```lua given="player: ServerPlayer"
+```lua server given="player: ServerPlayer"
 Sql.run([[
     CREATE TABLE IF NOT EXISTS wallets (
         account TEXT PRIMARY KEY,
@@ -43,7 +43,7 @@ Values come back as numbers, text, or a `buffer` for a BLOB. Whole numbers too b
 
 Put a `?` where a value goes and pass the values in a list, or name them with `:name` and pass a table:
 
-```lua given="accountId: string"
+```lua server given="accountId: string"
 -- Right: the name is only ever a value.
 Sql.run("SELECT money FROM wallets WHERE account = ?", { accountId })
 Sql.run("UPDATE wallets SET money = money + :amount WHERE account = :account", {
@@ -61,16 +61,16 @@ Values can be text, numbers, `true` or `false` (kept as 1 and 0), or a `buffer` 
 
 These keep your SQL to your own file, keep the file plain for the host's tools, and keep the server running smoothly. Each is an error that says why:
 
-- **One statement at a time.** `"SELECT 1; DROP TABLE t"` is refused, so a value that slipped into the text can't add a second statement.
-- **No `BEGIN`, `COMMIT`, `ROLLBACK`, or `SAVEPOINT`.** Use `Sql.transaction`, which can't be left open by an error.
-- **No `ATTACH`, `DETACH`, or `VACUUM`**: your SQL reaches only your own file. (The host can `VACUUM` it with their tools.)
-- **Triggers and views only as `TEMP`.** They last until the server stops. The file keeps only tables, indexes, and rows, so nothing in it runs when the host opens it in another program.
-- **Most `PRAGMA`s are the game's.** You can read how your tables are laid out (`table_info`, `index_list`, `foreign_key_list`, and the like), check them (`integrity_check`, `quick_check`), and read or set `user_version` and `foreign_keys`. Foreign keys are on unless you turn them off.
-- **No extensions.**
+- Only one statement runs at a time. `"SELECT 1; DROP TABLE t"` is refused, so a value that slipped into the text can't add a second statement.
+- `BEGIN`, `COMMIT`, `ROLLBACK`, and `SAVEPOINT` are refused. Use `Sql.transaction`, which can't be left open by an error.
+- `ATTACH`, `DETACH`, and `VACUUM` are refused, so your SQL reaches only your own file. (The host can `VACUUM` it with their tools.)
+- Triggers and views are allowed only as `TEMP`, and they last until the server stops. The file keeps only tables, indexes, and rows, so nothing in it runs when the host opens it in another program.
+- Most `PRAGMA`s are the game's. You can read how your tables are laid out (`table_info`, `index_list`, `foreign_key_list`, and the like), check them (`integrity_check`, `quick_check`), and read or set `user_version` and `foreign_keys`. Foreign keys are on unless you turn them off.
+- Extensions and virtual tables are refused.
 
 ## Changing several things together
 
-```lua given="payer: string, payee: string, amount: number"
+```lua server given="payer: string, payee: string, amount: number"
 Sql.transaction(function()
     local from = Sql.run("SELECT money FROM wallets WHERE account = ?", { payer }).rows[1]
     if not from or (from.money :: number) < amount then
@@ -81,17 +81,17 @@ Sql.transaction(function()
 end)
 ```
 
-If the function stops with an error, everything it did is undone and the error carries on. Transactions can go inside each other; an inner one that fails undoes only its own changes. A statement with `OR ROLLBACK` that breaks a rule ends the whole transaction, and `Sql.transaction` then says none of it was kept.
+If the function stops with an error, everything it did is undone and the error carries on. Transactions can go inside each other, and an inner one that fails undoes only its own changes. A statement with `OR ROLLBACK` that breaks a rule ends the whole transaction, and `Sql.transaction` then says none of it was kept.
 
 ## Limits
 
-| | |
+| Limit | How much |
 | --- | --- |
-| Your SQL database | 64 MB. The host can give your mod more in [server.toml](/host/your-data/#give-a-mod-more-room). Past it, `problem` says it's full. |
-| Time | A query counts against your script's time like any other code. One that runs too long (a loop in a `WITH RECURSIVE`, a search of a huge table without an index) is stopped with the same error as a Luau loop that never ends. |
-| Rows | 1000 a query, and 16 MB of answer. Add `LIMIT 1000`, and `OFFSET` for the next page. |
-| A value | 16 MB |
-| A statement | 1 MB of text |
+| Your SQL database | It can hold 64 MB. The host can give your mod more in [server.toml](/host/your-data/#give-a-mod-more-room). Past it, `problem` says it's full. |
+| Time | A query counts against your script's time like any other code. One that runs too long (a loop in a `WITH RECURSIVE`, a search of a huge table without an index) is stopped, and the error says its SQL was still running. |
+| Rows | A query can give back 1000 rows and 16 MB. More is an error, so add `LIMIT 1000`, and `OFFSET` for the next page. |
+| A value | It can be up to 16 MB. |
+| A statement | It can be up to 1 MB of text. |
 
 Every change is saved as its statement finishes (or as its transaction does), and copied into the file in the background, the way the Database is. A crash keeps every statement that finished.
 

@@ -10,7 +10,7 @@ guide: /api/undo/
 
 Undoes the newest entry on a player's undo list and takes it off. Nothing presses the key for you, so a game mode or menu calls this when the player asks.
 
-```lua given="player: ServerPlayer"
+```lua server given="player: ServerPlayer"
 if not Undo.undoLast(player) then
     print("Nothing to undo")
 end

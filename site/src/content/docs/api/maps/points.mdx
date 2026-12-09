@@ -11,7 +11,7 @@ guide: /api/maps/
 
 Lists every marker in a `.map` model, in the order they're in the file. The map's script reads them and turns them into the game.
 
-```lua
+```lua server
 for _, point in Maps.points("my_yard") do
     if point.kind == "info_player_start" then
         print(point.position, point.facing)
@@ -41,4 +41,4 @@ end
 
 | When | Error |
 | --- | --- |
-| No loaded mod has that model. | The message names the model. |
+| No loaded mod has that model. | `No loaded mod has a model named "my_yard".` |

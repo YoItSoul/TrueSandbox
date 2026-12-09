@@ -11,7 +11,7 @@ import Example from '../../../components/Example.astro';
 
 Each server mod can have a settings file of its own, in TOML, that the server's host opens and edits: who the admins are, how long a round lasts, what's for sale. It's `<your mod id>.toml` in the server's [server folder](/host/admins/#the-server-folder), next to `bans.txt`.
 
-```lua
+```lua server
 local TEMPLATE = [[
 # How long a round lasts, in seconds.
 round_seconds = 300

@@ -31,7 +31,7 @@ local title = UI.label({ anchor = "top_center", text = Translations.text("Ammo")
 Log.info(Translations.text("Hello, {name}!", { name = LocalPlayer.name }))
 ```
 
-The simplest way: **write your words in English as the keys**. English needs no file at all, since a word no file has is shown as it is. Base's interaction menu works this way, with a short `lang/en.toml` that changes how two of its words read in English without changing their keys.
+The simplest way is to write your words in English as the keys. English needs no file at all, since a word no file has is shown as it is. Base's interaction menu works this way, with a short `lang/en.toml` that changes how two of its words read in English without changing their keys.
 
 ## Keys that are names
 
@@ -84,7 +84,7 @@ other = "{count} ящика"
 Translations.text("crates", { count = 3 }) -- "3 crates" in English, "3 ящика" in Russian
 ```
 
-The forms are `zero`, `one`, `two`, `few`, `many`, and `other`, as in Unicode's plural rules. Every language needs `other`; which others it uses depends on the language. English and German use `one` and `other`; French uses `one` for 0 and 1; Russian, Ukrainian, and Polish use `one`, `few`, and `many`; Japanese, Chinese, and Korean only `other`. A form a file leaves out falls back to `other`. Numbers that aren't whole always use `other`.
+The forms are `zero`, `one`, `two`, `few`, `many`, and `other`, as in Unicode's plural rules. Every language needs `other`, and which others it uses depends on the language. English and German use `one` and `other`. French uses `one` for 0 and 1. Russian, Ukrainian, and Polish use `one`, `few`, and `many`. Japanese, Chinese, and Korean use only `other`. A form a file leaves out falls back to `other`. Numbers that aren't whole always use `other`.
 
 Named keys, a filled-in value, and a plural together, on a player's game set to English:
 
@@ -103,5 +103,5 @@ On the server, `Translations.language()` is the host's language, or the computer
 The words an [interaction](/api/interactions/) shows, its `text` and `group`, are looked up in its mod's files on each player's game, so a German player sees the hand's **Freeze** as **Einfrieren** from `hand/lang/de.toml`.
 
 <Aside type="note">
-A file's name must be a language code: `en.toml`, `de.toml`, `pt_BR.toml`, `zh_TW.toml`. A file that can't be read (a mistake in it, or a key that isn't text or plural forms) is named in the log with what's wrong, and its words aren't used; the others still are. A file can be up to 1 MB.
+A file's name must be a language code: `en.toml`, `de.toml`, `pt_BR.toml`, `zh_TW.toml`. A file that can't be read (a mistake in it, or a key that isn't text or plural forms) is named in the log with what's wrong, and its words aren't used. The other files still are. A file can be up to 1 MB.
 </Aside>

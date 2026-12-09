@@ -11,7 +11,7 @@ guide: /api/sql/
 
 Runs one SQL statement on your mod's own SQLite database, `data/<your mod id>-sql.sqlite` on the server.
 
-```lua given="accountId: string"
+```lua server given="accountId: string"
 local result = Sql.run("SELECT money FROM wallets WHERE account = ?", { accountId })
 local row = result.rows[1]
 if row then
@@ -28,7 +28,7 @@ end
 
 ## Returns
 
-`SqlResult`. A query gives back at most 1000 rows and 16 MB, so add `LIMIT` and `OFFSET` for pages.
+`SqlResult`. A query that would give back more than 1000 rows or 16 MB is an error, so add `LIMIT` and `OFFSET` for pages.
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
@@ -42,7 +42,11 @@ end
 
 | When | Error |
 | --- | --- |
-| The text has more than one statement. | The message says only one statement runs at a time. |
-| A statement the game keeps for itself. | `BEGIN`, `COMMIT`, `ROLLBACK`, `SAVEPOINT`, `ATTACH`, `DETACH`, `VACUUM`, extensions, triggers and views that aren't `TEMP`, and most `PRAGMA`s are refused with a message that says why. |
-| The SQL is wrong. | SQLite's own message. |
-| A query runs too long. | It's stopped with the same error as a Luau loop that never ends. |
+| The text has more than one statement. | `Sql.run: It takes one statement at a time, and there's more after the first one's ;. Run each on its own, inside Sql.transaction if they belong together.` |
+| A statement the game keeps for itself. | The message says why, like `Sql.run: BEGIN, COMMIT, ROLLBACK, and SAVEPOINT aren't allowed. To change several things together, run them inside Sql.transaction(function() ... end).` The same goes for `ATTACH`, `DETACH`, `VACUUM`, extensions, virtual tables, triggers and views that aren't `TEMP`, and most `PRAGMA`s. |
+| The SQL is wrong. | `Sql.run: That SQL has a mistake: ...`, with SQLite's own message. |
+| It would give back more than 1000 rows. | `Sql.run: This query gives more than 1000 rows. Add LIMIT 1000 to it, and OFFSET to get the next ones.` |
+| The answer is over 16 MB. | `Sql.run: This query's answer is more than 16 MB. Ask for fewer rows or columns.` |
+| The statement is over 1 MB. | `Sql.run: A statement is 1 MB at most. Give long values as ? and pass them in the list of values instead.` |
+| A value is text that isn't UTF-8. | `Sql.run: value 1 isn't UTF-8 text. Pass bytes as a buffer (buffer.fromstring) to keep them as a BLOB.` |
+| A query runs too long. | `This script ran too long and was stopped: its SQL was still running. Look for a query that reads far more than it needs, and add an index or a LIMIT.` |

@@ -11,7 +11,7 @@ import Members from '../../../components/Members.astro';
 
 Players press **use** (E, unless they changed it) to open a door, press a button, or get in a vehicle. Mark a thing usable and listen for it:
 
-```luau server
+```lua server
 local button = Entities.spawn("my_mod:button", vector.create(0, 1, 0), { frozen = true })
 button.usable = true
 button.useText = "Press"
@@ -29,10 +29,10 @@ Being usable only marks it: Base closes four corners round the crosshair when a 
 
 ## On the server
 
-| | What it does |
+| Field or event | What it does |
 | --- | --- |
 | `entity.usable` | `true` lets players use it. Setting it to `false` or `nil` stops that. |
-| `entity.useText` | What using it does, as a short phrase starting with a capital, like `"Open"`, `"Get in"`, or `"Take the ammo"`, up to 64 characters. Base's use prompt shows no words, only corners round the crosshair; a mode that words its own prompt reads it, like "E to open". |
+| `entity.useText` | What using it does, as a short phrase starting with a capital, like `"Open"`, `"Get in"`, or `"Take the ammo"`, up to 64 characters. Base's use prompt shows no words, only corners round the crosshair. A mode that words its own prompt reads it, like "E to open". |
 | `entity.used` | A signal with the player who pressed use on it. |
 | `Events.PlayerUsed` | Fires on every press of use, with the player and the usable thing they used, or `nil` when there was nothing. Use it for things that aren't one entity, like getting out of a vehicle or an open doorway. |
 | `player.isUsing` | Whether the player is still holding use, for things you hold, like picking a lock. Holding counts as one press. |
@@ -43,7 +43,7 @@ Being usable only marks it: Base closes four corners round the crosshair when a 
 
 `Use.targetOf(LocalPlayer)` is what you would use if you pressed now, to show a prompt. It's the same function as on the server, so code in `shared` works on both sides.
 
-| | What it does |
+| Field | What it does |
 | --- | --- |
 | `entity.usable`, `entity.useText` | Read them to word the prompt. |
 

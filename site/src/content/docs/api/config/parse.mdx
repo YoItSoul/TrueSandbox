@@ -10,7 +10,7 @@ guide: /api/config/
 
 Reads TOML text you already have, like a file from your own folder. Nothing is read from or written to the disk.
 
-```lua
+```lua server
 local contents = Files.read("prices.toml")
 local parsed = Config.parse(contents.text or "", "prices.toml")
 if parsed.problem then

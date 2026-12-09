@@ -10,10 +10,10 @@ guide: /api/maps/
 
 Gives the height, in meters, below which the game counts anything as having fallen out of the world. It's 50 meters below the lowest solid thing a mod has placed, so tall and deep maps work without any setting. A person who falls past it dies with the damage kind `void`, and then their game mode decides what happens, like after any death. A prop that falls past it is removed.
 
-```lua
+```lua server
 print(Maps.killHeight())
 ```
 
 ## Returns
 
-`number`. The height, in meters.
+`number`, the height in meters.

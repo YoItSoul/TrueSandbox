@@ -11,7 +11,7 @@ guide: /api/undo/
 
 Puts an entry on a player's undo list, newest last, so one key takes it back. Every player has one list, shared by every mod.
 
-```lua given="first: ServerEntity, second: ServerEntity, player: ServerPlayer"
+```lua server given="first: ServerEntity, second: ServerEntity, player: ServerPlayer"
 local joint = Physics.weld(first, second)
 Undo.add(player, {
     text = "Weld",
@@ -38,8 +38,17 @@ Undo.add(player, {
 | `text` | `string` | What it takes back, for menus, like `"Weld"`, up to 80 letters. You have to give one. |
 | `action` | `string?` | What was done, up to 40 letters, like `"Weld"`, so a menu can show it apart from `text` (`"Wooden crate + Beam 1 m"`). |
 | `undo` | `() -> ()` | The function that takes it back. It runs once on the server, in your mod, even if it errors. You have to give one. |
-| `entities`, `joints` |  | What the entry is about. Once none of them is left, the entry goes away by itself, so the key always takes back something that's there. |
+| `entities`, `joints` | `{ Entity }?`, `{ Joint }?` | What the entry is about. Once none of them is left, the entry goes away by itself, so the key always takes back something that's there. |
 
 ## Returns
 
 `Connection`. Call `disconnect()` on it to take the entry off without undoing it. Each list keeps its newest 100 entries. An entry belongs to the mod that added it, and it goes if that mod reloads or stops.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| There's no `text` or no `undo`. | `Undo.add needs text and undo, like { text = "Weld", undo = function() joint:destroy() end }.` |
+| `text` is longer than 80 letters. | `An undo entry's text says what Z takes back, in up to 80 letters, like "Weld".` |
+| `action` is empty or longer than 40 letters. | `An undo entry's action names what was done, in up to 40 letters, like "Weld".` |
+| `entities` or `joints` isn't a list. | `entities is a list, like { crate }.` |

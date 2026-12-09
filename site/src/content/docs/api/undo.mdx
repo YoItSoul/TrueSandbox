@@ -11,7 +11,7 @@ import Example from '../../../components/Example.astro';
 
 Every player has one undo list, shared by every mod. Whatever they spawn from the [spawn list](/api/spawnlist/) goes on it by itself. Put what your mod makes for them on it too, and the same key takes it back, newest first:
 
-```luau title="server/welder.luau" given="first: ServerEntity, second: ServerEntity, player: ServerPlayer"
+```lua title="server/welder.luau" given="first: ServerEntity, second: ServerEntity, player: ServerPlayer"
 local joint = Physics.weld(first, second)
 Undo.add(player, {
     text = "Weld",

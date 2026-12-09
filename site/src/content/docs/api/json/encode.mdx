@@ -12,6 +12,7 @@ Turns a value into JSON text.
 
 ```lua
 local text = Json.encode({ party = { "Alex", "Bea" }, floor = 3 }, { pretty = true })
+print(text)
 ```
 
 ## Parameters
@@ -30,6 +31,6 @@ local text = Json.encode({ party = { "Alex", "Bea" }, floor = 3 }, { pretty = tr
 | When | Error |
 | --- | --- |
 | It holds something JSON can't, like a function or an entity. | `Only text, numbers, true or false, and tables of those can be stored.` |
-| A table has both list and text keys. | `Tables must be lists or use text keys.` |
+| A table has both list and text keys. | `Tables must be lists or use text keys. Only text, numbers, true or false, and tables of those can be stored.` |
 | A number is NaN or infinity. | `JSON can't hold NaN or infinity.` |
 | It's more than 32 tables deep. | `This value is nested too deeply (more than 32 tables deep).` |
