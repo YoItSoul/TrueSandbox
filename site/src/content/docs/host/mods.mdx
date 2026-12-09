@@ -69,7 +69,7 @@ Players can read anything in `client/` or `shared/`, so keep secrets in `server/
 Downloaded client scripts run in the usual mod sandbox (no files, network, or anything outside the game). On top of that, a mod players download from you works under these rules.
 
 - It saves in your server's own folder on their computer ([Storage](/api/storage/#on-someone-elses-server)). A different version of a mod they have, under the same id, starts with empty saves for them. Mods you run unchanged keep players' saves.
-- It gets no permissions. `file_storage` is ignored, so it saves 1 MB at most, and all the mods players download from you share 10 MB on each computer.
+- It gets no permissions. `file_storage` is ignored, so it saves 1 MB at most. All of your server's mods share 10 MB on each player's computer, and every server's saves together get 100 MB there, so the game clears the saves of the servers a player joined longest ago to make room.
 - It reads only your mods' lines with [`Log.since`](/api/log/#on-someone-elses-server), never what players' own mods or the game wrote.
 - It's never a menu, even with `kind = "menu"`.
 
@@ -82,7 +82,7 @@ When you host from the game, saving a script in one of your own mods reloads it 
 3. If anything players need changed (not only `server/`), the server offers the new files and tells every player's game.
 4. Each game gets only the changed files, checks them like any download, and reloads the mod: "The host changed *mod*. It reloaded."
 
-Changes up to 16 MB come without asking again. A bigger one, or a mod a player had already rather than downloaded from you, waits until they rejoin or the next match, and their game says so. A change during someone's download stops it with "the file changed while the server was running". Rejoining gets the new files.
+Changes up to 16 MB come without asking again, up to 256 MB and 200 changes in one visit. A bigger one, one past that, or a mod a player had already rather than downloaded from you, waits until they rejoin or the next match, and their game says so. A change during someone's download stops it with "the file changed while the server was running". Rejoining gets the new files.
 
 A dedicated server reloads nothing while it runs, unless started with `--dev`. Then it reloads and shares every mod you save the same way.
 
