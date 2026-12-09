@@ -26,6 +26,8 @@ lastMap:setFocusNext("right", play)
 | `side` | `UIFocusSide` | `"up"`, `"down"`, `"left"`, or `"right"`. |
 | `next` | `UIWidget?` | Where the focus goes. On a panel, the first control in it that shows, even one you add after this call. The widget itself keeps the focus where it is, for a side with nothing on it. `nil` gives the usual choice back. |
 
+On a widget with several controls in it, like a panel or a colour picker, down and right leave from its last control, and up and left from its first.
+
 ## Errors
 
 | When | Error |

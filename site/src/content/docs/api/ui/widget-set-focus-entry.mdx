@@ -26,4 +26,6 @@ settings:setFocusEntry(first)
 | --- | --- | --- |
 | `entry` | `UIWidget?` | Where the focus lands. On a panel, the first control in it that shows. If it doesn't show or is scrolled out of view, or it's in another window, the focus goes to the nearest widget as usual. `nil` gives the usual choice back. |
 
+A window with an entry can be reached from anywhere level with the window itself, even when none of its controls is level with where the player came from.
+
 Give each window one entry, and call this again on the same widget to change it. If two widgets in one window name an entry, only one of them is used. Moving the focus inside a window isn't changed, and neither is [`setFocusNext`](/api/ui/widget-set-focus-next/).
