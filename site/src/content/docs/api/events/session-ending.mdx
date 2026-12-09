@@ -11,8 +11,10 @@ guide: /api/saving/#keeping-a-world-between-sessions
 Fires when the session is ending, while everything is still in the world.
 
 ```lua server
+local roundsPlayed = 0
+
 Events.SessionEnding:connect(function()
-    -- ...
+    Storage.set("roundsPlayed", roundsPlayed)
 end)
 ```
 

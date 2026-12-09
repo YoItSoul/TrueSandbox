@@ -11,8 +11,14 @@ guide: /api/events/
 Fires when this game's player dies.
 
 ```lua client
-Events.LocalPlayerDied:connect(function(player)
-    -- ...
+local card = UI.label({ anchor = "center", text = "You died", visible = false })
+
+Events.LocalPlayerDied:connect(function()
+    card.visible = true
+end)
+
+Events.LocalPlayerSpawned:connect(function()
+    card.visible = false
 end)
 ```
 
@@ -20,4 +26,4 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `player` | `Player` |  |
+| `player` | `Player` | This game's player, the same as `LocalPlayer`. |

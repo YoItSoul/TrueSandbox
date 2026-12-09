@@ -11,9 +11,10 @@ guide: /api/events/
 
 Fires when a player dies.
 
-```lua
+```lua server
 Events.PlayerDied:connect(function(player, hit)
-    -- ...
+    local killer = if hit and hit.attacker then hit.attacker.name else "the world"
+    print(`{player.name} was taken out by {killer}`)
 end)
 ```
 
@@ -21,5 +22,5 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `player` | `ServerPlayer` / `Player` |  |
+| `player` | `ServerPlayer` / `Player` | Who died. |
 | `hit` | `PlayerHit?` | What killed them. Only the server gets it. |

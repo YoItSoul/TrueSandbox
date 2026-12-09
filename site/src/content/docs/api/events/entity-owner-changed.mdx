@@ -7,11 +7,13 @@ group: Entities
 guide: /api/events/
 ---
 
-Fires when an entity's owner changes.
+Fires when an entity's owner changes. Read the new owner from `entity.owner`.
 
 ```lua server
 Events.EntityOwnerChanged:connect(function(entity, previous)
-    -- ...
+    local now = if entity.owner then entity.owner.name else "nobody"
+    local before = if previous then previous.name else "nobody"
+    print(`{entity.model} went from {before} to {now}`)
 end)
 ```
 
@@ -19,7 +21,7 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `entity` | `ServerEntity` |  |
-| `previous` | `ServerPlayer?` |  |
+| `entity` | `ServerEntity` | The entity whose owner changed. |
+| `previous` | `ServerPlayer?` | Its owner before, or `nil` when it had none. |
 
 It fires at most once a tick for each entity.

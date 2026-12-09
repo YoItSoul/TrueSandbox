@@ -8,11 +8,21 @@ related: [ClientEvents.KeyPressed]
 guide: /api/input/
 ---
 
-Fires when any key comes up.
+Fires when any key comes up. For a control of your own, use [`Input.action`](/api/input/action/) instead, so players can change its key in the settings. This event is for things that take any key, like a setting that waits for one.
 
 ```lua client
+local downAt: { [string]: number } = {}
+
+Events.KeyPressed:connect(function(key)
+    downAt[key] = Timers.now()
+end)
+
 Events.KeyReleased:connect(function(key)
-    -- ...
+    local since = downAt[key]
+    if since then
+        downAt[key] = nil
+        print(key, "was held for", Timers.now() - since, "seconds")
+    end
 end)
 ```
 

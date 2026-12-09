@@ -11,7 +11,9 @@ Fires when a weld, rope, hinge, or piston goes away.
 
 ```lua server
 Events.JointBroken:connect(function(broken)
-    -- ...
+    if broken.reason == "overload" then
+        print(`A {broken.kind} snapped at {broken.position}`)
+    end
 end)
 ```
 

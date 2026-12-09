@@ -10,8 +10,10 @@ guide: /api/input/
 Fires when the mouse is freed, by a mod's menu or [`Input.freeMouse()`](/api/input/), or captured again for looking around. Use it to hide a crosshair while a menu has the mouse, without checking [`Input.isMouseFree()`](/api/input/) every frame.
 
 ```lua client
+local crosshair = UI.label({ anchor = "center", text = "+" })
+
 Events.MouseFreeChanged:connect(function(isFree)
-    -- ...
+    crosshair.visible = not isFree
 end)
 ```
 

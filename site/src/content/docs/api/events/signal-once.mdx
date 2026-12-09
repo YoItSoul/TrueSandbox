@@ -8,7 +8,7 @@ related: [Signal.connect, Connection.disconnect]
 guide: /api/types/#signal
 ---
 
-Calls a handler the next time a signal fires, then disconnects it.
+Calls a handler the next time a signal fires, then disconnects it. `Events.Update:once` is a handy way to do something on the next frame.
 
 ```lua
 Events.FixedUpdate:once(function()
@@ -20,7 +20,7 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `handler` | `(T...) -> ()` |  |
+| `handler` | `(T...) -> ()` | Your function. It gets the signal's arguments the one time it fires. |
 
 ## Returns
 

@@ -12,7 +12,9 @@ Fires when an entity is created.
 
 ```lua server
 Events.EntitySpawned:connect(function(entity)
-    -- ...
+    if entity.owner then
+        print(`{entity.owner.name} spawned {entity.model}`)
+    end
 end)
 ```
 

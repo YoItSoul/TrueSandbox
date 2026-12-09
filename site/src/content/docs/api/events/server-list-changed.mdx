@@ -7,10 +7,13 @@ group: Input and menus
 guide: /api/session/#the-server-list
 ---
 
-Fires when the public server list changes. Only menu mods get it.
+Fires when the public server list changes. Only menu mods get it. Read [`Session.serverList()`](/api/session/) again then, and call `Session.refreshServerList()` to ask for a new list.
 
 ```lua client
 Events.ServerListChanged:connect(function()
-    -- ...
+    local list = Session.serverList()
+    if list.state == "ready" then
+        print(#list.servers, "servers found")
+    end
 end)
 ```

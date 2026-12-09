@@ -12,7 +12,9 @@ Fires when a weapon's magazine runs out.
 
 ```lua server
 Events.WeaponEmptied:connect(function(player, weapon)
-    -- ...
+    if weapon.reserveAmmo > 0 then
+        Toasts.show("Out of ammo. Reload!", { to = player, key = "reload" })
+    end
 end)
 ```
 
@@ -20,7 +22,7 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `player` | `ServerPlayer` / `Player` |  |
-| `weapon` | `ServerWeapon` |  |
+| `player` | `ServerPlayer` | Who carries it. |
+| `weapon` | `ServerWeapon` | The weapon that ran out. |
 
 It only fires for a weapon the player still carries.

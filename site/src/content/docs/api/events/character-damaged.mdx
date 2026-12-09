@@ -11,7 +11,9 @@ Fires when a character is hurt.
 
 ```lua server
 Events.CharacterDamaged:connect(function(character, amount, hit)
-    -- ...
+    if hit and hit.bodyPart == "head" then
+        print(`{character.name} took {amount} damage to the head`)
+    end
 end)
 ```
 
@@ -19,6 +21,6 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `character` | `Character` |  |
-| `amount` | `number` |  |
-| `hit` | `CharacterHit?` |  |
+| `character` | `Character` | Who was hurt. |
+| `amount` | `number` | How much health they lost. |
+| `hit` | `CharacterHit?` | Who hurt them and how. It's `nil` when nothing did, like setting `health`. |

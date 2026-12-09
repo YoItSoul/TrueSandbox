@@ -11,9 +11,9 @@ guide: /api/events/
 
 Fires when a player spawns, and again each time they respawn.
 
-```lua
+```lua server
 Events.PlayerSpawned:connect(function(player)
-    -- ...
+    player:equip(player:giveWeapon("basic_weapons:pistol_basic"))
 end)
 ```
 
@@ -21,4 +21,4 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `player` | `ServerPlayer` / `Player` |  |
+| `player` | `ServerPlayer` / `Player` | Who spawned. |

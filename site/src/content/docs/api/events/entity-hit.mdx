@@ -11,7 +11,9 @@ Fires after a shot, melee hit, or explosion lands on an object that isn't a pers
 
 ```lua server
 Events.EntityHit:connect(function(hit)
-    -- ...
+    if hit.kind == "explosion" then
+        hit.entity.frozen = false -- a blast knocks loose what was frozen
+    end
 end)
 ```
 

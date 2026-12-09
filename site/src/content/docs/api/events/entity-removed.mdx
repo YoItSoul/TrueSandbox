@@ -12,8 +12,10 @@ guide: /api/events/
 Fires when an entity is removed.
 
 ```lua
+local lamps = {}
+
 Events.EntityRemoved:connect(function(entity)
-    -- ...
+    lamps[entity.id] = nil -- forget what you kept about it
 end)
 ```
 

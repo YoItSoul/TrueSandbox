@@ -7,11 +7,13 @@ group: Requests
 guide: /api/voice/#who-hears-whom
 ---
 
-Fires so you can decide how one listener hears one speaker.
+Fires on the server a few times a second for each speaker and listener while someone talks, so you can decide how the listener hears them. [Voice](/api/voice/) explains the choices.
 
 ```lua server
 Events.VoiceHearing:connect(function(hearing)
-    -- ...
+    if not hearing.speaker.isAlive then
+        hearing.how = if hearing.listener.isAlive then "none" else "radio" -- the dead talk among themselves
+    end
 end)
 ```
 
@@ -19,4 +21,4 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `hearing` | `VoiceHearing` |  |
+| `hearing` | `VoiceHearing` | Who talks (`speaker`) and who might hear them (`listener`). Change `how` to `"radio"`, `"nearby"`, or `"none"`, and `meters` for how far a nearby voice carries. |

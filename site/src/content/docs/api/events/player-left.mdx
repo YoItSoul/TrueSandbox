@@ -12,8 +12,10 @@ guide: /api/events/
 Fires when a player leaves.
 
 ```lua
+local scores: { [string]: number } = {}
+
 Events.PlayerLeft:connect(function(player)
-    -- ...
+    scores[player.matchId] = nil -- forget what you kept about them
 end)
 ```
 
@@ -21,4 +23,4 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `player` | `ServerPlayer` / `Player` |  |
+| `player` | `ServerPlayer` / `Player` | Who left. |

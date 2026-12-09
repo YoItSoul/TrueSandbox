@@ -8,7 +8,7 @@ related: [Navigation.rebuild]
 guide: /api/navigation/
 ---
 
-Experimental. Fires when the walkable ground from a [`Navigation.rebuild`](/api/navigation/rebuild/) is in, so routes from then on use it. It's for a rebuild in the background, where the new ground lands a tick or a few after the call, but it fires after every rebuild a mod asked for, on the tick after it's in.
+Fires when the walkable ground from a [`Navigation.rebuild`](/api/navigation/rebuild/) is in, so routes from then on use it. It's for a rebuild in the background, where the new ground lands a tick or a few after the call, but it fires after every rebuild a mod asked for, on the tick after it's in.
 
 ```lua server
 Events.NavigationRebuilt:connect(function()

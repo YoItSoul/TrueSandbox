@@ -11,7 +11,8 @@ Fires when a character dies.
 
 ```lua server
 Events.CharacterDied:connect(function(character, hit)
-    -- ...
+    local killer = if hit and hit.attacker then hit.attacker.name else "the world"
+    print(`{character.name} was taken out by {killer}`)
 end)
 ```
 
@@ -19,5 +20,5 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `character` | `Character` |  |
-| `hit` | `CharacterHit?` |  |
+| `character` | `Character` | Who died. |
+| `hit` | `CharacterHit?` | What killed them. It's `nil` when nothing did, like setting `health`. |

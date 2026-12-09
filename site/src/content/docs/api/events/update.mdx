@@ -11,10 +11,30 @@ guide: /api/events/
 
 Fires every frame.
 
-```lua
-Events.Update:connect(function(deltaSeconds)
-    -- ...
-end)
+```lua client
+local label = UI.label({ anchor = "center", text = "", visible = false })
+local endsAt = 0
+local frames: Connection? = nil
+
+local function everyFrame(deltaSeconds: number)
+    local left = endsAt - Timers.now()
+    label.text = string.format("%.1f", left)
+    if left <= 0 and frames then
+        label.visible = false
+        frames:disconnect() -- nothing to show, so stop running each frame
+        frames = nil
+    end
+end
+
+local function countDown(seconds: number)
+    endsAt = Timers.now() + seconds
+    label.visible = true
+    if not frames then
+        frames = Events.Update:connect(everyFrame)
+    end
+end
+
+countDown(5)
 ```
 
 ## Handler gets
@@ -23,4 +43,4 @@ end)
 | --- | --- | --- |
 | `deltaSeconds` | `number` | The seconds since the last frame. |
 
-Use it for what you see and hear, like the HUD, the camera, and effects. Game logic goes in `FixedUpdate`. To read game time, use [`Timers.now()`](/api/timers/#game-time).
+Use it for what you see and hear, like the HUD, the camera, and effects. Game logic goes in `FixedUpdate`. Connect it only while there's something to draw, as above. [Work only while it's needed](/start/idle-work/) shows how. To read game time, use [`Timers.now()`](/api/timers/#game-time).

@@ -12,7 +12,7 @@ Fires once every mod has loaded and the map is in, before anyone plays.
 
 ```lua server
 Events.SessionStarted:connect(function()
-    -- ...
+    Entities.spawn("building_blocks:plate_4x4m", vector.create(0, 0, 0), { frozen = true })
 end)
 ```
 

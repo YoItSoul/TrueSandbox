@@ -11,7 +11,9 @@ Fires when a character fires a shot.
 
 ```lua server
 Events.CharacterFired:connect(function(character, weapon, hit)
-    -- ...
+    if hit and hit.entity then
+        print(`{character.name} shot {hit.entity.model} with {weapon.title}`)
+    end
 end)
 ```
 
@@ -19,6 +21,6 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `character` | `Character` |  |
-| `weapon` | `ServerWeapon` |  |
-| `hit` | `ServerRaycastHit?` |  |
+| `character` | `Character` | Who fired. |
+| `weapon` | `ServerWeapon` | The weapon they fired. |
+| `hit` | `ServerRaycastHit?` | What the shot hit, or `nil` when it hit nothing. |

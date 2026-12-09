@@ -10,9 +10,15 @@ guide: /api/input/#keyboard-or-controller
 Fires when the player switches between keyboard and mouse and a controller, or picks up another kind of controller, like a PlayStation pad after an Xbox one. Say your hints again then: an action's [`keyText`](/api/input/#keyboard-or-controller) has changed.
 
 ```lua client
-Events.InputDeviceChanged:connect(function(device)
-    -- ...
-end)
+local jump = Input.action("jump")
+local hint = UI.label({ anchor = "bottom_center", text = "" })
+
+local function showHint()
+    hint.text = `Press {jump.keyText or "jump"} to jump`
+end
+
+showHint()
+Events.InputDeviceChanged:connect(showHint)
 ```
 
 ## Handler gets

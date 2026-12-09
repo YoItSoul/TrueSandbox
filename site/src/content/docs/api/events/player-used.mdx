@@ -11,7 +11,9 @@ Fires when a player presses use.
 
 ```lua server
 Events.PlayerUsed:connect(function(player, entity)
-    -- ...
+    if entity and table.find(entity.tags, "doorbell") then
+        Toasts.show("Ding dong!", { to = player })
+    end
 end)
 ```
 
@@ -19,5 +21,5 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `player` | `ServerPlayer` / `Player` |  |
+| `player` | `ServerPlayer` | Who pressed use. |
 | `entity` | `ServerEntity?` | The usable thing they used, or `nil` if there was nothing. |

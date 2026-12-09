@@ -24,6 +24,8 @@ end)
 
 Physics steps come 60 times a second on every computer, or as many as the server [runs](/api/timers/#the-servers-tick-rate); frames come as fast as each can draw. Anything that changes how the game plays (movement, countdowns, damage, who wins) goes in `FixedUpdate`, and `Update` is for what you see and hear: the HUD, lines, the camera, sounds. For game time gone by, read [`Timers.now()`](/api/timers/#game-time) rather than summing the seconds.
 
+Often you need neither. To know that something changed, like the screen size, the mouse, or who's talking, connect to the event that says so instead of checking every frame. When you do need frames, connect only while there's work to do. [Work only while it's needed](/start/idle-work/) shows how.
+
 To ease toward a value, scale by the seconds you're given:
 
 ```lua given="shown: number, wanted: number, deltaSeconds: number"
@@ -99,4 +101,4 @@ Weapon news comes a moment later too, in order, and only while it's still true:
 - `ActiveWeaponChanged` only comes when the weapon in hand differs from the one you last heard of. A weapon given and taken away in the same moment isn't heard of at all: no `ActiveWeaponChanged` for it, and no `nil` after it.
 - The same holds on clients.
 
-As with spawns, if a listener takes the weapon away as soon as it hears of it, the listeners after it still get the news with the weapon already gone; check `weapon:isValid()` if a mod in your game might do that.
+As with spawns, if a listener takes the weapon away as soon as it hears of it, the listeners after it still get the news with the weapon already gone. Check `weapon:isValid()` if a mod in your game might do that.

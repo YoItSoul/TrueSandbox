@@ -11,7 +11,13 @@ guide: /api/ui/open-settings/
 Fires when the game's Settings window opens.
 
 ```lua client
+local banner = UI.label({ anchor = "top_center", text = "Round 3" })
+
 Events.SettingsOpened:connect(function()
-    -- ...
+    banner.visible = false
+end)
+
+Events.SettingsClosed:connect(function()
+    banner.visible = true
 end)
 ```

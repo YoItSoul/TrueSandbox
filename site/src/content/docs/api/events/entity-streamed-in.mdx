@@ -8,11 +8,19 @@ related: [ClientEvents.EntityStreamedOut]
 guide: /api/events/
 ---
 
-Fires when an entity reaches this game from the server.
+Fires when an entity reaches this game from the server, as it comes into reach or is spawned near the player. Use it with `EntityStreamedOut` to keep a list of the entities you care about, instead of looking through every entity each frame.
 
 ```lua client
+local vehicles = {}
+
 Events.EntityStreamedIn:connect(function(entity)
-    -- ...
+    if entity.isVehicle then
+        vehicles[entity.id] = entity
+    end
+end)
+
+Events.EntityStreamedOut:connect(function(id)
+    vehicles[id] = nil
 end)
 ```
 
@@ -20,4 +28,4 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `entity` | `Entity` |  |
+| `entity` | `Entity` | The entity that came in. |

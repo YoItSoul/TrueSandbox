@@ -12,7 +12,7 @@ Fires when a reload finishes.
 
 ```lua server
 Events.WeaponReloaded:connect(function(player, weapon)
-    -- ...
+    print(player.name, "reloaded", weapon.title, "and has", weapon.reserveAmmo, "rounds left")
 end)
 ```
 
@@ -20,5 +20,5 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `player` | `ServerPlayer` / `Player` |  |
-| `weapon` | `ServerWeapon` |  |
+| `player` | `ServerPlayer` | Who reloaded. |
+| `weapon` | `ServerWeapon` | The weapon, with its new `ammo`. |

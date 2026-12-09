@@ -11,7 +11,10 @@ Fires when a player asks to spawn something from the spawn list. Set `request.al
 
 ```lua server
 Events.SpawnRequested:connect(function(request)
-    -- ...
+    if request.item.id == "my_mod:rocket" then
+        request.allowed = false
+        request.reason = "Rockets are off on this server."
+    end
 end)
 ```
 
@@ -19,7 +22,7 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `request` | `SpawnRequest` |  |
+| `request` | `SpawnRequest` | Who asks (`player`) and for which spawn list `item`. Set `allowed` to `false` to refuse it, and `reason` to say why: the player who asked gets the reason back. |
 
 A handler that throws an error stops it too.
 

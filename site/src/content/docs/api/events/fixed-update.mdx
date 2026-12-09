@@ -10,9 +10,15 @@ guide: /api/events/
 
 Fires every physics step, 60 times a second on every computer. A server can run fewer with `ticks_per_second` (see [the server's tick rate](/api/timers/#the-servers-tick-rate)).
 
-```lua
-Events.FixedUpdate:connect(function(deltaSeconds)
-    -- ...
+```lua server
+local lift = Entities.spawn("building_blocks:plate_4x4m", vector.create(0, 0, 0), { frozen = true })
+
+local rising: Connection
+rising = Events.FixedUpdate:connect(function(deltaSeconds)
+    lift.position += vector.create(0, deltaSeconds, 0) -- 1 m a second
+    if lift.position.y >= 5 then
+        rising:disconnect() -- at the top, so stop running every step
+    end
 end)
 ```
 
@@ -22,4 +28,4 @@ end)
 | --- | --- | --- |
 | `deltaSeconds` | `number` | The seconds in one step: a sixtieth, or a twentieth on a server with 20 ticks a second. |
 
-Use it for anything that changes how the game plays, like movement, countdowns, and damage.
+Use it for anything that changes how the game plays, like movement, countdowns, and damage. Connect it only while there's something to do, and disconnect it when that's done. [Work only while it's needed](/start/idle-work/) shows how.

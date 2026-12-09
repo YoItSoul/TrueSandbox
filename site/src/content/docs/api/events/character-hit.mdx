@@ -11,7 +11,9 @@ Fires when a hit is about to damage a character. Change `hit.damage` to change h
 
 ```lua server
 Events.CharacterHit:connect(function(hit)
-    -- ...
+    if hit.kind == "fall" then
+        hit.damage = 0 -- characters take no fall damage
+    end
 end)
 ```
 
@@ -19,4 +21,4 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `hit` | `CharacterHit` |  |
+| `hit` | `CharacterHit` | Who is hit, by whom, where, and how hard. You can change `damage`, and the rest is read-only. |

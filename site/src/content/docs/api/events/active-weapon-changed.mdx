@@ -12,7 +12,9 @@ Fires when a player draws a weapon or puts theirs away.
 
 ```lua
 Events.ActiveWeaponChanged:connect(function(player, weapon)
-    -- ...
+    if weapon then
+        print(player.name, "drew", weapon.title)
+    end
 end)
 ```
 
@@ -20,7 +22,7 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `player` | `ServerPlayer` / `Player` |  |
-| `weapon` | `Weapon?` | It's `nil` when they put their weapon away. |
+| `player` | `ServerPlayer` / `Player` | Who drew a weapon or put theirs away. |
+| `weapon` | `ServerWeapon?` / `Weapon?` | It's `nil` when they put their weapon away. |
 
 It only fires when the weapon in hand is different from the last one you heard about, and only for a weapon the player still carries.

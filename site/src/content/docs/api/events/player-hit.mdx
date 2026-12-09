@@ -12,7 +12,9 @@ Fires when a hit is about to damage a player, after the damage rules run. Change
 
 ```lua server
 Events.PlayerHit:connect(function(hit)
-    -- ...
+    if hit.bodyPart == "head" then
+        hit.damage *= 2 -- a headshot hurts twice as much
+    end
 end)
 ```
 
@@ -20,4 +22,4 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `hit` | `PlayerHit` |  |
+| `hit` | `PlayerHit` | Who is hit, by whom, where, and how hard. You can change `damage`, and the rest is read-only. |

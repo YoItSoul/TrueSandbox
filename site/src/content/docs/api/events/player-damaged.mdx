@@ -12,7 +12,9 @@ Fires when a player is hurt.
 
 ```lua server
 Events.PlayerDamaged:connect(function(player, amount, hit)
-    -- ...
+    if amount >= 50 then
+        Toasts.show("That hurt!", { to = player })
+    end
 end)
 ```
 
@@ -20,6 +22,6 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `player` | `ServerPlayer` / `Player` |  |
-| `amount` | `number` |  |
+| `player` | `ServerPlayer` | Who was hurt. |
+| `amount` | `number` | How much health they lost. |
 | `hit` | `PlayerHit?` | Who hurt them and how. See [Damage](/api/damage/#who-did-it). |

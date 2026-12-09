@@ -11,7 +11,9 @@ Fires when something falls into water faster than 1.5 m/s.
 
 ```lua server
 Events.WaterEntered:connect(function(thing, point, speed)
-    -- ...
+    if speed > 8 then
+        print(`A big splash at {point}`)
+    end
 end)
 ```
 
@@ -19,6 +21,6 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `thing` | `ServerEntity \| ServerPlayer \| Character` |  |
-| `point` | `vector` |  |
+| `thing` | `ServerEntity \| ServerPlayer \| Character` | What fell in: an entity, a player, or a character. |
+| `point` | `vector` | Where it broke the surface. |
 | `speed` | `number` | In meters a second. |

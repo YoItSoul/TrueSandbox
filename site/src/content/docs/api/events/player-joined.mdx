@@ -13,7 +13,7 @@ Fires when a player joins.
 
 ```lua
 Events.PlayerJoined:connect(function(player)
-    -- ...
+    print(player.name, "joined")
 end)
 ```
 
@@ -21,6 +21,6 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `player` | `ServerPlayer` / `Player` |  |
+| `player` | `ServerPlayer` / `Player` | Who joined. |
 
 It doesn't fire for players who are already here when your mod loads. Use [`Players.each`](/api/players/each/) for those.

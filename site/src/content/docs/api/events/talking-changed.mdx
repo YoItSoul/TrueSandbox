@@ -10,8 +10,16 @@ guide: /api/voice/
 Fires when someone this game hears starts or stops talking, and when the player starts or stops sending their own voice. It's what [`Voice.isTalking`](/api/voice/) says, as it changes: use it for a list of who's talking or a sign over a head, without checking every player every frame.
 
 ```lua client
+local talking: { [string]: string } = {}
+local list = UI.label({ anchor = "top_left", text = "" })
+
 Events.TalkingChanged:connect(function(player, isTalking)
-    -- ...
+    talking[player.matchId] = if isTalking then player.name else nil
+    local names = {}
+    for _, name in talking do
+        table.insert(names, name)
+    end
+    list.text = table.concat(names, "\n")
 end)
 ```
 

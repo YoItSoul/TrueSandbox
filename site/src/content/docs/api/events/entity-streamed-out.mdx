@@ -8,11 +8,19 @@ related: [ClientEvents.EntityStreamedIn]
 guide: /api/events/
 ---
 
-Fires when an entity leaves this game.
+Fires when an entity leaves this game, because it went out of reach or was removed. You only get its `id`, since the entity is gone from this game.
 
 ```lua client
+local vehicles = {}
+
+Events.EntityStreamedIn:connect(function(entity)
+    if entity.isVehicle then
+        vehicles[entity.id] = entity
+    end
+end)
+
 Events.EntityStreamedOut:connect(function(id)
-    -- ...
+    vehicles[id] = nil
 end)
 ```
 
@@ -20,4 +28,4 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `id` | `number` |  |
+| `id` | `number` | The `id` the entity had. |

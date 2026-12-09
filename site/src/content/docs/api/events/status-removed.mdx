@@ -8,11 +8,13 @@ group: Status
 guide: /api/status/
 ---
 
-Fires when a status ends.
+Fires when a status ends. On a player's game, it only fires for statuses that the status's `visibleTo` lets this player see.
 
-```lua
+```lua server
 Events.StatusRemoved:connect(function(entity, status, reason)
-    -- ...
+    if reason == "ended" then
+        print(`{status.name} wore off {entity.model}`)
+    end
 end)
 ```
 
@@ -20,6 +22,6 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `entity` | `Entity` |  |
-| `status` | `AppliedStatus` |  |
-| `reason` | `StatusEnd` | On the server, it's `ended`, `removed`, or `died`. |
+| `entity` | `ServerEntity` / `Entity` | What the status is on. |
+| `status` | `AppliedStatus` | The status: its `name`, `stacks`, `secondsLeft`, and `duration`. On the server it has its `owner` too. |
+| `reason` | `StatusEnd` | Why it ended: `ended` when its time ran out, `removed` when a mod took it off, or `died`. Only the server gets it. |

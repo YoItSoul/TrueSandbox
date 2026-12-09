@@ -8,11 +8,16 @@ related: [ClientEvents.KeyReleased]
 guide: /api/input/
 ---
 
-Fires when any key goes down.
+Fires when any key goes down. For a control of your own, use [`Input.action`](/api/input/action/) instead, so players can change its key in the settings. This event is for things that take any key, like a setting that waits for one.
 
 ```lua client
+local isWaiting = true
+
 Events.KeyPressed:connect(function(key)
-    -- ...
+    if isWaiting then
+        isWaiting = false
+        print("You picked", key)
+    end
 end)
 ```
 

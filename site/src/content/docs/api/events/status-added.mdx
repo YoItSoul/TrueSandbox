@@ -8,11 +8,13 @@ group: Status
 guide: /api/status/
 ---
 
-Fires when a status goes on an entity.
+Fires when a status goes on an entity. On a player's game, it only fires for statuses that the status's `visibleTo` lets this player see.
 
 ```lua
 Events.StatusAdded:connect(function(entity, status)
-    -- ...
+    if status.name == "my_mod:burning" then
+        print(`{entity.model} is burning for {status.duration} seconds`)
+    end
 end)
 ```
 
@@ -20,5 +22,5 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `entity` | `Entity` |  |
-| `status` | `AppliedStatus` |  |
+| `entity` | `ServerEntity` / `Entity` | What the status is on. |
+| `status` | `AppliedStatus` | The status: its `name`, `stacks`, `secondsLeft`, and `duration`. On the server it has its `owner` too. |

@@ -12,7 +12,9 @@ Fires when a player fires a weapon.
 
 ```lua server
 Events.WeaponFired:connect(function(player, weapon, hit)
-    -- ...
+    if hit and hit.entity and table.find(hit.entity.tags, "target") then
+        Toasts.show("Bullseye!", { to = player })
+    end
 end)
 ```
 
@@ -20,6 +22,6 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `player` | `ServerPlayer` / `Player` |  |
-| `weapon` | `ServerWeapon` |  |
-| `hit` | `ServerRaycastHit?` | What the shot hit. |
+| `player` | `ServerPlayer` | Who fired. |
+| `weapon` | `ServerWeapon` | The weapon they fired. |
+| `hit` | `ServerRaycastHit?` | What the shot hit, or `nil` when it hit nothing. |

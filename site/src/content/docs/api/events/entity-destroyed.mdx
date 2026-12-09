@@ -8,7 +8,7 @@ related: [ServerEvents.EntityRemoved]
 guide: /api/events/
 ---
 
-This event is deprecated. Use EntityRemoved instead.
+This event is deprecated. Use [`EntityRemoved`](/api/events/entity-removed/) instead: it gives the entity, so you can still read its `model`, `tags`, and `owner`.
 
 ```lua server
 Events.EntityDestroyed:connect(function(id)
@@ -20,4 +20,4 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `id` | `number` |  |
+| `id` | `number` | The removed entity's `id`. |

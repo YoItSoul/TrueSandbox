@@ -11,9 +11,14 @@ guide: /api/ui/#the-screen
 Fires with the new size when the window is resized, goes fullscreen, or the player changes the text scale. It fires at most once a frame, with the size [`UI.screenSize`](/api/ui/screen-size/) now gives back.
 
 ```lua client
-Events.ScreenResized:connect(function(width, height)
-    -- ...
-end)
+local size = UI.label({ anchor = "top_right", text = "" })
+
+local function showSize(width: number, height: number)
+    size.text = `{width} x {height}`
+end
+
+showSize(UI.screenSize())
+Events.ScreenResized:connect(showSize)
 ```
 
 ## Handler gets

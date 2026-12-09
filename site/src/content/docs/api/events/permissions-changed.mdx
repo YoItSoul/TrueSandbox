@@ -12,7 +12,7 @@ Fires when a player's permissions change. On clients, it only fires for your own
 
 ```lua
 Events.PermissionsChanged:connect(function(player)
-    -- ...
+    print(player.name, "may fly:", Permissions.has(player, "freedom:noclip"))
 end)
 ```
 
@@ -20,4 +20,4 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `player` | `ServerPlayer` / `Player` |  |
+| `player` | `ServerPlayer` / `Player` | Whose permissions changed. On a player's game, it's always that game's own player. |

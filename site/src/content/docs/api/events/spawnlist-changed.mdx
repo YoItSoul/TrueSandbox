@@ -11,6 +11,6 @@ Fires when this side's spawn list changes, at most once a frame. Read `Spawnlist
 
 ```lua
 Events.SpawnlistChanged:connect(function()
-    -- ...
+    print("The spawn list has", #Spawnlist.all(), "items now")
 end)
 ```

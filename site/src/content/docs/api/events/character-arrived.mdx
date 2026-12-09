@@ -10,7 +10,7 @@ guide: /api/characters/
 
 Fires when a character gets to the end of the walk [`moveTo`](/api/characters/move-to/) started, with where it stands. Use it to decide what a character does next when it gets somewhere, instead of checking `isMoving` every tick: a guard on patrol picks its next post, and a monster that reached the last place it saw you looks around.
 
-```lua
+```lua server
 Events.CharacterArrived:connect(function(character, position)
     Log.info(`{character.name} got to {position}`)
 end)
@@ -18,7 +18,7 @@ end)
 
 It doesn't fire for a walk that was stopped, replaced by another `moveTo`, or ended by death.
 
-## Parameters
+## Handler gets
 
 | Parameter | Type | Description |
 | --- | --- | --- |

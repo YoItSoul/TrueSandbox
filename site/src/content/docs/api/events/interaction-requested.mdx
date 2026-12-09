@@ -11,7 +11,11 @@ Fires when an interaction is about to be offered or run. Set `request.allowed = 
 
 ```lua server
 Events.InteractionRequested:connect(function(request)
-    -- ...
+    local owner = request.target.owner
+    if owner and owner ~= request.player then
+        request.allowed = false
+        request.reason = "That belongs to someone else."
+    end
 end)
 ```
 
@@ -19,6 +23,6 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `request` | `InteractionRequest` |  |
+| `request` | `InteractionRequest` | Who asks (`player`), what they point at (`target`), and the `interaction`'s name. Set `allowed` to `false` to stop it, and `reason` to say why: the player who asked gets the reason back. |
 
 A handler that throws an error stops it too.

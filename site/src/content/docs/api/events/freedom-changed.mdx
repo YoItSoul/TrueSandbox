@@ -10,7 +10,7 @@ guide: /api/freedoms/
 
 Fires on the server when a player's [freedom](/api/freedoms/) goes on or off, once a tick for each.
 
-```lua
+```lua server
 Events.FreedomChanged:connect(function(change)
     if not change.isOn and change.reason then
         print(change.player.name, "lost", change.freedom, "because", change.reason)

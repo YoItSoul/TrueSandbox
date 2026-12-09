@@ -8,10 +8,15 @@ related: [ClientEvents.SettingsOpened]
 guide: /api/ui/open-settings/
 ---
 
-Fires when the game's Settings window closes.
+Fires when the game's Settings window closes. The player may have changed something you show, like streamer mode, so show it again.
 
 ```lua client
-Events.SettingsClosed:connect(function()
-    -- ...
-end)
+local tag = UI.label({ anchor = "top_left", text = "" })
+
+local function showName()
+    tag.text = Players.shownText(LocalPlayer.name)
+end
+
+showName()
+Events.SettingsClosed:connect(showName)
 ```
