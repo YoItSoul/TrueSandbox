@@ -11,7 +11,7 @@ guide: /api/database/#when-saving-fails
 
 Sets a record, or removes it with `nil`. Every change is saved on the server's next tick, and saving never makes the server wait for the disk.
 
-```lua given="wallets: DatabaseTable, accountId: string"
+```lua server given="wallets: DatabaseTable, accountId: string"
 local saved = wallets:set(accountId, { money = 250 })
 if saved.problem then
     Log.warn(`The wallet wasn't saved: {saved.problem}`)

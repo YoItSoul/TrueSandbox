@@ -11,7 +11,7 @@ guide: /api/database/#finding-records
 
 Gives back the records that match a query.
 
-```lua given="scores: DatabaseTable"
+```lua server given="scores: DatabaseTable"
 local page = scores:find({ where = { team = "red" }, orderBy = "points", descending = true, limit = 10, offset = 10 })
 for _, record in page do
     print(record.key, record.value)

@@ -10,7 +10,7 @@ guide: /api/database/#finding-records
 
 Counts the records that match a query.
 
-```lua given="scores: DatabaseTable"
+```lua server given="scores: DatabaseTable"
 local middle = scores:count({ orderBy = "points", atLeast = 100, atMost = 200 })
 ```
 

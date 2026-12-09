@@ -11,7 +11,7 @@ guide: /api/database/#tables
 
 Gives back one of your mod's database tables, or another mod's shared one. A table is made the first time something is set in it.
 
-```lua
+```lua server
 local wallets = Database.table("wallets", { indexes = { "money" } })
 ```
 

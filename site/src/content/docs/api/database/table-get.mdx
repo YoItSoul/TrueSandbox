@@ -10,7 +10,7 @@ guide: /api/database/#tables
 
 Gives back a record's value. A read right after a set gives what you set.
 
-```lua given="wallets: DatabaseTable, accountId: string"
+```lua server given="wallets: DatabaseTable, accountId: string"
 local wallet = wallets:get(accountId)
 ```
 

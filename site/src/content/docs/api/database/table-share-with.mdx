@@ -10,7 +10,7 @@ guide: /api/database/#sharing
 
 Lets other mods read this table. They can never change it. To let another mod change your records, take requests through [Messages](/api/messages/) and check them.
 
-```lua
+```lua server
 local wallets = Database.table("wallets")
 wallets:shareWith({ "shop", "leaderboard" })
 ```

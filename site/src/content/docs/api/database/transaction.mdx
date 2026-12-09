@@ -10,7 +10,7 @@ guide: /api/database/#changing-several-records-at-once
 
 Runs a function whose changes all happen together, or not at all.
 
-```lua given="wallets: DatabaseTable, payer: string, payee: string, amount: number"
+```lua server given="wallets: DatabaseTable, payer: string, payee: string, amount: number"
 Database.transaction(function()
     local from = wallets:get(payer) :: { money: number }
     local to = wallets:get(payee) :: { money: number }

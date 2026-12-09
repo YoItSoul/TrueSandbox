@@ -10,7 +10,7 @@ import Members from '../../../components/Members.astro';
 
 Each server mod has a database of its own on the server, made of named tables of records. A record is a text key and a value, which is text, a number, true or false, or a table of those. It's for what a server keeps between restarts: players' money and ranks, saved builds, a leaderboard, a shop's stock.
 
-```lua given="player: ServerPlayer"
+```lua server given="player: ServerPlayer"
 local wallets = Database.table("wallets", { indexes = { "money" } })
 
 local accountId = player.accountId
@@ -49,7 +49,7 @@ Without `orderBy`, records come in key order. Numbers sort before text, and fals
 
 `count` counts every match, so giving it `limit`, `offset`, or `descending` is an error. `orderBy` still applies: it names the field `atLeast` and `atMost` bound, and leaves out records without that field.
 
-```lua
+```lua server
 local scores = Database.table("scores", { indexes = { "points", "team" } })
 
 -- The second page of the red team's best, ten at a time.
@@ -59,11 +59,11 @@ local page = scores:find({ where = { team = "red" }, orderBy = "points", descend
 local middle = scores:count({ orderBy = "points", atLeast = 100, atMost = 200 })
 ```
 
-**Index the fields you sort or search by** (up to 8 a table). A query on an indexed field takes the top 10 of 46,000 records in about a tenth of a millisecond; on any other field it reads the whole table (about 85 ms for 46,000 records of 1 KB). Building an index reads the whole table too, and counts against your script's time. Only the top level of a record is a field: `{ money = 5 }` has `money`, but `{ stats = { money = 5 } }` doesn't.
+Index the fields you sort or search by, up to 8 a table. A query on an indexed field takes the top 10 of 46,000 records in about a tenth of a millisecond. On any other field it reads the whole table (about 85 ms for 46,000 records of 1 KB). Building an index reads the whole table too, and counts against your script's time. Only the top level of a record is a field: `{ money = 5 }` has `money`, but `{ stats = { money = 5 } }` doesn't.
 
 ## Changing several records at once
 
-```lua given="wallets: DatabaseTable, payer: string, payee: string, amount: number"
+```lua server given="wallets: DatabaseTable, payer: string, payee: string, amount: number"
 -- Move money between two players: both change, or neither does.
 Database.transaction(function()
     local from = wallets:get(payer) :: { money: number }
@@ -76,13 +76,13 @@ Database.transaction(function()
 end)
 ```
 
-If the function errors, every change it made is undone and the error carries on (use `pcall` to handle it). A crash or power cut never leaves half a transaction behind. Transactions can go inside each other; an inner one that fails undoes only its own changes.
+If the function errors, every change it made is undone and the error carries on (use `pcall` to handle it). A crash or power cut never leaves half a transaction behind. Transactions can go inside each other, and an inner one that fails undoes only its own changes.
 
 ## Sharing
 
 A mod's tables are its own: other mods can't read them, and a player's game never sees them. To let another mod read one, share it:
 
-```lua given="accountId: string"
+```lua server given="accountId: string"
 -- In the economy mod:
 local wallets = Database.table("wallets")
 wallets:shareWith({ "shop", "leaderboard" })
@@ -111,10 +111,10 @@ Going past a limit is an error that says which one. Text must be UTF-8, numbers 
 
 Two kinds of things stop a change, and they answer differently ([How the API answers](/start/api-stability/#how-the-api-answers)):
 
-- **A mistake, or one of the limits above**, like a key that's too long, a database past 64 MB, or changing too much at once: an error that says what to change.
-- **Something outside your mod's code**: the disk is full or failing, another program (like DB Browser for SQLite) holds changes it hasn't written, another server running from the same folder has the database, or the file was made by a newer game. `set`, `remove`, `clear`, and `transaction` give back `{ problem }`: `nil` when the change was kept, or a sentence saying why it wasn't. Nothing of that change is kept.
+- A mistake, or going past one of the limits above, is an error that says what to change. That's a key that's too long, a database past 64 MB, or changing too much at once.
+- Something outside your mod's code gives back a `problem` instead. That's a disk that's full or failing, another program (like DB Browser for SQLite) holds changes it hasn't written, another server running from the same folder has the database, or a file made by a newer game. `set`, `remove`, `clear`, and `transaction` give back `{ problem }`, where `problem` is `nil` when the change was kept, or a sentence saying why it wasn't. Nothing of that change is kept.
 
-```lua given="wallets: DatabaseTable, accountId: string"
+```lua server given="wallets: DatabaseTable, accountId: string"
 local saved = wallets:set(accountId, { money = 250 })
 if saved.problem then
     Log.warn(`The wallet wasn't saved: {saved.problem}`)
