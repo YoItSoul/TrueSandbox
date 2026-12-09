@@ -8,9 +8,9 @@ import Example from '../../../components/Example.astro';
 
 <Realms server />
 
-A vehicle is a model with `kind = "vehicle"` in its [models.toml](/start/mod-format/#vehicles). It rolls on its own wheels with real suspension. People sit in its seats and move with it. Nothing drives it until a mod says so: the base **vehicles** mod does that, turning the driver's movement keys into driving.
+A vehicle is a model with `kind = "vehicle"` in its [models.toml](/start/mod-format/#vehicles). It rolls on its own wheels with real suspension. People sit in its seats and move with it. Nothing drives it until a mod says so: the base `vehicles` mod does that, turning the driver's movement keys into driving.
 
-```lua given="player: ServerPlayer"
+```lua server given="player: ServerPlayer"
 local buggy = Entities.spawn("dune_hopper:dune_hopper", vector.create(0, 2, 0))
 player:sit(buggy) -- the driver's seat
 buggy:drive({ throttle = 1, steer = -0.5 })
@@ -24,11 +24,11 @@ To build one, see [Make a vehicle](/start/vehicle/). A kart with someone at the 
 
 | Function or field | What it does |
 | --- | --- |
-| `player:sit(vehicle, seat?, options?)` | Seats the player and gives back `true`. `seat` is a seat number (the first seat if left out), or a point in the vehicle's own space for a spot that isn't a seat. If someone else sits in that seat, it seats nobody and gives back `false`, unless `options` says `{ evenIfTaken = true }`. Works on any entity, not just vehicles. Also on characters. |
-| `player:stand()` | Takes them out of the seat, standing at the first place with room for them: the seat's exits, then beside, in front of, behind, or on top of it. Also on characters. |
+| `player:sit(vehicle, seat?, options?)` | Seats the player and gives back `true`. `seat` is a seat number (the first seat if left out), or a point in the vehicle's own space for a spot that isn't a seat. If someone else sits in that seat, it seats nobody and gives back `false`, unless `options` says `{ evenIfTaken = true }`. It works on any entity, not just vehicles, and on characters too. |
+| `player:stand()` | Takes them out of the seat, standing at the first place with room for them: the seat's exits, then beside, in front of, behind, or on top of it. It works on characters too. |
 | `player.seat` | The entity they sit in, or `nil`. |
 | `player.seatNumber` | Which seat they sit in, or `nil` (also `nil` when seated at a point instead of a seat). |
-| `vehicle.seats` | Each seat: where it is in the vehicle's own space, whether it's a driver's seat, and who sits in it (`occupant`). A mod can give a vehicle seats of its own, with exits and the way each faces: see [Seats](/api/seats/). |
+| `vehicle.seats` | Each seat: its `position` in the vehicle's own space, the way it's `facing`, its `exits`, whether it `drives`, whether it's `usable`, its `pose`, and who sits in it (`occupant`, a `Person` on the server). A mod can give a vehicle seats of its own, with exits and the way each faces: see [Seats](/api/seats/). |
 | `vehicle.isVehicle` | Whether it's a vehicle. |
 
 Seated people look around freely but turn with the vehicle. Someone in a driver's seat holds the steering wheel, if the vehicle has one, and their hands go round with it when it turns. Shots hit seated people where their body actually is.
@@ -39,12 +39,20 @@ Two people only share a seat when a mod asks for it with `evenIfTaken`, so check
 
 | Function or field | What it does |
 | --- | --- |
-| `vehicle:drive({ throttle?, steer?, brake?, power?, handbrake? })` | Sets the controls until you set them again. `throttle` from -1 (full reverse) to 1, `steer` from -1 (left) to 1 (right), `brake` from 0 to 1; leaving one out sets it to 0. `power` is how much of the engine's force a full throttle uses, from 0 to 2 (1 if left out), like changing gear. `handbrake = true` locks the wheels that don't steer and halves their grip, for a slide. |
+| `vehicle:drive({ throttle?, steer?, brake?, power?, handbrake? })` | Sets the controls until you set them again. `throttle` from -1 (full reverse) to 1, `steer` from -1 (left) to 1 (right), `brake` from 0 to 1. Leaving one of those out sets it to 0. `power` is how much of the engine's force a full throttle uses, from 0 to 2 (1 if left out), like changing gear. `handbrake = true` locks the wheels that don't steer and halves their grip, for a slide. |
 | `vehicle.enginePower`, `vehicle.engineOn` | The engine: `drive`'s power is multiplied by `enginePower` (0 to 1), and while `engineOn` is false the throttle does nothing and the engine is quiet. See [Entity fields](/api/entities/fields/). |
 | `player.moveInput` | The player's movement keys right now: `forward` and `right` from -1 to 1, and `jump`, `run`, and `crouch`. Read it every physics step to drive with them. A [spectator](/api/players/#spectating)'s keys only fly their camera, so for them it reads as no keys pressed. |
 
-```lua given="driver: ServerPlayer, buggy: ServerEntity"
-Events.FixedUpdate:connect(function()
+It drives only while the driver sits in the buggy. Once they're out, it brakes and stops listening:
+
+```lua server given="driver: ServerPlayer, buggy: ServerEntity"
+local ride: Connection
+ride = Events.FixedUpdate:connect(function()
+    if driver.seat ~= buggy then
+        buggy:drive({ brake = 1 })
+        ride:disconnect()
+        return
+    end
     local input = driver.moveInput
     buggy:drive({ throttle = input.forward, steer = input.right, handbrake = input.jump })
 end)
@@ -52,7 +60,7 @@ end)
 
 ## Wheels
 
-Shots and [raycasts](/api/physics/raycast/) hit a vehicle's wheels: the hit lands on the vehicle, with `wheel`, which wheel from 1, in [`Events.EntityHit`](/api/events/entity-hit/), damage rules, and the raycast's result. [`entity:setWheelTyre()`](/api/entities/set-wheel-tyre/) sets its tyre `"whole"`, `"flat"` or down to the `"rim"`: a flat corner sits low, grips at half, doesn't drive, and drags, so the vehicle pulls toward it; a rim sits lower, grips less, and drags more. `entity.wheels` says where each is, what its tyre is and how fast it turns, and on the server whether it touches the ground, how much it slides, and on what surface.
+Shots and [raycasts](/api/physics/raycast/) hit a vehicle's wheels: the hit lands on the vehicle, with `wheel`, which wheel from 1, in [`Events.EntityHit`](/api/events/entity-hit/), damage rules, and the raycast's result. [`entity:setWheelTyre()`](/api/entities/set-wheel-tyre/) sets its tyre `"whole"`, `"flat"` or down to the `"rim"`: a flat corner sits low, grips at half, doesn't drive, and drags, so the vehicle pulls toward it. A rim sits lower, grips less, and drags more. `entity.wheels` says where each is, what its tyre is and how fast it turns, and on the server whether it touches the ground, how much it slides, and on what surface.
 
 ## Lights
 
@@ -62,7 +70,7 @@ A vehicle's models.toml can give it [`lights`](/start/mod-format/#vehicles): lam
 | --- | --- |
 | [`vehicle:setLights({ [name] = on })`](/api/entities/set-lights/) | Turns lights on (`true`) or off (`false`), or sets them flashing (a list of seconds on then off, like `{ 0.4, 0.4 }`). Lights you don't name stay as they are. |
 | [`vehicle:setLightBroken(name, broken?)`](/api/entities/set-light-broken/) | Breaks a light, so it stays dark while on, or mends it with `false`. |
-| `vehicle.lights` | Each light by name: `{ on, broken, flash, flashSeconds, lit }`. `lit` says whether it shines right now, so a blinker's click can follow it. |
+| `vehicle.lights` | Each light by name: `{ on, broken, flash, flashSeconds, phase, lit }`. `lit` says whether it shines right now, so a blinker's click can follow it. |
 
 Every player's game draws them, and flashing lights flash in step on every screen with nothing more sent. Saves keep them. Nothing turns lights on by itself: a mod decides when the brake lights come on or the blinkers flash. Base's vehicle_lights mod does that for lights with the usual names, like `head`, `brake` and `blink_l`: see [Base mod contracts](/start/base-mod-contracts/#vehicle-lights).
 
@@ -70,17 +78,17 @@ Every player's game draws them, and flashing lights flash in step on every scree
 
 Everyone's game shows a vehicle from how it moves, with nothing more sent for it: its wheels turn and spin, and a part marked `steers = true` in [models.toml](/start/mod-format/#vehicles), like the steering wheel, turns with the steering. It shows the steering the wheels have while the vehicle moves, so a steering wheel turned while standing still stays where it was until the vehicle moves.
 
-A vehicle with an `engine_sound` hums at the vehicle while someone sits in the driver's seat, and falls quiet when they get out. It keeps its full volume out to 10 m, so the driver hears it well from the camera behind the vehicle. Its pitch rises and it gets louder as the engine revs: with speed, more so when `power` is above 1 (a low gear), and with the throttle while standing still. `engine_pitch` and `engine_top_speed` tune it; the vehicles mod has a stand-in engine loop, `vehicles:engine`.
+A vehicle with an `engine_sound` hums at the vehicle while someone sits in the driver's seat, and falls quiet when they get out. It keeps its full volume out to 10 m, so the driver hears it well from the camera behind the vehicle. Its pitch rises and it gets louder as the engine revs: with speed, more so when `power` is above 1 (a low gear), and with the throttle while standing still. `engine_pitch` and `engine_top_speed` tune it, and the vehicles mod has a stand-in engine loop, `vehicles:engine`.
 
 ## The vehicles mod
 
 The base vehicles mod is the usual way in and out, and a good one to learn from.
 
-- **Use** (E, unless you changed it) on a vehicle gets you in, in the free seat nearest you, and again gets you out, at the first place with room for you: the seat's `exits`, then beside your seat, then the other side, then the roof. With no room anywhere you stay in, and you're told why. Getting out of a moving vehicle, you go on at its speed. It goes through [Use](/api/use/): every vehicle is `usable` with the prompt "Get in".
-- **Crouch** (Ctrl) and **1** to **9** move you to that seat, if it's free and the server allows it. The number keys on their own still change weapons. On a controller, hold crouch (B) and press right or left on the D-pad for the next or previous free seat (Next seat and Previous seat in the key settings, under Vehicles).
+- Use (E, unless you changed it) on a vehicle gets you in, in the free seat nearest you, and again gets you out, at the first place with room for you: the seat's `exits`, then beside your seat, then the other side, then the roof. With no room anywhere you stay in, and you're told why. Getting out of a moving vehicle, you go on at its speed. It goes through [Use](/api/use/): every vehicle is `usable` with the prompt "Get in".
+- Holding crouch (Ctrl) and pressing 1 to 9 moves you to that seat, if it's free and the server allows it. The number keys on their own still change weapons. On a controller, hold crouch (B) and press right or left on the D-pad for the next or previous free seat (Next seat and Previous seat in the key settings, under Vehicles).
 - The driver puts their weapons away while they drive ([`player.weaponsAway`](/api/weapons/#putting-weapons-away)), and gets the one they had out back when they get out or move to a passenger's seat. Passengers keep theirs.
 - Forward and back are the throttle, and back brakes before it reverses. Left and right steer, and jump pulls the handbrake, which locks the wheels that don't steer for a slide. Holding run drops a gear for more pull. Only the driver's seat drives.
-- **;** (Semicolon) is cruise control: it holds the speed you're going until you brake, pull the handbrake, steer hard, or press it again.
+- The semicolon key (;) is cruise control: it holds the speed you're going until you brake, pull the handbrake, steer hard, or press it again.
 - The camera circles the vehicle with your mouse. Tapping crouch (Ctrl) on its own switches to your own eyes in the seat, and back.
 - When a mod keeps you out of a seat, a [toast](/api/toasts/show/) says why.
 
@@ -91,14 +99,14 @@ Don't edit or copy the vehicles mod. Send it messages from a mod of your own, on
 | Topic | What it does |
 | --- | --- |
 | `vehicles:setup` | Post it. `seatSwitching` (on to start with): `false` keeps everyone in the seat they got into, and crouch with a number or the D-pad does nothing. `armedDrivers` (off to start with): `true` lets drivers keep their weapons out. `steerSpeed` (0.1 to 20, default 3): how fast the wheel turns to full lock, per second. `lowGear` (0 to 2, default 1.6): how hard the engine pulls while you hold run. `stepOut` (0 to 5 m, default 1.6): how far beside your seat you land when you get out. `flipBack` (on to start with): `false` leaves a vehicle on its side or roof as it is. `horn` (on to start with): `false` silences drivers' horns. `cruise` (on to start with): `false` turns cruise control off. `readout` (on to start with): `false` hides the driver's card of their speed and the vehicle's health. Any you leave out stay as they were. A value that doesn't fit is ignored, and a warning in the log names it and its range. |
-| `vehicles:taking_seat` | Asked with [`Messages.ask`](/api/messages/#asking-every-mod) before anyone gets in or changes seats: `player` (their match id), `vehicle` (its id), `seat` (the seat they'd take), `from` (the seat they're in now; left out when they're getting in), `driver` (whether that seat drives), and `allowed` (`true`). Set `allowed = false` to keep them out of it, with `reason`, a line they're told on screen. A listener that errors keeps them out too. |
+| `vehicles:taking_seat` | Asked with [`Messages.ask`](/api/messages/#asking-every-mod) before anyone gets in or changes seats: `player` (their match id), `vehicle` (its id), `seat` (the seat they'd take), `from` (the seat they're in now, left out when they're getting in), `driver` (whether that seat drives), and `allowed` (`true`). Set `allowed = false` to keep them out of it, with `reason`, a line they're told on screen. A listener that errors keeps them out too. |
 
 ```lua server
 -- Seats stay as they are, all race long.
 Messages.post("vehicles:setup", { seatSwitching = false })
 
 -- Anyone can ride, but only the Police team drives. The shape names the
--- fields this mod reads; the rest pass through unchanged.
+-- fields this mod reads, and the rest pass through unchanged.
 type TakingSeat = { player: ServerPlayer?, driver: boolean, allowed: boolean, reason: string? }
 
 local TakingSeat: MessageDescriptor<TakingSeat> = Messages.define("vehicles:taking_seat", {

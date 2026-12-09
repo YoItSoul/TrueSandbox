@@ -64,7 +64,7 @@ end)
 | `engineOn` | `boolean` | Whether a vehicle's engine runs (`true` by default). With it off, `drive`'s throttle does nothing, though it still steers and brakes, and the engine sound stops. Use it for an empty tank, a key, or a wreck. Saves keep it. The server can change it on a vehicle. |
 | `controls` | `DriveControls?` | What a vehicle is driven with now ([`drive`](/api/entities/drive/)). It's only on the server, and it's `nil` for an entity that isn't a vehicle. |
 | `wheels` | `{ VehicleWheelState }?` | A vehicle's wheels, in models.toml's order, with their tyres ([`setWheelTyre`](/api/entities/set-wheel-tyre/)). It's `nil` for an entity that isn't a vehicle. |
-| `lights` | `{ [string]: VehicleLightState }?` | A vehicle's lights by name: `{ on, broken, flash, flashSeconds, lit }`. Change them with [`setLights`](/api/entities/set-lights/) and [`setLightBroken`](/api/entities/set-light-broken/). It's `nil` for an entity that isn't a vehicle. |
+| `lights` | `{ [string]: VehicleLightState }?` | A vehicle's lights by name: `{ on, broken, flash, flashSeconds, phase, lit }`. Change them with [`setLights`](/api/entities/set-lights/) and [`setLightBroken`](/api/entities/set-light-broken/). It's `nil` for an entity that isn't a vehicle. |
 | `light` | `EntityLight?` | Its [light](/api/lights/), or `nil`. The server can set it with `EntityLightOptions`, or set it to `nil` to put it out. |
 | `material` | `MaterialPreset?` | A [Look preset](/api/materials/), like `"glass"`. The server can change it. |
 | `camera` | `CameraLens?` | Its lens when it's a [camera you place](/api/cameras/#cameras-you-place): `fieldOfView`, `focus`, `blur`, `look`, and `shake`. The server can change it. |
