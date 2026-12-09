@@ -37,8 +37,11 @@ local BotTraitorClean = {}
 -- would search the body and tell everyone (server/bodies.luau), so a
 -- careful traitor drags the body off first. Where a body lies now is
 -- known to the one who moved it, and is where it was seen otherwise.
-local function isByABody(mind: Mind, spot: vector): boolean
+local function isByABody(mind: Mind, spot: vector, moved: string?): boolean
     for matchId, body in mind.bodies do
+        if matchId == moved then
+            continue
+        end
         local dead = Players.get(matchId)
         local lies = if dead then BotSenses.bodySpot(dead) else body.position
         if not body.isFound and vector.magnitude(lies - spot) <= BODY_METERS then
@@ -55,7 +58,9 @@ end
 
 -- Whether it sets out to wipe up the blood near a spot: where it
 -- stands, or where the body it moved lay.
-function BotTraitorClean.start(mind: Mind, bot: ServerPlayer, now: number, around: vector?): boolean
+-- `moved` is a body it has just dragged away from `around`: the blood
+-- where it fell gives away where it was, so it's wiped all the same.
+function BotTraitorClean.start(mind: Mind, bot: ServerPlayer, now: number, around: vector?, moved: string?): boolean
     local center = around or bot.position
     if BotSkill.current().boldness < CAREFUL_BOLDNESS or not BotWitnesses.isNobodyAround(mind, bot, now) then
         return false
@@ -63,7 +68,7 @@ function BotTraitorClean.start(mind: Mind, bot: ServerPlayer, now: number, aroun
     local near: { number } = {}
     for id, mark in mind.evidence do
         local isNear = vector.magnitude(mark.position - center) <= NEAR_METERS
-        if mark.kind == "blood" and isNear and not isByABody(mind, mark.position) then
+        if mark.kind == "blood" and isNear and not isByABody(mind, mark.position, moved) then
             table.insert(near, id)
         end
     end

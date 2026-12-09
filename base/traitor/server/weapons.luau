@@ -52,6 +52,10 @@ local RESTOCK_SECONDS = 30
 -- inside a person standing on a spawn point and wedges them there.
 local SPOT_TAKEN_METERS = 1.5
 local CLEAR_OF_PEOPLE_METERS = 1
+-- A scattered thing must be in the open: a clear line to it at waist
+-- height, and nothing within ROOM_RADIUS of that point.
+local WAIST = vector.create(0, 0.5, 0)
+local ROOM_RADIUS = 0.3
 
 -- pickupsPerPlayer, leastPickups, and ammoPerGun, changed with
 -- "traitor:setup" (modules/settings.luau).
@@ -125,6 +129,26 @@ local function floorUnder(spot: vector): vector?
     return if floor and floor.normal.y > 0.7 then floor.point + vector.create(0, 0.1, 0) else nil
 end
 
+-- Whether a spot on the floor can be walked to from the spawn point it
+-- was scattered round: a clear line between them at waist height. A ray
+-- from above can start inside a wall and find the floor beneath it, or
+-- land beyond a wall in a room nobody gets into; a gun there is one
+-- nobody can pick up. A prop standing on the spot rules it out too.
+local function isOpenFrom(origin: vector, floor: vector): boolean
+    local from = origin + WAIST
+    local toward = floor + WAIST - from
+    local meters = vector.magnitude(toward)
+    if meters > 0.01 and Physics.raycast(from, toward / meters, { range = meters }) then
+        return false
+    end
+    for _, entity in Physics.overlapSphere(floor + WAIST, ROOM_RADIUS) do
+        if not entity:hasTag(TAG) then
+            return false
+        end
+    end
+    return true
+end
+
 local function isNearSomeone(spot: vector): boolean
     for _, player in Players.all() do
         local apart = player.position - spot
@@ -146,7 +170,8 @@ local function scatterSpot(): vector?
     local angle = math.random() * math.pi * 2
     local reach = math.random() * SCATTER_METERS
     local floor = floorUnder(vector.create(point.x + math.cos(angle) * reach, point.y + 1, point.z + math.sin(angle) * reach))
-    return if floor and not isNearSomeone(floor) then floor else nil
+    local origin = vector.create(point.x, point.y, point.z)
+    return if floor and not isNearSomeone(floor) and isOpenFrom(origin, floor) then floor else nil
 end
 
 -- Puts out up to count things at random spots near the spawn points.

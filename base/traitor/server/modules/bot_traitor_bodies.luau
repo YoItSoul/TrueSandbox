@@ -130,7 +130,7 @@ local function finish(mind: Mind, bot: ServerPlayer)
         bot:equip(gun)
     end
     -- Then the blood where it fell, if nobody's about.
-    if job and BotTraitorClean.start(mind, bot, Timers.now(), job.from) then
+    if job and BotTraitorClean.start(mind, bot, Timers.now(), job.from, job.body) then
         return
     end
     if job then
