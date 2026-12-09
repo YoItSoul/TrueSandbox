@@ -56,6 +56,8 @@ local CLEAR_OF_PEOPLE_METERS = 1
 -- height, and nothing within ROOM_RADIUS of that point.
 local WAIST = vector.create(0, 0.5, 0)
 local ROOM_RADIUS = 0.3
+-- How many guns and ammo boxes go out each tick at the round's start.
+local JOBS_PER_TICK = 20
 
 -- pickupsPerPlayer, leastPickups, and ammoPerGun, changed with
 -- "traitor:setup" (modules/settings.luau).
@@ -160,6 +162,38 @@ local function isNearSomeone(spot: vector): boolean
     return false
 end
 
+-- Putting everything out at once stalls the round's first tick, so it
+-- goes out JOBS_PER_TICK things a tick: a round's worth in a handful of
+-- ticks, before anyone has gone anywhere. A new round's start drops
+-- whatever the last one hadn't put out.
+local jobs: { () -> () } = {}
+local nextJob = 1
+local jobListener: Connection? = nil
+
+local function dropJobs()
+    table.clear(jobs)
+    nextJob = 1
+end
+
+local function workOnJobs()
+    local last = math.min(nextJob + JOBS_PER_TICK - 1, #jobs)
+    for index = nextJob, last do
+        jobs[index]()
+    end
+    nextJob = last + 1
+    local listener = jobListener
+    if nextJob > #jobs and listener then
+        dropJobs()
+        listener:disconnect()
+        jobListener = nil
+    end
+end
+
+local function queueJob(job: () -> ())
+    table.insert(jobs, job)
+    jobListener = jobListener or Events.FixedUpdate:connect(workOnJobs)
+end
+
 -- A spot on the floor near a random spawn point, clear of everyone,
 -- or nil.
 local function scatterSpot(): vector?
@@ -176,17 +210,19 @@ end
 
 -- Puts out up to count things at random spots near the spawn points.
 -- Some random spots miss the floor; it tries again, up to three times each.
+-- Queues count things to put out at random spots near the spawn points.
+-- Some random spots miss the floor; each tries again, up to three times.
 local function scatterNearSpawns(count: number, put: (vector) -> ())
-    local placed = 0
-    for _ = 1, count * 3 do
-        if placed >= count then
-            break
-        end
-        local spot = scatterSpot()
-        if spot then
-            put(spot)
-            placed += 1
-        end
+    for _ = 1, count do
+        queueJob(function()
+            for _ = 1, 3 do
+                local spot = scatterSpot()
+                if spot then
+                    put(spot)
+                    return
+                end
+            end
+        end)
     end
 end
 
@@ -218,6 +254,7 @@ end
 
 local function putOut()
     clearPickups()
+    dropJobs()
     local weapons = available()
     local spots = PickupSpots.all()
     local guns, boxes = 0, 0
@@ -226,8 +263,10 @@ local function putOut()
             local weapon = pick(weapons, spot.weapon)
             local floor = floorUnder(spot.position)
             if weapon and floor and math.random() * 100 < spot.chance then
-                leave(weapon, floor)
                 guns += 1
+                queueJob(function()
+                    leave(weapon, floor)
+                end)
             end
         end
     elseif #weapons > 0 then
@@ -240,7 +279,9 @@ local function putOut()
         for _, spot in spots.ammo do
             local floor = floorUnder(spot.position)
             if floor and math.random() * 100 < spot.chance then
-                leaveAmmo(floor, spot.facing)
+                queueJob(function()
+                    leaveAmmo(floor, spot.facing)
+                end)
                 boxes += 1
             end
         end
