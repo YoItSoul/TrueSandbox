@@ -34,7 +34,7 @@ passing:destroy()
 | --- | --- |
 | You give it an options table. | `Physics.noCollide takes no options` |
 | Both ends are the same entity, or two bones of one ragdoll. | `Pick two different entities. Two bones of one ragdoll are already joined by the ragdoll itself.` |
-| Either end is a player. | `Players can't be joined with welds, ropes, or hinges.` |
+| Either end is a player. | `Players can't be joined to anything.` |
 | There are too many joints. | The same errors as [`Physics.weld`](/api/physics/weld/#errors): it counts toward the 4096 in the world and the 32 on one object. |
 
 ## Notes
