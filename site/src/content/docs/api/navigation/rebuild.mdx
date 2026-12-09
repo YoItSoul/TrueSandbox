@@ -11,17 +11,17 @@ guide: /api/navigation/
 
 Works out the walkable ground again, for every walker size used so far. Call it after you build or remove walls.
 
-```lua
+```lua server
 Navigation.rebuild()
 ```
 
-The walkable ground comes from everything frozen in the world, like the map and frozen props. Loose props don't count, since they can be pushed aside, and neither do frozen things tagged `door`, since doors open. It's first worked out as the game starts, and again at the first route if anything frozen changed since.
+The walkable ground comes from everything frozen in the world, like the map and frozen props. Loose props don't count, since they can be pushed aside, and neither do frozen things tagged `door` or `passable`, since doors open. It's first worked out as the game starts, and again at the first route if anything frozen changed since.
 
 A rebuild asked for before the game starts waits for it. That can happen with a timer set as your script loads, since timers run while a server loads. The ground worked out as the game starts already has everything, and [`Events.NavigationRebuilt`](/api/events/navigation-rebuilt/) fires once the game runs.
 
 To build as the game starts without a hitch, ask for a [background](#in-the-background) rebuild in an [`Events.SessionStarted`](/api/events/session-started/) handler. The first routes then use the ground worked out as the game starts and never wait, and later rebuilds bring in what changes. A plain `Navigation.rebuild()` there leaves the first route to catch up on its own.
 
-```lua
+```lua server
 Events.SessionStarted:connect(function()
     Navigation.rebuild({ background = true })
 end)
@@ -33,7 +33,7 @@ Only the 128 m squares something changed in are worked out again, however much w
 
 Experimental. On a big map, working the squares out can hold up the game for a moment. With `background = true`, what changed is gathered at once, worked out on other cores, and the call returns straight away. Routes and `closestPoint` keep using the old ground until the new squares are in, a tick or a few later, and then [`Events.NavigationRebuilt`](/api/events/navigation-rebuilt/) fires:
 
-```lua given="origin: vector"
+```lua server given="origin: vector"
 Entities.spawn("my_mod:crypt_floor_2", origin, { frozen = true, tags = { "map" } })
 Navigation.rebuild({ background = true })
 Events.NavigationRebuilt:once(function()
@@ -44,7 +44,7 @@ end)
 - A rebuild asked for while one is still being worked out runs once that one is in, with everything that changed since, and fires its own event.
 - A plain `Navigation.rebuild()` waits for one in the background to finish, then does its own.
 - A change that works out everything again, past the walkable ground or over a quarter of it, is still done inside the call.
-- Call [`Navigation.keepReachableFrom`](/api/navigation/keep-reachable-from/) before a background rebuild, not while it's being worked out. The trimming is then done on the other cores too; called in between, it's done again over the whole map when the new ground lands, which on a big map holds up that tick.
+- Call [`Navigation.keepReachableFrom`](/api/navigation/keep-reachable-from/) before a background rebuild, not while it's being worked out. The trimming is then done on the other cores too. Called in between, it's done again over the whole map when the new ground lands, which on a big map holds up that tick.
 
 ## Parameters
 
@@ -60,6 +60,6 @@ Nothing.
 
 | When | Error |
 | --- | --- |
-| `options` isn't a table. | The usual message for an argument of the wrong type. |
+| `options` isn't a table. | `Navigation.rebuild takes its options as a table.` |
 | An option it doesn't have. | `Navigation.rebuild doesn't take "wait". It takes background.` |
 | `background` isn't `true` or `false`. | `background must be true or false.` |

@@ -9,7 +9,7 @@ guide: /api/navigation/
 
 Keeps only the walkable ground that can be reached on foot from these points, like a map's towns and spawn points, and drops every island nothing leads to: flat roofs, the tops of thick walls, cliffs, a ledge with no way up. Routes, `closestPoint`, and anyone walked along them then stay on the ground players are meant to be on.
 
-```lua
+```lua server
 Navigation.keepReachableFrom({ vector.create(120, 4, 80), vector.create(900, 12, 340) })
 ```
 
@@ -19,8 +19,15 @@ It holds until you call it again, for every rebuild, so a dungeon laid out again
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `points` | `{ vector }` | Up to 4,096 points on the ground, each within 2 m above or below it. A point on something in the way, like a waystone, starts from the nearest ground within 6 m; one farther from any ground is skipped. |
+| `points` | `{ vector }` | Up to 4,096 points on the ground, each within 2 m above or below it. A point on something in the way, like a waystone, starts from the nearest ground within 6 m. One farther from any ground is skipped. |
 
 ## Returns
 
 Nothing. It takes effect at the next route or `closestPoint`, from the ground already worked out, so it needs no [`Navigation.rebuild`](/api/navigation/rebuild/): a point added for an area you just opened brings its ground back, and ground it no longer reaches goes.
+
+## Errors
+
+| When | Message |
+| --- | --- |
+| `points` isn't a table. | `Navigation.keepReachableFrom takes a list of points.` |
+| There are more than 4,096 points. | `Navigation.keepReachableFrom takes at most 4096 points.` |

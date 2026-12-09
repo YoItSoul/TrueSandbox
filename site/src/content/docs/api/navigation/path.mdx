@@ -11,7 +11,7 @@ guide: /api/navigation/
 
 Finds a walking route around walls, up ramps and steps, and never off a ledge, for characters your mod moves.
 
-```lua given="guard: Character, door: ServerEntity"
+```lua server given="guard: Character, door: ServerEntity"
 local route = Navigation.path(guard.position, door.position)
 if route then
     print(`{#route} points to the door`)
@@ -33,4 +33,6 @@ end
 
 | When | Error |
 | --- | --- |
-| `radius` or `height` is out of range. | The message gives the range. |
+| `radius` or `height` is 0 or less, or isn't a number. | `radius must be a number above 0.` |
+| `radius` or `height` is out of range. | `Navigation.path's radius is from 0.1 to 5 meters.` Or `... height is from 0.1 to 10 meters.` |
+| `jumps` isn't `true` or `false`. | `jumps must be true or false.` |

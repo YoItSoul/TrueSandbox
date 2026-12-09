@@ -11,11 +11,11 @@ import Example from '../../../components/Example.astro';
 
 `Navigation` finds routes a person could walk: around walls, up ramps and steps, and never off a ledge. It's for characters your mod moves, like guards that patrol or a dog that follows you. To have a character follow someone, see [Following someone](/api/characters/#following-someone).
 
-```lua given="guard: Character, door: ServerEntity"
+```lua server given="guard: Character, door: ServerEntity"
 local route = Navigation.path(guard.position, door.position)
 if route then
-    for _, point in route do
-        -- walk to each point in turn
+    for index, point in route do
+        print(`{index}: walk to {point}`)
     end
 end
 ```
@@ -26,7 +26,7 @@ The same, drawn: a route around a wall of frozen crates, laid on the ground with
 
 <Members area="navigation" />
 
-The walkable ground comes from everything frozen in the world, like the map and frozen props. Loose props don't count, since they can be pushed aside, and neither do frozen things tagged `door` or `passable`, since doors open: tag the parts of anything that opens, or that walkers should go through, `passable`. Once it stands open, tag it `open` as well and call `Navigation.rebuild({ background = true })`: routes then go round it where it stands, and through it again when the tag comes off. Base's doors do this themselves. A character walking with `character:moveTo` opens a closed Base door it reaches by itself; a locked one stops it and posts `doors:blocked`, and at another mod's door your script decides what to do. It's worked out as the game starts, on the loading screen, and again at your first route if anything frozen changed since. After that, call `Navigation.rebuild()` when the map changes.
+The walkable ground comes from everything frozen in the world, like the map and frozen props. Loose props don't count, since they can be pushed aside, and neither do frozen things tagged `door` or `passable`, since doors open: tag the parts of anything that opens, or that walkers should go through, `passable`. Once it stands open, tag it `open` as well and call `Navigation.rebuild({ background = true })`: routes then go round it where it stands, and through it again when the tag comes off. Base's doors do this themselves. A character walking with `character:moveTo` opens a closed Base door it reaches by itself. A locked one stops it and posts `doors:blocked`, and at another mod's door your script decides what to do. It's worked out as the game starts, on the loading screen, and again at your first route if anything frozen changed since. After that, call `Navigation.rebuild()` when the map changes.
 
 ```lua server given="gate: ServerEntity"
 gate:addTag("passable")
@@ -40,7 +40,7 @@ The walkable ground is worked out in squares of 128 m, on every core at once, an
 
 Routes are for someone about 1.8 m tall and 0.8 m wide (a radius of 0.4 m), who can step up 0.4 m and walk up slopes of up to 45 degrees. Ground is measured in squares of 1/6 m, and routes keep a walker's radius from walls rounded down to whole squares, so the usual walker fits through a 1 m doorway. Pass a `size` for something bigger or smaller, so a big creature isn't sent through a doorway it can't fit:
 
-```lua given="golem: Character, target: vector"
+```lua server given="golem: Character, target: vector"
 local route = Navigation.path(golem.position, target, { radius = 1.2, height = 3 })
 ```
 

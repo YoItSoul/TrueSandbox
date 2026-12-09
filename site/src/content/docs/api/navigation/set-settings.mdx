@@ -10,7 +10,7 @@ guide: /api/navigation/
 
 Sets how navigation treats players. With `keepPlayersOn = true`, the server keeps every player on the walkable ground: someone who steps past its edge, onto a roof, or up a cliff is held at the edge, so players only go where monsters and routes can follow. It's fair play for both, and it stops climbing exploits, since the server decides.
 
-```lua given="towns: { vector }"
+```lua server given="towns: { vector }"
 Navigation.keepReachableFrom(towns)
 Navigation.setSettings({ keepPlayersOn = true })
 ```
@@ -21,7 +21,7 @@ Players who are dead, spectating, or seated aren't held, and neither is anyone m
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `keepPlayersOn` | `boolean` | `true` keeps players on the walkable ground. `false`, as at the start, lets them go anywhere. |
+| `keepPlayersOn` | `boolean?` | `true` keeps players on the walkable ground. `false`, as at the start, lets them go anywhere. |
 
 ## Returns
 
