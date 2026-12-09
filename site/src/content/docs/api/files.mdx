@@ -10,7 +10,7 @@ import Members from '../../../components/Members.astro';
 
 Each server mod has a folder of its own on the server: `data/<your mod id>/` in the server's [data folder](/host/your-data/). Your mod reads and writes plain files there, and the host can open and change them too. Nothing is sent anywhere.
 
-```lua given="player: ServerPlayer, item: string"
+```lua server given="player: ServerPlayer, item: string"
 -- The host drops prices.csv into data/shop/. The shop reads it.
 local prices = Files.read("prices.csv")
 if prices.problem then
@@ -53,11 +53,11 @@ These are the same rules the game uses for every path a mod or a server gives it
 
 Another mod's folder is never reachable: `Files.read("other_mod/x.txt")` reads `data/<your mod id>/other_mod/x.txt`, in your own folder.
 
-**Links aren't followed.** If something inside your folder is a link (a symlink or a Windows junction) to somewhere else, reading or writing through it gives a `problem`, and `Files.all` leaves it out. To keep the data somewhere else, the host moves the whole data folder with [`data_folder`](/host/your-data/#keep-it-somewhere-else).
+Links aren't followed. If something inside your folder is a link (a symlink or a Windows junction) to somewhere else, reading or writing through it gives a `problem`, and `Files.all` leaves it out. To keep the data somewhere else, the host moves the whole data folder with [`data_folder`](/host/your-data/#keep-it-somewhere-else).
 
 ## Saving safely
 
-`Files.write` writes the new file beside the old one, then swaps it in, so a crash leaves it all old or all new. A power cut can still lose a file written in the seconds before it; keep what must survive one in the [Database](/api/database/).
+`Files.write` writes the new file beside the old one, then swaps it in, so a crash leaves it all old or all new. A power cut can still lose a file written in the seconds before it, so keep what must survive one in the [Database](/api/database/).
 
 `Files.append` writes in place, so a crash can cut the last line short. Skip a broken last line when you read.
 
@@ -65,10 +65,19 @@ Another mod's folder is never reachable: `Files.read("other_mod/x.txt")` reads `
 
 There's no event for it. Read the file again when you need it: at start, when someone joins, or on a [command](/api/console/#server-commands), the way the admin mod reads `admin.toml` again on `admin_reload`:
 
-```lua
+```lua server
+local prices: { [string]: number } = {}
+
 local function loadPrices()
-    local read = Files.read("prices.csv")
-    -- ...
+    local file = Files.read("prices.csv")
+    if file.problem then
+        Log.warn(file.problem)
+        return
+    end
+    table.clear(prices)
+    for item, price in string.gmatch(file.text :: string, "([^,\n]+),(%d+)") do
+        prices[item] = tonumber(price) :: number
+    end
 end
 
 loadPrices()
@@ -92,6 +101,6 @@ Going past a limit is an error that says which one. A file the host made that's 
 
 ## Where it's kept
 
-`data/<your mod id>/` in the server's data folder: see [where it is for each way of hosting](/host/your-data/#where-it-is). Files the game is writing are named like `.prices.csv.writing` for a moment; `Files.all` leaves out dot-names.
+`data/<your mod id>/` in the server's data folder: see [where it is for each way of hosting](/host/your-data/#where-it-is). Files the game is writing are named like `.prices.csv.writing` for a moment, and `Files.all` leaves out dot-names.
 
 It runs on the server only. A player's game has no `Files`, so nothing a server sends can write to a player's computer this way.

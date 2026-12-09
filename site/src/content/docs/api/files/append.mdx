@@ -10,7 +10,7 @@ guide: /api/files/#saving-safely
 
 Adds text to the end of a file, making it if it isn't there. It writes in place, so a crash can cut the last line short. Skip a broken last line when you read.
 
-```lua given="player: ServerPlayer, item: string"
+```lua server given="player: ServerPlayer, item: string"
 Files.append("sales.csv", `{os.date("!%Y-%m-%d %H:%M")},{player.name},{item}\n`)
 ```
 

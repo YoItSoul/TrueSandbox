@@ -10,7 +10,7 @@ guide: /api/files/
 
 Tells you whether there's a file or folder at a path in your mod's folder.
 
-```lua
+```lua server
 if not Files.exists("prices.csv") then
     Files.write("prices.csv", "item,price\n")
 end
@@ -25,3 +25,9 @@ end
 ## Returns
 
 `boolean`.
+
+## Errors
+
+| When | Message |
+| --- | --- |
+| The path would leave your folder, or breaks a [path rule](/api/files/#paths). | The message starts `Files.exists: "<path>" can't be used, because`, says which rule, and ends with an example of a good path. |

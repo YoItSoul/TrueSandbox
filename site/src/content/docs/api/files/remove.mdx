@@ -10,7 +10,7 @@ guide: /api/files/
 
 Removes a file, or a folder that's empty. Nothing being there is fine.
 
-```lua
+```lua server
 Files.remove("export/scores.json")
 ```
 
@@ -22,4 +22,10 @@ Files.remove("export/scores.json")
 
 ## Returns
 
-`FileChange`, like [`Files.write`](/api/files/write/).
+`FileChange`, like [`Files.write`](/api/files/write/). A folder with files in it is a `problem`, not an error: remove what's in it first.
+
+## Errors
+
+| When | Message |
+| --- | --- |
+| The path would leave your folder, or breaks a [path rule](/api/files/#paths). | The message starts `Files.remove: "<path>" can't be used, because`, says which rule, and ends with an example of a good path. |

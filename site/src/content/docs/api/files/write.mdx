@@ -11,7 +11,7 @@ guide: /api/files/#saving-safely
 
 Writes a file in your mod's folder, replacing what was there, and makes its folders. It writes the new file beside the old one and then swaps it in, so a crash leaves it all old or all new.
 
-```lua
+```lua server
 local saved = Files.write("export/scores.json", '{"red": 4, "blue": 2}')
 if saved.problem then
     Log.warn(saved.problem)
@@ -33,6 +33,8 @@ end
 
 | When | Error |
 | --- | --- |
-| The extension isn't one you can write. | The message lists the ones you can. |
-| The path would leave your folder, or breaks a path rule. | The message says which rule. |
-| You go past a limit. | The message says which one. Your folder holds 64 MB, and writing is 16 MB at once, then 4 MB a second. |
+| The extension isn't one you can write. | `Files.write: "run.bat" can't be written, because a mod can only write text, data, pictures, and sounds (.txt .log .md .json .jsonl .csv .tsv .toml .yaml .yml .xml .dat .bin .png .jpg .jpeg .webp .ogg .wav .mp3), not .bat, which the computer could run or open with a script.` |
+| The path would leave your folder, or breaks a [path rule](/api/files/#paths). | The message starts `Files.write: "<path>" can't be used, because`, says which rule, and ends with an example of a good path. |
+| `text` is over 16 MB. | `A mod writes at most 16 MB to a file at once, and this is 20 MB. Split it over several files.` |
+| Your folder would hold more than its room, 64 MB unless the host gave it more. | `This mod's data folder is full: it holds 64 MB, and has 63 MB. Remove files it doesn't need first. The host can give it more room in server.toml ([data_room]).` |
+| You write more than 4 MB a second after the first 16 MB. | `This mod is writing files faster than the disk should take: a mod can write 16 MB at once, then 4 MB a second. Spread big writes over a few seconds.` |

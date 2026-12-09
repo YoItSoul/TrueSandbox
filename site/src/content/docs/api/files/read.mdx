@@ -11,7 +11,7 @@ guide: /api/files/
 
 Reads a file in your mod's folder on the server, `data/<your mod id>/`.
 
-```lua
+```lua server
 local prices = Files.read("prices.csv")
 if prices.problem then
     Log.warn(prices.problem)
@@ -34,4 +34,4 @@ end
 
 | When | Error |
 | --- | --- |
-| The path would leave your folder, or breaks a path rule. | The message says which rule. |
+| The path would leave your folder, or breaks a [path rule](/api/files/#paths). | The message starts `Files.read: "<path>" can't be used, because`, says which rule, and ends with an example of a good path. |
