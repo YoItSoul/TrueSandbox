@@ -11,7 +11,7 @@ guide: /api/interactions/#making-your-own-menu
 
 Asks the server what the player could do with what they look at now, for a menu of your own. A moment later, your function runs with the answer.
 
-```lua
+```lua client
 Interactions.ask(function(offer)
     for _, interaction in offer.interactions do
         print(interaction.name, interaction.text)
@@ -31,7 +31,7 @@ The offer:
 | Field or signal | Type | Description |
 | --- | --- | --- |
 | `target` | `Entity?` | The entity looked at, or `nil` when there's nothing to do. |
-| `interactions` | `{ OfferedInteraction }` | What the player can do, in order, at most 64. Each has `name`, `text`, `group`, and `icon`, with `text` and `group` already translated. `icon` is a picture's full name, which `UI.image({ file = icon })` shows. One the server refused with a reason has `refusal`, the reason, translated: show it greyed with the reason, since running it is refused. |
+| `interactions` | `{ OfferedInteraction }` | What the player can do, in order, at most 64. Each has `name`, `text`, `group`, `icon`, and, after an ask with `targets`, `count`, with `text` and `group` already translated. `icon` is a picture's full name, which `UI.image({ file = icon })` shows. One the server refused with a reason has `refusal`, the reason, translated: show it greyed with the reason, since running it is refused. |
 | `waitSeconds` | `number?` | Only on an empty offer to an ask that came too soon: how long to wait, at most 0.2 seconds, before asking again. |
 | `targets` | `{ Entity }?` | Only when you asked with `targets`: the ones at least one interaction is offered for. Leave the rest out of your menu, or grey them. |
 
@@ -39,7 +39,7 @@ The offer:
 
 With `targets`, the server checks each thing as it checks what a player looks at (its kind, the interaction's range, permissions, `canRun`, and `InteractionRequested`), and also that the player can see it: a line from their eyes reaches its middle or one of its corners. Each interaction is offered if it passes for at least one, with `count`, how many it passes for, so a menu can say "Freeze (5)". [`Interactions.run`](/api/interactions/run/) then runs it on each of them.
 
-```lua given="picked: { Entity }"
+```lua client given="picked: { Entity }"
 Interactions.ask(function(offer)
     for _, interaction in offer.interactions do
         print(`{interaction.text} ({interaction.count})`)
@@ -47,7 +47,7 @@ Interactions.ask(function(offer)
 end, { targets = picked })
 ```
 
-A player can ask at most five times a second of game time. Faster asks get an empty list, and the last real answer can still be run. An empty offer with `waitSeconds` means you asked too soon; ask again after that long.
+A player can ask at most five times a second of game time. Faster asks get an empty list, and the last real answer can still be run. An empty offer with `waitSeconds` means you asked too soon, so ask again after that long.
 
 ## Errors
 

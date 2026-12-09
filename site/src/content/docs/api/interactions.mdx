@@ -42,16 +42,16 @@ The checks, in order:
 | --- | --- |
 | What it's for (`on`) | `"entities"` (the default): anything that isn't a person. `"people"`: players and characters. `"everything"` |
 | Range (`range`) | The thing is at most this far from the player's eyes, in meters. 10 to start with, and never more |
-| Whose it is | Whatever [`entity:allows`](/api/entities/) says: never a piece of the map; otherwise their own things, things shared with them, and things nobody owns (or whose owner left), unless a mod [decides otherwise](/api/entities/#deciding-who-may-change-what). Not for people (see below). `anyone = true` skips this, for things like Inspect or Buy |
+| Whose it is | Whatever [`entity:allows`](/api/entities/) says. That's never a piece of the map, and otherwise it's their own things, things shared with them, and things nobody owns (or whose owner left), unless a mod [decides otherwise](/api/entities/#deciding-who-may-change-what). Not for people (see below). `anyone = true` skips this, for things like Inspect or Buy |
 | Permission (`permission`) | The player has that [permission](/api/permissions/). When no mod decides who has what, the permission's own default does |
 | `canRun(player, target)` | Gives back `true`. If it errors, the error goes to the log and the answer is no |
 | `Events.InteractionRequested` | No mod set `allowed = false` (see [Stopping one](#stopping-one)). A handler that errors counts as `false` |
 
 Any check that fails, even with an error, means no.
 
-People aren't owned, so an interaction with `on = "people"` or `on = "everything"` needs a `permission` or `anyone = true`; without either, `Interactions.add` is an error.
+People aren't owned, so an interaction with `on = "people"` or `on = "everything"` needs a `permission` or `anyone = true`. Without either, `Interactions.add` is an error.
 
-The ownership check is the same rule the hand, carry, and the tool gun follow, so a protection mod using [`Entities.onAllows`](/api/entities/#deciding-who-may-change-what) decides it here too. To limit an interaction further, give it a `permission` or `canRun`; any mod can stop one through `Events.InteractionRequested`.
+The ownership check is the same rule the hand, carry, and the tool gun follow, so a protection mod using [`Entities.onAllows`](/api/entities/#deciding-who-may-change-what) decides it here too. To limit an interaction further, give it a `permission` or `canRun`. Any mod can stop one through `Events.InteractionRequested`.
 
 ## Adding one
 
@@ -65,7 +65,7 @@ Every field is on [`Interactions.add`](/api/interactions/add/).
 
 Base's hand adds two, in `hand/server/interactions.luau`:
 
-```lua
+```lua server
 Interactions.add("freeze", {
     text = "Freeze",
     group = "Physics",
@@ -85,7 +85,7 @@ Interactions.add("freeze", {
 
 `Events.InteractionRequested` fires before an interaction is offered to a player, and again before it runs. Set `allowed = false` to stop it, whichever mod added it. A handler that errors counts as `allowed = false`.
 
-```lua
+```lua server
 Events.InteractionRequested:connect(function(request)
     if request.target:hasTag("spawn_area") and request.interaction ~= "hand:freeze" then
         request.allowed = false
@@ -116,17 +116,17 @@ Any mod can draw its own menu (a wheel, a list by the crosshair) with these two 
 
 <Members area="interactions" group="Making your own menu" />
 
-The offer is `{ target, interactions }`. `target` is the [entity](/api/entities/) looked at, or `nil` when there's nothing to do. Each interaction is `{ name, text, group?, icon? }`, in order, with `text` and `group` already translated into the player's language. `icon` is the full name of a picture, like `"hand:assets/icons/freeze.png"`, that `UI.image({ file = icon })` shows.
+The offer is `{ target, interactions }`. `target` is the [entity](/api/entities/) looked at, or `nil` when there's nothing to do. Each interaction is `{ name, text, group?, icon?, count?, refusal? }`, in order, with `text` and `group` already translated into the player's language. `icon` is the full name of a picture, like `"hand:assets/icons/freeze.png"`, that `UI.image({ file = icon })` shows.
 
 <Example name="interactions/own_menu" />
 
 <Aside type="note">
-A player can ask at most five times a second of game time; faster asks are answered with an empty list, and the last real answer can still be run. An empty offer with `waitSeconds` means you asked too soon; ask again after that long. At most 64 interactions are offered at once, in order.
+A player can ask at most five times a second of game time. Faster asks are answered with an empty list, and the last real answer can still be run. An empty offer with `waitSeconds` means you asked too soon, so ask again after that long. At most 64 interactions are offered at once, in order.
 </Aside>
 
 ## Not like Garry's Mod's properties
 
 Garry's Mod's right-click "properties" are the same idea, with two differences:
 
-- **The game checks, not each addon.** A property's server half had to check everything itself, and many didn't. Here the server checks reach, ownership, `canRun`, permissions, and every mod's say before your `run` is called.
-- **Menus stay short.** `on`, `range`, `canRun`, and ownership keep each interaction to the things it's for, and a player only sees what they could do right now.
+- The game checks, not each addon. A property's server half had to check everything itself, and many didn't. Here the server checks reach, ownership, `canRun`, permissions, and every mod's say before your `run` is called.
+- Menus stay short. `on`, `range`, `canRun`, and ownership keep each interaction to the things it's for, and a player only sees what they could do right now.

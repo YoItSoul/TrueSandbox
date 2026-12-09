@@ -10,7 +10,7 @@ guide: /api/interactions/#stopping-one
 
 What `Events.InteractionRequested` handlers get. It fires before an interaction is offered to a player, and again before it runs.
 
-```lua
+```lua server
 Events.InteractionRequested:connect(function(request)
     if request.target:hasTag("spawn_area") and request.interaction ~= "hand:freeze" then
         request.allowed = false
@@ -19,7 +19,7 @@ Events.InteractionRequested:connect(function(request)
 end)
 ```
 
-## Returns
+## Fields
 
 | Field or signal | Type | Description |
 | --- | --- | --- |

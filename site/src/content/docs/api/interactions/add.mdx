@@ -11,7 +11,7 @@ guide: /api/interactions/#adding-one
 
 Adds something players can do with what they look at, like Freeze or Lock. The server checks reach, ownership, permissions, `canRun`, and every mod's say before your `run` is called.
 
-```lua
+```lua server
 Interactions.add("lock", {
     text = "Lock",
     canRun = function(player, target)
@@ -36,7 +36,7 @@ Interactions.add("lock", {
 | --- | --- | --- |
 | `text` | `string` | What the menu shows, like `"Freeze"`, up to 64 bytes. Each player's game translates it with your mod's [language files](/api/translations/). You have to give one. |
 | `run` | `(player, target) -> ()` | What happens. `target` is the thing's entity, and for a person, `Players.fromEntity(target)` gives the player. You have to give one. |
-| `canRun` | `((player, target) -> (boolean, ...(string | TranslationValues)))?` | Gives back `true` when it should be offered. Give back `false, "It's jammed."` to offer it greyed with that reason, so the player knows why; `false` alone leaves it out. The reason is a key in your `lang` files, translated on each player's game; names in braces are filled in from the third value, like `false, "That's {owner}'s.", { owner = name }`. Keep it quick, since it runs each time someone opens the menu. If it errors, the answer is no. |
+| `canRun` | `((player, target) -> (boolean, ...(string \| TranslationValues)))?` | Gives back `true` when it should be offered. Give back `false, "It's jammed."` to offer it greyed with that reason, so the player knows why. `false` alone leaves it out. The reason is a key in your `lang` files, translated on each player's game. Names in braces are filled in from the third value, like `false, "That's {owner}'s.", { owner = name }`. Keep it quick, since it runs each time someone opens the menu. If it errors, the answer is no. |
 | `group` | `string?` | A heading it sits under, like `"Physics"`. It's translated like `text`. |
 | `order` | `number?` | Lower comes first. The default is 0, and ties go by when each was added. |
 | `icon` | `string?` | A picture inside your mod, like `"assets/icons/freeze.png"`, shown next to the text. |
@@ -56,7 +56,9 @@ Interactions.add("lock", {
 | --- | --- |
 | The name has capitals, spaces, or other signs. | `An interaction's name is lowercase letters, digits, and _, like "freeze". The game adds your mod's id in front.` |
 | `text` or `group` is empty or too long. | `text must be 1 to 64 bytes of text.` |
-| `on` isn't one of its words. | The message lists them. |
+| `on` isn't one of its words. | `on must be "entities", "people", or "everything".` |
 | `range` is more than 10. | `range can be up to 10 meters.` |
-| `icon` isn't a picture inside your mod. | The message says why, and that it must be a picture inside your mod. |
-| `on` includes people without `permission` or `anyone`. | The message says to give one. |
+| `icon` isn't a picture inside your mod. | The message starts `icon "<icon>" can't be used:`, says why, and ends `It must be a picture inside your mod, like "assets/icons/freeze.png".` |
+| `on` includes people without `permission` or `anyone`. | `Interactions.add my_mod:kick: an interaction on people needs a permission, like permission = "admin:freeze", or anyone = true, so nobody is given it on everyone by mistake.` |
+| `permission` is your own mod's and isn't defined yet. | `Interactions.add my_mod:kick: no mod defined the permission "my_mod:kick". Check its spelling, and define it with Permissions.define before adding the interaction.` |
+| `fewestTargets` is out of range. | `fewestTargets is how many things must be picked before it's offered, a whole number from 1 to 64.` |
