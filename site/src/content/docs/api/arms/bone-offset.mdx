@@ -10,7 +10,7 @@ guide: /api/arms/
 
 Gives back where a point is from a bone of your arms, in the bone's own space. That's the offset [`beam:tieToArms`](/api/effects/beam/) takes, so a point you work out in the world stays on the arms as they move and your view turns.
 
-```lua
+```lua client
 local tip = Arms.bonePosition("index_03_r")
 if tip then
     local ahead = tip + LocalPlayer.lookDirection * 0.1

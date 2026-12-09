@@ -13,7 +13,7 @@ import Example from '../../../components/Example.astro';
 
 `Arms` changes how your own arms look in first person, on top of whatever they are already doing. It needs arms: Base's Basic Weapons has its own, and an arms pack, like the KINEMATION one, can replace them. Without any arms, these calls do nothing. The [hand](/api/weapons/#the-hand) uses it to cast the Universal Animation Library's spells, or, without them, to make a finger gun: see `base/hand/client/arms.luau`. The finger shapes come from an arms pack's own clips. Basic Weapons' arms have none, so with them the hand casts the spells, or keeps an open hand without the `ual` mod.
 
-```luau
+```lua client
 Arms.pose("point", {
     upperarm_l = vector.create(60, 0, 0),
     thumb_01_r = vector.create(45, 0, 0),
@@ -31,7 +31,7 @@ Besides the arms model's own clips, `Arms.pose` and `Arms.play` take any animati
 
 <Members area="arms" />
 
-The hold's `idle` clip can be the arms' rest pose. Godot leaves out a track that only holds a bone at rest when it reads a model, so a still idle often has no tracks at all; every other clip still plays.
+The hold's `idle` clip can be the arms' rest pose. Godot leaves out a track that only holds a bone at rest when it reads a model, so a still idle often has no tracks at all. Every other clip still plays.
 
 Bone names follow the usual humanoid rig: `upperarm_l`, `lowerarm_r`, `hand_r`, `thumb_01_r`, `index_02_l`, and so on. Each bone's axes point their own way, so expect to tune the numbers by eye.
 
@@ -43,7 +43,7 @@ Here the left hand comes up into view while you hold the hand, with a bolt of li
 
 Rather than change one number and look again, try many in one game. Put each candidate on with `Arms.pose` and a `blendSeconds` of 0, a moment apart, and log where the bone you care about ends up from your eyes. Then keep the one nearest where you want it:
 
-```luau
+```lua client
 for index, y in { -60, -30, 0, 30, 60 } do
     Timers.after(index * 0.15, function()
         Arms.pose("probe", { upperarm_l = vector.create(0, y, 0) }, { blendSeconds = 0 })
@@ -59,17 +59,4 @@ end
 
 `Arms.bonePosition` gives where the arms were drawn last frame, which is close enough for this, and for anything that's out in the world rather than on the arms. For a point that should stay with the arms, like where the hand's five finger beams meet, turn it into a spot on a bone with [`Arms.boneOffset`](/api/arms/bone-offset/) and tie the beam's end there.
 
-Turns go on top of what the arms are already doing, so the same numbers move a hand differently for each hold: on Basic Weapons' arms, a negative y turn on `upperarm_l` swings the left hand out to the left while they hold the pistol, but mostly lifts it while they hold the bare hand. Tune a pose for the hold it's for. Rather than one guess a run, try several turns in a row and print where the hand ends up from your eyes, then pick the nearest:
-
-```lua
-local turns = { vector.create(0, -30, 0), vector.create(0, -50, 0), vector.create(0, -30, 20) }
-for index, turn in turns do
-    Timers.after(index * 0.3, function()
-        Arms.pose("probe", { upperarm_l = turn }, { blendSeconds = 0 })
-        Timers.after(0.15, function()
-            local hand = Arms.bonePosition("hand_l")
-            print(turn, if hand then hand - LocalPlayer.eyePosition else nil)
-        end)
-    end)
-end
-```
+Turns go on top of what the arms are already doing, so the same numbers move a hand differently for each hold: on Basic Weapons' arms, a negative y turn on `upperarm_l` swings the left hand out to the left while they hold the pistol, but mostly lifts it while they hold the bare hand. Tune a pose for the hold it's for. The probe above finds the numbers for each hold.

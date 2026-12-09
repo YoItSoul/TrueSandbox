@@ -42,12 +42,12 @@ print(SPRING) -- "my_mod:spring"
 | `category` | `string?` | The group it's listed in, like `"Joining"` or `"Physics"`. The tool gun lists tools with none under `"Other"`. |
 | `hint` | `string?` | A sentence on what it does, shown under its name. |
 | `catches` | `number?` | How many things a use takes, 1 to 8. 1, the default, works like a whip, more like a lasso. |
-| `aims` | `("entities" \| "anything")?` | `"entities"` only catches things; `"anything"`, the default, catches the world too. |
+| `aims` | `("entities" \| "anything")?` | `"entities"` only catches things. `"anything"`, the default, catches the world too. |
 | `rightClick` | `boolean?` | Whether a right click uses it, with [`Tools.onRightUse`](/api/tools/on-right-use/). Without it, a right click lets go of a half-finished lasso. |
 | `settings` | `{ ToolSetting }?` | Up to 32 settings, shown on the tool's card in the tool menu, in this order. |
 | `note` | `string?` | A line on the tool's card under its settings, like `"The arm starts at the gap between the two objects."` |
 | `permission` | `string?` | A permission a player needs to use it, from [`Permissions.define`](/api/permissions/define/): your own by its short name, or another mod's as `"mod:name"`. The server refuses the tool to anyone without it ("You can't use this tool here."), and [`Tools.all`](/api/tools/all/) gives it back as `permission`, so a menu can leave the tool out for them. |
-| `order` | `number?` | Where it's listed: lowest first, and tools with the same order in the order they were defined. 1000 when you leave it out, so a mod's tools come after Base's own (1 to 18).
+| `order` | `number?` | Where it's listed: lowest first, and tools with the same order in the order they were defined. 1000 when you leave it out, so a mod's tools come after Base's own (1 to 18). |
 
 `ToolSetting`:
 
@@ -55,8 +55,8 @@ print(SPRING) -- "my_mod:spring"
 | --- | --- | --- |
 | `id` | `string` | Its name in the settings your hooks get. |
 | `title` | `string` | What the card calls it. |
-| `kind` | `("number" \| "switch" \| "choice" \| "key" \| "text" \| "color")?` | A number (the default), on and off, one of `options`, a key (a key's name, like `"N"`, or a controller's as a [key event](/api/events/key-pressed/) names it, like `"PadY"`; `""` for none), a line of text, or a colour. A text setting holds up to `max` letters (1 to 200, 60 when left out), counted as letters, not bytes; control letters and new lines are taken out. A colour is a hex string, `"#rrggbb"` (white when left out), kept in lower case. |
-| `alpha` | `boolean?` | For a colour: also allow `"#rrggbbaa"`, with see-through. Off unless given. |
+| `kind` | `("number" \| "switch" \| "choice" \| "key" \| "text" \| "color")?` | A number (the default), on and off, one of `options`, a key (a key's name, like `"N"`, or a controller's as a [key event](/api/events/key-pressed/) names it, like `"PadY"`, or `""` for none), a line of text, or a color. A text setting holds up to `max` letters (1 to 200, 60 when left out), counted as letters, not bytes. Control letters and new lines are taken out. A color is a hex string, `"#rrggbb"` (white when left out), kept in lower case. |
+| `alpha` | `boolean?` | For a color, also allow `"#rrggbbaa"`, with see-through. Off unless given. |
 | `min`, `max` | `number?` | A number's range, 0 to 1 unless you say. |
 | `step` | `number?` | A number moves in steps of this from `min`. 0, the default, takes any number. |
 | `unit` | `string?` | Shown after a number, like `"m/s"`. |

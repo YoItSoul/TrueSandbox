@@ -11,13 +11,13 @@ guide: /api/arms/
 
 Plays a clip from the arms model once, then goes back to idle. A name the arms don't have plays nothing.
 
-```lua
+```lua client
 Arms.play("hand_push", { speed = 2 })
 ```
 
 It also takes a clip from any animation pack by its full name, fitted onto the arms the way [Animation.play](/api/animation/play/) fits one onto a body. It plays on top of the arms' poses, eases in, and fades out as it ends:
 
-```lua
+```lua client
 Arms.play("ual:Spell_Simple_Shoot", { bones = { "RightUpperArm" } })
 ```
 
@@ -33,6 +33,16 @@ Arms.play("ual:Spell_Simple_Shoot", { bones = { "RightUpperArm" } })
 | Field | Type | Description |
 | --- | --- | --- |
 | `speed` | `number?` | How fast it plays. The default is 1. |
-| `bones` | `{ string }?` | For a pack's clip: the bones it moves, each with every bone under it, by the arms' own names or the humanoid's, like `"RightUpperArm"`. The default is all of them. |
+| `bones` | `{ string }?` | For a pack's clip, the bones it moves, each with every bone under it, by the arms' own names or the humanoid's, like `"RightUpperArm"`. The default is all of them. |
 
 A pack's clip that no pack has, one that can't be fitted onto the arms that are out, or a bone they don't have is an error that says why.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| No animation pack has the clip. | `No animation pack has a clip named "ual:Spell_Simpel".` |
+| The clip can't be fitted onto the arms that are out. | The message says why, the same as [`Animation.play`](/api/animation/play/#errors)'s. |
+| `bones` names a bone the arms don't have. | `The arms have no bone named "tail", by their own name or the humanoid's.` |
+| `bones` has more than 32 names. | `bones takes at most 32 bones, and each brings every bone under it.` |
+| You give `bones` with a clip from the arms model. | `Arms.play doesn't take "bones". It takes speed.` |

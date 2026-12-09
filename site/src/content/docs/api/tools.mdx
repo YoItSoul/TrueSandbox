@@ -8,7 +8,7 @@ import Experimental from '../../../components/Experimental.astro';
 import Members from '../../../components/Members.astro';
 import Example from '../../../components/Example.astro';
 
-<Realms server client />
+<Realms server client shared />
 <Experimental />
 
 Tools lets any mod add a tool to Base's [tool gun](/start/base-mod-contracts/#tools-and-settings). You say what the tool is called, how many things it catches, and its settings. The tool gun lists it after its own tools, draws a settings card for it in the tool menu, keeps each player's settings, and catches what they aim at with its own reach, lasso line, and wait. Your mod says what the tool does, on the server.
@@ -117,7 +117,7 @@ Base's **Finger** tool poses a ragdoll's fingers. A left click picks the hand ne
 
 <Example name="tools/hand_shapes" />
 
-A hand is a curl and a spread for each finger, plain data in `base/tools/shared/finger_presets.luau` that a mod can read. The tool turns them into turns of the finger bones with [`setPose`](/api/entities/set-pose/). Finger bones are drawn bones, so each turns around its own axes and posing them never moves the body; see [Poses](/api/entities/#poses). Another server mod can put a shape on a ragdoll's hand by its name, and a built-in pose on its body, without anyone's undo list:
+A hand is a curl and a spread for each finger, plain data in `base/tools/shared/finger_presets.luau` that a mod can read. The tool turns them into turns of the finger bones with [`setPose`](/api/entities/set-pose/). Finger bones are drawn bones, so each turns around its own axes and posing them never moves the body. See [Poses](/api/entities/#poses). Another server mod can put a shape on a ragdoll's hand by its name, and a built-in pose on its body, without anyone's undo list:
 
 ```lua server given="actor: ServerEntity"
 Messages.post("tools:pose", { id = actor.id, preset = "Sitting" })
@@ -158,7 +158,7 @@ A tool is named for your mod, like `"magnet_tool:magnet"`. Define it in `shared/
 
 `aims = "entities"` only catches things. `"anything"`, the default, catches the world too: the map, or a thing the player may not change, as a catch with no `entity`.
 
-Each setting is a number (a slider, from `min` to `max` in steps of `step`), a switch, a choice from `options` (its value counts from 1), or a key (a key's name, `""` for none). Players change them on the tool's card in the tool menu, the spawn menu shows them too, and the tool gun keeps each player's values between games.
+Each setting is a number (a slider, from `min` to `max` in steps of `step`), a switch, a choice from `options` (its value counts from 1), a key (a key's name, `""` for none), a line of text, or a color. Players change them on the tool's card in the tool menu, the spawn menu shows them too, and the tool gun keeps each player's values between games.
 
 ## Using tools
 
@@ -208,7 +208,7 @@ end)
 
 ## Limits
 
-- 256 tools a game, each with up to 32 settings.
+- A game can have 256 tools, each with up to 32 settings.
 - A tool's name is up to 64 bytes.
 - A tool catches 1 to 8 things a use.
 

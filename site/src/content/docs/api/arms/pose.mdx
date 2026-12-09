@@ -11,7 +11,7 @@ guide: /api/arms/
 
 Turns bones of your first-person arms, on top of what they're already doing. It needs arms, like Basic Weapons' own or an arms pack's. Without any, it does nothing.
 
-```lua
+```lua client
 Arms.pose("point", {
     upperarm_l = vector.create(60, 0, 0),
     thumb_01_r = vector.create(45, 0, 0),
@@ -20,7 +20,7 @@ Arms.pose("point", {
 
 It also takes a clip from any animation pack by its full name, fitted onto the arms the way [Animation.play](/api/animation/play/) fits one onto a body. A pack's clip plays over and over while the pose is on, and `bones` keeps it to part of the arms:
 
-```lua
+```lua client
 Arms.pose("cast", "ual:Spell_Simple_Idle_Loop", { bones = { "RightUpperArm" } })
 ```
 
@@ -37,17 +37,27 @@ Arms.pose("cast", "ual:Spell_Simple_Idle_Loop", { bones = { "RightUpperArm" } })
 | Field | Type | Description |
 | --- | --- | --- |
 | `blendSeconds` | `number?` | How long it takes to ease in. The default is 0.15 the first time, and instant after that. |
-| `looping` | `boolean?` | For a pack's clip: whether it goes round. The default is `true`; with `false`, it holds its last frame. |
-| `speed` | `number?` | For a pack's clip: how fast it plays. The default is 1. |
-| `bones` | `{ string }?` | For a pack's clip: the bones it moves, each with every bone under it, by the arms' own names or the humanoid's, like `"RightUpperArm"`. The default is all of them. |
+| `looping` | `boolean?` | For a pack's clip, whether it goes round. The default is `true`, and with `false` it holds its last frame. |
+| `speed` | `number?` | For a pack's clip, how fast it plays. The default is 1. |
+| `bones` | `{ string }?` | For a pack's clip, the bones it moves, each with every bone under it, by the arms' own names or the humanoid's, like `"RightUpperArm"`. The default is all of them. |
 
 A pack's clip that no pack has, one that can't be fitted onto the arms that are out, or a bone they don't have is an error that says why. Before any arms are out, a pack's clip is taken as it is, and shows once arms that it fits come out. The other options are for a pack's clip only.
 
 Clips and shapes go on first, then what [`Arms.play`](/api/arms/play/) is playing, then every pose of turns, whatever the poses are called. So turns always add to a clip on the same bones, like lifting an arm that a pack's clip holds too low:
 
-```lua
+```lua client
 Arms.pose("cast", "ual:Spell_Simple_Idle_Loop", { bones = { "RightUpperArm" } })
 Arms.pose("castLift", { upperarm_r = vector.create(0, -75, -25) })
 ```
 
 Each bone's axes point their own way, so expect to tune the numbers by eye.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| No animation pack has the clip. | `No animation pack has a clip named "ual:Spell_Simpel".` |
+| The clip can't be fitted onto the arms that are out. | The message says why, the same as [`Animation.play`](/api/animation/play/#errors)'s. |
+| `bones` names a bone the arms don't have. | `The arms have no bone named "tail", by their own name or the humanoid's.` |
+| `bones` has more than 32 names. | `bones takes at most 32 bones, and each brings every bone under it.` |
+| `bones` is a table that isn't bone names and turns. | `Arms.pose takes a clip name, or bone names and turns in degrees, like { hand_r = vector.create(0, 0, 30) }.` |
