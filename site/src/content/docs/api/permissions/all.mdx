@@ -10,7 +10,7 @@ guide: /api/permissions/#on-the-server
 
 Lists every permission on the server, sorted by name, for admin menus.
 
-```lua
+```lua server
 for _, permission in Permissions.all() do
     print(permission.name, permission.default, permission.description)
 end

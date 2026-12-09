@@ -11,7 +11,7 @@ guide: /api/permissions/#deciding-permissions
 
 Makes your mod the one that decides who has which permission. Base's admin mod does this from its ranks, unless the host sets `decide_permissions = false` in `admin.toml`.
 
-```lua
+```lua server
 Permissions.onCheck(function(check: PermissionCheck): boolean
     if check.permission.name == "rp:arrest" then
         return check.player:getValue("rp:job") == "police"
@@ -33,6 +33,7 @@ The check your hook gets:
 | `player` | `ServerPlayer` | Who is asking to do it. |
 | `permission` | `PermissionDescriptor` | The permission, with its `name`, `description`, `default`, and `mod`. |
 | `target` | `ServerPlayer?` | The player it's used on, or `nil`. |
+| `fromRoles` | `boolean?` | What the player's [roles](/api/roles/) say: `true` when one gives the permission, `false` when one denies it, and `nil` when none mentions it. Base's admin mod answers no for `false` whatever the rank, so a deny wins. |
 
 ## Returns
 

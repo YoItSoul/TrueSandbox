@@ -39,6 +39,7 @@ end)
 | `"moderator"` | The host playing on their own game | Moderators and above |
 | `"admin"` | The host | Admins and above |
 | `"superadmin"` | The host | Superadmins |
+| `"nobody"` | Nobody, not even the host | Only ranks that list it in their `powers` |
 
 A host can give a permission to any rank by its full name in `admin.toml`: `powers = ["kick", "props:build_big"]`. See [Ranks](/host/admins/#ranks).
 
@@ -82,7 +83,7 @@ Limits are told the same way: `LocalPlayer:limit("sandbox:props")` gives your ow
 
 One mod on the server decides the answers. Base's admin mod does, from its ranks. A permissions mod of your own can instead:
 
-```lua
+```lua server
 Permissions.onCheck(function(check: PermissionCheck): boolean
     local job = check.player:getValue("rp:job")
     if check.permission.name == "rp:arrest" then
@@ -99,6 +100,6 @@ end)
 - Only one mod decides. A second `Permissions.onCheck` from another mod is an error naming the one that does, so two admin mods never quietly disagree. Base's admin mod steps aside when the host sets `decide_permissions = false` in `admin.toml`.
 - Answer from what you already know, quickly: it's asked whenever any mod checks, and for everyone's menus. Asking `Permissions.has` inside the hook is an error, since it would ask itself.
 - If the hook stops with an error, the answer is no.
-- Call `Permissions.refresh(player)` when someone's answers change (a new job, a new rank), so their game's menus catch up, or `Permissions.refresh()` for everyone. Only the mod that decides can: from another mod, or with no mod deciding, it's an error. The game already catches up by itself when a permission is defined or changed, or when the mod that decides changes.
+- Call `Permissions.refresh(player)` when someone's answers change (a new job, a new rank), so their game's menus catch up, or `Permissions.refresh()` for everyone. Only the mod that decides can call it. From another mod, or with no mod deciding, it's an error. The game already catches up by itself when a permission is defined or changed, or when the mod that decides changes.
 - Disconnecting the hook, or turning your mod off, hands the answers back to each permission's `default` and the players' roles.
 - Say how high each player's rank is with `Permissions.setLevel(player, level)`, so `player:outranks` works for every mod.

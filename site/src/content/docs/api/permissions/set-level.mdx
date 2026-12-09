@@ -10,7 +10,7 @@ guide: /api/permissions/#deciding-permissions
 
 Says how high a player's rank is, which is what [`player:outranks`](/api/players/outranks/) compares. Only the mod that decides permissions can call it. Base's admin mod sets each player's rank level whenever their rank may have changed.
 
-```lua given="player: ServerPlayer"
+```lua server given="player: ServerPlayer"
 Permissions.setLevel(player, 20)
 ```
 

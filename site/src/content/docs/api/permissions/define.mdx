@@ -11,7 +11,7 @@ guide: /api/permissions/#on-the-server
 
 Registers one of your mod's permissions, for admins to give out. Define your permissions when your mod loads.
 
-```lua
+```lua server
 local BUILD_BIG = Permissions.define("build_big", {
     description = "Spawn props bigger than a car",
     default = "admin",
@@ -30,7 +30,7 @@ local BUILD_BIG = Permissions.define("build_big", {
 | Option | Type | Description |
 | --- | --- | --- |
 | `description` | `string` | What the permission lets someone do, up to 200 letters, for admin menus. You have to give one. |
-| `default` | `PermissionDefault` | Who has it when no admin mod decides: `"everyone"`, `"moderator"`, `"admin"`, or `"superadmin"`. It also tells admin mods where it fits among their ranks. You have to give one. |
+| `default` | `PermissionDefault` | Who has it when no admin mod decides: `"everyone"`, `"moderator"`, `"admin"`, `"superadmin"`, or `"nobody"`. With `"nobody"`, not even the host has it until a rank or [role](/api/roles/) names it. It also tells admin mods where it fits among their ranks. You have to give one. |
 
 ## Returns
 
@@ -39,7 +39,7 @@ local BUILD_BIG = Permissions.define("build_big", {
 | Field or signal | Type | Description |
 | --- | --- | --- |
 | `name` | `string` | The full name. |
-| `description`, `default` |  | As you defined them. |
+| `description`, `default` | `string`, `PermissionDefault` | As you defined them. |
 | `mod` | `string` | The id of the mod that defined it. |
 
 Defining a permission again, like after a reload, updates it. Defining it again unchanged does nothing.
@@ -50,5 +50,6 @@ Defining a permission again, like after a reload, updates it. Defining it again 
 | --- | --- |
 | `name` has your mod's id in front. | `Permissions.define takes the short name, like "build_big": the game puts your mod's id in front of it.` |
 | `description` is missing or longer than 200 letters. | `Say what the permission lets someone do, in up to 200 letters, like { description = "Spawn props bigger than a car" }.` |
-| `default` is missing or isn't one of the four. | `Say who has it when no admin mod decides: default = "everyone", "moderator", "admin", or "superadmin".` |
+| `default` is missing. | `Say who has it when no admin mod decides: default = "everyone", "moderator", "admin", "superadmin", or "nobody".` |
+| `default` isn't one of the five. | `default must be "everyone", "moderator", "admin", "superadmin", or "nobody" (only those a rank or role names).` |
 | Your mod already has 256 permissions. | `A mod can define up to 256 permissions, and yours already has. Use fewer, broader ones, like "build_big" rather than one for each prop.` |

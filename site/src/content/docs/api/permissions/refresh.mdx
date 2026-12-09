@@ -10,7 +10,7 @@ guide: /api/permissions/#deciding-permissions
 
 Tells the game that someone's answers changed, like when they get a new rank or job, so their game's menus catch up. Only the mod that decides permissions can call it.
 
-```lua given="player: ServerPlayer"
+```lua server given="player: ServerPlayer"
 Permissions.refresh(player)
 ```
 
@@ -26,4 +26,5 @@ The game already catches up by itself when a permission is defined or changed, o
 
 | When | Error |
 | --- | --- |
-| A mod that doesn't decide calls it, or no mod decides. | The message says only the mod that decides can refresh. |
+| A mod that doesn't decide calls it. | `Permissions.refresh is for the mod that decides permissions, which is admin. Only its answers change, so only it says when.` |
+| No mod decides. | `Permissions.refresh is for the mod that decides permissions (Permissions.onCheck), and no mod does now. Each permission's default decides, and the game keeps that up to date itself.` |
