@@ -40,7 +40,7 @@ Draws a beam between two points: a crackling, branching lightning bolt, a straig
 
 On the client, `beam:tieToArms(beamEnd, bone, offset?)` keeps one end (`"from"` or `"to"`) on a bone of your first-person arms, `offset` meters away from it along the bone's own axes. The engine moves that end every frame after the arms are posed, so it never trails the hand. Reading a tied end gives where it was drawn this frame, and setting it unties it.
 
-```luau
+```lua client
 -- A beam from the right index fingertip out ahead.
 local beam = Effects.beam(vector.zero, vector.create(0, 1, -10), { style = "laser", duration = 10 })
 beam:tieToArms("from", "index_03_r", vector.create(0, 0.02, 0))

@@ -19,7 +19,7 @@ Plays a visual effect at a spot, like an explosion or sparks. Played on the serv
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `name` | `string` | The effect's name, from a `<name>.effect.json` file in a mod's `assets/effects` folder. |
+| `name` | `string` | The effect's name, from a `<name>.effect.json` file in a mod's `assets/effects` folder or from [`Effects.define`](/api/effects/define/). A plain name plays your own mod's effect first, and a full id like `"impacts:bullet_impact"` plays exactly that one. |
 | `at` | `vector` | Where it plays. |
 | `options` | `EffectOptions?` | Its size, which way it faces, and what it moves with. |
 
@@ -34,7 +34,7 @@ Plays a visual effect at a spot, like an explosion or sparks. Played on the serv
 
 ## Returns
 
-`EffectHandle`. At most 2,000 effects play at once, and the oldest make room.
+`EffectHandle`, with [`stop()`](/api/effects/stop/) and [`isValid()`](/api/effects/is-valid/). At most 2,000 effects play at once, and the oldest make room.
 
 ## Errors
 
