@@ -10,7 +10,7 @@ guide: /api/session/
 
 Gives back the name the game remembers for the player, to fill your menu's name box. Only mods with `kind = "menu"` can call it, and only on the main menu, never during a game.
 
-```lua
+```lua client
 local name = Session.playerName() or ""
 ```
 

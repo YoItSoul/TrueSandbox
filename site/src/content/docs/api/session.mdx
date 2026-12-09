@@ -56,7 +56,7 @@ On a game that joined someone else's server, the mods that server plays there le
 
 ## What the lists hold
 
-Game modes and maps both have an `id`, `name`, `description`, `rating`, `authors`, and `picture`. Game modes also have the `maps` they fit, what they `needs`, whether they `fillsWithBots`, their `defaultMap`, and `partOf`. Maps also have what they're `madeFor`, what they `offers`, and their `sky` colors. They're on [`Session.gameModes`](/api/session/game-modes/) and [`Session.maps`](/api/session/maps/).
+Game modes and maps both have an `id`, `name`, `description`, `rating`, `authors`, and `picture`. Game modes also have the `maps` they fit, what they `needs`, whether they `fillsWithBots`, their `defaultMap`, `partOf`, `category`, and the `settings` a host can pick. Maps also have what they're `madeFor`, what they `offers`, their `sky` colors, their `tags`, the `players` they suit, and their `source`. They're on [`Session.gameModes`](/api/session/game-modes/) and [`Session.maps`](/api/session/maps/).
 
 These come from each mod's [`mod.toml`](/start/mod-format/#kinds-of-mods).
 
@@ -76,7 +76,7 @@ The base main menu lists the maps made for the picked mode first, then the ones 
 
 `Session.current()` tells a scoreboard or a pause menu what's on, with names ready to show. It only holds what the server list shows anyone, so a joining player is told it too.
 
-```lua
+```lua client
 local session = Session.current()
 if session then
     local mode = session.gameMode
@@ -99,7 +99,7 @@ Session.setPresence({ state = "Round 3 · 4 alive" })
 
 ## The server list
 
-The game fetches the [public server list](https://true.studioblack.dev/servers/) itself, never a mod, and only when a menu asks with `Session.refreshServerList()`. It reads every field as untrusted text, and then asks each server on its query port for its live players and ping, a few at a time. `Events.ServerListChanged` fires for menu mods whenever any of that changes; read the list again then.
+The game fetches the [public server list](https://true.studioblack.dev/servers/) itself, never a mod, and only when a menu asks with `Session.refreshServerList()`. It reads every field as untrusted text, and then asks each server on its query port for its live players and ping, a few at a time. `Events.ServerListChanged` fires for menu mods whenever any of that changes, so read the list again then.
 
 ```lua client
 local function show()
@@ -124,7 +124,7 @@ All text came from servers and was cleaned by the game (no invisible or directio
 
 ## Ratings
 
-A rating is a label, never a rule (decision 0030). A server's host may give theirs, `"13+"` or `"16+"`, with `rating` in `Session.start`, `rating` in a dedicated server's [server.toml](/host/make-it-yours/#a-rating), or the game's own Let others join window; a mod's maker may give a mod one with `rating` in [`mod.toml`](/start/mod-format/#ratings). The game never works a rating out, and no rating stops anyone playing, joining, or seeing a server. `AgeRating` is the type: `"13+" | "16+"`.
+A rating is a label, never a rule (decision 0030). A server's host may give theirs, `"13+"` or `"16+"`, with `rating` in `Session.start`, `rating` in a dedicated server's [server.toml](/host/make-it-yours/#a-rating), or the game's own Let others join window. A mod's maker may give a mod one with `rating` in [`mod.toml`](/start/mod-format/#ratings). The game never works a rating out, and no rating stops anyone playing, joining, or seeing a server. `AgeRating` is the type: `"13+" | "16+"`.
 
 ## What happens when a game starts
 
@@ -134,7 +134,7 @@ If the game mode doesn't fit the map, or either one doesn't exist, you get an er
 
 ## Ending a match
 
-On the server, `Session.next()` ends the current match. The server moves to the next match in its [rotation](/host/make-it-yours/#rotations), or plays the same game mode and map again, and every player follows. Game modes call it when a round is over; vote or admin mods can call it too. A match lasts at least 20 seconds, so a mistake can't make a server change map nonstop.
+On the server, `Session.next()` ends the current match. The server moves to the next match in its [rotation](/host/make-it-yours/#rotations), or plays the same game mode and map again, and every player follows. Game modes call it when a round is over, and vote or admin mods can call it too. A match lasts at least 20 seconds, so a mistake can't make a server change map nonstop.
 
 `Session.next({ gameMode, map? })` picks the next match instead of the rotation, once: leave out the map for the game mode's own. It's an error, with the game modes or maps you can use, if the game mode doesn't fit the map. The rotation carries on after it. `Session.gameModes()` and `Session.maps(gameMode?)` work on the server too, and list what the server has, which may be more than a player's game has.
 
@@ -152,7 +152,7 @@ Session.start({ gameMode = "traitor", map = "foundry", bots = { skill = "normal"
 
 `players` is how many players the bots fill the game up to, people included. The mode reads the host's choice on the server with [`Session.bots()`](/api/session/bots/) as it loads, and adds the [bots](/api/players/#bots) itself: Traitor fills the game up to `players` (never fewer than a round needs), and sends one away as each person joins. Without `players`, the mode decides how many. Only the host's own menu picks bots, so a player's game never can.
 
-The base main menu shows **Fill with bots**, **How many** ("You and 7 bots" when you play alone, "8 players" when others can join; 8 to start with), and **They play on** (Easy, Normal, or Hard) under **Bots** for a mode that can use them, kept for each mode. It's on with Just me, so a mode like Traitor starts a round alone, and off to start with when others can join.
+The base main menu shows **Fill with bots**, **How many** ("You and 7 bots" when you play alone, "8 players" when others can join, and 8 to start with), and **They play on** (Easy, Normal, or Hard) under **Bots** for a mode that can use them, kept for each mode. It's on with Just me, so a mode like Traitor starts a round alone, and off to start with when others can join.
 
 ## Mode settings
 
@@ -234,8 +234,8 @@ end)
 
 ## What happens when you join
 
-The menu closes and the game connects to the address. The server tells it which mods it uses, with a fingerprint (a hash of every file) for each. Where your installed copy has the same fingerprint, the game loads your copy. Anything you're missing, or have a different version of, is downloaded from the server, or from [the server's website](/host/mods/#a-website-for-your-mods) if it names one. First the loading screen says which mods and how big they are, and waits for the player to choose Download or Join without them (they can tick "Don't ask again"); then it shows how much is left. A player who joins without some mods still plays, with what those mods add shown as plain shapes ([Models](/api/models/)). When the server's map is among them, the other choice is Leave, since there's nothing to stand on without it. Only what your game needs is sent: never a mod's `server/` scripts or `source/` files. Only file types the game reads itself travel ([the list and sizes](/host/mods/#limits)), so a server can never send a program or a plugin. Every file is checked against its fingerprint and thrown away if it doesn't match, and downloads are kept, so joining again or joining another server with the same mods downloads nothing. The mods that ship with the game are never downloaded, and licensed content is never sent.
+The menu closes and the game connects to the address. The server tells it which mods it uses, with a fingerprint (a hash of every file) for each. Where your installed copy has the same fingerprint, the game loads your copy. Anything you're missing, or have a different version of, is downloaded from the server, or from [the server's website](/host/mods/#a-website-for-your-mods) if it names one. First the loading screen says which mods and how big they are, and waits for the player to choose Download or Join without them (they can tick "Don't ask again"). Then it shows how much is left. A player who joins without some mods still plays, with what those mods add shown as plain shapes ([Models](/api/models/)). When the server's map is among them, the other choice is Leave, since there's nothing to stand on without it. Only what your game needs is sent: never a mod's `server/` scripts or `source/` files. Only file types the game reads itself travel ([the list and sizes](/host/mods/#limits)), so a server can never send a program or a plugin. Every file is checked against its fingerprint and thrown away if it doesn't match, and downloads are kept, so joining again or joining another server with the same mods downloads nothing. The mods that ship with the game are never downloaded, and licensed content is never sent.
 
-Servers started with `--host` or `--server` appear on the public server list at [true.studioblack.dev/servers](https://true.studioblack.dev/servers/) once they have a title, with the title, description, and rating from their [server.toml](/host/make-it-yours/#servertoml), the game mode, the map, and how many players are on. The list asks each server itself on the game port plus one (UDP), so forward that port too; `listed = false` keeps a server off the list.
+Servers started with `--host` or `--server` appear on the public server list at [true.studioblack.dev/servers](https://true.studioblack.dev/servers/) once they have a title, with the title, description, and rating from their [server.toml](/host/make-it-yours/#servertoml), the game mode, the map, and how many players are on. The list asks each server itself on the game port plus one (UDP), so forward that port too. `listed = false` keeps a server off the list.
 
-To give your server custom mods, put them in [your own mods folder](/host/mods/#add-a-mod) (or start the game with `--mods-folder <folder>`). If the server turns you away (a different game version, a wrong password, a full server, or a ban, or you're kicked later), you're sent back to the menu with its reason. Your player shows up once the server has added you; until then, client mods don't get `Update`, `FixedUpdate`, timers, or messages, so `LocalPlayer` is always there in frame code.
+To give your server custom mods, put them in [your own mods folder](/host/mods/#add-a-mod) (or start the game with `--mods-folder <folder>`). If the server turns you away (a different game version, a wrong password, a full server, or a ban, or you're kicked later), you're sent back to the menu with its reason. Your player shows up once the server has added you. Until then, client mods don't get `Update`, `FixedUpdate`, timers, or messages, so `LocalPlayer` is always there in frame code.

@@ -9,9 +9,9 @@ related: [Session.current, Session.leave]
 guide: /api/session/#on-the-players-discord
 ---
 
-Sets the line under the game's own "Traitor on Foundry" on the player's Discord. Only mods with `kind = "game_mode"` can call it. Call it again when the line changes; the game sends it to Discord at most every 15 seconds, and only when it changed.
+Sets the line under the game's own "Traitor on Foundry" on the player's Discord. Only mods with `kind = "game_mode"` can call it. Call it again when the line changes. The game sends it to Discord at most every 15 seconds, and only when it changed.
 
-```lua
+```lua client
 Session.setPresence({ state = "Round 3 · 4 alive" })
 Session.setPresence({})
 ```

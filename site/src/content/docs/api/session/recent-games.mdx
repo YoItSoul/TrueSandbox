@@ -11,7 +11,7 @@ guide: /api/session/
 
 Lists the last 20 games played on this computer, newest first. The game keeps them however a game started (a menu, the console, or a server's rotation), so they stay right whichever menu runs. A game mode on a map is listed once, as it was played last. Only mods with `kind = "menu"` can call it, and only on the main menu, never during a game.
 
-```lua
+```lua client
 for _, game in Session.recentGames() do
     print(game.gameMode, game.map, os.time() - game.playedAt)
 end

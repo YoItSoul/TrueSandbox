@@ -11,7 +11,7 @@ guide: /api/session/#bots-that-fill-a-game
 
 Gives back the bots the host picked when the game started: how well they play and how many players they fill the game up to, or `nil` for none. Only a game mode with `fills_with_bots = true` in its [mod.toml](/start/mod-format/#modtoml) gets them. Read it as your mode loads, and fill the game with [`Players.addBot`](/api/players/add-bot/).
 
-```lua
+```lua server
 local bots = Session.bots()
 if bots then
     print(`Fill the game up to {bots.players or 8} players with bots that play {bots.skill}`)

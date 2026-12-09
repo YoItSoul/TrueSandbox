@@ -10,7 +10,7 @@ guide: /api/session/
 
 Takes a game mode on a map off the games played lately, from the game's own file too. Only mods with `kind = "menu"` can call it.
 
-```lua
+```lua client
 local last = Session.recentGames()[1]
 if last then
     Session.forgetRecentGame(last.gameMode, last.map)

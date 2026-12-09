@@ -11,7 +11,7 @@ guide: /api/session/#reach
 
 Sets how far each player is sent the people around them. People farther away than that are out of reach: the player's game hides them, and the server sends nothing about them until they come back. The closer someone is, the more often they're sent. Call it from your game mode when it loads, for a big world like an MMO's. Most maps need no reach at all.
 
-```lua
+```lua server
 Session.setInterestReach(500)
 Session.setInterestReach(800, { near = 60, middle = 200 })
 ```

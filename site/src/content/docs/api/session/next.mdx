@@ -11,7 +11,7 @@ guide: /api/session/#ending-a-match
 
 Ends the current match. The server moves on to the next match in its [rotation](/host/make-it-yours/#rotations), or plays the same game mode and map again, and every player follows.
 
-```lua
+```lua server
 Session.next({ gameMode = "sandbox", map = "warehouse" })
 ```
 

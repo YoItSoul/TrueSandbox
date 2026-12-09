@@ -11,7 +11,7 @@ guide: /api/session/#what-happens-when-you-join
 
 Joins someone else's game, from the main menu. Only mods with `kind = "menu"` can call it, and only on the main menu, never during a game.
 
-```lua
+```lua client
 Session.join({ address = "203.0.113.7:27025", name = "Sam" })
 ```
 

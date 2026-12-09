@@ -10,7 +10,7 @@ guide: /api/session/
 
 Takes a server off the list of recent servers, so the game stops keeping it. Only mods with `kind = "menu"` can call it. An address that isn't on the list changes nothing.
 
-```lua
+```lua client
 Session.forgetRecentServer("203.0.113.7:27025")
 ```
 

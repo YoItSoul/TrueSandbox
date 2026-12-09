@@ -10,7 +10,7 @@ guide: /api/session/#reach
 
 Gives back the reach in play, in meters: the smaller of the host's and the mode's, or `nil` when neither set one.
 
-```lua
+```lua server
 local reach = Session.getInterestReach()
 print(if reach then `players see {reach} m around them` else "players see everyone")
 ```

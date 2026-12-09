@@ -41,8 +41,8 @@ Each `ModeSetting` is one `[[setting]]` from the mode's [mod.toml](/start/mod-fo
 | --- | --- | --- |
 | `name` | `string` | What [`Session.start`](/api/session/start/) and [`Session.modeSettings()`](/api/session/mode-settings/) call it, like `"round_minutes"`. |
 | `text` | `string` | What the menu asks the host, like `"How many minutes is a round?"`. |
-| `kind` | `ModeSettingKind` | `"number"`, `"switch"` (true or false), or `"choice"`. |
-| `default` | `ModeSettingValue` | What it is when the host doesn't pick: a number, `true` or `false`, or one of the choices. |
+| `kind` | `ModeSettingKind` | `"number"`, `"switch"` (true or false), `"choice"`, or `"words"` (a list of up to 32 words). |
+| `default` | `ModeSettingValue` | What it is when the host doesn't pick: a number, `true` or `false`, one of the choices, or a list of words. |
 | `min`, `max` | `number?` | A number's range. `nil` for the other kinds. |
 | `step` | `number?` | A number's step, like `1` for whole numbers, counted from `min`. `nil` when any number in the range will do. |
 | `choices` | `{ string }?` | A choice's choices, 2 to 12. `nil` for the other kinds. |

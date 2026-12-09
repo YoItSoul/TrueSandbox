@@ -11,7 +11,7 @@ guide: /api/session/#engine-systems
 
 Gives back which engine systems run in this match. Any server mod can read them.
 
-```lua
+```lua server
 if not Session.getSystems().shotRewind then
     Log.info("Shots land where people are now, so lead your targets.")
 end

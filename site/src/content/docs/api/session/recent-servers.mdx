@@ -11,7 +11,7 @@ guide: /api/session/
 
 Lists the last five servers this game joined, newest first. Only mods with `kind = "menu"` can call it, and only on the main menu, never during a game, so a server's mods never learn where else a player plays.
 
-```lua
+```lua client
 for _, server in Session.recentServers() do
     print(server.title, server.address)
 end

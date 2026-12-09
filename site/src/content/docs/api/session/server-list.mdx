@@ -11,7 +11,7 @@ guide: /api/session/#the-server-list
 
 Gives back the public server list as the game last read it. Only mods with `kind = "menu"` can call it, and only on the main menu, never during a game.
 
-```lua
+```lua client
 local list = Session.serverList()
 for _, server in list.servers do
     print(server.title, server.players, server.maxPlayers)
@@ -34,7 +34,7 @@ Each server:
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `address`, `port` |  | Where to join it. Pass both to `Session.join`. With streamer mode on, don't show the address. |
+| `address`, `port` | `string`, `number` | Where to join it. Pass both to `Session.join`. With streamer mode on, don't show the address. |
 | `title` | `string` | The server's name. It's never empty. |
 | `description` | `string?` | The server's own description. |
 | `gameMode`, `subName`, `map` | `string?` | What it plays, as names to show. `mode` and `subMode` are their old names, and they work until API 1.0, with a warning. |
