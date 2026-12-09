@@ -18,9 +18,9 @@ bench.seats = {
 }
 ```
 
-## Options
+## Fields
 
-| Option | Type | Description |
+| Field | Type | Description |
 | --- | --- | --- |
 | `position` | `vector` | Where the sitter's middle goes, at most 50 m from the entity's middle. For the game's bodies that's about 0.1 m above the seat's surface, near its front edge so the legs hang over. You have to give one. |
 | `facing` | `number?` | Which way they face, in degrees around up. 0 faces the entity's +Z, the way vehicles face, and 90 turns them a quarter to their left. |
@@ -29,6 +29,15 @@ bench.seats = {
 | `usable` | `boolean?` | `true` lets the use key sit people in this seat and stand them up. |
 | `pose` | `string?` | The body animation to sit with, like `"sit_relaxed"`. |
 
-## Returns
+## Reading a seat
 
 Read back, a seat has these fields, defaults filled in, and `occupant`, the person sitting there or `nil`. `VehicleSeat` is an old name for `Seat`.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| A seat has no `position`, or it's more than 50 m away. | `Each seat needs a position, at most 50 m from the middle of what it's in.` |
+| An exit is more than 50 m away. | `A seat's exits can be at most 50 m from the middle of what it's in.` |
+| A seat has more than 8 exits. | `A seat can have at most 8 exits.` |
+| The list has more than 16 seats. | `An entity can have at most 16 seats.` |

@@ -26,11 +26,11 @@ local save: SavedEntities = {
 }
 ```
 
-## Returns
+## Fields
 
-| Field or signal | Type | Description |
+| Field | Type | Description |
 | --- | --- | --- |
-| `format`, `version` |  | Always `"true_sandbox.entities"`, and the format's version. New fields only ever come with a new `version`, and the game keeps reading the versions it read before. |
+| `format`, `version` | `"true_sandbox.entities"`, `number` | Always `"true_sandbox.entities"`, and the format's version. New fields only ever come with a new `version`, and the game keeps reading the versions it read before. |
 | `origin` | `{ number }` | The point the save is around, in the world. |
 | `entities` | `{ SavedEntity }` | The things, in order. Joints and attachments name them by their place in this list, counting from 1. |
 | `joints` | `{ SavedJoint }?` | The joints between two saved things. |
@@ -38,29 +38,34 @@ local save: SavedEntities = {
 
 Each entity:
 
-| Field or signal | Type | Description |
+| Field | Type | Description |
 | --- | --- | --- |
-| `model`, `position` |  | The model's full id, and where it is from the origin. Both are needed. |
+| `model`, `position` | `string`, `{ number }` | The model's full id, and where it is from the origin. Both are needed. |
 | `rotation` | `{ number }?` | How it's turned, in degrees. |
 | `frozen`, `usable` | `boolean?` | `true` when it is. They're left out when it isn't. |
 | `velocity`, `spin` | `{ number }?` | How fast it moves in m/s, and spins in degrees a second. They're left out when it's still. |
 | `mass`, `buoyancy` | `number?` | For loose things. |
-| `color`, `material` |  | Its paint and look. `color` goes with the `"paint"` material. |
-| `parts`, `partColors` |  | What it [wears](/api/entities/#parts), by part name. A restore leaves out names the model no longer has. |
+| `color`, `material` | `Color?`, `MaterialPreset?` | Its paint and look. `color` goes with the `"paint"` material. |
+| `parts`, `partColors` | `{ [string]: string }?`, `{ [string]: Color }?` | What it [wears](/api/entities/#parts), by part name. A restore leaves out names the model no longer has. |
 | `soft` | `SoftSettings?` | Its soft settings, when it's soft. |
 | `camera` | `CameraLens?` | Its [camera settings](/api/cameras/lens/), when it's a camera. |
 | `damping`, `spinDamping`, `gravityScale`, `friction`, `bounce`, `upright` | `number?` | Its [physics tuning](/api/entities/fields/), each only when a mod set it, with the same limits as the entity's fields. |
-| `ragdoll`, `bones` |  | Whether it's a ragdoll, and each bone's `name`, `position`, `rotation`, and `frozen`. |
-| `tags`, `useText` |  | As on the entity. |
+| `ragdoll`, `bones` | `boolean?`, `{ SavedBone }?` | Whether it's a ragdoll, and each bone's `name`, `position`, `rotation`, and `frozen`. |
+| `tags`, `useText` | `{ string }?`, `string?` | As on the entity. |
 | `values` | `{ [string]: SavedValue }?` | Each value, as `{ value = ..., visibleTo = "server" \| "owner" \| "everyone" }`. |
 | `seats` | `{ SavedSeat }?` | Its own seats, as on [`entity.seats`](/api/seats/): `position` (needed), `facing`, `exits`, and `pose`, with `drives` and `usable` when they're `true`. |
 | `owner` | `string?` | The owner's account id, only with `owners = true`. |
+| `light` | `EntityLight?` | Its [light](/api/lights/point/#on-the-server), when it has one. |
+| `collisionGroup` | `string?` | Its [collision group](/api/physics/#passing-through-each-other), when it's in one. |
+| `kind` | `string?` | The [kind](/api/entities/define/) it was made from, like `"my_mod:balloon"`, when it was. A restore makes it that kind again. |
+| `shapes`, `boneScales` | `{ [string]: number }?` | Its shape-key weights and bone scales, by name, when a mod set them. |
+| `tyres`, `lights`, `scorch`, `enginePower`, `engineOn` | `{ VehicleTyre }?`, `{ [string]: VehicleLightState }?`, `number?`, `number?`, `boolean?` | A vehicle's tyres, lights, soot, and engine. These are experimental. `flatWheels`, a list of `true` or `false`, is the old form of `tyres`, and a restore still reads it. |
 
 Each joint:
 
-| Field or signal | Type | Description |
+| Field | Type | Description |
 | --- | --- | --- |
-| `kind`, `first`, `second` |  | `"weld"`, `"rope"`, `"hinge"`, `"piston"`, `"ball"`, `"slider"`, `"spring"`, or `"no_collide"`, and the places of its two things. All three are needed. |
+| `kind`, `first`, `second` | `JointKind`, `number`, `number` | `"weld"`, `"rope"`, `"hinge"`, `"piston"`, `"ball"`, `"slider"`, `"spring"`, or `"no_collide"`, and the places of its two things. All three are needed. |
 | `firstBone`, `secondBone` | `string?` | The ragdoll bones it holds. A restore joins the whole thing when its model has no bone of that name. |
 | `strength` | `number?` | In kilograms. It's left out for joints that never break. |
 | `axis`, `point` | `{ number }?` | A hinge's axis, and the point it swings around, from the origin. |
@@ -70,13 +75,13 @@ Each joint:
 | `swing`, `twist` | `number?` | A [ball joint](/api/physics/ball/)'s limits, from 0 to 180 degrees. |
 | `min`, `max` | `number?` | How far a [slider](/api/physics/slider/) goes each way, in meters from where it started. |
 | `stiffness`, `damping` | `number?` | A [spring](/api/physics/spring/)'s, from 0 to 100000. |
-| `tension`, `collide`, `over` |  | A rope's settings. `over` is the place of what it hangs over. |
+| `tension`, `collide`, `over` | `number?`, `boolean?`, `number?` | A rope's settings. `over` is the place of what it hangs over. |
 | `firstTie`, `secondTie` | `{ number }?` | Where a rope is tied on each end, in that end's own space: the entity's, or on a bone, from the bone's far end in the bone's space. Left out when it's tied at the middle, or the bone's far end, so older saves tie there. |
 
 Each attachment:
 
-| Field or signal | Type | Description |
+| Field | Type | Description |
 | --- | --- | --- |
 | `thing`, `target` | `number` | The places of what hangs and what it hangs on. Both are needed. |
 | `offset`, `rotation` | `{ number }` | Where it hangs and how it's turned, in the target's own space. Both are needed. |
-| `scale`, `collide` |  | How big it's drawn, left out for 1, and `true` when it's solid. |
+| `scale`, `collide` | `number?`, `boolean?` | How big it's drawn, left out for 1, and `true` when it's solid. |

@@ -9,9 +9,9 @@ import Members from '../../../components/Members.astro';
 
 <Realms server />
 
-`Entities.save` turns things in the world into a plain table: text, numbers, true or false, and tables of those. `Entities.restore` makes them again, anywhere, turned any way. Together with the [Database](/api/database/) and two session events, they're what a duplicator, a "keep my props" mod, or a whole-world save is made of. The game doesn't ship those; you make them.
+`Entities.save` turns things in the world into a plain table: text, numbers, true or false, and tables of those. `Entities.restore` makes them again, anywhere, turned any way. Together with the [Database](/api/database/) and two session events, they're what a duplicator, a "keep my props" mod, or a whole-world save is made of. The game doesn't ship those, so you make them.
 
-```lua given="player: ServerPlayer, hit: RaycastHit<ServerEntity>"
+```lua server given="player: ServerPlayer, hit: RaycastHit<ServerEntity>"
 -- Save a player's build and keep it on the server.
 local saved = Entities.save(Entities.withTag(`build:{player.accountId}`))
 Database.table("builds"):set(`{player.accountId}:house`, saved)
@@ -35,13 +35,13 @@ Its options, `origin` and `owners`, are on [`Entities.save`](/api/entities/save/
 
 What's saved, for each entity:
 
-- its model, where it is and how it's turned, and how it's moving and spinning;
-- whether it's frozen, its mass and how well it floats, its gravity, damping, friction, bounce, and how hard it keeps upright, and its [soft settings](/api/entities/#soft-objects);
-- its [parts](/api/entities/#parts) and their colors, its [light](/api/lights/), its camera, its [collision group](/api/physics/#passing-through-each-other), a vehicle's flat wheels, and a ragdoll's bones;
-- its paint color and [material](/api/materials/), its tags, whether it's usable and its use text;
-- its [seats](/api/seats/), when a mod gave it its own (`entity.seats = { ... }`), so a restored bench still seats people;
-- its [values](/api/entities/#values), with who can see each (values the game keeps for itself aren't saved);
-- with `owners = true`, its owner.
+- Its model, where it is and how it's turned, and how it's moving and spinning.
+- Whether it's frozen, its mass and how well it floats, its gravity, damping, friction, bounce, and how hard it keeps upright, and its [soft settings](/api/entities/#soft-objects).
+- Its [parts](/api/entities/#parts) and their colors, its [light](/api/lights/), its camera, its [collision group](/api/physics/#passing-through-each-other), a vehicle's tyres, and a ragdoll's bones.
+- Its paint color and [material](/api/materials/), its tags, whether it's usable and its use text.
+- Its [seats](/api/seats/), when a mod gave it its own (`entity.seats = { ... }`), so a restored bench still seats people.
+- Its [values](/api/entities/#values), with who can see each (values the game keeps for itself aren't saved).
+- With `owners = true`, its owner.
 
 And every joint between two of the saved things, of every kind: welds, hinges (where they swing and around what), ropes (length, tension, whether they collide, what they hang over), pistons (their length), ball joints, sliders, springs, and no-collides, each with its strength. A joint to something that isn't in the list isn't saved.
 
@@ -51,7 +51,7 @@ A save holds up to 20,000 things. Saving 2,000 welded crates takes about 10 ms, 
 
 ## Restoring
 
-`Entities.restore(saved, options?)` makes everything in a save again. It gives back a table with `entities`, the new entities in the save's order; `skipped`, how many were left out; and `problem`, why nothing was made, or `nil`. A `saved` of `nil`, like a record that isn't in the Database, gives back a problem too.
+`Entities.restore(saved, options?)` makes everything in a save again. It gives back a table with three fields. `entities` holds the new entities in the save's order, `skipped` says how many were left out, and `problem` says why nothing was made, or is `nil`. A `saved` of `nil`, like a record that isn't in the Database, gives back a problem too.
 
 Its options, like `position`, `rotation`, `owner`, `values`, and `skipMissing`, are on [`Entities.restore`](/api/entities/restore/).
 
@@ -78,10 +78,10 @@ Nothing in a save is ever run: there's no code in the format, only data.
 
 The engine checks that a save is well made, not that it's honest. Anyone can write any owner and any value into one, so for a save that came from a player:
 
-- **Don't use `owners = true`.** Owners are account ids, and a made-up save can name anyone's: with `owners = true` it would put things down as theirs, for them to answer for. Give everything to the player who sent it with `owner = player` instead.
-- **Only take back the values you set.** Other mods trust their own values (a door's lock, a price, who may drive), and a made-up save can carry any of them. Give `values` a list of how your mod's keys start, or `false`.
+- Don't use `owners = true`. Owners are account ids, and a made-up save can name anyone's: with `owners = true` it would put things down as theirs, for them to answer for. Give everything to the player who sent it with `owner = player` instead.
+- Only take back the values you set. Other mods trust their own values (a door's lock, a price, who may drive), and a made-up save can carry any of them. Give `values` a list of how your mod's keys start, or `false`.
 
-```lua given="saveFromPlayer: JsonValue, spot: vector, player: ServerPlayer"
+```lua server given="saveFromPlayer: JsonValue, spot: vector, player: ServerPlayer"
 -- A player sent a save over the network. Don't trust it: the engine checks every field, and
 -- these options keep it from claiming owners or other mods' values.
 local result = Entities.restore(saveFromPlayer, {
@@ -106,12 +106,12 @@ Check your own rules too, before restoring: whether that player may place this m
 
 | Event | When |
 | --- | --- |
-| `Events.SessionStarted` | Every mod of the session has loaded and the map is in place, before anyone plays. The time to bring a saved world back. |
+| `Events.SessionStarted` | Every mod of the session has loaded and the map is in place, before anyone plays. It's the time to bring a saved world back. |
 | `Events.SessionEnding` | The session is ending: the map is changing, the server is stopping, or the host left. Everything is still in the world, so it's the time to save it. |
 
 `SessionEnding` only comes after `SessionStarted`: a session closed while it was still loading never brought its world back, so saving it then would write over the last good save with nothing.
 
-```lua
+```lua server
 local saves = Database.table("world")
 
 Events.SessionEnding:connect(function()

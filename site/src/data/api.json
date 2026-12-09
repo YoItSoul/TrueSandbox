@@ -17127,6 +17127,15 @@
 			"experimental": false
 		}
 	],
+	"SavedEntity.collisionGroup": [
+		{
+			"declaration": "read SavedEntity.collisionGroup: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"SavedEntity.color": [
 		{
 			"declaration": "read SavedEntity.color: Color?",
@@ -17197,6 +17206,24 @@
 				"server"
 			],
 			"experimental": true
+		}
+	],
+	"SavedEntity.kind": [
+		{
+			"declaration": "read SavedEntity.kind: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"SavedEntity.light": [
+		{
+			"declaration": "read SavedEntity.light: EntityLight?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
 		}
 	],
 	"SavedEntity.lights": [
@@ -17460,6 +17487,15 @@
 			"experimental": false
 		}
 	],
+	"SavedJoint.firstTie": [
+		{
+			"declaration": "read SavedJoint.firstTie: { number }?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"SavedJoint.kind": [
 		{
 			"declaration": "read SavedJoint.kind: JointKind",
@@ -17553,6 +17589,15 @@
 	"SavedJoint.secondBone": [
 		{
 			"declaration": "read SavedJoint.secondBone: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"SavedJoint.secondTie": [
+		{
+			"declaration": "read SavedJoint.secondTie: { number }?",
 			"realms": [
 				"server"
 			],

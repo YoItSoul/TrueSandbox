@@ -39,7 +39,7 @@ An entity holds up to 16 seats. Reading `entity.seats` gives a copy of each one 
 
 The copy can't be changed: `bench.seats[1].usable = true` is an error, since changing a copy would change nothing. To change a seat, set the whole list again. A list you read can be set back as it is (`occupant` is left out):
 
-```lua given="bench: ServerEntity"
+```lua server given="bench: ServerEntity"
 local seats: { SeatDefinition } = {}
 for _, seat in bench.seats do
     table.insert(seats, {
@@ -58,7 +58,7 @@ Seats are kept when the entity is [saved](/api/saving/).
 
 ## Sitting and standing
 
-| | What it does |
+| Member | What it does |
 | --- | --- |
 | `player:sit(entity, seat?, options?)` | Seats them in seat number `seat` (the first if left out) and gives back `true`. If someone else sits there, it seats nobody and gives back `false`, unless `options` says `{ evenIfTaken = true }`. A `vector` instead sits them at that point in the entity's space, facing its +Z. Characters too: `character:sit(...)`, which is [experimental](/api/characters/) like the rest of characters. |
 | `player:stand()` | Stands them up somewhere with room for them (below). Characters too (experimental). |
@@ -78,12 +78,12 @@ A seat with `usable = true` is worked by the use key (E, unless the player chang
 
 ## What the sitter sees and does
 
-- **The view** turns with the entity, starting the way the seat faces. The mouse looks around from there.
-- **The body** plays the seat's `pose` if it has that animation. If not, it plays a sitting animation of its own if it has one named `sit`, `sit_idle`, `sitting`, or `seated`. If it has none of those, the game bends its legs and arms into a sitting pose itself, which fits any humanoid body. A driver at a steering wheel always holds the wheel.
-- **Movement keys** don't walk while seated: they're yours. Read [`player.moveInput`](/api/vehicles/#driving) every [`Events.FixedUpdate`](/api/events/) to turn a turret, row a boat, or drive.
-- **Shots** hit a seated person where their body is.
+- The view turns with the entity, starting the way the seat faces. The mouse looks around from there.
+- The body plays the seat's `pose` if it has that animation. If not, it plays a sitting animation of its own if it has one named `sit`, `sit_idle`, `sitting`, or `seated`. If it has none of those, the game bends its legs and arms into a sitting pose itself, which fits any humanoid body. A driver at a steering wheel always holds the wheel.
+- Movement keys don't walk while seated, so they're yours. Read [`player.moveInput`](/api/vehicles/#driving) every [`Events.FixedUpdate`](/api/events/) to turn a turret, row a boat, or drive.
+- Shots hit a seated person where their body is.
 
-```lua given="turret: ServerEntity"
+```lua server given="turret: ServerEntity"
 -- A turret seat: left and right turn the gun while someone sits in it.
 Events.FixedUpdate:connect(function(seconds)
     local seat = turret.seats[1]

@@ -1521,8 +1521,11 @@ server        read SavedEntity.boneScales: { read [string]: number }?
 server        read SavedEntity.bones: { SavedBone }?
 server        read SavedEntity.buoyancy: number?
 server        read SavedEntity.camera: CameraLens?
+server        read SavedEntity.collisionGroup: string?
 server        read SavedEntity.color: Color?
 server        read SavedEntity.frozen: boolean?
+server        read SavedEntity.kind: string?
+server        read SavedEntity.light: EntityLight?
 server        read SavedEntity.mass: number?
 server        read SavedEntity.material: MaterialPreset?
 server        read SavedEntity.model: string
@@ -1546,6 +1549,7 @@ server        read SavedJoint.axis: { number }?
 server        read SavedJoint.collide: boolean?
 server        read SavedJoint.first: number
 server        read SavedJoint.firstBone: string?
+server        read SavedJoint.firstTie: { number }?
 server        read SavedJoint.kind: JointKind
 server        read SavedJoint.length: number?
 server        read SavedJoint.motorAngle: number?
@@ -1555,6 +1559,7 @@ server        read SavedJoint.over: number?
 server        read SavedJoint.point: { number }?
 server        read SavedJoint.second: number
 server        read SavedJoint.secondBone: string?
+server        read SavedJoint.secondTie: { number }?
 server        read SavedJoint.strength: number?
 server        read SavedJoint.tension: number?
 server        export type SavedSeat = {...}

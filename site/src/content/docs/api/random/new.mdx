@@ -35,8 +35,8 @@ end
 | `seed` | `number` | The seed it was made with. |
 | `number(min?, max?)` | `number` | A number from 0 to 1, or from `min` to `max`. |
 | `integer(min, max)` | `number` | A whole number from `min` to `max`, both included. |
-| `pick(list)` | | One item of the list, or `nil` when it's empty. |
-| `shuffle(list)` | | Shuffles the list in place, and gives it back. |
+| `pick(list)` | `T?` | One item of the list, or `nil` when it's empty. |
+| `shuffle(list)` | `{ T }` | Shuffles the list in place, and gives it back. |
 
 Each call moves the generator on, so two generators with the same seed only agree if they're asked the same things in the same order. `Random.new(42)` rolls 55, 61, 85, 87, and 95 for `integer(1, 100)` on every computer. It's PCG32: `number` gives 53 bits of randomness, and `integer` picks evenly between the whole numbers.
 

@@ -33,3 +33,9 @@ Draws a straight line in the world for one frame, so call it from `Events.Update
 ## Returns
 
 Nothing. A frame's lines are drawn as one mesh, so thousands are cheap, up to 8192 a frame. Lines only show on your own screen. For a line other players see, use [`Effects.beam`](/api/effects/beam/).
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| More than 8192 lines in one frame. | `More than 8192 lines were drawn this frame. Draw fewer lines.` |
