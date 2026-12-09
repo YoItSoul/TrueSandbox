@@ -18,6 +18,7 @@
 
 local Shared = require("../../shared/tools")
 local Pad = require("./pad")
+local ToolGunFrames = require("./tool_gun_frames")
 
 local WIDTH = 420
 local ROW = 24
@@ -134,12 +135,15 @@ local function start(isOut: () -> boolean, card: UIPanel)
     end
     -- The strip shows only once a face is picked: the tool's own name
     -- on the card says what it's for.
-    Events.Update:connect(function()
+    local function everyFrame()
         local out = isOut() and shownNow() ~= nil
         strip.visible = out
         if out then
             strip.height = heightFor(shownNow())
         end
+    end
+    ToolGunFrames.whileOut(function()
+        return Events.Update:connect(everyFrame)
     end)
 end
 

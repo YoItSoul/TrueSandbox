@@ -35,15 +35,23 @@ Messages.listen("scoreboard:action", function(data: any)
     end
 end)
 
-offer()
-local shown = ""
-Events.Update:connect(function()
-    local now = table.concat(sharingWith(), ",")
-    if now ~= shown then
-        shown = now
-        offer()
+-- The server changes who you share with (a player value), so the
+-- menu item is offered again whenever it does. Your player only
+-- exists once you spawn, so we start listening then.
+local isListening = false
+local function listenToSharing()
+    if LocalPlayer:isValid() and not isListening then
+        isListening = true
+        LocalPlayer.valueChanged:connect(function(key)
+            if key == Shared.SHARING_WITH then
+                offer()
+            end
+        end)
     end
-end)
+    offer()
+end
+listenToSharing()
+Events.LocalPlayerSpawned:connect(listenToSharing)
 
 -- ============================================================
 -- Whose is that?
@@ -67,7 +75,12 @@ local whose = UI.label({
     visible = false,
 })
 
-Events.Update:connect(function()
+-- What you look at is checked ten times a second, which is quick
+-- enough for a line to read and costs a tenth of checking every
+-- frame. Dying or a menu freeing the mouse hides it at once.
+local LOOK_EVERY = 0.1
+
+local function showWhose()
     local owner: Player? = nil
     if LocalPlayer.isAlive and not Input.isMouseFree() then
         local hit = Physics.raycast(
@@ -82,4 +95,8 @@ Events.Update:connect(function()
     if owner and isOthers then
         whose.text = `{owner.shownName}'s`
     end
-end)
+end
+
+Timers.every(LOOK_EVERY, showWhose)
+Events.MouseFreeChanged:connect(showWhose)
+Events.LocalPlayerDied:connect(showWhose)

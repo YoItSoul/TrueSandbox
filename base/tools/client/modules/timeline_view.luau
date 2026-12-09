@@ -45,6 +45,7 @@
 -- ============================================================
 
 local Shared = require("../../shared/tools")
+local ToolGunFrames = require("./tool_gun_frames")
 
 local STEP = 0.1 -- seconds a tap moves the playhead
 local SWEEP = 1 -- seconds the playhead moves in a second while held
@@ -392,7 +393,7 @@ local function start(isOut: () -> boolean, card: UIPanel)
             tap(1)
         end
     end))
-    Events.Update:connect(function(seconds)
+    local function everyFrame(seconds: number)
         local out = isOut()
         strip.visible = out
         if not out then
@@ -414,6 +415,9 @@ local function start(isOut: () -> boolean, card: UIPanel)
             sinceSent = 0
             ask(scrubVerb(), asked)
         end
+    end
+    ToolGunFrames.whileOut(function()
+        return Events.Update:connect(everyFrame)
     end)
 end
 

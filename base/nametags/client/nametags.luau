@@ -368,10 +368,39 @@ local function giveTags(showing: { Showing })
     end
 end
 
-Events.Update:connect(function()
-    local showing: { Showing } = if LocalPlayer.isAlive then tagsToShow(LocalPlayer.eyePosition) else {}
+-- Playing alone, there's nobody to tag, so nothing runs each frame.
+-- Someone joining starts the frames, and the first frame after the
+-- last of them leaves puts the tags away and stops.
+local function isAnyoneElse(): boolean
+    for _, player in Players.all() do
+        if not LocalPlayer:isValid() or player.matchId ~= LocalPlayer.matchId then
+            return true
+        end
+    end
+    return false
+end
+
+local frameListener: Connection? = nil
+
+local function everyFrame()
+    local isTagging = isAnyoneElse()
+    local showing: { Showing } = if isTagging and LocalPlayer.isAlive then tagsToShow(LocalPlayer.eyePosition) else {}
     giveTags(showing)
-end)
+    if not isTagging and frameListener then
+        frameListener:disconnect()
+        frameListener = nil
+    end
+end
+
+local function followPlayers()
+    if isAnyoneElse() and not frameListener then
+        frameListener = Events.Update:connect(everyFrame)
+    end
+end
+
+Events.PlayerJoined:connect(followPlayers)
+Events.LocalPlayerSpawned:connect(followPlayers)
+followPlayers()
 
 -- The pills are painted once, so paint them again when the player
 -- may have turned high contrast on or off. Tags put away forget their

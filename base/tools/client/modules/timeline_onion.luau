@@ -20,6 +20,8 @@
 -- again only when that value changes.
 -- ============================================================
 
+local ToolGunFrames = require("./tool_gun_frames")
+
 local SEE_THROUGH = 0.6
 local BEFORE: Color = { r = 1, g = 0.5, b = 0.15, a = 0.45 }
 local AFTER: Color = { r = 0.25, g = 0.6, b = 1, a = 0.45 }
@@ -134,7 +136,7 @@ local function start(isOut: () -> boolean)
         end)
     end)
     local wasShown = false
-    Events.Update:connect(function()
+    local function everyFrame()
         local isShown = isOut() and not isPlaying()
         if isShown == wasShown and not (isShown and isStale) then
             return
@@ -145,6 +147,9 @@ local function start(isOut: () -> boolean)
         end
         wasShown = isShown
         isStale = false
+    end
+    ToolGunFrames.whileOut(function()
+        return Events.Update:connect(everyFrame)
     end)
 end
 

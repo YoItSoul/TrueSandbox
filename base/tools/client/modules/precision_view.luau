@@ -21,6 +21,7 @@
 -- ============================================================
 
 local Shared = require("../../shared/tools")
+local ToolGunFrames = require("./tool_gun_frames")
 
 local BOX_COLOR = { r = 1, g = 0.75, b = 0.2, a = 1 }
 local BOX_PADDING = 0.04 -- meters, so the box shows outside the object
@@ -147,11 +148,14 @@ local function start(isActive: () -> boolean)
     square.pressed:connect(whenHolding(function()
         Net.send(Shared.PrecisionAct, { action = "square", direction = UP })
     end))
-    Events.Update:connect(function()
+    local function everyFrame()
         local object = pickedObject()
         if object and isActive() then
             drawBox(object)
         end
+    end
+    ToolGunFrames.whileOut(function()
+        return Events.Update:connect(everyFrame)
     end)
 end
 

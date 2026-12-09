@@ -157,7 +157,20 @@ local function isHoldingToolGun(): boolean
     return weapon ~= nil and weapon.name == Shared.Weapon.name
 end
 
+-- The window looks each frame only while it's open (whileOpen, below).
+local whileOpen: () -> ()
+local openFrames: Connection? = nil
+local function followOpen(isOpening: boolean)
+    if isOpening and not openFrames then
+        openFrames = Events.Update:connect(whileOpen)
+    elseif not isOpening and openFrames then
+        openFrames:disconnect()
+        openFrames = nil
+    end
+end
+
 function setOpen(isOpening: boolean)
+    followOpen(isOpening)
     if not isOpening and not view then
         return
     end
@@ -241,7 +254,7 @@ local function isAlive(): boolean
     return LocalPlayer:isValid() and LocalPlayer.isAlive
 end
 
-Events.Update:connect(function()
+function whileOpen()
     if isOpen() and (not isHoldingToolGun() or not isAlive()) then
         setOpen(false)
         KeyPicker.stopWaiting()
@@ -249,7 +262,7 @@ Events.Update:connect(function()
     if isOpen() then
         showWindow()
     end
-end)
+end
 
 -- ============================================================
 -- 4. Keys you've bound
@@ -399,13 +412,30 @@ Messages.listen("tools:settings", function(data)
     end
 end)
 
+-- Other mods hear the list again whenever you pick another tool.
 local postedPick = 0
-Events.Update:connect(function()
+local function postIfPicked()
     if pickedTool() ~= postedPick then
         postedPick = pickedTool()
         postToolList()
     end
-end)
+end
+postIfPicked()
+
+local isListening = false
+local function listenToPicks()
+    if LocalPlayer:isValid() and not isListening then
+        isListening = true
+        LocalPlayer.valueChanged:connect(function(key)
+            if key == "tool" then
+                postIfPicked()
+            end
+        end)
+    end
+    postIfPicked()
+end
+listenToPicks()
+Events.LocalPlayerSpawned:connect(listenToPicks)
 
 -- The server starts every tool at its defaults; once you're in, it
 -- hears the settings you saved last time.

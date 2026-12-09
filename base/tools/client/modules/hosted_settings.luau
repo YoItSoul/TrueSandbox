@@ -118,6 +118,18 @@ local function show()
     card.refresh()
 end
 
+-- While the area shows, the cards are looked at each frame; while
+-- it's hidden, nothing runs.
+local areaFrames: Connection? = nil
+local function followArea()
+    if area.shown and not areaFrames then
+        areaFrames = Events.Update:connect(show)
+    elseif not area.shown and areaFrames then
+        areaFrames:disconnect()
+        areaFrames = nil
+    end
+end
+
 Messages.listen("spawn_menu:tool_area", function(data: any)
     if type(data) ~= "table" then
         return
@@ -133,12 +145,7 @@ Messages.listen("spawn_menu:tool_area", function(data: any)
         height = math.max(number(data.height), 1),
     }
     show()
-end)
-
-Events.Update:connect(function()
-    if area.shown then
-        show()
-    end
+    followArea()
 end)
 
 -- A mod that defines tools changes the list: the cards are made again.

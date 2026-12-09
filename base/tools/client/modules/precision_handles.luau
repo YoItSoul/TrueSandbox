@@ -35,6 +35,7 @@
 -- ============================================================
 
 local Shared = require("../../shared/tools")
+local ToolGunFrames = require("./tool_gun_frames")
 
 local AXES = { vector.create(1, 0, 0), vector.create(0, 1, 0), vector.create(0, 0, 1) }
 -- For each axis, two directions across it, for drawing its ring.
@@ -396,7 +397,7 @@ local function start(isActive: () -> boolean)
         end
     end)
     dragKey.released:connect(stopDrag)
-    Events.Update:connect(function()
+    local function everyFrame()
         local object = pickedObject()
         if not (object and isActive()) then
             stopDrag()
@@ -407,6 +408,9 @@ local function start(isActive: () -> boolean)
             followPointer(drag)
         end
         draw(object)
+    end
+    ToolGunFrames.whileOut(function()
+        return Events.Update:connect(everyFrame)
     end)
 end
 

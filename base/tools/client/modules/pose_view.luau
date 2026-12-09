@@ -26,6 +26,7 @@
 
 local Shared = require("../../shared/tools")
 local Pad = require("./pad")
+local ToolGunFrames = require("./tool_gun_frames")
 
 local MARK_COLOR = { r = 0.35, g = 0.85, b = 1, a = 1 }
 local MARK_LINE: LineOptions = { width = 0.025, color = MARK_COLOR }
@@ -271,7 +272,7 @@ local function start(isActive: () -> boolean)
     end)
     dragging.pressed:connect(whenHolding(startDrag))
     dragging.released:connect(stopDrag)
-    Events.Update:connect(function()
+    local function everyFrame()
         local bone = pickedBone()
         if not (bone and isActive()) then
             stopDrag()
@@ -279,13 +280,19 @@ local function start(isActive: () -> boolean)
         end
         followPointer()
         drawMark(bone)
+    end
+    ToolGunFrames.whileOut(function()
+        return Events.Update:connect(everyFrame)
     end)
-    Events.FixedUpdate:connect(function(deltaSeconds: number)
+    local function everyTick(deltaSeconds: number)
         secondsSinceSend += deltaSeconds
         if lastPointer and secondsSinceSend >= SEND_EVERY_SECONDS - ROUNDING_SECONDS then
             secondsSinceSend = 0
             sendDrag()
         end
+    end
+    ToolGunFrames.whileOut(function()
+        return Events.FixedUpdate:connect(everyTick)
     end)
 end
 

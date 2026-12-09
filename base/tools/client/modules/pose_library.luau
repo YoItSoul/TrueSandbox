@@ -21,6 +21,7 @@
 
 local Shared = require("../../shared/tools")
 local Presets = require("../../shared/pose_presets")
+local ToolGunFrames = require("./tool_gun_frames")
 
 local STORAGE_KEY = "poses"
 local MOST_POSES = 100
@@ -265,10 +266,13 @@ local function start(canOpen: () -> boolean)
     panel.backPressed:connect(function()
         setOpen(false)
     end)
-    Events.Update:connect(function()
+    local function everyFrame()
         if isOpen() and not (canOpen() and pickedRagdoll()) then
             setOpen(false)
         end
+    end
+    ToolGunFrames.whileOut(function()
+        return Events.Update:connect(everyFrame)
     end)
 end
 
