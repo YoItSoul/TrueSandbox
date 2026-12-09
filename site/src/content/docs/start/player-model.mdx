@@ -28,11 +28,11 @@ A body players can wear: a humanoid glTF from Blender, one `models.toml` entry, 
 
 <Steps>
 
-1. **Rig it as a humanoid.** One armature, with the mesh skinned to it. A skeleton the game knows needs nothing more: `standard` (True's bodies, Unreal's UE4 mannequin), `unreal5`, `mixamo`, `meshy`, `rigify`, or `vroid`. It's found from the bone names. For any other skeleton, [define your own rig](/api/animation/#your-own-rig).
+1. Rig it as a humanoid. One armature, with the mesh skinned to it. A skeleton the game knows needs nothing more: `standard` (True's bodies, Unreal's UE4 mannequin), `unreal5`, `mixamo`, `meshy`, `rigify`, or `vroid`. It's found from the bone names. For any other skeleton, [define your own rig](/api/animation/#your-own-rig).
 
-2. **Apply scale and rotation** (**Object > Apply > All Transforms**), with the body standing on the origin.
+2. Apply scale and rotation (**Object > Apply > All Transforms**), with the body standing on the origin.
 
-3. **Export** with **File > Export > glTF 2.0**, **Format** set to **glTF Binary (.glb)**, and **Custom Properties** ticked under **Include** if you use [jiggle bones](#jiggle-bones). Save it as `assets/models/lizard_person.glb`.
+3. Export with **File > Export > glTF 2.0**, **Format** set to **glTF Binary (.glb)**, and **Custom Properties** ticked under **Include** if you use [jiggle bones](#jiggle-bones). Save it as `assets/models/lizard_person.glb`.
 
 </Steps>
 
@@ -129,5 +129,5 @@ Spawn it from Ragdolls first: it falls as a ragdoll you can pick up and pose, wh
 
 ## Next
 
-- The [`bodies` base mod](https://github.com/YoItSoul/TrueSandbox/tree/dev/base/bodies): two bodies built on the standard skeleton that borrow another body's animations with `animations_from`.
+- The [`bodies` base mod](https://github.com/YoItSoul/TrueSandbox/tree/dev/base/bodies) has two bodies built on the standard skeleton that borrow another body's animations with `animations_from`.
 - [Animation](/api/animation/), [Spawnlist](/api/spawnlist/), [Players](/api/players/).

@@ -21,7 +21,7 @@ A Magnet for Base's tool gun: click an object to pull the things near it in, rig
 
 <Steps>
 
-1. **Depend on the tool gun** in `mod.toml`:
+1. Depend on the tool gun in `mod.toml`:
 
     ```toml title="mod.toml"
     id = "magnet_tool"
@@ -33,7 +33,7 @@ A Magnet for Base's tool gun: click an object to pull the things near it in, rig
     tools = { version = "0.1" }
     ```
 
-2. **Define it in `shared/`**, so players' games list it in the tool menu:
+2. Define it in `shared/`, so players' games list it in the tool menu:
 
     ```lua title="shared/magnet.luau"
     --!strict
@@ -41,7 +41,7 @@ A Magnet for Base's tool gun: click an object to pull the things near it in, rig
     local NAME = Tools.define("magnet", {
         title = "Magnet",
         category = "Physics",
-        hint = "Click an object to pull the things near it in; right click pushes them away",
+        hint = "Click an object to pull the things near it in, and right click to push them away",
         catches = 1,
         aims = "entities",
         rightClick = true,
@@ -56,7 +56,7 @@ A Magnet for Base's tool gun: click an object to pull the things near it in, rig
 
     Its full name is `magnet_tool:magnet`.
 
-3. **Load it on players' games**, or the tool menu won't list it. That's all this file does:
+3. Load it on players' games, or the tool menu won't list it. That's all this file does:
 
     ```lua title="client/magnet.luau"
     --!strict
@@ -64,7 +64,7 @@ A Magnet for Base's tool gun: click an object to pull the things near it in, rig
     require("../shared/magnet")
     ```
 
-4. **Say what it does**, on the server:
+4. Say what it does, on the server:
 
     ```lua title="server/magnet.luau"
     --!strict
@@ -98,7 +98,7 @@ A Magnet for Base's tool gun: click an object to pull the things near it in, rig
     end)
     ```
 
-5. **Try it in Sandbox.** Take out the tool gun, press **E** for the tool menu, and pick **Magnet** under Physics. Change Pull on its card, then click a crate in a pile.
+5. Try it in Sandbox. Take out the tool gun, press **E** for the tool menu, and pick **Magnet** under Physics. Change Pull on its card, then click a crate in a pile.
 
     <Example name="tool/magnet_menu" picture />
 
@@ -110,17 +110,17 @@ A Magnet for Base's tool gun: click an object to pull the things near it in, rig
 | --- | --- |
 | Left click | [`Tools.onUse`](/api/tools/on-use/) gets the player, what they caught, and their settings. |
 | Right click | [`Tools.onRightUse`](/api/tools/on-right-use/), only for a tool with `rightClick = true`. It catches one thing. Without it, a right click lets go of a half-finished lasso. |
-| R | The tool gun's own: switches to the next tool. |
+| R | The tool gun keeps it for itself, to switch to the next tool. |
 
-`catches` sets how many things one use takes. 1 works like a whip: a click uses it. 2 to 8 works like a lasso: each click catches one more, and the last click uses it. `aims = "entities"` only catches things; `"anything"`, the default, catches the map too, as a catch with no `entity`.
+`catches` sets how many things one use takes. 1 works like a whip: a click uses it. 2 to 8 works like a lasso: each click catches one more, and the last click uses it. `aims = "entities"` only catches things. `"anything"`, the default, catches the map too, as a catch with no `entity`.
 
 ## Settings
 
 Each setting is a number (a slider), a switch, a `choice` from `options` (its value counts from 1), a key, a line of `text`, or a `color`. Players change them on the tool's card in the tool menu, and the tool gun keeps each player's values between games. Your hooks get every setting by its `id`, already fitted to the list. All the fields are on [`Tools.define`](/api/tools/define/).
 
-A text setting comes to your hook as a string of up to `max` letters. A colour comes as a hex string, with see-through too when you give `alpha = true`:
+A text setting comes to your hook as a string of up to `max` letters. A color comes as a hex string, with see-through too when you give `alpha = true`:
 
-```lua server
+```lua title="shared/tag.luau"
 Tools.define("tag", {
     title = "Tag",
     category = "Looks",
@@ -132,6 +132,14 @@ Tools.define("tag", {
         { id = "tint", title = "Tint", kind = "color", alpha = true, default = "#4fa3e080" },
     },
 })
+
+return true
+```
+
+A client script requires it too, as in step 3, so players' games list the tool.
+
+```lua title="server/tag.luau"
+require("../shared/tag")
 
 Tools.onUse("tag", function(player, catches, settings)
     local thing = catches[1].entity

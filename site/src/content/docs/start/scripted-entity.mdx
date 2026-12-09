@@ -20,7 +20,7 @@ A beacon: a crate players switch on and off with **E**, which shows a line above
 
 <Steps>
 
-1. **Put it in the spawn menu**, in a file both sides require once they've defined the kind. `spawns` takes the kind's name, like a model's:
+1. Put it in the spawn menu, in a file both sides require once they've defined the kind. `spawns` takes the kind's name, like a model's:
 
     ```lua title="shared/spawnlist.luau"
     --!strict
@@ -30,7 +30,7 @@ A beacon: a crate players switch on and off with **E**, which shows a line above
     return true
     ```
 
-2. **Define it on the server**: its model, the values each one starts with, and what it does.
+2. Define it on the server, with its model, the values each one starts with, and what it does.
 
     ```lua title="server/beacon.luau"
     --!strict
@@ -51,7 +51,7 @@ A beacon: a crate players switch on and off with **E**, which shows a line above
 
     The spawn list finds the kind by its name only once it's defined, so the `require` comes after.
 
-3. **Define it again on the client**, by the same name, for what players see:
+3. Define it again on the client, by the same name, for what players see:
 
     ```lua title="client/beacon.luau"
     --!strict
@@ -68,7 +68,7 @@ A beacon: a crate players switch on and off with **E**, which shows a line above
     require("../shared/spawnlist")
     ```
 
-4. **Try it in Sandbox.** Hold **Q**, open Props, click **Beacon**, then look at it and press **E**.
+4. Try it in Sandbox. Hold **Q**, open Props, click **Beacon**, then look at it and press **E**.
 
 </Steps>
 

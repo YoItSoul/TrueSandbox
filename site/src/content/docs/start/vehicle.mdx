@@ -41,10 +41,10 @@ The game's default body measures about this much:
 | Shoulders above the seat's position | 0.5 m |
 | Shoulder to where the hand grips | 0.55 m |
 
-- **The seat.** A seat's position is where the sitter's middle goes. In a car seat, put it a hand's width (0.1 m) above the cushion, and back against the backrest so their back rests on it.
-- **The pedals.** Put them closer than the legs reach, so the knees bend. The kart's are 0.75 m from the seat's position, leaning forward 45 degrees. Pedals out of reach pull the legs straight.
-- **Passengers' feet.** A seat can have its own foot points, `seat2_foot_l` and `seat2_foot_r` for seat 2, and the vehicles mod puts whoever sits there with their feet on them. Without them, a passenger's feet stay where the sitting clip puts them, which can be through a high floor.
-- **The steering wheel.** Put it within the hands' reach, above the knees. The kart's is about 0.6 m from the driver's shoulders.
+- The seat. A seat's position is where the sitter's middle goes. In a car seat, put it a hand's width (0.1 m) above the cushion, and back against the backrest so their back rests on it.
+- The pedals. Put them closer than the legs reach, so the knees bend. The kart's are 0.75 m from the seat's position, leaning forward 45 degrees. Pedals out of reach pull the legs straight.
+- Passengers' feet. A seat can have its own foot points, `seat2_foot_l` and `seat2_foot_r` for seat 2, and the vehicles mod puts whoever sits there with their feet on them. Without them, a passenger's feet stay where the sitting clip puts them, which can be through a high floor.
+- The steering wheel. Put it within the hands' reach, above the knees. The kart's is about 0.6 m from the driver's shoulders.
 
 To check the fit before you export, seat a [character](/api/characters/) in the vehicle and look at it from the side. The picture above was made that way:
 
@@ -60,15 +60,15 @@ Animation.reach(driver, "rightFoot", { entity = kart, point = "pedal_r" })
 
 <Steps>
 
-1. **Model it in meters, standing on the ground, with its front toward -Y.** That way its front is +Z in the game, the way vehicles drive. The export turns it.
+1. Model it in meters, standing on the ground, with its front toward -Y. That way its front is +Z in the game, the way vehicles drive. The export turns it.
 
-2. **Make each wheel its own object, with its origin at its middle and its axle along X.** The game turns it about that point as it rolls and steers. One wheel model can serve all four, if they look the same.
+2. Make each wheel its own object, with its origin at its middle and its axle along X. The game turns it about that point as it rolls and steers. One wheel model can serve all four, if they look the same.
 
-3. **Make the steering wheel its own object, with its origin at its middle,** tilted to face up its column toward the driver. The game turns it about its column as the vehicle steers.
+3. Make the steering wheel its own object, with its origin at its middle, tilted to face up its column toward the driver. The game turns it about its column as the vehicle steers.
 
-4. **Apply scale and rotation** (**Object > Apply > All Transforms**) on every part.
+4. Apply scale and rotation (**Object > Apply > All Transforms**) on every part.
 
-5. **Export each model on its own.** Select its objects, then **File > Export > glTF 2.0**, with **Format** set to **glTF Binary (.glb)** and **Selected Objects** ticked under **Include**. Save them in `assets/models/`.
+5. Export each model on its own. Select its objects, then **File > Export > glTF 2.0**, with **Format** set to **glTF Binary (.glb)** and **Selected Objects** ticked under **Include**. Save them in `assets/models/`.
 
 </Steps>
 
@@ -175,11 +175,11 @@ Beside the kart with a driver, one that lost its nose and its front left wheel t
 
 <Steps>
 
-1. **Make each part that can come off its own mesh** in Blender, like the kart's nose and engine, and export the body with them in it.
+1. Make each part that can come off its own mesh in Blender, like the kart's nose and engine, and export the body with them in it.
 
-2. **Export each part again on its own,** with its origin where the part is. That's the piece that falls when it's shot off.
+2. Export each part again on its own, with its origin where the part is. That's the piece that falls when it's shot off.
 
-3. **List the parts in models.toml.** Each needs a `"none"` choice, and a point of the same name marking where it is. The pieces are models named after the vehicle and the part:
+3. List the parts in models.toml. Each needs a `"none"` choice, and a point of the same name marking where it is. The pieces are models named after the vehicle and the part:
 
     ```toml title="assets/models.toml"
     [[model]]
@@ -205,7 +205,7 @@ Beside the kart with a driver, one that lost its nose and its front left wheel t
     mass = 30
     ```
 
-4. **Say how much each takes,** from a server script, with an optional dependency on `vehicle_damage` so it's listening:
+4. Say how much each takes, from a server script, with an optional dependency on `vehicle_damage` so it's listening:
 
     ```toml title="mod.toml"
     [dependencies]

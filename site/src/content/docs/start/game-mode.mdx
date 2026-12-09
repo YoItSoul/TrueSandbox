@@ -22,7 +22,7 @@ A last-one-standing mode: everyone starts with a pistol, the dead wait, and the 
 
 <Steps>
 
-1. **Add `mod.toml`** with `kind = "game_mode"`:
+1. Add `mod.toml` with `kind = "game_mode"`:
 
     ```toml title="mod.toml"
     id = "last_standing"
@@ -40,7 +40,7 @@ A last-one-standing mode: everyone starts with a pistol, the dead wait, and the 
 
     It's built on Base: a body, health and ammo on screen, chat, the scoreboard, coming back after you die, and the pause menu. `derives_from`, `includes`, `excludes`, and `maps` choose more or less ([Kinds of mods](/start/mod-format/#kinds-of-mods)).
 
-2. **Give everyone a weapon**, on the server:
+2. Give everyone a weapon, on the server:
 
     ```lua title="server/loadout.luau"
     --!strict
@@ -53,13 +53,13 @@ A last-one-standing mode: everyone starts with a pistol, the dead wait, and the 
     end)
     ```
 
-3. **Play it.** Pick **Last Standing** on the main menu and press **Play**. That's a working mode: you spawn, shoot, die, and come back.
+3. Play it. Pick **Last Standing** on the main menu and press **Play**. That's a working mode: you spawn, shoot, die, and come back.
 
 </Steps>
 
 ## Rounds
 
-Base brings the dead back a few seconds later. A round where the dead wait turns that off and brings people back itself, at the map's spawn spots. Maps post those as `map:spawns`; Traitor's `server/round.luau` listens for them the same way.
+Base brings the dead back a few seconds later. A round where the dead wait turns that off and brings people back itself, at the map's spawn spots. Maps post those as `map:spawns`. Traitor's `server/round.luau` listens for them the same way.
 
 ```lua title="server/round.luau"
 --!strict
@@ -144,11 +144,11 @@ Messages.post("base:respawn", { automatic = false, note = "You'll be back next r
 
 ## Spawns
 
-Each map says where people stand with `map:spawns`, a list of `{ x, y, z, facing, team }`. Base picks one nobody else stands on; a player on a team gets their team's. Your mode reads the same list, as above. To add spots to your own map, see [Make a map in TrenchBroom](/start/maps-trenchbroom/) or [in Blender](/start/maps-blender/).
+Each map says where people stand with `map:spawns`, a list of `{ x, y, z, facing, team }`. Base picks one nobody else stands on. A player on a team gets their team's. Your mode reads the same list, as above. To add spots to your own map, see [Make a map in TrenchBroom](/start/maps-trenchbroom/) or [in Blender](/start/maps-blender/).
 
 ## Freedoms
 
-Noclip and god are off unless someone says otherwise. A game mode sets its defaults with [`Freedoms.setDefault`](/api/freedoms/set-default/); the host's switches and `server.toml` still win ([Who may](/api/freedoms/#who-may)). Sandbox lets everyone fly:
+Noclip and god are off unless someone says otherwise. A game mode sets its defaults with [`Freedoms.setDefault`](/api/freedoms/set-default/). The host's switches and `server.toml` still win ([Who may](/api/freedoms/#who-may)). Sandbox lets everyone fly:
 
 ```lua title="server/freedoms.luau"
 --!strict
@@ -167,7 +167,7 @@ Freedoms.unlock("noclip")
 
 | Mode | Read it for |
 | --- | --- |
-| [Sandbox](https://github.com/YoItSoul/TrueSandbox/tree/dev/base/sandbox) | A small mode: `includes` for the spawn menu, starting tools, noclip for everyone. |
-| [Traitor](https://github.com/YoItSoul/TrueSandbox/tree/dev/base/traitor) | A full round mode: phases, spawns, roles, locked freedoms, `excludes`, and bots. `server/round.luau` is the round. |
+| [Sandbox](https://github.com/YoItSoul/TrueSandbox/tree/dev/base/sandbox) | It's a small mode, with `includes` for the spawn menu, starting tools, and noclip for everyone. |
+| [Traitor](https://github.com/YoItSoul/TrueSandbox/tree/dev/base/traitor) | It's a full round mode, with phases, spawns, roles, locked freedoms, `excludes`, and bots. `server/round.luau` is the round. |
 
 Base's README in the modding repository lists every message that changes what Base does.

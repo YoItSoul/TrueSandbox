@@ -25,7 +25,7 @@ Only bring over maps you made or have the rights to. Never share a map made from
    python tools/trenchbroom/vmf_to_map.py "C:/maps/my_map.vmf" --out "C:/mods"
    ```
 
-   It makes the map mod `C:/mods/my_map`, and prints what came over, which game texture and model each Source one became, and what was left out. It reads the shared textures' and models' sizes from the repository's `base` folder; from elsewhere, point it at the game's copy with `--base "C:/Games/TrueSandbox/mods/base"`.
+   It makes the map mod `C:/mods/my_map`, and prints what came over, which game texture and model each Source one became, and what was left out. It reads the shared textures' and models' sizes from the repository's `base` folder. From elsewhere, point it at the game's copy with `--base "C:/Games/TrueSandbox/mods/base"`.
 
 3. Put the folder in your [mods folder](/host/mods/#add-a-mod), or start the map straight away:
 
@@ -43,31 +43,31 @@ Only bring over maps you made or have the rights to. Never share a map made from
 
 | In Hammer | In the game |
 | --- | --- |
-| Brushes, `func_detail`, `func_brush` | Walls and floors, the same shapes |
-| Displacements | One small brush for each triangle: solid and shaped right, but faceted. A blend of two textures keeps the first |
-| Textures | The closest shared `true` texture by name (`concrete/concretefloor001a` becomes `true/concrete_floor_02`), the same size on the face and lined up the same way. Unknown names get a grid |
-| `toolsnodraw`, `toolsskybox` | Not drawn, but solid. The game's sky shows through sky faces |
-| `toolsclip`, `toolsplayerclip` | Invisible walls (`true/clip`) that stop everything |
-| `toolshint`, `toolsskip`, area portals, occluders, NPC clips | Left out |
-| Water brushes | [Water](/start/maps-trenchbroom/#what-you-can-place) |
-| `trigger_*` brushes | Zones named after their `targetname`, with all their keys, for your scripts |
-| `func_door`, `func_door_rotating` | Seen but not solid, so doorways stay open |
-| Other moving or breakable brushes | Brushes that stay still and solid |
-| `light`, `light_spot`, `light_environment` | `light`, `light_spot`, and `light_sun`, with their color, aim, and cone, at 1.5 times Hammer's brightness, so Hammer's 200 is the game's ordinary lamp |
-| `info_player_start`, `info_player_deathmatch` | Spawn points |
-| Counter-Strike, Half-Life 2: Deathmatch, and Team Fortress 2 team spawns | Team spawns, Blue and Red |
-| `prop_static`, `prop_dynamic`, `prop_physics` | The closest shared model by name (`oildrum001` becomes `true:oil_drum`), where it stood. Physics props can be knocked over; the rest stay put. A model with no match becomes a `source_prop` marker that keeps its path |
-| `weapon_*`, `item_ammo_*` | Weapon and ammo spots |
-| Any other entity | A marker with all its keys, for [`Maps.points`](/api/maps/) |
+| Brushes, `func_detail`, `func_brush` | They become walls and floors of the same shapes. |
+| Displacements | Each triangle becomes a small brush, so the ground is solid and shaped right, but faceted. A blend of two textures keeps the first. |
+| Textures | Each becomes the closest shared `true` texture by name (`concrete/concretefloor001a` becomes `true/concrete_floor_02`), the same size on the face and lined up the same way. Unknown names get a grid. |
+| `toolsnodraw`, `toolsskybox` | They're solid but not drawn. The game's sky shows through sky faces. |
+| `toolsclip`, `toolsplayerclip` | They become invisible walls (`true/clip`) that stop everything. |
+| `toolshint`, `toolsskip`, area portals, occluders, NPC clips | They're left out. |
+| Water brushes | They become [water](/start/maps-trenchbroom/#what-you-can-place). |
+| `trigger_*` brushes | They become zones named after their `targetname`, with all their keys, for your scripts. |
+| `func_door`, `func_door_rotating` | They're drawn but not solid, so doorways stay open. |
+| Other moving or breakable brushes | They become brushes that stay still and solid. |
+| `light`, `light_spot`, `light_environment` | They become `light`, `light_spot`, and `light_sun`, with their color, aim, and cone, at 1.5 times Hammer's brightness, so Hammer's 200 is the game's ordinary lamp. |
+| `info_player_start`, `info_player_deathmatch` | They become spawn points. |
+| Counter-Strike, Half-Life 2: Deathmatch, and Team Fortress 2 team spawns | They become Blue and Red team spawns. |
+| `prop_static`, `prop_dynamic`, `prop_physics` | Each becomes the closest shared model by name (`oildrum001` becomes `true:oil_drum`), where it stood. Physics props can be knocked over. The rest stay put. A model with no match becomes a `source_prop` marker that keeps its path |
+| `weapon_*`, `item_ammo_*` | They become weapon and ammo spots. |
+| Any other entity | It becomes a marker with all its keys, for [`Maps.points`](/api/maps/). |
 
 ## What doesn't
 
-- **Source's own textures and models**, in formats the game can't read; they're swapped for shared ones.
-- **Inputs and outputs**, and what runs on them: buttons, opening doors, lifts, `logic_` entities. Rebuild them with a script.
-- **Overlays and decals, cubemaps, AI nodes, fog, and the 3D skybox.** A 3D skybox's room comes over as ordinary brushes where it was built; delete it in TrenchBroom.
-- **Instances.** Collapse them in Hammer first: **Instancing > Collapse > All**.
-- **Glass.** There's no see-through glass texture, so windows become invisible, solid panes (`true/clip`).
-- **Ladders**, and tilted props: props only turn around the up axis.
+- Source's own textures and models are in formats the game can't read, so they're swapped for shared ones.
+- Inputs and outputs don't come over, and neither does what runs on them, like buttons, opening doors, lifts, and `logic_` entities. Rebuild them with a script.
+- Overlays and decals, cubemaps, AI nodes, fog, and the 3D skybox are left out. A 3D skybox's room comes over as ordinary brushes where it was built. Delete it in TrenchBroom.
+- Instances don't come over. Collapse them in Hammer first with **Instancing > Collapse > All**.
+- There's no see-through glass texture, so windows become invisible, solid panes (`true/clip`).
+- Ladders don't come over, and props lose any tilt, since they only turn around the up axis.
 
 ## Choose the textures yourself
 

@@ -17,7 +17,7 @@ A guard at a post: it watches the way in, shoots at players it sees, goes after 
 
 <Steps>
 
-1. **Say what it needs.** The guard carries Base's pistol, so the mod depends on Base's weapons mod, and loads after it:
+1. Say what it needs. The guard carries Base's pistol, so the mod depends on Base's weapons mod, and loads after it:
 
     ```toml title="mod.toml"
     id = "guard_post"
@@ -29,7 +29,7 @@ A guard at a post: it watches the way in, shoots at players it sees, goes after 
     basic_weapons = "0.1"
     ```
 
-2. **Put a guard at the post.** [`Characters.spawn`](/api/characters/spawn/) makes it, standing where you say. Give it a gun, and turn it to watch the way in:
+2. Put a guard at the post. [`Characters.spawn`](/api/characters/spawn/) makes it, standing where you say. Give it a gun, and turn it to watch the way in:
 
     ```lua server
     local POST = vector.create(1.5, 0, -3)
@@ -42,7 +42,7 @@ A guard at a post: it watches the way in, shoots at players it sees, goes after 
 
     `model` in the options picks another body, like `"bodies:robot"`.
 
-3. **Make players its enemies.** Each character has a `side`, and players are on `"players"`. Make the guards' side their enemy, and the guard notices players by itself: what it sees within its `sightRange` and view, and gunshots and running footsteps it hears. `memorySeconds` is how long it remembers someone after it last saw or heard them.
+3. Make players its enemies. Each character has a `side`, and players are on `"players"`. Make the guards' side their enemy, and the guard notices players by itself: what it sees within its `sightRange` and view, and gunshots and running footsteps it hears. `memorySeconds` is how long it remembers someone after it last saw or heard them.
 
     ```lua server given="guard: Character"
     Characters.setRelation("guards", "players", "enemy")
@@ -52,7 +52,7 @@ A guard at a post: it watches the way in, shoots at players it sees, goes after 
     guard.memorySeconds = 8
     ```
 
-4. **When it notices someone,** [`Events.CharacterNoticed`](/api/events/character-noticed/) fires once, with whom and where. Keep them as its target and turn toward them, and if they can't be seen (it heard them), go and look:
+4. When it notices someone, [`Events.CharacterNoticed`](/api/events/character-noticed/) fires once, with whom and where. Keep them as its target and turn toward them, and if they can't be seen (it heard them), go and look:
 
     ```lua server given="guard: Character, target: (ServerPlayer | Character)?"
     Events.CharacterNoticed:connect(function(notice)
@@ -67,7 +67,7 @@ A guard at a post: it watches the way in, shoots at players it sees, goes after 
     end)
     ```
 
-5. **Shoot while the target is in sight.** A few times a second, aim at them and pull the trigger. It fires once it was already aiming at them on the last check, so it has had time to turn, and the trigger goes up in between, because the pistol fires as the trigger goes down. Gameplay runs on timers or the fixed tick, never every frame.
+5. Shoot while the target is in sight. A few times a second, aim at them and pull the trigger. It fires once it was already aiming at them on the last check, so it has had time to turn, and the trigger goes up in between, because the pistol fires as the trigger goes down. Gameplay runs on timers or the fixed tick, never every frame.
 
     ```lua server given="guard: Character, target: (ServerPlayer | Character)?"
     local aimedAt: (ServerPlayer | Character)? = nil
@@ -85,7 +85,7 @@ A guard at a post: it watches the way in, shoots at players it sees, goes after 
     end)
     ```
 
-6. **Go back when it gives up.** Once it hasn't seen or heard its target for `memorySeconds`, [`Events.CharacterLostTrack`](/api/events/character-lost-track/) fires. Send it back to its post, looking where it walks, and when [`Events.CharacterArrived`](/api/events/character-arrived/) says it's there, watch the way in again:
+6. Go back when it gives up. Once it hasn't seen or heard its target for `memorySeconds`, [`Events.CharacterLostTrack`](/api/events/character-lost-track/) fires. Send it back to its post, looking where it walks, and when [`Events.CharacterArrived`](/api/events/character-arrived/) says it's there, watch the way in again:
 
     ```lua server given="guard: Character, target: (ServerPlayer | Character)?, POST: vector, WAY_IN: vector"
     Events.CharacterLostTrack:connect(function(lost)
@@ -103,7 +103,7 @@ A guard at a post: it watches the way in, shoots at players it sees, goes after 
     end)
     ```
 
-7. **Replace it when it dies.** Put the spawning in a function that makes a whole guard, and call it again 10 seconds after [`Events.CharacterDied`](/api/events/character-died/). The handlers above compare against `guard`, so they follow the new one.
+7. Replace it when it dies. Put the spawning in a function that makes a whole guard, and call it again 10 seconds after [`Events.CharacterDied`](/api/events/character-died/). The handlers above compare against `guard`, so they follow the new one.
 
 </Steps>
 
@@ -115,9 +115,9 @@ All of it together, in one file:
 
 ## Going further
 
-- **More guards:** keep each guard's target in a table keyed by the guard, and put guards that should share what they notice in the same `squad`.
-- **Patrols:** send it between points with `moveTo` and `Timers.every`, like the checkpoint example on the [Characters](/api/characters/) page.
-- **Following a player:** see [Following someone](/api/characters/#following-someone).
-- **Getting around:** characters find their way around walls and props by themselves. [Navigation](/api/navigation/) says how, and how to check a route first.
-- **Animations:** clips over its moves, a walk of its own like a zombie's shamble, and feet on pedals, in [Animate a body](/start/animation/).
-- **Things players do with it:** an interaction on people, like Talk or Search, in [Add an interaction](/start/interactions/).
+- For more guards, keep each guard's target in a table keyed by the guard, and put guards that should share what they notice in the same `squad`.
+- To patrol, send it between points with `moveTo` and `Timers.every`, like the checkpoint example on the [Characters](/api/characters/) page.
+- To follow a player, see [Following someone](/api/characters/#following-someone).
+- Characters find their way around walls and props by themselves. [Navigation](/api/navigation/) says how, and how to check a route first.
+- [Animate a body](/start/animation/) covers clips over its moves, a walk of its own like a zombie's shamble, and feet on pedals.
+- [Add an interaction](/start/interactions/) shows things players do with it, like Talk or Search, as an interaction on people.
