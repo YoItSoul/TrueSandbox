@@ -49,6 +49,25 @@ end)
 local SHUT_A_STEP = 4
 
 local toShut: { DoorList.Door } = {}
+-- Listening to FixedUpdate only while doors wait to shut.
+local shutListener: Connection? = nil
+
+local function shutStep()
+    for _ = 1, math.min(SHUT_A_STEP, #toShut) do
+        local door = table.remove(toShut, 1) :: DoorList.Door
+        if door.entity:isValid() and door.angle == 0 and door.target == 0 then
+            door.entity.useText = "Open"
+            Fragments.setUseText(door.fragments, "Open")
+            DoorList.place(door)
+            -- Shut, it's a way through again for routes.
+            Fragments.setOpen(door.entity, door.fragments, false)
+        end
+    end
+    if #toShut == 0 and shutListener then
+        shutListener:disconnect()
+        shutListener = nil
+    end
+end
 
 Messages.listen("doors:reset", function()
     for oldId, plan in Repairs.due(true) do
@@ -63,18 +82,8 @@ Messages.listen("doors:reset", function()
             table.insert(toShut, door)
         end
     end
-end)
-
-Events.FixedUpdate:connect(function()
-    for _ = 1, math.min(SHUT_A_STEP, #toShut) do
-        local door = table.remove(toShut, 1) :: DoorList.Door
-        if door.entity:isValid() and door.angle == 0 and door.target == 0 then
-            door.entity.useText = "Open"
-            Fragments.setUseText(door.fragments, "Open")
-            DoorList.place(door)
-            -- Shut, it's a way through again for routes.
-            Fragments.setOpen(door.entity, door.fragments, false)
-        end
+    if #toShut > 0 and not shutListener then
+        shutListener = Events.FixedUpdate:connect(shutStep)
     end
 end)
 

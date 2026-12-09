@@ -5,6 +5,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 ## Unreleased
 
 ### New in 0.2
+- **The server's slow ticks.** `Profiler.report().ticks.slowestPercentSeconds` is the length 99 of every 100 ticks stayed under, so a hitch that repeats shows apart from one long tick. Docs: [Profiler.report()](https://truedocs.studioblack.dev/api/timers/profiler-report/).
 - **Inspecting a gun.** `Weapons.inspect()` (client) plays the held gun's inspect animation in first person; a shot, a reload or aiming stops it.
 - **Holding the look.** `Input.holdLook` keeps the view still while your mod turns something with the mouse, and `Events.HeldLookMoved` gives it the turn. `player.switchesWeapons = false` keeps the wheel for a tool. Docs: [Input.holdLook](https://truedocs.studioblack.dev/api/input/hold-look/), [Events.HeldLookMoved](https://truedocs.studioblack.dev/api/events/held-look-moved/).
 - **Reading a vehicle's controls.** On the server, `entity.controls` says what a vehicle is driven with now (throttle, steer, brake, power and handbrake), so a trailer can brake with the vehicle towing it. Docs: [entity:drive()](https://truedocs.studioblack.dev/api/entities/drive/).
@@ -166,6 +167,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 - **Servers without a screen log what they're loading**, each step with its progress, like `Loading doors (18 of 51)`, at most every 5 seconds a step, so a long map load never looks frozen. Every game, with a screen or not, also writes each loading step to its log with the seconds since it started.
 
 ### Fixed in 0.2
+- **Doors standing still cost the server nothing.** The doors mod listens to the physics step only while a door swings, a shutter rolls, doors shut after doors:reset, or someone picks a lock. Before, it looked at every door on every step.
 - **Menus on a controller.** `menu:open()` opens beside the focused widget on a controller instead of at the mouse, and B on an open menu closes only the menu, not the window under it too. Deleting a save leaves the focus on the name box, and the Options and FREEDOMS headings line up with the menu's others. Docs: [menu:open()](https://truedocs.studioblack.dev/api/ui/menu-open/).
 - **Changing seats with a controller.** In a vehicle, hold crouch (B) and press right or left on the D-pad for the next or previous free seat. Before, only crouch and a number key did it, which a controller doesn't have. Both are in the key settings under Vehicles.
 - **Picking with a controller.** The first A on Pick keeps what the pick bar opened with, instead of unpicking it, and What to do is off while nothing is picked, so the d-pad passes over it.

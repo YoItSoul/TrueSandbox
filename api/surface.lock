@@ -1331,6 +1331,7 @@ server        read ProfileTicks.behind: number
 server        read ProfileTicks.longestSeconds: number
 server        read ProfileTicks.perSecond: number
 server        read ProfileTicks.ran: number
+server        read ProfileTicks.slowestPercentSeconds: number
 all           export type ProfileTiming = {...}
 all           read ProfileTiming.averageMs: number
 all           read ProfileTiming.averageSeconds: number

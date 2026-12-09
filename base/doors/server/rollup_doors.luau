@@ -31,6 +31,45 @@ type Shutter = {
 }
 
 local shutters: { [number]: Shutter } = {}
+-- The shutters on the move, and FixedUpdate listened to only while
+-- there are any, so shutters standing still cost the tick nothing.
+local moving: { [number]: Shutter } = {}
+local moveListener: Connection? = nil
+
+-- Shutters roll on the physics step, so they take as long at any
+-- frame rate.
+local function moveStep(deltaSeconds: number)
+    for id, shutter in moving do
+        -- A removed shutter is let go of in EntityRemoved.
+        if not shutter.entity:isValid() then
+            moving[id] = nil
+        elseif shutter.lift ~= shutter.target then
+            local step = SPEED * deltaSeconds
+            shutter.lift += math.clamp(shutter.target - shutter.lift, -step, step)
+            shutter.entity.position = shutter.closed + vector.create(0, shutter.lift, 0)
+            shutter.entity:setValue("lift", shutter.lift)
+            if shutter.lift == shutter.target and shutter.rolling then
+                shutter.rolling:stop()
+                shutter.rolling = nil
+                Sounds.play(sounds.shutterStop, { position = shutter.entity.position })
+            end
+        end
+        if shutter.lift == shutter.target then
+            moving[id] = nil
+        end
+    end
+    if next(moving) == nil and moveListener then
+        moveListener:disconnect()
+        moveListener = nil
+    end
+end
+
+local function startMoving(shutter: Shutter)
+    moving[shutter.entity.id] = shutter
+    if not moveListener then
+        moveListener = Events.FixedUpdate:connect(moveStep)
+    end
+end
 
 local function closedAt(entity: ServerEntity): vector
     local stored = entity:getValue("closed", {} :: { [string]: JsonValue })
@@ -54,7 +93,12 @@ local function remember(entity: ServerEntity)
     end
     local lift = entity:getValue("lift", 0)
     local target = entity:getValue("target", 0)
-    shutters[entity.id] = { entity = entity, closed = closedAt(entity), lift = lift, target = target }
+    local shutter: Shutter = { entity = entity, closed = closedAt(entity), lift = lift, target = target }
+    shutters[entity.id] = shutter
+    -- One back from a save in the middle of rolling finishes it.
+    if lift ~= target then
+        startMoving(shutter)
+    end
     entity.usable = true
     entity.useText = if target > 0 then "Lower" else "Raise"
 end
@@ -81,31 +125,13 @@ local function forget(id: number)
         shutter.rolling:stop()
     end
     shutters[id] = nil
+    moving[id] = nil
 end
 
 Events.EntityRemoved:connect(function(entity)
     forget(entity.id)
 end)
 
--- Shutters roll on the physics step, so they take as long at any
--- frame rate.
-Events.FixedUpdate:connect(function(deltaSeconds)
-    for id, shutter in shutters do
-        if not shutter.entity:isValid() then
-            forget(id)
-        elseif shutter.lift ~= shutter.target then
-            local step = SPEED * deltaSeconds
-            shutter.lift += math.clamp(shutter.target - shutter.lift, -step, step)
-            shutter.entity.position = shutter.closed + vector.create(0, shutter.lift, 0)
-            shutter.entity:setValue("lift", shutter.lift)
-            if shutter.lift == shutter.target and shutter.rolling then
-                shutter.rolling:stop()
-                shutter.rolling = nil
-                Sounds.play(sounds.shutterStop, { position = shutter.entity.position })
-            end
-        end
-    end
-end)
 
 local DOORWAY_CONE = math.cos(math.rad(40))
 
@@ -148,5 +174,6 @@ Events.PlayerUsed:connect(function(player, used)
     if not shutter.rolling then
         shutter.rolling = Sounds.play(sounds.shutterRoll, { position = shutter.entity.position, looping = true })
     end
+    startMoving(shutter)
     Messages.post(if shutter.target > 0 then "doors:opened" else "doors:closed", { door = shutter.entity.id, player = player.matchId })
 end)

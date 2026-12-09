@@ -15317,6 +15317,15 @@
 			"experimental": false
 		}
 	],
+	"ProfileTicks.slowestPercentSeconds": [
+		{
+			"declaration": "read ProfileTicks.slowestPercentSeconds: number",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"ProfileTiming.averageMs": [
 		{
 			"declaration": "read ProfileTiming.averageMs: number",

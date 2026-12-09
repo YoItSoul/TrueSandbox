@@ -59,7 +59,7 @@ end)
 | Field or signal | Type | Description |
 | --- | --- | --- |
 | `worstTick` | `ProfileWorstTick` | Experimental. The longest tick since the last reset, [broken down](#the-worst-tick) into the engine parts it spent its time in. |
-| `ticks` | `ProfileTicks` | `perSecond`, the tick rate (60). `ran`, the ticks run since the last reset. `behind`, the ticks the clock owed that the server didn't run, because it fell behind. `averageSeconds` and `longestSeconds`, how long one tick took on average and at most, the physics engine's step included. Over a tick's length (16.7 ms at 60), the server falls behind. |
+| `ticks` | `ProfileTicks` | `perSecond`, the tick rate (60). `ran`, the ticks run since the last reset. `behind`, the ticks the clock owed that the server didn't run, because it fell behind. `averageSeconds` and `longestSeconds`, how long one tick took on average and at most, the physics engine's step included. `slowestPercentSeconds`, the length 99 of every 100 ticks stayed under, to 0.1 ms: it shows a hitch that repeats, which one long tick in `longestSeconds` doesn't. Over a tick's length (16.7 ms at 60), the server falls behind. |
 | `network` | `ServerTraffic` | `sentBytes`, `receivedBytes`, `sentPackets`, and `receivedPackets` since the server started, over the network only. `players` lists each player who joined over the network, with `player` and `sentBytes`, everything sent to them since they joined. Take two reports apart to get a rate. |
 
 The engine parts are the server's own, like `"Players: movement"`, `"Game step (physics tick)"`, and `"Network: send changes"`. `Profiler.reset()` starts the times, `ticks`, and `worstTick` again, but not the byte counts.

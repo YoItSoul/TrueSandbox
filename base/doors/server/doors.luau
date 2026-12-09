@@ -53,8 +53,8 @@ Messages.takeSettings("doors:setup", settings, {
 -- 2. Remembering doors
 -- ============================================================
 -- A door turns around its hinge: the edge on its left. We remember
--- where it stood closed and where its hinge is, then every physics
--- step we turn it a little toward where it should be.
+-- where it stood closed and where its hinge is, then while it swings,
+-- every physics step we turn it a little toward where it should be.
 --
 -- Other mods talk to doors through values on the door:
 --   door:setValue("locked", true)       locks it (only the server knows)
@@ -67,6 +67,9 @@ local doors = DoorList.doors
 local fragmentDoor = DoorList.fragmentDoor
 -- Swings a door whose lock was shot out (below, once swing is).
 local openWhereHit: (door: Door, from: vector) -> ()
+-- Swings a door on the physics step until it gets there (section 3).
+-- Doors set up before that section runs are looked at there instead.
+local startSwinging: ((door: Door) -> ())? = nil
 
 -- A new door from the spawn menu stands on the floor. A map's doors
 -- stand where the map put them, and a door set up before (back from a
@@ -82,6 +85,11 @@ local function setUp(entity: ServerEntity)
         DoorList.standOnFloor(entity)
     end
     DoorList.remember(entity, settings.swingSpeed)
+    -- A door back from a save in the middle of a swing finishes it.
+    local door = doors[entity.id]
+    if door and door.angle ~= door.target and startSwinging then
+        startSwinging(door)
+    end
 end
 
 -- The game's door is a kind of entity (Entities.define), named like
@@ -172,14 +180,20 @@ end)
 -- ============================================================
 
 -- Doors swing on the physics step, so a door opens just as fast
--- whatever the frame rate.
-Events.FixedUpdate:connect(function(deltaSeconds)
-    for _, door in doors do
+-- whatever the frame rate. Only the doors on the move are looked at,
+-- and with none moving we stop listening to FixedUpdate altogether: a
+-- map full of doors standing still costs the server's tick nothing.
+local swinging: { [number]: Door } = {}
+local swingListener: Connection? = nil
+
+local function swingStep(deltaSeconds: number)
+    for id, door in swinging do
         -- A removed door is let go of in EntityRemoved, with its fragments.
-        if door.entity:isValid() and door.angle ~= door.target then
+        if doors[id] ~= door or not door.entity:isValid() then
+            swinging[id] = nil
+        elseif door.angle ~= door.target then
             local step = door.speed * deltaSeconds
-            local difference = door.target - door.angle
-            door.angle += math.clamp(difference, -step, step)
+            door.angle += math.clamp(door.target - door.angle, -step, step)
             DoorList.place(door)
             if door.angle == door.target and door.target ~= 0 then
                 Fragments.setOpen(door.entity, door.fragments, true)
@@ -189,8 +203,29 @@ Events.FixedUpdate:connect(function(deltaSeconds)
                 Sounds.play(sounds.close, { position = door.entity.position })
             end
         end
+        if door.angle == door.target then
+            swinging[id] = nil
+        end
     end
-end)
+    if next(swinging) == nil and swingListener then
+        swingListener:disconnect()
+        swingListener = nil
+    end
+end
+
+local function swingUntilThere(door: Door)
+    swinging[door.entity.id] = door
+    if not swingListener then
+        swingListener = Events.FixedUpdate:connect(swingStep)
+    end
+end
+startSwinging = swingUntilThere
+
+for _, door in doors do
+    if door.angle ~= door.target then
+        swingUntilThere(door)
+    end
+end
 
 -- The door opens away from whoever pushes it.
 local function awayFrom(door: Door, position: vector): number
@@ -249,6 +284,7 @@ local function swing(door: Door, target: number, speed: number, sound: string?, 
     end
     local topic = if target == 0 then "doors:closed" else "doors:opened"
     Messages.post(topic, { door = door.entity.id, player = who })
+    swingUntilThere(door)
 end
 
 openWhereHit = function(door, from)
@@ -293,6 +329,8 @@ end)
 type Pick = { door: number, since: number }
 
 local picking: { [string]: Pick } = {}
+-- Listening to FixedUpdate only while someone picks, like the swing.
+local pickListener: Connection? = nil
 
 -- The picker hears how it ended, so their card says so.
 local function endPick(player: ServerPlayer, isPicked: boolean)
@@ -316,11 +354,22 @@ local function keepPicking(matchId: string, pick: Pick)
     end
 end
 
-Events.FixedUpdate:connect(function()
+local function pickStep()
     for matchId, pick in picking do
         keepPicking(matchId, pick)
     end
-end)
+    if next(picking) == nil and pickListener then
+        pickListener:disconnect()
+        pickListener = nil
+    end
+end
+
+local function startPicking(matchId: string, pick: Pick)
+    picking[matchId] = pick
+    if not pickListener then
+        pickListener = Events.FixedUpdate:connect(pickStep)
+    end
+end
 
 -- Pressing use on a door, or looking through an open door's
 -- doorway, opens or closes it. Use on anything else isn't ours.
@@ -336,7 +385,7 @@ Events.PlayerUsed:connect(function(player, used)
         Sounds.play(sounds.locked, { position = door.entity.position })
         local since = Timers.now()
         Net.sendTo(Shared.Locked, player, { endsAt = since + Shared.PICK_SECONDS })
-        picking[player.matchId] = { door = door.entity.id, since = since }
+        startPicking(player.matchId, { door = door.entity.id, since = since })
         return
     end
     local isOpen = door.target ~= 0

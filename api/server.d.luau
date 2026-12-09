@@ -1902,6 +1902,7 @@ export type ProfileTicks = {
     read behind: number,
     read averageSeconds: number,
     read longestSeconds: number,
+    read slowestPercentSeconds: number,
 }
 
 -- One engine part in the worst tick (ProfileWorstTick): its name, as in report.sections, and its time
