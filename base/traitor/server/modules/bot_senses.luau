@@ -323,6 +323,7 @@ end
 -- all the bots that look in the same moment.
 type LyingPickup = { id: number, position: vector }
 local lying: { LyingPickup } = {}
+local lyingIds: { [number]: boolean } = {}
 local lyingAt = -1
 
 local function lyingPickups(now: number): { LyingPickup }
@@ -331,10 +332,18 @@ local function lyingPickups(now: number): { LyingPickup }
     end
     lyingAt = now
     table.clear(lying)
+    table.clear(lyingIds)
     for _, pickup in Entities.withTag(PICKUP_TAG) do
         table.insert(lying, { id = pickup.id, position = pickup.position })
+        lyingIds[pickup.id] = true
     end
     return lying
+end
+
+-- Whether a gun or ammo box is still lying about, as of this moment.
+function BotSenses.isLying(id: number, now: number): boolean
+    lyingPickups(now)
+    return lyingIds[id] == true
 end
 
 local function lookForPickups(mind: Mind, bot: ServerPlayer, now: number)

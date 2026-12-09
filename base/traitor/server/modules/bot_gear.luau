@@ -15,6 +15,7 @@
 local BotAim = require("./bot_aim")
 local BotMind = require("./bot_mind")
 local BotMoves = require("./bot_moves")
+local BotSenses = require("./bot_senses")
 
 type Mind = BotMind.Mind
 
@@ -104,40 +105,80 @@ local function hasPrimary(bot: ServerPlayer): boolean
     return false
 end
 
--- Whether a thing lying there is worth walking to.
-local function isWanted(bot: ServerPlayer, pickup: ServerEntity): boolean
-    if pickup:getValue("traitor:ammo_box") == true then
-        return isLowOnAmmo(bot)
+-- What each pickup is, read once: it never changes while it lies there.
+type Kind = { isAmmo: boolean, weapon: WeaponDescriptor? }
+local kinds: { [number]: Kind } = {}
+
+Messages.listen("traitor:phase", function()
+    table.clear(kinds)
+end)
+
+local function kindOf(pickup: ServerEntity): Kind
+    local known = kinds[pickup.id]
+    if known then
+        return known
     end
     local name = pickup:getValue("traitor:weapon")
-    local weapon = if type(name) == "string" then Weapons.get(name) else nil
-    local isAGun = weapon ~= nil and RANK[weapon.slot] ~= nil and weapon.magazineSize > 0
-    if not weapon or not isAGun or bot:hasWeapon(weapon) then
-        return false
-    end
-    return not BotGear.hasGun(bot) or (weapon.slot == "primary" and not hasPrimary(bot))
+    local kind: Kind = {
+        isAmmo = pickup:getValue("traitor:ammo_box") == true,
+        weapon = if type(name) == "string" then Weapons.get(name) else nil,
+    }
+    kinds[pickup.id] = kind
+    return kind
 end
 
-local function isOutOfReach(mind: Mind, id: number): boolean
+-- What a bot carries, as far as picking things up goes: read once for
+-- all the pickups it weighs in one go.
+type Carried = { isLowOnAmmo: boolean, hasGun: boolean, hasPrimary: boolean, names: { [string]: boolean } }
+
+local function carriedBy(bot: ServerPlayer): Carried
+    local names: { [string]: boolean } = {}
+    for _, weapon in bot.inventory do
+        names[weapon.name] = true
+    end
+    return { isLowOnAmmo = isLowOnAmmo(bot), hasGun = BotGear.hasGun(bot), hasPrimary = hasPrimary(bot), names = names }
+end
+
+-- Whether a thing lying there is worth walking to.
+local function isWanted(carried: Carried, pickup: ServerEntity): boolean
+    local kind = kindOf(pickup)
+    if kind.isAmmo then
+        return carried.isLowOnAmmo
+    end
+    local weapon = kind.weapon
+    local isAGun = weapon ~= nil and RANK[weapon.slot] ~= nil and weapon.magazineSize > 0
+    if not weapon or not isAGun or carried.names[weapon.name] then
+        return false
+    end
+    return not carried.hasGun or (weapon.slot == "primary" and not carried.hasPrimary)
+end
+
+local function isOutOfReach(mind: Mind, id: number, now: number): boolean
     local leftUntil = mind.outOfReach[id]
-    return leftUntil ~= nil and leftUntil > Timers.now()
+    return leftUntil ~= nil and leftUntil > now
 end
 
 -- The closest thing it remembers lying around that it wants, within
 -- `meters`, leaving out the ones it gave up on a moment ago. Things
 -- that are gone are forgotten.
+-- Only those in reach are looked at closely. The rest cost a lookup.
 function BotGear.wantedPickup(mind: Mind, bot: ServerPlayer, meters: number): ServerEntity?
     local nearest: ServerEntity? = nil
     local nearestMeters = meters
+    local now = Timers.now()
+    local here = bot.position
+    local carried: Carried? = nil
     for id, position in mind.pickups do
-        local pickup = Entities.get(id)
-        if not pickup or not pickup:isValid() then
+        if not BotSenses.isLying(id, now) then
             mind.pickups[id] = nil
             mind.outOfReach[id] = nil
             continue
         end
-        local distance = vector.magnitude(position - bot.position)
-        if distance < nearestMeters and not isOutOfReach(mind, id) and isWanted(bot, pickup) then
+        local distance = vector.magnitude(position - here)
+        local isWithin = distance < nearestMeters and not isOutOfReach(mind, id, now)
+        local pickup = if isWithin then Entities.get(id) else nil
+        carried = if pickup and not carried then carriedBy(bot) else carried
+        if pickup and carried and isWanted(carried, pickup) then
             nearest, nearestMeters = pickup, distance
         end
     end
