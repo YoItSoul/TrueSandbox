@@ -19,9 +19,9 @@ local load = cart:getEntity("my_mod:load")
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `key` | `string` |  |
+| `key` | `string` | The value's key. |
 
 ## Returns
 
-The entity, which is a `ServerEntity` on the server. It's `nil` if the value holds something else, holds nothing, or holds an entity that's gone.
+`ServerEntity?` on the server and `Entity?` on a player's game. It's `nil` when the value isn't there, holds something other than an entity, or its entity is gone or not on this game.
 

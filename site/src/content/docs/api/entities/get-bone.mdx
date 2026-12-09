@@ -23,7 +23,7 @@ end
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `name` | `string` |  |
+| `name` | `string` | The bone's name, like `"head"`. |
 
 ## Returns
 
@@ -31,11 +31,12 @@ end
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `name` | `string` |  |
-| `entity` | `Entity` |  |
-| `parent` | `EntityBone?` | It's `nil` for the first bone. |
+| `name` | `string` | The bone's name. |
+| `entity` | `Entity` | The ragdoll it belongs to, a `ServerEntity` on the server. |
+| `parent` | `EntityBone?` | The bone above it. It's `nil` for the first bone. |
 | `position`, `rotation` | `vector` | In world space. The server can change them, which moves only this bone. |
-| `frozen` | `boolean` | The server can change it. |
+| `frozen` | `boolean` | Whether it's held in place. The server can change it. |
+| `isCut` | `boolean` | Whether it was [cut](/api/entities/bone-cut/) off its parent. |
 
 ## Errors
 

@@ -9,7 +9,7 @@ related: [Entity:jiggleCollider, Entity:wobble]
 guide: /api/entities/#jiggle-and-wobble
 ---
 
-Makes a chain of bones spring with the body's movement: hair, a tail, ears, a cape, antennae. The chain starts at `bone` and runs down its first children to the end, or to `tip`. It runs on this player's screen after the body's animations, retargeting, and foot placement, and isn't sent over the network. Calling it again changes the chain at once; `nil` stops it.
+Makes a chain of bones spring with the body's movement: hair, a tail, ears, a cape, antennae. The chain starts at `bone` and runs down its first children to the end, or to `tip`. It runs on this player's screen after the body's animations, retargeting, and foot placement, and isn't sent over the network. Calling it again changes the chain at once, and `nil` stops it.
 
 ```lua client given="person: Player, creature: Entity"
 person:jiggle("antenna_l_01", { stiffness = 0.4, damping = 0.2, gravity = 0.5 })
@@ -22,12 +22,14 @@ person:jiggle("antenna_l_01", nil)
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `bone` | `string` | The first bone of the chain, by the model's own name or the humanoid's, like `"Head"`. |
-| `options` | `JiggleOptions?` | `stiffness` (how hard it springs back to its pose, 0 to 4, 1 to start), `damping` (how much looser it gets toward its tip, 0 to 1, 0 to start), `gravity` (metres a second squared along the world's down, -10 to 10, 0 to start; below 0 pulls up), `drag` (how much its swing slows, 0 to 1, 0.4 to start), `radius` (each bone's size for colliding, 0 to 1 m, 0.02 to start), and `tip` (the last bone, which must be under `bone`). `{}` starts it with all of these; `nil` stops it. |
+| `options` | `JiggleOptions?` | `stiffness` (how hard it springs back to its pose, 0 to 4, 1 to start), `damping` (how much looser it gets toward its tip, 0 to 1, 0 to start), `gravity` (metres a second squared along the world's down, -10 to 10, 0 to start, where below 0 pulls up), `drag` (how much its swing slows, 0 to 1, 0.4 to start), `radius` (each bone's size for colliding, 0 to 1 m, 0.02 to start), and `tip` (the last bone, which must be under `bone`). `{}` starts it with all of these, and `nil` stops it. |
 
 ## Returns
 
 Nothing. A bone the body doesn't have, a `tip` that isn't under `bone`, a value out of its range, or a model with no bones is an error that says so. A body has up to 32 chains of up to 32 bones each.
 
-- **Near bodies only.** Chains run on whole bodies, the ones near enough to be drawn in full; middle and far bodies keep still bones. A chain set on a body far away starts once it comes near, and settings outlive a new model or rig.
-- **From the model.** A bone with a `jiggle` custom property (glTF extras, which Blender writes from a bone's Custom Properties) starts a chain with no code: a number is its `stiffness`, and a table, or JSON text of one, takes the options above. VRM's spring bones are read the same way, from VRM 1.0's `VRMC_springBone` and VRM 0.x's `secondaryAnimation` alike. Settings from Luau replace the model's for that bone, and `nil` stops a chain the model started.
-- **Everyone sees their own.** Each player's game springs the chains it was told about. To have every player's game jiggle the same bones, a server mod sends the settings through an entity's values or a [net message](/api/net/), and each game sets them.
+Chains run only on bodies near enough to be drawn in full. Bodies farther off keep still bones. A chain set on a body far away starts once it comes near, and settings outlive a new model or rig.
+
+A bone with a `jiggle` custom property (glTF extras, which Blender writes from a bone's Custom Properties) starts a chain with no code: a number is its `stiffness`, and a table, or JSON text of one, takes the options above. VRM's spring bones are read the same way, from VRM 1.0's `VRMC_springBone` and VRM 0.x's `secondaryAnimation` alike. Settings from Luau replace the model's for that bone, and `nil` stops a chain the model started.
+
+Each player's game springs the chains it was told about. To have every player's game jiggle the same bones, a server mod sends the settings through an entity's values or a [net message](/api/net/), and each game sets them.

@@ -22,7 +22,7 @@ cart:wobble("Flag", nil)
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `part` | `string` | The mesh's name in the model, as it was in the file (Blender's object name). |
-| `options` | `WobbleOptions?` | `amount` (how far it sways, 0 to 1, 0.3 to start), `speed` (how many sways a second, 0.1 to 10, 2 to start), `axis` (the part's own up, `vector.create(0, 1, 0)` to start; its bottom stays put), and `mask` (a vertex color channel, `"red"`, `"green"`, `"blue"`, or `"alpha"`, that the artist painted to say how much each spot sways, from none at 0 to fully at 1; without it the whole part sways). `nil` stops it. |
+| `options` | `WobbleOptions?` | `amount` (how far it sways, 0 to 1, 0.3 to start), `speed` (how many sways a second, 0.1 to 10, 2 to start), `axis` (the part's own up, `vector.create(0, 1, 0)` to start, with its bottom staying put), and `mask` (a vertex color channel, `"red"`, `"green"`, `"blue"`, or `"alpha"`, that the artist painted to say how much each spot sways, from none at 0 to fully at 1, and without it the whole part sways). `nil` stops it. |
 
 ## Returns
 

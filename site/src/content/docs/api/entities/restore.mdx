@@ -19,22 +19,22 @@ Recreates a save anywhere, at any angle.
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `saved` | `SavedEntities \| JsonValue?` | A save from `Entities.save`, or from anywhere else. Every field is checked first. |
-| `options` | `EntityRestoreOptions?` |  |
+| `saved` | `(SavedEntities \| JsonValue)?` | A save from `Entities.save`, or from anywhere else. Every field is checked first. |
+| `options` | `EntityRestoreOptions?` | Where it goes and what comes back, below. |
 
 ## Options
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `position` | `vector` | Where the save's origin goes. The default is where it was saved. |
-| `rotation` | `vector` | How far to turn it around the origin, in degrees. |
-| `owner` | `Player` | The player everything belongs to. By default it's nobody. |
-| `owners` | `boolean` | Set it to `true` to give things back to the owners they were saved with. It's only for saves your own server made. If you also give `owner`, `owner` wins. |
-| `values` | `boolean \| { string }` | Which values come back. The default is all of them. Give `false` for none, or a list of key prefixes like `{ "my_mod:" }` for only those. |
-| `skipMissing` | `boolean` | Set it to `true` to skip things whose model is missing, instead of failing. |
-| `freshGroups` | `boolean` | Set it to `true` to give every [collision group](/api/physics/#passing-through-each-other) in the save a new name, so a copy doesn't pass through the things it was copied from. Things that shared a group still share one. |
+| `position` | `vector?` | Where the save's origin goes. The default is where it was saved. |
+| `rotation` | `vector?` | How far to turn it around the origin, in degrees. |
+| `owner` | `ServerPlayer?` | The player everything belongs to. By default it's nobody. |
+| `owners` | `boolean?` | Set it to `true` to give things back to the owners they were saved with. It's only for saves your own server made. If you also give `owner`, `owner` wins. |
+| `values` | `(boolean \| { string })?` | Which values come back. The default is all of them. Give `false` for none, or a list of key prefixes like `{ "my_mod:" }` for only those. |
+| `skipMissing` | `boolean?` | Set it to `true` to skip things whose model is missing, instead of failing. |
+| `freshGroups` | `boolean?` | Set it to `true` to give every [collision group](/api/physics/#passing-through-each-other) in the save a new name, so a copy doesn't pass through the things it was copied from. Things that shared a group still share one. |
 
 ## Returns
 
-`{ entities, skipped, problem }`. `entities` are the new entities in save order, and `skipped` is how many were left out: models that are missing with `skipMissing`, and, with an `owner`, things a mod refused in [`Events.SpawnRequested`](/api/events/spawn-requested/). `problem` says why nothing was made, or it's `nil`. A `nil` save gives back a problem too. `Events.EntitySpawned` fires for each new entity.
+`RestoredEntities`, which is `{ entities, skipped, problem }`. `entities` are the new entities in save order, and `skipped` is how many were left out: models that are missing with `skipMissing`, and, with an `owner`, things a mod refused in [`Events.SpawnRequested`](/api/events/spawn-requested/). `problem` says why nothing was made, or it's `nil`. A `nil` save gives back a problem too. `Events.EntitySpawned` fires for each new entity.
 

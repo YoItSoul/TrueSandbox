@@ -18,9 +18,9 @@ local hats = Entities.attachedTo(Players.all()[1])
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `target` | `Entity \| Character` |  |
+| `target` | `Entity \| Character` | What the things hang on. On a player's game it's an entity or a player, since characters are only on the server. |
 
 ## Returns
 
-`{ Entity }`, in the order they were attached.
+`{ Entity }`, or `{ ServerEntity }` on the server, in the order they were attached.
 

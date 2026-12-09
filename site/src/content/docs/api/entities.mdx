@@ -44,7 +44,9 @@ The local ones follow the entity as it moves and spins. `crate:toWorldDirection(
 
 ### Handles
 
-An entity, player, or character you get from the API is a handle to it, and each call gives a new one. Two handles to the same thing are equal with `==`, but they're different keys in a table. Key your tables by `id` instead (a character's is `character.entity.id`):
+An entity, player, or character you get from the API is a handle to it. The game gives your mod the same handle for the same thing each time, so it can key a table, and `==` tells whether two are the same. `LocalPlayer` is the one exception. It always points at whoever you are now, so it's a different key from your own player in `Players.all()`, though `==` still says they're the same.
+
+To name a thing in a [net message](/api/net/) or a save, use its `id` instead. It's the same on the server and every player's game (a character's is `character.entity.id`):
 
 ```lua
 local hitsBy: { [number]: number } = {}
@@ -155,7 +157,7 @@ The ragdoll itself is its first bone, usually the hips: its `position`, `rotatio
 - **Cutting.** [`bone:cut()`](/api/entities/bone-cut/) takes a bone and the bones under it off its parent, so a saw or a blade can cut a body in two. Each piece moves and is drawn on its own, and `bone.isCut` reads whether a bone was cut. The engine only cuts when a mod asks.
 - **Saving keeps the pose.** [`Entities.save`](/api/saving/) keeps `ragdoll = true` and every bone's place, turn, `frozen`, and `cut`, measured from the first bone, and `Entities.restore` puts the pose and the cuts back wherever the ragdoll goes.
 - **Spawn menu.** A [spawn list](/api/spawnlist/) item with `spawns` set to a rig and `ragdoll = true` spawns a ragdoll, which undo takes back like anything else.
-- **Players' games** see the ragdoll where the server has it, and read its bones, but can't change them. Only the bones that move are sent. A ragdoll someone holds, and ragdolls near a player, go out every time, ahead of props; ones farther off can come a little less often when many move at once. Once it lies still it's sent its exact pose and then nothing, so a pile of still ragdolls costs nothing to keep in sync.
+- **Players' games** see the ragdoll where the server has it, and read its bones, but can't change them. Only the bones that move are sent. A ragdoll someone holds, and ragdolls near a player, go out every time, ahead of props, and ones farther off can come a little less often when many move at once. Once it lies still it's sent its exact pose and then nothing, so a pile of still ragdolls costs nothing to keep in sync.
 
 Bodies of players and characters that die are [ragdolls of their own](/api/damage/#ragdolls), drawn by each player's game from the pose they died in. To keep bodies a mode can drag, pose, or save, turn those off and spawn a ragdoll when someone dies:
 
@@ -197,7 +199,7 @@ A whole small mod: four dummies, each given a pose: waving, waving with the othe
 - **Mirroring goes by the bones' names**: `_l` and `_r`, `.L` and `.R`, `Left` and `Right`, or `l_` and `r_` at the start. A bone with no partner, like the head, mirrors onto itself: turned to its left, it turns to its right. A drawn bone's turn is mirrored across the body's middle by the bones' rest axes, so on our bodies a finger's curl stays a curl on the other hand.
 - **It's checked first.** A pose that isn't a table of names and vectors, a turn that isn't a real number or is over 1,000,000 degrees, more than 256 bones, a name over 128 bytes, or no bone this ragdoll has, is an error that says which, and the ragdoll stays as it was.
 - **Posing only drawn bones leaves the body alone**: its physics bones aren't moved or stilled.
-- **Posed bones hold still.** `setPose` and `turn` stop the bones they move; a bone that isn't frozen then hangs or falls from its new place, as it would anywhere.
+- **Posed bones hold still.** `setPose` and `turn` stop the bones they move. A bone that isn't frozen then hangs or falls from its new place, as it would anywhere.
 - [`Entities.save`](/api/saving/) keeps the pose, like any other.
 
 Here a mannequin points with its right hand and makes a fist with its left, each finger bone turned around its own axes:
@@ -216,7 +218,7 @@ Shapes reach every player's game, and saves keep them. For a person, use [`Anima
 
 ## Parts
 
-A model can have parts, each a group of its own meshes that every entity shows one choice of: a hat that's a cap, a helmet, or nothing; a vest or none; a backpack or none. One model then makes any combination, and each thing wears its own. Garry's Mod calls them bodygroups. Its `models.toml` lists them as `parts` (see [Mod format](/start/mod-format/#modelstoml)), and a new entity wears each part's `default`.
+A model can have parts, each a group of its own meshes that every entity shows one choice of: a hat that's a cap, a helmet, or nothing, a vest or none, or a backpack or none. One model then makes any combination, and each thing wears its own. Garry's Mod calls them bodygroups. Its `models.toml` lists them as `parts` (see [Mod format](/start/mod-format/#modelstoml)), and a new entity wears each part's `default`.
 
 ```lua server
 local soldier = Entities.spawn("my_mod:soldier", vector.create(0, 1, 0), {
@@ -232,7 +234,7 @@ A whole small mod: three dummies of one model, one in its defaults and two dress
 
 <Example name="entities/dressed_dummy" />
 
-- **Choosing.** `setPart(part, choice)` and the `parts` option take the names in `models.toml`; a part or choice the model doesn't have is an error that lists the ones it has. `entity.parts` gives every part's choice, defaults included, and reads back what was set at once.
+- **Choosing.** `setPart(part, choice)` and the `parts` option take the names in `models.toml`. A part or choice the model doesn't have is an error that lists the ones it has. `entity.parts` gives every part's choice, defaults included, and reads back what was set at once.
 - **Colors.** `setPartColor(part, color)` and `partColors` tint every mesh of the part: each player's game multiplies the part's own colors by it, so a part drawn in light gray takes any color, and black or white pictures stay as they are. `nil` takes the tint off.
 - **Players' games** show the parts the server chose, and read `parts` and `partColors`, but can't change them. A whole outfit is a few bytes, sent when it changes and to each player as they join.
 - **Saving** keeps them: [`Entities.save`](/api/saving/) writes `parts` and `partColors` by name, and `Entities.restore` puts back the ones the model still has, so a save outlives a model that drops a choice.
@@ -248,7 +250,7 @@ Models with parts are drawn as a node for each mesh rather than on the game's fa
 Entities hold values just like [players](/api/players/#values): text, numbers, true or false, tables of those, and other entities. The server sets them, and `visibleTo` decides who can read them. `"owner"` means the entity's `owner`. Every mod shares an entity's values, so start a key only your mod means with your mod's id, like `"my_mod:power"`.
 
 ```lua server given="thruster: ServerEntity"
-thruster:setValue("power", 0.8, { visibleTo = "everyone" })
+thruster:setValue("my_mod:power", 0.8, { visibleTo = "everyone" })
 thruster.valueChanged:connect(function(key, value, previous)
     Log.info(`{key} went from {previous} to {value}`)
 end)
@@ -272,7 +274,7 @@ local carried = player:getEntity("my_mod:carrying") -- crate, or nil once it's g
 
 <Realms server />
 
-Attach an entity to another one, or to a person or one of their bones, and it moves with it: a hat on a head, a backpack on a spine, a holstered pistol on a thigh, a flag on a car, a lamp on a helmet. Your mod decides what's attached where and whether it's solid; the game keeps it there.
+Attach an entity to another one, or to a person or one of their bones, and it moves with it: a hat on a head, a backpack on a spine, a holstered pistol on a thigh, a flag on a car, a lamp on a helmet. Your mod decides what's attached where and whether it's solid, and the game keeps it there.
 
 ```lua given="player: ServerPlayer, car: ServerEntity"
 local hat = Entities.spawn("my_mod:top_hat", player.position)
@@ -313,7 +315,7 @@ lantern:attachTo(player, { point = "hip_r", offset = vector.create(0, -0.1, 0) }
 
 <Realms client />
 
-Hair, tails, ears, capes, and antennae can spring with the body on each player's screen, on players, characters, and entities alike. A chain of bones jiggles after the body's animations, so it reacts to every move without being sent over the network; colliders on other bones keep it out of the head and shoulders. Wobble sways a part from the body's movement in its shader, with no bones at all.
+Hair, tails, ears, capes, and antennae can spring with the body on each player's screen, on players, characters, and entities alike. A chain of bones jiggles after the body's animations, so it reacts to every move without being sent over the network. Colliders on other bones keep it out of the head and shoulders. Wobble sways a part from the body's movement in its shader, with no bones at all.
 
 ```lua client given="person: Player, cart: Entity"
 person:jiggle("ponytail_01", { stiffness = 0.6, gravity = 2, damping = 0.3 })
@@ -327,7 +329,7 @@ A model can carry its own: a bone with a `jiggle` custom property in Blender (ex
 
 ## Highlights
 
-[`entity:setHighlight`](/api/entities/set-highlight/) outlines or tints an entity, a player, or a character in a color, through walls if you like. On the server it's for every player or only the `viewers` you give; on a player's game, for that screen alone. Each mod keeps one highlight on each thing, and the one set last shows. `fadeOut` takes a `style` too: `"dissolve"` burns a thing away with a glowing edge.
+[`entity:setHighlight`](/api/entities/set-highlight/) outlines or tints an entity, a player, or a character in a color, through walls if you like. On the server it's for every player, or only the `viewers` you give. On a player's game it's for that screen alone. Each mod keeps one highlight on each thing, and the one set last shows. `fadeOut` takes a `style` too: `"dissolve"` burns a thing away with a glowing edge.
 
 ```lua server given="crate: ServerEntity"
 crate:setHighlight({ color = Color.new(1, 0.8, 0.2), fill = 0.2 })

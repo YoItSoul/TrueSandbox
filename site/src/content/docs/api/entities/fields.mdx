@@ -26,49 +26,66 @@ A frozen thing that's a `ghost` lets everything through, and can stop being one 
 
 <Example name="physics/ghost_wall" />
 
-## Returns
+On a player's game, follow a value with `valueChanged` instead of reading it every frame. It fires for the values that game can see:
+
+```lua client given="thruster: Entity"
+local label = UI.label({ anchor = "bottom_left", text = "" })
+thruster.valueChanged:connect(function(key, value)
+    if key == "my_mod:power" and type(value) == "number" then
+        label.text = `Power {math.round(value * 100)}%`
+    end
+end)
+```
+
+## Fields
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `id` | `number` | The same on the server and every player's game, for as long as the entity lasts, and never given to another entity during the match. Key tables by it ([Handles](/api/entities/#handles)). |
+| `id` | `number` | The same on the server and every player's game, for as long as the entity lasts, and never given to another entity during the match. Use it to name an entity in a message or a save ([Handles](/api/entities/#handles)). |
 | `model` | `string` | The model's full id. The server can change it, which swaps the model. |
-| `position`, `rotation`, `velocity` | `vector` | Rotation is in degrees. The server can change all three. |
-| `frozen` | `boolean` | The server can change it. |
+| `position`, `rotation`, `velocity` | `vector` | Rotation is in degrees, and velocity in meters a second. The server can change all three. |
+| `frozen` | `boolean` | Whether it's held in place. The server can change it. |
 | `ghost` | `boolean` | Passes through everything: people, props, and shots. The server can change it on a prop, so a door can fade and come back. A ghost that isn't frozen falls through the floor. |
 | `mass` | `number` | In kilograms, from 0.01 to 100,000. It's 0 for things that aren't loose. The server can change it. |
-| `soft` | `SoftSettings?` | [Soft body](/api/entities/#soft-objects) settings. The server can set it to `true`, `false`, or your own settings. |
+| `soft` | `SoftSettings?` | Its [soft body](/api/entities/#soft-objects) settings, or `nil` when it's solid. The server can set it to `true`, `false`, or your own settings. |
 | `buoyancy` | `number` | From 0 to 10, where 1 is realistic. The server can change it. |
-| `spin` | `vector` | How fast it turns, in degrees a second about x, y, and z. The server can change it. |
-| `damping`, `spinDamping` | `number` | How fast it loses speed and spin on its own, from 0 (never) to 100. The server can change them. |
-| `collisionGroup` | `string?` | A name, up to 64 characters, shared with the things it should pass through. Things in the same group pass through each other, and still bump into everything else. `nil` takes it out. The server can change it. See [Passing through each other](/api/physics/#passing-through-each-other). |
-| `gravityScale` | `number` | How much gravity pulls it, from -10 to 10: 0 floats, -1 falls up. The server can change it. |
-| `friction` | `number` | How it grips what it rests on, from 0 (ice) to 10. The server can change it. |
-| `bounce` | `number` | How much it bounces, from 0 to 1. The server can change it. |
-| `upright` | `number` | How hard it rights itself to stand up, from 0 (off, the default) to 100, like a buoy or a punching bag. It still turns freely about up. The server can change it. |
-| `sleeping` | `boolean` | Whether physics has let it rest. The server can wake it (`false`) or let it rest (`true`). |
-| `centerOfMass` | `vector` | Where its weight sits, in the world. |
+| `spin` | `vector` | How fast it turns, in degrees a second about x, y, and z. Only on the server, which can change it. |
+| `damping`, `spinDamping` | `number` | How fast it loses speed and spin on its own, from 0 (never) to 100. Only on the server, which can change them. |
+| `collisionGroup` | `string?` | A name, up to 64 characters, shared with the things it should pass through. Things in the same group pass through each other, and still bump into everything else. `nil` takes it out. Only on the server, which can change it. See [Passing through each other](/api/physics/#passing-through-each-other). |
+| `gravityScale` | `number` | How much gravity pulls it, from -10 to 10. At 0 it floats, and at -1 it falls up. Only on the server, which can change it. |
+| `friction` | `number` | How it grips what it rests on, from 0 (ice) to 10. Only on the server, which can change it. |
+| `bounce` | `number` | How much it bounces, from 0 to 1. Only on the server, which can change it. |
+| `upright` | `number` | How hard it rights itself to stand up, from 0 (off, the default) to 100, like a buoy or a punching bag. It still turns freely about up. Only on the server, which can change it. |
+| `sleeping` | `boolean` | Whether physics has let it rest. Only on the server, which can wake it (`false`) or let it rest (`true`). |
+| `centerOfMass` | `vector` | Where its weight sits, in the world. It's only on the server. |
 | `color` | `Color?` | A tint that multiplies the model's own colours. With `a` below 1, the thing is drawn see-through, `a` being how much shows, on every player's game, and saves keep it. `nil` takes the tint off. The server can change it. |
-| `scorch` | `number` | How burnt it looks, from 0 (not at all) to 1 (black all over): patches of soot that spread and darken as it rises, on every mesh, wheels and parts included, over its paint, so paint comes back when it goes to 0. Every player's game draws it, and saves keep it. The server can change it. |
-| `enginePower` | `number` | A vehicle's engine, from 0 to 1 (the default): [`drive`](/api/entities/drive/)'s power is multiplied by it, so damage or a mode can weaken the engine without fighting the driving mod. Saves keep it. The server can change it on a vehicle. |
-| `engineOn` | `boolean` | Whether a vehicle's engine runs (`true` by default). Off, `drive`'s throttle does nothing, though it still steers and brakes, and the engine sound stops: for an empty tank, a key, or a wreck. Saves keep it. The server can change it on a vehicle. |
-| `lights` | `{ [string]: VehicleLightState }?` | A vehicle's lights by name: `{ on, broken, flash, flashSeconds, lit }`. Change them with [`setLights`](/api/entities/set-lights/) and [`setLightBroken`](/api/entities/set-light-broken/). `nil` for an entity that isn't a vehicle. |
-| `light` | `EntityLight?` | Its [light](/api/lights/), or `nil`. The server can set it, or set it to `nil` to put it out. |
-| `material` | `string?` | A [Look preset](/api/materials/). The server can change it. |
-| `camera` | `{ fieldOfView, focus, blur }?` | The server can change it. |
-| `usable`, `useText` |  | See [Use](/api/use/). The server can change them. |
-| `seats` |  | See [Seats](/api/seats/). The server can change it. |
-| `owner` | `Player?` | The server can change it, which fires `Events.EntityOwnerChanged`. |
-| `isRagdoll`, `bones` |  | See [`getBone`](/api/entities/get-bone/). |
-| `parts`, `partColors` |  | Both are read-only tables. |
-| `bounds` | `{ center, size }` | The box around it, in local space. |
+| `scorch` | `number` | How burnt it looks, from 0 (not at all) to 1 (black all over). Patches of soot spread and darken as it rises, on every mesh, wheels and parts included. They go over its paint, so the paint comes back when it goes to 0. Every player's game draws it, and saves keep it. The server can change it. |
+| `enginePower` | `number` | A vehicle's engine, from 0 to 1 (the default). [`drive`](/api/entities/drive/)'s power is multiplied by it, so damage or a mode can weaken the engine without fighting the driving mod. Saves keep it. The server can change it on a vehicle. |
+| `engineOn` | `boolean` | Whether a vehicle's engine runs (`true` by default). With it off, `drive`'s throttle does nothing, though it still steers and brakes, and the engine sound stops. Use it for an empty tank, a key, or a wreck. Saves keep it. The server can change it on a vehicle. |
+| `controls` | `DriveControls?` | What a vehicle is driven with now ([`drive`](/api/entities/drive/)). It's only on the server, and it's `nil` for an entity that isn't a vehicle. |
+| `wheels` | `{ VehicleWheelState }?` | A vehicle's wheels, in models.toml's order, with their tyres ([`setWheelTyre`](/api/entities/set-wheel-tyre/)). It's `nil` for an entity that isn't a vehicle. |
+| `lights` | `{ [string]: VehicleLightState }?` | A vehicle's lights by name: `{ on, broken, flash, flashSeconds, lit }`. Change them with [`setLights`](/api/entities/set-lights/) and [`setLightBroken`](/api/entities/set-light-broken/). It's `nil` for an entity that isn't a vehicle. |
+| `light` | `EntityLight?` | Its [light](/api/lights/), or `nil`. The server can set it with `EntityLightOptions`, or set it to `nil` to put it out. |
+| `material` | `MaterialPreset?` | A [Look preset](/api/materials/), like `"glass"`. The server can change it. |
+| `camera` | `CameraLens?` | Its lens when it's a [camera you place](/api/cameras/#cameras-you-place): `fieldOfView`, `focus`, `blur`, `look`, and `shake`. The server can change it. |
+| `usable` | `boolean` | Whether players can [use](/api/use/) it. The server can change it. |
+| `useText` | `string?` | What the use prompt says. The server can change it. |
+| `seats` | `{ Seat }` | Its seats and who sits in each. The server can set it to a list of `SeatDefinition`s. See [Seats](/api/seats/). |
+| `owner` | `Player?` | Who owns it, a `ServerPlayer?` on the server. The server can change it, which fires `Events.EntityOwnerChanged`. |
+| `isRagdoll` | `boolean` | Whether it's a [ragdoll](/api/entities/#ragdolls). |
+| `bones` | `{ EntityBone }` | A ragdoll's bones, which are `ServerEntityBone`s on the server. It's empty for anything else. See [`getBone`](/api/entities/get-bone/). |
+| `parts` | `{ [string]: string }` | Each [part's](/api/entities/#parts) choice, by part name. The table is read-only. |
+| `partColors` | `{ [string]: Color }` | Each tinted part's color. The table is read-only. |
+| `bounds` | `{ center: vector, size: vector }` | The box around it, in local space. |
 | `mod` | `string?` | The mod that made it. |
 | `kind` | `string?` | Its [kind](/api/entities/#scripted-entities), like `"tools:balloon"`, or `nil`. |
-| `tags` | `{ string }` |  |
-| `attachedTo`, `attachedBone` |  |  |
-| `isVehicle` | `boolean` |  |
-| `valueChanged` | `Signal<string, value, value>` | It passes the key, the new value, and the old one. |
-| `used` | `Signal<ServerPlayer>` | It's only on the server. |
-| `seatTaken`, `seatFreed` |  | They're only on the server. See [Seats](/api/seats/). |
+| `tags` | `{ string }` | Its tags. Change them with [`addTag`](/api/entities/add-tag/) and [`removeTag`](/api/entities/remove-tag/). |
+| `attachedTo` | `Entity?` | What it's [attached](/api/entities/attach-to/) to, or `nil`. On the server it can be a `ServerEntity`, a `ServerPlayer`, or a `Character`. |
+| `attachedBone` | `string?` | The bone it's attached to, or `nil`. |
+| `isVehicle` | `boolean` | Whether it's a vehicle, which [`drive`](/api/entities/drive/) steers. |
+| `valueChanged` | `Signal<string, (JsonValue \| Entity)?, (JsonValue \| Entity)?>` | It passes the key, the new value, and the old one. |
+| `used` | `Signal<ServerPlayer>` | Fires when a player uses it. It's only on the server. |
+| `seatTaken`, `seatFreed` | `Signal<Person, number>` | They pass the person and the seat's number, and they're only on the server. See [Seats](/api/seats/). |
 
 ## Errors
 

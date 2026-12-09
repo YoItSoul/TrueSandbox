@@ -19,9 +19,9 @@ local person = if hit.entity then Entities.personOf(hit.entity) else nil
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `entity` | `Entity` |  |
+| `entity` | `Entity` | A body, like the one a raycast hit. |
 
 ## Returns
 
-`Person?` on the server. On clients it's `Player?`, and characters come back as players.
+`Person?` on the server, or `nil` when the entity isn't anyone's body. On a player's game it's `Player?`.
 

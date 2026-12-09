@@ -18,11 +18,4 @@ end
 
 ## Returns
 
-`boolean`.
-
-
-## Errors
-
-| When | Error |
-| --- | --- |
-| The entity was destroyed. | `This entity was destroyed. Check entity:isValid() before using it.` |
+`boolean`, which is `false` once the entity is removed. Reading any other field of a removed entity, or calling any other method, is an error: `This entity was destroyed. Check entity:isValid() before using it.`

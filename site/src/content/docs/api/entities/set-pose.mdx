@@ -19,7 +19,7 @@ dummy:setPose({ upperarm_r = vector.create(-10, 0, -80) }, { frozen = true, mirr
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `pose` | `Pose` | How far each bone turns from rest, in degrees, by bone name. A physics bone's turn is in the body's own space; any other bone (fingers, eyes, the jaw) turns around its own rest axes, from its parent. `(0, 0, 0)` puts a bone back at rest. Bones you leave out keep their turn. Names the ragdoll doesn't have are skipped. |
+| `pose` | `Pose` | How far each bone turns from rest, in degrees, by bone name. A physics bone's turn is in the body's own space, and any other bone (fingers, eyes, the jaw) turns around its own rest axes, from its parent. `(0, 0, 0)` puts a bone back at rest. Bones you leave out keep their turn. Names the ragdoll doesn't have are skipped. |
 | `options` | `PoseOptions?` |  |
 
 ## Options

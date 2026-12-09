@@ -20,7 +20,7 @@ thruster:setValue("my_mod:power", 0.8, { visibleTo = "everyone" })
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `key` | `string` | All mods share the same keys, so start yours with your mod id. |
-| `value` | `JsonValue \| Entity?` | `nil` removes it. An entity is sent as its id. |
+| `value` | `(JsonValue \| Entity)?` | `nil` removes it. An entity is sent as its id. |
 | `options` | `ValueOptions?` | `visibleTo` sets who can read it: `server`, `owner`, or `everyone`. The default is `server`. |
 
 ## Returns

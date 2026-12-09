@@ -53,7 +53,7 @@ Entities.define("lamp", {
 | `values` | `{ [string]: JsonValue }?` | The values each new one starts with. A spawn's `values` go over them. |
 | `shown` | `{ string }?` | Which of `values` every player's game sees. |
 | `ownerSees` | `{ string }?` | Which of `values` only its owner's game sees. The rest only the server sees. |
-| `tags`, `frozen`, `usable`, `useText` | | What each one spawns with. |
+| `tags`, `frozen`, `usable`, `useText` | `{ string }?`, `boolean?`, `boolean?`, `string?` | What each one spawns with. |
 | `stepSeconds` | `number?` | Seconds between `onStep`s, from 0 (each tick, the default) to 60. |
 | `onSpawned` | `(entity) -> ()` | After it's spawned or restored, or the kind is defined again. |
 | `onStep` | `(entity, seconds) -> ()` | Each tick or each `stepSeconds`, with the seconds since the last. |
@@ -74,7 +74,7 @@ Entities.define("lamp", {
 
 ## Returns
 
-`EntityKind`: its full `name`, `spawn(position, options)` (on the server, taking `Entities.spawn`'s options), and `all()`, which lists those in the world, or in reach on players' games.
+`EntityKind`: its full `name`, `kind:spawn(position, options)` (on the server, taking `Entities.spawn`'s options), and `kind:all()`, which lists those in the world, or in reach on players' games.
 
 A spawn list item with `spawns = "lamp"` finds the kind only once it's defined, so define it first on each side, then add the item.
 

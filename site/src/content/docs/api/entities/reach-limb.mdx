@@ -11,7 +11,7 @@ guide: /api/entities/#ragdolls
 
 import Example from '../../../../components/Example.astro';
 
-Puts a ragdoll's hand or foot at a point, and bends the arm or leg above it to get there, the way you'd drag a limb in an animation program. The limb keeps its length; what hangs below the hand or foot comes along, and the rest of the body stays where it is.
+Puts a ragdoll's hand or foot at a point, and bends the arm or leg above it to get there, the way you'd drag a limb in an animation program. The limb keeps its length. What hangs below the hand or foot comes along, and the rest of the body stays where it is.
 
 ```lua server given="dummy: ServerEntity, door: ServerEntity"
 -- The right hand on the door's handle, elbow out to the side.
@@ -33,7 +33,7 @@ dummy:reachLimb("hand_r", door.position + vector.create(0, 1, 0), { pole = dummy
 | Option | Type | Description |
 | --- | --- | --- |
 | `pole` | `vector?` | A point in the world the elbow or knee bends toward. Left out, the limb bends in the plane it bends in now. |
-| `frozen` | `boolean?` | `true` freezes the limb's three bones, so they hold where they're put; `false` frees them. Left out, they stay as they were. |
+| `frozen` | `boolean?` | `true` freezes the limb's three bones, so they hold where they're put, and `false` frees them. Left out, they stay as they were. |
 
 ## Errors
 

@@ -23,22 +23,22 @@ local door = Entities.spawn("doors:door", vector.create(0, 0, 4), {
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `model` | `string` | A model's name, or its full id like `crates:crate_small`, or a [kind's](/api/entities/#scripted-entities) name, which spawns its model with its values, tags, and hooks. |
-| `position` | `vector` |  |
-| `options` | `EntitySpawnOptions?` |  |
+| `position` | `vector` | Where it goes, in the world. |
+| `options` | `EntitySpawnOptions?` | How it starts, below. |
 
 ## Options
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `rotation` | `vector` | In degrees. |
-| `tags` | `{ string }` |  |
-| `frozen` | `boolean` |  |
-| `owner` | `Player` | Who owns it. Undo, cleanup, and `allows` go by the owner. |
-| `ghost` | `boolean` | Set it to `true` so it doesn't collide with anything. |
-| `ragdoll` | `boolean` | Set it to `true` to spawn a rig as a [ragdoll](/api/entities/#ragdolls). |
-| `parts`, `partColors` |  | [Parts](/api/entities/#parts) for it to wear, and their colors. |
-| `values` | `{ [string]: value }` | The [values](/api/entities/set-value/) it starts with. Only the server can read them. |
-| `camera` |  | [Camera settings](/api/cameras/#cameras-you-place), which make it a camera players can look through. |
+| `rotation` | `vector?` | In degrees. |
+| `tags` | `{ string }?` | The tags it starts with. |
+| `frozen` | `boolean?` | Set it to `true` to hold it in place. |
+| `owner` | `ServerPlayer?` | Who owns it. Undo, cleanup, and `allows` go by the owner. |
+| `ghost` | `boolean?` | Set it to `true` so it doesn't collide with anything. |
+| `ragdoll` | `boolean?` | Set it to `true` to spawn a rig as a [ragdoll](/api/entities/#ragdolls). |
+| `parts`, `partColors` | `{ [string]: string }?`, `{ [string]: Color }?` | [Parts](/api/entities/#parts) for it to wear, and their colors. |
+| `values` | `{ [string]: JsonValue \| Entity }?` | The [values](/api/entities/set-value/) it starts with. Only the server can read them. |
+| `camera` | `CameraLens?` | [Camera settings](/api/cameras/#cameras-you-place), which make it a camera players can look through. |
 
 ## Returns
 

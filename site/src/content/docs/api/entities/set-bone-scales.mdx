@@ -10,11 +10,11 @@ guide: /api/entities/#ragdolls
 
 import Example from '../../../../components/Example.astro';
 
-Draws a ragdoll's bones bigger or smaller: a big head, long fingers, a tiny hand. Only the drawing changes; the body's physics stays its own size.
+Draws a ragdoll's bones bigger or smaller: a big head, long fingers, a tiny hand. Only the drawing changes, and the body's physics stays its own size.
 
 ```lua server given="dummy: ServerEntity"
 dummy:setBoneScales({ head = 2, hand_r = 1.5 })
-dummy:setBoneScales({ head = 1 }) -- the head back to its own size; the hand stays big
+dummy:setBoneScales({ head = 1 }) -- the head back to its own size, and the hand stays big
 ```
 
 <Example name="entities/scaled_dummies" />

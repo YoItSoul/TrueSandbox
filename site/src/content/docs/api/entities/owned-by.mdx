@@ -19,11 +19,11 @@ local count = #Entities.ownedBy(Players.all()[1])
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `player` | `Player` |  |
+| `player` | `Player` | The owner. |
 
 ## Returns
 
-`{ Entity }`. The game keeps a list for each player, so this is cheap.
+`{ Entity }`, or `{ ServerEntity }` on the server. The game keeps a list for each player, so this is cheap.
 
 ## Counting them
 

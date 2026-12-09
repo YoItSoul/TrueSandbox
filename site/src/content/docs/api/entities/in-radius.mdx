@@ -18,10 +18,10 @@ local nearby = Entities.inRadius(vector.create(0, 1, 0), 5)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `center` | `vector` |  |
+| `center` | `vector` | The point in the world. |
 | `radius` | `number` | In meters. |
 
 ## Returns
 
-`{ Entity }`, including people's bodies.
+`{ Entity }`, or `{ ServerEntity }` on the server, including people's bodies.
 

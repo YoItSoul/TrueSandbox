@@ -21,14 +21,14 @@ Database.table("builds"):set(`{player.accountId}:house`, saved)
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `entities` | `{ ServerEntity }` | Leave out players and characters, since they can't be saved. An entity in the list twice is saved once. |
-| `options` | `EntitySaveOptions?` |  |
+| `options` | `EntitySaveOptions?` | The point it's saved around, and whether it keeps owners, below. |
 
 ## Options
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `origin` | `vector` | The point the save is around. The default is the middle of the group, at its bottom. Give `vector.zero` to keep world positions. |
-| `owners` | `boolean` | Set it to `true` to keep who owns each thing, by account id. Account ids are private, so don't send the save to clients. |
+| `origin` | `vector?` | The point the save is around. The default is the middle of the group, at its bottom. Give `vector.zero` to keep world positions. |
+| `owners` | `boolean?` | Set it to `true` to keep who owns each thing, by account id. Account ids are private, so don't send the save to clients. |
 
 ## Returns
 

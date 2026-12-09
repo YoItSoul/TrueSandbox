@@ -18,9 +18,9 @@ local doors = Entities.withTag("door")
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `tag` | `string` |  |
+| `tag` | `string` | The tag to look for. |
 
 ## Returns
 
-`{ Entity }`. Tags are sent to clients too.
+`{ Entity }`, or `{ ServerEntity }` on the server. Tags are sent to players' games too, so this works there as well.
 
