@@ -27738,6 +27738,15 @@
 			"experimental": false
 		}
 	],
+	"UIWidget:setFocusEntry": [
+		{
+			"declaration": "function UIWidget:setFocusEntry(entry: UIWidget?): ()",
+			"realms": [
+				"client"
+			],
+			"experimental": true
+		}
+	],
 	"UIWidget:setFocusNext": [
 		{
 			"declaration": "function UIWidget:setFocusNext(side: UIFocusSide, next: UIWidget?): ()",

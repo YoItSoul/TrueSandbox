@@ -153,7 +153,8 @@ local function startSaving(row: Row)
     say(row, "")
 end
 
-local function build(parent: UIPanel, tool: string, look: Look)
+-- Gives back the presets dropdown, the first thing a controller reaches.
+local function build(parent: UIPanel, tool: string, look: Look): UIWidget
     local top = UI.panel({ parent = parent, layout = "row", gap = sizes.gapSmall })
     UI.label({
         parent = top,
@@ -212,6 +213,7 @@ local function build(parent: UIPanel, tool: string, look: Look)
         naming.visible = false
         say(row, "")
     end)
+    return dropdown
 end
 
 return table.freeze({ build = build })

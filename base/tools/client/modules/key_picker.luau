@@ -19,7 +19,7 @@
 -- close the menu or fire a contraption.
 -- ============================================================
 
-export type Picker = { refresh: () -> () }
+export type Picker = { refresh: () -> (), button: UIButton }
 
 export type PickerOptions = {
     parent: UIParent,
@@ -94,7 +94,7 @@ local function make(options: PickerOptions): Picker
             then padWords(padButton)
             else key
     end
-    return { refresh = refresh }
+    return { refresh = refresh, button = button }
 end
 
 local function isWaiting(): boolean

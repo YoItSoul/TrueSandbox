@@ -35,8 +35,10 @@ export type View = { panel: UIPanel, refresh: () -> () }
 -- like the menu's own parts.
 export type Look = { width: number, nameWidth: number, isFlat: boolean? }
 
--- Where a row goes: the card, the tool's name, and its look.
-type Card = { panel: UIPanel, tool: string, look: Look }
+-- Where a row goes: the card, the tool's name, and its look. `first`
+-- and `last` are the first and last things a controller can reach on
+-- it, so Down from the last one can go round to the top.
+type Card = { panel: UIPanel, tool: string, look: Look, first: UIWidget?, last: UIWidget? }
 
 type Row = (card: Card, setting: Lists.Setting) -> () -> ()
 
@@ -69,6 +71,14 @@ local function namedRow(card: Card, setting: Lists.Setting): UIPanel
     return row
 end
 
+-- Each row calls this for its controls, top to bottom.
+local function reach(card: Card, widget: UIWidget?)
+    if widget then
+        card.first = card.first or widget
+        card.last = widget
+    end
+end
+
 -- ============================================================
 -- Each kind of setting
 -- ============================================================
@@ -88,6 +98,8 @@ local function numberRow(card: Card, setting: Lists.Setting): () -> ()
         width = card.look.width,
         tooltip = setting.help,
     })
+    reach(card, typed)
+    reach(card, slider)
     slider.changed:connect(function(value)
         Values.set(tool, setting.id, value)
     end)
@@ -115,6 +127,7 @@ end
 local function switchRow(card: Card, setting: Lists.Setting): () -> ()
     local tool = card.tool
     local box = UI.checkbox({ parent = card.panel, text = setting.label, tooltip = setting.help })
+    reach(card, box)
     box.changed:connect(function(isOn)
         Values.set(tool, setting.id, isOn)
     end)
@@ -130,6 +143,7 @@ local function choiceRow(card: Card, setting: Lists.Setting): () -> ()
         options = setting.options or {},
         width = controlWidth(card.look),
     })
+    reach(card, dropdown)
     dropdown.changed:connect(function(index)
         Values.set(tool, setting.id, index)
     end)
@@ -150,6 +164,7 @@ local function keyRow(card: Card, setting: Lists.Setting): () -> ()
             Values.set(tool, setting.id, key)
         end,
     })
+    reach(card, picker.button)
     return picker.refresh
 end
 
@@ -162,6 +177,7 @@ local function textRow(card: Card, setting: Lists.Setting): () -> ()
         width = controlWidth(card.look),
         tooltip = setting.help,
     })
+    reach(card, field)
     field.changed:connect(function(text)
         Values.set(tool, setting.id, text)
     end)
@@ -190,6 +206,7 @@ local function colorRow(card: Card, setting: Lists.Setting): () -> ()
     namedRow(card, setting)
     local withAlpha = setting.alpha == true
     local picker = UI.colorPicker({ parent = card.panel, alpha = withAlpha, tooltip = setting.help })
+    reach(card, picker)
     picker.changed:connect(function(color)
         Values.set(tool, setting.id, hexOf(color, withAlpha))
     end)
@@ -236,11 +253,17 @@ local function build(parent: UIParent, tool: Shared.Tool, look: Look): View
     local list = Lists.listOf(tool.name)
     local refreshes: { () -> () } = {}
     if list then
-        PresetsView.build(panel, tool.name, look)
+        reach(card, PresetsView.build(panel, tool.name, look))
     end
-    ShareView.build(panel, tool.name, look)
+    reach(card, ShareView.build(panel, tool.name, look))
     for _, setting in if list then list.settings else {} do
         table.insert(refreshes, ROWS[setting.kind](card, setting))
+    end
+    -- Down from the last setting goes round to the top, as a list
+    -- does, instead of staying put on a card low in the menu (on a
+    -- slider, Left and Right move its value).
+    if card.first and card.last and card.first ~= card.last then
+        (card.last :: UIWidget):setFocusNext("down", card.first)
     end
     local note = if list then list.note else "This tool has no settings."
     if note then

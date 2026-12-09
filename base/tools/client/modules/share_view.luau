@@ -4,9 +4,11 @@
 -- The tool gun: the Share row on a tool's card
 -- ============================================================
 -- On the cards of the tools that make things worth trading (Pose,
--- Finger, Face, Camera, Timeline), under the presets:
+-- Finger, Face, Camera, Timeline), under the presets, laid out as
+-- the presets are, so it fits the card's width:
 --
---   Share  [ Copy code ] [ paste a code here     ] [ Put on ]
+--   Share  [ paste a code here     ]
+--   [ Copy code      ] [ Put on      ]
 --
 -- Copy code asks the server for a share code of what the tool has
 -- picked, and it shows in the field with the button now saying Copy:
@@ -89,9 +91,11 @@ Messages.listen("tools:paste_code", function(data)
     end
 end)
 
-local function build(parent: UIPanel, tool: string, look: Look)
+-- Gives back the code field, the first thing a controller reaches,
+-- or nil for a tool that has no share code.
+local function build(parent: UIPanel, tool: string, look: Look): UIWidget?
     if not SHARING[tool] then
-        return
+        return nil
     end
     local line = UI.panel({ parent = parent, layout = "row", gap = sizes.gapSmall })
     UI.label({
@@ -101,14 +105,15 @@ local function build(parent: UIPanel, tool: string, look: Look)
         verticalAlign = "center",
         tooltip = "Copy what this tool has picked as a share code, or paste someone's code to put it on.",
     })
-    local buttonWidth = 90
-    local copy = UI.button({ parent = line, text = "Copy code", width = buttonWidth, tooltip = "Copy what this tool has picked as a share code." })
     local field = UI.textField({
         parent = line,
-        width = look.width - look.nameWidth - 2 * (buttonWidth + sizes.gapSmall) - sizes.gapSmall,
+        width = look.width - look.nameWidth - sizes.gapSmall,
         placeholder = "Paste a code here",
     })
-    local put = UI.button({ parent = line, text = "Put on", width = buttonWidth })
+    local buttons = UI.panel({ parent = parent, layout = "row", gap = sizes.gapSmall })
+    local half = (look.width - sizes.gapSmall) / 2
+    local copy = UI.button({ parent = buttons, text = "Copy code", width = half, tooltip = "Copy what this tool has picked as a share code." })
+    local put = UI.button({ parent = buttons, text = "Put on", width = half })
     local said = UI.label({ parent = parent, text = "", role = "small", width = look.width, visible = false })
     local row: Row = { field = field, copy = copy, said = said, code = nil }
     rows[tool] = row
@@ -125,6 +130,7 @@ local function build(parent: UIPanel, tool: string, look: Look)
     end
     put.pressed:connect(submit)
     field.submitted:connect(submit)
+    return field
 end
 
 return table.freeze({ build = build })

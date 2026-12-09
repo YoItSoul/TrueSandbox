@@ -363,6 +363,12 @@ local function make()
     local previewRow = UI.panel({ parent = column, box = "none", visible = false })
     local where, frozen, ghost, turn, height = makeOptions(column, width)
     local spawnKey, spawnDelay, undoDelay = makeSpawner(column, width)
+    -- Down from the last slider goes round to Save at the top, as a
+    -- list does, instead of staying put at the bottom of the menu.
+    undoDelay:setFocusNext("down", save)
+    -- A controller crossing over from the tool list comes in at Save,
+    -- not at whatever row is level with the Duplicator's.
+    panel:setFocusEntry(save)
     widgets = {
         panel = panel, copyName = name, tree = tree, info = info, open = open,
         editRow = editRow, editField = editField, preview = nil, previewRow = previewRow,

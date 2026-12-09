@@ -111,6 +111,9 @@ local function show()
         end
         shownCard = card
         card.panel.visible = true
+        -- A controller crossing over from the tool list comes in at
+        -- the card's top, not at whatever row is level with the tool.
+        shownPanel:setFocusEntry(card.panel)
     end
     card.refresh()
 end

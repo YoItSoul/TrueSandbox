@@ -57,6 +57,7 @@ declare extern type UIWidget with
     function isValid(self): boolean
     function focus(self): ()
     function setFocusNext(self, side: UIFocusSide, next: UIWidget?): () -- experimental
+    function setFocusEntry(self, entry: UIWidget?): () -- experimental
     function showFor(self, seconds: number): ()
 end
 

@@ -173,6 +173,9 @@ local function build(parent: UIParent): ToolsColumn
                 toolRow(list, tool, refresh)
             end
         end
+        -- Left from a tool's card comes back to the picked tool, not
+        -- to whatever row is level with where you were on the card.
+        list:setFocusEntry(pickedCard)
         showSettings()
         if isFocusWanted and pickedCard then
             isFocusWanted = false

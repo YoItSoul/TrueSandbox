@@ -1,0 +1,29 @@
+---
+title: widget:setFocusEntry()
+description: Says where the focus lands when a controller crosses into this widget's window from another one.
+member: UIWidget:setFocusEntry
+summary: Says where the focus lands when a controller crosses into this widget's window from another one.
+group: Every widget
+related: [UIWidget:setFocusNext, UIWidget:focus]
+guide: /api/ui/#a-small-menu
+---
+
+Says where the focus lands when a player crosses into this widget's window from another window, with a controller or the arrow keys. A window is a widget with no parent and everything inside it. Call it on any widget in the window; its top panel is the natural place.
+
+Without it, the focus goes to the nearest widget that way, the one level with where the player came from. That's often wrong beside a list: from a tool near the bottom of a list, Right would land halfway down that tool's settings instead of at their top. [`setFocusNext`](/api/ui/widget-set-focus-next/) can't help there when the two windows belong to different mods, because a mod only has its own widgets.
+
+```lua
+local settings = UI.panel({ anchor = "top_right", offset = { x = -20, y = 80 }, gap = 8 })
+local first = UI.dropdown({ parent = settings, options = { "Small", "Large" } })
+UI.slider({ parent = settings, min = 0, max = 10 })
+UI.slider({ parent = settings, min = 0, max = 10 })
+settings:setFocusEntry(first)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `entry` | `UIWidget?` | Where the focus lands. On a panel, the first control in it that shows. If it doesn't show or is scrolled out of view, or it's in another window, the focus goes to the nearest widget as usual. `nil` gives the usual choice back. |
+
+Give each window one entry, and call this again on the same widget to change it. If two widgets in one window name an entry, only one of them is used. Moving the focus inside a window isn't changed, and neither is [`setFocusNext`](/api/ui/widget-set-focus-next/).
