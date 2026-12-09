@@ -14,11 +14,12 @@ What `Events.SpawnRequested` handlers get before the server spawns anything from
 
 <Example name="spawnlist/no_spawning_now" />
 
-## Returns
+## Fields
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
 | `player` | `Person` | Who is asking. |
 | `item` | `SpawnItem` | The item, with its `id`, `name`, `category`, and what it spawns or gives. |
+| `isRestore` | `boolean` | `true` when it's one thing of a paste, an [`Entities.restore`](/api/entities/restore/) with an `owner` like the tool gun's Paste, and `false` for a spawn from the list. See [`Events.SpawnRequested`](/api/events/spawn-requested/). |
 | `allowed` | `boolean` | It starts as `true`. Set it to `false` to stop the spawn. A handler that errors counts as `false`. |
 | `reason` | `string?` | One line the player is told when you stop it, up to 200 letters. Without it, they're told "The server didn't allow that." |

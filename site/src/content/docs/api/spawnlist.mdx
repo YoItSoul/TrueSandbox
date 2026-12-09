@@ -38,7 +38,7 @@ Events.SpawnlistChanged:connect(refill)
 refill()
 ```
 
-Each side hears of its own list. A server that takes an item off and puts it back with a lock in one go changes its own list; on players' games the item is still there, locked or not by their own copy of your `shared/` code, so they hear nothing. Whether the local player may use an item can also change without the list changing (a new rank, say): [`Events.PermissionsChanged`](/api/events/#client) says so for permissions. The base spawn menu listens for list changes, so a removed item leaves it at once, and looks at locks again each time it opens.
+Each side hears of its own list. A server that takes an item off and puts it back with a lock in one go changes its own list. On players' games the item is still there, locked or not by their own copy of your `shared/` code, so they hear nothing. Whether the local player may use an item can also change without the list changing (a new rank, say): [`Events.PermissionsChanged`](/api/events/#client) says so for permissions. The base spawn menu listens for list changes, so a removed item leaves it at once, and looks at locks again each time it opens.
 
 ## Item fields
 

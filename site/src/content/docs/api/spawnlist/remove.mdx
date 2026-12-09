@@ -10,7 +10,7 @@ guide: /api/spawnlist/
 
 Takes an item off the spawn list, like a game mode hiding things it doesn't allow. Players' games hear of it too, those that join later included.
 
-```lua
+```lua server
 Spawnlist.remove("crates:small_crate")
 ```
 
@@ -19,6 +19,12 @@ Spawnlist.remove("crates:small_crate")
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `item` | `SpawnItem \| string` | The item, or its full `id`. |
+
+## Errors
+
+| When | Message |
+| --- | --- |
+| No item has that `id`. | `There is no spawn list item "crates:smal_crate".` |
 
 ## Returns
 

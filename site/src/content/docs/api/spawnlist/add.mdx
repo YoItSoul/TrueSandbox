@@ -36,9 +36,9 @@ Spawnlist.add({
 | `tab` | `string?` | Which tab of the spawn menu it goes on. By default weapons go on Weapons, the `"Vehicles"` and `"NPCs"` categories on their own tabs, and everything else on Spawn. A new name makes a new tab. |
 | `spawns` | `string?` | A model name. It spawns resting on whatever the player looks at, or on the ground a little ahead. |
 | `ragdoll` | `boolean?` | With `spawns` set to a rigged model, `true` spawns it as a [ragdoll](/api/entities/#ragdolls). |
-| `parts`, `partColors` |  | With `spawns`, what it wears of its model's [parts](/api/entities/#parts), and their colors. One model can be several items this way, each an outfit. |
+| `parts`, `partColors` | `{ [string]: string }?`, `{ [string]: Color }?` | With `spawns`, what it wears of its model's [parts](/api/entities/#parts), and their colors. One model can be several items this way, each an outfit. |
 | `gives` | `(WeaponDescriptor \| string)?` | A weapon, or a weapon's name. The player gets it and switches to it, and a second one tops up their reserve ammo. |
-| `attachments` |  | With `gives`, the attachments the weapon comes with, like `{ optic = RedDot }`. |
+| `attachments` | `{ [string]: AttachmentDescriptor \| string }?` | With `gives`, the attachments the weapon comes with, like `{ optic = RedDot }`. |
 | `previewModel` | `string?` | A model to draw on the item's tile instead of its own, like for a tool with no model. It may be a body (a rigged model), from this mod or another, like an NPC's tile showing what it looks like. |
 | `restrictTo` | `SpawnRestriction?` | Who may use it. Having any one of `accounts`, `permission`, or `values` is enough. |
 
@@ -58,6 +58,17 @@ Spawnlist.add({
 
 | When | Error |
 | --- | --- |
-| Your mod already added an item with that id. | The message names the id. |
+| Your mod already added an item with that id. | `Your mod already added a spawn list item with the id "my_mod:small_crate". Give each item an id of its own.` |
+| The `id` has capitals, spaces, or other signs. | `A spawn list item's id is lowercase letters, digits, and _, like "small_crate": the game puts your mod's id in front of it.` |
+| There's no `category` or `name`. | `A spawn list item needs a category and a name, like { id = "cube", category = "Building", name = "1 m cube", spawns = "cube_1m" }.` |
+| It has both `spawns` and `gives`, or neither. | `"Small crate" needs either spawns (a model name) or gives (a weapon), but not both.` |
+| `spawns` names no model. | `There is no model named "crates:crate_smal".` |
+| `gives` names no weapon. | `There is no weapon named "minigunn".` |
+| `parts` without `spawns`. | `"Small crate" has parts, so it spawns a model (spawns).` |
+| `ragdoll` on a model that isn't rigged. | `"Small crate" is a ragdoll, so it spawns a rigged model (kind = "rig").` |
+| `attachments` without `gives`. | `"Small crate" has attachments but gives no weapon to put them on.` |
+| `previewModel` is a model that isn't loaded. | `"Small crate" has a previewModel named "crates:crate_huge", and there is no model by that name.` |
 | A part or choice the model doesn't have. | The message names it. |
-| `previewModel` is a model that isn't loaded. | The message names it. |
+| `restrictTo.values` isn't shaped right. | `restrictTo.values must look like { rank = { "admin" } }.` |
+| `restrictTo.permission` isn't a permission or a name. | `restrictTo.permission is a permission, or its name.` |
+| A field it doesn't have. | The message names the field and lists the ones it has. |

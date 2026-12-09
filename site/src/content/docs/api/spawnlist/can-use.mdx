@@ -25,4 +25,10 @@ end
 
 ## Returns
 
-`boolean`. On a player's game it knows the player's own account and the permissions the server told it, but only the values the player may see.
+`boolean`. On a player's game it knows the player's own account and the permissions the server told it, but only the values the player may see. A removed item gives `false`.
+
+## Errors
+
+| When | Message |
+| --- | --- |
+| No item ever had that `id`. | `There is no spawn list item "crates:smal_crate".` |
