@@ -21,11 +21,11 @@ It also takes [every widget's options](/api/ui/widget-options/). Give it one of 
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `model` | `string` | A model id, like `crates:crate_small`. The game draws the whole model in the middle of the picture, with a little room at each edge, lights a dark model up so it shows on a dark card, and keeps the picture for the next time it runs. |
+| `model` | `string?` | A model id, like `crates:crate_small`. The game draws the whole model in the middle of the picture, with a little room at each edge, lights a dark model up so it shows on a dark card, and keeps the picture for the next time it runs. |
 | `parts`, `partColors` |  | Which choice each of the model's [parts](/api/entities/#parts) shows, and their colors. |
 | `group` | `{ ModelPreviewPart }?` | Several models in their places, like a saved build: the same parts as [`Models.previewGroup`](/api/models/preview-group/) (`model`, `offset`, `rotation`), 1 to 256. The game draws them together, framed like one model, and keeps the picture while the game runs. |
-| `file` | `string` | A PNG, WebP, or JPG in your mod, or another mod's as `mod:path`. Paths follow the rules of [`Files`](/api/files/#paths). A map's or game mode's `picture` from [`Session`](/api/session/maps/) works too, read in the background: it's clear until it's ready. |
-| `camera` | `Camera` | Shows this camera's live view. |
+| `file` | `string?` | A PNG, WebP, or JPG in your mod, or another mod's as `mod:path`. Paths follow the rules of [`Files`](/api/files/#paths). A map's or game mode's `picture` from [`Session`](/api/session/maps/) works too, read in the background: it's clear until it's ready. |
+| `camera` | `Camera?` | Shows this camera's live view. |
 | `dragKind` | `string?` | A name for what the picture carries, like `"item"`, so the player can [drag it](/api/ui/drag-and-drop/). |
 | `dropKinds` | `{ string }?` | The kinds the player can drop on the picture. |
 

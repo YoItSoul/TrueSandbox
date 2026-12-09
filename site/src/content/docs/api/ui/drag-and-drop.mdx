@@ -42,7 +42,7 @@ Kinds are names in snake_case, up to 64 letters long, and `dropKinds` can list u
 
 With the mouse, the player holds the button on something and moves it. A see-through copy follows the pointer, and a ring in the theme's accent goes round what's carried and round where it would land. Clicks work as before: a card's `pressed` still fires when the button goes down, and a table still picks the row.
 
-With the keys or a controller, the player picks up what has focus with `menu_move` (M, or X on a controller), moves the focus with the arrows or the d-pad, and puts it down with `menu_move` or `ui_accept` (Enter, or A). In a table, the row with the cursor is picked up, and the cursor chooses the row it lands on; in a tree, the picked item. The back key puts it down without a drop. The ring shows what's carried and where it would land the whole time.
+With the keys or a controller, the player picks up what has focus with `menu_move` (M, or X on a controller), moves the focus with the arrows or the d-pad, and puts it down with `menu_move` or `ui_accept` (Enter, or A). In a table, the row with the cursor is picked up, and the cursor chooses the row it lands on. In a tree, the item that's picked is the one carried. The back key puts it down without a drop. The ring shows what's carried and where it would land the whole time.
 
 Nothing crosses between mods. Your widgets only take drops from your own mod's widgets, and only your mod hears their `dropped`. Something can't be dropped on itself, but a table's row can be dropped on another row of the same table, and a tree's item on another item of the same tree, to move it. Hiding or destroying what's carried puts it down. Drag and drop works on the HUD, not on [screens in the world](/api/ui/screen/).
 

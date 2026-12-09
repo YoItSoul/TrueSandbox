@@ -10,7 +10,7 @@ guide: /api/ui/#tables
 
 Replaces the cells of one row.
 
-```lua given="players: UITable"
+```lua client given="players: UITable"
 players:setRow(2, { "Bea", 48 })
 ```
 
@@ -18,8 +18,8 @@ players:setRow(2, { "Bea", 48 })
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `row` | `number` |  |
-| `cells` | `{ string \| number }` |  |
+| `row` | `number` | The row's number, in your order. |
+| `cells` | `{ UITableCell }` | The row's new cells, each a string or a number, in the columns' order. |
 
 ## Errors
 

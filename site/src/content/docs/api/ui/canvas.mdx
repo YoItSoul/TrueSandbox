@@ -23,7 +23,7 @@ It also takes [every widget's options](/api/ui/widget-options/).
 | --- | --- | --- |
 | `width`, `height` | `number` | How big it is. You have to give both. |
 | `draw` | `(paint: Painter, width: number, height: number) -> ()` | Your function that paints it. It's called with the size the canvas is shown at. You have to give one. |
-| `everyFrame` | `boolean` | Set it to `true` to paint it again every frame. |
+| `everyFrame` | `boolean?` | Set it to `true` to paint it again every frame. |
 
 ## Returns
 
@@ -31,7 +31,7 @@ It also takes [every widget's options](/api/ui/widget-options/).
 
 ## The pointer
 
-Experimental. A canvas can hear the mouse, for controls of your own, a paint area, or a map you click on:
+The pointer signals are experimental. A canvas can hear the mouse, for controls of your own, a paint area, or a map you click on:
 
 | Signal | Gives | When |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ Experimental. A canvas can hear the mouse, for controls of your own, a paint are
 
 `x` and `y` are in the canvas's own units, the same ones `draw` gets its `width` and `height` in, from `0, 0` at the top left. `button` is a `UIPointerButton`: `"primary"` and `"secondary"` are the left and right buttons as the computer reports them (swapped for a left-handed mouse), and `"middle"` is the wheel's button. Things happen in the order they did: a move just before a click arrives before it.
 
-```lua
+```lua client
 -- A pad you draw on with the left button.
 local dots: { vector } = {}
 local isDrawing = false
@@ -84,10 +84,10 @@ pad.pointerReleased:connect(function()
 end)
 ```
 
-- **A canvas only catches the pointer once your mod listens.** Until you connect to one of these signals, clicks go through it to whatever is under it, so a HUD canvas never gets in the way. Once you listen, it takes clicks on its whole area, so a big listening canvas covers what's below it.
-- **The topmost widget takes a click.** A button on top of your canvas gets the click, not the canvas.
-- **Only your own canvas.** A mod hears the pointer on its canvases and nowhere else on the screen.
-- **Controllers and keyboards reach it too.** A listening canvas takes focus like any control, so the stick, the d-pad, or Tab moves onto it. Confirm then fires `pointerPressed`, and `pointerReleased` on letting go, at the canvas's middle with `"primary"`, and `hoverChanged` gives `true` while it has focus, as on cards. A paint area or a map needs its own way to move a cursor for them, like the stick.
+- A canvas only catches the pointer once your mod listens. Until you connect to one of these signals, clicks go through it to whatever is under it, so a HUD canvas never gets in the way. Once you listen, it takes clicks on its whole area, so a big listening canvas covers what's below it.
+- The topmost widget takes a click. A button on top of your canvas gets the click, not the canvas.
+- Only your own canvas. A mod hears the pointer on its canvases and nowhere else on the screen.
+- Controllers and keyboards reach it too. A listening canvas takes focus like any control, so the stick, the d-pad, or Tab moves onto it. Confirm then fires `pointerPressed`, and `pointerReleased` on letting go, at the canvas's middle with `"primary"`, and `hoverChanged` gives `true` while it has focus, as on cards. A paint area or a map needs its own way to move a cursor for them, like the stick.
 
 ## Errors
 

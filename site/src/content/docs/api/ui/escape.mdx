@@ -10,7 +10,7 @@ guide: /api/ui/#rich-text
 
 Gives back text that shows exactly as written in a rich label. Use it for anything a player wrote, like a name or a chat line, before you put it in a label's markup. Otherwise a player named `<link=kick>` would become a link.
 
-```lua
+```lua client
 local name = "<Kai>"
 UI.label({ rich = true, text = `Last sold to <b>{UI.escape(name)}</b>` })
 ```

@@ -10,7 +10,7 @@ guide: /api/ui/#tables
 
 Adds a row at the end, or sorted into place when the table is sorted.
 
-```lua given="players: UITable"
+```lua client given="players: UITable"
 players:addRow({ "Cal", 30 })
 ```
 
@@ -18,7 +18,7 @@ players:addRow({ "Cal", 30 })
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `cells` | `{ string \| number }` |  |
+| `cells` | `{ UITableCell }` | The row's cells, each a string or a number, in the columns' order. |
 
 ## Errors
 

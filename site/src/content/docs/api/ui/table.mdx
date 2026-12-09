@@ -22,13 +22,13 @@ It also takes [every widget's options](/api/ui/widget-options/).
 | Option | Type | Description |
 | --- | --- | --- |
 | `columns` | `{ UITableColumn }` | From 1 to 32 columns, each `{ title, width?, align?, sortable? }`. Columns without a `width` share the room left. You have to give them. |
-| `rows` | `{ { string \| number } }` | Up to 100,000 rows, with at most 1,000 bytes in each cell. |
-| `selection` | `UITableSelection` | How many rows players can pick: `one`, `many`, or `none`. The default is `one`. |
-| `selected` | `{ number }` | The numbers of the picked rows. |
+| `rows` | `{ { UITableCell } }?` | Up to 100,000 rows, with at most 1,000 bytes in each cell. |
+| `selection` | `UITableSelection?` | How many rows players can pick: `one`, `many`, or `none`. The default is `one`. |
+| `selected` | `{ number }?` | The numbers of the picked rows. |
 | `sortColumn` | `number?` | The column it's sorted by, counting from 1. `nil` keeps your order. |
-| `sortDescending` | `boolean` | Set it to `true` to sort highest first. |
-| `rowHeight` | `number` | Each row's height in pixels, from 16 to 512. The default is the theme's `control` size, 56. |
-| `textSize` | `number` | The text's size in pixels. |
+| `sortDescending` | `boolean?` | Set it to `true` to sort highest first. |
+| `rowHeight` | `number?` | Each row's height in pixels, from 16 to 512. The default is the theme's `control` size, 56. |
+| `textSize` | `number?` | The text's size in pixels. |
 | `font` | `Font?` | A font from [`UI.font`](/api/ui/font/), or `nil` for the game's own. |
 | `dragKind` | `string?` | A name for what each row carries, like `"song"`, so the player can [drag rows](/api/ui/drag-and-drop/) one at a time. |
 | `dropKinds` | `{ string }?` | The kinds the player can drop on the table's rows. |

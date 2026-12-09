@@ -19,18 +19,18 @@ Shows widgets on a surface in the world.
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `position` | `vector` | Where its middle is. You have to give one unless you give `entity`. |
-| `entity` | `Entity \| Player` | Something to stick it to. `position` and `rotation` are then in its own space. |
-| `rotation` | `vector` | Which way it's turned, in degrees. Its picture faces its own -Z. |
-| `size` | `Point2` | How big it is, in meters. Each side can be 0.05 to 64, and the default is `{ x = 1.6, y = 0.9 }`. |
-| `surface` | `string` | Draws it on the parts of the entity's model with this material name, instead of on a plane. |
-| `width`, `height` | `number` | Its picture's size in pixels. The default is 400 for each meter, and each can be at most 1024. |
-| `interactive` | `boolean` | Set it to `true` to let players work it with the crosshair as the pointer. The use key clicks. |
-| `reach` | `number` | How far away it can be worked, in meters. The default is 3, and it can be at most 16. |
+| `position` | `vector?` | Where its middle is. You have to give one unless you give `entity`. |
+| `entity` | `(Entity \| Player)?` | Something to stick it to. `position` and `rotation` are then in its own space. |
+| `rotation` | `vector?` | Which way it's turned, in degrees. Its picture faces its own -Z. |
+| `size` | `Point2?` | How big it is, in meters. Each side can be 0.05 to 64, and the default is `{ x = 1.6, y = 0.9 }`. |
+| `surface` | `string?` | Draws it on the parts of the entity's model with this material name, instead of on a plane. |
+| `width`, `height` | `number?` | Its picture's size in pixels. The default is 400 for each meter, and each can be at most 1024. |
+| `interactive` | `boolean?` | Set it to `true` to let players work it with the crosshair as the pointer. The use key clicks. |
+| `reach` | `number?` | How far away it can be worked, in meters. The default is 3, and it can be at most 16. |
 | `billboard` | `boolean \| "upright"` | Turns it to face the camera. |
-| `constantSize` | `boolean` | Keeps it the same pixel size on screen at any distance. |
-| `onTop` | `boolean` | Draws it over the world. |
-| `everyFrame` | `boolean` | Draws it again every frame. |
+| `constantSize` | `boolean?` | Keeps it the same pixel size on screen at any distance. |
+| `onTop` | `boolean?` | Draws it over the world. |
+| `everyFrame` | `boolean?` | Draws it again every frame. |
 | `layout`, `columns`, `gap`, `box`, `visible` |  | They work like a [panel's](/api/ui/panel/). |
 
 ## Returns

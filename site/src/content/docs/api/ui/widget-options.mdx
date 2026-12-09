@@ -11,7 +11,7 @@ guide: /api/ui/#draw-order
 
 The options and fields every widget has, for where it goes, its size, whether it shows, and what it draws over.
 
-```lua
+```lua client
 local hint = UI.label({ anchor = "bottom_center", offset = { x = 0, y = -120 }, text = "Press E" })
 hint.visible = false
 ```
@@ -20,15 +20,15 @@ hint.visible = false
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `anchor` | `UIAnchor` | Where on the screen it goes: `top_left`, `top_center`, `top_right`, `center_left`, `center`, `center_right`, `bottom_left`, `bottom_center`, `bottom_right`, or `fill`. The default is `top_left`. It's ignored when the widget has a `parent`. |
-| `parent` | `UIParent` | A panel, scroll, card, section, window, or screen of your mod to put it in. You can only give it when you make the widget. |
-| `offset` | `Point2` | How many pixels it's moved from the anchor, as `{ x, y }` or a vector. |
-| `width`, `height` | `number` | The smallest it can be, in pixels. It grows to fit what's inside. |
-| `visible` | `boolean` | `false` hides it and everything inside it. |
-| `layer` | `UILayer` | `over_look` or `under_look`, which draws it over or under the [look](/api/looks/). The default is `over_look`. |
-| `level` | `UILevel` | `world`, `hud`, `menu`, or `popup`, for widgets with no parent. See [Draw order](/api/ui/#draw-order). |
+| `anchor` | `UIAnchor?` | Where on the screen it goes: `top_left`, `top_center`, `top_right`, `center_left`, `center`, `center_right`, `bottom_left`, `bottom_center`, `bottom_right`, or `fill`. The default is `top_left`. It's ignored when the widget has a `parent`. |
+| `parent` | `UIParent?` | A panel, scroll, card, section, window, or screen of your mod to put it in. You can only give it when you make the widget. |
+| `offset` | `Point2?` | How many pixels it's moved from the anchor, as `{ x, y }` or a vector. |
+| `width`, `height` | `number?` | The smallest it can be, in pixels. It grows to fit what's inside. |
+| `visible` | `boolean?` | `false` hides it and everything inside it. |
+| `layer` | `UILayer?` | `over_look` or `under_look`, which draws it over or under the [look](/api/looks/). The default is `over_look`. |
+| `level` | `UILevel?` | `world`, `hud`, `menu`, or `popup`, for widgets with no parent. See [Draw order](/api/ui/#draw-order). |
 | `tooltip` | `string?` | Text that shows when the pointer is over it. |
-| `grow` | `boolean` | Set it to `true` to make it take the room left in its parent. |
+| `grow` | `boolean?` | Set it to `true` to make it take the room left in its parent. |
 
 ## Returns
 

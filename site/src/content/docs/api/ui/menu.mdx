@@ -11,7 +11,7 @@ guide: /api/ui/#tabs-dropdowns-sections-and-menus
 
 A pop-up menu that open() shows at the mouse.
 
-```lua given="tile: UICard"
+```lua client given="tile: UICard"
 local actions = UI.menu({ items = { "Spawn", "Add to favorites", "-", "Hide" } })
 tile.secondaryPressed:connect(function()
     actions:open()

@@ -11,7 +11,7 @@ guide: /api/ui/#the-hosting-card
 
 Puts the game's card for letting others join in your UI.
 
-```lua
+```lua client
 local menu = UI.panel({ anchor = "center", gap = 12, width = 480 })
 UI.button({ parent = menu, text = "Resume", style = "primary", align = "center" })
 UI.hostingCard({ parent = menu })
@@ -22,7 +22,7 @@ UI.hostingCard({ parent = menu })
 | Option | Type | Description |
 | --- | --- | --- |
 | `parent` | `UIParent` | Your panel, scroll, card, or section to put it in. You have to give one. |
-| `width` | `number` | Its width. You can change it later. |
+| `width` | `number?` | Its width. You can change it later. |
 
 ## Returns
 

@@ -10,7 +10,7 @@ guide: /api/ui/#painting-your-own
 
 Measures text in pixels.
 
-```lua
+```lua client
 local width, height = UI.measure("WANTED", { textSize = 48, bold = true })
 ```
 
@@ -18,8 +18,8 @@ local width, height = UI.measure("WANTED", { textSize = 48, bold = true })
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `text` | `string` |  |
-| `options` | `{ font?, textSize?, bold? }?` |  |
+| `text` | `string` | The text to measure. |
+| `options` | `{ font: Font?, textSize: number?, bold: boolean? }?` | The font, the size, and whether it's bold, the way a label would draw it. |
 
 ## Returns
 

@@ -22,13 +22,13 @@ It also takes [every widget's options](/api/ui/widget-options/).
 | Option | Type | Description |
 | --- | --- | --- |
 | `text` | `string` | What it says. You have to give one. |
-| `role` | `UITextRole` | What the text is, which sets its size. `title` is 24 and bold, `heading` is 14 and bold, `body` is 15, `small` is 13, `caption` is 13 and bold, `label` is small, heavy capitals spaced apart, for headings over lists, `number` is small and monospaced, for counts and values, and `hud` is for things over the game (tips, a kill feed, a tool's name): it follows the screen's height like Garry's Mod's notices, 9/480 of it (21 at 1080 high, 12 at least), with a soft shadow so it reads over the world. Sizes are for the standard sharp look; soft is about twice as big. The default is `body`. |
-| `textSize` | `number` | The text's size in pixels. |
+| `role` | `UITextRole?` | What the text is, which sets its size. `title` is 24 and bold, `heading` is 14 and bold, `body` is 15, `small` is 13, `caption` is 13 and bold, `label` is small, heavy capitals spaced apart, for headings over lists, `number` is small and monospaced, for counts and values, and `hud` is for things over the game (tips, a kill feed, a tool's name): it follows the screen's height like Garry's Mod's notices, 9/480 of it (21 at 1080 high, 12 at least), with a soft shadow so it reads over the world. Sizes are for the standard sharp look, and soft is about twice as big. The default is `body`. |
+| `textSize` | `number?` | The text's size in pixels. |
 | `font` | `Font?` | A font from [`UI.font`](/api/ui/font/), or `nil` for the game's own. |
-| `color` | `Color` | The text's color. It wins over the role's color. |
-| `align` | `UIAlign` | `start`, `center`, or `end`. The default is `start`. Start and end follow the reading direction. |
-| `verticalAlign` | `UIAlign` | Where the text sits up and down, in a label taller than its text. |
-| `rich` | `boolean` | `true` reads `text` as [rich text](#rich-text). You can only set it when you make the label. |
+| `color` | `Color?` | The text's color. It wins over the role's color. |
+| `align` | `UIAlign?` | `start`, `center`, or `end`. The default is `start`. Start and end follow the reading direction. |
+| `verticalAlign` | `UIAlign?` | Where the text sits up and down, in a label taller than its text. |
+| `rich` | `boolean?` | `true` reads `text` as [rich text](#rich-text). You can only set it when you make the label. |
 
 ## Returns
 

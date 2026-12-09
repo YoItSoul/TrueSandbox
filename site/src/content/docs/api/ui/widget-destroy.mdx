@@ -11,7 +11,7 @@ guide: /api/ui/#limits
 
 Removes a widget and everything inside it.
 
-```lua
+```lua client
 local banner = UI.label({ anchor = "top_center", text = "Round starts in 10" })
 Timers.after(10, function()
     banner:destroy()

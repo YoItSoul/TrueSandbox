@@ -19,7 +19,7 @@ buggy:drive({ throttle = 1, steer = -0.5 })
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `controls` | `DriveControls` | `throttle` and `steer` go from -1 to 1. `brake` goes from 0 to 1, and it's 0 if you leave it out. `handbrake = true` locks the wheels that don't steer and halves their grip. `power` goes from 0 to 2, and the default is 1. It's multiplied by the vehicle's `enginePower`, and with `engineOn` false the throttle does nothing. |
+| `controls` | `DriveControls` | `throttle` and `steer` go from -1 to 1, and `brake` goes from 0 to 1. Each call starts from nothing, so any of the three you leave out is 0, and a left-out `handbrake` is off. `handbrake = true` locks the wheels that don't steer and halves their grip. `power` goes from 0 to 2, and the default is 1. It's multiplied by the vehicle's `enginePower`, and with `engineOn` false the throttle does nothing. |
 
 `entity.controls` reads back what the vehicle is driven with now, on the server: every field of `DriveControls`, with `power` already multiplied by its `enginePower` and `throttle` 0 while its engine is off. A trailer can brake with the vehicle that tows it this way. It's only on the server, and it's `nil` for an entity that isn't a vehicle.
 

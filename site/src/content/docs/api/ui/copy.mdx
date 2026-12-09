@@ -10,7 +10,7 @@ guide: /api/ui/#copying-text
 
 Copies text to the clipboard.
 
-```lua given="copyButton: UIButton, codeField: UITextField"
+```lua client given="copyButton: UIButton, codeField: UITextField"
 copyButton.pressed:connect(function()
     UI.copy(codeField.text)
 end)

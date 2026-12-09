@@ -8,11 +8,11 @@ related: [UIWidget:setFocusNext, UIWidget:focus]
 guide: /api/ui/#a-small-menu
 ---
 
-Says where the focus lands when a player crosses into this widget's window from another window, with a controller or the arrow keys. A window is a widget with no parent and everything inside it. Call it on any widget in the window; its top panel is the natural place.
+Says where the focus lands when a player crosses into this widget's window from another window, with a controller or the arrow keys. A window is a widget with no parent and everything inside it. Call it on any widget in the window. Its top panel is the natural place.
 
 Without it, the focus goes to the nearest widget that way, the one level with where the player came from. That's often wrong beside a list: from a tool near the bottom of a list, Right would land halfway down that tool's settings instead of at their top. [`setFocusNext`](/api/ui/widget-set-focus-next/) can't help there when the two windows belong to different mods, because a mod only has its own widgets.
 
-```lua
+```lua client
 local settings = UI.panel({ anchor = "top_right", offset = { x = -20, y = 80 }, gap = 8 })
 local first = UI.dropdown({ parent = settings, options = { "Small", "Large" } })
 UI.slider({ parent = settings, min = 0, max = 10 })

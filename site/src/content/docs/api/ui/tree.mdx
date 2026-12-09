@@ -11,7 +11,7 @@ guide: /api/ui/#trees
 
 import Example from '../../../../components/Example.astro';
 
-Experimental. A tree of items players open and pick from, like a file browser, spawn categories, or a list of ranks.
+A tree of items players open and pick from, like a file browser, spawn categories, or a list of ranks.
 
 <Example name="ui/tree" />
 
@@ -47,7 +47,7 @@ A tree holds up to 2,000 items, up to 16 levels deep.
 
 | Field, function, or signal | Type | Description |
 | --- | --- | --- |
-| `items` | `{ UITreeItem }` | Reading it gives each branch as it is now, open or closed, however the player left it. Writing it replaces every item, with the `open` values you give. The selection stays if its id is still there; otherwise it's cleared. |
+| `items` | `{ UITreeItem }` | Reading it gives each branch as it is now, open or closed, however the player left it. Writing it replaces every item, with the `open` values you give. The selection stays if its id is still there. Otherwise it's cleared. |
 | `selected` | `string?` | The picked item's id, or `nil`. Setting it opens every branch above that item and scrolls it into view. |
 | `rowHeight` | `number?` | The height you gave each item, or `nil` when they're as tall as their text needs. |
 | `setOpen(id, isOpen)` | | Opens or closes one branch. See [`tree:setOpen()`](/api/ui/tree-set-open/). |

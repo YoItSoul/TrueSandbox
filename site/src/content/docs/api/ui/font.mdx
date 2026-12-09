@@ -11,7 +11,7 @@ guide: /api/ui/#painting-your-own
 
 Loads a font file from your mod, or from another mod in the game by its full name, like `"base:assets/fonts/stencil.ttf"`.
 
-```lua
+```lua client
 local stencil = UI.font({ file = "assets/fonts/stencil.ttf" })
 UI.label({ anchor = "top_center", text = "WANTED", textSize = 64, font = stencil })
 ```

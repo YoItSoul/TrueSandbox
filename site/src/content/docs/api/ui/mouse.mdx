@@ -10,13 +10,26 @@ guide: /api/ui/
 
 Gives back where the mouse is, in screen pixels.
 
-```lua
-local card = UI.panel({ box = "card", clickThrough = true, level = "popup" })
-Events.Update:connect(function()
-    local at = UI.mouse()
-    card.offset = { x = at.x + 16, y = at.y + 16 }
-end)
+```lua client
+-- A card that follows the mouse while it shows.
+local card = UI.panel({ box = "card", clickThrough = true, level = "popup", visible = false })
+local following: Connection? = nil
+
+local function showCard(isShown: boolean)
+    card.visible = isShown
+    if isShown and not following then
+        following = Events.Update:connect(function()
+            local at = UI.mouse()
+            card.offset = { x = at.x + 16, y = at.y + 16 }
+        end)
+    elseif not isShown and following then
+        following:disconnect()
+        following = nil
+    end
+end
 ```
+
+It only reads the mouse while the card shows, so a hidden card costs nothing each frame.
 
 ## Returns
 

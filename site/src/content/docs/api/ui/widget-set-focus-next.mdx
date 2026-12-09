@@ -11,7 +11,7 @@ guide: /api/ui/#a-small-menu
 
 Says which widget the focus moves to from this one when the player presses up, down, left or right, on a controller or the arrow keys. Without it, the focus goes to the nearest widget that way, which in a menu with columns isn't always the one a player expects.
 
-```lua
+```lua client
 local menu = UI.panel({ anchor = "center", layout = "row", gap = 24 })
 local maps = UI.panel({ parent = menu, gap = 8 })
 local lastMap = UI.button({ parent = maps, text = "Meadow" })

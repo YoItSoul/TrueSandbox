@@ -21,10 +21,10 @@ A window players move, resize, and close, which can reopen where they left it.
 | --- | --- | --- |
 | `title` | `string` | The text in the title bar. You have to give one. The window is always wide enough to show all of it. |
 | `anchor`, `offset` |  | Where it first opens. `anchor` is `center` if you leave it out. |
-| `width`, `height` | `number` | The size it opens at. |
-| `minWidth`, `minHeight` | `number` | The smallest players can make it. The default is 0, which means the size of what's inside. |
+| `width`, `height` | `number?` | The size it opens at. |
+| `minWidth`, `minHeight` | `number?` | The smallest players can make it. The default is 0, which means the size of what's inside. |
 | `maxWidth`, `maxHeight` | `number?` | The largest players can make it. The default is `nil`, which means the size of the screen. |
-| `movable`, `resizable`, `closable` | `boolean` | They're all `true` by default. |
+| `movable`, `resizable`, `closable` | `boolean?` | They're all `true` by default. |
 | `remember` | `string?` | Keeps its place and size in your mod's [Storage](/api/storage/), under `"window:"` followed by this name. The name can have letters, digits, and `_`, up to 64 of them. You can only give it when you make the window. |
 | `layout`, `columns`, `gap` |  | They work like a [panel's](/api/ui/panel/). |
 | `layer`, `level`, `visible`, `tooltip` |  | They work like [every widget's](/api/ui/widget-options/). |
