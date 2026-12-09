@@ -208,12 +208,12 @@ local crosshair = UI.canvas({
 -- 4. Keeping them up to date
 -- ============================================================
 -- Each part changes when something happens, so each is shown again
--- then: health as it changes (healthChanged), everything as you spawn
--- or die, the ammo card as you draw a weapon, and the crosshair as you
--- aim, sit down or stand up, or something covers the screen. Only the
--- ammo in your weapon, a menu freeing the mouse, and a mod changing
--- your most health send no event, so those are looked at each frame,
--- and only while you're alive with a weapon out.
+-- then: health as it or your most health changes (healthChanged),
+-- everything as you spawn or die, the ammo card as you draw a weapon,
+-- and the crosshair as you aim, sit down or stand up, a menu frees the
+-- mouse, or something covers the screen. Only the ammo in your weapon
+-- sends no event, so it's looked at each frame, and only while you're
+-- alive holding a weapon that uses ammo.
 
 local aim = Input.action("aim")
 local resized = { health = true, ammo = true }
@@ -253,13 +253,14 @@ end
 
 local frameListener: Connection? = nil
 
+local function isHoldingAmmo(): boolean
+    local weapon = if isPlaying() then LocalPlayer.activeWeapon else nil
+    return weapon ~= nil and weapon.magazineSize > 0
+end
+
 local function everyFrame()
     showAmmo()
-    showCrosshair()
-    if LocalPlayer.maxHealth ~= health.max then
-        showHealth()
-    end
-    if not (isPlaying() and LocalPlayer.activeWeapon) and frameListener then
+    if not isHoldingAmmo() and frameListener then
         frameListener:disconnect()
         frameListener = nil
     end
@@ -269,7 +270,7 @@ local function showAll()
     showHealth()
     showAmmo()
     showCrosshair()
-    if isPlaying() and LocalPlayer.activeWeapon and not frameListener then
+    if isHoldingAmmo() and not frameListener then
         frameListener = Events.Update:connect(everyFrame)
     end
 end
@@ -299,6 +300,7 @@ Messages.listen("base:hud_covered", function(data: any)
 end)
 
 aim.pressed:connect(showCrosshair)
+Events.MouseFreeChanged:connect(showCrosshair)
 aim.released:connect(showCrosshair)
 Events.LocalPlayerSpawned:connect(showAll)
 Events.LocalPlayerDied:connect(showAll)
