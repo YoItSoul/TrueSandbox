@@ -24,7 +24,7 @@ end)
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `weapon` | `WeaponDescriptor \| string` | A descriptor, or a name like `rifle` or `my_mod:rifle`. |
-| `hook` | `(shot: Shot) -> ()` |  |
+| `hook` | `(shot: Shot) -> ()` | Your code for each shot. It gets the `shot`, below. |
 
 ## Returns
 
@@ -35,10 +35,11 @@ The `shot` your hook gets:
 | Field or signal | Type | Description |
 | --- | --- | --- |
 | `player` | `Person` | Who fired. It's a player or a character. |
-| `weapon`, `slot` |  | `slot` is `nil` if the weapon was taken away as it fired. |
+| `weapon` | `ServerWeapon` | The weapon that fired. |
+| `slot` | `WeaponSlot?` | Its slot. It's `nil` if the weapon was taken away as it fired. |
 | `origin` | `vector` | Where the shooter's eye is. |
 | `direction` | `vector` | Which way the shot goes, with spread applied. |
 | `lookDirection` | `vector` | Which way the shooter is looking, without spread. |
-| `isAiming` | `boolean` |  |
+| `isAiming` | `boolean` | Whether the shooter was aiming. |
 | `spread`, `damage`, `range` | `number` | The current values, with attachments included. |
 | `charge` | `number` | From 0 to 1. It's 1 for a weapon without `charge`. |

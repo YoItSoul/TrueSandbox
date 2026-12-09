@@ -23,7 +23,7 @@ Weapons.defineHold({ name = "rifle", arms = "operator_arms", feel = "ak105", gri
 | `arms` | `string` | The arms rig to use. |
 | `feel` | `string?` | The handling file. A melee hold's can have a `melee_motion`, the swing's path for the arms. |
 | `gripPoint` | `vector?` | Where a gun's origin goes, measured from the arms' `hold_bone`. Forward is +Z. |
-| `animations` | `{ [string]: string }` | The clip to play at each moment, like `idle` or `reload`. |
+| `animations` | `{ [string]: string }?` | The clip to play at each moment, like `idle` or `reload`. |
 | `magazineInHand` | `MagazineInHandSettings?` | When the left hand carries the magazine during a reload, as `{ reload = { from, to }, reloadEmpty = { from, to } }`: shares of each reload clip from 0 to 1. See [a magazine in the hand](/api/weapons/#a-magazine-in-the-hand). |
 
 ## Returns

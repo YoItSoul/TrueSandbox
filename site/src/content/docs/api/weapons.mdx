@@ -46,7 +46,7 @@ This holds in single-player too, since your game always builds its world from wh
 
 ## Defining a weapon
 
-Only `name` and `slot` are needed; every field is on [`Weapons.define`](/api/weapons/define/).
+Only `name` and `slot` are needed. Every field is on [`Weapons.define`](/api/weapons/define/).
 
 <Members area="weapons" group="Defining" />
 
@@ -58,16 +58,16 @@ Every weapon and attachment defined when a game starts, a server's own included,
 
 ### Effects
 
-`effects` names the muzzle flash, the casing, and the impact ([effects](/api/effects/)); `""` turns one off. An impact effect named like `bullet_impact_metal` in the same mod plays on surfaces marked `surface = "metal"`, and hits on players use the surface `flesh`.
+`effects` names the muzzle flash, the casing, and the impact ([effects](/api/effects/)), and `""` turns one off. An impact effect named like `bullet_impact_metal` in the same mod plays on surfaces marked `surface = "metal"`, and hits on players use the surface `flesh`.
 
 ### Recoil: the aim and the gun
 
 A gun has two kinds of recoil, and they do different jobs:
 
-- **`recoil` is the aim kick.** Each shot throws where you aim up and a little to the side, and the next shot goes there unless you pull back down. The server works it out, so it's the same for everyone and it's where shots really go. It decides how hard a gun is to control, so it belongs to the weapon and the game mode: players can't turn it off in their settings.
-- **`gunRecoil` is how the gun moves in your hands.** It tips up, turns, rolls, and comes back at you, then settles. You see it in first person, and everyone else sees it on your body. It never changes where shots go.
+- `recoil` is the aim kick. Each shot throws where you aim up and a little to the side, and the next shot goes there unless you pull back down. The server works it out, so it's the same for everyone and it's where shots really go. It decides how hard a gun is to control, so it belongs to the weapon and the game mode: players can't turn it off in their settings.
+- `gunRecoil` is how the gun moves in your hands. It tips up, turns, rolls, and comes back at you, then settles. You see it in first person, and everyone else sees it on your body. It never changes where shots go.
 
-Each shot varies a little either way, about 15%, and a gun firing on its own keeps moving until you stop. A gun gives back what it was given in `weapon.gunRecoil` (`nil` when it has none).
+Each shot varies a little either way, about 15%, and a gun firing on its own keeps moving until you stop. A weapon's [descriptor](#finding-a-weapon) gives back what it was given in `gunRecoil` (`nil` when it has none).
 
 A gun without `gunRecoil` uses the recoil in its `feel` file, if that has one: the tactical weapons pack's guns each have their own, read from the pack when it's built. A gun with neither doesn't move.
 
@@ -77,11 +77,11 @@ Recoil looks the same however fast the game draws: it moves on the game's own cl
 
 ## Melee weapons
 
-Give a weapon a `melee` field and it swings by itself. Each swing lifts it, then chops it down and through, and the blow lands `blowSeconds` later on the server's clock, sweeping an arc in front of the player (across, and a little above and below where they look). The blow hurts players and characters (`kind = "melee"`), breaks what can break, shoves objects, shatters windows, and shows the weapon's impact effect and the surface's impact sound where it lands. `WeaponFired` comes when the blow lands, with its first hit, or `nil` for a miss. A blow that lands jolts the swinger's view by `hitKick` degrees (1.5 unless given), so a hit feels like it struck something. A miss swings on through: the next swing waits `missSeconds` instead of the usual time between swings (`roundsPerMinute`). With `fireMode = "auto"`, holding fire keeps swinging; with `semi`, the default, each swing takes a press.
+Give a weapon a `melee` field and it swings by itself. Each swing lifts it, then chops it down and through, and the blow lands `blowSeconds` later on the server's clock, sweeping an arc in front of the player (across, and a little above and below where they look). The blow hurts players and characters (`kind = "melee"`), breaks what can break, shoves objects, shatters windows, and shows the weapon's impact effect and the surface's impact sound where it lands. `WeaponFired` comes when the blow lands, with its first hit, or `nil` for a miss. A blow that lands jolts the swinger's view by `hitKick` degrees (1.5 unless given), so a hit feels like it struck something. A miss swings on through: the next swing waits `missSeconds` instead of the usual time between swings (`roundsPerMinute`). With `fireMode = "auto"`, holding fire keeps swinging. With `semi`, the default, each swing takes a press.
 
-`animation` is the swing bodies play: a rigged model's clip, or an animation pack's clip like `"ual:Sword_Attack"`, fitted to each body. A hold's `feel` file can give the exact path in first person (`melee_motion`, positions and rotations sampled over time); Base's crowbar comes down through the crosshair.
+`animation` is the swing bodies play: a rigged model's clip, or an animation pack's clip like `"ual:Sword_Attack"`, fitted to each body. A hold's `feel` file can give the exact path in first person (`melee_motion`, positions and rotations sampled over time), and Base's crowbar comes down through the crosshair.
 
-```luau
+```lua
 local Crowbar = Weapons.define({
     name = "crowbar",
     slot = "melee",
@@ -157,7 +157,7 @@ Change `holdOffset`, `aimPoint`, `muzzlePoint`, and `ejectPoint` while you play:
 
 <Members area="weapons" group="Lining up" />
 
-Tuning changes your own game at once. In a game you host it changes the server's too, and the server sends it to every player's game, those that join later included, so everyone sees the gun held and firing from the same spots; a guest's tuning stays in their own game. It lasts until the game ends. The **Weapon Lab** (type `weapon_lab` in the [console](/api/console/#the-games-console) with a gun out) is built on these: pick a point, nudge it with the arrow keys while aiming, see markers on the gun, and copy the result as code for your `Weapons.define`.
+Tuning changes your own game at once. In a game you host it changes the server's too, and the server sends it to every player's game, those that join later included, so everyone sees the gun held and firing from the same spots. A guest's tuning stays in their own game. It lasts until the game ends. The **Weapon Lab** (type `weapon_lab` in the [console](/api/console/#the-games-console) with a gun out) is built on these: pick a point, nudge it with the arrow keys while aiming, see markers on the gun, and copy the result as code for your `Weapons.define`.
 
 ## Custom firing
 
@@ -183,7 +183,7 @@ end)
 
 The engine still counts ammo, follows the fire mode and rate, and plays the gun's animations and recoil. `WeaponFired` still fires, with the first hit your code made.
 
-A weapon has one firing hook per mod: setting it again replaces the old one. `Weapons.onFire` gives back a connection; call `disconnect()` on it to go back to the weapon's normal shot.
+A weapon has one firing hook per mod: setting it again replaces the old one. `Weapons.onFire` gives back a connection. Call `disconnect()` on it to go back to the weapon's normal shot.
 
 ### The shot
 
@@ -197,7 +197,7 @@ A weapon has one firing hook per mod: setting it again replaces the old one. `We
 
 Projectiles fly, fall, bounce, and stick. Launch one from `onFire` with `shot:projectile`, or from anywhere on the server with `Weapons.projectile`:
 
-```lua
+```lua server
 local bolt = Weapons.projectile({
     origin = vector.create(0, 2, 0),
     direction = vector.create(0, 0, -1),
@@ -214,7 +214,7 @@ Every option and field is on [`Weapons.projectile`](/api/weapons/projectile/).
 
 A missile that flies to where you aimed, after dropping from its pod:
 
-```lua given="pod: vector, aimedAt: vector"
+```lua server given="pod: vector, aimedAt: vector"
 Weapons.projectile({
     origin = pod,
     velocity = vector.create(10, -2, 0), -- kicked out sideways
@@ -225,7 +225,10 @@ Weapons.projectile({
     turnSpeed = 260,
     acceleration = 150,
     maxSpeed = 60,
-    onHit = function(missile) Damage.explode({ preset = "frag", position = missile.position }); missile:destroy() end,
+    onHit = function(missile)
+        Damage.explode({ preset = "frag", position = missile.position })
+        missile:destroy()
+    end,
     onExpire = function(missile) Damage.explode({ preset = "frag", position = missile.position }) end,
 })
 ```
@@ -236,9 +239,9 @@ The base game mod `odd_weapons` (in `base/`) has a shotgun, a grenade launcher, 
 
 ## Tools and buttons
 
-Not every weapon shoots. Give a weapon `kind = "tool"` and it never fires on its own; instead, listen to its buttons on the server with `Weapons.onAction`:
+Not every weapon shoots. Give a weapon `kind = "tool"` and it never fires on its own. Instead, listen to its buttons on the server with `Weapons.onAction`:
 
-```luau given="MyTool: WeaponDescriptor"
+```lua server given="MyTool: WeaponDescriptor"
 Weapons.onAction(MyTool, function(person, action, isDown)
     if action == "fire" and isDown then
         Log.info(`{person.name} clicked with the tool`)
@@ -264,13 +267,13 @@ Those numbers are where the hand starts. A game mode changes them on the server 
 
 ### The tool gun
 
-The base mod `tools` is the other tool Sandbox players start with, written the same way. R switches tools and left click uses them. Lasso tools (like Weld, Rope, and Hinge) join two objects: lasso the first, then the one to connect it to. Whip tools (like Paint, Balloon, and Remove) change one object. Others place things exactly, pose ragdolls, and place cameras. Read `base/tools` to see how to add your own tools; its README shows how. A game mode shortens its reach or makes it wait between uses with `tools:setup` on the server.
+The base mod `tools` is the other tool Sandbox players start with, written the same way. R switches tools and left click uses them. Lasso tools (like Weld, Rope, and Hinge) join two objects: lasso the first, then the one to connect it to. Whip tools (like Paint, Balloon, and Remove) change one object. Others place things exactly, pose ragdolls, and place cameras. Read `base/tools` to see how to add your own tools. Its README shows how. A game mode shortens its reach or makes it wait between uses with `tools:setup` on the server.
 
 ## Finding a weapon
 
 Any mod can use a weapon another mod defined:
 
-```lua given="player: ServerPlayer"
+```lua server given="player: ServerPlayer"
 local rifle = Weapons.get("rifle_basic")
 if rifle then
     player:giveWeapon(rifle)
@@ -300,7 +303,7 @@ local BigMagazine = Weapons.defineAttachment({
 })
 ```
 
-```lua given="player: ServerPlayer, Rifle: WeaponDescriptor, RedDot: AttachmentDescriptor"
+```lua server given="player: ServerPlayer, Rifle: WeaponDescriptor, RedDot: AttachmentDescriptor"
 player:giveWeapon(Rifle, { attachments = { optic = RedDot, magazine = "big_magazine" } })
 ```
 
@@ -318,7 +321,7 @@ local Scope = Weapons.defineAttachment({
 })
 ```
 
-You can pass an attachment, or just its name. `Weapons.getAttachment(name)` finds one any mod defined; its `model` is `nil` when it has none. Wrong slots and unknown names give clear errors.
+You can pass an attachment, or just its name. `Weapons.getAttachment(name)` finds one any mod defined, and its `model` is `nil` when it has none. Wrong slots and unknown names give clear errors.
 
 ## Aiming
 
@@ -332,7 +335,7 @@ Holding `aim` brings the weapon to the middle of the screen, zooms the view by t
 
 Wherever these take a weapon, they take a carried weapon, a weapon definition, or a weapon's name (`"rifle"`, or `"basic_weapons:rifle"` for another mod's). Text is always a weapon's name. A slot goes in a table, so the two can't be mixed up:
 
-```lua given="player: ServerPlayer"
+```lua server given="player: ServerPlayer"
 player:giveWeapon("rifle")
 player:equip({ slot = "secondary" })      -- whatever's first in the secondary slot
 player:removeWeapon({ slot = "melee" })   -- everything in the melee slot
@@ -344,7 +347,7 @@ A name no mod defined is an error, except in `hasWeapon`, which answers `false`.
 
 `player.weaponsAway = true` puts the weapon in the player's hands away, with its holster animation, and keeps every weapon away: firing, aiming, reloading, the fire mode key, and the weapon keys do nothing. A weapon you give or `equip` meanwhile waits. `false` draws the one that was out, or the one you equipped. The vehicles mod does this for drivers, so their hands are on the wheel.
 
-```lua given="player: ServerPlayer"
+```lua server given="player: ServerPlayer"
 player.weaponsAway = true  -- hands busy: climbing, carrying, driving
 player.weaponsAway = false -- the same weapon comes back out
 ```
@@ -355,7 +358,7 @@ Players carry weapons in slots. Each slot holds a list, in the order the weapons
 
 The built-in slots are `primary` (1), `secondary` (2), `melee` (3), `tool` (4), and `utility` (5), and each holds up to 9 weapons. The number keys follow that order, so a mode that lists its own slots moves the keys with them. A game mode can change that with `Weapons.setSlots` on the server, which lists the slots in order with how many each holds:
 
-```lua
+```lua server
 -- A tactical mode: one weapon per slot, so a new gun replaces the old one.
 Weapons.setSlots({
     { name = "primary", holds = 1 },
@@ -368,9 +371,9 @@ A weapon can name a slot of its own. Slots that aren't listed come after the lis
 
 #### Numbered slots
 
-Sandbox works like most sandbox games instead: each weapon picks its own number key with `slotNumber` (1 to 9; keys 1 to 6 are bound at first), and weapons on the same number go in `priority` order, lowest first, then by name. The hand is slot 1, priority 1, so it's first. A game mode turns this on, on the server; the server sends it to every player's game, so the HUD and the keys follow:
+Sandbox works like most sandbox games instead: each weapon picks its own number key with `slotNumber` (1 to 9, with keys 1 to 6 bound at first), and weapons on the same number go in `priority` order, lowest first, then by name. The hand is slot 1, priority 1, so it's first. A game mode turns this on, on the server. The server sends it to every player's game, so the HUD and the keys follow:
 
-```lua
+```lua server
 Weapons.setSlotStyle("numbers") -- or "categories", the default
 ```
 
@@ -394,9 +397,9 @@ For the HUD, use `LocalPlayer.bind.ammo` and `LocalPlayer.bind.reserveAmmo`:
 
 ## Events
 
-<Realms server />
-
 <Members area="events" group="Weapons" />
+
+`ActiveWeaponChanged` fires on both sides. On a player's game it fires for every player whose state reaches that game, not just you. The other weapon events are only on the server.
 
 A hit on a player does the weapon's `damage` times the [body part's multiplier](/api/damage/). A hit on an object gives it a small push.
 

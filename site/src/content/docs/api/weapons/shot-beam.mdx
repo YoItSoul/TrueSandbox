@@ -11,7 +11,7 @@ guide: /api/weapons/#the-shot
 
 Fires a ray and draws a beam to the hit.
 
-```lua
+```lua server
 Weapons.onFire("my_gun", function(shot)
     shot:beam({ style = "lightning", width = 0.05 })
 end)
@@ -21,9 +21,10 @@ end)
 
 | Option | Type | Description |
 | --- | --- | --- |
-| Every `hitscan` option |  |  |
-| `style` | `string` | It's `lightning`, `laser`, or `rope`. |
-| `width`, `duration`, `brightness`, `sag`, `color` |  |  |
+| Every [`hitscan`](/api/weapons/shot-hitscan/) option |  | `direction`, `spread`, `damage`, `range`, and `push` work the same. |
+| `style` | `BeamStyle?` | It's `lightning`, `laser`, or `rope`. |
+| `width`, `duration`, `brightness`, `sag` | `number?` | How wide it is in meters, how long it lasts in seconds, how bright it glows, and how far a rope hangs down in the middle, as on [`Effects.beam`](/api/effects/beam/). |
+| `color` | `Color?` | Its color. |
 | `reach` | `number?` | How far from the beam in meters players are sent it, as on [`Effects.beam`](/api/effects/beam/). A beam shows where its shooter is, so it never reaches a player the shooter is hidden from. |
 
 ## Returns

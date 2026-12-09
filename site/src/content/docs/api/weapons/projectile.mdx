@@ -11,7 +11,7 @@ guide: /api/weapons/#projectiles
 
 Launches a projectile from anywhere on the server.
 
-```lua
+```lua server
 local bolt = Weapons.projectile({
     origin = vector.create(0, 2, 0),
     direction = vector.create(0, 0, -1),
@@ -27,22 +27,22 @@ local bolt = Weapons.projectile({
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `origin` | `vector` | You have to give one, unless you use `shot:projectile`, which fills it in. |
-| `direction` + `speed`, or `velocity` |  | In meters a second. The default speed is 30. |
-| `gravity` | `number` | The default is 1. |
-| `drag` | `number` | The default is 0. |
-| `lifetime` | `number` | How long it lasts, in seconds. The default is 10. |
-| `bounces`, `bounciness` | `number` | They default to 0 and 0.5. |
-| `stick` | `boolean` | Makes it stick to what it hits and ride along with it. |
-| `damage`, `push` | `number` | Both default to 0. Damage goes through `PlayerHit`. |
-| `model`, `modelRotation` |  | They only change how it looks. |
-| `owner` | `ServerPlayer?` |  |
-| `onHit` | `(projectile, hit) -> ()` | Runs after every hit. |
-| `onExpire` | `(projectile) -> ()` | Runs when its lifetime ends or it reaches `target`. |
+| `origin` | `vector?` | You have to give one, unless you use `shot:projectile`, which fills it in. |
+| `direction` + `speed`, or `velocity` | `vector?`, `number?`, `vector?` | Which way and how fast it flies, in meters a second. The default speed is 30. |
+| `gravity` | `number?` | The default is 1. |
+| `drag` | `number?` | The default is 0. |
+| `lifetime` | `number?` | How long it lasts, in seconds. The default is 10. |
+| `bounces`, `bounciness` | `number?` | They default to 0 and 0.5. |
+| `stick` | `boolean?` | Makes it stick to what it hits and ride along with it. |
+| `damage`, `push` | `number?` | Both default to 0. Damage goes through `PlayerHit`. |
+| `model`, `modelRotation` | `string?`, `vector?` | The model drawn for it, and how that model is turned. They only change how it looks. |
+| `owner` | `ServerPlayer?` | Who fired it. It passes through its owner for its first 0.2 seconds, so a shooter doesn't hit their own shot. The engine gives the owner no other credit: damage in `onHit` is whatever your mod deals, and [`Damage.explode`](/api/damage/) takes its own `owner`. |
+| `onHit` | `((projectile: Projectile, hit: ServerRaycastHit) -> ())?` | Runs after every hit. |
+| `onExpire` | `((projectile: Projectile) -> ())?` | Runs when its lifetime ends or it reaches `target`. |
 | `target` | `vector?` | It steers to this point, then expires. |
-| `turnSpeed` | `number` | In degrees a second. The default is 180. `turnRate` is an old name for `turnSpeed`. It still works, but it's deprecated. |
-| `acceleration`, `maxSpeed` | `number` | They apply while it steers. |
-| `steerAfterSeconds` | `number` | How long it waits before it starts to steer. The default is 0. |
+| `turnSpeed` | `number?` | In degrees a second. The default is 180. `turnRate` is an old name for `turnSpeed`. It still works, but it's deprecated. |
+| `acceleration`, `maxSpeed` | `number?` | They apply while it steers. |
+| `steerAfterSeconds` | `number?` | How long it waits before it starts to steer. The default is 0. `steerAfter` is an old name for it. It still works, but it's deprecated. |
 | `trail` | `string?` | An [effect](/api/effects/) that follows it. It needs a `model`. |
 
 ## Returns
@@ -54,6 +54,6 @@ local bolt = Weapons.projectile({
 | `position`, `velocity` | `vector` | You can change them. |
 | `target` | `vector?` | You can change it. Set it to `nil` to stop steering. |
 | `age` | `number` | How old it is, in seconds. |
-| `owner` | `ServerPlayer?` |  |
+| `owner` | `ServerPlayer?` | Who fired it: the shooter, or the player you named. It's `nil` when there's neither. |
 
 When it hits something, it deals its damage and push first. Then `onHit` runs. Then it bounces, sticks, comes to rest, or disappears.

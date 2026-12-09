@@ -25,4 +25,6 @@ end)
 | `player` | `ServerPlayer` / `Player` | Who drew a weapon or put theirs away. |
 | `weapon` | `ServerWeapon?` / `Weapon?` | It's `nil` when they put their weapon away. |
 
+On a player's game it fires for every player whose state reaches that game, not just you, so check `player == LocalPlayer` to follow your own.
+
 It only fires when the weapon in hand is different from the last one you heard about, and only for a weapon the player still carries.

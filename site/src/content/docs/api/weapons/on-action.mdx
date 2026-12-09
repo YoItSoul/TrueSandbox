@@ -11,7 +11,7 @@ guide: /api/weapons/#tools-and-buttons
 
 Handles a weapon's buttons, for tools and for guns. On a gun, it runs alongside the normal shots.
 
-```lua given="MyTool: WeaponDescriptor"
+```lua server given="MyTool: WeaponDescriptor"
 Weapons.onAction(MyTool, function(person, action, isDown)
     if action == "fire" and isDown then
         print(person.name)

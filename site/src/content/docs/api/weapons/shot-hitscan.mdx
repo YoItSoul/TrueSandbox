@@ -11,7 +11,7 @@ guide: /api/weapons/#the-shot
 
 Fires one ray, like the default shot.
 
-```lua
+```lua server
 Weapons.onFire("my_gun", function(shot)
     shot:hitscan({ spread = 5 })
 end)
@@ -21,10 +21,10 @@ end)
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `direction` | `vector` | The default is `shot.direction`. |
-| `spread` | `number` | How far the ray can stray around the look direction, in degrees. |
-| `damage`, `range` | `number` | They default to the weapon's own. |
-| `push` | `number` | The default is the damage times 0.05. |
+| `direction` | `vector?` | The default is `shot.direction`. |
+| `spread` | `number?` | How far the ray can stray around the look direction, in degrees. |
+| `damage`, `range` | `number?` | They default to the weapon's own. |
+| `push` | `number?` | The default is the damage times 0.05. |
 
 ## Returns
 

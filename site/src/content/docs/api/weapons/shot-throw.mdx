@@ -11,7 +11,7 @@ guide: /api/weapons/#the-shot
 
 Throws a physics object, keeping the thrower's velocity.
 
-```lua
+```lua server
 Weapons.onFire("my_gun", function(shot)
     local grenade = shot:throw({ model = "my_mod:grenade", speed = 15 })
 end)
@@ -22,9 +22,9 @@ end)
 | Option | Type | Description |
 | --- | --- | --- |
 | `model` | `string` | You have to give one. |
-| `speed` | `number` | The default is 12. |
-| `spin` | `number` | The default is 360° a second. |
-| `tags` | `{ string }?` |  |
+| `speed` | `number?` | The default is 12. |
+| `spin` | `number?` | The default is 360° a second. |
+| `tags` | `{ string }?` | The tags it spawns with. |
 
 ## Returns
 

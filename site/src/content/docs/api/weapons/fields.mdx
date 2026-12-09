@@ -12,26 +12,30 @@ guide: /api/weapons/#reading-weapons
 The fields every carried weapon has.
 
 ```lua client
-local weapon = LocalPlayer.activeWeapon
-if weapon then
-    print(weapon.title, weapon.ammo, weapon.reserveAmmo)
-end
+Events.ActiveWeaponChanged:connect(function(player, weapon)
+    if weapon and player == LocalPlayer then
+        print(weapon.title, weapon.ammo, weapon.reserveAmmo)
+    end
+end)
 ```
 
 Two reads of the same carried weapon are equal, so `player.activeWeapon == weapon` tells you whether that weapon is the one out.
 
-## Returns
+## Fields
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `id`, `name`, `title` | `string` | The full id, the name, and the name players see. |
-| `slot`, `slotNumber`, `priority` |  |  |
-| `magazineSize` | `number` |  |
-| `ammo`, `reserveAmmo` | `number` | You can change them on the server. On other players' weapons, they read 0. |
-| `fireMode` | `FireMode` |  |
-| `charge` | `number` | From 0 to 1. |
+| `id` | `string` | The full id, like `"my_mod:rifle"`. |
+| `name` | `string` | The name it was defined with. |
+| `title` | `string` | The name players see. |
+| `slot` | `WeaponSlot` | The slot it's carried in, like `"primary"`. |
+| `slotNumber`, `priority` | `number` | Its number key and its order on that key, for [numbered slots](/api/weapons/set-slot-style/). |
+| `magazineSize` | `number` | How many rounds a full magazine holds. An attachment with a `magazineSize` replaces the weapon's own, and this includes it. |
+| `ammo`, `reserveAmmo` | `number` | The rounds in the magazine, and the rounds carried for it. The server can change them. On other players' weapons, they read 0. |
+| `fireMode` | `FireMode` | The fire mode it's set to now: `"semi"`, `"auto"`, or `"burst"`. |
+| `charge` | `number` | How far it's charged, from 0 to 1. |
 | `isActive` | `boolean` | It's `true` while the weapon is in hand. |
 | `attachments` | `{ [string]: string }` | The full id of each attachment, by slot. |
-| `tags` | `{ string }` |  |
+| `tags` | `{ string }` | The tags its definition gave it. |
 
 Other players' games only see the weapon in someone's hands. For the HUD, bind `LocalPlayer.bind.ammo` and `bind.reserveAmmo`.

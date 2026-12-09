@@ -10,7 +10,7 @@ guide: /api/weapons/#the-shot
 
 Launches a projectile from the shooter's eye, and the shooter owns it. It flies along `shot.direction`.
 
-```lua
+```lua server
 Weapons.onFire("my_gun", function(shot)
     shot:projectile({ speed = 25, bounces = 4, lifetime = 2.5 })
 end)

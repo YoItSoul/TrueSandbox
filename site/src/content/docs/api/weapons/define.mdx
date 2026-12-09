@@ -36,7 +36,7 @@ return table.freeze({ Rifle = Rifle })
 | `magazineNode` | `string?` | The node in the gun's model that is its magazine, which rides in the left hand during a reload. See [a magazine in the hand](/api/weapons/#a-magazine-in-the-hand). |
 | `magazineInHand` | `MagazineInHandSettings?` | When the left hand carries the magazine, as `{ reload = { from, to }, reloadEmpty = { from, to } }`. It wins over the hold's. |
 | `magazineSize`, `reserveAmmo` | `number?` | They default to 30 and 90. With `magazineSize = 0`, the weapon needs no ammo. |
-| `fireMode`, `fireModes` | `FireMode` | `semi`, `auto`, or `burst`. The default is `semi`. `fireModes` lists the modes a player can switch between. |
+| `fireMode`, `fireModes` | `FireMode?`, `{ FireMode }?` | `semi`, `auto`, or `burst`. The default is `semi`. `fireModes` lists the modes a player can switch between. |
 | `burstRounds` | `number?` | How many rounds a burst fires. The default is 3. |
 | `roundsPerMinute`, `damage`, `range`, `spread` | `number?` | They default to 600, 25, 300 m, and 0.5°. |
 | `reloadSeconds`, `emptyReloadSeconds` | `number?` | They default to 2 and 2.5. |
@@ -44,15 +44,15 @@ return table.freeze({ Rifle = Rifle })
 | `cycleSeconds` | `number?` | The least time from one shot to the next, like a bolt or pump being worked. It wins over `roundsPerMinute` when it's longer. The default is 0. |
 | `drawSeconds`, `holsterSeconds`, `quickSwitchSeconds` | `number?` | They default to 0.5, 0.4, and 0.25. |
 | `equipSeconds` | `number?` | How long a player's first draw of the weapon takes, while its `equip` animation plays. Later draws take `drawSeconds`. |
-| `kind` | `"weapon" \| "tool"` | A tool never fires. Use [`onAction`](/api/weapons/on-action/) to handle its buttons. |
+| `kind` | `("weapon" \| "tool")?` | A tool never fires. Use [`onAction`](/api/weapons/on-action/) to handle its buttons. |
 | `charge` | `ChargeSettings?` | Makes the weapon charge, as `{ seconds, minCharge, whenFull }`. It fires when you let go, or when it's full. |
 | `recoil` | `RecoilSettings?` | The aim kick, as `{ kick, sideways, recovery, recoveryDelay }`. It changes where shots go. |
 | `gunRecoil` | `GunRecoilSettings?` | How the gun moves in your hands, as `{ pitch, yaw, roll, kickback, rise, whileAiming, speed }`. It's only for show. |
 | `melee` | `MeleeSettings?` | Makes the weapon swing by itself, as `{ range, arc, damage, push, blowSeconds, missSeconds, hitKick, animation }`. `hitKick` is how many degrees the swinger's view jolts when the blow lands on something, 1.5 unless given, and 0 for none. `animation` is the swing bodies play: a rigged model's clip, or an animation pack's clip like `"ual:Sword_Attack"`. |
 | `sounds`, `animations` | `{ [string]: string }?` | A sound or clip for each moment, like `fire`, `reload`, `reloadEmpty`, `draw`, and `holster`. Animations also have `idle`, `quickDraw`, `inspect`, `equip`, and more. |
 | `aimZoom` | `number?` | How much aiming zooms the view. The default is 1.25. |
-| `attachmentSlots`, `mounts` |  | The weapon's attachment slots, and where each one mounts on the model. |
-| `tags` | `{ string }?` |  |
+| `attachmentSlots`, `mounts` | `{ string }?`, `{ [string]: vector }?` | The weapon's attachment slots, and where each one mounts on the model. |
+| `tags` | `{ string }?` | Tags every one of these weapons carries, read back as `weapon.tags`. |
 | `positions` | `WeaponPositionSettings?` | Its `holdOffset`, `aimPoint`, `muzzlePoint`, and `ejectPoint`, in model space. |
 | `viewMotion` | `ViewMotionSettings?` | How the gun moves in first person when the weapon has no arms or hold. |
 | `effects` | `WeaponEffectSettings?` | The `muzzle`, `casing`, and `impact` effect names. Use `""` for none. |
