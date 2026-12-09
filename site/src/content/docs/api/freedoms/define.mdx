@@ -9,9 +9,9 @@ related: [Freedoms.all, ServerPlayer:useFreedom, ServerEvents.FreedomChanged]
 guide: /api/freedoms/
 ---
 
-Adds a freedom of your mod's own. It gets a switch on the spawn menu's Server tab, a line in server.toml's `[freedoms]`, and a permission, `freedom:<name>`, like noclip and god. Define it when your mod loads; defining it again (after a reload) updates it.
+Adds a freedom of your mod's own. It gets a switch on the spawn menu's Server tab, a line in server.toml's `[freedoms]`, and a permission, `freedom:<name>`, like noclip and god. Define it when your mod loads. Defining it again, after a reload, updates it.
 
-```lua
+```lua server
 Freedoms.define("jetpack", {
     title = "fly with a jetpack",
     default = "everyone",
@@ -45,5 +45,8 @@ Freedoms.define("jetpack", {
 | When | Error |
 | --- | --- |
 | The name has capitals or spaces. | `A freedom's name is up to 32 lowercase letters, digits, and _, like "jetpack", not "Jet Pack".` |
-| Another mod, or the game, has the name. | `The freedom "noclip" is already the game's own. Give yours a name of its own.` |
-| No title, or a long one. | `Say what the freedom lets a player do, in up to 80 letters, ...` |
+| Another mod, or the game, has the name. | `The freedom "noclip" is already the game's own. Give yours a name of its own.` or `The freedom "jetpack" is already defined by other_mod. Give yours a name of its own.` |
+| No title, or a long one. | `Say what the freedom lets a player do, in up to 80 letters, to finish "Everyone may ...": { title = "fly with a jetpack" }.` |
+| `default` isn't a known kind of player. | `Who may use a freedom is "everyone", "staff", "nobody", or a role's name, like "vip", not "Admins".` |
+| There are 64 freedoms already. | `A server has room for 64 freedoms, and this one is full.` |
+| A field it doesn't have. | `Freedoms.define doesn't take "key". It takes title, default, onToggled.` |

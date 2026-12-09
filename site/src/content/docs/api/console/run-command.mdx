@@ -12,7 +12,7 @@ Runs a command line as if someone typed it, like `"kick bea griefing"`. A leadin
 
 ```lua server given="player: ServerPlayer, line: string"
 if not Console.runCommand(line, player) then
-    print("There's no command by that name")
+    print("There's no command by that name.")
 end
 ```
 
@@ -21,7 +21,7 @@ end
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `text` | `string` | The command line. |
-| `caller` | `ServerPlayer?` | Server only. Who it runs as. Without it, it runs as the server window. |
+| `caller` | `ServerPlayer?` | On the server only, who it runs as. Without it, it runs as the server window. |
 
 ## Returns
 

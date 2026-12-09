@@ -18,8 +18,8 @@ A look changes how the world is drawn on the player's screen. Your HUD stays sha
 | Look | Style |
 | --- | --- |
 | `default` | The normal look. |
-| `bodycam` | Wide lens, color fringing, and video compression, like body camera footage. |
-| `cinematic` | Film style: black bars above and below, warmer colors with more contrast, and darker corners. |
+| `bodycam` | It has a wide lens, color fringing, and video compression, like body camera footage. |
+| `cinematic` | It's a film style, with black bars above and below, warmer colors with more contrast, and darker corners. |
 
 <Example name="looks/cinematic" />
 
@@ -51,9 +51,9 @@ A window with the world blurred behind it, like the spawn menu's:
 
 <Realms client />
 
-The player's graphics and screen settings, from the game's settings window. Mods can read them, never change them.
+`Graphics.current` gives back the player's graphics and screen settings, from the game's settings window. Mods can read them, but never change them.
 
-```lua
+```lua client
 local graphics = Graphics.current()
 print(graphics.preset, graphics.vsync) -- "high", "on"
 ```
@@ -75,9 +75,9 @@ A first run picks a preset by timing a short test on the graphics card, behind t
 
 <Realms client />
 
-The player's comfort and accessibility choices, from the Accessibility and Controls tabs of the game's settings window. Mods read them, never change them. The game applies most of them itself, and the rest are for your mod to follow.
+`Accessibility.current` gives back the player's comfort and accessibility choices, from the Accessibility and Controls tabs of the game's settings window. Mods read them, but never change them. The game applies most of them itself, and the rest are for your mod to follow.
 
-```lua given="label: UILabel"
+```lua client given="label: UILabel"
 local choice = Accessibility.current()
 if choice.highContrast then
     label.color = UI.getTheme().colors.text
@@ -88,5 +88,5 @@ Each choice, what the game does with it, and what your mod should do are on [`Ac
 
 Choices that would help one player against another, like crosshairs, brightness, or how much recoil moves your aim, aren't here: they're the game mode's to decide.
 
-In mods a server sent, `calmerFlashes` and `lessBlood` are `nil`: the game applies both itself, and a server has no need to know who may be photosensitive. Everything else is there for every mod.
+In mods a server sent, `calmerFlashes` and `lessBlood` are `nil`. The game applies both itself, and a server has no need to know who may be photosensitive. Everything else is there for every mod.
 

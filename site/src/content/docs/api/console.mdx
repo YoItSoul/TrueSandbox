@@ -26,9 +26,9 @@ What happens to the code:
 - It runs as its own small mod called `prompt`, with the same services, rules, time limit, and [store of script time](/api/timers/#how-much-time-scripts-get) as any script on that side. What the player types into the game's console runs apart from it, as `console`, and never reaches `Log.since`.
 - An expression, like `1 + 2`, logs its value: `[prompt] 3`. Turning the value into text runs under the same time limit, so a `__tostring` that errors or never finishes is an error in the log, not a frozen game. Anything else runs as statements.
 - The code is logged first, starting with `> `. Errors are logged with a hint about the usual fix.
-- Locals last only for that one line; use a global to keep something: `crate = Entities.spawn("crate_small", vector.create(0, 2, 0))`.
+- Locals last only for that one line. Use a global to keep something, like `crate = Entities.spawn("crate_small", vector.create(0, 2, 0))`.
 
-**Not in a server's mods.** In every mod a joined server plays, `Console.run` is an error: "Console.run doesn't work in mods a server plays". That includes the player's own copies of mods the server plays, since those run on the server's say-so. So nothing a server or a website sends can become code on a player's game. The player's other mods keep it, and so does every mod in single player or in a game the player hosts.
+`Console.run` doesn't work in a server's mods. In every mod a joined server plays, it's an error: `Console.run doesn't work in mods a server plays: they can't turn text into code on the player's game. Put the code in the mod's own scripts.` That includes the player's own copies of mods the server plays, since those run on the server's say-so. So nothing a server or a website sends can become code on a player's game. The player's other mods keep it, and so does every mod in single player or in a game the player hosts.
 
 Read the results with [`Log.since`](/api/log/#reading-the-log). Only the host's typed code runs on the server. On someone else's server, `"server"` runs nothing and logs why: your game has no server side there, so use `"client"`.
 
@@ -38,7 +38,7 @@ Read the results with [`Log.since`](/api/log/#reading-the-log). Only the host's 
 
 A command is a word a host types into the server window (where a dedicated server runs), or a player types in chat after a `/`. Your mod adds one with `Console.command`, and decides itself who may use it.
 
-```lua
+```lua server
 local HEAL = Permissions.define("heal", { description = "Heal anyone with /heal", default = "admin" })
 
 Console.command("heal", { help = "heal <name>: fills their health" }, function(caller, text)
@@ -72,7 +72,7 @@ The same three functions work on the client, for commands that only touch the pl
 `Console.command`, `Console.runCommand`, and `Console.commands` work the same way here. The game's own command names are refused, and on someone else's server, the mods it plays only see and run the commands of the mods it plays.
 
 - They're apart from the server's: a command added on the client is never in chat or the server window, and a server command isn't in `Console.commands()` on the client.
-- The game's own windows only open right after a click on your mod's own widget (`UI.openSettings`, `UI.openMods`, `UI.report`), and `UI.copy` too. The Enter that ran your command counts, for your mod alone and for one call; nothing else typed into the console does. See [Copying text](/api/ui/#copying-text).
+- The game's own windows only open right after a click on your mod's own widget (`UI.openSettings`, `UI.openMods`, `UI.report`), and `UI.copy` too. The Enter that ran your command counts, for your mod alone and for one call. Nothing else typed into the console does. See [Copying text](/api/ui/#copying-text).
 - `help` is the console's: it lists the game's commands, then these.
 
 Base's own commands:
@@ -89,7 +89,7 @@ Only `admin` has a key to start with (F3), so the other F keys are free for your
 
 ### Pinning a thing
 
-The inspector's card follows whatever you look at. `inspector_pin` pins it instead: a window holds it still while you look around, as a tree you open and close, with what it is, where it is, its body, looks, tags, the values your game can see ([`valueKeys`](/api/entities/value-keys/)), and its joints. Pick a joint and its line turns bold; open it (double click or Enter) and the window pins the thing at its other end, so you can walk along a contraption one joint at a time. **Copy** copies what the window shows. Another mod can pin something with `Messages.post("inspector:pin", { id = thing.id })`, as here:
+The inspector's card follows whatever you look at. `inspector_pin` pins it instead: a window holds it still while you look around, as a tree you open and close, with what it is, where it is, its body, looks, tags, the values your game can see ([`valueKeys`](/api/entities/value-keys/)), and its joints. Pick a joint and its line turns bold. Open it (double click or Enter) and the window pins the thing at its other end, so you can walk along a contraption one joint at a time. **Copy** copies what the window shows. Another mod can pin something with `Messages.post("inspector:pin", { id = thing.id })`, as here:
 
 <Example name="inspector/pinned" />
 
@@ -99,10 +99,10 @@ Press the key under **Escape**, left of **1** (**`** or **~** on most keyboards)
 
 The console is part of the game, like the settings window: no mod or server can remove it, replace it, cover it, or keep it from opening.
 
-- **Its key is the game's.** It opens before any menu, text box, or mod sees the key, and never types a **`** anywhere. No action can have the key (`Input.action` and `Input.setDefaultKeys` say so), and no mod hears it.
-- **It draws over everything**: every mod's UI at any `level`, the game's windows, the loading screen, and drop-down lists and tooltips, which it closes as it opens.
-- **It keeps the keyboard.** While it's open, `widget:focus()` waits until it closes, a menu's list doesn't open, and clicks don't reach anything under it.
-- **What the player types stays theirs.** Your mod hears no key or action while it's open, reads every action as up, and gets only the rest of the line typed after its own command's name. Luau typed there runs apart from `Console.run`, and its lines never reach `Log.since`.
+- Its key is the game's. It opens before any menu, text box, or mod sees the key, and never types a **`** anywhere. No action can have the key (`Input.action` and `Input.setDefaultKeys` say so), and no mod hears it.
+- It draws over everything: every mod's UI at any `level`, the game's windows, the loading screen, and drop-down lists and tooltips, which it closes as it opens.
+- It keeps the keyboard. While it's open, `widget:focus()` waits until it closes, a menu's list doesn't open, and clicks don't reach anything under it.
+- What the player types stays theirs. Your mod hears no key or action while it's open, reads every action as up, and gets only the rest of the line typed after its own command's name. Luau typed there runs apart from `Console.run`, and its lines never reach `Log.since`.
 
 What's in it:
 
@@ -113,7 +113,7 @@ What's in it:
 | **Filter** | Shows only lines with a mod's id or some text. |
 | **Copy**, **Clear** | Copies the lines you can see, for a bug report, or empties the log. |
 | **Runs on** | Where typed Luau runs: your own game (UI, Input, Sounds...) or, in a game you start or host, the server (Entities.spawn, Physics.weld, damage...). On someone else's server your game has no server side, so it's your game only. |
-| The box | A line whose first word is a command runs that command, and the console closes so you see what it opened. Anything else runs as Luau: an expression shows its value (`#Players.all()`), statements run (`for _, player in Players.all() do Log.info(player.name) end`). **Up** and **Down** bring back earlier lines. For **`** in text, use `string.format` or `..`; **Shift** and the key still types **~**, for `~=`. |
+| The box | A line whose first word is a command runs that command, and the console closes so you see what it opened. Anything else runs as Luau: an expression shows its value (`#Players.all()`), and statements run (`for _, player in Players.all() do Log.info(player.name) end`). **Up** and **Down** bring back earlier lines. For **`** in text, use `string.format` or `..`. **Shift** and the key still types **~**, for `~=`. |
 | The buttons | **Settings**, **Mods**, **Report a problem**, **Main menu**, and **Quit game**: the same as their commands, for a mouse or a controller. |
 
 **`**, **Escape**, or **B** closes it.
@@ -130,6 +130,7 @@ The game's own commands, which no mod can take, change, or run:
 | `mods setup-editor <mod id>` | Sets up one of your own mods for VS Code again, the way **Make a new mod** does ([Editor setup](/start/editor-setup/#set-up-a-mod-again)). |
 | `help` | Every command: the game's, then each mod's. |
 | `clear` | Empties the log. |
+| `replay save`, `replay play`, or `replay pause` | Keeps or watches a [replay](/play/replays/). |
 | `screenshot` | Saves what you see, without the HUD or menus, as a 1920 by 1080 WebP in the `screenshots` folder of the game's data folder. |
 
-This used to be Base's console mod; it's part of the game now. Your mod adds commands with `Console.command` and reads the log with [`Log.since`](/api/log/#reading-the-log).
+This used to be Base's console mod, and it's part of the game now. Your mod adds commands with `Console.command` and reads the log with [`Log.since`](/api/log/#reading-the-log).

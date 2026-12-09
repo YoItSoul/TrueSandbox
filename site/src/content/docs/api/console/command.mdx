@@ -27,7 +27,7 @@ end)
 | --- | --- | --- |
 | `name` | `string` | 1 to 32 lowercase letters, digits, or `_`. |
 | `options` | `ConsoleCommandOptions` | `help` says how to use it, like `"heal <name>: fills their health"`. The `help` command lists it. |
-| `handler` |  | On the server, `(caller: ServerPlayer?, text: string)`, with `nil` for the server window. On a player's game, `(text: string)`. `text` is the rest of the line after the name. |
+| `handler` | `(caller: ServerPlayer?, text: string) -> ()` or `(text: string) -> ()` | On the server, `(caller: ServerPlayer?, text: string)`, with `nil` for the server window. On a player's game, `(text: string)`. `text` is the rest of the line after the name. |
 
 ## Returns
 
@@ -37,6 +37,9 @@ end)
 
 | When | Error |
 | --- | --- |
-| Another mod already has that name. | The message says so. On someone else's server, the mods it plays are told only that it's another mod's, not whose. |
-| On a player's game, the name is one of the game's own. | `leave`, `disconnect`, `quit`, `exit`, `report`, `settings`, `mods`, `help`, and `clear` are refused. |
-| On the server, the name is `stop`, `quit`, or `exit`. | They're the server window's own: they [stop the server cleanly](/host/keep-it-running/#stopping-it). |
+| Another mod already has that name. | `The command "heal" is already other_mod's. Pick another name, or turn that mod off.` On someone else's server, the mods it plays are told only `The command "heal" is already another mod's. Pick another name.` |
+| The name isn't 1 to 32 lowercase letters, digits, or `_`. | `A command's name is 1 to 32 lowercase letters, digits, or _, like "kick" or "give_rank", not "Heal!".` |
+| The name is `help`. | `"help" is built in: it lists every command with its help text.` |
+| On a player's game, the name is one of the game's own: `leave`, `disconnect`, `quit`, `exit`, `report`, `settings`, `mods`, `clear`, `screenshot`, or `replay`. | `"quit" is the game console's own command, and no mod can take it, so leaving, quitting, and reporting always work. Pick another name.` |
+| On the server, the name is `stop`, `quit`, or `exit`, which [stop the server cleanly](/host/keep-it-running/#stopping-it). | `"stop" is the server console's own command, and no mod can take it, so the host can always stop the server cleanly. Pick another name.` |
+| `help` is missing or empty. | `Say what the command does, like { help = "kick <player>: removes them" }.` |

@@ -8,9 +8,9 @@ related: [Freedoms.unlock, ServerEvents.FreedomChanged]
 guide: /api/freedoms/#who-may
 ---
 
-Turns a freedom off for everyone, whatever the host ticked, while your game's own rules need it: a round in progress, a race, a hide-and-seek. Players using it are brought down and told your reason; trying to switch it on tells them too. Lock it only for as long as the rule lasts, and [unlock](/api/freedoms/unlock/) it after, so the host's choice counts again.
+Turns a freedom off for everyone, whatever the host ticked, while your game's own rules need it: a round in progress, a race, a hide-and-seek. Players using it are brought down and told your reason, and trying to switch it on tells them too. Lock it only for as long as the rule lasts, and [unlock](/api/freedoms/unlock/) it after, so the host's choice counts again.
 
-```lua
+```lua server
 Messages.listen("traitor:phase", function(data: any)
     if data.phase == "playing" then
         Freedoms.lock("noclip", "Not during a round.")
@@ -28,3 +28,10 @@ end)
 | `reason` | `string` | Why, in a sentence players read, up to 200 letters. |
 
 Each mod's lock is its own: one mod's unlock leaves another's lock in place.
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| No freedom has that name. | `No freedom is called "fly". The game has noclip and god, and a mod adds its own with Freedoms.define.` |
+| `reason` is empty or longer than 200 letters. | `Say why, in up to 200 letters, for the players it stops: "Nobody flies during a round."` |

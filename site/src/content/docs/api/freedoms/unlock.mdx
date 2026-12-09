@@ -8,9 +8,9 @@ related: [Freedoms.lock]
 guide: /api/freedoms/#who-may
 ---
 
-Lifts your mod's [lock](/api/freedoms/lock/) on a freedom. Players switch it on again themselves; nothing comes back on by itself.
+Lifts your mod's [lock](/api/freedoms/lock/) on a freedom. Players switch it on again themselves, and nothing comes back on by itself.
 
-```lua
+```lua server
 Freedoms.unlock("noclip")
 ```
 
@@ -19,3 +19,9 @@ Freedoms.unlock("noclip")
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `name` | `string` | The freedom. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| No freedom has that name. | `No freedom is called "fly". The game has noclip and god, and a mod adds its own with Freedoms.define.` |

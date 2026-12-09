@@ -14,7 +14,7 @@ import Example from '../../../../components/Example.astro';
 Draws layers over the world on your screen: exposure and color, bloom, a vignette, grain, color fringing, sharpening, and black bars. Each layer is optional and does nothing when you leave it out.
 
 ```lua client
-Looks.set({ contrast = 1.2, saturation = 0.8, tint = { r = 1, g = 0.95, b = 0.85 }, vignette = 0.4, letterbox = 2.39 })
+Looks.set({ contrast = 1.2, saturation = 0.8, tint = Color.new(1, 0.95, 0.85), vignette = 0.4, letterbox = 2.39 })
 Looks.set(nil) -- every layer off
 ```
 
@@ -55,4 +55,5 @@ Looks.set(nil) -- every layer off
 | When | Error |
 | --- | --- |
 | `letterbox` is neither 0 nor from 1 to 4. | `letterbox is a width-to-height ratio from 1 to 4, like 2.39, or 0 for none.` |
-| Another number is out of its range, or a field isn't one of these. | The message names the field and its range, or the fields there are. |
+| Another number is out of its range. | `contrast goes from 0 to 2, not 3.` |
+| A field isn't one of these. | `Looks.set doesn't take "blur". It takes exposure, brightness, contrast, saturation, tint, bloom, bloomThreshold, vignette, vignetteSoftness, grain, aberration, sharpen, letterbox.` |

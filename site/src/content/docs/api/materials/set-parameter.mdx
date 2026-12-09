@@ -19,8 +19,8 @@ Adjusts the effect a preset gave an object, or a uniform of the [mod shader](/st
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `entity` | `Entity` | The object, after `usePreset`. |
-| `name` | `MaterialParameter \| string` | A shader's uniform, by its name in the shader, or one of its preset's parameters. `paint` has `color`. `wind_foliage` has `windStrength`, `windSpeed`, and `color`. `water` has `color`, `waveHeight`, and `waveSpeed`. `glass` has `color` and `roughness`, and `emissive` has `color` and `brightness`. |
+| `entity` | `Entity` | The object, after `usePreset` or `useShader`. On the server, it's a `ServerEntity`. |
+| `name` | `MaterialParameter \| string` | On the server, it's a `string`. It names a shader's uniform, by its name in the shader, or one of its preset's parameters. `paint` has `color`. `wind_foliage` has `windStrength`, `windSpeed`, and `color`. `water` has `color`, `waveHeight`, and `waveSpeed`. `glass` has `color` and `roughness`, and `emissive` has `color` and `brightness`. |
 | `value` | `MaterialValue \| boolean \| string` | A number, a [Color](/api/types/#color), or a vector. A shader's `bool` uniform takes a boolean too, and a `sampler2D` a picture's path in a mod, like `"assets/textures/noise.png"`. |
 
 ## Errors
@@ -30,3 +30,4 @@ Adjusts the effect a preset gave an object, or a uniform of the [mod shader](/st
 | The entity has no preset yet. | `This entity has no preset yet. Call Materials.usePreset first.` |
 | The preset doesn't have that parameter. | `The glass preset has no "brightness". It has:` followed by its parameters. |
 | A number parameter gets something else. | `roughness must be a number.` |
+| A shader parameter is another kind of value, like a table. | `A shader's parameters are numbers, booleans, vectors, Colors, and pictures from a mod.` |

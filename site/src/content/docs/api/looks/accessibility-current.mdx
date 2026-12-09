@@ -11,7 +11,7 @@ guide: /api/looks/#accessibility
 
 Gives back the player's comfort and accessibility choices, from the Accessibility and Controls tabs of the game's settings window. Mods read them, but never change them. The game applies most of them itself, and the rest are for your mod to follow.
 
-```lua given="label: UILabel"
+```lua client given="label: UILabel"
 if Accessibility.current().highContrast then
     label.color = UI.getTheme().colors.text
 end
@@ -21,7 +21,7 @@ end
 
 `CurrentAccessibility`.
 
-| Field or signal | Type | Description |
+| Field | Type | Description |
 | --- | --- | --- |
 | `textScale` | `number` | The game grows all UI by it, yours included, from 0.8 to 2. Leave room around fixed pixel sizes. |
 | `highContrast` | `boolean` | The game outlines all text. Use solid backgrounds behind your HUD text. |

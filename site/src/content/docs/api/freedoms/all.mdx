@@ -9,7 +9,7 @@ related: [Freedoms.define, Player:canUse]
 guide: /api/freedoms/
 ---
 
-On the server, every freedom in the order it was defined, noclip and god first, for menus that choose them. On a player's game, the same freedoms as they are for `LocalPlayer`: whether they may use each, why not, and whether it's on.
+Gives back every freedom. On the server, they come in the order they were defined, noclip and god first, for menus that choose them. On a player's game, they come as they are for `LocalPlayer`, with whether they may use each, why not, and whether it's on.
 
 ```lua server
 for _, freedom in Freedoms.all() do

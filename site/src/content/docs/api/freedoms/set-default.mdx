@@ -8,9 +8,9 @@ related: [Freedoms.set, Freedoms.lock]
 guide: /api/freedoms/#who-may
 ---
 
-For game modes: who may use a freedom when the host hasn't said. Sandbox lets everyone fly; a competitive mode says nothing, and nobody does.
+Sets who may use a freedom when the host hasn't said. It's for game modes. Sandbox lets everyone fly, and a competitive mode says nothing, so nobody does.
 
-```lua
+```lua server
 Freedoms.setDefault("noclip", "everyone")
 Freedoms.setDefault("god", "everyone")
 ```
@@ -26,4 +26,6 @@ Freedoms.setDefault("god", "everyone")
 
 | When | Error |
 | --- | --- |
+| No freedom has that name. | `No freedom is called "fly". The game has noclip and god, and a mod adds its own with Freedoms.define.` |
+| `who` isn't a known kind of player. | `Who may use a freedom is "everyone", "staff", "nobody", or a role's name, like "vip", not "Admins".` |
 | A mod that isn't a game mode calls it. | `Freedoms.setDefault is for game modes. A mod's own freedom says its default in Freedoms.define.` |

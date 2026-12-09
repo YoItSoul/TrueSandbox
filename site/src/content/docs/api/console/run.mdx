@@ -11,7 +11,7 @@ guide: /api/console/
 
 Runs Luau code on your own game or the server, after your script finishes, during the same frame. Read the results with [`Log.since`](/api/log/since/).
 
-```lua
+```lua client
 Console.run("#Players.all()")
 ```
 
@@ -28,4 +28,6 @@ It runs as its own small mod called `prompt`, with the same services, rules, and
 
 | When | Error |
 | --- | --- |
-| A joined server plays your mod. | `Console.run doesn't work in mods a server plays` |
+| A joined server plays your mod. | `Console.run doesn't work in mods a server plays: they can't turn text into code on the player's game. Put the code in the mod's own scripts.` |
+| `realm` isn't `"client"` or `"server"`. | `Console.run's realm must be "server" or "client".` |
+| 64 pieces of code are already waiting this frame. | `Console.run already has 64 pieces of code waiting for this frame.` |

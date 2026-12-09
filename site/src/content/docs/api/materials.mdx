@@ -21,9 +21,9 @@ On a player's game, `Materials` changes only that player's screen. Each entity g
 | --- | --- |
 | `paint` | Tints the object's own colors, like a coat of paint. |
 | `wind_foliage` | Plants and trees sway in the wind, in one flat color. |
-| `water` | Moving water surface. |
-| `glass` | See-through glass. |
-| `emissive` | Glows. |
+| `water` | It's a moving water surface. |
+| `glass` | It's see-through glass. |
+| `emissive` | It glows. |
 
 Presets work on every graphics preset.
 
@@ -35,11 +35,11 @@ The same small crate in each one, from the left: as it was, then `paint`, `wind_
 
 | Preset | Parameters |
 | --- | --- |
-| `paint` | `color`: tints the object's own colors, like paint on top |
-| `wind_foliage` | `windStrength`, `windSpeed`, `color` |
-| `water` | `color`, `waveHeight`, `waveSpeed` |
-| `glass` | `color`, `roughness` |
-| `emissive` | `color`, `brightness` |
+| `paint` | It has `color`, which tints the object's own colors, like paint on top. |
+| `wind_foliage` | It has `windStrength`, `windSpeed`, and `color`. |
+| `water` | It has `color`, `waveHeight`, and `waveSpeed`. |
+| `glass` | It has `color` and `roughness`. |
+| `emissive` | It has `color` and `brightness`. |
 
 Call `usePreset` before `setParameter`. If you ask for a parameter a preset doesn't have, the error lists the ones it does.
 

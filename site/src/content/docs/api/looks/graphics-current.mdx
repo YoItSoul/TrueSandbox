@@ -11,7 +11,7 @@ guide: /api/looks/#graphics
 
 Gives back the player's graphics and screen settings, from the game's settings window. Mods can read them, but never change them.
 
-```lua
+```lua client
 local graphics = Graphics.current()
 print(graphics.preset, graphics.vsync)
 ```
@@ -20,12 +20,12 @@ print(graphics.preset, graphics.vsync)
 
 `CurrentGraphics`.
 
-| Field or signal | Type | Description |
+| Field | Type | Description |
 | --- | --- | --- |
 | `preset` | `GraphicsPreset \| "custom"` | `"low"`, `"medium"`, `"high"`, or `"ultra"`. It's `"custom"` when the parts below don't match one. |
 | `liveLighting` | `boolean` | Light bouncing around rooms, worked out as you play. It's the costliest part. |
 | `shadows` | `ShadowQuality` | `"low"`, `"medium"`, `"high"`, or `"ultra"`. High and Ultra add fine shadows where things touch. |
-| `fog`, `fogDetail` |  | Fog in the air on maps that have it, and the smoke of effects. `fogDetail` is `"low"` or `"high"`. |
+| `fog`, `fogDetail` | `boolean`, `FogDetail` | Fog in the air on maps that have it, and the smoke of effects. `fogDetail` is `"low"` or `"high"`. |
 | `screenEffects` | `boolean` | Glow, and the shading and bounce light below. |
 | `occlusion` | `CornerShading` | Soft shadow where things meet: `"map"` only where the map asks, `"on"`, or `"high"`. A map can still turn it off for itself. |
 | `bounceLight` | `BounceLight` | Light bouncing onto what's near, from what's on screen: `"map"` or `"on"`. |
@@ -42,4 +42,4 @@ print(graphics.preset, graphics.vsync)
 | `displayMode` | `DisplayMode` | `"windowed"`, `"borderless"`, or `"fullscreen"`. |
 | `frameLimit` | `number` | The most frames a second, or 0 for no limit. |
 | `variableRefresh` | `boolean` | FreeSync or G-Sync: fullscreen with vsync, held a few frames under the screen's refresh rate. |
-| `photo`, `photoScale`, `focusDistance` |  | Photo quality, for screenshots and filming. The world is drawn at `photoScale`, from 1 to 2, times the screen's size, and kept sharp about `focusDistance` meters away, where 0 is no blur. No preset turns it on, it's never saved, and it's off again when a game starts or ends. |
+| `photo`, `photoScale`, `focusDistance` | `boolean`, `number`, `number` | Photo quality, for screenshots and filming. The world is drawn at `photoScale`, from 1 to 2, times the screen's size, and kept sharp about `focusDistance` meters away, where 0 is no blur. No preset turns it on, it's never saved, and it's off again when a game starts or ends. |

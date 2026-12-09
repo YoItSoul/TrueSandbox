@@ -58,5 +58,5 @@ Nothing. `Looks.getFogOfWar()` gives back the settings in use, or `nil` when it'
 | More than 512 squares on a side. | `Fog of war has at most 512 cells on a side. Make cellSize bigger or the area smaller.` |
 | `exploredBrightness` is out of range. | `exploredBrightness goes from 0 to 1.` |
 | `settings` is neither a table nor `false`. | `Looks.setFogOfWar takes its settings, or false to turn it off.` |
-| A setting it doesn't have. | `Looks.setFogOfWar doesn't take "range".` |
+| A setting it doesn't have. | `Looks.setFogOfWar doesn't take "range". It takes position, size, cellSize, sightRange, exploredBrightness.` |
 | `revealFogOfWar`'s radius is out of range. | `The radius to reveal goes from 0 to 500 meters.` |

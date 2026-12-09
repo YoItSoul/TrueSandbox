@@ -21,7 +21,7 @@ mark:destroy()
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `shape` | `("circle" \| "ring" \| "cone" \| "box" \| "line")?` | `"circle"` by default. |
+| `shape` | `("circle" \| "ring" \| "cone" \| "box" \| "line")?` | Its shape. It's `"circle"` by default. |
 | `position` | `vector` | Where it lies: the middle of a circle, ring, or box, or where a cone or line starts. It lies on anything within 3 m above or below. You have to give it. |
 | `normal` | `vector?` | The way the surface faces, for a mark on a wall or a ceiling, like a bullet hole: `vector.create(1, 0, 0)` for a wall facing +x. Up by default. A mark with a normal other than up lies on anything within 10 cm of its surface, so it doesn't paint through the wall. |
 | `radius` | `number?` | A circle's, ring's, or cone's size, from 0 to 100 meters. 2 by default. |
@@ -29,10 +29,10 @@ mark:destroy()
 | `length` | `number?` | A box's or line's length, from 0 to 100 meters. 4 by default. |
 | `spread` | `number?` | How wide a cone is, from 0 to 360 degrees. 60 by default. |
 | `facing` | `number?` | Which way a cone, box, or line points: degrees about its normal, from -360 to 360, with 0 toward -z on the ground. |
-| `color` | `Color?` | White by default. |
+| `color` | `Color?` | Its color. It's white by default. |
 | `fillSeconds` | `number?` | A brighter fill grows across it over these seconds, at the same moment on every screen, up to 3600. None by default. |
 | `duration` | `number?` | It removes itself after these seconds, up to 3600. It stays until `destroy` by default. |
-| `viewers` | `{ ServerPlayer }?` | On the server only: the players who see it. Everyone when it's left out, nobody with `{}`. |
+| `viewers` | `{ ServerPlayer }?` | On the server only, the players who see it. Everyone when it's left out, nobody with `{}`. |
 
 ## Returns
 
@@ -53,7 +53,7 @@ blood:showTo(witness)
 | No `position`. | `A mark needs a position, where it lies on the ground.` |
 | An unknown `shape`. | `A mark's shape is "circle", "ring", "cone", "box", or "line", not "square".` |
 | A number out of its range. | `radius goes from 0 to 100.` |
-| An option it doesn't have. | `Decals.add doesn't take "size".` |
+| An option it doesn't have. | `Decals.add doesn't take "size". It takes shape, position, normal, radius, width, length, spread, facing, color, fillSeconds, duration, viewers.` |
 | `viewers` on a player's game. | `viewers is for the server, which decides who sees a mark. A player's game's marks are only ever seen there.` |
 | 512 marks already. | `A game can have at most 512 marks at once. Destroy some, or give them a duration.` |
 | A zero `normal`. | `normal is the way the surface faces, like vector.create(0, 0, 1), not a zero vector.` |
