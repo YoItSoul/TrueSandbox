@@ -5,7 +5,7 @@ description: Pose people, set up cameras, animate everything on a timeline with 
 
 import { Aside } from '@astrojs/starlight/components';
 
-Sandbox has what you need to make a short film or a poster without leaving the game: tools to pose bodies, hands, and faces, film cameras with their own looks, a timeline that animates anything, and replays you can render to a video. Everything here is on the tool gun (press **R** to step through tools, or **E** for the tool menu) and in the game console (the key under **Escape**). On a controller, the tools' arrow keys are on the D-pad, and holding LB gives the D-pad the rest; each tool's card shows your buttons.
+Sandbox has what you need to make a short film or a poster without leaving the game: tools to pose bodies, hands, and faces, film cameras with their own looks, a timeline that animates anything, and replays you can render to a video. Everything here is on the tool gun (press **R** to step through tools, or **E** for the tool menu) and in the game console (the key under **Escape**). On a controller, the tools' arrow keys are on the D-pad, and holding LB gives the D-pad the rest. Each tool's card shows your buttons.
 
 ## 1. Set the scene
 
@@ -13,11 +13,11 @@ Spawn your actors from the spawn menu as ragdolls, and the props around them. Th
 
 **Pose** picks the bone you aim at and holds the body still. The arrow keys turn the bone, **P** opens 28 ready-made poses (sitting, kneeling, running, waving, hands on hips, and more), and **M** mirrors the pose. Hold **Alt** to move a hand or foot instead, with the arrows or a middle-mouse drag, and the arm or leg bends to reach it. **Alt + Home** and **Alt + End** draw the bone bigger or smaller, for a cartoon head or long fingers.
 
-![Five bare grey human figures, each in one of the Pose tool's built-in poses: hands on hips, a hand to the chin, pointing ahead, running mid-stride, and both arms raised, cheering](../../../assets/api/tools/pose_presets.webp)
+![Five bare gray human figures, each in one of the Pose tool's built-in poses: hands on hips, a hand to the chin, pointing ahead, running mid-stride, and both arms raised, cheering](../../../assets/api/tools/pose_presets.webp)
 
 **Finger** poses a hand: click near it, then **Up** and **Down** curl the fingers and **Home** steps through 20 shapes like a fist, pointing, thumbs up, or holding a mug. A right click copies the hand to the other one.
 
-**Face** opens the jaw, aims the eyes (a right click makes them look where you aim, or at you), and steps through 33 expressions with **Home**. Bodies made with face shape keys get the whole face; ours act with the mouth and the eyes.
+**Face** opens the jaw, aims the eyes (a right click makes them look where you aim, or at you), and steps through 33 expressions with **Home**. Bodies made with face shape keys get the whole face. Ours act with the mouth and the eyes.
 
 ## 2. Set up cameras
 
@@ -31,11 +31,11 @@ Spawn your actors from the spawn menu as ragdolls, and the props around them. Th
 
 ![Two wooden crates, the big one lifted partway with see-through ghosts at its keys before and after, and the Timeline's strip in the tool card: seconds along the top, a row of key marks for each crate, and the red playhead](../../../assets/api/tools/timeline.webp)
 
-- **End** changes how a key eases into the next: smooth, straight, hold, or a curve like ease in, overshoot, or snap. **B** lets you drag the curve's handles with the arrows.
+- End changes how a key eases into the next: smooth, straight, hold, or a curve like ease in, overshoot, or snap. **B** lets you drag the curve's handles with the arrows.
 - Hold **Shift** while you scrub to drag keys, or **Alt** to copy them. **Delete** removes them.
-- **J** ties the thing you last keyed to what you aim at: it follows it, or aims at it, or stays where it is.
-- **O** shows ghosts of a thing at its keys either side, so you can see where it's going.
-- **Insert** makes a new shot, and **Page Up** and **Page Down** switch between them: up to 8 timelines of your own.
+- J ties the thing you last keyed to what you aim at. It follows it, or aims at it, or stays where it is.
+- O shows ghosts of a thing at its keys either side, so you can see where it's going.
+- Insert makes a new shot, and **Page Up** and **Page Down** switch between them, with up to 8 timelines of your own.
 
 Add sound from the console: `timeline_sound <sound>` puts a clip at the playhead. Aim at a ragdoll as you add it, and it speaks the line, its jaw moving with the sound. `timeline_unsound` takes clips off.
 

@@ -37,16 +37,16 @@ authors = ["You"]
 offers = ["spawns", "team_spawns"]
 ```
 
-`offers` is what the map has for game modes: a free-for-all might need `spawns`, a team mode `team_spawns` ([every field](/start/mod-format/#modtoml)).
+`offers` is what the map has for game modes. A free-for-all might need `spawns`, and a team mode `team_spawns` ([every field](/start/mod-format/#modtoml)).
 
 ## Build it
 
-- **One Blender unit is one meter.** A door is about 2 m tall, a player 1.8 m.
-- **The world origin is where the map is placed.** Blender's up (Z) is the game's up.
-- **Apply scale and rotation** before export (**Object > Apply > All Transforms**, Ctrl+A), or a mesh scaled in object mode comes in the wrong size.
-- **Materials:** the Principled BSDF's base color, roughness, metallic, and normal map come through. Pictures are packed into the `.glb`, at most 8192 pixels a side. Name a material after a game texture, like `true/concrete`, to use that instead, with no picture in your file; any mod's work the same way (`<mod id>/<texture>`).
-- **Lights:** Point, Spot, and Sun lights come in with the map ([Lights](#lights)).
-- **Grass:** give the ground's model a `surface` like `"grass"` in `models.toml`, and the game can scatter grass over it ([Grass](/start/mod-format/#grass)).
+- One Blender unit is one meter. A door is about 2 m tall, and a player 1.8 m.
+- The world origin is where the map is placed. Blender's up (Z) is the game's up.
+- Apply scale and rotation before export (**Object > Apply > All Transforms**, Ctrl+A), or a mesh scaled in object mode comes in the wrong size.
+- The Principled BSDF's base color, roughness, metallic, and normal map come through. Pictures are packed into the `.glb`, at most 8192 pixels a side. Name a material after a game texture, like `true/concrete`, to use that instead, with no picture in your file. Any mod's work the same way (`<mod id>/<texture>`).
+- Point, Spot, and Sun lights come in with the map ([Lights](#lights)).
+- For grass, give the ground's model a `surface` like `"grass"` in `models.toml`, and the game can scatter grass over it ([Grass](/start/mod-format/#grass)).
 
 ## Export
 
@@ -75,12 +75,12 @@ mass = 1000
 surface = "concrete"
 ```
 
-`collision = "exact"` makes every triangle solid; exact models never move. `surface` picks the footstep and bullet impact sounds.
+`collision = "exact"` makes every triangle solid. Exact models never move. `surface` picks the footstep and bullet impact sounds.
 
-- **Detailed objects** (a car, a full shelf) make exact collision slow to build and catch players on every bump. Use a shared prop through a `prop` marker (below), which has its own simple collision and costs players no download. For your own, give the detailed mesh the custom property `collision` = `none` (drawn, not solid) and add a plain box over it with `collision` = `only` (solid, never drawn).
-- **Grime** (stains, leaks, dirt): a plane a centimeter in front of the wall with the custom property `look` = `grime`. Its picture multiplies whatever is behind it, light or shadow: white changes nothing, gray darkens. It's never solid. Hide it from the bake (Disable in Renders), since the game draws it on top.
-- **Reflections:** add a Cube empty filling each room with the custom property `kind` = `reflection_probe`. The game captures the room from it once the map loads and uses it for reflections inside that box. Without one, reflections indoors show the sky.
-- **Cut-outs** (painted lines, leaves, fences with holes): connect the picture's alpha to the shader's Alpha through a Math node set to Round, and the export marks it as a cut-out. Baked cut-outs take the baked light. Glass and anything half see-through is lit live instead: keep it out of the bake.
+- Detailed objects (a car, a full shelf) make exact collision slow to build and catch players on every bump. Use a shared prop through a `prop` marker (below), which has its own simple collision and costs players no download. For your own, give the detailed mesh the custom property `collision` = `none` (drawn, not solid) and add a plain box over it with `collision` = `only` (solid, never drawn).
+- For grime, like stains, leaks, and dirt, put a plane a centimeter in front of the wall with the custom property `look` = `grime`. Its picture multiplies whatever is behind it, light or shadow. White changes nothing, and gray darkens. It's never solid. Hide it from the bake (Disable in Renders), since the game draws it on top.
+- For reflections, add a Cube empty filling each room with the custom property `kind` = `reflection_probe`. The game captures the room from it once the map loads and uses it for reflections inside that box. Without one, reflections indoors show the sky.
+- For cut-outs, like painted lines, leaves, and fences with holes, connect the picture's alpha to the shader's Alpha through a Math node set to Round, and the export marks it as a cut-out. Baked cut-outs take the baked light. Glass and anything half see-through is lit live instead, so keep it out of the bake.
 
 ## Place it
 
@@ -121,7 +121,7 @@ Messages.post("map:zones", { zones = {
 
 ### Markers
 
-Place points in Blender instead: an **Empty** with the custom property `kind` (like `info_team_spawn` or `door`) and any others you want (like `team`). Exported with **Custom Properties**, every empty with a `kind` reaches the script through [`Maps.points`](/api/maps/), as TrenchBroom's entities do:
+You can place points in Blender instead, as an **Empty** with the custom property `kind` (like `info_team_spawn` or `door`) and any others you want (like `team`). Exported with **Custom Properties**, every empty with a `kind` reaches the script through [`Maps.points`](/api/maps/), as TrenchBroom's entities do:
 
 ```lua title="server/layout.luau"
 for _, point in Maps.points("my_lot") do
@@ -151,16 +151,16 @@ Every light in the `.glb` becomes a game light with its color, and every one cas
 
 | In Blender | In the game |
 | --- | --- |
-| Point light, 100 W | A lamp of brightness 1, reaching about 8 m |
-| Point light, 400 W | Brightness 4, reaching about 14 m |
-| Spot light | The same, with the same cone |
-| Sun, strength 1 | Sunlight of strength 1 |
+| Point light, 100 W | It's a lamp of brightness 1, reaching about 8 m. |
+| Point light, 400 W | It's brightness 4, reaching about 14 m. |
+| Spot light | It's the same, with the same cone. |
+| Sun, strength 1 | It's sunlight of strength 1. |
 
-Live lights cost a little every frame and their shadows more. A room or two is fine; for a whole level, bake them.
+Live lights cost a little every frame and their shadows more. A room or two is fine. For a whole level, bake them.
 
 ## Baked lighting
 
-A bake works out the light on every surface once, in Blender, and saves it as a picture, the lightmap, which the game draws on the map: soft shadows, bounced light, and color bleeding, at no cost while playing.
+A bake works out the light on every surface once, in Blender, and saves it as a picture, the lightmap, which the game draws on the map. It gives soft shadows, bounced light, and color bleeding, at no cost while playing.
 
 | The lightmap | In the game |
 | --- | --- |
@@ -195,7 +195,7 @@ lightmap_range = 8.0
 | Field | What it does |
 | --- | --- |
 | `lightmap` | The baked picture, inside `assets/`. The model needs a second UV map (the script makes one). |
-| `lightmap_brightness` | How bright the baked light is drawn. `1.0` is as baked; raise it if the map looks dark. |
+| `lightmap_brightness` | How bright the baked light is drawn. `1.0` is as baked. Raise it if the map looks dark. |
 | `lightmap_range` | The `--range` it was baked with, so light brighter than white comes out right. Leave it out for an ordinary bake. |
 
 ### Script options
@@ -207,14 +207,14 @@ lightmap_range = 8.0
 | `--size` | `2048` | The lightmap's width and height in pixels. Bigger is sharper and uses more memory. |
 | `--samples` | `256` | Cycles samples. More is smoother and slower. |
 | `--margin` | `4` | Pixels left around each piece, so light doesn't bleed across edges. |
-| `--range` | `1` | The brightest light kept, as a multiple of white. `8` keeps bright lamps from clipping; give the same number as `lightmap_range`. |
+| `--range` | `1` | The brightest light kept, as a multiple of white. `8` keeps bright lamps from clipping. Give the same number as `lightmap_range`. |
 
 It uses your graphics card when Cycles can, and doesn't save your `.blend`. Bake again after every change.
 
 ### Lights that stay real
 
-For a lamp that flickers, one a script switches off, or one that should light players and props passing it: select the light, and in **Object Properties > Custom Properties** add `live` set to `1`. The bake leaves live lights out and they stay real lights in the game.
+For a lamp that flickers, one a script switches off, or one that should light players and props passing it, select the light, and in **Object Properties > Custom Properties** add `live` set to `1`. The bake leaves live lights out and they stay real lights in the game.
 
 <Aside>
-Baked light gives things that move no direct light or shadow: a player under a baked lamp isn't lit by it. With live lighting on (the High and Ultra graphics presets), moving things pick up a soft share of the baked light around them. Keep one or two live lights where it matters.
+Baked light gives things that move no direct light or shadow, so a player under a baked lamp isn't lit by it. With live lighting on (the High and Ultra graphics presets), moving things pick up a soft share of the baked light around them. Keep one or two live lights where it matters.
 </Aside>

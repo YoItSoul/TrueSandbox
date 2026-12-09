@@ -5,28 +5,28 @@ description: Forward the game's ports, check it worked, and what to do behind CG
 
 import { Steps, Tabs, TabItem, Aside } from '@astrojs/starlight/components';
 
-**On your network**, friends join with [your computer's address](#your-computers-address). Nothing to set up.
+**On your network**, friends join with [your computer's address](#your-computers-address). There's nothing to set up.
 
-**Over the internet**, they need [your public address](#your-public-address), and your router must forward the game's ports to your computer. A [rented server](/host/rented/) has no router: only [the firewall](#the-firewall) applies.
+**Over the internet**, they need [your public address](#your-public-address), and your router must forward the game's ports to your computer. A [rented server](/host/rented/) has no router, so only [the firewall](#the-firewall) applies.
 
 ## The ports
 
-Both UDP.
+Both ports are UDP.
 
 | Port | For | Needed to |
 | --- | --- | --- |
-| 27020 | The game: players, voice, mod downloads | Join over the internet |
-| 27021 | The server list's questions | Be on the server list |
+| 27020 | It carries the game, with players, voice, and mod downloads. | Players need it to join over the internet. |
+| 27021 | It answers the server list's questions. | The server needs it to be on the server list. |
 
-With `--port 27025`, it's 27025 and 27026: always the game port and the one after it.
+With `--port 27025`, it's 27025 and 27026, since it's always the game port and the one after it.
 
 ## Your computer's address
 
-What people on your network type, like `192.168.1.20`:
+Your computer's address is what people on your network type, like `192.168.1.20`. Here's where to find it.
 
-- **Hosting from the game:** in the pause menu while others can join, and on the top-left card for 20 seconds after you start.
-- **Dedicated server:** in the lines after `Hosting on port`.
-- **Windows:** `ipconfig`, **IPv4 Address**. **Linux:** `hostname -I`, usually the first.
+- When you host from the game, it's in the pause menu while others can join, and on the top-left card for 20 seconds after you start.
+- A dedicated server prints it in the lines after `Hosting on port`.
+- On Windows, run `ipconfig` and read **IPv4 Address**. On Linux, run `hostname -I`, and it's usually the first.
 
 ### Keep it from changing
 
@@ -36,11 +36,11 @@ Reserve it in the router (**DHCP reservation**, **Address reservation**, or **St
 
 <Steps>
 
-1. **Open the router's settings:** its address (the **Default Gateway** in `ipconfig`, often `192.168.1.1` or `192.168.0.1`) in a browser, or the provider's app.
+1. Open the router's settings. Type its address (the **Default Gateway** in `ipconfig`, often `192.168.1.1` or `192.168.0.1`) in a browser, or use the provider's app.
 
-2. **Find port forwarding:** also called **Virtual Servers**, **NAT**, **Port Mapping**, **Applications**, or **Gaming**, often under **Advanced**, **Firewall**, or **Network**.
+2. Find port forwarding. It's also called **Virtual Servers**, **NAT**, **Port Mapping**, **Applications**, or **Gaming**, often under **Advanced**, **Firewall**, or **Network**.
 
-3. **Add a rule:**
+3. Add a rule.
 
     | Field | Value |
     | --- | --- |
@@ -49,9 +49,9 @@ Reserve it in the router (**DHCP reservation**, **Address reservation**, or **St
     | Internal (LAN) port | 27020-27021 |
     | Device | Your computer's address, like `192.168.1.20` |
 
-    One port per rule? Make two.
+    If a rule takes only one port, make two rules.
 
-4. **Save**, and switch the rule on if it has a switch.
+4. Save, and switch the rule on if it has a switch.
 
 </Steps>
 
@@ -62,7 +62,7 @@ The game doesn't open ports itself, on purpose. It only asks your router, on you
 <Tabs>
 <TabItem label="Windows">
 
-Allow **Private networks** when Windows asks on first start. Missed it? In an administrator PowerShell:
+Allow **Private networks** when Windows asks on first start. If you missed it, run this in an administrator PowerShell:
 
 ```powershell
 New-NetFirewallRule -DisplayName "True Sandbox" -Direction Inbound -Protocol UDP -LocalPort 27020-27021 -Action Allow
@@ -91,40 +91,40 @@ Open UDP 27020-27021 in the provider's firewall **and** on the server ([step 4](
 
 ## Check it worked
 
-Start with the server list on (the default; a dedicated server also needs a `title` in [server.toml](/host/make-it-yours/#name-and-description)). Within a minute:
+Start with the server list on, which is the default. A dedicated server also needs a `title` in [server.toml](/host/make-it-yours/#name-and-description). Within a minute, you'll see one of these.
 
 | Where | It worked | It didn't |
 | --- | --- | --- |
 | Hosting from the game (pause menu or top-left card) | **Over the internet: 203.0.113.7**, or **Friends over the internet type 203.0.113.7** | **Not yet: forward UDP 27020 and 27021 on your router**, or **Friends over the internet can't reach you yet...** |
-| Dedicated server's window or log | `The server list reached this server from the internet. Over the internet, friends join with: 203.0.113.7` | `WARNING: The server list couldn't add this server: The list couldn't reach this server's query port (UDP 27021)...` |
+| Dedicated server's window or log | `The server list reached this server from the internet. Over the internet, friends join with: 203.0.113.7 (it's on true.studioblack.dev/servers too).` | `WARNING: The server list couldn't add this server: The list couldn't reach this server's query port (UDP 27021)...` |
 
 The list asks your server on 27021, and the first time it also opens a connection on 27020 the way a player's game does, then drops it. If only 27021 gets through, the warning says so. A friend joining from outside is still the surest test.
 
 <Aside type="caution" title="Joining your own public address from home often fails">
-Many routers can't loop back, so it says the server didn't answer even when everything is right. At home, use your computer's address (or `127.0.0.1` on the same computer); test the public one from a phone hotspot.
+Many routers can't loop back, so it says the server didn't answer even when everything is right. At home, use your computer's address (or `127.0.0.1` on the same computer). Test the public one from a phone hotspot.
 </Aside>
 
 ## Your public address
 
-What friends over the internet type. It's your whole home's, shown:
+Your public address is what friends over the internet type, and it belongs to your whole home. You can find it in three places.
 
-- by the server list once it reaches you (above), and on [true.studioblack.dev/servers](https://true.studioblack.dev/servers/);
-- in the router as **WAN IP**, **Internet IP**, or **Public IP**;
-- by any "what is my IP" search.
+- The server list shows it once it reaches you (above), and so does [true.studioblack.dev/servers](https://true.studioblack.dev/servers/).
+- The router shows it as **WAN IP**, **Internet IP**, or **Public IP**.
+- Any "what is my IP" search shows it.
 
 It can change, usually after the router restarts. A [name](/host/rented/#a-name-instead-of-numbers) with dynamic DNS (built into many routers) saves telling everyone a new number.
 
 ## It still doesn't work: CGNAT
 
-With CGNAT (carrier-grade NAT), your provider shares one public address between many homes, and nothing from outside reaches you whatever you forward. Common on mobile, satellite, and some fiber.
+With CGNAT (carrier-grade NAT), your provider shares one public address between many homes, and nothing from outside reaches you whatever you forward. It's common on mobile, satellite, and some fiber.
 
-**Check:** if the router's **WAN IP** differs from [your public address](#your-public-address), or starts with `100.64`-`100.127`, `10.`, `172.16`-`172.31`, or `192.168.`, you're behind CGNAT (or a second router, below).
+To check, look at the router's **WAN IP**. If it differs from [your public address](#your-public-address), or starts with `100.64`-`100.127`, `10.`, `172.16`-`172.31`, or `192.168.`, you're behind CGNAT (or a second router, below).
 
-**Fixes,** easiest first:
+Here are the fixes, easiest first.
 
 1. Ask your provider for a public IPv4 address (often free or cheap).
 2. [Rent a server](/host/rented/).
-3. Use a private network app (Tailscale, ZeroTier): everyone joins the same network and uses the address it gives your computer. Turn off the server list (`--unlisted`, or untick it in the menu), since strangers can't reach you.
+3. Use a private network app, like Tailscale or ZeroTier. Everyone joins the same network and uses the address it gives your computer. Turn off the server list (`--unlisted`, or untick it in the menu), since strangers can't reach you.
 
 ### Two routers
 
@@ -132,4 +132,4 @@ If your own router sits behind the provider's, forward the ports on both (provid
 
 ## School, work, and public Wi-Fi
 
-These let nothing in, and getting around them breaks their rules. People on the same network may join with your computer's address; for anyone else, host from home or [rent a server](/host/rented/).
+These let nothing in, and getting around them breaks their rules. People on the same network may join with your computer's address. For anyone else, host from home or [rent a server](/host/rented/).

@@ -7,16 +7,16 @@ import { Aside } from '@astrojs/starlight/components';
 
 ## Add a mod
 
-One folder per mod, in your own mods folder (where **Make a new mod** puts them):
+Put each mod in a folder of its own, in your own mods folder, where **Make a new mod** puts them.
 
 | System | Your own mods folder |
 | --- | --- |
-| Windows | `%APPDATA%\TrueSandbox\mods` (paste that into File Explorer's address bar) |
-| Linux | `~/.local/share/TrueSandbox/mods` |
+| Windows | It's `%APPDATA%\TrueSandbox\mods`. Paste that into File Explorer's address bar. |
+| Linux | It's `~/.local/share/TrueSandbox/mods`. |
 
-Not the game folder's `mods`, which holds the game's own; a mod put there never loads. Or use `--mods-folder "<folder>"`. Restart the server to pick up new mods; start a mod's game mode or map by id (`--game-mode my_mode`, `--map my_map`). Players' games download what they're missing when they join.
+Don't use the game folder's `mods`, which holds the game's own. A mod put there never loads. You can also name a folder with `--mods-folder "<folder>"`. Restart the server to pick up new mods. Start a mod's game mode or map by id (`--game-mode my_mode`, `--map my_map`). Players' games download what they're missing when they join.
 
-Check a mod for anything players' games would refuse:
+Check a mod for anything players' games would refuse.
 
 ```powershell
 .\TrueSandbox.console.exe --headless -- --check-mod "C:\path\to\my_mod"
@@ -26,14 +26,14 @@ It prints `looks ready to share` or each problem it found.
 
 ## What players see
 
-When a player joins:
+Here's what happens when a player joins.
 
-1. **The server lists its mods.** For each one: its id, version, and a fingerprint made from every file a player needs.
-2. **The player's game checks what it already has.** A mod is used straight from the player's computer if the fingerprint matches a copy they have: one that comes with the game, one they installed, or one they downloaded before, from any server.
-3. **It asks the player.** If anything is missing, the loading screen names the mods and their total size, with **Download**, **Join without them**, and **Don't ask again**. When your map is among them, the other choice is **Leave**: there's nothing to stand on without the map.
-4. **Files come from your server,** or from [your website](#a-website-for-your-mods) if you name one. From your server: only the missing files, one after another, on their own channel, taking only what play leaves of your upload so play on your server isn't slowed, up to [`download_bandwidth`](/host/make-it-yours/#mod-downloads) shared by everyone downloading.
-5. **Every file is checked as it arrives.** It must match its fingerprint, be a kind of file the game reads, stay under the size limits, and really be what its name says. Anything wrong from your server stops the download with the file's name, and nothing from it is kept. Anything wrong from your website is fetched from your server instead.
-6. **The mod is put together and loaded,** then the player spawns. The loading screen shows what's downloading, how much is left, and about how long.
+1. The server lists its mods, each with its id, its version, and a fingerprint made from every file a player needs.
+2. The player's game checks what it already has. A mod is used straight from the player's computer if the fingerprint matches a copy they have, whether it's one that comes with the game, one they installed, or one they downloaded before, from any server.
+3. It asks the player. If anything is missing, the loading screen names the mods and their total size, with **Download**, **Join without them**, and **Don't ask again**. When your map is among them, the other choice is **Leave**, since there's nothing to stand on without the map.
+4. Files come from your server, or from [your website](#a-website-for-your-mods) if you name one. From your server, only the missing files come, one after another, on their own channel, taking only what play leaves of your upload so play on your server isn't slowed, up to [`download_bandwidth`](/host/make-it-yours/#mod-downloads) shared by everyone downloading.
+5. Every file is checked as it arrives. It must match its fingerprint, be a kind of file the game reads, stay under the size limits, and really be what its name says. Anything wrong from your server stops the download with the file's name, and nothing from it is kept. Anything wrong from your website is fetched from your server instead.
+6. The mod is put together and loaded, then the player spawns. The loading screen shows what's downloading, how much is left, and about how long.
 
 Files are kept by fingerprint, so a texture shared by two mods downloads once, and joining again downloads nothing.
 
@@ -41,65 +41,65 @@ Files are kept by fingerprint, so a texture shared by two mods downloads once, a
 
 A player who picks **Join without them**, whose download stopped, or whose computer doesn't have room for your mods (8 GB for each server) still joins and plays. Your server decides what happens, as always: hits, physics, and rules stay right. On their screen:
 
-- What your mods add shows as **plain gray shapes** the size your server says each model is, never as nothing.
-- **Their sounds are silent**, and their effects and scripts don't run for that player.
-- **One note** at the top of the screen names the mods and says why, with **Get them now**. The Mods window's **Server downloads** page has the same button while they're on your server. Both join again and download the mods.
+- What your mods add shows as plain gray shapes the size your server says each model is, never as nothing.
+- Their sounds are silent, and their effects and scripts don't run for that player.
+- One note at the top of the screen names the mods and says why, with **Get them now**. The Mods window's **Server downloads** page has the same button while they're on your server. Both join again and download the mods.
 
 Licensed content that you edited can't be sent at all, so those players always join without it.
 
 ## What is and isn't sent
 
-**Sent to players** (their game needs these to run your mod):
+These are sent to players, because their game needs them to run your mod.
 
-- `mod.toml`
+- `mod.toml`.
 - `client/` scripts and `shared/` scripts. Shared scripts run on both sides, so players get them too.
-- Models, sounds, pictures, and effects
+- Models, sounds, pictures, and effects.
 
-**Never sent:**
+These are never sent.
 
-- `server/` scripts: your server's rules and secrets stay on it
-- `source/` work files
-- Anything whose name starts with a dot, or inside such a folder (`.vscode/`, `.git/`, `.DS_Store`). The game doesn't load these either
-- Mods that come with the game: every player already has them
-- Licensed content, even if you edited it
-- Programs, plugins, or any file type the game doesn't read
+- `server/` scripts aren't sent, so your server's rules and secrets stay on it.
+- `source/` work files.
+- Anything whose name starts with a dot, or inside such a folder (`.vscode/`, `.git/`, `.DS_Store`). The game doesn't load these either.
+- Mods that come with the game aren't sent, since every player already has them.
+- Licensed content isn't sent, even if you edited it.
+- Programs, plugins, and any file type the game doesn't read.
 
-Players can read anything in `client/` or `shared/`: keep secrets in `server/`.
+Players can read anything in `client/` or `shared/`, so keep secrets in `server/`.
 
-Downloaded client scripts run in the usual mod sandbox (no files, network, or anything outside the game). On top of that, a mod players download from you:
+Downloaded client scripts run in the usual mod sandbox (no files, network, or anything outside the game). On top of that, a mod players download from you works under these rules.
 
-- Saves in your server's own folder on their computer ([Storage](/api/storage/#on-someone-elses-server)). A different version of a mod they have, under the same id, starts with empty saves for them. Mods you run unchanged keep players' saves.
-- Gets no permissions: `file_storage` is ignored, so it saves 1 MB at most, and all the mods players download from you share 10 MB on each computer.
-- Reads only your mods' lines with [`Log.since`](/api/log/#on-someone-elses-server), never what players' own mods or the game wrote.
-- Is never a menu, even with `kind = "menu"`.
+- It saves in your server's own folder on their computer ([Storage](/api/storage/#on-someone-elses-server)). A different version of a mod they have, under the same id, starts with empty saves for them. Mods you run unchanged keep players' saves.
+- It gets no permissions. `file_storage` is ignored, so it saves 1 MB at most, and all the mods players download from you share 10 MB on each computer.
+- It reads only your mods' lines with [`Log.since`](/api/log/#on-someone-elses-server), never what players' own mods or the game wrote.
+- It's never a menu, even with `kind = "menu"`.
 
 ## Changing a mod while players are on
 
-Hosting from the game, saving a script in one of your own mods reloads it for everyone:
+When you host from the game, saving a script in one of your own mods reloads it for everyone.
 
 1. Every script is checked first. One that doesn't compile changes nothing, and the note says where.
 2. The mod reloads and its fingerprint is worked out again, without stopping the game.
 3. If anything players need changed (not only `server/`), the server offers the new files and tells every player's game.
 4. Each game gets only the changed files, checks them like any download, and reloads the mod: "The host changed *mod*. It reloaded."
 
-Changes up to 16 MB come without asking again. A bigger one, or a mod a player had already rather than downloaded from you, waits until they rejoin or the next match, and their game says so. A change during someone's download stops it with "the file changed while the server was running"; rejoining gets the new files.
+Changes up to 16 MB come without asking again. A bigger one, or a mod a player had already rather than downloaded from you, waits until they rejoin or the next match, and their game says so. A change during someone's download stops it with "the file changed while the server was running". Rejoining gets the new files.
 
-A dedicated server reloads nothing while it runs, unless started with `--dev`; then it reloads and shares every mod you save the same way.
+A dedicated server reloads nothing while it runs, unless started with `--dev`. Then it reloads and shares every mod you save the same way.
 
 ## Limits
 
-| | Limit |
+| What | Limit |
 | --- | --- |
-| File types | `.luau` `.toml` `.json` `.md` `.txt` `.map` `.glb` `.wav` `.ogg` `.png` `.webp` `.jpg` `.jpeg` `.hdr` |
-| Text files | 8 MB each |
-| Models, sounds, pictures | 256 MB each. Players' games refuse anything bigger. `--check-mod` already warns at 100 MB, since every new player downloads it |
-| One mod | 2 GB and 20,000 files |
-| Pictures | 8192 pixels on each side, inside models and HDR skies too |
-| Models | Everything packed inside the `.glb`, with no limit on size |
-| On a player's computer | A server's mods share 256 MB of script memory (64 MB each), 5,000 widgets, 64 model previews, and 256 MB of pictures in video memory ([UI limits](/api/ui/#limits)) |
+| File types | A mod can hold `.luau`, `.toml`, `.json`, `.md`, `.txt`, `.map`, `.glb`, `.wav`, `.ogg`, `.png`, `.webp`, `.jpg`, `.jpeg`, and `.hdr` files. |
+| Text files | Each can be 8 MB. |
+| Models, sounds, pictures | Each can be 256 MB. Players' games refuse anything bigger. `--check-mod` already warns at 100 MB, since every new player downloads it. |
+| One mod | It can hold 2 GB and 20,000 files. |
+| Pictures | They can be 8192 pixels on each side, inside models and HDR skies too. |
+| Models | Everything is packed inside the `.glb`, with no limit on size. |
+| On a player's computer | A server's mods share 256 MB of script memory (64 MB each), 5,000 widgets, 64 model previews, and 256 MB of pictures in video memory ([UI limits](/api/ui/#limits)). |
 
 <Aside>
-Big mods and a slow upload make first joins slow. Everyone downloading shares [`download_bandwidth`](/host/make-it-yours/#mod-downloads), three quarters of your upload unless you set it. On a 10 Mbit/s line, 300 MB of mods takes a new player alone over 5 minutes; at 100 Mbit/s, about half a minute.
+Big mods and a slow upload make first joins slow. Everyone downloading shares [`download_bandwidth`](/host/make-it-yours/#mod-downloads), three quarters of your upload unless you set it. On a 10 Mbit/s line, 300 MB of mods takes a new player alone over 5 minutes. At 100 Mbit/s, about half a minute.
 </Aside>
 
 ## A website for your mods
@@ -116,10 +116,10 @@ Your server's upload is shared by every player, so a big mod makes first joins s
 
 4. Do it again whenever you change a mod: only the changed files are new.
 
-Only `https://` addresses work, so nothing between your players and the website can change the files or see which ones they get. Addresses on this computer or a home network (`localhost`, `192.168.…`) don't work: players can't reach them. Your server still lists every file and its fingerprint, and every file from the website is checked against that before it's used. A file the website doesn't have, or sends wrong, comes from your server instead, and a download that's cut off picks up where it stopped.
+Only `https://` addresses work, so nothing between your players and the website can change the files or see which ones they get. Addresses on this computer or a home network (`localhost`, `192.168.…`) don't work, because players can't reach them. Your server still lists every file and its fingerprint, and every file from the website is checked against that before it's used. A file the website doesn't have, or sends wrong, comes from your server instead, and a download that's cut off picks up where it stopped.
 
-The website learns players' addresses, as any website does. Players can turn websites off on the Mods window's **Server downloads** page; then everything comes from your server.
+The website learns players' addresses, as any website does. Players can turn websites off on the Mods window's **Server downloads** page. Then everything comes from your server.
 
 ## Workshop
 
-Not supported yet; it comes after the game is on Steam. Then a mod on the Workshop will download from Steam first, and from your server only if Steam lacks that exact version. Mods not on the Workshop will keep working as above.
+The Workshop isn't supported yet. It comes after the game is on Steam. Then a mod on the Workshop will download from Steam first, and from your server only if Steam lacks that exact version. Mods not on the Workshop will keep working as above.

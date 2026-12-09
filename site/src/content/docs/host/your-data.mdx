@@ -9,27 +9,27 @@ Everything your server's mods remember (money, saved builds, leaderboards) is pl
 
 ## Where it is
 
-The `data` folder in your [server folder](/host/admins/#the-server-folder):
+It's the `data` folder in your [server folder](/host/admins/#the-server-folder).
 
 | How you host | Data folder |
 | --- | --- |
-| Dedicated server (`start-server.bat`, `start-server.sh`) | `server/data`, next to start-server |
-| The game with `--host` | `data` in the game's data folder, or in `--server-folder` |
-| From the game's menu | `data` in the game's data folder: `%APPDATA%\TrueSandbox\data` on Windows, `~/.local/share/TrueSandbox/data` on Linux |
-| With `data_folder` in server.toml or `--data-folder <folder>` | That folder ([Keep it somewhere else](#keep-it-somewhere-else)) |
+| Dedicated server (`start-server.bat`, `start-server.sh`) | It's `server/data`, next to start-server. |
+| The game with `--host` | It's `data` in the game's data folder, or in `--server-folder`. |
+| From the game's menu | It's `data` in the game's data folder, which is `%APPDATA%\TrueSandbox\data` on Windows and `~/.local/share/TrueSandbox/data` on Linux. |
+| With `data_folder` in server.toml or `--data-folder <folder>` | It's that folder ([Keep it somewhere else](#keep-it-somewhere-else)). |
 
 ## What's in it
 
-For a mod with the id `shop`:
+Here's what a mod with the id `shop` keeps.
 
 | File | What it is |
 | --- | --- |
-| `shop.sqlite` | The mod's [Database](/api/database/), an [SQLite](https://sqlite.org) file |
-| `shop.sqlite-wal`, `shop.sqlite-shm` | SQLite's own files while the server runs. Part of the database |
-| `shop.lock` | Stops a second server changing it at the same time |
-| `shop/` | The mod's [files](/api/files/), like `prices.csv`. Drop files here for the mod to read |
-| `shop-sql.sqlite` | The mod's own [SQL](/api/sql/) database |
-| `*.damaged` | A file that stopped being a database, moved aside unchanged ([fix](/host/fix/#a-mods-database-is-damaged)) |
+| `shop.sqlite` | It's the mod's [Database](/api/database/), an [SQLite](https://sqlite.org) file. |
+| `shop.sqlite-wal`, `shop.sqlite-shm` | SQLite keeps these while the server runs. They're part of the database. |
+| `shop.lock` | It stops a second server changing it at the same time. |
+| `shop/` | It holds the mod's [files](/api/files/), like `prices.csv`. Drop files here for the mod to read. |
+| `shop-sql.sqlite` | It's the mod's own [SQL](/api/sql/) database. |
+| `*.damaged` | It's a file that stopped being a database, moved aside unchanged ([fix](/host/fix/#a-mods-database-is-damaged)). |
 
 A mod reaches only its own files, never another mod's or anything outside the folder.
 
@@ -37,7 +37,7 @@ A mod reaches only its own files, never another mod's or anything outside the fo
 
 Stop the server and copy the data folder. To restore, stop the server and copy it back.
 
-While it runs: copy each `.sqlite` with `sqlite3`'s `.backup` ([below](#with-the-sqlite3-command-line)), which is safe mid-write, and copy the mods' folders as they are.
+While it runs, copy each `.sqlite` with `sqlite3`'s `.backup` ([below](#with-the-sqlite3-command-line)), which is safe mid-write, and copy the mods' folders as they are.
 
 ## Open your server's data
 
@@ -47,11 +47,11 @@ Any SQLite tool opens the `.sqlite` files: [DB Browser for SQLite](https://sqlit
 
 | Table | Contents |
 | --- | --- |
-| `records` | One row per record: `table_name` (the mod's table, like `wallets`), `key`, and `value` as [JSON](https://www.json.org), like `{"money":250,"name":"Sam"}` |
-| `indexed_values` | The index for searched fields: `table_name`, `field`, `kind` (0 boolean, 1 number, 2 text), `value`, `key`. Rebuilt from `records`; never edit it |
-| `table_settings` | Each table's `indexes` and `shared_with`, as JSON lists like `["money"]` |
-| `changed_outside` | Changes made by other programs, for the game to check. Empties itself |
-| `set_aside` | Records the game couldn't read after an outside change, unchanged, with `problem` and when. Fix and move back to `records`, or delete |
+| `records` | It has one row per record, with `table_name` (the mod's table, like `wallets`), `key`, and `value` as [JSON](https://www.json.org), like `{"money":250,"name":"Sam"}`. |
+| `indexed_values` | It's the index for searched fields, with `table_name`, `field`, `kind` (0 boolean, 1 number, 2 text), `value`, and `key`. It's rebuilt from `records`, so never edit it. |
+| `table_settings` | It holds each table's `indexes` and `shared_with`, as JSON lists like `["money"]`. |
+| `changed_outside` | It lists changes made by other programs, for the game to check, and empties itself. |
+| `set_aside` | It keeps records the game couldn't read after an outside change, unchanged, with `problem` and when. Fix one and move it back to `records`, or delete it. |
 
 A mod's own `-sql.sqlite` holds whatever tables that mod made.
 
@@ -75,27 +75,27 @@ WHERE table_name = 'wallets' AND key = 'key:3f9a2c71d0e5b48a19c2';
 .backup shop-backup.sqlite
 ```
 
-`sqlite3 -readonly` to only look.
+Use `sqlite3 -readonly` to only look.
 
 ## Change it
 
 **Stop the server first.** When the game next opens the database, it checks every record changed outside, updates the indexes, and logs it.
 
-What `records` must hold:
+Here's what `records` must hold.
 
 - `value` is JSON (strings, numbers, `true`, `false`, lists, tables), at most 32 deep, with no `null` (leave a field out instead).
-- `table_name` is lower-case letters, digits, and underscores; `key` is 1 to 256 bytes of text.
+- `table_name` is lower-case letters, digits, and underscores. `key` is 1 to 256 bytes of text.
 
 A record that breaks these is moved to `set_aside` unchanged, and the log says which.
 
 ### While the server runs
 
-Reading is safe. Changing is risky:
+Reading is safe, but changing is risky.
 
 - The game picks up outside changes between ticks, but a mod may already hold the old record.
 - While your tool holds unwritten changes (DB Browser does until **Write Changes**), that mod's saves fail with "Another program is changing ...'s database right now". Write or revert at once.
 
-Files in a mod's folder (`shop/prices.csv`) can change any time; the mod reads them when it reads them. A mod's `-sql.sqlite` is the mod's to define.
+Files in a mod's folder (`shop/prices.csv`) can change any time. The mod reads them when it reads them. A mod's `-sql.sqlite` is the mod's to define.
 
 ## Keep it somewhere else
 
@@ -105,10 +105,10 @@ data_folder = "D:/Backups/friday_data"
 
 A relative path is next to server.toml. `--data-folder <folder>` does the same, also when hosting from the menu. Stop the server, move the old folder, then start it.
 
-Links (symlinks, junctions) inside the data folder aren't followed; move the whole folder with `data_folder` instead.
+Links (symlinks, junctions) inside the data folder aren't followed. Move the whole folder with `data_folder` instead.
 
 <Aside>
-Sync tools (OneDrive, Dropbox) can copy a database mid-write. Sync a backup, not the live folder.
+Sync tools like OneDrive and Dropbox can copy a database mid-write. Sync a backup, not the live folder.
 </Aside>
 
 ## Give a mod more room

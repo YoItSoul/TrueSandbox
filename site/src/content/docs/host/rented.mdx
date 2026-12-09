@@ -13,32 +13,32 @@ It will be `TrueSandbox-linux.tar.gz`, with a `TrueSandbox` folder inside. Until
 
 ## What to rent
 
-| | Pick |
+| What | Pick |
 | --- | --- |
-| System | Ubuntu 24.04 LTS (used below) |
-| Memory | 2 GB for one server, plus 1 GB per extra one |
-| Processor | 2 cores; physics favours fast cores over many |
-| Address | A public IPv4 address (a few cheap plans don't include one) |
-| Where | Near your players |
-| Traffic | 1 TB a month is plenty |
+| System | Pick Ubuntu 24.04 LTS, which the steps below use. |
+| Memory | Pick 2 GB for one server, plus 1 GB for each extra one. |
+| Processor | Pick 2 cores. Physics favors fast cores over many. |
+| Address | Get a public IPv4 address. A few cheap plans don't include one. |
+| Where | Pick a place near your players. |
+| Traffic | 1 TB a month is plenty. |
 
 ## Set it up
 
 <Steps>
 
-1. **Sign in:** `ssh root@203.0.113.7` (your server's address).
+1. Sign in with `ssh root@203.0.113.7`, using your server's address.
 
-2. **Make an account for the game**, so it doesn't run as root: `adduser sandbox`, then `exit`.
+2. Make an account for the game, so it doesn't run as root, with `adduser sandbox`. Then type `exit`.
 
-3. **Copy the game there**, from the folder that holds `TrueSandbox`:
+3. Copy the game there, from the folder that holds `TrueSandbox`.
 
     ```bash
     scp -r TrueSandbox sandbox@203.0.113.7:~/
     ```
 
-    Once the server on its own is out (`TrueSandboxServer-linux.tar.gz`, about 0.5 GB instead of 3.4 GB, without the game's pictures and sounds), use it instead: the server can fetch it itself with SteamCMD, without owning the game. Its folder is `TrueSandboxServer`; the steps are the same.
+    Once the server on its own is out (`TrueSandboxServer-linux.tar.gz`, about 0.5 GB instead of 3.4 GB, without the game's pictures and sounds), use it instead, since the server can fetch it itself with SteamCMD, without owning the game. Its folder is `TrueSandboxServer`. The steps are the same.
 
-4. **Open UDP 27020-27021** in the provider's firewall ("firewall", "security group", or "network rules"), if it has one, and on the server as root:
+4. Open UDP 27020-27021 in the provider's firewall ("firewall", "security group", or "network rules"), if it has one, and on the server as root:
 
     ```bash
     ufw allow OpenSSH
@@ -48,7 +48,7 @@ It will be `TrueSandbox-linux.tar.gz`, with a `TrueSandbox` folder inside. Until
 
     `ufw allow OpenSSH` first, so you don't lock yourself out.
 
-5. **Start it once**, as the game's account:
+5. Start it once, as the game's account.
 
     ```bash
     ssh sandbox@203.0.113.7
@@ -58,9 +58,9 @@ It will be `TrueSandbox-linux.tar.gz`, with a `TrueSandbox` folder inside. Until
 
     Wait for `Hosting on port 27020`, then join from your game with the server's address. It isn't on the public list until it has a title. **Ctrl+C** [stops it cleanly](/host/keep-it-running/#stopping-it).
 
-6. **Name it** in `~/TrueSandbox/server/server.toml` ([Make it yours](/host/make-it-yours/#servertoml)), then start it again: within a minute it prints `The server list reached this server from the internet`. Stop it before the next step.
+6. Name it in `~/TrueSandbox/server/server.toml` ([Make it yours](/host/make-it-yours/#servertoml)), then start it again. Within a minute it prints `The server list reached this server from the internet`. Stop it before the next step.
 
-7. **Keep it running** as a service: [Keep it running on Linux](/host/keep-it-running/#linux). As root, also run `loginctl enable-linger sandbox` so it runs with nobody signed in.
+7. Keep it running as a service, as [Keep it running on Linux](/host/keep-it-running/#linux) shows. As root, also run `loginctl enable-linger sandbox` so it runs with nobody signed in.
 
 </Steps>
 
@@ -69,7 +69,7 @@ It will be `TrueSandbox-linux.tar.gz`, with a `TrueSandbox` folder inside. Until
 Add a DNS **A record** for a name, like `play.example.com`, pointing at the server's address, then set `join_address = "play.example.com"` in server.toml and restart. The [server list](https://true.studioblack.dev/servers/) shows the name only after checking it leads to your server.
 
 <Aside>
-On Cloudflare, set the record to **DNS only**: its proxy doesn't carry game traffic.
+On Cloudflare, set the record to **DNS only**, because its proxy doesn't carry game traffic.
 </Aside>
 
 ## Updating

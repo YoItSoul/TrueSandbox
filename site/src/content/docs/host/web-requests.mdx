@@ -11,22 +11,22 @@ A server mod reaches no website until you allow it, per mod. Mods in players' ga
 
 | How you play or host | Allowed in | Kept in | Keys |
 | --- | --- | --- | --- |
-| From the game's menu: alone, hosting, or **Let others join** | **Mods that use the internet** ([below](#from-the-game)) | `mod-websites.toml` in the game's data folder | `mod-secrets.toml` in the game's data folder |
+| From the game's menu, alone, hosting, or with **Let others join** | **Mods that use the internet** ([below](#from-the-game)) | `mod-websites.toml` in the game's data folder | `mod-secrets.toml` in the game's data folder |
 | A dedicated server, or the game with `--host` | `[http]` in `server.toml` ([below](#in-servertoml)) | `server.toml` in the server folder | `mod-secrets.toml` in the server folder |
 
-The game's data folder is `%APPDATA%\TrueSandbox` on Windows and `~/.local/share/TrueSandbox` on Linux; `--server-folder <folder>` replaces it ([the server folder](/host/admins/#the-server-folder)). Each way reads only its own place. A server folder moved from the game to a dedicated server needs its websites listed in `server.toml`; the server window names the ones mods asked for.
+The game's data folder is `%APPDATA%\TrueSandbox` on Windows and `~/.local/share/TrueSandbox` on Linux. `--server-folder <folder>` replaces it ([the server folder](/host/admins/#the-server-folder)). Each way reads only its own place. A server folder moved from the game to a dedicated server needs its websites listed in `server.toml`. The server window names the ones mods asked for.
 
 ## From the game
 
-When a mod asks for the internet, the pause menu gets **Mods that use the internet** under its hosting card (also in the **Let others join** window). Per mod: its name and id, **It tried to reach** (each refused website, with **Allow**), and the websites it may reach, editable: `discord.com, *.example.org`.
+When a mod asks for the internet, the pause menu gets **Mods that use the internet** under its hosting card (also in the **Let others join** window). Each mod shows its name and id, **It tried to reach** with each refused website and an **Allow** button, and the websites it may reach, which you can edit, like `discord.com, *.example.org`.
 
 Changes apply at once and are kept in `mod-websites.toml` for every game you start from the menu. In someone else's game, their host decides.
 
-`mod-websites.toml` uses `[http]`'s format (`discord_relay = ["discord.com"]`). Edit it with the game closed; a mistake is logged with its line and allows nothing until fixed.
+`mod-websites.toml` uses `[http]`'s format (`discord_relay = ["discord.com"]`). Edit it with the game closed. A mistake is logged with its line and allows nothing until fixed.
 
 ## In server.toml
 
-One line per mod in `[http]`, at the end of [`server.toml`](/host/make-it-yours/#servertoml), then restart:
+Give each mod one line in `[http]`, at the end of [`server.toml`](/host/make-it-yours/#servertoml), then restart the server.
 
 ```toml title="server.toml"
 [http]
@@ -36,14 +36,14 @@ community_stats = ["api.example.com", "*.example.org"]
 
 | You write | It allows |
 | --- | --- |
-| `"discord.com"` | That name only (not `cdn.discord.com`) |
-| `"*.example.org"` | Every name under example.org (not `example.org` itself) |
-| `"api.example.com:8443"` | That name on that port only. Without a port: 443 for https, 80 for http |
-| `"*"` | Any website. Only for a mod you trust completely |
-| `"127.0.0.1:8080"`, `"192.168.1.20"` | That address on this computer or your network ([below](#this-computer-and-your-home-network)) |
+| `"discord.com"` | It allows that name only, not `cdn.discord.com`. |
+| `"*.example.org"` | It allows every name under example.org, but not `example.org` itself. |
+| `"api.example.com:8443"` | It allows that name on that port only. Without a port, it's 443 for https and 80 for http. |
+| `"*"` | It allows any website. Use it only for a mod you trust completely. |
+| `"127.0.0.1:8080"`, `"192.168.1.20"` | It allows that address on this computer or your network ([below](#this-computer-and-your-home-network)). |
 
-- `[http]` stays at the **end**: in TOML, every line after it belongs to it.
-- Write the host only: `"discord.com"`, not `"https://discord.com/api"`.
+- `[http]` stays at the **end**, because in TOML every line after it belongs to it.
+- Write the host only, like `"discord.com"`, not `"https://discord.com/api"`.
 - A mistake stops the server with its line, like `server.toml, line 31: [http]: discord_relay's "https://discord.com": write just the website, like "discord.com", without http:// or https://.`
 - A refused request is reported once, with the line to add:
 
@@ -71,11 +71,11 @@ token = "Kx81-qd0..."
 
 The mod's page names the keys it reads. The file is read when a mod asks, so no restart.
 
-- The mod only gets a stand-in; the real value is put into the request as it leaves, and only to websites that mod may reach.
-- Never written to the server window or any log, never sent to players. A website that echoes it back shows `[secret]` to the mod.
-- Sent only over `https://`, except to an address you listed yourself (like `127.0.0.1:8080`).
+- The mod only gets a stand-in. The real value is put into the request as it leaves, and only to websites that mod may reach.
+- It's never written to the server window or any log, and never sent to players. A website that echoes it back shows `[secret]` to the mod.
+- It's sent only over `https://`, except to an address you listed yourself, like `127.0.0.1:8080`.
 - Each mod gets only its own table.
-- A mistake names its line, never its contents; the server keeps the secrets it had.
+- A mistake names its line, never its contents. The server keeps the secrets it had.
 
 A mod asking for a secret you haven't given makes the server window say what to add and where.
 
@@ -85,4 +85,4 @@ A mod asking for a secret you haven't given makes the server window say what to 
 
 ## Limits
 
-Per mod: 20 requests in a burst, then one a second, at most 4 waiting (refused ones count). A request past its timeout (10 seconds by default, 30 at most) or over 4 MB of answer is stopped. Requests run beside the game, never blocking it. Each refusal is logged once; a mod's log stops after 16 different ones.
+Each mod can make 20 requests in a burst, then one a second, with at most 4 waiting. Refused ones count too. A request past its timeout (10 seconds by default, 30 at most) or over 4 MB of answer is stopped. Requests run beside the game, never blocking it. Each refusal is logged once. A mod's log stops after 16 different ones.

@@ -5,7 +5,7 @@ description: Every hosting and joining message, word for word, and what to do ab
 
 import { Aside } from '@astrojs/starlight/components';
 
-Each message below is exactly what the game or server shows. Messages that end with "How to fix it:" and an address link straight to their part of this page; in the game, **Open the help page** opens it for you. Words in *italics* stand for whatever the game fills in. In a server's log, problems start with `ERROR:` or `WARNING:`, and the address of the fix ends the line.
+Each message below is exactly what the game or server shows. Messages that end with "How to fix it:" and an address link straight to their part of this page. In the game, **Open the help page** opens it for you. Words in *italics* stand for whatever the game fills in. In a server's log, problems start with `ERROR:` or `WARNING:`, and the address of the fix ends the line.
 
 ## Joining
 
@@ -19,11 +19,11 @@ These show on the loading screen when joining a server doesn't work. The screen 
 
 Nothing came back from that address for 20 seconds. Go down this list:
 
-1. **The address.** Is it typed right, with the port after a colon if the server isn't on 27020 (`203.0.113.7:27025`)? Copy it from the [server list](https://true.studioblack.dev/servers/) or the host's screen if you can.
-2. **The server is running.** A game hosted from the menu needs **Players** set to **Let others join**. A dedicated server must have printed `Hosting on port`.
-3. **Same network or not.** At the host's house, use the host's [computer address](/host/ports/#your-computers-address) (like `192.168.1.20`), not the public one: [joining your own public address from home often fails](/host/ports/#check-it-worked).
-4. **Over the internet,** the host has to [forward UDP 27020](/host/ports/#forward-the-ports) and [allow it through the firewall](/host/ports/#the-firewall). If the host's internet is behind [CGNAT](/host/ports/#it-still-doesnt-work-cgnat), forwarding can't work.
-5. **Your own network** might block games (school, work, some public Wi-Fi). Try from home or a phone hotspot.
+1. The address. Is it typed right, with the port after a colon if the server isn't on 27020 (`203.0.113.7:27025`)? Copy it from the [server list](https://true.studioblack.dev/servers/) or the host's screen if you can.
+2. The server is running. A game hosted from the menu needs **Players** set to **Let others join**. A dedicated server must have printed `Hosting on port`.
+3. Same network or not. At the host's house, use the host's [computer address](/host/ports/#your-computers-address) (like `192.168.1.20`), not the public one: [joining your own public address from home often fails](/host/ports/#check-it-worked).
+4. Over the internet, the host has to [forward UDP 27020](/host/ports/#forward-the-ports) and [allow it through the firewall](/host/ports/#the-firewall). If the host's internet is behind [CGNAT](/host/ports/#it-still-doesnt-work-cgnat), forwarding can't work.
+5. Your own network might block games (school, work, some public Wi-Fi). Try from home or a phone hotspot.
 
 ### The address can't be found
 
@@ -37,7 +37,7 @@ The address isn't a number like `203.0.113.7` and no name like that exists. Chec
 
 > This server runs an older True Sandbox (*0.2.1*) than your game (*0.3.0*), and the two can't play together. Its owner needs to update it.
 
-Different versions play together while their network version matches; most small updates keep it. Mods never decide this: differing mods are downloaded from the server ([Your own mods](/host/mods/)).
+Different versions play together while their network version matches. Most small updates keep it. Mods never decide this: differing mods are downloaded from the server ([Your own mods](/host/mods/)).
 
 The first message: update your game. The second: the server's owner must update ([Updating](/host/keep-it-running/#updating)). Test builds with the same version name also show their network versions, like *0.2.0-dev, network version 22*.
 
@@ -75,7 +75,7 @@ A server takes at most 8 joins at once from one address, so one computer can't f
 
 > Your game took too long to answer the server. Try joining again.
 
-A joining game has 15 seconds to say hello and 30 to answer the server's question. A very slow connection or a game that froze while joining can miss that. Try again; if it keeps happening, see [The connection was lost](#the-connection-was-lost).
+A joining game has 15 seconds to say hello and 30 to answer the server's question. A very slow connection or a game that froze while joining can miss that. Try again. If it keeps happening, see [The connection was lost](#the-connection-was-lost).
 
 ### Too many wrong passwords
 
@@ -95,7 +95,7 @@ The host pressed **Stop letting people join**: everyone who was already playing 
 
 > The server runs an edited copy of *mod*. It's licensed content, so it can't be shared with you.
 
-Your game can't get that mod from the server. It joins without it: what the mod adds shows as plain shapes and makes no sound, and the note at the top of the screen names it. Only when it's the server's map can't you join, since there's nothing to play on without it. Tell the server's owner. Server owners: the first means the server has a mod that isn't in its [mods folder](/host/mods/) the normal way (it came from somewhere players can't be sent from); put the mod in [your own mods folder](/host/mods/#add-a-mod) or `--mods-folder`. The second means you changed a licensed pack that comes with the game: licensed content is never sent to players, so put the original back.
+Your game can't get that mod from the server. It joins without it: what the mod adds shows as plain shapes and makes no sound, and the note at the top of the screen names it. Only when it's the server's map can't you join, since there's nothing to play on without it. Tell the server's owner. Server owners: the first means the server has a mod that isn't in its [mods folder](/host/mods/) the normal way (it came from somewhere players can't be sent from). Put the mod in [your own mods folder](/host/mods/#add-a-mod) or `--mods-folder`. The second means you changed a licensed pack that comes with the game: licensed content is never sent to players, so put the original back.
 
 ### The content address is wrong
 
@@ -117,7 +117,7 @@ You chose **Join without them**, or their download stopped, or there wasn't room
 
 The server stopped answering, while your game was downloading its mods or while you played. It may have crashed, or the internet between you dropped. Join again.
 
-Your game waits about 20 seconds with no answer before it decides the server is gone, so a server that stalls for a moment doesn't drop anyone. While it waits, the signal bars at the top of the screen [flash yellow, then red](/play/#the-strip-at-the-top-of-the-screen) and the game may freeze; if the server answers again, you carry on where you were. If it keeps happening, the server's upload may be overloaded. A server stopped on purpose says so instead ([below](#the-server-is-shutting-down)).
+Your game waits about 20 seconds with no answer before it decides the server is gone, so a server that stalls for a moment doesn't drop anyone. While it waits, the signal bars at the top of the screen [flash yellow, then red](/play/#the-strip-at-the-top-of-the-screen) and the game may freeze. If the server answers again, you carry on where you were. If it keeps happening, the server's upload may be overloaded. A server stopped on purpose says so instead ([below](#the-server-is-shutting-down)).
 
 ### The server is shutting down
 
@@ -135,7 +135,7 @@ The loading screen names the file and why, like a file that doesn't match its fi
 
 > You're banned from this server: *reason*. The ban ends on *date* at *time* UTC.
 
-The server's admins banned you. A ban with an end lifts itself then; only they can lift one sooner. See [Admins and bans](/host/admins/).
+The server's admins banned you. A ban with an end lifts itself then. Only they can lift one sooner. See [Admins and bans](/host/admins/).
 
 ### Your game couldn't prove who you are
 
@@ -153,9 +153,9 @@ or
 
 Every server proves which server it is with a key, and your game remembers the key each address proved (`known_servers.txt` in the game's data folder). It stops and asks before joining a server that proves a different key, or one whose key it knows from another address.
 
-- **It's normal when** the server's owner moved it to another computer, reinstalled it, or lost its key file (`server.key`); when a different server now uses that address, like a friend's computer that got a new address at home; or, for the second message, when you join the same server another way, like over the internet after playing on its home network.
-- **It can also mean** another server is pretending to be it, or passing it off as its own, to sign in there as you, with your rank and saves.
-- **Join anyway** if you know why, and your game remembers the new key. **Leave** if you're not sure, and ask the server's owner. Running a server? Back up [`server.key`](/host/admins/#your-servers-key) with the server folder, and your players never see this.
+- It's normal when the server's owner moved it to another computer, reinstalled it, or lost its key file (`server.key`). When a different server now uses that address, like a friend's computer that got a new address at home. Or, for the second message, when you join the same server another way, like over the internet after playing on its home network.
+- It can also mean another server is pretending to be it, or passing it off as its own, to sign in there as you, with your rank and saves.
+- Join anyway if you know why, and your game remembers the new key. **Leave** if you're not sure, and ask the server's owner. Running a server? Back up [`server.key`](/host/admins/#your-servers-key) with the server folder, and your players never see this.
 
 ### The server doesn't know that address
 
@@ -163,20 +163,20 @@ Every server proves which server it is with a key, and your game remembers the k
 
 Your game signs the address it really connected to, and the server checks it's one of its own, so no other server can pass your sign-in on. The server knows this computer's addresses, the one the server list reached it at, and what `join_address` names.
 
-- **If another server sent you here** (you joined one server and got this message), leave it: that server passed your sign-in on to this one.
-- **If you joined this server yourself**, its owner needs to add the address in the message to `addresses` in [server.toml](/host/make-it-yours/#all-settings), like `addresses = ["203.0.113.7:27100"]`, then restart it. That's needed when a router or Docker sends players to the server from another port, or the server has a second public address.
+- If another server sent you here (you joined one server and got this message), leave it: that server passed your sign-in on to this one.
+- If you joined this server yourself, its owner needs to add the address in the message to `addresses` in [server.toml](/host/make-it-yours/#all-settings), like `addresses = ["203.0.113.7:27100"]`, then restart it. That's needed when a router or Docker sends players to the server from another port, or the server has a second public address.
 
 ### The server couldn't prove which server it is
 
 > This server couldn't prove which server it is, so your game left. Try again. If it keeps happening, it may be another server pretending to be this one.
 
-A server proves its key when it lets you in, and this one's proof didn't check out, so your game left before loading anything. Try again. If it keeps happening, the server, or something on the network between you, isn't what it says; tell its owner.
+A server proves its key when it lets you in, and this one's proof didn't check out, so your game left before loading anything. Try again. If it keeps happening, the server, or something on the network between you, isn't what it says. Tell its owner.
 
 ### Networking won't start
 
 > Couldn't start networking on this computer.
 
-The game couldn't open any network connection. Check the connection and restart the game; a security program or VPN blocking it can cause this too.
+The game couldn't open any network connection. Check the connection and restart the game. A security program or VPN blocking it can cause this too.
 
 ## Hosting
 
@@ -201,7 +201,7 @@ The server list couldn't add your server. The *reason* says which:
 | At most 8 servers can be listed from one address. | Run fewer servers from this address, or set `listed = false` on the extra ones. |
 | More than 8 servers at this address checked in within 10 seconds. Each tries again in a minute. | Too many servers at your address started at once. Each one tries again by itself a minute later. |
 | Checking in too often. Once a minute is enough. | The same server checked in twice within 10 seconds, which a server only does if it was restarted very quickly. It fixes itself at the next check-in, a minute later. |
-| *(no reason)* | The server couldn't reach the list at all. Check this computer can open websites. The list itself may be down for a moment; the server keeps trying every minute. |
+| *(no reason)* | The server couldn't reach the list at all. Check this computer can open websites. The list itself may be down for a moment. The server keeps trying every minute. |
 
 Friends can still join by address while the server isn't listed. When it works again, the server says `The server list can see this server again.`
 
@@ -239,7 +239,7 @@ The game mode needs another mod that isn't installed. Put it in the [mods folder
 
 > The rotation leaves out *mode* on *map*: *reason*
 
-One match in your rotation file can't be played, so the rotation skips it; the reason is one of the messages under [The game mode or map isn't found](#the-game-mode-or-map-isnt-found). Fix the `mode` or `map` in that `[[match]]`, and restart the server.
+One match in your rotation file can't be played, so the rotation skips it. The reason is one of the messages under [The game mode or map isn't found](#the-game-mode-or-map-isnt-found). Fix the `mode` or `map` in that `[[match]]`, and restart the server.
 
 ### The rotation file isn't read
 
@@ -247,7 +247,7 @@ One match in your rotation file can't be played, so the rotation skips it; the r
 
 > The rotation file *file* isn't valid TOML: *reason*
 
-The first means there's no file at that path. A `rotation` in server.toml is looked for next to server.toml; a `--rotation` on the command line is looked for in the folder the server was started in. Give the full path if unsure. The second means a typo in the file: every match starts with `[[match]]` on its own line, and each value is in quotes, like `mode = "sandbox"`. See [Rotations](/host/make-it-yours/#rotations).
+The first means there's no file at that path. A `rotation` in server.toml is looked for next to server.toml. A `--rotation` on the command line is looked for in the folder the server was started in. Give the full path if unsure. The second means a typo in the file: every match starts with `[[match]]` on its own line, and each value is in quotes, like `mode = "sandbox"`. See [Rotations](/host/make-it-yours/#rotations).
 
 ### The server settings have a mistake
 
@@ -271,12 +271,12 @@ The first means there's no file at that path. A `rotation` in server.toml is loo
 
 The server stops so it never starts with settings you didn't mean, like no password because of a typo. Open [server.toml](/host/make-it-yours/#servertoml) in the server folder (start-server.bat's window and the ready banner say where), go to that line, and fix it:
 
-- **No setting called...:** check the spelling against [All settings](/host/make-it-yours/#all-settings). Names are in small letters with underscores.
-- **Old names** don't stop the server: `most_players`, `most_bots`, `--most-players`, `--most-bots`, and `--mode` still work, and the window warns once, like `server.toml, line 6: most_players is now max_players. The old name still works for now, but it may stop working in a later update.` Rename them when you can.
-- **Needs text in quotes:** put the value in straight double quotes: `title = "My Sandbox"`.
-- **Needs a whole number** or **true or false:** leave the quotes off: `port = 27022`, `listed = false`.
-- **Needs a list in square brackets:** `tags = ["build", "chill"]`. A tag is one word or words joined by hyphens, in letters a to z and digits.
-- **Anything else on a line:** often a missing quote at the end of a line, or two settings on one line.
+- For "No setting called...", check the spelling against [All settings](/host/make-it-yours/#all-settings). Names are in small letters with underscores.
+- Old names don't stop the server. `most_players`, `most_bots`, `--most-players`, `--most-bots`, and `--mode` still work, and the window warns once, like `server.toml, line 6: most_players is now max_players. The old name still works for now, but it may stop working in a later update.` Rename them when you can.
+- For "Needs text in quotes", put the value in straight double quotes, like `title = "My Sandbox"`.
+- For "Needs a whole number" or "true or false", leave the quotes off, like `port = 27022` or `listed = false`.
+- For "Needs a list in square brackets", write it like `tags = ["build", "chill"]`. A tag is one word or words joined by hyphens, in letters a to z and digits.
+- Anything else on a line is often a missing quote at the end of a line, or two settings on one line.
 
 Not sure? Delete server.toml (keep a copy of your password and title) and start the server: it makes a fresh one. A message that starts with `--` is about a setting on the command line, or in the line that starts the server.
 

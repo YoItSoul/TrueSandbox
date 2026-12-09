@@ -9,10 +9,10 @@ A dedicated server runs the world with no window and no player of its own. Play 
 
 ## What you need
 
-- **The game's folder** (with `TrueSandbox.exe`, `TrueSandbox.console.exe`, `TrueSandbox.pck`, and `mods`). The server is the game itself; copy the folder to run it elsewhere. That `mods` folder is the game's own: yours go in [your own mods folder](/host/mods/#add-a-mod).
+- The game's folder (with `TrueSandbox.exe`, `TrueSandbox.console.exe`, `TrueSandbox.pck`, and `mods`). The server is the game itself. Copy the folder to run it elsewhere. That `mods` folder is the game's own: yours go in [your own mods folder](/host/mods/#add-a-mod).
 
-    Or **the server on its own**, once it's out: the same server without the game's pictures and sounds, about 0.5 GB instead of 3.4 GB. It starts and is joined the same way, but can't be played. It will be a free download with Valve's SteamCMD, without owning the game; until then, use the game's folder.
-- **1 GB of free memory** per server (a match on Route 9 Motel, one of the biggest maps, holds about 450 MB).
+    Or **the server on its own**, once it's out: the same server without the game's pictures and sounds, about 0.5 GB instead of 3.4 GB. It starts and is joined the same way, but can't be played. It will be a free download with Valve's SteamCMD, without owning the game. Until then, use the game's folder.
+- 1 GB of free memory per server (a match on Route 9 Motel, one of the biggest maps, holds about 450 MB).
 
 ## Start it
 
@@ -21,9 +21,9 @@ A dedicated server runs the world with no window and no player of its own. Play 
 
 <Steps>
 
-1. Run **start-server.bat** in the game's folder. It makes `server\server.toml` next to it. Friends can join by address straight away; the server isn't on the public list until it has a title.
+1. Run **start-server.bat** in the game's folder. It makes `server\server.toml` next to it. Friends can join by address straight away. The server isn't on the public list until it has a title.
 
-2. Close the window to stop it (or press **Ctrl+C**, or type `stop`): players are told why and mods save first. Edit `server\server.toml` (every setting has a note above it):
+2. Close the window to stop it, or press **Ctrl+C**, or type `stop`. Players are told why, and mods save first. Then edit `server\server.toml`, where every setting has a note above it:
 
     ```toml title="server\server.toml"
     # The server's name on the server list, up to 64 letters, like "Friday Builds".
@@ -37,7 +37,7 @@ A dedicated server runs the world with no window and no player of its own. Play 
     game_mode = "sandbox"
     ```
 
-    With a title and `listed = true` it goes on the public list; without a `password`, anyone there can join. All settings: [Make it yours](/host/make-it-yours/#all-settings).
+    With a title and `listed = true` it goes on the public list. Without a `password`, anyone there can join. Every setting is on [Make it yours](/host/make-it-yours/#all-settings).
 
 3. Run **start-server.bat** again.
 
@@ -45,7 +45,7 @@ A dedicated server runs the world with no window and no player of its own. Play 
 
 </Steps>
 
-If the server stops, the window restarts it after 10 seconds; close the window to stop it for good. A mistake in `server.toml` stops the server with the line, rather than starting without your password. Updating the game never touches the `server` folder (settings, bans, admins).
+If the server stops, the window restarts it after 10 seconds. Close the window to stop it for good. A mistake in `server.toml` stops the server with the line, rather than starting without your password. Updating the game never touches the `server` folder (settings, bans, admins).
 
 </TabItem>
 <TabItem label="PowerShell">
@@ -54,7 +54,7 @@ If the server stops, the window restarts it after 10 seconds; close the window t
 .\TrueSandbox.console.exe --headless -- --server --title "My Sandbox"
 ```
 
-`TrueSandbox.console.exe` prints the server's messages; `TrueSandbox.exe` doesn't. Settings after the lone `--` ([all of them](/host/make-it-yours/#all-settings)) win over `server.toml`. **Ctrl+C** [stops it cleanly](/host/keep-it-running/#stopping-it).
+`TrueSandbox.console.exe` prints the server's messages. `TrueSandbox.exe` doesn't. Settings after the lone `--` ([all of them](/host/make-it-yours/#all-settings)) win over `server.toml`. **Ctrl+C** [stops it cleanly](/host/keep-it-running/#stopping-it).
 
 Started this way, `server.toml` is in the [game's data folder](/host/admins/#the-server-folder). Add `--server-folder server` to use a `server` folder next to the game, like start-server.bat.
 
@@ -63,7 +63,7 @@ Started this way, `server.toml` is in the [game's data folder](/host/admins/#the
 
 ## Firewall
 
-On first start Windows asks whether True Sandbox may use the network: allow **Private networks**. Missed it? In an administrator PowerShell:
+On first start, Windows asks whether True Sandbox may use the network. Allow **Private networks**. If you missed it, run this in an administrator PowerShell:
 
 ```powershell
 New-NetFirewallRule -DisplayName "True Sandbox" -Direction Inbound -Protocol UDP -LocalPort 27020-27021 -Action Allow
@@ -87,18 +87,18 @@ Hosting on port 27020
 
 Before it has a title, the two list lines are `It isn't on the public server list yet: give it a title in server.toml, then restart it.`
 
-Within a minute, one of:
+Within a minute, it prints one of these.
 
-| The window says | Meaning |
+| The window says | What it means |
 | --- | --- |
-| `The server list reached this server from the internet. Over the internet, friends join with: 203.0.113.7` | Done: anyone can join, and it's on the [server list](https://true.studioblack.dev/servers/). |
-| `WARNING: The server list couldn't add this server: The list couldn't reach this server's query port (UDP 27021)...` | Only your network can join. [Open the ports](/host/ports/). |
-| `WARNING: The server list couldn't add this server: The list reached this server's query port (UDP 27021) but not its game port (UDP 27020)...` | 27021 is open, 27020 isn't. [Forward both](/host/ports/#forward-the-ports). |
+| `The server list reached this server from the internet. Over the internet, friends join with: 203.0.113.7 (it's on true.studioblack.dev/servers too).` | It worked. Anyone can join, and it's on the [server list](https://true.studioblack.dev/servers/). |
+| `WARNING: The server list couldn't add this server: The list couldn't reach this server's query port (UDP 27021)...` | Only your own network can join. [Open the ports](/host/ports/). |
+| `WARNING: The server list couldn't add this server: The list reached this server's query port (UDP 27021) but not its game port (UDP 27020)...` | 27021 is open, but 27020 isn't. [Forward both](/host/ports/#forward-the-ports). |
 
 From the same computer, join `127.0.0.1`.
 
 ## Next
 
-- [Let friends in over the internet](/host/ports/)
-- [Name it, set a password, pick maps](/host/make-it-yours/)
-- [Start it with Windows](/host/keep-it-running/#windows)
+- [Let friends in over the internet](/host/ports/).
+- [Name it, set a password, and pick maps](/host/make-it-yours/).
+- [Start it with Windows](/host/keep-it-running/#windows).

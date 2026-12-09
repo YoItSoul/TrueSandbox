@@ -23,7 +23,7 @@ To use your own copy of TrenchBroom (on macOS, or a newer version):
 
 1. Install it from [trenchbroom.github.io](https://trenchbroom.github.io/).
 
-2. Copy the modding repository's `tools/trenchbroom/TrueSandbox` folder into TrenchBroom's `games` folder, so you have `games/TrueSandbox/GameConfig.cfg`, and restart TrenchBroom:
+2. Copy the modding repository's `tools/trenchbroom/TrueSandbox` folder into TrenchBroom's `games` folder, so you have `games/TrueSandbox/GameConfig.cfg`, and restart TrenchBroom.
 
    | System | Folder |
    | --- | --- |
@@ -33,7 +33,7 @@ To use your own copy of TrenchBroom (on macOS, or a newer version):
 
 3. In **Preferences**, under **Games**, pick **TrueSandbox** and set **Game Path** to your mod's `assets` folder, like `C:\mods\my_yard\assets`. The shared `true/` textures only show when TrenchBroom is opened from the game, but typing their names works either way.
 
-4. **File > New Map**, **TrueSandbox**. The format is Valve, the one the game reads.
+4. Pick **File > New Map**, then **TrueSandbox**. The format is Valve, the one the game reads.
 
 </Steps>
 
@@ -69,11 +69,11 @@ doors = { version = "0.1", optional = true }
 crates = { version = "0.1", optional = true }
 ```
 
-`offers` is what the map has for game modes: a free-for-all might need `spawns`, a team mode `team_spawns`. The dependencies are for the door and crate models placed below.
+`offers` is what the map has for game modes. A free-for-all might need `spawns`, and a team mode `team_spawns`. The dependencies are for the door and crate models placed below.
 
 ## Sizes
 
-**32 units are 1 meter**; a grid of 16 is half a meter. TrenchBroom's up (Z) is the game's up, and the map's origin, `0 0 0`, is where it's placed.
+**32 units are 1 meter**. A grid of 16 is half a meter. TrenchBroom's up (Z) is the game's up, and the map's origin, `0 0 0`, is where it's placed.
 
 | Thing | Units | Meters |
 | --- | --- | --- |
@@ -84,60 +84,60 @@ crates = { version = "0.1", optional = true }
 
 ## Textures
 
-Pictures (PNG, WebP, or JPG) go in `assets/textures/`, with lowercase names; `textures/walls/brick.png` is the texture `walls/brick`. Pick them in TrenchBroom's **Face** tab.
+Pictures (PNG, WebP, or JPG) go in `assets/textures/`, with lowercase names. `textures/walls/brick.png` is the texture `walls/brick`. Pick them in TrenchBroom's **Face** tab.
 
-Any mod's textures work as `<mod id>/<name>`, like `true/asphalt_02`. `true` is in every game, so its concrete, asphalt, metal, plaster, and wood cost players no download; [base/true](https://github.com/YoItSoul/TrueSandbox/tree/dev/base/true) lists them.
+Any mod's textures work as `<mod id>/<name>`, like `true/asphalt_02`. `true` is in every game, so its concrete, asphalt, metal, plaster, and wood cost players no download. [base/true](https://github.com/YoItSoul/TrueSandbox/tree/dev/base/true) lists them.
 
-At scale `1` a pixel covers a unit, so a 64-pixel picture repeats every 2 m; scale `0.5` repeats it every meter.
+At scale `1` a pixel covers a unit, so a 64-pixel picture repeats every 2 m. Scale `0.5` repeats it every meter.
 
 Photo textures take more pictures beside the color, found by name and hidden from TrenchBroom's list:
 
-- `<name>_normal`: bumps, OpenGL style (like Poly Haven's `nor_gl`).
-- `<name>_arm`: ambient occlusion, roughness, and metalness in red, green, and blue.
-- `<name>_height`, for surfaces with real depth like bricks, cobbles, and gravel (white is the surface, black the deepest point). Within 12 m, a four-cornered face gets real bumps, outline and shadows included, easing to flat at its edges so corners stay closed; farther away it's flat with parallax. Collision stays flat.
+- `<name>_normal` holds bumps, OpenGL style, like Poly Haven's `nor_gl`.
+- `<name>_arm` holds ambient occlusion, roughness, and metalness in red, green, and blue.
+- `<name>_height` is for surfaces with real depth like bricks, cobbles, and gravel (white is the surface, black the deepest point). Within 12 m, a four-cornered face gets real bumps, outline and shadows included, easing to flat at its edges so corners stay closed. Farther away it's flat with parallax. Collision stays flat.
 
 Pictures with see-through parts (glass, chain-link) draw see-through.
 
-These names need no picture in the game; `true/clip`, `true/nodraw`, and `true/trigger` have striped ones for TrenchBroom:
+These names need no picture in the game. `true/clip`, `true/nodraw`, and `true/trigger` have striped ones for TrenchBroom:
 
 | Texture | Drawn | Solid | Use it for |
 | --- | --- | --- | --- |
-| `clip` | No | Yes | Invisible walls, smoothing stairs into a ramp |
-| `nodraw`, `skip`, `caulk` | No | Yes | Faces nobody sees, like the back of a wall |
-| `trigger` | No | No | Zones (see below) |
+| `clip` | No | Yes | Use it for invisible walls, and to smooth stairs into a ramp. |
+| `nodraw`, `skip`, `caulk` | No | Yes | Use them for faces nobody sees, like the back of a wall. |
+| `trigger` | No | No | Use it for zones (see below). |
 
 ## What you can place
 
-Brush entities (select brushes, right-click):
+To make a brush entity, select brushes and right-click.
 
 | Brush entity | What it is |
 | --- | --- |
-| (plain brushes) | Walls, floors, and ceilings. Solid. |
-| `func_detail` | The same as plain brushes, for grouping details. |
-| `func_illusionary` | Seen but not solid, like hanging cloth or a bush. |
-| `zone` | An area for scripts: a point to hold, a trap, a finish line. Not drawn, not solid. Give it a `name`. |
-| `water` | Water to swim in. Its top is the surface, drawn as water whatever its texture; build the pool around it. Light things float, people swim. `density` is 1000 for fresh water, 1025 for the sea. Base puts it in on every map, with no script. |
-| `ladder` | A [ladder](/api/zones/#ladders) to climb: the space a climber is in, not the ladder you see. Make it a little wider than the rungs, out from the wall far enough for someone standing at it, and a little above the top so they step off onto the ledge. Not drawn, not solid. Base puts it in on every map, with no script. |
+| (plain brushes) | They're walls, floors, and ceilings, and they're solid. |
+| `func_detail` | It's the same as plain brushes, for grouping details. |
+| `func_illusionary` | It's drawn but not solid, like hanging cloth or a bush. |
+| `zone` | It's an area for scripts, like a point to hold, a trap, or a finish line. It's neither drawn nor solid. Give it a `name`. |
+| `water` | It's water to swim in. Its top is the surface, drawn as water whatever its texture. Build the pool around it. Light things float, people swim. `density` is 1000 for fresh water, 1025 for the sea. Base puts it in on every map, with no script. |
+| `ladder` | It's a [ladder](/api/zones/#ladders) to climb. Its box is the space a climber is in, not the ladder you see. Make it a little wider than the rungs, out from the wall far enough for someone standing at it, and a little above the top so they step off onto the ledge. Not drawn, not solid. Base puts it in on every map, with no script. |
 
-Point entities (right-click in a 2D view, or drag from the **Entity** tab):
+To place a point entity, right-click in a 2D view, or drag one from the **Entity** tab.
 
 | Entity | What it is | Settings |
 | --- | --- | --- |
-| `info_player_start` | Where anyone can start | `angle`: which way they face |
-| `info_team_spawn` | Where one team starts | `angle`, `team` (Blue or Red) |
-| `light` | A lamp | `light` (brightness, 300 is an ordinary lamp), `_color`, `range` (reach in units) |
-| `light_spot` | A spotlight | The same, plus `angles` (aim: `-90 0 0` is straight down) and `_cone` (half its width, in degrees) |
-| `light_sun` | Sunlight for the whole map | `light`, `_color`, `angles` |
-| `prop` | A model from any mod: a shared `true` prop from the list, shown in 3D, or another typed in, like `crates:crate_small` | `model`, `frozen`, `angle` |
-| `door` | A door from the doors mod, hinged on its left. Its box is the door, 1 m wide and 2.09 m tall: build the doorway 32 units wide and 68 tall, and stand the box 1 unit above the floor | `angle`, `locked` |
-| `weapon_spot` | Where a gun lies when a round starts, in modes that hand them out, like Traitor. On the floor | `weapon` (`any`, `primary` for a long gun, `secondary` for a pistol, or one weapon's name), `chance` (out of 100) |
-| `ammo_spot` | Where a box of ammo lies when a round starts | `chance` (out of 100) |
+| `info_player_start` | It's where anyone can start. | `angle` is which way they face. |
+| `info_team_spawn` | It's where one team starts. | `angle`, and `team` (Blue or Red). |
+| `light` | It's a lamp. | `light` is the brightness, where 300 is an ordinary lamp. `_color` is its color, and `range` its reach in units. |
+| `light_spot` | It's a spotlight. | It takes the same, plus `angles` for its aim (`-90 0 0` is straight down) and `_cone` for half its width, in degrees. |
+| `light_sun` | It's sunlight for the whole map. | `light`, `_color`, and `angles`. |
+| `prop` | It's a model from any mod, either a shared `true` prop from the list, shown in 3D, or another typed in, like `crates:crate_small`. | `model`, `frozen`, and `angle`. |
+| `door` | It's a door from the doors mod, hinged on its left. Its box is the door, 1 m wide and 2.09 m tall, so build the doorway 32 units wide and 68 tall, and stand the box 1 unit above the floor | `angle`, `locked` |
+| `weapon_spot` | It's where a gun lies when a round starts, in modes that hand them out, like Traitor. Put it on the floor. | `weapon` (`any`, `primary` for a long gun, `secondary` for a pistol, or one weapon's name), `chance` (out of 100) |
+| `ammo_spot` | It's where a box of ammo lies when a round starts. | `chance`, out of 100. |
 
-Lamps, props (Base's `map_props` addon, on every map), and weapon and ammo spots need no script: modes like Traitor find the spots themselves, and put guns near the spawn points on maps without them.
+Lamps, props (Base's `map_props` addon, on every map), and weapon and ammo spots need no script. Modes like Traitor find the spots themselves, and put guns near the spawn points on maps without them.
 
-The map is lit live: walls and roofs keep the sky's light out of rooms, and lamp light bounces, so a room with no lamps is dark. A `light` of 300 reaches about 8 m; leave `range` empty to fit the brightness. Every lamp casts shadows, so a few bright ones look better and cost less than many dim ones.
+The map is lit live. Walls and roofs keep the sky's light out of rooms, and lamp light bounces, so a room with no lamps is dark. A `light` of 300 reaches about 8 m. Leave `range` empty to fit the brightness. Every lamp casts shadows, so a few bright ones look better and cost less than many dim ones.
 
-Any marker can take keys of your own (**+** in the **Entity** tab); scripts read them in `properties`.
+Any marker can take keys of your own (**+** in the **Entity** tab). Scripts read them in `properties`.
 
 ## List it as a model
 
@@ -209,7 +209,7 @@ end
 Messages.post("map:zones", { zones = zones })
 ```
 
-Name each zone, so a mode can find the one it wants. Checking who's in one yourself:
+Name each zone, so a mode can find the one it wants. To check who's in one yourself, test each position against its box.
 
 ```lua server
 local function isInside(position: vector, zone: MapPoint): boolean
@@ -255,5 +255,5 @@ Start the map again after changing `layout.luau` or the `.map`. Saving a script 
 - Up to 20,000 brushes and 160,000 faces in a map, and 128 faces in a brush (the limit Quake II's and Source's tools have too).
 - Up to 256 lights. Only the first 16 lamps and spotlights in the file, and the first sun, cast shadows, since each shadow costs a picture of the room every frame. `light` goes up to 4800 (16 times a 300 lamp), `range` to 64 m (2048 units), and a spotlight's `_cone` from 1 to 89 degrees.
 - Brushes must be convex, which is all TrenchBroom makes. Bad brushes are skipped.
-- Only the Valve format is read; the True Sandbox game setup always saves in it.
+- Only the Valve format is read. The True Sandbox game setup always saves in it.
 - Other entities reach your script through `Maps.points` with all their keys, so you can invent your own.

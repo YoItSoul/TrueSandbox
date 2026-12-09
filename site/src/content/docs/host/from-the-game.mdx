@@ -13,12 +13,12 @@ Your game is the server, and you play in it. When you leave, the game ends for e
 
 1. On **Play**, pick a game mode on the left and a map in the middle.
 
-2. On the right, under **Who can play**, set **Players** to **Let others join**. Optional:
-    - **Most players**: 8 unless you pick more, up to 64.
-    - **Public list**: on by default; listed as "*your name*'s game".
-    - **Password**: empty lets anyone in.
-    - **Voice**: how good voices sound.
-    - **Rating**: 13+ or 16+, a label on the server list that never stops anyone joining ([more](/host/make-it-yours/#a-rating)).
+2. On the right, under **Who can play**, set **Players** to **Let others join**. These are optional.
+    - **Most players** is 8 unless you pick more, up to 64.
+    - **Public list** is on by default. Your game is listed as "*your name*'s game".
+    - An empty **Password** lets anyone in.
+    - **Voice** sets how good voices sound.
+    - **Rating** is 13+ or 16+, a label on the server list that never stops anyone joining ([more](/host/make-it-yours/#a-rating)).
 
 3. Press **PLAY**. Others see you by the name next to **Playing as**, or a random name like *Swift Otter 42* until you set one.
 
@@ -34,8 +34,8 @@ Press **Escape** (**Start** on a controller), then **Let others join**. It has t
 
 | What stays | What changes |
 | --- | --- |
-| Everything you built, where you are, the map, the mode, and your mods | Port 27020 opens; the game is on the public list within a minute if you ticked it |
-| You're superadmin, with every [admin](/host/admins/) power | Friends download your mods from you as they join |
+| Everything you built, where you are, the map, the mode, and your mods stay. | Port 27020 opens. The game is on the public list within a minute if you ticked it. |
+| You're superadmin, with every [admin](/host/admins/) power. | Friends download your mods from you as they join. |
 
 ## What friends type
 
@@ -43,12 +43,12 @@ While others can join, the pause menu shows your addresses, each with **Copy**. 
 
 ![The pause menu while hosting, titled Taking a break? and You're playing Sandbox on Training Yard. A card says Others can join your game, On your network 192.168.1.232 with a Copy button, Over the internet 203.0.113.7 with a Copy button, It's on the public list, and people need your password to join, Nobody else is here yet, and Stop letting people join. Under it are Mods that use the internet, Settings, Mods, and Leave this game](../../../assets/host/pause-menu-hosting.webp)
 
-| The card says | Meaning |
+| The card says | What it means |
 | --- | --- |
-| **On your network: 192.168.1.232** | For anyone on your network. |
-| **Over the internet: 203.0.113.7** | The server list reached you from the internet: anyone can join with this. |
-| **Over the internet: Checking...** | The list is checking. A few seconds. |
-| **Over the internet: Not yet: forward UDP 27020 and 27021 on your router** | The list couldn't reach you, so only your network can join. [Open the ports](/host/ports/); **Show me how** opens that page. |
+| **On your network: 192.168.1.232** | It's for anyone on your network. |
+| **Over the internet: 203.0.113.7** | The server list reached you from the internet, so anyone can join with this. |
+| **Over the internet: Checking...** | The list is checking, which takes a few seconds. |
+| **Over the internet: Not yet: forward UDP 27020 and 27021 on your router** | The list couldn't reach you, so only your network can join. [Open the ports](/host/ports/). **Show me how** opens that page. |
 | **Over the internet: Your public address, once UDP 27020 is forwarded** | You unticked the list, so nothing checked. [Open the port](/host/ports/) and give friends [your public address](/host/ports/#your-public-address). |
 
 <Aside>
@@ -57,7 +57,7 @@ With **Streamer mode** on (Settings, Accessibility), no address is shown. See [Y
 
 ## Stop letting people join
 
-**Stop letting people join** in the pause menu. Players already in stay and can reconnect; new ones are told *This game isn't letting new people join right now*. The game leaves the public list within two minutes. **Let people join again** reopens it. Going back to the main menu ends the game for everyone.
+**Stop letting people join** in the pause menu. Players already in stay and can reconnect. New ones are told *This game isn't letting new people join right now*. The game leaves the public list within two minutes. **Let people join again** reopens it. Going back to the main menu ends the game for everyone.
 
 ## Friends join
 
@@ -65,8 +65,8 @@ On **Servers** in the main menu, your address in the box at the top, then **Join
 
 ## Check it worked
 
-- **Your network:** a friend joins with the card's address. "The server didn't answer"? See [the fix](/host/fix/#the-server-didnt-answer).
-- **Internet:** the card shows your public address. Joining your own public address from home usually fails, so test from outside.
+- On your network, a friend joins with the card's address. If they see "The server didn't answer", see [the fix](/host/fix/#the-server-didnt-answer).
+- Over the internet, friends use your public address, which the card shows. Joining your own public address from home usually fails, so test from outside.
 
 ## Good to know
 

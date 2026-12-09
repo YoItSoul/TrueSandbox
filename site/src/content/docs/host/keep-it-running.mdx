@@ -5,21 +5,21 @@ description: Start the server with the computer, bring it back when it stops, re
 
 import { Steps, Aside } from '@astrojs/starlight/components';
 
-A dedicated server that can't do its job (its port is taken, say) says why and stops; whatever started it tries again.
+A dedicated server that can't do its job (its port is taken, say) says why and stops. Whatever started it tries again.
 
 ## Windows
 
-**start-server.bat** restarts the server 10 seconds after it stops. To start it automatically:
+**start-server.bat** restarts the server 10 seconds after it stops. Here's how to start it automatically.
 
-- **At sign-in:** put a shortcut to `start-server.bat` in `shell:startup` (**Win + R**).
-- **At boot, with nobody signed in:** in **Task Scheduler**, **Create Task**:
+- To start it at sign-in, put a shortcut to `start-server.bat` in `shell:startup` (**Win + R**).
+- To start it at boot, with nobody signed in, use **Create Task** in **Task Scheduler**.
 
     | Tab | Setting |
     | --- | --- |
-    | General | **Run whether user is logged on or not** |
-    | Triggers | New, **At startup** |
-    | Actions | New, **Start a program**: the full path to `start-server.bat`, and in **Start in**, the game's folder |
-    | Settings | Untick **Stop the task if it runs longer than** |
+    | General | Pick **Run whether user is logged on or not**. |
+    | Triggers | New, then **At startup**. |
+    | Actions | New, then **Start a program**, with the full path to `start-server.bat`, and the game's folder in **Start in**. |
+    | Settings | Untick **Stop the task if it runs longer than**. |
 
     There's no window then, so read the [log](#the-log). Make yourself superadmin first, from start-server.bat's window ([Who's the admin](/host/admins/#whos-the-admin)).
 
@@ -98,7 +98,7 @@ Its last lines:
 ...
 ```
 
-`crashes/count.txt` counts them; the newest 30 notes are kept. Stopping or restarting it yourself makes no note, unless the stop didn't finish within `stop_seconds` (exit code 2). If it keeps stopping, the notes say why (a mod's error, a port in use, a setting it can't read), with the [fix](/host/fix/). Send the note with any crash report.
+`crashes/count.txt` counts them. The newest 30 notes are kept. Stopping or restarting it yourself makes no note, unless the stop didn't finish within `stop_seconds` (exit code 2). If it keeps stopping, the notes say why (a mod's error, a port in use, a setting it can't read), with the [fix](/host/fix/). Send the note with any crash report.
 
 On Windows, start-server.bat starts the server again in the same way, but keeps no notes: what it said is in its window, or in its [log file](#the-log).
 
@@ -112,15 +112,15 @@ Every way of stopping a server stops it cleanly:
 | start-server.sh, a terminal | **Ctrl+C**, or typing `stop` |
 | Linux service | `systemctl --user stop true-sandbox` (or `restart`), which sends SIGTERM |
 
-Then the server:
+Then the server does these things.
 
-1. says `Stopping:` and why, in the log;
-2. tells every player why, so their game shows it and goes back to the menu: "The server is shutting down. If it's restarting, you can rejoin in a moment." `stop Back in five minutes` puts your words in its place: "The server is shutting down. The host says: Back in five minutes";
-3. takes itself off the [server list](/host/make-it-yours/#the-server-list) at once;
-4. lets each mod save in [`Events.SessionEnding`](/api/saving/#keeping-a-world-between-sessions), and writes every mod's database;
-5. says `Stopped in 0.4 s.` and ends with exit code 0.
+1. It says `Stopping:` and why, in the log.
+2. It tells every player why, so their game shows it and goes back to the menu: "The server is shutting down. If it's restarting, you can rejoin in a moment." `stop Back in five minutes` puts your words in its place: "The server is shutting down. The host says: Back in five minutes".
+3. It takes itself off the [server list](/host/make-it-yours/#the-server-list) at once.
+4. It lets each mod save in [`Events.SessionEnding`](/api/saving/#keeping-a-world-between-sessions), and writes every mod's database.
+5. It says `Stopped in 0.4 s.` and ends with exit code 0.
 
-It never hangs. Each mod gets 1 second to save. The whole stop gets `stop_seconds` from server.toml (10 unless you change it, up to 60); past that the server ends anyway, saying so, with exit code 2 if it hadn't saved everything yet. A second **Ctrl+C** ends it at once. Closing the window on Windows gives it 5 seconds, so it uses at most 4.5 of them there.
+It never hangs. Each mod gets 1 second to save. The whole stop gets `stop_seconds` from server.toml (10 unless you change it, up to 60). Past that the server ends anyway, saying so, with exit code 2 if it hadn't saved everything yet. A second **Ctrl+C** ends it at once. Closing the window on Windows gives it 5 seconds, so it uses at most 4.5 of them there.
 
 `quit` and `exit` in the server window are the same as `stop`. Mods can't take those names.
 
@@ -130,31 +130,31 @@ Everything the server says, including its [ready banner](/host/windows/#check-it
 
 | How it's running | Where the log is |
 | --- | --- |
-| start-server.bat or PowerShell | The window. For a file instead, add `>> server.log 2>&1` to the end of start-server.bat's `TrueSandbox.console.exe` line: it then writes `server.log` next to it, and the window stays empty. |
+| start-server.bat or PowerShell | The window. For a file instead, add `>> server.log 2>&1` to the end of start-server.bat's `TrueSandbox.console.exe` line. It then writes `server.log` next to it, and the window stays empty. |
 | Linux service | `journalctl --user -u true-sandbox -f` shows it live (Ctrl+C to stop watching). |
 
-Look for lines starting with `ERROR` or `WARNING`: each one about hosting ends with the [page that fixes it](/host/fix/).
+Look for lines starting with `ERROR` or `WARNING`. Each one about hosting ends with the [page that fixes it](/host/fix/).
 
-A broken mod can't fill the disk with its errors: the same error again is counted, not printed, with one line a minute saying how many came, and all mods together write about 50 MB a day to the log at most ([the limits](/api/log/#limits)).
+A broken mod can't fill the disk with its errors. The same error again is counted, not printed, with one line a minute saying how many came, and all mods together write about 50 MB a day to the log at most ([the limits](/api/log/#limits)).
 
 ## Updating
 
-Players on a newer game can join an older server after most small updates, but not after one that changes the network version: then their games say the server needs updating ([The versions are different](/host/fix/#the-versions-are-different)).
+Players on a newer game can join an older server after most small updates, but not after one that changes the network version. Then their games say the server needs updating ([The versions are different](/host/fix/#the-versions-are-different)).
 
 <Steps>
 
 1. Stop the server (close start-server.bat's window, or `systemctl --user stop true-sandbox`).
-2. Copy the new game folder over the old one. The `server` folder (settings, admins, bans, logs, and [your mods' data](/host/your-data/)) and [your own mods folder](/host/mods/#add-a-mod) aren't touched. A changed start-server.bat is replaced: keep a copy.
+2. Copy the new game folder over the old one. The `server` folder (settings, admins, bans, logs, and [your mods' data](/host/your-data/)) and [your own mods folder](/host/mods/#add-a-mod) aren't touched. A changed start-server.bat is replaced, so keep a copy.
 3. Start it again.
 
 </Steps>
 
 ## How much it needs
 
-| | |
+| What | What it needs |
 | --- | --- |
 | Memory | About 270 MB for a match on Foundry, one of the biggest maps, and 250 MB on a small one. 16 bots add about 7 MB. Plan on 1 GB per server for bigger maps and mods. |
-| Processor | Physics is the heavy part: lots of moving props need a fast core. |
+| Processor | Physics is the heavy part, and lots of moving props need a fast core. |
 | Upload | The server keeps what it sends players within [`upload_bandwidth`](/host/make-it-yours/#upload), 10 Mbit/s unless you change it. First-time mod downloads come out of it too, taking only what play leaves, up to [`download_bandwidth`](/host/make-it-yours/#mod-downloads) (three quarters of `upload_bandwidth` unless you change it). |
 | Disk | The game's folder (3.4 GB), or the server on its own once it's out (about 0.5 GB), plus your mods. |
 
@@ -164,11 +164,11 @@ Several servers can run on one computer from one game folder. Give each its own 
 
 ## Hundreds of players
 
-A server can take up to 1,000 players (`max_players`) and 500 bots (`max_bots`). The usual 16 suits a home host; past about 64, change three settings in [server.toml](/host/make-it-yours/):
+A server can take up to 1,000 players (`max_players`) and 500 bots (`max_bots`). The usual 16 suits a home host. Past about 64, change three settings in [server.toml](/host/make-it-yours/):
 
-1. **`max_players`**, how many can join.
-2. **`upload_bandwidth`**, set to what your line really carries. Players share it, and a busy game needs about 20 to 30 KB a second for each.
-3. **`interest_reach`**, like `500`, so each player is sent only the people around them. Without it, each player is sent every other player.
+1. `max_players`, how many can join.
+2. `upload_bandwidth`, set to what your line really carries. Players share it, and a busy game needs about 20 to 30 KB a second for each.
+3. `interest_reach`, like `500`, so each player is sent only the people around them. Without it, each player is sent every other player.
 
 The server says as it starts when its settings leave each player too thin a share of the upload, or set no reach past 64 players.
 
@@ -183,11 +183,11 @@ On Windows the server widens its buffer by itself, so there's nothing to set.
 
 What players see on a busy server:
 
-- **A line to join.** The server lets 16 players a second start joining and has at most 64 joining at once, so a crowd coming back after a restart doesn't stall anyone. Players waiting see their place and, once the line moves, about how long is left. A server that fills while they wait tells them it's full.
-- **At most 8 joins at once from one address**, so one computer can't fill the line. Games on the server's own computer don't count.
-- **At most 8 voices at once for each player**: radio first, then the voices they already hear, then the nearest. A game mode that uses nearby voice ([`Voice.setReach`](/api/voice/set-reach/)) keeps a town quiet past a few metres.
-- **Chat that keeps pace**: everyone, each room, and each team within a room carry at most 5 lines a second (25 at once). A line past that doesn't go out, and its speaker is told chat's busy.
-- **The scoreboard and admin menu** list everyone, with a search box, and only make the rows in view.
+- A line to join. The server lets 16 players a second start joining and has at most 64 joining at once, so a crowd coming back after a restart doesn't stall anyone. Players waiting see their place and, once the line moves, about how long is left. A server that fills while they wait tells them it's full.
+- At most 8 joins at once from one address, so one computer can't fill the line. Games on the server's own computer don't count.
+- Each player hears at most 8 voices at once, radio first, then the voices they already hear, then the nearest. A game mode that uses nearby voice ([`Voice.setReach`](/api/voice/set-reach/)) keeps a town quiet past a few meters.
+- Chat keeps pace. Everyone, each room, and each team within a room carry at most 5 lines a second (25 at once). A line past that doesn't go out, and its speaker is told chat's busy.
+- The scoreboard and admin menu list everyone, with a search box, and only make the rows in view.
 
 How much a busy server needs, measured on a Ryzen 9 9900X with 4 of its cores for the server, in a test world with a reach of 500 m where everyone walks, jumps, and fires all the time and one in 50 talks:
 
@@ -197,4 +197,4 @@ How much a busy server needs, measured on a Ryzen 9 9900X with 4 of its cores fo
 | 250 | 5.3 ms | 550 MB | 17 Mbit/s | 7 KB a second |
 | 500 | 18 ms, past the 16.7 a tick has | 1 GB | 31 Mbit/s | 6 KB a second |
 
-So a few hundred players fit on a fast processor; 500 who all keep moving need a faster one, or a game mode that asks less of each. Five people talking in one crowded square sent each player about 28 KB a second of voice, which is why each hears at most 8.
+So a few hundred players fit on a fast processor. 500 who all keep moving need a faster one, or a game mode that asks less of each. Five people talking in one crowded square sent each player about 28 KB a second of voice, which is why each hears at most 8.

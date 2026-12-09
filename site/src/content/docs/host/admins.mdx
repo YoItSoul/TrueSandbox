@@ -61,10 +61,10 @@ Each rank on a track has to be higher than the one before it. A track with a mis
 
 A rank says who outranks whom. A role says what someone is: VIP, donator, builder, or a mod's own, like a role-play mod's police. Anyone can hold any number of roles, beside one rank. Each has a title, a color, a badge, the permissions it gives, and the permissions it takes away.
 
-- **A role never changes who outranks whom.** A VIP whose role gives `kick` can't kick anyone with a rank, and a donating moderator stays a moderator.
-- **Deny wins.** A role's `deny` takes a permission away whatever the rank or another role gives, so a "probation" role works.
-- **Public roles show to everyone**: their badge goes after the name on the scoreboard, and every player's game can see them (for doors or uniforms in a game mode). Others reach only the person who has them, and the server.
-- **They can end**: `role bea +vip 30d` ends on the server's clock, survives restarts, and tells them when it's over.
+- A role never changes who outranks whom. A VIP whose role gives `kick` can't kick anyone with a rank, and a donating moderator stays a moderator.
+- Deny wins. A role's `deny` takes a permission away whatever the rank or another role gives, so a "probation" role works.
+- Public roles show to everyone. Their badge goes after the name on the scoreboard, and every player's game can see them (for doors or uniforms in a game mode). Others reach only the person who has them, and the server.
+- Roles can end. `role bea +vip 30d` ends on the server's clock, survives restarts, and tells them when it's over.
 
 Give them in `admin.toml`, with `role bea +vip 30d` in the game (`role bea -vip` takes one away, `role bea` lists hers), on the menu's **Ranks** page (**Roles**), or from a mod (a store, a job system) with [`Roles.grant`](/api/roles/grant/). Giving one needs the `roles` power, never works on someone whose rank is above yours, and only for a role whose permissions you have yourself. Roles from `admin.toml` change only in the file, as ranks do.
 
@@ -88,7 +88,7 @@ limits = { "sandbox:props" = 300 }
 
 Another mod's limit is named in full (`"sandbox:props"`, in quotes), and the admin mod's own by its short name:
 
-| Limit | Means | To start |
+| Limit | What it means | To start |
 | --- | --- | --- |
 | `kicks_per_hour`, `bans_per_hour`, `slays_per_hour` | How many a staff member may do in an hour. Past it, the command says to try again later. | No limit |
 | `longest_ban_hours` | The longest ban they may give. A rank's `longest_ban_hours` gives it too, and a role can raise it. | No limit |
@@ -167,7 +167,7 @@ A role's name is lowercase letters, digits, and `_`. Mods check it as `"vip"`. A
 
 The admin mod also decides mods' own [permissions](/api/permissions/):
 
-- Each says which rank it's for (`"everyone"`, `"moderator"`, `"admin"`, `"superadmin"`). A rank has it at that rank's level or higher; your own ranks count by `level`.
+- Each says which rank it's for (`"everyone"`, `"moderator"`, `"admin"`, `"superadmin"`). A rank has it at that rank's level or higher. Your own ranks count by `level`.
 - Give one to a rank anyway by its full name in `powers`: `powers = ["kick", "props:build_big"]`.
 - A name no mod defines is reported in the server window and on the **Server** page.
 
@@ -175,7 +175,7 @@ The admin mod also decides mods' own [permissions](/api/permissions/):
 
 ### Warnings and votes
 
-Both tables are in a new `admin.toml` as comments; uncomment the table name and the lines you change.
+Both tables are in a new `admin.toml` as comments. Uncomment the table name and the lines you change.
 
 ```toml
 [warnings]
@@ -202,57 +202,57 @@ map_after_minutes = 10       # map votes open this long into a match
 
 ## The admin menu
 
-**F3**, or `admin` in the console (the key under **Escape**). Players can move it in Settings, Keys. Pages:
+Open it with **F3**, or `admin` in the console (the key under **Escape**). Players can move it in Settings, Keys. It has these pages.
 
-- **Players:** kick, [warn](#warnings), [watch](#watching-players), bring, go to, send back, freeze, mute chat or voice, clean up, [noclip, god, slay](#noclip-god-and-slay), ban (length, reason, private note), set rank, copy id. Warnings are listed under each name. **Go on duty** at the top [goes on duty or off](#on-duty-and-off-duty).
-- **Bans:** reason, end, who, note, the player's [appeal](#appeals), **Unban**.
-- **Ranks:** **People** lists everyone with a rank, online or not. People in `admin.toml` say "change it there". Changing a rank that can give ranks asks **Are you sure?** **Ranks** [changes the ranks themselves](#editing-ranks-in-the-game). **Roles** lists every [role](#roles) and who here has which, and gives or takes one from the player picked on the Players page.
-- **Reports:** [reports to admins](#reports-to-admins) and [appeals](#appeals), newest first, with **Watch**, **Go to**, **Unban**, **Claim**, **Dealt with**.
-- **Server:** change map or mode, restart the match, message everyone, `admin.toml` mistakes.
-- **Log:** the newest lines of the [admin log](#the-admin-log).
+- **Players** lets you kick, [warn](#warnings), [watch](#watching-players), bring, go to, send back, freeze, mute chat or voice, clean up, [noclip, god, slay](#noclip-god-and-slay), ban (with a length, a reason, and a private note), set a rank, and copy an id. Warnings are listed under each name. **Go on duty** at the top [goes on duty or off](#on-duty-and-off-duty).
+- **Bans** shows each ban's reason, end, who made it, its note, and the player's [appeal](#appeals), with **Unban**.
+- On **Ranks**, **People** lists everyone with a rank, online or not. People in `admin.toml` say "change it there". Changing a rank that can give ranks asks **Are you sure?** **Ranks** [changes the ranks themselves](#editing-ranks-in-the-game). **Roles** lists every [role](#roles) and who here has which, and gives or takes one from the player picked on the Players page.
+- **Reports** lists [reports to admins](#reports-to-admins) and [appeals](#appeals), newest first, with **Watch**, **Go to**, **Unban**, **Claim**, and **Dealt with**.
+- **Server** changes the map or mode, restarts the match, messages everyone, and lists `admin.toml` mistakes.
+- **Log** shows the newest lines of the [admin log](#the-admin-log).
 
 Players, Bans, and Ranks each have a search box (by name) and show their list a page at a time, with **Previous** and **Next**: 10 players, 6 bans (newest first), or 8 ranked people. The player you picked stays on the right while you look through other pages.
 
 Only the buttons your rank allows show. Right-click a scoreboard name for **Kick**, **Ban...**, and **Admin menu...**.
 
-The server answers each admin's menu at most twice a second; anything asked in between is answered together, a moment later. On a big server that keeps a modified game from making the server look through 500 players over and over.
+The server answers each admin's menu at most twice a second. Anything asked in between is answered together, a moment later. On a big server that keeps a modified game from making the server look through 500 players over and over.
 
 ## Commands
 
-In chat with a `/` (`/kick bea griefing`, unseen by others), or in the server window without it. `/help` lists them; `/help ban` explains one.
+In chat with a `/` (`/kick bea griefing`, unseen by others), or in the server window without it. `/help` lists them. `/help ban` explains one.
 
-| Command | Does |
+| Command | What it does |
 | --- | --- |
 | `kick <player> [reason]` | Removes them. They can rejoin. |
-| `ban <player> <length> <reason> [note]` | Lengths: `30s`, `30m`, `2h`, `1d`, `1w`, `forever`. Reasons: `cheating`, `harassment`, `griefing`, `hate`, `sexual`, `childsafety`, `other`. The note is for admins only. |
+| `ban <player> <length> <reason> [note]` | Lengths are `30s`, `30m`, `2h`, `1d`, `1w`, and `forever`. Reasons are `cheating`, `harassment`, `griefing`, `hate`, `sexual`, `childsafety`, and `other`. The note is for admins only. |
 | `unban <name or id>` | Lifts a ban. |
 | `bans` | Lists bans. |
-| `mute <player> [length] [chat or voice]` | Mutes chat and voice, or one. Survives rejoining. |
-| `unmute <player>` | Unmutes. |
-| `bring <player>` / `goto <player>` | Them to you, or you to them. |
-| `return <player>` | Back to where they were. |
-| `freeze <player>` / `unfreeze <player>` | Stops them moving; their shots do no harm. |
+| `mute <player> [length] [chat or voice]` | Mutes chat and voice, or one of them. It survives rejoining. |
+| `unmute <player>` | Unmutes them. |
+| `bring <player>` / `goto <player>` | Brings them to you, or takes you to them. |
+| `return <player>` | Sends them back to where they were. |
+| `freeze <player>` / `unfreeze <player>` | Stops them moving. Their shots do no harm. |
 | `cleanup <player>` | Removes everything they spawned. |
-| `duty [on or off]` | [On duty or off](#on-duty-and-off-duty). Said in chat and logged. |
+| `duty [on or off]` | Goes [on duty or off](#on-duty-and-off-duty). It's said in chat and logged. |
 | `noclip [player]` / `god [player]` | [Noclip or god](#noclip-god-and-slay), on yourself or someone you outrank, on or off. Everyone sees both. On yourself, where the server lets everyone, it's your own [freedom](/host/make-it-yours/#freedoms) instead. |
-| `freedom [name] [who]` | Who may use a [freedom](/host/make-it-yours/#freedoms): `freedom noclip everyone`, `staff`, `nobody`, or a role. `freedom` lists them. Needs the map power; logged. |
+| `freedom [name] [who]` | Sets who may use a [freedom](/host/make-it-yours/#freedoms), like `freedom noclip everyone`, or `staff`, `nobody`, or a role. `freedom` lists them. It needs the map power, and it's logged. |
 | `slay <player>` | Kills them on the spot. |
-| `sv_cheats [0 or 1]` | Allows cheats like `thirdperson` for everyone (1), or stops them (0, as every server starts). Only the host's own console and admins can change it; anyone can see what it is. |
+| `sv_cheats [0 or 1]` | Allows cheats like `thirdperson` for everyone (1), or stops them (0, as every server starts). Only the host's own console and admins can change it. Anyone can see what it is. |
 | `thirdperson` | Anyone, while `sv_cheats` is 1: watch yourself from behind, and again to go back. When `sv_cheats` goes back to 0, everyone is in first person again. |
 | `silent <command>` | Runs a command without the line in everyone's chat, for ranks allowed to ([`silent_ranks`](#accountability)). Still logged, marked (silent). |
 | `adminlog` | The newest lines of the [public admin log](#the-admin-log-everyone-reads), and opens its page. Anyone. |
 | `map <map> [game mode]` | Plays that map (and mode) next. `maps` lists them. |
 | `restart` | Restarts the match. |
 | `say <message>` | Your message in everyone's chat. |
-| `rank <player> <rank> [length] [confirm]` | Sets a rank, for good or a while (`30d`); `player` removes it. Ranks that can give ranks need `confirm`. Works on ids of absent people. `ranks` lists them. |
+| `rank <player> <rank> [length] [confirm]` | Sets a rank, for good or a while (`30d`). `player` removes it. Ranks that can give ranks need `confirm`. Works on ids of absent people. `ranks` lists them. |
 | `promote <player> [track] [confirm]` / `demote <player> [track] [confirm]` | One rank up or down a [track](#tracks). The track's name can be left out when there's only one. |
-| `role <player> +<role> [length]` / `role <player> -<role>` | Gives a [role](#roles) for good or a while, or takes it away. `role <player>` lists theirs; `roles` lists every role. |
+| `role <player> +<role> [length]` / `role <player> -<role>` | Gives a [role](#roles) for good or a while, or takes it away. `role <player>` lists theirs. `roles` lists every role. |
 | `rankedit <rank> title <title>` | Also `level <number>`, `up`, `down`, `give <power>`, `take <power>`, `bans <hours>` (0 for any length), and `remove [confirm]`. `rankedit new <name> [title]` makes a rank, and `rankedit undo` takes back the last change. See [Editing ranks in the game](#editing-ranks-in-the-game). |
 | `warn <player> <reason>` | A [warning](#warnings). Works on someone who just left, or an id: shown when they next join. |
 | `warnings <player>` / `unwarn <player>` | Lists them, or removes the newest. |
-| `spectate [player]` / `unspectate` | [Watch unseen](#watching-players), or fly free with no name; then back. |
+| `spectate [player]` / `unspectate` | [Watch unseen](#watching-players), or fly free with no name. Then back. |
 | `players` | Everyone, with id and rank. |
-| `admins [message]` | Lists admins; with a message, sends it to them. Anyone. |
+| `admins [message]` | Lists admins. With a message, sends it to them. Anyone. |
 | `report <player> <what happened>` | Tells this server's admins. Anyone. `reports` lists open ones, for admins. |
 | `votekick <player> <reason>` / `votemap <map> [game mode]` | Starts a [vote](#votes). Anyone. |
 | `vote yes` / `vote no` / `vote cancel` | Votes, or (admins with kick) cancels. |
@@ -260,13 +260,13 @@ In chat with a `/` (`/kick bea griefing`, unseen by others), or in the server wi
 
 Targets:
 
-| Type | Means |
+| Type | What it means |
 | --- | --- |
-| `bea` | Bea, or the only name starting with "bea" |
-| `"Bea Smith"` | A name with spaces |
-| `key:81d0c4e2b7a95f3360de` | That id; `ban` works on absent ids |
-| `^` | You |
-| `@` | Whoever you're looking at |
+| `bea` | It's Bea, or the only name starting with "bea". |
+| `"Bea Smith"` | It's a name with spaces. |
+| `key:81d0c4e2b7a95f3360de` | It's that id. `ban` works on ids of people who aren't here. |
+| `^` | It's you. |
+| `@` | It's whoever you're looking at. |
 | `*` | Everyone, for `bring`, `return`, `freeze`, `unfreeze`, `mute`, `unmute` |
 | `#moderator` | Everyone here with that rank, for the same commands as `*` |
 | `+builder` | Everyone here holding that role (or another mod's, like `+mod:role`), for the same commands as `*` |
@@ -277,14 +277,14 @@ A name that fits several people does nothing and lists them (the first 8, and ho
 
 ## Watching players
 
-Needs `spectate`: **Watch** on the Players or Reports page, or `/spectate bea`. You see through their eyes; **Space** switches to behind them, **Right**/**Left** next or previous player, **Down** flies free, **Backspace** stops (rebind in Settings, Keys). When you stop, you're back where you were.
+Needs `spectate`: **Watch** on the Players or Reports page, or `/spectate bea`. You see through their eyes. **Space** switches to behind them, **Right**/**Left** next or previous player, **Down** flies free, **Backspace** stops (rebind in Settings, Keys). When you stop, you're back where you were.
 
-- **Unseen.** Other games aren't sent your position, you can't be hurt, and you can't touch the world (no shooting, using, picking up, spawning, or driving; you leave any seat).
-- **Mods' own keys still reach their server side**, since chat, menus, and votes need them. Base's mods ignore spectators where it matters; a mod that doesn't could act at the watched player's position. Test new mods' keys while watching.
-- **Nobody is told who's watched,** so cheats can't behave while watched. Who the admins are is always visible (scoreboard, `/admins`).
-- **Only other admins hear you.**
-- **You're sent only what the watched player's game is,** so in modes that hide positions you see no more than they could.
-- **Logged:** who watched whom, and for how long. Other admins on are told when you start. You can only watch people you outrank.
+- Unseen. Other games aren't sent your position, you can't be hurt, and you can't touch the world (no shooting, using, picking up, spawning, or driving, you leave any seat).
+- Mods' own keys still reach their server side, since chat, menus, and votes need them. Base's mods ignore spectators where it matters. A mod that doesn't could act at the watched player's position. Test new mods' keys while watching.
+- Nobody is told who's watched, so cheats can't behave while watched. Who the admins are is always visible (scoreboard, `/admins`).
+- Only other admins hear you.
+- You're sent only what the watched player's game is, so in modes that hide positions you see no more than they could.
+- Who watched whom, and for how long, is logged. Other admins on are told when you start. You can only watch people you outrank.
 
 ## Warnings
 
@@ -300,8 +300,8 @@ With no admin on, players can vote to kick (`/votekick bea griefing`, or **Vote 
 - At least 4 players on the server for a vote kick.
 - Voting or starting a vote needs 2 minutes on the server.
 - 5 minutes between votes, and before the same person can be voted on again.
-- Nobody with a rank, and never the host, can be voted out; while an admin is on, votes wait for them.
-- Votes are secret: players see totals; the admin log keeps names.
+- Nobody with a rank, and never the host, can be voted out. While an admin is on, votes wait for them.
+- Votes are secret: players see totals. The admin log keeps names.
 - A player can change their vote once a second. The vote card's totals catch up twice a second.
 - A vote kick keeps them out 20 minutes, by account. Leaving during the vote doesn't dodge it.
 - Map votes open 10 minutes into a match and need half of everyone, and at least 2.
@@ -310,9 +310,9 @@ With no admin on, players can vote to kick (`/votekick bea griefing`, or **Vote 
 
 Each copy of the game makes an identity on first start (`identity.key` in the [game's data folder](#the-server-folder)) and proves it when joining, without sending it. Servers know players by id, like `key:3f9a2c71d0e5b48a19c2`.
 
-- **Anyone with `identity.key` can join as you**, ranks and all. Back it up to keep your rank on a new computer.
+- Anyone with `identity.key` can join as you, ranks and all. Back it up to keep your rank on a new computer.
 - Ids are shown only to admins (menu and server window).
-- Two copies on one computer share an identity; start the second with `--identity <file>`.
+- Two copies on one computer share an identity. Start the second with `--identity <file>`.
 - A sign-in names the server and address it's for, so no other server can pass it on ([Your server's key](#your-servers-key)).
 - Steam accounts aren't supported yet. When they are, `admin.toml` will take Steam ids too.
 
@@ -320,9 +320,9 @@ Each copy of the game makes an identity on first start (`identity.key` in the [g
 
 `server.key` in the [server folder](#the-server-folder) proves which server yours is. It's made the first time the server lets others join. Players' games remember each server's key and warn if it changes. What your mods save on players' computers, and the mods they download from you, are kept under the key, not your address, so another server at your old address can't read them. Two servers that use one key file are one server to players, sharing those saves.
 
-- **Back it up** with the server folder and move it with the server; then players join as before, keeping their saves.
-- **Lost it?** A new key is made, and returning players see "The server at ... has a new key" once and choose **Join anyway**. What your mods saved on their computers stays with the old key, so they start with empty saves. An unreadable file is kept as `server.key.broken`.
-- **Never share it.** Only its public half is sent.
+- Back it up with the server folder and move it with the server. Then players join as before, keeping their saves.
+- Lost it? A new key is made, and returning players see "The server at ... has a new key" once and choose **Join anyway**. What your mods saved on their computers stays with the old key, so they start with empty saves. An unreadable file is kept as `server.key.broken`.
+- Never share it. Only its public half is sent.
 
 The server also checks each player's game reached one of its own addresses (this computer's, its adapters', the one the server list reached, and, for a game hosted at home, the internet address its router gives when asked over UPnP on the home network). A rented server has no home router to ask, so list it, or write its address or name in `join_address`. If a router or Docker forwards players from another port, add that address to [`addresses`](/host/make-it-yours/#all-settings), or they're told [the server doesn't know that address](/host/fix/#the-server-doesnt-know-that-address).
 
@@ -330,12 +330,12 @@ The server also checks each player's game reached one of its own addresses (this
 
 Every player can read what staff did on your server: **Admin log** on the scoreboard (hold **Tab**), or `/adminlog`. Kicks, bans, mutes, warnings, teleports, freezes, clean-ups, slays, map changes, rank and role changes, going on and off duty, and noclip and god turned on and off are there the moment they happen, newest first, with who did it, their rank, to whom, and why. While the page is open, new lines arrive at the top.
 
-- **Nobody can change it,** you and your staff included: no command, button, or message removes or edits a line. It's kept in the admin mod's [database](/api/database/) in `data/`, page by page, for as long as the server runs, next to [the file](#the-admin-log) with the details.
-- **Names only.** Account ids, a ban's private note, and who reported whom never reach it. Watching someone unseen shows up once it ends ("watched Bea unseen for 3 minutes").
-- **Reports about staff are counted,** the owner too: "Bea: 3 reports this week", with no reporter named, so a pattern shows to everyone.
-- **What you've turned off is said at the top,** one line for each of [`[accountability]`](#accountability) you changed, so a server that hides its staff says so.
-- **You, the owner** (superadmin, or the host), can pick one staff member under **Whose** to read their lines alone. **Every staff member** joining hears "While you were away, staff did 5 things here (1 silent)", counting what the others did, when they may read the log. **Public log** on the admin menu's Log page opens it too.
-- **It can go to a webhook,** like a Discord channel, line by line as players read it. Turn it on with `webhook = true` under [`[accountability]`](#accountability) in `admin.toml`, put the address in `mod-secrets.toml` in the [server folder](#the-server-folder), never in `admin.toml`, since a webhook's address is its key, and allow its website for the admin mod (see [Web requests](/host/web-requests/)):
+- Nobody can change it, you and your staff included: no command, button, or message removes or edits a line. It's kept in the admin mod's [database](/api/database/) in `data/`, page by page, for as long as the server runs, next to [the file](#the-admin-log) with the details.
+- Names only. Account ids, a ban's private note, and who reported whom never reach it. Watching someone unseen shows up once it ends ("watched Bea unseen for 3 minutes").
+- Reports about staff are counted, the owner too: "Bea: 3 reports this week", with no reporter named, so a pattern shows to everyone.
+- What you've turned off is said at the top, one line for each of [`[accountability]`](#accountability) you changed, so a server that hides its staff says so.
+- You, the owner (superadmin, or the host), can pick one staff member under **Whose** to read their lines alone. **Every staff member** joining hears "While you were away, staff did 5 things here (1 silent)", counting what the others did, when they may read the log. **Public log** on the admin menu's Log page opens it too.
+- It can go to a webhook, like a Discord channel, line by line as players read it. Turn it on with `webhook = true` under [`[accountability]`](#accountability) in `admin.toml`, put the address in `mod-secrets.toml` in the [server folder](#the-server-folder), never in `admin.toml`, since a webhook's address is its key, and allow its website for the admin mod (see [Web requests](/host/web-requests/)):
 
 ```toml title="admin.toml"
 [accountability]
@@ -358,11 +358,11 @@ Lines are sent together, at most one post every 2 seconds. Playing or hosting fr
 
 Staff join off duty, and off duty they play like anyone else: the scoreboard shows "Moderator, off duty". `/duty` (or **Go on duty** in the admin menu) goes on duty, and everyone is told. Powers that change the world work only on duty: noclip, god, slay, bring, go to, send back, freeze, clean up, watching, and map changes. Kick, ban, mute, and warn work either way, and are always logged. Going off duty ends noclip, god, and watching.
 
-In a round-based game mode, staff alive in the round can't use those powers on it either, until they're out of it. Traitor says who's in its round; your own game mode can with `Messages.post("round:playing", { players = { matchId, ... } })` (see [How base mods talk](/start/base-mod-contracts/#admin)).
+In a round-based game mode, staff alive in the round can't use those powers on it either, until they're out of it. Traitor says who's in its round. Your own game mode can with `Messages.post("round:playing", { players = { matchId, ... } })` (see [How base mods talk](/start/base-mod-contracts/#admin)).
 
 ## Noclip, god, and slay
 
-`/noclip` flies you through walls, and `/god` takes away all harm. Both are on you, or someone you name and outrank, and the same command turns them off. They're the game's own staff powers, not a mod's trick: every player's game shows a noclipping body see-through with **staff noclip** over it, and **god** over a god's head, live. There's no invisibility for staff; [watching](#watching-players) covers that. [Barrier zones](/api/zones/) still stop a noclipping admin. `/slay bea` kills on the spot. Moderators get noclip; admins all three.
+`/noclip` flies you through walls, and `/god` takes away all harm. Both are on you, or someone you name and outrank, and the same command turns them off. They're the game's own staff powers, not a mod's trick: every player's game shows a noclipping body see-through with **staff noclip** over it, and **god** over a god's head, live. There's no invisibility for staff. [watching](#watching-players) covers that. [Barrier zones](/api/zones/) still stop a noclipping admin. `/slay bea` kills on the spot. Moderators get noclip. Admins all three.
 
 On a server that lets everyone noclip, like Sandbox, `/noclip` on yourself is the same [freedom](/host/make-it-yours/#freedoms) anyone has: a light **noclip** mark, no duty, nothing logged. Staff noclip is for servers that don't let everyone, and for turning it on for someone else.
 
@@ -394,17 +394,17 @@ Every admin action, with who (and id), what, to whom, and why, in `logs/admin-20
 2026-11-16 21:04:51  Bea (key:81d0c4e2b7a95f3360de) banned Dan (key:2c71d0e5b48a19c23f9a) for 1 day: Griefing. Note: walls round the spawn
 ```
 
-Only the server writes it; nothing in the game can change it. With `announce_actions = false`, actions aren't shown in chat but are still logged. Silent actions end with (silent). Players read the same actions, with names only, in [the public admin log](#the-admin-log-everyone-reads).
+Only the server writes it. Nothing in the game can change it. With `announce_actions = false`, actions aren't shown in chat but are still logged. Silent actions end with (silent). Players read the same actions, with names only, in [the public admin log](#the-admin-log-everyone-reads).
 
 ## The server folder
 
-Holds [server.toml](/host/make-it-yours/#servertoml), `admin.toml`, `bans.txt`, [`server.key`](#your-servers-key), `logs/`, `data/`, `mod-secrets.toml`, and, hosting from the menu, `mod-websites.toml` ([web requests](/host/web-requests/#where-you-allow-websites)). `data/` is what your server's mods remember: each mod's [database](/api/database/), [files](/api/files/), and [SQL](/api/sql/). Copy it while the server is stopped to back it up; see [Your server's data](/host/your-data/).
+Holds [server.toml](/host/make-it-yours/#servertoml), `admin.toml`, `bans.txt`, [`server.key`](#your-servers-key), `logs/`, `data/`, `mod-secrets.toml`, and, hosting from the menu, `mod-websites.toml` ([web requests](/host/web-requests/#where-you-allow-websites)). `data/` is what your server's mods remember: each mod's [database](/api/database/), [files](/api/files/), and [SQL](/api/sql/). Copy it while the server is stopped to back it up. See [Your server's data](/host/your-data/).
 
 | How you host | Server folder |
 | --- | --- |
-| `start-server.bat` or `start-server.sh` | `server` next to it |
-| From the game, or without `--server-folder` | The game's data folder: `%APPDATA%\TrueSandbox` on Windows, `~/.local/share/TrueSandbox` on Linux |
-| `--server-folder <folder>` | That folder |
+| `start-server.bat` or `start-server.sh` | It's the `server` folder next to it. |
+| From the game, or without `--server-folder` | It's the game's data folder, `%APPDATA%\TrueSandbox` on Windows and `~/.local/share/TrueSandbox` on Linux. |
+| `--server-folder <folder>` | It's that folder. |
 
 `identity.key` and `known_servers.txt` (the keys your game has seen) are always in the game's data folder.
 
@@ -418,7 +418,7 @@ Holds [server.toml](/host/make-it-yours/#servertoml), `admin.toml`, `bans.txt`, 
 	Dan	Griefing	2026-11-16	key:81d0c4e2b7a95f3360de	2026-11-17T21:04:51	Bea	walls round the spawn
 ```
 
-An in-game ban covers the player's id and address; a ban on someone gone, or on an id, covers the id only. Bans end by themselves. Add or delete lines by hand while the server is stopped, so a running ban doesn't overwrite your change.
+An in-game ban covers the player's id and address. A ban on someone gone, or on an id, covers the id only. Bans end by themselves. Add or delete lines by hand while the server is stopped, so a running ban doesn't overwrite your change.
 
 <Aside>
 Address bans can catch a whole household or school, and a new identity gets around an id ban. Bans that follow a player to every server need Steam accounts, which aren't supported yet.
@@ -451,8 +451,8 @@ The appeal waits on the admin menu's **Reports** page next to what the ban was, 
 
 The admin mod is a [teaching mod](https://github.com/YoItSoul/TrueSandbox/tree/dev/base/admin), explained in its files. Don't edit its folder (updates replace it). Make a mod of your own (**Make a new mod** in the **Mods** window, see [Change a mod](/start/change-a-mod/)) that works with it:
 
-- **Commands:** [`Console.command`](/api/console/#server-commands). They work in chat and the server window and show in `/help`. Check the caller yourself.
-- **Who may do what:** [`Permissions.has(player, "admin:kick")`](/api/permissions/), or your own permissions; ranks decide them, so hosts grant them in `admin.toml`. `admin:title` (everyone) and `admin:rank` (server) give a player's title and rank. See [How base mods talk](/start/base-mod-contracts/#admin).
+- Add commands with [`Console.command`](/api/console/#server-commands). They work in chat and the server window and show in `/help`. Check the caller yourself.
+- Check who may do what with [`Permissions.has(player, "admin:kick")`](/api/permissions/), or with your own permissions. Ranks decide them, so hosts grant them in `admin.toml`. `admin:title` (everyone) and `admin:rank` (server) give a player's title and rank. See [How base mods talk](/start/base-mod-contracts/#admin).
 
 On a dedicated server, put it in [the server's mods folder](/host/mods/#add-a-mod).
 
@@ -462,7 +462,7 @@ To replace the admin mod, give yours its own id (it reads `<its id>.toml` in the
 
 ## Reports to admins
 
-Right-click someone on the scoreboard, **Report to admins...**, or `/report bea walls round the spawn`. Admins on get it in chat and as a card; others find it on the **Reports** page (newest 50 kept), and joining admins hear how many are waiting. Only admins and the reporter see it. A report about staff goes only to staff above them, never to the one reported; a report about the top rank (the owner) goes to the other top-rank staff as "Someone reported...", since only staff above someone see who reported them. Each one about staff is counted in the [public admin log](#the-admin-log-everyone-reads), naming nobody, and the report card offers [Report to True Sandbox](#reports-to-true-sandbox) for what breaks True Sandbox's rules on any server. One report every 30 seconds per player, and not the same person twice in five minutes.
+Right-click someone on the scoreboard, **Report to admins...**, or `/report bea walls round the spawn`. Admins on get it in chat and as a card. Others find it on the **Reports** page (newest 50 kept), and joining admins hear how many are waiting. Only admins and the reporter see it. A report about staff goes only to staff above them, never to the one reported. A report about the top rank (the owner) goes to the other top-rank staff as "Someone reported...", since only staff above someone see who reported them. Each one about staff is counted in the [public admin log](#the-admin-log-everyone-reads), naming nobody, and the report card offers [Report to True Sandbox](#reports-to-true-sandbox) for what breaks True Sandbox's rules on any server. One report every 30 seconds per player, and not the same person twice in five minutes.
 
 **Claim** on a report tells the other staff you're looking into it: they see "(Bea is handling this)", so two admins don't chase the same griefer, and the admin file notes it. **Let go** takes your name off again, and the claim ends by itself when the report is dealt with or you leave.
 
@@ -474,6 +474,6 @@ The report window is the game's own: mods can't remove it, cover it, or take its
 
 ## The rules every server keeps
 
-- **Nothing rated 18+**, and no explicit or adult content. Your rating is your own 13+ or 16+ label and never stops anyone joining ([A rating](/host/make-it-yours/#a-rating)).
-- **Players' games decide nothing.** The server checks everything they send, admin menu requests included (against the asker's rank).
-- **Mods are sandboxed.** Server scripts can't reach into players' computers; passwords and identities never cross the network.
+- Nothing rated 18+, and no explicit or adult content. Your rating is your own 13+ or 16+ label and never stops anyone joining ([A rating](/host/make-it-yours/#a-rating)).
+- Players' games decide nothing. The server checks everything they send, admin menu requests included (against the asker's rank).
+- Mods are sandboxed. Server scripts can't reach into players' computers. Passwords and identities never cross the network.

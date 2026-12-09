@@ -52,7 +52,7 @@ On Linux, the same settings follow `./TrueSandbox.x86_64 --headless --`. Games h
 
 ## Name and description
 
-`title` is the name on the server list, up to 64 letters; `description` goes under it, up to 300. Without a title (a new `server.toml` has `title = ""`) the server is "True Sandbox server" and isn't on the public list. Games hosted from the menu are "*your name*'s game".
+`title` is the name on the server list, up to 64 letters. `description` goes under it, up to 300. Without a title (a new `server.toml` has `title = ""`) the server is "True Sandbox server" and isn't on the public list. Games hosted from the menu are "*your name*'s game".
 
 ## Tags
 
@@ -76,13 +76,13 @@ Plain text only: nothing on the loading screen can be clicked, play sound, or lo
 
 ## Password
 
-`password = "open sesame"` (case-sensitive) lets in only players who type it as they join; the list shows a lock. A listed server without one says so in its ready banner. Hosting from the game, use the **Password** box on the Hosting card or in **Let others join**.
+`password = "open sesame"` (case-sensitive) lets in only players who type it as they join. The list shows a lock. A listed server without one says so in its ready banner. Hosting from the game, use the **Password** box on the Hosting card or in **Let others join**.
 
 The password never crosses the network: the player's game proves it knows it. Five wrong guesses in a minute make that address wait a minute.
 
 ## Game mode and map
 
-`game_mode = "traitor"` picks the game mode; the usual one is `sandbox`. `map = "foundry"` picks the map; with `map = ""`, the game mode plays its own map.
+`game_mode = "traitor"` picks the game mode. The usual one is `sandbox`. `map = "foundry"` picks the map. With `map = ""`, the game mode plays its own map.
 
 | Comes with the game | Game modes | Maps |
 | --- | --- | --- |
@@ -126,7 +126,7 @@ Everything a player is sent counts. Their own state and moves always go, and so 
 
 `download_bandwidth = 0` is the most the server sends players the mods they don't have yet, in Mbit/s, for everyone downloading together: two players downloading at once get half each. `0`, the usual, means three quarters of `upload_bandwidth`. So a home server on the usual 10 Mbit/s sends mods at up to about 0.9 MB a second, and a rented one with `upload_bandwidth = 1000` at up to 94 MB a second.
 
-Downloads come out of `upload_bandwidth`, and only take what play leaves of it, so people already playing aren't slowed down by someone joining. They always get at least a tenth of it, so they never stall. With a busy server on a slow line, downloads are slower; setting `upload_bandwidth` to what your line really carries speeds them up.
+Downloads come out of `upload_bandwidth`, and only take what play leaves of it, so people already playing aren't slowed down by someone joining. They always get at least a tenth of it, so they never stall. With a busy server on a slow line, downloads are slower. Setting `upload_bandwidth` to what your line really carries speeds them up.
 
 ## Reach
 
@@ -146,7 +146,7 @@ Players' turning, looking, and camera stay on their own game at their full frame
 
 `max_bots = 4`: how many bots your server's mods may add at once, 0 (off) to 500, usually 16. Game modes add them to fill a game (Traitor's `fillWithBots`, with `botSkill` set to `"easy"`, `"normal"`, or `"hard"` for how well they play). Hosting from the main menu, turn on **Fill the game with bots** under Let others join's **More**. Bots don't count toward `max_players` or on the server list. A bot costs about what a player does, minus the upload. See [Bots](/api/players/#bots).
 
-`bot_players = 8` fills the game with bots while too few people play, for a game mode that can use them (its `mod.toml` says `fills_with_bots`, like Traitor). The server adds bots until 8 are playing, people included, and one leaves as each person joins. Usually 0, none; up to `max_players`. `bot_skill = "hard"` is how well they play: `"easy"`, `"normal"` (the usual), or `"hard"`. It's what **Fill the game with bots** picks when you host from the menu, and what the mode reads with [`Session.bots()`](/api/session/bots/).
+`bot_players = 8` fills the game with bots while too few people play, for a game mode that can use them (its `mod.toml` says `fills_with_bots`, like Traitor). The server adds bots until 8 are playing, people included, and one leaves as each person joins. Usually 0, none. Up to `max_players`. `bot_skill = "hard"` is how well they play: `"easy"`, `"normal"` (the usual), or `"hard"`. It's what **Fill the game with bots** picks when you host from the menu, and what the mode reads with [`Session.bots()`](/api/session/bots/).
 
 ## Mode settings
 
@@ -166,10 +166,10 @@ A setting of kind `"words"` takes a list, like `maps` above. The names and value
 
 Freedoms are what players may do to themselves: fly through walls (noclip) and turn off damage (god), and any a mod adds. They aren't staff powers: using one needs no duty and isn't in the admin log, and everyone sees a light **noclip** or **god** over whoever uses one. Players press N for noclip (god has no key until they pick one on the Keys page), or type `/noclip` and `/god`.
 
-The game mode decides first: Sandbox lets everyone noclip but leaves god off, and Traitor lets nobody. Sandbox also adds **Talk everywhere**: voices carry only nearby until you let people be heard everywhere. Your choice beats it:
+The game mode decides first: Sandbox lets everyone noclip but leaves god off, and Traitor lets nobody. Sandbox also adds **Talk everywhere**, since voices carry only nearby until you let people be heard everywhere. Your choice beats it.
 
-- **Hosting from the game:** open the spawn menu (Q) and its **Server** tab, and switch **Noclip** or **God** on (everyone) or off (nobody). With Base's admin mod, admins with the map power have the tab too, and the `freedom` command.
-- **A dedicated server:** `[freedoms]` in server.toml, one line per freedom: `"everyone"`, `"staff"` (moderators and up), `"nobody"`, or a [role](/host/admins/#roles)'s name.
+- When you host from the game, open the spawn menu (Q) and its **Server** tab, and switch **Noclip** or **God** on (everyone) or off (nobody). With Base's admin mod, admins with the map power have the tab too, and the `freedom` command.
+- On a dedicated server, use `[freedoms]` in server.toml, with one line per freedom set to `"everyone"`, `"staff"` (moderators and up), `"nobody"`, or a [role](/host/admins/#roles)'s name.
 
 ```toml title="server.toml"
 [freedoms]
@@ -181,12 +181,12 @@ A role or rank that lists `freedom:noclip` in `admin.toml` lets its holders fly 
 
 ## The server list
 
-A dedicated server with a `title`, or a game hosted with **Public list** on, is on [true.studioblack.dev/servers](https://true.studioblack.dev/servers/) within a minute: title, description, tags, rating, mode, map, players, and the address to join. Players can star it on **Servers**; their game then asks your server directly, even when the list is down. A mode built on another shows both names, like **Heist · Deathmatch**.
+A dedicated server with a `title`, or a game hosted with **Public list** on, is on [true.studioblack.dev/servers](https://true.studioblack.dev/servers/) within a minute, with its title, description, tags, rating, mode, map, players, and the address to join. Players can star it on **Servers**. Their game then asks your server directly, even when the list is down. A mode built on another shows both names, like **Heist · Deathmatch**.
 
-- **Stay off it:** `listed = false` (or `--unlisted`). Friends still join by address.
-- **It needs a title.** Until then it stays off, and its ready banner says so.
-- **It checks for itself.** The list asks your server on the [query port](/host/ports/#the-ports), so that port must be open. The first time, it also opens and drops a connection on the game port, so it only lists servers players can join. It does so again every 10 minutes, and a server whose game port fails twice in a row drops off the list until it checks in again.
-- **A name instead of numbers:** point a DNS name at your server and set `join_address = "play.example.com"` (`:27025` on the end for another port). The list shows it only if it leads back to your server.
+- To stay off it, set `listed = false` (or use `--unlisted`). Friends still join by address.
+- It needs a title. Until then it stays off, and its ready banner says so.
+- It checks for itself. The list asks your server on the [query port](/host/ports/#the-ports), so that port must be open. The first time, it also opens and drops a connection on the game port, so it only lists servers players can join. It does so again every 10 minutes, and a server whose game port fails twice in a row drops off the list until it checks in again.
+- For a name instead of numbers, point a DNS name at your server and set `join_address = "play.example.com"` (`:27025` on the end for another port). The list shows it only if it leads back to your server.
 
 ## A rating
 
@@ -203,7 +203,7 @@ Sandbox splashes blood. To turn it off, make a game mode built on Sandbox (**Mak
 1. In `mod.toml`: `name = "Sandbox without blood"`, `kind = "game_mode"`, `derives_from = "sandbox"`, `default_map = "training_yard"`.
 2. Replace `client/hello.luau` with `server/blood.luau`: `Damage.setBlood({ enabled = false })` (or `{ style = "paint" }`).
 
-It runs after Sandbox's scripts, so blood stays off. Start it by id (`game_mode = "my_mod"`); on another computer, put its folder in the mods folder there ([Change a mod](/start/change-a-mod/), [Your own mods](/host/mods/#add-a-mod)).
+It runs after Sandbox's scripts, so blood stays off. Start it by id (`game_mode = "my_mod"`). On another computer, put its folder in the mods folder there ([Change a mod](/start/change-a-mod/), [Your own mods](/host/mods/#add-a-mod)).
 
 ## All settings
 
@@ -215,7 +215,7 @@ It runs after Sandbox's scripts, so blood stays off. Start it by id (`game_mode 
 | `welcome` | `--welcome <text>` | What players read on the loading screen while they join, up to 500 letters. See [Welcome](#welcome). |
 | `appeal` | `--appeal <text>` | How a banned player can appeal, like a link to your Discord or an email address, up to 300 letters. They see it on the ban screen. See [Appeals](/host/admins/#appeals). |
 | `appeal_form` | | `true` (usual) lets a banned player send one short appeal from the ban screen to your admins. `false` turns that off. |
-| `admin` | | `true` (usual) runs True's admin system: ranks, the admin menu, and the [admin log every player reads](/host/admins/#the-admin-log-everyone-reads). `false` leaves it out entirely, for your own admin mod or none; other mods' permissions keep working. See [Turning it off](/host/admins/#turning-it-off). |
+| `admin` | | `true` (usual) runs True's admin system: ranks, the admin menu, and the [admin log every player reads](/host/admins/#the-admin-log-everyone-reads). `false` leaves it out entirely, for your own admin mod or none. Other mods' permissions keep working. See [Turning it off](/host/admins/#turning-it-off). |
 | `password` | `--password <text>` | Players need this to join. |
 | `game_mode` | `--game-mode <id>` | The game mode. Usually `sandbox`. |
 | `map` | `--map <id>` | The map. Usually the game mode's own map. |
@@ -251,12 +251,12 @@ These only work on the command line:
 | --- | --- |
 | `--server` | Runs a dedicated server: no window of its own, no player of its own. Add Godot's `--headless` before the `--`. |
 | `--host` | Plays and hosts at the same time, like picking **Let others join** in the menu. Reads `server.toml` too. |
-| `--server-folder <folder>` | Where the server keeps `server.toml`, `admin.toml`, `bans.txt`, and its logs. Usually the [game's data folder](/host/admins/#the-server-folder); start-server.bat uses the `server` folder next to it. |
+| `--server-folder <folder>` | Where the server keeps `server.toml`, `admin.toml`, `bans.txt`, and its logs. Usually the [game's data folder](/host/admins/#the-server-folder). Start-server.bat uses the `server` folder next to it. |
 | `--bans <file>` | Where this server's bans are kept. Usually `bans.txt` in the server folder. See [the ban file](/host/admins/#the-ban-file). |
 | `--no-console` | Don't read commands typed into the server window (only needed if something else is feeding it text). |
 | `--identity <file>` | Which [identity](/host/admins/#ids) this copy of the game uses. Usually `identity.key` in the game's data folder. |
 | `--mods-folder <folder>` | Where your server's own mods are. Usually [your own mods folder](/host/mods/#add-a-mod). |
 | `--write-content <folder>` | Writes every file of your server's own mods into that folder (next to `server.toml` when it's a plain name), named the way a [website for your mods](/host/mods/#a-website-for-your-mods) serves them, then plays as usual. |
-| `--timings` | Prints each loading step with the seconds since the game started (a server without a screen says each step anyway, with its progress, like `Loading doors (18 of 51)`), so you can see what makes a start slow. The first start reads and checks every mod; later starts reuse what it kept in the `cache` folder of the game's data folder. On a game with a screen it also prints when a model's pictures are wanted and when they went on, with how long that took. |
+| `--timings` | Prints each loading step with the seconds since the game started (a server without a screen says each step anyway, with its progress, like `Loading doors (18 of 51)`), so you can see what makes a start slow. The first start reads and checks every mod. Later starts reuse what it kept in the `cache` folder of the game's data folder. On a game with a screen it also prints when a model's pictures are wanted and when they went on, with how long that took. |
 
 To join a server from the command line (handy for testing): `.\TrueSandbox.console.exe -- --join 203.0.113.7 --name Alex` in PowerShell, from the game's folder, with `--port` and `--password` if needed.
