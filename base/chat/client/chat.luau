@@ -258,6 +258,11 @@ Input.action("pause").pressed:connect(function()
     setTyping(false)
 end)
 
+-- B on a controller puts the box away too, as Escape does.
+field.backPressed:connect(function()
+    setTyping(false)
+end)
+
 Events.Update:connect(showLines)
 
 -- ============================================================

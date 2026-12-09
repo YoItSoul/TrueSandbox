@@ -111,6 +111,8 @@ local window = parts.window
 local picturesAhead = PicturesAhead.build(window)
 local search = parts.search
 local tabs = parts.tabs
+-- The menu opens on a tab of things; pickTab keeps this right after.
+tabs:setFocusNext("down", parts.grid)
 local optionsPanel = OptionsPanel.build(parts.page)
 local showTabNames: () -> ()
 local serverOptions = ServerOptions.build(parts.page, function(may: boolean)
@@ -345,6 +347,9 @@ local function pickTab(picked: number)
     parts.toolsTitle.text = if isPage then "" else "Tools"
     postToolArea()
     serverOptions.setShown(isServer)
+    -- Down from the tabs goes to the grid's first tile, not to the one
+    -- nearest the tabs' middle. A page finds its own way down.
+    tabs:setFocusNext("down", if isPage then nil else parts.grid)
     if isSaves then
         savesPage.search(searchText)
         savesPage.show()

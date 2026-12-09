@@ -166,6 +166,8 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 - **Servers without a screen log what they're loading**, each step with its progress, like `Loading doors (18 of 51)`, at most every 5 seconds a step, so a long map load never looks frozen. Every game, with a screen or not, also writes each loading step to its log with the seconds since it started.
 
 ### Fixed in 0.2
+- **B puts the chat box away.** On a controller, B closes the chat box without sending, as Escape does. Before, it stayed open.
+- **Down from the spawn menu's tabs goes to the first tile.** Before, it went to whichever tile sat nearest the middle of the tabs, which on NPCs was the sixth.
 - **Open doors keep their doorway.** A door standing open is tagged `open` only on the half of its leaf away from the hinge, so routes still go through a narrow doorway. Before, the whole leaf was cut out of the routes, and on Foundry a 1 m doorway closed, leaving its room an island that bots never left.
 - **A controller moves through a tool's card in order.** Right from a tool goes to the top of its card, or of the duplicator's panel, not to the row level with the tool, and Left comes back to the picked tool. Down from the last setting goes back to the top: before, it stayed put, or jumped into the tool list.
 - **Share rows fit their cards.** On Pose, Finger, Face, Camera and Timeline, the Share row was one line too wide for the spawn menu's tools column, and it stretched the whole card past the window's edge. It now takes two lines, laid out like Presets above it.
