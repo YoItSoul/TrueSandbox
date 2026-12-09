@@ -107,17 +107,22 @@ local function isTraitorGear(name: string): boolean
     return Weapons.get(BotSenses.looksOf(name)) == nil
 end
 
-local function isInView(bot: ServerPlayer, point: vector, look: vector): boolean
-    local skill = BotSkill.current()
-    local toward = point - bot.eyePosition
+local function isInViewFrom(eyes: vector, point: vector, look: vector, sight: number, cone: number): boolean
+    local toward = point - eyes
     local meters = vector.magnitude(toward)
-    if meters > skill.sightMeters then
+    if meters > sight then
         return false
     end
-    if meters < NOTICE_METERS then
-        return true
-    end
-    return vector.dot(toward / meters, look) >= math.cos(math.rad(skill.viewDegrees / 2))
+    return meters < NOTICE_METERS or vector.dot(toward / meters, look) >= cone
+end
+
+local function viewCone(viewDegrees: number): number
+    return math.cos(math.rad(viewDegrees / 2))
+end
+
+local function isInView(bot: ServerPlayer, point: vector, look: vector): boolean
+    local skill = BotSkill.current()
+    return isInViewFrom(bot.eyePosition, point, look, skill.sightMeters, viewCone(skill.viewDegrees))
 end
 
 -- Whether a straight line from the bot's eyes gets to the point with
@@ -193,14 +198,36 @@ local function closerFirst(first: ServerPlayer, second: ServerPlayer): boolean
 end
 
 -- Everyone in view, the one it's fighting first, then closest first.
-local function gatherInView(mind: Mind, bot: ServerPlayer, people: { ServerPlayer }, look: vector)
+-- Where everyone stands, read once for all the bots that look in the
+-- same moment.
+type Placed = { player: ServerPlayer, matchId: string, eyes: vector, position: vector }
+local placed: { Placed } = {}
+local placedAt = -1
+
+local function placedPeople(people: { ServerPlayer }, now: number): { Placed }
+    if placedAt == now then
+        return placed
+    end
+    placedAt = now
+    table.clear(placed)
+    for _, person in people do
+        table.insert(placed, { player = person, matchId = person.matchId, eyes = person.eyePosition, position = person.position })
+    end
+    return placed
+end
+
+
+local function gatherInView(mind: Mind, bot: ServerPlayer, people: { ServerPlayer }, look: vector, now: number)
     table.clear(candidates)
     table.clear(distances)
-    for _, other in people do
-        if other ~= bot and isInView(bot, other.eyePosition, look) then
-            table.insert(candidates, other)
-            local meters = vector.magnitude(other.position - bot.position)
-            distances[other] = if other.matchId == mind.target then -1 else meters
+    local skill = BotSkill.current()
+    local cone = viewCone(skill.viewDegrees)
+    local eyes, feet = bot.eyePosition, bot.position
+    for _, other in placedPeople(people, now) do
+        if other.player ~= bot and isInViewFrom(eyes, other.eyes, look, skill.sightMeters, cone) then
+            table.insert(candidates, other.player)
+            local meters = vector.magnitude(other.position - feet)
+            distances[other.player] = if other.matchId == mind.target then -1 else meters
         end
     end
     table.sort(candidates, closerFirst)
@@ -209,7 +236,7 @@ end
 local function lookAtPeople(mind: Mind, bot: ServerPlayer, people: { ServerPlayer }, now: number)
     table.clear(mind.inView)
     local look = vector.normalize(bot.lookDirection)
-    gatherInView(mind, bot, people, look)
+    gatherInView(mind, bot, people, look, now)
     local spent = 0
     local function take(): boolean
         spent += 1
@@ -292,13 +319,34 @@ end
 
 -- The closest gun or ammo box in view it doesn't know of yet, checked
 -- with one ray. It remembers what it found until someone takes it.
-local function lookForPickups(mind: Mind, bot: ServerPlayer)
-    local look = vector.normalize(bot.lookDirection)
-    local nearest: ServerEntity? = nil
-    local nearestMeters = math.huge
+-- Every gun and ammo box lying about, and where, gathered once for
+-- all the bots that look in the same moment.
+type LyingPickup = { id: number, position: vector }
+local lying: { LyingPickup } = {}
+local lyingAt = -1
+
+local function lyingPickups(now: number): { LyingPickup }
+    if lyingAt == now then
+        return lying
+    end
+    lyingAt = now
+    table.clear(lying)
     for _, pickup in Entities.withTag(PICKUP_TAG) do
-        local meters = vector.magnitude(pickup.position - bot.eyePosition)
-        if meters < nearestMeters and not mind.pickups[pickup.id] and isInView(bot, pickup.position, look) then
+        table.insert(lying, { id = pickup.id, position = pickup.position })
+    end
+    return lying
+end
+
+local function lookForPickups(mind: Mind, bot: ServerPlayer, now: number)
+    local look = vector.normalize(bot.lookDirection)
+    local eyes = bot.eyePosition
+    local nearest: LyingPickup? = nil
+    local nearestMeters = math.huge
+    local skill = BotSkill.current()
+    local cone = viewCone(skill.viewDegrees)
+    for _, pickup in lyingPickups(now) do
+        local meters = vector.magnitude(pickup.position - eyes)
+        if meters < nearestMeters and not mind.pickups[pickup.id] and isInViewFrom(eyes, pickup.position, look, skill.sightMeters, cone) then
             nearest, nearestMeters = pickup, meters
         end
     end
@@ -372,7 +420,7 @@ end)
 function BotSenses.look(mind: Mind, bot: ServerPlayer, people: { ServerPlayer }, now: number)
     lookAtPeople(mind, bot, people, now)
     lookForBodies(mind, bot, now)
-    lookForPickups(mind, bot)
+    lookForPickups(mind, bot, now)
 end
 
 BotSenses.seesNow = seesNow
