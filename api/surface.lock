@@ -1201,6 +1201,7 @@ all           read Player.god: boolean
 all           read Player.health: number
 all           read Player.healthChanged: Signal<number, number>
 all           read Player.inventory: { Weapon }
+all           read Player.inventoryChanged: Signal<>
 all           read Player.isAlive: boolean
 all           read Player.isBot: boolean
 all           read Player.isCrouching: boolean
@@ -1220,6 +1221,7 @@ all           read Player.noclip: boolean
 all           read Player.roles: { RoleGrant }
 all           read Player.runSpeed: number
 all           read Player.seat: Entity?
+all           read Player.seatChanged: Signal<Entity?>
 all           read Player.seatNumber: number?
 all           read Player.serverId: string?
 client        read Player.shownName: string

@@ -533,15 +533,20 @@ local function stopBeam()
 end
 
 -- ============================================================
--- 7. Every frame
+-- 7. Every frame, while the hand is out
 -- ============================================================
 -- A shove casts forward with the right hand. Without spells, it
 -- plays "hand_push", a clip of the KINEMATION arms' own: a hand
 -- pushing a door open.
+--
+-- Only while you hold the hand: drawing it starts the frames, and the
+-- first frame after it's put away (or taken) puts the arms back and
+-- stops them, so holding anything else costs nothing here.
 
 local shownMode = "away"
+local frameListener: Connection? = nil
 
-Events.Update:connect(function()
+local function everyFrame()
     if not LocalPlayer:isValid() then
         return -- Not in the game yet.
     end
@@ -557,7 +562,26 @@ Events.Update:connect(function()
     else
         stopBeam()
     end
+    if mode == "away" and frameListener then
+        frameListener:disconnect()
+        frameListener = nil
+    end
+end
+
+local function followHand()
+    if HandState.isHoldingHand() and not frameListener then
+        frameListener = Events.Update:connect(everyFrame)
+    end
+end
+
+Events.ActiveWeaponChanged:connect(function(player)
+    if LocalPlayer:isValid() and player.matchId == LocalPlayer.matchId then
+        followHand()
+    end
 end)
+Events.LocalPlayerSpawned:connect(followHand)
+-- Joining, or this mod reloading, with the hand already out.
+followHand()
 
 -- A shove only needs to play once, so instead of checking every
 -- frame we wait for the server to change the shove count. Your

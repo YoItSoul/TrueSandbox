@@ -14056,6 +14056,17 @@
 			"experimental": false
 		}
 	],
+	"Player.inventoryChanged": [
+		{
+			"declaration": "read Player.inventoryChanged: Signal<>",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
 	"Player.isAlive": [
 		{
 			"declaration": "read Player.isAlive: boolean",
@@ -14279,6 +14290,17 @@
 	"Player.seat": [
 		{
 			"declaration": "read Player.seat: Entity?",
+			"realms": [
+				"server",
+				"client",
+				"shared"
+			],
+			"experimental": false
+		}
+	],
+	"Player.seatChanged": [
+		{
+			"declaration": "read Player.seatChanged: Signal<Entity?>",
 			"realms": [
 				"server",
 				"client",

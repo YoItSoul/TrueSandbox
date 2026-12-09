@@ -46,8 +46,13 @@ Messages.takeSettings("base:respawn", respawning)
 
 -- The countdown goes by the game's clock, Timers.now(), the same one
 -- server/respawn.luau waits on, so it reaches 0 as you come back.
+-- The card and its countdown only need frames while you're dead
+-- (section below), so dying starts them and coming back stops them.
+local startCountdown: () -> ()
+
 Events.LocalPlayerDied:connect(function()
     diedAt = Timers.now()
+    startCountdown()
 end)
 
 -- What got you, in a few words. The server sends it as you die
@@ -79,7 +84,9 @@ Net.listen(Shared.Died, function(death)
     cause.visible = cause.text ~= ""
 end)
 
-Events.Update:connect(function()
+local frameListener: Connection? = nil
+
+local function everyFrame()
     local isDead = LocalPlayer:isValid() and not LocalPlayer.isAlive and diedAt ~= nil
     card.visible = isDead
     countdown.visible = isDead and (respawning.automatic or respawning.note ~= "")
@@ -93,4 +100,16 @@ Events.Update:connect(function()
         diedAt = nil
         cause.visible = false
     end
-end)
+    if not isDead and frameListener then
+        frameListener:disconnect()
+        frameListener = nil
+    end
+end
+
+startCountdown = function()
+    if not frameListener then
+        frameListener = Events.Update:connect(everyFrame)
+    end
+end
+
+Events.LocalPlayerSpawned:connect(everyFrame)

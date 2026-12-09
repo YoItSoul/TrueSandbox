@@ -159,10 +159,19 @@ local function showCaption(watched: Player?)
     card.visible = true
 end
 
-Events.Update:connect(function()
+-- Frames only while you spectate as an admin: the server sets
+-- CARD_VALUE on you as you start and takes it away as you stop. The
+-- first frame after it's gone hides the card and stops them.
+local frameListener: Connection? = nil
+
+local function everyFrame()
     if not isAdminSpectating() then
         stopShowingBehind()
         card.visible = false
+        if frameListener then
+            frameListener:disconnect()
+            frameListener = nil
+        end
         return
     end
     addKeys()
@@ -178,4 +187,27 @@ Events.Update:connect(function()
         shownBehind = isBehind
         showCaption(watched)
     end
-end)
+end
+
+local function followCard()
+    if isAdminSpectating() and not frameListener then
+        frameListener = Events.Update:connect(everyFrame)
+    end
+end
+
+-- Your player only exists once you spawn, so we start listening then.
+local isListening = false
+local function listenToCard()
+    if LocalPlayer:isValid() and not isListening then
+        isListening = true
+        LocalPlayer.valueChanged:connect(function(key: string)
+            if key == CARD_VALUE then
+                followCard()
+            end
+        end)
+    end
+    followCard()
+end
+Events.LocalPlayerSpawned:connect(listenToCard)
+-- Joining, or this mod reloading, while already spectating.
+listenToCard()

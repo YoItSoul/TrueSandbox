@@ -472,14 +472,38 @@ local function drawGhost()
 end
 
 -- ============================================================
--- 8. Every frame
+-- 8. Every frame, while the tool gun is out
 -- ============================================================
+-- Drawing the tool gun starts the frames, and the first frame after
+-- it's put away (or taken) hides the card, the lasso and the ghost and
+-- stops them, so holding anything else costs nothing here.
 
-Events.Update:connect(function()
+local frameListener: Connection? = nil
+
+local function everyFrame()
     if not LocalPlayer:isValid() then
         return -- Not in the game yet.
     end
     showTool()
     drawLasso()
     drawGhost()
+    if not isHoldingToolGun() and frameListener then
+        frameListener:disconnect()
+        frameListener = nil
+    end
+end
+
+local function followToolGun()
+    if isHoldingToolGun() and not frameListener then
+        frameListener = Events.Update:connect(everyFrame)
+    end
+end
+
+Events.ActiveWeaponChanged:connect(function(player)
+    if LocalPlayer:isValid() and player.matchId == LocalPlayer.matchId then
+        followToolGun()
+    end
 end)
+Events.LocalPlayerSpawned:connect(followToolGun)
+-- Joining, or this mod reloading, with the tool gun already out.
+followToolGun()

@@ -582,6 +582,10 @@ declare extern type Player extends Entity with
     read isBot: boolean
     read bind: PlayerBindings
     read healthChanged: Signal<number, number>
+    -- Fires when a weapon is given or taken; read inventory then. A player's game hears its own.
+    read inventoryChanged: Signal<>
+    -- Fires when the player sits, stands, or moves seat, with the vehicle or nil.
+    read seatChanged: Signal<Entity?>
     read walkSpeed: number
     read runSpeed: number
     read crouchSpeed: number

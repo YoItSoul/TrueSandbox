@@ -5,6 +5,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 ## Unreleased
 
 ### New in 0.2
+- **Inventory and seat signals.** `player.inventoryChanged` fires when a weapon is given or taken, and `player.seatChanged` when they sit, stand, or change seat, so a HUD no longer needs to check every frame. Docs: [Player fields](https://truedocs.studioblack.dev/api/players/fields/).
 - **The server's slow ticks.** `Profiler.report().ticks.slowestPercentSeconds` is the length 99 of every 100 ticks stayed under, so a hitch that repeats shows apart from one long tick. Docs: [Profiler.report()](https://truedocs.studioblack.dev/api/timers/profiler-report/).
 - **Inspecting a gun.** `Weapons.inspect()` (client) plays the held gun's inspect animation in first person; a shot, a reload or aiming stops it.
 - **Holding the look.** `Input.holdLook` keeps the view still while your mod turns something with the mouse, and `Events.HeldLookMoved` gives it the turn. `player.switchesWeapons = false` keeps the wheel for a tool. Docs: [Input.holdLook](https://truedocs.studioblack.dev/api/input/hold-look/), [Events.HeldLookMoved](https://truedocs.studioblack.dev/api/events/held-look-moved/).
@@ -167,6 +168,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 - **Servers without a screen log what they're loading**, each step with its progress, like `Loading doors (18 of 51)`, at most every 5 seconds a step, so a long map load never looks frozen. Every game, with a screen or not, also writes each loading step to its log with the seconds since it started.
 
 ### Fixed in 0.2
+- **Less work each frame.** The hand's arms and the tool gun's card run each frame only while you hold them, the death card only while you're dead, the admin's spectating card only while they spectate, and the weapon slots row only while it shows or fades.
 - **Parked vehicles cost nothing.** vehicle_damage looks at a vehicle on every step only while it smokes, burns, has a flat or a rim, or has lost its engine, and plays tyre sounds only for vehicles with a hurt tyre. A tyre, engine or part another mod changes is noticed within half a second.
 - **Doors standing still cost the server nothing.** The doors mod listens to the physics step only while a door swings, a shutter rolls, doors shut after doors:reset, or someone picks a lock. Before, it looked at every door on every step.
 - **Menus on a controller.** `menu:open()` opens beside the focused widget on a controller instead of at the mouse, and B on an open menu closes only the menu, not the window under it too. Deleting a save leaves the focus on the name box, and the Options and FREEDOMS headings line up with the menu's others. Docs: [menu:open()](https://truedocs.studioblack.dev/api/ui/menu-open/).

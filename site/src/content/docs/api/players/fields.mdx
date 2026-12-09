@@ -58,7 +58,9 @@ print(player.name, player.health, player.isAlive)
 | `isMoving` | `boolean` | It's `true` during a `moveTo`. |
 | `held`, `holdDistance`, `turningHeld`, `turnStep` |  | Only on the server. See [`grab`](/api/players/grab/). |
 | `seat`, `seatNumber` |  | See [Seats](/api/seats/). |
+| `seatChanged` | `Signal<Entity?>` | Fires when they sit, stand up, or change seat, with the vehicle, or `nil` once they're up. |
 | `activeWeapon`, `inventory` |  | See [Weapons](/api/weapons/). The old `weapons` field still works, but it's deprecated. |
+| `inventoryChanged` | `Signal<>` | Fires when they're given a weapon or lose one. A player's game hears it for its own player only, since only the server knows everyone's inventory. |
 | `weaponsAway` | `boolean` | Only on the server, which can change it. `true` puts the weapon in hand away and keeps every weapon away. See [Putting weapons away](/api/weapons/#putting-weapons-away). |
 | `switchesWeapons` | `boolean` | Only on the server, which can change it. `false` keeps the mouse wheel and the next and previous weapon keys from changing weapons, so a tool can use them; slot keys still work. It's `true` until changed. |
 

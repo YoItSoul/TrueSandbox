@@ -203,29 +203,61 @@ local lastSummary = ""
 local shownFor = math.huge
 local hasSpawned = false
 
-Events.LocalPlayerSpawned:connect(function()
-    hasSpawned = true
-end)
+-- Frames run only while the row shows or fades. A change to what you
+-- carry or hold starts them: drawing a weapon at once
+-- (ActiveWeaponChanged), and being given or losing one, which sends no
+-- event, within LOOK_AGAIN seconds.
+local LOOK_AGAIN = 0.25
+local frameListener: Connection? = nil
 
-Events.Update:connect(function(dt)
+local function everyFrame(dt: number)
     local player = LocalPlayer
     if not hasSpawned or not player.isAlive or #player.inventory == 0 then
         canvas.visible = false
-        return
+        fade = 0
+    else
+        local now = summary(player)
+        local hasChanged = now ~= lastSummary
+        if hasChanged then
+            lastSummary = now
+            shownFor = 0
+        end
+        shownFor += dt
+        local wanted = if shownFor < SHOW_SECONDS then 1 else math.max(0, 1 - (shownFor - SHOW_SECONDS) / FADE_SECONDS)
+        if wanted ~= fade or hasChanged then
+            fade = wanted
+            canvas.width = rowWidth(slotsNow())
+            canvas.height = rowHeight()
+            canvas:redraw()
+        end
+        canvas.visible = fade > 0
     end
-    local now = summary(player)
-    local hasChanged = now ~= lastSummary
-    if hasChanged then
-        lastSummary = now
-        shownFor = 0
+    if fade == 0 and frameListener then
+        frameListener:disconnect()
+        frameListener = nil
     end
-    shownFor += dt
-    local wanted = if shownFor < SHOW_SECONDS then 1 else math.max(0, 1 - (shownFor - SHOW_SECONDS) / FADE_SECONDS)
-    if wanted ~= fade or hasChanged then
-        fade = wanted
-        canvas.width = rowWidth(slotsNow())
-        canvas.height = rowHeight()
-        canvas:redraw()
+end
+
+local function showChanges()
+    if not frameListener then
+        frameListener = Events.Update:connect(everyFrame)
     end
-    canvas.visible = fade > 0
+end
+
+Events.LocalPlayerSpawned:connect(function()
+    hasSpawned = true
+    showChanges()
+end)
+Events.LocalPlayerDied:connect(showChanges)
+Events.ActiveWeaponChanged:connect(function(player)
+    if LocalPlayer:isValid() and player.matchId == LocalPlayer.matchId then
+        showChanges()
+    end
+end)
+
+Timers.every(LOOK_AGAIN, function()
+    local player = LocalPlayer
+    if not frameListener and hasSpawned and player.isAlive and summary(player) ~= lastSummary then
+        showChanges()
+    end
 end)
