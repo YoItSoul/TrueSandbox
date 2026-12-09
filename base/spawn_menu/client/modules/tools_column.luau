@@ -41,6 +41,9 @@ local tools: { Tool } = {}
 local pickedIndex = 0
 local hostsSettings = false
 local pickedCard: UICard? = nil
+-- Every tool's row, so Right from any of them can go to the top of
+-- the picked tool's card.
+local rowCards: { UICard } = {}
 -- A tool picked with the keyboard or a controller keeps the focus once
 -- the list is made again around it.
 local isFocusWanted = false
@@ -89,6 +92,7 @@ local function toolRow(parent: UIParent, tool: Tool, refresh: () -> ())
     if tool.index == pickedIndex then
         pickedCard = card
     end
+    table.insert(rowCards, card)
     card.pressed:connect(function()
         isFocusWanted = true
         ToolSettings.stopWaiting()
@@ -142,19 +146,30 @@ local function build(parent: UIParent): ToolsColumn
         end
     end
 
+    -- Right from a tool goes to the top of the picked tool's card, not
+    -- to whichever setting is level with the row.
+    local function leadRightTo(first: UIWidget?)
+        for _, rowCard in rowCards do
+            rowCard:setFocusNext("right", first)
+        end
+    end
+
     local function showSettings()
         side:destroyChildren()
         updates = {}
         local tool = pickedTool()
         -- A tool gun that draws its own cards there gets the area empty.
         if not tool or hostsSettings then
+            leadRightTo(nil)
             return
         end
         local inside = Inset.column(side, Layout.SMALL_GAP)
         UI.label({ parent = inside, text = string.upper(tool.name), role = "title" })
+        local first: UIWidget? = nil
         if #tool.settings > 0 or tool.note then
-            updates = ToolSettings.build(inside, tool)
+            updates, first = ToolSettings.build(inside, tool)
         end
+        leadRightTo(first)
     end
 
     refresh = function()
@@ -166,6 +181,7 @@ local function build(parent: UIParent): ToolsColumn
         builtFor = now
         list:destroyChildren()
         pickedCard = nil
+        rowCards = {}
         local order, byGroup = ToolList.groups(tools, searchText)
         for _, name in order do
             Inset.heading(list, name, Layout.TOOL_ROW_WIDTH)

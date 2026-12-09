@@ -38,7 +38,7 @@ export type Look = { width: number, nameWidth: number, isFlat: boolean? }
 -- Where a row goes: the card, the tool's name, and its look. `first`
 -- and `last` are the first and last things a controller can reach on
 -- it, so Down from the last one can go round to the top.
-type Card = { panel: UIPanel, tool: string, look: Look, first: UIWidget?, last: UIWidget? }
+type Card = { panel: UIPanel, tool: string, look: Look, first: UIWidget?, lastLine: { UIWidget } }
 
 type Row = (card: Card, setting: Lists.Setting) -> () -> ()
 
@@ -71,11 +71,18 @@ local function namedRow(card: Card, setting: Lists.Setting): UIPanel
     return row
 end
 
--- Each row calls this for its controls, top to bottom.
+-- Each row calls this for its controls, a line at a time, top to
+-- bottom: a line can hold more than one, like Share's two buttons.
+local function reachLine(card: Card, line: { UIWidget })
+    if #line > 0 then
+        card.first = card.first or line[1]
+        card.lastLine = line
+    end
+end
+
 local function reach(card: Card, widget: UIWidget?)
     if widget then
-        card.first = card.first or widget
-        card.last = widget
+        reachLine(card, { widget })
     end
 end
 
@@ -249,21 +256,25 @@ local function build(parent: UIParent, tool: Shared.Tool, look: Look): View
     else
         UI.label({ parent = panel, text = Shared.titleOf(tool), role = "heading" })
     end
-    local card: Card = { panel = panel, tool = tool.name, look = look }
+    local card: Card = { panel = panel, tool = tool.name, look = look, lastLine = {} }
     local list = Lists.listOf(tool.name)
     local refreshes: { () -> () } = {}
     if list then
         reach(card, PresetsView.build(panel, tool.name, look))
     end
-    reach(card, ShareView.build(panel, tool.name, look))
+    local shareField, shareButtons = ShareView.build(panel, tool.name, look)
+    reach(card, shareField)
+    reachLine(card, shareButtons or {})
     for _, setting in if list then list.settings else {} do
         table.insert(refreshes, ROWS[setting.kind](card, setting))
     end
     -- Down from the last setting goes round to the top, as a list
     -- does, instead of staying put on a card low in the menu (on a
     -- slider, Left and Right move its value).
-    if card.first and card.last and card.first ~= card.last then
-        (card.last :: UIWidget):setFocusNext("down", card.first)
+    for _, last in card.lastLine do
+        if card.first and last ~= card.first then
+            last:setFocusNext("down", card.first)
+        end
     end
     local note = if list then list.note else "This tool has no settings."
     if note then

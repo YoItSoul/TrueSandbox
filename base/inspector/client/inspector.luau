@@ -202,9 +202,14 @@ local pinAction = Input.action(PIN, {
     category = CATEGORY,
 })
 
+-- The card and the pinned window look each frame only while one of
+-- them is up (section below); turning either on starts the frames.
+local followInspecting: () -> ()
+
 local function toggle()
     isOn = not isOn
     card.visible = isOn
+    followInspecting()
 end
 
 local function copyCard()
@@ -240,6 +245,7 @@ local function pinOrClose()
     local entity = lookedAt()
     if entity then
         pinned.pin(entity)
+        followInspecting()
     else
         Log.info("Look at something to pin it.")
     end
@@ -252,6 +258,7 @@ Messages.listen("inspector:pin", function(data: any)
     local entity = if type(id) == "number" then Entities.get(id) else nil
     if entity then
         pinned.pin(entity)
+        followInspecting()
     end
 end)
 
@@ -269,9 +276,17 @@ Console.command(SHOW_MOD, {
     help = "inspector_mod: opens the Mods window at the mod that made what you inspect",
 }, showMod)
 
-Events.Update:connect(function()
+-- Off, with nothing pinned, the inspector runs nothing each frame.
+-- The first frame with both down stops the frames.
+local frameListener: Connection? = nil
+
+local function everyFrame()
     pinned.draw()
     card.visible = isOn and not pinned.isOpen()
+    if not isOn and not pinned.isOpen() and frameListener then
+        frameListener:disconnect()
+        frameListener = nil
+    end
     if not isOn or pinned.isOpen() then
         return
     end
@@ -300,4 +315,10 @@ Events.Update:connect(function()
     showCard(lines)
     drawAxes(entity)
     drawJoints(entity)
-end)
+end
+
+function followInspecting()
+    if (isOn or pinned.isOpen()) and not frameListener then
+        frameListener = Events.Update:connect(everyFrame)
+    end
+end

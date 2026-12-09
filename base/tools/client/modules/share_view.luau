@@ -92,10 +92,11 @@ Messages.listen("tools:paste_code", function(data)
 end)
 
 -- Gives back the code field, the first thing a controller reaches,
--- or nil for a tool that has no share code.
-local function build(parent: UIPanel, tool: string, look: Look): UIWidget?
+-- and the line of buttons under it, the last; or nil for a tool that
+-- has no share code.
+local function build(parent: UIPanel, tool: string, look: Look): (UIWidget?, { UIWidget }?)
     if not SHARING[tool] then
-        return nil
+        return nil, nil
     end
     local line = UI.panel({ parent = parent, layout = "row", gap = sizes.gapSmall })
     UI.label({
@@ -130,7 +131,7 @@ local function build(parent: UIPanel, tool: string, look: Look): UIWidget?
     end
     put.pressed:connect(submit)
     field.submitted:connect(submit)
-    return field
+    return field, { copy, put }
 end
 
 return table.freeze({ build = build })

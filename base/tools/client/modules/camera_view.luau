@@ -29,6 +29,7 @@
 
 local Shared = require("../../shared/tools")
 local Pad = require("./pad")
+local ToolGunFrames = require("./tool_gun_frames")
 local Values = require("./tool_values")
 
 local LINE: LineOptions = { width = 0.015, color = { r = 1, g = 0.45, b = 0.35, a = 1 } }
@@ -135,6 +136,17 @@ local function lookingThrough(): Entity?
     return if camera and camera:isValid() then camera else nil
 end
 
+-- While you look through a camera, each frame checks the view is
+-- still there: another mod or the camera going away can end it. Not
+-- looking through one, nothing runs.
+local stopLooking: () -> ()
+local lookListener: Connection? = nil
+local function watchLook()
+    if view and not lookingThrough() then
+        stopLooking()
+    end
+end
+
 local function lookThrough(camera: Entity, glideSeconds: number)
     lookOver()
     local rig = view
@@ -145,16 +157,23 @@ local function lookThrough(camera: Entity, glideSeconds: number)
     else
         view = Cameras.rig({ layer = "tool", through = camera })
     end
+    if not lookListener then
+        lookListener = Events.Update:connect(watchLook)
+    end
     showCard(camera)
 end
 
-local function stopLooking()
+function stopLooking()
     local rig = view
     if rig and rig:isValid() then
         rig:destroy()
     end
     view = nil
     card.visible = false
+    if lookListener then
+        lookListener:disconnect()
+        lookListener = nil
+    end
 end
 
 local function switchBy(steps: number)
@@ -244,10 +263,8 @@ local function start(isFilming: () -> boolean)
     cameraAction("previous", "Comma", "camera before", "DpadLeft").pressed:connect(function()
         switchBy(-1)
     end)
-    Events.Update:connect(function()
-        if view and not lookingThrough() then
-            stopLooking()
-        end
+    -- The cameras' views are drawn while you film (tool_gun_frames).
+    local function everyFrame()
         if not isFilming() then
             return
         end
@@ -258,6 +275,9 @@ local function start(isFilming: () -> boolean)
                 drawView(camera, if picked and picked.id == camera.id then PICKED_LINE else LINE)
             end
         end
+    end
+    ToolGunFrames.whileOut(function()
+        return Events.Update:connect(everyFrame)
     end)
 end
 

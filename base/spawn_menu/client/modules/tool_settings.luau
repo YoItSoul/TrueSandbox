@@ -84,7 +84,7 @@ end
 -- Each kind of setting
 -- ============================================================
 
-local function numberSetting(parent: UIParent, tool: Tool, setting: Setting): Update
+local function numberSetting(parent: UIParent, tool: Tool, setting: Setting): (Update, UIWidget)
     local row = settingRow(parent, setting)
     local slider = UI.slider({
         parent = row,
@@ -111,10 +111,10 @@ local function numberSetting(parent: UIParent, tool: Tool, setting: Setting): Up
         if type(now.value) == "number" and math.abs(slider.value - now.value) > SAME_NUMBER then
             slider.value = now.value
         end
-    end
+    end, slider
 end
 
-local function switchSetting(parent: UIParent, tool: Tool, setting: Setting): Update
+local function switchSetting(parent: UIParent, tool: Tool, setting: Setting): (Update, UIWidget)
     local box = UI.checkbox({
         parent = parent,
         text = setting.label,
@@ -126,10 +126,10 @@ local function switchSetting(parent: UIParent, tool: Tool, setting: Setting): Up
     end)
     return function(now)
         box.checked = now.value == true
-    end
+    end, box
 end
 
-local function choiceSetting(parent: UIParent, tool: Tool, setting: Setting): Update
+local function choiceSetting(parent: UIParent, tool: Tool, setting: Setting): (Update, UIWidget)
     local row = settingRow(parent, setting)
     local options = setting.options or {}
     local picked = if type(setting.value) == "number"
@@ -148,10 +148,10 @@ local function choiceSetting(parent: UIParent, tool: Tool, setting: Setting): Up
         if type(now.value) == "number" then
             dropdown.selected = now.value
         end
-    end
+    end, dropdown
 end
 
-local function keySetting(parent: UIParent, tool: Tool, setting: Setting): Update
+local function keySetting(parent: UIParent, tool: Tool, setting: Setting): (Update, UIWidget)
     local row = settingRow(parent, setting)
     local button = UI.button({
         parent = row,
@@ -164,10 +164,10 @@ local function keySetting(parent: UIParent, tool: Tool, setting: Setting): Updat
     end)
     return function(now)
         button.text = keyText(tool, now)
-    end
+    end, button
 end
 
-local SETTINGS: { [string]: (UIParent, Tool, Setting) -> Update } = {
+local SETTINGS: { [string]: (UIParent, Tool, Setting) -> (Update, UIWidget) } = {
     number = numberSetting,
     switch = switchSetting,
     choice = choiceSetting,
@@ -178,23 +178,35 @@ local SETTINGS: { [string]: (UIParent, Tool, Setting) -> Update } = {
 -- The card
 -- ============================================================
 
-local function build(parent: UIParent, tool: Tool): Updates
+-- Gives back each setting's update, and the card's first control,
+-- where Right from the tool list comes in. Down from the last control
+-- goes round to the first, as a list does, instead of staying put (on
+-- a slider, Left and Right move its value).
+local function build(parent: UIParent, tool: Tool): (Updates, UIWidget?)
     local card = UI.panel({
         parent = parent,
         gap = Layout.SMALL_GAP,
         width = settingsWidth(),
     })
     local updates: Updates = {}
+    local first: UIWidget? = nil
+    local last: UIWidget? = nil
     for _, setting in tool.settings do
         local make = SETTINGS[setting.kind]
         if make then
-            updates[setting.id] = make(card, tool, setting)
+            local update, control = make(card, tool, setting)
+            updates[setting.id] = update
+            first = first or control
+            last = control
         end
+    end
+    if first and last and last ~= first then
+        last:setFocusNext("down", first)
     end
     if tool.note then
         UI.label({ parent = card, text = tool.note, role = "small", width = settingsWidth() })
     end
-    return updates
+    return updates, first
 end
 
 -- The key setting that's waiting takes this key. Escape keeps the

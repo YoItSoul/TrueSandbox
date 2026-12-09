@@ -190,17 +190,23 @@ end)
 
 local isPausePressed = false
 local pause = Input.action("pause")
-pause.pressed:connect(function()
-    isPausePressed = not isSettingsOpen and not isChatOpen
-end)
-Messages.listen("base:escape_taken", function()
-    isPausePressed = false
-end)
-Events.Update:connect(function()
+-- A press waits for the next frame, so another mod that takes the
+-- same Escape (base:escape_taken) can still call it off. Only a press
+-- asks for that frame.
+local function answerPause()
     if isPausePressed then
         isPausePressed = false
         setOpen(not menu.visible)
     end
+end
+pause.pressed:connect(function()
+    isPausePressed = not isSettingsOpen and not isChatOpen
+    if isPausePressed then
+        Events.Update:once(answerPause)
+    end
+end)
+Messages.listen("base:escape_taken", function()
+    isPausePressed = false
 end)
 
 menu.backPressed:connect(function()
