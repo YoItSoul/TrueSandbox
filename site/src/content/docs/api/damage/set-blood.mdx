@@ -11,7 +11,7 @@ guide: /api/damage/#blood
 
 Sets how blood sprays when players are shot.
 
-```lua
+```lua server
 Damage.setBlood({ style = "paint" })
 ```
 
@@ -19,11 +19,11 @@ Damage.setBlood({ style = "paint" })
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `enabled` | `boolean` | Turns blood on or off. It's on by default. Off also hides the red puff where bullets hit players. |
-| `style` | `"blood" \| "paint"` | `"paint"` splats paint instead of blood, for paintball. |
-| `splatter` | `string` | The [effect](/api/effects/) sprayed on the surface behind the player. The default is `blood_splatter`. |
-| `drops` | `string` | The effect left on the ground below. The default is `blood_drops`. |
-| `reach` | `number` | How far behind the player blood can land, in meters. The default is 2.5. |
+| `enabled` | `boolean?` | Turns blood on or off. It's on by default. Off also hides the red puff where bullets hit players. |
+| `style` | `("blood" \| "paint")?` | `"paint"` splats paint instead of blood, for paintball. |
+| `splatter` | `string?` | The [effect](/api/effects/) sprayed on the surface behind the player. The default is `blood_splatter`. |
+| `drops` | `string?` | The effect left on the ground below. The default is `blood_drops`. |
+| `reach` | `number?` | How far behind the player blood can land, in meters. The default is 2.5. |
 
 ## Returns
 

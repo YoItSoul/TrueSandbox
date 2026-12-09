@@ -11,7 +11,7 @@ guide: /api/damage/#changing-a-hit
 
 The fields of the hit that `PlayerHit`, `CharacterHit`, and `EntityHit` handlers get.
 
-```lua
+```lua server
 Events.PlayerHit:connect(function(hit)
     if hit.bodyPart == "head" and hit.target:getValue("helmet") then
         hit.damage = 0
@@ -19,14 +19,15 @@ Events.PlayerHit:connect(function(hit)
 end)
 ```
 
-## Returns
+## Fields
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `target` |  | The player who was hit (`PlayerHit`), or the character (`CharacterHit`). |
+| `target` | `ServerPlayer`, `Character` | The player who was hit (`PlayerHit`), or the character (`CharacterHit`). |
 | `entity` | `ServerEntity` | The object that was hit (`EntityHit`). |
-| `attacker`, `inflictor`, `weapon` |  | Who did it, the object that did it, and the weapon. Any of them can be `nil`. |
+| `attacker`, `inflictor`, `weapon` | `Person?`, `ServerEntity?`, `ServerWeapon?` | Who did it, the object that did it, and the weapon. Any of them can be `nil`. |
 | `kind` | `DamageKind` | The [kind's](/api/damage/define-kind/) full name. |
-| `bodyPart` | `BodyPart` | Where a person was hit. Explosions always say `chest` and skip the body part multiplier. |
+| `bodyPart` | `BodyPart` | Where a person was hit, in `PlayerHit` and `CharacterHit`. Explosions always say `chest` and skip the body part multiplier. |
 | `point`, `direction` | `vector` | Where the hit landed, and which way it was going. |
+| `wheel` | `number?` | Which of a vehicle's wheels a shot hit (`EntityHit`), from 1, in the order its models.toml lists them. It's `nil` for any other hit. It's experimental. |
 | `damage` | `number` | The damage that will land. You can change it in `PlayerHit` and `CharacterHit`. In `EntityHit` it's read-only. |

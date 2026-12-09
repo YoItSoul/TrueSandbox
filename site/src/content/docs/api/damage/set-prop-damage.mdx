@@ -11,7 +11,7 @@ guide: /api/damage/#props-that-hit-players
 
 Sets how hard loose objects hurt the players they hit.
 
-```lua
+```lua server
 Damage.setPropDamage({ minEnergy = 60, energyPerDamage = 15 })
 ```
 
@@ -19,10 +19,10 @@ Damage.setPropDamage({ minEnergy = 60, energyPerDamage = 15 })
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `enabled` | `boolean` | Turns prop damage on or off. It's on by default. |
-| `minEnergy` | `number` | The joules a hit needs before it hurts. The default is 60, about a 5 kg crate at 5 m/s. |
-| `energyPerDamage` | `number` | The joules for each point of damage above the minimum. The default is 15. |
-| `sharpMultiplier` | `number` | How much more models marked `sharp = true` hurt. The default is 3. |
+| `enabled` | `boolean?` | Turns prop damage on or off. It's on by default. |
+| `minEnergy` | `number?` | The joules a hit needs before it hurts. The default is 60, about a 5 kg crate at 5 m/s. |
+| `energyPerDamage` | `number?` | The joules for each point of damage above the minimum. The default is 15. |
+| `sharpMultiplier` | `number?` | How much more models marked `sharp = true` hurt. The default is 3. |
 
 ## Returns
 

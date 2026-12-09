@@ -15,11 +15,11 @@ Every shot knows which body part it hit, and each body part has a damage multipl
 
 Every hit, from a gun, a blast, a thrown crate, a status, or your own `Damage.deal`, goes through the same steps on the server:
 
-1. **Body part.** A shot's damage is multiplied by the body part's multiplier (people only, not explosions).
-2. **Resistance.** The target's [resistance](#resistances) to the hit's kind takes its share off.
-3. **Damage rules.** Every mod's [damage rules](#damage-rules) run, lowest `order` first. Each can change the damage or cancel the hit.
-4. **`Events.PlayerHit`** (or `CharacterHit`) handlers run, in the order mods loaded, and can still change the damage.
-5. **It lands.** A person loses health (`Events.PlayerDamaged`, then `PlayerDied` at zero). Anything else is reported with `Events.EntityHit`, so your mod decides what it does.
+1. A shot's damage is multiplied by the body part's multiplier (people only, not explosions).
+2. The target's [resistance](#resistances) to the hit's kind takes its share off.
+3. Every mod's [damage rules](#damage-rules) run, lowest `order` first. Each can change the damage or cancel the hit.
+4. `Events.PlayerHit` (or `CharacterHit`) handlers run, in the order mods loaded, and can still change the damage.
+5. The hit lands. A person loses health (`Events.PlayerDamaged`, then `PlayerDied` at zero). Anything else is reported with `Events.EntityHit`, so your mod decides what it does.
 
 A hit a rule stopped, or one with no damage left, stops there: nothing is hurt and no later event fires.
 
@@ -41,7 +41,7 @@ Multipliers are shared by every mod, so the game mode is usually the one that se
 
 `Events.PlayerHit` fires before the damage is applied, after the [damage rules](#damage-rules). Change `hit.damage` to change it, or set it to 0 to cancel it. For new code, a damage rule is the better place: it works for every kind of target, runs in an order you choose, and can cancel.
 
-```lua
+```lua server
 Events.PlayerHit:connect(function(hit)
     if hit.bodyPart == "head" and hit.target:getValue("helmet") then
         hit.damage = 0
@@ -58,14 +58,14 @@ end)
 
 The hit also comes with the events after it: `Events.PlayerDamaged` gets `(player, amount, hit)` and `Events.PlayerDied` gets `(player, hit)`, so a kill feed needs no bookkeeping. The hit is `nil` when nothing caused it, like `player:kill()` or setting `health`.
 
-```lua
+```lua server
 Events.PlayerDied:connect(function(player, hit)
     local killer = if hit and hit.attacker then hit.attacker.name else "the world"
     Log.info(`{player.name} was taken out by {killer}`)
 end)
 ```
 
-Damage from your own code can say who did it too: `player:damage(25, { attacker = sam, kind = "melee" })`. Options: `attacker`, `inflictor`, `kind` (`other` by default), `direction`, and `bodyPart` (`chest` by default; one of the body parts above, or it's an error). `player:damage` takes exactly that much: no resistance, damage rules, or `PlayerHit`, since you already chose the number. For a hit that goes through them like any other, use [`Damage.deal`](#dealing-damage).
+Damage from your own code can say who did it too: `player:damage(25, { attacker = sam, kind = "melee" })`. Options: `attacker`, `inflictor`, `kind` (`other` by default), `direction`, and `bodyPart` (`chest` by default, and anything but one of the body parts above is an error). `player:damage` takes exactly that much: no resistance, damage rules, or `PlayerHit`, since you already chose the number. For a hit that goes through them like any other, use [`Damage.deal`](#dealing-damage).
 
 ## Kinds of damage
 
@@ -90,7 +90,7 @@ The game itself only deals the first five, and `void`. The rest are shared names
 
 Your mod can add its own kinds. `Damage.defineKind(name)` gives back its descriptor, read-only: `name`, its full name, like `"my_mod:acid"`, and `mod`. Pass it, or the name, wherever a kind is asked for. `hit.kind` is always the full name:
 
-```lua given="target: ServerPlayer"
+```lua server given="target: ServerPlayer"
 local ACID = Damage.defineKind("acid")
 Damage.deal(target, 15, { kind = ACID })
 
@@ -107,7 +107,7 @@ end)
 
 Anything that can be hit can resist a kind of damage: a player, a character, or any entity. A resistance is how much of that kind it shrugs off: `0.25` stops a quarter, `1` stops all of it, and below `0` it takes more, down to `-9` (ten times as much). `0`, the start, is normal.
 
-```lua given="player: ServerPlayer, tank: ServerEntity, iceGolem: Character"
+```lua server given="player: ServerPlayer, tank: ServerEntity, iceGolem: Character"
 Damage.setResistance(player, "fire", 0.5)       -- half of fire gets through
 Damage.setResistance(tank, "bullet", 1)          -- bullets do nothing
 Damage.setResistance(iceGolem, "fire", -1)       -- fire does double
@@ -118,9 +118,9 @@ local fire = Damage.getResistance(player, "fire") -- 0.5
 
 ## Damage rules
 
-A damage rule is your mod's say over every hit before it lands: armor, god mode, friendly fire, a shield that soaks up a number of hits, a headshot bonus. `Damage.addRule(rule, options?)` gives back a [connection](/api/types/#connection); `disconnect()` takes the rule away.
+A damage rule is your mod's say over every hit before it lands: armor, god mode, friendly fire, a shield that soaks up a number of hits, a headshot bonus. `Damage.addRule(rule, options?)` gives back a [connection](/api/types/#connection), and `disconnect()` on it takes the rule away.
 
-```lua
+```lua server
 -- Armor: soaks up to 30 bullet damage, then breaks.
 Damage.addRule(function(hit)
     local player = hit.player
@@ -153,9 +153,14 @@ A rule that errors stops the hit, with the error in the log, as if it had set `a
 
 `Damage.deal(target, amount, options?)` hurts a player, a character, or any entity as a hit like any other: resistance, damage rules, `PlayerHit`, and the events after. It gives back the damage that landed, `0` if it was cancelled or resisted. Options are the same as `player:damage`: `attacker`, `inflictor`, `kind`, `direction`, and `bodyPart`.
 
-```lua given="cloud: ServerEntity"
--- Poison gas: everyone in the cloud takes 5 poison damage a second.
-Timers.every(1, function()
+```lua server given="cloud: ServerEntity"
+-- Poison gas: everyone in the cloud takes 5 poison damage a second, until the cloud is gone.
+local gas: Connection
+gas = Timers.every(1, function()
+    if not cloud:isValid() then
+        gas:disconnect()
+        return
+    end
     for _, player in Players.inRadius(cloud.position, 4) do
         Damage.deal(player, 5, { kind = "poison" })
     end
@@ -172,7 +177,7 @@ Timed damage, like burning or bleeding, is a [status](/api/status/) whose `onTic
 
 Objects have no health of their own, so bullets, projectiles, melee, and explosions that reach one are reported with `Events.EntityHit` and your mod decides what they do: chip a crate, shatter glass, knock a drone's fan off. So are hard crashes, with `kind = "prop"`: a loose object that lands, is thrown into a wall, or is knocked flying takes a point of damage for every 10 joules past the first 10 (a wine bottle dropped about 1.7 m takes 1, a 5 kg crate dropped 7 m about 35), and `attacker` is whoever threw it. Base's [breakables](/start/base-mod-contracts/#breakables) uses these hits to break models that have `health`. It fires on the server once the shot has landed. The hit has the same fields as above, with `hit.entity` (the object) instead of `target` and no body part. The damage is what the weapon would have done to a person, and is read-only.
 
-```lua
+```lua server
 local armor = 0.25 -- a quarter of the damage gets through
 
 Events.EntityHit:connect(function(hit)
@@ -187,7 +192,7 @@ end)
 
 `Damage.explode` hurts and shoves players and objects around a point, more toward the middle. People take less evenly out to the edge. Objects take the full damage within 0.6 m of the middle, then less with the square of the distance to their middle, so a grenade at the foot of a door breaks its bottom, and a crate across the room is untouched while a bottle there still shatters. Walls and objects in between shield what's behind them.
 
-```lua given="grenade: ServerEntity, thrower: ServerPlayer, position: vector"
+```lua server given="grenade: ServerEntity, thrower: ServerPlayer, position: vector"
 Damage.explode({ preset = "frag", position = grenade.position, owner = thrower })
 Damage.explode({ position = position, radius = 4, damage = 60, push = 20 })
 ```
@@ -196,7 +201,7 @@ Damage.explode({ position = position, radius = 4, damage = 60, push = 20 })
 
 It gives back a list of everything it reached. Damage lands right after your code finishes, after every `PlayerHit` handler has had its say.
 
-An explosion with `damage` also breaks joints in reach that have a `strength`, pressing on each where it sits the way it hurts objects; walls and objects in between shield them. See [Joints that break](/api/physics/#joints-that-break).
+An explosion with `damage` also breaks joints in reach that have a `strength`, pressing on each where it sits the way it hurts objects. Walls and objects in between shield them. See [Joints that break](/api/physics/#joints-that-break).
 
 | Preset | Radius | Damage | Push | Effect and sound |
 | --- | --- | --- | --- | --- |
@@ -214,7 +219,7 @@ A rocket's blast just behind the pile of crates in Training Yard:
 
 When a bullet or projectile hurts a player, blood sprays onto whatever is behind them, along the line of the shot. It stretches out more when it hits a surface at a low angle, and is bigger when the surface is close. A few drops also land on the ground under the player. Explosions don't spray blood.
 
-```luau
+```lua server
 Damage.setBlood({ enabled = false })
 ```
 
@@ -232,7 +237,7 @@ The same hit with `style = "paint"`, for paintball:
 
 When a player or character dies, their body falls over as a [ragdoll](/start/mod-format/#modelstoml), pushed by what killed them: the server sends where the killing hit struck and which way it went with the death, and every player's game throws the body that way, 25 newton-seconds times `push`. Without a direction (`player:kill()`, damage with no `direction`) the body just slumps. A body someone first sees already down, like one lying there when they join, lies where it fell.
 
-```luau
+```lua server
 Damage.setRagdolls({ maxCount = 8, push = 0.5 })
 ```
 
@@ -240,7 +245,7 @@ A body killed by a sharp prop (`sharp = true` in its [models.toml](/start/mod-fo
 
 `Damage.getRagdolls()` gives back what's set now, every field filled in.
 
-These bodies are drawn by each player's game, from the pose the person died in; the server only knows where the body lies. For bodies the server keeps, which mods can pose, drag, and save, spawn a [ragdoll entity](/api/entities/#ragdolls) instead.
+These bodies are drawn by each player's game, from the pose the person died in. The server only knows where the body lies. For bodies the server keeps, which mods can pose, drag, and save, spawn a [ragdoll entity](/api/entities/#ragdolls) instead.
 
 ## Props that hit players
 
@@ -248,7 +253,7 @@ Loose objects hurt players they hit hard, by the hit's energy (½mv², with the 
 
 Models marked `sharp = true` in `models.toml` do more damage, like a saw blade.
 
-```luau
+```lua server
 Damage.setPropDamage({ minEnergy = 60, energyPerDamage = 15 })
 ```
 

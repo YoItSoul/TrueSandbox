@@ -11,7 +11,7 @@ guide: /api/damage/#damage-rules
 
 Adds a rule that every hit goes through before it lands. A rule can change the damage or stop the hit.
 
-```lua
+```lua server
 Damage.addRule(function(hit)
     if hit.player and hit.player:getValue("protected") then
         hit.allowed = false
@@ -38,6 +38,7 @@ The hit your rule gets:
 | `weapon` | `ServerWeapon?` | The weapon that did it. |
 | `kind` | `DamageKind` | The kind's full name, like `bullet` or `my_mod:acid`. |
 | `bodyPart` | `BodyPart?` | Where a person was hit. It's `nil` when a thing was hit. |
+| `wheel` | `number?` | Which of a vehicle's wheels a shot hit, from 1, in the order its models.toml lists them. It's `nil` for any other hit. It's experimental. |
 | `point`, `direction` | `vector` | Where the hit landed, and which way it was going. |
 | `damage` | `number` | The damage that will land, after the body part and resistance. You can change it. |
 | `allowed` | `boolean` | It starts as `true`. Set it to `false` to stop the hit. |

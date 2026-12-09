@@ -11,7 +11,7 @@ guide: /api/damage/#kinds-of-damage
 
 Adds a kind of damage of your mod's own.
 
-```lua given="target: ServerPlayer"
+```lua server given="target: ServerPlayer"
 local ACID = Damage.defineKind("acid")
 Damage.deal(target, 15, { kind = ACID })
 ```

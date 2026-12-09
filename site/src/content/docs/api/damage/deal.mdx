@@ -11,7 +11,7 @@ guide: /api/damage/#dealing-damage
 
 Deals damage the way any other hit does. Resistance, damage rules, and `PlayerHit` all get their say, and then the usual events fire.
 
-```lua given="player: ServerPlayer"
+```lua server given="player: ServerPlayer"
 Damage.deal(player, 5, { kind = "poison" })
 ```
 
@@ -29,7 +29,7 @@ Damage.deal(player, 5, { kind = "poison" })
 | --- | --- | --- |
 | `attacker` | `Person?` | Who did it. Handlers see it as `hit.attacker`. |
 | `inflictor` | `ServerEntity?` | The object that did it. |
-| `kind` | `DamageKind \| DamageKindDescriptor` | The kind of damage. It's `other` if you leave it out. |
+| `kind` | `(DamageKind \| DamageKindDescriptor)?` | The kind of damage. It's `other` if you leave it out. |
 | `direction` | `vector?` | Which way the hit was going. A killing hit throws the body this way. |
 | `bodyPart` | `BodyPart?` | Where a person was hit. It's `chest` if you leave it out. |
 
