@@ -24,11 +24,16 @@ The options are on [`Sounds.play`](/api/sound/play/).
 `Sounds.play` gives back a handle. Set its `volume`, `pitch`, or `position` while it plays, or make it [`follow`](/api/sound/follow/) an entity. From the server, the change reaches every player who heard it start.
 
 ```lua server given="car: ServerEntity"
--- An engine that rises in pitch as the car speeds up.
+-- An engine that rises in pitch as the car speeds up, until the car is gone.
 local engine = Sounds.play("vehicles:engine", { looping = true, follow = car })
 
-Events.FixedUpdate:connect(function()
+local revving: Connection
+revving = Events.FixedUpdate:connect(function()
+    if not car:isValid() then
+        engine:stop()
+    end
     if not engine:isPlaying() then
+        revving:disconnect()
         return
     end
     local speed = vector.magnitude(car.velocity)
@@ -85,7 +90,7 @@ A real gunshot sounds different up close and far away. To give a sound layers, a
 
 | Field | Default | What it does |
 | --- | --- | --- |
-| `layers` | required | 1 to 8 layers, nearest first. Each has `sound` (a sound file name; numbered variations work), `upToMeters` (how far away it still plays; every layer but the last needs one), and `volume` (0 to 2, default 1). |
+| `layers` | required | 1 to 8 layers, nearest first. Each has `sound` (a sound file name, and numbered variations work), `upToMeters` (how far away it still plays, which every layer but the last needs), and `volume` (0 to 2, default 1). |
 | `crossfadeMeters` | 20 | How many meters two layers fade into each other, so the change is smooth. |
 | `tail` | none | A sound that plays at every distance with the layers, like the echo after a shot. It has `sound` and `volume`. |
 | `indoorTail` | none | The tail to use instead when the sound starts under a roof, like the short slap of a shot inside a house instead of the long roll outside. Same fields as `tail`. Without it, `tail` plays everywhere. |
@@ -118,14 +123,14 @@ Sounds.setSurfaceSounds("metal", {
 Sounds.setSurfaceSounds("default", { impact = "hit_generic" }) -- anything without its own
 ```
 
-**Maps sound like their textures.** A map's floors aren't all one surface: each texture can say what it is in a `surfaces.toml` beside it, in `assets/textures/`:
+Maps sound like their textures. A map's floors aren't all one surface: each texture can say what it is in a `surfaces.toml` beside it, in `assets/textures/`:
 
 ```toml title="assets/textures/surfaces.toml"
 checker_floor = "tile"
 old_boards = "wood"
 ```
 
-Walking on a face drawn with `old_boards` plays wood's footsteps, on `checker_floor` tile's. Faces whose texture isn't listed use the model's own `surface`. The game's shared textures all have one (`true/wood_floor` is wood, `true/asphalt_02` concrete, and so on: see `base/true/assets/textures/surfaces.toml`), and the shared props have theirs in `models.toml`. The surfaces the game uses are `concrete`, `stone`, `tile`, `metal`, `wood`, `dirt`, `mud`, `gravel`, `sand`, `grass`, `snow`, `carpet`, `fabric`, `rubber`, `glass`, `plastic`, `cardboard`, and `ceramic`; your own names work too, with your own sounds.
+Walking on a face drawn with `old_boards` plays wood's footsteps, on `checker_floor` tile's. Faces whose texture isn't listed use the model's own `surface`. The game's shared textures all have one (`true/wood_floor` is wood, `true/asphalt_02` concrete, and so on: see `base/true/assets/textures/surfaces.toml`), and the shared props have theirs in `models.toml`. The surfaces the game uses are `concrete`, `stone`, `tile`, `metal`, `wood`, `dirt`, `mud`, `gravel`, `sand`, `grass`, `snow`, `carpet`, `fabric`, `rubber`, `glass`, `plastic`, `cardboard`, and `ceramic`. Your own names work too, with your own sounds.
 
 <Members area="sound" group="Surface sounds" />
 
@@ -140,9 +145,9 @@ end
 
 Fields you leave out stay as they were, and `""` takes one away. Call it again to swap a sound: the game sets its own surface sounds this same way, so your mod can replace any of them, for footsteps on one material or all of them.
 
-**The game's own surface sounds** come from `surface_sounds`, a mod built into the game that Base includes, made from studio recordings. It covers footsteps on concrete, stone, tile, metal, wood, gravel, dirt, mud, sand, grass, snow, and carpet, impacts for those plus glass, fabric, rubber, plastic, cardboard, and ceramic, and breaking for glass, ceramic, wood, plastic, and cardboard. Your sounds can use them too, like `surface_sounds:hit_metal` or `surface_sounds:step_snow_walk`. A game mode that wants its own set from scratch leaves the pack out with `excludes = ["surface_sounds"]` in its `mod.toml`. Surfaces it doesn't list keep the body's own footsteps.
+The game's own surface sounds come from `surface_sounds`, a mod built into the game that Base includes, made from studio recordings. It covers footsteps on concrete, stone, tile, metal, wood, gravel, dirt, mud, sand, grass, snow, and carpet, impacts for those plus glass, fabric, rubber, plastic, cardboard, and ceramic, and breaking for glass, ceramic, wood, plastic, and cardboard. Your sounds can use them too, like `surface_sounds:hit_metal` or `surface_sounds:step_snow_walk`. A game mode that wants its own set from scratch leaves the pack out with `excludes = ["surface_sounds"]` in its `mod.toml`. Surfaces it doesn't list keep the body's own footsteps.
 
-**Props hitting things** play their surface's `impact`. The server notices a hit when a moving prop's speed changes suddenly (a drop, a knock, a crash into another prop), and plays it where the prop is, for everyone. The harder the hit, the louder: a 1 kg box dropped 20 cm is barely heard, a crate thrown into a wall is a solid knock, a car landing on its roof is as loud as it gets. Lighter props sound a little higher. Resting props cost nothing, each prop sounds at most about eight times a second, and only the six hardest hits sound in any one tick, so a collapsing pile of thousands is a rumble, not a roar. Props someone is holding don't sound.
+Props hitting things play their surface's `impact`. The server notices a hit when a moving prop's speed changes suddenly (a drop, a knock, a crash into another prop), and plays it where the prop is, for everyone. The harder the hit, the louder: a 1 kg box dropped 20 cm is barely heard, a crate thrown into a wall is a solid knock, a car landing on its roof is as loud as it gets. Lighter props sound a little higher. Resting props cost nothing, each prop sounds at most about eight times a second, and only the six hardest hits sound in any one tick, so a collapsing pile of thousands is a rumble, not a roar. Props someone is holding don't sound.
 
 ## The mix
 
@@ -156,7 +161,7 @@ The mix decides how far apart loud and quiet sounds are. Players pick it in the 
 | `standard` | Squeezes the loudest sounds a little. Everyone starts here. |
 | `night` | Squeezes everything close together, so you can play quietly and still hear footsteps. |
 
-```luau client
+```lua client
 print(Sounds.mix().name) -- "standard"
 ```
 
@@ -170,6 +175,6 @@ print(Sounds.mix().name) -- "standard"
 
 With headphones, the player can turn on Headphone 3D sound in the game's settings window. Every sound with a position then goes through Valve's Steam Audio HRTF, which shapes it the way your head and ears would: you can tell a sound behind you from one in front, and one above from one below, which plain stereo can't do. Distance, muffling through walls, and the room echo all still work.
 
-```luau client
+```lua client
 print(Sounds.output()) -- "headphones" or "speakers"
 ```

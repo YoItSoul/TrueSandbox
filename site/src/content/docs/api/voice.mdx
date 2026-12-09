@@ -9,7 +9,7 @@ import Members from '../../../components/Members.astro';
 
 <Realms server client />
 
-Players talk by holding a key (V in Base) or with voice activation. Their voice goes to the server, which passes it on to whoever should hear it. Game modes decide **who hears whom**; whoever runs the server decides **how good it sounds**.
+Players talk by holding a key (V in Base) or with voice activation. Their voice goes to the server, which passes it on to whoever should hear it. Game modes decide who hears whom, and whoever runs the server decides how good it sounds.
 
 ```lua title="server/voice.luau"
 -- A tactical mode: you only hear people within 25 meters.
@@ -20,11 +20,11 @@ Voice.setReach("nearby", 25)
 
 Voices are sent with [Opus](https://opus-codec.org/), built into the game.
 
-1. **Your microphone sends only while you talk.** With push to talk, `Voice.startTalking()` only works while the player holds a talk key (an action made with `pushToTalk = true`, on a key nothing else uses), or right after they click one of the calling mod's own buttons. Walking, firing, or a mod's other keys never count, so no mod can switch the microphone on behind their back, and the game's Keys page says which keys open your microphone. With voice activation (the player's choice, in the game's [Voice and audio window](#the-voice-and-audio-window)), it sends while you're louder than your threshold, and a moment after. While it sends, the game shows a microphone in the top-right corner, above every mod's screen, which no mod can hide. It glows with how loud you are: green for a good voice, yellow for loud, red for so loud it clips.
-2. **Background noise comes out first.** Unless the player turns it off, the microphone goes through [RNNoise](https://jmvalin.ca/demo/rnnoise/), Xiph's noise suppression (from the makers of Opus): a small neural network that takes out keyboards, fans, hum, and traffic and leaves the voice. In our tests it takes steady noise down by over 40 dB and leaves speech as loud as it was, for about 2% of one processor core while you talk. The meter, voice activation, and everyone listening get the cleaned voice.
-3. **Every 20 ms of sound becomes one Opus frame**, at 48,000 samples a second, at the server's quality. Frames travel unreliably: a late frame is worth less than none, and the listener's game fills in a lost one smoothly.
-4. **The server never listens.** It doesn't decode voices. It checks each frame is no bigger than its quality allows and that nobody sends faster than people talk, then passes it to the players who hear the speaker ([who hears whom](#who-hears-whom)). A cheat can't flood other players with more than the server allows.
-5. **Each listener's game plays every speaker through the sound engine** (see [Who hears whom](#who-hears-whom)).
+1. Your microphone sends only while you talk. With push to talk, `Voice.startTalking()` only works while the player holds a talk key (an action made with `pushToTalk = true`, on a key nothing else uses), or right after they click one of the calling mod's own buttons. Walking, firing, or a mod's other keys never count, so no mod can switch the microphone on behind their back, and the game's Keys page says which keys open your microphone. With voice activation (the player's choice, in the game's [Voice and audio window](#the-voice-and-audio-window)), it sends while you're louder than your threshold, and a moment after. While it sends, the game shows a microphone in the top-right corner, above every mod's screen, which no mod can hide. It glows with how loud you are: green for a good voice, yellow for loud, red for so loud it clips.
+2. Background noise comes out first. Unless the player turns it off, the microphone goes through [RNNoise](https://jmvalin.ca/demo/rnnoise/), Xiph's noise suppression (from the makers of Opus): a small neural network that takes out keyboards, fans, hum, and traffic and leaves the voice. In our tests it takes steady noise down by over 40 dB and leaves speech as loud as it was, for about 2% of one processor core while you talk. The meter, voice activation, and everyone listening get the cleaned voice.
+3. Every 20 ms of sound becomes one Opus frame, at 48,000 samples a second, at the server's quality. Frames travel unreliably: a late frame is worth less than none, and the listener's game fills in a lost one smoothly.
+4. The server never listens. It doesn't decode voices. It checks each frame is no bigger than its quality allows and that nobody sends faster than people talk, then passes it to the players who hear the speaker ([who hears whom](#who-hears-whom)). A cheat can't flood other players with more than the server allows.
+5. Each listener's game plays every speaker through the sound engine (see [Who hears whom](#who-hears-whom)).
 
 ## Quality
 
@@ -43,9 +43,9 @@ What it costs the server: each frame goes once to each listener. With 10 players
 
 Set it in any of these ways:
 
-- **Hosting from the menu:** tick **Let others join** and pick from **Voice**.
-- **A dedicated server:** `--voice-quality studio` (see [all settings](/host/make-it-yours/#all-settings)).
-- **A menu mod:** `Session.start({ gameMode = "sandbox", hosted = true, voiceQuality = "high" })`.
+- When you host from the menu, tick **Let others join** and pick one under **Voice**.
+- A dedicated server takes `--voice-quality studio` (see [all settings](/host/make-it-yours/#all-settings)).
+- A menu mod passes `voiceQuality`, like `Session.start({ gameMode = "sandbox", hosted = true, voiceQuality = "high" })`.
 
 Mods read it with `Voice.quality()`, but can't change it: it's the server owner's bandwidth.
 
@@ -57,27 +57,27 @@ For studio sound, set your audio interface as Windows' default recording device.
 
 Two levels: a reach for everyone, and a hook for each pair.
 
-**The reach** sets the starting point for everyone, with `Voice.setReach(reach, meters?)` on the server:
+The reach sets the starting point for everyone, with `Voice.setReach(reach, meters?)` on the server:
 
 | Reach | Who hears you | How it sounds |
 | --- | --- | --- |
-| `"everyone"` | Every player. Sandbox uses this. The default. | Flat, like a radio: the same wherever you are. Stereo at `studio`. |
+| `"everyone"` | Every player. It's the default, and Sandbox uses it. | Flat, like a radio: the same wherever you are. Stereo at `studio`. |
 | `"team"` | Players on your team (the `team` value from Base's [teams](/start/base-mod-contracts/#teams)). Nobody, if you're on no team. | Flat, like a radio. |
 | `"nearby"` | Players within `meters` of you (30 to start with, 2 to 500). | From your mouth, through the sound engine. |
 
 Nearby voices are live sounds in the game's sound engine, the same one weapons and footsteps use:
 
-- **Distance** thins them, like any sound heard from across a room.
-- **Walls** between you muffle them and make them quieter.
-- **Rooms** echo them: a voice in a hall sounds like a hall.
-- **Headphones** place them around you (Steam Audio's 3D sound), so you hear who's behind you.
+- Distance thins them, like any sound heard from across a room.
+- Walls between you muffle them and make them quieter.
+- Rooms echo them: a voice in a hall sounds like a hall.
+- Headphones place them around you (Steam Audio's 3D sound), so you hear who's behind you.
 
 The server only sends nearby voices to players within reach, so a far-off voice costs nothing.
 
-**The `VoiceHearing` hook** decides each speaker and listener pair. It fires on the server for everyone who's talking, a few times a second, with `{ speaker, listener, how, meters }`, where `how` starts as the reach says. Change `how` to `"radio"`, `"nearby"`, or `"none"`, and `meters` for how far a nearby voice carries:
+The `VoiceHearing` hook decides each speaker and listener pair. It fires on the server for everyone who's talking, a few times a second, with `{ speaker, listener, how, meters }`, where `how` starts as the reach says. Change `how` to `"radio"`, `"nearby"`, or `"none"`, and `meters` for how far a nearby voice carries:
 
 ```lua title="server/voice_rules.luau"
--- Teammates talk by radio anywhere; enemies only hear you up close,
+-- Teammates talk by radio anywhere. Enemies only hear you up close,
 -- and the dead hear only the dead.
 Events.VoiceHearing:connect(function(hearing)
     local speaker, listener = hearing.speaker, hearing.listener
@@ -92,11 +92,11 @@ Events.VoiceHearing:connect(function(hearing)
 end)
 ```
 
-Several mods can listen; each sees the last one's answer. It runs only for people talking, so it costs nothing while everyone's quiet. The server asks about each pair about once a second, at most 20,000 pairs a second in all, so a server of hundreds stays quick: someone who just started talking is asked about first.
+Several mods can listen, and each sees the last one's answer. It runs only for people talking, so it costs nothing while everyone's quiet. The server asks about each pair about once a second, at most 20,000 pairs a second in all, so a server of hundreds stays quick: someone who just started talking is asked about first.
 
-**Each player hears at most 8 voices at once.** Radio voices come first, then the ones they already hear, then the nearest. That keeps each player's download and their game's mixing small in a crowd, and someone they're listening to isn't cut off when a nearer person starts talking.
+Each player hears at most 8 voices at once. Radio voices come first, then the ones they already hear, then the nearest. That keeps each player's download and their game's mixing small in a crowd, and someone they're listening to isn't cut off when a nearer person starts talking.
 
-**The speaker knows who hears them.** While you talk, `Voice.hearers()` on your game lists who the server says hears you, and Base shows it under the microphone: "Heard by everyone", "Heard by nobody", or the names. In Sandbox that's the people around you, unless the host turns on **Talk everywhere**; on a team server it's your team.
+The speaker knows who hears them. While you talk, `Voice.hearers()` on your game lists who the server says hears you, and Base shows it under the microphone: "Heard by everyone", "Heard by nobody", or the names. In Sandbox that's the people around you, unless the host turns on **Talk everywhere**. On a team server it's your team.
 
 ## Functions
 
@@ -108,13 +108,13 @@ Several mods can listen; each sees the last one's answer. It runs only for peopl
 
 ## The Voice and audio window
 
-The game's own window, opened from the main menu, Base's settings, or any mod with `UI.openVoiceSettings()`. It belongs to the game, so no mod can switch someone's voice chat on or change their microphone:
+The game has its own window for voice, which the player opens from the main menu or Base's settings, or any mod opens with `UI.openVoiceSettings()`. It belongs to the game, so no mod can switch someone's voice chat on or change their microphone. In it, the player can do these things.
 
-- **Voice chat** on or off. It starts on (see [Privacy](#privacy)).
-- **Talking**: hold the talk key (push to talk), or voice activation with a sensitivity slider. The meter shows where the threshold is.
-- **Microphone**: pick any input device, with a live meter (green, yellow, red, and a line at the loudest moment), **noise suppression** on or off, and **Hear yourself**: your voice played straight back after noise suppression and Opus at the server's quality, the way others hear it.
-- **Compare qualities**: play the same speech as it is and through `low`, `standard`, `high`, and `studio`. The game comes with a reading to use (a LibriVox volunteer reading a poem, public domain), or record five seconds of yourself.
-- **Speakers or headphones**: pick any output device, and play a test chime that moves from left to right.
+- Turn voice chat on or off. It starts on (see [Privacy](#privacy)).
+- Pick how they talk: by holding the talk key (push to talk), or with voice activation and a sensitivity slider. The meter shows where the threshold is.
+- Pick any microphone, with a live meter (green, yellow, red, and a line at the loudest moment). They can turn **noise suppression** on or off, and turn on **Hear yourself**, which plays their voice straight back after noise suppression and Opus at the server's quality, the way others hear it.
+- Compare qualities, by playing the same speech as it is and through `low`, `standard`, `high`, and `studio`. The game comes with a reading to use (a LibriVox volunteer reading a poem, public domain), or they can record five seconds of themselves.
+- Pick speakers or headphones, from any output device, and play a test chime that moves from left to right.
 
 Everything is saved on the player's computer.
 
@@ -128,9 +128,9 @@ talk.pressed:connect(function() Voice.startTalking() end)
 talk.released:connect(function() Voice.stopTalking() end)
 ```
 
-If the player gives Talk a key that another action is on too, `Voice.startTalking()` stops working on it until they give it a key of its own; the Keys page shows the clash. A button works too: a click on one of your mod's own widgets lets `Voice.startTalking()` through once, within a second.
+If the player gives Talk a key that another action is on too, `Voice.startTalking()` stops working on it until they give it a key of its own. The Keys page shows the clash. A button works too: a click on one of your mod's own widgets lets `Voice.startTalking()` through once, within a second.
 
-And a sign over whoever is talking: a small picture standing over each player's head, always facing you, shown while they talk. It's in the world, so walls hide it like they hide the player.
+And a sign over whoever is talking: a small picture standing over each player's head, always facing you, shown while they talk. It follows `Events.TalkingChanged`, so nothing runs while everyone's quiet. It's in the world, so walls hide it like they hide the player.
 
 ```lua title="client/talking.luau"
 local GREEN = Color.new(0.3, 0.85, 0.45)
@@ -147,21 +147,26 @@ local function drawSign(paint: Painter, width: number, height: number)
     end
 end
 
-Events.Update:connect(function()
-    for _, player in Players.all() do
-        local sign = signs[player.matchId]
-        if not sign then
-            sign = UI.screen({ entity = player, position = vector.create(0, 1.6, 0), billboard = true, constantSize = true, width = 40, height = 32, box = "none" })
-            UI.canvas({ parent = sign, width = 40, height = 32, draw = drawSign })
-            signs[player.matchId] = sign
-        end
-        sign.visible = Voice.isTalking(player)
+local function removeSign(player: Player)
+    local sign = signs[player.matchId]
+    if sign then
+        sign:destroy()
+        signs[player.matchId] = nil
+    end
+end
+
+-- A sign goes up when someone starts talking, and comes down when they stop.
+Events.TalkingChanged:connect(function(player, isTalking)
+    if not isTalking then
+        removeSign(player)
+    elseif not signs[player.matchId] then
+        local sign = UI.screen({ entity = player, position = vector.create(0, 1.6, 0), billboard = true, constantSize = true, width = 40, height = 32, box = "none" })
+        UI.canvas({ parent = sign, width = 40, height = 32, draw = drawSign })
+        signs[player.matchId] = sign
     end
 end)
 
-Events.PlayerLeft:connect(function(player)
-    signs[player.matchId] = nil
-end)
+Events.PlayerLeft:connect(removeSign)
 ```
 
 A mode that sends one team's voices nearby and the other's by radio, or that lets the dead talk only to the dead, can switch `Voice.setReach` as the match goes.
@@ -169,7 +174,7 @@ A mode that sends one team's voices nearby and the other's by radio, or that let
 ## Privacy
 
 - Voice chat starts on for everyone. The game never asks anyone's age, and nothing about voice depends on it. Anyone can turn it off, or on again, in the Voice and audio window.
-- Voices aren't recorded. The server passes frames on and forgets them; a report sends text chat and messages, never voice.
+- Voices aren't recorded. The server passes frames on and forgets them, and a report sends text chat and messages, never voice.
 - Muting is yours alone, and the muted player isn't told. Base's voice mod saves your mutes on your computer by each player's [`serverId`](/api/players/#knowing-someone-again), so a mute stays on that person on that server, whatever their name or match.
 
 ## Limits

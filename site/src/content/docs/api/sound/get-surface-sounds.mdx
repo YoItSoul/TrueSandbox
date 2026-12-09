@@ -10,7 +10,7 @@ guide: /api/sound/#surface-sounds
 
 Gives back a surface's sounds as they are now, so your mod can play them too.
 
-```lua given="at: vector"
+```lua server given="at: vector"
 local breaking = Sounds.getSurfaceSounds("glass").breaking
 if breaking then
     Sounds.play(breaking, { position = at })

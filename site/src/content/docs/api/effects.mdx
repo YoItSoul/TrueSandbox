@@ -98,7 +98,8 @@ Effects belong to their mod, like weapons and sounds. A plain name plays your ow
 | `baseHeight` | flipbook | Where the spot sits in the picture, from 0 (bottom) to 1 (top). |
 | `inAir` | flipbook | `true` fades the picture out over the last part above its spot, so a blast made sitting on the ground has no flat bottom in mid-air. |
 | `blend` | flipbook, trail | `add` for things that glow, like fire. `alpha` (the default) for smoke and dust. |
-| `brightness`, `color` | all but shake | How bright, and a color as `[red, green, blue]` from 0 to 1. |
+| `color` | all but shake | A color as `[red, green, blue]` from 0 to 1. On lit smoke it's the smoke's color, on a decal the soot's, and on a shockwave its edge's. |
+| `brightness` | flipbook, flash, glow, shockwave, sparks, dust, trail | How bright it is. Lit smoke (a flipbook with `negativeTexture`) takes its light from the scene instead. |
 | `delay` | all but shake | Seconds to wait before this layer starts. A pair like `[0, 0.3]` picks a wait between them. |
 | `count`, `speed`, `lifetime`, `particleSize` | sparks, debris, dust, trail | How many, how fast (meters per second), how long, and how big. A pair like `[2, 5]` picks a random value between them. |
 | `lifetime` | glow, shockwave | How long it lasts in seconds, or a pair to pick between. |

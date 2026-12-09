@@ -10,7 +10,7 @@ guide: /api/voice/#who-hears-whom
 
 What `Events.VoiceHearing` handlers get. It fires on the server a few times a second for each speaker and listener pair, only while someone talks. Several mods can listen, and each sees the last one's answer.
 
-```lua
+```lua server
 Events.VoiceHearing:connect(function(hearing)
     if hearing.speaker:getValue("team") == hearing.listener:getValue("team") then
         hearing.how = "radio"
@@ -21,7 +21,7 @@ Events.VoiceHearing:connect(function(hearing)
 end)
 ```
 
-## Returns
+## Fields
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
