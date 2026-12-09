@@ -175,6 +175,12 @@ type State = {
 }
 
 local states: { [number]: State } = {}
+-- The vehicles with something to do on the physics step (section 8):
+-- smoke, fire, a flat tyre or a rim, or an engine that's out. A whole,
+-- quiet vehicle isn't looked at on the step, so parked cars cost the
+-- server nothing. Section 8 fills in wake.
+local awake: { [number]: boolean } = {}
+local wake: (id: number) -> ()
 
 local function wheelCount(vehicle: ServerEntity): number
     local wheels = vehicle.wheels
@@ -226,6 +232,8 @@ end
 Events.EntitySpawned:connect(function(entity)
     if entity:isValid() and entity.isVehicle then
         publishHealth(entity, stateOf(entity))
+        -- Another mod may have hurt it or let a tyre down already.
+        wake(entity.id)
     end
 end)
 
@@ -234,6 +242,7 @@ local stopShowing: (id: number) -> ()
 
 Events.EntityRemoved:connect(function(entity)
     states[entity.id] = nil
+    awake[entity.id] = nil
     stopShowing(entity.id)
 end)
 
@@ -244,6 +253,7 @@ startOver = function(model: string)
         if entity.model == model and state and state.health >= state.most then
             states[entity.id] = nil
             publishHealth(entity, stateOf(entity))
+            wake(entity.id)
         end
     end
 end
@@ -516,6 +526,7 @@ Events.EntityHit:connect(function(hit)
     end
     state.health -= damage
     publishHealth(vehicle, state)
+    wake(vehicle.id)
     if state.health <= 0 then
         -- Blown up once this hit is done with, not from inside it.
         Timers.after(0, function()
@@ -611,12 +622,35 @@ stopShowing = function(id: number)
     burning[id] = nil
 end
 
-Events.FixedUpdate:connect(function(seconds: number)
+-- Whether a vehicle has nothing to do on the step: no smoke or fire to
+-- keep up, every tyre whole, and its engine in (or none to lose).
+local function isQuiet(state: State): boolean
+    local vehicle = state.vehicle
+    local share = if state.most > 0 then state.health / state.most else 1
+    if smoking[vehicle.id] or burning[vehicle.id] or smokeFor(share) then
+        return false
+    end
+    if state.defaults[ENGINE] and not isOn(vehicle, ENGINE) then
+        return false
+    end
+    for _, wheel in vehicle.wheels or {} do
+        if wheel.tyre ~= "whole" then
+            return false
+        end
+    end
+    return true
+end
+
+local stepListener: Connection? = nil
+
+local function step(seconds: number)
     local now = Timers.now()
-    for id, state in states do
-        local vehicle = state.vehicle
-        if not vehicle:isValid() or isWrecked(vehicle) then
+    for id in awake do
+        local state = states[id]
+        local vehicle = if state then state.vehicle else nil
+        if not state or not vehicle or not vehicle:isValid() or isWrecked(vehicle) then
             stopShowing(id)
+            awake[id] = nil
             continue
         end
         wearFlats(vehicle, state, seconds)
@@ -630,6 +664,35 @@ Events.FixedUpdate:connect(function(seconds: number)
             keepBurning(vehicle, state, seconds, now)
         else
             burning[id] = nil
+        end
+        if isQuiet(state) then
+            awake[id] = nil
+        end
+    end
+    if next(awake) == nil and stepListener then
+        stepListener:disconnect()
+        stepListener = nil
+    end
+end
+
+wake = function(id: number)
+    awake[id] = true
+    if not stepListener then
+        stepListener = Events.FixedUpdate:connect(step)
+    end
+end
+
+-- Another mod can let a tyre down (setWheelTyre), take the engine out
+-- (setPart) or start it without one, with no hit, and the game has no
+-- signal for those. So every quiet vehicle is looked at again every
+-- LOOK_AGAIN seconds: far less than looking at each one every step.
+local LOOK_AGAIN = 0.5
+
+Timers.every(LOOK_AGAIN, function()
+    for id, state in states do
+        local vehicle = state.vehicle
+        if not awake[id] and vehicle:isValid() and not isWrecked(vehicle) and not isQuiet(state) then
+            wake(id)
         end
     end
 end)
@@ -695,6 +758,7 @@ Tools.onUse("repair", function(_player, catches)
         return
     end
     publishHealth(vehicle, state)
+    wake(vehicle.id)
     playFixed(at)
 end)
 
@@ -707,6 +771,7 @@ Tools.onRightUse("repair", function(_player, catch)
     local state = fullState(vehicle)
     states[vehicle.id] = state
     publishHealth(vehicle, state)
+    wake(vehicle.id)
     for part, default in state.defaults do
         vehicle:setPart(part, default)
     end
