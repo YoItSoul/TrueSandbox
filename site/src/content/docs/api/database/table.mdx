@@ -37,6 +37,6 @@ local wallets = Database.table("wallets", { indexes = { "money" } })
 | When | Error |
 | --- | --- |
 | The name before the colon isn't a mod id. | `"Economy" isn't a mod id. Another mod's table is named like "economy:wallets".` |
-| You give `indexes` for another mod's table. | The message says only the mod that owns a table sets its indexes. |
+| You give `indexes` for another mod's table. | `Only the mod that owns a table sets its indexes.` |
 | Another mod's table isn't shared with yours. | `economy hasn't shared its wallets table with this mod. A mod shares a table with table:shareWith({ "shop" }).` |
 | You change a table's field. | `A database table's fields can't be changed. Use table:set(key, value).` |

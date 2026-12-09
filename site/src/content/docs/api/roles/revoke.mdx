@@ -10,7 +10,7 @@ guide: /api/roles/#defining-and-giving-roles
 
 Takes a role away from a player, wherever it came from. Base's admin mod gives roles from `admin.toml` back the next time it reads the file, so take those out of the file instead.
 
-```lua given="player: ServerPlayer"
+```lua server given="player: ServerPlayer"
 local wasHeld = Roles.revoke(player, "police")
 ```
 

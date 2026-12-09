@@ -57,6 +57,6 @@ Physics.rope(beam, crate, {
 | --- | --- |
 | You give an option it doesn't have, or a wrong value. | `Rope options are length (meters, more than 0), tension (more than 0, up to 1), collide (true or false), over (an entity to hang the rope over), firstPoint and secondPoint (where it's tied on each end), and strength (kilograms). "width" isn't one of them or has the wrong value.` |
 | A tie point is more than 1000 meters from its object, or isn't a real number. | `A rope's firstPoint and secondPoint must be within 1000 meters of the object they're on.` |
-| `over` is one of the rope's own ends. | The message says a rope can't hang over one of its own ends. |
+| `over` is one of the rope's own ends. | `A rope can't hang over one of its own ends.` |
 | The two tie points are in the same place and you give no `length`. | The message says the rope must be longer than 0. |
 | Both ends are the same, either is a player, or there are too many joints. | The same errors as [`Physics.weld`](/api/physics/weld/#errors). |

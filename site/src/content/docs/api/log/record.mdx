@@ -10,7 +10,7 @@ guide: /api/log/#a-log-file-of-your-own
 
 Adds a dated line to your mod's own log file on the server, kept for good, for things the host reads later. Players never see it.
 
-```lua given="admin: ServerPlayer, player: ServerPlayer, reason: string"
+```lua server given="admin: ServerPlayer, player: ServerPlayer, reason: string"
 Log.record(`{admin.name} kicked {player.name}: {reason}`)
 ```
 
@@ -28,4 +28,4 @@ Nothing. The file is `logs/<your mod id>-<year>-<month>.txt` in the server folde
 
 | When | Error |
 | --- | --- |
-| `text` is longer than 2000 characters. | The message says a record is 2000 characters at most. |
+| `text` is longer than 2000 characters. | `Log.record takes at most 2000 characters.` |

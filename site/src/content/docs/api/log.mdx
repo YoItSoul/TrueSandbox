@@ -18,12 +18,12 @@ Log.error("Something broke")
 
 <Members area="log" group="Writing lines" />
 
-### Limits
+## Limits
 
 - A line is cut to 4 KB, with a note saying how long it was.
 - A mod can write 128 KB of lines at once, then 16 KB a second. A short line counts as 256 bytes: about 500 lines at once and 60 a second. Past that its lines are dropped until half the budget is back, then one warning says how many were dropped. Script errors count too.
 - The game's output, which is the server's log on a server and the log file on a player's game, gets less than the console. A line that comes again within a minute is printed once, and lines that differ only in their numbers count as the same. At the end of the minute one line says how many more came, and shows the last: "The same error came 3,599 more times in the last minute". So an error every tick costs the log two lines a minute.
-- That output also takes at most 64 KB at once from one mod, then 256 bytes a second, and 1 MB at once from all mods together, then 512 bytes a second. Lines past that stay out of it, and at the end of the minute one line says how many. Each minute ends with 8 such lines at most; the rest are counted in the last one. The console still gets every line.
+- That output also takes at most 64 KB at once from one mod, then 256 bytes a second, and 1 MB at once from all mods together, then 512 bytes a second. Lines past that stay out of it, and at the end of the minute one line says how many. Each minute ends with 8 such lines at most, and the rest are counted in the last one. The console still gets every line.
 - On someone else's server, the server's mods put at most 16 MB a run in the player's log file. After that their lines still show in the console.
 - Writing a line doesn't count as your mod's [script time](/api/timers/#how-much-time-scripts-get), unless your mod came from a server.
 
@@ -32,12 +32,14 @@ Log.error("Something broke")
 `Log.since(index)` returns the lines written after the one numbered `index`, oldest first. Start with `0` to get everything still kept (the last 500 lines, and at most 1 MB of them), then pass the newest `index` you've seen to get only new ones.
 
 ```lua
+-- Count the errors once a second. There's no event for new lines, so read what's new on a timer.
 local seen = 0
-Events.Update:connect(function()
+local errors = 0
+Timers.every(1, function()
     for _, line in Log.since(seen) do
         seen = line.index
         if line.level == "error" then
-            -- show it somewhere
+            errors += 1
         end
     end
 end)

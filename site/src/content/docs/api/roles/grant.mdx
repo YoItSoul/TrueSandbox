@@ -11,7 +11,7 @@ guide: /api/roles/#defining-and-giving-roles
 
 Gives a player a role, for good or for a while. Granting one they already have replaces that grant, so granting again with a new `duration` extends it.
 
-```lua given="player: ServerPlayer"
+```lua server given="player: ServerPlayer"
 Roles.grant(player, "vip", { duration = 30 * 24 * 3600, by = "the store" })
 ```
 
@@ -39,7 +39,7 @@ Roles.grant(player, "vip", { duration = 30 * 24 * 3600, by = "the store" })
 | Field | Type | Description |
 | --- | --- | --- |
 | `role` | `string` | The role's full name. |
-| `title`, `color`, `badge`, `isPublic` | | The role's, as it was defined. `isPublic` is `true` for a role defined with `public = true`. |
+| `title`, `color`, `badge`, `isPublic` | `string`, `Color?`, `string?`, `boolean` | The role's, as it was defined. `isPublic` is `true` for a role defined with `public = true`. |
 | `expiresAt` | `number?` | When it ends (a time from `os.time()`), or `nil` for good. |
 | `by` | `string` | Who gave it. |
 | `source` | `string` | Where it came from. |

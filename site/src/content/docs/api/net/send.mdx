@@ -19,13 +19,13 @@ Net.send(Picked, { target = crate, note = "this one" })
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `descriptor` | `NetDescriptor<T>` |  |
-| `payload` | `T` |  |
+| `descriptor` | `NetDescriptor<T>` | What [`Net.define`](/api/net/define/) gave back. |
+| `payload` | `T` | The data, in the event's shape. |
 
 ## Errors
 
 | When | Error |
 | --- | --- |
-| The payload doesn't match the event's shape. | It raises an error right here, in your code. |
-| You send it before you've joined. | It raises an error. Wait for `Events.LocalPlayerSpawned` first. |
-| You send the same event more than 30 times a second. | The extra messages are dropped. |
+| The payload doesn't match the event's shape. | It's an error right here, in your code, naming the field, like `my_mod:picked: "note" must be text.` |
+| You send it before you've joined. | `You can only send to the server after joining the game.` Wait for `Events.LocalPlayerSpawned` first. |
+| You send the same event more often than its `maxPerSecond`, 30 unless it says. | The extra messages are dropped on the server. |

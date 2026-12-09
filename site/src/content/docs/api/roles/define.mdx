@@ -11,7 +11,7 @@ guide: /api/roles/#defining-and-giving-roles
 
 Makes a role your mod can give. Define your roles when your mod loads. Defining one again (after a reload) updates it, and everyone who holds it is told again.
 
-```lua
+```lua server
 local POLICE = Roles.define("police", {
     title = "Police",
     color = Color.fromHex("#3060ff"),
@@ -32,13 +32,13 @@ local POLICE = Roles.define("police", {
 
 | Option | Type | Description |
 | --- | --- | --- |
-| `title` | `string?` | Shown to people, up to 40 letters. The name to start with. |
+| `title` | `string?` | Shown to people, up to 40 letters. It's the name to start with. |
 | `color` | `Color?` | For badges and nameplates. |
 | `badge` | `string?` | A short tag, up to 16 letters, like `"VIP"`. |
 | `permissions` | `{ string }?` | What it gives: your own permissions by their short name, another mod's in full, like `"admin:kick"`. Up to 64. |
 | `deny` | `{ string }?` | What it takes away, whatever a rank or another role gives. Deny wins. |
-| `public` | `boolean?` | `true`: every player's game sees who has it. Otherwise only the holder's game does. |
-| `shared` | `boolean?` | `true`: the role's name has no mod id in front (`"vip"`), for a role every mod knows by one word. The first mod to define a shared name has it. |
+| `public` | `boolean?` | With `true`, every player's game sees who has it. Otherwise only the holder's game does. |
+| `shared` | `boolean?` | With `true`, the role's name has no mod id in front (`"vip"`), for a role every mod knows by one word. The first mod to define a shared name has it. |
 | `limits` | `{ [string]: number }?` | Experimental. What it gives of each [limit](/api/permissions/#limits), by short name (your own) or full name, from 0 to 1000000000, like `{ ["sandbox:props"] = 400 }`. A player gets the most any of their roles or their rank gives. |
 
 ## Returns
@@ -52,5 +52,7 @@ local POLICE = Roles.define("police", {
 | A limit's number is out of range. | `The limit "crates" is a number from 0 to 1000000000, not string.` |
 | The name has a mod id in it. | `Roles.define takes the short name, like "police": the game puts your mod's id in front of it, or nothing with shared = true.` |
 | The name has capitals or spaces. | `A role's name is lowercase letters, digits, and _, like "vip", or a mod's own with its id in front, like "rp:police". "Big Boss" isn't one.` |
-| Another mod has that shared name. | The message names that mod. |
+| Another mod has that shared name. | `The role "vip" is already store's. Grant that one, or leave shared off so yours is "my_mod:vip".` |
+| `title` or `badge` is too long. | `title is up to 40 letters, and "Very Important Person of the Server Club" is longer.` |
+| `permissions` or `deny` names more than 64. | `permissions can name up to 64 permissions, and this one has 70.` |
 | Your mod has 64 roles already. | `A mod can define up to 64 roles, and yours already has.` |

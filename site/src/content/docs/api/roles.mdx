@@ -22,7 +22,7 @@ Roles.define("police", {
 
 Roles.grant(player, "police", { duration = 3600 })
 if player:can("arrest") then
-    -- ...
+    print(`{player.name} may arrest people`)
 end
 ```
 
@@ -37,7 +37,7 @@ Check permissions, not role names, wherever you can: a host can then rename a ro
 - `Roles.define("police", ...)` makes `"rp:police"` in a mod called `rp`, so no two mods clash. `shared = true` leaves the id off, for a role every mod knows by one word. Base's admin mod defines the host's roles from `admin.toml` that way, so the host's VIP is `"vip"`.
 - A short name in `grant`, `revoke`, `get`, and `player:hasRole` means a shared role of that name if there is one, and your own mod's otherwise. Another mod's role takes its full name.
 - Granting a role someone already has replaces that grant. A grant records who gave it (`by`), where it came from (`source`: `"file"`, `"game"`, or `"mod:"` and the mod's id), and when it ends (`expiresAt`, a time from `os.time()`), if it does.
-- Grants end on the server's clock. The engine takes away the ones whose time is up and fires `Events.RolesChanged`. The engine keeps a player's roles while they're on; Base's admin mod keeps them across joins and restarts, and tells the player when one has ended.
+- Grants end on the server's clock. The engine takes away the ones whose time is up and fires `Events.RolesChanged`. The engine keeps a player's roles while they're on, and Base's admin mod keeps them across joins and restarts, and tells the player when one has ended.
 
 ## What a role gives
 
@@ -57,4 +57,4 @@ Here the server gives everyone a public Police role for an hour, and each player
 
 <Realms server />
 
-`player:outranks(target)` says whether one player's rank is above another's, for mods that act on people. The mod that decides permissions sets each player's level with [`Permissions.setLevel`](/api/permissions/set-level/); with none, the host outranks everyone, and nobody else outranks anyone.
+`player:outranks(target)` says whether one player's rank is above another's, for mods that act on people. The mod that decides permissions sets each player's level with [`Permissions.setLevel`](/api/permissions/set-level/). With none, the host outranks everyone, and nobody else outranks anyone.

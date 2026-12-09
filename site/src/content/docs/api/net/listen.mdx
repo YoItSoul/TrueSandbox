@@ -24,8 +24,8 @@ end)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `descriptor` | `NetDescriptor<T>` |  |
-| `handler` |  | On the server, it gets `(sender: ServerPlayer, payload: T)`. On a client, it gets `(payload: T)`. |
+| `descriptor` | `NetDescriptor<T>` | What [`Net.define`](/api/net/define/) gave back. |
+| `handler` | `(sender: ServerPlayer, payload: T) -> ()` or `(payload: T) -> ()` | On the server, it gets `(sender: ServerPlayer, payload: T)`. On a client, it gets `(payload: T)`. |
 
 ## Returns
 
@@ -37,4 +37,4 @@ end)
 | When | Error |
 | --- | --- |
 | The payload doesn't match the event's shape. | It's dropped before any handler runs, and the server log says why. |
-| One player sends the same event more than 30 times a second. | The extra messages are dropped. |
+| One player sends the same event more often than its `maxPerSecond`, 30 unless it says. | The extra messages are dropped. |
