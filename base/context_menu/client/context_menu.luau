@@ -89,6 +89,9 @@ local isOut = false
 local isTapped = false
 local pressedAt = 0
 local hovered: Entity? = nil
+-- What a controller's pick bar opened with, already picked, until the
+-- crosshair leaves it or A is pressed on it once.
+local startedWith: Entity? = nil
 local selected: { Entity } = {}
 local before: { [number]: HighlightOptions | false } = {}
 
@@ -117,6 +120,9 @@ local function hover(entity: Entity?)
         return
     end
     hovered = entity
+    if entity ~= startedWith then
+        startedWith = nil
+    end
     if was and not isSelected(was) then
         unmark(was)
     end
@@ -632,6 +638,10 @@ Events.LocalPlayerDied:connect(putAway)
 -- Pick picks or unpicks what the crosshair is on, What to do opens the
 -- menu for everything picked, and Done (or B) stops. You keep walking
 -- and looking while you pick.
+--
+-- The bar opens on Pick with the crosshair still on what's picked, so
+-- the first A there keeps it instead of unpicking it. What to do is off
+-- while nothing is picked, and the d-pad passes over it.
 
 local PickAsked = Messages.define("context_menu:pick", { id = "number?" })
 local PICK_BAR_OFFSET = { x = -32, y = -150 }
@@ -639,6 +649,7 @@ local PICK_BAR_OFFSET = { x = -32, y = -150 }
 local pickBar: UIPanel? = nil
 local pickCount: UILabel? = nil
 local pickButton: UIButton? = nil
+local pickActions: UIButton? = nil
 
 function screenMiddle(): Point2
     local width, height = UI.screenSize()
@@ -648,6 +659,9 @@ end
 local function countPicked()
     if pickCount then
         (pickCount :: UILabel).text = `{#selected} picked`
+    end
+    if pickActions then
+        (pickActions :: UIButton).enabled = #selected > 0
     end
 end
 
@@ -668,7 +682,8 @@ local function stopPicking()
     if pickBar then
         pickBar:destroy()
     end
-    pickBar, pickCount, pickButton = nil, nil, nil
+    pickBar, pickCount, pickButton, pickActions = nil, nil, nil, nil
+    startedWith = nil
 end
 
 local function startPicking(first: Entity?)
@@ -680,6 +695,7 @@ local function startPicking(first: Entity?)
     if first and first:isValid() then
         table.insert(selected, first)
         mark(first, SELECTED)
+        startedWith = first
     end
     local bar = UI.panel({ anchor = "bottom_right", offset = PICK_BAR_OFFSET, box = "window", layout = "row", gap = 8 })
     pickBar = bar
@@ -688,9 +704,12 @@ local function startPicking(first: Entity?)
     local actions = UI.button({ parent = bar, text = "What to do" })
     local done = UI.button({ parent = bar, text = "Done" })
     pickButton = pickIt
+    pickActions = actions
     pickIt.pressed:connect(function()
         local entity = hovered
-        if entity then
+        if entity and entity == startedWith then
+            startedWith = nil
+        elseif entity then
             toggle(entity)
             countPicked()
         end
