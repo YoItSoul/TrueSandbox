@@ -37,18 +37,14 @@ end
 
 A later one with the same name wins:
 
-1. **Built in**, on every humanoid body, found from its bones and sized by its hip height: `eyes` (between the eyes), `head_top`, `back` (behind the chest), `hip_l`, `hip_r`, `hand_l` and `hand_r` (the palms).
-2. **Nodes in the model's file** named `point_<name>`, like `point_hand_l`, under a bone or anywhere.
-3. **`points` in [models.toml](/start/mod-format/#modelstoml)**, on any model, props included.
+1. Every humanoid body has points built in, found from its bones and sized by its hip height: `eyes` (between the eyes), `head_top`, `back` (behind the chest), `hip_l`, `hip_r`, `hand_l` and `hand_r` (the palms).
+2. Nodes in the model's file named `point_<name>`, like `point_hand_l`, add points, under a bone or anywhere.
+3. `points` in [models.toml](/start/mod-format/#modelstoml) adds them on any model, props included.
 
 Names are lowercase letters, digits, and `_`, up to 32 characters, and a model has up to 32 points. `_l` and `_r` mean left and right, the way bones say it, so `hand_l` is where a left hand goes: a person's left palm, or the spot on a gun that the left hand holds. A person holding a weapon whose model has `hand_l` gets their left hand put there by itself ([Holding a gun](/api/animation/reach/#holding-a-gun)).
 
-A model with no points gives back an empty table.
+A model with no points, or a name no mod has, gives back an empty table.
 
-## Errors
+## Points that stop a model loading
 
-| When | Error |
-| --- | --- |
-| `model` isn't a model. | The message names it. |
-
-A point in models.toml whose `bone` isn't in the model's file stops that model from loading; the rest of the mod still loads. The message says `Model "x"'s point "y" rides on the bone "z", but its bones include ...`, with some it has, or `but its file has no skeleton.`
+A point in models.toml whose `bone` isn't in the model's file stops that model from loading. The rest of the mod still loads. The message says `Model "x"'s point "y" rides on the bone "z", but its bones include ...`, with some it has, or `but its file has no skeleton.`

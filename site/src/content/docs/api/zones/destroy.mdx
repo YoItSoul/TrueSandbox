@@ -10,7 +10,7 @@ guide: /api/zones/#what-a-zone-has
 
 Takes a zone away. Its signals don't fire again. Only the mod that made it can destroy it.
 
-```lua given="hill: ServerZone"
+```lua server given="hill: ServerZone"
 hill:destroy()
 ```
 
@@ -18,4 +18,4 @@ hill:destroy()
 
 | When | Error |
 | --- | --- |
-| The zone belongs to another mod. | The message names the mod it belongs to. |
+| The zone belongs to another mod. | `This zone is other_mod's, so only other_mod can destroy it. Make a zone of your own with Zones.add, or ask other_mod with Messages.` |

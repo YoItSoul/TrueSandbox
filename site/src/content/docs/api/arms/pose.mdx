@@ -41,7 +41,7 @@ Arms.pose("cast", "ual:Spell_Simple_Idle_Loop", { bones = { "RightUpperArm" } })
 | `speed` | `number?` | For a pack's clip, how fast it plays. The default is 1. |
 | `bones` | `{ string }?` | For a pack's clip, the bones it moves, each with every bone under it, by the arms' own names or the humanoid's, like `"RightUpperArm"`. The default is all of them. |
 
-A pack's clip that no pack has, one that can't be fitted onto the arms that are out, or a bone they don't have is an error that says why. Before any arms are out, a pack's clip is taken as it is, and shows once arms that it fits come out. The other options are for a pack's clip only.
+Before any arms are out, a pack's clip is taken as it is, and shows once arms that it fits come out. The other options are for a pack's clip only.
 
 Clips and shapes go on first, then what [`Arms.play`](/api/arms/play/) is playing, then every pose of turns, whatever the poses are called. So turns always add to a clip on the same bones, like lifting an arm that a pack's clip holds too low:
 

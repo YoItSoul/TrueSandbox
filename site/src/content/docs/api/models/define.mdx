@@ -51,7 +51,7 @@ Entities.spawn("my_mod:ramp", vector.create(0, 0, -6), { frozen = true })
 | Field | Type | Description |
 | --- | --- | --- |
 | `meshes` | `{ ModelMeshDefinition }` | 1 to 16 meshes. |
-| `collision` | `string?` | The same kinds as [models.toml](/start/mod-format/#modelstoml): `"box"`, `"convex"` (the default), `"full_convex"`, `"cylinder"`, `"exact"` (every triangle, for things spawned frozen), or `"none"` (drawn, but nothing touches it). |
+| `collision` | `("box" \| "convex" \| "full_convex" \| "cylinder" \| "exact" \| "none")?` | The same kinds as [models.toml](/start/mod-format/#modelstoml): `"box"`, `"convex"` (the default), `"full_convex"`, `"cylinder"`, `"exact"` (every triangle, for things spawned frozen), or `"none"` (drawn, but nothing touches it). |
 | `mass` | `number?` | In kilograms, up to 50,000. By default 200 kg for each cubic meter of the box around it, from 0.1 to 50,000. |
 | `surface` | `string?` | What it's made of, for impact effects and sounds, like `"wood"` or `"metal"`, the same as in models.toml. |
 | `smooth` | `boolean?` | Smooth shading across its corners instead of flat faces. It changes only how light falls, not the shape. Off by default. |
@@ -72,8 +72,8 @@ Entities.spawn("my_mod:ramp", vector.create(0, 0, -6), { frozen = true })
 
 ## Limits
 
-- 1 to 16 meshes, and 65,536 corners in all, a model.
-- 128 built models a game.
+- A model has 1 to 16 meshes, and 65,536 corners in all.
+- A game can have 128 built models.
 
 ## Errors
 
@@ -92,4 +92,4 @@ Entities.spawn("my_mod:ramp", vector.create(0, 0, -6), { frozen = true })
 | An unknown `collision`. | `collision is "box", "convex", "full_convex", "cylinder", "exact", or "none", as in models.toml.` |
 | The name is a model from a file. | `The model "my_mod:crate" comes from a file. Give the built one another name.` |
 | 128 built models already. | `A game can have at most 128 built models.` |
-| A field it doesn't have. | `Models.define doesn't take "faces".` or `A mesh doesn't take "normals".` |
+| A field it doesn't have. | `Models.define doesn't take "faces". It takes meshes, collision, mass, surface, smooth.` or `A mesh doesn't take "normals". It takes vertices, triangles, uvs, color, material.` |

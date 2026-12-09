@@ -27,10 +27,20 @@ Stands a posable copy of a model in the world, on your own screen only. Previews
 
 `ModelPreview`. A mod can have 32 previews at once, and a server's mods 64 between them, so destroy the ones you're done with. Previews are removed when your mod reloads.
 
-| Field or signal | Type | Description |
+| Field | Type | Description |
 | --- | --- | --- |
 | `id` | `number` | The preview's number. |
 | `position`, `rotation` | `vector` | Where it is and how it's turned, in degrees. Set them to move it. |
 | `time` | `number` | Where the clip is, in seconds. It's read-only. |
 | `seeThrough` | `number` | 0 is solid and 1 is invisible. In between lets you see bones drawn inside. |
 | `color` | `Color?` | A see-through tint drawn over the model in this color, unlit, as strong as its alpha says. It works with `seeThrough`, to tell ghosts apart. `nil` takes it off. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| Your mod already has 32 previews. | `A mod can have at most 32 model previews at once.` |
+| The server's mods already have 64. | `A server's mods can have at most 64 model previews at once between them.` |
+| The model can't be drawn. | `"my_mod:crate" can't be previewed.` |
+| You use a preview after destroying it. | `This preview was removed.` |
+| You read a field previews don't have. | `Model previews have no "scale".` |

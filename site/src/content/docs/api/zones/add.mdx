@@ -11,7 +11,7 @@ guide: /api/zones/#making-zones
 
 Makes a box, ball, or capsule that notices players, characters, and things coming in and going out. The server decides what's in each zone.
 
-```lua
+```lua server
 local hill = Zones.add({ position = vector.create(0, 1, 0), size = vector.create(8, 3, 8), tags = { "hill" } })
 hill.entered:connect(function(member)
     print(`{member} is on the hill`)
@@ -35,7 +35,7 @@ end)
 | `visibleTo` | `ZoneVisibility?` | `"server"` (the default) keeps it to the server. `"everyone"` shares it with every player's game, so a HUD can show it. |
 | `mapPoint` | `MapPoint?` | A marker from [`Maps.points`](/api/maps/), like a `zone` brush from TrenchBroom. The zone is a box of the marker's size, turned its way. |
 | `barrier` | `boolean?` | Experimental. `true` makes it a [barrier](/api/zones/#barriers): it keeps out the players (and characters and props, if `kinds` has them) it isn't open for. It starts shut for everyone, and every player's game knows its shape. |
-| `drawn` | `boolean?` | Experimental. Whether players' games draw a barrier that's shut for them, as a faint amber wall. On by default; `false` leaves the drawing to you. |
+| `drawn` | `boolean?` | Experimental. Whether players' games draw a barrier that's shut for them, as a faint amber wall. It's on by default, and `false` leaves the drawing to you. |
 | `ladder` | `boolean?` | Experimental. `true` makes it a [ladder](/api/zones/#ladders): someone inside it who walks forward or back climbs along its up. Every player's game knows its shape. |
 | `touching` | `boolean?` | Experimental. `true` counts a thing while any part of it touches the zone, like a plank whose end reaches in. By default a thing counts only while its middle is inside. People count as they do anyway: by their feet, middle, or eyes, or their body touching it. |
 

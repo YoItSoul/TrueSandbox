@@ -18,16 +18,16 @@ hill.left:connect(function(member)
 end)
 ```
 
-## Returns
+## Fields
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
 | `id` | `number` | The zone's number. |
 | `shape` | `ZoneShape` | `"box"`, `"sphere"`, or `"capsule"`. |
 | `position`, `rotation` | `vector` | Where it is and how it's turned. A carried zone's are in its entity's space. The server can change them. |
-| `size`, `radius`, `height` |  | Its size. The server can change them. |
+| `size`, `radius`, `height` | `vector`, `number`, `number` | Its size. The server can change them. |
 | `visibleTo` | `ZoneVisibility` | Who knows about it. The server can change it. |
-| `entity`, `tags`, `kinds`, `withTag` |  | What it was made with. |
+| `entity`, `tags`, `kinds`, `withTag` | `Entity?`, `{ string }`, `{ ZoneMemberKind }`, `string?` | What it was made with. |
 | `barrier` | `boolean` | Experimental. Whether it's a [barrier](/api/zones/#barriers). |
 | `drawn` | `boolean` | Experimental. Whether players' games draw the barrier while it's shut for them. The server can change it. |
 | `ladder` | `boolean` | Experimental. Whether it's a [ladder](/api/zones/#ladders). |
@@ -44,8 +44,10 @@ On players' games, `entered` and `left` are worked out from what that game knows
 
 | When | Error |
 | --- | --- |
-| A barrier is changed to `visibleTo = "server"`, or thinner than 0.05 m. | The message says why it can't be. |
+| A barrier is changed to `visibleTo = "server"`. | `A barrier's shape goes to every player's game so it can stop them at the line, so it can't be visibleTo "server". Leave visibleTo out.` |
+| A barrier is made thinner than 0.05 m. | `A barrier is at least 0.05 meters thick, so nobody slips through it.` |
 | You change a field that can't change. | `"shape" can't be changed. You can change position, rotation, size, radius, height, visibleTo, and drawn.` |
 | A player's game changes a field. | `Only the server can change zones. Ask it with a Net message.` |
-| You change another mod's zone. | The message names the mod it belongs to. |
-| You read a field zones don't have. | The message lists the fields they have. |
+| You change another mod's zone. | `This zone is other_mod's, so only other_mod can change it. Make a zone of your own with Zones.add, or ask other_mod with Messages.` |
+| You read a field zones don't have. | `Zones have no "name". They have id, shape, position, rotation, size, radius, height, entity, tags, kinds, withTag, visibleTo, barrier, drawn, ladder, touching, mod, entered, and left.` |
+| You use a zone after it's gone. | `This zone was removed. Check zone:isValid() before using it.` |

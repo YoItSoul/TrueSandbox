@@ -8,7 +8,7 @@ import Experimental from '../../../components/Experimental.astro';
 import Example from '../../../components/Example.astro';
 import Members from '../../../components/Members.astro';
 
-<Realms server client />
+<Realms server client shared />
 
 `Models` tells you what's inside a model (its bones and animation clips) and lets you stand a preview of it in the world, only on your own screen. Previews don't collide or replicate, since they're for tools, menus, and posing. The base [Pose Viewer](#the-pose-viewer) is built on it.
 
@@ -25,7 +25,7 @@ end
 
 <Members area="models" group="Looking inside models" />
 
-On the server, `Models.get` gives everything but `bones` and `clips`, and there are no previews.
+On the server, `Models.get` gives the same, bones and clips too, but there are no previews.
 
 `Models.names` and `Models.get` work in `shared` code too, so a mod can skip what an optional pack would add when it isn't loaded:
 

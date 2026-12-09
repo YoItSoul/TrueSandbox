@@ -36,18 +36,18 @@ End that file with `return table.freeze({ MOON = MOON, ICE = ICE, GHOST = GHOST 
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `gravityScale` | `number?` | How much of the world's gravity pulls, -10 to 10. 1 by default; 0.16 is the moon. |
+| `gravityScale` | `number?` | How much of the world's gravity pulls, -10 to 10. It's 1 by default, and 0.16 is the moon. |
 | `groundAcceleration` | `number?` | How many times their speed a player gains each second on the ground, 0 to 100. 12 by default. |
-| `friction` | `number?` | The same, for slowing down on the ground when they let go, 0 to 100. 12 by default; ice is below 1. |
+| `friction` | `number?` | The same, for slowing down on the ground when they let go, 0 to 100. It's 12 by default, and ice is below 1. |
 | `airAcceleration` | `number?` | How many times their speed a player gains each second in the air, 0 to 100. 2 by default. |
-| `airControl` | `number?` | The share of `airAcceleration` they get, 0 to 1. 1 by default; 0 keeps their path once they leave the ground. |
+| `airControl` | `number?` | The share of `airAcceleration` they get, 0 to 1. It's 1 by default, and 0 keeps their path once they leave the ground. |
 | `maxFallSpeed` | `number?` | The fastest they fall, in meters a second, 0 to 100. No limit by default. |
 | `jumpHeight` | `number?` | How high a jump goes, in meters, 0 to 100. The player's own `jumpHeight` by default. |
 | `airJumps` | `number?` | How many more jumps they get in the air before landing, each a fresh press of jump, 0 to 10. 0 by default. |
 | `swimSpeed` | `number?` | Their speed in water, in meters a second, 0 to 100. The player's own `swimSpeed` by default. |
 | `fly` | `boolean?` | Whether they fly along their look: jump rises, crouch sinks, run goes 2.5 times as fast. Off by default. |
 | `flySpeed` | `number?` | How fast they fly, in meters a second, 0 to 100. 8 by default. |
-| `collide` | `boolean?` | Whether they bump into things. On by default; off (noclip) passes through walls, and needs `fly`. Barriers still stop them. |
+| `collide` | `boolean?` | Whether they bump into things. It's on by default. Off (noclip) passes through walls, and needs `fly`. Barriers still stop them. |
 | `move` | `string?` | A module in your mod's `shared/`, like `"moves/dash"`, that gives back the mode's own move: a function run each step after the numbers above have moved the player. See [Write your own move](/api/movement/#write-your-own-move). |
 | `keys` | `{ string }?` | Up to 4 [input actions](/api/input/action/) the move reads, by name. Whether each is held rides with the player's input. |
 | `numbers` | `{ [string]: number }?` | Up to 8 numbers each player in the mode keeps, with their starting values, for the move to read and change. Name each like a field, `dashTime`: a small letter first, then letters, digits, and `_`. |
@@ -61,18 +61,18 @@ The move is `function(state: MoveState, input: MoveStepInput, seconds: number)`.
 | `velocity` | `vector` | How fast they move, in meters a second, after this step's walking, jumping, and gravity. |
 | `numbers` | `{ [string]: number }` | The mode's `numbers`, as this player has them. |
 | `airJumpsLeft` | `number` | Jumps left in the air before they land. |
-| `position` | `vector` | Where their feet are. Read only. |
-| `isOnGround`, `isCrouching` | `boolean` | Read only. |
+| `position` | `vector` | Where their feet are. You can only read it. |
+| `isOnGround`, `isCrouching` | `boolean` | Whether they're on the ground, and whether they crouch. You can only read them. |
 
 `MoveStepInput`, what the player asks for this step. All of it is read only:
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `forward`, `right` | `number` | How far they push forward and right, each from -1 to 1. |
-| `jump`, `run`, `crouch` | `boolean` | Held. |
-| `jumpPressed` | `boolean` | Jump went down this step. |
+| `jump`, `run`, `crouch` | `boolean` | Whether each is held. |
+| `jumpPressed` | `boolean` | Whether jump went down this step. |
 | `look` | `vector` | Which way they look, a unit vector. |
-| `held`, `pressed` | `{ [string]: boolean }` | The mode's `keys`, by name: held, and gone down this step. |
+| `held`, `pressed` | `{ [string]: boolean }` | The mode's `keys`, by name, and whether each is held or went down this step. |
 
 ## Returns
 
@@ -97,4 +97,4 @@ The move is `function(state: MoveState, input: MoveStepInput, seconds: number)`.
 | A number's name or value isn't right. | `numbers names each number in letters, digits, and _, starting with a small letter, with its starting value, like { dashTime = 0 }.` |
 | More than 8 numbers. | `A mode keeps up to 8 numbers for each player.` |
 
-While the move runs, setting `state` to the wrong type is that step's error: `state.velocity is a vector.`, `state.airJumpsLeft is a number.`, or `state.numbers is a table.` So is a raycast with another option than `range` (`A move's raycast doesn't take "ignore".`) or a `range` out of bounds (`range goes from 0 to 1000 meters`).
+While the move runs, setting `state` to the wrong type is that step's error: `state.velocity is a vector.`, `state.airJumpsLeft is a number.`, or `state.numbers is a table.` So is a raycast with another option than `range` (`A move's raycast doesn't take "ignore".`) or a `range` out of bounds (`range goes from 0 to 1000 meters.`).

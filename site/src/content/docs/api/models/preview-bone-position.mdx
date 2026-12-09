@@ -10,8 +10,11 @@ guide: /api/models/#previews
 
 Gives back where one of a preview's bones is in the world.
 
-```lua given="preview: ModelPreview"
+```lua client given="preview: ModelPreview"
 local hand = preview:bonePosition("hand_r")
+if hand then
+    print(hand)
+end
 ```
 
 ## Parameters

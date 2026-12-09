@@ -42,7 +42,7 @@ end)
 
 Every option is on [`Zones.add`](/api/zones/add/). A `mapPoint` from [`Maps.points`](/api/maps/) makes a zone from a map's marker:
 
-```lua
+```lua server
 -- Every zone brush in the map becomes a zone, tagged with its "name" key.
 for _, point in Maps.points("my_yard") do
     if point.kind == "zone" then
@@ -59,9 +59,9 @@ On the server, the mod that made a zone can change its `position`, `rotation`, `
 
 ## What counts as inside
 
-- **People** are inside while their feet, middle, or eyes are. So a lava zone along the floor catches the feet, and a doorway catches anyone walking through. Seated people count too, where they sit.
-- **Things** are inside while the middle of their box is.
-- **Who doesn't count:** the dead, [spectators](/api/players/#spectating), [ghosts](/api/entities/#creating-entities), things [attached](/api/entities/#attaching-things) without `collide`, and the entity carrying the zone.
+- People are inside while their feet, middle, or eyes are. So a lava zone along the floor catches the feet, and a doorway catches anyone walking through. Seated people count too, where they sit.
+- Things are inside while the middle of their box is, or, in a zone made with `touching = true`, while any part of them touches it.
+- The dead, [spectators](/api/players/#spectating), [ghosts](/api/entities/#creating-entities), things [attached](/api/entities/#attaching-things) without `collide`, and the entity carrying the zone don't count.
 - When something inside is removed, or a player leaves the game, `left` fires for it on that tick. By then its `isValid()` is `false`.
 - Resting and frozen things are noticed too: a zone made over a pile of crates has them all inside straight away.
 
@@ -87,13 +87,13 @@ local function letThrough(player: ServerPlayer)
 end
 ```
 
-- **The server decides.** It checks every move a player makes, so a player's game can't walk through by saying it's somewhere else. A player who's kept out stops at the edge (their feet, middle, and eyes stay out), and slides along it when walking at a slant.
-- **Leaving is always allowed.** Someone already inside, after a teleport, a spawn, or the barrier being made around them, can walk out. A barrier only stops people going in, so the worst a mistake can do is keep someone from getting back in.
-- **Each player's game knows only its own state.** A barrier's shape goes to every player's game, as if it were `visibleTo = "everyone"`, and each one is told whether it's open for that player alone. So the game stops its own player at the line without waiting for the server, and nobody snaps back. `zone:isOpenFor(LocalPlayer)` reads it there.
-- **Routes go round a shut barrier.** [`player:moveTo`](/api/players/move-to/) and [`character:moveTo`](/api/characters/) find a way round it when there's room, and stop at its edge when there isn't.
-- **Characters and props pass unless `kinds` has them.** A barrier's `kinds` says what it keeps out, and it's only players unless you say so: `kinds = { "player", "character" }` keeps monsters out of a town too, and `"entity"` stops loose props at their middle (`withTag` narrows that to props with a tag). Ragdolls aren't stopped.
+- The server decides. It checks every move a player makes, so a player's game can't walk through by saying it's somewhere else. A player who's kept out stops at the edge (their feet, middle, and eyes stay out), and slides along it when walking at a slant.
+- Leaving is always allowed. Someone already inside, after a teleport, a spawn, or the barrier being made around them, can walk out. A barrier only stops people going in, so the worst a mistake can do is keep someone from getting back in.
+- Each player's game knows only its own state. A barrier's shape goes to every player's game, as if it were `visibleTo = "everyone"`, and each one is told whether it's open for that player alone. So the game stops its own player at the line without waiting for the server, and nobody snaps back. `zone:isOpenFor(LocalPlayer)` reads it there.
+- Routes go round a shut barrier. [`player:moveTo`](/api/players/move-to/) and [`character:moveTo`](/api/characters/) find a way round it when there's room, and stop at its edge when there isn't.
+- Characters and props pass unless `kinds` has them. A barrier's `kinds` says what it keeps out, and it's only players unless you say so: `kinds = { "player", "character" }` keeps monsters out of a town too, and `"entity"` stops loose props at their middle (`withTag` narrows that to props with a tag). Ragdolls aren't stopped.
 - A barrier is at least 0.05 m thick, so nobody slips through it in one step.
-- **The game draws it.** Each player's game shows a barrier that keeps them out as a faint amber wall with diagonal stripes, stronger within about 5 m and gone past 60 m, and nothing once it's open for them. Set `drawn = false`, when you make it or later, to draw your own instead, like this gate's edges, red while it's shut:
+- The game draws it. Each player's game shows a barrier that keeps them out as a faint amber wall with diagonal stripes, stronger within about 5 m and gone past 60 m, and nothing once it's open for them. Set `drawn = false`, when you make it or later, to draw your own instead, like this gate's edges, red while it's shut:
 
 <Example name="zones/gate" />
 
@@ -103,9 +103,9 @@ Barriers have a grid of their own, so a move only looks at the barriers near it.
 
 A zone made with `ladder = true` is climbed. Someone with their feet inside it who walks forward or back climbs along the zone's own up, with no gravity:
 
-- **Forward** climbs up while they look no more than about 30° down, and down when they look lower. **Back** does the opposite. **Left and right** move along the ladder.
-- **With no keys** they hang on where they are. **Jump** lets go, with a small push away.
-- **At the top** they step off onto the ledge, so make the zone reach a little above the top rung, wider than the rungs, and out from the wall far enough for someone standing at it.
+- Forward climbs up while they look no more than about 30° down, and down when they look lower. Back does the opposite. Left and right move along the ladder.
+- With no keys they hang on where they are. Jump lets go, with a small push away.
+- At the top they step off onto the ledge, so make the zone reach a little above the top rung, wider than the rungs, and out from the wall far enough for someone standing at it.
 - They climb at 60% of their `walkSpeed`.
 
 ```lua server given="ladder: ServerEntity"
@@ -121,11 +121,11 @@ Zones.add({
 Zones.add({ ladder = true, entity = ladder, position = vector.create(0, 0.25, 0), size = vector.create(0.8, 2.6, 1.4) })
 ```
 
-- **A ladder is a box.** Like a barrier, its shape goes to every player's game, so they climb without waiting for the server. It can't be `visibleTo = "server"`.
-- **`isClimbing`** says whether a [player](/api/players/fields/) or a [character](/api/characters/fields/) is on a ladder now. A player's game reads it for every player, not only its own.
-- **Characters climb too**, simple ones included. A character climbs when its next waypoint is more than 1 m above or below its feet and its feet are in a ladder zone, and steps off onto the top. Routes don't climb on their own, so join the foot and the top with a plain [`Navigation.addLink`](/api/navigation/add-link/) through the zone.
-- **Climbers look it.** Every player's game draws everyone on a ladder with climbing clips: hanging still, up, down, left, or right, at the pace they climb. Their body faces the ladder (its thinner side) whichever way they look, both as drawn and where shots hit it. They come from the Universal Animation Library, and [`Animation.setMoveClips`](/api/animation/set-move-clips/) changes them with `climbIdle`, `climbUp`, `climbDown`, `climbLeft`, and `climbRight`.
-- **Base's ladder** (`true:ladder`, under Props in the spawn menu) is a prop that carries one.
+- A ladder is a box. Like a barrier, its shape goes to every player's game, so they climb without waiting for the server. It can't be `visibleTo = "server"`.
+- `isClimbing` says whether a [player](/api/players/fields/) or a [character](/api/characters/fields/) is on a ladder now. A player's game reads it for every player, not only its own.
+- Characters climb too, simple ones included. A character climbs when its next waypoint is more than 1 m above or below its feet and its feet are in a ladder zone, and steps off onto the top. Routes don't climb on their own, so join the foot and the top with a plain [`Navigation.addLink`](/api/navigation/add-link/) through the zone.
+- Climbers look the part. Every player's game draws everyone on a ladder with climbing clips: hanging still, up, down, left, or right, at the pace they climb. Their body faces the ladder (its thinner side) whichever way they look, both as drawn and where shots hit it. They come from the Universal Animation Library, and [`Animation.setMoveClips`](/api/animation/set-move-clips/) changes them with `climbIdle`, `climbUp`, `climbDown`, `climbLeft`, and `climbRight`.
+- Base's ladder (`true:ladder`, under Props in the spawn menu) is a prop that carries one.
 
 ## When it's told
 
@@ -139,8 +139,8 @@ A player's game only knows the zones the server shared (`visibleTo = "everyone"`
 
 `entered` and `left` work there too, for HUDs and sounds. A player's game works them out itself, each physics tick, from what it knows of the world: things and people it's been sent, where it shows them. So they can be a moment off from the server's, and someone the server keeps hidden never comes in. Anything that matters (damage, points, who may build) belongs on the server's zone; a player's game can be changed to say anything.
 
-```lua
--- Client: a label while you stand in a shared zone tagged "safe".
+```lua client
+-- A label while you stand in a shared zone tagged "safe".
 local label = UI.label({ anchor = "top_center", text = "Safe zone", visible = false })
 for _, zone in Zones.withTag("safe") do
     zone.entered:connect(function(member)
@@ -168,4 +168,4 @@ Zones can't be seen. To show players where one is, draw its edges with [Lines](/
 
 A world holds up to 4,096 zones, and one mod up to 1,024 of them, so a mod making zones in a loop can't take every other mod's room. Each tick the server only looks at what could have changed: people, things that moved (by physics or by a script), and zones that are new, changed, or carried by something that moved. A grid of 16 m cells finds the zones near each of those, so a zone far away costs nothing. A new or moved zone asks the physics engine what's solid in its box once.
 
-Measured on the development PC: 500 zones with 2,000 crates falling through them take 0.42 ms a frame on average, about what the physics engine's own areas cost for the same scene; adding all 500 at once takes 6.7 ms on the tick they appear. While nothing moves, zones cost next to nothing.
+Measured on the development PC: 500 zones with 2,000 crates falling through them take 0.42 ms a frame on average, about what the physics engine's own areas cost for the same scene. Adding all 500 at once takes 6.7 ms on the tick they appear. While nothing moves, zones cost next to nothing.

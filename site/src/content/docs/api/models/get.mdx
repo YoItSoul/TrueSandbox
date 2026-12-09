@@ -28,11 +28,11 @@ end
 
 `ModelDescriptor?`, or `nil` when there's no such model. On a player's game that joined without some of a server's mods, it's `nil` for those mods' models.
 
-| Field or signal | Type | Description |
+| Field | Type | Description |
 | --- | --- | --- |
 | `name` | `string` | The model's full id. |
 | `kind` | `"prop" \| "rig"` | A prop, or a rigged model. |
-| `surface`, `mass`, `health` |  | From [models.toml](/start/mod-format/#modelstoml), or `nil` when it doesn't say. `health` is how much damage breaks it. |
+| `surface`, `mass`, `health` | `string?`, `number?`, `number?` | From [models.toml](/start/mod-format/#modelstoml), or `nil` when it doesn't say. `health` is how much damage breaks it. |
 | `pieces` | `{ string }` | The models it breaks into. It's empty when it doesn't break, and for rigs. |
 | `parts` | `{ ModelPartDescriptor }` | Its [parts](/api/entities/#parts), each with `name`, `choices`, and `default`. |
 | `bones` | `{ BoneDescriptor }` | Each bone's `name` and `parent`, in skeleton order, every bone of the skeleton: the ragdoll's physics bones and the drawn ones, like fingers and eyes. The top bone's `parent` is `nil`. `restPosition` and `restRotation` are where the bone sits on its parent at rest and how it's turned there, in the model's own units and in degrees, so a mod can work out which way a bone lies, like the axis a finger curls around. Props have none. |
