@@ -9,7 +9,7 @@
 -- reconnect by themselves (Session.next).
 --
 -- Which maps: the server owner lists them in [mode_settings], like
--- maps = ["traitor_*", "foundry"]. Each entry is a map id, and * stands
+-- maps = ["traitor_*", "skate_park"]. Each entry is a map id, and * stands
 -- for anything, so "traitor_*" is every map whose id starts with
 -- traitor_. They're matched against the maps installed for Traitor
 -- that it can be played on, in the order listed (maps one entry
@@ -44,6 +44,9 @@ local function patternOf(entry: string): string
     return "^" .. string.gsub(escaped, "%*", ".*") .. "$"
 end
 
+-- Entries already warned about, so a mistyped or old map id is said once.
+local warned: { [string]: boolean } = {}
+
 -- The maps the server moves through, in order, each once.
 -- None when the game has no Traitor mode to switch to (Traitor loaded
 -- some other way, as in a test), so it stays on this map.
@@ -60,12 +63,18 @@ local function cycle(): { MapDescriptor }
     local seen: { [string]: boolean } = {}
     for _, entry in settings.maps do
         local pattern = patternOf(entry)
+        local matched = false
         for _, map in installed do
-            local fits = Session.mapFit("traitor", map.id).fit ~= "doesnt_fit"
-            if not seen[map.id] and fits and string.find(map.id, pattern) then
+            local named = string.find(map.id, pattern) ~= nil
+            matched = matched or named
+            if named and not seen[map.id] and Session.mapFit("traitor", map.id).fit ~= "doesnt_fit" then
                 seen[map.id] = true
                 table.insert(listed, map)
             end
+        end
+        if not matched and not warned[entry] then
+            warned[entry] = true
+            Log.warn(`Traitor's maps list has "{entry}", which is no map installed for Traitor. Traitor's maps are named traitor_*.`)
         end
     end
     return listed

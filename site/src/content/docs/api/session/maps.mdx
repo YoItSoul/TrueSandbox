@@ -32,7 +32,7 @@ end
 | `id`, `name`, `description` | `string` | From its `mod.toml`. |
 | `rating` | `AgeRating?` | The rating its maker gave it, `"13+"` or `"16+"`, or `nil`. |
 | `authors` | `{ string }` | Who made it. |
-| `picture` | `string?` | Its picture, like `"foundry:assets/picture.webp"`, for a [`UI.image`](/api/ui/image/) `file` or a painter's [`image`](/api/ui/paint-image/). `nil` when it has none: show its `sky` colors instead. |
+| `picture` | `string?` | Its picture, like `"traitor_foundry:assets/picture.webp"`, for a [`UI.image`](/api/ui/image/) `file` or a painter's [`image`](/api/ui/paint-image/). `nil` when it has none: show its `sky` colors instead. |
 | `madeFor` | `{ string }` | The game modes it was made for (`made_for`). |
 | `offers` | `{ string }` | What it has for game modes (`offers`). |
 | `sky` | `MapSky` | The `top`, `horizon`, and `ground` colors of its `[sky]`, each a `Color`, or `nil` when it leaves them out. |

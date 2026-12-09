@@ -1,4 +1,4 @@
-"""Writes base/warehouse/assets/maps/warehouse.map, the sample TrenchBroom map.
+"""Writes base/traitor_warehouse/assets/maps/warehouse.map, the sample TrenchBroom map.
 
 The map is in TrenchBroom's Valve 220 format, the same as TrenchBroom saves, so you can open it
 there and keep editing. 32 units are 1 meter.
@@ -6,7 +6,7 @@ there and keep editing. 32 units are 1 meter.
 
 import pathlib
 
-OUT = pathlib.Path(__file__).resolve().parents[2] / "base" / "warehouse" / "assets" / "maps" / "warehouse.map"
+OUT = pathlib.Path(__file__).resolve().parents[2] / "base" / "traitor_warehouse" / "assets" / "maps" / "warehouse.map"
 
 WIDTH, DEPTH, HEIGHT, THICK = 640, 448, 128, 16
 DOOR_WIDTH, DOOR_HEIGHT = 32, 68

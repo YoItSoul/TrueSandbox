@@ -12,7 +12,7 @@ guide: /api/session/#how-a-map-fits-a-mode
 Says how a map fits a game mode, and what the map is missing when it doesn't. A menu sorts its maps by it, best fits first, and says why the rest can't be played.
 
 ```lua
-local fit = Session.mapFit("traitor", "foundry")
+local fit = Session.mapFit("traitor", "traitor_foundry")
 if fit.fit == "doesnt_fit" and #fit.missing > 0 then
     print(`Foundry has no {fit.missing[1]}`)
 end
@@ -41,4 +41,4 @@ A map that doesn't fit can't be started with [`Session.start`](/api/session/star
 | When | Error |
 | --- | --- |
 | There's no game mode by that id. | `There is no game mode named "sandbx".` |
-| There's no map by that id. | `There is no map named "fondry".` |
+| There's no map by that id. | `There is no map named "fondry". Maps:` followed by the maps you can use. |

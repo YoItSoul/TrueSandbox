@@ -63,7 +63,7 @@ local values = {
     -- (0 stays on the same map), and which maps it moves through: map
     -- ids, where * stands for anything, like "traitor_*" (map_cycle.luau).
     roundsPerMap = 6,
-    maps = { "*" },
+    maps = { "traitor_*" },
     -- Haste: a round starts this long (never longer than playingSeconds)
     -- and each death adds this much, up to playingSeconds, so a quiet
     -- round ends sooner and a busy one runs on. Off, a round always

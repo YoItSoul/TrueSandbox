@@ -4,7 +4,7 @@ version = "0.1.0"
 api_version = "0.2"
 kind = "game_mode"
 picture = "assets/picture.webp"
-default_map = "foundry"
+default_map = "traitor_foundry"
 # Bots can fill the empty places (server/bots.luau), so a menu offers
 # them when you start a game.
 fills_with_bots = true
@@ -79,7 +79,7 @@ step = 1
 name = "maps"
 text = "Which maps should the server move through? (* matches anything)"
 kind = "words"
-default = ["*"]
+default = ["traitor_*"]
 
 [[setting]]
 name = "kick_below_standing"

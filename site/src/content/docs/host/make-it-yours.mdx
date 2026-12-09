@@ -82,11 +82,11 @@ The password never crosses the network: the player's game proves it knows it. Fi
 
 ## Game mode and map
 
-`game_mode = "traitor"` picks the game mode. The usual one is `sandbox`. `map = "foundry"` picks the map. With `map = ""`, the game mode plays its own map.
+`game_mode = "traitor"` picks the game mode. The usual one is `sandbox`. `map = "traitor_foundry"` picks the map. With `map = ""`, the game mode plays its own map.
 
 | Comes with the game | Game modes | Maps |
 | --- | --- | --- |
-| Ids | `sandbox`, `traitor` | `training_yard`, `skate_park`, `warehouse`, `foundry`, `route9_motel`, `drill_house` |
+| Ids | `sandbox`, `traitor` | `training_yard`, `skate_park`, `traitor_warehouse`, `traitor_foundry`, `traitor_route9_motel`, `drill_house` |
 
 Game modes and maps from [your own mods](/host/mods/) use the `id` in their `mod.toml`. A wrong id stops the server with a list of the ones it knows.
 
@@ -101,7 +101,7 @@ map = "training_yard"
 
 [[match]]
 mode = "traitor"
-map = "foundry"
+map = "traitor_foundry"
 ```
 
 Then set `rotation = "rotation.toml"` in `server.toml`: a relative path is next to `server.toml` (with `--rotation`, relative to the folder the server started in). The list loops. A mod whose id matches the rotation file's name gets a problem in the log, never your rotation.
@@ -157,7 +157,7 @@ A game mode can have settings of its own, like Traitor's round length, which a h
 round_minutes = 12
 traitors = "one in three"
 warm_up = false
-maps = ["route9_motel", "traitor_*"]
+maps = ["traitor_route9_motel", "traitor_*"]
 ```
 
 A setting of kind `"words"` takes a list, like `maps` above. The names and values are the game mode's own: its page, or the `[[setting]]`s in its `mod.toml`, say what it has. Any left out take the mode's default. A name the game mode playing doesn't have is skipped, so one table serves a [rotation](#rotations) of modes. A value the mode doesn't allow stops the server, with a message saying which and what it allows. The mode reads them with [`Session.modeSettings()`](/api/session/mode-settings/), and nothing changes them while it runs.

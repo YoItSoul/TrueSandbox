@@ -46,6 +46,11 @@ def load(map_id):
     return json.loads((SPECS / f"{map_id}.json").read_text(encoding="utf-8"))
 
 
+def mod_of(map_id):
+    """The mod a map builds into: its blueprint's "mod", or the map's own id."""
+    return load(map_id).get("mod", map_id)
+
+
 def box(x0, y0, z0, x1, y1, z1, surface, **sides):
     """A block from two corners, every face one surface unless a side says otherwise."""
     (x0, x1), (y0, y1), (z0, z1) = sorted((x0, x1)), sorted((y0, y1)), sorted((z0, z1))

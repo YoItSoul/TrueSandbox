@@ -139,7 +139,7 @@ On the server, `Session.next()` ends the current match. The server moves to the 
 `Session.next({ gameMode, map? })` picks the next match instead of the rotation, once: leave out the map for the game mode's own. It's an error, with the game modes or maps you can use, if the game mode doesn't fit the map. The rotation carries on after it. `Session.gameModes()` and `Session.maps(gameMode?)` work on the server too, and list what the server has, which may be more than a player's game has.
 
 ```lua server
-Session.next({ gameMode = "sandbox", map = "warehouse" })
+Session.next({ gameMode = "sandbox", map = "traitor_warehouse" })
 ```
 
 ## Bots that fill a game
@@ -147,7 +147,7 @@ Session.next({ gameMode = "sandbox", map = "warehouse" })
 A game mode that can fill its empty places with bots says so with `fills_with_bots = true` in its [mod.toml](/start/mod-format/#modtoml), and its `fillsWithBots` is `true`. A menu then offers bots when the host starts it, and asks for them with `bots` in `Session.start`:
 
 ```lua client
-Session.start({ gameMode = "traitor", map = "foundry", bots = { skill = "normal", players = 8 } })
+Session.start({ gameMode = "traitor", map = "traitor_foundry", bots = { skill = "normal", players = 8 } })
 ```
 
 `players` is how many players the bots fill the game up to, people included. The mode reads the host's choice on the server with [`Session.bots()`](/api/session/bots/) as it loads, and adds the [bots](/api/players/#bots) itself: Traitor fills the game up to `players` (never fewer than a round needs), and sends one away as each person joins. Without `players`, the mode decides how many. Only the host's own menu picks bots, so a player's game never can.
@@ -159,7 +159,7 @@ The base main menu shows **Fill with bots**, **How many** ("You and 7 bots" when
 A game mode can let the host pick how it plays when the game starts, like how long a round is. It lists up to 16 settings in its [mod.toml](/start/mod-format/#mode-settings), and each is a number, a switch, or a choice. A menu reads them from [`Session.gameModes()`](/api/session/game-modes/) as `settings`, asks the host, and passes what they picked to `Session.start`:
 
 ```lua client
-Session.start({ gameMode = "traitor", map = "foundry", settings = { round_minutes = 12, traitors = "one in three" } })
+Session.start({ gameMode = "traitor", map = "traitor_foundry", settings = { round_minutes = 12, traitors = "one in three" } })
 ```
 
 The mode reads them on the server with [`Session.modeSettings()`](/api/session/mode-settings/), with the defaults filled in for any the host didn't pick. They're fixed for the whole game, so there's nothing to watch for. A dedicated server sets them in [`[mode_settings]`](/host/make-it-yours/#mode-settings), and [recent games](/api/session/recent-games/) remember them, so playing one again starts it the same way.

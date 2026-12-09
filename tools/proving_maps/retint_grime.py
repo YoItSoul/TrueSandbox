@@ -4,7 +4,7 @@ Grime isn't in the bake, so its strength can change after the fact: every grime 
 map's .glb drawn at one strength is redrawn at another (the darkness scales with it), and the
 file is written back. Change specs/grime.json to match, so the next full build agrees.
 
-    python retint_grime.py ../../base/foundry/assets/models/foundry.glb leak 4.5 3
+    python retint_grime.py ../../base/traitor_foundry/assets/models/foundry.glb leak 4.5 3
 """
 
 import argparse

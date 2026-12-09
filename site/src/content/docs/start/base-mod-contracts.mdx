@@ -459,7 +459,7 @@ The spawn menu has the undo key, Z: it asks its server half, which calls [`Undo.
 | `emergency_lights_stage` | emergency_lights | vehicle_hud, your mod | A vehicle's emergency lights stage, from 1. Left out while they're off. Everyone can see it. |
 | `vehicles_cruise` | vehicles | vehicle_hud, your mod | The speed cruise control holds, in km/h. Left out while it's off. Everyone can see it. |
 | `vehicle_locks_locked` | vehicle_locks | your mod | `true` while a vehicle is locked, left out while it isn't. Everyone can see it. |
-| `locked` | warehouse, or your mod: `true`, or nothing | doors, people | The door is locked. Doors clears it when a lock is picked or shot out. People stop at a locked door. Only the server can read it. |
+| `locked` | traitor_warehouse, or your mod: `true`, or nothing | doors, people | The door is locked. Doors clears it when a lock is picked or shot out. People stop at a locked door. Only the server can read it. |
 
 Values on players (`hand…`, `carry:…`, `tool…`) each belong to one mod and its own client. No other mod reads them, except these, which everyone can read:
 

@@ -20,6 +20,7 @@ import sys
 import urllib.request
 import zipfile
 
+import blueprint
 import dressing
 import grime
 
@@ -54,7 +55,7 @@ def download_decal(asset, cache):
 
 def download_sky(map_id, choice):
     """A map's HDRI sky, into the map mod's assets/skies, where the game and the bake read it."""
-    folder = HERE.parents[1] / "base" / map_id / "assets" / "skies"
+    folder = HERE.parents[1] / "base" / blueprint.mod_of(map_id) / "assets" / "skies"
     url = json.loads(fetch(f"{API}/files/{choice['hdri']}"))["hdri"][choice["resolution"]]["hdr"]["url"]
     target = folder / url.rsplit("/", 1)[1]
     if not target.exists():

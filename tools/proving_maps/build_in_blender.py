@@ -18,7 +18,7 @@ base/true, then:
 4. Adds markers (empties with a kind property) for spawn points, doors, zones, and props.
 5. Bakes all the other light into a high-range lightmap with Cycles (bake_lightmap.py). Frozen
    props cast their shadows into it; loose clutter, which can be knocked away, doesn't.
-6. Exports base/<map>/assets/models/<map>.glb and <map>_lightmap.png. The props themselves
+6. Exports base/<mod>/assets/models/<map>.glb and <map>_lightmap.png, <mod> being the blueprint's "mod". The props themselves
    aren't in it: each is a prop marker that Base's map_props puts in. Every material is named
    true/<texture> with no picture, so the game uses the shared one. The map carries only its
    shape, its light, and its own grime and paint.
@@ -474,7 +474,7 @@ def add_fixture_looks(fixtures, materials):
 
 def map_sky(map_id):
     """The [sky] table in the map mod's mod.toml, which the game uses too."""
-    return tomllib.loads((BASE / map_id / "mod.toml").read_text(encoding="utf-8")).get("sky", {})
+    return tomllib.loads((BASE / blueprint.mod_of(map_id) / "mod.toml").read_text(encoding="utf-8")).get("sky", {})
 
 
 def brightest_sky(image):
@@ -489,7 +489,7 @@ def add_photo_sky(world, settings, map_id):
     """The map's HDRI lights the bake, turned the way the game turns it, with its sun or moon
     disc capped away."""
     tree = world.node_tree
-    image = bpy.data.images.load(str(BASE / map_id / "assets" / settings["hdri"]))
+    image = bpy.data.images.load(str(BASE / blueprint.mod_of(map_id) / "assets" / settings["hdri"]))
     coordinates = tree.nodes.new("ShaderNodeTexCoord")
     turn = tree.nodes.new("ShaderNodeMapping")
     turn.inputs["Rotation"].default_value = (0.0, 0.0, math.radians(GAME_TO_BLENDER_TURN - settings.get("hdri_rotation", 0.0)))
@@ -600,7 +600,7 @@ def build(options):
 
 def main():
     options = read_options()
-    out = BASE / options.map / "assets" / "models"
+    out = BASE / blueprint.mod_of(options.map) / "assets" / "models"
     out.mkdir(parents=True, exist_ok=True)
     baked, props = build(options)
     if not options.no_bake:

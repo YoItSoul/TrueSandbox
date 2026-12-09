@@ -33,9 +33,9 @@ To change what one does, don't edit it here (these folders are replaced when the
 | `training_yard` | Map: a 32 by 32 meter test area with ramps, steps, crates, and props |
 | `skate_park` | Map: a concrete lot with a half-pipe, a bowl, a fun box, and a rail, built in Blender as one model |
 | `meadow` | Map: a grassy plain with gentle hills, a hollow, and bumps to ramp off, under a cloudy sky, made by a script |
-| `warehouse` | Map: two halls joined by a door, with lamps, crates, team spawns, and a zone, made in TrenchBroom |
-| `foundry` | Map: a one-storey warehouse with offices, a loading bay, and a yard, at dusk |
-| `route9_motel` | Map: a roadside motel, diner, and fuel stop at night |
+| `traitor_warehouse` | Map: two halls joined by a door, with lamps, crates, team spawns, and a zone, made in TrenchBroom |
+| `traitor_foundry` | Map: a one-storey warehouse with offices, a loading bay, and a yard, at dusk |
+| `traitor_route9_motel` | Map: a roadside motel, diner, and fuel stop at night |
 | `sandbox` | Game mode (13+): play freely, with a spawn menu on Q |
 | `weapon_light` | Addon: L switches the light on your gun, and everyone sees it |
 | `weapon_slots` | Addon: a thin row of numbered slots along the top, naming the weapon in your hands, for a few seconds when you switch |
