@@ -61,7 +61,7 @@ end)
 
 Names the game gives back are full names (`hit.kind`, `status.name`, a descriptor's `name`). Where you pass a name, the short one is enough for your own mod's. Weapons and attachments are older: their `name` is the short name, and `id` the full one.
 
-Lookups give back what they find, or `nil`. `Database.table` and `Input.action` always give one back, since they make it the first time; `Input.getAction` only looks, and gives `nil` for an action no one made.
+Lookups give back what they find, or `nil`. `Database.table` and `Input.action` always give one back, since they make it the first time. `Input.getAction` only looks, and gives `nil` for an action no one made.
 
 ### When something goes wrong
 
@@ -72,7 +72,7 @@ Lookups give back what they find, or `nil`. `Database.table` and `Input.action` 
 | Nothing is there | **`nil`** | `Players.get`, `Status.get`, `Http.secret` for a secret the host didn't give |
 | Something that may rightly not happen in normal play | **`true` or `false`** | `player:sit` on a taken seat, `Status.apply`, `Bans.remove` |
 
-Errors are for mistakes you fix in code; `problem` is for what goes wrong in a working game, which your code handles. Use `pcall` only where your mod can really reach a limit in play, like a growing database.
+Errors are for mistakes you fix in code. `problem` is for what goes wrong in a working game, which your code handles. Use `pcall` only where your mod can really reach a limit in play, like a growing database.
 
 A limit of your mod's own (1 MB of `Storage`, 64 MB of `Database`) is an error, since your mod can prevent it. Room shared with others (a server's 10 MB on a player's computer) and the disk are a `problem`.
 
@@ -86,7 +86,7 @@ A limit of your mod's own (1 MB of `Storage`, 64 MB of `Database`) is an error, 
 
 - A function with the same name takes the same arguments on both sides, so `shared` code works on both. The server may take more at the end: only it takes `Permissions.has`'s `target`.
 - A player's game knows only its own player. There, `Permissions.has` and `Use.targetOf` answer for `LocalPlayer`, and asking about anyone else is an error. A name no mod defined is an error on both sides.
-- Different jobs get different names: the server `add`s interactions; players' games `ask` and `run`.
+- Different jobs get different names: the server `add`s interactions. Players' games `ask` and `run`.
 - Events pass the same things on both sides, the server's sometimes one more at the end (`Events.StatusRemoved` says why only there). On the server, a handler for something a player sent gets that player first (`Net.listen`, `Console.command`).
 
 ## Experimental parts
@@ -99,7 +99,7 @@ Stable parts that can hold a character stay stable: a `Person` is a player or a 
 
 Every change to the modding repository runs `tools/check_api.sh`, which fails unless:
 
-- **The API matches its snapshot.** `api/surface.lock` has one line per part of the API with its full signature and its realms (`server`, `client`, `shared`, or `all`):
+- The API matches its snapshot. `api/surface.lock` has one line per part of the API with its full signature and its realms (`server`, `client`, `shared`, or `all`):
 
   ```text
   all           read HoldDescriptor.name: string
@@ -110,10 +110,10 @@ Every change to the modding repository runs `tools/check_api.sh`, which fails un
   ```
 
   A part removed, changed, or taken from a realm fails it, in plain words ("Connection.disconnect was removed from players' games and shared code."), so the old form has to stay with a deprecation entry. New parts are added to the snapshot too. Experimental parts are left out.
-- **Every example mod type-checks:** the examples, the base mods, and the API pages' examples pass `luau-analyze` in strict mode, each against its realm's API.
-- **Every code block on these pages type-checks** in the realm its section is for, except a few marked fragments.
-- **Realm mistakes stay mistakes:** for each boundary between server and players' games, a test uses something from the wrong side and expects an error: the server can't draw a menu or move a camera, and a player's game can't spawn things, ban people, or decide permissions.
-- **The checks are checked:** tests break the API and the docs on purpose and expect each check to notice.
+- Every example mod type-checks. The examples, the base mods, and the API pages' examples pass `luau-analyze` in strict mode, each against its realm's API.
+- Every code block on these pages type-checks in the realm its section is for, except a few marked fragments.
+- Realm mistakes stay mistakes. For each boundary between server and players' games, a test uses something from the wrong side and expects an error: the server can't draw a menu or move a camera, and a player's game can't spawn things, ban people, or decide permissions.
+- The checks are checked. Tests break the API and the docs on purpose and expect each check to notice.
 
 ## Before 1.0
 

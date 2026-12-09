@@ -19,9 +19,9 @@ Everything a player does with Base's filmmaking tools, a server mod can do too, 
 
 <Steps>
 
-1. **Put the actors on set.** Spawn the bodies as ragdolls, frozen so they hold their poses, and a film camera: the Camera tool's model, `tools:tool_camera`, with a [lens](/api/cameras/lens/).
+1. Put the actors on set. Spawn the bodies as ragdolls, frozen so they hold their poses, and a film camera: the Camera tool's model, `tools:tool_camera`, with a [lens](/api/cameras/lens/).
 
-2. **Pose them.** Three messages do what the tool gun does:
+2. Pose them. Three messages do what the tool gun does.
 
     | Message | Data | What it does |
     | --- | --- | --- |
@@ -29,9 +29,9 @@ Everything a player does with Base's filmmaking tools, a server mod can do too, 
     | `tools:face` | `id`, `preset` | Puts one of the [33 expressions](/api/tools/#face) on its face. |
     | `tools:fingers` | `id`, `preset`, `side` | Puts one of the [20 hand shapes](/api/tools/#finger) on a hand. |
 
-3. **Key them on a player's timeline.** `tools:timeline` with `action = "key"`, the player's `matchId`, a thing's `id`, and `seconds` keys that thing at that time, the way a click of the Timeline tool would: where it is, how it's turned, a ragdoll's bones, fingers, and face, and a camera's lens. A message arrives a frame after it's posted, so key a moment after posing.
+3. Key them on a player's timeline. `tools:timeline` with `action = "key"`, the player's `matchId`, a thing's `id`, and `seconds` keys that thing at that time, the way a click of the Timeline tool would: where it is, how it's turned, a ragdoll's bones, fingers, and face, and a camera's lens. A message arrives a frame after it's posted, so key a moment after posing.
 
-4. **Add a camera path, and play.** `tools:camera_path` loads a path for the player: six numbers a point, a place and a way to look. `tools:timeline` with `action = "play"` plays the shot, and `"seek"` shows a moment of it.
+4. Add a camera path, and play. `tools:camera_path` loads a path for the player, six numbers a point, for a place and a way to look. `tools:timeline` with `action = "play"` plays the shot, and `"seek"` shows a moment of it.
 
 </Steps>
 

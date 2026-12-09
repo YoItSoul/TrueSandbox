@@ -6,7 +6,7 @@ description: Show each player their own numbers on screen, kept up to date by th
 import { Steps, FileTree } from '@astrojs/starlight/components';
 import Example from '../../../components/Example.astro';
 
-A HUD shows each player their own numbers. Here, the server pays coins for kills, and each player sees their coins in the top right corner, a "+10" under them for a moment when they go up, and a health bar in the bottom left. The server owns the numbers; a player's game only shows them, so no one can give themselves coins.
+A HUD shows each player their own numbers. Here, the server pays coins for kills, and each player sees their coins in the top right corner, a "+10" under them for a moment when they go up, and a health bar in the bottom left. The server owns the numbers. A player's game only shows them, so no one can give themselves coins.
 
 <FileTree>
 - coin_hud/
@@ -21,7 +21,7 @@ A HUD shows each player their own numbers. Here, the server pays coins for kills
 
 <Steps>
 
-1. **Name the value both sides use**, in `shared/`. Start the key with your mod's id, so no other mod writes to it by mistake:
+1. Name the value both sides use, in `shared/`. Start the key with your mod's id, so no other mod writes to it by mistake:
 
     ```lua title="shared/coins.luau"
     --!strict
@@ -30,7 +30,7 @@ A HUD shows each player their own numbers. Here, the server pays coins for kills
     return table.freeze({ KEY = "coin_hud:coins", STARTING = 100, PER_KILL = 10 })
     ```
 
-2. **Keep the coins on the server**, as a [value on the player](/api/players/#values). `visibleTo = "owner"` sends it to that player's game, and to no one else's. [`Players.each`](/api/players/each/) gives everyone here now, and everyone who joins later, their starting coins. A kill pays the player who made it; a hit's `attacker` can also be a [character](/api/characters/), so check it's a player first:
+2. Keep the coins on the server, as a [value on the player](/api/players/#values). `visibleTo = "owner"` sends it to that player's game, and to no one else's. [`Players.each`](/api/players/each/) gives everyone here now, and everyone who joins later, their starting coins. A kill pays the player who made it. A hit's `attacker` can also be a [character](/api/characters/), so check it's a player first:
 
     ```lua title="server/coins.luau"
     --!strict
@@ -52,7 +52,7 @@ A HUD shows each player their own numbers. Here, the server pays coins for kills
     end)
     ```
 
-3. **Show them on each player's screen.** Everything in `client/` runs in each player's own game, where [`LocalPlayer`](/api/players/) is them. Read the value with `getValue`, and `valueChanged` fires each time the server changes it, with the new value and the old one. A label in a [panel](/api/ui/panel/) at the `top_right` [anchor](/api/ui/#anchors) shows the coins, and a second label under it shows the gain for 2 seconds.
+3. Show them on each player's screen. Everything in `client/` runs in each player's own game, where [`LocalPlayer`](/api/players/) is them. Read the value with `getValue`, and `valueChanged` fires each time the server changes it, with the new value and the old one. A label in a [panel](/api/ui/panel/) at the `top_right` [anchor](/api/ui/#anchors) shows the coins, and a second label under it shows the gain for 2 seconds.
 
     A [bar](/api/ui/bar/) can take a binding instead of a number: given `LocalPlayer.bind.health`, it follows health by itself, with no code to update it.
 
@@ -120,8 +120,8 @@ A HUD shows each player their own numbers. Here, the server pays coins for kills
 
 ## Going further
 
-- **Numbers for everyone:** `visibleTo = "everyone"` sends a value to every player's game, for things like a team or a score others see. Base's [scoreboard](/start/base-mod-contracts/#scoreboard) can show a player value as a column.
-- **One-off messages,** like "Round over", go better as a [remote event](/api/net/) than a value.
-- **A key that opens a panel:** make an [input action](/api/input/action/) and toggle the panel's `visible` when it's `pressed`. Players pick its key in the settings.
-- **The look:** every mod's UI shares the game's theme, so yours matches its menus without doing anything. [Theme](/api/ui/#theme) lists the parts you can pick, like the `role` that makes the coins a heading.
-- **Over things in the world:** [billboards](/api/ui/#billboards) put UI over a player or entity, like a name tag.
+- For numbers everyone sees, `visibleTo = "everyone"` sends a value to every player's game, for things like a team or a score others see. Base's [scoreboard](/start/base-mod-contracts/#scoreboard) can show a player value as a column.
+- One-off messages, like "Round over", go better as a [remote event](/api/net/) than a value.
+- For a key that opens a panel, make an [input action](/api/input/action/) and toggle the panel's `visible` when it's `pressed`. Players pick its key in the settings.
+- Every mod's UI shares the game's theme, so yours matches its menus without doing anything. [Theme](/api/ui/#theme) lists the parts you can pick, like the `role` that makes the coins a heading.
+- Over things in the world, [billboards](/api/ui/#billboards) put UI over a player or entity, like a name tag.

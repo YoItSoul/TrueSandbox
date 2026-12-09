@@ -111,6 +111,6 @@ end, { targets = picked })
 
 `allowed` is `true` when it ran on at least one. When it ran on none, `reason` says why, ready to show the player.
 
-A player's game can ask five times a second. A faster ask gets an empty list, and the last real answer can still be run. An empty offer with `waitSeconds` means you asked too soon; ask again after that long. An offer holds at most 64 interactions.
+A player's game can ask five times a second. A faster ask gets an empty list, and the last real answer can still be run. An empty offer with `waitSeconds` means you asked too soon. Ask again after that long. An offer holds at most 64 interactions.
 
 A game mode that draws its own menu includes it instead of Base's `interaction_menu`. Base's `context_menu/client/context_menu.luau` is a whole menu for many things, to read or copy.

@@ -27,10 +27,10 @@ permissions = ["rp:vip_jobs"]
 
 ## Why permissions, not role names
 
-- **Hosts name roles their own way.** One server's `vip` is another's `donator` or `supporter`. A check for `player:hasRole("vip")` does nothing on the second server; a check for `player:can("rp:vip_jobs")` works on both.
-- **A new role is one line.** Adding "VIP plus" means adding `"rp:vip_jobs"` to its `permissions`, not editing every check in every mod.
-- **Deny works.** A host can give a "probation" role `deny = ["rp:vip_jobs"]`, and your check follows without knowing.
-- **Ranks give permissions too.** Staff can have it from their rank (`powers = ["rp:vip_jobs"]`), or from the permission's `default`.
+- Hosts name roles their own way. One server's `vip` is another's `donator` or `supporter`. A check for `player:hasRole("vip")` does nothing on the second server. A check for `player:can("rp:vip_jobs")` works on both.
+- A new role is one line. Adding "VIP plus" means adding `"rp:vip_jobs"` to its `permissions`, not editing every check in every mod.
+- Deny works. A host can give a "probation" role `deny = ["rp:vip_jobs"]`, and your check follows without knowing.
+- Ranks give permissions too. Staff can have it from their rank (`powers = ["rp:vip_jobs"]`), or from the permission's `default`.
 
 Use `player:hasRole` only for what a role is rather than what it allows, like the badge on a nameplate. A role no mod defined is `false`, so the check is safe on servers without it.
 
