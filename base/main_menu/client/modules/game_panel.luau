@@ -316,6 +316,9 @@ local function build(parent: UIParent, choice: Choices.Choice, library: Library.
         width = Layout.RIGHT_WIDTH,
         height = Layout.PLAY_HEIGHT,
     })
+    -- Nothing is right of PLAY, so Right stays on it instead of
+    -- jumping up to the top bar.
+    play:setFocusNext("right", play)
     PlayerName.row(column)
 
     local settingsFor: string? = nil

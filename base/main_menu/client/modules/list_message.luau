@@ -72,6 +72,11 @@ local function build(parent: UIParent, actions: Actions): ListMessage
         align = "center",
     })
     UI.panel({ parent = buttons, grow = true })
+    -- Nothing is under the buttons, so Down stays on them instead of
+    -- jumping across to the filters.
+    for _, button in { retry, openHelp, clear } do
+        button:setFocusNext("down", button)
+    end
     local helpPage: string? = nil
 
     retry.pressed:connect(actions.retry)

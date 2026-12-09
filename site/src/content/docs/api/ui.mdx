@@ -360,8 +360,9 @@ A card that floats beside the pointer, like a tooltip of your own, should be a p
 A controller and the arrow keys move the focus on their own, so most menus need nothing more:
 
 - **The nearest widget that way.** Up, down, left, or right goes to the nearest widget in that direction, and past the edge of your panel into another window on screen, if one is ahead and in reach.
+- **A popup keeps the focus.** While a window at level `"popup"` shows, the focus moves only among popups, never out to the menu under it.
 - **Widgets that are off are passed over.** A button, field, slider, checkbox, dropdown, or key binder with `enabled = false` isn't a stop until it's on again.
-- **[`setFocusNext(side, widget)`](/api/ui/widget-set-focus-next/)** says where one direction goes from a widget when the nearest isn't right, like Right from the last map card to Play.
+- **[`setFocusNext(side, widget)`](/api/ui/widget-set-focus-next/)** says where one direction goes from a widget when the nearest isn't right, like Right from the last map card to Play. Name the widget itself to keep the focus where it is.
 - **[`setFocusEntry(widget)`](/api/ui/widget-set-focus-entry/)** says where the focus lands when it crosses into your window from another one, like the top of a settings card beside a list, instead of the row level with where it came from.
 - **[`focus()`](/api/ui/widget-focus/)** picks where the focus starts.
 - **[`backPressed`](/api/ui/widget-options/)** fires on B, the back key, so close your menu on it, as above.
