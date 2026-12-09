@@ -123,7 +123,7 @@ A widget with no `parent` fits what's inside it: it grows when that grows, and s
 
 You can change options later by setting them, like `title.text = "Hi"`. Setting an option to the value it already has does nothing, so there's no need to read it first: a HUD can set `label.text` every frame, and only a new text costs anything. Call `destroy()` to remove a widget, and `isValid()` to check whether it's still there. Destroying a panel or scroll removes everything inside it too.
 
-Every widget has [`destroy()`](/api/ui/widget-destroy/), [`isValid()`](/api/ui/widget-is-valid/), [`focus()`](/api/ui/widget-focus/), [`showFor(seconds)`](/api/ui/widget-show-for/), and the [`backPressed`](/api/ui/widget-options/) signal, and a widget that holds others has [`destroyChildren()`](/api/ui/destroy-children/):
+Every widget has [`destroy()`](/api/ui/widget-destroy/), [`isValid()`](/api/ui/widget-is-valid/), [`focus()`](/api/ui/widget-focus/), [`setFocusNext()`](/api/ui/widget-set-focus-next/) and [`setFocusEntry()`](/api/ui/widget-set-focus-entry/) ([Controllers](#controllers)), [`showFor(seconds)`](/api/ui/widget-show-for/), and the [`backPressed`](/api/ui/widget-options/) signal, and a widget that holds others has [`destroyChildren()`](/api/ui/destroy-children/):
 
 ```lua
 local list = UI.panel({ anchor = "center", gap = 4 })
@@ -354,6 +354,19 @@ end)
 Call `focus()` on a button to pick which one a controller starts on. From there, the d-pad and arrow keys move between buttons on their own. The ring doesn't show until the player presses an arrow key or the d-pad, so mouse players never see it. You can call `focus()` while your mod loads, or on a widget that's still hidden: it takes focus as soon as it's on screen.
 
 A card that floats beside the pointer, like a tooltip of your own, should be a panel with `clickThrough = true`, so it never catches the pointer or a click meant for what's under it.
+
+### Controllers
+
+A controller and the arrow keys move the focus on their own, so most menus need nothing more:
+
+- **The nearest widget that way.** Up, down, left, or right goes to the nearest widget in that direction, and past the edge of your panel into another window on screen, if one is ahead and in reach.
+- **Widgets that are off are passed over.** A button, field, slider, checkbox, dropdown, or key binder with `enabled = false` isn't a stop until it's on again.
+- **[`setFocusNext(side, widget)`](/api/ui/widget-set-focus-next/)** says where one direction goes from a widget when the nearest isn't right, like Right from the last map card to Play.
+- **[`setFocusEntry(widget)`](/api/ui/widget-set-focus-entry/)** says where the focus lands when it crosses into your window from another one, like the top of a settings card beside a list, instead of the row level with where it came from.
+- **[`focus()`](/api/ui/widget-focus/)** picks where the focus starts.
+- **[`backPressed`](/api/ui/widget-options/)** fires on B, the back key, so close your menu on it, as above.
+
+Walk your menu with the d-pad once: every stop should be reachable, and no direction should leave the player stuck.
 
 ## Copying text
 
