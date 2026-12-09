@@ -56,6 +56,9 @@ local CLEAR_OF_PEOPLE_METERS = 1
 -- height, and nothing within ROOM_RADIUS of that point.
 local WAIST = vector.create(0, 0.5, 0)
 local ROOM_RADIUS = 0.3
+-- Random spots miss the floor or a clear line to their spawn point:
+-- this many tries for each thing scattered, shared between them.
+local TRIES_PER_THING = 6
 -- How many guns and ammo boxes go out each tick at the round's start.
 local JOBS_PER_TICK = 20
 
@@ -208,14 +211,16 @@ local function scatterSpot(): vector?
     return if floor and not isNearSomeone(floor) and isOpenFrom(origin, floor) then floor else nil
 end
 
--- Puts out up to count things at random spots near the spawn points.
--- Some random spots miss the floor; it tries again, up to three times each.
--- Queues count things to put out at random spots near the spawn points.
--- Some random spots miss the floor; each tries again, up to three times.
+-- Queues count things to put out at random spots near the spawn points,
+-- with TRIES_PER_THING tries each between them.
 local function scatterNearSpawns(count: number, put: (vector) -> ())
+    -- The things share their tries: one that finds a spot at once
+    -- leaves more for one that keeps missing.
+    local triesLeft = count * TRIES_PER_THING
     for _ = 1, count do
         queueJob(function()
-            for _ = 1, 3 do
+            while triesLeft > 0 do
+                triesLeft -= 1
                 local spot = scatterSpot()
                 if spot then
                     put(spot)

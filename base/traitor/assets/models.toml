@@ -4,3 +4,87 @@ surface = "metal"
 file = "models/ammo_box.glb"
 collision = "box"
 mass = 4
+
+[[model]]
+name = "blood_drop_1"
+surface = "flesh"
+file = "models/blood_drop_1.glb"
+collision = "none"
+mass = 0.1
+
+[[model]]
+name = "blood_drop_2"
+surface = "flesh"
+file = "models/blood_drop_2.glb"
+collision = "none"
+mass = 0.1
+
+[[model]]
+name = "blood_drop_3"
+surface = "flesh"
+file = "models/blood_drop_3.glb"
+collision = "none"
+mass = 0.1
+
+[[model]]
+name = "blood_small_1"
+surface = "flesh"
+file = "models/blood_small_1.glb"
+collision = "none"
+mass = 0.1
+
+[[model]]
+name = "blood_small_2"
+surface = "flesh"
+file = "models/blood_small_2.glb"
+collision = "none"
+mass = 0.1
+
+[[model]]
+name = "blood_small_3"
+surface = "flesh"
+file = "models/blood_small_3.glb"
+collision = "none"
+mass = 0.1
+
+[[model]]
+name = "blood_medium_1"
+surface = "flesh"
+file = "models/blood_medium_1.glb"
+collision = "none"
+mass = 0.1
+
+[[model]]
+name = "blood_medium_2"
+surface = "flesh"
+file = "models/blood_medium_2.glb"
+collision = "none"
+mass = 0.1
+
+[[model]]
+name = "blood_medium_3"
+surface = "flesh"
+file = "models/blood_medium_3.glb"
+collision = "none"
+mass = 0.1
+
+[[model]]
+name = "blood_large_1"
+surface = "flesh"
+file = "models/blood_large_1.glb"
+collision = "none"
+mass = 0.1
+
+[[model]]
+name = "blood_large_2"
+surface = "flesh"
+file = "models/blood_large_2.glb"
+collision = "none"
+mass = 0.1
+
+[[model]]
+name = "blood_large_3"
+surface = "flesh"
+file = "models/blood_large_3.glb"
+collision = "none"
+mass = 0.1

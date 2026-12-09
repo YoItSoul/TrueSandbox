@@ -72,7 +72,7 @@ When a round is over, everyone sees a card that tells what just happened:
 **Evidence**
 
 - During a round, what happens leaves marks: blood on the floor where someone was hurt (and a trail of drops while they're badly hurt), a casing where a gun was fired, a bullet hole where a shot landed on a wall, floor, or thing, and a faint patch where someone wiped up blood. Your game is told of a mark, and draws it, only once you could see the spot (close, with nothing in the way), so a cheat can't map every fight.
-- Anyone can clean up: look at a casing and press use to pick it up, or look at blood and hold use for 3 seconds to wipe it; the wiped patch stays. The inspector also reads when a casing's shot was fired ("to pick up the shotgun casing, fired about 40 seconds ago").
+- Only traitors can clean up, so anyone seen at it is one: look at a casing and press use to pick it up, or look at blood and hold use for 3 seconds to wipe it; the wiped patch stays. Blood is a dark splatter lying on the floor (`tools/make_traitor_blood.py` makes the models), shown, like every mark, only to those who saw it.
 - Other mods hear `traitor:evidence_added` { id, kind, x, y, z }, `traitor:evidence_removed` { id, kind }, and `traitor:wiping` { player, x, y, z } when someone starts wiping (`server/evidence.luau`, `client/evidence.luau`).
 
 **Talking**

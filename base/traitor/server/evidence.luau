@@ -17,7 +17,7 @@
 -- players come to see (ServerDecal:showTo). The inspector also learns when a
 -- casing's shot was fired.
 --
--- Anyone can clean up: press use looking at a casing to pick it up, or
+-- Only traitors can clean up: press use looking at a casing to pick it up, or
 -- hold use looking at blood for a few seconds to wipe it, which leaves
 -- a wiped patch. "traitor:wiping" { player, x, y, z } is posted when
 -- someone starts wiping, for mods (and bots) that care who was seen
@@ -50,7 +50,6 @@ local EYES_TO_FLOOR = 3
 -- Guns that leave no casing.
 local NO_CASING: { [string]: boolean } = { tracker_dart = true }
 
-local BLOOD = Color.new(0.37, 0.1, 0.09, 0.9)
 local BRASS = Color.new(0.79, 0.64, 0.29)
 local WIPED = Color.new(0.35, 0.31, 0.26, 0.45)
 local HOLE = Color.new(0.06, 0.05, 0.05, 0.95)
@@ -71,7 +70,10 @@ type Mark = {
     facing: number,
     at: number,
     gun: string,
-    decal: ServerDecal,
+    -- What people see: blood is a splatter lying on the floor, the rest
+    -- marks drawn on surfaces. Either way only those who saw it get it.
+    decal: ServerDecal?,
+    splatter: ServerEntity?,
     seenBy: { [string]: boolean },
 }
 
@@ -80,7 +82,7 @@ local order: { number } = {}
 local nextId = 0
 local isPlaying = false
 
-local COLORS: { [string]: Color } = { blood = BLOOD, wiped = WIPED, casing = BRASS, hole = HOLE }
+local COLORS: { [string]: Color } = { wiped = WIPED, casing = BRASS, hole = HOLE }
 
 -- One mark for everyone who comes to see it, seen by nobody at first.
 local function decalFor(kind: string, position: vector, normal: vector, radius: number, facing: number): ServerDecal
@@ -98,26 +100,57 @@ local function decalFor(kind: string, position: vector, normal: vector, radius: 
     })
 end
 
+-- The splatter nearest in size to the blood: how far its pool reaches
+-- in meters, by model size (make_traitor_blood.py's squares, whose
+-- pool is about a fifth of the side across from the middle).
+local SPLATTERS: { { size: string, reach: number } } = {
+    { size = "drop", reach = 0.035 },
+    { size = "small", reach = 0.09 },
+    { size = "medium", reach = 0.165 },
+    { size = "large", reach = 0.26 },
+}
+local SPLATTER_LOOKS = 3
+
+local function splatterFor(position: vector, radius: number, facing: number): ServerEntity
+    local nearest = SPLATTERS[1]
+    for _, splatter in SPLATTERS do
+        if math.abs(splatter.reach - radius) < math.abs(nearest.reach - radius) then
+            nearest = splatter
+        end
+    end
+    local model = `traitor:blood_{nearest.size}_{math.random(1, SPLATTER_LOOKS)}`
+    return Entities.spawn(model, position, { frozen = true, ghost = true, rotation = vector.create(0, facing, 0), viewers = {} })
+end
+
 local function show(mark: Mark, viewer: ServerPlayer)
     mark.seenBy[viewer.matchId] = true
-    mark.decal:showTo(viewer)
+    local decal, splatter = mark.decal, mark.splatter
+    if decal then
+        decal:showTo(viewer)
+    elseif splatter and splatter:isValid() then
+        splatter:showTo(viewer)
+    end
     if viewer.isBot then
         -- A bot has no game to tell; its mind hears it here instead.
         local at = mark.position
         Messages.post("traitor:evidence_seen", { player = viewer.matchId, id = mark.id, kind = mark.kind, x = at.x, y = at.y, z = at.z })
     end
-    local isInspector = Roles.of(viewer.matchId) == Roles.INSPECTOR
     Net.sendTo(Evidence.Seen, viewer, {
         id = mark.id,
         kind = mark.kind,
         position = mark.position,
         gun = mark.gun,
-        at = if isInspector and mark.kind == "casing" then mark.at else 0,
     })
 end
 
 local function remove(mark: Mark)
-    mark.decal:destroy()
+    local decal, splatter = mark.decal, mark.splatter
+    if decal then
+        decal:destroy()
+    end
+    if splatter and splatter:isValid() then
+        splatter:destroy()
+    end
     for matchId in mark.seenBy do
         local viewer = Players.get(matchId)
         if viewer then
@@ -181,7 +214,8 @@ local function add(kind: string, position: vector, radius: number, gun: string, 
         facing = facing,
         at = Timers.now(),
         gun = gun,
-        decal = decalFor(kind, spot, normal or UP, radius, facing),
+        decal = if kind == "blood" then nil else decalFor(kind, spot, normal or UP, radius, facing),
+        splatter = if kind == "blood" then splatterFor(spot, radius, facing) else nil,
         seenBy = {},
     }
     marks[mark.id] = mark
@@ -309,8 +343,14 @@ local function markInReach(player: ServerPlayer, kind: string): Mark?
     return best
 end
 
+-- Only a traitor has anything to hide, so only a traitor cleans up:
+-- anyone seen at it is one.
+local function canClean(player: ServerPlayer): boolean
+    return player.isAlive and Roles.of(player.matchId) == Roles.TRAITOR
+end
+
 Events.PlayerUsed:connect(function(player, used)
-    if used or not isPlaying or not player.isAlive then
+    if used or not isPlaying or not canClean(player) then
         return
     end
     local casing = markInReach(player, "casing")
@@ -344,7 +384,7 @@ end
 local function keepWiping(player: ServerPlayer, now: number)
     -- Use held on something else (a door, a gun lying in the blood)
     -- isn't wiping.
-    local inReach = if player.isAlive and player.using then markInReach(player, "blood") else nil
+    local inReach = if player.using and canClean(player) then markInReach(player, "blood") else nil
     local blood = if inReach and Use.targetOf(player) == nil then inReach else nil
     local job = wiping[player.matchId]
     if not blood then

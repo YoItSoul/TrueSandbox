@@ -10,8 +10,7 @@
 --   look at a casing   [E] to pick up the shotgun casing
 --   look at blood      [E] Hold to wipe up the blood   (a bar fills)
 --
--- The inspector also reads how long ago a casing's shot was fired:
--- "to pick up the shotgun casing, fired about 40 seconds ago". Body
+-- Only a traitor is offered these: nobody else can clean up. Body
 -- search's prompt comes first when both could show.
 -- ============================================================
 
@@ -23,7 +22,7 @@ local OWNER = "evidence"
 -- Under the prompt, which sits this far under the middle.
 local BAR_BELOW_MIDDLE = 140
 
-type Mark = { kind: string, position: vector, gun: string, at: number }
+type Mark = { kind: string, position: vector, gun: string }
 
 local marks: { [number]: Mark } = {}
 local use = Input.action("use")
@@ -31,7 +30,7 @@ local cone = math.cos(math.rad(Evidence.CONE_DEGREES))
 local progress = 0
 
 Net.listen(Evidence.Seen, function(data)
-    marks[data.id] = { kind = data.kind, position = data.position, gun = data.gun, at = data.at }
+    marks[data.id] = { kind = data.kind, position = data.position, gun = data.gun }
 end)
 
 Net.listen(Evidence.Gone, function(data)
@@ -90,15 +89,6 @@ local function markInReach(): Mark?
     return best
 end
 
-local function ago(at: number): string
-    local seconds = math.max(0, Timers.now() - at)
-    if seconds < 60 then
-        return `about {math.max(5, math.floor(seconds / 5 + 0.5) * 5)} seconds ago`
-    end
-    local minutes = math.floor(seconds / 60 + 0.5)
-    return if minutes == 1 then "about a minute ago" else `about {minutes} minutes ago`
-end
-
 -- A gun's title in a sentence: lowered, except words written in
 -- capitals ("AK-74" stays, "Basic pistol" reads "basic pistol").
 local function lowered(title: string): string
@@ -112,13 +102,17 @@ local function words(mark: Mark): string
         return "Hold to wipe up the blood"
     end
     local gun = if mark.gun ~= "" then `{lowered(mark.gun)} ` else ""
-    local when = if mark.at > 0 then `, fired {ago(mark.at)}` else ""
-    return `to pick up the {gun}casing{when}`
+    return `to pick up the {gun}casing`
+end
+
+-- Only a traitor can clean up, so only a traitor is offered it.
+local function canClean(): boolean
+    return LocalPlayer:isValid() and LocalPlayer.isAlive and LocalPlayer:getValue("traitor:role") == "traitor"
 end
 
 Events.Update:connect(function()
     local isBodyShown = KeyPrompt.owner() == "bodies"
-    local mark = if LocalPlayer:isValid() and LocalPlayer.isAlive and not isBodyShown then markInReach() else nil
+    local mark = if canClean() and not isBodyShown then markInReach() else nil
     if mark then
         KeyPrompt.show(use.keyText or "Use", words(mark), OWNER)
     else
