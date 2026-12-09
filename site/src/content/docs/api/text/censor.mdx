@@ -11,7 +11,8 @@ guide: /api/text/
 Gives back text with filtered words starred out, one star per letter. Matching ignores capitals and catches numbers for letters, like `d4rn`, and stretched letters, like `heeeck`.
 
 ```lua
-print(Text.censor("Well D4RN it!"))
+Text.addFilteredWords({ "darn" })
+print(Text.censor("Well D4RN it!")) -- Well **** it!
 ```
 
 ## Parameters
