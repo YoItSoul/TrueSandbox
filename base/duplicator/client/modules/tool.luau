@@ -51,6 +51,15 @@ local function isOut(): boolean
     return weapon ~= nil and weapon.name == TOOL_GUN
 end
 
+-- True while the tool gun is out, whichever tool is picked.
+local function isGunOut(): boolean
+    if not LocalPlayer:isValid() then
+        return false
+    end
+    local weapon = LocalPlayer.activeWeapon
+    return weapon ~= nil and weapon.name == TOOL_GUN
+end
+
 -- True while the duplicator is the tool gun's picked tool.
 local function picked(): boolean
     return isPicked
@@ -74,4 +83,4 @@ local function pick()
     end
 end
 
-return table.freeze({ isOut = isOut, picked = picked, get = get, set = set, pick = pick })
+return table.freeze({ isOut = isOut, isGunOut = isGunOut, picked = picked, get = get, set = set, pick = pick })

@@ -53,6 +53,7 @@ end
 local SHOWN_LINES = 8
 local KEPT_LINES = 50
 local FADE_SECONDS = 12
+local FADE_SLACK = 0.05 -- So the timer never lands a hair before the line is due to go.
 local MUTED_STORAGE = "mutedServerIds"
 local MATCH_ID_MUTES_STORAGE = "mutedPlayers"
 
@@ -124,14 +125,19 @@ local mutedNow: { [string]: boolean } = {}
 -- with "base:hud_covered"; the lines step aside until it's gone, so
 -- they never show through behind it. Chat's own post is left out.
 local coveredBy: { [string]: boolean } = {}
+local showLines: () -> ()
 Messages.listen("base:hud_covered", function(data: any)
     if type(data) == "table" and type(data.by) == "string" and data.by ~= "chat" then
         coveredBy[data.by] = if data.covered == true then true else nil
+        showLines()
     end
 end)
 
 -- Only the newest lines show; older ones stay in memory up to a point.
-local function showLines()
+-- They're shown again whenever something changes: a new line, the box
+-- opening or closing, something covering the screen, and each line's
+-- fading time running out. Nothing runs each frame.
+function showLines()
     local now = os.clock()
     local anyShown = false
     for index, line in lines do
@@ -166,6 +172,7 @@ local function add(said: Said)
         color = if isSystem then colors.blue elseif said.team ~= "" then colors.green else colors.text,
     })
     table.insert(lines, { label = label, at = os.clock(), said = said })
+    Timers.after(FADE_SECONDS + FADE_SLACK, showLines)
     while #lines > KEPT_LINES do
         local oldest = table.remove(lines, 1)
         if oldest then
@@ -263,7 +270,6 @@ field.backPressed:connect(function()
     setTyping(false)
 end)
 
-Events.Update:connect(showLines)
 
 -- ============================================================
 -- Muting

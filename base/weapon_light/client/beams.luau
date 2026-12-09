@@ -74,7 +74,30 @@ local function aimBotBeams()
     end
 end
 
-Events.Update:connect(function()
+-- The beams follow where their holders look each frame, but only
+-- while someone's light is on. A player's light switching on starts
+-- the frames at once (their valueChanged); a bot's is noticed within
+-- half a second, since a bot coming into reach sends no event here.
+-- The first frame with every light off puts the beams away and stops.
+local BOTS_EVERY = 0.5
+
+local function isAnyLightOn(): boolean
+    for _, player in Players.all() do
+        if player:getValue(Shared.VALUE) == true then
+            return true
+        end
+    end
+    for _, entity in Entities.withTag("bot") do
+        if entity:getValue(Shared.VALUE) == true then
+            return true
+        end
+    end
+    return false
+end
+
+local frameListener: Connection? = nil
+
+local function everyFrame()
     for _, player in Players.all() do
         if player.isAlive and player:getValue(Shared.VALUE) == true then
             local beam = beamFor(player)
@@ -90,4 +113,38 @@ Events.Update:connect(function()
         end
     end
     aimBotBeams()
+    if next(beams) == nil and next(botBeams) == nil and not isAnyLightOn() and frameListener then
+        frameListener:disconnect()
+        frameListener = nil
+    end
+end
+
+local function followLights()
+    if isAnyLightOn() and not frameListener then
+        frameListener = Events.Update:connect(everyFrame)
+    end
+end
+
+local hooked: { [string]: boolean } = {}
+local function hookPlayer(player: Player)
+    if hooked[player.matchId] then
+        return
+    end
+    hooked[player.matchId] = true
+    player.valueChanged:connect(function(key)
+        if key == Shared.VALUE then
+            followLights()
+        end
+    end)
+end
+
+for _, player in Players.all() do
+    hookPlayer(player)
+end
+Events.PlayerJoined:connect(hookPlayer)
+Events.LocalPlayerSpawned:connect(hookPlayer)
+Events.PlayerLeft:connect(function(player)
+    hooked[player.matchId] = nil
 end)
+Timers.every(BOTS_EVERY, followLights)
+followLights()

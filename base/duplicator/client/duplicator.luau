@@ -241,19 +241,33 @@ local SHOWN_AFTER = 1 -- seconds the bar stays once it's done
 local progress = UI.panel({ anchor = "bottom_center", offset = { x = 0, y = -140 }, box = "card", visible = false })
 local said = UI.label({ parent = progress, text = "" })
 local bar = UI.bar({ parent = progress, value = 0, max = 1, width = BAR_WIDTH })
-local hideAt = 0
+-- Each stage counts up, so a bar that's done hides only if no newer
+-- stage came after it.
+local stages = 0
 
 Net.listen(Shared.Progress, function(stage)
     local share: number = stage.share
     said.text = if stage.done then `{stage.label}: done` else `{stage.label} {math.floor(share * 100)}%`
     bar.value = share
     progress.visible = true
-    hideAt = if stage.done then Timers.now() + SHOWN_AFTER else math.huge
+    stages += 1
+    local thisStage = stages
+    if stage.done then
+        Timers.after(SHOWN_AFTER, function()
+            if stages == thisStage then
+                progress.visible = false
+            end
+        end)
+    end
 end)
 
+-- The frames run only while the tool gun is out, since the
+-- duplicator may be picked or unpicked while it is. The first frame
+-- after it's put away tells the server and stops them.
 local wasOut = false
+local frameListener: Connection? = nil
 
-Events.Update:connect(function()
+local function everyFrame()
     bindPad()
     local isOut = Tool.isOut()
     if isOut ~= wasOut then
@@ -263,9 +277,24 @@ Events.Update:connect(function()
     if not isOut then
         stopTurning()
     end
-    if progress.visible and Timers.now() >= hideAt then
-        progress.visible = false
+    if not Tool.isGunOut() and frameListener then
+        frameListener:disconnect()
+        frameListener = nil
+    end
+end
+
+local function followToolGun()
+    if Tool.isGunOut() and not frameListener then
+        frameListener = Events.Update:connect(everyFrame)
+    end
+end
+
+Events.ActiveWeaponChanged:connect(function(player)
+    if LocalPlayer:isValid() and player.matchId == LocalPlayer.matchId then
+        followToolGun()
     end
 end)
+Events.LocalPlayerSpawned:connect(followToolGun)
+followToolGun()
 
 return {}
