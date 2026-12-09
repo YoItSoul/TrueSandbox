@@ -27,3 +27,12 @@ Damage.setRagdolls({ maxCount = 8, push = 0.5 })
 ## Returns
 
 Nothing. Fields you leave out keep their value.
+
+## Errors
+
+| When | Message |
+| --- | --- |
+| `enabled` or `cuts` isn't `true` or `false`. | `enabled must be true or false.`, or `cuts must be true or false.` |
+| `maxCount` is out of range. | `maxCount goes from 0 to 256.` |
+| `push` is out of range. | `push goes from 0 to 10.` |
+| You give a field it doesn't have. | `Damage.setRagdolls has no field "gore". It takes enabled, maxCount, push, and cuts.` |

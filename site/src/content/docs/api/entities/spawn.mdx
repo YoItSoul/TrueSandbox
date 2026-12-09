@@ -51,5 +51,8 @@ local door = Entities.spawn("doors:door", vector.create(0, 0, 4), {
 | When | Error |
 | --- | --- |
 | There's no model by that name. | The message lists the models you can use. |
+| `values` isn't a table. | `values must be a table of values by their keys, like { locked = true }.` |
 | `values` has keys that aren't text. | `values takes text keys, like { locked = true }.` |
+| `rotation` isn't a vector. | `rotation must be a vector.` |
+| `frozen`, `ghost`, or `ragdoll` isn't `true` or `false`. | `frozen must be true or false.`, and the same for `ghost` and `ragdoll`. |
 | The world is full. | `The world is full: it holds at most ... objects.` |
