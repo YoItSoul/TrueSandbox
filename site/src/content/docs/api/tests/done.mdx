@@ -16,7 +16,7 @@ Events.JointBroken:once(function()
 end)
 ```
 
-A case that waits and never calls it fails when its time is up, saying it never called `done()`, or that an `after` callback was still waiting. Calling it twice fails the case, and so does checking anything once it has ended.
+A case that waits and never calls it fails when its time is up, with `never called done() within its 30 seconds`, or `ran out of its 30 seconds with an after() callback still waiting`. Calling it twice fails the case with `done() was called twice`, and checking anything once it has ended fails it too, like `check() was called after the case had finished`.
 
 ## Returns
 

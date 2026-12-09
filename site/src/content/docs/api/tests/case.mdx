@@ -30,7 +30,7 @@ end, { seconds = 60 })
 | --- | --- | --- |
 | `name` | `string` | What the case checks, shown on its `PASS` or `FAIL` line. Each name in a file is different. |
 | `body` | `(test: TestCase) -> ()` | Runs the case. It gets the case's [`TestCase`](/api/tests/check/). |
-| `options` | `TestOptions?` | `seconds`: how much game time the case may take, above 0. 30 when left out. |
+| `options` | `TestOptions?` | `seconds` is how much game time the case may take, above 0. It's 30 when left out. |
 
 ## Returns
 
@@ -41,6 +41,8 @@ Nothing.
 | When | Error |
 | --- | --- |
 | Called from inside a case or a callback. | `Tests.case can only be called while the test file loads, not later from a callback.` |
+| There's no name. | `Tests.case needs a name for the case.` |
+| `body` isn't a function. | `Tests.case "falls" needs a function to run.` |
 | A name used twice in one file. | `This file already has a case named "dup".` |
 | `seconds` is 0 or less. | `Tests.case "zero": seconds must be a number above 0.` |
 
