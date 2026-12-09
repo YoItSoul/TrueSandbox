@@ -53,7 +53,7 @@ Events.LocalPlayerSpawned:connect(listen)
 | `healthChanged` | `Signal<number, number>` | It passes the new health, then the old. It also fires when only `maxHealth` changes, with the two the same. |
 | `isAlive` | `boolean` | It's `true` while they're alive. |
 | `isBot` | `boolean` | It's `true` for a bot from [`Players.addBot`](/api/players/add-bot/). |
-| `bind` | `PlayerBindings` | [Bindings](/api/types/#binding) for UI: `health`, `maxHealth`, and the weapon in hand's `ammo` and `reserveAmmo`. |
+| `bind` | `PlayerBindings` | [Bindings](/api/types/#binding) for UI: `health`, `maxHealth`, and the weapon in hand's `ammo` and `reserveAmmo`. You can read it before you've joined, and a widget given one follows you once you're in, but a binding's `get()` is an error until then. |
 | `walkSpeed`, `runSpeed`, `crouchSpeed`, `swimSpeed` | `number` | In meters a second. The defaults are 3.5, 6.5, 1.6, and 2.2. The server can change them. |
 | `jumpHeight` | `number` | In meters. The default is 1. The server can change it. |
 | `moveMode` | `string?` | The [movement mode](/api/movement/) they move in, like `"my_mod:moon"`, or `nil` for walking. The server can change it. A player's game knows only its own. Experimental. |
