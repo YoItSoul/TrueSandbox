@@ -11,9 +11,9 @@ import Members from '../../../components/Members.astro';
 
 Lights come three ways:
 
-- **On anything the server spawns.** Give a model a `light` in its [models.toml](/start/mod-format/#modelstoml), and every copy of it glows for every player with no script, like a torch. Set `entity.light` to light any entity, or `nil` to put it out.
-- **On their own, from the server.** `Lights.point` and `Lights.spot` on the server give back an entity with no model, so you move it, attach it to a hand or a cart, and destroy it like any entity. Every player sees it.
-- **On one player's game.** `Lights.point` and `Lights.spot` in a client script light only that player's screen: a flashlight, a hint, a whole town that only they see.
+- Give a model a `light` in its [models.toml](/start/mod-format/#modelstoml), and every copy the server spawns glows for every player with no script, like a torch. Set `entity.light` to light any entity, or `nil` to put it out.
+- `Lights.point` and `Lights.spot` on the server give back an entity with no model, so you move it, attach it to a hand or a cart, and destroy it like any entity. Every player sees it.
+- `Lights.point` and `Lights.spot` in a client script light only that player's screen, for a flashlight, a hint, or a whole town that only they see.
 
 ```lua title="server/torches.luau" given="player: ServerPlayer, crate: ServerEntity"
 -- A lantern a player carries, and a light on a crate.
@@ -42,9 +42,9 @@ A mod's lights go away when it's reloaded.
 
 A game can have up to 16,384 lights from client scripts at once, so light a whole town if you want to. The server's lights and lit entities come on top. Each screen draws what its graphics can carry, picking again as the player moves:
 
-- **Shadows** go to the few lights that matter most: the brightest and nearest, in view, that ask for them.
-- **Real lights** light the world around them, for the next ones.
-- **Glows** are a soft halo where every other light is, drawn many at once for almost nothing, so a far street of lamps still looks lit. Every light has one, real or not.
+- Shadows go to the few lights that matter most, the brightest and nearest in view that ask for them.
+- Real lights light the world around them, for the next ones.
+- Glows are a soft halo where every other light is, drawn many at once for almost nothing, so a far street of lamps still looks lit. Every light has one, real or not.
 
 | Shadows setting | With shadows | Real lights | Glows |
 | --- | --- | --- | --- |

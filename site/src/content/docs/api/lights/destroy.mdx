@@ -11,6 +11,12 @@ guide: /api/lights/#light-handles
 
 Takes a light away. Reading a destroyed light is an error. `light:remove()` is its old name, and it still works until API 1.0, with one warning.
 
-```lua given="lamp: LightHandle"
+```lua client given="lamp: LightHandle"
 lamp:destroy()
 ```
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| You use the light after destroying it. | `This light was destroyed. Check light:isValid() first.` |

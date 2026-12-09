@@ -17,7 +17,7 @@ A request only leaves the server when:
 
 Requests never block: the callback gets the answer on a later tick.
 
-```lua
+```lua server
 local function fieldsOf(value: JsonValue?): { [string]: JsonValue }
     return if type(value) == "table" then value :: { [string]: JsonValue } else {}
 end
@@ -38,7 +38,7 @@ The callback gets `ok`, `status`, `body`, `json`, `headers`, and a `problem` whe
 
 ## Post to a webhook
 
-```lua
+```lua server
 local webhook = Http.secret("webhook")
 
 Events.PlayerJoined:connect(function(player)
@@ -62,7 +62,7 @@ token = "abc123"
 
 `Http.secret("token")` gives you a stand-in for it. Its value never reaches your code: join it to text with `..`, put it in a request's `url`, `headers`, or `body`, and the game puts the value in as the request leaves.
 
-```lua
+```lua server
 local token = Http.secret("token")
 if token then
     Http.request({
@@ -81,15 +81,15 @@ end
 
 ## Limits
 
-| Limit | |
+| Limit | How much |
 | --- | --- |
-| Requests waiting at once | 4 per mod, never more. A fifth is refused straight away. |
-| How often | 20 requests in a burst, then one a second, per mod. Refused requests count too. |
-| Refused at once | 20 refused requests in one tick. Asking again in the same tick is an error. |
-| Timeout | 10 seconds unless you say otherwise; `timeoutSeconds` from 0.5 to 30. |
-| Body you send | 1 MB. |
-| Answer you get | 4 MB. A bigger one is cut off with a `problem`. |
-| Headers you send | 32, each up to 8192 letters, with no line breaks. The game sets `Host`, `Content-Length`, `Transfer-Encoding`, `Connection`, and `Accept-Encoding` itself. |
+| Requests waiting at once | A mod can have 4 waiting, never more. A fifth is refused straight away. |
+| How often | A mod can send 20 in a burst, then one a second. Refused requests count too. |
+| Refused at once | A mod can have 20 refused in one tick. Asking again in the same tick is an error. |
+| Timeout | It's 10 seconds unless you say otherwise. `timeoutSeconds` goes from 0.5 to 30. |
+| Body you send | It can be up to 1 MB. |
+| Answer you get | It can be up to 4 MB. A bigger one is cut off with a `problem`. |
+| Headers you send | You can send 32, each up to 8192 letters, with no line breaks. The game sets `Host`, `Content-Length`, `Transfer-Encoding`, `Connection`, and `Accept-Encoding` itself. |
 
 - A refused request still calls your callback, on a later tick, with `problem` saying why. The log says it too, once, with what the host would do to allow it. After 16 different refusals, the log says the rest aren't each told.
 - Redirects aren't followed: a `301` or `302` comes back to you with `headers.location`, and you can ask for that address, which is checked like any other.

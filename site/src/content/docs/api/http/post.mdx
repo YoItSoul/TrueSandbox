@@ -10,7 +10,7 @@ guide: /api/http/#post-to-a-webhook
 
 Sends a table as JSON, like a message to a webhook.
 
-```lua
+```lua server
 local webhook = Http.secret("webhook")
 if webhook then
     Http.post(webhook, { content = "The server started" })
@@ -31,3 +31,5 @@ end
 | --- | --- |
 | The JSON holds NaN or infinity. | `JSON can't hold NaN or infinity.` |
 | The body is over 1 MB. | `A request's body can be up to 1 MB.` |
+| Your `mod.toml` doesn't ask for the network. | `Http needs the network permission. Add network = true under [permissions] in mod.toml.` |
+| 20 requests were refused in this tick, and you ask again. | `Http refused 20 of this mod's requests in this tick, the last because ... Ask less often, or wait for answers first.` The message says why the last one was refused. |

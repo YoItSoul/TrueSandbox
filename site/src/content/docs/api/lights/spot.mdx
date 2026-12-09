@@ -10,6 +10,7 @@ guide: /api/lights/
 ---
 
 import Example from '../../../../components/Example.astro';
+import Realms from '../../../../components/Realms.astro';
 
 Puts a spotlight in the world, shining along its `direction`. Lights exist only on the player's own game. To show everyone the same light, keep its state on the server and let each player's script draw it.
 
@@ -26,6 +27,8 @@ Puts a spotlight in the world, shining along its `direction`. Lights exist only 
 | `shadows` | `boolean?` | Whether it may cast shadows. It's `true` by default. Shadows cost the most, so each screen gives them only to the few lights that matter most to it. |
 | `flicker` | `number?` | From 0, steady (the default), to 1, like a guttering flame. |
 
+A number past its limit is kept to the limit, and a negative one to 0.
+
 ## Returns
 
 `LightHandle`. A game can have up to 16,384 lights from scripts at once, and a mod's lights go away when it's reloaded.
@@ -34,5 +37,18 @@ Puts a spotlight in the world, shining along its `direction`. Lights exist only 
 | --- | --- | --- |
 | `position` | `vector` | Where it is. Change it to move the light. |
 | `direction` | `vector` | Which way a spotlight points. |
-| `brightness`, `color` |  | How bright it is, and its color. You can change them. |
+| `brightness`, `color` | `number`, `Color` | How bright it is, and its color. You can change them. |
 | `enabled` | `boolean` | Set it to `false` to switch it off without destroying it. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| You give an option it doesn't have. | `Lights doesn't take "size". It takes color, brightness, range, angle, shadows, flicker.` |
+| The game already has 16384 lights from scripts. | `There are already 16384 lights from scripts in this game. Destroy some first.` |
+
+## On the server
+
+<Realms server />
+
+On the server it gives back a `ServerEntity` that every player sees, and takes an entity light's options, like [`Lights.point`](/api/lights/point/#on-the-server).

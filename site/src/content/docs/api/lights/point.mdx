@@ -13,7 +13,7 @@ import Realms from '../../../../components/Realms.astro';
 
 Puts a lamp in the world, shining every way. It takes the same options as [`Lights.spot`](/api/lights/spot/), except `angle`.
 
-```lua
+```lua client
 local lamp = Lights.point({ color = Color.new(1, 0.8, 0.5), range = 8 })
 lamp.position = vector.create(0, 3, 0)
 ```
@@ -26,9 +26,19 @@ lamp.position = vector.create(0, 3, 0)
 
 <Realms server />
 
-On the server it gives back a `ServerEntity` with no model that every player sees. It takes an entity light's options ([Lights](/api/lights/)), with shadows on unless you say `shadows = false`.
+On the server it gives back a `ServerEntity` with no model that every player sees. It takes an entity light's options, with shadows on unless you say `shadows = false`.
 
-```lua
+| Option | Type | Description |
+| --- | --- | --- |
+| `color`, `brightness`, `range`, `flicker`, `shadows` | `Color?`, `number?`, `number?`, `number?`, `boolean?` | They work like a client light's [options](/api/lights/spot/#options). |
+| `angle` | `number?` | Half a spotlight's cone, in degrees, up to 89. |
+| `offset` | `vector?` | Where the light sits, in the entity's own space. |
+| `direction` | `vector?` | Which way a spotlight points, in the entity's own space. |
+| `kind` | `("point" \| "spot")?` | Whether it shines every way or in a cone. `Lights.point` and `Lights.spot` set it themselves, so you give it only for [`entity.light`](/api/lights/). |
+
+Reading `entity.light` gives back an `EntityLight`, with every one of these fields filled in.
+
+```lua server
 local lamp = Lights.point({ color = Color.new(1, 0.75, 0.45), range = 10, flicker = 0.3 })
 lamp.position = vector.create(4, 3, 0)
 ```

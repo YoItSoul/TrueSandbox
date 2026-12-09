@@ -11,7 +11,7 @@ guide: /api/http/
 
 Sends any web request, with its method, headers, and body.
 
-```lua
+```lua server
 local token = Http.secret("token")
 if token then
     Http.request({
@@ -54,4 +54,7 @@ A mod can have 4 requests waiting at once, and send 20 in a burst, then one a se
 | `timeoutSeconds` is out of range. | `timeoutSeconds must be from 0.5 to 30.` |
 | You set a header the game sets. | `The game sets the Host header itself. Leave it out.` |
 | More than 32 headers. | `A request can have up to 32 headers.` |
-| A header is too long or has a line break. | The message names the header. |
+| A header's name isn't a plain word. | `A header's name is a word like "Authorization" or "X-Api-Key": letters, digits, and - only.` |
+| A header is too long or has a line break. | `headers.Authorization can't have a line break in it, and can be up to 8192 letters long.` |
+| Your `mod.toml` doesn't ask for the network. | `Http needs the network permission. Add network = true under [permissions] in mod.toml.` |
+| 20 requests were refused in this tick, and you ask again. | `Http refused 20 of this mod's requests in this tick, the last because ... Ask less often, or wait for answers first.` The message says why the last one was refused. |

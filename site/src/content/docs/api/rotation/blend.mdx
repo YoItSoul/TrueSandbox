@@ -12,9 +12,13 @@ Gives back the rotation partway from `from` to `to`, turning the shortest way be
 ```lua server given="door: ServerEntity"
 local shut, open = vector.create(0, 0, 0), vector.create(0, 100, 0)
 local share = 0
-Events.FixedUpdate:connect(function(seconds)
+local opening: Connection
+opening = Events.FixedUpdate:connect(function(seconds)
     share = math.min(share + seconds, 1)
     door.rotation = Rotation.blend(shut, open, share)
+    if share == 1 then
+        opening:disconnect()
+    end
 end)
 ```
 

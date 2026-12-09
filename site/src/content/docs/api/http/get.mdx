@@ -11,7 +11,7 @@ guide: /api/http/
 
 Gets a web page from the server, where the host allows it. Requests never block, so the callback gets the answer on a later tick.
 
-```lua
+```lua server
 Http.get("https://stats.example.com/online.json", function(response)
     if response.ok then
         print(response.body)
@@ -45,4 +45,5 @@ A refused request still calls your callback, with `problem` saying why, and the 
 
 | When | Error |
 | --- | --- |
-| More than 20 requests are refused in one tick. | Asking again in the same tick is an error. |
+| Your `mod.toml` doesn't ask for the network. | `Http needs the network permission. Add network = true under [permissions] in mod.toml.` |
+| 20 requests were refused in this tick, and you ask again. | `Http refused 20 of this mod's requests in this tick, the last because ... Ask less often, or wait for answers first.` The message says why the last one was refused. |
