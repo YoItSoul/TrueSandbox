@@ -48,7 +48,7 @@ An entity, player, or character you get from the API is a handle to it. The game
 
 To name a thing in a [net message](/api/net/) or a save, use its `id` instead. It's the same on the server and every player's game (a character's is `character.entity.id`):
 
-```lua
+```lua server
 local hitsBy: { [number]: number } = {}
 
 Events.PlayerDamaged:connect(function(player)
@@ -70,7 +70,7 @@ On the server you can set most of an entity's [fields](/api/entities/fields/), l
 
 `entity:allows` is the one rule every tool asks, so one mod can decide it for all of them, the way one admin mod decides [permissions](/api/permissions/#deciding-permissions): a prop protection mod with build zones, teams that share their things, a jail where nobody may touch anything.
 
-```lua
+```lua server
 local isLockedDown = false
 
 Entities.onAllows(function(check: AllowsCheck): boolean
@@ -152,12 +152,12 @@ A ragdoll's bones, from [`entity:getBone`](/api/entities/get-bone/) or `entity.b
 
 The ragdoll itself is its first bone, usually the hips: its `position`, `rotation`, and `velocity` are that bone's, and setting them moves the whole body with it. `frozen = true` freezes every bone, and `frozen` reads `true` while every bone is frozen. `entity:push` pushes the whole body, and a shot pushes the bone it hits.
 
-- **Hits name the bone.** A [raycast](/api/physics/) that hits a ragdoll gives `hit.bone`, the bone's name.
-- **Hands hold a bone.** [`player:grab`](/api/players/) holds a ragdoll by the bone nearest where the player looks, so the hand, carry, and the tool gun pick it up by the bone you aim at. A weld, rope, hinge, or piston holds the bone you give it instead of the ragdoll ([Joining a ragdoll's bones](/api/physics/#joining-a-ragdolls-bones)), and otherwise its first bone.
-- **Cutting.** [`bone:cut()`](/api/entities/bone-cut/) takes a bone and the bones under it off its parent, so a saw or a blade can cut a body in two. Each piece moves and is drawn on its own, and `bone.isCut` reads whether a bone was cut. The engine only cuts when a mod asks.
-- **Saving keeps the pose.** [`Entities.save`](/api/saving/) keeps `ragdoll = true` and every bone's place, turn, `frozen`, and `cut`, measured from the first bone, and `Entities.restore` puts the pose and the cuts back wherever the ragdoll goes.
-- **Spawn menu.** A [spawn list](/api/spawnlist/) item with `spawns` set to a rig and `ragdoll = true` spawns a ragdoll, which undo takes back like anything else.
-- **Players' games** see the ragdoll where the server has it, and read its bones, but can't change them. Only the bones that move are sent. A ragdoll someone holds, and ragdolls near a player, go out every time, ahead of props, and ones farther off can come a little less often when many move at once. Once it lies still it's sent its exact pose and then nothing, so a pile of still ragdolls costs nothing to keep in sync.
+- Hits name the bone. A [raycast](/api/physics/) that hits a ragdoll gives `hit.bone`, the bone's name.
+- Hands hold a bone. [`player:grab`](/api/players/) holds a ragdoll by the bone nearest where the player looks, so the hand, carry, and the tool gun pick it up by the bone you aim at. A weld, rope, hinge, or piston holds the bone you give it instead of the ragdoll ([Joining a ragdoll's bones](/api/physics/#joining-a-ragdolls-bones)), and otherwise its first bone.
+- [`bone:cut()`](/api/entities/bone-cut/) takes a bone and the bones under it off its parent, so a saw or a blade can cut a body in two. Each piece moves and is drawn on its own, and `bone.isCut` reads whether a bone was cut. The engine only cuts when a mod asks.
+- Saving keeps the pose. [`Entities.save`](/api/saving/) keeps `ragdoll = true` and every bone's place, turn, `frozen`, and `cut`, measured from the first bone, and `Entities.restore` puts the pose and the cuts back wherever the ragdoll goes.
+- A [spawn list](/api/spawnlist/) item with `spawns` set to a rig and `ragdoll = true` spawns a ragdoll, which undo takes back like anything else.
+- Players' games see the ragdoll where the server has it, and read its bones, but can't change them. Only the bones that move are sent. A ragdoll someone holds, and ragdolls near a player, go out every time, ahead of props, and ones farther off can come a little less often when many move at once. Once it lies still it's sent its exact pose and then nothing, so a pile of still ragdolls costs nothing to keep in sync.
 
 Bodies of players and characters that die are [ragdolls of their own](/api/damage/#ragdolls), drawn by each player's game from the pose they died in. To keep bodies a mode can drag, pose, or save, turn those off and spawn a ragdoll when someone dies:
 
@@ -191,15 +191,15 @@ A whole small mod: four dummies, each given a pose: waving, waving with the othe
 
 <Members area="entities" group="Parts and poses" />
 
-- **A physics bone's turn is in the body's own space**: x is its left side, y is up, and z is the way it faces. So `(-90, 0, 0)` on a thigh swings it forward, however the body lies, and `(0, 0, 90)` on the left upper arm raises it out to the side. A turn's three numbers go in the same order as `rotation`'s. The physics bones are the ones in the model's `ragdoll` list: the body, head, and limbs.
-- **Every other bone is drawn, and turns around its own axes.** Fingers, eyes, the jaw, and any other bone of the model turn from their rest on the bone above them, around the bone's own axes, the way `character:setPose` turns a person's bones. On the bodies we ship, a finger bone curls toward the palm around its own z: `(0, 0, -60)` bends `index_02_l` or `index_02_r` in. Drawn bones never move the body, go to every player's game, and are kept by saves. [`Models.get`](/api/models/get/) lists all of a model's bones. Base's Finger tool poses hands this way.
-- **The first bone isn't in a pose.** Where it is and how it's turned are the ragdoll's own `position` and `rotation`, so putting a pose on never moves the body.
-- **Bones a pose leaves out keep how they sit on the bone above them**, so a hand stays with its forearm, and a pose can name just the arms. Names the ragdoll doesn't have are skipped.
-- **Places follow from the skeleton.** Every bone stays joined to the one above it, so a pose made on a tall body fits a short one with the same bones' names.
-- **Mirroring goes by the bones' names**: `_l` and `_r`, `.L` and `.R`, `Left` and `Right`, or `l_` and `r_` at the start. A bone with no partner, like the head, mirrors onto itself: turned to its left, it turns to its right. A drawn bone's turn is mirrored across the body's middle by the bones' rest axes, so on our bodies a finger's curl stays a curl on the other hand.
-- **It's checked first.** A pose that isn't a table of names and vectors, a turn that isn't a real number or is over 1,000,000 degrees, more than 256 bones, a name over 128 bytes, or no bone this ragdoll has, is an error that says which, and the ragdoll stays as it was.
-- **Posing only drawn bones leaves the body alone**: its physics bones aren't moved or stilled.
-- **Posed bones hold still.** `setPose` and `turn` stop the bones they move. A bone that isn't frozen then hangs or falls from its new place, as it would anywhere.
+- A physics bone's turn is in the body's own space: x is its left side, y is up, and z is the way it faces. So `(-90, 0, 0)` on a thigh swings it forward, however the body lies, and `(0, 0, 90)` on the left upper arm raises it out to the side. A turn's three numbers go in the same order as `rotation`'s. The physics bones are the ones in the model's `ragdoll` list: the body, head, and limbs.
+- Every other bone is drawn, and turns around its own axes. Fingers, eyes, the jaw, and any other bone of the model turn from their rest on the bone above them, around the bone's own axes, the way `character:setPose` turns a person's bones. On the bodies we ship, a finger bone curls toward the palm around its own z: `(0, 0, -60)` bends `index_02_l` or `index_02_r` in. Drawn bones never move the body, go to every player's game, and are kept by saves. [`Models.get`](/api/models/get/) lists all of a model's bones. Base's Finger tool poses hands this way.
+- The first bone isn't in a pose. Where it is and how it's turned are the ragdoll's own `position` and `rotation`, so putting a pose on never moves the body.
+- Bones a pose leaves out keep how they sit on the bone above them, so a hand stays with its forearm, and a pose can name just the arms. Names the ragdoll doesn't have are skipped.
+- Places follow from the skeleton. Every bone stays joined to the one above it, so a pose made on a tall body fits a short one with the same bones' names.
+- Mirroring goes by the bones' names: `_l` and `_r`, `.L` and `.R`, `Left` and `Right`, or `l_` and `r_` at the start. A bone with no partner, like the head, mirrors onto itself: turned to its left, it turns to its right. A drawn bone's turn is mirrored across the body's middle by the bones' rest axes, so on our bodies a finger's curl stays a curl on the other hand.
+- It's checked first. A pose that isn't a table of names and vectors, a turn that isn't a real number or is over 1,000,000 degrees, more than 256 bones, a name over 128 bytes, or no bone this ragdoll has, is an error that says which, and the ragdoll stays as it was.
+- Posing only drawn bones leaves the body alone: its physics bones aren't moved or stilled.
+- Posed bones hold still. `setPose` and `turn` stop the bones they move. A bone that isn't frozen then hangs or falls from its new place, as it would anywhere.
 - [`Entities.save`](/api/saving/) keeps the pose, like any other.
 
 Here a mannequin points with its right hand and makes a fist with its left, each finger bone turned around its own axes:
@@ -234,14 +234,14 @@ A whole small mod: three dummies of one model, one in its defaults and two dress
 
 <Example name="entities/dressed_dummy" />
 
-- **Choosing.** `setPart(part, choice)` and the `parts` option take the names in `models.toml`. A part or choice the model doesn't have is an error that lists the ones it has. `entity.parts` gives every part's choice, defaults included, and reads back what was set at once.
-- **Colors.** `setPartColor(part, color)` and `partColors` tint every mesh of the part: each player's game multiplies the part's own colors by it, so a part drawn in light gray takes any color, and black or white pictures stay as they are. `nil` takes the tint off.
-- **Players' games** show the parts the server chose, and read `parts` and `partColors`, but can't change them. A whole outfit is a few bytes, sent when it changes and to each player as they join.
-- **Saving** keeps them: [`Entities.save`](/api/saving/) writes `parts` and `partColors` by name, and `Entities.restore` puts back the ones the model still has, so a save outlives a model that drops a choice.
-- **Spawn menu.** A [spawn list](/api/spawnlist/) item takes `parts` and `partColors` for what it spawns, so one model can be several items, each an outfit.
-- **People** wear parts too: `player:setPart(part, choice)` and `setPartColor`, with `parts` and `partColors` to read, the same words as an entity's, on [players](/api/players/) and [characters](/api/characters/), for the body they wear. To leave a body wearing what its person wore, pass them on: `Entities.spawn(player.body, player.position, { ragdoll = true, parts = player.parts, partColors = player.partColors })`.
-- **A new model** (setting `model`, or a new `body`) starts in its own defaults.
-- **[`Models.get(name)`](/api/models/)** lists a model's `parts`, each with its `name`, `choices`, and `default`, so a tool can offer the parts of any model without knowing it.
+- `setPart(part, choice)` and the `parts` option take the names in `models.toml`. A part or choice the model doesn't have is an error that lists the ones it has. `entity.parts` gives every part's choice, defaults included, and reads back what was set at once.
+- `setPartColor(part, color)` and `partColors` tint every mesh of the part: each player's game multiplies the part's own colors by it, so a part drawn in light gray takes any color, and black or white pictures stay as they are. `nil` takes the tint off.
+- Players' games show the parts the server chose, and read `parts` and `partColors`, but can't change them. A whole outfit is a few bytes, sent when it changes and to each player as they join.
+- Saving keeps them: [`Entities.save`](/api/saving/) writes `parts` and `partColors` by name, and `Entities.restore` puts back the ones the model still has, so a save outlives a model that drops a choice.
+- A [spawn list](/api/spawnlist/) item takes `parts` and `partColors` for what it spawns, so one model can be several items, each an outfit.
+- People wear parts too: `player:setPart(part, choice)` and `setPartColor`, with `parts` and `partColors` to read, the same words as an entity's, on [players](/api/players/) and [characters](/api/characters/), for the body they wear. To leave a body wearing what its person wore, pass them on: `Entities.spawn(player.body, player.position, { ragdoll = true, parts = player.parts, partColors = player.partColors })`.
+- A new model (setting `model`, or a new `body`) starts in its own defaults.
+- [`Models.get(name)`](/api/models/) lists a model's `parts`, each with its `name`, `choices`, and `default`, so a tool can offer the parts of any model without knowing it.
 
 Models with parts are drawn as a node for each mesh rather than on the game's fast path for props, so they cost more to draw than plain props: they're meant for bodies, and a few showpiece props.
 
@@ -260,7 +260,7 @@ end)
 
 A value set before a player joins is still there when they read it, so there's nothing to resend to late joiners. Values go away with the entity.
 
-**A value can hold an entity**, like what a player is carrying. It's kept as the entity's id, so it costs no more to send than a number, and read back as the entity:
+A value can hold an entity, like what a player is carrying. It's kept as the entity's id, so it costs no more to send than a number, and read back as the entity:
 
 ```lua server given="player: ServerPlayer, crate: ServerEntity"
 player:setValue("my_mod:carrying", crate, { visibleTo = "owner" })
@@ -276,7 +276,7 @@ local carried = player:getEntity("my_mod:carrying") -- crate, or nil once it's g
 
 Attach an entity to another one, or to a person or one of their bones, and it moves with it: a hat on a head, a backpack on a spine, a holstered pistol on a thigh, a flag on a car, a lamp on a helmet. Your mod decides what's attached where and whether it's solid, and the game keeps it there.
 
-```lua given="player: ServerPlayer, car: ServerEntity"
+```lua server given="player: ServerPlayer, car: ServerEntity"
 local hat = Entities.spawn("my_mod:top_hat", player.position)
 hat:attachTo(player, { bone = "head", offset = vector.create(0, 0.12, 0) })
 
@@ -290,12 +290,12 @@ flag:attachTo(car, { offset = vector.create(0.6, 1.4, -1.8), collide = true })
 
 Calling `attachTo` again moves it. While attached it's held in place (`frozen` reads `true`) and only moves with what it hangs on. `detach()` leaves it where it is and gives back how it was: frozen or loose, solid or not, its own size.
 
-- **It follows every animation.** Each player's game puts it on the bone where that bone is in the frame it draws: walking, aiming, sitting, a playing animation, even a ragdoll. Its moves are never sent over the network, so a hundred hats cost no more bandwidth than one.
-- **The server places it** on the tick, where the bone is when the body stands as its rig was made, turned and moved with the person. That's where it bumps into things (with `collide`) and where zones see it.
-- **Your own hat** is only a shadow while you look out from under it in first person, so nothing on your head blocks your view.
-- **Things can hang on things**, like a feather on a hat, up to 8 deep. Nothing can hang on itself, or on anything hanging on it. People can't be attached: [seat](/api/seats/) them instead.
-- **Up to 32 things** can hang on one target.
-- **When the target goes away** (removed, or a player leaving), everything on it is let go on the next tick and falls as it was. Remove it yourself first if it should go too, like in `Events.PlayerLeft`.
+- It follows every animation. Each player's game puts it on the bone where that bone is in the frame it draws: walking, aiming, sitting, a playing animation, even a ragdoll. Its moves are never sent over the network, so a hundred hats cost no more bandwidth than one.
+- The server places it on the tick, where the bone is when the body stands as its rig was made, turned and moved with the person. That's where it bumps into things (with `collide`) and where zones see it.
+- Your own hat is only a shadow while you look out from under it in first person, so nothing on your head blocks your view.
+- Things can hang on things, like a feather on a hat, up to 8 deep. Nothing can hang on itself, or on anything hanging on it. People can't be attached: [seat](/api/seats/) them instead.
+- Up to 32 things can hang on one target.
+- When the target goes away (removed, or a player leaving), everything on it is let go on the next tick and falls as it was. Remove it yourself first if it should go too, like in `Events.PlayerLeft`.
 - Only props kept by the game's fast path (most models) can be drawn at another `scale`.
 
 Players' games read `attachedTo` and `attachedBone` too, and `Entities.attachedTo(target)`.
@@ -357,10 +357,10 @@ local Balloon = Entities.define("balloon", {
 Balloon:spawn(vector.create(0, 3, 0), { values = { lift = 120 } })
 ```
 
-- **Its state is in values.** A kind's `values` are each new one's starting values, and a spawn's `values` go over them. They're saved with the entity, so one that comes back from [`Entities.restore`](/api/entities/restore/) carries on where it was. `shown` lists the values every player's game sees and `ownerSees` the ones only its owner sees.
-- **It keeps its kind.** `entity.kind` names it, players' games know it, and saves keep it.
-- **What it does.** `onSpawned` runs after it's spawned or restored, and again for each one in the world when your mod reloads and defines the kind again. `onStep` runs each tick, or every `stepSeconds` seconds, spread over the ticks so a thousand don't all think at once. `onTouched` runs when it starts touching another entity or a person, with the point, the normal, and how fast they met, and `onParted` once when they stop touching (or the other is removed). `onHit` runs when it's damaged, `onUsed` when a player uses it, and `onRemoved` once it's gone.
-- **On players' games**, define it again by the same name in `client/` for `onSpawned` (when one comes into reach), `onStep` (each frame it's in reach), and `onRemoved` (when it leaves reach): flames, sounds, and lights that follow it.
-- **Spawning one**: `kind:spawn(position, options)`, `Entities.spawn("my_mod:balloon", position)`, or a spawn list item with `spawns = "balloon"`, added after the kind is defined. `kind:all()` lists those in the world.
+- Its state is in values. A kind's `values` are each new one's starting values, and a spawn's `values` go over them. They're saved with the entity, so one that comes back from [`Entities.restore`](/api/entities/restore/) carries on where it was. `shown` lists the values every player's game sees and `ownerSees` the ones only its owner sees.
+- It keeps its kind. `entity.kind` names it, players' games know it, and saves keep it.
+- `onSpawned` runs after it's spawned or restored, and again for each one in the world when your mod reloads and defines the kind again. `onStep` runs each tick, or every `stepSeconds` seconds, spread over the ticks so a thousand don't all think at once. `onTouched` runs when it starts touching another entity or a person, with the point, the normal, and how fast they met, and `onParted` once when they stop touching (or the other is removed). `onHit` runs when it's damaged, `onUsed` when a player uses it, and `onRemoved` once it's gone.
+- On players' games, define it again by the same name in `client/` for `onSpawned` (when one comes into reach), `onStep` (each frame it's in reach), and `onRemoved` (when it leaves reach): flames, sounds, and lights that follow it.
+- Spawn one with `kind:spawn(position, options)`, `Entities.spawn("my_mod:balloon", position)`, or a spawn list item with `spawns = "balloon"`, added after the kind is defined. `kind:all()` lists those in the world.
 
 In Base, balloons, thrusters, and hoverballs (base/tools), doors (base/doors), and drones (base/drones) are kinds. A game holds at most 256 kinds.

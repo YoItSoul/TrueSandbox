@@ -11,7 +11,7 @@ guide: /api/saving/
 
 Saves entities, with their joints, attachments, and values, as a plain table.
 
-```lua given="player: ServerPlayer"
+```lua server given="player: ServerPlayer"
 local saved = Entities.save(Entities.withTag(`build:{player.accountId}`))
 Database.table("builds"):set(`{player.accountId}:house`, saved)
 ```

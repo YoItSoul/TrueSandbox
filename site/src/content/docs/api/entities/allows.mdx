@@ -10,7 +10,7 @@ guide: /api/entities/#deciding-who-may-change-what
 
 Checks whether a player may grab, use tools on, or remove an entity.
 
-```lua given="player: ServerPlayer, crate: ServerEntity"
+```lua server given="player: ServerPlayer, crate: ServerEntity"
 if crate:allows(player) then
     crate:destroy()
 end

@@ -98,7 +98,7 @@ A server that loses its key file (`server.key`) knows everyone by new serverIds 
 
 With streamer mode on in the game's settings, `shownName` is `"Player 3"` for others and `"You"` for this player. Otherwise it's `name`. Show `shownName` wherever a name goes on screen, and your mod follows the setting as it changes.
 
-```lua
+```lua client
 for _, player in Players.all() do
     UI.label({ anchor = "top_left", text = player.shownName })
 end
@@ -192,7 +192,7 @@ A person's `position` is their middle, 0.9 m above their feet, so someone standi
 
 A player turns their own view with the mouse or stick, and their game tells the server where they look. A `rotation` on `respawn` or `teleport` turns their view for them, once: `y` turns them round (0 looks along -z, 90 along -x), and `x` tilts the view up (positive) or down. That's how a map's spawn points face the way they should. After that, the player turns from there as usual: the server doesn't hold their view, and nothing pulls it back.
 
-```lua given="player: ServerPlayer"
+```lua server given="player: ServerPlayer"
 -- Back at the north door, looking south into the room (along +z).
 player:respawn({ position = vector.create(0, 1, -8), rotation = vector.create(0, 180, 0) })
 ```
@@ -203,7 +203,7 @@ The turn reaches the player's game a moment later, so any look their game sent i
 
 A `velocity` on `teleport` sets the player moving at that speed, in meters a second, as they land in the new spot. In the air they carry it until they land. On the ground they slow as if they'd run there. That's how someone getting out of a moving car keeps going.
 
-```lua given="player: ServerPlayer, car: ServerEntity, door: vector"
+```lua server given="player: ServerPlayer, car: ServerEntity, door: vector"
 player:stand()
 player:teleport(door, { velocity = car.velocity })
 ```
@@ -232,7 +232,7 @@ A [reach](/api/session/#reach) hides people the same way, by distance instead of
 
 Secret positions are worked out from each player's eyes and the way they face, which suits first person. A game mode whose [camera](/api/cameras/) looks from above or from behind shows people the character can't see: behind a wall, round a corner, at their back. `player.sight` tells the server how this player really sees, so what's on their screen is sent and nothing more:
 
-```lua
+```lua server
 Events.PlayerSpawned:connect(function(player)
     player.sight = { radius = 30 }  -- everyone within 30 m of their character, about what a top-down view shows
 end)
@@ -253,7 +253,7 @@ Your own messages can still give a death away, so send them with care: a mod tha
 
 `player:moveTo(position)` walks the player there by the same way around walls and up ramps that [characters](/api/characters/) take ([Navigation](/api/navigation/)). It's how click to walk works: the player's game sends where they clicked, and the server decides.
 
-```lua given="WalkTo: NetDescriptor<{ position: vector }>"
+```lua server given="WalkTo: NetDescriptor<{ position: vector }>"
 Net.listen(WalkTo, function(sender, data)
     if sender.isAlive and vector.magnitude(data.position - sender.position) < 40 then
         sender:moveTo(data.position)
@@ -271,12 +271,12 @@ The walk stops when they get there, when they press a movement key, die, sit, or
 
 While a player spectates:
 
-- **Nobody else's game is sent where they are,** in every game mode. To everyone else they're out of sight, like someone behind a wall (`isOutOfSight` is `true` there), and their weapon isn't sent either. No other game is ever told they're spectating: `player.isSpectating` and `player.watching` are only set in their own game.
-- **They're not in the world.** Nothing collides with them, shots and raycasts go through them, `damage` does nothing, characters can't see them, and `Players.inRadius` leaves them out. Nobody hears them nearby, but a game mode can still let them talk by [radio](/api/voice/).
-- **What they press does nothing to the world.** Their triggers, use, and turning what they hold are ignored, and they can't spawn from the spawn list or use things. Their movement keys fly their camera, so `player.moveInput` reads as no keys pressed: anything a mod steers with it (a car they were in) stays still. Spectating stands them up from any seat.
-- **Your own messages still arrive from them.** Most are things a spectator should still do, like chatting, using a menu, voting, or the admin mod's watching keys, so the engine can't drop them for you. A handler that acts in the world on a key press (switching a light, throwing something) checks the sender first, next to `isAlive`: `if not player.isAlive or player.isSpectating then return end`.
-- **Their game is sent what the watched player's would be** about other people, since their body is kept with the one they watch. With secret positions or deaths, watching shows no more than that player could see. Free, they're sent what's around their camera.
-- **Their camera** is in the watched player's eyes, turning as they look, with neither body in the way. A client mod can show them from behind with a [camera rig](/api/cameras/) on the `"tool"` layer that follows them (`turnWith = "target"`). A game mode's own rig that follows `LocalPlayer` follows whoever they watch.
+- Nobody else's game is sent where they are, in every game mode. To everyone else they're out of sight, like someone behind a wall (`isOutOfSight` is `true` there), and their weapon isn't sent either. No other game is ever told they're spectating: `player.isSpectating` and `player.watching` are only set in their own game.
+- They're not in the world. Nothing collides with them, shots and raycasts go through them, `damage` does nothing, characters can't see them, and `Players.inRadius` leaves them out. Nobody hears them nearby, but a game mode can still let them talk by [radio](/api/voice/).
+- What they press does nothing to the world. Their triggers, use, and turning what they hold are ignored, and they can't spawn from the spawn list or use things. Their movement keys fly their camera, so `player.moveInput` reads as no keys pressed: anything a mod steers with it (a car they were in) stays still. Spectating stands them up from any seat.
+- Your own messages still arrive from them. Most are things a spectator should still do, like chatting, using a menu, voting, or the admin mod's watching keys, so the engine can't drop them for you. A handler that acts in the world on a key press (switching a light, throwing something) checks the sender first, next to `isAlive`: `if not player.isAlive or player.isSpectating then return end`.
+- Their game is sent what the watched player's would be about other people, since their body is kept with the one they watch. With secret positions or deaths, watching shows no more than that player could see. Free, they're sent what's around their camera.
+- Their camera is in the watched player's eyes, turning as they look, with neither body in the way. A client mod can show them from behind with a [camera rig](/api/cameras/) on the `"tool"` layer that follows them (`turnWith = "target"`). A game mode's own rig that follows `LocalPlayer` follows whoever they watch.
 
 | Member | What it is |
 | --- | --- |
@@ -291,7 +291,7 @@ You can't spectate yourself, or watch someone who is spectating. When the player
 
 Bans are kept in the server's [ban file](/host/admins/#the-ban-file) and last until they end or are removed. A banned player sees the reason, who banned them, and when it ends. They can send one [appeal](/host/admins/#appeals) for each ban, which mods hear about with [`Events.BanAppealed`](/api/events/ban-appealed/).
 
-```lua given="player: ServerPlayer, admin: ServerPlayer"
+```lua server given="player: ServerPlayer, admin: ServerPlayer"
 player:ban("Griefing", { duration = 24 * 3600, by = admin.name, note = "walls round the spawn" })
 Bans.add({ accountId = "key:81d0c4e2b7a95f3360de", name = "Dan", reason = "Cheating" })
 ```
@@ -328,10 +328,10 @@ A bot moves, fires, and uses things with what a player's game would send, so wal
 
 Only server code adds and drives bots. Nothing a player's game sends can. A mod that lets players add them, with a chat command say, checks [`Permissions.has`](/api/permissions/) first.
 
-- **A bot belongs to the mod that added it.** When that mod reloads or stops, its bots leave first, so a mod that adds bots when it starts has the same number after a reload.
-- **It has no account,** so `accountId` and `serverId` are `nil`, it can't be banned (`ban` is an error, so `kick` it), and `pingSeconds` is 0. To test what you keep by account, give it a made-up one: `Players.addBot({ accountId = "bot:seller" })` sets both ids, the same each time for that name on this server. See [`Players.addBot`](/api/players/add-bot/).
-- **It has no game of its own,** so anything sent only to a player's game (UI, `Net.sendTo`, values only their owner sees) goes nowhere. What a bot needs to know, your server code reads.
-- **It never takes a person's place.** People can join up to `max_players` however many bots there are, and the server list counts people only. When someone joins, a mode that fills empty places with bots sends one away itself.
+- A bot belongs to the mod that added it. When that mod reloads or stops, its bots leave first, so a mod that adds bots when it starts has the same number after a reload.
+- It has no account, so `accountId` and `serverId` are `nil`, it can't be banned (`ban` is an error, so `kick` it), and `pingSeconds` is 0. To test what you keep by account, give it a made-up one: `Players.addBot({ accountId = "bot:seller" })` sets both ids, the same each time for that name on this server. See [`Players.addBot`](/api/players/add-bot/).
+- It has no game of its own, so anything sent only to a player's game (UI, `Net.sendTo`, values only their owner sees) goes nowhere. What a bot needs to know, your server code reads.
+- It never takes a person's place. People can join up to `max_players` however many bots there are, and the server list counts people only. When someone joins, a mode that fills empty places with bots sends one away itself.
 
 A game mode that fills its empty places with bots says `fills_with_bots = true` in its `mod.toml`, so the host's menu offers them when the game starts, and reads the host's choice with [`Session.bots()`](/api/session/bots/). See [bots that fill a game](/api/session/#bots-that-fill-a-game).
 

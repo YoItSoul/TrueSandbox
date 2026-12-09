@@ -11,7 +11,7 @@ guide: /api/entities/#changing-an-entity
 
 Fades an entity out on every client, then removes it. `character:fadeOut` does the same for a character.
 
-```lua given="piece: ServerEntity"
+```lua server given="piece: ServerEntity"
 piece:fadeOut(3)
 -- Or burn it away, with a glowing orange edge.
 piece:fadeOut(1.5, { style = "dissolve", color = Color.new(1, 0.5, 0.1) })

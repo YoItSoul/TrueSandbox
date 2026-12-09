@@ -11,7 +11,7 @@ guide: /api/players/#bans
 
 Kicks the player and bans their account and address.
 
-```lua given="player: ServerPlayer, admin: ServerPlayer"
+```lua server given="player: ServerPlayer, admin: ServerPlayer"
 player:ban("Griefing", { duration = 24 * 3600, by = admin.name })
 ```
 

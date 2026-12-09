@@ -11,7 +11,7 @@ guide: /api/players/#grabbing-objects
 
 Starts holding a loose object in front of the player.
 
-```lua given="player: ServerPlayer, crate: ServerEntity"
+```lua server given="player: ServerPlayer, crate: ServerEntity"
 if crate:allows(player) then
     player:grab(crate, { distance = 2.5, keepFacing = true })
 end

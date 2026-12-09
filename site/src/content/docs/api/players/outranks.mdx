@@ -10,7 +10,7 @@ guide: /api/roles/#ranks
 
 Checks whether a player's rank is above another's, for mods that act on people (jail, cuffs, a fine). Roles never change it, so a VIP never outranks staff.
 
-```lua given="officer: ServerPlayer, suspect: ServerPlayer"
+```lua server given="officer: ServerPlayer, suspect: ServerPlayer"
 if officer:can("rp:arrest") and officer:outranks(suspect) then
     suspect:teleport(vector.create(0, 1, 40)) -- off to the cells
 end

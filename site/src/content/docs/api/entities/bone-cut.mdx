@@ -12,7 +12,7 @@ import Example from '../../../../components/Example.astro';
 
 Takes a bone and every bone under it off its parent, for good. The two pieces move apart: the joint between them is gone, and each piece is drawn on its own, with the skin at the cut closed to a point.
 
-```lua given="forearm: ServerEntityBone"
+```lua server given="forearm: ServerEntityBone"
 forearm:cut()
 print(forearm.isCut) -- true
 ```

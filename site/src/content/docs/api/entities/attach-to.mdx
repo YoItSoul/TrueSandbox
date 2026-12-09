@@ -11,7 +11,7 @@ guide: /api/entities/#attaching-things
 
 Attaches an entity to another entity, a person, or one of their bones.
 
-```lua given="player: ServerPlayer"
+```lua server given="player: ServerPlayer"
 local hat = Entities.spawn("my_mod:top_hat", player.position)
 hat:attachTo(player, { bone = "head", offset = vector.create(0, 0.12, 0) })
 ```

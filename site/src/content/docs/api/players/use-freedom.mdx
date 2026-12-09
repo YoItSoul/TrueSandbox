@@ -10,7 +10,7 @@ guide: /api/freedoms/
 
 Turns a [freedom](/api/freedoms/) on for a player. It works only when [`player:canUse`](/api/players/can-use/) says so. It isn't an admin action, so it's never logged: Base's keys and `/noclip` call it for the player who asked.
 
-```lua given="player: ServerPlayer"
+```lua server given="player: ServerPlayer"
 if player:usesFreedom("noclip") then
     player:stopUsingFreedom("noclip")
 else

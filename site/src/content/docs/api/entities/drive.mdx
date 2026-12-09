@@ -11,7 +11,7 @@ guide: /api/vehicles/
 
 Sets a vehicle's controls until you change them.
 
-```lua given="buggy: ServerEntity"
+```lua server given="buggy: ServerEntity"
 buggy:drive({ throttle = 1, steer = -0.5 })
 ```
 
@@ -23,7 +23,7 @@ buggy:drive({ throttle = 1, steer = -0.5 })
 
 `entity.controls` reads back what the vehicle is driven with now, on the server: every field of `DriveControls`, with `power` already multiplied by its `enginePower` and `throttle` 0 while its engine is off. A trailer can brake with the vehicle that tows it this way. It's only on the server, and it's `nil` for an entity that isn't a vehicle.
 
-```lua given="trailer: ServerEntity, tower: ServerEntity"
+```lua server given="trailer: ServerEntity, tower: ServerEntity"
 local controls = tower.controls
 if controls then
     trailer:drive({ brake = controls.brake })

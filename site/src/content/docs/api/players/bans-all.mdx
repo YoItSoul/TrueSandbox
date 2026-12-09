@@ -11,7 +11,7 @@ guide: /api/players/#bans
 
 Gives back every active ban.
 
-```lua
+```lua server
 for _, ban in Bans.all() do
     print(ban.name, ban.reason, ban.expiresAt)
 end
