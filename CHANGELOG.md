@@ -166,6 +166,8 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 - **Servers without a screen log what they're loading**, each step with its progress, like `Loading doors (18 of 51)`, at most every 5 seconds a step, so a long map load never looks frozen. Every game, with a screen or not, also writes each loading step to its log with the seconds since it started.
 
 ### Fixed in 0.2
+- **Menus on a controller.** `menu:open()` opens beside the focused widget on a controller instead of at the mouse, and B on an open menu closes only the menu, not the window under it too. Deleting a save leaves the focus on the name box, and the Options and FREEDOMS headings line up with the menu's others. Docs: [menu:open()](https://truedocs.studioblack.dev/api/ui/menu-open/).
+- **Changing seats with a controller.** In a vehicle, hold crouch (B) and press right or left on the D-pad for the next or previous free seat. Before, only crouch and a number key did it, which a controller doesn't have. Both are in the key settings under Vehicles.
 - **Picking with a controller.** The first A on Pick keeps what the pick bar opened with, instead of unpicking it, and What to do is off while nothing is picked, so the d-pad passes over it.
 - **One B goes back one step.** When the window holding the focus listens to `backPressed`, only that window hears the press. Before, every listening widget on screen did, so B in the C menu's "What to do" also ended the whole pick. Docs: [Widget options](https://truedocs.studioblack.dev/api/ui/widget-options/).
 - **The main menu keeps a controller where it is.** Right from PLAY stays on it, and Down from Try again on an empty server list stays put. Before, they jumped across the screen to the top bar and the filters.

@@ -6,7 +6,9 @@
 -- Use (E) gets you into the vehicle you're looking at, or out of the
 -- one you're in; the server handles that (see server/vehicles.luau).
 -- Crouch (Ctrl) and a seat's number change seats; the number keys on
--- their own still change weapons, so passengers keep theirs.
+-- their own still change weapons, so passengers keep theirs. On a
+-- controller, hold crouch (B) and press right or left on the D-pad for
+-- the next or previous free seat.
 -- While you ride, the camera circles the vehicle with your mouse: a
 -- camera rig on the "tool" layer that follows the vehicle and turns
 -- with your look (turnWith = "look"), so it sits behind where you
@@ -60,6 +62,54 @@ Events.KeyPressed:connect(function(key)
     if vehicle.seats[seat] and LocalPlayer.seatNumber ~= seat then
         Net.send(Shared.ChangeSeat, { seat = seat })
     end
+end)
+
+-- A controller has no number keys, so it steps instead: with crouch (B)
+-- held, D-pad right asks for the next seat round the vehicle and left
+-- for the one before, passing seats someone sits in. Two actions of
+-- our own, so players can move them in their key settings. Like the
+-- numbers, they only count with crouch held, so a stray press never
+-- moves a driver.
+local nextSeat = Input.action("vehicles_next_seat", {
+    buttons = { "DpadRight" },
+    title = "Next seat (hold crouch)",
+    category = "Vehicles",
+})
+local previousSeat = Input.action("vehicles_previous_seat", {
+    buttons = { "DpadLeft" },
+    title = "Previous seat (hold crouch)",
+    category = "Vehicles",
+})
+
+-- The first free seat `step` at a time round the vehicle from `from`.
+local function freeSeatFrom(vehicle: Entity, from: number, step: number): number?
+    local count = #vehicle.seats
+    for turn = 1, count - 1 do
+        local seat = (from - 1 + step * turn) % count + 1
+        if not vehicle.seats[seat].occupant then
+            return seat
+        end
+    end
+    return nil
+end
+
+local function stepSeat(step: number)
+    local vehicle = if LocalPlayer:isValid() then LocalPlayer.seat else nil
+    if not vehicle or not crouch:isDown() then
+        return
+    end
+    pickedSeat = true
+    local seat = freeSeatFrom(vehicle, LocalPlayer.seatNumber or 1, step)
+    if seat then
+        Net.send(Shared.ChangeSeat, { seat = seat })
+    end
+end
+
+nextSeat.pressed:connect(function()
+    stepSeat(1)
+end)
+previousSeat.pressed:connect(function()
+    stepSeat(-1)
 end)
 
 -- ============================================================

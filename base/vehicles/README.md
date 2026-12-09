@@ -6,7 +6,7 @@ Get in and drive: look at a vehicle and press **Use** (E) to get in, in the free
 
 **Playing it**
 
-- **Crouch** (Ctrl) and **1** to **9** move you to another seat; the number keys on their own still change weapons. The driver's weapons are put away while they drive, and passengers keep theirs. Forward and back are the throttle, and back brakes before it reverses. Left and right steer, jump pulls the handbrake, which locks the back wheels for a slide, and holding run drops a gear for more pull. Only the driver's seat drives.
+- **Crouch** (Ctrl) and **1** to **9** move you to another seat; the number keys on their own still change weapons. On a controller, hold crouch (B) and press right or left on the D-pad for the next or previous free seat. The driver's weapons are put away while they drive, and passengers keep theirs. Forward and back are the throttle, and back brakes before it reverses. Left and right steer, jump pulls the handbrake, which locks the back wheels for a slide, and holding run drops a gear for more pull. Only the driver's seat drives.
 - The camera circles the vehicle with your mouse; tapping crouch (Ctrl) on its own switches to your own eyes in the seat and back.
 - The driver holds **J** (the right stick on a controller) to sound the horn. It's an action of its own, so players can move it in their key settings.
 - The driver presses **;** (Semicolon, or down on a controller's D-pad) for cruise control, which holds the speed they're going until they brake, pull the handbrake, steer hard, or press it again. Holding forward goes faster as usual, and letting go comes back to the speed that was set. Each step shows as a toast. It's an action of its own too, under Vehicles in the key settings.

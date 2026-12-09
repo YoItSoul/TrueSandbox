@@ -21,6 +21,7 @@
 -- don't carry theirs over: that server's own settings decide.
 -- ============================================================
 
+local Inset = require("./inset")
 local Layout = require("./layout")
 local Shared = require("../../shared/server_tab")
 
@@ -66,7 +67,7 @@ end
 
 local function build(page: UIPanel, onMay: (may: boolean) -> ()): ServerOptions
     local holder = UI.panel({ parent = page, gap = Layout.SMALL_GAP, visible = false })
-    UI.label({ parent = holder, text = "FREEDOMS", role = "heading" })
+    UI.label({ parent = Inset.column(holder, 0), text = "FREEDOMS", role = "heading" })
     local card = UI.panel({
         parent = holder,
         box = "card",

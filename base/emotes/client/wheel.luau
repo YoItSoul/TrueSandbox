@@ -16,6 +16,9 @@ local wheelKey = Input.action("emote_wheel", {
     category = "Menus",
 })
 local pause = Input.action("pause")
+-- In a vehicle, crouch held with D-pad right asks for the next seat
+-- (vehicles), so the wheel stays shut then.
+local crouch = Input.action("crouch")
 
 local parts: { UIWidget } = {}
 local hovered: string? = nil
@@ -82,6 +85,9 @@ wheelKey.pressed:connect(function()
         return
     end
     if not LocalPlayer.isAlive or LocalPlayer.isSpectating then
+        return
+    end
+    if LocalPlayer.seat and crouch:isDown() then
         return
     end
     pressedAt = Timers.now()

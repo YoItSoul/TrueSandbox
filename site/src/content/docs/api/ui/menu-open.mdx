@@ -8,7 +8,7 @@ related: [UI.menu]
 guide: /api/ui/#tabs-dropdowns-sections-and-menus
 ---
 
-Shows a menu at the mouse.
+Shows a menu at the mouse. On a controller, it opens beside the widget that has the focus. It always fits on the screen, and B closes only the menu.
 
 ```lua given="tile: UICard"
 local actions = UI.menu({ items = { "Spawn", "Hide" } })

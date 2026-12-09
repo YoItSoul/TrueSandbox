@@ -8,6 +8,7 @@
 -- never end up dark text on a dark panel.
 -- ============================================================
 
+local Inset = require("./inset")
 local Layout = require("./layout")
 local Memory = require("./memory")
 local Theme = require("./theme")
@@ -33,7 +34,7 @@ end
 local function build(parent: UIParent): UIPanel
     local options = Memory.current().options
     local panel = UI.panel({ parent = parent, gap = Layout.GAP, visible = false })
-    UI.label({ parent = panel, text = "Options", role = "heading" })
+    UI.label({ parent = Inset.column(panel, 0), text = "Options", role = "heading" })
     local card = UI.panel({
         parent = panel,
         box = "card",

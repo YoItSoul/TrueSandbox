@@ -432,6 +432,9 @@ local function build(parent: UIParent, say: (text: string) -> ()): SavesPage
         isDeleteArmed = false
         picked = nil
         Net.send(Shared.DeleteSave, { id = save.id })
+        -- Load and Delete go with the save, so a controller would be
+        -- left on nothing: the name box stays, with Save this map under.
+        nameField:focus()
     end)
 
     Layout.onRefresh(function()
