@@ -36,3 +36,10 @@ Animation.setFootPlacement(statue, nil)
 | `mostDrop` | `number?` | How far the body may be lowered to the ground below a foot, from 0 to 1 meter. The default is 0.35. |
 
 The server decides it, and it reaches every player's game with the person. Feet are found on any body: through its [rig](/api/animation/#your-own-rig) for a humanoid, or from the `legs` its [models.toml](/start/mod-format/#modelstoml) names, any number of them. To put one foot somewhere, like on a pedal, use [`Animation.reach`](/api/animation/reach/).
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| `mostLift` or `mostDrop` is out of range. | `mostLift goes from 0 to 1, not 2.` |
+| An option it doesn't have. | `Animation.setFootPlacement doesn't take "off". It takes on, mostLift, mostDrop.` |

@@ -50,19 +50,19 @@ A hand or foot sent onto a surface rests on it the way a person's would: the mid
 
 Which way the surface faces comes from the target:
 
-- **A named point:** its `rotation`. The point's up, after the rotation, is the way the surface faces. The open kart's pedals lean forward 45 degrees, so each pedal's point is on the middle of its face, tipped back 45 degrees, and the driver's soles lie flat on them:
+- For a named point, it's the point's `rotation`. The point's up, after the rotation, is the way the surface faces. The open kart's pedals lean forward 45 degrees, so each pedal's point is on the middle of its face, tipped back 45 degrees, and the driver's soles lie flat on them:
 
     ```toml title="assets/models.toml"
     points = { pedal_l = { offset = [0.12, 0.409, 0.251], rotation = [-45, 0, 0] }, pedal_r = { offset = [-0.12, 0.409, 0.251], rotation = [-45, 0, 0] } }
     ```
 
-- **A plain point, a thing, or a person:** the game finds the surface with rays, along the reach and down from above, like the top of a crate.
+- For a plain point, a thing, or a person, the game finds the surface with rays, along the reach and down from above, like the top of a crate.
 
 <Example name="vehicles/open_kart" picture />
 
 ## Holding a gun
 
-A person holding a weapon whose model (its `viewModel`, or else its `model`) has a [`hand_l` point](/api/models/points/) gets their left hand put there on every player's game, under the handguard, by default. `reach` with the left hand wins over that; `nil` goes back to it, and `false` keeps the hand with its animation. Give your gun's model a `hand_l` point in [models.toml](/start/mod-format/#modelstoml) or a `point_hand_l` node in its file:
+A person holding a weapon whose model (its `viewModel`, or else its `model`) has a [`hand_l` point](/api/models/points/) gets their left hand put there on every player's game, under the handguard, by default. `reach` with the left hand wins over that. `nil` goes back to it, and `false` keeps the hand with its animation. Give your gun's model a `hand_l` point in [models.toml](/start/mod-format/#modelstoml) or a `point_hand_l` node in its file:
 
 ```toml title="assets/models.toml"
 [[model]]
@@ -87,7 +87,7 @@ points = { hand_l = { offset = [0, -0.015, -0.2] } }
 | `limb` is something else. | `A limb is "left" or "right" for a hand, or "leftFoot" or "rightFoot" for a foot, not "middle".` |
 | `target` is `true`. | `Animation.reach takes false to keep a hand with its animation, not true. Give a point, an entity, or nil.` |
 | The table has no `entity`. | `Animation.reach's target table names an entity, like { entity = gun, point = "hand_l" }.` |
-| The thing has no point by that name. | The message lists its points. |
+| The thing has no point by that name. | `"my_mod:rifle" has no point named "grip". Its points are ...`, with its points. |
 | The model has no points at all. | `"crates:crate_small" has no points. Add them with points in models.toml, or point_<name> nodes in its file.` |
-| The body has no bone by that name. | The message lists some it has. |
-| An option it doesn't have. | The message names it. |
+| The body has no bone by that name. | `The body has no bone named "claw_l". Its bones include ...`, with a few it has. |
+| An option it doesn't have. | `Animation.reach doesn't take "angle". It takes weight, bone.` |

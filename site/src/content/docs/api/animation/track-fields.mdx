@@ -10,7 +10,7 @@ guide: /api/animation/#tracks
 
 The fields and signals of a clip that's playing. Its time comes from the server's clock, which moves on the fixed tick, so markers and ends fire the same at any frame rate.
 
-```lua given="guard: Character"
+```lua server given="guard: Character"
 local swing = Animation.play(guard, "pick_up", { markers = { grab = 2.5 } })
 swing.markerReached:connect(function(marker)
     print(marker)
@@ -18,11 +18,11 @@ end)
 swing.speed = 1.5
 ```
 
-## Returns
+## Fields
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
-| `clip`, `layer` |  | What it plays, and on which layer. |
+| `clip`, `layer` | `string`, `number` | What it plays, and on which layer. |
 | `duration` | `number` | How long the clip is, in seconds. |
 | `isLooping` | `boolean` | Whether it goes round. |
 | `time` | `number` | How many seconds into the clip it is. Set it to jump there. |
@@ -39,5 +39,5 @@ A track's signals, and the handlers connected to them, are freed at the end of t
 | When | Error |
 | --- | --- |
 | You read a field after the track stopped. | `This animation track has stopped, or another clip took its layer. Check track.isPlaying before using it.` |
-| You change a field other than `speed`, `time`, or `weight`. | `An animation track's speed, time, and weight can change; "clip" can't.` |
+| You change a field other than `speed`, `time`, or `weight`. | `An animation track's speed, time, and weight can change, but "clip" can't.` |
 | You read a field tracks don't have. | `Animation tracks have no field named "name".` |

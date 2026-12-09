@@ -11,7 +11,7 @@ guide: /api/animation/#playing-and-stopping
 
 Plays one of a body's clips on a player, a bot, a character, or a ragdoll. Every player's game shows it at the same moment.
 
-```lua given="guard: Character"
+```lua server given="guard: Character"
 Animation.play(guard, "look_around", { layer = 1, bones = { "spine_01" }, looping = true })
 ```
 
@@ -57,7 +57,7 @@ Animation.play(guard, "look_around", { layer = 1, bones = { "spine_01" }, loopin
 | The pack names a rig nobody defined. | `"my_dances:wave" was made on the rig "my_dances:lizard", which no mod has defined. Define it with Animation.defineRig.` |
 | You give `rootMotion` for a player or a ragdoll. | `rootMotion moves characters and bots. A player moves with their own keys and a ragdoll with its position, so their clips play in place.` |
 | `bones` names a bone the body doesn't have. | `The body has no bone named "tail", by its own name or the humanoid's.` |
-| `bones` has more than 32 names. | `bones takes at most 32 bones; each brings every bone under it.` |
+| `bones` has more than 32 names. | `bones takes at most 32 bones, and each brings every bone under it.` |
 | `layer` isn't a whole number from 0 to 7. | `layer is a whole number, from 0 (drawn first) to 7.` |
 | A number is out of its range. | The message gives the range, like `speed goes from 0 to 10.` |
 | 4,096 people and ragdolls are already playing clips. | `At most 4096 people and ragdolls can play animations at once. Stop some first.` |

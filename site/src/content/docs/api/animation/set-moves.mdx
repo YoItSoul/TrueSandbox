@@ -11,7 +11,7 @@ guide: /api/animation/#moving-with-no-clips-of-your-own
 
 Puts moves that [`Animation.defineMoves`](/api/animation/define-moves/) named on one person (a player, a bot, or a character). They stand, walk, run, and crouch on those clips on every player's game, while everyone else keeps the usual ones. `nil` takes them off again.
 
-```lua given="SHAMBLE: string"
+```lua server given="SHAMBLE: string"
 local zombie = Characters.spawn(vector.create(0, 1, 0), { name = "Zombie" })
 Animation.setMoves(zombie, SHAMBLE)
 print(Animation.movesOf(zombie)) -- "my_mod:shamble"
@@ -26,7 +26,7 @@ print(Animation.movesOf(zombie)) -- "my_mod:shamble"
 
 `Animation.movesOf(person)` names the set a person moves on, or `nil`. It works on players' games too.
 
-The server decides who moves on what, and sends the set's name with the person. Each player's game looks the name up in the sets it defined, so define them in `shared/`; a game that doesn't know the name plays the usual clips. The server poses hitboxes from the same clips, so shots land where the body is drawn. They come before the body's own clips, so a zombie shambles in any body, even one that brings its own walk. A clip on any layer still plays over them.
+The server decides who moves on what, and sends the set's name with the person. Each player's game looks the name up in the sets it defined, so define them in `shared/`. A game that doesn't know the name plays the usual clips. The server poses hitboxes from the same clips, so shots land where the body is drawn. They come before the body's own clips, so a zombie shambles in any body, even one that brings its own walk. A clip on any layer still plays over them.
 
 Far away, each body on each set of moves is baked once, like any body on the shared clips, so a far crowd on the same moves is drawn the cheap way.
 
