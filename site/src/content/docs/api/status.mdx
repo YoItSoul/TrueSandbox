@@ -49,7 +49,7 @@ Every field is on [`Status.define`](/api/status/define/).
 | `"refresh"` | Starts its time again |
 | `"stack"` | Adds `stacks` (1 to start with), up to `maxStacks`, and starts its time again |
 | `"extend"` | Adds the new time to what's left |
-| `"keep"` | Does nothing: it runs out first. Good for stuns, so nobody can be stunned forever |
+| `"keep"` | Does nothing, so it runs out first. It's good for stuns, so nobody can be stunned forever |
 
 Applying it again never changes when it ticks, so something refreshed every moment, like standing in fire, still ticks every `tickSeconds`.
 
@@ -73,10 +73,10 @@ A status has its full `name`, its `stacks`, its `secondsLeft`, its `duration`, a
 
 | Event | Where | When |
 | --- | --- | --- |
-| `Events.StatusAdded` | Server, client | `(target, status)`: it went on |
-| `Events.StatusChanged` | Server, client | `(target, status)`: it was applied again, so its stacks or time changed |
-| `Events.StatusRemoved` | Server | `(target, status, reason)`: it ended. `reason` is `"ended"` (its time ran out), `"removed"` (`Status.remove`), or `"died"` |
-| `Events.StatusRemoved` | Client | `(target, status)`: it ended, or this player may no longer see it |
+| `Events.StatusAdded` | Server, client | It went on. Handlers get `(target, status)`. |
+| `Events.StatusChanged` | Server, client | It was applied again, so its stacks or time changed. Handlers get `(target, status)`. |
+| `Events.StatusRemoved` | Server | It ended. Handlers get `(target, status, reason)`, and `reason` is `"ended"` (its time ran out), `"removed"` (`Status.remove`), or `"died"` |
+| `Events.StatusRemoved` | Client | It ended, or this player may no longer see it. Handlers get `(target, status)`. |
 
 `target` is always the thing's entity. For a person, `Players.fromEntity(target)` gives the player.
 
@@ -91,7 +91,7 @@ A player's game only knows the statuses its `visibleTo` lets it see. `Status.of(
 `secondsLeft` counts down on the player's game by itself, so a bar can follow it every frame without asking the server.
 
 <Aside type="note">
-Statuses tick on the server's fixed tick (60 times a second, or the server's own rate), never on frames, so how fast a player's game draws can't change how long a status lasts or how often it ticks. A player's game is told when a status starts, stacks, or ends, and when its time is reset, at most twice a second: never every frame.
+Statuses tick on the server's fixed tick (60 times a second, or the server's own rate), never on frames, so how fast a player's game draws can't change how long a status lasts or how often it ticks. A player's game is told when a status starts, stacks, or ends, and when its time is reset, at most twice a second, so never every frame.
 </Aside>
 
 ## What a status can do

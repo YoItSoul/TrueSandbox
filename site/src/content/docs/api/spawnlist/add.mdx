@@ -68,7 +68,8 @@ Spawnlist.add({
 | `ragdoll` on a model that isn't rigged. | `"Small crate" is a ragdoll, so it spawns a rigged model (kind = "rig").` |
 | `attachments` without `gives`. | `"Small crate" has attachments but gives no weapon to put them on.` |
 | `previewModel` is a model that isn't loaded. | `"Small crate" has a previewModel named "crates:crate_huge", and there is no model by that name.` |
-| A part or choice the model doesn't have. | The message names it. |
+| `parts` names a part the model doesn't have. | `"bodies:open_mannequin" has no part named "hat". Its parts: body.` |
+| `parts` names a choice the part doesn't have. | `Part "body" of "bodies:open_mannequin" has no choice "red". Its choices: body.` |
 | `restrictTo.values` isn't shaped right. | `restrictTo.values must look like { rank = { "admin" } }.` |
 | `restrictTo.permission` isn't a permission or a name. | `restrictTo.permission is a permission, or its name.` |
 | A field it doesn't have. | The message names the field and lists the ones it has. |

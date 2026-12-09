@@ -11,7 +11,7 @@ guide: /api/status/#defining-one
 
 Says what a timed state like burning or bleeding is, once, so you can put it on anyone. The game counts down its time, runs its `onTick` on the server's fixed tick, and ends it.
 
-```lua
+```lua server
 local BURNING = Status.define("burning", {
     duration = 4,
     tickSeconds = 0.5,
@@ -54,5 +54,7 @@ local BURNING = Status.define("burning", {
 | `onTick` without `tickSeconds`. | `A status with an onTick function needs tickSeconds, how often it runs, like tickSeconds = 1.` |
 | `tickSeconds` without `onTick`. | `A status with tickSeconds needs an onTick function to run.` |
 | `tickSeconds` is below 0.05. | `tickSeconds must be at least 0.05: twenty ticks a second at most.` |
-| `stacking` or `visibleTo` isn't one of its words. | The message lists them. |
+| `stacking` isn't one of its words. | `stacking must be "refresh", "stack", "extend", or "keep".` |
+| `visibleTo` isn't one of its words. | `visibleTo must be "server", "owner", or "everyone".` |
+| `onTick` isn't a function. | `onTick must be a function, like onTick = function(target, status) end.` |
 | `maxStacks` isn't a whole number from 1 to 1000. | `maxStacks must be a whole number from 1 to 1000.` |

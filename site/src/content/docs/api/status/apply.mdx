@@ -11,7 +11,7 @@ guide: /api/status/#putting-one-on-and-taking-it-off
 
 Puts a status on a player, a character, or any entity.
 
-```lua given="BURNING: StatusDescriptor, hit: PlayerHit"
+```lua server given="BURNING: StatusDescriptor, hit: PlayerHit"
 Status.apply(hit.target, BURNING, { owner = hit.attacker })
 ```
 

@@ -10,7 +10,7 @@ guide: /api/status/
 
 Lists every status any mod defined, in order of their full names.
 
-```lua
+```lua server
 for _, status in Status.all() do
     print(status.name, status.duration)
 end
