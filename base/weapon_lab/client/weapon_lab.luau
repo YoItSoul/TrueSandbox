@@ -56,6 +56,20 @@ local picked = 1
 local stepIndex = 2
 local isActive = false
 
+-- The lab looks at your gun each frame only while it's on: from the
+-- first time you open it until you press Stop (section 6).
+local everyFrame: () -> ()
+local frameListener: Connection? = nil
+local function setActive(on: boolean)
+    isActive = on
+    if on and not frameListener then
+        frameListener = Events.Update:connect(everyFrame)
+    elseif not on and frameListener then
+        frameListener:disconnect()
+        frameListener = nil
+    end
+end
+
 local function currentTarget(): Target
     return TARGETS[picked]
 end
@@ -207,7 +221,7 @@ view.copy.pressed:connect(function()
 end)
 
 view.stop.pressed:connect(function()
-    isActive = false
+    setActive(false)
     view.window.visible = false
 end)
 
@@ -258,7 +272,7 @@ local function toggle()
         Log.info("Take out a gun first: the Weapon Lab lines up the one you hold.")
         return
     end
-    isActive = true
+    setActive(true)
     view.window.visible = not view.window.visible
     if view.window.visible then
         refreshIfOpen()
@@ -306,7 +320,7 @@ for _, step in NUDGES do
     end)
 end
 
-Events.Update:connect(function()
+function everyFrame()
     local name = heldWeaponName()
     if not isActive or not name then
         view.window.visible = false
@@ -316,4 +330,4 @@ Events.Update:connect(function()
     if view.window.visible and name ~= shownWeapon then
         refreshWindow(name)
     end
-end)
+end

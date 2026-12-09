@@ -185,7 +185,13 @@ local function showSign(player: Player): boolean
     return true
 end
 
-Events.Update:connect(function()
+-- The signs follow heads, so they're placed each frame, but only
+-- while someone talks. Someone starting (TalkingChanged) starts the
+-- frames, and the first frame with nobody talking hides everything
+-- and stops them.
+local frameListener: Connection? = nil
+
+local function everyFrame()
     local talking: { string } = {}
     local signed: { [string]: boolean } = {}
     local isPlaying = LocalPlayer.isAlive
@@ -215,7 +221,25 @@ Events.Update:connect(function()
     if isTalking then
         heardBy.text = heardByText()
     end
+    if #talking == 0 and not isTalking and frameListener then
+        frameListener:disconnect()
+        frameListener = nil
+    end
+end
+
+local function followTalking()
+    if not frameListener then
+        frameListener = Events.Update:connect(everyFrame)
+    end
+end
+
+Events.TalkingChanged:connect(function(_player, isTalking)
+    if isTalking then
+        followTalking()
+    end
 end)
+-- Anyone already talking as this loads is found on the first frame.
+followTalking()
 
 Events.PlayerLeft:connect(function(player)
     local sign = signs[player.matchId]

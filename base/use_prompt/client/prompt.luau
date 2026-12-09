@@ -61,7 +61,43 @@ local corners = UI.canvas({
 
 local aim = Input.action("aim")
 
-Events.Update:connect(function()
-    local isLooking = LocalPlayer.isAlive and LocalPlayer.seat == nil and not aim:isDown() and not Input.isMouseFree()
-    corners.visible = isLooking and Use.targetOf(LocalPlayer) ~= nil
-end)
+-- What you'd use changes as you look round, so it's asked each frame,
+-- but only while the corners could show. Dying, sitting down, aiming,
+-- or a menu freeing the pointer stops the frames and hides them, and
+-- the opposite starts them again.
+local function isLooking(): boolean
+    return LocalPlayer:isValid() and LocalPlayer.isAlive and LocalPlayer.seat == nil and not aim:isDown() and not Input.isMouseFree()
+end
+
+local function everyFrame()
+    corners.visible = Use.targetOf(LocalPlayer) ~= nil
+end
+
+local frameListener: Connection? = nil
+
+local function followLooking()
+    if isLooking() and not frameListener then
+        frameListener = Events.Update:connect(everyFrame)
+    elseif not isLooking() and frameListener then
+        frameListener:disconnect()
+        frameListener = nil
+        corners.visible = false
+    end
+end
+
+-- Your player only exists once you spawn, so we start listening then.
+local isListening = false
+local function listenToSeat()
+    if LocalPlayer:isValid() and not isListening then
+        isListening = true
+        LocalPlayer.seatChanged:connect(followLooking)
+    end
+    followLooking()
+end
+
+aim.pressed:connect(followLooking)
+aim.released:connect(followLooking)
+Events.MouseFreeChanged:connect(followLooking)
+Events.LocalPlayerDied:connect(followLooking)
+Events.LocalPlayerSpawned:connect(listenToSeat)
+listenToSeat()
