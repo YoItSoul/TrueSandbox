@@ -1,0 +1,53 @@
+---
+title: Work only while it's needed
+description: Run a frame listener only while it has work, follow events instead of checking, and measure what's left.
+---
+
+import Example from '../../../components/Example.astro';
+
+A listener on `Events.Update` or `Events.FixedUpdate` runs every frame or tick, even when it has nothing to do. Each call costs a little, and a game with dozens of mods pays for all of them. Base's own mods run nothing each frame while you stand still, and yours can do the same.
+
+## Connect a frame listener only while there's work
+
+Connect the listener when there's something to do, and let it disconnect itself once there's nothing left. Keep the connection in a variable, so you never connect twice. Disconnect on the first frame with no work, after that frame has hidden whatever it showed.
+
+The ammo count below runs each frame only while you hold a gun that uses ammo. Drawing a weapon starts it, and the first frame without a gun hides the count and stops it.
+
+<Example name="idle-work/ammo_count" />
+
+On the server, the same goes for `Events.FixedUpdate`: a door that's swinging needs each tick, and a door standing still needs none.
+
+## Pick up the state at load
+
+An event only tells you about changes after you connect to it. A player can join with a gun already out, and a mod can reload in the middle of a match. So call your follow function once when the script loads, as `followGun()` does above. The server side does the same: `pistol.luau` hands a pistol to everyone already playing, as well as to each player who spawns later.
+
+`LocalPlayer` only exists once you've spawned, and it stays the same player after that. Connect to its signals on `Events.LocalPlayerSpawned`, once, and show its state as you do.
+
+## Follow events instead of checking
+
+Most things you might check each frame send an event when they change.
+
+| What changes | Event |
+| --- | --- |
+| The weapon a player holds | [`Events.ActiveWeaponChanged`](/api/events/active-weapon-changed/) |
+| Your health, or your most health | [`LocalPlayer.healthChanged`](/api/players/fields/) |
+| A weapon you're given or lose | [`LocalPlayer.inventoryChanged`](/api/players/fields/) |
+| Sitting down, changing seat, or standing up | [`LocalPlayer.seatChanged`](/api/players/fields/) |
+| A menu freeing or capturing the pointer | [`Events.MouseFreeChanged`](/api/events/mouse-free-changed/) |
+| Someone starting or stopping talking | [`Events.TalkingChanged`](/api/events/talking-changed/) |
+| A value on a player or an entity | [`valueChanged`](/api/entities/fields/) |
+| Your spawning and dying | [`Events.LocalPlayerSpawned`](/api/events/local-player-spawned/) and [`Events.LocalPlayerDied`](/api/events/local-player-died/) |
+| A key going down or up | An action's `pressed` and `released` ([Input](/api/input/)) |
+| Players joining and leaving | `Events.PlayerJoined` and `Events.PlayerLeft` ([Events](/api/events/)) |
+
+A widget that only shows a value needs no script at all: give it a [binding](/api/types/#binding), like `value = LocalPlayer.bind.health` on a bar.
+
+## Slow checks on a timer
+
+Some things change all the time and send no event, like how fast you move or what's in front of you. Look at those with [`Timers.every`](/api/timers/every/), as often as a person can tell the difference. A label read four to ten times a second looks live. To do something once after a wait, use [`Timers.after`](/api/timers/after/) rather than a frame listener that watches the clock.
+
+<Example name="idle-work/status_card" />
+
+## Measure it
+
+[`Profiler.startDetail`](/api/timers/profiler-start-detail/) times each handler and timer on its own, and [`Profiler.report`](/api/timers/profiler-report/) lists your mod's slowest in `sources`. Each is named for where it was connected, like `Events.Update at client/ammo.luau:32`. Stand still with nothing to do, call [`Profiler.reset`](/api/timers/profiler-reset/), wait a few seconds, and read your mod's sources. Anything still listed there runs while it has nothing to do. The console's `profiler` window shows the same once its detail is on (see [Debugging](/start/debugging/#seeing-what-your-mod-costs)).

@@ -1,0 +1,6 @@
+id = "ammo_count"
+name = "Ammo Count"
+version = "0.1.0"
+api_version = "0.2"
+description = "The ammo in the gun you hold, read each frame only while you hold one."
+authors = ["True Sandbox"]

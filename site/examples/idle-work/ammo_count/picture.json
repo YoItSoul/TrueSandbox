@@ -1,0 +1,6 @@
+{
+	"alt": "Looking through a player's eyes over Meadow with a pistol in hand, and its ammo, magazine and reserve, in white letters in the bottom right corner",
+	"with": ["basic_weapons"],
+	"camera": "player",
+	"frames": 90
+}

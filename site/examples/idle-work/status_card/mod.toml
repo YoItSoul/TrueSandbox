@@ -1,0 +1,6 @@
+id = "status_card"
+name = "Status Card"
+version = "0.1.0"
+api_version = "0.2"
+description = "Health shown as it changes, and speed looked at four times a second."
+authors = ["True Sandbox"]

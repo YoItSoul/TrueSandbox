@@ -154,6 +154,7 @@ export default defineConfig({
 						{ label: 'Naming', slug: 'start/naming' },
 						{ label: 'Editor setup', slug: 'start/editor-setup' },
 						{ label: 'Debugging', slug: 'start/debugging' },
+						{ label: "Work only while it's needed", slug: 'start/idle-work' },
 						{ label: 'Test your mod', slug: 'start/testing' },
 						{ label: 'API stability', slug: 'start/api-stability' },
 						{ label: 'Example mods', slug: 'start/examples' },
