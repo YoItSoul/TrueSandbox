@@ -9,8 +9,8 @@ Base mods never `require` each other. They talk through [messages](/api/messages
 
 ## Reading the tables
 
-- Entities are sent by id (a number): `Entities.get(id)`. Players by user id (a text): `Players.get(id)`; `""` is no player, like a person opening a door on their own.
-- "Your mod" under Sent by: no base mod sends it, but they listen. "Nobody" under Heard by: no base mod listens; it's there for your mods.
+- Entities are sent by id, a number, for `Entities.get(id)`. Players are sent by user id, a text, for `Players.get(id)`. `""` is no player, like a person opening a door on their own.
+- "Your mod" under Sent by means no base mod sends it, but they listen. "Nobody" under Heard by means no base mod listens, and it's there for your mods.
 - Messages stay on the side they're posted on. Each section says its side, and rows on the other side say so.
 - A `setup` message changes only the settings you send. Every one, and `base:hud`, `base:protection`, `base:respawn`, `base:body_clips`, and `people:tune`, is taken with [`Messages.takeSettings`](/api/messages/#settings-other-mods-change): an unknown name, a wrong kind, or a number out of range is ignored, with one log line naming it and the mod that sent it.
 - Topics that carry players, entities, and lists are heard with [shapes](/api/messages/#shapes): `people:spawn`, `doors:open`, `doors:opened` (for people), `compliance:yell`, `stun_grenade:bang`, `less_lethal:hit`, `teams:assign_bot`, `map:spawns`, `map:pickup_spots`, and `traitor:end_round`. A message that doesn't fit is left out, and the log names its sender. Fields the row doesn't name pass through.
@@ -21,7 +21,7 @@ Server.
 
 | Topic | Sent by | Heard by | Data |
 | --- | --- | --- | --- |
-| `people:spawn` | Your mod | people | `x`, `y`, `z` (numbers). `role`: `suspect` or `civilian`; anything else counts as civilian. `personality`: `complier`, `hesitant`, `runner`, `fighter`, `barricaded`, or `hostage_taker`; anything else counts as complier. `armed` (boolean): give a suspect a pistol. A hostage-taker is always armed. Optional: `facing` (degrees), `morale` (0 to 1), `fakes` (boolean: fake every surrender), `name` (text). |
+| `people:spawn` | Your mod | people | `x`, `y`, `z` (numbers). `role`: `suspect` or `civilian`. Anything else counts as civilian. `personality`: `complier`, `hesitant`, `runner`, `fighter`, `barricaded`, or `hostage_taker`. Anything else counts as complier. `armed` (boolean): give a suspect a pistol. A hostage-taker is always armed. Optional: `facing` (degrees), `morale` (0 to 1), `fakes` (boolean: fake every surrender), `name` (text). |
 | `people:spawned` | people | Nobody | `entity`, `role`. A hostage also has `extra = true`: they come with a hostage-taker, on top of who was asked for. |
 | `people:disarmed` | people | Nobody | `entity`, `weapon` (the full weapon id, like `basic_weapons:pistol_basic`). One per weapon, when someone gives up or gets cuffed. |
 | `people:tune` | Your mod | people | `reaction`, `aim` (numbers, 0.25 to 4): multipliers on the settings file. |
@@ -34,7 +34,7 @@ Server.
 
 | Topic | Sent by | Heard by | Data |
 | --- | --- | --- | --- |
-| `soldiers:spawn` | Your mod | soldiers | `x`, `y`, `z` (numbers). `tactic`: `friendly`, `assault`, `flanker`, `sneaker`, or `rifleman`; anything else counts as assault. Optional: `leader` (a player, whom a friendly soldier follows), `squad` (text: a squad of its own instead of its side's), `facing` (degrees), `name` (text). |
+| `soldiers:spawn` | Your mod | soldiers | `x`, `y`, `z` (numbers). `tactic`: `friendly`, `assault`, `flanker`, `sneaker`, or `rifleman`. Anything else counts as assault. Optional: `leader` (a player, whom a friendly soldier follows), `squad` (text: a squad of its own instead of its side's), `facing` (degrees), `name` (text). |
 | `soldiers:spawned` | soldiers | Nobody | `entity`, `tactic`. |
 | `soldiers:order` | Your mod | soldiers | `entity`, `order`: `follow` (a friendly soldier follows `player`), `hold` (it holds where it stands, or at `x`, `y`, `z`), or a tactic, which an enemy soldier fights with from then on. Optional: `player`, `x`, `y`, `z`. |
 
@@ -52,10 +52,10 @@ Server.
 
 | Topic | Sent by | Heard by | Data |
 | --- | --- | --- | --- |
-| `zombies:spawn` | Your mod | zombies | `x`, `y`, `z` (numbers). `kind`: `walker` or `runner`; anything else counts as walker. Optional: `facing` (degrees). |
+| `zombies:spawn` | Your mod | zombies | `x`, `y`, `z` (numbers). `kind`: `walker` or `runner`. Anything else counts as walker. Optional: `facing` (degrees). |
 | `zombies:spawned` | zombies | Nobody | `entity`, `kind`. |
 
-Zombies are kept in [map saves](#map-saves), with their place, facing, kind, body, and health; a zombie loaded back is up already, not climbing out of the ground.
+Zombies are kept in [map saves](#map-saves), with their place, facing, kind, body, and health. A zombie loaded back is up already, not climbing out of the ground.
 
 Zombies are on the side `zombies`, enemies of players, and go for anyone alive who isn't a zombie. Each one's entity is tagged `zombie`. They move on their own moves, `zombies:walker` and `zombies:runner` ([`Animation.setMoves`](/api/animation/set-moves/)).
 
@@ -69,19 +69,19 @@ Server.
 
 | Topic | Sent by | Heard by | Data |
 | --- | --- | --- | --- |
-| `doors:open` | people | doors | `door`. `x`, `y`, `z`: where the opener stands; the door swings away from there. `player` (optional): the matchId of the player it's opened for. Does nothing if the door is open or locked. |
-| `doors:reset` | Your mod | doors | Nothing. Shuts every door at once and rebuilds the broken ones. Locks stay as they are. |
+| `doors:open` | people, soldiers | doors | `door`. `x`, `y`, `z`: where the opener stands. The door swings away from there. `player` (optional): the matchId of the player it's opened for. Does nothing if the door is open or locked. |
+| `doors:reset` | traitor, your mod | doors | Nothing. Shuts every door at once and rebuilds the broken ones. Locks stay as they are. |
 | `doors:setup` | Your game mode | doors | `breakable` (boolean, default `true`): `false` keeps every door whole. `repairSeconds` (default 600): how long a map's broken door waits before it's rebuilt. `openAngle` (10 to 180, default 95): how many degrees a door swings open. `swingSpeed` (10 to 1000, default 160): how many degrees a second it swings when opened by hand or `doors:open`. A value that doesn't fit is ignored, and a warning in the log names it and its range. A door already open stays where it is until it next moves. |
 | `doors:sounds` | Your mod | doors | Any of `open`, `close`, `burst` (a door flying open when its lock is shot out), `locked`, `shutterRoll` (repeats while a roll-up door moves), `shutterStop` (when it gets to the top or bottom): full sound ids, like `my_mod:creaky_door`, that doors play instead of their own. Send it again when you hear `doors:ready`, in case doors loaded after your mod. |
 | `doors:ready` | doors | Your mod | Nothing. Doors have loaded and listen for `doors:sounds`. |
-| `doors:opened` | doors | people | `door`, `player`. People close by hear it. |
+| `doors:opened` | doors | people, base | `door`, `player`. People close by hear it. |
 | `doors:closed` | doors | Nobody | `door`, `player`. |
 | `doors:picked` | doors | Nobody | `door`, `player`. The lock is gone, and the door stays shut. |
 | `doors:broken` | doors | Nobody | `door`. The door came off its hinges and fell. |
 | `doors:lock_broken` | doors | Nobody | `door`. Its lock was shot out: it's unlocked and swings open. |
 | `doors:restored` | doors | Your mod | `door` (the new door's id), `previous` (the broken one's). A map's broken door was rebuilt. |
 
-A door hangs on three hinges as about ninety fragments of wood (tag `door_part`). Shots and blasts break the fragments they reach and leave ragged holes you can see and shoot through. Pieces cut off from every hinge fall; with all three hinges shot out the whole door falls as one. Shooting out the lock by the handle unlocks it and swings it open. Doors that came with the map (no owner) are rebuilt after 10 minutes, shut and locked again if they were, once nobody stands in the doorway. Keep one door whole with `door:setValue("unbreakable", true)`, or every door with `doors:setup`.
+A door hangs on three hinges as about ninety fragments of wood (tag `door_part`). Shots and blasts break the fragments they reach and leave ragged holes you can see and shoot through. Pieces cut off from every hinge fall. With all three hinges shot out the whole door falls as one. Shooting out the lock by the handle unlocks it and swings it open. Doors that came with the map (no owner) are rebuilt after 10 minutes, shut and locked again if they were, once nobody stands in the doorway. Keep one door whole with `door:setValue("unbreakable", true)`, or every door with `doors:setup`.
 
 ## Drones
 
@@ -101,14 +101,14 @@ Server.
 | `compliance:yell` | Your mod | people | `player`. `x`, `y`, `z`: the yeller's eyes. People close by may give up. |
 | `stun_grenade:bang` | stun_grenade | people | `x`, `y`, `z`. `player`: who threw it, or nobody for a character. People near it are stunned, then face the thrower. |
 | `fall_damage:setup` | Your game mode | fall_damage | `safeSpeed` (1 to 50, default 10): the landing speed in meters a second under which nothing hurts, about a 5 m fall. `fatalSpeed` (2 to 100, default 18): the speed that takes all of a player's `maxHealth`, about 16 m. Between them the damage grows evenly. A number out of range is ignored, and a warning in the log names it. |
-| `stun_grenade:setup` | Your game mode | stun_grenade | `fuseSeconds` (0.1 to 10, default 1.5): how long after the throw it goes off. `throwSpeed` (1 to 50, default 12): how fast it leaves the hand, in meters a second. `blindRange` (1 to 100, default 12): how many meters the flash blinds. `blindSeconds` (0.5 to 30, default 5): the longest white-out, for someone right beside it and looking at it; weaker hits fade sooner, down to a fifth of it. A number out of range is ignored, and a warning in the log names it and its range. How long people stay stunned is the people mod's. |
+| `stun_grenade:setup` | Your game mode | stun_grenade | `fuseSeconds` (0.1 to 10, default 1.5): how long after the throw it goes off. `throwSpeed` (1 to 50, default 12): how fast it leaves the hand, in meters a second. `blindRange` (1 to 100, default 12): how many meters the flash blinds. `blindSeconds` (0.5 to 30, default 5): the longest white-out, for someone right beside it and looking at it. Weaker hits fade sooner, down to a fifth of it. A number out of range is ignored, and a warning in the log names it and its range. How long people stay stunned is the people mod's. |
 | `less_lethal:hit` | less_lethal | people | `entity`: the person the beanbag hit, a player's or a character's body. Hits on anything else aren't posted. `player`: who fired it. Someone hit is stunned, then faces the shooter. |
 
 ## Teams
 
 | Message | Sent by | Heard by | Data |
 | --- | --- | --- | --- |
-| `teams:setup` | Your game mode | teams | `names` (a list of text, `{ "Blue", "Red" }` to start with), `friendlyFire` (boolean, off to start with), `bodies` (per team, a list of body models; none to start with): splits everyone into even teams, now and as they join. Base has no teams until a mode sends this, with anything or nothing. Server. |
+| `teams:setup` | Your game mode | teams | `names` (a list of text, `{ "Blue", "Red" }` to start with), `friendlyFire` (boolean, off to start with), `bodies` (per team, a list of body models, none to start with): splits everyone into even teams, now and as they join. Base has no teams until a mode sends this, with anything or nothing. Server. |
 | `teams:off` | Your game mode | teams | Nothing. Takes everyone off their team. Server. |
 | `teams:assigned` | teams | Your mod | `player` (user id), `team`: after a player is put on a team. Server. |
 | `teams:assign_bot` | Your mod | teams | `entity` (id): puts a bot on the smallest team. Server. |
@@ -123,8 +123,8 @@ Joints that snap under load or in a blast ([`Events.JointBroken`](/api/physics/#
 
 | Message | Sent by | Heard by | Data |
 | --- | --- | --- | --- |
-| `breakables:setup` | Your game mode | breakables | `enabled` (boolean), `pieceSeconds` (how long pieces stay before fading), `mostPieces` (past this many, the oldest fade early; default 200). Any you leave out stay as they were. Server. |
-| `breakables:broken` | breakables | Your mod | `entity` (its id; it's already gone), `model` (full id), `position` and `direction` (the hit's, both `{ x, y, z }`), `kind` (the hit's kind): after something breaks. Server. |
+| `breakables:setup` | Your game mode | breakables | `enabled` (boolean), `pieceSeconds` (how long pieces stay before fading), `mostPieces` (past this many, the oldest fade early, default 200). Any you leave out stay as they were. Server. |
+| `breakables:broken` | breakables | doors, your mod | `entity` (its id, it's already gone), `model` (full id), `position` and `direction` (the hit's, both `{ x, y, z }`), `kind` (the hit's kind): after something breaks. Server. |
 
 ## Splashes
 
@@ -132,8 +132,16 @@ Things and people that drop into water (`Events.WaterEntered`) throw up a splash
 
 | Message | Sent by | Heard by | Data |
 | --- | --- | --- | --- |
-| `splashes:setup` | Your mod | splashes | `enabled` (boolean) turns splashes off or on; `small` and `big` (full sound ids, like `my_mod:plop`, or `""` for none) replace the sounds for small and big splashes. Any you leave out stay as they were. Send it again when you hear `splashes:ready`, in case splashes loaded after your mod. Server. |
+| `splashes:setup` | Your mod | splashes | `enabled` (boolean) turns splashes off or on. `small` and `big` (full sound ids, like `my_mod:plop`, or `""` for none) replace the sounds for small and big splashes. Any you leave out stay as they were. Send it again when you hear `splashes:ready`, in case splashes loaded after your mod. Server. |
 | `splashes:ready` | splashes | Your mod | Nothing. Splashes have loaded and listen for `splashes:setup`. |
+
+## Toasts
+
+Client. Base's `toast` mod draws the lines [`Toasts.show`](/api/toasts/) passes on. A server's host sets the look for everyone in `toast.toml`, and a mod on a player's game changes it with `toast:look`.
+
+| Topic | Sent by | Heard by | Data |
+| --- | --- | --- | --- |
+| `toast:look` | toast, your mod | toast | Any of `corner` (`bottom_right`, `bottom_left`, `top_right`, `top_left`, `bottom_center`, or `top_center`), `x` (0 to 4000, default 32) and `y` (-1 to 4000, default -1, just above Base's ammo card) in pixels in from the corner, `mostShown` (1 to 10, default 3), `width` (0 to 4000, default 0 for 30 times the text size), `textSize` (0 to 200, default 0 for the HUD text), `bold`, `textColor` and `boxColor` (`"#rrggbb"` or `"#rrggbbaa"`, or `""` for the theme's), `corners` (-1 to 100, default -1 for the theme's), `padX` and `padY` (-1 to 200, default -1 to go with the text), `gap` (0 to 200, default 6), `seconds` (1 to 60, default 4), and `fadeSeconds` (0 to 5, default 0.3). Any you leave out stay as they were. |
 
 ## Vehicles
 
@@ -142,7 +150,7 @@ Server. The vehicles mod puts people in vehicles with the use key, moves them be
 | Topic | Sent by | Heard by | Data |
 | --- | --- | --- | --- |
 | `vehicles:setup` | Your game mode | vehicles | `seatSwitching` (boolean, default `true`): `false` keeps everyone in the seat they got into. `armedDrivers` (boolean, default `false`): `true` lets drivers keep their weapons out. `steerSpeed` (0.1 to 20, default 3): how fast the wheel turns to full lock, per second. `lowGear` (0 to 2, default 1.6): the engine's pull while holding run. `stepOut` (0 to 5, default 1.6): how many meters beside the seat you land getting out. `flipBack` (boolean, default `true`): `false` leaves a vehicle on its side or roof as it is. `horn` (boolean, default `true`): `false` silences drivers' horns. `cruise` (boolean, default `true`): `false` turns cruise control off. `readout` (boolean, default `true`): `false` hides the driver's speed and vehicle health card. Any you leave out stay as they were. A value that doesn't fit is ignored, and a warning in the log names it and its range. |
-| `vehicles:taking_seat` | vehicles | Your mod | Asked with [`Messages.ask`](/api/messages/#asking-every-mod) before anyone gets in or changes seats: `player` (match id), `vehicle`, `seat` (the seat they'd take), `from` (the seat they're in; left out when getting in), `driver` (whether `seat` drives), `allowed` (`true`). Set `allowed = false` to keep them out of that seat, with `reason`, a line they're told on screen ("You can't get in: a mod on this server stopped it." or "You can't move to that seat: ..." if you give none). Getting in asks about each free seat, nearest first, and takes the first allowed; they're only told when none is. A listener that errors says no. Not asked about a switch while `seatSwitching` is off, or about a taken seat. |
+| `vehicles:taking_seat` | vehicles | vehicle_locks, your mod | Asked with [`Messages.ask`](/api/messages/#asking-every-mod) before anyone gets in or changes seats: `player` (match id), `vehicle`, `seat` (the seat they'd take), `from` (the seat they're in, left out when getting in), `driver` (whether `seat` drives), `allowed` (`true`). Set `allowed = false` to keep them out of that seat, with `reason`, a line they're told on screen ("You can't get in: a mod on this server stopped it." or "You can't move to that seat: ..." if you give none). Getting in asks about each free seat, nearest first, and takes the first allowed. They're only told when none is. A listener that errors says no. Not asked about a switch while `seatSwitching` is off, or about a taken seat. |
 
 A vehicle model with `pedal_l` and `pedal_r` [points](/start/mod-format/#modelstoml) gets its driver's feet put on them with [`Animation.reach`](/api/animation/reach/), until they get out or move seats. Put each where the ankle goes, a little behind and above its pedal.
 
@@ -161,8 +169,8 @@ Server. Vehicles take damage from bullets, blasts, and blows. A tyre shot enough
 | Topic | Sent by | Heard by | Data |
 | --- | --- | --- | --- |
 | `vehicle_damage:define` | Your vehicle's mod | vehicle_damage | `model` (full id), `parts` (each part's health, by name), `wheels` (each wheel's health). Give your mod an optional dependency on `vehicle_damage`, so it's listening when you post. |
-| `vehicle_damage:setup` | Your game mode | vehicle_damage | `wheelHealth` and `partHealth` (1 to 10000; 40 and 50), for those a vehicle's mod doesn't give. `partReach` (0.1 to 3 m, 0.6). `repairReach` (0.1 to 3 m, 1): how close to where Repair aims a missing part or flat wheel is fixed. `crashShare` (0 to 1, 0): how much of a crash's damage vehicles take, since a crash counts by its energy. `knockSpeed` (0 to 30 m/s, 4): how fast parts fly off. `pieceSeconds` (0 to 600, 6) and `wreckSeconds` (0 to 600, 60; 0 keeps wrecks): how long each stays before fading. `fire` (`true`): `false` keeps a badly hurt vehicle from catching fire. `fireSeconds` (1 to 120, 10): how long the fire burns the last tenth of its health away. `rimMeters` (1 to 10000, 200): how far a flat tyre can be driven before it's down to the rim. `explode` (`true`): `false` wrecks a vehicle without a blast. Any you leave out stay as they were. A value that doesn't fit is ignored, and a warning in the log names it. |
-| `vehicle_damage:wrecked` | vehicle_damage | Your mod | `vehicle` (its id) and `model` (its full id), after a vehicle is wrecked. |
+| `vehicle_damage:setup` | Your game mode | vehicle_damage | `wheelHealth` and `partHealth` (1 to 10000, 40 and 50), for those a vehicle's mod doesn't give. `partReach` (0.1 to 3 m, 0.6). `repairReach` (0.1 to 3 m, 1): how close to where Repair aims a missing part or flat wheel is fixed. `crashShare` (0 to 1, 0): how much of a crash's damage vehicles take, since a crash counts by its energy. `knockSpeed` (0 to 30 m/s, 4): how fast parts fly off. `pieceSeconds` (0 to 600, 6) and `wreckSeconds` (0 to 600, 60, 0 keeps wrecks): how long each stays before fading. `fire` (`true`): `false` keeps a badly hurt vehicle from catching fire. `fireSeconds` (1 to 120, 10): how long the fire burns the last tenth of its health away. `rimMeters` (1 to 10000, 200): how far a flat tyre can be driven before it's down to the rim. `explode` (`true`): `false` wrecks a vehicle without a blast. Any you leave out stay as they were. A value that doesn't fit is ignored, and a warning in the log names it. |
+| `vehicle_damage:wrecked` | vehicle_damage | emergency_lights, your mod | `vehicle` (its id) and `model` (its full id), after a vehicle is wrecked. |
 
 ## Vehicle fuel
 
@@ -184,7 +192,7 @@ Both sides. The driver's keys switch a vehicle's lights: L for the headlights, c
 
 | Topic | Sent by | Heard by | Data |
 | --- | --- | --- | --- |
-| `vehicle_lights:setup` | Your game mode | vehicle_lights | `blinkSeconds` (0.1 to 2, 0.4): how long a blinker stays lit, and then dark, each flash. `cancelDegrees` (0 to 180, 45): how far the vehicle turns before a blinker can cancel; 0 never cancels it. Any you leave out stay as they were. A value that doesn't fit is ignored, and a warning in the log names it. |
+| `vehicle_lights:setup` | Your game mode | vehicle_lights | `blinkSeconds` (0.1 to 2, 0.4): how long a blinker stays lit, and then dark, each flash. `cancelDegrees` (0 to 180, 45): how far the vehicle turns before a blinker can cancel, and 0 never cancels it. Any you leave out stay as they were. A value that doesn't fit is ignored, and a warning in the log names it. |
 
 ## Emergency lights
 
@@ -253,7 +261,7 @@ Server.
 
 | Topic | Sent by | Heard by | Data |
 | --- | --- | --- | --- |
-| `hand:setup` | Your game mode | hand | `reach` (1 to 200, default 40): how many meters left click grabs; right click never reaches further. `strength` (1 to 500, default 60): how fast a picked-up object can move to keep up, so a stronger hand keeps up with more. `heaviestPull` (1 to 10000, default 150): right click won't budge anything more kilograms than this. `shoveSpeed` (1 to 200, default 28): how hard left click throws what you pulled in, in meters a second. |
+| `hand:setup` | Your game mode | hand | `reach` (1 to 200, default 40): how many meters left click grabs. Right click never reaches further. `strength` (1 to 500, default 60): how fast a picked-up object can move to keep up, so a stronger hand keeps up with more. `heaviestPull` (1 to 10000, default 150): right click won't budge anything more kilograms than this. `shoveSpeed` (1 to 200, default 28): how hard left click throws what you pulled in, in meters a second. |
 | `carry:setup` | Your game mode | carry | `reach` (0.5 to 10, default 2.5) and `bodyReach` (0.5 to 10, default 3): how many meters the hands reach for things and for bodies. `heaviest` (1 to 10000, default 60): anything more kilograms than this stays put. `tossSpeed` (0 to 50, default 5): how hard right click tosses, in meters a second. `dragBodies` (boolean, default `true`): `false` leaves bodies where they fell. |
 | `tools:setup` | Your game mode | tools | `reach` (1 to 200, default 40): how many meters the tool gun reaches, Precision, Pose, and Camera too. `waitSeconds` (0 to 10, default 0): after a click that does something, left or right, clicks do nothing for this many seconds. Letting go of a lasso and switching tools never wait. |
 
@@ -261,7 +269,7 @@ A value that doesn't fit (out of range, or the wrong kind) is ignored, and a war
 
 ## Traitor
 
-The Traitor game mode: a few players are secretly traitors, and the rest have to work out who. All of it is on the server; a player's game is only told what that player may know.
+The Traitor game mode: a few players are secretly traitors, and the rest have to work out who. All of it is on the server. A player's game is only told what that player may know.
 
 | Message | Sent by | Heard by | Data |
 | --- | --- | --- | --- |
@@ -290,7 +298,7 @@ The Traitor game mode: a few players are secretly traitors, and the rest have to
 | `traitor:role` | Each player | Only that player |
 | `traitor:inspector` | The inspector | Everyone (`true`) |
 | `traitor:marks` | Traitors and the inspector | Only that player |
-| `traitor:status` | Each player | Everyone: `Alive` until their body is found, then `Dead`; `Watching` for late joiners. It picks the player's group on the scoreboard |
+| `traitor:status` | Each player | Everyone: `Alive` until their body is found, then `Dead`. `Watching` for late joiners. It picks the player's group on the scoreboard |
 | `traitor:standing` | Each player | Everyone, 0 to 100: the standing in effect, the one the round started with |
 | `traitor:next_standing` | Each player | Only that player, 0 to 100: their standing from the next round on, with what they gained or lost this round |
 
@@ -300,12 +308,12 @@ The mode also uses Base's `scoreboard:columns`, `scoreboard:groups` (Alive, Miss
 
 | Topic | Sent by | Heard by | Data |
 | --- | --- | --- | --- |
-| `chat:say` | Your mod | chat | `text`: a line from the game (no name) in everyone's chat. Server. |
+| `chat:say` | traitor, your mod | chat | `text`: a line from the game (no name) in everyone's chat. Server. |
 | `chat:sending` | chat | Your mod | Asked with [`Messages.ask`](/api/messages/#asking-every-mod), before each line a player says goes out: `player` (user id), `text` (tidied, not yet filtered), `team` (the team it's for, or `""` for everyone), `allowed` (`true`). Change `text` to change the line, or set `allowed = false` to stop it, with `reason`, a line the speaker is told ("That didn't go out: a mod on this server stopped it." if you give none). Chat stars out filtered words after every mod had its say. A listener that errors stops the line. Not asked for `/commands`, or for muted players. Server. |
-| `chat:said` | chat | Your mod | `player` (user id), `text` (already filtered), `team` (the team it went to, or `""` for everyone), `heardBy` (the user ids it reached): after each line a player says, for commands or logs. Server. |
-| `chat:tell` | admin, your mod | chat | `matchId`, `text`: a line from the game in that one player's chat, up to 600 characters. Server. |
+| `chat:said` | chat | traitor, your mod | `player` (user id), `text` (already filtered), `team` (the team it went to, or `""` for everyone), `heardBy` (the user ids it reached): after each line a player says, for commands or logs. Server. |
+| `chat:tell` | admin, base, emotes, hand, sandbox, tools, vehicle_fuel, your mod | chat | `matchId`, `text`: a line from the game in that one player's chat, up to 600 characters. Server. |
 | `chat:show` | admin, your mod | chat | `text`: a line from the game in this player's chat alone, like one you translated into their language first. Client. |
-| `chat:speak` | Your mod | chat | `player`, `text`, `toTeam` (optional): says a line as that player, who must be a [bot](/api/players/#bots), since a bot has no game to type in. It goes through the same pace, filter, rooms, and team chat as a person's line, and never runs a command. Server. |
+| `chat:speak` | traitor, your mod | chat | `player`, `text`, `toTeam` (optional): says a line as that player, who must be a [bot](/api/players/#bots), since a bot has no game to type in. It goes through the same pace, filter, rooms, and team chat as a person's line, and never runs a command. Server. |
 
 Lines starting with `/` are commands: chat never shows them, and hands them to [`Console.runCommand`](/api/console/#server-commands) with the player who typed them. `/help` lists every command. A player whose `chat:muted` value is `true` (server only, set by the admin mod's `mute`) can still type commands, but their other lines reach nobody, and they're told so.
 
@@ -318,17 +326,17 @@ Each player may say a line every half second, and 5 in 10 seconds. Each room has
 | Topic | Sent by | Heard by | Data |
 | --- | --- | --- | --- |
 | `scoreboard:columns` | Your game mode | scoreboard | `columns`: a list of `{ label, value, width?, max? }`, each a column showing a player value (a number or a short text). `width` is in pixels (170, or 140 for ping). `max` draws a small bar beside the number, like Standing out of 100. Words line up left, numbers right. The default is Kills (`scoreboard:kills`), Deaths (`scoreboard:deaths`), and Ping (`scoreboard:ping`, drawn as bars plus the number). Post it on the server as well as the client: the server stops counting kills and deaths when no column shows them, so they're never sent. Client and server. |
-| `scoreboard:groups` | Your game mode | scoreboard | `value` (a player value), `groups`: a list of `{ id, title, from? }`. Players are listed under the group whose `id` matches their value, with a count for each; anyone else goes under "Others". Put the players still in play first: names in later groups are greyed. `from` = another group's `id` takes that group's players your game knows are dead, only while you're dead yourself, like "Missing" in Traitor. Empty groups aren't shown. `{ groups = {} }` goes back to the default: teams by `team`, or one list. Client. |
-| `scoreboard:tags` | Your game mode, your mod | scoreboard | `id`, `tags`: `{ [matchId] = { text, color? } }`. A small word after each of those names, like a role. Each `id` is its own set; posting it again replaces it. `color` is a theme color name (`red`, `green`, `blue`, `yellow`, `accent`, `muted`) or a `Color`. Client. |
+| `scoreboard:groups` | Your game mode | scoreboard | `value` (a player value), `groups`: a list of `{ id, title, from? }`. Players are listed under the group whose `id` matches their value, with a count for each. Anyone else goes under "Others". Put the players still in play first: names in later groups are greyed. `from` = another group's `id` takes that group's players your game knows are dead, only while you're dead yourself, like "Missing" in Traitor. Empty groups aren't shown. `{ groups = {} }` goes back to the default: teams by `team`, or one list. Client. |
+| `scoreboard:tags` | Your game mode, your mod | scoreboard | `id`, `tags`: `{ [matchId] = { text, color? } }`. A small word after each of those names, like a role. Each `id` is its own set. Posting it again replaces it. `color` is a theme color name (`red`, `green`, `blue`, `yellow`, `accent`, `muted`) or a `Color`. Client. |
 | `scoreboard:note` | Your game mode | scoreboard | `text`, `endsAt` (optional): what the round is doing, under the scoreboard's title, with a clock counting down to `endsAt`, a time on the game's clock ([`Timers.now()`](/api/timers/#game-time)) the server sent, so every player's clock reaches 0 as the round ends. `seconds` (counted from when the note arrives) still works. `text = ""` clears it. Client. |
 | `scoreboard:add_action` | admin, sharing, voice, your mod | scoreboard | `id`, `label`, and `labels` (optional, `{ [matchId]: label }` for players it reads differently for): adds an item to the menu you get by right-clicking a player on the scoreboard. Sending the same `id` again replaces it. Client. |
-| `scoreboard:remove_action` | your mod | scoreboard | `id`: takes your item away again. Client. |
-| `scoreboard:action` | scoreboard | admin, your mod | `id`, `matchId`: someone picked your item for that player. Client. |
+| `scoreboard:remove_action` | admin, your mod | scoreboard | `id`: takes your item away again. Client. |
+| `scoreboard:action` | scoreboard | admin, sharing, voice, your mod | `id`, `matchId`: someone picked your item for that player. Client. |
 | `scoreboard:add_button` | admin, your mod | scoreboard | `id`, `label` (up to 24 letters): a button by the scoreboard's search box, for a page that's for everyone, like the admin mod's Admin log. Up to 4. Sending the same `id` again changes its label. Client. |
 | `scoreboard:remove_button` | your mod | scoreboard | `id`: takes your button away again. Client. |
-| `scoreboard:button` | scoreboard | admin, your mod | `id`: someone pressed your button; the scoreboard has closed. Client. |
-| `chat:mute` | scoreboard | chat | `matchId`, `muted` (boolean): hides or shows that player's chat on your screen only. Chat saves it on your computer by the player's [`serverId`](/api/players/#knowing-someone-again), so it stays on them on that server. Client. |
-| `chat:mutes` | scoreboard, your mod | chat | Asked with [`Messages.ask`](/api/messages/#asking-every-mod), `{ matchIds = {} }`: chat fills in `matchIds` with everyone here whose chat you've hidden. Client. |
+| `scoreboard:button` | scoreboard | admin, your mod | `id`: someone pressed your button. The scoreboard has closed. Client. |
+| `chat:mute` | scoreboard | chat, nametags | `matchId`, `muted` (boolean): hides or shows that player's chat on your screen only. Chat saves it on your computer by the player's [`serverId`](/api/players/#knowing-someone-again), so it stays on them on that server. Client. |
+| `chat:mutes` | scoreboard, nametags, your mod | chat | Asked with [`Messages.ask`](/api/messages/#asking-every-mod), `{ matchIds = {} }`: chat fills in `matchIds` with everyone here whose chat you've hidden. Client. |
 | `chat:opened`, `chat:closed` | chat | base | Nothing. While you type, Escape closes the chat, so the pause menu leaves it alone. Client. |
 
 ## Admin
@@ -359,30 +367,30 @@ It also uses `chat:tell`, `chat:say`, `chat:show`, and `chat:muted` above, and a
 
 ## Tools and settings
 
-Client. The tool gun lists every tool by its `order`, its own and the tools mods add with [`Tools.define`](/api/tools/) together, so an index means the same tool on the server and every player's game. A mod that loads or reloads can add or take off tools, which moves the indexes after Base's; the tool gun posts `tools:list` again when that happens.
+Client. The tool gun lists every tool by its `order`, its own and the tools mods add with [`Tools.define`](/api/tools/) together, so an index means the same tool on the server and every player's game. A mod that loads or reloads can add or take off tools, which moves the indexes after Base's. The tool gun posts `tools:list` again when that happens.
 
 | Topic | Sent by | Heard by | Data |
 | --- | --- | --- | --- |
-| `tools:list` | tools | spawn_menu | `tools`: a list of `{ index, name, hint, richHint, category, hasSettings, settings, note, defined, presets }`, where `richHint` is the hint for a [rich label](/api/ui/label/#rich-text), with each key drawn (`<key=aim>`): every tool in the tool gun, by its `order`: the tool gun's own (Weld first) and every tool mods defined with [`Tools.define`](/api/tools/), with `defined` set to a defined tool's full name, like `"tools:weld"` (`nil` for the tool gun's built-in ones). `settings` is a list of `{ id, label, kind, value, default, help }`, where `kind` is `"number"` (with `min`, `max`, `step`, `unit`), `"switch"`, `"choice"` (with `options`; `value` counts from 1), or `"key"` (a key name, `""` for none). `presets` lists a tool with settings' presets, as `{ name, locked }`, in the tool menu's order: `Defaults` and Base's own (locked), then the player's. `picked`: the index of the tool you have. Sent at the start, on `tools:ask`, each time you change tools, and each time a setting changes. The spawn menu notes which mod sent it. |
-| `tools:ask` | spawn_menu | tools | Nothing. Asks for `tools:list` again. |
-| `tools:pick` | spawn_menu | tools | `tool` (index): picks it and takes the tool gun out. |
-| `tools:set` | spawn_menu | tools | `tool` (index), `id`, `value`: changes one setting. The tool gun checks it (numbers stay in range and snap to their step) and ignores values that don't fit. |
+| `tools:list` | tools | spawn_menu, duplicator | `tools`: a list of `{ index, name, hint, richHint, category, hasSettings, settings, note, defined, presets }`, where `richHint` is the hint for a [rich label](/api/ui/label/#rich-text), with each key drawn (`<key=aim>`): every tool in the tool gun, by its `order`: the tool gun's own (Weld first) and every tool mods defined with [`Tools.define`](/api/tools/), with `defined` set to a defined tool's full name, like `"tools:weld"` (`nil` for the tool gun's built-in ones). `settings` is a list of `{ id, label, kind, value, default, help }`, where `kind` is `"number"` (with `min`, `max`, `step`, `unit`), `"switch"`, `"choice"` (with `options`, `value` counts from 1), or `"key"` (a key name, `""` for none). `presets` lists a tool with settings' presets, as `{ name, locked }`, in the tool menu's order: `Defaults` and Base's own (locked), then the player's. `picked`: the index of the tool you have. Sent at the start, on `tools:ask`, each time you change tools, and each time a setting changes. The spawn menu notes which mod sent it. |
+| `tools:ask` | spawn_menu, duplicator | tools | Nothing. Asks for `tools:list` again. |
+| `tools:pick` | spawn_menu, duplicator | tools | `tool` (index): picks it and takes the tool gun out. |
+| `tools:set` | spawn_menu, duplicator | tools | `tool` (index), `id`, `value`: changes one setting. The tool gun checks it (numbers stay in range and snap to their step) and ignores values that don't fit. |
 | `tools:settings` | Your mod | tools | `tool` (index): picks it and opens its settings. |
-| `interaction_menu:setup` | Your game mode | interaction_menu | `offset` (`{ x, y }`, default `{ x = 260, y = 0 }`, right of the crosshair): where the menu sits from the middle of the screen, in pixels on a 1920 x 1080 screen, `x` from -960 to 960 and `y` from -540 to 540. `mostRows` (1 to 30, default 8): past this many, the list scrolls. `tapSeconds` (0 to 2, default 0.25): let go of the key sooner than this and the menu stays open; 0 keeps it open only while the key is held. `emptySeconds` (0 to 10, default 1.5): how long "You can't do anything with this." stays after a tap. A value that doesn't fit is ignored, and a warning in the log names it and its range. |
-| `context_menu:setup` | Your game mode | context_menu | `tapSeconds` (0 to 2, default 0.25): let go of C sooner than this and the pointer stays out; 0 keeps it out only while C is held. `pickRange` (5 to 200, default 60): how far away, in meters, the pointer picks things; the server still offers only what's in each interaction's reach. `mostRows` (1 to 30, default 10): past this many, the list scrolls. A value that doesn't fit is ignored, and a warning in the log names it and its range. |
+| `interaction_menu:setup` | Your game mode | interaction_menu | `offset` (`{ x, y }`, default `{ x = 260, y = 0 }`, right of the crosshair): where the menu sits from the middle of the screen, in pixels on a 1920 x 1080 screen, `x` from -960 to 960 and `y` from -540 to 540. `mostRows` (1 to 30, default 8): past this many, the list scrolls. `tapSeconds` (0 to 2, default 0.25): let go of the key sooner than this and the menu stays open, and 0 keeps it open only while the key is held. `emptySeconds` (0 to 10, default 1.5): how long "You can't do anything with this." stays after a tap. A value that doesn't fit is ignored, and a warning in the log names it and its range. |
+| `context_menu:setup` | Your game mode | context_menu | `tapSeconds` (0 to 2, default 0.25): let go of C sooner than this and the pointer stays out, and 0 keeps it out only while C is held. `pickRange` (5 to 200, default 60): how far away, in meters, the pointer picks things. The server still offers only what's in each interaction's reach. `mostRows` (1 to 30, default 10): past this many, the list scrolls. A value that doesn't fit is ignored, and a warning in the log names it and its range. |
 | `settings:open` | anyone | settings | Nothing. No longer opens the settings window: opening it takes a click on the opening mod's own button, so call [`UI.openSettings()`](/api/ui/#copying-text) from your button, as Base's pause menu does. Settings says so once in the log, naming the mod that posted it. |
 | `settings:opened`, `settings:closed` | settings | base | Nothing. The pause menu leaves Escape alone while settings is open. |
 | `spawn_menu:opened`, `spawn_menu:closed` | spawn_menu | sandbox, your mod | Nothing. Sent as the spawn menu opens and closes. |
-| `base:escape_taken` | spawn_menu, interaction_menu, context_menu, scoreboard, your mod | base | `by` (a name). Post it on the press of Escape (or Start) that your window uses for itself, like the spawn menu clearing its search or closing; the pause menu stays shut for that press. It only counts for that one press, so a window that's gone never keeps the pause menu from opening. Client. |
+| `base:escape_taken` | admin, context_menu, emotes, interaction_menu, scoreboard, spawn_menu, tools, your mod | base | `by` (a name). Post it on the press of Escape (or Start) that your window uses for itself, like the spawn menu clearing its search or closing. The pause menu stays shut for that press. It only counts for that one press, so a window that's gone never keeps the pause menu from opening. Client. |
 | `base:hud` | Your mod | base | `health`, `ammo`, `crosshair` (booleans): `false` hides that part of Base's HUD, so your mode can draw its own. Client. |
-| `base:protection` | Your game mode | base | `on` (boolean): `false` lets everyone grab, carry, tool, and remove anyone's things, but never people or the map; `true` stops it. On to start with. While it's off, Base decides [`entity:allows`](/api/entities/#deciding-who-may-change-what), so the hand, carry, the tool gun, interactions, and any mod's tools follow. Server. |
-| `base:hud_covered` | chat, scoreboard, your mod | base | `by` (a name), `covered` (boolean): while anything covers the screen, Base hides its crosshair. Send `covered = false` when yours goes away. Client. |
+| `base:protection` | Your game mode | base | `on` (boolean): `false` lets everyone grab, carry, tool, and remove anyone's things, but never people or the map. `true` stops it. On to start with. While it's off, Base decides [`entity:allows`](/api/entities/#deciding-who-may-change-what), so the hand, carry, the tool gun, interactions, and any mod's tools follow. Server. |
+| `base:hud_covered` | admin, chat, scoreboard, spawn_menu, tools, your mod | base, admin, chat, interaction_menu, tools | `by` (a name), `covered` (boolean): while anything covers the screen, Base hides its crosshair. Send `covered = false` when yours goes away. Client. |
 | `base:respawn` | Your mod | base | `automatic` (boolean): `false` stops Base bringing players back after they die. Send it on the server, and on the client to hide the countdown. `note` (text, client): what the "You died" card says in the countdown's place, like "You'll watch until the next round." |
 | `base:wear` | spawn_menu, your mod | base | `item`: the full id of a spawn list item that spawns a body as a ragdoll, like `"bodies:robot"`. Asks for the player to wear it. Base's server checks the item is on the list, is a body, and that the player may use it, then dresses them in it, with the item's parts and colors, at most once a second. They keep it when they die and come back. Client. |
 | `base:wore` | base | spawn_menu, your mod | `item`, `worn` (boolean), `reason` (why not, written for players, or `""`): the server's answer to `base:wear`. The spawn menu shows it in a note. Client. |
 | `base:bodies` | Your game mode | base | `choosing` (boolean): `false` stops players picking their own body with `base:wear` (they're told "This game picks your body for you."), for a mode that dresses everyone itself. On to start with. Server. |
-| `base:body_clips` | Your game mode | base | The clips bodies play when something happens to them, each a clip's full name or `""` for none: `hitHead`, `hitChest`, `hitStomach`, `hitLeftArm`, `hitRightArm` (a flinch where a player or character is hit; legs flinch like the stomach), `knockback` (a hit of 25 or more), `interact` (pressing use on something), `push` (opening a door), `throw` (a weapon tagged `thrown`, or `base:body_clip`), `pickUp` and `carry` (reaching down, then both arms out while carry holds a thing), and `drink` and `consume` (asked for with `base:body_clip`). They start as the `ual` mod's `Hit_Head`, `Hit_Chest`, `Hit_Stomach`, `Hit_Shoulder_L`, `Hit_Shoulder_R`, `Hit_Knockback`, `Interact`, `Push_Enter`, `OverhandThrow`, `PickUp_Table`, `Walk_Carry_Loop`, `Drink`, and `Consume`. `on` (boolean): `false` turns them all off. A body with its own clip named after a moment (`flinch`, `knockback`, `interact`, `push`, `throw`, `pickUp`, `carry`, `drink`, `consume`) plays that instead. Landing, swimming, and sitting are the game's own: see [`Animation.setMoveClips`](/api/animation/set-move-clips/). Server. |
-| `base:body_clip` | carry, your mod | base | `player`, `moment` (`throw`, `drink`, `consume`, or `carry`), `on` (boolean, for `carry`: `false` puts the arms down). Shows that moment on the player's body with the clip `base:body_clips` chose. Server. |
+| `base:body_clips` | Your game mode | base | The clips bodies play when something happens to them, each a clip's full name or `""` for none: `hitHead`, `hitChest`, `hitStomach`, `hitLeftArm`, `hitRightArm` (a flinch where a player or character is hit, legs flinch like the stomach), `knockback` (a hit of 25 or more), `interact` (pressing use on something), `push` (opening a door), `throw` (a weapon tagged `thrown`, or `base:body_clip`), `pickUp` and `carry` (reaching down, then both arms out while carry holds a thing), and `drink` and `consume` (asked for with `base:body_clip`). They start as the `ual` mod's `Hit_Head`, `Hit_Chest`, `Hit_Stomach`, `Hit_Shoulder_L`, `Hit_Shoulder_R`, `Hit_Knockback`, `Interact`, `Push_Enter`, `OverhandThrow`, `PickUp_Table`, `Walk_Carry_Loop`, `Drink`, and `Consume`. `on` (boolean): `false` turns them all off. A body with its own clip named after a moment (`flinch`, `knockback`, `interact`, `push`, `throw`, `pickUp`, `carry`, `drink`, `consume`) plays that instead. Landing, swimming, and sitting are the game's own: see [`Animation.setMoveClips`](/api/animation/set-move-clips/). Server. |
+| `base:body_clip` | carry, traitor, your mod | base | `player`, `moment` (`throw`, `drink`, `consume`, or `carry`), `on` (boolean, for `carry`: `false` puts the arms down). Shows that moment on the player's body with the clip `base:body_clips` chose. Server. |
 | `drill:build` | Your mod | drill_house | `seed` (a number, default 1): clears the house and builds the one that seed draws. The same seed always builds the same house. |
 | `drill:house` | drill_house | Your mod | `seed`: the house it built. `start`: `{ x, y, z, facing }`, where players begin. `spots`: a list of `{ x, y, z, facing }`, where people may stand. Sent after every build, once the walkable ground for it is in, the first when the map loads. A build asked for before the last one's ground is in is the only one answered. |
 | `drill:setup` | Your game mode | drill_house | `door`: the kind of door in every doorway, like `"my_doors:door"`, default `"doors:door"`. The house is built again with it. A kind that can't be spawned is named in the log, and `doors:door` is used. |
@@ -395,8 +403,8 @@ Server. The spawn menu's Saves tab keeps the whole map for the host, and can't s
 
 | Topic | Sent by | Heard by | Data |
 | --- | --- | --- | --- |
-| `saves:collect` | spawn_menu, with [`Messages.ask`](/api/messages/#asking-every-mod) | Your mod | `mods`, a table. Set `mods[your mod's id]` to a table of plain values: your NPCs' places, names, health, roles, and anything else you want kept. |
-| `saves:restore` | spawn_menu | Your mod | `mod` (a mod's id) and `state` (what it gave). Posted once for each mod that answered, after a load has put the map's things back and before anyone plays. If `mod` is yours, spawn your NPCs again and start them thinking. |
+| `saves:collect` | spawn_menu, with [`Messages.ask`](/api/messages/#asking-every-mod) | people, soldiers, zombies, your mod | `mods`, a table. Set `mods[your mod's id]` to a table of plain values: your NPCs' places, names, health, roles, and anything else you want kept. |
+| `saves:restore` | spawn_menu | people, soldiers, zombies, your mod | `mod` (a mod's id) and `state` (what it gave). Posted once for each mod that answered, after a load has put the map's things back and before anyone plays. If `mod` is yours, spawn your NPCs again and start them thinking. |
 
 A mod that doesn't answer isn't kept: its NPCs are gone after a load. The save is plain data kept on the server, so keep players by `accountId` (or `isHost` for a host with none), never by `matchId`, which is new every match. Base's zombies, soldiers, and people keep theirs.
 
@@ -446,7 +454,7 @@ The spawn menu has the undo key, Z: it asks its server half, which calls [`Undo.
 | `people:state` | people. Your mod can set `cuffed`. | people | `unaware`, `alerted`, `fighting`, `fleeing`, `complying`, `cuffed`, `down`, or `held` (a hostage). Everyone can see it. Set it to `cuffed` on someone `complying`, and they drop what they carry and put their hands behind their back. |
 | `people:role` | people | Nobody | `suspect` or `civilian`. Only the server can read it. |
 | `soldiers:side` | soldiers | Your mod | `friendly` or `enemy`, on each soldier. Everyone can see it. |
-| `vehicle_health` | vehicle_damage, or your damage mod | vehicles, vehicle_hud | How much health a vehicle has left, from 0 to 1, to a whole percent. The driver's readout shows it as a bar; without it, there's no bar. Everyone can see it. |
+| `vehicle_health` | vehicle_damage, or your damage mod | vehicles, vehicle_hud | How much health a vehicle has left, from 0 to 1, to a whole percent. The driver's readout shows it as a bar. Without it, there's no bar. Everyone can see it. |
 | `vehicle_fuel` | vehicle_fuel | vehicle_hud, your mod | How full a vehicle's tank is, from 0 to 1, to a whole percent. Set only while vehicle_fuel is on. Everyone can see it. |
 | `emergency_lights_stage` | emergency_lights | vehicle_hud, your mod | A vehicle's emergency lights stage, from 1. Left out while they're off. Everyone can see it. |
 | `vehicles_cruise` | vehicles | vehicle_hud, your mod | The speed cruise control holds, in km/h. Left out while it's off. Everyone can see it. |
@@ -480,7 +488,7 @@ A plain name finds the weapon in whichever mod defines it. If two loaded mods de
 
 Don't edit a base mod's folder (it's replaced on update) or copy it. Whatever a base mod sends, your mod can send too, so check the tables first. To replace one, make a mod with its own id and take what you need from the base mod's code:
 
-1. **Make a new mod** in the Mods window ([Change a mod](/start/change-a-mod/)), and rename its folder and `id` together, like `my_people`.
+1. Use **Make a new mod** in the Mods window ([Change a mod](/start/change-a-mod/)), and rename its folder and `id` together, like `my_people`.
 2. Keep the topic names, old prefix and all: `people:spawn` stays `people:spawn` in `my_people`, since that's what the other mods use.
 3. Send and answer every topic in that mod's rows, with the same fields, and set the same tags and values.
 4. Check the ids table: anything naming the old mod's content needs one of yours. The Drill House spawns `doors:door` unless `drill:setup` names your door, so a new doors mod posts that, or tags its doors `door`. A less-lethal gun of your own keeps `tags = { "less_lethal" }`.
@@ -508,7 +516,7 @@ my_people = "0.1"
 
 `content` only picks content mods, so Sandbox's spawn menu and Base's addons still load, and Sandbox stays as it is.
 
-To swap an addon, like `spawn_menu` or `settings`, leave the old one out with `excludes` and list yours in `includes`; addons only load when a mode lists them:
+To swap an addon, like `spawn_menu` or `settings`, leave the old one out with `excludes` and list yours in `includes`. Addons only load when a mode lists them:
 
 ```toml title="mod.toml"
 kind = "game_mode"

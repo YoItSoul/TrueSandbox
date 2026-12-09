@@ -5,26 +5,26 @@ description: Small, working mods to learn from and copy.
 
 import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-Type-checked against the current API on every change. They're in the [`examples` folder of the modding repository](https://github.com/YoItSoul/TrueSandbox/tree/dev/examples), not in the game: copy one into [your mods folder](/host/mods/#add-a-mod) and play Sandbox.
+These example mods are type-checked against the current API on every change. They're in the [`examples` folder of the modding repository](https://github.com/YoItSoul/TrueSandbox/tree/dev/examples), not in the game: copy one into [your mods folder](/host/mods/#add-a-mod) and play Sandbox.
 
 | Mod | Shows |
 | --- | --- |
-| `health_hud` | Values shared between sides, hurting players in an area (by Training Yard's pile of crates), timers, and a HUD bound to your health, above the game's health card |
-| `crate_spawner` | A client request, checked on the server, that spawns objects |
-| `bodycam_look` | Screen looks, a recording mark under the lens, shader presets, and objects that appear later |
-| `weak_shelf` | A joint that breaks: a weld's `strength`, reading its `load`, and `Events.JointBroken`. Its `tests/` folder [tests it](/start/testing/) |
-| `kept_things` | Things kept on a map between sessions: `Entities.save`, the server's `Database`, and `Entities.restore` at `Events.SessionStarted` |
-| `visit_book` | A server mod's data as files the host opens: visits kept with [`Sql`](/api/sql/), a greeting read from a text file the host writes, and a CSV export, with [`Files`](/api/files/) |
-| `safe_zone` | A [zone](/api/zones/) that heals the players in it, shared so a label says when you're inside |
-| `hat_stand` | [Attaching things](/api/entities/#attaching-things): a crate hat on a character, and a lantern on a post |
-| `bench_seats` | [Seats](/api/seats/) on anything: sit and stand with the use key, exits, and who sits |
-| `price_board` | A [screen in the world](/api/ui/#screens-in-the-world) with a button worked by looking and pressing use, checked by the server |
-| `iso_camera_test` | A game mode testing [camera rigs](/api/cameras/): an isometric view turned in 90 degree steps, click to walk, a roof that hides when you go in, and a [name and health bar that face the camera](/api/ui/#billboards). Pick it in the game mode list |
-| `magnet_tool` | A tool for Base's tool gun: [`Tools.define`](/api/tools/define/) in `shared/`, click and right click on the server, and settings on its card. [Make a tool](/start/tool/) walks through it |
-| `dash_mode` | A [movement mode](/api/movement/) with its own move in Luau: tap G to dash along your look, predicted in the player's own game |
-| `top_down_test` | A game mode testing a top-down rig: walking up the screen, aiming at the mouse or right stick, shooting targets with billboard health bars. Pick it in the game mode list |
+| `health_hud` | It shows values shared between sides, hurting players in an area (by Training Yard's pile of crates), timers, and a HUD bound to your health, above the game's health card. |
+| `crate_spawner` | It shows a client request, checked on the server, that spawns objects. |
+| `bodycam_look` | It shows screen looks, a recording mark under the lens, shader presets, and objects that appear later. |
+| `weak_shelf` | It shows a joint that breaks, with a weld's `strength`, reading its `load`, and `Events.JointBroken`. Its `tests/` folder [tests it](/start/testing/). |
+| `kept_things` | It shows things kept on a map between sessions, with `Entities.save`, the server's `Database`, and `Entities.restore` at `Events.SessionStarted`. |
+| `visit_book` | It shows a server mod's data as files the host opens, with visits kept with [`Sql`](/api/sql/), a greeting read from a text file the host writes, and a CSV export, with [`Files`](/api/files/). |
+| `safe_zone` | It shows a [zone](/api/zones/) that heals the players in it, shared so a label says when you're inside. |
+| `hat_stand` | It shows [attaching things](/api/entities/#attaching-things), with a crate hat on a character and a lantern on a post. |
+| `bench_seats` | It shows [seats](/api/seats/) on anything, with sitting and standing on the use key, exits, and who sits. |
+| `price_board` | It shows a [screen in the world](/api/ui/#screens-in-the-world) with a button worked by looking and pressing use, checked by the server. |
+| `iso_camera_test` | It's a game mode testing [camera rigs](/api/cameras/), with an isometric view turned in 90 degree steps, click to walk, a roof that hides when you go in, and a [name and health bar that face the camera](/api/ui/#billboards). Pick it in the game mode list. |
+| `magnet_tool` | It's a tool for Base's tool gun, with [`Tools.define`](/api/tools/define/) in `shared/`, click and right click on the server, and settings on its card. [Make a tool](/start/tool/) walks through it. |
+| `dash_mode` | It's a [movement mode](/api/movement/) with its own move in Luau. Tap G to dash along your look, predicted in the player's own game. |
+| `top_down_test` | It's a game mode testing a top-down rig, with walking up the screen, aiming at the mouse or right stick, and shooting targets with billboard health bars. Pick it in the game mode list. |
 
-The base game's mods, in `base/`, are worth reading too: `odd_weapons` has weapons that fire their own way (shotgun pellets, a bouncing grenade that explodes, a crossbow bolt that sticks).
+The base game's mods, in `base/`, are worth reading too: `odd_weapons` has weapons that fire their own way, like shotgun pellets, a bouncing grenade that explodes, and a crossbow bolt that sticks.
 
 <CardGrid>
 	<LinkCard title="Make your first mod step by step" href="/start/first-mod/" />

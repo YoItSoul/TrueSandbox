@@ -8,15 +8,15 @@ import Example from '../../../components/Example.astro';
 
 The **server** owns all game state. The **client** shows it and sends requests. **Shared** code is read by both.
 
-| Folder | Runs on | Sent to players | Use it for |
+| Folder | Runs on | Sent to players | What it's for |
 | --- | --- | --- | --- |
-| <span class="realm shared">Shared</span> `shared/` | Server and client, when a file there is required | Yes | Constants, remote event declarations, values both sides agree on |
-| <span class="realm server">Server</span> `server/` | Server only | Never | Rules, damage, spawning, validation, saving |
-| <span class="realm client">Client</span> `client/` | Client only | Yes | HUD, effects, input, sound, materials |
+| <span class="realm shared">Shared</span> `shared/` | Server and client, when a file there is required | Yes | Use it for constants, Net event declarations, and values both sides agree on. |
+| <span class="realm server">Server</span> `server/` | Server only | Never | Use it for rules, damage, spawning, checking requests, and saving. |
+| <span class="realm client">Client</span> `client/` | Client only | Yes | Use it for the HUD, effects, input, sound, and materials. |
 
 ## The folder decides
 
-No file prefixes, no `if SERVER then`. Each realm has its own type definitions, so a function that doesn't belong in a realm doesn't exist there:
+There are no file prefixes and no `if SERVER then`. Each realm has its own type definitions, so a function that doesn't belong in a realm doesn't exist there:
 
 ```lua title="client/cheat.luau" error
 --!strict
@@ -24,7 +24,7 @@ No file prefixes, no `if SERVER then`. Each realm has its own type definitions, 
 LocalPlayer.health = 100
 ```
 
-`health` is read-only on the client: a type error in your editor, and rejected at runtime.
+`health` is read-only on the client. Your editor marks it as a type error, and the game refuses it when it runs.
 
 ## The server never trusts the client
 

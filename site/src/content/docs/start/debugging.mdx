@@ -23,12 +23,12 @@ The game has a debugger for mod scripts, used from VS Code: breakpoints, steppin
 
 ## Use it
 
-- **Breakpoints:** set before a script loads, they turn on when it loads.
-- **Stop on errors:** on by default (**Script errors** under Breakpoints). The game pauses at the failing line, before anything is cleaned up.
-- **Variables:** the paused function's locals, its outside variables, and globals like `Players`. Hover a name or type one in the Debug Console, like `player.health`.
-- **Step Over, Step Into, Step Out, Continue**, and **Pause** (pauses the next script that runs).
+- Breakpoints you set before a script loads turn on when it loads.
+- Stopping on errors is on by default (**Script errors** under Breakpoints). The game pauses at the failing line, before anything is cleaned up.
+- Variables shows the paused function's locals, its outside variables, and globals like `Players`. Hover a name or type one in the Debug Console, like `player.health`.
+- **Step Over**, **Step Into**, **Step Out**, **Continue**, and **Pause** work as usual. **Pause** pauses the next script that runs.
 
-While paused, the whole game waits, and script time limits don't count the pause. `--debug-mods` compiles scripts without optimizations so every variable is visible; play without it for full speed.
+While paused, the whole game waits, and script time limits don't count the pause. `--debug-mods` compiles scripts without optimizations so every variable is visible. Play without it for full speed.
 
 ## Seeing what your mod costs
 

@@ -13,7 +13,7 @@ You need True Sandbox and a text editor. VS Code with the Luau extension adds au
 
 <Steps>
 
-1. **Make the folder** `my_first_mod` in your mods folder (make `TrueSandbox` and `mods` if they aren't there):
+1. Make the folder `my_first_mod` in your mods folder. Make `TrueSandbox` and `mods` too if they aren't there.
 
     | System | Your mods folder |
     | --- | --- |
@@ -25,12 +25,12 @@ You need True Sandbox and a text editor. VS Code with the Luau extension adds au
     </Aside>
 
     <Aside type="tip" title="The quick way">
-    **Mods** on the main menu (or Escape in a game, then **Mods**), then **Make a new mod**, makes `my_mod` with a `mod.toml` and `client/hello.luau`, set up for VS Code, and opens its folder. Skip to step 4; read `my_first_mod` as `my_mod`, and its card says "Hello from My Mod!".
+    Pressing **Mods** on the main menu (or Escape in a game, then **Mods**), then **Make a new mod**, makes `my_mod` with a `mod.toml` and `client/hello.luau`, set up for VS Code, and opens its folder. Skip to step 4, and read `my_first_mod` as `my_mod`. Its card says "Hello from My Mod!".
 
     ![The Mods window right after pressing Make a new mod: My Mod is at the end of the list, marked Yours. Beside it: A mod of my own. Say here what it does., Made by Your Name, Runs in your game only, Yours to change: open its folder, and a script you save reloads right away., Details, an Open the folder button, and a green note: Made My Mod in your mods folder and opened it. It plays from the next game you start, and after that a script you save reloads right away.](../../../assets/start/first-mod-make-a-new-mod.webp)
     </Aside>
 
-2. **Add `mod.toml`:**
+2. Add `mod.toml`.
 
     ```toml title="mod.toml"
     id = "my_first_mod"
@@ -41,9 +41,9 @@ You need True Sandbox and a text editor. VS Code with the Luau extension adds au
     authors = ["Your Name"]
     ```
 
-    `id` is lowercase letters, numbers, and underscores, the same as the folder; pick one nobody else uses before you share, and never change it. `name` and `description` show in the Mods window. `api_version` is the API you wrote it for. Every other field is optional ([Mod format](/start/mod-format/)).
+    `id` is lowercase letters, numbers, and underscores, the same as the folder. Pick one nobody else uses before you share, and never change it. `name` and `description` show in the Mods window. `api_version` is the API you wrote it for. Every other field is optional ([Mod format](/start/mod-format/)).
 
-3. **Add `client/hello.luau`.** Files in `client/` run in your game:
+3. Add `client/hello.luau`. Files in `client/` run in your game.
 
     ```lua title="client/hello.luau"
     --!strict
@@ -67,7 +67,7 @@ You need True Sandbox and a text editor. VS Code with the Luau extension adds au
         - hello.luau
     </FileTree>
 
-4. **Play.** On the main menu, Sandbox and Training Yard are already picked: press **Play**. A new mod plays from the next game you start, so if you're in a game, press **Leave this game** first. Sandbox loads every mod in your mods folder; there's nothing to switch on.
+4. Play. On the main menu, Sandbox and Training Yard are already picked: press **Play**. A new mod plays from the next game you start, so if you're in a game, press **Leave this game** first. Sandbox loads every mod in your mods folder, so there's nothing to switch on.
 
     ![The game on Training Yard: your card in the top left corner says Hello from my first mod!. The game's own cards show your weapon slots and your health. Ahead is a pile of crates with bottles on top](../../../assets/start/first-mod-hello.webp)
 
@@ -117,7 +117,7 @@ The server decides what happens, like who gets hurt. Playing alone, your compute
 
 <Steps>
 
-1. **Hurt players on the server**, in `server/poison_cloud.luau`:
+1. Hurt players on the server, in `server/poison_cloud.luau`.
 
     ```lua title="server/poison_cloud.luau"
     --!strict
@@ -144,7 +144,7 @@ The server decides what happens, like who gets hurt. Playing alone, your compute
     A window on the mod's folder checks every script as client code, so `player:damage`, which only the server has, is marked here. Open the `server` folder in a window of its own to check it as server code ([how](/start/editor-setup/#each-side-is-checked-on-its-own)).
     </Aside>
 
-2. **Warn the player**, in `client/low_health.luau`:
+2. Warn the player, in `client/low_health.luau`.
 
     ```lua title="client/low_health.luau"
     --!strict
@@ -167,13 +167,13 @@ The server decides what happens, like who gets hurt. Playing alone, your compute
 
     `LocalPlayer` is you. The warning shows at 50 health or less.
 
-3. **Try it.** Both files reload as you save. Stand by the pile of crates: your health (bottom left) drops 5 a second, and at 50 the warning shows.
+3. Try it. Both files reload as you save. Stand by the pile of crates: your health (bottom left) drops 5 a second, and at 50 the warning shows.
 
     ![Standing next to the pile of crates in Training Yard: the health card says 40, and Low health! shows in red above the middle of the screen](../../../assets/start/first-mod-low-health.webp)
 
     If you die, you come back 4 seconds later with full health, away from the cloud.
 
-4. **Tune it.** Set `DAMAGE` to `20` or `CLOUD_REACH` to `2` and save.
+4. Tune it. Set `DAMAGE` to `20` or `CLOUD_REACH` to `2` and save.
 
 </Steps>
 
@@ -189,10 +189,10 @@ The server decides what happens, like who gets hurt. Playing alone, your compute
 
 ## What just happened
 
-- **The folder decides where a file runs:** `server/` on the server, `client/` in each player's game ([Realms](/start/realms/)).
-- **The server owns health.** `player:damage` exists only on the server, so no player can hurt someone from their own game.
-- **No networking code.** The server changed your health, the game sent it, and `healthChanged` fired. For your own data, see [Net](/api/net/).
-- **Players who join you get it.** When you [host from the game](/host/from-the-game/), they download its `client/` and `shared/` scripts, never `server/`, and a script you save reloads for them too ([how](/host/mods/#changing-a-mod-while-players-are-on)).
+- The folder decides where a file runs. Files in `server/` run on the server, and files in `client/` in each player's game ([Realms](/start/realms/)).
+- The server owns health. `player:damage` exists only on the server, so no player can hurt someone from their own game.
+- You wrote no networking code. The server changed your health, the game sent it, and `healthChanged` fired. For your own data, see [Net](/api/net/).
+- Players who join you get it. When you [host from the game](/host/from-the-game/), they download its `client/` and `shared/` scripts, never `server/`, and a script you save reloads for them too ([how](/host/mods/#changing-a-mod-while-players-are-on)).
 
 ## Before you share it
 

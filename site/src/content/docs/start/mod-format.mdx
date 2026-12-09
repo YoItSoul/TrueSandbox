@@ -36,9 +36,9 @@ local Constants = require("../shared/constants")
 ```
 
 - Paths are relative to the file you're in.
-- A file runs once; later requires get the same value.
+- A file runs once. Later requires get the same value.
 - Server files can require `shared/` and `server/modules/`, client files `shared/` and `client/modules/`, and `shared/` files only `shared/`.
-- Services like `Players` and `UI` are globals; never require them.
+- Services like `Players` and `UI` are globals. Never require them.
 - Two files requiring each other is an error that says so. Move what they share into a third file.
 
 ## mod.toml
@@ -52,7 +52,7 @@ description = "Says hello, and hides a poison cloud in the Training Yard."
 authors = ["Your Name"]
 ```
 
-That's all a mod needs ([Your first mod](/start/first-mod/) builds this one; the Mods window's **Make a new mod** writes one like it).
+That's all a mod needs ([Your first mod](/start/first-mod/) builds this one, and the Mods window's **Make a new mod** writes one like it).
 
 | Field | Needed | What it is |
 | --- | --- | --- |
@@ -83,9 +83,9 @@ That's all a mod needs ([Your first mod](/start/first-mod/) builds this one; the
 
 ## Ratings
 
-Optional, and only a label: `"13+"` (anyone; every player is at least 13, Steam's minimum) or `"16+"` (older players, like realistic weapons and blood). The Mods window shows "Rated 16+ by its maker", and a game mode's shows on its card in the main menu. It never stops a mod loading or anyone playing it, and doesn't rate a server (a host sets their own: [A rating](/host/make-it-yours/#a-rating)).
+A rating is optional, and only a label. It's `"13+"` (anyone, since every player is at least 13, Steam's minimum) or `"16+"` (older players, like realistic weapons and blood). The Mods window shows "Rated 16+ by its maker", and a game mode's shows on its card in the main menu. It never stops a mod loading or anyone playing it, and doesn't rate a server (a host sets their own: [A rating](/host/make-it-yours/#a-rating)).
 
-**Nothing rated 18+ is allowed.** `rating = "18+"` doesn't load, and explicit or adult content isn't allowed in any mod.
+Nothing rated 18+ is allowed. `rating = "18+"` doesn't load, and explicit or adult content isn't allowed in any mod.
 
 Older lines load with a warning saying what to write now: `contains = [...]` isn't used (delete it), and `rating = "all"` reads as `"13+"`.
 
@@ -127,7 +127,7 @@ excludes = ["spawn_menu"]         # ...without the spawn menu
 
 `base/base/README.md` in the modding repository lists the messages that turn parts of the HUD and respawning off.
 
-A mode picks its addons with `includes`. Sandbox includes the spawn menu, so Q opens it there; a mode without it keeps Q free, for leaning say:
+A mode picks its addons with `includes`. Sandbox includes the spawn menu, so Q opens it there. A mode without it keeps Q free, for leaning say:
 
 ```toml title="mod.toml"
 kind = "game_mode"
@@ -161,7 +161,7 @@ optional_includes = ["kinemation_weapons"]
 
 ### A map's sky
 
-`[sky]` in a map's `mod.toml` sets its time of day; anything left out keeps the game's. A low orange sun and a warm haze over Training Yard:
+`[sky]` in a map's `mod.toml` sets its time of day. Anything left out keeps the game's. A low orange sun and a warm haze over Training Yard:
 
 <Example name="mod-format/sunset_sky" toml />
 
@@ -248,10 +248,10 @@ Grass is drawn near the camera, all of it close by, half further out, and a quar
 
 A tuft is a few upright cards, each a picture of grass with see-through parts, crossed like a star. Meadow's is made by `base/meadow/source/make_grass_tuft.py`, which does all of this:
 
-- **Make each card twice, back to back,** with normals pointing up, so both sides light the way the ground under them does.
-- **Give each card its facing in the second UVs** (`TEXCOORD_1`): the x and z of the normal of the card's plane, in the model's own space, the same on all its corners. Back-to-back twins can share it. A card then fades out as it turns edge-on to the camera, where it would show as a thin upright sliver. A model without second UVs doesn't fade.
-- **Fill the see-through parts with the blades' own colors.** They're never seen up close, but a card far off or seen edge-on is drawn from blurred copies of its picture, and with black under the clear parts the blades blur dark.
-- **Match its color to the ground's.** Where the tufts thin out, the ground shows through, so the ground's average color should be close to the tufts'.
+- Make each card twice, back to back, with normals pointing up, so both sides light the way the ground under them does.
+- Give each card its facing in the second UVs (`TEXCOORD_1`), which hold the x and z of the normal of the card's plane, in the model's own space, the same on all its corners. Back-to-back twins can share it. A card then fades out as it turns edge-on to the camera, where it would show as a thin upright sliver. A model without second UVs doesn't fade.
+- Fill the see-through parts with the blades' own colors. They're never seen up close, but a card far off or seen edge-on is drawn from blurred copies of its picture, and with black under the clear parts the blades blur dark.
+- Match its color to the ground's. Where the tufts thin out, the ground shows through, so the ground's average color should be close to the tufts'.
 
 ### A map's picture
 
@@ -283,7 +283,7 @@ tips = [
 ]
 ```
 
-Write an action's name in braces and the tip names its key on the player's keyboard or controller: `{spawn_menu}` reads "Q", or the key they moved it to. The loading screen shows before your scripts run, so it uses the key the player saved for the action, or the key it's on now: the game's own actions (like `spawn_menu` and `use`) always have one, and an action your mod makes has one once a game has made it. When there's no key yet, that tip is left out, so keep some without braces. A player who turns off **Tips from the game** in Settings sees none. At most 32 tips, each at most 160 characters; a `{` or `}` that isn't around an action's name is an error.
+Write an action's name in braces and the tip names its key on the player's keyboard or controller: `{spawn_menu}` reads "Q", or the key they moved it to. The loading screen shows before your scripts run, so it uses the key the player saved for the action, or the key it's on now: the game's own actions (like `spawn_menu` and `use`) always have one, and an action your mod makes has one once a game has made it. When there's no key yet, that tip is left out, so keep some without braces. A player who turns off **Tips from the game** in Settings sees none. At most 32 tips, each at most 160 characters. A `{` or `}` that isn't around an action's name is an error.
 
 ### Making a map in Blender
 
@@ -301,14 +301,14 @@ Players start at (0, 1, 0), so leave floor there.
 
 ### Parts that spin
 
-Fans, rotors, wheels, and gun barrels can spin on players' screens with no client code. In Blender, give the mesh two custom properties: `spin`, the name of a value, and `spin_axis`, the Blender axis it turns around (`x`, `y`, or `z`, through the mesh's middle). Then set that value from the server, in turns a second; 0 stops it:
+Fans, rotors, wheels, and gun barrels can spin on players' screens with no client code. In Blender, give the mesh two custom properties: `spin`, the name of a value, and `spin_axis`, the Blender axis it turns around (`x`, `y`, or `z`, through the mesh's middle). Then set that value from the server, in turns a second. 0 stops it:
 
 ```lua server given="drone: ServerEntity"
 drone:setValue("fan_spin", 40, { visibleTo = "everyone" })  -- 40 turns a second
 drone:setValue("gun_spin", 0, { visibleTo = "everyone" })   -- barrels stopped
 ```
 
-Only the speed goes over the network; each player's game turns the part every frame.
+Only the speed goes over the network. Each player's game turns the part every frame.
 
 ## Mode settings
 
@@ -372,7 +372,7 @@ fancy_ui = { version = "1.0", optional = true }    # uses it if it's there
 old_props = { incompatible = true }                # can't run together
 ```
 
-- A version means that version or newer; `"*"` is any.
+- A version means that version or newer. `"*"` is any.
 - Your mod loads after what it depends on, so their names, events, and spawn list entries are ready.
 - If one it needs is missing, too old, or can't load, or an incompatible mod is on, your mod doesn't load, and the [console](/api/console/) says why: `Not loaded. It needs "crates" 0.2 or newer, but 0.1.0 is installed.` Mods that need yours are skipped too, with their own message.
 - Check optional mods with [`Mod.isLoaded`](/api/mod/): `if Mod.isLoaded("fancy_ui") then ... end`.
@@ -387,14 +387,14 @@ old_props = { incompatible = true }                # can't run together
 | Maps | A glTF model ([from Blender](/start/maps-blender/)) or a TrenchBroom `.map` ([guide](/start/maps-trenchbroom/)), listed in `assets/models.toml` |
 | Textures | PNG, WebP, or JPG, in `assets/textures/`. Maps and models can use another mod's as `<mod id>/<name>` |
 | Sounds | WAV, in `assets/sounds/`, plus `<name>.sound.json` for [near and far layers](/api/sound/#near-and-far-layers) |
-| Shaders | Not yet: a mod can't carry shader files. Change how things look with [Materials](/api/materials/) and [Looks](/api/looks/) |
+| Shaders | Godot `.gdshader` files of the `spatial` kind, in `assets/shaders/`, checked when first used. See [Shaders](/start/shaders/) |
 
 Players' games download your mod when they join a server that uses it, so the game is strict about what it reads:
 
-- A `.glb` must have everything packed inside. Models that point at outside files (separate `.bin` buffers or pictures) don't load; export as "glTF Binary".
-- A model can have at most 10,000 nodes, 2,000 meshes, 10,000 primitives, 10,000 morph targets, 100,000 accessors, 512 pictures, 1,000 materials, 2,000 animations, 256 skins, and 16 MB of glTF text (the part that isn't meshes or pictures; Blender's biggest exports are a few MB).
-- Pictures, alone or inside a model, are PNG, WebP, or JPG, at most 8192 pixels a side. KTX2 (Basis Universal) isn't read, since Godot 4.8's KTX reader can be made to take gigabytes of memory by a few hundred bytes; a model with one is refused. The game compresses pictures for the graphics card itself.
-- Don't make levels of detail. The first time the game reads a model, it makes simpler versions of its meshes (kept in the player's cache) and draws whichever looks the same at the model's size on screen; the first 1,000,000 triangles of a file get them, and past that a mesh is always drawn whole. They don't change shape, collision, bones, or morphs. Smaller versions you put in the file as meshes of their own would all be drawn at once. A body someone wears also gets a baked version for people far off, made on the player's game from the simplest versions within 8 cm and the body's own stand, walk, run, crouch, and jump clips.
+- A `.glb` must have everything packed inside. Models that point at outside files (separate `.bin` buffers or pictures) don't load. Export as "glTF Binary".
+- A model can have at most 10,000 nodes, 2,000 meshes, 10,000 primitives, 10,000 morph targets, 100,000 accessors, 512 pictures, 1,000 materials, 2,000 animations, 256 skins, and 16 MB of glTF text (the part that isn't meshes or pictures, and Blender's biggest exports are a few MB).
+- Pictures, alone or inside a model, are PNG, WebP, or JPG, at most 8192 pixels a side. KTX2 (Basis Universal) isn't read, since Godot 4.8's KTX reader can be made to take gigabytes of memory by a few hundred bytes. A model with one is refused. The game compresses pictures for the graphics card itself.
+- Don't make levels of detail. The first time the game reads a model, it makes simpler versions of its meshes (kept in the player's cache) and draws whichever looks the same at the model's size on screen. The first 1,000,000 triangles of a file get them, and past that a mesh is always drawn whole. They don't change shape, collision, bones, or morphs. Smaller versions you put in the file as meshes of their own would all be drawn at once. A body someone wears also gets a baked version for people far off, made on the player's game from the simplest versions within 8 cm and the body's own stand, walk, run, crouch, and jump clips.
 - There's no limit on how much memory a server's models take once unpacked. Players' computers still have to hold them: a picture takes width × height × 4 bytes, plus a third for its smaller copies (358 MB at 8192 pixels, 22 MB at 2048), and the biggest base model takes 49 MB.
 - A model's parts must point at each other properly, as Blender exports them: every index names something the file has, node trees are at most 256 deep, and each animation's key times run in order from 0 to 600 seconds (all of a model's animations together at most 50 million frames at 30 a second). Broken files are refused, naming what's wrong, since some would stop or freeze every player's game.
 - A WAV is mono or stereo, 8, 16, 24, or 32 bits, with every part ending inside the file. Save it again from any sound editor if it's refused.
@@ -418,20 +418,20 @@ surface = "wood"
 | --- | --- |
 | `name`, `file` | Needed. The file is inside `assets/`. |
 | `mass` | Needed for props, in kilograms. |
-| `collision` | `"box"` (the default): a box around the whole model. `"convex"`: a tight shape around the whole model, without dents or holes, keeping only the corners it needs to stay within about 2 mm of the meshes, plus the corners of a flat bottom and top, so things stand, stack, and roll as they look. `"full_convex"`: the same from every corner of the meshes, to follow them to the millimeter. The physics engine keeps at most 256 corners of either. `"cylinder"`: a cylinder fitted to the model, along the side whose other two sides match, for drums, barrels, and tyres: they roll smoothly and cost less than a convex shape. `"exact"`: every triangle, for things that never move, like a whole map; exact models must be spawned frozen and can't be unfrozen. `"none"`: drawn, but nothing touches it, like the hinges a door's pieces hang on. Every kind takes in all the model's meshes, except one with the Blender custom property `collision` set to `none` (drawn but not solid); one set to `only` is solid but never drawn. |
+| `collision` | `"box"` (the default): a box around the whole model. `"convex"`: a tight shape around the whole model, without dents or holes, keeping only the corners it needs to stay within about 2 mm of the meshes, plus the corners of a flat bottom and top, so things stand, stack, and roll as they look. `"full_convex"`: the same from every corner of the meshes, to follow them to the millimeter. The physics engine keeps at most 256 corners of either. `"cylinder"`: a cylinder fitted to the model, along the side whose other two sides match, for drums, barrels, and tyres: they roll smoothly and cost less than a convex shape. `"exact"`: every triangle, for things that never move, like a whole map. Exact models must be spawned frozen and can't be unfrozen. `"none"`: drawn, but nothing touches it, like the hinges a door's pieces hang on. Every kind takes in all the model's meshes, except one with the Blender custom property `collision` set to `none` (drawn but not solid). One set to `only` is solid but never drawn. |
 | `kind` | `"prop"` (the default), `"rig"` for animated models like bodies, arms, and guns with moving parts, or `"vehicle"` (see [vehicles](#vehicles)). Rigs can be held, worn, and [previewed](/api/models/), not spawned. |
 | `surface` | What it's made of, for impact effects and sounds, like `"wood"` or `"metal"`. |
 | `lightmap` | Lighting baked in Blender, a picture inside `assets/`, drawn on the model's second UV map. See [baked lighting](/start/maps-blender/#baked-lighting). |
 | `lightmap_brightness` | How bright the baked lighting is drawn. Default `1.0`. |
 | `lightmap_range` | For lightmaps baked with `--range` (light brighter than white): the same number. Default `1.0`. |
 | `sharp` | `true` for blades, which cut. |
-| `soft` | `true` makes it a [soft object](/api/entities/#soft-objects) when spawned; `pressure`, `stiffness`, `damping`, `shrinking`, and `passes` set how it behaves. |
+| `soft` | `true` makes it a [soft object](/api/entities/#soft-objects) when spawned. `pressure`, `stiffness`, `damping`, `shrinking`, and `passes` set how it behaves. |
 | `buoyancy` | How well it floats in [water](/api/physics/#water), 1 being real for its mass and size. Raise it for hollow things. Default `1.0`. |
 | `spin_damping` | How fast it loses spin by itself, each second (Godot's angular damping, added to the game's own). At 1 it keeps about a third of its spin after a second. The physics engine has no rolling friction, so give round things a little and they roll to a stop instead of rocking on. 0 to 10, default `0`. |
 | `usable` | `true` makes it [usable](/api/use/) from the moment it spawns. Default `false`. |
 | `use_text` | What using it does, like `"Open"`, for a mode that words its own use prompt ("E to open"). Base's prompt shows only corners round the crosshair. |
 | `light` | A light every copy carries, for every player, like `light = { color = "#ffb060", range = 8, flicker = 0.4, offset = [0, 0.6, 0] }`. It takes `kind`, `color` (hex), `brightness`, `range`, `angle`, `flicker`, `shadows`, and `offset` in the model's own space. See [Lights](/api/lights/). |
-| `ragdoll` | For bodies: which bones go limp when the wearer dies, and where shots hit them while they're alive, and how thick each is in meters, like `[{ bone = "pelvis", radius = 0.14 }, { bone = "head" }]`. A missing radius is guessed from the bone's length. Without the list, the game guesses the bones, skipping ones with `ik_`, `twist`, `weapon`, or `root` in the name and ones under 6 cm; naming them is better, since helper bones guess badly. Each bone can set its `joint`: `"cone"` (the default) swings up to `swing` degrees (50) and twists up to `twist` degrees (30), like a shoulder or hip; `"hinge"` bends one way only, like a knee or elbow, between the two angles in `bend` (default `[0, 140]`), the way the limb was already bent when the person died, so knees never bend backwards. A cone can go further one way than the other: see [Joint limits](#joint-limits). |
+| `ragdoll` | For bodies: which bones go limp when the wearer dies, and where shots hit them while they're alive, and how thick each is in meters, like `[{ bone = "pelvis", radius = 0.14 }, { bone = "head" }]`. A missing radius is guessed from the bone's length. Without the list, the game guesses the bones, skipping ones with `ik_`, `twist`, `weapon`, or `root` in the name and ones under 6 cm. Naming them is better, since helper bones guess badly. Each bone can set its `joint`: `"cone"` (the default) swings up to `swing` degrees (50) and twists up to `twist` degrees (30), like a shoulder or hip. `"hinge"` bends one way only, like a knee or elbow, between the two angles in `bend` (default `[0, 140]`), the way the limb was already bent when the person died, so knees never bend backwards. A cone can go further one way than the other: see [Joint limits](#joint-limits). |
 | `rig` | For rigs: the skeleton the model is on, like `"mixamo"`, when its bone names don't say. Packs made on other skeletons are [retargeted](/api/animation/#clips-from-other-skeletons) onto it. A rig your mod defines goes by its short name. A humanoid rig with no clips of its own stands, walks, runs, and jumps with the [universal animations](/api/animation/#moving-with-no-clips-of-your-own). |
 | `legs` | For rigs: the model's legs, so its feet [stand on the ground](/api/animation/#feet-on-the-ground) on slopes, steps, and props, like `legs = [{ hip = "thigh_fl", knee = "calf_fl", ankle = "foot_fl" }, { hip = "thigh_fr", knee = "calf_fr", ankle = "foot_fr" }]`, up to 8. Each is three bones in a row from the file. That's all a creature needs: its clips don't have to key the leg bones. Leave it out on a humanoid body: its legs are found through its rig. A bone the file doesn't have stops the model from loading, naming it. |
 | `held_scale` | For rigs: how big everything the body holds is drawn, guns, tools, and melee weapons, from 0.25 to 4, so a big hand doesn't bury a pistol. It scales the held model and its distance from the hand, and the support hand and recoil follow it. Base's robot, whose hands are about twice a person's, uses `1.6`. Default `1`. |
@@ -439,7 +439,7 @@ surface = "wood"
 | `animations_from` | For rigs: another rig whose animations this one plays, by full id, like `"kinemation_weapons:role_player_body"`. The skeletons must match: the same bone names and nodes, each bone turned the same way in the pose the model was made in. Bones can sit elsewhere, so a body can be shorter, taller, or built differently: the donor's hip movement is scaled to this body's hip height, so its feet stay on the floor. Sharing one set of animations loads much faster than each body carrying a copy. The Bodies base mod's `source/make_bodies.gd` builds a model this way. |
 | `scale` | For rigs: the model's own size, from 0.1 to 10, for a body that comes out of its maker too big or too small. Whoever wears it is drawn that size and gets a capsule, eyes, hip travel, and ragdoll to match, and a character's own [`scale`](/api/characters/spawn/) multiplies it. A ragdoll spawned from the model (`ragdoll = true`, or from the spawn menu) is that size too, and its weight goes up by the cube, so `2` weighs 8 times as much. Only rigs take one. Default 1. |
 | `ragdoll_mass` | The whole ragdoll's weight in kilograms, split between the bones by size. A scaled body's ragdoll weighs its scale cubed times as much. Default 75. |
-| `parts` | Groups of the model's meshes that each thing wearing it shows one choice of, like a hat that's a cap, a helmet, or nothing: `parts = [{ name = "hat", default = "cap", choices = { cap = ["Cap"], helmet = ["Helmet", "Visor"], none = [] } }]`. Each choice lists mesh names from the file (none for a choice that shows nothing), and `default` is what a new thing wears. At most 32 parts of 32 choices; names are lowercase letters, digits, and `_`; a mesh belongs to one part at most, and meshes in no part always show. Scripts choose and tint them: see [Parts](/api/entities/#parts). |
+| `parts` | Groups of the model's meshes that each thing wearing it shows one choice of, like a hat that's a cap, a helmet, or nothing: `parts = [{ name = "hat", default = "cap", choices = { cap = ["Cap"], helmet = ["Helmet", "Visor"], none = [] } }]`. Each choice lists mesh names from the file (none for a choice that shows nothing), and `default` is what a new thing wears. At most 32 parts of 32 choices. Names are lowercase letters, digits, and `_`. A mesh belongs to one part at most, and meshes in no part always show. Scripts choose and tint them: see [Parts](/api/entities/#parts). |
 | `health` | How much damage it takes to break. Leave it out and it never breaks. Base's [breakables](/start/base-mod-contracts/#breakables) does the breaking. |
 | `pieces` | The models it breaks into, like `["vase_piece_1", "vase_piece_2"]`, each made where it sits in the whole model. `tools/blender/break_into_pieces.py` cuts a model into pieces and writes these entries. |
 | `points` | Named spots on the model, for attaching things and [`pointPosition`](/api/entities/point-position/), like `points = { hand_l = { bone = "hand_l", offset = [0, 0.05, 0.1], rotation = [0, 90, 0] } }`. Each takes a `bone` (or none, for the model itself), an `offset` in meters, and a `rotation` in degrees. A point's up, after its `rotation`, is the way the surface there faces: a hand or foot sent to the point with [`Animation.reach`](/api/animation/reach/#resting-on-a-surface) lies flat on that face. A `bone` the file doesn't have stops the model loading, with a message naming it. Up to 32, named with lowercase letters, digits, and `_`. They win over nodes named `point_<name>` in the file and over a humanoid's built-in ones. See [Models.points](/api/models/points/). |
@@ -454,7 +454,7 @@ ragdoll = [
 ]
 ```
 
-When a player or character dies, the body they wear falls as a ragdoll, pushed by what killed them, and stays until they respawn or are removed. At most 32 lie around at once, the oldest going first; a game mode can change that with [`Damage.setRagdolls`](/api/damage/#ragdolls). Bones you don't list, like fingers, keep their last pose and follow the bone above.
+When a player or character dies, the body they wear falls as a ragdoll, pushed by what killed them, and stays until they respawn or are removed. At most 32 lie around at once, the oldest going first. A game mode can change that with [`Damage.setRagdolls`](/api/damage/#ragdolls). Bones you don't list, like fingers, keep their last pose and follow the bone above.
 
 #### Joint limits
 
@@ -515,7 +515,7 @@ wheels = [
 
 | Field | What it does |
 | --- | --- |
-| `wheels` | Needed, 1 to 16. Each has a `model` and a `position` (where it is with the vehicle resting on the ground; the springs are made just long enough for that), and can set `radius` (0.4 m), `rim_radius` (half the radius: what a tyre down to its rim rides on), `steers` (`false`), `drives` (`true`: the engine turns it), `suspension_travel` (0.3 m), `suspension_stiffness` (40), `grip` (3), and `roll_influence` (0.1, from 0 to 1: how far the wheel's grip tips the body over in a turn; less keeps it upright). |
+| `wheels` | Needed, 1 to 16. Each has a `model` and a `position` (where it is with the vehicle resting on the ground, and the springs are made just long enough for that), and can set `radius` (0.4 m), `rim_radius` (half the radius: what a tyre down to its rim rides on), `steers` (`false`), `drives` (`true`: the engine turns it), `suspension_travel` (0.3 m), `suspension_stiffness` (40), `grip` (3), and `roll_influence` (0.1, from 0 to 1: how far the wheel's grip tips the body over in a turn, less keeps it upright). |
 | `seats` | Up to 16, each a `position` and whether it `drives`. With none marked, the first seat drives. For a driver only, `seat = [x, y, z]` does the same. |
 | `engine_force` | How hard the engine pushes each wheel that `drives`, in newtons, so four driven wheels push four times as hard. Default 4000. |
 | `brake_force` | How hard the brakes hold. Default 60. |
@@ -523,7 +523,7 @@ wheels = [
 | `lights` | Up to 32, each a `name` and a `position`. A light with a `range` (in meters, up to 200) is a lamp that shines along its `direction` (`[0, 0, 1]`, forward), as wide as its `angle` (40 degrees from the middle, up to 180), with its `color` (three numbers from 0 to 1, warm white by default) and `energy` (1, up to 16). A light with a `lens`, the name of a material on the body's model, makes that part glow in its color while it's on. Lights with the same name, like a pair of headlights, are turned on together. See [Lights](/api/vehicles/#lights). |
 | `anti_roll` | Anti-roll bars, from 0 (none, the default) to 100. Each pair of wheels across the vehicle, left and right, is pushed to stay level, so it leans less in turns and is harder to roll. It's as stiff as the springs at the same number, so start near `suspension_stiffness`. |
 | `steering_wheel`, `steering_radius` | The steering wheel's middle and size (0.18 m), so the driver's hands hold its rim. When a fixed model there steers, the hands go round with it. |
-| `fixed_models` | Other models fixed to the body, like the steering wheel or a turret, each a `model` and `position`. One with `steers = true` turns with the steering on everyone's screen: `steering_turn_degrees` at full lock (90; -720 to 720, negative turns it the other way), about `steering_axis` through its position (`[0, 0, -1]`, pointing back at the driver: for a steering wheel, its column). |
+| `fixed_models` | Other models fixed to the body, like the steering wheel or a turret, each a `model` and `position`. One with `steers = true` turns with the steering on everyone's screen: `steering_turn_degrees` at full lock (90, -720 to 720, negative turns it the other way), about `steering_axis` through its position (`[0, 0, -1]`, pointing back at the driver: for a steering wheel, its column). |
 | `engine_sound` | A looping sound from `assets/sounds/`, played at the vehicle while the driver's seat is taken. Pitch and volume rise as the engine revs: with speed, more in a low gear (`power` above 1), and with the throttle when standing still. Leave it out for a silent vehicle. The vehicles mod has a stand-in loop, `vehicles:engine`. |
 | `engine_pitch`, `engine_top_speed` | The sound's pitch at idle and full revs (`[0.8, 2.0]`, from 0.1 to 4), and the speed in m/s at full revs in the usual gear (25). |
 | `center_of_mass` | Where its weight sits. Leave it out for between the wheels, as low as their middles, which keeps it steady in turns. |

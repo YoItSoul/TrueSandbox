@@ -30,7 +30,7 @@ A wave: a player presses a button, the server checks it, and every player's game
 
 <Steps>
 
-1. **Declare both events in `shared/`**, so the two sides agree on their shape:
+1. Declare both events in `shared/`, so the two sides agree on their shape.
 
     ```lua title="shared/wave_events.luau"
     --!strict
@@ -41,7 +41,7 @@ A wave: a player presses a button, the server checks it, and every player's game
     return table.freeze({ WaveRequest = WaveRequest, Waved = Waved })
     ```
 
-2. **Check it on the server**, then tell everyone:
+2. Check the request on the server, then tell everyone.
 
     ```lua title="server/waves.luau"
     --!strict
@@ -61,7 +61,7 @@ A wave: a player presses a button, the server checks it, and every player's game
     end)
     ```
 
-3. **Send and listen on the client:**
+3. Send and listen on the client.
 
     ```lua title="client/waves.luau"
     --!strict
@@ -95,16 +95,16 @@ The server decides everything. A player's game only asks, and a cheat can send a
 
 - Events that were never declared are blocked.
 - Fields of the wrong type or size, and numbers that are `nan` or infinite, are thrown away, and the server log says why.
-- Each player can send each event up to **30 times a second**. More is dropped.
+- Each player can send each event up to 30 times a second, unless [`Net.define`](/api/net/define/#options) gives it another `maxPerSecond`. More is dropped.
 - `sender` comes from the connection, never the message, so nobody can send as someone else.
 
 Your handler checks what the engine can't know:
 
-- **Can they act?** Messages come from dead players and spectators too.
-- **Is it sensible?** Clamp numbers, check text against a list, and refuse what's out of range. A thruster force of 10,000 is a valid number.
-- **Is it theirs?** Look up the thing they name on the server and check it with `entity:allows(sender)`.
-- **How often?** 30 a second is the engine's limit, not yours. Add a wait with `Timers.cooldown`, as the wave does.
-- **Refuse by default.** When a check fails, return.
+- Check that they can act. Messages come from dead players and spectators too.
+- Check that it's sensible. Clamp numbers, check text against a list, and refuse what's out of range. A thruster force of 10,000 is a valid number.
+- Check that it's theirs. Look up the thing they name on the server and check it with `entity:allows(sender)`.
+- Check how often. The engine's limit isn't yours. Add a wait with `Timers.cooldown`, as the wave does.
+- Refuse by default. When a check fails, return.
 
 The other way, a player's game only gets what you send it, and what a cheat can read it could show. Keep server-only values out of `shown` and `visibleTo`, and send each player only what they need to draw.
 

@@ -21,7 +21,7 @@ The API follows one set of rules, so a name you haven't seen yet is usually the 
 
 Capitals in a path must match the file exactly, on every computer. Windows doesn't care about capitals and Linux servers do, so the game checks for you: `require("./Hud")` for `hud.luau` is an error everywhere.
 
-Acronyms of two letters are all capitals (`UI`, `UIAnchor`); longer ones are written like words (`Json`, `Http`, `Sql`).
+Acronyms of two letters are all capitals (`UI`, `UIAnchor`), and longer ones are written like words (`Json`, `Http`, `Sql`).
 
 ## Words
 
@@ -33,7 +33,7 @@ Acronyms of two letters are all capitals (`UI`, `UIAnchor`); longer ones are wri
 | A moment in time ends in `At` and is a number from `os.time()` | `playedAt` |
 | Distances are meters, so they don't say so | `radius = 5`, `range = 40` |
 | Any other unit is in the name | `usedBytes`, `getReachMeters()` |
-| `range` is how far something acts; `reach` is how far away players still get it | `Physics.raycast(origin, direction, { range = 40 })`, `Sounds.play(name, { reach = 60 })` |
+| `range` is how far something acts, and `reach` is how far away players still get it. | `Physics.raycast(origin, direction, { range = 40 })`, `Sounds.play(name, { reach = 60 })` |
 | A question the game answers starts with `is`, `has`, or `can` | `isAlive`, `hasTag`, `canUse` |
 | A switch you set is a plain word | `frozen`, `visible`, `enabled`, `looping` |
 | No `true`/`false` as a plain argument: two functions, or an options table | `Voice.mute(player)` and `Voice.unmute(player)` |
@@ -42,8 +42,8 @@ Acronyms of two letters are all capitals (`UI`, `UIAnchor`); longer ones are wri
 | State is a field, not a pair of methods | `entity.frozen = true` |
 | A function you hand over, called when something happens, is `onX` | `Weapons.onFire`, an entity kind's `onStep`, a projectile's `onHit` |
 | An event that may grow passes one table | `Events.FreedomChanged:connect(function(change) ... end)` |
-| `destroy` takes a thing out of the world; `remove` takes an entry out of a list; `stop` ends playback | `entity:destroy()`, `Spawnlist.remove(item)`, `sound:stop()` |
-| Services for a set of things are plural; services for a system are singular | `Players`, `Weapons`; `Physics`, `Damage` |
+| `destroy` takes a thing out of the world, `remove` takes an entry out of a list, and `stop` ends playback. | `entity:destroy()`, `Spawnlist.remove(item)`, `sound:stop()` |
+| Services for a set of things are plural, and services for a system are singular. | `Players` and `Weapons`, but `Physics` and `Damage` |
 
 ## Types
 

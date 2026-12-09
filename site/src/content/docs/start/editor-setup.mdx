@@ -5,7 +5,7 @@ description: Names filled in as you type, what each one is, and mistakes marked 
 
 import { Steps, FileTree } from '@astrojs/starlight/components';
 
-VS Code with the Luau extension gives autocomplete, hover docs, and type errors against the game's API. A mod made with **Make a new mod** is already set up; you only need the editor and the extension.
+VS Code with the Luau extension gives autocomplete, hover docs, and type errors against the game's API. A mod made with **Make a new mod** is already set up, so you only need the editor and the extension.
 
 ## Get it working
 
@@ -58,7 +58,7 @@ All of it starts with a dot or sits in a folder that does, so it's never sent to
 
 ## When the game updates
 
-Each start, the game refreshes `.vscode/api` in every mod of yours it set up, and gives side folders you've added since (like `server`) their settings. Settings you changed stay. The [console](/api/console/) lists the mods it updated; reload an open VS Code window with **Developer: Reload Window**.
+Each start, the game refreshes `.vscode/api` in every mod of yours it set up, and gives side folders you've added since (like `server`) their settings. Settings you changed stay. The [console](/api/console/) lists the mods it updated. Reload an open VS Code window with **Developer: Reload Window**.
 
 ## Set up a mod again
 
@@ -88,4 +88,4 @@ On Linux:
 ./TrueSandbox.x86_64 --headless -- --check-mod ~/.local/share/TrueSandbox/mods/my_first_mod
 ```
 
-It ends with `looks ready to share.`, or lists each problem with its file and line ([what it checks](/start/mod-format/#checking-before-you-share)). It doesn't check types; your editor does. The modding repository's `tools/check_api.sh` type-checks the repository's own examples, base mods, and the code on these pages, not your mods.
+It ends with `looks ready to share.`, or lists each problem with its file and line ([what it checks](/start/mod-format/#checking-before-you-share)). It doesn't check types, because your editor does. The modding repository's `tools/check_api.sh` type-checks the repository's own examples, base mods, and the code on these pages, not your mods.
