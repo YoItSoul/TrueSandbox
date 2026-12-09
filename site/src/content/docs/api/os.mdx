@@ -7,7 +7,7 @@ import Realms from '../../../components/Realms.astro';
 
 <Realms server client shared />
 
-Luau's `os` has only time and dates: nothing for files, programs, or the environment. Full reference: [luau.org/library](https://luau.org/library).
+Luau's `os` has only time and dates: nothing for files, programs, or the environment. The full reference is at [luau.org/library](https://luau.org/library).
 
 ```lua
 local started = os.clock()
@@ -23,6 +23,6 @@ Log.info(os.date("%Y-%m-%d"))
 | `os.date(format?, time?)` | A date as text, like `os.date("%H:%M")`. `"*t"` gives a table of `year`, `month`, `day`, `hour`, `min`, `sec`, and more. Start the format with `!` for UTC |
 | `os.difftime(a, b)` | `a - b`, in seconds |
 
-**In mods a joined server plays, `os.date` always gives UTC**, as if every format started with `!`, and `%z` and `%Z` say `+0000` and `UTC`. So a server's code can't tell where a player is. Your own mods and a host's mods get local time.
+In mods a joined server plays, `os.date` always gives UTC, as if every format started with `!`, and `%z` and `%Z` say `+0000` and `UTC`. So a server's code can't tell where a player is. Your own mods and a host's mods get local time.
 
 None of these is game time. For anything in play, like a cooldown or a round, use [`Timers.now()`](/api/timers/#game-time). More on [Dates and times](/api/#dates-and-times).

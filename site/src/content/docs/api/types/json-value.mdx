@@ -9,7 +9,7 @@ related: [Storage.set, DatabaseTable:set]
 guide: /api/types/
 ---
 
-Plain data: text, a number, `true` or `false`, or a table of those, as a list or with text keys. It's what [Storage](/api/storage/), the [Database](/api/database/), [Messages](/api/messages/), and JSON keep. Text must be UTF-8, numbers must be finite, and tables nest 32 deep at most.
+Plain data is text, a number, `true` or `false`, or a table of those, as a list or with text keys. It's what [Storage](/api/storage/), the [Database](/api/database/), [Messages](/api/messages/), and JSON keep. Text must be UTF-8, numbers must be finite, and tables nest 32 deep at most.
 
 ```lua
 local saved: JsonValue = { name = "Sam", scores = { 3, 5, 8 }, online = true }

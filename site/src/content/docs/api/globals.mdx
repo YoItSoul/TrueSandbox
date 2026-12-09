@@ -7,23 +7,23 @@ import Realms from '../../../components/Realms.astro';
 
 <Realms server client shared />
 
-Luau's global functions, in every realm. Full reference: [luau.org/library](https://luau.org/library). What the sandbox changes is [below](#what-the-sandbox-changes).
+Luau's global functions work in every realm. The full reference is at [luau.org/library](https://luau.org/library). What the sandbox changes is [below](#what-the-sandbox-changes).
 
 ## Values and types
 
 | Function | What it does |
 | --- | --- |
-| `typeof(value)` | The type's name: `"number"`, `"string"`, `"table"`, `"vector"`, `"buffer"`, ... Game objects give their own, like `"ServerPlayer"` or `"Zone"` |
-| `type(value)` | Like `typeof`, but a game object is just `"userdata"` |
-| `tostring(value)` | The value as text |
-| `tonumber(text, base?)` | The number in `text`, or `nil`. `base` is 2 to 36: `tonumber("ff", 16)` is `255` |
-| `rawequal(a, b)` | Whether `a` and `b` are the same, skipping `__eq` |
-| `rawget(t, key)` | `t[key]`, skipping `__index` |
-| `rawset(t, key, value)` | Sets `t[key]`, skipping `__newindex` |
-| `rawlen(t)` | The length of a table or string, skipping `__len` |
-| `getmetatable(value)` | Its metatable, or its `__metatable` field if it has one |
-| `setmetatable(t, mt)` | Gives table `t` the metatable `mt` and gives back `t` |
-| `newproxy(withMetatable?)` | An empty userdata, with an empty metatable if `withMetatable` is `true` |
+| `typeof(value)` | It gives back the type's name, like `"number"`, `"string"`, `"table"`, `"vector"`, or `"buffer"`. Game objects give their own, like `"ServerPlayer"` or `"Zone"`. |
+| `type(value)` | It's like `typeof`, but a game object is just `"userdata"`. |
+| `tostring(value)` | It gives back the value as text. |
+| `tonumber(text, base?)` | It gives back the number in `text`, or `nil`. `base` goes from 2 to 36, so `tonumber("ff", 16)` is `255`. |
+| `rawequal(a, b)` | It tells whether `a` and `b` are the same, skipping `__eq`. |
+| `rawget(t, key)` | It gives back `t[key]`, skipping `__index`. |
+| `rawset(t, key, value)` | It sets `t[key]`, skipping `__newindex`. |
+| `rawlen(t)` | It gives back the length of a table or string, skipping `__len`. |
+| `getmetatable(value)` | It gives back the value's metatable, or its `__metatable` field if it has one. |
+| `setmetatable(t, mt)` | It gives table `t` the metatable `mt`, and gives back `t`. |
+| `newproxy(withMetatable?)` | It makes an empty userdata, with an empty metatable if `withMetatable` is `true`. |
 
 ```lua
 local spot = vector.create(1, 2, 3)
@@ -35,10 +35,10 @@ Log.info(tostring(tonumber("42") == 42)) -- true
 
 | Function | What it does |
 | --- | --- |
-| `pairs(t)` | Each key and value of a table, in no set order |
-| `ipairs(t)` | Each index and value of a list, from 1 until the first `nil` |
-| `next(t, key?)` | The key and value after `key`, or `nil` at the end |
-| `select(n, ...)` | The arguments from the `n`th on; `select("#", ...)` is how many there are |
+| `pairs(t)` | It goes through each key and value of a table, in no set order. |
+| `ipairs(t)` | It goes through each index and value of a list, from 1 until the first `nil`. |
+| `next(t, key?)` | It gives back the key and value after `key`, or `nil` at the end. |
+| `select(n, ...)` | It gives back the arguments from the `n`th on. `select("#", ...)` is how many there are. |
 
 You can also loop over a table directly: `for key, value in t do`.
 
@@ -54,10 +54,10 @@ Log.info(tostring(select("#", "a", "b", "c"))) -- 3
 
 | Function | What it does |
 | --- | --- |
-| `error(message, level?)` | Stops with an error. `level` 2 blames the caller |
-| `assert(value, message?)` | Gives back `value`, or errors with `message` when it's `false` or `nil` |
-| `pcall(f, ...)` | Calls `f`, and gives back `true` and its results, or `false` and the error |
-| `xpcall(f, handler, ...)` | Like `pcall`, but the error goes through `handler` first, so it can add a traceback |
+| `error(message, level?)` | It stops with an error. `level` 2 blames the caller. |
+| `assert(value, message?)` | It gives back `value`, or errors with `message` when it's `false` or `nil`. |
+| `pcall(f, ...)` | It calls `f`, and gives back `true` and its results, or `false` and the error. |
+| `xpcall(f, handler, ...)` | It's like `pcall`, but the error goes through `handler` first, so it can add a traceback. |
 
 ```lua
 local ok, problem = pcall(function()
@@ -72,28 +72,26 @@ end
 
 | Function | What it does |
 | --- | --- |
-| `require(path)` | The value another file of your mod gives back. The game's own: see [Using your own files](/start/mod-format/#using-your-own-files) |
-| `print(...)` | Writes its values, joined with tabs, to the console and log as an info line, like [`Log.info`](/api/log/) |
-| `gcinfo()` | How much memory your mod's scripts use, in KB |
-| `getfenv(f?)` | A function's environment. Slows down the code it touches; avoid |
-| `setfenv(f, env)` | Changes a function's environment. Slows down the code it touches; avoid |
+| `require(path)` | It gives back the value another file of your mod gives back. It's the game's own, as [Using your own files](/start/mod-format/#using-your-own-files) explains. |
+| `print(...)` | It writes its values, joined with tabs, to the console and log as an info line, like [`Log.info`](/api/log/). |
+| `gcinfo()` | It gives back how much memory your mod's scripts use, in KB. |
+| `getfenv(f?)` | It gives back a function's environment. It slows down the code it touches, so avoid it. |
+| `setfenv(f, env)` | It changes a function's environment. It slows down the code it touches, so avoid it. |
 
 | Global | What it is |
 | --- | --- |
-| `_G` | The shared global table. It's read-only |
-| `_VERSION` | `"Luau"` |
-
-Not there: `loadstring`, `load`, `dofile`, `collectgarbage`, `unpack` (use `table.unpack`), `wait`, `spawn`, `delay`, and `task` (use [`Timers`](/api/timers/)).
+| `_G` | It's the shared global table, and it's read-only. |
+| `_VERSION` | It's `"Luau"`. |
 
 ## What the sandbox changes
 
 
-- **Built-in tables are read-only.** `math`, `string`, `table`, the services, and `_G` itself can't be changed: `math.double = ...` is an error.
-- **Each script file has its own globals.** A global you set in one file is only seen by that file. Share values with `require` and `return` instead (see [Using your own files](/start/mod-format/#using-your-own-files)).
-- **`require` is the game's own.** It takes a path relative to your file, like `require("../shared/constants")`, and only reaches your own mod's files.
-- **`print` goes to the console.** It writes an info line like [`Log.info`](/api/log/), joining its values with tabs.
-- **`os` has only `clock`, `date`, `difftime`, and `time`.** No files, no programs, no environment. In mods a joined server plays, `os.date` always gives UTC (see [Dates and times](/api/#dates-and-times)).
-- **`debug` has only `info` and `traceback`.**
-- **Not there:** `loadstring`, `load`, `dofile`, `collectgarbage`, `io`, `package`, `task`, `wait`, `spawn`, `delay`, and the `integer` library. Use [`Timers`](/api/timers/) to wait, and `gcinfo()` to read memory.
-- **No yielding out of your code.** `coroutine.yield` works inside a coroutine you resume yourself. Yielding from a script or a handler the game called is an error.
-- **Every call has a time limit** (250 ms each, plus a shared store), and a mod has a memory limit. A loop that never ends is stopped with an error. See [How much time scripts get](/api/timers/#how-much-time-scripts-get).
+- Built-in tables are read-only. `math`, `string`, `table`, the services, and `_G` itself can't be changed: `math.double = ...` is an error.
+- Each script file has its own globals. A global you set in one file is only seen by that file. Share values with `require` and `return` instead (see [Using your own files](/start/mod-format/#using-your-own-files)).
+- `require` is the game's own. It takes a path relative to your file, like `require("../shared/constants")`, and only reaches your own mod's files.
+- `print` goes to the console. It writes an info line like [`Log.info`](/api/log/), joining its values with tabs.
+- `os` has only `clock`, `date`, `difftime`, and `time`, so it can't reach files, programs, or the environment. In mods a joined server plays, `os.date` always gives UTC (see [Dates and times](/api/#dates-and-times)).
+- `debug` has only `info` and `traceback`.
+- `loadstring`, `load`, `dofile`, `collectgarbage`, `unpack`, `io`, `package`, `task`, `wait`, `spawn`, `delay`, and the `integer` library aren't there. Use `table.unpack`, [`Timers`](/api/timers/) to wait, and `gcinfo()` to read memory.
+- You can't yield out of your code. `coroutine.yield` works inside a coroutine you resume yourself. Yielding from a script or a handler the game called is an error.
+- Every call has a time limit (250 ms each, plus a shared store), and a mod has a memory limit. A loop that never ends is stopped with an error. See [How much time scripts get](/api/timers/#how-much-time-scripts-get).

@@ -7,9 +7,9 @@ The API is a set of **services**: globals like `Players` or `UI`, never required
 
 ## Three rules to know
 
-- **Services use a dot.** `Players.all()`
-- **Objects use a colon.** `player:damage(5)`
-- **Events use `connect`.** `Events.PlayerDied:connect(function(player) ... end)`
+- Services use a dot, like `Players.all()`.
+- Objects use a colon, like `player:damage(5)`.
+- Events use `connect`, like `Events.PlayerDied:connect(function(player) ... end)`.
 
 ## Names belong to their mod
 
@@ -21,17 +21,17 @@ Weapons, attachments, sounds, effects, and models belong to the mod that adds th
 
 ## When things go wrong
 
-- **A mistake in the call** (a misspelled option, a negative amount, a name no mod defined, a client doing server work, going past a limit) is an error, and the message says what to change.
-- **Something outside your code that can fail in a working game** (a website, a save a player made, a file the host wrote, the disk) gives back a table with `problem`: `nil` when it worked, or a sentence saying why it didn't.
-- **Looking something up** (`get`, `find`) gives back `nil` when nothing matches.
-- **Things that may rightly not happen in normal play** (like `player:sit` on a seat someone else is in) give back `true` or `false`.
-- **When your event handler errors**, the error goes to the log, and every other handler still runs, in the order mods loaded.
+- A mistake in the call (a misspelled option, a negative amount, a name no mod defined, a client doing server work, going past a limit) is an error, and the message says what to change.
+- Something outside your code that can fail in a working game (a website, a save a player made, a file the host wrote, the disk) gives back a table with `problem`, which is `nil` when it worked, or a sentence saying why it didn't.
+- Looking something up (`get`, `find`) gives back `nil` when nothing matches.
+- Things that may rightly not happen in normal play (like `player:sit` on a seat someone else is in) give back `true` or `false`.
+- When your event handler errors, the error goes to the log, and every other handler still runs, in the order mods loaded.
 
 What making something gives back, and how lists are named, is in [How the API answers](/start/api-stability/#how-the-api-answers).
 
 ## Dates and times
 
-`os.time()` is seconds since 1970 in UTC; `os.clock()` times your own code. `os.date` gives local time in the player's own mods and a host's mods. In mods a joined server plays, it always gives UTC (`os.date("*t")` is `os.date("!*t")`, `%z` is `+0000`, `%Z` is `UTC`), so a server can't tell where a player is. To show a server's time, send it from the server.
+`os.time()` is seconds since 1970 in UTC, and `os.clock()` times your own code. `os.date` gives local time in the player's own mods and a host's mods. In mods a joined server plays, it always gives UTC (`os.date("*t")` is `os.date("!*t")`, `%z` is `+0000`, `%Z` is `UTC`), so a server can't tell where a player is. To show a server's time, send it from the server.
 
 Neither is game time. Anything that changes play (a cooldown, a lock pick, a round) goes by the physics tick: [`Timers.now()`](/api/timers/#game-time), seconds of game time since the match began, which server [timers](/api/timers/) also use:
 
@@ -51,15 +51,15 @@ Luau's standard library (`math`, `string`, `table`, `vector`, `buffer`, and the 
 
 | Helper | What it gives back |
 | --- | --- |
-| `math.clamp(x, min, max)` | `x`, kept between `min` and `max` |
-| `math.lerp(a, b, t)` | The number `t` of the way from `a` to `b`: `math.lerp(0, 10, 0.25)` is `2.5` |
-| `math.map(x, inMin, inMax, outMin, outMax)` | `x` moved from one range to another: `math.map(5, 0, 10, 0, 100)` is `50` |
-| `math.round(x)` | The nearest whole number, with halves away from 0: `math.round(2.5)` is `3` |
-| `math.sign(x)` | `1`, `-1`, or `0` |
-| `math.isfinite(x)` | `false` for infinity and NaN (`math.isinf` and `math.isnan` tell them apart) |
-| `vector.lerp(a, b, t)` | The point `t` of the way from `a` to `b` |
-| `vector.angle(a, b, axis?)` | The angle between two directions, in radians (`math.deg` turns it into degrees). With an `axis` it has a sign: around `vector.create(0, 1, 0)`, a turn to the left (the way `entity:turn` turns) is positive and one to the right negative |
-| `vector.clamp(v, min, max)` | `v` with each of x, y, and z kept between those of `min` and `max` |
+| `math.clamp(x, min, max)` | It gives back `x`, kept between `min` and `max`. |
+| `math.lerp(a, b, t)` | It gives back the number `t` of the way from `a` to `b`, so `math.lerp(0, 10, 0.25)` is `2.5`. |
+| `math.map(x, inMin, inMax, outMin, outMax)` | It moves `x` from one range to another, so `math.map(5, 0, 10, 0, 100)` is `50`. |
+| `math.round(x)` | It gives back the nearest whole number, with halves away from 0, so `math.round(2.5)` is `3`. |
+| `math.sign(x)` | It gives back `1`, `-1`, or `0`. |
+| `math.isfinite(x)` | It gives back `false` for infinity and NaN. `math.isinf` and `math.isnan` tell them apart. |
+| `vector.lerp(a, b, t)` | It gives back the point `t` of the way from `a` to `b`. |
+| `vector.angle(a, b, axis?)` | It gives back the angle between two directions, in radians, and `math.deg` turns it into degrees. With an `axis` it has a sign. Around `vector.create(0, 1, 0)`, a turn to the left (the way `entity:turn` turns) is positive, and one to the right is negative. |
+| `vector.clamp(v, min, max)` | It gives back `v` with each of x, y, and z kept between those of `min` and `max`. |
 
 `vector` also has `magnitude`, `normalize`, `dot`, `cross`, `floor`, `ceil`, `abs`, `sign`, `min`, and `max`.
 
@@ -75,11 +75,11 @@ print(fade(0, 1, 2)) -- 1
 
 | Word | Meaning |
 | --- | --- |
-| **Signal** | Something you can listen to. Call `:connect(yourFunction)` and your function runs each time it happens. |
-| **Connection** | What `connect` gives back. Call `:disconnect()` to stop listening. |
-| **Binding** | A live value for the UI, like `LocalPlayer.bind.health`. The UI follows it by itself. |
-| **Read-only** | Changing it is an error. |
-| **vector** | A 3D position or direction: `vector.create(x, y, z)`. |
+| Signal | It's something you can listen to. Call `:connect(yourFunction)` and your function runs each time it happens. |
+| Connection | It's what `connect` gives back. Call `:disconnect()` to stop listening. |
+| Binding | It's a live value for the UI, like `LocalPlayer.bind.health`. The UI follows it by itself. |
+| Read-only | Changing it is an error. |
+| vector | It's a 3D position or direction, made with `vector.create(x, y, z)`. |
 
 ## What exists where
 
@@ -87,7 +87,7 @@ Each page shows where it works: <span class="realm server">Server</span> <span c
 
 | Service | Shared | Server | Client |
 | --- | --- | --- | --- |
-| [`Log`](/api/log/), [`Timers`](/api/timers/), [`Storage`](/api/storage/), [`Mod`](/api/mod/), [`Game`](/api/mod/#the-game), [`Messages`](/api/messages/), [`Text`](/api/text/), [`Translations`](/api/translations/), [`Effects`](/api/effects/), [`Color`](/api/types/#color), [`Json`](/api/json/), [`Random`](/api/random/), [`Movement`](/api/movement/) | Yes | Yes | Yes |
+| [`Log`](/api/log/), [`Timers`](/api/timers/), [`Storage`](/api/storage/), [`Mod`](/api/mod/), [`Game`](/api/mod/#the-game), [`Messages`](/api/messages/), [`Text`](/api/text/), [`Translations`](/api/translations/), [`Effects`](/api/effects/), [`Color`](/api/types/#color), [`Json`](/api/json/), [`Random`](/api/random/), [`Rotation`](/api/rotation/), [`Movement`](/api/movement/) | Yes | Yes | Yes |
 | [`Events`](/api/events/) | Frame events | Frame and game events | Frame and client events |
 | [`Players`](/api/players/), [`Entities`](/api/entities/) | Read | Read and change | Read |
 | [`Physics`](/api/physics/) | Queries | Queries and joints | Queries |
@@ -106,6 +106,7 @@ Each page shows where it works: <span class="realm server">Server</span> <span c
 | [`Animation`](/api/animation/) | Define rigs and clips | Play, layer, stop, and hear markers | Read what plays and what a body has |
 | [`Freedoms`](/api/freedoms/) | No | Define, lock, and set | Read |
 | [`Lights`](/api/lights/), [`Decals`](/api/decals/) | No | Yes, seen by everyone | Yes, in your own game |
+| [`Toasts`](/api/toasts/) | No | Show to everyone, or one player | Show on your own screen |
 | [`Materials`](/api/materials/), [`Profiler`](/start/debugging/#seeing-what-your-mod-costs) | No | Yes | Yes |
 | [`Undo`](/api/undo/) | No | Add to a player's list, and undo | Read your own list |
 | [`Status`](/api/status/) | No | Define, apply, remove, read | Read what you may see |
@@ -115,4 +116,4 @@ Each page shows where it works: <span class="realm server">Server</span> <span c
 
 ## Version
 
-This is API **v0.2**, still before 1.0, so names may still change; see [API stability](/start/api-stability/). [Changes in API 0.2](/api/changes-0-2/) shows what it added to 0.1, and every change is listed in the changelog.
+This is API **v0.2**, still before 1.0, so names may still change. See [API stability](/start/api-stability/). [Changes in API 0.2](/api/changes-0-2/) shows what it added to 0.1, and every change is listed in the changelog.

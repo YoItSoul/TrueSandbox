@@ -7,7 +7,7 @@ import Members from '../../../components/Members.astro';
 
 ## Signal
 
-Something you can listen to.
+A signal is something you can listen to.
 
 ```lua shared
 local connection = Events.Update:connect(function(deltaSeconds)
@@ -17,21 +17,21 @@ end)
 
 | Method | What it does |
 | --- | --- |
-| `connect(handler)` | Runs your function every time. |
-| `once(handler)` | Runs your function the next time only. |
+| `connect(handler)` | It runs your function every time. |
+| `once(handler)` | It runs your function the next time only. |
 
 ## Connection
 
-What `connect`, `once`, and [`Timers`](/api/timers/) give back.
+A connection is what `connect`, `once`, and [`Timers`](/api/timers/) give back.
 
 | Method | What it does |
 | --- | --- |
-| `disconnect()` | Stops it. |
-| `isConnected()` | `true` if it is still running. |
+| `disconnect()` | It stops the connection. |
+| `isConnected()` | It tells whether the connection is still running. |
 
 ## Binding
 
-A live value for the UI. Pass it to [`UI.bar`](/api/ui/) and the bar follows it by itself. Call `get()` to read it now.
+A binding is a live value for the UI. Pass it to [`UI.bar`](/api/ui/) and the bar follows it by itself. Call `get()` to read it now.
 
 <Members area="types" group="Values that change" />
 
@@ -41,7 +41,7 @@ local health = LocalPlayer.bind.health:get()
 
 ## Color
 
-Red, green, blue, and alpha (see-through), each from `0` to `1`. Leave out `a` for a solid color.
+A color has red, green, blue, and alpha (see-through), each from `0` to `1`. Leave out `a` for a solid color.
 
 ```lua shared
 local RED = table.freeze({ r = 1, g = 0, b = 0 })
@@ -53,13 +53,13 @@ local GLASS = Color.new(0.6, 0.8, 1, 0.3)
 
 ## Point2
 
-A position on the screen in pixels, like `{ x = 24, y = -24 }`.
+A Point2 is a position on the screen in pixels, like `{ x = 24, y = -24 }`.
 
 <Members area="types" group="Shapes of values" />
 
 ## vector
 
-A position or direction in the world.
+A vector is a position or direction in the world.
 
 ```lua shared
 local spawnPoint = vector.create(0, 2, 0)

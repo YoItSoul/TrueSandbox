@@ -7,7 +7,7 @@ import Realms from '../../../components/Realms.astro';
 
 <Realms server client shared />
 
-Luau's `math` library, unchanged by the sandbox. Angles are in radians. Full reference: [luau.org/library](https://luau.org/library).
+This is Luau's `math` library, unchanged by the sandbox. Angles are in radians. The full reference is at [luau.org/library](https://luau.org/library).
 
 ```lua
 Log.info(tostring(math.round(2.5))) -- 3
@@ -79,7 +79,7 @@ Log.info(tostring(math.floor(math.random() * 6) + 1)) -- a dice roll
 | `math.randomseed(seed)` | Starts the random numbers over from `seed`, so they repeat |
 | `math.noise(x, y?, z?)` | Perlin noise, from about -1 to 1: smooth for nearby inputs, 0 at whole numbers |
 
-Each mod and each realm has its own random numbers, started differently every time, so the server and players' games never roll the same. To agree on a roll, make it on the server and send it.
+Each mod and each realm has its own random numbers, started differently every time, so the server and players' games never roll the same. To agree on a roll, make it on the server and send it. For numbers that repeat from the same seed on every machine, use [`Random.new`](/api/random/).
 
 ## Constants
 

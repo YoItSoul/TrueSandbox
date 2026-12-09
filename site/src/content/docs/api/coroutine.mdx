@@ -7,7 +7,7 @@ import Realms from '../../../components/Realms.astro';
 
 <Realms server client shared />
 
-A coroutine is a function that can stop partway with `coroutine.yield` and carry on later from where it stopped. Full reference: [luau.org/library](https://luau.org/library).
+A coroutine is a function that can stop partway with `coroutine.yield` and carry on later from where it stopped. The full reference is at [luau.org/library](https://luau.org/library).
 
 ```lua
 local countdown = coroutine.wrap(function()
@@ -21,7 +21,7 @@ Log.info(tostring(countdown())) -- 3
 Log.info(tostring(countdown())) -- 2
 ```
 
-**You resume them yourself.** The game never waits for a coroutine, and yielding out of a script or a handler the game called is an error. To wait for time to pass, use [`Timers`](/api/timers/), for example resuming a coroutine from `Timers.after`.
+You resume coroutines yourself. The game never waits for a coroutine, and yielding out of a script or a handler the game called is an error. To wait for time to pass, use [`Timers`](/api/timers/), for example resuming a coroutine from `Timers.after`.
 
 | Function | What it does |
 | --- | --- |
