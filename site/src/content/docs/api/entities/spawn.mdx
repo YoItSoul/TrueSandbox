@@ -39,6 +39,7 @@ local door = Entities.spawn("doors:door", vector.create(0, 0, 4), {
 | `parts`, `partColors` | `{ [string]: string }?`, `{ [string]: Color }?` | [Parts](/api/entities/#parts) for it to wear, and their colors. |
 | `values` | `{ [string]: JsonValue \| Entity }?` | The [values](/api/entities/set-value/) it starts with. Only the server can read them. |
 | `camera` | `CameraLens?` | [Camera settings](/api/cameras/#cameras-you-place), which make it a camera players can look through. |
+| `viewers` | `{ ServerPlayer }?` | The players whose games get it. Everyone when it's left out, nobody with `{}`. Change the list with [`showTo`](/api/entities/show-to/) and [`hideFrom`](/api/entities/hide-from/). [`Entities.save`](/api/entities/save/) leaves it out. See [who sees an entity](/api/entities/#who-sees-an-entity). |
 
 ## Returns
 

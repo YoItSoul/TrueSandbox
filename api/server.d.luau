@@ -69,6 +69,8 @@ declare extern type ServerEntity extends Entity with
     function fadeOut(self, seconds: number, options: FadeOptions?): ()
     function setHighlight(self, options: ServerHighlightOptions?): () -- experimental
     function getHighlight(self): ServerHighlightOptions? -- experimental
+    function showTo(self, player: ServerPlayer): () -- experimental
+    function hideFrom(self, player: ServerPlayer): () -- experimental
     function drive(self, controls: DriveControls): ()
     function setWheelFlat(self, wheel: number, isFlat: boolean): () -- experimental
     function setWheelTyre(self, wheel: number, tyre: VehicleTyre): () -- experimental
@@ -660,6 +662,7 @@ export type EntitySpawnOptions = {
     read partColors: { read [string]: Color }?,
     read values: { read [string]: JsonValue | Entity }?,
     read camera: CameraLens?,
+    read viewers: { ServerPlayer }?, -- experimental
 }
 
 export type SavedValue = {

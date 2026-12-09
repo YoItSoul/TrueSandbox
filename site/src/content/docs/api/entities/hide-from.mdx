@@ -1,0 +1,27 @@
+---
+title: entity:hideFrom()
+description: Takes an entity that was spawned with a viewers list away from one player.
+member: ServerEntity:hideFrom
+summary: Takes an entity that was spawned with a viewers list away from one player.
+group: Who sees it
+related: [ServerEntity:showTo, ServerEntities.spawn]
+guide: /api/entities/#who-sees-an-entity
+---
+
+Takes an entity that was [spawned with `viewers`](/api/entities/spawn/#options) away from one player. It goes from their game at once, with no fade, and they get nothing more about it until it's shown to them again.
+
+```lua server given="casing: ServerEntity, player: ServerPlayer"
+casing:hideFrom(player)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `ServerPlayer` | Who should stop seeing it. Hiding it from someone who doesn't see it does nothing. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The entity was spawned without `viewers`. | `This entity is shown to everyone. Give Entities.spawn a viewers list to choose who sees it.` |

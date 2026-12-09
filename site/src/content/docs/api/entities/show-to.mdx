@@ -1,0 +1,27 @@
+---
+title: entity:showTo()
+description: Lets one more player see an entity that was spawned with a viewers list.
+member: ServerEntity:showTo
+summary: Lets one more player see an entity that was spawned with a viewers list.
+group: Who sees it
+related: [ServerEntity:hideFrom, ServerEntities.spawn]
+guide: /api/entities/#who-sees-an-entity
+---
+
+Lets one more player see an entity that was [spawned with `viewers`](/api/entities/spawn/#options). From then on, that player's game gets the entity, where it is, and how it looks, like everyone else who sees it.
+
+```lua server given="casing: ServerEntity, witness: ServerPlayer"
+casing:showTo(witness)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `player` | `ServerPlayer` | Who should see it. Showing it to someone who already sees it does nothing. |
+
+## Errors
+
+| When | Error |
+| --- | --- |
+| The entity was spawned without `viewers`. | `This entity is shown to everyone. Give Entities.spawn a viewers list to choose who sees it.` |

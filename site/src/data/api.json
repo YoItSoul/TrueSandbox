@@ -8098,6 +8098,15 @@
 			"experimental": false
 		}
 	],
+	"EntitySpawnOptions.viewers": [
+		{
+			"declaration": "read EntitySpawnOptions.viewers: { ServerPlayer }?",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"Events": [
 		{
 			"declaration": "declare Events: ClientEvents",
@@ -18564,6 +18573,15 @@
 			"experimental": true
 		}
 	],
+	"ServerEntity:hideFrom": [
+		{
+			"declaration": "function ServerEntity:hideFrom(player: ServerPlayer): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
 	"ServerEntity:push": [
 		{
 			"declaration": "function ServerEntity:push(impulse: vector, at: vector?): ()",
@@ -18693,6 +18711,15 @@
 	"ServerEntity:setWheelTyre": [
 		{
 			"declaration": "function ServerEntity:setWheelTyre(wheel: number, tyre: VehicleTyre): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": true
+		}
+	],
+	"ServerEntity:showTo": [
+		{
+			"declaration": "function ServerEntity:showTo(player: ServerPlayer): ()",
 			"realms": [
 				"server"
 			],

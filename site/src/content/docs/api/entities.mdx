@@ -335,6 +335,24 @@ A model can carry its own: a bone with a `jiggle` custom property in Blender (ex
 crate:setHighlight({ color = Color.new(1, 0.8, 0.2), fill = 0.2 })
 ```
 
+## Who sees an entity
+
+An entity is sent to every player's game, unless you spawn it with `viewers`. Then only those players' games ever get it: where it is, how it moves, and how it looks. A player outside the list never learns it exists, so a cheat can't find it. It's for hidden evidence, like a spent casing that only the people who saw it land should know about.
+
+```lua server given="spot: vector, witnesses: { ServerPlayer }"
+-- A spent casing that only the players who saw it fall know about.
+local casing = Entities.spawn("my_mod:casing", spot, { viewers = {} })
+for _, witness in witnesses do
+    casing:showTo(witness)
+end
+```
+
+<Members area="entities" group="Who sees it" />
+
+On a player's game, such an entity arrives when it's shown to them and leaves at once when it's hidden, like any entity reaching or leaving that game, and the game's events for that fire as usual. Destroying it reaches only the games that had it. [`Entities.save`](/api/entities/save/) leaves `viewers` out, since a restore can't know which players they were for.
+
+An entity only some players see can't be joined to anything with [Physics](/api/physics/) joints, and it can't be attached to something or have things attached to it. Marks on the ground take `viewers` the same way (see [`Decals.add`](/api/decals/add/)).
+
 ## Scripted entities
 
 A kind of entity is a model plus what it does, defined once with [`Entities.define`](/api/entities/define/) and spawned like any other. The game keeps track of which entities are of each kind and calls your code for them: no table of your own, no checking whether each is still there, nothing to clean up.
