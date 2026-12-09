@@ -166,6 +166,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 - **Servers without a screen log what they're loading**, each step with its progress, like `Loading doors (18 of 51)`, at most every 5 seconds a step, so a long map load never looks frozen. Every game, with a screen or not, also writes each loading step to its log with the seconds since it started.
 
 ### Fixed in 0.2
+- **Open doors keep their doorway.** A door standing open is tagged `open` only on the half of its leaf away from the hinge, so routes still go through a narrow doorway. Before, the whole leaf was cut out of the routes, and on Foundry a 1 m doorway closed, leaving its room an island that bots never left.
 - **Comparing weapons.** Two reads of the same carried weapon are now equal, so `player.activeWeapon == weapon` works. Before, every read was a new value, and a map save loaded with nothing in hand. Docs: [Every weapon's fields](https://truedocs.studioblack.dev/api/weapons/fields/).
 - **Using thin things.** E now counts a usable thing within 20 cm of where the player looks, as long as nothing is in front of it, so a buggy can be got into through its roll cage. Docs: [Use.targetOf](https://truedocs.studioblack.dev/api/use/target-of/).
 - **A dropdown keeps its width.** A `UI.dropdown` given a `width` keeps it and cuts a longer option short with "…", so a long preset name no longer pushes its card past its column. Without a `width`, it still grows to fit its longest option. Docs: [UI.dropdown](https://truedocs.studioblack.dev/api/ui/dropdown/).

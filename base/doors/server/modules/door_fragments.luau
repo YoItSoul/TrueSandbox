@@ -88,7 +88,10 @@ function Fragments.setUseText(hanging: Hanging, text: string)
 end
 
 -- A door standing open is in the way where it stands, so it's tagged
--- "open" with its fragments, and routes go round it instead of through.
+-- "open" with the half of its fragments away from the hinge, and routes
+-- go round its free end instead of through it. The hinge half stays
+-- passable: it lies against the jamb, and cut out with a walker's room
+-- around it, it would close a narrow doorway and shut the room behind.
 local function tagOpen(entity: ServerEntity, isOpen: boolean)
     if isOpen then
         entity:addTag("open")
@@ -102,8 +105,8 @@ function Fragments.setOpen(frame: ServerEntity, hanging: Hanging, isOpen: boolea
         return
     end
     tagOpen(frame, isOpen)
-    for _, fragment in hanging do
-        tagOpen(fragment, isOpen)
+    for index, fragment in hanging do
+        tagOpen(fragment, isOpen and Layout.PARTS[index].offset.x > 0)
     end
     Navigation.rebuild({ background = true })
 end
