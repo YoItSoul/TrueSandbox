@@ -10,7 +10,7 @@ guide: /api/characters/#seeing
 
 Tells you whether the character can see a person, an entity, or a spot.
 
-```lua given="guard: Character, player: ServerPlayer"
+```lua server given="guard: Character, player: ServerPlayer"
 if guard:canSee(player) then
     guard:lookAt(player.eyePosition)
 end

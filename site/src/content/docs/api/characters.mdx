@@ -13,7 +13,7 @@ import Example from '../../../components/Example.astro';
 
 A character is a person your mod controls instead of a player: an NPC, like a guard, an enemy, or a pet. It has the same body, speeds, and hit zones as a player, and every player sees it. Your script decides where it goes and where it looks. The People mod's suspects and civilians are characters, and so are the [Soldiers](/start/base-mod-contracts/#soldiers) mod's soldiers, friendly and enemy, who assault, flank, sneak up, or pin you down from cover. [Make an NPC](/start/npc/) builds a guard step by step.
 
-```lua given="player: ServerPlayer"
+```lua server given="player: ServerPlayer"
 local guard = Characters.spawn(vector.create(0, 1, 0), { name = "Guard", health = 80 })
 
 -- Walk to the door, looking where you walk.
@@ -34,7 +34,7 @@ A whole small mod: two guards with pistols on either side of a gap between crate
 
 A character's `scale` makes it bigger or smaller than its model: a titan at 3, a tick at 0.3. Its body, capsule, eyes, hip travel, and ragdoll go together, so a clip borrowed from another skeleton still keeps its feet on the floor. A rig's own `scale` in [models.toml](/start/mod-format/#modelstoml) multiplies it.
 
-```lua
+```lua server
 local titan = Characters.spawn(vector.create(0, 1, 0), { name = "Titan", scale = 3 })
 titan.scale = 3.48 -- a starred titan grows by 16%
 ```
@@ -53,7 +53,7 @@ Characters also have the player methods for [weapons](/api/players/give-weapon/)
 
 A character shoots where it looks, from its eyes, with the same spread and recoil a player gets. To aim, `lookAt` the target and wait for it to turn before you pull the trigger.
 
-```lua given="guard: Character, player: ServerPlayer"
+```lua server given="guard: Character, player: ServerPlayer"
 guard:giveWeapon("basic_weapons:pistol_basic")
 guard:lookAt(player.eyePosition)
 Timers.after(0.6, function()
@@ -130,7 +130,7 @@ Base's [Soldiers](/start/base-mod-contracts/#soldiers) mod builds whole fights o
 
 A character plays its body's clips with [Animation](/api/animation/), like any person. A clip that doesn't loop holds its last frame, so a character that kneels stays kneeling until you stop it.
 
-```lua given="suspect: Character"
+```lua server given="suspect: Character"
 suspect:stopMoving()
 Animation.play(suspect, "kneel_down")
 Timers.after(1.2, function()
@@ -158,8 +158,13 @@ local drone = Characters.spawn(vector.create(0, 0, -6), { name = "Drone", hoverH
 
 `character:canSee(target)` is `true` when a player, another character, an entity, or a spot is inside the character's view (`viewAngle` wide, centered on where it looks), closer than `sightRange`, and not hidden behind anything. For people it checks their head and their body, so someone leaning out from a corner is seen by the part that sticks out.
 
-```lua given="guard: Character"
-Timers.every(0.25, function()
+```lua server given="guard: Character"
+local looking: Connection
+looking = Timers.every(0.25, function()
+    if not guard:isValid() then
+        looking:disconnect()
+        return
+    end
     for _, player in Players.all() do
         if guard:canSee(player) then
             guard:lookAt(player.eyePosition)

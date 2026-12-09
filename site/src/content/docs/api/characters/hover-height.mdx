@@ -28,7 +28,7 @@ drone.hoverHeight = nil
 ## Notes
 
 - A new height is eased to at 3 meters a second, times the character's [`scale`](/api/characters/spawn/), and `nil` brings it down the same way.
-- A flyer follows the usual walking routes from [`moveTo`](/api/characters/move-to/), at its height, so it rises and sinks with the ground below. It can't cross what a walker can't, like a chasm; a [navigation link](/api/navigation/#links) across it lets it.
+- A flyer follows the usual walking routes from [`moveTo`](/api/characters/move-to/), at its height, so it rises and sinks with the ground below. It can't cross what a walker can't, like a chasm, but a [navigation link](/api/navigation/#links) across it lets it.
 - While it flies, a character doesn't fall. Within 25 cm of its height it counts as on the floor, so it plays its walk and idle clips rather than falling ones.
 - It works for full characters and for `simple = true` ones.
 
