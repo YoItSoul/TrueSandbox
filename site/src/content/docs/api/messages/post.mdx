@@ -20,7 +20,7 @@ Messages.post("tools:list", { tools = { "Weld", "Rope" } })
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `topic` | `string \| MessageDescriptor<T>` | The topic's name, like `"tools:list"`, or what `Messages.define` gave back. Name topics `owner:what` so they don't clash. |
-| `data` | `JsonValue?` | Text, numbers, booleans, and tables of those, like Storage values. With a descriptor, it's checked against the shape first. |
+| `data` | `JsonValue? \| T` | Text, numbers, booleans, and tables of those, like Storage values. With a descriptor, it's checked against the shape first. |
 
 ## Returns
 

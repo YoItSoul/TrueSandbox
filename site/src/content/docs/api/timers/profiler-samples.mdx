@@ -32,7 +32,7 @@ end
 | `lines` | `{ ProfileLine }` | The busiest lines, most samples first, 200 at most. |
 | `functions` | `{ ProfileFunction }` | The busiest functions, by `total`, most first, 200 at most. |
 | `blocks` | `{ ProfileBlock }` | The blocks of work timed with [`Profiler.measure`](/api/timers/profiler-measure/) while it recorded, most seconds first: each with its `mod`, `name`, how many `calls`, and the `seconds` they took in all. |
-| `calls` | `{ ProfileCall }` | The engine functions the scripts called while it recorded, most seconds first, 200 at most: each with the `mod` that called it, its `name` (like `"Entities.spawn"`; `"ServerEntity.position ="` for setting a field, or `"ServerEntity.position"` for reading one; just the method's name for a method), how many `calls`, and the `seconds` they took in all, counting any script they ran. |
+| `calls` | `{ ProfileCall }` | The engine functions the scripts called while it recorded, most seconds first, 200 at most: each with the `mod` that called it, its `name`, how many `calls`, and the `seconds` they took in all, counting any script they ran. A `name` is like `"Entities.spawn"`, or `"ServerEntity.position ="` for setting a field and `"ServerEntity.position"` for reading one, and a method goes by its own name. |
 
 Each line or function says:
 

@@ -10,7 +10,7 @@ guide: /api/cameras/#picking-things-on-screen
 
 Finds where a point in the world shows on screen, for things like floating names over heads.
 
-```lua given="player: Player"
+```lua client given="player: Player"
 local spot = Cameras.toScreen(player.position + vector.create(0, 1.2, 0))
 if spot then
     print(spot.x, spot.y)

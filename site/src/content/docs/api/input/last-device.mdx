@@ -11,7 +11,7 @@ guide: /api/input/#keyboard-or-controller
 
 Tells you whether the player last played with a keyboard and mouse or a controller. `Events.InputDeviceChanged` fires when it changes.
 
-```lua
+```lua client
 if Input.lastDevice() == "controller" then
     print("On a controller")
 end

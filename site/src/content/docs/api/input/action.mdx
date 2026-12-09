@@ -11,7 +11,7 @@ guide: /api/input/
 
 Gives back a named action, and makes it if no one has yet. Players choose its keys and buttons in the game's settings window.
 
-```lua
+```lua client
 local boost = Input.action("rocket_boost", {
     keys = { "Shift" },
     buttons = { "LeftShoulder" },
@@ -49,6 +49,7 @@ end)
 | `name` | `string` | The action's name. |
 | `pressed`, `released` | `Signal<>` | Fire when its key goes down and comes back up. |
 | `keyText` | `string?` | What to call its key in a hint, for the device the player last used, like `"Q"`, `"Left click"`, or `"Back"`, and in the controller's own names: `"R1"` and `"✕"` on a PlayStation pad. It's `nil` when the action has no key there. |
+| `isDown()` | | Whether its key is held down right now. See [`action:isDown`](/api/input/is-down/). |
 | `keyWords` | `string?` | The same key said in words, for a tooltip or a screen reader: `"Left click"`, `"Right bumper"`, `"Cross button"`. It's `nil` when `keyText` is. |
 
 ## Errors

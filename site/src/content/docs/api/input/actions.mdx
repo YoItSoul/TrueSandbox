@@ -11,7 +11,7 @@ guide: /api/input/
 
 Lists every action, the game's own and every mod's, for a settings menu of your own.
 
-```lua
+```lua client
 for _, action in Input.actions() do
     print(action.title, action.category, #action.keys)
 end

@@ -11,12 +11,25 @@ guide: /api/input/
 Gives back where the mouse pointer is on screen, while your mod has it free. With [`Cameras.rayAt`](/api/cameras/ray-at/), it's what a drag handle in the world needs: the line under the pointer as it moves.
 
 ```lua client
+-- Drag a handle in the world: while the left button is down,
+-- follow the line under the pointer, and stop when it comes up.
+local grab = Input.action("my_tool_grab", { keys = { "MouseLeft" } })
+local dragging: Connection? = nil
+
 Input.freeMouse()
-Events.Update:connect(function()
-    local at = Input.pointer()
-    if at then
-        local ray = Cameras.rayAt(at)
-        -- Move the handle along ray, from ray.origin.
+grab.pressed:connect(function()
+    dragging = Events.Update:connect(function()
+        local at = Input.pointer()
+        if at then
+            local ray = Cameras.rayAt(at)
+            -- Move the handle along ray, from ray.origin.
+        end
+    end)
+end)
+grab.released:connect(function()
+    if dragging then
+        dragging:disconnect()
+        dragging = nil
     end
 end)
 ```
@@ -25,4 +38,3 @@ end)
 
 `Point2?`: `{ x, y }`, in the same pixels as a widget's `offset`. It's `nil` while the mouse is captured, as it is while you look around.
 
-This is experimental: its name can still change.

@@ -11,7 +11,7 @@ guide: /api/cameras/#picking-things-on-screen
 
 Finds what's under the mouse pointer. It looks past the local player's own body unless you set `includeSelf`. A pick is only what this player's game sees, so send it to the server and check it there.
 
-```lua given="WalkTo: NetDescriptor<{ position: vector }>"
+```lua client given="WalkTo: NetDescriptor<{ position: vector }>"
 local hit = Cameras.pick()
 if hit then
     Net.send(WalkTo, { position = hit.point })

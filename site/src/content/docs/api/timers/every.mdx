@@ -14,6 +14,8 @@ Runs a function again and again, with a wait between runs.
 local ticking = Timers.every(1, function()
     print("Every second")
 end)
+
+-- Later, to stop it:
 ticking:disconnect()
 ```
 

@@ -30,7 +30,7 @@ end
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `topic` | `string \| MessageDescriptor<T>` | The topic's name, or what `Messages.define` gave back. |
-| `data` | `{ [string]: JsonValue }` | A table of named fields. Each listener gets it as the one before left it, a copy in its own mod. |
+| `data` | `{ [string]: JsonValue } \| T` | A table of named fields, or a `T` with a descriptor. Each listener gets it as the one before left it, a copy in its own mod. |
 
 ## Returns
 

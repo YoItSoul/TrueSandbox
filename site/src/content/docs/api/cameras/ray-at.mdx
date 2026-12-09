@@ -10,7 +10,7 @@ guide: /api/cameras/#picking-things-on-screen
 
 Gives back the line through the world under a spot on screen.
 
-```lua
+```lua client
 local ray = Cameras.rayAt({ x = 640, y = 360 })
 if ray then
     local hit = Physics.raycast(ray.origin, ray.direction)

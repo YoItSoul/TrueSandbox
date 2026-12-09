@@ -11,7 +11,7 @@ guide: /api/cameras/#making-a-rig
 
 Makes a camera rig, which decides what the player sees. You make it once, and the game moves it every frame.
 
-```lua
+```lua client
 local rig = Cameras.rig({ turnWith = "look", distance = 4, offset = vector.create(0, 0.6, 0), collide = true })
 ```
 

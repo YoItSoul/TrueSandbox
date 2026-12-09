@@ -30,7 +30,7 @@ end
 | `frames` | `number` | Frames counted since the last reset. |
 | `sections` | `{ ProfileTiming }` | The engine's parts, each with `name`, `averageSeconds` (its time per tick), and `longestSeconds` (its most in one tick). Work done once a frame, like drawing, counts toward the next tick. A `name` is for people to read, like `"Players: movement"`, and changes as the engine does, so show it rather than look one up. |
 | `mods` | `{ ModProfileTiming }` | Each mod, with `mod`, `realm`, `averageSeconds` (its time per frame), `longestSeconds` (its longest frame), and `memoryBytes` (experimental: how much memory its scripts use now, in bytes). On someone else's server, that server's mods see only its own mods here. Between [`Profiler.startDetail`](/api/timers/profiler-start-detail/) and `Profiler.stopDetail`, `sources` lists the mod's 10 slowest handlers and timers, each with `source` (what and where, like `"Timers.every at server/modules/population.luau:615"`), `calls`, `averageSeconds`, and `longestSeconds`; otherwise it's empty. |
-| `counts` |  | How many `entities`, `effects`, `projectiles`, `sounds`, and `lines` there are. |
+| `counts` | `{ entities: number, effects: number, projectiles: number, sounds: number, lines: number }` | How many `entities`, `effects`, `projectiles`, `sounds`, and `lines` there are. |
 
 ## On the server
 

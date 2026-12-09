@@ -10,7 +10,7 @@ guide: /api/input/#another-mods-action
 
 Finds an action the game or a mod has made, without making one. Use it for another mod's action, like to name its key in a hint.
 
-```lua
+```lua client
 local scoreboard = Input.getAction("scoreboard")
 if scoreboard and scoreboard.keyText then
     print(`{scoreboard.keyText}: who's here`)

@@ -12,7 +12,7 @@ import Members from '../../../components/Members.astro';
 
 A camera rig decides what the player sees. It can sit behind their shoulder, look down from above or at an isometric angle, or stand at a fixed spot. You make a rig once, and the game moves it every frame.
 
-```lua
+```lua client
 -- A third-person camera, 4 m behind where the player looks.
 local rig = Cameras.rig({ turnWith = "look", distance = 4, offset = vector.create(0, 0.6, 0), collide = true })
 ```
@@ -21,7 +21,7 @@ local rig = Cameras.rig({ turnWith = "look", distance = 4, offset = vector.creat
 
 <Example name="cameras/top_down_view" />
 
-These two follow a point, so the pictures show the yard. Leave out `follow` and they follow the player; add `movement = "camera"` and `aim = "cursor"` for a game played from above (see [Moving and aiming](#moving-and-aiming)).
+These two follow a point, so the pictures show the yard. Leave out `follow` and they follow the player. Add `movement = "camera"` and `aim = "cursor"` for a game played from above (see [Moving and aiming](#moving-and-aiming)).
 
 `rig:destroy()` hands the view back, and `rig:isValid()` is then `false`. The [examples](/start/examples/) `iso_camera_test` and `top_down_test` use everything on this page.
 
@@ -39,8 +39,8 @@ On the same layer, the newest rig shows, and when it's destroyed the one under i
 
 Two things always stay the game's:
 
-- **The console and the game's windows** draw over any camera. While one is open, a rig doesn't aim and its keys do nothing.
-- **Spectating** doesn't replace your rig. While a player spectates, `LocalPlayer` in a rig means whoever they watch, so a top-down mode's spectators see that person from above. With no rig, they see through the watched person's eyes.
+- The console and the game's windows draw over any camera. While one is open, a rig doesn't aim and its keys do nothing.
+- Spectating doesn't replace your rig. While a player spectates, `LocalPlayer` in a rig means whoever they watch, so a top-down mode's spectators see that person from above. With no rig, they see through the watched person's eyes.
 
 ## Making a rig
 
@@ -64,13 +64,13 @@ A rig decides how the player's keys and mouse work while it shows:
 
 Seated players and spectators always move as usual, so vehicles keep working.
 
-**The server checks everything.** Camera-relative movement is sent as an ordinary move along the player's look, and the aim as the player's look, both checked as always (speed, real numbers, a pitch limit). Shots still leave from the player's own eyes, so a player can't aim anywhere they couldn't by turning their head.
+The server checks everything. Camera-relative movement is sent as an ordinary move along the player's look, and the aim as the player's look, both checked as always (speed, real numbers, a pitch limit). Shots still leave from the player's own eyes, so a player can't aim anywhere they couldn't by turning their head.
 
 ## Picking things on screen
 
 <Members area="cameras" group="Picking things on screen" />
 
-```lua given="WalkTo: NetDescriptor<{ position: vector }>"
+```lua client given="WalkTo: NetDescriptor<{ position: vector }>"
 Input.action("walk_here", { keys = { "MouseLeft" } }).pressed:connect(function()
     local hit = Cameras.pick()
     if hit then
@@ -99,10 +99,10 @@ Seen from above, a player can see people behind walls their character can't. If 
 
 ## Why it won't fight or jitter
 
-- **One rule decides who shows**: layers, then the game mode before an add-on, then the newest. No mod moves the camera itself.
-- **The camera moves between physics ticks.** What a rig follows is read at the end of each tick, and each frame draws it between the last two readings, so it's smooth at any frame rate.
-- **Smoothing doesn't depend on frame rate.** At 30 and at 240 frames a second a camera follows the same path to well under a millimeter.
-- **Walls are checked against things that stay put.** Collision ignores people and loose props, so a crate rolling past doesn't make the camera jump.
+- One rule decides who shows: layers, then the game mode before an add-on, then the newest. No mod moves the camera itself.
+- The camera moves between physics ticks. What a rig follows is read at the end of each tick, and each frame draws it between the last two readings, so it's smooth at any frame rate.
+- Smoothing doesn't depend on frame rate. At 30 and at 240 frames a second a camera follows the same path to well under a millimeter.
+- Walls are checked against things that stay put. Collision ignores people and loose props, so a crate rolling past doesn't make the camera jump.
 
 ## Cameras you place
 
@@ -122,7 +122,9 @@ On a player's game, a rig with `through` looks out of it:
 ```lua client given="camera: Entity, other: Entity"
 local view = Cameras.rig({ layer = "scene", through = camera })
 view:glideTo(other, 2) -- move to the other camera over 2 seconds
-view:destroy() -- back to your own eyes
+Timers.after(5, function()
+    view:destroy() -- back to your own eyes, 3 seconds after the glide ends
+end)
 ```
 
 A whole small mod: a film set with two posed dummies and two cameras, seen through the shot camera, focused on the near dummy so the far one blurs.
@@ -131,10 +133,10 @@ A whole small mod: a film set with two posed dummies and two cameras, seen throu
 
 <Members area="cameras" group="Cameras you place" />
 
-- **The server sets it.** Give `camera = { ... }` when you spawn the entity, or set `entity.camera` any time (`nil` makes it an ordinary entity again). Everyone can read it. A setting out of range, or one it doesn't have, is an error that says which.
-- **A camera films out of its front**: -Z, the way a player turned like it would look. It films from its position, so a camera model has its lens at its origin, like the tool gun's, and looking through it never shows its own body.
-- **Looking through a camera changes only that player's view.** Their body stays where it is. With secret positions, [`player.sight`](/api/players/#how-a-player-sees) still decides who they're sent.
-- **Glides go by game time**, like everything a rig does.
+- The server sets it. Give `camera = { ... }` when you spawn the entity, or set `entity.camera` any time (`nil` makes it an ordinary entity again). Everyone can read it. A setting out of range, or one it doesn't have, is an error that says which.
+- A camera films out of its front: -Z, the way a player turned like it would look. It films from its position, so a camera model has its lens at its origin, like the tool gun's, and looking through it never shows its own body.
+- Looking through a camera changes only that player's view. Their body stays where it is. With secret positions, [`player.sight`](/api/players/#how-a-player-sees) still decides who they're sent.
+- Glides go by game time, like everything a rig does.
 - [`Entities.save`](/api/saving/) keeps a camera's settings.
 
 ## Cameras that draw into pictures
