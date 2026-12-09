@@ -39,7 +39,7 @@ On a whole object, the rope pulls at its tie point, so the pull turns it: a crat
 
 A tie point doesn't have to be on the object. One off to the side works like a stiff arm fixed to it. A rope can't be tied to the world: freeze one end's object to make it a fixed anchor.
 
-```lua given="beam: ServerEntity, crate: ServerEntity"
+```lua server given="beam: ServerEntity, crate: ServerEntity"
 -- Hang a crate from a frozen beam by the crate's top corner.
 Physics.rope(beam, crate, {
     secondPoint = crate:toWorld(vector.create(0.5, 0.5, 0.5)),

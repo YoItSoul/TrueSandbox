@@ -11,7 +11,7 @@ guide: /api/physics/#ropes
 
 Lets two objects swing around an axis, like a door.
 
-```lua given="door: ServerEntity, frame: ServerEntity"
+```lua server given="door: ServerEntity, frame: ServerEntity"
 Physics.hinge(door, frame, {
     axis = vector.create(0, 1, 0),
     pivot = door:toWorld(vector.create(-0.5, 0, 0)),

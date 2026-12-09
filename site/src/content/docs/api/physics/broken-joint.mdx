@@ -11,7 +11,7 @@ guide: /api/physics/#joints-that-break
 
 What `Events.JointBroken` handlers get when a joint goes away, for any reason.
 
-```lua
+```lua server
 Events.JointBroken:connect(function(broken)
     if broken.reason == "overload" then
         Log.info(`A {broken.kind} snapped at {broken.position}`)
@@ -19,12 +19,12 @@ Events.JointBroken:connect(function(broken)
 end)
 ```
 
-## Returns
+## Fields
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
 | `joint` | `ServerJoint` | The joint. It's already gone, so only `id` and `isValid()` still work. |
-| `kind` | `JointKind` | `"weld"`, `"rope"`, `"hinge"`, or `"piston"`. |
+| `kind` | `JointKind` | `"weld"`, `"rope"`, `"hinge"`, `"piston"`, `"ball"`, `"slider"`, `"spring"`, or `"no_collide"`. |
 | `first`, `second` | `ServerEntity` | The two objects it held. If one of them was removed, its `isValid()` is `false`. |
 | `firstBone`, `secondBone` | `ServerEntityBone?` | The bones it held on them, or `nil` for a whole object. |
 | `position` | `vector` | Where it was. For a weld, hinge, or piston that's where it was made, moving with its first object. For a rope it's halfway along. |

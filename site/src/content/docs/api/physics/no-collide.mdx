@@ -10,7 +10,7 @@ guide: /api/physics/#joining-objects
 
 Lets two objects pass through each other. Each still bumps into everything else. It's a joint like the others, so it shows in [`Physics.jointsOf`](/api/physics/joints-of/), saves keep it, and `joint:destroy()` makes the two bump into each other again.
 
-```lua given="car: ServerEntity, ramp: ServerEntity"
+```lua server given="car: ServerEntity, ramp: ServerEntity"
 -- The car drives through the ramp's frame instead of catching on it.
 local passing = Physics.noCollide(car, ramp)
 

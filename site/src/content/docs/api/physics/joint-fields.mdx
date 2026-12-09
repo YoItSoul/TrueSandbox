@@ -28,15 +28,15 @@ hinge.motor = nil
 
 The first line spins it at 90 degrees a second, and the second turns it back the other way at half that. The third turns it to 30 degrees from where it was made and holds it there. Setting `nil` lets it swing free again.
 
-## Returns
+## Fields
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
 | `id` | `number` | The joint's number. |
 | `kind` | `JointKind` | `"weld"`, `"rope"`, `"hinge"`, `"piston"`, `"ball"`, `"slider"`, `"spring"`, or `"no_collide"`. |
-| `first`, `second` | `Entity` | The two objects it holds. |
+| `first`, `second` | `Entity` | The two objects it holds, as `ServerEntity` on the server. |
 | `firstBone`, `secondBone` | `EntityBone?` | The bones it holds on them, or `nil` when it holds the whole object. |
-| `length` | `number?` | How long a rope or piston is, in meters. The server can change it. Welds and hinges have none. |
+| `length` | `number?` | How long a rope or piston is, or the length a spring rests at, in meters. The server can change it. Other joints have none. |
 | `strength` | `number?` | The most it holds up, in kilograms, before it snaps. It's `nil` for a joint that never breaks. Only the server can read it, and it can change it at any time. |
 | `motor` | `HingeMotor?` | A hinge's motor, on the server: read it, or set `{ speed, torque }` to spin, `{ speed, torque, angle }` to turn to an angle and hold, or `nil` to let it swing free, at any time. Setting the same motor again does nothing. Other joints have none, and setting one is an error. |
 | `load` | `number?` | What the joint carries right now, in kilograms, smoothed over a tenth of a second. Only the server can read it. It's `nil` for joints without a `strength`. |
@@ -49,5 +49,5 @@ The first line spins it at 90 degrees a second, and the second turns it back the
 | A player's game reads `strength` or `load`. | `A joint's strength is only known on the server.` |
 | You set a field other than `strength`, `length` or `motor`, or set one on a player's game. | `"kind" can't be changed. On the server you can change a joint's strength, a hinge's motor, and a rope's or a piston's length.` |
 | You set `motor` on a joint that isn't a hinge. | `Only hinges have a motor.` |
-| You set the `length` of a weld or hinge. | `Only ropes and pistons have a length.` |
+| You set the `length` of a joint that isn't a rope, piston, or spring. | `Only ropes and pistons have a length.` |
 | You read a field joints don't have. | The message names it and lists the fields joints have. |

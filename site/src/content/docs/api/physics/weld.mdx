@@ -11,7 +11,7 @@ guide: /api/physics/#joining-objects
 
 Locks two objects together. Either end can be a ragdoll's bone, which holds that bone where it is.
 
-```lua given="shelf: ServerEntity, wall: ServerEntity"
+```lua server given="shelf: ServerEntity, wall: ServerEntity"
 Physics.weld(shelf, wall, { strength = 80 })
 ```
 

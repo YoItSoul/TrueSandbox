@@ -20,7 +20,7 @@ end
 
 <Members area="physics" group="Looking into the world" />
 
-A ray asks along a line; [`Physics.cast`](/api/physics/cast/) sweeps a box, sphere, or capsule, [`Physics.overlap`](/api/physics/overlap/) asks what a shape at a place touches, and [`Physics.raycasts`](/api/physics/raycasts/) casts many rays at once. A ray's hit says what it hit, where, the way the surface faces, and how far away it is. Its `entity` is `nil` when the line hit the map itself. On the server, `hit.entity` is a server entity you can move or destroy straight away.
+A ray asks along a line, [`Physics.cast`](/api/physics/cast/) sweeps a box, sphere, or capsule, [`Physics.overlap`](/api/physics/overlap/) asks what a shape at a place touches, and [`Physics.raycasts`](/api/physics/raycasts/) casts many rays at once. A ray's hit says what it hit, where, the way the surface faces, and how far away it is. Its `entity` is `nil` when the line hit the map itself. On the server, `hit.entity` is a server entity you can move or destroy straight away.
 
 The server knows where each player looks, so it can find the spot itself, without trusting a position a player's game sends. A ray from their eyes along their look, passing through the player, hits what they're looking at:
 
@@ -36,7 +36,7 @@ end
 
 <Realms server />
 
-```lua
+```lua server
 local pool = Physics.addWater({
     position = vector.create(12, 0.5, 12),
     size = vector.create(5, 0.9, 5),
@@ -86,7 +86,7 @@ Explosions push things the same way (see `Damage.explode`), but also hurt player
 
 Each gives back a joint, with [these fields](/api/physics/joint-fields/). Every one but `Physics.noCollide`, which lets two objects pass through each other, takes a `strength` in its options (see [Joints that break](#joints-that-break)). `Physics.jointsOf(entity)` lists every joint holding an entity, oldest first:
 
-```luau given="crate: ServerEntity"
+```lua server given="crate: ServerEntity"
 -- Cut everything holding this crate.
 for _, joint in Physics.jointsOf(crate) do
     joint:destroy()
@@ -102,8 +102,8 @@ end
 
 Two ways let things pass through each other while they still bump into everything else:
 
-- **`Physics.noCollide(a, b)`** for one pair. It's a joint, so saves keep it, and it counts toward the 32 joints an object can hold.
-- **`entity.collisionGroup`** for many things at once: every thing with the same group name passes through every other, up to 256 in a group, with no joints. A thing is in one group at a time, and setting a new name moves it. Saves keep it.
+- `Physics.noCollide(a, b)` for one pair. It's a joint, so saves keep it, and it counts toward the 32 joints an object can hold.
+- `entity.collisionGroup` for many things at once: every thing with the same group name passes through every other, up to 256 in a group, with no joints. A thing is in one group at a time, and setting a new name moves it. Saves keep it.
 
 Here the crate on the right shares a group with its shelf, so it falls straight through:
 
@@ -123,9 +123,9 @@ Each part still rolls on the ground and bumps into other carts. `wheel.collision
 
 ### Joining a ragdoll's bones
 
-Give a joint a bone instead of an entity and it holds that bone. Weld a dummy's forearm to a beam and the body hangs from it; tie a rope to a shin and it dangles upside down. [`entity:getBone(name)`](/api/entities/#ragdolls) gives a bone, and a ray says which one it hit (`hit.bone`).
+Give a joint a bone instead of an entity and it holds that bone. Weld a dummy's forearm to a beam and the body hangs from it. Tie a rope to a shin and it dangles upside down. [`entity:getBone(name)`](/api/entities/#ragdolls) gives a bone, and a ray says which one it hit (`hit.bone`).
 
-```luau given="dummy: ServerEntity, beam: ServerEntity"
+```lua server given="dummy: ServerEntity, beam: ServerEntity"
 local forearm = dummy:getBone("lowerarm_r")
 if forearm then
     Physics.weld(forearm, beam)
@@ -134,7 +134,7 @@ end
 
 <Example name="physics/hanging_dummies" />
 
-- Either end, or both, can be a bone; the other end can be any entity or a bone of another ragdoll. Two bones of the same ragdoll can't be joined: the ragdoll already joins them.
+- Either end, or both, can be a bone, and the other end can be any entity or a bone of another ragdoll. Two bones of the same ragdoll can't be joined: the ragdoll already joins them.
 - A weld or hinge holds the bone where it is. A rope ties to the bone's far end: the ankle of a shin, the wrist of a forearm.
 - Joints on bones break, are saved, and come back like any other. `Entities.save` keeps the bone's name ([`firstBone` and `secondBone`](/api/saving/) in the saved joint). A restored ragdoll whose model no longer has that bone gets the joint on the whole entity.
 - `Events.JointBroken` gives the bones too, as `firstBone` and `secondBone`.
@@ -146,33 +146,47 @@ Give a joint a `strength` and it snaps when it's pulled harder than that. Streng
 
 <Example name="physics/loaded_shelf" />
 
-- **Weight and jolts both count.** A 20 kg crate hanging still pulls 20 kg on its weld. The same crate dropping 1 m before its rope goes tight pulls several times that for a moment. A crash, a hard landing, or something flung against a build pulls far harder than weight, and that's what usually breaks things.
-- **One rough moment doesn't snap a joint.** The pull is smoothed over a tenth of a second, so a jolt has to be several times the strength to snap a joint on its own, while a steady load just over the strength snaps it within a few tenths of a second.
-- **Explosions break joints too.** `Damage.explode` presses on every joint in reach, the same way it hurts objects: hardest within 0.6 m, then much less with distance. A joint behind a wall or a solid object is shielded. A rocket next to a weld pulls on it like about 4 tonnes; 3 m away like 160 kg. Only explosions with `damage` do this.
-- **What rests on a build counts.** A crate sitting on a welded shelf pulls on the shelf's welds with its weight, and a pile of crates with the whole pile's. Pressing counts too: in a welded tower, each weld holds up what's above it.
-- **Resting on the ground and falling don't pull.** A build sitting on the floor, or falling through the air in one piece, puts no load on its joints. Whatever touches something fixed (the map, a frozen object) holds the build up there.
-- **A weld that holds something out carries its twist too.** When one weld alone holds a thing out, like a beam welded to a wall by one end, the thing's turn about the weld counts as well, as weight half a metre out: a 20 kg beam whose middle is 1 m from the weld twists it like 40 kg would at half a metre. A thing held by two or more joints, or welded between others in a span, adds no twist. Other joints count only pulling and pressing.
+- Weight and jolts both count. A 20 kg crate hanging still pulls 20 kg on its weld. The same crate dropping 1 m before its rope goes tight pulls several times that for a moment. A crash, a hard landing, or something flung against a build pulls far harder than weight, and that's what usually breaks things.
+- One rough moment doesn't snap a joint. The pull is smoothed over a tenth of a second, so a jolt has to be several times the strength to snap a joint on its own, while a steady load just over the strength snaps it within a few tenths of a second.
+- Explosions break joints too. `Damage.explode` presses on every joint in reach, the same way it hurts objects: hardest within 0.6 m, then much less with distance. A joint behind a wall or a solid object is shielded. A rocket next to a weld pulls on it like about 4 tonnes, and from 3 m away like 160 kg. Only explosions with `damage` do this.
+- What rests on a build counts. A crate sitting on a welded shelf pulls on the shelf's welds with its weight, and a pile of crates with the whole pile's. Pressing counts too: in a welded tower, each weld holds up what's above it.
+- Resting on the ground and falling don't pull. A build sitting on the floor, or falling through the air in one piece, puts no load on its joints. Whatever touches something fixed (the map, a frozen object) holds the build up there.
+- A weld that holds something out carries its twist too. When one weld alone holds a thing out, like a beam welded to a wall by one end, the thing's turn about the weld counts as well, as weight half a metre out: a 20 kg beam whose middle is 1 m from the weld twists it like 40 kg would at half a metre. A thing held by two or more joints, or welded between others in a span, adds no twist. Other joints count only pulling and pressing.
 
 `joint.strength` can be read and changed on the server at any time (`joint.strength = 200`, or `nil` to make it unbreakable). `joint.load` is what it's carrying right now, in kilograms, smoothed the same way. Only joints with a strength are measured, so `load` is `nil` for unbreakable ones.
 
-```luau given="bridge: ServerEntity"
--- Creak once each time a joint of the bridge gets close to snapping.
+```lua server given="bridge: ServerEntity"
+-- Creak once each time a joint of the bridge gets close to snapping,
+-- and stop listening once none of them hold.
 local joints = Physics.jointsOf(bridge)
 local creaking: { [number]: boolean } = {}
-Events.FixedUpdate:connect(function()
+
+local function creakIfClose(joint: ServerJoint)
+    local isClose = joint.strength ~= nil and (joint.load or 0) > joint.strength * 0.8
+    if isClose and not creaking[joint.id] then
+        Sounds.play("my_mod:creak", { position = bridge.position })
+    end
+    creaking[joint.id] = isClose
+end
+
+local listening: Connection
+listening = Events.FixedUpdate:connect(function()
+    local isHolding = false
     for _, joint in joints do
-        local isClose = joint:isValid() and joint.strength ~= nil and (joint.load or 0) > joint.strength * 0.8
-        if isClose and not creaking[joint.id] then
-            Sounds.play("my_mod:creak", { position = bridge.position })
+        if joint:isValid() then
+            isHolding = true
+            creakIfClose(joint)
         end
-        creaking[joint.id] = isClose
+    end
+    if not isHolding then
+        listening:disconnect()
     end
 end)
 ```
 
 When a joint goes away, for any reason, `Events.JointBroken` tells every server mod:
 
-```luau
+```lua server
 Events.JointBroken:connect(function(broken)
     if broken.reason == "overload" then
         Log.info(`A {broken.kind} snapped at {broken.position}`)
@@ -192,7 +206,7 @@ A rope is a real rope. It falls, lies on the ground, drapes over things, and wra
 
 A rope ties to each object's middle, or to the points you give (`firstPoint`, `secondPoint`), like the corner of a crate, which then hangs by that corner. It can be stretchy (`tension`), wrap around what's in its way (`collide`), and hang over a pulley wheel (`over`). Its options are on [`Physics.rope`](/api/physics/rope/). Colliding ropes cost far more, so use them where the wrapping matters. Over a pulley, pull one end down and the other goes up.
 
-A rope's `length` can be read and changed any time: `rope.length = 1.5`. Shorten it bit by bit and it reels in whatever hangs on it, like a winch. A piston's `length` starts as the gap between the two objects; set it and the second one is pushed or pulled along the line between them to match. Change it a little each physics step for a smooth slide, or all at once for a punch. Welds and hinges have no length (`nil`), and setting one is an error.
+A rope's `length` can be read and changed any time: `rope.length = 1.5`. Shorten it bit by bit and it reels in whatever hangs on it, like a winch. A piston's `length` starts as the gap between the two objects. Set it and the second one is pushed or pulled along the line between them to match. Change it a little each physics step for a smooth slide, or all at once for a punch. A spring's `length` is where it rests. Other joints have no length (`nil`), and setting one is an error.
 
 <Example name="physics/tetherball" />
 
