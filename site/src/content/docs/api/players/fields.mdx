@@ -9,7 +9,7 @@ related: [ServerEntity, PlayerRegistry.get]
 guide: /api/players/#what-a-player-has
 ---
 
-Lists every player's fields, and which ones the server can set.
+Lists every player's fields and signals, and which ones the server can set.
 
 ```lua server given="player: ServerPlayer"
 player.walkSpeed = 3.0
@@ -17,51 +17,81 @@ player.jumpHeight = 1.1
 print(player.name, player.health, player.isAlive)
 ```
 
-## Returns
+To show a field that changes, follow its signal instead of reading it every frame. `LocalPlayer` can only be read once you've spawned, so connect then, once:
+
+```lua client
+local label = UI.label({ anchor = "bottom_left", text = "" })
+local isListening = false
+
+local function showHealth()
+    label.text = `{LocalPlayer.health} / {LocalPlayer.maxHealth}`
+end
+
+local function listen()
+    if LocalPlayer:isValid() and not isListening then
+        isListening = true
+        showHealth()
+        LocalPlayer.healthChanged:connect(showHealth)
+    end
+end
+
+listen()
+Events.LocalPlayerSpawned:connect(listen)
+```
+
+## Fields
 
 | Field or signal | Type | Description |
 | --- | --- | --- |
 | Every [entity field](/api/entities/fields/) |  | A player is an entity tagged `player`. You can't destroy one, so `kick` it instead. |
-| `name` | `string` |  |
+| `name` | `string` | The name they play under. Show `shownName` on screen instead. |
 | `shownName` | `string` | On a client, it's `name`, or a stand-in when streamer mode is on. Show it wherever a name goes on screen. |
 | `matchId` | `string` | It lasts for this match only, like `guest_3`. `userId` is an old name for `matchId`. It still works, but it's deprecated. |
 | `serverId` | `string?` | It stays the same on this server, but can't be matched up across servers. It's `nil` for a player without an account. |
 | `accountId` | `string?` | Only the server has it. It's the same on every server, and it's private. Use it as the key for bans and saves. |
 | `health`, `maxHealth` | `number` | The server can change both. `maxHealth` is at least 1 and stays through respawns. Lowering it below `health` brings `health` down to it. |
 | `healthChanged` | `Signal<number, number>` | It passes the new health, then the old. It also fires when only `maxHealth` changes, with the two the same. |
-| `isAlive` | `boolean` |  |
-| `isBot` | `boolean` |  |
-| `bind` | `PlayerBindings` | `bind.health` and `bind.maxHealth` are [bindings](/api/types/#binding) for UI. |
+| `isAlive` | `boolean` | It's `true` while they're alive. |
+| `isBot` | `boolean` | It's `true` for a bot from [`Players.addBot`](/api/players/add-bot/). |
+| `bind` | `PlayerBindings` | [Bindings](/api/types/#binding) for UI: `health`, `maxHealth`, and the weapon in hand's `ammo` and `reserveAmmo`. |
 | `walkSpeed`, `runSpeed`, `crouchSpeed`, `swimSpeed` | `number` | In meters a second. The defaults are 3.5, 6.5, 1.6, and 2.2. The server can change them. |
 | `jumpHeight` | `number` | In meters. The default is 1. The server can change it. |
-| `moveMode` | `string?` | The [movement mode](/api/movement/) they move in, like `"my_mod:moon"`, or `nil` for walking. The server can change it; a player's game knows only its own. Experimental. |
+| `moveMode` | `string?` | The [movement mode](/api/movement/) they move in, like `"my_mod:moon"`, or `nil` for walking. The server can change it. A player's game knows only its own. Experimental. |
 | `side` | `string` | Which side they're on for characters' [senses](/api/characters/#senses), `"players"` to start with. Only the server has it. Experimental. |
 | `lean` | `number` | From -1 to 1. The server can change it. |
-| `isCrouching`, `isOnGround`, `isSwimming`, `waterLevel` |  | `waterLevel` goes from 0 to 3. |
+| `isCrouching`, `isOnGround`, `isSwimming` | `boolean` | Whether they crouch, stand on something, or swim. |
+| `waterLevel` | `number` | How deep they are in water, from 0 to 3. |
 | `isClimbing` | `boolean` | Experimental. Whether they're on a [ladder](/api/zones/#ladders). A player's game reads it for every player, not only its own. |
-| `lookDirection`, `eyePosition` | `vector` | You can set `lookDirection` on a bot. |
-| `moveInput` | `{ forward, right, jump, run, crouch }` | Which keys are held. You can set it on a bot. |
-| `triggerDown`, `aiming`, `using` | `boolean` | Only on the server. You can set them on a bot. |
-| `body` | `string?` | The model the player wears, or `nil` for the default. The server can change it. |
-| `parts`, `partColors` |  | What the player's body wears of its model's [parts](/api/entities/#parts). Only on the server. Change them with `setPart` and `setPartColor`. |
-| `bodyAnchor` | `Entity?` | The server sets it to tie a dead player's body to an object. |
+| `lookDirection`, `eyePosition` | `vector` | Where they look, and where their eyes are. You can set `lookDirection` on a bot. |
+| `moveInput` | `MoveInput` | Which keys are held: `forward` and `right` from -1 to 1, and `jump`, `run`, and `crouch`. You can set it on a bot. |
+| `triggerDown`, `aiming`, `using` | `boolean` | Only on the server. Whether they hold the trigger, aim, or hold use. You can set them on a bot. |
+| `isUsing` | `boolean` | Only on the server. It's `true` while they hold the use key. |
+| `body` | `string?` | Only on the server. The model the player wears, or `nil` for the default. The server can change it. |
+| `parts`, `partColors` | `{ [string]: string }`, `{ [string]: Color }` | Only on the server. What the player's body wears of its model's [parts](/api/entities/#parts). Change them with `setPart` and `setPartColor`. |
+| `worn` | `{ string }` | Only on the server. The clothes they have on, in the order they went on. See [`wear`](/api/players/wear/). Experimental. |
+| `bodyAnchor` | `ServerEntity?` | Only on the server. Set it to tie a dead player's body to an object. |
 | `roles` | `{ RoleGrant }` | The roles they hold ([`Roles.grant`](/api/roles/grant/)). On a player's game: everyone's public roles, and its own player's private ones too. |
 | `isHost` | `boolean` | Only on the server. `isAdmin` is an old name for `isHost`. It still works, but it's deprecated. |
-| `voiceMuted` | `boolean` | The server can change it. |
-| `noclip` | `boolean` | Staff noclip: they fly through walls, and [barrier zones](/api/zones/) still stop them. Every player's game shows it: a see-through body with "staff noclip" over it. The server can change it; `moveMode` keeps the mode they'll have again after. |
+| `voiceMuted` | `boolean` | Only on the server, which can change it. |
+| `noclip` | `boolean` | Staff noclip: they fly through walls, and [barrier zones](/api/zones/) still stop them. Every player's game shows it: a see-through body with "staff noclip" over it. The server can change it. `moveMode` keeps the mode they'll have again after. |
 | `god` | `boolean` | Staff god: they take no harm (`kill` still works). Every player's game shows "god" over their head. The server can change it. |
 | `staffPowersShown` | `boolean` | `true` to start. With `false`, only the server and their own game know about `noclip` and `god`, for a server that chose to hide its staff's powers. The server can change it. |
 | `pingSeconds` | `number` | Only on the server. `ping` is an old name for `pingSeconds`. It still works, but it's deprecated. |
-| `sight` | `PlayerSight?` | The server sets it to `{ radius?, from? }` for [secret positions](/api/players/#how-a-player-sees) when the camera doesn't look from the player's eyes. |
-| `isOutOfSight` | `boolean` | On a client, it's `true` while secret positions or the server's [reach](/api/session/#reach) hide this player. |
-| `isSpectating`, `watching` |  | Only the server and the player's own game have these. |
-| `isMoving` | `boolean` | It's `true` during a `moveTo`. |
-| `held`, `holdDistance`, `turningHeld`, `turnStep` |  | Only on the server. See [`grab`](/api/players/grab/). |
-| `seat`, `seatNumber` |  | See [Seats](/api/seats/). |
+| `sight` | `PlayerSight?` | Only on the server, which sets it to `{ radius?, from? }` for [secret positions](/api/players/#how-a-player-sees) when the camera doesn't look from the player's eyes. |
+| `isOutOfSight` | `boolean` | On a client, it's `true` while secret positions or the server's [reach](/api/session/#reach) hide this player. The server sees everyone, so there it's always `false`. |
+| `isSpectating` | `boolean` | Whether they [spectate](/api/players/#spectating). Only the server and the player's own game know it. |
+| `watching` | `ServerPlayer?` / `Player?` | Who they watch while spectating, or `nil`. Only the server and the player's own game know it. |
+| `isMoving` | `boolean` | It's `true` during a `moveTo`. A player's game knows it only for its own player. |
+| `held` | `ServerEntity?` | Only on the server. What they hold. See [`grab`](/api/players/grab/). |
+| `holdDistance` | `number?` | Only on the server. How far in front the held object is, in meters, or `nil` when nothing is held. You can set it. |
+| `turningHeld` | `boolean` | Only on the server. While it's `true`, the mouse turns a held object that keeps its facing. |
+| `turnStep` | `number?` | Only on the server. Degrees a held object's angles round to, or `nil` to turn it freely. |
+| `seat`, `seatNumber` | `Entity?`, `number?` | What they sit on and in which seat, or `nil` when they stand. See [Seats](/api/seats/). |
 | `seatChanged` | `Signal<Entity?>` | Fires when they sit, stand up, or change seat, with the vehicle, or `nil` once they're up. |
-| `activeWeapon`, `inventory` |  | See [Weapons](/api/weapons/). The old `weapons` field still works, but it's deprecated. |
-| `inventoryChanged` | `Signal<>` | Fires when they're given a weapon or lose one. A player's game hears it for its own player only, since only the server knows everyone's inventory. |
+| `activeWeapon` | `ServerWeapon?` / `Weapon?` | The weapon in hand, or `nil`. See [Weapons](/api/weapons/). |
+| `inventory` | `{ ServerWeapon }` / `{ Weapon }` | Every weapon they carry. The old `weapons` field still works, but it's deprecated. |
+| `inventoryChanged` | `Signal<>` | Fires when they're given a weapon or lose one, so read `inventory` again then. A player's game hears it for its own player only, since only the server knows everyone's inventory. |
 | `weaponsAway` | `boolean` | Only on the server, which can change it. `true` puts the weapon in hand away and keeps every weapon away. See [Putting weapons away](/api/weapons/#putting-weapons-away). |
-| `switchesWeapons` | `boolean` | Only on the server, which can change it. `false` keeps the mouse wheel and the next and previous weapon keys from changing weapons, so a tool can use them; slot keys still work. It's `true` until changed. |
+| `switchesWeapons` | `boolean` | Only on the server, which can change it. `false` keeps the mouse wheel and the next and previous weapon keys from changing weapons, so a tool can use them. Slot keys still work. It's `true` until changed. |
 
 On a client, `LocalPlayer` is this game's player. Before you join, `isAlive`, `isSpectating`, and `isValid()` are all `false`. Reading anything else gives an error until `Events.LocalPlayerSpawned` fires.

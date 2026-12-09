@@ -19,15 +19,15 @@ local pistol = player:giveWeapon("basic_weapons:pistol_basic")
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `weapon` | `WeaponDescriptor \| string` |  |
-| `options` | `GiveWeaponOptions?` |  |
+| `weapon` | `WeaponDescriptor \| string` | The weapon to give, or its full name. |
+| `options` | `GiveWeaponOptions?` | Whether to draw it, and its attachments. |
 
 ## Options
 
 | Option | Type | Description |
 | --- | --- | --- |
 | `draw` | `boolean?` | Set it to `false` to put it in the slot without drawing it. |
-| `attachments` |  | See [Weapons](/api/weapons/). |
+| `attachments` | `{ [string]: AttachmentDescriptor \| string }?` | What to fit, by attachment point. See [Weapons](/api/weapons/). |
 
 ## Returns
 

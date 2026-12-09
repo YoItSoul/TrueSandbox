@@ -18,9 +18,9 @@ local player = if hit.entity then Players.fromEntity(hit.entity) else nil
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `entity` | `Entity` |  |
+| `entity` | `Entity` | Any entity, like one a ray hit. |
 
 ## Returns
 
-`Player?`. It's `nil` if the entity isn't a player's body.
+`Player?`, or `ServerPlayer?` on the server. It's `nil` if the entity isn't a player's body.
 

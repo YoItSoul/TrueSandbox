@@ -18,9 +18,9 @@ local carried = player:getEntity("my_mod:carrying")
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `key` | `string` |  |
+| `key` | `string` | The value's key, as you gave it to `setValue`. |
 
 ## Returns
 
-`ServerEntity?`.
+`ServerEntity?` on the server and `Entity?` on a player's game. It's `nil` when the value isn't there, holds something other than an entity, or its entity is gone or not on this game.
 

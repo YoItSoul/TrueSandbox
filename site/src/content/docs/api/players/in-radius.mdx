@@ -18,10 +18,10 @@ local near = Players.inRadius(vector.create(0, 0, 0), 10)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `center` | `vector` |  |
+| `center` | `vector` | The point to search around. |
 | `radius` | `number` | In meters. |
 
 ## Returns
 
-`{ Player }`. Spectators are left out.
+`{ Player }`, or `{ ServerPlayer }` on the server. Spectators are left out.
 

@@ -12,7 +12,7 @@ Checks whether a player has a [freedom](/api/freedoms/) on now. A freedom noclip
 
 ```lua given="player: Player"
 if player:usesFreedom("god") then
-    -- ...
+    print(player.name, "can't be hurt right now")
 end
 ```
 

@@ -19,7 +19,7 @@ player:setValue("my_mod:money", 250, { visibleTo = "owner" })
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `key` | `string` | All mods share the same keys, so start yours with your mod id. |
-| `value` | `JsonValue \| Entity?` | Give `nil` to remove it. |
+| `value` | `(JsonValue \| Entity)?` | Give `nil` to remove it. |
 | `options` | `ValueOptions?` | `visibleTo` sets who can see it: `server`, `owner` for the player, or `everyone`. The default is `server`. |
 
 ## Returns

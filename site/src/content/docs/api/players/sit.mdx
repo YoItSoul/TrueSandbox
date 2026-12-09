@@ -19,8 +19,8 @@ player:sit(car, 1)
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `vehicle` | `Entity` |  |
-| `seat` | `number \| vector?` | A seat number, or a point in the entity's own space. The default is seat 1. |
+| `vehicle` | `Entity` | What to sit on: anything with seats, like a car or a chair. |
+| `seat` | `(number \| vector)?` | A seat number, or a point in the entity's own space. The default is seat 1. |
 | `options` | `SitOptions?` | Set `evenIfTaken` to seat them even if someone else sits there. |
 
 ## Returns

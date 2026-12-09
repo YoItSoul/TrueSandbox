@@ -20,9 +20,9 @@ Players.setMoveSounds({ walk = "boots_walk", run = "boots_run", jump = "jump", l
 | Option | Type | Description |
 | --- | --- | --- |
 | `walk`, `run`, `jump`, `land` | `string?` | [Sound](/api/sound/) names. If a sound has numbered variations, one plays at random. Any you leave out are silent. |
-| `walkStepSeconds` | `number` | Seconds between steps when walking on a body's own clips. The default is 0.48. On a clip from an animation pack, steps keep time with its feet instead. |
-| `runStepSeconds` | `number` | Seconds between steps when running on a body's own clips. The default is 0.34. |
-| `crouchVolume` | `number` | How loud steps are while crouching, from 0 to 1. The default is 0.4. |
+| `walkStepSeconds` | `number?` | Seconds between steps when walking on a body's own clips. The default is 0.48. On a clip from an animation pack, steps keep time with its feet instead. |
+| `runStepSeconds` | `number?` | Seconds between steps when running on a body's own clips. The default is 0.34. |
+| `crouchVolume` | `number?` | How loud steps are while crouching, from 0 to 1. The default is 0.4. |
 
 ## Returns
 

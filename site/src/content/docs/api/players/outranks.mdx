@@ -12,7 +12,7 @@ Checks whether a player's rank is above another's, for mods that act on people (
 
 ```lua given="officer: ServerPlayer, suspect: ServerPlayer"
 if officer:can("rp:arrest") and officer:outranks(suspect) then
-    -- ...
+    suspect:teleport(vector.create(0, 1, 40)) -- off to the cells
 end
 ```
 

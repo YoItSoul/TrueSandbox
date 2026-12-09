@@ -18,9 +18,9 @@ local player = Players.get("guest_3")
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `matchId` | `string` |  |
+| `matchId` | `string` | The player's `matchId`, like one a request or a message named them by. |
 
 ## Returns
 
-`Player?`. It's `nil` if no player has that match id.
+`Player?`, or `ServerPlayer?` on the server. It's `nil` if no player has that match id.
 
