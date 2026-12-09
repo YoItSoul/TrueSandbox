@@ -214,6 +214,7 @@ client        ClientEvents.KeyPressed: Signal<KeyName>
 client        ClientEvents.KeyReleased: Signal<KeyName>
 client        ClientEvents.LocalPlayerDied: Signal<Player>
 client        ClientEvents.LocalPlayerSpawned: Signal<Player>
+client        ClientEvents.MouseFreeChanged: Signal<boolean>
 client        ClientEvents.PermissionsChanged: Signal<Player>
 client        ClientEvents.PlayerDied: Signal<Player>
 client        ClientEvents.PlayerJoined: Signal<Player>

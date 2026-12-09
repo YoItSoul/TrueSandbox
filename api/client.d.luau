@@ -935,6 +935,7 @@ export type ClientEvents = CommonEvents & {
     SettingsClosed: Signal<>,
     ServerListChanged: Signal<>,
     InputDeviceChanged: Signal<InputDevice>,
+    MouseFreeChanged: Signal<boolean>,
     ScreenResized: Signal<number, number>,
     ToastShown: Signal<Toast>, -- experimental
     HeldLookMoved: Signal<number, number>, -- experimental

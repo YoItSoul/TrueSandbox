@@ -1,0 +1,22 @@
+---
+title: Events.MouseFreeChanged
+description: Fires when the mouse is freed for a menu or captured again for looking around.
+member: ClientEvents.MouseFreeChanged
+summary: Fires when the mouse is freed for a menu or captured again for looking around.
+group: Input and menus
+guide: /api/input/
+---
+
+Fires when the mouse is freed, by a mod's menu or [`Input.freeMouse()`](/api/input/), or captured again for looking around. Use it to hide a crosshair while a menu has the mouse, without checking [`Input.isMouseFree()`](/api/input/) every frame.
+
+```lua client
+Events.MouseFreeChanged:connect(function(isFree)
+    -- ...
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `isFree` | `boolean` | `true` once the mouse is free, `false` once it's captured again. |
