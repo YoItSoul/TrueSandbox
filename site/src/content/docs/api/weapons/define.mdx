@@ -49,7 +49,7 @@ return table.freeze({ Rifle = Rifle })
 | `recoil` | `RecoilSettings?` | The aim kick, as `{ kick, sideways, recovery, recoveryDelay }`. It changes where shots go. |
 | `gunRecoil` | `GunRecoilSettings?` | How the gun moves in your hands, as `{ pitch, yaw, roll, kickback, rise, whileAiming, speed }`. It's only for show. |
 | `melee` | `MeleeSettings?` | Makes the weapon swing by itself, as `{ range, arc, damage, push, blowSeconds, missSeconds, hitKick, animation }`. `hitKick` is how many degrees the swinger's view jolts when the blow lands on something, 1.5 unless given, and 0 for none. `animation` is the swing bodies play: a rigged model's clip, or an animation pack's clip like `"ual:Sword_Attack"`. |
-| `sounds`, `animations` | `{ [string]: string }?` | A sound or clip for each moment, like `fire`, `reload`, `reloadEmpty`, `draw`, and `holster`. Animations also have `idle`, `quickDraw`, `inspect`, `equip`, and more. |
+| `sounds`, `animations` | `{ [string]: string }?` | A sound or clip for each moment, like `fire`, `reload`, `reloadEmpty`, `draw`, and `holster`. Animations also have `idle`, `quickDraw`, `inspect`, `equip`, and more. `lastShot` is the gun's clip for the round that empties it, like a slide that locks back: the gun holds its last frame until the empty reload, and comes out that way when drawn empty. |
 | `aimZoom` | `number?` | How much aiming zooms the view. The default is 1.25. |
 | `attachmentSlots`, `mounts` | `{ string }?`, `{ [string]: vector }?` | The weapon's attachment slots, and where each one mounts on the model. |
 | `tags` | `{ string }?` | Tags every one of these weapons carries, read back as `weapon.tags`. |
