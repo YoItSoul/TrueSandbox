@@ -11,7 +11,7 @@ import Example from '../../../components/Example.astro';
 <Realms server client />
 <Experimental />
 
-A decal is a mark lying on whatever is under it: the ground, a slope, the top of a crate, anything within 3 meters above or below its position. It's a circle, a ring, a cone, a box, or a line, in a color, and it can fill up from the middle over a few seconds, so players see when it's coming. That makes it a telegraph: the mark of where an attack will land, and how long they have to get out.
+A decal is a mark lying on whatever is under it: the ground, a slope, the top of a crate, anything within 3 meters above or below its position that faces up. Walls, doors, people standing in it, and ceilings over it stay clean. It's a circle, a ring, a cone, a box, or a line, in a color, and it can fill up from the middle over a few seconds, so players see when it's coming. That makes it a telegraph: the mark of where an attack will land, and how long they have to get out.
 
 ```lua server given="boss: Character"
 -- A slam: a red circle under the boss fills for 1.5 seconds, then hits everyone still in it.
