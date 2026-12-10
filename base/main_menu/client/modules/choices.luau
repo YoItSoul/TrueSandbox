@@ -21,6 +21,10 @@
 --
 -- A mode and a map always fit each other here: picking a mode the
 -- map doesn't fit moves to a map it plays on, and says so.
+--
+-- Most players follows the picked map's own "up to" until you pick
+-- a number yourself, or play a recent game again with its own
+-- number; from then on it stays that number.
 -- ============================================================
 
 local Library = require("./library")
@@ -52,6 +56,7 @@ export type Choice = {
     hosted: boolean,
     listed: boolean,
     maxPlayers: number,
+    maxPlayersPicked: boolean,
     voiceQuality: VoiceQuality,
     rating: AgeRating?,
     bots: { [string]: BotChoice },
@@ -65,6 +70,7 @@ local function usual(): Choice
         hosted = false,
         listed = true,
         maxPlayers = USUAL_MAX_PLAYERS,
+        maxPlayersPicked = false,
         voiceQuality = "standard",
         rating = nil,
         bots = {},
@@ -230,6 +236,11 @@ local function readSaved(choice: Choice)
     if type(saved.maxPlayers) == "number" then
         choice.maxPlayers = math.clamp(math.floor(saved.maxPlayers), 2, LARGEST_MAX_PLAYERS)
     end
+    -- Saved before Most players followed the map: a number other
+    -- than the old usual one was picked.
+    choice.maxPlayersPicked = if type(saved.maxPlayersPicked) == "boolean"
+        then saved.maxPlayersPicked
+        else choice.maxPlayers ~= USUAL_MAX_PLAYERS
     if table.find(VOICE_QUALITIES, saved.voiceQuality) then
         choice.voiceQuality = saved.voiceQuality
     end
@@ -248,8 +259,20 @@ local function readLastGame(choice: Choice, library: Library.Library)
     choice.hosted = last.hosted
     choice.listed = last.listed or not last.hosted
     choice.maxPlayers = last.maxPlayers or USUAL_MAX_PLAYERS
+    -- A game played before keeps the Most players it was played with.
+    choice.maxPlayersPicked = last.maxPlayers ~= nil
     rememberPlayedBots(choice, last)
     rememberPlayedSettings(choice, last)
+end
+
+-- Most players as the picked map says, unless you picked it.
+local function followMap(choice: Choice, library: Library.Library)
+    if choice.maxPlayersPicked then
+        return
+    end
+    local map = if choice.map then library.map(choice.map) else nil
+    local most = if map and map.players then map.players.max else USUAL_MAX_PLAYERS
+    choice.maxPlayers = math.clamp(math.floor(most), 2, LARGEST_MAX_PLAYERS)
 end
 
 -- Makes the choice one that can be played: an installed mode, and
@@ -261,6 +284,7 @@ local function settle(choice: Choice, library: Library.Library)
     end
     choice.gameMode = if mode then mode.id else nil
     choice.map = if mode then mapFor(library, mode.id, choice.map) else nil
+    followMap(choice, library)
 end
 
 local function load(library: Library.Library): Choice
@@ -281,6 +305,7 @@ local function save(choice: Choice)
         hosted = choice.hosted,
         listed = choice.listed,
         maxPlayers = choice.maxPlayers,
+        maxPlayersPicked = choice.maxPlayersPicked,
         voiceQuality = choice.voiceQuality,
         rating = choice.rating,
         bots = choice.bots,
@@ -410,12 +435,20 @@ local function pickMode(choice: Choice, library: Library.Library, modeId: string
     local before = choice.map
     choice.gameMode = modeId
     choice.map = mapFor(library, modeId, before)
+    followMap(choice, library)
     save(choice)
     return if choice.map ~= before then choice.map else nil
 end
 
-local function pickMap(choice: Choice, mapId: string)
+local function pickMap(choice: Choice, library: Library.Library, mapId: string)
     choice.map = mapId
+    followMap(choice, library)
+    save(choice)
+end
+
+local function pickMaxPlayers(choice: Choice, count: number)
+    choice.maxPlayers = count
+    choice.maxPlayersPicked = true
     save(choice)
 end
 
@@ -426,7 +459,10 @@ local function pickGame(choice: Choice, library: Library.Library, game: RecentGa
     choice.map = game.map
     choice.hosted = game.hosted
     choice.listed = game.listed or not game.hosted
-    choice.maxPlayers = game.maxPlayers or choice.maxPlayers
+    if game.maxPlayers then
+        choice.maxPlayers = game.maxPlayers
+        choice.maxPlayersPicked = true
+    end
     rememberPlayedBots(choice, game)
     rememberPlayedSettings(choice, game)
     settle(choice, library)
@@ -438,6 +474,7 @@ return table.freeze({
     save = save,
     pickMode = pickMode,
     pickMap = pickMap,
+    pickMaxPlayers = pickMaxPlayers,
     pickGame = pickGame,
     canUseBots = canUseBots,
     chosenBots = chosenBots,

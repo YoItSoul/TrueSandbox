@@ -129,6 +129,10 @@ local LONGEST_SEARCH = 40
 local Ask: NetDescriptor<{ page: string, search: string, from: number, picked: string }> =
     Net.define("admin_ask", { page = "string", search = "string", from = "number", picked = "string" })
 
+-- The menu was closed. Until it asks again, the server sends it
+-- nothing it didn't ask for.
+local Closed: NetDescriptor<{}> = Net.define("admin_menu_closed", {})
+
 -- One page of the players whose names have the search in them, A to
 -- Z, as lists that line up: the first name goes with the first
 -- matchId, and so on. total is how many fit the search, and from the
@@ -285,13 +289,15 @@ local RoleFacts: NetDescriptor<{ lines: { string }, names: { string }, held: { s
     Net.define("admin_roles", { lines = "{string}", names = "{string}", held = "{string}", picked = "string" })
 
 -- The bans, a page at a time the same way, newest first. key is the
--- account or address to give back to unban. appeals has the banned
--- player's appeal with when it came, or "" when there's none.
+-- account or address to give back to unban. endsAt is when each ends
+-- (os.time()), 0 for never, so the menu says how long is left.
+-- appeals has the banned player's appeal with when it came, or ""
+-- when there's none.
 local BanList: NetDescriptor<{
     keys: { string },
     names: { string },
     reasons: { string },
-    ends: { string },
+    endsAt: { number },
     bannedBy: { string },
     notes: { string },
     appeals: { string },
@@ -301,7 +307,7 @@ local BanList: NetDescriptor<{
     keys = "{string}",
     names = "{string}",
     reasons = "{string}",
-    ends = "{string}",
+    endsAt = "{number}",
     bannedBy = "{string}",
     notes = "{string}",
     appeals = "{string}",
@@ -309,17 +315,20 @@ local BanList: NetDescriptor<{
     from = "number",
 })
 
--- The game modes and maps to switch to, the ranks the asker may
--- give, the recent admin log, and any mistakes in admin.toml. mapsOf
--- lines up with gameModes: the maps each one fits, separated by
--- commas.
+-- The game modes and maps to switch to, with the ones playing now,
+-- the ranks the asker may give (with their titles), the recent admin
+-- log, and any mistakes in admin.toml. mapsOf lines up with
+-- gameModes: the maps each one fits, separated by commas.
 local ServerFacts: NetDescriptor<{
     gameModes: { string },
     gameModeNames: { string },
     mapsOf: { string },
     mapIds: { string },
     mapNames: { string },
+    currentGameMode: string,
+    currentMap: string,
     ranks: { string },
+    rankTitles: { string },
     log: { string },
     problems: { string },
 }> = Net.define("admin_server", {
@@ -328,7 +337,10 @@ local ServerFacts: NetDescriptor<{
     mapsOf = "{string}",
     mapIds = "{string}",
     mapNames = "{string}",
+    currentGameMode = "string",
+    currentMap = "string",
     ranks = "{string}",
+    rankTitles = "{string}",
     log = "{string}",
     problems = "{string}",
 })
@@ -378,6 +390,7 @@ return table.freeze({
     LONGEST_SEARCH = LONGEST_SEARCH,
     YouAre = YouAre,
     Ask = Ask,
+    Closed = Closed,
     PlayerList = PlayerList,
     Picked = Picked,
     BanList = BanList,

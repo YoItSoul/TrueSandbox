@@ -7,7 +7,8 @@
 -- (Session.serverList):
 --
 --   messageFor    what takes the list's place when there's no
---                 row to show, or nil when there are rows
+--                 row to show, or nil when there are rows (matched
+--                 counts the servers you played on too)
 -- ============================================================
 
 local ListMessage = require("./list_message")
@@ -43,7 +44,9 @@ local function messageFor(
     if isShowingFavorites and isReady and not hasFavorites(list) then
         return { text = NO_FAVORITES, note = howToAdd(), canRetry = false, canClear = false }
     end
-    if list.state == "unreachable" and matched > 0 then
+    -- Rows show whenever there are any: servers you played on show
+    -- even while the list is empty or can't be reached.
+    if matched > 0 then
         return nil
     end
     if list.state == "unreachable" then
@@ -60,10 +63,7 @@ local function messageFor(
     if isEmpty then
         return { text = NOTHING_LISTED, note = HOST_ONE, canRetry = true, canClear = false }
     end
-    if matched == 0 then
-        return { text = NOTHING_MATCHES, canRetry = false, canClear = true }
-    end
-    return nil
+    return { text = NOTHING_MATCHES, canRetry = false, canClear = true }
 end
 
 return table.freeze({

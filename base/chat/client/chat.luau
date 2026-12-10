@@ -5,7 +5,8 @@
 -- ============================================================
 -- Press T (change it in the settings window) to type, Enter to
 -- send, Escape to stop. When there are teams, Y talks to your team
--- only, and team lines start with (Team). The last few lines show above your health
+-- only, and team lines start with (Team). A line said in a room, like
+-- the dead's, starts with the room's name. The last few lines show above your health
 -- and fade after a while; while you're typing, they all stay.
 --
 -- Muting is yours alone: a muted player's lines don't show on your
@@ -57,7 +58,7 @@ local FADE_SLACK = 0.05 -- So the timer never lands a hair before the line is du
 local MUTED_STORAGE = "mutedServerIds"
 local MATCH_ID_MUTES_STORAGE = "mutedPlayers"
 
-type Said = { name: string, matchId: string, text: string, team: string }
+type Said = { name: string, matchId: string, text: string, team: string, room: string }
 type Line = { label: UILabel, at: number, said: Said }
 
 -- One card holds the lines and, while you type, the box under them.
@@ -156,7 +157,9 @@ local function lineText(said: Said): string
         return text
     end
     local sender = if said.matchId ~= "" then Players.shownNameOf(said.matchId, said.name) else said.name
-    return if said.team ~= "" then `(Team) {sender}: {text}` else `{sender}: {text}`
+    local room = if said.room ~= "" then `({string.upper(string.sub(said.room, 1, 1))}{string.sub(said.room, 2)}) ` else ""
+    local team = if said.team ~= "" then "(Team) " else ""
+    return `{room}{team}{sender}: {text}`
 end
 
 local function add(said: Said)
@@ -184,7 +187,7 @@ end
 
 Net.listen(Shared.Line, function(line)
     if line.matchId == "" or not mutedNow[line.matchId] then
-        add({ name = line.name, matchId = line.matchId, text = line.text, team = line.team })
+        add({ name = line.name, matchId = line.matchId, text = line.text, team = line.team, room = line.room })
     end
 end)
 
@@ -193,7 +196,7 @@ end)
 Messages.listen("chat:show", function(data: any)
     local text = if type(data) == "table" and type(data.text) == "string" then data.text else ""
     if text ~= "" then
-        add({ name = "", matchId = "", text = text, team = "" })
+        add({ name = "", matchId = "", text = text, team = "", room = "" })
     end
 end)
 

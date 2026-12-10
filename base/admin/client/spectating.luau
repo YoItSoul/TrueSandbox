@@ -9,6 +9,13 @@
 --
 --             Watching Bea, through her eyes
 --                 Only admins hear you
+--   [Backspace] Stop  [<] [>] Switch  [v] Free camera  [Space] Eyes or behind
+--
+-- The keys are drawn as the player has them (<key=...>), since this
+-- card is a mode you're in, and there's no other way out of it on
+-- screen. While you watch, Base's HUD hides your own health and ammo
+-- (nothing can hurt you, and the view is someone else's): this file
+-- tells it with "base:hud_covered", and again once you've stopped.
 --
 -- The engine already puts the camera in the watched player's eyes
 -- (LocalPlayer.watching says whom). "From behind" is this file: a
@@ -74,9 +81,11 @@ local card = UI.panel({
 })
 local caption = UI.label({ parent = card, text = "", align = "center" })
 local help = UI.label({ parent = card, text = "", role = "small", align = "center" })
+local keyLine = UI.label({ parent = card, text = "", role = "small", align = "center", rich = true })
 
 local isBehind = false
 local hasKeys = false
+local isCoveringHud = false
 local behind: CameraRig? = nil
 
 local function isAdminSpectating(): boolean
@@ -90,9 +99,30 @@ end
 -- ============================================================
 -- So players who never spectate don't see them in their settings.
 
--- Under whom you watch: that the living can't hear you.
-local function showHelp()
+local function keyFor(action: string, words: string): string
+    return `<key={action}> {UI.escape(Translations.text(words))}`
+end
+
+-- Under whom you watch: that the living can't hear you, and the keys.
+-- Free camera and the view only do something while you watch someone.
+local function showHelp(isWatching: boolean)
     help.text = Translations.text("Only admins hear you")
+    local keys = {
+        keyFor("admin_spectate_stop", "Stop"),
+        `<key=admin_spectate_previous> {keyFor("admin_spectate_next", "Switch")}`,
+    }
+    if isWatching then
+        table.insert(keys, keyFor("admin_spectate_free", "Free camera"))
+        table.insert(keys, keyFor(VIEW_KEY.name, "Eyes or behind"))
+    end
+    keyLine.text = table.concat(keys, "   ")
+end
+
+local function coverHud(isCovering: boolean)
+    if isCoveringHud ~= isCovering then
+        isCoveringHud = isCovering
+        Messages.post("base:hud_covered", { by = "admin_spectating", covered = isCovering })
+    end
 end
 
 local function addKeys()
@@ -117,7 +147,6 @@ local function addKeys()
     view.pressed:connect(function()
         if isAdminSpectating() and LocalPlayer.watching then
             isBehind = not isBehind
-            showHelp()
         end
     end)
 end
@@ -155,26 +184,49 @@ local function showCaption(watched: Player?)
             { name = watched.shownName }
         )
         else Translations.text("Free camera")
-    showHelp()
+    showHelp(watched ~= nil)
     card.visible = true
 end
 
 -- Frames only while you spectate as an admin: the server sets
 -- CARD_VALUE on you as you start and takes it away as you stop. The
--- first frame after it's gone hides the card and stops them.
+-- value can land a frame before or after the game's own spectating
+-- does, so the HUD is covered only once you're really spectating,
+-- and uncovered once you've really stopped. The first frame after
+-- the value's gone hides the card. Then the frames wait for the
+-- spectating to end, at most STOP_WAIT_SECONDS: you may still be
+-- spectating for another reason, like a dead admin watching in
+-- Traitor, and Base's HUD comes back by itself when you spawn.
+local STOP_WAIT_SECONDS = 1
 local frameListener: Connection? = nil
+local stoppingFor = 0
 
-local function everyFrame()
-    if not isAdminSpectating() then
-        stopShowingBehind()
-        card.visible = false
-        if frameListener then
-            frameListener:disconnect()
-            frameListener = nil
-        end
+local function stopped(seconds: number)
+    stopShowingBehind()
+    card.visible = false
+    stoppingFor += seconds
+    local isStillSpectating = LocalPlayer:isValid() and LocalPlayer.isSpectating
+    if isStillSpectating and stoppingFor < STOP_WAIT_SECONDS then
         return
     end
+    stoppingFor = 0
+    coverHud(false)
+    if frameListener then
+        frameListener:disconnect()
+        frameListener = nil
+    end
+end
+
+local function everyFrame(seconds: number)
+    if not isAdminSpectating() then
+        stopped(seconds)
+        return
+    end
+    stoppingFor = 0
     addKeys()
+    if LocalPlayer.isSpectating then
+        coverHud(true)
+    end
     local watched = LocalPlayer.watching
     if watched and isBehind then
         showBehind(watched)

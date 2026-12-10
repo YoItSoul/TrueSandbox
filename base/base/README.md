@@ -27,7 +27,7 @@ You get all of this without doing anything. Your mode's own scripts load after B
 - `server/bodies.luau`, `client/bodies.luau`: the body each player wears.
 - `client/hud.luau`: health and ammo.
 - `server/respawn.luau`, `client/death.luau`: coming back after death.
-- `client/pause_menu.luau`: the pause menu.
+- `client/pause_menu.luau`, `server/hosting.luau`: the pause menu, and telling the host's game it hosts.
 - `server/freedoms.luau`, `client/freedoms.luau`: noclip, god, and the other freedoms.
 - `server/cheats.luau`, `client/thirdperson.luau`: `sv_cheats`, and the `thirdperson` cheat.
 - `server/body_clips.luau`: how bodies move when things happen to them.

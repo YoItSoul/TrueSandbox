@@ -9,7 +9,9 @@
 --
 --   WHO CAN PLAY
 --   Players        [Just me] [Let others join]
---   Most players   12 players            (only when others can join)
+--   Most players   16 players            (only when others can join;
+--                                         the map's "up to" until you
+--                                         pick one)
 --   Public list    [On] [Off]
 --   Password       none
 --   Voice          Standard
@@ -21,7 +23,7 @@
 --   TRAITOR                              (the mode's own settings)
 --   Round minutes  [=====o----]   8
 --
--- Letting others join hosts the game on port 27020 when you press
+-- Letting others join hosts the game on UDP ports 27020 and 27021 when you press
 -- Play, so having friends over is still one press and Play. Bots are
 -- on to start with for Just me (a mode like Traitor can't start a
 -- round alone) and off with others; the menu keeps both for each
@@ -47,7 +49,7 @@ local SLIDER_STEPS = 100 -- for a number setting without a step
 local DESCRIPTION_LINES = 2
 local MIDDLE_DOT = " · "
 
-local PLAYERS_HELP = "Let others join hosts your game on port 27020 when you press Play."
+local PLAYERS_HELP = "Let others join hosts your game on UDP ports 27020 and 27021 when you press Play."
 local PUBLIC_HELP = "Whether strangers can find your game on the server list."
 local PASSWORD_HELP = "Friends type it when they join. Leave it empty to let anyone in."
 local VOICE_HELP = "How good voices sound in your game. Higher costs everyone more download."
@@ -168,7 +170,7 @@ local function buildHosting(parent: UIParent, choice: Choices.Choice, changed: (
     )
     local mostRow = OptionRows.row(parent, "Most players")
     local most = OptionRows.dropdown(mostRow, playerCounts(), nearestIndex(MAX_PLAYERS, choice.maxPlayers), function(index)
-        choice.maxPlayers = MAX_PLAYERS[index]
+        Choices.pickMaxPlayers(choice, MAX_PLAYERS[index])
         changed()
     end)
     local publicRow = OptionRows.row(parent, "Public list", PUBLIC_HELP)

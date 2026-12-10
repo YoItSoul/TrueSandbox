@@ -55,7 +55,7 @@ export type Handlers = {
 
 export type Page = {
     show: (rows: { RankRow }, total: number, from: number) -> (),
-    setRanks: (ranks: { string }) -> (),
+    setRanks: (ranks: { string }, titles: { string }) -> (),
     showDefinitions: (facts: RankDefinitions.Facts) -> (),
     showRoles: (facts: RolesView.Facts) -> (),
 }
@@ -169,12 +169,16 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
         pager.show(from, #rows, total)
     end
 
-    -- The lowest rank is picked to start with, so a slip never
-    -- makes anyone a superadmin.
-    local function setRanks(names: { string })
+    -- Shown by their titles. The lowest rank is picked to start
+    -- with, so a slip never makes anyone a superadmin. Every answer
+    -- brings them, so the dropdown only changes when they do.
+    local function setRanks(names: { string }, titles: { string })
+        local options = if #titles > 0 then titles else { Translations.text("(none you can give)") }
+        if table.concat(options, "\n") ~= table.concat(rankPick.options, "\n") then
+            rankPick.options = options
+            rankPick.selected = math.max(1, #names)
+        end
         givable = names
-        rankPick.options = if #names > 0 then names else { Translations.text("(none you can give)") }
-        rankPick.selected = math.max(1, #names)
         for _, each in cards do
             each.change.enabled = #names > 0
         end

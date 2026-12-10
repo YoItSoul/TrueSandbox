@@ -11,20 +11,27 @@
 -- the server on its own, so it stays while you look through other
 -- pages:
 --
---   Bea                               Moderator · key:81d0c4e2...
---   Warnings: 2026-11-17 18:02 UTC, by Sam: spawn killing
---   Kick   Warn   Watch   Bring   Go to   Send back  Freeze
---   Unfreeze   Mute chat   Mute voice   Unmute   Clean up
---   Noclip   God   Slay
---   Reason or note ........................................
---   How long [1 day]   Why [Griefing]   Ban
---   Rank [moderator]   Set rank         Copy id
+--   Bea
+--   Moderator · key:81d0c4e2...
+--   Their warnings: 2026-11-17 18:02 UTC, by Sam: spawn killing
+--   Kick        Warn        Watch
+--   Bring       Go to       Send back
+--   ...         ...         ...
+--   Kick and Warn show them this reason. For a ban it's a note...
+--   Reason or note ..........................
+--   [1 day]     [Griefing]  Ban
+--   [Moderator] Set rank    Copy id
 --
--- Warn uses what's typed in the reason box. Watch spectates them:
--- nobody sees you, and only admins hear you, until you stop. Noclip
--- and God switch them for whoever's picked (pick yourself for your
--- own); everyone sees both. Those, Watch, the teleports, Freeze,
--- Clean up, and Slay need you on duty (Go on duty, at the top).
+-- Every row lines up with the three columns of buttons. The reason
+-- box is what Kick and Warn tell the player; for a ban, the player
+-- reads only Why, and the box is a private note for staff. It empties
+-- once one of those uses it. Watch spectates them: nobody sees you,
+-- and only admins hear you, until you stop. Noclip and God switch
+-- them for whoever's picked (pick yourself for your own); everyone
+-- sees both. Those, Watch, the teleports, Freeze, Clean up, and Slay
+-- need you on duty (Go on duty, at the top): off duty they're greyed
+-- out, saying so, except for undoing (Unfreeze, or turning someone's
+-- noclip or god off).
 --
 -- Only the buttons your rank's powers allow are shown, and they're
 -- greyed out for someone who outranks you. The server checks all
@@ -38,8 +45,10 @@ local LIST_WIDTH = 400 -- at most: narrower on a narrow page
 local LEAST_LIST_WIDTH = 240
 local BUTTON_WIDTH = 180
 local BUTTON_COLUMNS = 3
-local PICK_WIDTH = 210
 local MOST_WARNINGS_SHOWN = 4
+local NO_RANK = "player"
+-- What the reason box goes with: the actions that send it.
+local USES_REASON: { [string]: boolean } = table.freeze({ kick = true, warn = true, ban = true } :: { [string]: boolean })
 
 -- One card on the left.
 export type PlayerRow = {
@@ -71,7 +80,9 @@ type Card = { card: UICard, name: UILabel, note: UILabel, matchId: string }
 export type Page = {
     show: (rows: { PlayerRow }, total: number, from: number) -> (),
     showPicked: (matchId: string, row: PickedRow?, powers: { [string]: boolean }) -> (),
-    setRanks: (ranks: { string }) -> (),
+    setRanks: (ranks: { string }, titles: { string }) -> (),
+    -- nil when this server doesn't use duty.
+    setDuty: (onDuty: boolean?) -> (),
     pick: (matchId: string) -> (),
 }
 
@@ -115,12 +126,101 @@ local function lengthLabels(): { string }
     return labels
 end
 
+type Actions = {
+    card: UIPanel,
+    heading: UILabel,
+    about: UILabel,
+    warnings: UILabel,
+    grid: UIPanel,
+    reason: UITextField,
+    banRow: UIPanel,
+    lengthPick: UIDropdown,
+    reasonPick: UIDropdown,
+    ban: UIButton,
+    rankRow: UIPanel,
+    rankPick: UIDropdown,
+    setRank: UIButton,
+    copy: UIButton,
+}
+
+-- The card on the right. It sits in a column of its own, so it's as
+-- tall as what's in it rather than the list beside it.
+local function buildActions(parent: UIPanel, panelWidth: number): Actions
+    local sizes = UI.getTheme().sizes
+    local holder = UI.panel({ parent = parent, width = panelWidth })
+    local card = UI.panel({ parent = holder, box = "card", gap = sizes.gapMedium, width = panelWidth })
+    local inside = panelWidth - 2 * sizes.gapLarge
+    local columns = BUTTON_COLUMNS * BUTTON_WIDTH + (BUTTON_COLUMNS - 1) * sizes.gapSmall
+    local function threeAcross(): UIPanel
+        return UI.panel({ parent = card, layout = "row", gap = sizes.gapSmall })
+    end
+    local function pickIn(row: UIPanel, options: { string }, selected: number, tooltip: string?): UIDropdown
+        return UI.dropdown({ parent = row, options = options, selected = selected, width = BUTTON_WIDTH, tooltip = tooltip })
+    end
+    local function buttonIn(row: UIPanel, text: string, tooltip: string?): UIButton
+        return UI.button({ parent = row, text = Translations.text(text), width = BUTTON_WIDTH, tooltip = tooltip })
+    end
+    local heading = UI.label({ parent = card, text = "", role = "heading" })
+    local about = UI.label({ parent = card, text = "", role = "small", width = inside })
+    local warnings = UI.label({ parent = card, text = "", role = "small", width = inside })
+    local grid = UI.panel({ parent = card, layout = "grid", columns = BUTTON_COLUMNS, gap = sizes.gapSmall })
+    local reasonWords = UI.panel({ parent = card, gap = sizes.gapTiny })
+    UI.label({
+        parent = reasonWords,
+        text = Translations.text("Kick and Warn show them this reason. For a ban, it's a note only staff see."),
+        role = "small",
+        width = columns,
+    })
+    local reason = UI.textField({ parent = reasonWords, placeholder = Translations.text("Reason or note"), width = columns })
+    local banRow = threeAcross()
+    local lengthPick = pickIn(banRow, lengthLabels(), 2, Translations.text("How long, for a ban or a mute"))
+    local reasonPick = pickIn(banRow, Shared.BAN_REASONS, 3, Translations.text("Why: the reason the banned player sees"))
+    local ban = buttonIn(banRow, "Ban")
+    local rankRow = threeAcross()
+    local rankPick = pickIn(rankRow, { Translations.text("Player") }, 1)
+    local setRank = buttonIn(rankRow, "Set rank")
+    local copy = buttonIn(rankRow, "Copy id", Translations.text("For admin.toml"))
+    return {
+        card = card,
+        heading = heading,
+        about = about,
+        warnings = warnings,
+        grid = grid,
+        reason = reason,
+        banRow = banRow,
+        lengthPick = lengthPick,
+        reasonPick = reasonPick,
+        ban = ban,
+        rankRow = rankRow,
+        rankPick = rankPick,
+        setRank = setRank,
+        copy = copy,
+    }
+end
+
+-- Why a button is greyed out, or nil when it isn't: someone who
+-- outranks you, or a power that waits for duty. Undoing never waits,
+-- like the server's own check (actions.luau).
+local function whyNot(entry: ActionButton, target: PickedRow, onDuty: boolean?): string?
+    if not target.canAct then
+        return Translations.text("Their rank is the same as yours or higher.")
+    elseif onDuty ~= false or not table.find(Shared.DUTY_POWERS, entry.power) then
+        return nil
+    elseif entry.action == "unfreeze" then
+        return nil
+    end
+    local them = Players.get(target.matchId)
+    local isUndoing = them ~= nil
+        and ((entry.action == "noclip" and them.noclip) or (entry.action == "god" and them.god))
+    return if isUndoing then nil else Translations.text("Go on duty first, with the button at the top.")
+end
+
 local function build(parent: UIPanel, width: number, height: number, handlers: Handlers): Page
     local sizes = UI.getTheme().sizes
-    -- The actions card needs its widest row (three buttons, or two
-    -- picks and a button) and its padding; the list takes what's left.
-    local widestRow = math.max(BUTTON_COLUMNS * BUTTON_WIDTH, 2 * PICK_WIDTH + BUTTON_WIDTH) + 2 * sizes.gapSmall
-    local cardNeeds = widestRow + 2 * sizes.gapLarge
+    -- The actions card needs its three columns of buttons and its
+    -- padding; the list takes what's left.
+    local columns = BUTTON_COLUMNS * BUTTON_WIDTH + (BUTTON_COLUMNS - 1) * sizes.gapSmall
+    local cardNeeds = columns + 2 * sizes.gapSmall + 2 * sizes.gapLarge
     local listWidth = math.clamp(width - cardNeeds - sizes.gapLarge, LEAST_LIST_WIDTH, LIST_WIDTH)
     local row = UI.panel({ parent = parent, layout = "row", gap = sizes.gapLarge })
     local left = UI.panel({ parent = row, gap = sizes.gapSmall, width = listWidth })
@@ -132,105 +232,51 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
         gap = sizes.gapTiny,
     })
     local nobody = UI.label({ parent = list, text = "", role = "small", visible = false })
-    local panelWidth = width - listWidth - sizes.gapLarge
-    local actions = UI.panel({
-        parent = row,
-        box = "card",
-        gap = sizes.gapMedium,
-        width = panelWidth,
-    })
-    local heading = UI.label({
-        parent = actions,
-        text = Translations.text("Pick someone on the left"),
-        role = "heading",
-    })
-    local about = UI.label({
-        parent = actions,
-        text = "",
-        role = "small",
-        width = panelWidth - 2 * sizes.gapLarge,
-    })
-    local warningsLabel = UI.label({
-        parent = actions,
-        text = "",
-        role = "small",
-        width = panelWidth - 2 * sizes.gapLarge,
-    })
-    local grid = UI.panel({
-        parent = actions,
-        layout = "grid",
-        columns = BUTTON_COLUMNS,
-        gap = sizes.gapSmall,
-    })
-    local reasonField = UI.textField({
-        parent = actions,
-        placeholder = Translations.text("Reason or note (optional)"),
-        width = panelWidth - 2 * sizes.gapLarge,
-    })
-
-    local banRow = UI.panel({ parent = actions, layout = "row", gap = sizes.gapSmall })
-    local lengthPick = UI.dropdown({
-        parent = banRow,
-        options = lengthLabels(),
-        selected = 2,
-        width = PICK_WIDTH,
-        tooltip = Translations.text("How long, for a ban or a mute"),
-    })
-    local reasonPick = UI.dropdown({
-        parent = banRow,
-        options = Shared.BAN_REASONS,
-        selected = 3,
-        width = PICK_WIDTH,
-        tooltip = Translations.text("Why: the reason the banned player sees"),
-    })
-    local banButton = UI.button({ parent = banRow, text = Translations.text("Ban"), width = BUTTON_WIDTH })
-
-    local rankRow = UI.panel({ parent = actions, layout = "row", gap = sizes.gapSmall })
-    local rankPick = UI.dropdown({
-        parent = rankRow,
-        options = { "player" },
-        selected = 1,
-        width = PICK_WIDTH,
-    })
-    local rankButton = UI.button({ parent = rankRow, text = Translations.text("Set rank"), width = BUTTON_WIDTH })
-    local copyButton = UI.button({
-        parent = rankRow,
-        text = Translations.text("Copy id"),
-        width = BUTTON_WIDTH,
-        tooltip = Translations.text("For admin.toml"),
-    })
+    local actions = buildActions(row, width - listWidth - sizes.gapLarge)
 
     local picked: PickedRow? = nil
     local wantedId = ""
     local buttons: { ActionButton } = {}
     local cards: { Card } = {}
     local shownPowers: { [string]: boolean } = {}
+    local onDuty: boolean? = nil
+    local rankNames: { string } = { NO_RANK }
+    -- What's typed in the reason box, from its changed event.
+    local typedReason = ""
+    actions.reason.changed:connect(function(text)
+        typedReason = text
+    end)
 
     local function lengthSeconds(): number
-        local length = Shared.BAN_LENGTHS[lengthPick.selected]
+        local length = Shared.BAN_LENGTHS[actions.lengthPick.selected]
         return if length and length.seconds then length.seconds else 0
     end
 
     local function send(action: string, text: string)
-        if picked then
-            handlers.act(action, picked.matchId, text, reasonField.text, lengthSeconds())
+        if not picked then
+            return
+        end
+        handlers.act(action, picked.matchId, text, typedReason, lengthSeconds())
+        if USES_REASON[action] then
+            actions.reason.text = ""
+            typedReason = ""
         end
     end
 
     for _, spec in BUTTONS do
-        local button = UI.button({ parent = grid, text = spec.label, width = BUTTON_WIDTH })
+        local button = UI.button({ parent = actions.grid, text = spec.label, width = BUTTON_WIDTH })
         button.pressed:connect(function()
-            send(spec.action, reasonField.text)
+            send(spec.action, typedReason)
         end)
         table.insert(buttons, { button = button, power = spec.power, action = spec.action })
     end
-    banButton.pressed:connect(function()
-        send("ban", Shared.BAN_REASONS[reasonPick.selected])
+    actions.ban.pressed:connect(function()
+        send("ban", Shared.BAN_REASONS[actions.reasonPick.selected])
     end)
-    rankButton.pressed:connect(function()
-        send("rank", rankPick.options[rankPick.selected] or "player")
+    actions.setRank.pressed:connect(function()
+        send("rank", rankNames[actions.rankPick.selected] or NO_RANK)
     end)
-    copyButton.pressed:connect(function()
+    actions.copy.pressed:connect(function()
         if picked and picked.accountId ~= "" then
             UI.copy(picked.accountId)
         end
@@ -238,29 +284,31 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
 
     local function showActions()
         local target = picked
-        actions.visible = target ~= nil
+        actions.card.visible = target ~= nil
         if not target then
             return
         end
-        heading.text = Players.shownNameOf(target.matchId, target.name)
-        local parts = { if target.title ~= "" then target.title else "Player" }
+        actions.heading.text = Players.shownNameOf(target.matchId, target.name)
+        local parts = { if target.title ~= "" then target.title else Translations.text("Player") }
         for _, part in { target.accountId, target.state } do
             if part ~= "" then
                 table.insert(parts, part)
             end
         end
-        about.text = table.concat(parts, "  ·  ")
-        warningsLabel.text = warningsText(target.warnings)
+        actions.about.text = table.concat(parts, "  ·  ")
+        actions.warnings.text = warningsText(target.warnings)
         for _, entry in buttons do
+            local why = whyNot(entry, target, onDuty)
             entry.button.visible = shownPowers[entry.power] == true
-            entry.button.enabled = target.canAct
+            entry.button.enabled = why == nil
+            entry.button.tooltip = why
         end
-        banRow.visible = shownPowers.ban == true
-        banButton.enabled = target.canAct
-        rankRow.visible = true
-        rankPick.visible = shownPowers.ranks == true
-        rankButton.visible = shownPowers.ranks == true
-        rankButton.enabled = target.canAct
+        actions.banRow.visible = shownPowers.ban == true
+        actions.ban.enabled = target.canAct
+        actions.rankRow.visible = true
+        actions.rankPick.visible = shownPowers.ranks == true
+        actions.setRank.visible = shownPowers.ranks == true
+        actions.setRank.enabled = target.canAct
     end
 
     local function markPicked()
@@ -305,7 +353,7 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
             each.matchId = if player then player.matchId else ""
             if player then
                 each.name.text = Players.shownNameOf(player.matchId, player.name)
-                local note = if player.title ~= "" then player.title else "Player"
+                local note = if player.title ~= "" then player.title else Translations.text("Player")
                 each.note.text = if player.state ~= "" then `{note} · {player.state}` else note
             end
         end
@@ -331,17 +379,32 @@ local function build(parent: UIPanel, width: number, height: number, handlers: H
         showActions()
     end
 
-    local function setRanks(ranks: { string })
-        local options = { "player" }
-        for _, rank in ranks do
-            table.insert(options, rank)
+    -- The ranks you may give, shown by their titles. Every answer
+    -- brings them, so the dropdown only changes when they do, and
+    -- what's picked stays picked.
+    local function setRanks(ranks: { string }, titles: { string })
+        local names = { NO_RANK }
+        local options = { Translations.text("Player") }
+        for index, rank in ranks do
+            table.insert(names, rank)
+            table.insert(options, titles[index] or rank)
         end
-        rankPick.options = options
-        rankPick.selected = 1
+        if table.concat(options, "\n") == table.concat(actions.rankPick.options, "\n") then
+            return
+        end
+        local was = rankNames[actions.rankPick.selected]
+        rankNames = names
+        actions.rankPick.options = options
+        actions.rankPick.selected = table.find(rankNames, was) or 1
     end
 
-    actions.visible = false
-    return { show = show, showPicked = showPicked, setRanks = setRanks, pick = pick }
+    local function setDuty(isOn: boolean?)
+        onDuty = isOn
+        showActions()
+    end
+
+    actions.card.visible = false
+    return { show = show, showPicked = showPicked, setRanks = setRanks, setDuty = setDuty, pick = pick }
 end
 
 return table.freeze({ build = build })

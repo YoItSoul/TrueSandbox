@@ -7,7 +7,7 @@
 -- map), the server's name, its own description, what it plays and
 -- how full it is, then its tags, rating, version and address, a
 -- Copy address button, its password box if it has one, JOIN, and
--- your name.
+-- your name. With nothing picked, it says so.
 --
 -- With streamer mode on in the game's settings, the address is left
 -- out and Copy address is greyed out, so nobody watching learns
@@ -26,6 +26,7 @@ local MIDDLE_DOT = " · "
 local USUAL_PORT = 27020
 local DESCRIPTION_LINES = 2
 local NO_DESCRIPTION = "Its host hasn't written a description yet."
+local NOTHING_PICKED = "Pick a server"
 local NOT_LISTED = "Not on the public list right now"
 local COPY_HELP = "Copies this server's address, so you can send it to a friend."
 local MILLISECONDS = 1000
@@ -162,7 +163,7 @@ local function build(parent: UIParent, library: Library.Library): ServerPanel
         shown = entry
         local server = if entry then entry.server else nil
         local recent = if entry then entry.recent else nil
-        local name = if server then server.title elseif recent then recent.title else ""
+        local name = if server then server.title elseif recent then recent.title else NOTHING_PICKED
         title.text = UI.fit(string.upper(name), Layout.RIGHT_INSIDE, { textSize = sizes.headingText, bold = true })
         local said = if server then server.description or NO_DESCRIPTION else ""
         about.text = UI.fit(said, Layout.RIGHT_INSIDE, { textSize = sizes.smallText, lines = DESCRIPTION_LINES })

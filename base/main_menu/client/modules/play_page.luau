@@ -221,7 +221,7 @@ local function build(body: UIPanel, choice: Choices.Choice, library: Library.Lib
                     Choices.pickMode(choice, library, made)
                 end
             end
-            Choices.pickMap(choice, map.id)
+            Choices.pickMap(choice, library, map.id)
             show()
             handlers.changed()
         end,

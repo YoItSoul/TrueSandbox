@@ -53,7 +53,7 @@ local function setDuty(actor: ServerPlayer?, wanted: boolean?): Telling.Said
     Telling.announce(Told.make(if isOn then "{name} is on duty." else "{name} is off duty.", { name = actor.name }))
     Telling.showRank(actor)
     return Told.make(if isOn
-        then "You're on duty: noclip, god, teleports, and the rest work now. Type duty again to go off."
+        then "You're on duty: noclip, god, teleports, and the rest work now."
         else "You're off duty, playing like anyone else.")
 end
 

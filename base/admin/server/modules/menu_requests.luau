@@ -72,6 +72,8 @@ local SIMPLE: { [string]: OnePlayer } = table.freeze({
 -- ============================================================
 
 local views: { [string]: MenuLists.Views } = {}
+-- The admins whose menu is open: it asked, and hasn't said it closed.
+local openMenus: { [string]: boolean } = {}
 
 local function viewsOf(asker: ServerPlayer): MenuLists.Views
     local kept = views[asker.matchId] or MenuLists.newViews()
@@ -91,11 +93,14 @@ local function sendServer(asker: ServerPlayer)
         table.insert(facts.mapNames, map.name)
     end
     local givable: { string } = {}
+    local givableTitles: { string } = {}
     for _, rank in Ranks.sorted() do
         if Ranks.has(asker, "ranks") and (asker.isHost or rank.level < Ranks.levelOf(asker)) then
             table.insert(givable, rank.name)
+            table.insert(givableTitles, rank.title)
         end
     end
+    local current = Session.current()
     local log: { string } = if Ranks.has(asker, "see_log") then AdminLog.recent(LOG_LINES) else {}
     local problems: { string } = if Ranks.has(asker, "ranks") then Ranks.problems() else {}
     Net.sendTo(Shared.ServerFacts, asker, {
@@ -104,7 +109,10 @@ local function sendServer(asker: ServerPlayer)
         mapsOf = facts.mapsOf,
         mapIds = facts.mapIds,
         mapNames = facts.mapNames,
+        currentGameMode = if current then current.gameMode.id else "",
+        currentMap = if current then current.map.id else "",
         ranks = givable,
+        rankTitles = givableTitles,
         log = log,
         problems = problems,
     })
@@ -203,9 +211,13 @@ end
 local function listen()
     Net.listen(Shared.Ask, function(asker, asked)
         if Telling.isStaff(asker) then
+            openMenus[asker.matchId] = true
             noteView(asker, asked)
             answer(asker)
         end
+    end)
+    Net.listen(Shared.Closed, function(asker)
+        openMenus[asker.matchId] = nil
     end)
     Net.listen(Shared.Act, function(asker, asked)
         local target = Players.get(asked.matchId)
@@ -252,8 +264,28 @@ local function listen()
             Telling.tell(asker, Duty.setDuty(asker, nil))
         end
     end)
+    -- Someone leaving (or being kicked) changes the Players page, so
+    -- each admin with the menu open is sent it again. They didn't ask,
+    -- so it doesn't use up their answers. The leaver is still listed
+    -- while PlayerLeft runs, so that waits until they're gone, and
+    -- many leaving at once mean one resend.
+    local isRefreshing = false
     Events.PlayerLeft:connect(function(player)
         views[player.matchId] = nil
+        openMenus[player.matchId] = nil
+        if isRefreshing then
+            return
+        end
+        isRefreshing = true
+        Timers.after(0, function()
+            isRefreshing = false
+            for matchId in openMenus do
+                local staff = Players.get(matchId)
+                if staff then
+                    sendEverything(staff)
+                end
+            end
+        end)
     end)
 end
 

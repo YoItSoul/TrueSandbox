@@ -17,7 +17,8 @@
 -- To join someone directly, type their address in the box at the
 -- top and press its Join: you need the mods they use, and any you
 -- don't have download as you join. With streamer mode on, the
--- address box shows dots.
+-- address box shows dots. The last address you joined stays in the
+-- box (this menu's Storage), for coming back to the same game.
 --
 -- The game finds the list, not this mod: Session.serverList() gives
 -- what it found, Events.ServerListChanged says when that changes,
@@ -42,7 +43,8 @@ local MOST_ROWS = 100
 local SORTS: { ServerChoice.SortOrder } = { "players", "ping", "name" }
 local SORT_NAMES = { "Players", "Ping", "Name" }
 local VIEW_NAMES = { "Favorites", "Played on", "All servers" }
-local ADDRESS_HELP = "an address, like 192.168.1.20"
+local ADDRESS_HELP = "an address, like 192.168.1.20:27020"
+local LAST_ADDRESS = "lastAddress"
 local JOIN_WIDTH = 72
 
 type View = "favorites" | "played" | "all"
@@ -172,6 +174,7 @@ type Tools = {
     hiddenAddress: UITextField,
     join: UIButton,
     typedAddress: () -> string,
+    setAddress: (text: string) -> (),
 }
 
 local function buildTools(middle: UIPanel): Tools
@@ -245,6 +248,11 @@ local function buildTools(middle: UIPanel): Tools
         typedAddress = function()
             return typed
         end,
+        setAddress = function(text: string)
+            typed = text
+            address.text = text
+            hiddenAddress.text = text
+        end,
     }
 end
 
@@ -275,7 +283,8 @@ local function toggleFavorite(server: ListedServer)
     end
 end
 
-local function build(body: UIPanel, library: Library.Library): ServersPage
+-- `joining` is told just before this page joins a server.
+local function build(body: UIPanel, library: Library.Library, joining: () -> ()): ServersPage
     local state: State = {
         list = Session.serverList(),
         view = "all",
@@ -320,6 +329,7 @@ local function build(body: UIPanel, library: Library.Library): ServersPage
             panel.focusPassword()
             return
         end
+        joining()
         joinEntry(entry, panel.password())
     end
 
@@ -450,6 +460,8 @@ local function build(body: UIPanel, library: Library.Library): ServersPage
     local function joinAddress()
         local address = tools.typedAddress()
         if address ~= "" then
+            Storage.set(LAST_ADDRESS, address)
+            joining()
             Session.join({ address = address, name = PlayerName.current() })
         end
     end
@@ -468,6 +480,10 @@ local function build(body: UIPanel, library: Library.Library): ServersPage
     tools.hiddenAddress.submitted:connect(joinAddress)
     panel.join.pressed:connect(joinPicked)
     Events.ServerListChanged:connect(onListChanged)
+    local lastAddress = Storage.get(LAST_ADDRESS)
+    if type(lastAddress) == "string" then
+        tools.setAddress(lastAddress)
+    end
     Layout.onRefresh(function()
         middle.width = Layout.MIDDLE_WIDTH
         listArea.height = Layout.LIST_HEIGHT - Layout.ROW - Layout.LINE

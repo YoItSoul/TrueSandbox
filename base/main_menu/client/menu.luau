@@ -13,6 +13,9 @@
 --             the ones you've played on first, and an address box
 --             for joining someone directly.
 --
+-- It opens on the page you left it from, so after a game you joined
+-- from Servers, you're back on Servers.
+--
 -- Game modes, maps and servers come from Session, so new ones show
 -- up by themselves. The parts are in client/modules:
 --
@@ -46,6 +49,8 @@ local Window = require("./modules/window")
 local PAGE_NAMES = { "Play", "Servers" }
 local PLAY_PAGE = 1
 local SERVERS_PAGE = 2
+-- The page you left the menu from, to come back to it after the game.
+local LEFT_FROM = "leftFromPage"
 
 local library = Library.build()
 local choice = Choices.load(library)
@@ -62,6 +67,7 @@ local function play()
     if not mode or not map then
         return
     end
+    Storage.set(LEFT_FROM, PLAY_PAGE)
     local ok, problem = pcall(Session.start, {
         gameMode = mode,
         map = map,
@@ -86,7 +92,9 @@ playPage = PlayPage.build(parts.bodies[PLAY_PAGE], choice, library, {
         backdrop.show(if choice.map then library.map(choice.map) else nil)
     end,
 })
-local serversPage = ServersPage.build(parts.bodies[SERVERS_PAGE], library)
+local serversPage = ServersPage.build(parts.bodies[SERVERS_PAGE], library, function()
+    Storage.set(LEFT_FROM, SERVERS_PAGE)
+end)
 
 local function openPage(number: number)
     currentPage = number
@@ -182,4 +190,4 @@ if mapEditor then
 end
 
 backdrop.show(if choice.map then library.map(choice.map) else nil)
-openPage(PLAY_PAGE)
+openPage(if Storage.get(LEFT_FROM) == SERVERS_PAGE then SERVERS_PAGE else PLAY_PAGE)

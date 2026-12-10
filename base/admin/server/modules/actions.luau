@@ -102,7 +102,7 @@ local function kick(actor: ServerPlayer?, target: ServerPlayer, reason: string):
         then Told.make("{by} kicked {name}: {reason}.", { by = byWho(actor), name = target.name, reason = reason })
         else Told.make("{by} kicked {name}.", { by = byWho(actor), name = target.name }))
     target:kick(reason)
-    return Told.make("Kicked {name}.", { name = target.name })
+    return Told.answer("Kicked {name}.", { name = target.name })
 end
 
 -- Whether a ban this long is within what the actor may give: the
@@ -142,7 +142,7 @@ local function ban(
         reason = reason,
     }))
     target:ban(reason, { duration = seconds, by = byName(actor), note = note })
-    return Told.make("Banned {name} {length}.", { name = target.name, length = Told.length(seconds) })
+    return Told.answer("Banned {name} {length}.", { name = target.name, length = Told.length(seconds) })
 end
 
 -- A ban for someone who already left: by their account only.
@@ -175,7 +175,7 @@ local function banAccount(
         by = byName(actor),
         note = note,
     })
-    return Told.make("Banned {name} {length}.", { name = name, length = Told.length(seconds) })
+    return Told.answer("Banned {name} {length}.", { name = name, length = Told.length(seconds) })
 end
 
 local function unban(actor: ServerPlayer?, entry: Ban): Telling.Said
@@ -273,7 +273,7 @@ local function mute(
             end
         end)
     end
-    return Told.make("Muted {name}.", { name = target.name })
+    return Told.answer("Muted {name}.", { name = target.name })
 end
 
 local function unmute(actor: ServerPlayer?, target: ServerPlayer): Telling.Said
@@ -285,7 +285,7 @@ local function unmute(actor: ServerPlayer?, target: ServerPlayer): Telling.Said
     AdminLog.record(`{AdminLog.who(actor)} unmuted {AdminLog.who(target)}`)
     AdminLog.publish(actor, `unmuted {target.name}`)
     Telling.announce(Told.make("{by} unmuted {name}.", { by = byWho(actor), name = target.name }))
-    return Told.make("Unmuted {name}.", { name = target.name })
+    return Told.answer("Unmuted {name}.", { name = target.name })
 end
 
 local function isMuted(player: ServerPlayer): (boolean, boolean)

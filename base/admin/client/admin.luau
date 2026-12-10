@@ -171,18 +171,30 @@ local function showDuty()
     local onDuty = if LocalPlayer:isValid() then LocalPlayer:getValue(ON_DUTY_VALUE) else nil
     view.dutyButton.visible = onDuty ~= nil
     view.dutyButton.text = if onDuty == true then Translations.text("Go off duty") else Translations.text("Go on duty")
+    local isOn: boolean? = if onDuty == nil then nil else onDuty == true
+    playersPage.setDuty(isOn)
+    serverPages.setDuty(isOn)
 end
 
 view.dutyButton.pressed:connect(function()
     askServer("duty", "", "", "")
 end)
+-- Watching someone (the server sets SPECTATING_VALUE on you as you
+-- start) closes the menu, so it doesn't sit over the view.
+local SPECTATING_VALUE = "admin:spectating"
+local setOpen: (isOpen: boolean) -> ()
+
+local function onOwnValue(key: string)
+    if key == ON_DUTY_VALUE then
+        showDuty()
+    elseif key == SPECTATING_VALUE and LocalPlayer:getValue(SPECTATING_VALUE) == true and view.window.visible then
+        setOpen(false)
+    end
+end
+
 Players.each(function(player: Player)
     if LocalPlayer:isValid() and player.matchId == LocalPlayer.matchId then
-        player.valueChanged:connect(function(key)
-            if key == ON_DUTY_VALUE then
-                showDuty()
-            end
-        end)
+        player.valueChanged:connect(onOwnValue)
         showDuty()
     end
 end)
@@ -198,7 +210,10 @@ end
 -- 1. Opening and closing
 -- ============================================================
 
-local function setOpen(isOpen: boolean)
+function setOpen(isOpen: boolean)
+    if view.window.visible and not isOpen then
+        Net.send(Shared.Closed, {})
+    end
     view.window.visible = isOpen and rank ~= ""
     Messages.post("base:hud_covered", { by = "admin", covered = view.window.visible })
     if view.window.visible then
@@ -388,7 +403,7 @@ Net.listen(Shared.BanList, function(list)
             key = key,
             name = list.names[index] or "",
             reason = list.reasons[index] or "",
-            ends = list.ends[index] or "",
+            endsAt = list.endsAt[index] or 0,
             bannedBy = list.bannedBy[index] or "",
             note = list.notes[index] or "",
             appeal = list.appeals[index] or "",
@@ -398,8 +413,8 @@ Net.listen(Shared.BanList, function(list)
 end)
 
 Net.listen(Shared.ServerFacts, function(facts)
-    playersPage.setRanks(facts.ranks)
-    ranksPage.setRanks(facts.ranks)
+    playersPage.setRanks(facts.ranks, facts.rankTitles)
+    ranksPage.setRanks(facts.ranks, facts.rankTitles)
     serverPages.show(facts, powers)
 end)
 
@@ -410,7 +425,8 @@ end)
 -- What the server says as a Told (shared/told.luau): looked up in
 -- this mod's lang folder, in your language, then put in your chat
 -- through Base's chat mod ("chat:show"). A command's answer shows on
--- the menu too.
+-- the menu too, and an answer everyone was already told about
+-- (Told.answer) only there.
 Net.listen(Told.Said, function(said)
     local decoded: any = Json.decode(said.told)
     if type(decoded) ~= "table" or type(decoded.key) ~= "string" then
@@ -418,7 +434,9 @@ Net.listen(Told.Said, function(said)
     end
     local line = Told.text(decoded)
     local text = if said.silent then Translations.text("{line} (silent)", { line = line }) else line
-    Messages.post("chat:show", { text = text })
+    if decoded.chat ~= false then
+        Messages.post("chat:show", { text = text })
+    end
     if said.isResult then
         view.status.text = Players.shownText(text)
     end

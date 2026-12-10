@@ -20,6 +20,11 @@
 -- Messages.post("base:hud_covered", { by = "scoreboard",
 -- covered = true }), and covered = false when it goes away.
 --
+-- While you spectate, health and ammo hide too: they're yours, and
+-- nothing can hurt you while you watch someone else. The game sends
+-- no event as spectating starts or stops, so a mod that spectates
+-- (Base's admin) sends base:hud_covered then, and the HUD looks again.
+--
 -- A colour-blind mode in the game's settings turns the health bar
 -- blue and orange instead of green and red.
 -- ============================================================
@@ -209,17 +214,17 @@ local crosshair = UI.canvas({
 -- ============================================================
 -- Each part changes when something happens, so each is shown again
 -- then: health as it or your most health changes (healthChanged),
--- everything as you spawn or die, the ammo card as you draw a weapon,
--- and the crosshair as you aim, sit down or stand up, a menu frees the
--- mouse, or something covers the screen. Only the ammo in your weapon
--- sends no event, so it's looked at each frame, and only while you're
--- alive holding a weapon that uses ammo.
+-- everything as you spawn or die or something covers the screen, the
+-- ammo card as you draw a weapon, and the crosshair as you aim, sit
+-- down or stand up, or a menu frees the mouse. Only the ammo in your
+-- weapon sends no event, so it's looked at each frame, and only while
+-- you're alive holding a weapon that uses ammo.
 
 local aim = Input.action("aim")
 local resized = { health = true, ammo = true }
 
 local function isPlaying(): boolean
-    return LocalPlayer:isValid() and LocalPlayer.isAlive
+    return LocalPlayer:isValid() and LocalPlayer.isAlive and not LocalPlayer.isSpectating
 end
 
 local function showHealth()
@@ -295,7 +300,7 @@ end)
 Messages.listen("base:hud_covered", function(data: any)
     if type(data) == "table" and type(data.by) == "string" then
         coveredBy[data.by] = if data.covered == true then true else nil
-        showCrosshair()
+        showAll()
     end
 end)
 

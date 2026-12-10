@@ -20,10 +20,14 @@
 --
 -- join puts several lines together, like one answer for each player
 -- a command named, each translated, with spaces between.
+--
+-- answer makes a Told that's only the menu's answer, kept out of the
+-- one who asked's chat, since everyone was already told the same
+-- ("Sam kicked Bea: griefing." in chat, "Kicked Bea." on the menu).
 -- ============================================================
 
 export type Value = string | number | Told
-export type Told = { key: string, values: { [string]: Value }?, parts: { Value }? }
+export type Told = { key: string, values: { [string]: Value }?, parts: { Value }?, chat: boolean? }
 -- What a command or a line says: plain text, or a Told.
 export type Said = string | Told
 
@@ -33,6 +37,10 @@ local DEEPEST = 6
 
 local function make(key: string, values: { [string]: Value }?): Told
     return { key = key, values = values }
+end
+
+local function answer(key: string, values: { [string]: Value }?): Told
+    return { key = key, values = values, chat = false }
 end
 
 -- A length as words: "for good", "for 2 days", "for 30 minutes".
@@ -91,4 +99,4 @@ export type SaidPayload = { told: string, silent: boolean, isResult: boolean }
 local Said: NetDescriptor<SaidPayload> =
     Net.define("admin_said", { told = "string", silent = "boolean", isResult = "boolean" })
 
-return table.freeze({ make = make, length = length, join = join, text = text, Said = Said })
+return table.freeze({ make = make, answer = answer, length = length, join = join, text = text, Said = Said })

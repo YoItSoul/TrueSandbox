@@ -153,7 +153,7 @@ end
 
 -- A line just for one player, from the game (no name).
 local function tellOne(player: ServerPlayer, text: string)
-    Net.sendTo(Shared.Line, player, { name = "", matchId = "", text = text, team = "" })
+    Net.sendTo(Shared.Line, player, { name = "", matchId = "", text = text, team = "", room = "" })
 end
 
 -- "/help" lists every command; "/help kick" shows how kick works.
@@ -215,13 +215,12 @@ local function speak(player: ServerPlayer, text: string, toTeam: boolean)
     if not shown then
         return
     end
-    local label = if isTeamLine then team else room
     local heardBy: { string } = {}
     for _, listener in Players.all() do
         local reaches = (room == "" or listener:getValue("chat:room") == room)
             and (not isTeamLine or listener:getValue("team") == team)
         if reaches then
-            Net.sendTo(Shared.Line, listener, { name = player.name, matchId = player.matchId, text = shown, team = label })
+            Net.sendTo(Shared.Line, listener, { name = player.name, matchId = player.matchId, text = shown, team = if isTeamLine then team else "", room = room })
             table.insert(heardBy, listener.matchId)
         end
     end
@@ -256,7 +255,7 @@ end)
 Messages.listen("chat:say", function(data: any)
     local text = if type(data) == "table" and type(data.text) == "string" then tidied(data.text) else ""
     if text ~= "" then
-        Net.broadcast(Shared.Line, { name = "", matchId = "", text = text, team = "" })
+        Net.broadcast(Shared.Line, { name = "", matchId = "", text = text, team = "", room = "" })
     end
 end)
 

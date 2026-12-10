@@ -17,6 +17,18 @@ other = "for {count} minutes"
 one = "for {count} second"
 other = "for {count} seconds"
 
+[ends.days]
+one = "ends in {count} day"
+other = "ends in {count} days"
+
+[ends.hours]
+one = "ends in {count} hour"
+other = "ends in {count} hours"
+
+[ends.minutes]
+one = "ends in {count} minute"
+other = "ends in {count} minutes"
+
 [report.sent]
 one = "Sent to the {count} admin on now. {safety}"
 other = "Sent to the {count} admins on now. {safety}"

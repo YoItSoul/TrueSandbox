@@ -15,7 +15,9 @@
 -- reads (client/admin_log.luau), with Whose for the owner.
 --
 -- The lists of game modes and maps come from the server, since
--- the server may have mods this game doesn't.
+-- the server may have mods this game doesn't. They start on what's
+-- playing now. Changing the map and restarting need you on duty, so
+-- off duty they're greyed out, saying so.
 -- ============================================================
 
 local PICK_WIDTH = 360
@@ -27,6 +29,8 @@ export type Facts = {
     mapsOf: { string },
     mapIds: { string },
     mapNames: { string },
+    currentGameMode: string,
+    currentMap: string,
     log: { string },
     problems: { string },
 }
@@ -35,6 +39,8 @@ export type ServerAsk = (action: string, gameMode: string, map: string, text: st
 
 export type Pages = {
     show: (facts: Facts, powers: { [string]: boolean }) -> (),
+    -- nil when this server doesn't use duty.
+    setDuty: (onDuty: boolean?) -> (),
 }
 
 local function mapsFor(facts: Facts, modeIndex: number): ({ string }, { string })
@@ -109,10 +115,12 @@ local function build(
     UI.button({ parent = logTop, text = Translations.text("Public log"), style = "quiet" }).pressed:connect(function()
         Messages.post("admin:open_log", {})
     end)
+    -- As tall as the other pages, with the row above and the page's
+    -- gap, so the window doesn't move when this page opens.
     local logList = UI.scroll({
         parent = logPage,
         width = width,
-        height = height - sizes.control,
+        height = height - sizes.control - sizes.gapMedium,
         box = "inset",
         gap = sizes.gapTiny,
     })
@@ -128,7 +136,7 @@ local function build(
         local names
         mapIds, names = mapsFor(facts, modePick.selected)
         mapPick.options = if #names > 0 then names else { Translations.text("(no maps)") }
-        mapPick.selected = 1
+        mapPick.selected = table.find(mapIds, facts.currentMap) or 1
     end
 
     modePick.changed:connect(showMaps)
@@ -163,14 +171,15 @@ local function build(
     end
 
     local function show(facts: Facts, powers: { [string]: boolean })
-        local isNew = shown == nil
+        local last = shown
+        local isOtherMatch = last == nil or last.currentGameMode ~= facts.currentGameMode or last.currentMap ~= facts.currentMap
         shown = facts
         mapCard.visible = powers.map == true
         sayCard.visible = powers.announce == true
-        if isNew then
+        if isOtherMatch then
             local names = facts.gameModeNames
             modePick.options = if #names > 0 then names else { Translations.text("(none)") }
-            modePick.selected = 1
+            modePick.selected = table.find(facts.gameModes, facts.currentGameMode) or 1
             showMaps()
         end
         problemCard.visible = #facts.problems > 0
@@ -180,7 +189,15 @@ local function build(
         fill(logList, if #facts.log > 0 then facts.log else { Translations.text("Nothing yet, or your rank can't read the log.") }, nil)
     end
 
-    return { show = show }
+    local function setDuty(onDuty: boolean?)
+        local why = if onDuty == false then Translations.text("Go on duty first, with the button at the top.") else nil
+        for _, button in { change, restart } do
+            button.enabled = why == nil
+            button.tooltip = why
+        end
+    end
+
+    return { show = show, setDuty = setDuty }
 end
 
 return table.freeze({ build = build })

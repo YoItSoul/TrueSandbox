@@ -64,8 +64,9 @@ local mods = UI.button({ parent = buttons, text = "Mods", align = "center" })
 local leave = UI.button({ parent = buttons, text = "Leave this game", align = "center" })
 
 -- Leaving asks first, in the same window: one more click, or Stay to
--- go back to the buttons. With others playing, it says a host's
--- leaving ends the game for them too.
+-- go back to the buttons. When you're hosting with others playing,
+-- it says your leaving ends the game for them too (the server tells
+-- only the host's game, server/hosting.luau).
 local confirm = UI.panel({ parent = menu, gap = sizes.gapSmall, visible = false })
 local confirmText = UI.label({ parent = confirm, text = "", width = inside })
 local confirmButtons = UI.panel({ parent = confirm, layout = "row", gap = sizes.gapSmall })
@@ -74,11 +75,12 @@ local leaveNow = UI.button({ parent = confirmButtons, text = "Leave", align = "c
 
 local function leavingText(): string
     local others = #Players.all() - 1
-    if others <= 0 then
+    local isHosting = LocalPlayer:isValid() and LocalPlayer:getValue("base:hosting") == true
+    if others <= 0 or not isHosting then
         return "Leave this game?"
     end
     local people = if others == 1 then "the other player" else `the {others} other players`
-    return `Leave this game? If you're hosting it, it ends for {people} too.`
+    return `Leave this game? It ends for {people} too.`
 end
 
 -- `backTo` is the button a controller goes back to, the one that

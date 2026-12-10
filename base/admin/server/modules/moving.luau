@@ -143,7 +143,7 @@ local function freeze(actor: ServerPlayer?, target: ServerPlayer): Telling.Said
     AdminLog.record(`{AdminLog.who(actor)} froze {AdminLog.who(target)}`)
     AdminLog.publish(actor, `froze {target.name}`)
     Telling.announce(Told.make("{by} froze {name}.", { by = Actions.byWho(actor), name = target.name }))
-    return Told.make("Froze {name}.", { name = target.name })
+    return Told.answer("Froze {name}.", { name = target.name })
 end
 
 local function unfreeze(actor: ServerPlayer?, target: ServerPlayer): Telling.Said
@@ -157,7 +157,7 @@ local function unfreeze(actor: ServerPlayer?, target: ServerPlayer): Telling.Sai
     AdminLog.record(`{AdminLog.who(actor)} unfroze {AdminLog.who(target)}`)
     AdminLog.publish(actor, `unfroze {target.name}`)
     Telling.announce(Told.make("{by} unfroze {name}.", { by = Actions.byWho(actor), name = target.name }))
-    return Told.make("Unfroze {name}.", { name = target.name })
+    return Told.answer("Unfroze {name}.", { name = target.name })
 end
 
 local function isFrozen(player: ServerPlayer): boolean

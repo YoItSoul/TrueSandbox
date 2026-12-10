@@ -163,14 +163,14 @@ local function sendBans(asker: ServerPlayer, view: View)
         end
     end
     local first, last = pageOf(view, #found, Shared.BANS_PER_PAGE)
-    local lists = { keys = {}, names = {}, reasons = {}, ends = {}, bannedBy = {}, notes = {}, appeals = {} }
+    local lists = { keys = {}, names = {}, reasons = {}, endsAt = {}, bannedBy = {}, notes = {}, appeals = {} }
     for place = first, last do
         local index = found[place]
         local entry = all[index]
         table.insert(lists.keys, keyOf(entry, index))
         table.insert(lists.names, Telling.bannedName(entry))
         table.insert(lists.reasons, entry.reason)
-        table.insert(lists.ends, if entry.expiresAt then Telling.readableTime(entry.expiresAt) else "never")
+        table.insert(lists.endsAt, entry.expiresAt or 0)
         table.insert(lists.bannedBy, entry.by or "")
         table.insert(lists.notes, entry.note or "")
         local appealed = if entry.appealedAt then Telling.readableTime(entry.appealedAt) else ""
@@ -180,7 +180,7 @@ local function sendBans(asker: ServerPlayer, view: View)
         keys = lists.keys,
         names = lists.names,
         reasons = lists.reasons,
-        ends = lists.ends,
+        endsAt = lists.endsAt,
         bannedBy = lists.bannedBy,
         notes = lists.notes,
         appeals = lists.appeals,

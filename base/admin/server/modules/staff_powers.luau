@@ -134,7 +134,7 @@ local function slay(actor: ServerPlayer?, target: ServerPlayer): Telling.Said
     AdminLog.record(`{AdminLog.who(actor)} slayed {AdminLog.who(target)}`)
     AdminLog.publish(actor, `slayed {target.name}`)
     Telling.announce(Told.make("{by} slayed {name}.", { by = Actions.byWho(actor), name = target.name }))
-    return Told.make("Slayed {name}.", { name = target.name })
+    return Told.answer("Slayed {name}.", { name = target.name })
 end
 
 -- Going off duty ends both, in the log like any other turn off,
