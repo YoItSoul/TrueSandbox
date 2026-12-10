@@ -62,6 +62,7 @@ Seats are kept when the entity is [saved](/api/saving/).
 | --- | --- |
 | `player:sit(entity, seat?, options?)` | Seats them in seat number `seat` (the first if left out) and gives back `true`. If someone else sits there, it seats nobody and gives back `false`, unless `options` says `{ evenIfTaken = true }`. A `vector` instead sits them at that point in the entity's space, facing its +Z. Characters too: `character:sit(...)`, which is [experimental](/api/characters/) like the rest of characters. |
 | `player:stand()` | Stands them up somewhere with room for them (below). Characters too (experimental). |
+| `player:changeSeat(seat)` | Moves a seated player to another free seat of what they sit in, asking every mod first ([`Events.SeatRequested`](/api/events/seat-requested/)). Gives back whether they moved. |
 | `player.seat`, `player.seatNumber` | What they sit in and in which seat, or `nil`. |
 | `entity.seatTaken` | A signal with the person who sat down and the seat's number (0 for a point that isn't one of its seats). |
 | `entity.seatFreed` | The same, when they got up, for any reason: `stand`, the use key, dying, spectating, the seat going away. |
@@ -70,11 +71,17 @@ Two people only share a seat when a mod asks for it with `evenIfTaken`: `sit` re
 
 ### Standing up safely
 
-Standing up puts the person at the seat's first exit with room for them: their whole body has to fit, clear of walls, props, and the entity itself. If no exit has room, or the seat has none, it tries beside the seat, in front of it, behind it, and on top of it, and only if none of those has room does it leave them where they sat.
+Standing up puts the person at the seat's first exit with room for them: their whole body has to fit, clear of walls, props, and the entity itself, and the way out from the seat can't pass through a wall or a ceiling. If no exit has room, or the seat has none, it tries beside the seat on its own side of the entity (0.9, 1.6, then 2.4 m out), then the other side, in front of it, behind it, and on its roof. They step out at the entity's speed, so getting out of a moving car keeps you going.
+
+`player:stand()` stands them up even when no spot has room, leaving them where they sat. The use key doesn't: with no room anywhere, it leaves them seated and tells them so.
 
 ## The use key
 
-A seat with `usable = true` is worked by the use key (E, unless the player changed it): pressing use on the entity sits you in the free `usable` seat nearest you, and pressing use while sitting in one stands you up at its exit. The entity needs its own `usable = true` too, for the press to reach it, and your mod still hears it through `entity.used` and `Events.PlayerUsed`. Leave the seat's `usable` off to decide everything yourself, like the base vehicles mod does.
+A seat with `usable = true` is worked by the use key (E, unless the player changed it): pressing use on the entity sits you in the free `usable` seat nearest you, and pressing use while sitting in one stands you up where there's room (above). The entity needs its own `usable = true` too, for the press to reach it, and your mod still hears it through `entity.used` and `Events.PlayerUsed`. The base vehicles mod's seats are use seats too, so a car, a chair, and a turret all sit you the same way.
+
+Before anyone takes a seat by pressing use, or moves to another with [`player:changeSeat`](/api/players/change-seat/), every server mod is asked with [`Events.SeatRequested`](/api/events/seat-requested/). A mod can keep the driver's seat for one team, or keep passengers out of it. Getting in tries the free seats nearest first and takes the first one allowed, so with the driver's seat kept for someone else you get in beside it. Only when every seat says no is the player told why, with the nearest one's reason.
+
+Leave the seat's `usable` off to decide everything yourself.
 
 ## What the sitter sees and does
 

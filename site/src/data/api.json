@@ -18039,6 +18039,69 @@
 			"experimental": false
 		}
 	],
+	"SeatRequest.allowed": [
+		{
+			"declaration": "SeatRequest.allowed: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"SeatRequest.drives": [
+		{
+			"declaration": "read SeatRequest.drives: boolean",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"SeatRequest.entity": [
+		{
+			"declaration": "read SeatRequest.entity: ServerEntity",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"SeatRequest.from": [
+		{
+			"declaration": "read SeatRequest.from: number?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"SeatRequest.player": [
+		{
+			"declaration": "read SeatRequest.player: ServerPlayer",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"SeatRequest.reason": [
+		{
+			"declaration": "SeatRequest.reason: string?",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"SeatRequest.seat": [
+		{
+			"declaration": "read SeatRequest.seat: number",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"SecretSettings.deaths": [
 		{
 			"declaration": "read SecretSettings.deaths: boolean?",
@@ -19104,6 +19167,15 @@
 			"experimental": false
 		}
 	],
+	"ServerEvents.SeatRequested": [
+		{
+			"declaration": "ServerEvents.SeatRequested: Signal<SeatRequest>",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
 	"ServerEvents.SessionEnding": [
 		{
 			"declaration": "ServerEvents.SessionEnding: Signal<>",
@@ -19818,6 +19890,15 @@
 	"ServerPlayer:ban": [
 		{
 			"declaration": "function ServerPlayer:ban(reason: string, options: BanOptions?): ()",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"ServerPlayer:changeSeat": [
+		{
+			"declaration": "function ServerPlayer:changeSeat(seat: number): boolean",
 			"realms": [
 				"server"
 			],
@@ -34149,6 +34230,15 @@
 	"type SeatDefinition": [
 		{
 			"declaration": "export type SeatDefinition = {...}",
+			"realms": [
+				"server"
+			],
+			"experimental": false
+		}
+	],
+	"type SeatRequest": [
+		{
+			"declaration": "export type SeatRequest = {...}",
 			"realms": [
 				"server"
 			],

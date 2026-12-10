@@ -1,0 +1,31 @@
+---
+title: Events.SeatRequested
+description: Fires when a player asks to sit in a seat or to move to another.
+member: ServerEvents.SeatRequested
+covers: [SeatRequest]
+summary: Fires when a player asks to sit in a seat or to move to another.
+group: Requests
+guide: /api/seats/
+---
+
+Fires when a player asks to sit in a seat, by pressing use on something with [use seats](/api/seats/#the-use-key), or to move to another with [`player:changeSeat`](/api/players/change-seat/). Set `request.allowed = false` to stop it.
+
+```lua server
+-- Nobody takes the wheel of the parade float: it drives itself.
+Events.SeatRequested:connect(function(request)
+    if request.drives and table.find(request.entity.tags, "parade_float") then
+        request.allowed = false
+        request.reason = "The parade float drives itself."
+    end
+end)
+```
+
+## Handler gets
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `request` | `SeatRequest` | Who asks (`player`), for which `entity` and `seat` number, the seat they're in now (`from`, `nil` when they're getting in), and whether that seat `drives`. Set `allowed` to `false` to refuse it, and `reason` to say why: the player is told it. An empty `reason` (`""`) refuses without telling them anything, for a mod that does something else with the press. |
+
+A handler that throws an error stops it too.
+
+Getting in asks about each free use seat, nearest first, and takes the first one every mod allows. Only when all of them are refused is the player told, with the nearest one's reason. [`player:sit`](/api/players/sit/) asks nobody: it's a mod seating someone itself.

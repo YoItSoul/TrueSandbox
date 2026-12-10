@@ -236,6 +236,19 @@ export type SpawnRequest = {
     reason: string?,
 }
 
+-- A player asking to sit in a seat or to move to another (use on something with use seats, or
+-- player:changeSeat). from is the seat they're in now, when they're changing seats. Set allowed to
+-- false to refuse, and reason to say why: the player is told it, and "" refuses without a word.
+export type SeatRequest = {
+    read player: ServerPlayer,
+    read entity: ServerEntity,
+    read seat: number,
+    read from: number?,
+    read drives: boolean,
+    allowed: boolean,
+    reason: string?,
+}
+
 export type GiveWeaponOptions = {
     read attachments: { read [string]: AttachmentDescriptor | string }?,
     read draw: boolean?,
@@ -580,6 +593,9 @@ declare extern type ServerPlayer extends Player with
     function stopMoving(self): ()
     function sit(self, vehicle: Entity, seat: (number | vector)?, options: SitOptions?): boolean
     function stand(self): ()
+    -- Moves this player to another seat of what they sit in, asking Events.SeatRequested first.
+    -- False when it's taken, doesn't exist, or a mod refused (the player is told why).
+    function changeSeat(self, seat: number): boolean
     function kick(self, reason: string?): ()
     function ban(self, reason: string, options: BanOptions?): ()
     function shareWith(self, other: ServerPlayer): ()
@@ -1158,6 +1174,7 @@ export type ServerEvents = CommonEvents & {
     PlayerUsed: Signal<ServerPlayer, ServerEntity?>,
     VoiceHearing: Signal<VoiceHearing>,
     SpawnRequested: Signal<SpawnRequest>,
+    SeatRequested: Signal<SeatRequest>,
     PlayerLeft: Signal<ServerPlayer>,
     PlayerDamaged: Signal<ServerPlayer, number, PlayerHit?>,
     PlayerDied: Signal<ServerPlayer, PlayerHit?>,

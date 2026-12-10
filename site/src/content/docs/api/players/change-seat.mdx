@@ -1,0 +1,27 @@
+---
+title: player:changeSeat()
+description: Moves a seated player to another seat of what they sit in.
+member: ServerPlayer:changeSeat
+summary: Moves a seated player to another seat of what they sit in.
+group: Seats
+related: [ServerPlayer:sit, ServerEvents.SeatRequested]
+guide: /api/seats/
+---
+
+Moves a seated player to another seat of what they sit in, the way a player asks to change seats. Every mod is asked first, with [`Events.SeatRequested`](/api/events/seat-requested/).
+
+```lua server given="player: ServerPlayer"
+player:changeSeat(2)
+```
+
+## Parameters
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `seat` | `number` | The seat to move to. |
+
+## Returns
+
+`boolean`: whether they moved. It's `false` when they aren't seated, already sit there, the seat doesn't exist or someone sits in it, or a mod refused. A refused player is told why, with the mod's reason.
+
+The base vehicles mod calls it when a player holds crouch and presses a seat's number. Use [`player:sit`](/api/players/sit/) to seat someone without asking anyone.
