@@ -68,13 +68,24 @@ local NO_ONE: { [string]: string } = {
     void = "You fell out of the world.",
 }
 
+-- A weapon's title as it reads mid-sentence: "Quiet pistol" becomes
+-- "quiet pistol", while a name like "Herrington 11-87", "MX68" or
+-- "Service Pistol" stays as written.
+local function midSentence(title: string): string
+    if string.match(title, "^%u[%l ]*$") then
+        return string.lower(string.sub(title, 1, 1)) .. string.sub(title, 2)
+    end
+    return title
+end
+
 local function causeText(death: { killer: string, weapon: string, kind: string, isSelf: boolean }): string
+    local weapon = midSentence(death.weapon)
     if death.killer ~= "" then
         local name = Players.shownText(death.killer)
-        return if death.weapon ~= "" then `{name} got you with the {death.weapon}.` else `{name} got you.`
+        return if weapon ~= "" then `{name} got you with the {weapon}.` else `{name} got you.`
     end
     if death.isSelf then
-        return if death.weapon ~= "" then `Your own {death.weapon} got you.` else "You got yourself."
+        return if weapon ~= "" then `Your own {weapon} got you.` else "You got yourself."
     end
     return NO_ONE[death.kind] or ""
 end

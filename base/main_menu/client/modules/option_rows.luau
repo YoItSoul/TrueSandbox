@@ -35,15 +35,22 @@ end
 
 -- A row with its name; the control goes in after it. A name too
 -- long for one line takes two, in a taller row, and past that is cut
--- short with "…".
+-- short with "…". The row's help shows over its name and its control
+-- alike, so hovering the button you're about to press explains it.
 local NAME_LINES = 2
+local helpOfRow: { [UIParent]: string } = setmetatable({}, { __mode = "k" }) :: any
+
+local function helpFor(parent: UIParent): string?
+    return helpOfRow[parent]
+end
 
 local function row(parent: UIParent, name: string, help: string?): UIPanel
     local sizes = UI.getTheme().sizes
     local room = Layout.LABEL_WIDTH - Layout.SMALL_GAP
     local isLong = UI.measure(name, { textSize = sizes.bodyText }) > room
     local height = if isLong then Layout.CONTROL + sizes.bodyText + Layout.SMALL_GAP else Layout.CONTROL
-    local line = UI.panel({ parent = parent, layout = "row", gap = 0, height = height })
+    local line = UI.panel({ parent = parent, layout = "row", gap = 0, height = height, tooltip = help })
+    helpOfRow[line] = help
     UI.panel({ parent = line, box = "none", width = Layout.TEXT_EDGE, height = 1 })
     UI.label({
         parent = line,
@@ -77,6 +84,7 @@ local function buttons(parent: UIParent, names: { string }, picked: number, chan
             text = UI.fit(name, width - 2 * Layout.SMALL_GAP, { textSize = sizes.bodyText }),
             align = "center",
             selected = index == picked,
+            tooltip = helpFor(parent),
             width = width,
             height = Layout.CONTROL,
         })
@@ -103,6 +111,7 @@ local function dropdown(parent: UIParent, options: { string }, picked: number, c
         parent = parent,
         options = options,
         selected = picked,
+        tooltip = helpFor(parent),
         width = Layout.CONTROL_WIDTH - Layout.TEXT_EDGE,
     })
     box.changed:connect(changed)
@@ -128,6 +137,7 @@ local function slider(
         min = range.min,
         max = range.max,
         step = range.step,
+        tooltip = helpFor(parent),
         width = Layout.CONTROL_WIDTH - Layout.TEXT_EDGE - VALUE_WIDTH,
     })
     local shown = UI.label({
@@ -152,6 +162,7 @@ local function textField(parent: UIParent, options: { placeholder: string, secre
         placeholder = options.placeholder,
         secret = options.secret,
         text = options.text,
+        tooltip = helpFor(parent),
         width = Layout.CONTROL_WIDTH - Layout.TEXT_EDGE,
     })
 end

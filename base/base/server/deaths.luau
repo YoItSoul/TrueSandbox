@@ -5,7 +5,7 @@
 -- ============================================================
 -- When you die, the server sends your game who did it, with what,
 -- and the kind of damage, so the "You died" card can say "Bea got
--- you with the Shotgun" or "You fell too far" (client/death.luau).
+-- you with the shotgun" or "You fell too far" (client/death.luau).
 -- Only you are told; the kill feed tells everyone its own way.
 -- ============================================================
 

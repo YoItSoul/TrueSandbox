@@ -3,10 +3,10 @@
 -- ============================================================
 -- Admin: the menu on your screen
 -- ============================================================
--- Once the server says you have a rank, `admin` in the console
--- (the key under Escape) opens the admin menu, or a key you give
--- "Admin menu" in the settings window, and the scoreboard's
--- right-click menu gets Kick, Ban..., and Admin menu.
+-- Once the server says you have a rank, F3 (or the key you give
+-- "Admin menu" in the settings window) or `admin` in the console
+-- opens the admin menu, a toast says so the first time, and the
+-- scoreboard's right-click menu gets Kick, Ban..., and Admin menu.
 --
 -- This side only shows things and asks. Opening the menu asks the
 -- server what's on (Shared.Ask); each button asks it to do one
@@ -52,6 +52,8 @@ local rank = ""
 local title = ""
 local powers: { [string]: boolean } = {}
 local hasKey = false
+local menuKey: InputAction? = nil
+local isToldOfMenu = false
 
 local view = AdminWindow.build()
 
@@ -231,11 +233,12 @@ local function addKey()
     local function toggle()
         setOpen(not view.window.visible)
     end
-    local menuKey = Input.action(
+    local key = Input.action(
         MENU_ACTION,
         { keys = { "F3" }, title = Translations.text("Admin menu"), category = "Communication" }
     )
-    menuKey.pressed:connect(toggle)
+    key.pressed:connect(toggle)
+    menuKey = key
     Console.command("admin", { help = Translations.text("admin: opens or closes the admin menu") }, toggle)
     view.window.backPressed:connect(function()
         setOpen(false)
@@ -271,6 +274,18 @@ local function showScoreboardItems()
     Messages.post(topic, { id = "admin_menu", label = Translations.text("Admin menu...") })
 end
 
+-- The first time you have a rank, how to open the menu.
+local function tellOfMenu()
+    if isToldOfMenu then
+        return
+    end
+    isToldOfMenu = true
+    local keyText = if menuKey then menuKey.keyText else nil
+    Toasts.show(if keyText
+        then Translations.text("You're {title} here. Press {key} to open the admin menu.", { title = title, key = keyText })
+        else Translations.text("You're {title} here. Type admin in the console to open the admin menu.", { title = title }))
+end
+
 Net.listen(Shared.YouAre, function(told)
     rank, title = told.rank, told.title
     table.clear(powers)
@@ -281,6 +296,7 @@ Net.listen(Shared.YouAre, function(told)
     showScoreboardItems()
     if rank ~= "" then
         addKey()
+        tellOfMenu()
     elseif view.window.visible then
         setOpen(false)
     end
