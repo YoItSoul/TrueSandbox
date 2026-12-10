@@ -4,7 +4,9 @@
 -- Traitor: the round's story on screen
 -- ============================================================
 -- When a round is over, a card near the top of the middle tells how
--- it went, for the few seconds before the next round gets ready:
+-- it went, for the few seconds before the next round gets ready. For
+-- the dead, Base's "You died" card holds the middle, so the story sits
+-- under it instead of running down over it:
 --
 --   The crew won
 --   The crew found every traitor  ·  The round lasted 3:12
@@ -33,6 +35,9 @@ local MapVote = require("../shared/map_vote")
 local RoleColors = require("./modules/role_colors")
 
 local FROM_TOP = 200 -- pixels, under the row of weapon slots
+-- For the dead: this far under the middle, clear of Base's "You died"
+-- card, which is centered 80 pixels above the middle.
+local UNDER_MIDDLE = 40
 local WIDTH = 680
 local TIME_WIDTH = 56
 -- Seconds between one moment showing and the next.
@@ -298,7 +303,19 @@ Net.listen(Shared.Story, function(data)
     show()
 end)
 
+local function place()
+    local isDeathCardUp = LocalPlayer:isValid() and not LocalPlayer.isAlive
+    local _, height = UI.screenSize()
+    local top = if isDeathCardUp then math.floor(height / 2) + UNDER_MIDDLE else FROM_TOP
+    if card.offset.y ~= top then
+        card.offset = { x = 0, y = top }
+    end
+end
+
 Events.Update:connect(function()
+    if card.visible then
+        place()
+    end
     if card.visible and story then
         showDue()
     end

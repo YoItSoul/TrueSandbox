@@ -11,6 +11,7 @@
 -- being seen with the body, and gives up after a while.
 -- ============================================================
 
+local Evidence = require("../../shared/evidence")
 local BotAim = require("./bot_aim")
 local BotFight = require("./bot_fight")
 local BotMind = require("./bot_mind")
@@ -30,13 +31,27 @@ local GIVE_UP_SECONDS = 20
 local BODY_METERS = 4
 -- Easy bots (boldness 0.3) leave the blood.
 local CAREFUL_BOLDNESS = 0.5
+-- A wipe starts only from a press aimed at the blood, so it presses
+-- once it faces the patch. A press that didn't start one (a casing
+-- nearer the crosshair took it, say) is let go and made again after
+-- this long; a wipe is told about half a second in.
+local FACING = math.cos(math.rad(Evidence.CONE_DEGREES * 0.8))
+local PRESS_AGAIN_SECONDS = 1.5
+-- A body this close to the blood could be in front of the bot as it
+-- wipes, and use on a body searches it instead (server/bodies.luau), so
+-- the bot stands between the two, this far from the blood, with the
+-- body at its back.
+local BODY_BEHIND_METERS = 4.5
+local STAND_BACK_METERS = 0.9
+local STAND_METERS = 0.6
 
 local BotTraitorClean = {}
 
--- Blood lying by a body nobody has searched stays: pressing use there
--- would search the body and tell everyone (server/bodies.luau), so a
--- careful traitor drags the body off first. Where a body lies now is
--- known to the one who moved it, and is where it was seen otherwise.
+-- Blood lying by a body stays: pressing use there searches the body
+-- (server/bodies.luau), never wipes, and for a body nobody has found
+-- it tells everyone. So a careful traitor drags the body off first.
+-- Where a body lies now is known to the one who moved it, and is where
+-- it was seen otherwise.
 local function isByABody(mind: Mind, spot: vector, moved: string?): boolean
     for matchId, body in mind.bodies do
         if matchId == moved then
@@ -44,11 +59,31 @@ local function isByABody(mind: Mind, spot: vector, moved: string?): boolean
         end
         local dead = Players.get(matchId)
         local lies = if dead then BotSenses.bodySpot(dead) else body.position
-        if not body.isFound and vector.magnitude(lies - spot) <= BODY_METERS then
+        if vector.magnitude(lies - spot) <= BODY_METERS then
             return true
         end
     end
     return false
+end
+
+-- Where to stand to wipe a mark, and how close to that is close enough.
+local function standFor(mind: Mind, mark: vector): (vector, number)
+    local nearest: vector? = nil
+    local nearestMeters = BODY_BEHIND_METERS
+    for matchId, body in mind.bodies do
+        local dead = Players.get(matchId)
+        local lies = if dead then BotSenses.bodySpot(dead) else body.position
+        local meters = vector.magnitude(lies - mark)
+        if meters < nearestMeters then
+            nearest, nearestMeters = lies, meters
+        end
+    end
+    local toward = if nearest then nearest - mark else vector.zero
+    local flatToward = vector.create(toward.x, 0, toward.z)
+    if vector.magnitude(flatToward) < 0.1 then
+        return mark, REACH_METERS
+    end
+    return mark + vector.normalize(flatToward) * STAND_BACK_METERS, STAND_METERS
 end
 
 local function stop(mind: Mind, bot: ServerPlayer)
@@ -79,7 +114,7 @@ function BotTraitorClean.start(mind: Mind, bot: ServerPlayer, now: number, aroun
         local here = bot.position
         return vector.magnitude(mind.evidence[first].position - here) < vector.magnitude(mind.evidence[second].position - here)
     end)
-    mind.cleaning = { marks = near, since = now }
+    mind.cleaning = { marks = near, since = now, pressedOn = nil, pressedAt = 0, isWiping = false }
     return true
 end
 
@@ -102,12 +137,33 @@ function BotTraitorClean.think(mind: Mind, bot: ServerPlayer, moment: Moment): b
         stop(mind, bot)
         return false
     end
-    local isThere = BotMoves.near(mind, bot, mark.position, REACH_METERS, "clean")
+    local stand, closeEnough = standFor(mind, mark.position)
+    local isThere = BotMoves.near(mind, bot, stand, closeEnough, "clean")
+    local toward = mark.position - bot.eyePosition
     if isThere then
-        BotAim.turn(bot, mark.position - bot.eyePosition, moment.seconds)
+        BotAim.turn(bot, toward, moment.seconds)
     end
-    bot.using = isThere
+    local isFacing = isThere and vector.dot(vector.normalize(toward), bot.lookDirection) >= FACING
+    local markId = job.marks[1]
+    local isStuck = bot.using and not job.isWiping and moment.now - job.pressedAt > PRESS_AGAIN_SECONDS
+    if not isFacing or isStuck then
+        bot.using = false
+        job.pressedOn = nil
+    elseif not bot.using or job.pressedOn ~= markId then
+        bot.using = true
+        job.pressedOn, job.pressedAt, job.isWiping = markId, moment.now, false
+    end
     return true
 end
+
+-- The wipe the bot's press started ("traitor:wiping", from
+-- server/evidence.luau).
+Messages.listen("traitor:wiping", function(data: any)
+    local mind = if type(data) == "table" and type(data.player) == "string" then BotMind.get(data.player) else nil
+    local job = if mind then mind.cleaning else nil
+    if job then
+        job.isWiping = true
+    end
+end)
 
 return BotTraitorClean

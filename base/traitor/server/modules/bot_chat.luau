@@ -32,7 +32,10 @@ export type Claim = {
 -- The least time between two lines from one bot, and before it says
 -- the same line again. A line takes as long to type as a person
 -- would need: a moment to start, and a little for each letter. A bot
--- killed while it types has its line go where the dead's lines go.
+-- killed while it types never sends its line: a dead person's last
+-- words would land in the dead's chat, out of place.
+-- "traitor:bot_typing" { player, text } is posted when a bot starts
+-- typing a line, for a mod that shows it's typing.
 local GAP_SECONDS = 1.2
 local REPEAT_SECONDS = 40
 local TYPING_START_SECONDS = 0.8
@@ -77,10 +80,13 @@ function BotChat.say(mind: Mind, text: string, toTeam: boolean?, isStillTrue: ((
     mind.saidAt = now + typing
     mind.said[text] = now
     local line = { player = mind.matchId, text = text, toTeam = toTeam == true }
+    Messages.post("traitor:bot_typing", { player = mind.matchId, text = text })
     local typedIn = phaseCount
     local startedAt = now
     Timers.after(typing, function()
-        local isTrue = isStillTrue == nil or isStillTrue()
+        local speaker = Players.get(mind.matchId)
+        local isAlive = speaker ~= nil and speaker.isAlive
+        local isTrue = isAlive and (isStillTrue == nil or isStillTrue())
         if phaseCount == typedIn and isTrue and not BotChat.wasSaidSince(mind, text, startedAt) then
             Messages.post("chat:speak", line)
         end

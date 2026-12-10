@@ -132,9 +132,10 @@ export type Mind = {
     -- where it lay.
     hiding: { body: string, since: number, spot: vector?, from: vector }?,
     -- The marks it has seen (blood, casings...), by id, and the ones
-    -- it's cleaning up after itself.
+    -- it's cleaning up after itself: the mark it pressed use on and
+    -- when, and whether that press started a wipe.
     evidence: { [number]: { kind: string, position: vector } },
-    cleaning: { marks: { number }, since: number }?,
+    cleaning: { marks: { number }, since: number, pressedOn: number?, pressedAt: number, isWiping: boolean }?,
     -- A partner who called for help on the team chat, and when.
     helpFrom: string?,
     helpAt: number,

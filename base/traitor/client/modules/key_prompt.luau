@@ -107,8 +107,14 @@ end
 -- Who shows the prompt now ("bodies", "evidence"), so one part of the
 -- mode hiding its prompt never hides another's.
 local shownBy = ""
+-- Who keeps the prompt for now (evidence while a wipe is under way):
+-- nobody else's prompt shows until they let it go.
+local takenBy = ""
 
 local function show(key: string, text: string, owner: string?)
+    if takenBy ~= "" and (owner or "") ~= takenBy then
+        return
+    end
     shownBy = owner or ""
     local shown = made()
     shown.visible = true
@@ -144,4 +150,14 @@ local function owner(): string
     return if canvas and canvas.visible then shownBy else ""
 end
 
-return table.freeze({ show = show, hide = hide, repaint = repaint, owner = owner })
+local function take(by: string)
+    takenBy = by
+end
+
+local function release(by: string)
+    if takenBy == by then
+        takenBy = ""
+    end
+end
+
+return table.freeze({ show = show, hide = hide, repaint = repaint, owner = owner, take = take, release = release })

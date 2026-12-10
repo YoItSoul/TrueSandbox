@@ -10,7 +10,7 @@
 -- ============================================================
 
 -- To one player: a mark they can now see. kind is "blood", "casing",
--- "hole", or "wiped"; gun is a casing's weapon title ("" otherwise).
+-- or "hole"; gun is a casing's weapon title ("" otherwise).
 local Seen: NetDescriptor<{ id: number, kind: string, position: vector, gun: string }> =
     Net.define("traitor_evidence_seen", {
         id = "number",

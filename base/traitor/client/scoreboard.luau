@@ -24,6 +24,12 @@
 -- Role colors follow the player's colour-blind setting
 -- (client/modules/role_colors.luau), and the role is always written
 -- as a word too.
+--
+-- A game loads its mods a frame or more apart, and Base's scoreboard
+-- may load after Traitor, so whatever Traitor posts before then never
+-- reaches it. Every mod is loaded before the server adds this game's
+-- player, so it all goes out again once LocalPlayer is there, and the
+-- columns and groups go out again with every phase.
 -- ============================================================
 
 local Shared = require("../shared/traitor")
@@ -37,6 +43,7 @@ local foundRoles: { [string]: string } = {}
 local allyNames: { string } = {}
 local revealedTraitors: { string } = {}
 local revealedInspector = ""
+local noteText, noteEndsAt = "", 0
 
 local function showColumnsAndGroups(isWarmingUp: boolean)
     if isWarmingUp then
@@ -112,15 +119,13 @@ local function startOver()
 end
 
 Net.listen(Shared.Round, function(data)
-    local isWarmingUp = data.phase == Shared.WARM_UP
-    if phase == nil or isWarmingUp ~= (phase == Shared.WARM_UP) then
-        showColumnsAndGroups(isWarmingUp)
-    end
+    showColumnsAndGroups(data.phase == Shared.WARM_UP)
     if data.phase == Shared.PREPARING or data.phase == Shared.WAITING or data.phase == Shared.WARM_UP then
         startOver()
     end
     phase = data.phase
-    Messages.post("scoreboard:note", { text = Shared.PHASE_NAMES[data.phase] or "", endsAt = data.endsAt })
+    noteText, noteEndsAt = Shared.PHASE_NAMES[data.phase] or "", data.endsAt
+    Messages.post("scoreboard:note", { text = noteText, endsAt = noteEndsAt })
     showTags()
 end)
 
@@ -157,5 +162,22 @@ end
 Players.each(watchValues)
 -- A new colour-blind choice changes the role colors.
 Events.SettingsClosed:connect(showTags)
+
+local function showAll()
+    showColumnsAndGroups(phase == Shared.WARM_UP)
+    Messages.post("scoreboard:note", { text = noteText, endsAt = noteEndsAt })
+    showTags()
+    showNextStanding()
+end
+
+local waitForPlayer: Connection? = nil
+waitForPlayer = Events.Update:connect(function()
+    local waiting = waitForPlayer
+    if waiting and LocalPlayer:isValid() then
+        waiting:disconnect()
+        waitForPlayer = nil
+        showAll()
+    end
+end)
 
 showColumnsAndGroups(false)

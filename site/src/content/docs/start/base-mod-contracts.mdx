@@ -279,9 +279,10 @@ The Traitor game mode: a few players are secretly traitors, and the rest have to
 | `traitor:won` | traitor | Your mod | `winner` (`crew` or `traitor`), `why`. |
 | `traitor:round_ends` | traitor | Your mod | `endsAt` (on `Timers.now()`'s clock, or 0 for no end): posted whenever the round's end moves, as haste adds time for each death. |
 | `traitor:next_map` | traitor | Your mod | `map` (its id), `name`: the server moves on to that map when the round is over. |
-| `traitor:evidence_added` | traitor | Your mod | `id`, `kind` (`blood`, `casing`, `hole`, or `wiped`), `x`, `y`, `z`. |
+| `traitor:evidence_added` | traitor | Your mod | `id`, `kind` (`blood`, `casing`, or `hole`), `x`, `y`, `z`. |
 | `traitor:evidence_removed` | traitor | Your mod | `id`, `kind`: picked up, wiped, or cleared with the round. |
-| `traitor:wiping` | traitor | Your mod | `player`, `x`, `y`, `z`: someone started wiping up blood there. |
+| `traitor:wiping` | traitor | Your mod | `player`, `id` (the blood), `x`, `y`, `z`: someone has been wiping up blood there for half a second. |
+| `traitor:bot_typing` | traitor | Your mod | `player`, `text`: a bot started typing that chat line. |
 | `traitor:charge_stuck` | traitor | Your mod | `player` (whose), `x`, `y`, `z`, `seconds` until it goes off: a wall charge was stuck there. |
 | `traitor:end_round` | Your mod | traitor | `why`: ends the round now. |
 | `traitor:body_found` | traitor | Your mod | `matchId` (whose body), `finder`. |

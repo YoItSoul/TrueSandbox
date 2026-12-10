@@ -246,8 +246,14 @@ Messages.listen("traitor:phase", function(data: any)
     if settings.roundsPerMap <= 0 or roundsHere < settings.roundsPerMap then
         return
     end
+    -- The maps went out when this round started, unless it became the
+    -- last one since (rounds_per_map lowered during it): send them now,
+    -- or nobody's game would have a card to vote on.
     if #offered == 0 then
         offered = pickOffered()
+        if #offered >= 2 then
+            sendMaps(nil)
+        end
     end
     if #offered == 0 then
         roundsHere = 0

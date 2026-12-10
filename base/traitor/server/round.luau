@@ -334,11 +334,34 @@ end)
 -- or where they were if the map has none.
 local OUT_OF_SIGHT = vector.create(0, -2000, 0)
 
+-- Nothing out there holds them up, and the game doesn't stop a dead
+-- player from falling, so anyone parked who has fallen far is put
+-- back, at rest. Otherwise they fall for the whole round, hundreds of
+-- kilometers down. The check runs only while someone is parked.
+local PARKED_FALL_METERS = 100
+local holding: Connection? = nil
+
+local function holdParked()
+    if next(parkedFrom) == nil and holding then
+        holding:disconnect()
+        holding = nil
+        return
+    end
+    for matchId in parkedFrom do
+        local player = Players.get(matchId)
+        local hasFallen = player ~= nil and player.position.y < OUT_OF_SIGHT.y - PARKED_FALL_METERS
+        if player and hasFallen and not player.isAlive then
+            player:teleport(OUT_OF_SIGHT, { velocity = vector.zero })
+        end
+    end
+end
+
 Events.PlayerSpawned:connect(function(player)
     if (phase == Shared.PLAYING or phase == Shared.OVER) and not inRound[player.matchId] then
         parkedFrom[player.matchId] = parkedFrom[player.matchId] or player.position
         player:teleport(OUT_OF_SIGHT)
         player:kill()
+        holding = holding or Timers.every(1, holdParked)
     end
 end)
 

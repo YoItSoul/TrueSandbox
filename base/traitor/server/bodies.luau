@@ -22,10 +22,9 @@
 local Shared = require("../shared/traitor")
 local Roles = require("./modules/roles")
 local BodySearch = require("../shared/body_search")
+local BodySpots = require("./modules/body_spots")
 local WeaponWords = require("./modules/weapon_words")
 
--- A person's position is the middle of their body; a body lies this far below it.
-local BODY_BELOW_MIDDLE = 0.75
 local EVERYONE: ValueOptions = { visibleTo = "everyone" }
 
 local ROLE_WORDS = { crew = "crew", traitor = "a traitor", inspector = "the inspector" }
@@ -61,8 +60,7 @@ local function spotOf(body: Body): vector
     if not player or player.isAlive then
         return body.position
     end
-    local handle = player.bodyAnchor
-    return if handle then handle.position else player.position - vector.create(0, BODY_BELOW_MIDDLE, 0)
+    return BodySpots.of(player)
 end
 
 local function publish()
@@ -125,7 +123,7 @@ Events.PlayerDied:connect(function(player, hit)
         matchId = player.matchId,
         name = player.name,
         role = role,
-        position = player.position - vector.create(0, BODY_BELOW_MIDDLE, 0),
+        position = BodySpots.of(player),
         diedAt = Timers.now(),
         how = if hit then HOW[hit.kind] or "killed" else "killed",
         weapon = weapon,

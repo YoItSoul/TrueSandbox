@@ -10,17 +10,22 @@
 --   look at a casing   [E] to pick up the shotgun casing
 --   look at blood      [E] Hold to wipe up the blood   (a bar fills)
 --
--- Only a traitor is offered these: nobody else can clean up. Body
--- search's prompt comes first when both could show.
+-- Only a traitor is offered these: nobody else can clean up. Of a
+-- casing and blood, the one nearest the crosshair is offered, as the
+-- server picks. Body search's prompt comes first when both could show,
+-- since that press searches the body and never starts a wipe. Once a
+-- wipe is under way, its prompt and bar stay until use is let go.
 -- ============================================================
 
 local Evidence = require("../shared/evidence")
+local Shared = require("../shared/traitor")
 local HudCard = require("./modules/hud_card")
 local KeyPrompt = require("./modules/key_prompt")
 
 local OWNER = "evidence"
 -- Under the prompt, which sits this far under the middle.
 local BAR_BELOW_MIDDLE = 140
+local WIPE_WORDS = "Hold to wipe up the blood"
 
 type Mark = { kind: string, position: vector, gun: string }
 
@@ -39,6 +44,10 @@ end)
 
 Net.listen(Evidence.Wiping, function(data)
     progress = data.progress
+end)
+
+Net.listen(Shared.Round, function()
+    progress = 0
 end)
 
 -- ============================================================
@@ -99,7 +108,7 @@ end
 
 local function words(mark: Mark): string
     if mark.kind == "blood" then
-        return "Hold to wipe up the blood"
+        return WIPE_WORDS
     end
     local gun = if mark.gun ~= "" then `{lowered(mark.gun)} ` else ""
     return `to pick up the {gun}casing`
@@ -111,14 +120,20 @@ local function canClean(): boolean
 end
 
 Events.Update:connect(function()
-    local isBodyShown = KeyPrompt.owner() == "bodies"
-    local mark = if canClean() and not isBodyShown then markInReach() else nil
-    if mark then
-        KeyPrompt.show(use.keyText or "Use", words(mark), OWNER)
+    local isWiping = progress > 0 and use:isDown() and canClean()
+    if isWiping then
+        KeyPrompt.take(OWNER)
+        KeyPrompt.show(use.keyText or "Use", WIPE_WORDS, OWNER)
     else
-        KeyPrompt.hide(OWNER)
+        KeyPrompt.release(OWNER)
+        local isBodyShown = KeyPrompt.owner() == "bodies"
+        local mark = if canClean() and not isBodyShown then markInReach() else nil
+        if mark then
+            KeyPrompt.show(use.keyText or "Use", words(mark), OWNER)
+        else
+            KeyPrompt.hide(OWNER)
+        end
     end
-    local isWiping = mark ~= nil and mark.kind == "blood" and progress > 0
     if bar.visible ~= isWiping then
         bar.visible = isWiping
     end

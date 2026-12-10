@@ -9,18 +9,19 @@
 --            them while they're badly hurt
 --   casing   where a gun was fired, from that gun
 --   hole     where a shot landed on a wall, floor, or thing
---   wiped    a faint patch where someone cleaned up blood
 --
 -- A player's game is told of a mark (and draws it) only once that
 -- player could see the spot: close enough, with nothing in the way,
 -- so a cheat can't map every fight. Blood and casings are models lying
--- on the floor, holes and wiped patches decals; either way each is one
--- thing more players come to see (showTo).
+-- on the floor, and holes are decals; either way each is one thing
+-- more players come to see (showTo).
 --
 -- Only traitors can clean up: press use looking at a casing to pick it up, or
--- hold use looking at blood for a few seconds to wipe it, which leaves
--- a wiped patch. "traitor:wiping" { player, x, y, z } is posted when
--- someone starts wiping, for mods (and bots) that care who was seen
+-- press and hold use looking at blood for a few seconds to wipe it away.
+-- It leaves nothing behind: the game draws decals unlit and tall enough
+-- to paint a door standing over them, so a wiped patch stood out more
+-- than the blood did. "traitor:wiping" { player, id, x, y, z } is posted
+-- half a second into a wipe, for mods (and bots) that care who was seen
 -- cleaning, and "traitor:evidence_added" { id, kind, x, y, z } and
 -- "traitor:evidence_removed" { id, kind } as marks come and go, and
 -- "traitor:evidence_seen" { player, id, kind, x, y, z } when a bot
@@ -31,6 +32,7 @@
 local Shared = require("../shared/traitor")
 local Evidence = require("../shared/evidence")
 local Roles = require("./modules/roles")
+local BodySpots = require("./modules/body_spots")
 
 -- ============================================================
 -- 1. Numbers you can change
@@ -46,11 +48,13 @@ local BLEEDING_SECONDS = 20
 -- Below this share of their health, a hurt player leaves a trail.
 local TRAIL_BELOW_HEALTH = 0.6
 local WIPE_METERS = 1
+-- A wipe is told about ("traitor:wiping") only once it has gone on
+-- this long, so a tap on use never looks like cleaning.
+local WIPE_NOTICED_SECONDS = 0.5
 local EYES_TO_FLOOR = 3
 -- Guns that leave no casing.
 local NO_CASING: { [string]: boolean } = { tracker_dart = true }
 
-local WIPED = Color.new(0.35, 0.31, 0.26, 0.45)
 local HOLE = Color.new(0.06, 0.05, 0.05, 0.95)
 local HOLE_RADIUS = 0.025
 
@@ -81,7 +85,7 @@ local order: { number } = {}
 local nextId = 0
 local isPlaying = false
 
-local COLORS: { [string]: Color } = { wiped = WIPED, hole = HOLE }
+local COLORS: { [string]: Color } = { hole = HOLE }
 
 -- One mark for everyone who comes to see it, seen by nobody at first.
 local function decalFor(kind: string, position: vector, normal: vector, radius: number, facing: number): ServerDecal
@@ -336,8 +340,8 @@ end
 local cone = math.cos(math.rad(Evidence.CONE_DEGREES))
 
 -- The mark of this kind the player looks at, close enough to reach,
--- among the ones they've seen.
-local function markInReach(player: ServerPlayer, kind: string): Mark?
+-- among the ones they've seen, and how near the crosshair it is.
+local function markInReach(player: ServerPlayer, kind: string): (Mark?, number)
     local eyes = player.eyePosition
     local best: Mark? = nil
     local bestDot = cone
@@ -352,7 +356,7 @@ local function markInReach(player: ServerPlayer, kind: string): Mark?
             end
         end
     end
-    return best
+    return best, bestDot
 end
 
 -- Only a traitor has anything to hide, so only a traitor cleans up:
@@ -361,18 +365,32 @@ local function canClean(player: ServerPlayer): boolean
     return player.isAlive and Roles.of(player.matchId) == Roles.TRAITOR
 end
 
+-- Who pressed use on blood (and nothing else) and still holds it down.
+-- Only that press can start a wipe: use held on from taking a gun that
+-- lay in the blood, or from opening a door, never does. Nor does a
+-- press that searches a body (server/bodies.luau), as the player's game
+-- shows the search prompt over the wipe's: blood under a body is wiped
+-- once the body is moved off it.
+local pressedOnBlood: { [string]: boolean } = {}
+
 Events.PlayerUsed:connect(function(player, used)
+    pressedOnBlood[player.matchId] = nil
     if used or not isPlaying or not canClean(player) then
         return
     end
-    local casing = markInReach(player, "casing")
-    if casing then
+    -- Of a casing and blood, the one nearer the crosshair, as the
+    -- player's game offers it (client/evidence.luau).
+    local casing, casingDot = markInReach(player, "casing")
+    local blood, bloodDot = markInReach(player, "blood")
+    if casing and (not blood or casingDot >= bloodDot) then
         remove(casing)
+    elseif blood and not BodySpots.isInSight(player) then
+        pressedOnBlood[player.matchId] = true
     end
 end)
 
--- Who is wiping, which mark, and since when.
-local wiping: { [string]: { mark: number, since: number } } = {}
+-- Who is wiping, which mark, since when, and whether it's been told.
+local wiping: { [string]: { mark: number, since: number, isNoticed: boolean } } = {}
 
 local function stopWiping(player: ServerPlayer)
     if wiping[player.matchId] then
@@ -389,14 +407,17 @@ local function finishWiping(player: ServerPlayer, mark: Mark)
             remove(near)
         end
     end
-    add("wiped", spot, 0.45, "")
     stopWiping(player)
 end
 
 local function keepWiping(player: ServerPlayer, now: number)
+    if not player.using then
+        pressedOnBlood[player.matchId] = nil
+    end
     -- Use held on something else (a door, a gun lying in the blood)
     -- isn't wiping.
-    local inReach = if player.using and canClean(player) then markInReach(player, "blood") else nil
+    local isPressed = player.using and pressedOnBlood[player.matchId] == true
+    local inReach = if isPressed and canClean(player) then markInReach(player, "blood") else nil
     local blood = if inReach and Use.targetOf(player) == nil then inReach else nil
     local job = wiping[player.matchId]
     if not blood then
@@ -404,10 +425,13 @@ local function keepWiping(player: ServerPlayer, now: number)
         return
     end
     if not job or job.mark ~= blood.id then
-        wiping[player.matchId] = { mark = blood.id, since = now }
-        local at = blood.position
-        Messages.post("traitor:wiping", { player = player.matchId, x = at.x, y = at.y, z = at.z })
+        wiping[player.matchId] = { mark = blood.id, since = now, isNoticed = false }
         return
+    end
+    if not job.isNoticed and now - job.since >= WIPE_NOTICED_SECONDS then
+        job.isNoticed = true
+        local at = blood.position
+        Messages.post("traitor:wiping", { player = player.matchId, id = blood.id, x = at.x, y = at.y, z = at.z })
     end
     local progress = (now - job.since) / Evidence.WIPE_SECONDS
     if progress >= 1 then
@@ -427,12 +451,14 @@ Messages.listen("traitor:phase", function(data: any)
         clearAll()
         table.clear(bleeding)
         table.clear(wiping)
+        table.clear(pressedOnBlood)
     end
 end)
 
 Events.PlayerLeft:connect(function(player)
     bleeding[player.matchId] = nil
     wiping[player.matchId] = nil
+    pressedOnBlood[player.matchId] = nil
 end)
 
 local lookedAt = 0

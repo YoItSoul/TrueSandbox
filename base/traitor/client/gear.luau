@@ -7,9 +7,11 @@
 -- window) to open the shop and spend their marks. To buy:
 --   * Mouse: click a card to pick it, then click it again, or press
 --     Buy.
---   * Keyboard: 1 to 9 buy the first to ninth card straight away.
+--   * Keyboard: 1 to 9 pick the first to ninth card, and the same
+--     number again buys it, as the card says ("Press again to buy").
 --     The arrow keys pick, with the white focus ring on the picked
---     card, and Enter buys it.
+--     card, and Enter buys it. Escape closes the shop, and only the
+--     shop: the pause menu is told the press was ours.
 --   * Controller: left and right pick, A buys the picked card, and
 --     B closes.
 -- Buying only asks. The server checks your role, that you're alive
@@ -169,8 +171,17 @@ menuAction.pressed:connect(function()
     end
 end)
 
-Input.action("pause").pressed:connect(close)
-Input.action("ui_cancel").pressed:connect(close)
+-- Escape closes the shop without opening the pause menu behind it
+-- (base:escape_taken, base/base/client/pause_menu.luau).
+local function closeOnBack()
+    if window then
+        Messages.post("base:escape_taken", { by = "traitor_gear" })
+        close()
+    end
+end
+
+Input.action("pause").pressed:connect(closeOnBack)
+Input.action("ui_cancel").pressed:connect(closeOnBack)
 
 -- ============================================================
 -- 3. Keys while the shop is open
@@ -184,8 +195,7 @@ for number, key in NUMBER_KEYS do
     })
     buyKey.pressed:connect(function()
         if window and view.items[number] then
-            pick(number)
-            ask(number)
+            pressCard(number)
         end
     end)
 end
