@@ -104,22 +104,30 @@ local function show(state: Shared.VoteState)
     card.visible = true
 end
 
+-- The seconds left tick down here, once a second, rather than the
+-- server sending them: the vote ends at state.endsAt on the game's
+-- clock, which this game reads too (Timers.now()). The timer runs
+-- only while a vote shows.
+local secondsTimer: Connection? = nil
+
 Net.listen(Shared.State, function(state: Shared.VoteState)
     if state.question == "" then
         shown = nil
         card.visible = false
+        if secondsTimer then
+            secondsTimer:disconnect()
+            secondsTimer = nil
+        end
         return
     end
     shown = state
     show(state)
-end)
-
--- The seconds left tick down here, once a second, rather than the
--- server sending them: the vote ends at state.endsAt on the game's
--- clock, which this game reads too (Timers.now()).
-Timers.every(1, function()
-    if shown and shown.result == "" then
-        show(shown)
+    if not secondsTimer then
+        secondsTimer = Timers.every(1, function()
+            if shown and shown.result == "" then
+                show(shown)
+            end
+        end)
     end
 end)
 

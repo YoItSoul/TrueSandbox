@@ -40,6 +40,8 @@ export type HydraulicSettings = { key: string, toggles: boolean, reach: number, 
 type Hydraulic = { piston: ServerJoint, closed: number, reach: number, speed: number, isOut: boolean }
 
 local hydraulics: { Hydraulic } = {}
+-- Only while there's a hydraulic does it run each tick (section 4).
+local followHydraulics: () -> ()
 
 -- `strength` is the Hydraulic tool's Strength, in kilograms (false: it
 -- never snaps), from server/modules/strengths.luau.
@@ -59,6 +61,7 @@ local function fitHydraulic(
         isOut = false,
     }
     table.insert(hydraulics, hydraulic)
+    followHydraulics()
     if settings.key ~= "" then
         KeyBinds.bind(owner, settings.key, settings.toggles, function()
             return piston:isValid()
@@ -75,7 +78,9 @@ end
 -- Each step the arm moves toward where it should be, at most its
 -- speed times the step's length.
 
-Events.FixedUpdate:connect(function(deltaSeconds)
+local tickListener: Connection? = nil
+
+local function everyTick(deltaSeconds: number)
     for index = #hydraulics, 1, -1 do
         local hydraulic = hydraulics[index]
         if not hydraulic.piston:isValid() then
@@ -89,6 +94,16 @@ Events.FixedUpdate:connect(function(deltaSeconds)
             end
         end
     end
-end)
+    if #hydraulics == 0 and tickListener then
+        tickListener:disconnect()
+        tickListener = nil
+    end
+end
+
+function followHydraulics()
+    if not tickListener then
+        tickListener = Events.FixedUpdate:connect(everyTick)
+    end
+end
 
 return table.freeze({ fitHydraulic = fitHydraulic })

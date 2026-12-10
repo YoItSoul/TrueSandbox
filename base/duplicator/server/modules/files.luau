@@ -40,6 +40,8 @@ type Receiving = { count: number, bytes: number, pieces: { [number]: string }, g
 local settings: Settings = { mostThings = 500, biggestFile = 8 * 1024 * 1024, fileSeconds = 2 }
 local safeValues: { string } = { "tools_", "tools:" }
 local sending: { Sending } = {}
+-- Pieces go out on the physics step only while a file is on its way.
+local followSending: () -> ()
 local receiving: { [ServerPlayer]: Receiving } = {}
 local lastAction: { [ServerPlayer]: number } = {}
 local files = 0
@@ -96,6 +98,7 @@ local function save(player: ServerPlayer, copy: Copy)
     }
     files += 1
     table.insert(sending, { player = player, id = files, pieces = Shared.piecesOf(Json.encode(file)), next = 1 })
+    followSending()
 end
 
 local function sendSome(job: Sending): boolean
@@ -115,12 +118,24 @@ local function sendSome(job: Sending): boolean
     return isDone
 end
 
-Events.FixedUpdate:connect(function()
+local tickListener: Connection? = nil
+
+local function everyTick()
     local job = sending[1]
     if job and sendSome(job) then
         table.remove(sending, 1)
     end
-end)
+    if #sending == 0 and tickListener then
+        tickListener:disconnect()
+        tickListener = nil
+    end
+end
+
+function followSending()
+    if not tickListener then
+        tickListener = Events.FixedUpdate:connect(everyTick)
+    end
+end
 
 -- ============================================================
 -- 2. Opening

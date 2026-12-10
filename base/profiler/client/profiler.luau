@@ -193,21 +193,40 @@ end)
 -- 4. The key, and refreshing
 -- ============================================================
 
+-- The window is filled again every half second while it shows, and
+-- the timer stops while it's hidden.
+local refreshTimer: Connection? = nil
+local function refreshShown()
+    show(Profiler.report())
+    Profiler.reset()
+    showSamples()
+end
+
+local function setShown(isShown: boolean)
+    window.visible = isShown
+    if isShown and not refreshTimer then
+        refreshTimer = Timers.every(REFRESH_SECONDS, refreshShown)
+    elseif not isShown and refreshTimer then
+        refreshTimer:disconnect()
+        refreshTimer = nil
+    end
+end
+
 local function toggle()
-    window.visible = not window.visible
+    setShown(not window.visible)
     Profiler.reset()
 end
 
 Messages.listen("profiler:show", function()
-    window.visible = true
+    setShown(true)
     Profiler.reset()
 end)
 Messages.listen("profiler:record", function(data: any)
-    window.visible = true
+    setShown(true)
     record(type(data) ~= "table" or data.on ~= false)
 end)
 Console.command("profiler_record", { help = "profiler_record: starts or stops recording where your game's scripts spend their time" }, function()
-    window.visible = true
+    setShown(true)
     record(not Profiler.samples().recording)
 end)
 
@@ -218,10 +237,4 @@ Console.command(
     toggle
 )
 
-Timers.every(REFRESH_SECONDS, function()
-    if window.visible then
-        show(Profiler.report())
-        Profiler.reset()
-        showSamples()
-    end
-end)
+

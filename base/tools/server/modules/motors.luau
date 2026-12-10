@@ -51,6 +51,8 @@ type Motor = {
 }
 
 local motors: { Motor } = {}
+-- Only while there's a motor does it run each tick (Muscles, below).
+local followMotors: () -> ()
 
 local function hasKeys(motor: Motor): boolean
     return motor.settings.forward ~= "" or motor.settings.back ~= ""
@@ -118,6 +120,7 @@ local function fitMotor(
         since = Timers.now(),
     }
     table.insert(motors, motor)
+    followMotors()
     bindKey(owner, motor, settings.forward, function(on)
         motor.forwardOn = on
     end)
@@ -139,7 +142,9 @@ local function swingTime(settings: MotorSettings): number
     return settings.swing / settings.speed + MUSCLE_HOLD
 end
 
-Events.FixedUpdate:connect(function()
+local tickListener: Connection? = nil
+
+local function everyTick()
     local now = Timers.now()
     for index = #motors, 1, -1 do
         local motor = motors[index]
@@ -151,6 +156,16 @@ Events.FixedUpdate:connect(function()
             drive(motor)
         end
     end
-end)
+    if #motors == 0 and tickListener then
+        tickListener:disconnect()
+        tickListener = nil
+    end
+end
+
+function followMotors()
+    if not tickListener then
+        tickListener = Events.FixedUpdate:connect(everyTick)
+    end
+end
 
 return table.freeze({ fitMotor = fitMotor })

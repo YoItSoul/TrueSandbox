@@ -94,7 +94,9 @@ local function newRow(parent: UIParent, index: number, ids: { number? }): Row
     }
 end
 
-local function build(parent: UIParent, isOpen: () -> boolean)
+-- Gives back what the menu calls as it opens and closes: the list's
+-- "ago" times tick on only while it's open.
+local function build(parent: UIParent, isOpen: () -> boolean): (isShown: boolean) -> ()
     local undo = Input.action("undo", {
         keys = { "Z" },
         title = "Undo what you made",
@@ -161,7 +163,16 @@ local function build(parent: UIParent, isOpen: () -> boolean)
     end
 
     show()
-    Timers.every(REFRESH_SECONDS, show)
+    local refreshTimer: Connection? = nil
+    return function(isShown: boolean)
+        if isShown and not refreshTimer then
+            show()
+            refreshTimer = Timers.every(REFRESH_SECONDS, show)
+        elseif not isShown and refreshTimer then
+            refreshTimer:disconnect()
+            refreshTimer = nil
+        end
+    end
 end
 
 return table.freeze({ build = build })

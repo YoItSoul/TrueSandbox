@@ -93,6 +93,8 @@ type Timeline = { things: { Thing }, playhead: number, isPlaying: boolean, isDue
 type Shots = { list: { Timeline }, current: number }
 
 local shotsByPlayer: { [ServerPlayer]: Shots } = {}
+-- Timelines run each tick only once someone has one (section 6).
+local followShots: () -> ()
 
 local function newTimeline(): Timeline
     return { things = {}, playhead = 0, isPlaying = false, isDue = false, drag = nil, focus = nil, audio = {} }
@@ -103,6 +105,7 @@ local function shotsOf(player: ServerPlayer): Shots
     if not shots then
         local made: Shots = { list = { newTimeline() }, current = 1 }
         shotsByPlayer[player] = made
+        followShots()
         return made
     end
     return shots
@@ -775,8 +778,16 @@ local function dropLost(player: ServerPlayer, shots: Shots): boolean
 end
 
 -- Every tick, on the game's fixed clock: a playing timeline moves on
--- by the tick's seconds and stops at its last key.
-Events.FixedUpdate:connect(function(seconds)
+-- by the tick's seconds and stops at its last key. With nobody holding
+-- a timeline, nothing runs.
+local tickListener: Connection? = nil
+
+local function everyTick(seconds: number)
+    if next(shotsByPlayer) == nil and tickListener then
+        tickListener:disconnect()
+        tickListener = nil
+        return
+    end
     for player, shots in shotsByPlayer do
         local timeline = shots.list[shots.current]
         if not player:isValid() then
@@ -806,7 +817,13 @@ Events.FixedUpdate:connect(function(seconds)
             Audio.play(timeline.audio, timeline.playhead, seconds)
         end
     end
-end)
+end
+
+function followShots()
+    if not tickListener then
+        tickListener = Events.FixedUpdate:connect(everyTick)
+    end
+end
 
 -- A player's shots go when they leave.
 Events.PlayerLeft:connect(function(player)

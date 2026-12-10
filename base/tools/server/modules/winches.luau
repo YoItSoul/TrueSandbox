@@ -44,6 +44,8 @@ export type WinchSettings = { reelIn: string, reelOut: string, speed: number, fi
 type Winch = { rope: ServerJoint, speed: number, reelingIn: boolean, reelingOut: boolean }
 
 local winches: { Winch } = {}
+-- Only while there's a winch does it run each tick (section 4).
+local followWinches: () -> ()
 
 local function bindKey(owner: ServerPlayer, winch: Winch, key: string, isReelIn: boolean)
     if key == "" then
@@ -76,6 +78,7 @@ local function fitWinch(
     })
     local winch: Winch = { rope = rope, speed = settings.speed, reelingIn = false, reelingOut = false }
     table.insert(winches, winch)
+    followWinches()
     bindKey(owner, winch, settings.reelIn, true)
     bindKey(owner, winch, settings.reelOut, false)
     return rope
@@ -85,7 +88,9 @@ end
 -- 4. Reeling, every physics step
 -- ============================================================
 
-Events.FixedUpdate:connect(function(deltaSeconds)
+local tickListener: Connection? = nil
+
+local function everyTick(deltaSeconds: number)
     for index = #winches, 1, -1 do
         local winch = winches[index]
         if not winch.rope:isValid() then
@@ -98,6 +103,16 @@ Events.FixedUpdate:connect(function(deltaSeconds)
             end
         end
     end
-end)
+    if #winches == 0 and tickListener then
+        tickListener:disconnect()
+        tickListener = nil
+    end
+end
+
+function followWinches()
+    if not tickListener then
+        tickListener = Events.FixedUpdate:connect(everyTick)
+    end
+end
 
 return table.freeze({ fitWinch = fitWinch })

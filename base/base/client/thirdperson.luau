@@ -11,6 +11,8 @@
 -- ============================================================
 
 local rig: CameraRig? = nil
+-- Only while you're in third person, we listen for sv_cheats changing.
+local cheatsListener: Connection? = nil
 
 local function cheatsOn(): boolean
     return LocalPlayer:isValid() and LocalPlayer:getValue("sv_cheats") == true
@@ -20,6 +22,17 @@ local function backToFirstPerson()
     if rig then
         rig:destroy()
         rig = nil
+    end
+    if cheatsListener then
+        cheatsListener:disconnect()
+        cheatsListener = nil
+    end
+end
+
+local function followCheats(key: string)
+    if key == "sv_cheats" and rig and not cheatsOn() then
+        backToFirstPerson()
+        Log.info("sv_cheats went back to 0, so you're in first person again.")
     end
 end
 
@@ -31,13 +44,8 @@ Console.command("thirdperson", { help = "thirdperson: watch yourself from behind
         Log.info("thirdperson is a cheat: it needs sv_cheats 1 on this server, which the host or an admin can set.")
     else
         rig = Cameras.rig({ turnWith = "look", distance = 3, offset = vector.create(0, 0.6, 0), collide = true })
+        cheatsListener = LocalPlayer.valueChanged:connect(followCheats)
         Log.info("Third person. Type thirdperson again to go back.")
     end
 end)
 
-Events.Update:connect(function()
-    if rig and not cheatsOn() then
-        backToFirstPerson()
-        Log.info("sv_cheats went back to 0, so you're in first person again.")
-    end
-end)

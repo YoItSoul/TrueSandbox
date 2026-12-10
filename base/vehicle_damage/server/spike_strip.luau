@@ -20,6 +20,8 @@ local REACH = 0.25 -- How far above or below the strip a wheel's bottom can be.
 local ZONE_SIZE = vector.create(HALF_LENGTH * 2 + 0.4, 2, HALF_WIDTH * 2 + 1)
 
 local zones: { [number]: { strip: ServerEntity, zone: ServerZone } } = {}
+-- Strips are looked at each tick only while there are any (below).
+local followStrips: () -> ()
 
 Events.EntitySpawned:connect(function(entity)
     if entity:isValid() and entity.model == MODEL then
@@ -32,6 +34,7 @@ Events.EntitySpawned:connect(function(entity)
             touching = true,
         })
         zones[entity.id] = { strip = entity, zone = zone }
+        followStrips()
     end
 end)
 
@@ -65,7 +68,9 @@ local function spike(strip: ServerEntity, vehicle: ServerEntity)
     end
 end
 
-Events.FixedUpdate:connect(function()
+local tickListener: Connection? = nil
+
+local function everyTick()
     for _, placed in zones do
         for _, member in placed.zone:inside() do
             local vehicle = member :: ServerEntity
@@ -74,6 +79,16 @@ Events.FixedUpdate:connect(function()
             end
         end
     end
-end)
+    if next(zones) == nil and tickListener then
+        tickListener:disconnect()
+        tickListener = nil
+    end
+end
+
+function followStrips()
+    if not tickListener then
+        tickListener = Events.FixedUpdate:connect(everyTick)
+    end
+end
 
 return {}

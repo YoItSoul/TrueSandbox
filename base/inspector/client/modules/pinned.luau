@@ -246,11 +246,17 @@ local function build(): Pinned
         shownText = asText(heading.text, items)
     end
 
+    -- The window is read again twice a second, only while it's open.
+    local refreshTimer: Connection? = nil
+
     local function pin(entity: Entity)
         pinned = entity
         opens = {}
         picked = nil
         window.visible = true
+        if not refreshTimer then
+            refreshTimer = Timers.every(REFRESH_SECONDS, refresh)
+        end
         refresh()
         tree.selected = nil
         tree:focus()
@@ -259,6 +265,10 @@ local function build(): Pinned
     local function close()
         window.visible = false
         pinned = nil
+        if refreshTimer then
+            refreshTimer:disconnect()
+            refreshTimer = nil
+        end
     end
 
     tree.openChanged:connect(function(id, isOpen)
@@ -287,7 +297,6 @@ local function build(): Pinned
     end)
     done.pressed:connect(close)
     window.closed:connect(close)
-    Timers.every(REFRESH_SECONDS, refresh)
 
     -- The pinned thing's joints, the picked one bold.
     local function draw()

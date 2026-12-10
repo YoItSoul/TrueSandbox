@@ -169,7 +169,27 @@ local function drop(index: number)
     stack.visible = #shown > 0
 end
 
+-- While any toast shows, each frame takes away those whose time is
+-- up; the first frame with none left stops the frames.
+local frameListener: Connection? = nil
+
+local function everyFrame()
+    local now = os.clock()
+    for index = #shown, 1, -1 do
+        if now - shown[index].at > shown[index].seconds then
+            drop(index)
+        end
+    end
+    if #shown == 0 and frameListener then
+        frameListener:disconnect()
+        frameListener = nil
+    end
+end
+
 local function show(toast: Toast)
+    if not frameListener then
+        frameListener = Events.Update:connect(everyFrame)
+    end
     local lasts = if toast.seconds > 0 then math.min(toast.seconds, 60) else look.seconds
     for index, showing in shown do
         if toast.key and showing.key == toast.key and showing.text ~= toast.text then
@@ -219,11 +239,3 @@ Net.listen(Shared.LookSent, function(sent)
     end
 end)
 
-Events.Update:connect(function()
-    local now = os.clock()
-    for index = #shown, 1, -1 do
-        if now - shown[index].at > shown[index].seconds then
-            drop(index)
-        end
-    end
-end)

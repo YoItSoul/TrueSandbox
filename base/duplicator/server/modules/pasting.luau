@@ -54,6 +54,8 @@ type Job = Paste & {
 local TELL_EVERY = 0.2 -- seconds between progress messages
 
 local queue: { Job } = {}
+-- Pastes are worked on, each tick, only while there are any.
+local followQueue: () -> ()
 local pastes = 0
 local speed = 20
 
@@ -279,7 +281,9 @@ local function tryWork(job: Job, budget: number): (number, boolean)
     return budget, true
 end
 
-Events.FixedUpdate:connect(function()
+local tickListener: Connection? = nil
+
+local function everyTick()
     local budget = speed
     while budget > 0 and #queue > 0 do
         local used, isOver = tryWork(queue[1], budget)
@@ -288,7 +292,17 @@ Events.FixedUpdate:connect(function()
             table.remove(queue, 1)
         end
     end
-end)
+    if #queue == 0 and tickListener then
+        tickListener:disconnect()
+        tickListener = nil
+    end
+end
+
+function followQueue()
+    if not tickListener then
+        tickListener = Events.FixedUpdate:connect(everyTick)
+    end
+end
 
 local function isPasting(player: ServerPlayer): boolean
     for _, job in queue do
@@ -310,6 +324,7 @@ local function start(paste: Paste)
     job.groups = {}
     job.toldAt = -math.huge
     table.insert(queue, job)
+    followQueue()
 end
 
 local function setSpeed(thingsATick: number)

@@ -16,6 +16,9 @@ type Kind = Kinds.Kind
 Characters.setRelation(Settings.SIDE, "players", "enemy")
 
 local zombies: { [number]: Zombie } = {}
+-- Zombies think on the physics step only while there are any
+-- (section 3); with none, nothing runs each tick.
+local followZombies: () -> ()
 local count = 0
 
 local function isModelLoaded(name: string): boolean
@@ -44,6 +47,7 @@ local function spawnZombie(position: vector, kind: Kind, body: string?, isRisen:
     local zombie = Zombie.spawn(position, kind, body or pickBody(), Timers.now(), isRisen)
     zombies[zombie.character.entity.id] = zombie
     count += 1
+    followZombies()
     return zombie
 end
 
@@ -108,7 +112,14 @@ Kinds.listInSpawnMenu()
 -- ============================================================
 local sinceThought = 0
 
-Events.FixedUpdate:connect(function(deltaSeconds)
+local tickListener: Connection? = nil
+
+local function everyTick(deltaSeconds: number)
+    if next(zombies) == nil and tickListener then
+        tickListener:disconnect()
+        tickListener = nil
+        return
+    end
     sinceThought += deltaSeconds
     if sinceThought < Settings.THINK_SECONDS then
         return
@@ -122,7 +133,13 @@ Events.FixedUpdate:connect(function(deltaSeconds)
             forget(id)
         end
     end
-end)
+end
+
+function followZombies()
+    if not tickListener then
+        tickListener = Events.FixedUpdate:connect(everyTick)
+    end
+end
 
 Events.CharacterDamaged:connect(function(character)
     local zombie = zombies[character.entity.id]

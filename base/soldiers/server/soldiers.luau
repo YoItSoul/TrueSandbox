@@ -39,6 +39,9 @@ end
 -- We answer with "soldiers:spawned" { entity, tactic }.
 
 local soldiers: { [number]: Soldier } = {}
+-- Soldiers think on the physics step only while there are any
+-- (section 4); with none, nothing runs each tick.
+local followSoldiers: () -> ()
 
 local function lookOffset(degrees: number): vector
     local radians = math.rad(degrees)
@@ -122,6 +125,7 @@ local function remember(character: Character, tactic: Tactic, leader: ServerPlay
         looks = {},
     }
     soldiers[character.entity.id] = soldier
+    followSoldiers()
     Soldier.markSide(soldier)
     if soldier.isFriendly then
         -- People's suspects see friendly soldiers the way they see officers.
@@ -227,7 +231,14 @@ end)
 
 local sinceThought = 0
 
-Events.FixedUpdate:connect(function(deltaSeconds)
+local tickListener: Connection? = nil
+
+local function everyTick(deltaSeconds: number)
+    if next(soldiers) == nil and tickListener then
+        tickListener:disconnect()
+        tickListener = nil
+        return
+    end
     sinceThought += deltaSeconds
     if sinceThought < Settings.THINK_SECONDS then
         return
@@ -241,7 +252,13 @@ Events.FixedUpdate:connect(function(deltaSeconds)
             Tactics.think(soldier, now, soldiers)
         end
     end
-end)
+end
+
+function followSoldiers()
+    if not tickListener then
+        tickListener = Events.FixedUpdate:connect(everyTick)
+    end
+end
 
 -- ============================================================
 -- 5. Getting hurt

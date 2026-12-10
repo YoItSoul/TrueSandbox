@@ -442,6 +442,18 @@ local function show()
     end
 end
 
+-- While the area shows, the panel is looked at each frame; while
+-- it's hidden, nothing runs.
+local areaFrames: Connection? = nil
+local function followArea()
+    if area.shown and not areaFrames then
+        areaFrames = Events.Update:connect(show)
+    elseif not area.shown and areaFrames then
+        areaFrames:disconnect()
+        areaFrames = nil
+    end
+end
+
 Messages.listen("spawn_menu:tool_area", function(data: any)
     if type(data) ~= "table" then
         return
@@ -457,9 +469,8 @@ Messages.listen("spawn_menu:tool_area", function(data: any)
         height = math.max(number(data.height), 1),
     }
     show()
+    followArea()
 end)
-
-Events.Update:connect(show)
 Files.onChanged(refreshFiles)
 
 -- A copy only has a name once it's saved or opened from a file; until

@@ -219,6 +219,9 @@ local function hasDriver(vehicle: ServerEntity): boolean
     return false
 end
 
+-- The brakes are passed on each tick only while something tows.
+local followTows: () -> ()
+
 Timers.every(FIND_EVERY, function()
     tows = {}
     for id, vehicle in vehicles do
@@ -231,6 +234,7 @@ Timers.every(FIND_EVERY, function()
             table.insert(tows, { tower = tower, towed = vehicle })
         end
     end
+    followTows()
 end)
 
 local function brakingOf(tower: ServerEntity): (number, boolean)
@@ -247,14 +251,25 @@ local function brakingOf(tower: ServerEntity): (number, boolean)
     return brake, controls.handbrake == true
 end
 
-Events.FixedUpdate:connect(function()
+local tickListener: Connection? = nil
+
+local function everyTick()
     for _, tow in tows do
         if tow.tower:isValid() and tow.towed:isValid() then
             local brake, handbrake = brakingOf(tow.tower)
             tow.towed:drive({ brake = brake, handbrake = handbrake })
         end
     end
-end)
+end
+
+function followTows()
+    if #tows > 0 and not tickListener then
+        tickListener = Events.FixedUpdate:connect(everyTick)
+    elseif #tows == 0 and tickListener then
+        tickListener:disconnect()
+        tickListener = nil
+    end
+end
 
 -- A trailer left on its own keeps its brake on: one just spawned or
 -- brought back, and one whose hitch snapped.

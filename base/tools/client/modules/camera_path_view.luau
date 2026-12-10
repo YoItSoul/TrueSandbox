@@ -30,6 +30,7 @@
 -- ============================================================
 
 local Shared = require("../../shared/tools")
+local ToolGunFrames = require("./tool_gun_frames")
 local Values = require("./tool_values")
 
 local TOOL = "Camera path"
@@ -116,11 +117,18 @@ end
 -- 2. Playing it
 -- ============================================================
 
+-- The camera moves each frame only while the path plays.
+local playListener: Connection? = nil
+
 local function stop()
     local playing = rig
     rig = nil
     if playing and playing:isValid() then
         playing:destroy()
+    end
+    if playListener then
+        playListener:disconnect()
+        playListener = nil
     end
 end
 
@@ -142,6 +150,7 @@ end
 local function advance(seconds: number)
     local playing = rig
     if not playing or not playing:isValid() then
+        stop()
         return
     end
     travelled += (Values.get(TOOL, "speed") or 3) * seconds
@@ -168,6 +177,9 @@ local function play(thing: Entity?)
     local position, look = at(0)
     rig = Cameras.rig({ layer = "tool", position = position, lookAt = position + look, smoothSeconds = 0 })
     advance(0)
+    if rig and not playListener then
+        playListener = Events.Update:connect(advance)
+    end
 end
 
 -- ============================================================
@@ -229,11 +241,14 @@ local function start(isOut: () -> boolean)
             play(nil)
         end)
     end
-    Events.Update:connect(function(seconds)
-        advance(seconds)
+    -- The path is drawn while the tool gun is out (tool_gun_frames).
+    local function everyFrame()
         if isOut() and not rig then
             drawPath()
         end
+    end
+    ToolGunFrames.whileOut(function()
+        return Events.Update:connect(everyFrame)
     end)
 end
 

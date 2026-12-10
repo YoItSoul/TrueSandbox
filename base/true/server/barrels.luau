@@ -49,7 +49,43 @@ local function blowUp(barrel: Barrel)
     end)
 end
 
-local function hurt(barrel: Barrel, damage: number, ignites: boolean?)
+local function isBurning(barrel: Barrel): boolean
+    local entity = barrel.entity
+    return entity:isValid() and not barrel.isBlowingUp and healthOf(entity) < BURNS_BELOW
+end
+
+-- Every tick while one burns: a burning barrel burns down, and its
+-- fire keeps going. With none burning, nothing runs. A barrel catches
+-- fire when it's hurt, or comes back from a save already burning.
+local hurt: (barrel: Barrel, damage: number, ignites: boolean?) -> ()
+local tickListener: Connection? = nil
+
+local function everyTick(seconds: number)
+    local now = Timers.now()
+    local anyBurning = false
+    for _, barrel in barrels do
+        if isBurning(barrel) then
+            anyBurning = true
+            hurt(barrel, BURN_PER_SECOND * seconds)
+            if now >= barrel.nextFire then
+                barrel.nextFire = now + FIRE_EVERY
+                Effects.play(FIRE, barrel.entity:toWorld(FIRE_AT), { attachTo = barrel.entity })
+            end
+        end
+    end
+    if not anyBurning and tickListener then
+        tickListener:disconnect()
+        tickListener = nil
+    end
+end
+
+local function followFire(barrel: Barrel)
+    if isBurning(barrel) and not tickListener then
+        tickListener = Events.FixedUpdate:connect(everyTick)
+    end
+end
+
+function hurt(barrel: Barrel, damage: number, ignites: boolean?)
     local entity = barrel.entity
     local health = math.max(0, healthOf(entity) - damage)
     if ignites and health >= BURNS_BELOW then
@@ -59,11 +95,13 @@ local function hurt(barrel: Barrel, damage: number, ignites: boolean?)
     if health <= 0 then
         blowUp(barrel)
     end
+    followFire(barrel)
 end
 
 local function watch(entity: ServerEntity)
     if entity.model == MODEL and not barrels[entity.id] then
         barrels[entity.id] = { entity = entity, nextFire = 0, isBlowingUp = false }
+        followFire(barrels[entity.id])
     end
 end
 
@@ -82,18 +120,4 @@ Events.EntityHit:connect(function(hit)
     end
 end)
 
--- Every tick: a burning barrel burns down, and its fire keeps going.
-Events.FixedUpdate:connect(function(seconds)
-    local now = Timers.now()
-    for _, barrel in barrels do
-        local entity = barrel.entity
-        local isBurning = entity:isValid() and not barrel.isBlowingUp and healthOf(entity) < BURNS_BELOW
-        if isBurning then
-            hurt(barrel, BURN_PER_SECOND * seconds)
-        end
-        if isBurning and now >= barrel.nextFire then
-            barrel.nextFire = now + FIRE_EVERY
-            Effects.play(FIRE, entity:toWorld(FIRE_AT), { attachTo = entity })
-        end
-    end
-end)
+

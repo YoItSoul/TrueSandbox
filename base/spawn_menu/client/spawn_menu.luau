@@ -140,7 +140,7 @@ local function postToolArea()
     })
 end
 
-UndoList.build(parts.history, isOpen)
+local followUndoList = UndoList.build(parts.history, isOpen)
 local note = Note.build()
 local savesPage = SavesPage.build(parts.page, note.say)
 
@@ -512,6 +512,7 @@ local function setOpen(shouldOpen: boolean)
         return
     end
     window.visible = shouldOpen
+    followUndoList(shouldOpen)
     typedThisTime = false
     if shouldOpen then
         opened()

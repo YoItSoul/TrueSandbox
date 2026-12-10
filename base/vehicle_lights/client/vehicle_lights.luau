@@ -64,8 +64,16 @@ local function blinker(vehicle: Entity): VehicleLightState?
     return nil
 end
 
-Events.Update:connect(function()
+-- Only while you sit in a vehicle: sitting down (seatChanged) starts
+-- the frames, and the first frame on foot stops them.
+local frameListener: Connection? = nil
+
+local function everyFrame()
     local vehicle = if LocalPlayer:isValid() then LocalPlayer.seat else nil
+    if not vehicle and frameListener then
+        frameListener:disconnect()
+        frameListener = nil
+    end
     local light = if vehicle then blinker(vehicle) else nil
     if not light then
         wasLit = nil
@@ -75,6 +83,24 @@ Events.Update:connect(function()
         Sounds.play(if light.lit then TICK else TOCK, { volume = VOLUME, channel = "effects" })
     end
     wasLit = light.lit
-end)
+end
+
+local function followSeat()
+    if LocalPlayer:isValid() and LocalPlayer.seat and not frameListener then
+        frameListener = Events.Update:connect(everyFrame)
+    end
+end
+
+-- Your player only exists once you spawn, so we start listening then.
+local isListening = false
+local function listenToSeat()
+    if LocalPlayer:isValid() and not isListening then
+        isListening = true
+        LocalPlayer.seatChanged:connect(followSeat)
+    end
+    followSeat()
+end
+Events.LocalPlayerSpawned:connect(listenToSeat)
+listenToSeat()
 
 return {}

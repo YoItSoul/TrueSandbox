@@ -197,6 +197,8 @@ end)
 
 -- Opening sends the file to the server, to put it in your duplicator.
 -- Sharing sends it the same way, for the server's public folder.
+local startSending: () -> ()
+
 local function send(id: string, isShare: boolean)
     local text = textOf(id)
     if not text then
@@ -210,15 +212,15 @@ local function send(id: string, isShare: boolean)
     outgoing = Shared.piecesOf(text)
     Net.send(Shared.OpenStarted, { bytes = #text, count = #outgoing, share = isShare })
     sendWait = 0
+    startSending()
 end
 
--- The pieces go a few a frame, under the server's limit of 120 a second.
+-- The pieces go a few a frame, under the server's limit of 120 a
+-- second, and the frames stop once the last one has gone.
 local sent = 0
-Events.Update:connect(function(delta: number)
-    if #outgoing == 0 then
-        sent = 0
-        return
-    end
+local frameListener: Connection? = nil
+
+local function sendSome(delta: number)
     sendWait += delta * PIECES_A_SECOND
     while sendWait >= 1 and sent < #outgoing do
         sendWait -= 1
@@ -227,8 +229,19 @@ Events.Update:connect(function(delta: number)
     end
     if sent >= #outgoing then
         outgoing = {}
+        sent = 0
+        if frameListener then
+            frameListener:disconnect()
+            frameListener = nil
+        end
     end
-end)
+end
+
+function startSending()
+    if not frameListener then
+        frameListener = Events.Update:connect(sendSome)
+    end
+end
 
 local function open(id: string)
     send(id, false)

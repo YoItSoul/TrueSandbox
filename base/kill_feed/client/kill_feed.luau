@@ -21,6 +21,7 @@ local Shared = require("../shared/kill_feed")
 
 local MOST_SHOWN = 5
 local SHOWN_SECONDS = 6
+local GONE_SLACK = 0.05 -- So the timer never lands a hair before the line is due to go.
 local EDGE = 32 -- pixels from the screen's right edge
 -- Below the game's microphone and the "Heard by" line under it.
 local FROM_TOP = 140
@@ -105,6 +106,15 @@ local function dropOldest()
     feed.visible = #entries > 0
 end
 
+-- Each line's timer takes away whatever is due, so nothing runs each
+-- frame.
+local function dropExpired()
+    local now = os.clock()
+    while entries[1] and now - entries[1].at > SHOWN_SECONDS do
+        dropOldest()
+    end
+end
+
 Net.listen(Shared.Killed, function(death)
     local killer = { matchId = death.killerId, name = death.killer }
     local victim = { matchId = death.victimId, name = death.victim }
@@ -114,11 +124,5 @@ Net.listen(Shared.Killed, function(death)
     while #entries > MOST_SHOWN do
         dropOldest()
     end
-end)
-
-Events.Update:connect(function()
-    local now = os.clock()
-    while entries[1] and now - entries[1].at > SHOWN_SECONDS do
-        dropOldest()
-    end
+    Timers.after(SHOWN_SECONDS + GONE_SLACK, dropExpired)
 end)

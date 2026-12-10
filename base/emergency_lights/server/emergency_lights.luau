@@ -236,6 +236,8 @@ type Unit = {
 }
 
 local units: { [number]: Unit } = {}
+-- Units are looked at each tick only while there are any (below).
+local followUnits: () -> ()
 
 local function unitOf(vehicle: ServerEntity): Unit
     local known = units[vehicle.id]
@@ -244,6 +246,7 @@ local function unitOf(vehicle: ServerEntity): Unit
     end
     local fresh: Unit = { vehicle = vehicle, stage = 0, tone = 1, manualSpin = 0, sentSpin = 0 }
     units[vehicle.id] = fresh
+    followUnits()
     return fresh
 end
 
@@ -451,7 +454,9 @@ end
 
 local sincePitch = 0
 
-Events.FixedUpdate:connect(function(seconds)
+local tickListener: Connection? = nil
+
+local function everyTick(seconds: number)
     sincePitch += seconds
     local pitchStep = sincePitch >= PITCH_EVERY
     if pitchStep then
@@ -469,6 +474,16 @@ Events.FixedUpdate:connect(function(seconds)
             windManual(unit, PITCH_EVERY)
         end
     end
-end)
+    if next(units) == nil and tickListener then
+        tickListener:disconnect()
+        tickListener = nil
+    end
+end
+
+function followUnits()
+    if not tickListener then
+        tickListener = Events.FixedUpdate:connect(everyTick)
+    end
+end
 
 return {}

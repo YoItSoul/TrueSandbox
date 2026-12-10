@@ -24,6 +24,9 @@ local parts: { UIWidget } = {}
 local hovered: string? = nil
 local isTapped = false
 local pressedAt = 0
+-- While the wheel is open, each frame checks you can still pick:
+-- spectating has no event of its own.
+local frameListener: Connection? = nil
 
 local function close()
     for _, part in parts do
@@ -32,6 +35,16 @@ local function close()
     parts = {}
     hovered = nil
     isTapped = false
+    if frameListener then
+        frameListener:disconnect()
+        frameListener = nil
+    end
+end
+
+local function everyFrame()
+    if not LocalPlayer.isAlive or LocalPlayer.isSpectating then
+        close()
+    end
 end
 
 local function play(name: string)
@@ -77,6 +90,7 @@ local function open()
     if first and Input.lastDevice() == "controller" then
         first:focus()
     end
+    frameListener = Events.Update:connect(everyFrame)
 end
 
 wheelKey.pressed:connect(function()
@@ -116,8 +130,3 @@ end)
 
 Events.LocalPlayerDied:connect(close)
 
-Events.Update:connect(function()
-    if #parts > 0 and (not LocalPlayer.isAlive or LocalPlayer.isSpectating) then
-        close()
-    end
-end)

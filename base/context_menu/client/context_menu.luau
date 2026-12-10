@@ -345,6 +345,9 @@ end
 -- ============================================================
 
 local endDrag: () -> ()
+-- Frames run only while the pointer is out or a controller picks
+-- (section 8).
+local followMenu: () -> ()
 
 local function putAway()
     if not isOut then
@@ -362,6 +365,7 @@ local function putAway()
         barText = nil
     end
     Input.captureMouse()
+    followMenu()
 end
 
 local function takeOut()
@@ -369,6 +373,7 @@ local function takeOut()
     isTapped = false
     Input.freeMouse()
     sayHow()
+    followMenu()
 end
 
 menuKey.pressed:connect(function()
@@ -596,8 +601,16 @@ end)
 -- ============================================================
 -- 8. Every frame: what's under the pointer
 -- ============================================================
+-- Only while the pointer is out or a controller picks. The first
+-- frame with neither stops the frames.
 
-Events.Update:connect(function()
+local frameListener: Connection? = nil
+
+local function everyFrame()
+    if not isOut and not isPicking and frameListener then
+        frameListener:disconnect()
+        frameListener = nil
+    end
     if isPicking then
         prune()
         if not menu then
@@ -624,7 +637,13 @@ Events.Update:connect(function()
     local hit = Cameras.pick({ range = settings.pickRange })
     local entity = if hit then hit.entity else nil
     hover(if entity and not entity:hasTag("map") then entity else nil)
-end)
+end
+
+function followMenu()
+    if (isOut or isPicking) and not frameListener then
+        frameListener = Events.Update:connect(everyFrame)
+    end
+end
 
 Events.LocalPlayerDied:connect(putAway)
 
@@ -684,6 +703,7 @@ local function stopPicking()
     end
     pickBar, pickCount, pickButton, pickActions = nil, nil, nil, nil
     startedWith = nil
+    followMenu()
 end
 
 local function startPicking(first: Entity?)
@@ -719,6 +739,7 @@ local function startPicking(first: Entity?)
     bar.backPressed:connect(stopPicking)
     countPicked()
     pickIt:focus()
+    followMenu()
 end
 
 Messages.listen(PickAsked, function(asked: { id: number? })

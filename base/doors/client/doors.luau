@@ -221,6 +221,9 @@ local function barFill(progress: number): number
     return math.floor(barWidth * math.clamp(progress, 0, 1))
 end
 
+-- The card runs each frame only while it shows (section 5).
+local followCard: () -> ()
+
 local function show(next: State, now: number)
     state = next
     hideAt = now + SHOWN_SECONDS
@@ -229,6 +232,7 @@ local function show(next: State, now: number)
     if card.visible then
         layOut()
     end
+    followCard()
 end
 
 -- ============================================================
@@ -277,8 +281,14 @@ local function followPicking(now: number)
     end
 end
 
-Events.Update:connect(function()
+local frameListener: Connection? = nil
+
+local function everyFrame()
     if state == "hidden" then
+        if frameListener then
+            frameListener:disconnect()
+            frameListener = nil
+        end
         return
     end
     local now = Timers.now()
@@ -291,4 +301,10 @@ Events.Update:connect(function()
     if Accessibility.current().highContrast ~= isHighContrast then
         layOut()
     end
-end)
+end
+
+function followCard()
+    if state ~= "hidden" and not frameListener then
+        frameListener = Events.Update:connect(everyFrame)
+    end
+end

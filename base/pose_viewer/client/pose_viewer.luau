@@ -263,7 +263,14 @@ end)
 -- 6. Opening, closing, and drawing the skeleton
 -- ============================================================
 
+-- The skeleton is drawn each frame only while the viewer is open.
+local everyFrame: () -> ()
+local frameListener: Connection? = nil
+
 local function open()
+    if not frameListener then
+        frameListener = Events.Update:connect(everyFrame)
+    end
     view.window.visible = true
     view.bonesWindow.visible = true
     rigs = Models.names({ kind = "rig" })
@@ -280,6 +287,10 @@ local function close()
     if preview then
         preview:destroy()
         preview = nil
+    end
+    if frameListener then
+        frameListener:disconnect()
+        frameListener = nil
     end
 end
 
@@ -303,7 +314,7 @@ Console.command("pose_viewer", { help = "pose_viewer: opens or closes the Pose V
 -- Escape to the pause menu.
 view.window.backPressed:connect(close)
 
-Events.Update:connect(function()
+function everyFrame()
     local shown = preview
     if not shown then
         return
@@ -321,4 +332,4 @@ Events.Update:connect(function()
             Lines.draw(from, to, { width = 0.01, color = color, onTop = true })
         end
     end
-end)
+end

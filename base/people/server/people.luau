@@ -27,6 +27,9 @@ type Role = Person.Role
 -- mod can keep track by entity id.
 
 local people: { [number]: Person } = {}
+-- People think on the physics step only while there are any (section
+-- 2); with none, nothing runs each tick.
+local followPeople: () -> ()
 
 local function lookOffset(degrees: number): vector
     local radians = math.rad(degrees)
@@ -76,6 +79,7 @@ local function remember(character: Character, role: Role, personality: string, d
     character.entity:setValue("people:role", role)
     character.entity:setValue(Person.STATE_KEY, "unaware", { visibleTo = "everyone" })
     people[character.entity.id] = person
+    followPeople()
     return person
 end
 
@@ -138,7 +142,14 @@ local sinceThought = 0
 -- toward the next one, so the beat stays even. How long they take to
 -- react, stay stunned, or fake giving up goes by the game's clock,
 -- Timers.now().
-Events.FixedUpdate:connect(function(deltaSeconds)
+local tickListener: Connection? = nil
+
+local function everyTick(deltaSeconds: number)
+    if next(people) == nil and tickListener then
+        tickListener:disconnect()
+        tickListener = nil
+        return
+    end
     sinceThought += deltaSeconds
     if sinceThought < Settings.THINK_SECONDS then
         return
@@ -151,7 +162,13 @@ Events.FixedUpdate:connect(function(deltaSeconds)
             Minds.think(person, Timers.now(), people)
         end
     end
-end)
+end
+
+function followPeople()
+    if not tickListener then
+        tickListener = Events.FixedUpdate:connect(everyTick)
+    end
+end
 
 -- ============================================================
 -- 3. Hearing

@@ -155,6 +155,10 @@ PlayerMenu.listen(refreshIfOpen)
 Events.InputDeviceChanged:connect(refreshIfOpen)
 Events.ScreenResized:connect(refreshIfOpen)
 
+-- Numbers change while it's open; a refresh twice a second keeps up.
+-- Closed, the timer stops.
+local refreshTimer: Connection? = nil
+
 local function setOpen(isOpen: boolean)
     if isOpen == window.visible then
         return
@@ -167,6 +171,12 @@ local function setOpen(isOpen: boolean)
         searchText = ""
     end
     window.visible = isOpen
+    if isOpen and not refreshTimer then
+        refreshTimer = Timers.every(REFRESH_SECONDS, refreshIfOpen)
+    elseif not isOpen and refreshTimer then
+        refreshTimer:disconnect()
+        refreshTimer = nil
+    end
     Messages.post("base:hud_covered", { by = "scoreboard", covered = isOpen })
 end
 
@@ -211,5 +221,3 @@ Input.action("pause").pressed:connect(function()
     end
 end)
 
--- Numbers change while it's open; a refresh twice a second keeps up.
-Timers.every(REFRESH_SECONDS, refreshIfOpen)

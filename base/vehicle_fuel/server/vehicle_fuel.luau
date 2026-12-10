@@ -77,6 +77,8 @@ local FUEL = "vehicle_fuel"
 local vehicles: { [number]: ServerEntity } = {}
 local tanks: { [number]: number } = {}
 local stalled: { [number]: boolean } = {}
+-- Tanks burn each tick only while there are vehicles (section 3).
+local followVehicles: () -> ()
 
 local function publish(vehicle: ServerEntity, fuel: number)
     local rounded = math.round(fuel * 100) / 100
@@ -117,6 +119,7 @@ Events.EntitySpawned:connect(function(entity)
         return
     end
     vehicles[entity.id] = entity
+    followVehicles()
     if settings.on then
         publish(entity, fuelOf(entity))
     end
@@ -186,7 +189,14 @@ local function startStalled()
     end
 end
 
-Events.FixedUpdate:connect(function(seconds: number)
+local tickListener: Connection? = nil
+
+local function everyTick(seconds: number)
+    if next(vehicles) == nil and tickListener then
+        tickListener:disconnect()
+        tickListener = nil
+        return
+    end
     if not settings.on then
         startStalled()
         return
@@ -196,7 +206,13 @@ Events.FixedUpdate:connect(function(seconds: number)
             burn(vehicle, seconds)
         end
     end
-end)
+end
+
+function followVehicles()
+    if not tickListener then
+        tickListener = Events.FixedUpdate:connect(everyTick)
+    end
+end
 
 -- ============================================================
 -- 4. Jerrycans

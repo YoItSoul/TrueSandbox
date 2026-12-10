@@ -28,8 +28,10 @@ local LAYER = 5
 local FADE = 0.25
 local STOPS_ABOVE_SPEED = 0.5
 
--- Who's emoting, by player, so moving can stop a looping one.
+-- Who's emoting, by player, so moving can stop a looping one. Only
+-- while someone emotes is that looked at each tick (below).
 local emoting: { [string]: boolean } = {}
+local followEmoting: () -> ()
 
 local function stop(player: ServerPlayer)
     if emoting[player.matchId] then
@@ -54,6 +56,7 @@ local function play(player: ServerPlayer, emote: Shared.Emote)
         return
     end
     emoting[player.matchId] = true
+    followEmoting()
     if not emote.looping then
         track.ended:connect(function()
             stop(player)
@@ -93,7 +96,9 @@ Console.command("emotes", { help = "List the emotes" }, function(caller)
     end
 end)
 
-Events.FixedUpdate:connect(function()
+local tickListener: Connection? = nil
+
+local function everyTick()
     for matchId in emoting do
         local player = Players.get(matchId)
         if not player or not isInPlay(player :: ServerPlayer) or vector.magnitude(player.velocity) > STOPS_ABOVE_SPEED then
@@ -104,7 +109,17 @@ Events.FixedUpdate:connect(function()
             end
         end
     end
-end)
+    if next(emoting) == nil and tickListener then
+        tickListener:disconnect()
+        tickListener = nil
+    end
+end
+
+function followEmoting()
+    if not tickListener then
+        tickListener = Events.FixedUpdate:connect(everyTick)
+    end
+end
 
 Events.PlayerLeft:connect(function(player)
     emoting[player.matchId] = nil

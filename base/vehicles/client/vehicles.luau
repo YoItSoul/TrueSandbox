@@ -133,7 +133,7 @@ end)
 
 -- Only whether you ride, and in what, decides the rig: the engine
 -- does the following.
-Events.Update:connect(function()
+local function followChase()
     local vehicle = if LocalPlayer:isValid() then LocalPlayer.seat else nil
     if not vehicle or inFirstPerson then
         if chase then
@@ -149,7 +149,7 @@ Events.Update:connect(function()
     if rig.follow ~= vehicle then
         rig.follow = vehicle
     end
-end)
+end
 
 -- ============================================================
 -- 3. The horn
@@ -325,7 +325,7 @@ local function healthShareOf(vehicle: Entity): number
     return if type(value) == "number" then math.round(math.clamp(value, 0, 1) * 100) / 100 else -1
 end
 
-Events.Update:connect(function()
+local function showReadout()
     local vehicle = if isReadoutOn then drivenVehicle() else nil
     readoutCard.visible = vehicle ~= nil
     if not vehicle then
@@ -340,4 +340,45 @@ Events.Update:connect(function()
     readoutCard.width = readoutWidth()
     readoutCard.height = sized().card
     readoutCard:redraw()
-end)
+end
+
+-- ============================================================
+-- 6. Only while you ride
+-- ============================================================
+-- The camera and the readout look each frame only while you sit in
+-- a vehicle. Sitting down (seatChanged) or coming back in one starts
+-- the frames, and the first frame on foot puts both away and stops.
+
+local frameListener: Connection? = nil
+
+local function isSeated(): boolean
+    return LocalPlayer:isValid() and LocalPlayer.seat ~= nil
+end
+
+local function everyFrame()
+    followChase()
+    showReadout()
+    if not isSeated() and frameListener then
+        frameListener:disconnect()
+        frameListener = nil
+    end
+end
+
+local function followSeat()
+    if isSeated() and not frameListener then
+        frameListener = Events.Update:connect(everyFrame)
+    end
+end
+
+-- Your player only exists once you spawn, so we start listening then.
+local isListening = false
+local function listenToSeat()
+    if LocalPlayer:isValid() and not isListening then
+        isListening = true
+        LocalPlayer.seatChanged:connect(followSeat)
+    end
+    followSeat()
+end
+Events.LocalPlayerSpawned:connect(listenToSeat)
+-- Joining, or this mod reloading, while riding.
+listenToSeat()

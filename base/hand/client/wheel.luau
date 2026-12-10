@@ -44,9 +44,26 @@ local PULL_CLOSER = Input.action("hand_pull_closer", {
 -- ============================================================
 -- A notch only counts while the hand holds something, so the wheel
 -- does nothing the rest of the time. The count is sent and cleared
--- on the next physics step.
+-- on the next physics step, which only a notch asks for.
 
 local notches = 0
+local isWaiting = false
+
+local function sendNotches()
+    isWaiting = false
+    if notches ~= 0 then
+        Net.send(WheelTurned, { notches = notches })
+        notches = 0
+    end
+end
+
+local function count(step: number)
+    notches += step
+    if not isWaiting then
+        isWaiting = true
+        Events.FixedUpdate:once(sendNotches)
+    end
+end
 
 local function isHolding(): boolean
     local mode = HandState.currentMode()
@@ -55,19 +72,12 @@ end
 
 PUSH_AWAY.pressed:connect(function()
     if isHolding() then
-        notches += 1
+        count(1)
     end
 end)
 
 PULL_CLOSER.pressed:connect(function()
     if isHolding() then
-        notches -= 1
-    end
-end)
-
-Events.FixedUpdate:connect(function()
-    if notches ~= 0 then
-        Net.send(WheelTurned, { notches = notches })
-        notches = 0
+        count(-1)
     end
 end)

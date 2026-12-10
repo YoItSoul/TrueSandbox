@@ -111,8 +111,13 @@ local BodyClip: MessageDescriptor<BodyClip> = Messages.define("base:body_clip", 
 -- Tells the player's own game whether their hands are full, so it can
 -- say what a click does, and Base whether a thing (not a body) is in
 -- your arms.
+-- Carrying is checked each tick, but only while someone carries
+-- (section 6).
+local followCarrying: () -> ()
+
 local function setCarried(player: ServerPlayer, carried: Carried?)
     carrying[player.matchId] = carried
+    followCarrying()
     player:setValue("carry:holding", carried ~= nil, { visibleTo = "owner" })
     local shown: BodyClip = { player = player, moment = "carry", on = carried ~= nil and carried.body == nil }
     Messages.post(BodyClip, shown)
@@ -281,7 +286,10 @@ Events.PlayerLeft:connect(function(player)
     carrying[player.matchId] = nil
 end)
 
-Events.FixedUpdate:connect(function()
+-- With nobody carrying, nothing runs each tick.
+local tickListener: Connection? = nil
+
+local function everyTick()
     for matchId, carried in carrying do
         local player = Players.get(matchId)
         local isBodyBack = carried.body ~= nil and (not carried.body:isValid() or carried.body.isAlive)
@@ -289,4 +297,14 @@ Events.FixedUpdate:connect(function()
             putDown(player :: ServerPlayer)
         end
     end
-end)
+    if next(carrying) == nil and tickListener then
+        tickListener:disconnect()
+        tickListener = nil
+    end
+end
+
+function followCarrying()
+    if next(carrying) ~= nil and not tickListener then
+        tickListener = Events.FixedUpdate:connect(everyTick)
+    end
+end

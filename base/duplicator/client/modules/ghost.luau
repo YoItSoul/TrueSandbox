@@ -93,7 +93,12 @@ local function outline(things: { Entity })
     end)
 end
 
-Events.Update:connect(function()
+-- The ghost follows your aim each frame, but only while the tool gun
+-- is out, since the duplicator may be picked while it is. The first
+-- frame after it's put away hides the ghost and stops the frames.
+local frameListener: Connection? = nil
+
+local function everyFrame()
     local isShowing = #parts > 0 and Tool.isOut() and Tool.get("ghost", 100) > 0
     local at, turn = nil, vector.zero
     if isShowing then
@@ -104,6 +109,24 @@ Events.Update:connect(function()
     else
         hide()
     end
+    if not Tool.isGunOut() and frameListener then
+        frameListener:disconnect()
+        frameListener = nil
+    end
+end
+
+local function followToolGun()
+    if Tool.isGunOut() and not frameListener then
+        frameListener = Events.Update:connect(everyFrame)
+    end
+end
+
+Events.ActiveWeaponChanged:connect(function(player)
+    if LocalPlayer:isValid() and player.matchId == LocalPlayer.matchId then
+        followToolGun()
+    end
 end)
+Events.LocalPlayerSpawned:connect(followToolGun)
+followToolGun()
 
 return table.freeze({ setCopy = setCopy, outline = outline })
