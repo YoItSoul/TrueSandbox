@@ -170,6 +170,7 @@ Every change to the mod API, the base game mods, the examples, and the modding w
 - **Servers without a screen log what they're loading**, each step with its progress, like `Loading doors (18 of 51)`, at most every 5 seconds a step, so a long map load never looks frozen. Every game, with a screen or not, also writes each loading step to its log with the seconds since it started.
 
 ### Fixed in 0.2
+- **The scoreboard's pings on a big server.** With more than 100 players, the scoreboard looks at 100 pings a second in turns, so a busy server's swinging pings no longer send 90,000 values a second at 500 players.
 - **healthChanged hears maxHealth.** Changing only `maxHealth` fires `healthChanged` too, with the new and old health the same, so a health bar never shows a stale most.
 - **More of Base rests while idle.** The tool gun's views and its menu run only while it's out or open, name tags run only while someone else is in the game, the "whose is that" line looks ten times a second instead of every frame, the duplicator runs only while the tool gun is out, weapon light beams only while a light is on, and chat lines fade on a timer. The weapon lab runs only while it's on, voice only while someone talks, and the use prompt only while the crosshair shows.
 - **The HUD rests too.** Base's HUD shows health, the weapon, aiming, dying, sitting down and a freed mouse as they happen, and looks at ammo each frame only while you hold a weapon that uses it. The vehicle HUD runs only while you drive, and the weapon slots row hears a weapon given or taken at once.

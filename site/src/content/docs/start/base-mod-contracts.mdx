@@ -468,7 +468,7 @@ Values on players (`hand…`, `carry:…`, `tool…`) each belong to one mod and
 | --- | --- | --- | --- |
 | `scoreboard:kills`, `scoreboard:deaths` | scoreboard | scoreboard | Counted from `Events.PlayerDied`. A game mode can set them to count its own way. |
 | `team` | teams | base, chat, scoreboard, your mod | The player's team, like `"Blue"`. Nothing when there are no teams. Bots have it on their entity. |
-| `scoreboard:ping` | scoreboard | scoreboard | The player's ping in milliseconds. Looked at once a second, and set once it moved by at least 5 ms and 10% of what's shown. |
+| `scoreboard:ping` | scoreboard | scoreboard | The player's ping in milliseconds. Looked at once a second (with more than 100 players, 100 a second in turns), and set once it moved by at least 5 ms and 10% of what's shown. |
 
 ## Ids of other mods' content
 

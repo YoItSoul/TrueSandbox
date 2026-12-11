@@ -22,6 +22,10 @@
 -- least PING_SHARE of what's shown: 40 becomes 46 but not 43, and 200
 -- becomes 221 but not 215. That's past the wobble, and the bars,
 -- which step at 50, 100, and 150, are never far behind.
+--
+-- A busy server's pings swing by more than that, though, so at most
+-- PINGS_PER_SECOND players are looked at each second, in turns: up to
+-- 100 players each ping is looked at every second, at 500 every 5.
 -- ============================================================
 
 local EVERYONE: ValueOptions = { visibleTo = "everyone" }
@@ -30,6 +34,8 @@ local MILLISECONDS_PER_SECOND = 1000
 local PING = "scoreboard:ping"
 local PING_STEP = 5
 local PING_SHARE = 0.1
+local PINGS_PER_SECOND = 100
+local nextTurn = 1
 
 -- The ping column shows whole milliseconds, the way players are used to reading it.
 local function pingMilliseconds(player: ServerPlayer): number
@@ -92,12 +98,23 @@ local function hasMoved(ping: number, shown: any): boolean
     return moved >= PING_STEP and moved >= PING_SHARE * shown
 end
 
--- Ping is looked at once a second, and sent when it moved enough.
-Timers.every(1, function()
-    for _, player in Players.all() do
-        local ping = pingMilliseconds(player)
-        if hasMoved(ping, player:getValue(PING)) then
-            player:setValue(PING, ping, EVERYONE)
-        end
+local function lookAtPing(player: ServerPlayer)
+    local ping = pingMilliseconds(player)
+    if hasMoved(ping, player:getValue(PING)) then
+        player:setValue(PING, ping, EVERYONE)
     end
+end
+
+-- Each second the next PINGS_PER_SECOND players have their ping looked
+-- at, and it's sent when it moved enough.
+Timers.every(1, function()
+    local everyone = Players.all()
+    local count = #everyone
+    if count == 0 then
+        return
+    end
+    for turn = 0, math.min(PINGS_PER_SECOND, count) - 1 do
+        lookAtPing(everyone[(nextTurn - 1 + turn) % count + 1])
+    end
+    nextTurn = (nextTurn - 1 + PINGS_PER_SECOND) % count + 1
 end)
